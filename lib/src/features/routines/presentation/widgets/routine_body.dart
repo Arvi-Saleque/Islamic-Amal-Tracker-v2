@@ -13,6 +13,7 @@ import '../../../tracker/presentation/reading/sheets/log_reading/log_reading_she
 import '../../../tracker/presentation/reflection/sheets/log_reflection_sheet.dart';
 import '../models/routine_item_progress.dart';
 import 'routine_helpers.dart';
+import '../sheets/add_to_routine_sheet.dart';
 
 class RoutineBody extends StatelessWidget {
   const RoutineBody({required this.summaryMap, super.key});
@@ -131,56 +132,60 @@ class _EmptyRoutineSlotSection extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.md,
-                  ),
-                  decoration: BoxDecoration(
-                    color: tokens.cardBackground.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(tokens.cardRadius),
-                    border: Border.all(
-                      color: tokens.borderColor.withValues(alpha: 0.3),
-                      width: 1.0,
+                InkWell(
+                  borderRadius: BorderRadius.circular(tokens.cardRadius),
+                  onTap: () => showAddToRoutineSheet(context, slot),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.md,
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.add_circle_outline_rounded,
-                        color: colorScheme.onSurfaceVariant.withValues(
-                          alpha: 0.35,
-                        ),
-                        size: 20,
+                    decoration: BoxDecoration(
+                      color: tokens.cardBackground.withValues(alpha: 0.4),
+                      borderRadius: BorderRadius.circular(tokens.cardRadius),
+                      border: Border.all(
+                        color: tokens.borderColor.withValues(alpha: 0.3),
+                        width: 1.0,
                       ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.noItemsInRoutineSlot,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant.withValues(
-                                  alpha: 0.7,
-                                ),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              l10n.assignRoutineSlotHint,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant.withValues(
-                                  alpha: 0.5,
-                                ),
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.add_circle_outline_rounded,
+                          color: colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.6,
+                          ),
+                          size: 20,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.noItemsInRoutineSlot,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant.withValues(
+                                    alpha: 0.9,
+                                  ),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                l10n.assignRoutineSlotHint,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant.withValues(
+                                    alpha: 0.6,
+                                  ),
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -287,49 +292,102 @@ class _RoutineSlotSection extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 // Item cards
-                Column(
+                ReorderableListView(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  buildDefaultDragHandles: false,
+                  proxyDecorator: (child, index, animation) {
+                    return Material(
+                      type: MaterialType.transparency,
+                      child: child,
+                    );
+                  },
+                  onReorder: (oldIndex, newIndex) async {
+                    if (oldIndex < newIndex) {
+                      newIndex -= 1;
+                    }
+                    if (oldIndex == newIndex) return;
+
+                    final items = List<RoutineItemProgress>.from(summary.items);
+                    final item = items.removeAt(oldIndex);
+                    items.insert(newIndex, item);
+
+                    final orderedIds = items.map((i) => i.item.id).toList();
+                    await ref.read(trackerRepositoryProvider).reorderRoutineItems(orderedIds);
+                  },
                   children: [
-                    for (var i = 0; i < summary.items.length; i++) ...[
-                      _RoutineItemCard(
-                        progressData: summary.items[i],
-                        onRemove: () async {
-                          final itemId = summary.items[i].item.id;
-                          final oldSlot = summary.slot;
+                    for (var i = 0; i < summary.items.length; i++)
+                      Padding(
+                        key: ValueKey(summary.items[i].item.id),
+                        padding: EdgeInsets.only(
+                          bottom: i < summary.items.length - 1 ? AppSpacing.sm : 0,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _RoutineItemCard(
+                                progressData: summary.items[i],
+                                onRemove: () async {
+                                  final itemId = summary.items[i].item.id;
+                                  final oldSlot = summary.slot;
 
-                          await ref
-                              .read(trackerRepositoryProvider)
-                              .updateTrackerItemRoutineSlot(
-                                trackerItemId: itemId,
-                                slot: null,
-                              );
-
-                          if (!context.mounted) return;
-
-                          ScaffoldMessenger.of(context).clearSnackBars();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(l10n.routineSlotRemoved),
-                              behavior: SnackBarBehavior.floating,
-                              action: SnackBarAction(
-                                label: l10n.undo,
-                                textColor: tokens.primaryAccent,
-                                onPressed: () {
-                                  ref
+                                  await ref
                                       .read(trackerRepositoryProvider)
                                       .updateTrackerItemRoutineSlot(
                                         trackerItemId: itemId,
-                                        slot: oldSlot,
+                                        slot: null,
                                       );
+
+                                  if (!context.mounted) return;
+
+                                  ScaffoldMessenger.of(context).clearSnackBars();
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.routineSlotRemoved),
+                                      behavior: SnackBarBehavior.floating,
+                                      action: SnackBarAction(
+                                        label: l10n.undo,
+                                        textColor: tokens.primaryAccent,
+                                        onPressed: () {
+                                          ref
+                                              .read(trackerRepositoryProvider)
+                                              .updateTrackerItemRoutineSlot(
+                                                trackerItemId: itemId,
+                                                slot: oldSlot,
+                                              );
+                                        },
+                                      ),
+                                    ),
+                                  );
                                 },
                               ),
                             ),
-                          );
-                        },
+                            ReorderableDragStartListener(
+                              index: i,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: AppSpacing.sm, right: AppSpacing.xs),
+                                child: Icon(
+                                  Icons.drag_indicator_rounded,
+                                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                                  size: 20,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      if (i < summary.items.length - 1)
-                        const SizedBox(height: AppSpacing.sm),
-                    ],
                   ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                // Add Item Button
+                TextButton.icon(
+                  onPressed: () => showAddToRoutineSheet(context, summary.slot),
+                  icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+                  label: Text(l10n.assignRoutineSlotHint),
+                  style: TextButton.styleFrom(
+                    foregroundColor: tokens.primaryAccent,
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
               ],

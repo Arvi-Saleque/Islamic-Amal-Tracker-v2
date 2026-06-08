@@ -13,7 +13,7 @@ import '../../reminders/presentation/reminders_screen.dart';
 import '../../routines/presentation/routines_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../stats/presentation/stats_screen.dart';
-import '../../tracker/presentation/daily_amal_screen.dart';
+import '../../tracker/presentation/daily_amal/daily_amal_screen.dart';
 import '../../tracker/presentation/dhikr_screen.dart';
 import '../../tracker/presentation/reading_screen.dart';
 import '../../tracker/presentation/reflection_screen.dart';

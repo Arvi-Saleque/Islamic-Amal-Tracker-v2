@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../data/partner_sharing_models.dart';
 import '../providers/partner_sharing_controller.dart';
 
@@ -33,6 +34,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(partnerSharingControllerProvider);
     final controller = ref.read(partnerSharingControllerProvider.notifier);
     final status = state.partnerStatus ?? PartnerConnectionStatus.empty();
@@ -41,9 +43,9 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _FriendSharingHeader(
-            title: 'Friend Sharing',
-            description: 'Share summary stats with friends you approve.',
+          _FriendSharingHeader(
+            title: l10n.friendSharingLabel,
+            description: l10n.friendSharingDesc,
           ),
           const SizedBox(height: AppSpacing.md),
           if (state.isLoading) const LinearProgressIndicator(minHeight: 2),
@@ -60,9 +62,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               const SizedBox(height: AppSpacing.sm),
             ],
           ] else
-            const _MutedText('No connected friend yet.'),
+            _MutedText(l10n.friendSharingNoConnected),
           const SizedBox(height: AppSpacing.md),
           _FriendSearchControls(
+            l10n: l10n,
             emailController: _emailController,
             searchResult: state.searchResult,
             isLoading: state.isLoading,
@@ -74,7 +77,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           if (status.incomingRequests.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
             _RequestSection(
-              title: 'Incoming requests',
+              title: l10n.friendSharingIncomingTitle,
               requests: status.incomingRequests,
               actionBuilder: (request) => Wrap(
                 spacing: AppSpacing.xs,
@@ -83,13 +86,13 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                     onPressed: state.isLoading
                         ? null
                         : () => controller.acceptRequest(request.id),
-                    child: const Text('Accept'),
+                    child: Text(l10n.friendSharingAcceptBtn),
                   ),
                   TextButton(
                     onPressed: state.isLoading
                         ? null
                         : () => controller.declineRequest(request.id),
-                    child: const Text('Decline'),
+                    child: Text(l10n.friendSharingDeclineBtn),
                   ),
                 ],
               ),
@@ -98,9 +101,9 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           if (status.outgoingRequests.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
             _RequestSection(
-              title: 'Outgoing request',
+              title: l10n.friendSharingOutgoingTitle,
               requests: status.outgoingRequests,
-              actionBuilder: (_) => const _MutedText('Pending'),
+              actionBuilder: (_) => _MutedText(l10n.friendSharingPending),
             ),
           ],
           const SizedBox(height: AppSpacing.sm),
@@ -109,7 +112,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             child: TextButton.icon(
               onPressed: state.isLoading ? null : controller.loadStatus,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Refresh'),
+              label: Text(l10n.friendSharingRefreshBtn),
             ),
           ),
         ],
@@ -154,12 +157,15 @@ class _FriendSharingHeader extends StatelessWidget {
 
 class _FriendSearchControls extends StatelessWidget {
   const _FriendSearchControls({
+    required this.l10n,
     required this.emailController,
     required this.searchResult,
     required this.isLoading,
     required this.onSearch,
     required this.onSend,
   });
+
+  final AppLocalizations l10n;
 
   final TextEditingController emailController;
   final PartnerUserSearchResult? searchResult;
@@ -178,9 +184,9 @@ class _FriendSearchControls extends StatelessWidget {
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.search,
           onSubmitted: (_) => onSearch(),
-          decoration: const InputDecoration(
-            labelText: 'Friend email',
-            prefixIcon: Icon(Icons.person_search_rounded),
+          decoration: InputDecoration(
+            labelText: l10n.friendSharingEmailLabel,
+            prefixIcon: const Icon(Icons.person_search_rounded),
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -191,19 +197,19 @@ class _FriendSearchControls extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: isLoading ? null : onSearch,
               icon: const Icon(Icons.search_rounded),
-              label: const Text('Search'),
+              label: Text(l10n.friendSharingSearchBtn),
             ),
             FilledButton.icon(
               onPressed: isLoading ? null : onSend,
               icon: const Icon(Icons.person_add_alt_1_rounded),
-              label: const Text('Send request'),
+              label: Text(l10n.friendSharingSendReqBtn),
             ),
           ],
         ),
         if (searchResult != null) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Found: ${_displayName(searchResult!.displayName, searchResult!.email)}',
+            '${l10n.friendSharingFoundPrefix}${_displayName(searchResult!.displayName, searchResult!.email)}',
             style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
           ),
         ],
@@ -249,7 +255,7 @@ class _AcceptedPartnerRow extends StatelessWidget {
             ],
           ),
         ),
-        TextButton(onPressed: onRemove, child: const Text('Disconnect')),
+        TextButton(onPressed: onRemove, child: Text(AppLocalizations.of(context).friendSharingDisconnectBtn)),
       ],
     );
   }

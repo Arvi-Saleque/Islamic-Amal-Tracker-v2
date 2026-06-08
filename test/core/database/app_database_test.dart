@@ -79,12 +79,54 @@ void main() {
     final acceptanceOfDeeds = entries.singleWhere(
       (entry) => entry.id == 'quranic_dua_baqarah_002_127_acceptance_of_deeds',
     );
+    final maidahTruth = entries.singleWhere(
+      (entry) => entry.id == 'quranic_dua_almaidah_005_083_tears_truth',
+    );
+    final maidahHalalProvision = entries.singleWhere(
+      (entry) =>
+          entry.id == 'quranic_dua_almaidah_005_088_halal_provision_taqwa',
+    );
+    final isaHeavenlyProvision = entries.singleWhere(
+      (entry) =>
+          entry.id == 'quranic_dua_almaidah_005_114_isa_heavenly_provision',
+    );
+    final allahAloneProtector = entries.singleWhere(
+      (entry) => entry.id == 'quranic_dua_alanam_006_014_allah_alone_protector',
+    );
+    final allahGreatestWitness = entries.singleWhere(
+      (entry) =>
+          entry.id == 'quranic_dua_alanam_006_019_allah_greatest_witness',
+    );
+    final allahDeliversDistress = entries.singleWhere(
+      (entry) =>
+          entry.id == 'quranic_dua_alanam_006_064_allah_delivers_distress',
+    );
+    final faithUnmixedSecurity = entries.singleWhere(
+      (entry) =>
+          entry.id == 'quranic_dua_alanam_006_082_faith_unmixed_security',
+    );
+    final avoidOpenHiddenSin = entries.singleWhere(
+      (entry) => entry.id == 'quranic_dua_alanam_006_120_avoid_open_hidden_sin',
+    );
 
     expect(categories, hasLength(5));
-    expect(entries, hasLength(42));
+    expect(entries, hasLength(145));
     expect(rabbanaAtina.sourceReference, 'Quran 2:201');
     expect(acceptanceOfDeeds.sourceReference, 'Surah Al-Baqarah 2:127');
     expect(acceptanceOfDeeds.metadataJson, contains('"juz_no": 1'));
+    expect(maidahTruth.sourceReference, "Surah Al-Ma'idah 5:83");
+    expect(maidahTruth.metadataJson, contains('"index_id": "para_07_duas"'));
+    expect(maidahHalalProvision.sourceReference, "Surah Al-Ma'idah 5:88");
+    expect(isaHeavenlyProvision.sourceReference, "Surah Al-Ma'idah 5:114");
+    expect(allahAloneProtector.sourceReference, "Surah Al-An'am 6:14");
+    expect(allahGreatestWitness.sourceReference, "Surah Al-An'am 6:19");
+    expect(allahDeliversDistress.sourceReference, "Surah Al-An'am 6:64");
+    expect(faithUnmixedSecurity.sourceReference, "Surah Al-An'am 6:82");
+    expect(avoidOpenHiddenSin.sourceReference, "Surah Al-An'am 6:120");
+    expect(
+      avoidOpenHiddenSin.metadataJson,
+      contains('"index_id":"para_08_duas"'),
+    );
     expect(rabbanaAtina.arabicText, isNotEmpty);
   });
 

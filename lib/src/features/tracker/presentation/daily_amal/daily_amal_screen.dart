@@ -7,11 +7,11 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_daily_amal_category_controller.dart';
-import 'sheets/add_daily_amal_sheet.dart';
-import 'sheets/daily_amal_preset_sheet.dart';
-import 'widgets/daily_amal_dashboard.dart';
+import 'sheets/add_item/add_daily_amal_sheet.dart';
+import 'sheets/presets/daily_amal_preset_sheet.dart';
+import 'widgets/dashboard/daily_amal_dashboard.dart';
 import '../amal_showcase.dart';
-import '../../../../core/onboarding/application/showcase_tour_controller.dart';
+
 import '../../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../../home/presentation/models/app_section.dart';

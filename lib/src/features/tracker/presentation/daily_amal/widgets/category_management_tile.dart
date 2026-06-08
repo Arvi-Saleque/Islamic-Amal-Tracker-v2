@@ -9,7 +9,7 @@ import '../../../data/tracker_repository.dart';
 import '../utils/daily_amal_l10n_helper.dart';
 import '../models/daily_amal_item_action.dart';
 import '../sheets/add_edit_daily_amal_category_sheet.dart';
-import 'timeline_amal_item.dart';
+import 'timeline/timeline_amal_item.dart';
 
 class CategoryManagementTile extends ConsumerWidget {
   const CategoryManagementTile({required this.category, super.key});

@@ -2708,5 +2708,42 @@
   "settingsShowcaseAppGuideTitle": "App Guides",
   "settingsShowcaseAppGuideDesc": "Ever need a refresher? You can replay any of the interactive guides right here.",
   "settingsReplaySettingsGuide": "Replay Settings guide",
-  "settingsSettingsGuideReplayQueued": "Settings guide will replay shortly."
+  "settingsSettingsGuideReplayQueued": "Settings guide will replay shortly.",
+  "cloudBackupAndSyncSubtitle": "Keep your daily prayers, habits, reflection journals, and dhikr logs safely backed up and synced.",
+  "cloudLinkedAccount": "Linked Cloud Account",
+  "cloudStatusRestoring": "Status: Restoring cloud backup",
+  "cloudStatusRestoreComplete": "Status: Restore complete",
+  "cloudStatusConnected": "Status: Connected",
+  "cloudStatusRestorePending": "Status: Restore pending offline",
+  "cloudStatusRestoreFailed": "Signed in, but restore failed",
+  "cloudStatusRestoreBlocked": "Status: Restore blocked",
+  "cloudRetryBtn": "Retry",
+  "cloudAccountMismatchSubtitle": "Cloud binding blocked to protect local data.",
+  "cloudBackupInactive": "Cloud Backup Inactive",
+  "cloudBackupInactiveSubtitle": "Sign in to sync your local data safely.",
+  "friendSharingLabel": "Friend Sharing",
+  "friendSharingSubtitle": "Share summary stats with one accepted friend.",
+  "friendSharingDesc": "Share summary stats with friends you approve.",
+  "friendSharingNoConnected": "No connected friend yet.",
+  "friendSharingEmailLabel": "Friend email",
+  "friendSharingSearchBtn": "Search",
+  "friendSharingSendReqBtn": "Send request",
+  "friendSharingFoundPrefix": "Found: ",
+  "friendSharingDisconnectBtn": "Disconnect",
+  "friendSharingIncomingTitle": "Incoming requests",
+  "friendSharingAcceptBtn": "Accept",
+  "friendSharingDeclineBtn": "Decline",
+  "friendSharingOutgoingTitle": "Outgoing request",
+  "friendSharingPending": "Pending",
+  "friendSharingRefreshBtn": "Refresh",
+  "statsViewingPartnerStats": "Viewing partner stats",
+  "statsUpdatedAt": "Updated at: {date}",
+  "@statsUpdatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRefreshPartnerStats": "Refresh partner stats"
 }

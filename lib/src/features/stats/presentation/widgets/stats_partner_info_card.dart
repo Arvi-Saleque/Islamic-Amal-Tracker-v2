@@ -12,6 +12,7 @@ class StatsPartnerInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final updatedAt = viewModel.lastUpdatedAt;
@@ -33,7 +34,7 @@ class StatsPartnerInfoCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Viewing partner stats',
+                  l10n.statsViewingPartnerStats,
                   style: textTheme.titleSmall?.copyWith(
                     color: tokens.textPrimary,
                     fontWeight: FontWeight.w900,
@@ -43,7 +44,7 @@ class StatsPartnerInfoCard extends StatelessWidget {
                 Text(
                   updatedAt == null
                       ? viewModel.ownerName
-                      : '${viewModel.ownerName} - Updated at: ${_formatUpdatedAt(updatedAt)}',
+                      : '${viewModel.ownerName} - ${l10n.statsUpdatedAt(_formatUpdatedAt(updatedAt))}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodySmall?.copyWith(
@@ -57,7 +58,7 @@ class StatsPartnerInfoCard extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           PremiumCircleIconButton(
             icon: Icons.refresh_rounded,
-            tooltip: 'Refresh partner stats',
+            tooltip: l10n.statsRefreshPartnerStats,
             color: tokens.reportsAccent,
             onPressed: onRefresh,
           ),

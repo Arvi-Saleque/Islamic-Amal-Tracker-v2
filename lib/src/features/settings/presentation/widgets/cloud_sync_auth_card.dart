@@ -22,17 +22,15 @@ class CloudSyncAuthCard extends ConsumerWidget {
 
     return SettingsSectionCard(
       title: l10n.cloudBackupAndSync,
-      description:
-          'Keep your daily prayers, habits, reflection journals, '
-          'and dhikr logs safely backed up and synced.',
+      description: l10n.cloudBackupAndSyncSubtitle,
       child: Column(
         children: [
           if (authState is AuthAuthenticated) ...[
             SettingsActionTile(
               icon: _cloudIcon(authState.restoreStatus),
-              title: authState.user.displayName ?? 'Linked Cloud Account',
+              title: authState.user.displayName ?? l10n.cloudLinkedAccount,
               subtitle:
-                  '${_cloudStatusLabel(authState.restoreStatus)} '
+                  '${_cloudStatusLabel(authState.restoreStatus, l10n)} '
                   '(${authState.user.email})'
                   '${authState.restoreStatus == AuthRestoreStatus.failed && authState.restoreMessage != null ? '\nError: ${authState.restoreMessage}' : ''}',
               accent: _cloudAccent(
@@ -62,7 +60,7 @@ class CloudSyncAuthCard extends ConsumerWidget {
                             .read(authNotifierProvider.notifier)
                             .retryBootstrapRestore();
                       },
-                      child: const Text('Retry'),
+                      child: Text(l10n.cloudRetryBtn),
                     ),
                   TextButton(
                     onPressed: () {
@@ -83,7 +81,7 @@ class CloudSyncAuthCard extends ConsumerWidget {
             SettingsActionTile(
               icon: Icons.cloud_off_rounded,
               title: l10n.accountMismatch,
-              subtitle: 'Cloud binding blocked to protect local data.',
+              subtitle: l10n.cloudAccountMismatchSubtitle,
               accent: colorScheme.error,
               onTap: () => context.push('/auth/mismatch'),
               trailing: Icon(
@@ -94,8 +92,8 @@ class CloudSyncAuthCard extends ConsumerWidget {
           ] else ...[
             SettingsActionTile(
               icon: Icons.cloud_queue_rounded,
-              title: 'Cloud Backup Inactive',
-              subtitle: 'Sign in to sync your local data safely.',
+              title: l10n.cloudBackupInactive,
+              subtitle: l10n.cloudBackupInactiveSubtitle,
               accent: tokens.textSecondary,
               onTap: () => context.push('/auth/signin'),
               trailing: Icon(
@@ -122,15 +120,15 @@ IconData _cloudIcon(AuthRestoreStatus status) {
   };
 }
 
-String _cloudStatusLabel(AuthRestoreStatus status) {
+String _cloudStatusLabel(AuthRestoreStatus status, AppLocalizations l10n) {
   return switch (status) {
-    AuthRestoreStatus.restoring => 'Status: Restoring cloud backup',
-    AuthRestoreStatus.bootstrapRestored => 'Status: Restore complete',
-    AuthRestoreStatus.normalPullComplete => 'Status: Connected',
-    AuthRestoreStatus.pendingOffline => 'Status: Restore pending offline',
-    AuthRestoreStatus.failed => 'Signed in, but restore failed',
-    AuthRestoreStatus.blocked => 'Status: Restore blocked',
-    AuthRestoreStatus.idle => 'Status: Connected',
+    AuthRestoreStatus.restoring => l10n.cloudStatusRestoring,
+    AuthRestoreStatus.bootstrapRestored => l10n.cloudStatusRestoreComplete,
+    AuthRestoreStatus.normalPullComplete => l10n.cloudStatusConnected,
+    AuthRestoreStatus.pendingOffline => l10n.cloudStatusRestorePending,
+    AuthRestoreStatus.failed => l10n.cloudStatusRestoreFailed,
+    AuthRestoreStatus.blocked => l10n.cloudStatusRestoreBlocked,
+    AuthRestoreStatus.idle => l10n.cloudStatusConnected,
   };
 }
 

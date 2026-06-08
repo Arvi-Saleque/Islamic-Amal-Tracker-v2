@@ -31,7 +31,7 @@ class DuaL10nHelper {
   static String entryTitle(BuildContext context, DuaEntry entry) {
     final metadata = metadataOf(entry);
     return isBangla(context)
-        ? _firstText(metadata['heading_bn'], entry.title)
+        ? _firstText(metadata['heading_bn'], entry.title) // Keeping entry.title as it's the core DB field, usually English but only fallback available if no bn title
         : _firstText(metadata['heading_en'], entry.title);
   }
 
@@ -41,8 +41,6 @@ class DuaL10nHelper {
         ? _firstText(
             metadata['meaning_bn'],
             entry.banglaMeaning,
-            metadata['meaning_en'],
-            entry.englishMeaning,
           )
         : _firstText(metadata['meaning_en'], entry.englishMeaning);
   }
@@ -54,7 +52,6 @@ class DuaL10nHelper {
             metadata['short_meaning_bn'],
             metadata['meaning_bn'],
             entry.banglaMeaning,
-            entry.englishMeaning,
           )
         : _firstText(
             metadata['short_meaning_en'],
@@ -68,8 +65,6 @@ class DuaL10nHelper {
     return isBangla(context)
         ? _firstText(
             metadata['transliteration_bn'],
-            entry.transliteration,
-            metadata['transliteration_en'],
           )
         : _firstText(metadata['transliteration_en'], entry.transliteration);
   }
@@ -77,8 +72,8 @@ class DuaL10nHelper {
   static String entrySourceReference(BuildContext context, DuaEntry entry) {
     final metadata = metadataOf(entry);
     return isBangla(context)
-        ? _firstText(metadata['reference_text'], entry.sourceReference)
-        : entry.sourceReference;
+        ? _firstText(metadata['reference_text'])
+        : _firstText(metadata['reference_text_en'], entry.sourceReference);
   }
 
   static String entryNote(BuildContext context, DuaEntry entry) {
@@ -91,7 +86,6 @@ class DuaL10nHelper {
       metadata['note_bn'],
       metadata['when_to_read_bn'],
       metadata['benefit_summary_bn'],
-      entry.benefitNote,
     ]);
   }
 

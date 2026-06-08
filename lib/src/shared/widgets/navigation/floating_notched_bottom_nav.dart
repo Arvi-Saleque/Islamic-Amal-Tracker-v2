@@ -152,40 +152,44 @@ class _ActiveFloatingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: kIamFabSize,
-          height: kIamFabSize,
-          decoration: BoxDecoration(
-            color: tokens.selectedNavBackground,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: tokens.selectedNavBackground.withValues(alpha: 0.3),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+    return GestureDetector(
+      onTap: item.onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: kIamFabSize,
+            height: kIamFabSize,
+            decoration: BoxDecoration(
+              color: tokens.selectedNavBackground,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: tokens.selectedNavBackground.withValues(alpha: 0.3),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Icon(
+              item.selectedIcon,
+              color: tokens.selectedNavColor,
+              size: 28,
+            ),
           ),
-          child: Icon(
-            item.selectedIcon,
-            color: tokens.selectedNavColor,
-            size: 28,
+          const SizedBox(height: 8),
+          Text(
+            item.label,
+            style: TextStyle(
+              color: tokens.textPrimary,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.1,
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          item.label,
-          style: TextStyle(
-            color: tokens.textPrimary,
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.1,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

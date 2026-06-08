@@ -65,7 +65,7 @@ enum AppSection {
       AppSection.reflection => l10n.reflection,
       AppSection.stats => l10n.statsLabel,
       AppSection.reports => l10n.quickReport,
-      AppSection.friendSharing => 'Friend Sharing',
+      AppSection.friendSharing => l10n.friendSharingLabel,
       AppSection.settings => l10n.settings,
       AppSection.reminders => l10n.reminders,
       AppSection.routines => l10n.routines,
@@ -83,8 +83,7 @@ enum AppSection {
       AppSection.reflection => l10n.reflectionSubtitle,
       AppSection.stats => l10n.statsSubtitle,
       AppSection.reports => l10n.quickReportSubtitle,
-      AppSection.friendSharing =>
-        'Share summary stats with one accepted friend.',
+      AppSection.friendSharing => l10n.friendSharingSubtitle,
       AppSection.settings => l10n.settingsSubtitle,
       AppSection.reminders => l10n.remindersSubtitle,
       AppSection.routines => l10n.routinesSubtitle,

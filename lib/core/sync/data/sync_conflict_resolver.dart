@@ -91,7 +91,7 @@ class SyncConflictResolver {
             isAutoResolved = true;
             break;
           case 'reflection_logs':
-            await _resolveSettings(conflict, local, server);
+            await _resolveTrackerOrReminders(conflict, local, server);
             isAutoResolved = true;
             break;
           case 'dua_user_states':
@@ -402,29 +402,7 @@ class SyncConflictResolver {
     );
   }
 
-  /* TODO: Deferred reflection logs push sync
-  Future<void> _resolveReflectionLogs(
-    SyncPushConflict conflict,
-    Map<String, dynamic> local,
-    Map<String, dynamic> server,
-  ) async {
-    // latestUpdatedAt wins; delete wins over update
-    final bool localIsDeleted = local['deleted_at'] != null || local['deletedAt'] != null || local['deleted'] == true;
-    final bool serverIsDeleted = server['deleted_at'] != null || server['deletedAt'] != null || server['deleted'] == true;
 
-    if (localIsDeleted || serverIsDeleted) {
-      if (serverIsDeleted) {
-        await _applyServerPayload(conflict.tableName, conflict.recordRemoteId, server, conflict.serverVersion);
-        await outboxWriter.markSynced(conflict.operationId);
-      } else {
-        await _updateLocalRowSyncStatus(conflict.tableName, conflict.recordRemoteId, SyncRecordStatuses.pending);
-        await _markOutboxPendingWithBaseVersion(conflict.operationId, conflict.serverVersion);
-      }
-    } else {
-      await _resolveSettings(conflict, local, server);
-    }
-  }
-*/
 
   Future<void> _resolveDuaUserStates(
     SyncPushConflict conflict,

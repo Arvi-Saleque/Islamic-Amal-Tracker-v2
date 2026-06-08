@@ -32,4 +32,41 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
       return grouped;
     });
   }
+
+  Future<void> reorderRoutineItems(List<String> orderedItemIds) async {
+    final syncIdentity = await _syncIdentity();
+    final now = DateTime.now().toUtc();
+
+    await _syncTransaction.runSyncWrite(() async {
+      for (int i = 0; i < orderedItemIds.length; i++) {
+        final itemId = orderedItemIds[i];
+        final existing = await _getTrackerItem(itemId);
+        if (existing == null || existing.deletedAt != null) continue;
+
+        // Use a spaced sortOrder so there's room between items in the future
+        final newSortOrder = (i + 1) * 10;
+        
+        if (existing.sortOrder == newSortOrder) continue;
+
+        final updatedItem = existing.copyWith(
+          sortOrder: newSortOrder,
+          updatedAt: now,
+          syncStatus: syncIdentity.syncStatus,
+          version: existing.version + 1,
+          sourceDeviceId: Value(syncIdentity.deviceId),
+        );
+
+        await _database
+            .into(_database.trackerItems)
+            .insertOnConflictUpdate(updatedItem);
+
+        if (syncIdentity.shouldEnqueueSync) {
+          await _enqueueTrackerItemUpsert(
+            updatedItem,
+            baseVersion: _baseVersionForLocalSyncRow(existing),
+          );
+        }
+      }
+    });
+  }
 }
