@@ -673,7 +673,6 @@ class StatsMonthContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final report = viewModel.report;
-    final sectionStats = _visibleSectionStats(context, viewModel);
     final previousMonthStats = ref.watch(
       statsPeriodProvider(
         StatsPeriodRequest(
@@ -698,8 +697,6 @@ class StatsMonthContent extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
         ],
         MonthlyActivityStrip(days: report.days),
-        const SizedBox(height: AppSpacing.md),
-        SectionProgressBreakdown(stats: sectionStats),
       ],
     );
   }
