@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
-import '../../../../core/localization/generated/app_localizations.dart';
 import '../../data/partner_sharing_models.dart';
 import '../providers/partner_sharing_controller.dart';
+
+enum _TrustTab { connected, requests, addFriend }
 
 class FriendSharingCard extends ConsumerStatefulWidget {
   const FriendSharingCard({super.key});
@@ -16,6 +17,7 @@ class FriendSharingCard extends ConsumerStatefulWidget {
 
 class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
   final _emailController = TextEditingController();
+  _TrustTab _activeTab = _TrustTab.connected;
 
   @override
   void initState() {
@@ -34,316 +36,845 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final state = ref.watch(partnerSharingControllerProvider);
     final controller = ref.read(partnerSharingControllerProvider.notifier);
     final status = state.partnerStatus ?? PartnerConnectionStatus.empty();
 
-    return PremiumCard(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xl),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _FriendSharingHeader(
-            title: l10n.friendSharingLabel,
-            description: l10n.friendSharingDesc,
-          ),
+          _buildHeader(context),
+          const SizedBox(height: AppSpacing.xl),
+          _buildSummaryStats(context, status),
           const SizedBox(height: AppSpacing.md),
+          _buildSecurityBanner(context),
+          const SizedBox(height: AppSpacing.xl),
+          _buildTabs(context),
+          const SizedBox(height: AppSpacing.lg),
           if (state.isLoading) const LinearProgressIndicator(minHeight: 2),
           if (state.errorMessage != null) ...[
-            _FriendSharingMessage(message: state.errorMessage!),
+            _buildMessage(context, state.errorMessage!, true),
             const SizedBox(height: AppSpacing.sm),
           ],
-          if (status.acceptedFriends.isNotEmpty) ...[
-            for (final connection in status.acceptedFriends) ...[
-              _AcceptedPartnerRow(
-                connection: connection,
-                onRemove: () => controller.removePartner(connection.id),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-          ] else
-            _MutedText(l10n.friendSharingNoConnected),
-          const SizedBox(height: AppSpacing.md),
-          _FriendSearchControls(
-            l10n: l10n,
-            emailController: _emailController,
-            searchResult: state.searchResult,
-            isLoading: state.isLoading,
-            onSearch: () => controller.searchByEmail(_emailController.text),
-            onSend: () => controller.sendRequest(
-              state.searchResult?.email ?? _emailController.text,
-            ),
-          ),
-          if (status.incomingRequests.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
-            _RequestSection(
-              title: l10n.friendSharingIncomingTitle,
-              requests: status.incomingRequests,
-              actionBuilder: (request) => Wrap(
-                spacing: AppSpacing.xs,
-                children: [
-                  FilledButton(
-                    onPressed: state.isLoading
-                        ? null
-                        : () => controller.acceptRequest(request.id),
-                    child: Text(l10n.friendSharingAcceptBtn),
-                  ),
-                  TextButton(
-                    onPressed: state.isLoading
-                        ? null
-                        : () => controller.declineRequest(request.id),
-                    child: Text(l10n.friendSharingDeclineBtn),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          if (status.outgoingRequests.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
-            _RequestSection(
-              title: l10n.friendSharingOutgoingTitle,
-              requests: status.outgoingRequests,
-              actionBuilder: (_) => _MutedText(l10n.friendSharingPending),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: state.isLoading ? null : controller.loadStatus,
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(l10n.friendSharingRefreshBtn),
-            ),
-          ),
+          _buildTabContent(context, status, controller, state),
         ],
       ),
     );
   }
-}
 
-class _FriendSharingHeader extends StatelessWidget {
-  const _FriendSharingHeader({required this.title, required this.description});
-
-  final String title;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildHeader(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: textTheme.titleMedium?.copyWith(
-            color: colorScheme.onSurface,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          description,
-          style: textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-            height: AppLineHeights.normal,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _FriendSearchControls extends StatelessWidget {
-  const _FriendSearchControls({
-    required this.l10n,
-    required this.emailController,
-    required this.searchResult,
-    required this.isLoading,
-    required this.onSearch,
-    required this.onSend,
-  });
-
-  final AppLocalizations l10n;
-
-  final TextEditingController emailController;
-  final PartnerUserSearchResult? searchResult;
-  final bool isLoading;
-  final VoidCallback onSearch;
-  final VoidCallback onSend;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextField(
-          controller: emailController,
-          keyboardType: TextInputType.emailAddress,
-          textInputAction: TextInputAction.search,
-          onSubmitted: (_) => onSearch(),
-          decoration: InputDecoration(
-            labelText: l10n.friendSharingEmailLabel,
-            prefixIcon: const Icon(Icons.person_search_rounded),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.xs,
-          children: [
-            OutlinedButton.icon(
-              onPressed: isLoading ? null : onSearch,
-              icon: const Icon(Icons.search_rounded),
-              label: Text(l10n.friendSharingSearchBtn),
-            ),
-            FilledButton.icon(
-              onPressed: isLoading ? null : onSend,
-              icon: const Icon(Icons.person_add_alt_1_rounded),
-              label: Text(l10n.friendSharingSendReqBtn),
-            ),
-          ],
-        ),
-        if (searchResult != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            '${l10n.friendSharingFoundPrefix}${_displayName(searchResult!.displayName, searchResult!.email)}',
-            style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _AcceptedPartnerRow extends StatelessWidget {
-  const _AcceptedPartnerRow({required this.connection, required this.onRemove});
-
-  final PartnerConnection connection;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.verified_user_rounded, color: context.tokens.primaryAccent),
-        const SizedBox(width: AppSpacing.sm),
+        Container(
+          width: 80,
+          height: 80,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: colorScheme.surface,
+            boxShadow: [
+              BoxShadow(
+                color: tokens.primaryAccent.withValues(alpha: 0.15),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 5),
+              ),
+            ],
+            border: Border.all(
+              color: tokens.primaryAccent.withValues(alpha: 0.2),
+              width: 1,
+            ),
+          ),
+          child: Center(
+            child: Icon(
+              Icons.groups_rounded,
+              size: 40,
+              color: tokens.primaryAccent,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.lg),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                _displayName(
-                  connection.partnerDisplayName,
-                  connection.partnerEmail,
-                ),
-                style: textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
+                'Trusted Circle',
+                style: textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: colorScheme.onSurface,
+                  letterSpacing: -0.5,
                 ),
               ),
+              const SizedBox(height: 4),
               Text(
-                connection.partnerEmail,
+                'Share your progress summary only with people you approve.',
                 style: textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: tokens.primaryAccent.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      size: 12,
+                      color: tokens.primaryAccent,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Private by default',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: tokens.primaryAccent,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
-        TextButton(onPressed: onRemove, child: Text(AppLocalizations.of(context).friendSharingDisconnectBtn)),
       ],
     );
   }
-}
 
-class _RequestSection extends StatelessWidget {
-  const _RequestSection({
-    required this.title,
-    required this.requests,
-    required this.actionBuilder,
-  });
+  Widget _buildSummaryStats(BuildContext context, PartnerConnectionStatus status) {
+    final tokens = context.tokens;
+    final colorScheme = Theme.of(context).colorScheme;
 
-  final String title;
-  final List<PartnerConnection> requests;
-  final Widget Function(PartnerConnection request) actionBuilder;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w800),
+    return Container(
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: tokens.borderColor.withValues(alpha: 0.5),
         ),
-        const SizedBox(height: AppSpacing.xs),
-        for (final request in requests) ...[
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _displayName(
-                    request.partnerDisplayName,
-                    request.partnerEmail,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            Expanded(
+              child: _buildStatItem(
+                context,
+                icon: Icons.people_alt_rounded,
+                value: status.acceptedFriends.length.toString(),
+                label: 'Connected\nFriends',
+              ),
+            ),
+            VerticalDivider(
+              color: tokens.borderColor.withValues(alpha: 0.5),
+              thickness: 1,
+              indent: 8,
+              endIndent: 8,
+            ),
+            Expanded(
+              child: _buildStatItem(
+                context,
+                icon: Icons.access_time_rounded,
+                value: (status.incomingRequests.length + status.outgoingRequests.length).toString(),
+                label: 'Pending\nRequests',
+              ),
+            ),
+            VerticalDivider(
+              color: tokens.borderColor.withValues(alpha: 0.5),
+              thickness: 1,
+              indent: 8,
+              endIndent: 8,
+            ),
+            Expanded(
+              child: _buildStatItem(
+                context,
+                icon: Icons.description_rounded,
+                value: 'Summary\nOnly',
+                label: 'Sharing Mode',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatItem(BuildContext context, {required IconData icon, required String value, required String label}) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: tokens.primaryAccent.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: tokens.primaryAccent, size: 20),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  value,
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    color: colorScheme.onSurface,
+                    height: 1.1,
                   ),
                 ),
+                Text(
+                  label,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                    height: 1.1,
+                    fontSize: 10,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSecurityBanner(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final tokens = context.tokens;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: tokens.cardBackground,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: tokens.primaryAccent.withValues(alpha: 0.15),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: tokens.primaryAccent.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.shield_outlined,
+              color: tokens.primaryAccent,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              'Only approved friends can see summary stats. Private notes, reflection details, and personal logs are never shared.',
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                height: 1.4,
               ),
-              const SizedBox(width: AppSpacing.sm),
-              actionBuilder(request),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabs(BuildContext context) {
+    final tokens = context.tokens;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: tokens.borderColor.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _buildTabItem(
+              context,
+              tab: _TrustTab.connected,
+              icon: Icons.people_rounded,
+              label: 'Connected',
+            ),
+          ),
+          Container(
+            width: 1,
+            height: 24,
+            color: tokens.borderColor.withValues(alpha: 0.5),
+          ),
+          Expanded(
+            child: _buildTabItem(
+              context,
+              tab: _TrustTab.requests,
+              icon: Icons.mail_outline_rounded,
+              label: 'Requests',
+            ),
+          ),
+          Container(
+            width: 1,
+            height: 24,
+            color: tokens.borderColor.withValues(alpha: 0.5),
+          ),
+          Expanded(
+            child: _buildTabItem(
+              context,
+              tab: _TrustTab.addFriend,
+              icon: Icons.person_add_outlined,
+              label: 'Add Friend',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabItem(BuildContext context, {required _TrustTab tab, required IconData icon, required String label}) {
+    final isActive = _activeTab == tab;
+    final tokens = context.tokens;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _activeTab = tab;
+        });
+      },
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: isActive
+            ? BoxDecoration(
+                color: tokens.primaryAccent.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: tokens.primaryAccent.withValues(alpha: 0.3),
+                  width: 1.5,
+                ),
+              )
+            : BoxDecoration(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Colors.transparent,
+                  width: 1.5,
+                ),
+              ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 18,
+              color: isActive ? tokens.primaryAccent : colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: textTheme.labelMedium?.copyWith(
+                fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
+                color: isActive ? tokens.primaryAccent : colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabContent(BuildContext context, PartnerConnectionStatus status, PartnerSharingController controller, PartnerSharingState state) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      child: switch (_activeTab) {
+        _TrustTab.connected => _buildConnectedTab(context, status, controller),
+        _TrustTab.requests => _buildRequestsTab(context, status, controller, state),
+        _TrustTab.addFriend => _buildAddFriendTab(context, controller, state),
+      },
+    );
+  }
+
+  Widget _buildConnectedTab(BuildContext context, PartnerConnectionStatus status, PartnerSharingController controller) {
+    if (status.acceptedFriends.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.xxl),
+        child: Center(
+          child: Text(
+            'No connected friends yet.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      key: const ValueKey('connected'),
+      children: status.acceptedFriends.map((connection) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: _buildFriendCard(context, connection, controller),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildFriendCard(BuildContext context, PartnerConnection connection, PartnerSharingController controller) {
+    final tokens = context.tokens;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    final name = _displayName(connection.partnerDisplayName, connection.partnerEmail);
+    final initials = name.length > 1 ? name.substring(0, 2).toUpperCase() : name.toUpperCase();
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: tokens.borderColor.withValues(alpha: 0.5),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 24,
+            backgroundColor: tokens.primaryAccent.withValues(alpha: 0.15),
+            child: Text(
+              initials,
+              style: textTheme.titleMedium?.copyWith(
+                color: tokens.primaryAccent,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+                Text(
+                  connection.partnerEmail,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: tokens.success.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              'Connected',
+              style: textTheme.labelSmall?.copyWith(
+                color: tokens.success,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          PopupMenuButton<String>(
+            icon: Icon(Icons.more_vert_rounded, color: colorScheme.onSurfaceVariant),
+            onSelected: (value) {
+              if (value == 'disconnect') {
+                controller.removePartner(connection.id);
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'disconnect',
+                child: Text('Disconnect'),
+              ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRequestsTab(BuildContext context, PartnerConnectionStatus status, PartnerSharingController controller, PartnerSharingState state) {
+    if (status.incomingRequests.isEmpty && status.outgoingRequests.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.xxl),
+        child: Center(
+          child: Text(
+            'No pending requests.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      key: const ValueKey('requests'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (status.incomingRequests.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Text(
+              'Trust Requests to You',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+            ),
+          ),
+          ...status.incomingRequests.map((req) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: _buildRequestCard(context, req, controller, state, isIncoming: true),
+              )),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        if (status.outgoingRequests.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Text(
+              'Your Trust Requests',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+            ),
+          ),
+          ...status.outgoingRequests.map((req) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: _buildRequestCard(context, req, controller, state, isIncoming: false),
+              )),
         ],
       ],
     );
   }
-}
 
-class _FriendSharingMessage extends StatelessWidget {
-  const _FriendSharingMessage({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildRequestCard(BuildContext context, PartnerConnection connection, PartnerSharingController controller, PartnerSharingState state, {required bool isIncoming}) {
+    final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
+    final textTheme = Theme.of(context).textTheme;
+
+    final name = _displayName(connection.partnerDisplayName, connection.partnerEmail);
+    final initials = name.length > 1 ? name.substring(0, 2).toUpperCase() : name.toUpperCase();
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: colorScheme.errorContainer.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Text(
-          message,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: colorScheme.onErrorContainer,
-            fontWeight: FontWeight.w700,
-          ),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: tokens.borderColor.withValues(alpha: 0.5),
         ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: tokens.primaryAccent.withValues(alpha: 0.1),
+                child: Text(
+                  initials,
+                  style: textTheme.titleSmall?.copyWith(
+                    color: tokens.primaryAccent,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    Text(
+                      connection.partnerEmail,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (isIncoming) ...[
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: state.isLoading ? null : () => controller.declineRequest(connection.id),
+                    child: const Text('Decline'),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: state.isLoading ? null : () => controller.acceptRequest(connection.id),
+                    child: const Text('Accept Trust'),
+                  ),
+                ),
+              ],
+            ),
+          ] else ...[
+            const SizedBox(height: AppSpacing.md),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'Trust Request Pending',
+                style: textTheme.labelMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
-}
 
-class _MutedText extends StatelessWidget {
-  const _MutedText(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildAddFriendTab(BuildContext context, PartnerSharingController controller, PartnerSharingState state) {
+    final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
-    return Text(
-      text,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      key: const ValueKey('addFriend'),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: tokens.cardBackground,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: tokens.borderColor.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.stars_rounded, color: tokens.primaryAccent, size: 28),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Add a trusted friend',
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w900,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Enter an account email to send a private trust request.',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          TextField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: 'friend@example.com',
+              prefixIcon: Icon(Icons.person_outline_rounded, color: tokens.primaryAccent),
+              filled: true,
+              fillColor: colorScheme.surface,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: tokens.borderColor),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: tokens.borderColor),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: tokens.primaryAccent),
+              ),
+            ),
+            onSubmitted: (_) => controller.searchByEmail(_emailController.text),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            onPressed: state.isLoading ? null : () => controller.searchByEmail(_emailController.text),
+            child: const Text('Find Friend', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          ),
+          if (state.searchResult != null) ...[
+            const SizedBox(height: AppSpacing.xl),
+            Row(
+              children: [
+                Expanded(child: Divider(color: tokens.borderColor)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  child: Text(
+                    'Search result',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Expanded(child: Divider(color: tokens.borderColor)),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            _buildSearchResultCard(context, state.searchResult!, controller, state.isLoading),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSearchResultCard(BuildContext context, PartnerUserSearchResult result, PartnerSharingController controller, bool isLoading) {
+    final tokens = context.tokens;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    final name = _displayName(result.displayName, result.email);
+    final initials = name.length > 1 ? name.substring(0, 2).toUpperCase() : name.toUpperCase();
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: tokens.primaryAccent.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 20,
+            backgroundColor: tokens.primaryAccent.withValues(alpha: 0.15),
+            child: Text(
+              initials,
+              style: textTheme.titleSmall?.copyWith(
+                color: tokens.primaryAccent,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+                Text(
+                  result.email,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          FilledButton(
+            onPressed: isLoading ? null : () => controller.sendRequest(result.email),
+            child: const Text('Send Trust Request'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMessage(BuildContext context, String message, bool isError) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: isError ? colorScheme.errorContainer.withValues(alpha: 0.6) : colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        message,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: isError ? colorScheme.onErrorContainer : colorScheme.onPrimaryContainer,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

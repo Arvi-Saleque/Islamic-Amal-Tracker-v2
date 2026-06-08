@@ -392,7 +392,7 @@
   "missed": "মিসড",
   "excused": "ছাড়",
   "congregation": "জামাত",
-  "alone": "একাকী",
+  "alone": "একা",
   "prayed": "পড়া হয়েছে",
   "notApplicable": "প্রযোজ্য নয়",
   "jamaah": "জামাত",
@@ -1890,7 +1890,12 @@
   "jumuahPrepReminderSubtitle": "জুমু‘আর নামাজের প্রস্তুতি",
   "jumuahPrepReminderNote": "গোসল করুন, পরিষ্কার পোশাক পরুন, আতর লাগান এবং আগেভাগে মসজিদের উদ্দেশ্যে রওনা হোন।",
   "sleepReminder": "ঘুমানোর প্রস্তুতি",
-  "sleepReminderSubtitle": "শান্তিপূর্ণ ঘুমের প্রস্তুতি",
+  "sleepReminderSubtitle": "রাতের বিশ্রামের প্রস্তুতি",
+  "statsWaktLateAlone": "দেরি / একা",
+  "statsWaktKaza": "কাযা আদায়",
+  "statsTodayInfoTooltip": "এই বিভাগে আপনার আজকের অগ্রগতি এবং উন্নতির জায়গাগুলো দেখানো হয়েছে। এটি আপনার ছুটে যাওয়া বা দেরি হওয়া নামাজের মতো বিষয়গুলোও তুলে ধরে।",
+  "statsShowcaseTodayTitle": "আজকের সারাংশ",
+  "statsShowcaseTodayDesc": "আপনার প্রতিদিনের অগ্রগতির বিস্তারিত সারাংশ এক নজরে দেখুন.",
   "sleepReminderNote": "সূরা আল-মুলক তিলাওয়াত করুন, অজু করুন এবং ঘুমের সুন্নাতগুলো পালন করুন।",
   "streakRescueReminder": "স্ট্রিক রক্ষা করুন",
   "streakRescueReminderSubtitle": "প্রতিদিনের ট্র্যাকিং স্ট্রিক সচল রাখুন",
@@ -2629,5 +2634,25 @@
   "readingShowcaseFabTitle": "নতুন পড়ার প্ল্যান যুক্ত করুন",
   "readingShowcaseFabDesc": "প্রতিদিনের নতুন পড়ার লক্ষ্য এবং মাইলস্টোন সেট করুন।",
   "settingsReplayReadingGuide": "পড়ার গাইড আবার দেখুন",
-  "settingsReadingGuideReplayQueued": "পড়ার পেজে গেলে পড়ার গাইড আবার দেখানো হবে।"
+  "settingsReadingGuideReplayQueued": "পড়ার পেজে গেলে পড়ার গাইড আবার দেখানো হবে।",
+  "statsUpdatedAt": "আপডেট হয়েছে: {date}",
+  "@statsUpdatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRefreshPartnerStats": "রিফ্রেশ করুন",
+  "statsWaktLateAlone": "দেরি / একা",
+  "statsWaktKaza": "কাযা আদায়",
+  "statsLateKazaMiss": "দেরি / কাযা / মিস",
+  "statsTodayInfoTooltip": "এই সেকশনটি আজকের নামাজ, আমল, এবং অন্যান্য প্রোগ্রেস এর একটি সামারি দেখায়, পাশাপাশি দেরি বা মিস হওয়া নামাজের দিকে দৃষ্টি আকর্ষণ করে।",
+  "statsWeeklyInfoTooltip": "এই বিভাগটি আপনার সাপ্তাহিক ধারাবাহিকতা বিশ্লেষণ করে, যার মধ্যে জামাত বনাম একা নামাজের অনুপাত, নামাজে দেরির পরিসংখ্যান এবং সামগ্রিক আমলসমূহ সম্পন্ন করার তথ্য অন্তর্ভুক্ত রয়েছে।",
+  "statsShowcaseTodayTitle": "আজকের সারাংশ",
+  "statsShowcaseTodayDesc": "আপনার আজকের সকল কাজের একটি বিস্তারিত সারাংশ দেখুন।"
 }
+
+
+
+

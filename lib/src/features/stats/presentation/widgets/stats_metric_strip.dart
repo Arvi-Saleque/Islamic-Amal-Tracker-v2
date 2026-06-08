@@ -7,38 +7,58 @@ class StatsMetricStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      clipBehavior: Clip.none,
-      child: Row(
-        children: [
-          for (var index = 0; index < metrics.length; index++) ...[
-            if (index > 0) const SizedBox(width: AppSpacing.sm),
-            metrics[index],
-          ],
-        ],
-      ),
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: metrics,
     );
   }
 }
 
-class StatsQuickMetricStrip extends StatelessWidget {
-  const StatsQuickMetricStrip({required this.stats, super.key});
+class StatsTodayGrid extends StatelessWidget {
+  const StatsTodayGrid({required this.metrics, super.key});
+
+  final List<Widget> metrics;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final crossAxisCount = 2;
+        final spacing = AppSpacing.md;
+        final itemWidth = (constraints.maxWidth - spacing) / crossAxisCount;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final metric in metrics)
+              SizedBox(width: itemWidth, child: metric),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class StatsQuickMetricGrid extends StatelessWidget {
+  const StatsQuickMetricGrid({required this.stats, super.key});
 
   final List<StatsSectionStat> stats;
 
   @override
   Widget build(BuildContext context) {
-    return StatsMetricStrip(
+    return StatsTodayGrid(
       metrics: [for (final stat in stats) StatsQuickMetricCard(stat: stat)],
     );
   }
 }
 
 class StatsQuickMetricCard extends StatelessWidget {
-  const StatsQuickMetricCard({required this.stat, super.key});
+  const StatsQuickMetricCard({required this.stat, this.titleOverride, super.key});
 
   final StatsSectionStat stat;
+  final String? titleOverride;
 
   @override
   Widget build(BuildContext context) {
@@ -48,9 +68,7 @@ class StatsQuickMetricCard extends StatelessWidget {
     final accent = stat.type.accent(tokens);
     final isActive = stat.progress >= 0.8;
 
-    return SizedBox(
-      width: 136,
-      child: DecoratedBox(
+    return DecoratedBox(
         decoration: isActive
             ? BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadius.card),
@@ -98,7 +116,7 @@ class StatsQuickMetricCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                stat.type.label(l10n),
+                titleOverride ?? stat.type.label(l10n),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.labelLarge?.copyWith(
@@ -108,7 +126,9 @@ class StatsQuickMetricCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                '${stat.completedLabel} / ${stat.targetLabel}',
+                stat.targetLabel == l10n.statsSeparate || stat.targetLabel.isEmpty
+                    ? stat.completedLabel
+                    : '${stat.completedLabel} / ${stat.targetLabel}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.labelSmall?.copyWith(
@@ -125,7 +145,6 @@ class StatsQuickMetricCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
     );
   }
 }
@@ -173,11 +192,15 @@ class StatsSoftMetricTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
-            Text(
-              label,
-              style: textTheme.labelMedium?.copyWith(
-                color: tokens.textSecondary,
-                fontWeight: FontWeight.w700,
+            Expanded(
+              child: Text(
+                label,
+                style: textTheme.labelMedium?.copyWith(
+                  color: tokens.textSecondary,
+                  fontWeight: FontWeight.w700,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],

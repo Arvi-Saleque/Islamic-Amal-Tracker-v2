@@ -10,6 +10,7 @@ class StatsShowcase {
   static final GlobalKey periodKey = GlobalKey();
   static final GlobalKey heroKey = GlobalKey();
   static final GlobalKey insightKey = GlobalKey();
+  static final GlobalKey todayKey = GlobalKey();
 
   static ShowcaseTourConfig config(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -20,6 +21,11 @@ class StatsShowcase {
           key: periodKey,
           title: l10n.statsShowcasePeriodTitle,
           description: l10n.statsShowcasePeriodDesc,
+        ),
+        ShowcaseTourStep(
+          key: todayKey,
+          title: l10n.statsShowcaseTodayTitle,
+          description: l10n.statsShowcaseTodayDesc,
         ),
         ShowcaseTourStep(
           key: heroKey,
@@ -77,5 +83,12 @@ class StatsShowcase {
     required Widget child,
   }) {
     return _buildTarget(context, key: insightKey, child: child, borderRadius: BorderRadius.circular(24));
+  }
+
+  static Widget buildTodayTarget({
+    required BuildContext context,
+    required Widget child,
+  }) {
+    return _buildTarget(context, key: todayKey, child: child, borderRadius: BorderRadius.circular(24));
   }
 }

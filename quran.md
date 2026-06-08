@@ -563,3 +563,16 @@ Each object should follow the full JSON format above.
 
 If you cannot provide everything, send the minimum required fields first. I can insert those and leave review/audio/word-by-word fields as `null`.
 
+## Automated Workflow for Adding Duas (Agent Process)
+
+To efficiently bulk-insert duas into the application, the following automated workflow is currently being used:
+
+1. **Receive JSON Batch**: The user provides a batch of duas in the defined JSON format.
+2. **Save JSON**: The agent saves this batch into a temporary JSON file (e.g., `new_duas_28.json`).
+3. **Execute Python Script**: The agent runs `python append_duas_fast.py new_duas_X.json`.
+   - This script parses the JSON, dynamically generates sequential unique IDs (e.g., `quranic_dua_000100`), and formats the data into the `_quranicDuaEntryFromMetadataJson(...)` Dart syntax.
+   - It automatically locates the `allEntries` list inside `lib/src/core/database/seeds/dua_entry_seed.dart` and safely appends the new entries at the end.
+4. **Format Code**: The agent runs `dart format lib/src/core/database/seeds/dua_entry_seed.dart` to ensure the newly appended Dart code is properly formatted and maintains codebase standards.
+5. **Confirm & Repeat**: The agent confirms the successful addition to the user and awaits the next batch.
+
+This process guarantees that data entry occurs efficiently and safely in the background, minimizing manual copy-pasting errors.

@@ -108,9 +108,21 @@ void main() {
     final avoidOpenHiddenSin = entries.singleWhere(
       (entry) => entry.id == 'quranic_dua_alanam_006_120_avoid_open_hidden_sin',
     );
+    final ranksSuccessionTest = entries.singleWhere(
+      (entry) => entry.id == 'quranic_dua_alanam_006_165_ranks_succession_test',
+    );
+    final straightReligionIbrahim = entries.singleWhere(
+      (entry) =>
+          entry.id == 'quranic_dua_alanam_006_161_straight_religion_ibrahim',
+    );
+    final followRevelationAvoidShaytan = entries.singleWhere(
+      (entry) =>
+          entry.id ==
+          'quranic_dua_alaraf_007_003_follow_revelation_avoid_shaytan',
+    );
 
     expect(categories, hasLength(5));
-    expect(entries, hasLength(145));
+    expect(entries, hasLength(157));
     expect(rabbanaAtina.sourceReference, 'Quran 2:201');
     expect(acceptanceOfDeeds.sourceReference, 'Surah Al-Baqarah 2:127');
     expect(acceptanceOfDeeds.metadataJson, contains('"juz_no": 1'));
@@ -127,6 +139,9 @@ void main() {
       avoidOpenHiddenSin.metadataJson,
       contains('"index_id":"para_08_duas"'),
     );
+    expect(ranksSuccessionTest.sourceReference, "Surah Al-An'am 6:165");
+    expect(straightReligionIbrahim.sourceReference, "Surah Al-An'am 6:161");
+    expect(followRevelationAvoidShaytan.sourceReference, "Surah Al-A'raf 7:3");
     expect(rabbanaAtina.arabicText, isNotEmpty);
   });
 

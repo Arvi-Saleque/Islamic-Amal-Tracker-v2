@@ -17,7 +17,6 @@ import '../data/stats_models.dart';
 import '../data/stats_repository_provider.dart';
 
 import 'widgets/stats_showcase.dart';
-import '../../../core/onboarding/application/showcase_tour_controller.dart';
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
 
@@ -64,6 +63,8 @@ part 'widgets/stats_progress_ring.dart';
 part 'widgets/stats_screen_header.dart';
 part 'widgets/stats_section_card.dart';
 part 'widgets/stats_section_grid.dart';
+part 'widgets/stats_weekly_breakdown.dart';
+
 
 class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
@@ -194,6 +195,10 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             value: effectiveOwner,
             onChanged: (value) {
               ref.read(selectedStatsOwnerProvider.notifier).select(value);
+              if (value == StatsOwner.partner && 
+                  (mode == StatsViewMode.month || mode == StatsViewMode.calendar)) {
+                ref.read(selectedStatsModeProvider.notifier).select(StatsViewMode.week);
+              }
             },
           ),
           if (effectiveOwner == StatsOwner.partner && acceptedFriends.length > 1) ...[
@@ -237,6 +242,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           context: context,
           child: StatsPeriodSwitcher(
             value: mode,
+            isPartnerView: effectiveOwner == StatsOwner.partner,
             onChanged: (value) {
               ref.read(selectedStatsModeProvider.notifier).select(value);
             },
@@ -374,11 +380,13 @@ class StatsViewContent extends StatelessWidget {
           const StatsEmptyState(),
           const SizedBox(height: AppSpacing.lg),
         ] else ...[
-          StatsShowcase.buildHeroTarget(
-            context: context,
-            child: StatsHeroSummaryCard(report: report, mode: mode),
-          ),
-          const SizedBox(height: AppSpacing.lg),
+          if (mode != StatsViewMode.week) ...[
+            StatsShowcase.buildHeroTarget(
+              context: context,
+              child: StatsHeroSummaryCard(report: report, mode: mode),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
           StatsMainContent(
             mode: mode,
             viewModel: viewModel,
@@ -411,6 +419,7 @@ class StatsTodayContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final report = viewModel.report;
     final sectionStats = _visibleSectionStats(context, viewModel);
@@ -422,8 +431,49 @@ class StatsTodayContent extends ConsumerWidget {
         ),
       ),
     );
+    final dayDetailAsync = ref.watch(statsDayDetailProvider(anchor));
+    
+    int jamaatCount = 0;
+    int aloneCount = 0;
+    int lateCount = 0;
+    int missCount = 0;
+    int kazaCount = 0;
+    
+    if (dayDetailAsync.hasValue && dayDetailAsync.value != null) {
+      final detail = dayDetailAsync.value!;
+      jamaatCount = detail.prayers.where((p) => p.fardStatus == 'prayed' && p.jamaatStatus == 'congregation').length;
+      aloneCount = detail.prayers.where((p) => p.fardStatus == 'prayed' && p.jamaatStatus == 'alone').length;
+      lateCount = detail.prayers.where((p) => p.fardStatus == 'prayed' && p.punctualityStatus == 'late_within_time').length;
+      missCount = detail.prayers.where((p) => p.fardStatus == 'missed').length;
+      kazaCount = detail.prayers.where((p) => p.fardStatus == 'kaza').length;
+    }
+    
+    final gridItems = sectionStats.map((stat) {
+      if (stat.type == StatsSectionType.prayer) {
+        return StatsQuickMetricCard(
+          stat: StatsSectionStat(
+            type: stat.type,
+            completedLabel: '$jamaatCount ${l10n.statsJamaat} • $aloneCount ${l10n.alone}',
+            targetLabel: '',
+            progress: stat.progress,
+          ),
+        );
+      } else if (stat.type == StatsSectionType.kaza) {
+        return StatsQuickMetricCard(
+          titleOverride: l10n.statsLateKazaMiss,
+          stat: StatsSectionStat(
+            type: stat.type,
+            completedLabel: '$lateCount • $kazaCount • $missCount',
+            targetLabel: '',
+            progress: stat.progress,
+          ),
+        );
+      }
+      return StatsQuickMetricCard(stat: stat);
+    }).toList();
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!viewModel.isPartnerView) ...[
           yesterdayStats.when(
@@ -437,7 +487,50 @@ class StatsTodayContent extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        StatsQuickMetricStrip(stats: sectionStats),
+        
+        Row(
+          children: [
+            Text(
+              l10n.statsShowcaseTodayTitle,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const Spacer(),
+            IconButton(
+              icon: Icon(Icons.info_outline_rounded, color: tokens.textSecondary),
+              onPressed: () {
+                 showDialog(
+                   context: context,
+                   builder: (ctx) => AlertDialog(
+                     backgroundColor: tokens.cardBackground,
+                     title: Row(
+                       children: [
+                         Icon(Icons.info_outline_rounded, color: tokens.primaryAccent),
+                         const SizedBox(width: AppSpacing.sm),
+                         Text('Info', style: TextStyle(color: tokens.textPrimary)),
+                       ],
+                     ),
+                     content: Text(l10n.statsTodayInfoTooltip, style: TextStyle(color: tokens.textSecondary)),
+                     actions: [
+                       TextButton(
+                         onPressed: () => Navigator.pop(ctx),
+                         child: Text('OK', style: TextStyle(color: tokens.primaryAccent)),
+                       )
+                     ],
+                   ),
+                 );
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        
+        StatsShowcase.buildTodayTarget(
+          context: context,
+          child: StatsTodayGrid(metrics: gridItems),
+        ),
       ],
     );
   }
@@ -466,6 +559,24 @@ class StatsWeekContent extends ConsumerWidget {
       ),
     );
 
+    int jamaatCount = 0;
+    int aloneCount = 0;
+    int lateCount = 0;
+    int missCount = 0;
+    int kazaCount = 0;
+
+    for (final day in report.days) {
+      final dayDetailAsync = ref.watch(statsDayDetailProvider(day.date));
+      if (dayDetailAsync.hasValue && dayDetailAsync.value != null) {
+        final detail = dayDetailAsync.value!;
+        jamaatCount += detail.prayers.where((p) => p.fardStatus == 'prayed' && p.jamaatStatus == 'congregation').length;
+        aloneCount += detail.prayers.where((p) => p.fardStatus == 'prayed' && p.jamaatStatus == 'alone').length;
+        lateCount += detail.prayers.where((p) => p.fardStatus == 'prayed' && p.punctualityStatus == 'late_within_time').length;
+        missCount += detail.prayers.where((p) => p.fardStatus == 'missed').length;
+        kazaCount += detail.prayers.where((p) => p.fardStatus == 'kaza').length;
+      }
+    }
+
     return Column(
       children: [
         if (!viewModel.isPartnerView) ...[
@@ -480,11 +591,63 @@ class StatsWeekContent extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        WeeklyProgressStrip(days: report.days),
+        StatsShowcase.buildHeroTarget(
+          context: context,
+          child: StatsWeeklyHeroCard(
+            report: report,
+            mode: StatsViewMode.week,
+          ),
+        ),
         const SizedBox(height: AppSpacing.md),
         WeeklyHighlightsCard(days: report.days),
         const SizedBox(height: AppSpacing.md),
-        StatsQuickMetricStrip(stats: sectionStats),
+        Row(
+          children: [
+            Text(
+              l10n.statsHeroWeekTitle,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const Spacer(),
+            IconButton(
+              icon: Icon(Icons.info_outline_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              onPressed: () {
+                 showDialog(
+                   context: context,
+                   builder: (ctx) => AlertDialog(
+                     backgroundColor: Theme.of(context).cardColor,
+                     title: Row(
+                       children: [
+                         Icon(Icons.info_outline_rounded, color: Theme.of(context).primaryColor),
+                         const SizedBox(width: AppSpacing.sm),
+                         Text('Info', style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+                       ],
+                     ),
+                     content: Text(l10n.statsWeeklyInfoTooltip, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                     actions: [
+                       TextButton(
+                         onPressed: () => Navigator.pop(ctx),
+                         child: Text('OK', style: TextStyle(color: Theme.of(context).primaryColor)),
+                       )
+                     ],
+                   ),
+                 );
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        StatsWeeklyBreakdown(
+          report: report,
+          sectionStats: sectionStats,
+          jamaatCount: jamaatCount,
+          aloneCount: aloneCount,
+          lateCount: lateCount,
+          missCount: missCount,
+          kazaCount: kazaCount,
+        ),
       ],
     );
   }
@@ -946,5 +1109,7 @@ DayRecordStatus _progressStatus({
   if (loggedAt != null) return DayRecordStatus.partial;
   return DayRecordStatus.notMarked;
 }
+
+
 
 

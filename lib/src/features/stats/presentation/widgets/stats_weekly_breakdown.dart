@@ -1,0 +1,338 @@
+part of '../stats_screen.dart';
+
+class StatsWeeklyBreakdown extends StatelessWidget {
+  const StatsWeeklyBreakdown({
+    required this.report,
+    required this.sectionStats,
+    required this.jamaatCount,
+    required this.aloneCount,
+    required this.lateCount,
+    required this.missCount,
+    required this.kazaCount,
+    super.key,
+  });
+
+  final PeriodStatsReport report;
+  final List<StatsSectionStat> sectionStats;
+  final int jamaatCount;
+  final int aloneCount;
+  final int lateCount;
+  final int missCount;
+  final int kazaCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final prayerStat = sectionStats.firstWhere(
+      (s) => s.type == StatsSectionType.prayer,
+      orElse: () => const StatsSectionStat(
+        type: StatsSectionType.prayer,
+        completedLabel: '0',
+        targetLabel: '0',
+        progress: 0.0,
+      ),
+    );
+
+    final habitStats = sectionStats.where((stat) =>
+      stat.type != StatsSectionType.prayer &&
+      stat.type != StatsSectionType.kaza
+    ).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        WeeklyPrayerCard(
+          jamaatCount: jamaatCount,
+          aloneCount: aloneCount,
+          stat: prayerStat,
+        ),
+        if (habitStats.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          WeeklyHabitsCard(habitStats: habitStats),
+        ],
+      ],
+    );
+  }
+}
+
+class WeeklyPrayerCard extends StatelessWidget {
+  const WeeklyPrayerCard({
+    required this.jamaatCount,
+    required this.aloneCount,
+    required this.stat,
+    super.key,
+  });
+
+  final int jamaatCount;
+  final int aloneCount;
+  final StatsSectionStat stat;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final accent = stat.type.accent(tokens);
+
+    final totalPrayed = jamaatCount + aloneCount;
+
+    return PremiumCard(
+      accent: accent,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              PremiumRoundIconBadge(
+                icon: stat.type.icon,
+                accent: accent,
+                size: AppIconSizes.action,
+                iconSize: AppIconSizes.md,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      stat.type.label(l10n),
+                      style: textTheme.titleSmall?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      stat.targetLabel == l10n.statsSeparate || stat.targetLabel.isEmpty
+                          ? '${stat.completedLabel} prayed'
+                          : '${stat.completedLabel} / ${stat.targetLabel} completed',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: tokens.textSecondary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              MiniValuePill(
+                label: '${(stat.progress * 100).round()}%',
+                icon: Icons.trending_up_rounded,
+                accent: accent,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            height: 1,
+            color: tokens.borderColor,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            '${l10n.statsJamaat} vs ${l10n.alone}',
+            style: textTheme.labelMedium?.copyWith(
+              color: tokens.textSecondary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (totalPrayed > 0)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(tokens.pillRadius),
+              child: SizedBox(
+                height: 10,
+                child: Row(
+                  children: [
+                    if (jamaatCount > 0)
+                      Expanded(
+                        flex: jamaatCount,
+                        child: ColoredBox(color: tokens.successColor),
+                      ),
+                    if (aloneCount > 0)
+                      Expanded(
+                        flex: aloneCount,
+                        child: ColoredBox(color: accent),
+                      ),
+                  ],
+                ),
+              ),
+            )
+          else
+            Container(
+              height: 10,
+              decoration: BoxDecoration(
+                color: tokens.progressTrack,
+                borderRadius: BorderRadius.circular(tokens.pillRadius),
+              ),
+            ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              _IndicatorDot(
+                color: tokens.successColor,
+                label: '${l10n.statsJamaat}: $jamaatCount',
+              ),
+              const SizedBox(width: AppSpacing.lg),
+              _IndicatorDot(
+                color: accent,
+                label: '${l10n.alone}: $aloneCount',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class WeeklyHabitsCard extends StatelessWidget {
+  const WeeklyHabitsCard({
+    required this.habitStats,
+    super.key,
+  });
+
+  final List<StatsSectionStat> habitStats;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
+    return PremiumCard(
+      accent: tokens.reportsAccent,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              PremiumRoundIconBadge(
+                icon: Icons.checklist_rounded,
+                accent: tokens.reportsAccent,
+                size: AppIconSizes.action,
+                iconSize: AppIconSizes.md,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Text(
+                l10n.statsWeeklyRhythm,
+                style: textTheme.titleSmall?.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          for (var i = 0; i < habitStats.length; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.lg),
+            _HabitsRow(stat: habitStats[i]),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HabitsRow extends StatelessWidget {
+  const _HabitsRow({required this.stat});
+
+  final StatsSectionStat stat;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final accent = stat.type.accent(tokens);
+
+    return Row(
+      children: [
+        PremiumRoundIconBadge(
+          icon: stat.type.icon,
+          accent: accent,
+          size: 40,
+          iconSize: AppIconSizes.md,
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      stat.type.label(l10n),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    stat.targetLabel == l10n.statsSeparate || stat.targetLabel.isEmpty
+                        ? stat.completedLabel
+                        : '${stat.completedLabel} / ${stat.targetLabel}',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: tokens.textSecondary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              PremiumProgressBar(
+                progress: stat.progress,
+                accent: accent,
+                height: 6,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Text(
+          '${(stat.progress * 100).round()}%',
+          style: textTheme.bodyMedium?.copyWith(
+            color: accent,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _IndicatorDot extends StatelessWidget {
+  const _IndicatorDot({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Text(
+          label,
+          style: textTheme.labelSmall?.copyWith(
+            color: tokens.textSecondary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+  }
+}

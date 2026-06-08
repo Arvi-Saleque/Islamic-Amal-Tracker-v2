@@ -9803,6 +9803,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings guide will replay shortly.'**
   String get settingsSettingsGuideReplayQueued;
+
+  /// No description provided for @cloudBackupAndSyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your daily prayers, habits, reflection journals, and dhikr logs safely backed up and synced.'**
+  String get cloudBackupAndSyncSubtitle;
+
+  /// No description provided for @cloudLinkedAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked Cloud Account'**
+  String get cloudLinkedAccount;
+
+  /// No description provided for @cloudStatusRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: Restoring cloud backup'**
+  String get cloudStatusRestoring;
+
+  /// No description provided for @cloudStatusRestoreComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: Restore complete'**
+  String get cloudStatusRestoreComplete;
+
+  /// No description provided for @cloudStatusConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: Connected'**
+  String get cloudStatusConnected;
+
+  /// No description provided for @cloudStatusRestorePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: Restore pending offline'**
+  String get cloudStatusRestorePending;
+
+  /// No description provided for @cloudStatusRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in, but restore failed'**
+  String get cloudStatusRestoreFailed;
+
+  /// No description provided for @cloudStatusRestoreBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: Restore blocked'**
+  String get cloudStatusRestoreBlocked;
+
+  /// No description provided for @cloudRetryBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get cloudRetryBtn;
+
+  /// No description provided for @cloudAccountMismatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud binding blocked to protect local data.'**
+  String get cloudAccountMismatchSubtitle;
+
+  /// No description provided for @cloudBackupInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud Backup Inactive'**
+  String get cloudBackupInactive;
+
+  /// No description provided for @cloudBackupInactiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to sync your local data safely.'**
+  String get cloudBackupInactiveSubtitle;
+
+  /// No description provided for @friendSharingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend Sharing'**
+  String get friendSharingLabel;
+
+  /// No description provided for @friendSharingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share summary stats with one accepted friend.'**
+  String get friendSharingSubtitle;
+
+  /// No description provided for @friendSharingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Share summary stats with friends you approve.'**
+  String get friendSharingDesc;
+
+  /// No description provided for @friendSharingNoConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'No connected friend yet.'**
+  String get friendSharingNoConnected;
+
+  /// No description provided for @friendSharingEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend email'**
+  String get friendSharingEmailLabel;
+
+  /// No description provided for @friendSharingSearchBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get friendSharingSearchBtn;
+
+  /// No description provided for @friendSharingSendReqBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get friendSharingSendReqBtn;
+
+  /// No description provided for @friendSharingFoundPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Found: '**
+  String get friendSharingFoundPrefix;
+
+  /// No description provided for @friendSharingDisconnectBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get friendSharingDisconnectBtn;
+
+  /// No description provided for @friendSharingIncomingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming requests'**
+  String get friendSharingIncomingTitle;
+
+  /// No description provided for @friendSharingAcceptBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get friendSharingAcceptBtn;
+
+  /// No description provided for @friendSharingDeclineBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get friendSharingDeclineBtn;
+
+  /// No description provided for @friendSharingOutgoingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Outgoing request'**
+  String get friendSharingOutgoingTitle;
+
+  /// No description provided for @friendSharingPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get friendSharingPending;
+
+  /// No description provided for @friendSharingRefreshBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get friendSharingRefreshBtn;
+
+  /// No description provided for @statsViewingPartnerStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing partner stats'**
+  String get statsViewingPartnerStats;
+
+  /// No description provided for @statsUpdatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated at: {date}'**
+  String statsUpdatedAt(String date);
+
+  /// No description provided for @statsRefreshPartnerStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh partner stats'**
+  String get statsRefreshPartnerStats;
+
+  /// No description provided for @statsWaktLateAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'Late / Alone'**
+  String get statsWaktLateAlone;
+
+  /// No description provided for @statsWaktKaza.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza Completed'**
+  String get statsWaktKaza;
+
+  /// No description provided for @statsLateKazaMiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Late / Kaza / Miss'**
+  String get statsLateKazaMiss;
+
+  /// No description provided for @statsTodayInfoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'This section summarizes today\'s progress across prayers, habits, and reflections, while highlighting areas for improvement like late or missed prayers.'**
+  String get statsTodayInfoTooltip;
+
+  /// No description provided for @statsWeeklyInfoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'This section provides an analysis of your weekly consistency, showing the breakdown of congregation vs alone prayers, punctuality statistics, and overall habits completion.'**
+  String get statsWeeklyInfoTooltip;
+
+  /// No description provided for @statsShowcaseTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Breakdown'**
+  String get statsShowcaseTodayTitle;
+
+  /// No description provided for @statsShowcaseTodayDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'See a detailed summary of your daily progress without swiping.'**
+  String get statsShowcaseTodayDesc;
 }
 
 class _AppLocalizationsDelegate

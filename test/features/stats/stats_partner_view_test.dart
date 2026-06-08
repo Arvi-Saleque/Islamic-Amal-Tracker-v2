@@ -22,8 +22,8 @@ void main() {
           statsPartnerStatusProvider.overrideWith((ref) async {
             return partner.PartnerConnectionStatus.empty();
           }),
-          statsPeriodProvider.overrideWith((ref, request) async {
-            return _sampleReport;
+          statsPeriodProvider.overrideWith((ref, request) async* {
+            yield _sampleReport;
           }),
         ],
       ),
@@ -45,8 +45,8 @@ void main() {
           statsPartnerStatusProvider.overrideWith((ref) async {
             return _acceptedStatus;
           }),
-          statsPeriodProvider.overrideWith((ref, request) async {
-            return _sampleReport;
+          statsPeriodProvider.overrideWith((ref, request) async* {
+            yield _sampleReport;
           }),
         ],
       ),
@@ -73,8 +73,8 @@ void main() {
               reason: PartnerSharingFailureReason.noInternet,
             );
           }),
-          statsPeriodProvider.overrideWith((ref, request) async {
-            return _sampleReport;
+          statsPeriodProvider.overrideWith((ref, request) async* {
+            yield _sampleReport;
           }),
         ],
       ),
@@ -97,8 +97,8 @@ void main() {
           statsPartnerSnapshotProvider.overrideWith((ref, request) async {
             return _samplePartnerSnapshot;
           }),
-          statsPeriodProvider.overrideWith((ref, request) async {
-            return _sampleReport;
+          statsPeriodProvider.overrideWith((ref, request) async* {
+            yield _sampleReport;
           }),
         ],
       ),
@@ -124,8 +124,8 @@ void main() {
           statsPartnerSnapshotProvider.overrideWith((ref, request) async {
             return _samplePartnerSnapshot;
           }),
-          statsPeriodProvider.overrideWith((ref, request) async {
-            return _sampleReport;
+          statsPeriodProvider.overrideWith((ref, request) async* {
+            yield _sampleReport;
           }),
         ],
       ),
@@ -148,8 +148,8 @@ void main() {
         statsPartnerSnapshotProvider.overrideWith((ref, request) async {
           return _samplePartnerSnapshot;
         }),
-        statsPeriodProvider.overrideWith((ref, request) async {
-          return _sampleReport;
+        statsPeriodProvider.overrideWith((ref, request) async* {
+          yield _sampleReport;
         }),
       ],
     );

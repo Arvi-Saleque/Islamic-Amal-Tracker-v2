@@ -2745,5 +2745,12 @@
       }
     }
   },
-  "statsRefreshPartnerStats": "Refresh partner stats"
+  "statsRefreshPartnerStats": "Refresh partner stats",
+  "statsWaktLateAlone": "Late / Alone",
+  "statsWaktKaza": "Kaza Completed",
+  "statsLateKazaMiss": "Late / Kaza / Miss",
+  "statsTodayInfoTooltip": "This section summarizes today's progress across prayers, habits, and reflections, while highlighting areas for improvement like late or missed prayers.",
+  "statsWeeklyInfoTooltip": "This section provides an analysis of your weekly consistency, showing the breakdown of congregation vs alone prayers, punctuality statistics, and overall habits completion.",
+  "statsShowcaseTodayTitle": "Today's Breakdown",
+  "statsShowcaseTodayDesc": "See a detailed summary of your daily progress without swiping."
 }

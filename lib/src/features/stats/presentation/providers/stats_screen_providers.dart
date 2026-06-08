@@ -1,24 +1,26 @@
 part of '../stats_screen.dart';
 
-final statsPeriodProvider = FutureProvider.autoDispose
-    .family<PeriodStatsReport, StatsPeriodRequest>((ref, request) async {
+final statsPeriodProvider = StreamProvider.autoDispose
+    .family<PeriodStatsReport, StatsPeriodRequest>((ref, request) async* {
+      final repo = ref.watch(periodStatsRepositoryProvider);
       await ref.watch(statsSnapshotBackfillProvider.future);
-      return switch (request.mode) {
-        StatsViewMode.today =>
-          ref.watch(periodStatsRepositoryProvider).loadDaily(request.anchor),
-        StatsViewMode.week =>
-          ref.watch(periodStatsRepositoryProvider).loadWeekly(request.anchor),
-        StatsViewMode.month =>
-          ref.watch(periodStatsRepositoryProvider).loadMonthly(request.anchor),
-        StatsViewMode.calendar =>
-          ref.watch(periodStatsRepositoryProvider).loadCalendar(request.anchor),
-      };
+      switch (request.mode) {
+        case StatsViewMode.today:
+          yield* repo.watchDaily(request.anchor);
+        case StatsViewMode.week:
+          yield* repo.watchWeekly(request.anchor);
+        case StatsViewMode.month:
+          yield* repo.watchMonthly(request.anchor);
+        case StatsViewMode.calendar:
+          yield* repo.watchCalendar(request.anchor);
+      }
     });
 
-final statsDayDetailProvider = FutureProvider.autoDispose
-    .family<DayDetailReport, DateTime>((ref, day) async {
+final statsDayDetailProvider = StreamProvider.autoDispose
+    .family<DayDetailReport, DateTime>((ref, day) async* {
+      final repo = ref.watch(dayDetailRepositoryProvider);
       await ref.watch(statsSnapshotBackfillProvider.future);
-      return ref.watch(dayDetailRepositoryProvider).loadDay(day);
+      yield* repo.watchDay(day);
     });
 
 class StatsPeriodRequest {

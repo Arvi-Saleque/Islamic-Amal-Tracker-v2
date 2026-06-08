@@ -17,12 +17,6 @@ class FriendSharingScreen extends ConsumerWidget {
       onRefresh: () async {
         await ref.read(partnerSharingControllerProvider.notifier).loadStatus();
       },
-      header: PremiumScreenHeader(
-        title: 'Friend Sharing',
-        subtitle: 'Share summary stats with one accepted friend.',
-        icon: Icons.group_rounded,
-        accent: tokens.infoColor,
-      ),
       children: const [FriendSharingCard()],
     );
   }

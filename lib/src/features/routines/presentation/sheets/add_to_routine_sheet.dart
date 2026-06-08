@@ -40,10 +40,8 @@ class _AddToRoutineSheet extends ConsumerWidget {
     return PremiumBottomSheet(
       title: 'Add to ${routineSlotLabel(l10n, slot)}',
       subtitle: 'Select an item to add to this routine slot',
-      icon: routineSlotIcon(slot),
-      accentColor: tokens.primaryAccent,
-      contentPadding: EdgeInsets.zero,
-      child: asyncItems.when(
+      children: [
+        asyncItems.when(
         data: (items) {
           final unassignedItems = items.where((i) => i.routineSlot != slot.value).toList();
 
@@ -137,7 +135,8 @@ class _AddToRoutineSheet extends ConsumerWidget {
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: PremiumErrorCard(message: err.toString()),
         ),
-      ),
+        ),
+      ],
     );
   }
 }

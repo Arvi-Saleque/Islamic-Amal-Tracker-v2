@@ -31,26 +31,26 @@ class _RoutineTemplateSheet extends ConsumerWidget {
     return PremiumBottomSheet(
       title: 'Templates for ${slot.name}',
       subtitle: 'Coming soon! You will be able to populate this slot with predefined routines.',
-      icon: Icons.auto_awesome_rounded,
-      accentColor: tokens.primaryAccent,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xxl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.build_circle_outlined, size: 64, color: colorScheme.onSurfaceVariant.withOpacity(0.3)),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                'Template engine under construction.',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+      children: [
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xxl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.build_circle_outlined, size: 64, color: colorScheme.onSurfaceVariant.withOpacity(0.3)),
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  'Template engine under construction.',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

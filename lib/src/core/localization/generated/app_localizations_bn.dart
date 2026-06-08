@@ -929,7 +929,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get congregation => 'জামাত';
 
   @override
-  String get alone => 'একাকী';
+  String get alone => 'একা';
 
   @override
   String get prayed => 'পড়া হয়েছে';
@@ -1536,79 +1536,79 @@ class AppLocalizationsBn extends AppLocalizations {
   String get muhasabahGratitudeTab => 'কৃতজ্ঞতা / নেয়ামত';
 
   @override
-  String get muhasabahDailyReflectionTab => 'Daily Reflection';
+  String get muhasabahDailyReflectionTab => 'দৈনন্দিন মুহাসাবাহ';
 
   @override
-  String get muhasabahSelfCorrectionTab => 'Self-Correction';
+  String get muhasabahSelfCorrectionTab => 'আত্মসংশোধন';
 
   @override
-  String get muhasabahMood => 'Mood / Spiritual State';
+  String get muhasabahMood => 'মেজাজ / আধ্যাত্মিক অবস্থা';
 
   @override
-  String get muhasabahShortNote => 'Short Reflection Note';
+  String get muhasabahShortNote => 'সংক্ষিপ্ত নোট';
 
   @override
-  String get muhasabahSaveReflection => 'Save Reflection';
+  String get muhasabahSaveReflection => 'মুহাসাবাহ সংরক্ষণ করুন';
 
   @override
-  String get muhasabahDeeperReflection => 'Add deeper reflection';
+  String get muhasabahDeeperReflection => 'বিস্তারিত মুহাসাবাহ যুক্ত করুন';
 
   @override
-  String get muhasabahLessonsLearned => 'Lessons Learned';
+  String get muhasabahLessonsLearned => 'শিক্ষণীয় বিষয়';
 
   @override
-  String get muhasabahGoodDeeds => 'Good Deeds';
+  String get muhasabahGoodDeeds => 'নেক আমল';
 
   @override
-  String get muhasabahMistakesNoticed => 'Mistakes Noticed';
+  String get muhasabahMistakesNoticed => 'ভুলত্রুটি';
 
   @override
-  String get muhasabahPrivateNote => 'Private Note';
+  String get muhasabahPrivateNote => 'গোপন নোট';
 
   @override
-  String get muhasabahMistakeOrSin => 'Mistake / Sin';
+  String get muhasabahMistakeOrSin => 'ভুল / গুনাহ';
 
   @override
-  String get muhasabahCorrectionAction => 'Correction Action';
+  String get muhasabahCorrectionAction => 'সংশোধনের উপায়';
 
   @override
-  String get muhasabahSavePrivately => 'Save Privately';
+  String get muhasabahSavePrivately => 'গোপনে সংরক্ষণ করুন';
 
   @override
-  String get muhasabahMoreDetails => 'Add more details';
+  String get muhasabahMoreDetails => 'আরও বিস্তারিত যুক্ত করুন';
 
   @override
-  String get muhasabahWhatHappened => 'What happened?';
+  String get muhasabahWhatHappened => 'কী হয়েছিল?';
 
   @override
-  String get muhasabahWhyHappened => 'Why did it happen?';
+  String get muhasabahWhyHappened => 'কেন হয়েছিল?';
 
   @override
-  String get muhasabahTargetAmount => 'Target amount';
+  String get muhasabahTargetAmount => 'লক্ষ্যমাত্রা';
 
   @override
-  String get muhasabahCompletedAmount => 'Completed amount';
+  String get muhasabahCompletedAmount => 'সম্পন্ন পরিমাণ';
 
   @override
-  String get muhasabahPreventionPlan => 'Prevention plan';
+  String get muhasabahPreventionPlan => 'প্রতিরোধ পরিকল্পনা';
 
   @override
-  String get muhasabahPendingCorrections => 'Pending Corrections';
+  String get muhasabahPendingCorrections => 'অপেক্ষমাণ সংশোধন';
 
   @override
-  String get muhasabahRecentHistory => 'Recent History';
+  String get muhasabahRecentHistory => 'সাম্প্রতিক ইতিহাস';
 
   @override
-  String get muhasabahMarkDone => 'Mark Done';
+  String get muhasabahMarkDone => 'সম্পন্ন হিসেবে চিহ্নিত করুন';
 
   @override
-  String get muhasabahPlanned => 'Planned';
+  String get muhasabahPlanned => 'পরিকল্পিত';
 
   @override
-  String get muhasabahDone => 'Done';
+  String get muhasabahDone => 'সম্পন্ন';
 
   @override
-  String get muhasabahSkipped => 'Skipped';
+  String get muhasabahSkipped => 'বাদ দেওয়া হয়েছে';
 
   @override
   String get logGratitude => 'কৃতজ্ঞতা লিখুন';
@@ -3734,7 +3734,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sleepReminder => 'ঘুমানোর প্রস্তুতি';
 
   @override
-  String get sleepReminderSubtitle => 'শান্তিপূর্ণ ঘুমের প্রস্তুতি';
+  String get sleepReminderSubtitle => 'রাতের বিশ্রামের প্রস্তুতি';
 
   @override
   String get sleepReminderNote =>
@@ -5516,4 +5516,125 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get settingsSettingsGuideReplayQueued =>
       'সেটিংস গাইড কিছুক্ষণের মধ্যেই আবার দেখানো হবে.';
+
+  @override
+  String get cloudBackupAndSyncSubtitle =>
+      'Keep your daily prayers, habits, reflection journals, and dhikr logs safely backed up and synced.';
+
+  @override
+  String get cloudLinkedAccount => 'Linked Cloud Account';
+
+  @override
+  String get cloudStatusRestoring => 'Status: Restoring cloud backup';
+
+  @override
+  String get cloudStatusRestoreComplete => 'Status: Restore complete';
+
+  @override
+  String get cloudStatusConnected => 'Status: Connected';
+
+  @override
+  String get cloudStatusRestorePending => 'Status: Restore pending offline';
+
+  @override
+  String get cloudStatusRestoreFailed => 'Signed in, but restore failed';
+
+  @override
+  String get cloudStatusRestoreBlocked => 'Status: Restore blocked';
+
+  @override
+  String get cloudRetryBtn => 'Retry';
+
+  @override
+  String get cloudAccountMismatchSubtitle =>
+      'Cloud binding blocked to protect local data.';
+
+  @override
+  String get cloudBackupInactive => 'Cloud Backup Inactive';
+
+  @override
+  String get cloudBackupInactiveSubtitle =>
+      'Sign in to sync your local data safely.';
+
+  @override
+  String get friendSharingLabel => 'Friend Sharing';
+
+  @override
+  String get friendSharingSubtitle =>
+      'Share summary stats with one accepted friend.';
+
+  @override
+  String get friendSharingDesc =>
+      'Share summary stats with friends you approve.';
+
+  @override
+  String get friendSharingNoConnected => 'No connected friend yet.';
+
+  @override
+  String get friendSharingEmailLabel => 'Friend email';
+
+  @override
+  String get friendSharingSearchBtn => 'Search';
+
+  @override
+  String get friendSharingSendReqBtn => 'Send request';
+
+  @override
+  String get friendSharingFoundPrefix => 'Found: ';
+
+  @override
+  String get friendSharingDisconnectBtn => 'Disconnect';
+
+  @override
+  String get friendSharingIncomingTitle => 'Incoming requests';
+
+  @override
+  String get friendSharingAcceptBtn => 'Accept';
+
+  @override
+  String get friendSharingDeclineBtn => 'Decline';
+
+  @override
+  String get friendSharingOutgoingTitle => 'Outgoing request';
+
+  @override
+  String get friendSharingPending => 'Pending';
+
+  @override
+  String get friendSharingRefreshBtn => 'Refresh';
+
+  @override
+  String get statsViewingPartnerStats => 'Viewing partner stats';
+
+  @override
+  String statsUpdatedAt(String date) {
+    return 'আপডেট হয়েছে: $date';
+  }
+
+  @override
+  String get statsRefreshPartnerStats => 'রিফ্রেশ করুন';
+
+  @override
+  String get statsWaktLateAlone => 'দেরি / একা';
+
+  @override
+  String get statsWaktKaza => 'কাযা আদায়';
+
+  @override
+  String get statsLateKazaMiss => 'দেরি / কাযা / মিস';
+
+  @override
+  String get statsTodayInfoTooltip =>
+      'এই সেকশনটি আজকের নামাজ, আমল, এবং অন্যান্য প্রোগ্রেস এর একটি সামারি দেখায়, পাশাপাশি দেরি বা মিস হওয়া নামাজের দিকে দৃষ্টি আকর্ষণ করে।';
+
+  @override
+  String get statsWeeklyInfoTooltip =>
+      'এই বিভাগটি আপনার সাপ্তাহিক ধারাবাহিকতা বিশ্লেষণ করে, যার মধ্যে জামাত বনাম একা নামাজের অনুপাত, নামাজে দেরির পরিসংখ্যান এবং সামগ্রিক আমলসমূহ সম্পন্ন করার তথ্য অন্তর্ভুক্ত রয়েছে।';
+
+  @override
+  String get statsShowcaseTodayTitle => 'আজকের সারাংশ';
+
+  @override
+  String get statsShowcaseTodayDesc =>
+      'আপনার আজকের সকল কাজের একটি বিস্তারিত সারাংশ দেখুন।';
 }

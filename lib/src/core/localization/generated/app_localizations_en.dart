@@ -5547,4 +5547,125 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSettingsGuideReplayQueued =>
       'Settings guide will replay shortly.';
+
+  @override
+  String get cloudBackupAndSyncSubtitle =>
+      'Keep your daily prayers, habits, reflection journals, and dhikr logs safely backed up and synced.';
+
+  @override
+  String get cloudLinkedAccount => 'Linked Cloud Account';
+
+  @override
+  String get cloudStatusRestoring => 'Status: Restoring cloud backup';
+
+  @override
+  String get cloudStatusRestoreComplete => 'Status: Restore complete';
+
+  @override
+  String get cloudStatusConnected => 'Status: Connected';
+
+  @override
+  String get cloudStatusRestorePending => 'Status: Restore pending offline';
+
+  @override
+  String get cloudStatusRestoreFailed => 'Signed in, but restore failed';
+
+  @override
+  String get cloudStatusRestoreBlocked => 'Status: Restore blocked';
+
+  @override
+  String get cloudRetryBtn => 'Retry';
+
+  @override
+  String get cloudAccountMismatchSubtitle =>
+      'Cloud binding blocked to protect local data.';
+
+  @override
+  String get cloudBackupInactive => 'Cloud Backup Inactive';
+
+  @override
+  String get cloudBackupInactiveSubtitle =>
+      'Sign in to sync your local data safely.';
+
+  @override
+  String get friendSharingLabel => 'Friend Sharing';
+
+  @override
+  String get friendSharingSubtitle =>
+      'Share summary stats with one accepted friend.';
+
+  @override
+  String get friendSharingDesc =>
+      'Share summary stats with friends you approve.';
+
+  @override
+  String get friendSharingNoConnected => 'No connected friend yet.';
+
+  @override
+  String get friendSharingEmailLabel => 'Friend email';
+
+  @override
+  String get friendSharingSearchBtn => 'Search';
+
+  @override
+  String get friendSharingSendReqBtn => 'Send request';
+
+  @override
+  String get friendSharingFoundPrefix => 'Found: ';
+
+  @override
+  String get friendSharingDisconnectBtn => 'Disconnect';
+
+  @override
+  String get friendSharingIncomingTitle => 'Incoming requests';
+
+  @override
+  String get friendSharingAcceptBtn => 'Accept';
+
+  @override
+  String get friendSharingDeclineBtn => 'Decline';
+
+  @override
+  String get friendSharingOutgoingTitle => 'Outgoing request';
+
+  @override
+  String get friendSharingPending => 'Pending';
+
+  @override
+  String get friendSharingRefreshBtn => 'Refresh';
+
+  @override
+  String get statsViewingPartnerStats => 'Viewing partner stats';
+
+  @override
+  String statsUpdatedAt(String date) {
+    return 'Updated at: $date';
+  }
+
+  @override
+  String get statsRefreshPartnerStats => 'Refresh partner stats';
+
+  @override
+  String get statsWaktLateAlone => 'Late / Alone';
+
+  @override
+  String get statsWaktKaza => 'Kaza Completed';
+
+  @override
+  String get statsLateKazaMiss => 'Late / Kaza / Miss';
+
+  @override
+  String get statsTodayInfoTooltip =>
+      'This section summarizes today\'s progress across prayers, habits, and reflections, while highlighting areas for improvement like late or missed prayers.';
+
+  @override
+  String get statsWeeklyInfoTooltip =>
+      'This section provides an analysis of your weekly consistency, showing the breakdown of congregation vs alone prayers, punctuality statistics, and overall habits completion.';
+
+  @override
+  String get statsShowcaseTodayTitle => 'Today\'s Breakdown';
+
+  @override
+  String get statsShowcaseTodayDesc =>
+      'See a detailed summary of your daily progress without swiping.';
 }

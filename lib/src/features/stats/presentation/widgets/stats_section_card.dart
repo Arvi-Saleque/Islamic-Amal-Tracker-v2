@@ -74,14 +74,16 @@ class StatsSectionCard extends StatelessWidget {
                   accent: accent,
                 ),
               ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: TinyInfoBlock(
-                  label: l10n.statsTarget,
-                  value: stat.targetLabel,
-                  accent: tokens.textMuted,
+              if (stat.targetLabel != l10n.statsSeparate && stat.targetLabel.isNotEmpty) ...[
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: TinyInfoBlock(
+                    label: l10n.statsTarget,
+                    value: stat.targetLabel,
+                    accent: tokens.textMuted,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ],
