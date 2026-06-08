@@ -448,29 +448,22 @@ class StatsTodayContent extends ConsumerWidget {
       kazaCount = detail.prayers.where((p) => p.fardStatus == 'kaza').length;
     }
     
-    final gridItems = sectionStats.map((stat) {
-      if (stat.type == StatsSectionType.prayer) {
-        return StatsQuickMetricCard(
-          stat: StatsSectionStat(
-            type: stat.type,
-            completedLabel: '$jamaatCount ${l10n.statsJamaat} • $aloneCount ${l10n.alone}',
-            targetLabel: '',
-            progress: stat.progress,
-          ),
-        );
-      } else if (stat.type == StatsSectionType.kaza) {
-        return StatsQuickMetricCard(
-          titleOverride: l10n.statsLateKazaMiss,
-          stat: StatsSectionStat(
-            type: stat.type,
-            completedLabel: '$lateCount • $kazaCount • $missCount',
-            targetLabel: '',
-            progress: stat.progress,
-          ),
-        );
-      }
-      return StatsQuickMetricCard(stat: stat);
-    }).toList();
+    final prayerStat = sectionStats.firstWhere(
+      (s) => s.type == StatsSectionType.prayer,
+      orElse: () => const StatsSectionStat(
+        type: StatsSectionType.prayer,
+        completedLabel: '0',
+        targetLabel: '0',
+        progress: 0.0,
+      ),
+    );
+
+    final habitStats = sectionStats.where((stat) =>
+      stat.type != StatsSectionType.prayer &&
+      stat.type != StatsSectionType.kaza
+    ).toList();
+
+    final gridItems = habitStats.map((stat) => StatsQuickMetricCard(stat: stat)).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -527,6 +520,19 @@ class StatsTodayContent extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         
+        WeeklyPrayerCard(
+          jamaatCount: jamaatCount,
+          aloneCount: aloneCount,
+          stat: prayerStat,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        WeeklyKazaCard(
+          lateCount: lateCount,
+          kazaCount: kazaCount,
+          missCount: missCount,
+        ),
+        const SizedBox(height: AppSpacing.md),
+
         StatsShowcase.buildTodayTarget(
           context: context,
           child: StatsTodayGrid(metrics: gridItems),
