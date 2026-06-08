@@ -41,7 +41,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
     final futureFlags = visibleDays.map((d) => _isFuture(d.date)).toList();
 
     return PremiumCard(
-      accent: tokens.reportsAccent,
+      accent: tokens.primaryAccent,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,7 +50,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
             children: [
               PremiumRoundIconBadge(
                 icon: Icons.trending_up_rounded,
-                accent: tokens.reportsAccent,
+                accent: tokens.primaryAccent,
                 size: AppIconSizes.summary,
                 iconSize: AppIconSizes.md,
               ),
@@ -111,6 +111,8 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                     builder: (context, constraints) {
                       final width = constraints.maxWidth;
                       final height = constraints.maxHeight - 25; // Leave space for weekday labels
+                      const double paddingX = 16.0;
+                      final double chartWidth = width - 2 * paddingX;
 
                       return Stack(
                         clipBehavior: Clip.none,
@@ -125,43 +127,38 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                               painter: _LineChartPainter(
                                 progressValues: progressValues,
                                 futureFlags: futureFlags,
-                                lineColor: tokens.reportsAccent,
+                                lineColor: tokens.primaryAccent,
                                 gridColor: tokens.dividerColor.withValues(alpha: 0.15),
+                                paddingX: paddingX,
                               ),
                             ),
                           ),
-                          // Weekday labels under the chart
-                          Positioned(
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                for (var i = 0; i < visibleDays.length; i++)
-                                  SizedBox(
-                                    width: 40,
-                                    child: Center(
-                                      child: Text(
-                                        _weekdayShort(visibleDays[i].date, l10n),
-                                        style: textTheme.labelSmall?.copyWith(
-                                          color: _isToday(visibleDays[i].date)
-                                              ? tokens.textPrimary
-                                              : tokens.textMuted,
-                                          fontWeight: _isToday(visibleDays[i].date)
-                                              ? FontWeight.w900
-                                              : FontWeight.bold,
-                                        ),
-                                      ),
+                          // Weekday labels under the chart, positioned exactly at data nodes
+                          for (var i = 0; i < visibleDays.length; i++)
+                            Positioned(
+                              left: (paddingX + (i / 6) * chartWidth) - 20,
+                              bottom: 0,
+                              child: SizedBox(
+                                width: 40,
+                                child: Center(
+                                  child: Text(
+                                    _weekdayShort(visibleDays[i].date, l10n),
+                                    style: textTheme.labelSmall?.copyWith(
+                                      color: _isToday(visibleDays[i].date)
+                                          ? tokens.textPrimary
+                                          : tokens.textMuted,
+                                      fontWeight: _isToday(visibleDays[i].date)
+                                          ? FontWeight.w900
+                                          : FontWeight.bold,
                                     ),
                                   ),
-                              ],
+                                ),
+                              ),
                             ),
-                          ),
                           // Positioned Dots, percentages, and Today/Best badges
                           for (var i = 0; i < visibleDays.length; i++) ...[
                             () {
-                              final x = (i / 6) * width;
+                              final x = paddingX + (i / 6) * chartWidth;
                               final y = 10 + (1.0 - progressValues[i]) * height;
                               final isToday = _isToday(visibleDays[i].date);
                               final isBest = bestDayDate != null &&
@@ -171,10 +168,10 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                               final isFuture = futureFlags[i];
 
                               return Positioned(
-                                left: x - 20,
+                                left: x - 30,
                                 top: y - 36,
                                 child: SizedBox(
-                                  width: 40,
+                                  width: 60,
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -184,6 +181,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                         child: isBest
                                             ? Row(
                                                 mainAxisAlignment: MainAxisAlignment.center,
+                                                mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   Icon(
                                                     Icons.star_rounded,
@@ -192,7 +190,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                                   ),
                                                   const SizedBox(width: 1),
                                                   Text(
-                                                    l10n.statsLegendBest, // "Best"
+                                                    l10n.statsLabelBest, // "Best"
                                                     style: textTheme.labelSmall?.copyWith(
                                                       color: tokens.warningColor,
                                                       fontSize: 7,
@@ -205,7 +203,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                                 ? Text(
                                                     l10n.statsPeriodToday, // "Today"
                                                     style: textTheme.labelSmall?.copyWith(
-                                                      color: tokens.reportsAccent,
+                                                      color: tokens.primaryAccent,
                                                       fontSize: 7,
                                                       fontWeight: FontWeight.w900,
                                                     ),
@@ -233,7 +231,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                           border: Border.all(
                                             color: isFuture
                                                 ? tokens.progressTrack
-                                                : (isToday ? tokens.reportsAccent : tokens.reportsAccent.withValues(alpha: 0.7)),
+                                                : (isToday ? tokens.primaryAccent : tokens.primaryAccent.withValues(alpha: 0.7)),
                                             width: isToday ? 2.5 : 2.0,
                                           ),
                                         ),
@@ -264,12 +262,14 @@ class _LineChartPainter extends CustomPainter {
     required this.futureFlags,
     required this.lineColor,
     required this.gridColor,
+    required this.paddingX,
   });
 
   final List<double> progressValues;
   final List<bool> futureFlags;
   final Color lineColor;
   final Color gridColor;
+  final double paddingX;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -287,10 +287,10 @@ class _LineChartPainter extends CustomPainter {
 
     if (progressValues.isEmpty) return;
 
-    final double stepX = size.width / 6;
+    final double chartWidth = size.width - 2 * paddingX;
     final points = <Offset>[];
     for (int i = 0; i < progressValues.length; i++) {
-      final x = i * stepX;
+      final x = paddingX + (i / 6) * chartWidth;
       final y = size.height - (progressValues[i] * size.height);
       points.add(Offset(x, y));
     }
@@ -347,7 +347,8 @@ class _LineChartPainter extends CustomPainter {
     return oldDelegate.progressValues != progressValues ||
         oldDelegate.futureFlags != futureFlags ||
         oldDelegate.lineColor != lineColor ||
-        oldDelegate.gridColor != gridColor;
+        oldDelegate.gridColor != gridColor ||
+        oldDelegate.paddingX != paddingX;
   }
 }
 
@@ -400,7 +401,7 @@ class WeeklyCategoryConsistencyCard extends StatelessWidget {
     ];
 
     return PremiumCard(
-      accent: tokens.reportsAccent,
+      accent: tokens.primaryAccent,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -409,7 +410,7 @@ class WeeklyCategoryConsistencyCard extends StatelessWidget {
             children: [
               PremiumRoundIconBadge(
                 icon: Icons.grid_on_rounded,
-                accent: tokens.reportsAccent,
+                accent: tokens.primaryAccent,
                 size: AppIconSizes.summary,
                 iconSize: AppIconSizes.md,
               ),
@@ -590,7 +591,7 @@ class WeeklyCategoryConsistencyCard extends StatelessWidget {
                   height: 10,
                   margin: const EdgeInsets.symmetric(horizontal: 2.0),
                   decoration: BoxDecoration(
-                    color: tokens.reportsAccent.withValues(alpha: alpha),
+                    color: tokens.primaryAccent.withValues(alpha: alpha),
                     borderRadius: BorderRadius.circular(2.5),
                   ),
                 ),

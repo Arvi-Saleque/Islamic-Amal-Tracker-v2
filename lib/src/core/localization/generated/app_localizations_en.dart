@@ -5675,6 +5675,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsLegendBest => 'Best (>84%)';
 
   @override
+  String get statsLabelBest => 'Best';
+
+  @override
   String get statsActivityInfoTitle => 'Daily Activity Progress';
 
   @override

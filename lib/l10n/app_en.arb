@@ -2755,6 +2755,7 @@
   "statsLegendGood": "Good (34-59%)",
   "statsLegendBetter": "Better (60-84%)",
   "statsLegendBest": "Best (>84%)",
+  "statsLabelBest": "Best",
   "statsActivityInfoTitle": "Daily Activity Progress",
   "statsActivityInfoContent": "This strip shows your overall daily progress across all tracked prayers and amals for each day of the month.\n\nProgress calculation (monochromatic intensity):\n• Bad: Very light accent (< 34% completed)\n• Good: Light-medium accent (34% - 59% completed)\n• Better: Medium-dark accent (60% - 84% completed)\n• Best: Strong accent (> 84% completed with gold highlight)\n\nGrey dots represent untracked days or days with no records.",
   "statsShowcaseTodayTitle": "Today's Breakdown",

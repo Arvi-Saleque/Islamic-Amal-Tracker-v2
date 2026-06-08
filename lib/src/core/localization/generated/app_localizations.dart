@@ -10038,6 +10038,12 @@ abstract class AppLocalizations {
   /// **'Best (>84%)'**
   String get statsLegendBest;
 
+  /// No description provided for @statsLabelBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get statsLabelBest;
+
   /// No description provided for @statsActivityInfoTitle.
   ///
   /// In en, this message translates to:

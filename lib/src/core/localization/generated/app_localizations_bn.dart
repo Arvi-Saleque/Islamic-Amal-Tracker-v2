@@ -5644,6 +5644,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statsLegendBest => 'সেরা (>৮৪%)';
 
   @override
+  String get statsLabelBest => 'সেরা';
+
+  @override
   String get statsActivityInfoTitle => 'দৈনিক কার্যকলাপে অগ্রগতি';
 
   @override
