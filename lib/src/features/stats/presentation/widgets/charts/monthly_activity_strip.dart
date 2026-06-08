@@ -22,13 +22,67 @@ class MonthlyActivityStrip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.statsDailyActivity,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: tokens.reportsAccent,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.5,
-            ),
+          Row(
+            children: [
+              Text(
+                l10n.statsDailyActivity,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: tokens.reportsAccent,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              const Spacer(),
+              IconButton(
+                icon: Icon(
+                  Icons.info_outline_rounded,
+                  color: tokens.reportsAccent.withValues(alpha: 0.7),
+                  size: AppIconSizes.md,
+                ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      backgroundColor: tokens.cardBackground,
+                      title: Row(
+                        children: [
+                          Icon(Icons.info_outline_rounded, color: tokens.reportsAccent),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            l10n.statsActivityInfoTitle,
+                            style: TextStyle(
+                              color: tokens.textPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      content: Text(
+                        l10n.statsActivityInfoContent,
+                        style: TextStyle(
+                          color: tokens.textSecondary,
+                          height: AppLineHeights.normal,
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          child: Text(
+                            l10n.done,
+                            style: TextStyle(
+                              color: tokens.reportsAccent,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
@@ -42,21 +96,35 @@ class MonthlyActivityStrip extends StatelessWidget {
           if (monthDays.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                _ActivityLegendDot(
-                  color: tokens.textMuted.withValues(alpha: 0.2),
-                  label: l10n.statsNone,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                _ActivityLegendDot(
-                  color: tokens.warningColor.withValues(alpha: 0.45),
-                  label: l10n.statsPartial,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                _ActivityLegendDot(
-                  color: tokens.successColor.withValues(alpha: 0.8),
-                  label: l10n.statsFull,
+                Expanded(
+                  child: Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    alignment: WrapAlignment.end,
+                    children: [
+                      _ActivityLegendDot(
+                        color: tokens.textMuted.withValues(alpha: 0.2),
+                        label: l10n.statsNone,
+                      ),
+                      _ActivityLegendDot(
+                        color: tokens.dangerColor.withValues(alpha: 0.8),
+                        label: l10n.statsLegendBad,
+                      ),
+                      _ActivityLegendDot(
+                        color: tokens.warningColor.withValues(alpha: 0.8),
+                        label: l10n.statsLegendGood,
+                      ),
+                      _ActivityLegendDot(
+                        color: tokens.infoColor.withValues(alpha: 0.8),
+                        label: l10n.statsLegendBetter,
+                      ),
+                      _ActivityLegendDot(
+                        color: tokens.successColor.withValues(alpha: 0.8),
+                        label: l10n.statsLegendBest,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -97,7 +165,9 @@ class _ActivityDot extends StatelessWidget {
               : 0.14);
     final size = isFuture
         ? 9.0
-        : (summary.isPerfectDay ? 14.0 : (summary.hasAnyRecord ? 12.0 : 9.0));
+        : (summary.overallProgress > 0.84
+              ? 14.0
+              : (summary.hasAnyRecord ? 12.0 : 9.0));
     final dotColor = isFuture ? tokens.progressTrack : accent;
 
     return AnimatedContainer(
@@ -109,7 +179,7 @@ class _ActivityDot extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.badge),
         border: isToday
             ? Border.all(color: tokens.reportsAccent, width: 1.5)
-            : (!isFuture && summary.isPerfectDay
+            : (!isFuture && summary.overallProgress > 0.84
                   ? Border.all(
                       color: tokens.warningColor.withValues(alpha: 0.7),
                       width: 1.0,

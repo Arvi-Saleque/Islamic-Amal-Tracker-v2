@@ -10014,6 +10014,42 @@ abstract class AppLocalizations {
   /// **'This section provides an analysis of your weekly consistency, showing the breakdown of congregation vs alone prayers, punctuality statistics, and overall habits completion.'**
   String get statsWeeklyInfoTooltip;
 
+  /// No description provided for @statsLegendBad.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad (<34%)'**
+  String get statsLegendBad;
+
+  /// No description provided for @statsLegendGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good (34-59%)'**
+  String get statsLegendGood;
+
+  /// No description provided for @statsLegendBetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Better (60-84%)'**
+  String get statsLegendBetter;
+
+  /// No description provided for @statsLegendBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best (>84%)'**
+  String get statsLegendBest;
+
+  /// No description provided for @statsActivityInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Activity Progress'**
+  String get statsActivityInfoTitle;
+
+  /// No description provided for @statsActivityInfoContent.
+  ///
+  /// In en, this message translates to:
+  /// **'This strip shows your overall daily progress across all tracked prayers and amals for each day of the month.\n\nProgress calculation:\n• Bad (Red): < 34% completed\n• Good (Orange): 34% - 59% completed\n• Better (Blue): 60% - 84% completed\n• Best (Green): > 84% completed\n\nGrey dots represent untracked days or days with no records.'**
+  String get statsActivityInfoContent;
+
   /// No description provided for @statsShowcaseTodayTitle.
   ///
   /// In en, this message translates to:

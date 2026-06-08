@@ -5632,6 +5632,25 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই বিভাগটি আপনার সাপ্তাহিক ধারাবাহিকতা বিশ্লেষণ করে, যার মধ্যে জামাত বনাম একা নামাজের অনুপাত, নামাজে দেরির পরিসংখ্যান এবং সামগ্রিক আমলসমূহ সম্পন্ন করার তথ্য অন্তর্ভুক্ত রয়েছে।';
 
   @override
+  String get statsLegendBad => 'দুর্বল (<৩৪%)';
+
+  @override
+  String get statsLegendGood => 'ভালো (৩৪-৫৯%)';
+
+  @override
+  String get statsLegendBetter => 'খুব ভালো (৬০-৮৪%)';
+
+  @override
+  String get statsLegendBest => 'সেরা (>৮৪%)';
+
+  @override
+  String get statsActivityInfoTitle => 'দৈনিক কার্যকলাপে অগ্রগতি';
+
+  @override
+  String get statsActivityInfoContent =>
+      'এই স্ট্রিপটি মাসের প্রতিটি দিনের জন্য আপনার ট্র্যাক করা নামাজ ও আমলের সামগ্রিক অগ্রগতি নির্দেশ করে।\n\nঅগ্রগতি হিসেব করার নিয়ম:\n• দুর্বল (লাল): < ৩৪% সম্পন্ন\n• ভালো (কমলা): ৩৪% - ৫৯% সম্পন্ন\n• খুব ভালো (নীল): ৬০% - ৮৪% সম্পন্ন\n• সেরা (সবুজ): > ৮৪% সম্পন্ন\n\nধূসর ডটগুলো ট্র্যাকিং না করা বা কোনো রেকর্ড না থাকা দিন নির্দেশ করে।';
+
+  @override
   String get statsShowcaseTodayTitle => 'আজকের সারাংশ';
 
   @override

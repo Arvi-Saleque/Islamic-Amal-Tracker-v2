@@ -18,19 +18,23 @@ class StatsCalendarLegend extends StatelessWidget {
           color: tokens.cardBackgroundSoft,
           borderColor: tokens.dividerColor,
         ),
-        _LegendPill(label: l10n.statsLogged, color: tokens.dividerColor),
         _LegendPill(
-          label: l10n.statsPartial,
+          label: l10n.statsLegendBad,
+          color: tokens.dangerColor,
+          alpha: 0.12,
+        ),
+        _LegendPill(
+          label: l10n.statsLegendGood,
           color: tokens.warningColor,
           alpha: 0.18,
         ),
         _LegendPill(
-          label: l10n.statsCompleted,
-          color: tokens.successColor,
+          label: l10n.statsLegendBetter,
+          color: tokens.infoColor,
           alpha: 0.18,
         ),
         _LegendPill(
-          label: l10n.statsPerfectDay,
+          label: l10n.statsLegendBest,
           color: tokens.successColor,
           alpha: 0.22,
           borderColor: tokens.warningColor,

@@ -35,8 +35,27 @@ class StatsCalendarDayCell extends StatelessWidget {
     Color borderColor = Colors.transparent;
     List<BoxShadow>? shadows;
 
-    if (summary.isPerfectDay) {
-      // Perfect day: gold-accent border/glow
+    final progress = summary.overallProgress;
+    if (!summary.hasAnyRecord) {
+      // Empty day: low opacity / surface color
+      bgColor = tokens.cardBackgroundSoft.withValues(
+        alpha: inCurrentMonth ? 0.3 : 0.1,
+      );
+      borderColor = Colors.transparent;
+    } else if (progress < 0.34) {
+      // Bad day: red progress fill
+      bgColor = tokens.dangerColor.withValues(alpha: 0.12);
+      borderColor = tokens.dangerColor.withValues(alpha: 0.25);
+    } else if (progress < 0.60) {
+      // Good day: orange progress fill
+      bgColor = tokens.warningColor.withValues(alpha: 0.18);
+      borderColor = tokens.warningColor.withValues(alpha: 0.35);
+    } else if (progress <= 0.84) {
+      // Better day: blue progress fill
+      bgColor = tokens.infoColor.withValues(alpha: 0.18);
+      borderColor = tokens.infoColor.withValues(alpha: 0.35);
+    } else {
+      // Best day: green progress fill, gold border/glow
       bgColor = tokens.successColor.withValues(alpha: 0.25);
       borderColor = tokens.warningColor;
       shadows = [
@@ -46,24 +65,6 @@ class StatsCalendarDayCell extends StatelessWidget {
           spreadRadius: 1,
         ),
       ];
-    } else if (summary.overallProgress >= 0.5) {
-      // Good day: stronger fill
-      bgColor = tokens.successColor.withValues(alpha: 0.15);
-      borderColor = tokens.successColor.withValues(alpha: 0.3);
-    } else if (summary.partialCount > 0 || summary.overallProgress > 0) {
-      // Partial day: medium progress fill
-      bgColor = tokens.warningColor.withValues(alpha: 0.15);
-      borderColor = tokens.warningColor.withValues(alpha: 0.3);
-    } else if (summary.hasAnyRecord) {
-      // Has record but no positive progress: subtle border or muted mark
-      bgColor = tokens.cardBackgroundSoft;
-      borderColor = tokens.dividerColor.withValues(alpha: 0.5);
-    } else {
-      // Empty day: low opacity / surface color
-      bgColor = tokens.cardBackgroundSoft.withValues(
-        alpha: inCurrentMonth ? 0.3 : 0.1,
-      );
-      borderColor = Colors.transparent;
     }
 
     if (selected) {
@@ -162,11 +163,16 @@ class StatsCalendarDayCell extends StatelessWidget {
 }
 
 Color _dayAccent(AppThemeTokens tokens, CalendarDaySummary summary) {
-  if (summary.isPerfectDay) return tokens.successColor;
-  if (summary.missedCount > 0) return tokens.dangerColor;
-  if (summary.partialCount > 0 || summary.hasAnyActivity) {
-    return tokens.warningColor;
+  if (!summary.hasAnyRecord) return tokens.textMuted;
+
+  final progress = summary.overallProgress;
+  if (progress < 0.34) {
+    return tokens.dangerColor; // Bad
+  } else if (progress < 0.60) {
+    return tokens.warningColor; // Good
+  } else if (progress <= 0.84) {
+    return tokens.infoColor; // Better
+  } else {
+    return tokens.successColor; // Best
   }
-  if (summary.hasAnyRecord) return tokens.infoColor;
-  return tokens.textMuted;
 }
