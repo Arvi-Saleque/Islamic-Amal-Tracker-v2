@@ -5656,4 +5656,18 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get statsShowcaseTodayDesc =>
       'আপনার আজকের সকল কাজের একটি বিস্তারিত সারাংশ দেখুন।';
+
+  @override
+  String get statsWeeklyProgressTrend => 'সাপ্তাহিক অগ্রগতির ধারা';
+
+  @override
+  String get statsWeeklyProgressTrendSubtitle =>
+      'প্রতিদিন আপনার মোট আমল সম্পন্ন করার হার';
+
+  @override
+  String get statsWeeklyConsistencyCategory => 'বিভাগ ভিত্তিক ধারাবাহিকতা';
+
+  @override
+  String get statsWeeklyConsistencyCategorySubtitle =>
+      'প্রতিদিন কোন কোন বিভাগে আমল সক্রিয় ছিল';
 }

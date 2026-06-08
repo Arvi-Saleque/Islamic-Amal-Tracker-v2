@@ -10061,6 +10061,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See a detailed summary of your daily progress without swiping.'**
   String get statsShowcaseTodayDesc;
+
+  /// No description provided for @statsWeeklyProgressTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Progress Trend'**
+  String get statsWeeklyProgressTrend;
+
+  /// No description provided for @statsWeeklyProgressTrendSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your total completion across each day'**
+  String get statsWeeklyProgressTrendSubtitle;
+
+  /// No description provided for @statsWeeklyConsistencyCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency by Category'**
+  String get statsWeeklyConsistencyCategory;
+
+  /// No description provided for @statsWeeklyConsistencyCategorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See which areas stayed active each day'**
+  String get statsWeeklyConsistencyCategorySubtitle;
 }
 
 class _AppLocalizationsDelegate

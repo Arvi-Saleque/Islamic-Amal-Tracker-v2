@@ -5687,4 +5687,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsShowcaseTodayDesc =>
       'See a detailed summary of your daily progress without swiping.';
+
+  @override
+  String get statsWeeklyProgressTrend => 'Weekly Progress Trend';
+
+  @override
+  String get statsWeeklyProgressTrendSubtitle =>
+      'Your total completion across each day';
+
+  @override
+  String get statsWeeklyConsistencyCategory => 'Consistency by Category';
+
+  @override
+  String get statsWeeklyConsistencyCategorySubtitle =>
+      'See which areas stayed active each day';
 }

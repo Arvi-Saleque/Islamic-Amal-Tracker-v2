@@ -1,49 +1,256 @@
 part of '../../stats_screen.dart';
 
-class WeeklyProgressStrip extends StatelessWidget {
-  const WeeklyProgressStrip({required this.days, super.key});
+class WeeklyProgressTrendCard extends StatelessWidget {
+  const WeeklyProgressTrendCard({required this.days, super.key});
 
   final List<CalendarDaySummary> days;
+
+  bool _isToday(DateTime date) {
+    final now = DateTime.now();
+    return date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day;
+  }
+
+  bool _isFuture(DateTime date) {
+    final today = AppDateUtils.dateOnly(DateTime.now());
+    return date.isAfter(today);
+  }
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
     final visibleDays = days.take(DateTime.daysPerWeek).toList();
+    if (visibleDays.isEmpty) return const SizedBox.shrink();
+
+    // Find best day among non-future days
+    CalendarDaySummary? bestDay;
+    for (final day in visibleDays) {
+      if (!_isFuture(day.date) && day.hasAnyRecord) {
+        if (bestDay == null || day.overallProgress > bestDay.overallProgress) {
+          bestDay = day;
+        }
+      }
+    }
+    final bestDayDate = (bestDay != null && bestDay.overallProgress > 0) ? bestDay.date : null;
+
+    final progressValues = visibleDays.map((d) => _isFuture(d.date) ? 0.0 : d.overallProgress).toList();
+    final futureFlags = visibleDays.map((d) => _isFuture(d.date)).toList();
 
     return PremiumCard(
       accent: tokens.reportsAccent,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.md,
-      ),
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.statsThisWeek,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: tokens.reportsAccent,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.5,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
-              for (var i = 0; i < visibleDays.length; i++)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
+              PremiumRoundIconBadge(
+                icon: Icons.trending_up_rounded,
+                accent: tokens.reportsAccent,
+                size: AppIconSizes.summary,
+                iconSize: AppIconSizes.md,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.statsWeeklyProgressTrend,
+                      style: textTheme.titleSmall?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
-                    child: _DayStripBar(
-                      day: visibleDays[i],
-                      dayLetter: _weekdayShort(visibleDays[i].date, l10n),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.statsWeeklyProgressTrendSubtitle,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: tokens.textSecondary,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          SizedBox(
+            height: 180,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Y-Axis Labels
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final val in ['100%', '75%', '50%', '25%', '0%'])
+                        Text(
+                          val,
+                          style: textTheme.labelSmall?.copyWith(
+                            color: tokens.textMuted,
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-            ],
+                const SizedBox(width: AppSpacing.sm),
+                // Chart area
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final width = constraints.maxWidth;
+                      final height = constraints.maxHeight - 25; // Leave space for weekday labels
+
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          // Custom Paint Background grid & line
+                          Positioned(
+                            top: 10,
+                            left: 0,
+                            right: 0,
+                            height: height,
+                            child: CustomPaint(
+                              painter: _LineChartPainter(
+                                progressValues: progressValues,
+                                futureFlags: futureFlags,
+                                lineColor: tokens.reportsAccent,
+                                gridColor: tokens.dividerColor.withValues(alpha: 0.15),
+                              ),
+                            ),
+                          ),
+                          // Weekday labels under the chart
+                          Positioned(
+                            bottom: 0,
+                            left: 0,
+                            right: 0,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                for (var i = 0; i < visibleDays.length; i++)
+                                  SizedBox(
+                                    width: 40,
+                                    child: Center(
+                                      child: Text(
+                                        _weekdayShort(visibleDays[i].date, l10n),
+                                        style: textTheme.labelSmall?.copyWith(
+                                          color: _isToday(visibleDays[i].date)
+                                              ? tokens.textPrimary
+                                              : tokens.textMuted,
+                                          fontWeight: _isToday(visibleDays[i].date)
+                                              ? FontWeight.w900
+                                              : FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          // Positioned Dots, percentages, and Today/Best badges
+                          for (var i = 0; i < visibleDays.length; i++) ...[
+                            () {
+                              final x = (i / 6) * width;
+                              final y = 10 + (1.0 - progressValues[i]) * height;
+                              final isToday = _isToday(visibleDays[i].date);
+                              final isBest = bestDayDate != null &&
+                                  visibleDays[i].date.year == bestDayDate.year &&
+                                  visibleDays[i].date.month == bestDayDate.month &&
+                                  visibleDays[i].date.day == bestDayDate.day;
+                              final isFuture = futureFlags[i];
+
+                              return Positioned(
+                                left: x - 20,
+                                top: y - 36,
+                                child: SizedBox(
+                                  width: 40,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      // Best/Today label
+                                      SizedBox(
+                                        height: 16,
+                                        child: isBest
+                                            ? Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Icon(
+                                                    Icons.star_rounded,
+                                                    color: tokens.warningColor,
+                                                    size: 9,
+                                                  ),
+                                                  const SizedBox(width: 1),
+                                                  Text(
+                                                    l10n.statsLegendBest, // "Best"
+                                                    style: textTheme.labelSmall?.copyWith(
+                                                      color: tokens.warningColor,
+                                                      fontSize: 7,
+                                                      fontWeight: FontWeight.w900,
+                                                    ),
+                                                  ),
+                                                ],
+                                              )
+                                            : (isToday
+                                                ? Text(
+                                                    l10n.statsPeriodToday, // "Today"
+                                                    style: textTheme.labelSmall?.copyWith(
+                                                      color: tokens.reportsAccent,
+                                                      fontSize: 7,
+                                                      fontWeight: FontWeight.w900,
+                                                    ),
+                                                  )
+                                                : const SizedBox.shrink()),
+                                      ),
+                                      const SizedBox(height: 1),
+                                      // Percentage text
+                                      Text(
+                                        isFuture ? '' : '${(progressValues[i] * 100).round()}%',
+                                        style: textTheme.labelSmall?.copyWith(
+                                          color: isToday ? tokens.textPrimary : tokens.textSecondary,
+                                          fontSize: 8,
+                                          fontWeight: isToday ? FontWeight.w900 : FontWeight.bold,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      // Dot itself
+                                      Container(
+                                        width: 7,
+                                        height: 7,
+                                        decoration: BoxDecoration(
+                                          color: tokens.cardBackground,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: isFuture
+                                                ? tokens.progressTrack
+                                                : (isToday ? tokens.reportsAccent : tokens.reportsAccent.withValues(alpha: 0.7)),
+                                            width: isToday ? 2.5 : 2.0,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }(),
+                          ],
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -51,140 +258,352 @@ class WeeklyProgressStrip extends StatelessWidget {
   }
 }
 
-class _DayStripBar extends StatelessWidget {
-  const _DayStripBar({required this.day, required this.dayLetter});
+class _LineChartPainter extends CustomPainter {
+  _LineChartPainter({
+    required this.progressValues,
+    required this.futureFlags,
+    required this.lineColor,
+    required this.gridColor,
+  });
 
-  final CalendarDaySummary day;
-  final String dayLetter;
+  final List<double> progressValues;
+  final List<bool> futureFlags;
+  final Color lineColor;
+  final Color gridColor;
 
-  bool get _isToday {
-    final now = DateTime.now();
-    return day.date.year == now.year &&
-        day.date.month == now.month &&
-        day.date.day == now.day;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final gridPaint = Paint()
+      ..color = gridColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+
+    // Draw horizontal dashed grid lines
+    final double stepY = size.height / 4;
+    for (int i = 0; i <= 4; i++) {
+      final y = i * stepY;
+      _drawDashedLine(canvas, Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+
+    if (progressValues.isEmpty) return;
+
+    final double stepX = size.width / 6;
+    final points = <Offset>[];
+    for (int i = 0; i < progressValues.length; i++) {
+      final x = i * stepX;
+      final y = size.height - (progressValues[i] * size.height);
+      points.add(Offset(x, y));
+    }
+
+    // Paint for filled area (gradient)
+    final fillPaint = Paint()
+      ..shader = ui.Gradient.linear(
+        const Offset(0, 0),
+        Offset(0, size.height),
+        [lineColor.withValues(alpha: 0.18), lineColor.withValues(alpha: 0.0)],
+      )
+      ..style = PaintingStyle.fill;
+
+    final fillPath = Path();
+    fillPath.moveTo(points.first.dx, size.height);
+    for (int i = 0; i < points.length; i++) {
+      fillPath.lineTo(points[i].dx, points[i].dy);
+    }
+    fillPath.lineTo(points.last.dx, size.height);
+    fillPath.close();
+    canvas.drawPath(fillPath, fillPaint);
+
+    // Paint for line
+    final linePaint = Paint()
+      ..color = lineColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+
+    final linePath = Path();
+    linePath.moveTo(points.first.dx, points.first.dy);
+    for (int i = 1; i < points.length; i++) {
+      linePath.lineTo(points[i].dx, points[i].dy);
+    }
+    canvas.drawPath(linePath, linePaint);
   }
 
-  bool get _isFuture {
+  void _drawDashedLine(Canvas canvas, Offset p1, Offset p2, Paint paint) {
+    const double dashWidth = 4.0;
+    const double dashSpace = 4.0;
+    double startX = p1.dx;
+    while (startX < p2.dx) {
+      canvas.drawLine(
+        Offset(startX, p1.dy),
+        Offset(math.min(startX + dashWidth, p2.dx), p1.dy),
+        paint,
+      );
+      startX += dashWidth + dashSpace;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _LineChartPainter oldDelegate) {
+    return oldDelegate.progressValues != progressValues ||
+        oldDelegate.futureFlags != futureFlags ||
+        oldDelegate.lineColor != lineColor ||
+        oldDelegate.gridColor != gridColor;
+  }
+}
+
+class WeeklyCategoryConsistencyCard extends StatelessWidget {
+  const WeeklyCategoryConsistencyCard({required this.days, super.key});
+
+  final List<CalendarDaySummary> days;
+
+  bool _isFuture(DateTime date) {
     final today = AppDateUtils.dateOnly(DateTime.now());
-    return day.date.isAfter(today);
+    return date.isAfter(today);
+  }
+
+  double _getCategoryProgress(CalendarDaySummary day, StatsSectionType type) {
+    return switch (type) {
+      StatsSectionType.prayer => day.prayerTargetCount > 0
+          ? (day.prayerCompletedCount / day.prayerTargetCount)
+          : 0.0,
+      StatsSectionType.dailyAmal => day.amalTargetCount > 0
+          ? (day.amalCompletedCount / day.amalTargetCount)
+          : 0.0,
+      StatsSectionType.dhikr => day.dhikrTargetTotal > 0
+          ? (day.dhikrCompletedTotal / day.dhikrTargetTotal)
+          : 0.0,
+      StatsSectionType.reading => day.readingTargetTotal > 0
+          ? (day.readingCompletedTotal / day.readingTargetTotal)
+          : 0.0,
+      StatsSectionType.reflection => day.reflectionTotalCount > 0
+          ? (day.reflectionPositiveCount / day.reflectionTotalCount)
+          : 0.0,
+      _ => 0.0,
+    };
   }
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final isToday = _isToday;
-    final isFuture = _isFuture;
-    final accent = _dayAccent(tokens, day);
 
-    Color dotColor = Colors.transparent;
-    if (!isFuture) {
-      if (day.isPerfectDay) {
-        dotColor = tokens.warningColor;
-      } else if (day.hasAnyActivity) {
-        dotColor = tokens.successColor;
-      } else if (day.hasAnyRecord) {
-        dotColor = tokens.textMuted;
-      }
-    }
+    final visibleDays = days.take(DateTime.daysPerWeek).toList();
+    if (visibleDays.isEmpty) return const SizedBox.shrink();
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      decoration: isToday
-          ? BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(
-                color: tokens.reportsAccent.withValues(alpha: 0.35),
-              ),
-              color: tokens.reportsAccent.withValues(alpha: 0.06),
-            )
-          : null,
-      padding: isToday
-          ? const EdgeInsets.symmetric(vertical: AppSpacing.xs)
-          : EdgeInsets.zero,
+    final categories = [
+      StatsSectionType.prayer,
+      StatsSectionType.dailyAmal,
+      StatsSectionType.dhikr,
+      StatsSectionType.reading,
+      StatsSectionType.reflection,
+    ];
+
+    return PremiumCard(
+      accent: tokens.reportsAccent,
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            dayLetter,
-            style: textTheme.labelSmall?.copyWith(
-              color: isToday
-                  ? tokens.reportsAccent
-                  : (isFuture
-                        ? tokens.textMuted.withValues(alpha: 0.5)
-                        : tokens.textMuted),
-              fontWeight: isToday ? FontWeight.w900 : FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          SizedBox(
-            height: 60,
-            child: Stack(
-              alignment: Alignment.bottomCenter,
-              children: [
-                FractionallySizedBox(
-                  heightFactor: 1,
-                  widthFactor: 0.55,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: isFuture
-                          ? tokens.progressTrack.withValues(alpha: 0.5)
-                          : tokens.progressTrack,
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                    ),
-                  ),
-                ),
-                if (!isFuture)
-                  FractionallySizedBox(
-                    heightFactor: day.overallProgress.clamp(0.06, 1.0),
-                    widthFactor: 0.55,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: accent.withValues(
-                          alpha: day.hasAnyRecord ? 0.8 : 0.2,
-                        ),
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
+          Row(
+            children: [
+              PremiumRoundIconBadge(
+                icon: Icons.grid_on_rounded,
+                accent: tokens.reportsAccent,
+                size: AppIconSizes.summary,
+                iconSize: AppIconSizes.md,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.statsWeeklyConsistencyCategory,
+                      style: textTheme.titleSmall?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
-                  ),
-                if (!isFuture && day.isPerfectDay)
-                  Positioned(
-                    top: 0,
-                    child: Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: tokens.warningColor,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: tokens.warningColor.withValues(alpha: 0.5),
-                            blurRadius: 4,
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.statsWeeklyConsistencyCategorySubtitle,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: tokens.textSecondary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          // Heatmap grid layout
+          Table(
+            columnWidths: const {
+              0: IntrinsicColumnWidth(),
+              1: FlexColumnWidth(),
+            },
+            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+            children: [
+              // Header row
+              TableRow(
+                children: [
+                  const SizedBox(), // Spacer for category label column
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        for (final day in visibleDays)
+                          Expanded(
+                            child: Center(
+                              child: Text(
+                                _weekdayShort(day.date, l10n),
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: tokens.textMuted,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
                           ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              // Category rows
+              for (final cat in categories)
+                TableRow(
+                  children: [
+                    // Left column: Category badge / label
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4.0),
+                      child: Container(
+                        margin: const EdgeInsets.only(right: AppSpacing.sm),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: AppSpacing.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cat.accent(tokens).withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          border: Border.all(
+                            color: cat.accent(tokens).withValues(alpha: 0.12),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              cat.icon,
+                              size: 11,
+                              color: cat.accent(tokens),
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Text(
+                              cat.label(l10n),
+                              style: textTheme.labelSmall?.copyWith(
+                                color: tokens.textPrimary,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 9,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Right column: 7 heatmap squares
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          for (final day in visibleDays)
+                            () {
+                              final progress = _getCategoryProgress(day, cat);
+                              final isFuture = _isFuture(day.date);
+                              final hasRecord = day.hasAnyRecord;
+
+                              Color cellColor;
+                              Border? border;
+
+                              if (isFuture) {
+                                cellColor = tokens.cardBackgroundSoft.withValues(alpha: 0.1);
+                                border = Border.all(
+                                  color: tokens.progressTrack.withValues(alpha: 0.2),
+                                );
+                              } else if (!hasRecord) {
+                                cellColor = tokens.cardBackgroundSoft.withValues(alpha: 0.3);
+                              } else {
+                                final accent = cat.accent(tokens);
+                                if (progress < 0.34) {
+                                  cellColor = accent.withValues(alpha: 0.15);
+                                } else if (progress < 0.60) {
+                                  cellColor = accent.withValues(alpha: 0.40);
+                                } else if (progress <= 0.84) {
+                                  cellColor = accent.withValues(alpha: 0.65);
+                                } else {
+                                  cellColor = accent;
+                                }
+                              }
+
+                              return Expanded(
+                                child: AspectRatio(
+                                  aspectRatio: 1.0,
+                                  child: Container(
+                                    margin: const EdgeInsets.symmetric(horizontal: 4.0),
+                                    decoration: BoxDecoration(
+                                      color: cellColor,
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: border,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }(),
                         ],
                       ),
                     ),
+                  ],
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          // Legend row
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text(
+                l10n.statsNone, // "Low" or "None"
+                style: textTheme.labelSmall?.copyWith(
+                  color: tokens.textMuted,
+                  fontSize: 8,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              for (final alpha in [0.15, 0.40, 0.65, 1.0])
+                Container(
+                  width: 10,
+                  height: 10,
+                  margin: const EdgeInsets.symmetric(horizontal: 2.0),
+                  decoration: BoxDecoration(
+                    color: tokens.reportsAccent.withValues(alpha: alpha),
+                    borderRadius: BorderRadius.circular(2.5),
                   ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            day.date.day.toString(),
-            style: textTheme.labelSmall?.copyWith(
-              color: isToday
-                  ? tokens.textPrimary
-                  : (isFuture
-                        ? tokens.textSecondary.withValues(alpha: 0.4)
-                        : tokens.textSecondary),
-              fontWeight: isToday ? FontWeight.w900 : FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Container(
-            width: 5,
-            height: 5,
-            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+                ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                l10n.statsLegendBest, // "High" or "Best"
+                style: textTheme.labelSmall?.copyWith(
+                  color: tokens.textMuted,
+                  fontSize: 8,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
         ],
       ),

@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
 import 'package:flutter/material.dart';
@@ -599,11 +601,10 @@ class StatsWeekContent extends ConsumerWidget {
         ],
         StatsShowcase.buildHeroTarget(
           context: context,
-          child: StatsWeeklyHeroCard(
-            report: report,
-            mode: StatsViewMode.week,
-          ),
+          child: WeeklyProgressTrendCard(days: report.days),
         ),
+        const SizedBox(height: AppSpacing.md),
+        WeeklyCategoryConsistencyCard(days: report.days),
         const SizedBox(height: AppSpacing.md),
         WeeklyHighlightsCard(days: report.days),
         const SizedBox(height: AppSpacing.md),
