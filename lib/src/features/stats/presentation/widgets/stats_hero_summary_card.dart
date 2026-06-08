@@ -12,6 +12,13 @@ class StatsHeroSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (mode == StatsViewMode.month) {
+      return _buildMonthlyHeroCard(context);
+    }
+    return _buildTodayHeroCard(context);
+  }
+
+  Widget _buildTodayHeroCard(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
@@ -116,6 +123,127 @@ class StatsHeroSummaryCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildMonthlyHeroCard(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
+    return PremiumCard(
+      accent: tokens.primaryAccent,
+      glow: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.statsHeroMonthTitle, // "Monthly Progress"
+            style: textTheme.titleSmall?.copyWith(
+              color: tokens.textPrimary,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              StatsProgressRing(
+                progress: report.overallProgress,
+                accent: tokens.primaryAccent,
+                label: '${report.progressPercent}%',
+                caption: l10n.statsCompletedLowercase,
+                size: 80,
+              ),
+              _buildDivider(tokens),
+              _buildMetricTile(
+                icon: Icons.track_changes,
+                value: '${report.completedCount}/${report.targetCount}',
+                label: l10n.statsCompleted,
+                tokens: tokens,
+                textTheme: textTheme,
+              ),
+              _buildDivider(tokens),
+              _buildMetricTile(
+                icon: Icons.local_fire_department_rounded,
+                value: l10n.statsDaysCount(report.currentStreak),
+                label: l10n.statsCurrentStreak,
+                tokens: tokens,
+                textTheme: textTheme,
+              ),
+              _buildDivider(tokens),
+              _buildMetricTile(
+                icon: Icons.emoji_events_rounded,
+                value: l10n.statsDaysCount(report.bestStreak),
+                label: l10n.statsBestStreak,
+                tokens: tokens,
+                textTheme: textTheme,
+              ),
+              _buildDivider(tokens),
+              _buildMetricTile(
+                icon: Icons.calendar_month_rounded,
+                value: '${report.activeDays}/${report.totalDays}',
+                label: l10n.activeDays,
+                tokens: tokens,
+                textTheme: textTheme,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMetricTile({
+    required IconData icon,
+    required String value,
+    required String label,
+    required AppThemeTokens tokens,
+    required TextTheme textTheme,
+  }) {
+    return Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(
+            icon,
+            color: tokens.primaryAccent,
+            size: 18,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: textTheme.bodyMedium?.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: textTheme.labelSmall?.copyWith(
+                color: tokens.textSecondary,
+                fontSize: 8,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDivider(AppThemeTokens tokens) {
+    return Container(
+      width: 1,
+      height: 40,
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      color: tokens.dividerColor.withValues(alpha: 0.15),
     );
   }
 }
