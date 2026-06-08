@@ -45,6 +45,12 @@ class StatsWeeklyBreakdown extends StatelessWidget {
           aloneCount: aloneCount,
           stat: prayerStat,
         ),
+        const SizedBox(height: AppSpacing.md),
+        WeeklyKazaCard(
+          lateCount: lateCount,
+          kazaCount: kazaCount,
+          missCount: missCount,
+        ),
         if (habitStats.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
           WeeklyHabitsCard(habitStats: habitStats),
@@ -333,6 +339,132 @@ class _IndicatorDot extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class WeeklyKazaCard extends StatelessWidget {
+  const WeeklyKazaCard({
+    required this.lateCount,
+    required this.kazaCount,
+    required this.missCount,
+    super.key,
+  });
+
+  final int lateCount;
+  final int kazaCount;
+  final int missCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final accent = tokens.warningColor;
+
+    return PremiumCard(
+      accent: accent,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              PremiumRoundIconBadge(
+                icon: Icons.history_rounded,
+                accent: accent,
+                size: AppIconSizes.action,
+                iconSize: AppIconSizes.md,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Text(
+                l10n.statsLateKazaMiss,
+                style: textTheme.titleSmall?.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              _KazaCounterBadge(
+                title: l10n.late,
+                count: lateCount,
+                color: tokens.warningColor,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              _KazaCounterBadge(
+                title: l10n.kaza,
+                count: kazaCount,
+                color: tokens.reportsAccent,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              _KazaCounterBadge(
+                title: l10n.missed,
+                count: missCount,
+                color: tokens.dangerColor,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _KazaCounterBadge extends StatelessWidget {
+  const _KazaCounterBadge({
+    required this.title,
+    required this.count,
+    required this.color,
+  });
+
+  final String title;
+  final int count;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Expanded(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: color.withValues(alpha: 0.12)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.md,
+            horizontal: AppSpacing.sm,
+          ),
+          child: Column(
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelMedium?.copyWith(
+                  color: tokens.textSecondary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                count.toString(),
+                style: textTheme.headlineMedium?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
