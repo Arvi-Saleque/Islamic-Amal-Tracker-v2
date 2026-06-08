@@ -15,6 +15,7 @@ import '../category_filter_chips.dart';
 import '../no_items_in_category_card.dart';
 import '../timeline/timeline_amal_item.dart';
 import 'daily_amal_progress_summary.dart';
+import '../../../amal_showcase.dart';
 
 class DailyAmalDashboard extends ConsumerWidget {
   const DailyAmalDashboard({
@@ -70,21 +71,29 @@ class DailyAmalDashboard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (categoriesWithItems.isNotEmpty) ...[
-          CategoryFilterChips(
-            categories: categoriesWithItems,
-            selectedCategoryId: effectiveSelectedCategoryId,
-            onSelected: (categoryId) {
-              ref
-                  .read(selectedDailyAmalCategoryProvider.notifier)
-                  .select(categoryId);
-            },
+          AmalShowcase.buildCategoryTarget(
+            context,
+            hasCategories: true, // it is strictly true here
+            child: CategoryFilterChips(
+              categories: categoriesWithItems,
+              selectedCategoryId: effectiveSelectedCategoryId,
+              onSelected: (categoryId) {
+                ref
+                    .read(selectedDailyAmalCategoryProvider.notifier)
+                    .select(categoryId);
+              },
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
         ],
-        DailyAmalProgressSummary(
-          completed: totalCompleted,
-          total: items.length,
-          nextItemTitle: nextItemTitle,
+        AmalShowcase.buildProgressTarget(
+          context,
+          hasCategories: categoriesWithItems.isNotEmpty,
+          child: DailyAmalProgressSummary(
+            completed: totalCompleted,
+            total: items.length,
+            nextItemTitle: nextItemTitle,
+          ),
         ),
         const SizedBox(height: AppSpacing.xl),
         if (items.isEmpty)

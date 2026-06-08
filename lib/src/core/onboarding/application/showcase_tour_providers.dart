@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/local_showcase_tour_storage.dart';
 import '../data/showcase_tour_storage.dart';
+import '../domain/showcase_tour_id.dart';
 import 'showcase_tour_controller.dart';
 
 /// Provider for checking if auto-start is enabled. 
@@ -14,11 +15,24 @@ final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
   throw UnimplementedError('sharedPreferencesProvider must be overridden');
 });
 
-/// Provider for the ShowcaseTourStorage implementation.
 final showcaseTourStorageProvider = Provider<ShowcaseTourStorage>((ref) {
   final prefs = ref.watch(sharedPreferencesProvider);
   return LocalShowcaseTourStorage(prefs);
 });
+
+/// Provider for a pending showcase tour replay request.
+class PendingShowcaseReplayNotifier extends Notifier<ShowcaseTourId?> {
+  @override
+  ShowcaseTourId? build() => null;
+
+  void queueReplay(ShowcaseTourId? id) {
+    state = id;
+  }
+}
+
+final pendingShowcaseReplayProvider = NotifierProvider<PendingShowcaseReplayNotifier, ShowcaseTourId?>(
+  PendingShowcaseReplayNotifier.new,
+);
 
 final showcaseTourControllerProvider = Provider<ShowcaseTourController>((ref) {
   final storage = ref.watch(showcaseTourStorageProvider);

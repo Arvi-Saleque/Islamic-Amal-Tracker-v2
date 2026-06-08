@@ -5318,4 +5318,233 @@ class AppLocalizationsEn extends AppLocalizations {
   String showcaseProgressLabel(int currentStep, int totalSteps) {
     return '$currentStep of $totalSteps';
   }
+
+  @override
+  String get settingsAppGuideTitle => 'App Guide';
+
+  @override
+  String get settingsAppGuideSubtitle => 'Replay helpful walkthroughs anytime.';
+
+  @override
+  String get settingsReplayHomeGuide => 'Replay Home guide';
+
+  @override
+  String get settingsResetAllGuides => 'Reset all guides';
+
+  @override
+  String get settingsGuidesResetMessage => 'All guides have been reset.';
+
+  @override
+  String get settingsHomeGuideReplayQueued =>
+      'Home guide will replay when you return to Home.';
+
+  @override
+  String get prayerShowcasePrayerTimesTitle => 'Prayer Times';
+
+  @override
+  String get prayerShowcasePrayerTimesDesc =>
+      'See today’s prayer times, current waqt, and upcoming prayer from here.';
+
+  @override
+  String get prayerShowcaseTrackPrayerTitle => 'Track Prayer';
+
+  @override
+  String get prayerShowcaseTrackPrayerDesc =>
+      'Mark your prayer status such as prayed, jamaah, early, late, or missed.';
+
+  @override
+  String get prayerShowcaseMissedPrayersTitle => 'Missed Prayers';
+
+  @override
+  String get prayerShowcaseMissedPrayersDesc =>
+      'Review and manage missed prayers so your kaza tracking stays organized.';
+
+  @override
+  String get prayerShowcasePrayerSettingsTitle => 'Prayer Settings';
+
+  @override
+  String get prayerShowcasePrayerSettingsDesc =>
+      'Update location, calculation method, madhhab, and prayer time preferences.';
+
+  @override
+  String get settingsReplayPrayerGuide => 'Replay Prayer guide';
+
+  @override
+  String get settingsPrayerGuideReplayQueued =>
+      'Prayer guide will replay when you return to Prayer.';
+
+  @override
+  String get amalShowcaseProgressTitle => 'Amal Progress';
+
+  @override
+  String get amalShowcaseProgressDesc =>
+      'Track your daily Islamic habits and see your completion rate.';
+
+  @override
+  String get amalShowcaseCategoryTitle => 'Category Filters';
+
+  @override
+  String get amalShowcaseCategoryDesc =>
+      'Filter your list by specific categories like Morning or Evening.';
+
+  @override
+  String get amalShowcaseFabTitle => 'Add Custom Amal';
+
+  @override
+  String get amalShowcaseFabDesc =>
+      'Create new daily habits or pick from our curated presets.';
+
+  @override
+  String get settingsReplayAmalGuide => 'Replay Amal guide';
+
+  @override
+  String get settingsAmalGuideReplayQueued =>
+      'Amal guide will replay when you return to Amal.';
+
+  @override
+  String get dhikrShowcaseProgressTitle => 'Dhikr Progress';
+
+  @override
+  String get dhikrShowcaseProgressDesc =>
+      'Track your overall Dhikr completions and targets.';
+
+  @override
+  String get dhikrShowcaseTasbihTitle => 'Tasbih Counter';
+
+  @override
+  String get dhikrShowcaseTasbihDesc =>
+      'Use the built-in counter to easily track your recitations.';
+
+  @override
+  String get dhikrShowcaseFabTitle => 'Add New Dhikr';
+
+  @override
+  String get dhikrShowcaseFabDesc =>
+      'Create a custom Dhikr or choose from presets.';
+
+  @override
+  String get settingsReplayDhikrGuide => 'Replay Dhikr guide';
+
+  @override
+  String get settingsDhikrGuideReplayQueued =>
+      'Dhikr guide will replay when you return to Dhikr.';
+
+  @override
+  String get readingShowcaseProgressTitle => 'Reading Focus';
+
+  @override
+  String get readingShowcaseProgressDesc =>
+      'Monitor your Quran, Hadith, and Islamic book reading progress.';
+
+  @override
+  String get readingShowcaseFabTitle => 'Add Reading Plan';
+
+  @override
+  String get readingShowcaseFabDesc =>
+      'Set up new daily reading targets and milestones.';
+
+  @override
+  String get settingsReplayReadingGuide => 'Replay Reading guide';
+
+  @override
+  String get settingsReadingGuideReplayQueued =>
+      'Reading guide will replay when you return to Reading.';
+
+  @override
+  String get duaShowcaseSearchTitle => 'Dua Library Search';
+
+  @override
+  String get duaShowcaseSearchDesc =>
+      'Search across all collections or use quick emotional tags to find what you need instantly.';
+
+  @override
+  String get duaShowcaseLibraryTitle => 'Dua Collections';
+
+  @override
+  String get duaShowcaseLibraryDesc =>
+      'Browse through comprehensive, authentic dua books and collections like Hisnul Muslim.';
+
+  @override
+  String get settingsReplayDuaGuide => 'Replay Dua guide';
+
+  @override
+  String get settingsDuaGuideReplayQueued =>
+      'Dua guide will replay when you return to Dua.';
+
+  @override
+  String get remindersShowcaseTimelineTitle => 'Next Reminder';
+
+  @override
+  String get remindersShowcaseTimelineDesc =>
+      'This card highlights the immediate next reminder to keep you focused on what\'s coming up.';
+
+  @override
+  String get remindersShowcaseAddTitle => 'Create Custom Reminder';
+
+  @override
+  String get remindersShowcaseAddDesc =>
+      'Tap here to add your own personal reminders for any goal or habit.';
+
+  @override
+  String get remindersShowcaseTabsTitle => 'Manage Your Alerts';
+
+  @override
+  String get remindersShowcaseTabsDesc =>
+      'Switch between Today\'s schedule, manage your active reminder rules, or adjust notification settings.';
+
+  @override
+  String get settingsReplayRemindersGuide => 'Replay Reminders guide';
+
+  @override
+  String get settingsRemindersGuideReplayQueued =>
+      'Reminders guide will replay when you return to Reminders.';
+
+  @override
+  String get statsShowcasePeriodTitle => 'Time Periods';
+
+  @override
+  String get statsShowcasePeriodDesc =>
+      'Toggle between Today, Weekly, Monthly, or Calendar views to analyze your progress over time.';
+
+  @override
+  String get statsShowcaseHeroTitle => 'Progress Summary';
+
+  @override
+  String get statsShowcaseHeroDesc =>
+      'Get a quick snapshot of how you are doing in the selected time period.';
+
+  @override
+  String get statsShowcaseInsightTitle => 'Smart Insights';
+
+  @override
+  String get statsShowcaseInsightDesc =>
+      'Receive dynamic analysis to help you see where you\'re strongest and where to start small.';
+
+  @override
+  String get settingsReplayStatsGuide => 'Replay Stats guide';
+
+  @override
+  String get settingsStatsGuideReplayQueued =>
+      'Stats guide will replay when you return to Stats.';
+
+  @override
+  String get settingsShowcaseProfileTitle => 'Your Profile & Goals';
+
+  @override
+  String get settingsShowcaseProfileDesc =>
+      'Manage your profile, adjust your Islamic goals, and configure accountability sharing.';
+
+  @override
+  String get settingsShowcaseAppGuideTitle => 'App Guides';
+
+  @override
+  String get settingsShowcaseAppGuideDesc =>
+      'Ever need a refresher? You can replay any of the interactive guides right here.';
+
+  @override
+  String get settingsReplaySettingsGuide => 'Replay Settings guide';
+
+  @override
+  String get settingsSettingsGuideReplayQueued =>
+      'Settings guide will replay shortly.';
 }

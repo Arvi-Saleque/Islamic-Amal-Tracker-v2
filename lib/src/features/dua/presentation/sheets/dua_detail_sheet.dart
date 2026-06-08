@@ -183,17 +183,21 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
 
-    final hasBangla =
-        widget.entry.banglaMeaning != null &&
-        widget.entry.banglaMeaning!.isNotEmpty;
-    final hasEnglish = widget.entry.englishMeaning.isNotEmpty;
-    final hasTransliteration =
-        widget.entry.transliteration != null &&
-        widget.entry.transliteration!.isNotEmpty;
-    final hasBenefit =
-        widget.entry.benefitNote != null &&
-        widget.entry.benefitNote!.isNotEmpty;
-    final hasSource = widget.entry.sourceReference.isNotEmpty;
+    final localizedTitle = DuaL10nHelper.entryTitle(context, widget.entry);
+    final localizedMeaning = DuaL10nHelper.entryMeaning(context, widget.entry);
+    final localizedTransliteration = DuaL10nHelper.entryTransliteration(
+      context,
+      widget.entry,
+    );
+    final localizedSource = DuaL10nHelper.entrySourceReference(
+      context,
+      widget.entry,
+    );
+    final localizedNote = DuaL10nHelper.entryNote(context, widget.entry);
+    final hasMeaning = localizedMeaning.isNotEmpty;
+    final hasTransliteration = localizedTransliteration.isNotEmpty;
+    final hasBenefit = localizedNote.isNotEmpty;
+    final hasSource = localizedSource.isNotEmpty;
 
     final recommendedCount = getRecommendedCount(widget.entry.id);
     final categoryName = widget.category != null
@@ -222,7 +226,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
           children: [
             // 1. Refined Top Header Card
             DuaDetailHeader(
-              title: widget.entry.title,
+              title: localizedTitle,
               categoryName: categoryName,
               iconKey: widget.category?.iconKey ?? 'menu_book',
               isFavorite: isFavorite,
@@ -272,16 +276,10 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     const SizedBox(height: AppSpacing.lg),
 
                     // 4. Meaning sections
-                    if (hasBangla)
-                      DuaMeaningSection(
-                        title: l10n.banglaMeaning,
-                        meaning: widget.entry.banglaMeaning!,
-                        accentColor: accentColor,
-                      ),
-                    if (hasEnglish)
+                    if (hasMeaning)
                       DuaMeaningSection(
                         title: l10n.meaning,
-                        meaning: widget.entry.englishMeaning,
+                        meaning: localizedMeaning,
                         accentColor: accentColor,
                       ),
 
@@ -289,7 +287,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     if (hasTransliteration)
                       DuaTransliterationSection(
                         title: l10n.transliteration,
-                        transliteration: widget.entry.transliteration!,
+                        transliteration: localizedTransliteration,
                         accentColor: accentColor,
                       ),
 
@@ -297,7 +295,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     if (hasSource)
                       DuaSourceSection(
                         title: l10n.source,
-                        source: widget.entry.sourceReference,
+                        source: localizedSource,
                         accentColor: accentColor,
                       ),
 
@@ -305,7 +303,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     if (hasBenefit)
                       DuaNoteCard(
                         title: l10n.note,
-                        note: widget.entry.benefitNote!,
+                        note: localizedNote,
                         accentColor: accentColor,
                       ),
 
@@ -464,7 +462,7 @@ Future<void> showDuaReminderSheet(
     builder: (context) => ReminderSheet(
       targetType: ReminderTargetType.duaEntry,
       targetId: entry.id,
-      title: entry.title,
+      title: DuaL10nHelper.entryTitle(context, entry),
       accentColor: context.tokens.dua,
       icon: Icons.notifications_active_outlined,
       reminder: reminder,

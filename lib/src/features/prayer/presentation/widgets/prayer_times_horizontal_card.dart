@@ -13,6 +13,7 @@ import '../../domain/prayer_window_resolver.dart';
 import '../helpers/location_setup_handler.dart';
 import '../prayer_times_card.dart';
 import '../sheets/all_prayer_times_sheet.dart';
+import '../prayer_showcase.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../shared/providers/minute_ticker_provider.dart';
 
@@ -201,33 +202,38 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
               ),
 
               // Settings circular badge
-              GestureDetector(
-                onTap: () => showPrayerTimeSettings(context),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: tokens.cardBackgroundSoft,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: tokens.shadowColor.withValues(
-                          alpha: isDark ? 0.15 : 0.04,
+              PrayerShowcase.buildTarget(
+                context,
+                stepIndex: 4,
+                borderRadius: BorderRadius.circular(22),
+                child: GestureDetector(
+                  onTap: () => showPrayerTimeSettings(context),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: tokens.cardBackgroundSoft,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: tokens.shadowColor.withValues(
+                            alpha: isDark ? 0.15 : 0.04,
+                          ),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
                         ),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
+                      ],
+                      border: Border.all(
+                        color: tokens.primaryAccent.withValues(alpha: 0.15),
+                        width: 1.0,
                       ),
-                    ],
-                    border: Border.all(
-                      color: tokens.primaryAccent.withValues(alpha: 0.15),
-                      width: 1.0,
                     ),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.settings_rounded,
-                    color: tokens.primaryAccent,
-                    size: 20,
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.settings_rounded,
+                      color: tokens.primaryAccent,
+                      size: 20,
+                    ),
                   ),
                 ),
               ),

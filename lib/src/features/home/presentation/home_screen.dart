@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
 import 'home_showcase.dart';
 import 'widgets/home_continue_today_card.dart';
 import 'widgets/home_header.dart';
@@ -27,19 +28,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    // Safely attempt to start the Home tour if it hasn't been completed.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-
-      final tourController = ref.read(showcaseTourControllerProvider);
-      final config = HomeShowcase.config(context);
-
-      tourController.startTourIfNeeded(context, config);
+      _handleHomeShowcaseStart();
     });
+  }
+
+  void _handleHomeShowcaseStart() {
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final config = HomeShowcase.config(context);
+
+    if (pendingReplay == ShowcaseTourId.home) {
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+      tourController.startTour(context, config, force: true);
+    } else {
+      tourController.startTourIfNeeded(context, config);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (previous, next) {
+      if (next == ShowcaseTourId.home) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _handleHomeShowcaseStart();
+        });
+      }
+    });
+
     final bottomPad = MediaQuery.paddingOf(context).bottom + AppSpacing.md;
     final tokens = context.tokens;
 

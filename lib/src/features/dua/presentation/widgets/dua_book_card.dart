@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../domain/models/dua_book_hierarchy.dart';
+import '../../utils/dua_l10n_helper.dart';
 
 /// A badge displaying progress / saved count within a book.
 class DuaBookProgressBadge extends StatelessWidget {
@@ -20,8 +21,6 @@ class DuaBookProgressBadge extends StatelessWidget {
     if (favoriteCount == 0) return const SizedBox.shrink();
 
     final tokens = context.tokens;
-    final isBn = Localizations.localeOf(context).languageCode == 'bn';
-
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
@@ -38,7 +37,7 @@ class DuaBookProgressBadge extends StatelessWidget {
           Icon(Icons.favorite_rounded, color: tokens.warning, size: 10),
           const SizedBox(width: 4),
           Text(
-            isBn ? '$favoriteCount টি প্রিয়' : '$favoriteCount Saved',
+            DuaL10nHelper.savedCount(context, favoriteCount),
             style: TextStyle(
               color: tokens.warning,
               fontSize: 10,
@@ -70,8 +69,6 @@ class DuaBookCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isBn = Localizations.localeOf(context).languageCode == 'bn';
-
     final title = book.getTitle(context);
     final subtitle = book.getSubtitle(context);
 
@@ -84,47 +81,46 @@ class DuaBookCard extends StatelessWidget {
         .length;
 
     return Container(
-      height: 215, // Fixed height for vertical grid layout consistency
       decoration: BoxDecoration(
         color: tokens.cardBackground,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: tokens.borderColor),
         boxShadow: [
           BoxShadow(
-            color: tokens.shadowColor.withValues(alpha: isDark ? 0.2 : 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: tokens.shadowColor.withValues(alpha: isDark ? 0.26 : 0.12),
+            blurRadius: 18,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         child: Stack(
           children: [
-            // Subtle gradient cover overlay
             Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                     colors: [
-                      accentColor.withValues(alpha: 0.02),
+                      accentColor.withValues(alpha: isDark ? 0.2 : 0.26),
                       tokens.cardBackground,
+                      accentColor.withValues(alpha: isDark ? 0.14 : 0.2),
                     ],
+                    stops: const [0, 0.55, 1],
                   ),
                 ),
               ),
             ),
 
-            // Faint Islamic pattern background inside the card
             Positioned(
-              top: 0,
-              right: 0,
-              width: 100,
-              height: 100,
+              top: 12,
+              right: -24,
+              width: 140,
+              height: 220,
               child: Opacity(
-                opacity: isDark ? 0.02 : 0.04,
+                opacity: isDark ? 0.03 : 0.08,
                 child: Image.asset(
                   'assets/images/home/cover.webp',
                   fit: BoxFit.cover,
@@ -133,13 +129,77 @@ class DuaBookCard extends StatelessWidget {
               ),
             ),
 
-            // Left book spine decor
             Positioned(
               left: 0,
               top: 0,
               bottom: 0,
-              width: 6,
-              child: Container(
+              width: 22,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      _darken(accentColor, 0.32),
+                      accentColor,
+                      accentColor.withValues(alpha: 0.58),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 22,
+              top: 0,
+              bottom: 0,
+              width: 1,
+              child: ColoredBox(
+                color: tokens.cardBackground.withValues(alpha: 0.65),
+              ),
+            ),
+            Positioned(
+              right: 0,
+              top: 12,
+              bottom: 12,
+              width: 10,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.horizontal(
+                    left: Radius.circular(8),
+                  ),
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      tokens.cardBackground.withValues(alpha: 0.24),
+                      tokens.cardBackground.withValues(alpha: 0.86),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 4,
+              top: 34,
+              bottom: 34,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: List.generate(
+                  8,
+                  (_) => Container(
+                    width: 4,
+                    height: 1,
+                    color: tokens.textSecondary.withValues(alpha: 0.14),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 22,
+              top: 0,
+              bottom: 0,
+              width: 36,
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
@@ -159,16 +219,10 @@ class DuaBookCard extends StatelessWidget {
                   onTap();
                 },
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    18,
-                    16,
-                    16,
-                    14,
-                  ), // Offset start to clear 6px spine
+                  padding: const EdgeInsets.fromLTRB(34, 18, 16, 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Top Row: Styled Icon and Dua Count Badge
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -177,13 +231,18 @@ class DuaBookCard extends StatelessWidget {
                             width: 42,
                             height: 42,
                             decoration: BoxDecoration(
-                              color: accentColor.withValues(alpha: 0.12),
+                              color: tokens.cardBackground.withValues(
+                                alpha: isDark ? 0.2 : 0.55,
+                              ),
                               shape: BoxShape.circle,
+                              border: Border.all(
+                                color: accentColor.withValues(alpha: 0.18),
+                              ),
                             ),
                             child: Icon(
                               book.icon,
                               color: accentColor,
-                              size: 20,
+                              size: 21,
                             ),
                           ),
                           Container(
@@ -201,57 +260,53 @@ class DuaBookCard extends StatelessWidget {
                               ),
                             ),
                             child: Text(
-                              isBn
-                                  ? '${book.totalDuas} টি দুআ'
-                                  : '${book.totalDuas} Duas',
+                              DuaL10nHelper.duaCount(context, book.totalDuas),
                               style: TextStyle(
                                 color: isDark
                                     ? tokens.textSecondary
                                     : accentColor,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 10,
+                                fontSize: 9.5,
                               ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const Spacer(),
 
-                      // Title & Description
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: tokens.textPrimary,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 14.5,
-                                height: 1.25,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Expanded(
-                              child: Text(
-                                subtitle,
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: tokens.textSecondary,
-                                  fontSize: 11,
-                                  height: 1.3,
-                                ),
-                              ),
-                            ),
-                          ],
+                      Text(
+                        title,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: tokens.textPrimary,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 16.5,
+                          height: 1.12,
                         ),
                       ),
                       const SizedBox(height: 8),
+                      Container(
+                        width: 44,
+                        height: 2,
+                        decoration: BoxDecoration(
+                          color: accentColor,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        subtitle,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: tokens.textSecondary,
+                          fontSize: 10.5,
+                          height: 1.28,
+                        ),
+                      ),
+                      const Spacer(),
 
-                      // Bottom Row: Optional Progress / Favorite count & Arrow indicator
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [

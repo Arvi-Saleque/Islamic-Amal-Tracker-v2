@@ -5287,4 +5287,233 @@ class AppLocalizationsBn extends AppLocalizations {
   String showcaseProgressLabel(int currentStep, int totalSteps) {
     return '$totalStepsটির মধ্যে $currentStep';
   }
+
+  @override
+  String get settingsAppGuideTitle => 'অ্যাপ গাইড';
+
+  @override
+  String get settingsAppGuideSubtitle => 'যেকোনো সময় সহায়ক গাইড আবার দেখুন।';
+
+  @override
+  String get settingsReplayHomeGuide => 'হোম গাইড আবার দেখুন';
+
+  @override
+  String get settingsResetAllGuides => 'সব গাইড রিসেট করুন';
+
+  @override
+  String get settingsGuidesResetMessage => 'সব গাইড রিসেট করা হয়েছে।';
+
+  @override
+  String get settingsHomeGuideReplayQueued =>
+      'হোমে ফিরলে হোম গাইড আবার দেখানো হবে।';
+
+  @override
+  String get prayerShowcasePrayerTimesTitle => 'নামাজের সময়';
+
+  @override
+  String get prayerShowcasePrayerTimesDesc =>
+      'আজকের নামাজের সময়, চলমান ওয়াক্ত এবং আসন্ন নামাজ এখানে দেখুন।';
+
+  @override
+  String get prayerShowcaseTrackPrayerTitle => 'নামাজ ট্র্যাক করুন';
+
+  @override
+  String get prayerShowcaseTrackPrayerDesc =>
+      'নামাজ আদায়, জামাতে পড়া, আগে পড়া, দেরিতে পড়া বা মিসড স্ট্যাটাস মার্ক করুন।';
+
+  @override
+  String get prayerShowcaseMissedPrayersTitle => 'মিসড নামাজ';
+
+  @override
+  String get prayerShowcaseMissedPrayersDesc =>
+      'মিসড নামাজগুলো দেখুন এবং কাযা ট্র্যাকিং গুছিয়ে রাখুন।';
+
+  @override
+  String get prayerShowcasePrayerSettingsTitle => 'নামাজ সেটিংস';
+
+  @override
+  String get prayerShowcasePrayerSettingsDesc =>
+      'লোকেশন, ক্যালকুলেশন পদ্ধতি, মাজহাব এবং নামাজের সময়ের পছন্দ আপডেট করুন।';
+
+  @override
+  String get settingsReplayPrayerGuide => 'নামাজ গাইড আবার দেখুন';
+
+  @override
+  String get settingsPrayerGuideReplayQueued =>
+      'নামাজ পেজে গেলে নামাজ গাইড আবার দেখানো হবে।';
+
+  @override
+  String get amalShowcaseProgressTitle => 'আমল ট্র্যাকার';
+
+  @override
+  String get amalShowcaseProgressDesc =>
+      'আপনার প্রতিদিনের আমল এবং সুন্নাহর অগ্রগতি ট্র‍্যাক করুন।';
+
+  @override
+  String get amalShowcaseCategoryTitle => 'ক্যাটাগরি ফিল্টার';
+
+  @override
+  String get amalShowcaseCategoryDesc =>
+      'সকাল বা সন্ধ্যার মত ক্যাটাগরি দিয়ে আপনার তালিকা ফিল্টার করুন।';
+
+  @override
+  String get amalShowcaseFabTitle => 'নতুন আমল যুক্ত করুন';
+
+  @override
+  String get amalShowcaseFabDesc =>
+      'নতুন আমল তৈরি করুন অথবা আমাদের তালিকা থেকে বেছে নিন।';
+
+  @override
+  String get settingsReplayAmalGuide => 'আমল গাইড আবার দেখুন';
+
+  @override
+  String get settingsAmalGuideReplayQueued =>
+      'আমল পেজে গেলে আমল গাইড আবার দেখানো হবে।';
+
+  @override
+  String get dhikrShowcaseProgressTitle => 'জিকির অগ্রগতি';
+
+  @override
+  String get dhikrShowcaseProgressDesc =>
+      'আপনার প্রতিদিনের জিকির সম্পন্ন এবং লক্ষ্যের অগ্রগতি ট্র‍্যাক করুন।';
+
+  @override
+  String get dhikrShowcaseTasbihTitle => 'তাসবিহ কাউন্টার';
+
+  @override
+  String get dhikrShowcaseTasbihDesc =>
+      'আপনার জিকির সহজে গণনা করতে এই বিল্ট-ইন কাউন্টারটি ব্যবহার করুন।';
+
+  @override
+  String get dhikrShowcaseFabTitle => 'নতুন জিকির যুক্ত করুন';
+
+  @override
+  String get dhikrShowcaseFabDesc =>
+      'নতুন জিকির তৈরি করুন অথবা আমাদের তালিকা থেকে বেছে নিন।';
+
+  @override
+  String get settingsReplayDhikrGuide => 'জিকির গাইড আবার দেখুন';
+
+  @override
+  String get settingsDhikrGuideReplayQueued =>
+      'জিকির পেজে গেলে জিকির গাইড আবার দেখানো হবে।';
+
+  @override
+  String get readingShowcaseProgressTitle => 'পড়ার ফোকাস';
+
+  @override
+  String get readingShowcaseProgressDesc =>
+      'আপনার কোরআন, হাদিস এবং ইসলামিক বই পড়ার অগ্রগতি মনিটর করুন।';
+
+  @override
+  String get readingShowcaseFabTitle => 'নতুন পড়ার প্ল্যান যুক্ত করুন';
+
+  @override
+  String get readingShowcaseFabDesc =>
+      'প্রতিদিনের নতুন পড়ার লক্ষ্য এবং মাইলস্টোন সেট করুন।';
+
+  @override
+  String get settingsReplayReadingGuide => 'পড়ার গাইড আবার দেখুন';
+
+  @override
+  String get settingsReadingGuideReplayQueued =>
+      'পড়ার পেজে গেলে পড়ার গাইড আবার দেখানো হবে।';
+
+  @override
+  String get duaShowcaseSearchTitle => 'দোয়া লাইব্রেরি অনুসন্ধান';
+
+  @override
+  String get duaShowcaseSearchDesc =>
+      'সব কালেকশন থেকে খুঁজুন অথবা দ্রুত অনুভূতির ট্যাগ ব্যবহার করে যা খুঁজছেন তা বের করুন।';
+
+  @override
+  String get duaShowcaseLibraryTitle => 'দোয়া কালেকশন';
+
+  @override
+  String get duaShowcaseLibraryDesc =>
+      'হিসনুল মুসলিম-এর মতো খাঁটি এবং বিস্তারিত দোয়া বইগুলো ব্রাউজ করুন।';
+
+  @override
+  String get settingsReplayDuaGuide => 'দোয়া গাইড আবার দেখুন';
+
+  @override
+  String get settingsDuaGuideReplayQueued =>
+      'দোয়া পেজে গেলে দোয়া গাইড আবার দেখানো হবে।';
+
+  @override
+  String get remindersShowcaseTimelineTitle => 'পরবর্তী রিমাইন্ডার';
+
+  @override
+  String get remindersShowcaseTimelineDesc =>
+      'আসন্ন রিমাইন্ডারগুলোর দিকে ফোকাস রাখতে এই কার্ডটি পরবর্তী সবচেয়ে কাছের রিমাইন্ডার হাইলাইট করে।';
+
+  @override
+  String get remindersShowcaseAddTitle => 'কাস্টম রিমাইন্ডার তৈরি করুন';
+
+  @override
+  String get remindersShowcaseAddDesc =>
+      'আপনার নিজের যেকোনো লক্ষ্য বা অভ্যাসের জন্য কাস্টম রিমাইন্ডার যোগ করতে এখানে ট্যাপ করুন।';
+
+  @override
+  String get remindersShowcaseTabsTitle => 'অ্যালার্ট ম্যানেজ করুন';
+
+  @override
+  String get remindersShowcaseTabsDesc =>
+      'আজকের শিডিউল দেখুন, আপনার অ্যাক্টিভ রিমাইন্ডার ম্যানেজ করুন অথবা নোটিফিকেশন সেটিংস পরিবর্তন করুন।';
+
+  @override
+  String get settingsReplayRemindersGuide => 'রিমাইন্ডার গাইড আবার দেখুন';
+
+  @override
+  String get settingsRemindersGuideReplayQueued =>
+      'রিমাইন্ডার পেজে গেলে রিমাইন্ডার গাইড আবার দেখানো হবে।';
+
+  @override
+  String get statsShowcasePeriodTitle => 'সময়কাল';
+
+  @override
+  String get statsShowcasePeriodDesc =>
+      'সময়ের সাথে আপনার অগ্রগতি বিশ্লেষণ করতে আজ, সাপ্তাহিক, মাসিক অথবা ক্যালেন্ডার ভিউ পরিবর্তন করুন।';
+
+  @override
+  String get statsShowcaseHeroTitle => 'অগ্রগতির সারাংশ';
+
+  @override
+  String get statsShowcaseHeroDesc =>
+      'নির্ধারিত সময়কালের জন্য আপনার অগ্রগতির একটি দ্রুত স্ন্যাপশট পান।';
+
+  @override
+  String get statsShowcaseInsightTitle => 'স্মার্ট অন্তর্দৃষ্টি';
+
+  @override
+  String get statsShowcaseInsightDesc =>
+      'আপনার শক্তির জায়গা বুঝতে এবং ছোট ছোট উন্নতি করতে ডাইনামিক বিশ্লেষণ গ্রহণ করুন।';
+
+  @override
+  String get settingsReplayStatsGuide => 'স্ট্যাটস গাইড আবার দেখুন';
+
+  @override
+  String get settingsStatsGuideReplayQueued =>
+      'স্ট্যাটস পেজে গেলে স্ট্যাটস গাইড আবার দেখানো হবে।';
+
+  @override
+  String get settingsShowcaseProfileTitle => 'আপনার প্রোফাইল ও লক্ষ্য';
+
+  @override
+  String get settingsShowcaseProfileDesc =>
+      'আপনার প্রোফাইল ম্যানেজ করুন, ইসলামিক লক্ষ্যগুলো সেট করুন এবং অ্যাকাউন্টেবিলিটি শেয়ারিং কনফিগার করুন।';
+
+  @override
+  String get settingsShowcaseAppGuideTitle => 'অ্যাপ গাইড';
+
+  @override
+  String get settingsShowcaseAppGuideDesc =>
+      'কখনো রিফ্রেশার দরকার হলে, এখান থেকে যেকোনো ইন্টারেক্টিভ গাইড পুনরায় দেখতে পারেন।';
+
+  @override
+  String get settingsReplaySettingsGuide => 'সেটিংস গাইড আবার দেখুন';
+
+  @override
+  String get settingsSettingsGuideReplayQueued =>
+      'সেটিংস গাইড কিছুক্ষণের মধ্যেই আবার দেখানো হবে.';
 }

@@ -32,8 +32,6 @@ class DuaIndexExpandableSection extends StatelessWidget {
     if (entries.isEmpty) return const SizedBox.shrink();
 
     final tokens = context.tokens;
-    final isBn = Localizations.localeOf(context).languageCode == 'bn';
-
     // Sort entries by sort order
     final categoryEntries = List<DuaEntry>.from(entries)
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
@@ -72,9 +70,7 @@ class DuaIndexExpandableSection extends StatelessWidget {
             ),
           ),
           subtitle: Text(
-            isBn
-                ? '${categoryEntries.length} টি দুআ সংকলিত'
-                : '${categoryEntries.length} Duas compiled',
+            DuaL10nHelper.compiledCount(context, categoryEntries.length),
             style: TextStyle(color: tokens.textSecondary, fontSize: 11),
           ),
           children: [

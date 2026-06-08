@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../domain/models/dua_book_hierarchy.dart';
+import '../../utils/dua_l10n_helper.dart';
 
 /// A premium card header for the Dua Book Index Screen, displaying
 /// details of the current book, its icon, total duas, and favorite/read count.
@@ -21,8 +22,6 @@ class DuaBookIndexHeader extends StatelessWidget {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isBn = Localizations.localeOf(context).languageCode == 'bn';
-
     final title = book.getTitle(context);
     final subtitle = book.getSubtitle(context);
 
@@ -149,9 +148,7 @@ class DuaBookIndexHeader extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          isBn
-                              ? 'মোট ${book.totalDuas} টি দুআ'
-                              : '${book.totalDuas} Duas Total',
+                          DuaL10nHelper.totalDuaCount(context, book.totalDuas),
                           style: TextStyle(
                             color: accentColor,
                             fontWeight: FontWeight.bold,
@@ -179,9 +176,10 @@ class DuaBookIndexHeader extends StatelessWidget {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                isBn
-                                    ? '$favoriteCount টি প্রিয়'
-                                    : '$favoriteCount Saved',
+                                DuaL10nHelper.savedCount(
+                                  context,
+                                  favoriteCount,
+                                ),
                                 style: TextStyle(
                                   color: tokens.warning,
                                   fontWeight: FontWeight.bold,

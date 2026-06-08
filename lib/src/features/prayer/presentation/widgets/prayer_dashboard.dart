@@ -10,7 +10,8 @@ import '../providers/expanded_prayer_log_controller.dart';
 import 'prayer_checklist_title.dart';
 import 'prayer_helpers.dart';
 import 'prayer_log_card.dart';
-
+import '../prayer_showcase.dart';
+import '../../data/prayer_settings_repository.dart';
 class PrayerDashboard extends ConsumerWidget {
   const PrayerDashboard({required this.logs, this.times, super.key});
 
@@ -20,6 +21,8 @@ class PrayerDashboard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final settingsAsync = ref.watch(prayerTimeSettingsProvider);
+    final hasLocation = settingsAsync.value?.hasLocation ?? true;
     final selectedLogId = ref.watch(expandedPrayerLogIdProvider);
     final expandedId = effectiveExpandedId(logs, selectedLogId);
     final completeFard = logs.where(isPrayerCompleted).length;
@@ -39,6 +42,7 @@ class PrayerDashboard extends ConsumerWidget {
           missed: missed,
           jamaat: jamaat,
           progress: progress,
+          hasLocation: hasLocation,
         ),
         const SizedBox(height: AppSpacing.xl),
         PrayerChecklistTitle(title: l10n.prayerChecklist),
@@ -72,6 +76,7 @@ Widget _buildPrayerProgressCard(
   required int missed,
   required int jamaat,
   required double progress,
+  required bool hasLocation,
 }) {
   final l10n = AppLocalizations.of(context);
   final tokens = context.tokens;
@@ -247,11 +252,17 @@ Widget _buildPrayerProgressCard(
                   const SizedBox(height: 12),
 
                   // Kaza Manager Button
-                  _buildKazaManagerButton(
+                  PrayerShowcase.buildTarget(
                     context,
-                    isDark: isDark,
-                    tokens: tokens,
-                    l10n: l10n,
+                    stepIndex: 3,
+                    hasLocation: hasLocation,
+                    borderRadius: BorderRadius.circular(12),
+                    child: _buildKazaManagerButton(
+                      context,
+                      isDark: isDark,
+                      tokens: tokens,
+                      l10n: l10n,
+                    ),
                   ),
                 ],
               ),

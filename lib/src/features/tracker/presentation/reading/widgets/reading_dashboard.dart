@@ -8,6 +8,7 @@ import '../../../../../shared/widgets/premium_widgets.dart';
 import 'reading_helpers.dart';
 import 'reading_item_card.dart';
 import 'reading_list_title.dart';
+import '../../reading_showcase.dart';
 
 class ReadingDashboard extends StatelessWidget {
   const ReadingDashboard({
@@ -45,23 +46,29 @@ class ReadingDashboard extends StatelessWidget {
     }
 
     if (items.isEmpty) {
-      return PremiumEmptyState(
-        icon: Icons.auto_stories_rounded,
-        title: l10n.noReadingItems,
-        body: l10n.addFirstReading,
-        accentColor: context.tokens.readingAccent,
+      return ReadingShowcase.buildProgressTarget(
+        context,
+        child: PremiumEmptyState(
+          icon: Icons.auto_stories_rounded,
+          title: l10n.noReadingItems,
+          body: l10n.addFirstReading,
+          accentColor: context.tokens.readingAccent,
+        ),
       );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildReadingFocusCard(
+        ReadingShowcase.buildProgressTarget(
           context,
-          completedItems: completedPlans,
-          totalItems: totalPlans,
-          items: items,
-          logsByItemId: logsByItemId,
+          child: _buildReadingFocusCard(
+            context,
+            completedItems: completedPlans,
+            totalItems: totalPlans,
+            items: items,
+            logsByItemId: logsByItemId,
+          ),
         ),
         const SizedBox(height: AppSpacing.xl),
         const ReadingListTitle(),

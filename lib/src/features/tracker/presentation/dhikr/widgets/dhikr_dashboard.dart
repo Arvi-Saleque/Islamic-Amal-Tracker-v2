@@ -15,6 +15,7 @@ import 'dhikr_total_summary_card.dart';
 import 'dhikr_tasbih_counter.dart';
 import 'dhikr_milestone_row.dart';
 import 'dhikr_selector_carousel.dart';
+import '../../dhikr_showcase.dart';
 
 class DhikrDashboard extends ConsumerWidget {
   const DhikrDashboard({
@@ -60,11 +61,15 @@ class DhikrDashboard extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        DhikrTotalSummaryCard(
-          completedCount: totalCompleted,
-          completedItems: completedItems,
-          totalItems: items.length,
-          targetCount: totalTarget,
+        DhikrShowcase.buildProgressTarget(
+          context,
+          hasItems: items.isNotEmpty,
+          child: DhikrTotalSummaryCard(
+            completedCount: totalCompleted,
+            completedItems: completedItems,
+            totalItems: items.length,
+            targetCount: totalTarget,
+          ),
         ),
         const SizedBox(height: AppSpacing.xl),
 
@@ -97,58 +102,62 @@ class DhikrDashboard extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xxl),
 
           if (effectiveItem != null) ...[
-            DhikrTasbihCounter(
-              title: DhikrL10nHelper.localizeItemTitle(
-                context,
-                effectiveItem.title,
-              ),
-              subtitle:
-                  findDhikrCategory(
-                        categories,
-                        effectiveItem.categoryId,
-                      )?.name !=
-                      null
-                  ? DhikrL10nHelper.localizeCategoryName(
-                      context,
-                      findDhikrCategory(
-                        categories,
-                        effectiveItem.categoryId,
-                      )!.name,
-                    )
-                  : null,
-              completed: logsByItemId[effectiveItem.id]?.completedCount ?? 0,
-              target: dhikrTargetFor(
-                effectiveItem,
-                logsByItemId[effectiveItem.id],
-              ),
-              onAdd: () => _addCount(
-                ref,
-                effectiveItem,
-                logsByItemId[effectiveItem.id],
-                1,
-              ),
-              onMinus: () => _addCount(
-                ref,
-                effectiveItem,
-                logsByItemId[effectiveItem.id],
-                -1,
-              ),
-              onPlusTen: () => _addCount(
-                ref,
-                effectiveItem,
-                logsByItemId[effectiveItem.id],
-                10,
-              ),
-              onCustomAmount: (amount) => _addCount(
-                ref,
-                effectiveItem,
-                logsByItemId[effectiveItem.id],
-                amount,
-              ),
-              onReset: () => _resetCount(
-                ref,
-                effectiveItem,
-                logsByItemId[effectiveItem.id],
+            DhikrShowcase.buildTasbihTarget(
+              context,
+              hasItems: items.isNotEmpty,
+              child: DhikrTasbihCounter(
+                title: DhikrL10nHelper.localizeItemTitle(
+                  context,
+                  effectiveItem.title,
+                ),
+                subtitle:
+                    findDhikrCategory(
+                          categories,
+                          effectiveItem.categoryId,
+                        )?.name !=
+                        null
+                    ? DhikrL10nHelper.localizeCategoryName(
+                        context,
+                        findDhikrCategory(
+                          categories,
+                          effectiveItem.categoryId,
+                        )!.name,
+                      )
+                    : null,
+                completed: logsByItemId[effectiveItem.id]?.completedCount ?? 0,
+                target: dhikrTargetFor(
+                  effectiveItem,
+                  logsByItemId[effectiveItem.id],
+                ),
+                onAdd: () => _addCount(
+                  ref,
+                  effectiveItem,
+                  logsByItemId[effectiveItem.id],
+                  1,
+                ),
+                onMinus: () => _addCount(
+                  ref,
+                  effectiveItem,
+                  logsByItemId[effectiveItem.id],
+                  -1,
+                ),
+                onPlusTen: () => _addCount(
+                  ref,
+                  effectiveItem,
+                  logsByItemId[effectiveItem.id],
+                  10,
+                ),
+                onCustomAmount: (amount) => _addCount(
+                  ref,
+                  effectiveItem,
+                  logsByItemId[effectiveItem.id],
+                  amount,
+                ),
+                onReset: () => _resetCount(
+                  ref,
+                  effectiveItem,
+                  logsByItemId[effectiveItem.id],
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.xl),

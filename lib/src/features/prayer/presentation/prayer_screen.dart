@@ -19,6 +19,9 @@ import 'widgets/prayer_helpers.dart';
 import 'widgets/prayer_dashboard.dart';
 import 'widgets/prayer_screen_header.dart';
 import 'widgets/prayer_times_horizontal_card.dart';
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import 'prayer_showcase.dart';
 
 final prayerScreenLogsProvider =
     StreamProvider.family<List<PrayerLog>, DateTime>((ref, date) {
@@ -26,12 +29,70 @@ final prayerScreenLogsProvider =
       return ref.watch(prayerRepositoryProvider).watchPrayerLogsForDate(date);
     });
 
-class PrayerScreen extends ConsumerWidget {
+class PrayerScreen extends ConsumerStatefulWidget {
   const PrayerScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PrayerScreen> createState() => _PrayerScreenState();
+}
+
+class _PrayerScreenState extends ConsumerState<PrayerScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _handlePrayerShowcaseStart();
+    });
+  }
+
+  void _handlePrayerShowcaseStart() {
+    final selectedDate = ref.read(selectedPrayerDateProvider);
+    final logsAsync = ref.read(prayerScreenLogsProvider(selectedDate));
+    
+    // We must wait for data to load so that PrayerDashboard and KazaManager keys are in the widget tree
+    if (logsAsync.isLoading || !logsAsync.hasValue) return;
+
+    final settingsAsync = ref.read(prayerTimeSettingsProvider);
+    if (settingsAsync.isLoading || !settingsAsync.hasValue) return;
+
+    final hasLocation = settingsAsync.value!.hasLocation;
+
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final config = PrayerShowcase.config(context, hasLocation: hasLocation);
+
+    if (pendingReplay == ShowcaseTourId.prayer) {
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+      tourController.startTour(context, config, force: true);
+    } else {
+      tourController.startTourIfNeeded(context, config);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final selectedDate = ref.watch(selectedPrayerDateProvider);
+
+    // If data just finished loading, we might need to start the showcase
+    ref.listen<AsyncValue<List<PrayerLog>>>(prayerScreenLogsProvider(selectedDate), (previous, next) {
+      if (next.hasValue && !next.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _handlePrayerShowcaseStart();
+        });
+      }
+    });
+
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (previous, next) {
+      if (next == ShowcaseTourId.prayer) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _handlePrayerShowcaseStart();
+        });
+      }
+    });
+
     final bootstrap = ref.watch(
       prayerLogsForDateBootstrapProvider(selectedDate),
     );
@@ -71,7 +132,13 @@ class PrayerScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (!settings.hasLocation) ...[
-                    const _PrayerScreenSetupCard(),
+                    PrayerShowcase.buildTarget(
+                      context,
+                      stepIndex: 1,
+                      hasLocation: false,
+                      borderRadius: BorderRadius.circular(24),
+                      child: const _PrayerScreenSetupCard(),
+                    ),
                     const SizedBox(height: AppSpacing.lg),
                   ] else if (isOffline) ...[
                     const _PrayerScreenOfflineCard(),
@@ -81,7 +148,12 @@ class PrayerScreen extends ConsumerWidget {
                       _buildOfflineBadge(context),
                       const SizedBox(height: AppSpacing.md),
                     ],
-                    PrayerTimesHorizontalCard(date: selectedDate, times: times),
+                    PrayerShowcase.buildTarget(
+                      context,
+                      stepIndex: 1,
+                      borderRadius: BorderRadius.circular(24),
+                      child: PrayerTimesHorizontalCard(date: selectedDate, times: times),
+                    ),
                     const SizedBox(height: AppSpacing.lg),
                   ],
 
@@ -92,7 +164,12 @@ class PrayerScreen extends ConsumerWidget {
                       skipLoadingOnReload: true,
                       data: (prayerLogs) {
                         final orderedLogs = sortPrayerLogs(prayerLogs);
-                        return PrayerDashboard(logs: orderedLogs, times: times);
+                        return PrayerShowcase.buildTarget(
+                          context,
+                          stepIndex: 2,
+                          hasLocation: settings.hasLocation,
+                          child: PrayerDashboard(logs: orderedLogs, times: times),
+                        );
                       },
                       error: (error, _) => PremiumErrorCard(
                         message: getLocalizedError(context, error),

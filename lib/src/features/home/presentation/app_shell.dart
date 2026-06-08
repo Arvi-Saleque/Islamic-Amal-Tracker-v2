@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/onboarding/presentation/iam_showcase_scope.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../shared/widgets/navigation/floating_bottom_nav_item.dart';
+import '../../../shared/widgets/navigation/floating_notched_bottom_nav.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'section_page.dart';
 
@@ -60,21 +62,25 @@ class _PremiumBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return PremiumBottomNavBar(
+    // If we are on a 'More' section, the 'More' tab (index 4) is active.
+    final bottomNavIndex = _isOnMoreSection
+        ? _primarySections.length
+        : _primarySections.indexOf(AppSection.values[_currentIndex]);
+
+    return FloatingNotchedBottomNav(
+      currentIndex: bottomNavIndex == -1 ? 0 : bottomNavIndex,
       items: [
         for (final section in _primarySections)
-          PremiumBottomNavItem(
+          FloatingBottomNavItem(
             icon: section.icon,
             selectedIcon: section.selectedIcon,
             label: section.label(l10n),
-            isSelected: AppSection.values[_currentIndex] == section,
             onTap: () => _goToSection(section),
           ),
-        PremiumBottomNavItem(
+        FloatingBottomNavItem(
           icon: Icons.grid_view_outlined,
           selectedIcon: Icons.grid_view_rounded,
           label: l10n.more,
-          isSelected: _isOnMoreSection,
           onTap: () => _openMoreSheet(context),
         ),
       ],

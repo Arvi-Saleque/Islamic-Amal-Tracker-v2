@@ -11,12 +11,54 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'settings_detail_pages.dart';
 import 'widgets/settings_menu_card.dart';
+import 'widgets/settings_showcase.dart';
 
-class SettingsScreen extends ConsumerWidget {
+import '../../../core/onboarding/application/showcase_tour_controller.dart';
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import 'package:showcaseview/showcaseview.dart';
+
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _handleShowcaseStart();
+    });
+  }
+
+  void _handleShowcaseStart() {
+    if (!mounted) return;
+    
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final config = SettingsShowcase.config(context);
+    
+    if (pendingReplay == ShowcaseTourId.settings) {
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+      tourController.startTour(context, config, force: true);
+    } else {
+      tourController.startTourIfNeeded(context, config);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
+      if (next == ShowcaseTourId.settings) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleShowcaseStart();
+        });
+      }
+    });
+
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final authState = ref.watch(authNotifierProvider);
@@ -37,23 +79,36 @@ class SettingsScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 24),
         // Profile Card
-        if (authState is AuthAuthenticated)
-          SettingsMenuCard(
-            icon: Icons.account_circle_rounded,
-            title: 'Profile',
-            subtitle:
-                'Logged in as ${authState.user.displayName ?? authState.user.email}',
+        SettingsShowcase.buildProfileTarget(
+          context: context,
+          child: authState is AuthAuthenticated
+              ? SettingsMenuCard(
+                  icon: Icons.account_circle_rounded,
+                  title: 'Profile',
+                  subtitle:
+                      'Logged in as ${authState.user.displayName ?? authState.user.email}',
+                  accent: tokens.primaryAccent,
+                  onTap: () => _openDetail(context, const ProfileDetailPage()),
+                )
+              : SettingsMenuCard(
+                  icon: Icons.account_circle_outlined,
+                  title: 'Profile (Not Signed In)',
+                  subtitle: 'Sign in to sync and back up your tracker data.',
+                  accent: tokens.textSecondary,
+                  onTap: () => _openDetail(context, const ProfileDetailPage()),
+                ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        SettingsShowcase.buildAppGuideTarget(
+          context: context,
+          child: SettingsMenuCard(
+            icon: Icons.help_outline_rounded,
+            title: l10n.settingsAppGuideTitle,
+            subtitle: l10n.settingsAppGuideSubtitle,
             accent: tokens.primaryAccent,
-            onTap: () => _openDetail(context, const ProfileDetailPage()),
-          )
-        else
-          SettingsMenuCard(
-            icon: Icons.account_circle_outlined,
-            title: 'Profile (Not Signed In)',
-            subtitle: 'Sign in to sync and back up your tracker data.',
-            accent: tokens.textSecondary,
-            onTap: () => _openDetail(context, const ProfileDetailPage()),
+            onTap: () => _openDetail(context, const AppGuidePage()),
           ),
+        ),
         const SizedBox(height: AppSpacing.md),
         SettingsMenuCard(
           icon: Icons.cloud_sync_rounded,

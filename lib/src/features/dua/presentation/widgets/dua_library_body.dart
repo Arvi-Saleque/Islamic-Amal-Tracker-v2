@@ -118,11 +118,7 @@ class DuaLibraryBody extends ConsumerWidget {
                   padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
                   children: [
                     ChoiceChip(
-                      label: Text(
-                        Localizations.localeOf(context).languageCode == 'bn'
-                            ? 'সব'
-                            : 'All',
-                      ),
+                      label: Text(DuaL10nHelper.all(context)),
                       selected: selectedFilter == null,
                       onSelected: (selected) {
                         if (selected) {

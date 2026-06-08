@@ -14,13 +14,79 @@ import '../../../home/presentation/models/app_section.dart';
 import 'widgets/dhikr_dashboard.dart';
 import 'widgets/dhikr_date_switcher.dart';
 import 'widgets/dhikr_sanctuary_header.dart';
+import '../dhikr_showcase.dart';
+import '../../../../core/onboarding/application/showcase_tour_controller.dart';
+import '../../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 
-class DhikrScreen extends ConsumerWidget {
+class DhikrScreen extends ConsumerStatefulWidget {
   const DhikrScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DhikrScreen> createState() => _DhikrScreenState();
+}
+
+class _DhikrScreenState extends ConsumerState<DhikrScreen> {
+  void _handleDhikrShowcaseStart() {
+    final selectedDate = ref.read(selectedDhikrDateProvider);
+    final items = ref.read(dhikrItemsProvider);
+    final logs = ref.read(dhikrLogsProvider(selectedDate));
+    final categories = ref.read(dhikrCategoriesProvider);
+
+    if (items.isLoading || !items.hasValue) return;
+    if (logs.isLoading || !logs.hasValue) return;
+    if (categories.isLoading || !categories.hasValue) return;
+
+    final hasItems = items.value!.isNotEmpty;
+
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final config = DhikrShowcase.config(context, hasItems: hasItems);
+
+    if (pendingReplay == ShowcaseTourId.dhikr) {
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+      tourController.startTour(context, config, force: true);
+    } else {
+      tourController.startTourIfNeeded(context, config);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final selectedDate = ref.watch(selectedDhikrDateProvider);
+
+    ref.listen(dhikrItemsProvider, (_, next) {
+      if (next.hasValue && !next.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleDhikrShowcaseStart();
+        });
+      }
+    });
+
+    ref.listen(dhikrLogsProvider(selectedDate), (_, next) {
+      if (next.hasValue && !next.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleDhikrShowcaseStart();
+        });
+      }
+    });
+
+    ref.listen(dhikrCategoriesProvider, (_, next) {
+      if (next.hasValue && !next.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleDhikrShowcaseStart();
+        });
+      }
+    });
+
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
+      if (next == ShowcaseTourId.dhikr) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleDhikrShowcaseStart();
+        });
+      }
+    });
+
     final items = ref.watch(dhikrItemsProvider);
     final logs = ref.watch(dhikrLogsProvider(selectedDate));
     final categories = ref.watch(dhikrCategoriesProvider);
@@ -41,22 +107,26 @@ class DhikrScreen extends ConsumerWidget {
         ref.invalidate(dhikrCategoriesProvider);
         ref.invalidate(dhikrReminderRulesProvider);
       },
-      floatingActionButton: IamFloatingAddButton(
-        section: AppSection.dhikr,
-        tooltip: l10n.addNewDhikr,
-        onPressed: () {
-          showIamAddActionSheet(
-            context: context,
-            newLabel: l10n.addNewDhikr,
-            presetLabel: l10n.addFromPresets,
-            onNewTap: () => _showAddDhikrSheet(context),
-            onPresetTap: () => showDhikrPresetSheet(
+      floatingActionButton: DhikrShowcase.buildFabTarget(
+        context,
+        hasItems: dhikrItems.isNotEmpty,
+        child: IamFloatingAddButton(
+          section: AppSection.dhikr,
+          tooltip: l10n.addNewDhikr,
+          onPressed: () {
+            showIamAddActionSheet(
               context: context,
-              categories: dhikrCategories,
-              existingItems: dhikrItems,
-            ),
-          );
-        },
+              newLabel: l10n.addNewDhikr,
+              presetLabel: l10n.addFromPresets,
+              onNewTap: () => _showAddDhikrSheet(context),
+              onPresetTap: () => showDhikrPresetSheet(
+                context: context,
+                categories: dhikrCategories,
+                existingItems: dhikrItems,
+              ),
+            );
+          },
+        ),
       ),
       floatingActionButtonLocation: const OffsetFabLocation(),
       children: [

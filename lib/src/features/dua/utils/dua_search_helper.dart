@@ -315,6 +315,7 @@ class DuaSearchHelper {
       normalize(entry.banglaMeaning),
       normalize(entry.sourceReference),
       normalize(entry.benefitNote),
+      normalize(entry.metadataJson),
       normalize(categoryName),
     ];
 
@@ -391,6 +392,7 @@ class DuaSearchHelper {
       normalize(entry.banglaMeaning),
       normalize(entry.sourceReference),
       normalize(entry.benefitNote),
+      normalize(entry.metadataJson),
       normalize(categoryName),
     ];
 

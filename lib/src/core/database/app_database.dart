@@ -53,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -178,6 +178,12 @@ class AppDatabase extends _$AppDatabase {
           await migrator.addColumn(gunahLogs, gunahLogs.extraPrivateNote);
         } else {
           await migrator.createTable(gunahLogs);
+        }
+      }
+      if (from < 19) {
+        if (await _tableExists('dua_entries') &&
+            !await _columnExists('dua_entries', 'metadata_json')) {
+          await migrator.addColumn(duaEntries, duaEntries.metadataJson);
         }
       }
     },

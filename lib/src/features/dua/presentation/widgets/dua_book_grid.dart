@@ -24,6 +24,33 @@ class DuaBookGrid extends StatelessWidget {
     final tokens = context.tokens;
     final width = MediaQuery.sizeOf(context).width;
 
+    if (books.length == 1) {
+      final book = books.first;
+      return SliverToBoxAdapter(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final coverWidth = constraints.maxWidth < 220
+                ? constraints.maxWidth
+                : 220.0;
+
+            return Align(
+              alignment: Alignment.centerLeft,
+              child: SizedBox(
+                width: coverWidth,
+                height: 310,
+                child: DuaBookCard(
+                  book: book,
+                  userStates: userStates,
+                  accentColor: _getAccentColor(context, book.id),
+                  onTap: () => onBookTap(book),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+    }
+
     // Responsive grid column count
     final crossAxisCount = width < 360 ? 1 : 2;
     final spacing = tokens.itemGap;
@@ -33,7 +60,7 @@ class DuaBookGrid extends StatelessWidget {
         crossAxisCount: crossAxisCount,
         mainAxisSpacing: spacing,
         crossAxisSpacing: spacing,
-        mainAxisExtent: 215, // Height matches DuaBookCard layout
+        mainAxisExtent: 260,
       ),
       delegate: SliverChildBuilderDelegate((context, index) {
         final book = books[index];

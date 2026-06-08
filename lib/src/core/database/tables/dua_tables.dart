@@ -25,6 +25,7 @@ class DuaEntries extends Table {
   TextColumn get banglaMeaning => text().nullable()();
   TextColumn get sourceReference => text()();
   TextColumn get benefitNote => text().nullable()();
+  TextColumn get metadataJson => text().nullable()();
   IntColumn get sortOrder => integer()();
   BoolColumn get isDefault => boolean().withDefault(const Constant(true))();
   DateTimeColumn get createdAt => dateTime()();

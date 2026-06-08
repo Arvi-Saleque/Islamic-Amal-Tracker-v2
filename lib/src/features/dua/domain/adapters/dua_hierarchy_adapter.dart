@@ -76,52 +76,16 @@ class DuaHierarchyAdapter {
 
     return [
       createBook(
-        id: '__collection_morning_evening__',
-        titleBuilder: DuaL10nHelper.collectionMorningEvening,
-        subtitleBuilder: DuaL10nHelper.collectionMorningEveningDesc,
-        icon: Icons.wb_sunny_rounded,
-      ),
-      createBook(
         id: '__collection_ahmadullah__',
         titleBuilder: DuaL10nHelper.collectionAhmadullah,
         subtitleBuilder: DuaL10nHelper.collectionAhmadullahDesc,
         icon: Icons.verified_user_rounded,
       ),
       createBook(
-        id: '__collection_other_authors__',
-        titleBuilder: DuaL10nHelper.collectionOtherAuthors,
-        subtitleBuilder: DuaL10nHelper.collectionOtherAuthorsDesc,
-        icon: Icons.book_rounded,
-      ),
-      createBook(
-        id: '__collection_life_moments__',
-        titleBuilder: DuaL10nHelper.collectionLifeMoments,
-        subtitleBuilder: DuaL10nHelper.collectionLifeMomentsDesc,
-        icon: Icons.self_improvement_rounded,
-      ),
-      createBook(
         id: '__collection_quranic__',
         titleBuilder: DuaL10nHelper.collectionQuranicNew,
         subtitleBuilder: DuaL10nHelper.collectionQuranicNewDesc,
         icon: Icons.menu_book_rounded,
-      ),
-      createBook(
-        id: '__collection_hisnul_muslim__',
-        titleBuilder: DuaL10nHelper.collectionHisnulMuslim,
-        subtitleBuilder: DuaL10nHelper.collectionHisnulMuslimDesc,
-        icon: Icons.shield_rounded,
-      ),
-      createBook(
-        id: '__collection_protection__',
-        titleBuilder: DuaL10nHelper.collectionProtection,
-        subtitleBuilder: DuaL10nHelper.collectionProtectionDesc,
-        icon: Icons.gpp_good_rounded,
-      ),
-      createBook(
-        id: '__collection_forgiveness__',
-        titleBuilder: DuaL10nHelper.collectionForgiveness,
-        subtitleBuilder: DuaL10nHelper.collectionForgivenessDesc,
-        icon: Icons.auto_awesome_rounded,
       ),
     ];
   }

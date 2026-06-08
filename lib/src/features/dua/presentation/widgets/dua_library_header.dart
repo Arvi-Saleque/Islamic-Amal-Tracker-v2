@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../utils/dua_l10n_helper.dart';
 
 /// A premium header card for the Dua Library screen, decorated with an
 /// Islamic geometric pattern overlay and styled with localized branding.
@@ -11,13 +12,10 @@ class DuaLibraryHeader extends StatelessWidget {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isBn = Localizations.localeOf(context).languageCode == 'bn';
     final accent = tokens.dua;
 
-    final title = isBn ? 'দুআ লাইব্রেরি' : 'Dua Library';
-    final subtitle = isBn
-        ? 'ইসলামিক দুআ গ্রন্থ এবং অধ্যায় সমূহ ব্রাউজ করুন।'
-        : 'Browse Islamic supplication books and chapters.';
+    final title = DuaL10nHelper.headerTitle(context);
+    final subtitle = DuaL10nHelper.headerSubtitle(context);
 
     return Container(
       decoration: BoxDecoration(

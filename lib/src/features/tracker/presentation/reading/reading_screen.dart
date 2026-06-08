@@ -14,13 +14,77 @@ import '../../../home/presentation/models/app_section.dart';
 import 'widgets/reading_dashboard.dart';
 import 'widgets/reading_date_switcher.dart';
 import 'widgets/reading_sanctuary_header.dart';
+import '../reading_showcase.dart';
+import '../../../../core/onboarding/application/showcase_tour_controller.dart';
+import '../../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 
-class ReadingScreen extends ConsumerWidget {
+class ReadingScreen extends ConsumerStatefulWidget {
   const ReadingScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ReadingScreen> createState() => _ReadingScreenState();
+}
+
+class _ReadingScreenState extends ConsumerState<ReadingScreen> {
+  void _handleReadingShowcaseStart() {
+    final selectedDate = ref.read(selectedReadingDateProvider);
+    final items = ref.read(readingItemsProvider);
+    final logs = ref.read(readingLogsProvider(selectedDate));
+    final categories = ref.read(readingCategoriesProvider);
+
+    if (items.isLoading || !items.hasValue) return;
+    if (logs.isLoading || !logs.hasValue) return;
+    if (categories.isLoading || !categories.hasValue) return;
+
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final config = ReadingShowcase.config(context);
+
+    if (pendingReplay == ShowcaseTourId.reading) {
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+      tourController.startTour(context, config, force: true);
+    } else {
+      tourController.startTourIfNeeded(context, config);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final selectedDate = ref.watch(selectedReadingDateProvider);
+
+    ref.listen(readingItemsProvider, (_, next) {
+      if (next.hasValue && !next.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleReadingShowcaseStart();
+        });
+      }
+    });
+
+    ref.listen(readingLogsProvider(selectedDate), (_, next) {
+      if (next.hasValue && !next.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleReadingShowcaseStart();
+        });
+      }
+    });
+
+    ref.listen(readingCategoriesProvider, (_, next) {
+      if (next.hasValue && !next.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleReadingShowcaseStart();
+        });
+      }
+    });
+
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
+      if (next == ShowcaseTourId.reading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleReadingShowcaseStart();
+        });
+      }
+    });
+
     final items = ref.watch(readingItemsProvider);
     final logs = ref.watch(readingLogsProvider(selectedDate));
     final categories = ref.watch(readingCategoriesProvider);
@@ -41,22 +105,25 @@ class ReadingScreen extends ConsumerWidget {
         ref.invalidate(readingCategoriesProvider);
         ref.invalidate(readingReminderRulesProvider);
       },
-      floatingActionButton: IamFloatingAddButton(
-        section: AppSection.reading,
-        tooltip: l10n.addNewReading,
-        onPressed: () {
-          showIamAddActionSheet(
-            context: context,
-            newLabel: l10n.addNewReading,
-            presetLabel: l10n.addFromPresets,
-            onNewTap: () => showAddReadingSheet(context),
-            onPresetTap: () => showReadingPresetSheet(
+      floatingActionButton: ReadingShowcase.buildFabTarget(
+        context,
+        child: IamFloatingAddButton(
+          section: AppSection.reading,
+          tooltip: l10n.addNewReading,
+          onPressed: () {
+            showIamAddActionSheet(
               context: context,
-              categories: readingCategories,
-              existingItems: readingItems,
-            ),
-          );
-        },
+              newLabel: l10n.addNewReading,
+              presetLabel: l10n.addFromPresets,
+              onNewTap: () => showAddReadingSheet(context),
+              onPresetTap: () => showReadingPresetSheet(
+                context: context,
+                categories: readingCategories,
+                existingItems: readingItems,
+              ),
+            );
+          },
+        ),
       ),
       floatingActionButtonLocation: const OffsetFabLocation(),
       children: [

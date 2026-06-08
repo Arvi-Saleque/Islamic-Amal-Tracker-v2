@@ -14731,6 +14731,17 @@ class $DuaEntriesTable extends DuaEntries
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _metadataJsonMeta = const VerificationMeta(
+    'metadataJson',
+  );
+  @override
+  late final GeneratedColumn<String> metadataJson = GeneratedColumn<String>(
+    'metadata_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _sortOrderMeta = const VerificationMeta(
     'sortOrder',
   );
@@ -14790,6 +14801,7 @@ class $DuaEntriesTable extends DuaEntries
     banglaMeaning,
     sourceReference,
     benefitNote,
+    metadataJson,
     sortOrder,
     isDefault,
     createdAt,
@@ -14885,6 +14897,15 @@ class $DuaEntriesTable extends DuaEntries
         ),
       );
     }
+    if (data.containsKey('metadata_json')) {
+      context.handle(
+        _metadataJsonMeta,
+        metadataJson.isAcceptableOrUnknown(
+          data['metadata_json']!,
+          _metadataJsonMeta,
+        ),
+      );
+    }
     if (data.containsKey('sort_order')) {
       context.handle(
         _sortOrderMeta,
@@ -14960,6 +14981,10 @@ class $DuaEntriesTable extends DuaEntries
         DriftSqlType.string,
         data['${effectivePrefix}benefit_note'],
       ),
+      metadataJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metadata_json'],
+      ),
       sortOrder: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
@@ -14995,6 +15020,7 @@ class DuaEntry extends DataClass implements Insertable<DuaEntry> {
   final String? banglaMeaning;
   final String sourceReference;
   final String? benefitNote;
+  final String? metadataJson;
   final int sortOrder;
   final bool isDefault;
   final DateTime createdAt;
@@ -15009,6 +15035,7 @@ class DuaEntry extends DataClass implements Insertable<DuaEntry> {
     this.banglaMeaning,
     required this.sourceReference,
     this.benefitNote,
+    this.metadataJson,
     required this.sortOrder,
     required this.isDefault,
     required this.createdAt,
@@ -15031,6 +15058,9 @@ class DuaEntry extends DataClass implements Insertable<DuaEntry> {
     map['source_reference'] = Variable<String>(sourceReference);
     if (!nullToAbsent || benefitNote != null) {
       map['benefit_note'] = Variable<String>(benefitNote);
+    }
+    if (!nullToAbsent || metadataJson != null) {
+      map['metadata_json'] = Variable<String>(metadataJson);
     }
     map['sort_order'] = Variable<int>(sortOrder);
     map['is_default'] = Variable<bool>(isDefault);
@@ -15056,6 +15086,9 @@ class DuaEntry extends DataClass implements Insertable<DuaEntry> {
       benefitNote: benefitNote == null && nullToAbsent
           ? const Value.absent()
           : Value(benefitNote),
+      metadataJson: metadataJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metadataJson),
       sortOrder: Value(sortOrder),
       isDefault: Value(isDefault),
       createdAt: Value(createdAt),
@@ -15078,6 +15111,7 @@ class DuaEntry extends DataClass implements Insertable<DuaEntry> {
       banglaMeaning: serializer.fromJson<String?>(json['banglaMeaning']),
       sourceReference: serializer.fromJson<String>(json['sourceReference']),
       benefitNote: serializer.fromJson<String?>(json['benefitNote']),
+      metadataJson: serializer.fromJson<String?>(json['metadataJson']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       isDefault: serializer.fromJson<bool>(json['isDefault']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -15097,6 +15131,7 @@ class DuaEntry extends DataClass implements Insertable<DuaEntry> {
       'banglaMeaning': serializer.toJson<String?>(banglaMeaning),
       'sourceReference': serializer.toJson<String>(sourceReference),
       'benefitNote': serializer.toJson<String?>(benefitNote),
+      'metadataJson': serializer.toJson<String?>(metadataJson),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'isDefault': serializer.toJson<bool>(isDefault),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -15114,6 +15149,7 @@ class DuaEntry extends DataClass implements Insertable<DuaEntry> {
     Value<String?> banglaMeaning = const Value.absent(),
     String? sourceReference,
     Value<String?> benefitNote = const Value.absent(),
+    Value<String?> metadataJson = const Value.absent(),
     int? sortOrder,
     bool? isDefault,
     DateTime? createdAt,
@@ -15132,6 +15168,7 @@ class DuaEntry extends DataClass implements Insertable<DuaEntry> {
         : this.banglaMeaning,
     sourceReference: sourceReference ?? this.sourceReference,
     benefitNote: benefitNote.present ? benefitNote.value : this.benefitNote,
+    metadataJson: metadataJson.present ? metadataJson.value : this.metadataJson,
     sortOrder: sortOrder ?? this.sortOrder,
     isDefault: isDefault ?? this.isDefault,
     createdAt: createdAt ?? this.createdAt,
@@ -15162,6 +15199,9 @@ class DuaEntry extends DataClass implements Insertable<DuaEntry> {
       benefitNote: data.benefitNote.present
           ? data.benefitNote.value
           : this.benefitNote,
+      metadataJson: data.metadataJson.present
+          ? data.metadataJson.value
+          : this.metadataJson,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -15181,6 +15221,7 @@ class DuaEntry extends DataClass implements Insertable<DuaEntry> {
           ..write('banglaMeaning: $banglaMeaning, ')
           ..write('sourceReference: $sourceReference, ')
           ..write('benefitNote: $benefitNote, ')
+          ..write('metadataJson: $metadataJson, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isDefault: $isDefault, ')
           ..write('createdAt: $createdAt, ')
@@ -15200,6 +15241,7 @@ class DuaEntry extends DataClass implements Insertable<DuaEntry> {
     banglaMeaning,
     sourceReference,
     benefitNote,
+    metadataJson,
     sortOrder,
     isDefault,
     createdAt,
@@ -15218,6 +15260,7 @@ class DuaEntry extends DataClass implements Insertable<DuaEntry> {
           other.banglaMeaning == this.banglaMeaning &&
           other.sourceReference == this.sourceReference &&
           other.benefitNote == this.benefitNote &&
+          other.metadataJson == this.metadataJson &&
           other.sortOrder == this.sortOrder &&
           other.isDefault == this.isDefault &&
           other.createdAt == this.createdAt &&
@@ -15234,6 +15277,7 @@ class DuaEntriesCompanion extends UpdateCompanion<DuaEntry> {
   final Value<String?> banglaMeaning;
   final Value<String> sourceReference;
   final Value<String?> benefitNote;
+  final Value<String?> metadataJson;
   final Value<int> sortOrder;
   final Value<bool> isDefault;
   final Value<DateTime> createdAt;
@@ -15249,6 +15293,7 @@ class DuaEntriesCompanion extends UpdateCompanion<DuaEntry> {
     this.banglaMeaning = const Value.absent(),
     this.sourceReference = const Value.absent(),
     this.benefitNote = const Value.absent(),
+    this.metadataJson = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.isDefault = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -15265,6 +15310,7 @@ class DuaEntriesCompanion extends UpdateCompanion<DuaEntry> {
     this.banglaMeaning = const Value.absent(),
     required String sourceReference,
     this.benefitNote = const Value.absent(),
+    this.metadataJson = const Value.absent(),
     required int sortOrder,
     this.isDefault = const Value.absent(),
     required DateTime createdAt,
@@ -15289,6 +15335,7 @@ class DuaEntriesCompanion extends UpdateCompanion<DuaEntry> {
     Expression<String>? banglaMeaning,
     Expression<String>? sourceReference,
     Expression<String>? benefitNote,
+    Expression<String>? metadataJson,
     Expression<int>? sortOrder,
     Expression<bool>? isDefault,
     Expression<DateTime>? createdAt,
@@ -15305,6 +15352,7 @@ class DuaEntriesCompanion extends UpdateCompanion<DuaEntry> {
       if (banglaMeaning != null) 'bangla_meaning': banglaMeaning,
       if (sourceReference != null) 'source_reference': sourceReference,
       if (benefitNote != null) 'benefit_note': benefitNote,
+      if (metadataJson != null) 'metadata_json': metadataJson,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (isDefault != null) 'is_default': isDefault,
       if (createdAt != null) 'created_at': createdAt,
@@ -15323,6 +15371,7 @@ class DuaEntriesCompanion extends UpdateCompanion<DuaEntry> {
     Value<String?>? banglaMeaning,
     Value<String>? sourceReference,
     Value<String?>? benefitNote,
+    Value<String?>? metadataJson,
     Value<int>? sortOrder,
     Value<bool>? isDefault,
     Value<DateTime>? createdAt,
@@ -15339,6 +15388,7 @@ class DuaEntriesCompanion extends UpdateCompanion<DuaEntry> {
       banglaMeaning: banglaMeaning ?? this.banglaMeaning,
       sourceReference: sourceReference ?? this.sourceReference,
       benefitNote: benefitNote ?? this.benefitNote,
+      metadataJson: metadataJson ?? this.metadataJson,
       sortOrder: sortOrder ?? this.sortOrder,
       isDefault: isDefault ?? this.isDefault,
       createdAt: createdAt ?? this.createdAt,
@@ -15377,6 +15427,9 @@ class DuaEntriesCompanion extends UpdateCompanion<DuaEntry> {
     if (benefitNote.present) {
       map['benefit_note'] = Variable<String>(benefitNote.value);
     }
+    if (metadataJson.present) {
+      map['metadata_json'] = Variable<String>(metadataJson.value);
+    }
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
@@ -15407,6 +15460,7 @@ class DuaEntriesCompanion extends UpdateCompanion<DuaEntry> {
           ..write('banglaMeaning: $banglaMeaning, ')
           ..write('sourceReference: $sourceReference, ')
           ..write('benefitNote: $benefitNote, ')
+          ..write('metadataJson: $metadataJson, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isDefault: $isDefault, ')
           ..write('createdAt: $createdAt, ')
@@ -36832,6 +36886,7 @@ typedef $$DuaEntriesTableCreateCompanionBuilder =
       Value<String?> banglaMeaning,
       required String sourceReference,
       Value<String?> benefitNote,
+      Value<String?> metadataJson,
       required int sortOrder,
       Value<bool> isDefault,
       required DateTime createdAt,
@@ -36849,6 +36904,7 @@ typedef $$DuaEntriesTableUpdateCompanionBuilder =
       Value<String?> banglaMeaning,
       Value<String> sourceReference,
       Value<String?> benefitNote,
+      Value<String?> metadataJson,
       Value<int> sortOrder,
       Value<bool> isDefault,
       Value<DateTime> createdAt,
@@ -36944,6 +37000,11 @@ class $$DuaEntriesTableFilterComposer
 
   ColumnFilters<String> get benefitNote => $composableBuilder(
     column: $table.benefitNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -37065,6 +37126,11 @@ class $$DuaEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
@@ -37151,6 +37217,11 @@ class $$DuaEntriesTableAnnotationComposer
 
   GeneratedColumn<String> get benefitNote => $composableBuilder(
     column: $table.benefitNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
     builder: (column) => column,
   );
 
@@ -37252,6 +37323,7 @@ class $$DuaEntriesTableTableManager
                 Value<String?> banglaMeaning = const Value.absent(),
                 Value<String> sourceReference = const Value.absent(),
                 Value<String?> benefitNote = const Value.absent(),
+                Value<String?> metadataJson = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -37267,6 +37339,7 @@ class $$DuaEntriesTableTableManager
                 banglaMeaning: banglaMeaning,
                 sourceReference: sourceReference,
                 benefitNote: benefitNote,
+                metadataJson: metadataJson,
                 sortOrder: sortOrder,
                 isDefault: isDefault,
                 createdAt: createdAt,
@@ -37284,6 +37357,7 @@ class $$DuaEntriesTableTableManager
                 Value<String?> banglaMeaning = const Value.absent(),
                 required String sourceReference,
                 Value<String?> benefitNote = const Value.absent(),
+                Value<String?> metadataJson = const Value.absent(),
                 required int sortOrder,
                 Value<bool> isDefault = const Value.absent(),
                 required DateTime createdAt,
@@ -37299,6 +37373,7 @@ class $$DuaEntriesTableTableManager
                 banglaMeaning: banglaMeaning,
                 sourceReference: sourceReference,
                 benefitNote: benefitNote,
+                metadataJson: metadataJson,
                 sortOrder: sortOrder,
                 isDefault: isDefault,
                 createdAt: createdAt,

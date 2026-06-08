@@ -2,13 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_dua_filter_controller.dart';
 import 'sheets/dua_detail_sheet.dart';
 import '../domain/models/dua_book_hierarchy.dart';
+import '../utils/dua_l10n_helper.dart';
+import '../utils/dua_search_helper.dart';
+import '../utils/quranic_dua_filter_helper.dart';
 import 'widgets/dua_book_index_header.dart';
 import 'widgets/dua_index_expandable_section.dart';
+import 'widgets/quranic_dua_filter_panel.dart';
 
 class DuaBookIndexScreen extends ConsumerStatefulWidget {
   const DuaBookIndexScreen({required this.book, super.key});
@@ -21,7 +26,12 @@ class DuaBookIndexScreen extends ConsumerStatefulWidget {
 
 class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
   final _searchController = TextEditingController();
+  final _ayahStartController = TextEditingController();
+  final _ayahEndController = TextEditingController();
   String _query = '';
+  QuranicDuaContentStyle _quranicContentStyle = QuranicDuaContentStyle.category;
+  int? _selectedSurahNo;
+  String? _selectedQuranicCategoryKey;
 
   @override
   void initState() {
@@ -29,12 +39,33 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
     _searchController.addListener(() {
       setState(() => _query = _searchController.text.trim().toLowerCase());
     });
+    _ayahStartController.addListener(_refreshFilters);
+    _ayahEndController.addListener(_refreshFilters);
   }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _ayahStartController.dispose();
+    _ayahEndController.dispose();
     super.dispose();
+  }
+
+  void _refreshFilters() {
+    if (mounted) setState(() {});
+  }
+
+  int? get _selectedAyahStart => int.tryParse(_ayahStartController.text.trim());
+
+  int? get _selectedAyahEnd => int.tryParse(_ayahEndController.text.trim());
+
+  void _clearQuranicFilters() {
+    setState(() {
+      _selectedSurahNo = null;
+      _selectedQuranicCategoryKey = null;
+      _ayahStartController.clear();
+      _ayahEndController.clear();
+    });
   }
 
   @override
@@ -44,8 +75,6 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
 
     final tokens = context.tokens;
     final accentColor = _getAccentColor(context, widget.book.id);
-    final isBn = Localizations.localeOf(context).languageCode == 'bn';
-
     return Scaffold(
       backgroundColor: tokens.pageBackground,
       appBar: AppBar(
@@ -87,33 +116,23 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                 .where((s) => bookDuaIds.contains(s.duaId) && s.isFavorite)
                 .length;
 
-            // Filter groups and entries based on search query
-            final filteredGroups = widget.book.groups
-                .map((group) {
-                  final matchingEntries = group.entries.where((entry) {
-                    if (_query.isEmpty) return true;
-                    final titleMatch = entry.title.toLowerCase().contains(
-                      _query,
-                    );
-                    final arabicMatch = entry.arabicText.contains(_query);
-                    final transMatch = (entry.transliteration ?? '')
-                        .toLowerCase()
-                        .contains(_query);
-                    final meaningMatch =
-                        entry.englishMeaning.toLowerCase().contains(_query) ||
-                        (entry.banglaMeaning ?? '').toLowerCase().contains(
-                          _query,
-                        );
-                    return titleMatch ||
-                        arabicMatch ||
-                        transMatch ||
-                        meaningMatch;
-                  }).toList();
-
-                  return MapEntry(group, matchingEntries);
-                })
-                .where((entry) => entry.value.isNotEmpty)
-                .toList();
+            final isQuranicBook = widget.book.id == '__collection_quranic__';
+            final quranicContexts = isQuranicBook
+                ? QuranicDuaFilterHelper.contextsFromGroups(widget.book.groups)
+                : const <QuranicDuaEntryContext>[];
+            final surahOptions = QuranicDuaFilterHelper.surahOptions(
+              quranicContexts,
+            );
+            final categoryOptions = QuranicDuaFilterHelper.categoryOptions(
+              quranicContexts,
+            );
+            final filteredGroups = isQuranicBook
+                ? _buildFilteredQuranicGroups(context, quranicContexts)
+                : _buildDefaultFilteredGroups();
+            final resultCount = filteredGroups.fold<int>(
+              0,
+              (sum, group) => sum + group.value.length,
+            );
 
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
@@ -152,9 +171,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                               fontSize: 14,
                             ),
                             decoration: InputDecoration(
-                              hintText: isBn
-                                  ? 'এই বইয়ের মধ্যে খুঁজুন...'
-                                  : 'Search within this book...',
+                              hintText: DuaL10nHelper.searchWithinBook(context),
                               hintStyle: TextStyle(
                                 color: tokens.textSecondary.withValues(
                                   alpha: 0.5,
@@ -191,10 +208,43 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                           ),
                         ),
                         const SizedBox(height: 20),
+                        if (isQuranicBook) ...[
+                          QuranicDuaFilterPanel(
+                            contentStyle: _quranicContentStyle,
+                            surahOptions: surahOptions,
+                            categoryOptions: categoryOptions,
+                            selectedSurahNo: _selectedSurahNo,
+                            selectedCategoryKey: _selectedQuranicCategoryKey,
+                            ayahStartController: _ayahStartController,
+                            ayahEndController: _ayahEndController,
+                            resultCount: resultCount,
+                            totalCount: quranicContexts.length,
+                            accentColor: accentColor,
+                            onContentStyleChanged: (style) {
+                              setState(() => _quranicContentStyle = style);
+                            },
+                            onSurahChanged: (surahNo) {
+                              setState(() {
+                                _selectedSurahNo = surahNo;
+                                if (surahNo == null) {
+                                  _ayahStartController.clear();
+                                  _ayahEndController.clear();
+                                }
+                              });
+                            },
+                            onCategoryChanged: (categoryKey) {
+                              setState(
+                                () => _selectedQuranicCategoryKey = categoryKey,
+                              );
+                            },
+                            onClearFilters: _clearQuranicFilters,
+                          ),
+                          const SizedBox(height: 20),
+                        ],
 
                         // Contents Header label
                         Text(
-                          isBn ? 'সূচিপত্র' : 'Contents',
+                          DuaL10nHelper.contents(context),
                           style: TextStyle(
                             color: tokens.textPrimary,
                             fontWeight: FontWeight.w900,
@@ -226,9 +276,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              isBn
-                                  ? 'কোনো আমল বা দুআ পাওয়া যায়নি'
-                                  : 'No Duas found matching search',
+                              DuaL10nHelper.noDuasMatchingSearch(context),
                               style: TextStyle(
                                 color: tokens.textSecondary,
                                 fontWeight: FontWeight.bold,
@@ -289,6 +337,102 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
             Center(child: PremiumErrorCard(message: err.toString())),
       ),
     );
+  }
+
+  List<MapEntry<DuaIndexGroup, List<DuaEntry>>> _buildDefaultFilteredGroups() {
+    return widget.book.groups
+        .map((group) {
+          final matchingEntries = group.entries.where((entry) {
+            if (_query.isEmpty) return true;
+            return DuaSearchHelper.matchesDua(
+              entry: entry,
+              categoryName: group.title,
+              query: _query,
+            );
+          }).toList();
+
+          return MapEntry(group, matchingEntries);
+        })
+        .where((entry) => entry.value.isNotEmpty)
+        .toList();
+  }
+
+  List<MapEntry<DuaIndexGroup, List<DuaEntry>>> _buildFilteredQuranicGroups(
+    BuildContext context,
+    List<QuranicDuaEntryContext> contexts,
+  ) {
+    final filtered = contexts.where((item) {
+      if (!item.info.matchesSurahRange(
+        selectedSurahNo: _selectedSurahNo,
+        selectedAyahStart: _selectedAyahStart,
+        selectedAyahEnd: _selectedAyahEnd,
+      )) {
+        return false;
+      }
+
+      if (_selectedQuranicCategoryKey != null &&
+          item.info.categoryKey != _selectedQuranicCategoryKey) {
+        return false;
+      }
+
+      if (_query.isEmpty) return true;
+      return DuaSearchHelper.matchesDua(
+        entry: item.entry,
+        categoryName: item.categoryName,
+        query: _query,
+      );
+    }).toList();
+
+    filtered.sort((a, b) {
+      final surahCompare = (a.info.surahNo ?? 999).compareTo(
+        b.info.surahNo ?? 999,
+      );
+      if (surahCompare != 0) return surahCompare;
+
+      final ayahCompare = (a.info.ayahStart ?? 999).compareTo(
+        b.info.ayahStart ?? 999,
+      );
+      if (ayahCompare != 0) return ayahCompare;
+
+      return a.info.displayOrder.compareTo(b.info.displayOrder);
+    });
+
+    final grouped = <String, List<QuranicDuaEntryContext>>{};
+    for (final item in filtered) {
+      final key = _quranicContentStyle == QuranicDuaContentStyle.surah
+          ? 'surah_${item.info.surahNo ?? 'unknown'}'
+          : item.info.categoryKey;
+      grouped.putIfAbsent(key, () => []).add(item);
+    }
+
+    final groupEntries = grouped.entries.toList();
+    groupEntries.sort((a, b) {
+      if (_quranicContentStyle == QuranicDuaContentStyle.surah) {
+        final aNo = a.value.first.info.surahNo ?? 999;
+        final bNo = b.value.first.info.surahNo ?? 999;
+        return aNo.compareTo(bNo);
+      }
+
+      final aLabel = a.value.first.info.categoryLabel(context);
+      final bLabel = b.value.first.info.categoryLabel(context);
+      return aLabel.compareTo(bLabel);
+    });
+
+    return groupEntries.map((entry) {
+      final first = entry.value.first;
+      final isSurahGroup = _quranicContentStyle == QuranicDuaContentStyle.surah;
+      final group = DuaIndexGroup(
+        id: isSurahGroup ? entry.key : 'quranic_${first.info.categoryKey}',
+        title: isSurahGroup
+            ? first.info.surahLabel(context)
+            : first.info.categoryLabel(context),
+        icon: isSurahGroup ? Icons.menu_book_rounded : Icons.category_outlined,
+        entries: entry.value.map((item) => item.entry).toList(),
+        category: first.category,
+      );
+
+      return MapEntry(group, group.entries);
+    }).toList();
   }
 }
 

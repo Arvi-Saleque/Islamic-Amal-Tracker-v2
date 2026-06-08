@@ -16,6 +16,11 @@ import '../../tracker/presentation/reflection/utils/reflection_note_helper.dart'
 import '../data/stats_models.dart';
 import '../data/stats_repository_provider.dart';
 
+import 'widgets/stats_showcase.dart';
+import '../../../core/onboarding/application/showcase_tour_controller.dart';
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
+
 part 'models/stats_section_type.dart';
 part 'models/stats_view_model.dart';
 part 'models/stats_view_mode.dart';
@@ -60,11 +65,31 @@ part 'widgets/stats_screen_header.dart';
 part 'widgets/stats_section_card.dart';
 part 'widgets/stats_section_grid.dart';
 
-class StatsScreen extends ConsumerWidget {
+class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StatsScreen> createState() => _StatsScreenState();
+}
+
+class _StatsScreenState extends ConsumerState<StatsScreen> {
+  void _handleShowcaseStart() {
+    if (!mounted) return;
+    
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final config = StatsShowcase.config(context);
+    
+    if (pendingReplay == ShowcaseTourId.stats) {
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+      tourController.startTour(context, config, force: true);
+    } else {
+      tourController.startTourIfNeeded(context, config);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final mode = ref.watch(selectedStatsModeProvider);
@@ -74,6 +99,23 @@ class StatsScreen extends ConsumerWidget {
     final today = AppDateUtils.dateOnly(DateTime.now());
     final statsRequest = StatsPeriodRequest(mode: mode, anchor: normalizedDate);
     final periodStats = ref.watch(statsPeriodProvider(statsRequest));
+    
+    ref.listen(statsPeriodProvider(statsRequest), (previous, next) {
+      if (next.hasValue && !next.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleShowcaseStart();
+        });
+      }
+    });
+
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
+      if (next == ShowcaseTourId.stats) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleShowcaseStart();
+        });
+      }
+    });
+
     final partnerStatus = ref.watch(statsPartnerStatusProvider);
 
     final acceptedFriends = partnerStatus.asData?.value.acceptedFriends ?? const <partner.PartnerConnection>[];
@@ -191,11 +233,14 @@ class StatsScreen extends ConsumerWidget {
           ],
           const SizedBox(height: AppSpacing.lg),
         ],
-        StatsPeriodSwitcher(
-          value: mode,
-          onChanged: (value) {
-            ref.read(selectedStatsModeProvider.notifier).select(value);
-          },
+        StatsShowcase.buildPeriodTarget(
+          context: context,
+          child: StatsPeriodSwitcher(
+            value: mode,
+            onChanged: (value) {
+              ref.read(selectedStatsModeProvider.notifier).select(value);
+            },
+          ),
         ),
         const SizedBox(height: AppSpacing.lg),
         if (effectiveOwner == StatsOwner.partner)
@@ -329,7 +374,10 @@ class StatsViewContent extends StatelessWidget {
           const StatsEmptyState(),
           const SizedBox(height: AppSpacing.lg),
         ] else ...[
-          StatsHeroSummaryCard(report: report, mode: mode),
+          StatsShowcase.buildHeroTarget(
+            context: context,
+            child: StatsHeroSummaryCard(report: report, mode: mode),
+          ),
           const SizedBox(height: AppSpacing.lg),
           StatsMainContent(
             mode: mode,
@@ -338,10 +386,13 @@ class StatsViewContent extends StatelessWidget {
             onSelectedDate: onSelectedDate,
           ),
           const SizedBox(height: AppSpacing.lg),
-          StatsInsightCard(
-            message: _simpleInsight(mode, report, sectionStats, l10n),
-            icon: Icons.lightbulb_outline_rounded,
-            accent: tokens.reportsAccent,
+          StatsShowcase.buildInsightTarget(
+            context: context,
+            child: StatsInsightCard(
+              message: _simpleInsight(mode, report, sectionStats, l10n),
+              icon: Icons.lightbulb_outline_rounded,
+              accent: tokens.reportsAccent,
+            ),
           ),
         ],
       ],

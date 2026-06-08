@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../utils/dua_l10n_helper.dart';
 
 /// A tappable row widget representing a single supplication (DuaEntry) in a book index.
 /// Shows the entry title, repeat count, source reference, and mini status icons.
@@ -27,11 +28,11 @@ class DuaIndexDuaRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final isBn = Localizations.localeOf(context).languageCode == 'bn';
-
     // Format repeat count text
     final recommendedCount = _getRecommendedCount(entry.id);
-    final countText = isBn ? '$recommendedCount বার' : '${recommendedCount}x';
+    final countText = DuaL10nHelper.repeatCount(context, recommendedCount);
+    final title = DuaL10nHelper.entryTitle(context, entry);
+    final sourceReference = DuaL10nHelper.entrySourceReference(context, entry);
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -57,7 +58,7 @@ class DuaIndexDuaRow extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              entry.title,
+              title,
               style: textTheme.bodyLarge?.copyWith(
                 color: tokens.textPrimary,
                 fontWeight: FontWeight.w700,
@@ -89,10 +90,10 @@ class DuaIndexDuaRow extends StatelessWidget {
         padding: const EdgeInsets.only(top: 4.0),
         child: Row(
           children: [
-            if (entry.sourceReference.isNotEmpty)
+            if (sourceReference.isNotEmpty)
               Expanded(
                 child: Text(
-                  entry.sourceReference,
+                  sourceReference,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodySmall?.copyWith(

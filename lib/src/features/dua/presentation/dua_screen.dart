@@ -13,6 +13,11 @@ import 'widgets/dua_search_field.dart';
 import '../utils/dua_l10n_helper.dart';
 import 'widgets/dua_library_header.dart';
 import 'widgets/dua_book_grid.dart';
+import 'widgets/dua_showcase.dart';
+import '../../../core/onboarding/application/showcase_tour_controller.dart';
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import 'package:showcaseview/showcaseview.dart';
 
 class DuaScreen extends ConsumerStatefulWidget {
   const DuaScreen({super.key});
@@ -33,6 +38,21 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
     });
   }
 
+  void _handleShowcaseStart() {
+    if (!mounted) return;
+    
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final config = DuaShowcase.config(context);
+    
+    if (pendingReplay == ShowcaseTourId.dua) {
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+      tourController.startTour(context, config, force: true);
+    } else {
+      tourController.startTourIfNeeded(context, config);
+    }
+  }
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -47,6 +67,22 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
     final reminders = ref.watch(duaReminderRulesProvider);
     final booksAsync = ref.watch(duaBooksProvider);
     final selectedFilter = ref.watch(selectedDuaFilterProvider);
+
+    ref.listen(duaBooksProvider, (previous, next) {
+      if (next.hasValue && !next.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleShowcaseStart();
+        });
+      }
+    });
+
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
+      if (next == ShowcaseTourId.dua) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleShowcaseStart();
+        });
+      }
+    });
 
     final tokens = context.tokens;
 
@@ -78,7 +114,10 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                     // Standard Core Screen Header
                     const DuaLibraryHeader(),
                     const SizedBox(height: AppSpacing.lg),
-                    DuaSearchField(controller: _searchController),
+                    DuaShowcase.buildSearchTarget(
+                      context: context,
+                      child: DuaSearchField(controller: _searchController),
+                    ),
                     if (_query.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.sm),
                       _buildEmotionalChips(context, tokens),
@@ -100,26 +139,29 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                     tokens.pagePadding,
                     AppSpacing.md,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        DuaL10nHelper.libraryTitle(context),
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: tokens.textPrimary,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 19,
+                  child: DuaShowcase.buildLibraryTarget(
+                    context: context,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          DuaL10nHelper.libraryTitle(context),
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            color: tokens.textPrimary,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 19,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        DuaL10nHelper.librarySubtitle(context),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: tokens.textSecondary,
-                          fontSize: 12.5,
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          DuaL10nHelper.librarySubtitle(context),
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: tokens.textSecondary,
+                            fontSize: 12.5,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

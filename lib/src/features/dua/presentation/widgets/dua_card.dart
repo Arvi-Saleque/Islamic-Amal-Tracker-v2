@@ -51,11 +51,9 @@ class DuaCard extends ConsumerWidget {
 
     final isFavorite = state?.isFavorite ?? false;
 
-    // Prefer Bangla meaning if available, fallback to English
-    final meaning =
-        (entry.banglaMeaning != null && entry.banglaMeaning!.isNotEmpty)
-        ? entry.banglaMeaning!
-        : entry.englishMeaning;
+    final title = DuaL10nHelper.entryTitle(context, entry);
+    final meaning = DuaL10nHelper.entryMeaning(context, entry);
+    final sourceReference = DuaL10nHelper.entrySourceReference(context, entry);
 
     // Handle default fallbacks if custom callbacks are not provided
     final handleTap =
@@ -95,7 +93,7 @@ class DuaCard extends ConsumerWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: DuaHighlightText(
-                  text: entry.title,
+                  text: title,
                   searchQuery: searchQuery,
                   style: textTheme.titleMedium!.copyWith(
                     color: colorScheme.onSurface,
@@ -152,7 +150,7 @@ class DuaCard extends ConsumerWidget {
               ),
               Text('•', style: TextStyle(color: colorScheme.onSurfaceVariant)),
               Text(
-                entry.sourceReference,
+                sourceReference,
                 style: textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),

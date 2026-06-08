@@ -9407,6 +9407,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{currentStep} of {totalSteps}'**
   String showcaseProgressLabel(int currentStep, int totalSteps);
+
+  /// No description provided for @settingsAppGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Guide'**
+  String get settingsAppGuideTitle;
+
+  /// No description provided for @settingsAppGuideSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay helpful walkthroughs anytime.'**
+  String get settingsAppGuideSubtitle;
+
+  /// No description provided for @settingsReplayHomeGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Home guide'**
+  String get settingsReplayHomeGuide;
+
+  /// No description provided for @settingsResetAllGuides.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all guides'**
+  String get settingsResetAllGuides;
+
+  /// No description provided for @settingsGuidesResetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All guides have been reset.'**
+  String get settingsGuidesResetMessage;
+
+  /// No description provided for @settingsHomeGuideReplayQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Home guide will replay when you return to Home.'**
+  String get settingsHomeGuideReplayQueued;
+
+  /// No description provided for @prayerShowcasePrayerTimesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Times'**
+  String get prayerShowcasePrayerTimesTitle;
+
+  /// No description provided for @prayerShowcasePrayerTimesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'See today’s prayer times, current waqt, and upcoming prayer from here.'**
+  String get prayerShowcasePrayerTimesDesc;
+
+  /// No description provided for @prayerShowcaseTrackPrayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Prayer'**
+  String get prayerShowcaseTrackPrayerTitle;
+
+  /// No description provided for @prayerShowcaseTrackPrayerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark your prayer status such as prayed, jamaah, early, late, or missed.'**
+  String get prayerShowcaseTrackPrayerDesc;
+
+  /// No description provided for @prayerShowcaseMissedPrayersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed Prayers'**
+  String get prayerShowcaseMissedPrayersTitle;
+
+  /// No description provided for @prayerShowcaseMissedPrayersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and manage missed prayers so your kaza tracking stays organized.'**
+  String get prayerShowcaseMissedPrayersDesc;
+
+  /// No description provided for @prayerShowcasePrayerSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Settings'**
+  String get prayerShowcasePrayerSettingsTitle;
+
+  /// No description provided for @prayerShowcasePrayerSettingsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Update location, calculation method, madhhab, and prayer time preferences.'**
+  String get prayerShowcasePrayerSettingsDesc;
+
+  /// No description provided for @settingsReplayPrayerGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Prayer guide'**
+  String get settingsReplayPrayerGuide;
+
+  /// No description provided for @settingsPrayerGuideReplayQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer guide will replay when you return to Prayer.'**
+  String get settingsPrayerGuideReplayQueued;
+
+  /// No description provided for @amalShowcaseProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal Progress'**
+  String get amalShowcaseProgressTitle;
+
+  /// No description provided for @amalShowcaseProgressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your daily Islamic habits and see your completion rate.'**
+  String get amalShowcaseProgressDesc;
+
+  /// No description provided for @amalShowcaseCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category Filters'**
+  String get amalShowcaseCategoryTitle;
+
+  /// No description provided for @amalShowcaseCategoryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter your list by specific categories like Morning or Evening.'**
+  String get amalShowcaseCategoryDesc;
+
+  /// No description provided for @amalShowcaseFabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Custom Amal'**
+  String get amalShowcaseFabTitle;
+
+  /// No description provided for @amalShowcaseFabDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new daily habits or pick from our curated presets.'**
+  String get amalShowcaseFabDesc;
+
+  /// No description provided for @settingsReplayAmalGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Amal guide'**
+  String get settingsReplayAmalGuide;
+
+  /// No description provided for @settingsAmalGuideReplayQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal guide will replay when you return to Amal.'**
+  String get settingsAmalGuideReplayQueued;
+
+  /// No description provided for @dhikrShowcaseProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr Progress'**
+  String get dhikrShowcaseProgressTitle;
+
+  /// No description provided for @dhikrShowcaseProgressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your overall Dhikr completions and targets.'**
+  String get dhikrShowcaseProgressDesc;
+
+  /// No description provided for @dhikrShowcaseTasbihTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasbih Counter'**
+  String get dhikrShowcaseTasbihTitle;
+
+  /// No description provided for @dhikrShowcaseTasbihDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the built-in counter to easily track your recitations.'**
+  String get dhikrShowcaseTasbihDesc;
+
+  /// No description provided for @dhikrShowcaseFabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Dhikr'**
+  String get dhikrShowcaseFabTitle;
+
+  /// No description provided for @dhikrShowcaseFabDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a custom Dhikr or choose from presets.'**
+  String get dhikrShowcaseFabDesc;
+
+  /// No description provided for @settingsReplayDhikrGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Dhikr guide'**
+  String get settingsReplayDhikrGuide;
+
+  /// No description provided for @settingsDhikrGuideReplayQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr guide will replay when you return to Dhikr.'**
+  String get settingsDhikrGuideReplayQueued;
+
+  /// No description provided for @readingShowcaseProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Focus'**
+  String get readingShowcaseProgressTitle;
+
+  /// No description provided for @readingShowcaseProgressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor your Quran, Hadith, and Islamic book reading progress.'**
+  String get readingShowcaseProgressDesc;
+
+  /// No description provided for @readingShowcaseFabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Reading Plan'**
+  String get readingShowcaseFabTitle;
+
+  /// No description provided for @readingShowcaseFabDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up new daily reading targets and milestones.'**
+  String get readingShowcaseFabDesc;
+
+  /// No description provided for @settingsReplayReadingGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Reading guide'**
+  String get settingsReplayReadingGuide;
+
+  /// No description provided for @settingsReadingGuideReplayQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading guide will replay when you return to Reading.'**
+  String get settingsReadingGuideReplayQueued;
+
+  /// No description provided for @duaShowcaseSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua Library Search'**
+  String get duaShowcaseSearchTitle;
+
+  /// No description provided for @duaShowcaseSearchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Search across all collections or use quick emotional tags to find what you need instantly.'**
+  String get duaShowcaseSearchDesc;
+
+  /// No description provided for @duaShowcaseLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua Collections'**
+  String get duaShowcaseLibraryTitle;
+
+  /// No description provided for @duaShowcaseLibraryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse through comprehensive, authentic dua books and collections like Hisnul Muslim.'**
+  String get duaShowcaseLibraryDesc;
+
+  /// No description provided for @settingsReplayDuaGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Dua guide'**
+  String get settingsReplayDuaGuide;
+
+  /// No description provided for @settingsDuaGuideReplayQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua guide will replay when you return to Dua.'**
+  String get settingsDuaGuideReplayQueued;
+
+  /// No description provided for @remindersShowcaseTimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Reminder'**
+  String get remindersShowcaseTimelineTitle;
+
+  /// No description provided for @remindersShowcaseTimelineDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'This card highlights the immediate next reminder to keep you focused on what\'s coming up.'**
+  String get remindersShowcaseTimelineDesc;
+
+  /// No description provided for @remindersShowcaseAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Custom Reminder'**
+  String get remindersShowcaseAddTitle;
+
+  /// No description provided for @remindersShowcaseAddDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap here to add your own personal reminders for any goal or habit.'**
+  String get remindersShowcaseAddDesc;
+
+  /// No description provided for @remindersShowcaseTabsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Your Alerts'**
+  String get remindersShowcaseTabsTitle;
+
+  /// No description provided for @remindersShowcaseTabsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between Today\'s schedule, manage your active reminder rules, or adjust notification settings.'**
+  String get remindersShowcaseTabsDesc;
+
+  /// No description provided for @settingsReplayRemindersGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Reminders guide'**
+  String get settingsReplayRemindersGuide;
+
+  /// No description provided for @settingsRemindersGuideReplayQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders guide will replay when you return to Reminders.'**
+  String get settingsRemindersGuideReplayQueued;
+
+  /// No description provided for @statsShowcasePeriodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Periods'**
+  String get statsShowcasePeriodTitle;
+
+  /// No description provided for @statsShowcasePeriodDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle between Today, Weekly, Monthly, or Calendar views to analyze your progress over time.'**
+  String get statsShowcasePeriodDesc;
+
+  /// No description provided for @statsShowcaseHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress Summary'**
+  String get statsShowcaseHeroTitle;
+
+  /// No description provided for @statsShowcaseHeroDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a quick snapshot of how you are doing in the selected time period.'**
+  String get statsShowcaseHeroDesc;
+
+  /// No description provided for @statsShowcaseInsightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Insights'**
+  String get statsShowcaseInsightTitle;
+
+  /// No description provided for @statsShowcaseInsightDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive dynamic analysis to help you see where you\'re strongest and where to start small.'**
+  String get statsShowcaseInsightDesc;
+
+  /// No description provided for @settingsReplayStatsGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Stats guide'**
+  String get settingsReplayStatsGuide;
+
+  /// No description provided for @settingsStatsGuideReplayQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats guide will replay when you return to Stats.'**
+  String get settingsStatsGuideReplayQueued;
+
+  /// No description provided for @settingsShowcaseProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Profile & Goals'**
+  String get settingsShowcaseProfileTitle;
+
+  /// No description provided for @settingsShowcaseProfileDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your profile, adjust your Islamic goals, and configure accountability sharing.'**
+  String get settingsShowcaseProfileDesc;
+
+  /// No description provided for @settingsShowcaseAppGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Guides'**
+  String get settingsShowcaseAppGuideTitle;
+
+  /// No description provided for @settingsShowcaseAppGuideDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Ever need a refresher? You can replay any of the interactive guides right here.'**
+  String get settingsShowcaseAppGuideDesc;
+
+  /// No description provided for @settingsReplaySettingsGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Settings guide'**
+  String get settingsReplaySettingsGuide;
+
+  /// No description provided for @settingsSettingsGuideReplayQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings guide will replay shortly.'**
+  String get settingsSettingsGuideReplayQueued;
 }
 
 class _AppLocalizationsDelegate
