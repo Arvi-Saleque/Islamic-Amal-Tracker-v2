@@ -7,7 +7,8 @@ class OfflinePrayerCalculator {
     return switch (method) {
       PrayerCalculationMethod.karachi => adhan.CalculationMethod.karachi,
       PrayerCalculationMethod.isna => adhan.CalculationMethod.north_america,
-      PrayerCalculationMethod.muslimWorldLeague => adhan.CalculationMethod.muslim_world_league,
+      PrayerCalculationMethod.muslimWorldLeague =>
+        adhan.CalculationMethod.muslim_world_league,
       PrayerCalculationMethod.ummAlQura => adhan.CalculationMethod.umm_al_qura,
       PrayerCalculationMethod.egyptian => adhan.CalculationMethod.egyptian,
       PrayerCalculationMethod.gulf => adhan.CalculationMethod.dubai,
@@ -28,8 +29,10 @@ class OfflinePrayerCalculator {
 
   static adhan.HighLatitudeRule _mapHighLatitudeRule(HighLatitudeRule rule) {
     return switch (rule) {
-      HighLatitudeRule.middleOfNight => adhan.HighLatitudeRule.middle_of_the_night,
-      HighLatitudeRule.oneSeventh => adhan.HighLatitudeRule.seventh_of_the_night,
+      HighLatitudeRule.middleOfNight =>
+        adhan.HighLatitudeRule.middle_of_the_night,
+      HighLatitudeRule.oneSeventh =>
+        adhan.HighLatitudeRule.seventh_of_the_night,
       HighLatitudeRule.angleBased => adhan.HighLatitudeRule.twilight_angle,
     };
   }
@@ -43,8 +46,12 @@ class OfflinePrayerCalculator {
     required HighLatitudeRule highLatitudeRule,
   }) {
     final coordinates = adhan.Coordinates(latitude, longitude);
-    final dateComponents = adhan.DateComponents(date.year, date.month, date.day);
-    
+    final dateComponents = adhan.DateComponents(
+      date.year,
+      date.month,
+      date.day,
+    );
+
     final params = _mapMethod(method).getParameters();
     params.madhab = _mapMadhab(madhab);
     params.highLatitudeRule = _mapHighLatitudeRule(highLatitudeRule);
@@ -79,7 +86,7 @@ class OfflinePrayerCalculator {
     final list = <DailyPrayerTimes>[];
     final today = DateTime.now();
     final startDate = DateTime(today.year, today.month, today.day);
-    
+
     for (int i = 0; i < 180; i++) {
       final date = startDate.add(Duration(days: i));
       list.add(

@@ -46,31 +46,47 @@ void main() {
       expect(isCompleted, isTrue);
     });
 
-    test('skipTour does not mark completed when markCompletedOnSkip is false', () async {
-      await controller.skipTour(ShowcaseTourId.home, markCompleted: false);
-      final isCompleted = await storage.isTourCompleted(ShowcaseTourId.home);
-      expect(isCompleted, isFalse);
-    });
+    test(
+      'skipTour does not mark completed when markCompletedOnSkip is false',
+      () async {
+        await controller.skipTour(ShowcaseTourId.home, markCompleted: false);
+        final isCompleted = await storage.isTourCompleted(ShowcaseTourId.home);
+        expect(isCompleted, isFalse);
+      },
+    );
 
-    test('shouldAutoStart handles version mismatch and resets completed tours', () async {
-      await storage.setStoredOnboardingVersion(-1); // Force a mismatch
-      await storage.markTourCompleted(ShowcaseTourId.home);
-      
-      final result = await controller.shouldAutoStart(ShowcaseTourId.home);
-      expect(result, isTrue, reason: 'Tour should be auto-started because version mismatch reset it');
-      
-      final newVersion = await storage.getStoredOnboardingVersion();
-      expect(newVersion, isNot(-1));
-    });
+    test(
+      'shouldAutoStart handles version mismatch and resets completed tours',
+      () async {
+        await storage.setStoredOnboardingVersion(-1); // Force a mismatch
+        await storage.markTourCompleted(ShowcaseTourId.home);
 
-    test('showcaseAutoStartEnabledProvider false prevents auto-start', () async {
-      final disabledController = ShowcaseTourController(
-        storage: storage,
-        enableAutoStart: false,
-      );
-      final result = await disabledController.shouldAutoStart(ShowcaseTourId.home);
-      expect(result, isFalse);
-    });
+        final result = await controller.shouldAutoStart(ShowcaseTourId.home);
+        expect(
+          result,
+          isTrue,
+          reason:
+              'Tour should be auto-started because version mismatch reset it',
+        );
+
+        final newVersion = await storage.getStoredOnboardingVersion();
+        expect(newVersion, isNot(-1));
+      },
+    );
+
+    test(
+      'showcaseAutoStartEnabledProvider false prevents auto-start',
+      () async {
+        final disabledController = ShowcaseTourController(
+          storage: storage,
+          enableAutoStart: false,
+        );
+        final result = await disabledController.shouldAutoStart(
+          ShowcaseTourId.home,
+        );
+        expect(result, isFalse);
+      },
+    );
 
     test('resetTour allows showing again', () async {
       await controller.completeTour(ShowcaseTourId.home);
@@ -87,30 +103,41 @@ void main() {
       expect(await controller.shouldAutoStart(ShowcaseTourId.prayer), isTrue);
     });
 
-    testWidgets('startTourIfNeeded does not start when steps list is empty', (tester) async {
+    testWidgets('startTourIfNeeded does not start when steps list is empty', (
+      tester,
+    ) async {
       await tester.pumpWidget(Container());
-      const config = ShowcaseTourConfig(
-        tourId: ShowcaseTourId.home,
-        steps: [],
-      );
+      const config = ShowcaseTourConfig(tourId: ShowcaseTourId.home, steps: []);
 
       // Context is invalid but it shouldn't matter since it exits early
-      await controller.startTourIfNeeded(tester.element(find.byType(Container)), config);
+      await controller.startTourIfNeeded(
+        tester.element(find.byType(Container)),
+        config,
+      );
       expect(await storage.isTourCompleted(ShowcaseTourId.home), isFalse);
     });
 
-    testWidgets('startTourIfNeeded does not start duplicate tour', (tester) async {
+    testWidgets('startTourIfNeeded does not start duplicate tour', (
+      tester,
+    ) async {
       await tester.pumpWidget(Container());
       final config = ShowcaseTourConfig(
         tourId: ShowcaseTourId.home,
         steps: [
-          ShowcaseTourStep(key: GlobalKey(), title: 'Test', description: 'Test'),
+          ShowcaseTourStep(
+            key: GlobalKey(),
+            title: 'Test',
+            description: 'Test',
+          ),
         ],
       );
 
       // We just call startTour which adds to _activeTours
-      await controller.startTour(tester.element(find.byType(Container)), config);
-      
+      await controller.startTour(
+        tester.element(find.byType(Container)),
+        config,
+      );
+
       // Before post frame callback, it's active so shouldAutoStart is false
       final result = await controller.shouldAutoStart(ShowcaseTourId.home);
       expect(result, isFalse);

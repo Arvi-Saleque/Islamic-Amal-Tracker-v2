@@ -165,7 +165,9 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                             size: const Size(56, 56),
                             painter: CircularProgressWithSparklePainter(
                               progress: progress,
-                              trackColor: tokens.amalAccent.withValues(alpha: 0.08),
+                              trackColor: tokens.amalAccent.withValues(
+                                alpha: 0.08,
+                              ),
                               progressColor: tokens.amalAccent,
                               sparkleColor: tokens.amalAccent,
                             ),
@@ -280,11 +282,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                 width: 1,
               ),
             ),
-            child: Icon(
-              icon,
-              color: accent,
-              size: iconSize,
-            ),
+            child: Icon(icon, color: accent, size: iconSize),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(

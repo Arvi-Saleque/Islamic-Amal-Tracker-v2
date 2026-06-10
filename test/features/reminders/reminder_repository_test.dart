@@ -508,11 +508,166 @@ void main() {
       targetType: ReminderTargetType.prayer,
       targetId: 'legacy_dhuhr',
     );
+    final duplicateGroups = await reminderRepository
+        .getActiveDuplicateRuleGroups();
 
     expect(fixedCount, 2);
     expect(activeRules, hasLength(1));
     expect(activeRules.single.id, 'repair_duplicate_2');
     expect(allRules.where((rule) => rule.deletedAt != null), hasLength(2));
+    expect(duplicateGroups, isEmpty);
+  });
+
+  group('getActiveDuplicateRuleGroups', () {
+    test(
+      'returns exactly one duplicate group when two active rules exist for same target',
+      () async {
+        final now = DateTime.now();
+        await database
+            .into(database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: 'dup1',
+                targetType: ReminderTargetType.custom.value,
+                targetId: 'targetA',
+                title: 'Title A',
+                hour: const drift.Value(1),
+                minute: const drift.Value(0),
+                scheduleType: const drift.Value('fixed_time'),
+                createdAt: drift.Value(now),
+                updatedAt: drift.Value(now),
+                isEnabled: const drift.Value(true),
+              ),
+            );
+        await database
+            .into(database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: 'dup2',
+                targetType: ReminderTargetType.custom.value,
+                targetId: 'targetA',
+                title: 'Title B',
+                hour: const drift.Value(2),
+                minute: const drift.Value(0),
+                scheduleType: const drift.Value('fixed_time'),
+                createdAt: drift.Value(now.add(const Duration(seconds: 1))),
+                updatedAt: drift.Value(now.add(const Duration(seconds: 1))),
+                isEnabled: const drift.Value(true),
+              ),
+            );
+
+        final groups = await reminderRepository.getActiveDuplicateRuleGroups();
+
+        expect(groups, hasLength(1));
+        expect(groups.first.keeper.id, 'dup2');
+        expect(groups.first.duplicates, hasLength(1));
+        expect(groups.first.duplicates.first.id, 'dup1');
+        expect(groups.first.duplicates.length + 1, 2);
+      },
+    );
+
+    test(
+      'returns no duplicate group when one rule is disabled or soft-deleted',
+      () async {
+        final now = DateTime.now();
+        await database
+            .into(database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: 'dup_disabled',
+                targetType: ReminderTargetType.custom.value,
+                targetId: 'targetB',
+                title: 'Disabled Rule',
+                hour: const drift.Value(1),
+                minute: const drift.Value(0),
+                scheduleType: const drift.Value('fixed_time'),
+                createdAt: drift.Value(now),
+                updatedAt: drift.Value(now),
+                isEnabled: const drift.Value(false),
+              ),
+            );
+        await database
+            .into(database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: 'dup_deleted',
+                targetType: ReminderTargetType.custom.value,
+                targetId: 'targetB',
+                title: 'Deleted Rule',
+                hour: const drift.Value(2),
+                minute: const drift.Value(0),
+                scheduleType: const drift.Value('fixed_time'),
+                createdAt: drift.Value(now),
+                updatedAt: drift.Value(now),
+                deletedAt: drift.Value(now),
+                isEnabled: const drift.Value(true),
+              ),
+            );
+        await database
+            .into(database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: 'dup_active',
+                targetType: ReminderTargetType.custom.value,
+                targetId: 'targetB',
+                title: 'Active Rule',
+                hour: const drift.Value(3),
+                minute: const drift.Value(0),
+                scheduleType: const drift.Value('fixed_time'),
+                createdAt: drift.Value(now),
+                updatedAt: drift.Value(now),
+                isEnabled: const drift.Value(true),
+              ),
+            );
+
+        final groups = await reminderRepository.getActiveDuplicateRuleGroups();
+
+        expect(groups, isEmpty);
+      },
+    );
+
+    test(
+      'returns no duplicate group when reminders have different targetIds',
+      () async {
+        final now = DateTime.now();
+        await database
+            .into(database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: 'diff1',
+                targetType: ReminderTargetType.custom.value,
+                targetId: 'targetX',
+                title: 'Target X Rule',
+                hour: const drift.Value(1),
+                minute: const drift.Value(0),
+                scheduleType: const drift.Value('fixed_time'),
+                createdAt: drift.Value(now),
+                updatedAt: drift.Value(now),
+                isEnabled: const drift.Value(true),
+              ),
+            );
+        await database
+            .into(database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: 'diff2',
+                targetType: ReminderTargetType.custom.value,
+                targetId: 'targetY',
+                title: 'Target Y Rule',
+                hour: const drift.Value(2),
+                minute: const drift.Value(0),
+                scheduleType: const drift.Value('fixed_time'),
+                createdAt: drift.Value(now),
+                updatedAt: drift.Value(now),
+                isEnabled: const drift.Value(true),
+              ),
+            );
+
+        final groups = await reminderRepository.getActiveDuplicateRuleGroups();
+
+        expect(groups, isEmpty);
+      },
+    );
   });
 
   test('disables a tracker item reminder and clears the item flag', () async {

@@ -22,9 +22,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-        ],
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
         child: MaterialApp(
           theme: AppTheme.fromPreset(AppThemePreset.minimalWhite),
           locale: const Locale('en'),
@@ -43,9 +41,9 @@ void main() {
     expect(find.text('Time Selection Style'), findsOneWidget);
     expect(find.text('Language'), findsOneWidget);
     expect(find.text('Prayer Time Settings'), findsOneWidget);
-    expect(find.text('Reminders'), findsOneWidget);
+    expect(find.text('Reminder Settings'), findsOneWidget);
     expect(find.text('Privacy & Data'), findsOneWidget);
-    expect(find.text('Friend Sharing'), findsNothing);
+    expect(find.text('Friend Sharing'), findsOneWidget);
     expect(find.text('IAM Light'), findsNothing);
 
     await tester.tap(find.text('Theme & Appearance'));

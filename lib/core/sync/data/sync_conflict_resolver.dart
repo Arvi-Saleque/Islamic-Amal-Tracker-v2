@@ -402,8 +402,6 @@ class SyncConflictResolver {
     );
   }
 
-
-
   Future<void> _resolveDuaUserStates(
     SyncPushConflict conflict,
     Map<String, dynamic> local,

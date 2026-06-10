@@ -41,7 +41,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     final status = state.partnerStatus ?? PartnerConnectionStatus.empty();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xl),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xl,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -126,7 +129,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               ),
               const SizedBox(height: AppSpacing.sm),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: tokens.primaryAccent.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
@@ -157,7 +163,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     );
   }
 
-  Widget _buildSummaryStats(BuildContext context, PartnerConnectionStatus status) {
+  Widget _buildSummaryStats(
+    BuildContext context,
+    PartnerConnectionStatus status,
+  ) {
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -165,9 +174,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
       decoration: BoxDecoration(
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: tokens.borderColor.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: tokens.borderColor.withValues(alpha: 0.5)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.02),
@@ -198,7 +205,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               child: _buildStatItem(
                 context,
                 icon: Icons.access_time_rounded,
-                value: (status.incomingRequests.length + status.outgoingRequests.length).toString(),
+                value:
+                    (status.incomingRequests.length +
+                            status.outgoingRequests.length)
+                        .toString(),
                 label: 'Pending\nRequests',
               ),
             ),
@@ -222,7 +232,12 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     );
   }
 
-  Widget _buildStatItem(BuildContext context, {required IconData icon, required String value, required String label}) {
+  Widget _buildStatItem(
+    BuildContext context, {
+    required IconData icon,
+    required String value,
+    required String label,
+  }) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
@@ -280,9 +295,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
       decoration: BoxDecoration(
         color: tokens.cardBackground,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: tokens.primaryAccent.withValues(alpha: 0.15),
-        ),
+        border: Border.all(color: tokens.primaryAccent.withValues(alpha: 0.15)),
       ),
       child: Row(
         children: [
@@ -321,9 +334,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
       decoration: BoxDecoration(
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: tokens.borderColor.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: tokens.borderColor.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
@@ -366,7 +377,12 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     );
   }
 
-  Widget _buildTabItem(BuildContext context, {required _TrustTab tab, required IconData icon, required String label}) {
+  Widget _buildTabItem(
+    BuildContext context, {
+    required _TrustTab tab,
+    required IconData icon,
+    required String label,
+  }) {
     final isActive = _activeTab == tab;
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
@@ -393,10 +409,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             : BoxDecoration(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Colors.transparent,
-                  width: 1.5,
-                ),
+                border: Border.all(color: Colors.transparent, width: 1.5),
               ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -404,14 +417,18 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             Icon(
               icon,
               size: 18,
-              color: isActive ? tokens.primaryAccent : colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+              color: isActive
+                  ? tokens.primaryAccent
+                  : colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
             ),
             const SizedBox(width: 8),
             Text(
               label,
               style: textTheme.labelMedium?.copyWith(
                 fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
-                color: isActive ? tokens.primaryAccent : colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                color: isActive
+                    ? tokens.primaryAccent
+                    : colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
               ),
             ),
           ],
@@ -420,18 +437,32 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     );
   }
 
-  Widget _buildTabContent(BuildContext context, PartnerConnectionStatus status, PartnerSharingController controller, PartnerSharingState state) {
+  Widget _buildTabContent(
+    BuildContext context,
+    PartnerConnectionStatus status,
+    PartnerSharingController controller,
+    PartnerSharingState state,
+  ) {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 300),
       child: switch (_activeTab) {
         _TrustTab.connected => _buildConnectedTab(context, status, controller),
-        _TrustTab.requests => _buildRequestsTab(context, status, controller, state),
+        _TrustTab.requests => _buildRequestsTab(
+          context,
+          status,
+          controller,
+          state,
+        ),
         _TrustTab.addFriend => _buildAddFriendTab(context, controller, state),
       },
     );
   }
 
-  Widget _buildConnectedTab(BuildContext context, PartnerConnectionStatus status, PartnerSharingController controller) {
+  Widget _buildConnectedTab(
+    BuildContext context,
+    PartnerConnectionStatus status,
+    PartnerSharingController controller,
+  ) {
     if (status.acceptedFriends.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(top: AppSpacing.xxl),
@@ -439,7 +470,9 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           child: Text(
             'No connected friends yet.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
             ),
           ),
         ),
@@ -457,22 +490,29 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     );
   }
 
-  Widget _buildFriendCard(BuildContext context, PartnerConnection connection, PartnerSharingController controller) {
+  Widget _buildFriendCard(
+    BuildContext context,
+    PartnerConnection connection,
+    PartnerSharingController controller,
+  ) {
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final name = _displayName(connection.partnerDisplayName, connection.partnerEmail);
-    final initials = name.length > 1 ? name.substring(0, 2).toUpperCase() : name.toUpperCase();
+    final name = _displayName(
+      connection.partnerDisplayName,
+      connection.partnerEmail,
+    );
+    final initials = name.length > 1
+        ? name.substring(0, 2).toUpperCase()
+        : name.toUpperCase();
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: tokens.borderColor.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: tokens.borderColor.withValues(alpha: 0.5)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.02),
@@ -531,7 +571,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           ),
           const SizedBox(width: AppSpacing.sm),
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert_rounded, color: colorScheme.onSurfaceVariant),
+            icon: Icon(
+              Icons.more_vert_rounded,
+              color: colorScheme.onSurfaceVariant,
+            ),
             onSelected: (value) {
               if (value == 'disconnect') {
                 controller.removePartner(connection.id);
@@ -549,7 +592,12 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     );
   }
 
-  Widget _buildRequestsTab(BuildContext context, PartnerConnectionStatus status, PartnerSharingController controller, PartnerSharingState state) {
+  Widget _buildRequestsTab(
+    BuildContext context,
+    PartnerConnectionStatus status,
+    PartnerSharingController controller,
+    PartnerSharingState state,
+  ) {
     if (status.incomingRequests.isEmpty && status.outgoingRequests.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(top: AppSpacing.xxl),
@@ -557,7 +605,9 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           child: Text(
             'No pending requests.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
             ),
           ),
         ),
@@ -573,13 +623,23 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Text(
               'Trust Requests to You',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
-          ...status.incomingRequests.map((req) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: _buildRequestCard(context, req, controller, state, isIncoming: true),
-              )),
+          ...status.incomingRequests.map(
+            (req) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: _buildRequestCard(
+                context,
+                req,
+                controller,
+                state,
+                isIncoming: true,
+              ),
+            ),
+          ),
           const SizedBox(height: AppSpacing.md),
         ],
         if (status.outgoingRequests.isNotEmpty) ...[
@@ -587,34 +647,53 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Text(
               'Your Trust Requests',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
-          ...status.outgoingRequests.map((req) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: _buildRequestCard(context, req, controller, state, isIncoming: false),
-              )),
+          ...status.outgoingRequests.map(
+            (req) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: _buildRequestCard(
+                context,
+                req,
+                controller,
+                state,
+                isIncoming: false,
+              ),
+            ),
+          ),
         ],
       ],
     );
   }
 
-  Widget _buildRequestCard(BuildContext context, PartnerConnection connection, PartnerSharingController controller, PartnerSharingState state, {required bool isIncoming}) {
+  Widget _buildRequestCard(
+    BuildContext context,
+    PartnerConnection connection,
+    PartnerSharingController controller,
+    PartnerSharingState state, {
+    required bool isIncoming,
+  }) {
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final name = _displayName(connection.partnerDisplayName, connection.partnerEmail);
-    final initials = name.length > 1 ? name.substring(0, 2).toUpperCase() : name.toUpperCase();
+    final name = _displayName(
+      connection.partnerDisplayName,
+      connection.partnerEmail,
+    );
+    final initials = name.length > 1
+        ? name.substring(0, 2).toUpperCase()
+        : name.toUpperCase();
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: tokens.borderColor.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: tokens.borderColor.withValues(alpha: 0.5)),
       ),
       child: Column(
         children: [
@@ -646,7 +725,9 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                     Text(
                       connection.partnerEmail,
                       style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.7,
+                        ),
                       ),
                     ),
                   ],
@@ -660,14 +741,18 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: state.isLoading ? null : () => controller.declineRequest(connection.id),
+                    onPressed: state.isLoading
+                        ? null
+                        : () => controller.declineRequest(connection.id),
                     child: const Text('Decline'),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: FilledButton(
-                    onPressed: state.isLoading ? null : () => controller.acceptRequest(connection.id),
+                    onPressed: state.isLoading
+                        ? null
+                        : () => controller.acceptRequest(connection.id),
                     child: const Text('Accept Trust'),
                   ),
                 ),
@@ -696,7 +781,11 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     );
   }
 
-  Widget _buildAddFriendTab(BuildContext context, PartnerSharingController controller, PartnerSharingState state) {
+  Widget _buildAddFriendTab(
+    BuildContext context,
+    PartnerSharingController controller,
+    PartnerSharingState state,
+  ) {
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -707,9 +796,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
       decoration: BoxDecoration(
         color: tokens.cardBackground,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: tokens.borderColor.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: tokens.borderColor.withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -733,7 +820,9 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                     Text(
                       'Enter an account email to send a private trust request.',
                       style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.7,
+                        ),
                       ),
                     ),
                   ],
@@ -748,7 +837,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               hintText: 'friend@example.com',
-              prefixIcon: Icon(Icons.person_outline_rounded, color: tokens.primaryAccent),
+              prefixIcon: Icon(
+                Icons.person_outline_rounded,
+                color: tokens.primaryAccent,
+              ),
               filled: true,
               fillColor: colorScheme.surface,
               border: OutlineInputBorder(
@@ -770,10 +862,17 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           FilledButton(
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
-            onPressed: state.isLoading ? null : () => controller.searchByEmail(_emailController.text),
-            child: const Text('Find Friend', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            onPressed: state.isLoading
+                ? null
+                : () => controller.searchByEmail(_emailController.text),
+            child: const Text(
+              'Find Friend',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
           ),
           if (state.searchResult != null) ...[
             const SizedBox(height: AppSpacing.xl),
@@ -781,11 +880,15 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               children: [
                 Expanded(child: Divider(color: tokens.borderColor)),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
                   child: Text(
                     'Search result',
                     style: textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                      color: colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.6,
+                      ),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -794,29 +897,39 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            _buildSearchResultCard(context, state.searchResult!, controller, state.isLoading),
+            _buildSearchResultCard(
+              context,
+              state.searchResult!,
+              controller,
+              state.isLoading,
+            ),
           ],
         ],
       ),
     );
   }
 
-  Widget _buildSearchResultCard(BuildContext context, PartnerUserSearchResult result, PartnerSharingController controller, bool isLoading) {
+  Widget _buildSearchResultCard(
+    BuildContext context,
+    PartnerUserSearchResult result,
+    PartnerSharingController controller,
+    bool isLoading,
+  ) {
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     final name = _displayName(result.displayName, result.email);
-    final initials = name.length > 1 ? name.substring(0, 2).toUpperCase() : name.toUpperCase();
+    final initials = name.length > 1
+        ? name.substring(0, 2).toUpperCase()
+        : name.toUpperCase();
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: tokens.primaryAccent.withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: tokens.primaryAccent.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -853,7 +966,9 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             ),
           ),
           FilledButton(
-            onPressed: isLoading ? null : () => controller.sendRequest(result.email),
+            onPressed: isLoading
+                ? null
+                : () => controller.sendRequest(result.email),
             child: const Text('Send Trust Request'),
           ),
         ],
@@ -866,13 +981,17 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
-        color: isError ? colorScheme.errorContainer.withValues(alpha: 0.6) : colorScheme.primaryContainer,
+        color: isError
+            ? colorScheme.errorContainer.withValues(alpha: 0.6)
+            : colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         message,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: isError ? colorScheme.onErrorContainer : colorScheme.onPrimaryContainer,
+          color: isError
+              ? colorScheme.onErrorContainer
+              : colorScheme.onPrimaryContainer,
           fontWeight: FontWeight.w700,
         ),
       ),

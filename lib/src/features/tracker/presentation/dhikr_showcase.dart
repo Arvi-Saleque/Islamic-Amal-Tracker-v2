@@ -12,7 +12,10 @@ class DhikrShowcase {
   static final dhikrTasbihKey = GlobalKey();
   static final dhikrFabKey = GlobalKey();
 
-  static ShowcaseTourConfig config(BuildContext context, {bool hasItems = true}) {
+  static ShowcaseTourConfig config(
+    BuildContext context, {
+    bool hasItems = true,
+  }) {
     final l10n = AppLocalizations.of(context);
     return ShowcaseTourConfig(
       tourId: ShowcaseTourId.dhikr,
@@ -47,7 +50,7 @@ class DhikrShowcase {
     final tourConfig = config(context, hasItems: hasItems);
     final index = tourConfig.steps.indexWhere((s) => s.key == key);
     if (index == -1) return child; // Failsafe if key is filtered out
-    
+
     final step = tourConfig.steps[index];
     return IamShowcaseTarget(
       showcaseKey: step.key,
@@ -61,15 +64,45 @@ class DhikrShowcase {
     );
   }
 
-  static Widget buildProgressTarget(BuildContext context, {required Widget child, bool hasItems = true}) {
-    return _buildTarget(context, key: dhikrProgressKey, child: child, hasItems: hasItems, borderRadius: BorderRadius.circular(24));
+  static Widget buildProgressTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasItems = true,
+  }) {
+    return _buildTarget(
+      context,
+      key: dhikrProgressKey,
+      child: child,
+      hasItems: hasItems,
+      borderRadius: BorderRadius.circular(24),
+    );
   }
 
-  static Widget buildTasbihTarget(BuildContext context, {required Widget child, bool hasItems = true}) {
-    return _buildTarget(context, key: dhikrTasbihKey, child: child, hasItems: hasItems, borderRadius: BorderRadius.circular(24));
+  static Widget buildTasbihTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasItems = true,
+  }) {
+    return _buildTarget(
+      context,
+      key: dhikrTasbihKey,
+      child: child,
+      hasItems: hasItems,
+      borderRadius: BorderRadius.circular(24),
+    );
   }
 
-  static Widget buildFabTarget(BuildContext context, {required Widget child, bool hasItems = true}) {
-    return _buildTarget(context, key: dhikrFabKey, child: child, hasItems: hasItems, borderRadius: BorderRadius.circular(100));
+  static Widget buildFabTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasItems = true,
+  }) {
+    return _buildTarget(
+      context,
+      key: dhikrFabKey,
+      child: child,
+      hasItems: hasItems,
+      borderRadius: BorderRadius.circular(100),
+    );
   }
 }

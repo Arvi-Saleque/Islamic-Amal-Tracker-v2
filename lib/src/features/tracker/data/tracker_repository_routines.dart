@@ -45,7 +45,7 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
 
         // Use a spaced sortOrder so there's room between items in the future
         final newSortOrder = (i + 1) * 10;
-        
+
         if (existing.sortOrder == newSortOrder) continue;
 
         final updatedItem = existing.copyWith(

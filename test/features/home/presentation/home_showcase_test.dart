@@ -6,7 +6,9 @@ import 'package:islamic_amal_tracker_v2/src/features/home/presentation/home_show
 
 void main() {
   group('HomeShowcase Tests', () {
-    testWidgets('config has expected number of steps and correct ID', (tester) async {
+    testWidgets('config has expected number of steps and correct ID', (
+      tester,
+    ) async {
       late BuildContext testContext;
 
       await tester.pumpWidget(

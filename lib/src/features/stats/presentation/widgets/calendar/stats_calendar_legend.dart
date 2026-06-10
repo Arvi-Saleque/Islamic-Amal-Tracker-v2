@@ -72,10 +72,7 @@ class _LegendPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(tokens.pillRadius),
-        border: Border.all(
-          color: borderColor,
-          width: glow ? 1.5 : 1.0,
-        ),
+        border: Border.all(color: borderColor, width: glow ? 1.5 : 1.0),
         boxShadow: glow
             ? [
                 BoxShadow(

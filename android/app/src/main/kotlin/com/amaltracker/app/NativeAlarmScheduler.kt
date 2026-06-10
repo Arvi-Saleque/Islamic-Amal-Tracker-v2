@@ -27,9 +27,19 @@ object NativeAlarmScheduler {
     private const val STANDARD_WAKE_OCCURRENCE_PREFIX = "standard_wake_occurrence_"
     private const val STANDARD_WAKE_SCHEDULED_TRIGGER_PREFIX = "standard_wake_scheduled_trigger_"
 
+    fun strongAlarmRequestCode(ruleId: String, occurrenceId: String): Int {
+        val input = "$ruleId:$occurrenceId"
+        var hash = 17
+        for (char in input) {
+            hash = (hash * 31 + char.code) and 0x7fffffff
+        }
+        return if (hash == 0) 1 else hash
+    }
+
     fun scheduleStrongAlarm(
         context: Context,
         ruleId: String,
+        occurrenceId: String,
         title: String,
         body: String,
         triggerAtMillis: Long,
@@ -38,15 +48,17 @@ object NativeAlarmScheduler {
         snoozeLabel: String? = null,
         snoozeMinutes: Int = 5
     ): Boolean {
-        Log.d("NativeAlarmScheduler", "Scheduling alarm for rule $ruleId at $triggerAtMillis")
+        Log.d("NativeAlarmScheduler", "Scheduling strong alarm for rule $ruleId, occurrence $occurrenceId at $triggerAtMillis")
         val safeDismissLabel = dismissLabel ?: context.getString(R.string.alarm_action_dismiss)
         val safeSnoozeLabel = snoozeLabel ?: context.getString(R.string.alarm_action_snooze)
-        Log.d("NativeAlarmScheduler", "Labels: dismiss=$safeDismissLabel, snooze=$safeSnoozeLabel")
         val safeSnoozeMinutes = sanitizeSnoozeMinutes(snoozeMinutes)
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
         
+        val requestCode = strongAlarmRequestCode(ruleId, occurrenceId)
+
         val intent = Intent(context, AlarmReceiver::class.java).apply {
             putExtra("ruleId", ruleId)
+            putExtra("occurrenceId", occurrenceId)
             putExtra("title", title)
             putExtra("body", body)
             putExtra("triggerAtMillis", triggerAtMillis)
@@ -56,42 +68,32 @@ object NativeAlarmScheduler {
             putExtra("snoozeMinutes", safeSnoozeMinutes)
         }
 
+        // IDENTITY CONTRACT:
+        // Strong alarms use deterministic requestCode from ruleId + occurrenceId.
+        // This ensures rescheduling the same occurrence overwrites existing PendingIntent.
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            ruleId.hashCode(),
+            requestCode,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        // Strong Alarm uses setAlarmClock for user-visible alarm behavior. 
+        // The app intentionally declares SCHEDULE_EXACT_ALARM, not USE_EXACT_ALARM, 
+        // to avoid unnecessary Play policy risk. Exact alarm availability is surfaced 
+        // through Reminder Reliability diagnostics.
+        val showIntent = PendingIntent.getActivity(
+            context,
+            requestCode xor 0x7777777,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         val success = try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                if (alarmManager.canScheduleExactAlarms()) {
-                    alarmManager.setExactAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        triggerAtMillis,
-                        pendingIntent
-                    )
-                } else {
-                    Log.w("NativeAlarmScheduler", "Exact alarm permission missing on API 31+, falling back to setAndAllowWhileIdle")
-                    alarmManager.setAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        triggerAtMillis,
-                        pendingIntent
-                    )
-                }
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    triggerAtMillis,
-                    pendingIntent
-                )
-            } else {
-                alarmManager.setExact(
-                    AlarmManager.RTC_WAKEUP,
-                    triggerAtMillis,
-                    pendingIntent
-                )
-            }
+            alarmManager.setAlarmClock(
+                AlarmManager.AlarmClockInfo(triggerAtMillis, showIntent),
+                pendingIntent
+            )
             true
         } catch (e: SecurityException) {
             Log.e("NativeAlarmScheduler", "SecurityException scheduling exact alarm: ${e.message}, falling back to setAndAllowWhileIdle")
@@ -120,22 +122,36 @@ object NativeAlarmScheduler {
         }
 
         if (success) {
-            saveAlarmMetadata(context, ruleId, title, body, triggerAtMillis, payload, safeDismissLabel, safeSnoozeLabel, safeSnoozeMinutes)
+            saveAlarmMetadata(context, ruleId, occurrenceId, title, body, triggerAtMillis, payload, safeDismissLabel, safeSnoozeLabel, safeSnoozeMinutes)
         } else {
-            removeAlarmMetadata(context, ruleId)
+            removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
         }
 
         return success
     }
 
     fun cancelStrongAlarm(context: Context, ruleId: String): Boolean {
-        Log.d("NativeAlarmScheduler", "Canceling alarm for rule $ruleId")
+        Log.d("NativeAlarmScheduler", "Canceling all occurrences for strong alarm rule $ruleId")
+        val prefs = getPrefs(context)
+        val occurrences = prefs.getStringSet("strong_occurrences_$ruleId", HashSet<String>()) ?: HashSet<String>()
+        var success = true
+        for (occurrenceId in occurrences.toList()) {
+            success = cancelStrongAlarmOccurrence(context, ruleId, occurrenceId) && success
+        }
+        removeAlarmMetadata(context, ruleId)
+        return success
+    }
+
+    fun cancelStrongAlarmOccurrence(context: Context, ruleId: String, occurrenceId: String): Boolean {
+        Log.d("NativeAlarmScheduler", "Canceling strong alarm occurrence $occurrenceId for rule $ruleId")
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
         try {
+            val requestCode = strongAlarmRequestCode(ruleId, occurrenceId)
             val intent = Intent(context, AlarmReceiver::class.java)
+            // IDENTITY CONTRACT MATCH: Reconstruct exactly with FLAG_NO_CREATE
             val pendingIntent = PendingIntent.getBroadcast(
                 context,
-                ruleId.hashCode(),
+                requestCode,
                 intent,
                 PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
             )
@@ -143,10 +159,10 @@ object NativeAlarmScheduler {
                 alarmManager.cancel(pendingIntent)
                 pendingIntent.cancel()
             }
-            removeAlarmMetadata(context, ruleId)
+            removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
             return true
         } catch (e: Exception) {
-            Log.e("NativeAlarmScheduler", "Error canceling alarm for rule $ruleId: ${e.message}")
+            Log.e("NativeAlarmScheduler", "Error canceling occurrence $occurrenceId for rule $ruleId: ${e.message}")
             return false
         }
     }
@@ -154,6 +170,7 @@ object NativeAlarmScheduler {
     fun snoozeStrongAlarm(
         context: Context,
         ruleId: String,
+        occurrenceId: String,
         title: String,
         body: String,
         snoozeMinutes: Int,
@@ -164,8 +181,12 @@ object NativeAlarmScheduler {
         val safeSnoozeMinutes = sanitizeSnoozeMinutes(snoozeMinutes)
         val triggerAtMillis = System.currentTimeMillis() + (safeSnoozeMinutes.toLong() * 60L * 1000L)
         val snoozePayload = NativeReminderEventStore.payloadForTrigger(payload, triggerAtMillis, ruleId)
-        Log.d("NativeAlarmScheduler", "Snoozing alarm for rule $ruleId for $safeSnoozeMinutes mins")
-        return scheduleStrongAlarm(context, ruleId, title, body, triggerAtMillis, snoozePayload, dismissLabel, snoozeLabel, safeSnoozeMinutes)
+        Log.d("NativeAlarmScheduler", "Snoozing alarm for rule $ruleId occurrence $occurrenceId for $safeSnoozeMinutes mins")
+        // Remove the fired occurrence
+        removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
+        // Schedule new snooze occurrence (append _snooze to occurrenceId so it can be repeatedly snoozed and overwritten if needed)
+        val snoozeOccurrenceId = if (occurrenceId.endsWith("_snooze")) occurrenceId else "${occurrenceId}_snooze"
+        return scheduleStrongAlarm(context, ruleId, snoozeOccurrenceId, title, body, triggerAtMillis, snoozePayload, dismissLabel, snoozeLabel, safeSnoozeMinutes)
     }
 
     private fun sanitizeSnoozeMinutes(snoozeMinutes: Int): Int {
@@ -179,6 +200,7 @@ object NativeAlarmScheduler {
     private fun saveAlarmMetadata(
         context: Context,
         ruleId: String,
+        occurrenceId: String,
         title: String,
         body: String,
         triggerAtMillis: Long,
@@ -188,71 +210,97 @@ object NativeAlarmScheduler {
         snoozeMinutes: Int
     ) {
         val prefs = getPrefs(context)
-        val activeIds = prefs.getStringSet("active_alarm_ids", HashSet<String>()) ?: HashSet<String>()
-        val updated = HashSet(activeIds)
-        updated.add(ruleId)
+        val activeRules = prefs.getStringSet("active_strong_rule_ids", HashSet<String>()) ?: HashSet<String>()
+        val updatedRules = HashSet(activeRules)
+        updatedRules.add(ruleId)
+
+        val occurrences = prefs.getStringSet("strong_occurrences_$ruleId", HashSet<String>()) ?: HashSet<String>()
+        val updatedOccurrences = HashSet(occurrences)
+        updatedOccurrences.add(occurrenceId)
 
         prefs.edit().apply {
-            putString("alarm_${ruleId}_title", title)
-            putString("alarm_${ruleId}_body", body)
-            putLong("alarm_${ruleId}_time", triggerAtMillis)
-            putString("alarm_${ruleId}_payload", payload)
-            putString("alarm_${ruleId}_dismiss_label", dismissLabel)
-            putString("alarm_${ruleId}_snooze_label", snoozeLabel)
-            putInt("alarm_${ruleId}_snooze_minutes", sanitizeSnoozeMinutes(snoozeMinutes))
-            putStringSet("active_alarm_ids", updated)
+            putStringSet("active_strong_rule_ids", updatedRules)
+            putStringSet("strong_occurrences_$ruleId", updatedOccurrences)
+            putString("strong_alarm_${ruleId}_${occurrenceId}_title", title)
+            putString("strong_alarm_${ruleId}_${occurrenceId}_body", body)
+            putLong("strong_alarm_${ruleId}_${occurrenceId}_time", triggerAtMillis)
+            putString("strong_alarm_${ruleId}_${occurrenceId}_payload", payload)
+            putString("strong_alarm_${ruleId}_${occurrenceId}_dismiss_label", dismissLabel)
+            putString("strong_alarm_${ruleId}_${occurrenceId}_snooze_label", snoozeLabel)
+            putInt("strong_alarm_${ruleId}_${occurrenceId}_snooze_minutes", sanitizeSnoozeMinutes(snoozeMinutes))
             apply()
         }
     }
 
     fun removeAlarmMetadata(context: Context, ruleId: String) {
         val prefs = getPrefs(context)
-        val activeIds = prefs.getStringSet("active_alarm_ids", HashSet<String>()) ?: HashSet<String>()
-        val updated = HashSet(activeIds)
-        updated.remove(ruleId)
+        val activeRules = prefs.getStringSet("active_strong_rule_ids", HashSet<String>()) ?: HashSet<String>()
+        val updatedRules = HashSet(activeRules)
+        updatedRules.remove(ruleId)
 
         prefs.edit().apply {
-            remove("alarm_${ruleId}_title")
-            remove("alarm_${ruleId}_body")
-            remove("alarm_${ruleId}_time")
-            remove("alarm_${ruleId}_payload")
-            remove("alarm_${ruleId}_dismiss_label")
-            remove("alarm_${ruleId}_snooze_label")
-            remove("alarm_${ruleId}_snooze_minutes")
-            putStringSet("active_alarm_ids", updated)
+            remove("strong_occurrences_$ruleId")
+            putStringSet("active_strong_rule_ids", updatedRules)
             apply()
         }
     }
 
-    fun getSnoozeMinutes(context: Context, ruleId: String): Int? {
-        if (ruleId.isEmpty()) return null
+    fun removeAlarmOccurrenceMetadata(context: Context, ruleId: String, occurrenceId: String) {
         val prefs = getPrefs(context)
-        if (!prefs.contains("alarm_${ruleId}_snooze_minutes")) return null
-        val minutes = prefs.getInt("alarm_${ruleId}_snooze_minutes", 5)
-        return if (minutes > 0) minutes else null
+        val occurrences = prefs.getStringSet("strong_occurrences_$ruleId", HashSet<String>()) ?: HashSet<String>()
+        val updatedOccurrences = HashSet(occurrences)
+        updatedOccurrences.remove(occurrenceId)
+
+        val editor = prefs.edit().apply {
+            remove("strong_alarm_${ruleId}_${occurrenceId}_title")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_body")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_time")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_payload")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_dismiss_label")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_snooze_label")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_snooze_minutes")
+        }
+
+        if (updatedOccurrences.isEmpty()) {
+            val activeRules = prefs.getStringSet("active_strong_rule_ids", HashSet<String>()) ?: HashSet<String>()
+            val updatedRules = HashSet(activeRules)
+            updatedRules.remove(ruleId)
+            editor.remove("strong_occurrences_$ruleId")
+            editor.putStringSet("active_strong_rule_ids", updatedRules)
+        } else {
+            editor.putStringSet("strong_occurrences_$ruleId", updatedOccurrences)
+        }
+        editor.apply()
     }
 
-    fun getAlarmPayload(context: Context, ruleId: String): String {
-        if (ruleId.isEmpty()) return ""
-        return getPrefs(context).getString("alarm_${ruleId}_payload", "") ?: ""
+    fun getSnoozeMinutes(context: Context, ruleId: String, occurrenceId: String): Int? {
+        if (ruleId.isEmpty() || occurrenceId.isEmpty()) return null
+        val prefs = getPrefs(context)
+        if (!prefs.contains("strong_alarm_${ruleId}_${occurrenceId}_snooze_minutes")) return null
+        val minutes = prefs.getInt("strong_alarm_${ruleId}_${occurrenceId}_snooze_minutes", 5)
+        return if (minutes > 0) minutes else null
     }
 
     fun getAlarmDiagnostics(context: Context): List<Map<String, Any?>> {
         val prefs = getPrefs(context)
-        val activeIds = prefs.getStringSet("active_alarm_ids", HashSet<String>()) ?: HashSet<String>()
-        return activeIds.sorted().map { ruleId ->
-            mapOf(
-                "ruleId" to ruleId,
-                "title" to (prefs.getString("alarm_${ruleId}_title", null) ?: ""),
-                "body" to (prefs.getString("alarm_${ruleId}_body", null) ?: ""),
-                "triggerAtMillis" to prefs.getLong("alarm_${ruleId}_time", 0L),
-                "payload" to (prefs.getString("alarm_${ruleId}_payload", null) ?: ""),
-                "dismissLabel" to (prefs.getString("alarm_${ruleId}_dismiss_label", null) ?: context.getString(R.string.alarm_action_dismiss)),
-                "snoozeLabel" to (prefs.getString("alarm_${ruleId}_snooze_label", null) ?: context.getString(R.string.alarm_action_snooze)),
-                "snoozeMinutes" to (getSnoozeMinutes(context, ruleId) ?: 5),
-                "storedInActiveAlarmIds" to true,
-                "pendingIntentExists" to pendingIntentExists(context, ruleId)
-            )
+        val activeRules = prefs.getStringSet("active_strong_rule_ids", HashSet<String>()) ?: HashSet<String>()
+        return activeRules.sorted().flatMap { ruleId ->
+            val occurrences = prefs.getStringSet("strong_occurrences_$ruleId", HashSet<String>()) ?: HashSet<String>()
+            occurrences.sorted().map { occurrenceId ->
+                mapOf(
+                    "ruleId" to ruleId,
+                    "occurrenceId" to occurrenceId,
+                    "title" to (prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_title", null) ?: ""),
+                    "body" to (prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_body", null) ?: ""),
+                    "triggerAtMillis" to prefs.getLong("strong_alarm_${ruleId}_${occurrenceId}_time", 0L),
+                    "payload" to (prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_payload", null) ?: ""),
+                    "dismissLabel" to (prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_dismiss_label", null) ?: context.getString(R.string.alarm_action_dismiss)),
+                    "snoozeLabel" to (prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_snooze_label", null) ?: context.getString(R.string.alarm_action_snooze)),
+                    "snoozeMinutes" to (getSnoozeMinutes(context, ruleId, occurrenceId) ?: 5),
+                    "storedInActiveAlarmIds" to true,
+                    "pendingIntentExists" to pendingIntentExists(context, ruleId, occurrenceId)
+                )
+            }
         }
     }
 
@@ -274,6 +322,8 @@ object NativeAlarmScheduler {
             "lastStandardWakeFiredScheduledTriggerMillis" to prefs.getNullableLong("lastStandardWakeFiredScheduledTriggerMillis"),
             "lastStandardWakeWasInteractive" to prefs.getNullableBoolean("lastStandardWakeWasInteractive"),
             "lastStandardWakeWasLocked" to prefs.getNullableBoolean("lastStandardWakeWasLocked"),
+            "lastStrongAlarmFiredAt" to prefs.getNullableLong("lastStrongAlarmFiredAt"),
+            "lastStrongAlarmFiredRuleId" to prefs.getString("lastStrongAlarmFiredRuleId", null),
             "lastStandardFallbackPostedAt" to prefs.getNullableLong("lastStandardFallbackPostedAt"),
             "lastStandardFallbackNotificationId" to prefs.getNullableInt("lastStandardFallbackNotificationId"),
             "lastStandardFallbackError" to prefs.getString("lastStandardFallbackError", null),
@@ -307,11 +357,11 @@ object NativeAlarmScheduler {
         }
     }
 
-    private fun pendingIntentExists(context: Context, ruleId: String): Boolean {
+    private fun pendingIntentExists(context: Context, ruleId: String, occurrenceId: String): Boolean {
         val intent = Intent(context, AlarmReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            ruleId.hashCode(),
+            strongAlarmRequestCode(ruleId, occurrenceId),
             intent,
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
         )
@@ -320,21 +370,24 @@ object NativeAlarmScheduler {
 
     fun rescheduleAllActiveAlarms(context: Context) {
         val prefs = getPrefs(context)
-        val activeIds = prefs.getStringSet("active_alarm_ids", HashSet<String>()) ?: return
+        val activeRules = prefs.getStringSet("active_strong_rule_ids", HashSet<String>()) ?: return
         val now = System.currentTimeMillis()
-        for (ruleId in activeIds) {
-            val title = prefs.getString("alarm_${ruleId}_title", null) ?: context.getString(R.string.alarm_fallback_title)
-            val body = prefs.getString("alarm_${ruleId}_body", "") ?: ""
-            val time = prefs.getLong("alarm_${ruleId}_time", 0L)
-            val payload = prefs.getString("alarm_${ruleId}_payload", "") ?: ""
-            val dismissLabel = prefs.getString("alarm_${ruleId}_dismiss_label", null) ?: context.getString(R.string.alarm_action_dismiss)
-            val snoozeLabel = prefs.getString("alarm_${ruleId}_snooze_label", null) ?: context.getString(R.string.alarm_action_snooze)
-            val snoozeMinutes = getSnoozeMinutes(context, ruleId) ?: 5
-            if (time > now) {
-                scheduleStrongAlarm(context, ruleId, title, body, time, payload, dismissLabel, snoozeLabel, snoozeMinutes)
-            } else {
-                // Remove expired alarm metadata
-                removeAlarmMetadata(context, ruleId)
+        for (ruleId in activeRules.toList()) {
+            val occurrences = prefs.getStringSet("strong_occurrences_$ruleId", HashSet<String>()) ?: HashSet<String>()
+            for (occurrenceId in occurrences.toList()) {
+                val title = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_title", null) ?: context.getString(R.string.alarm_fallback_title)
+                val body = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_body", "") ?: ""
+                val time = prefs.getLong("strong_alarm_${ruleId}_${occurrenceId}_time", 0L)
+                val payload = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_payload", "") ?: ""
+                val dismissLabel = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_dismiss_label", null) ?: context.getString(R.string.alarm_action_dismiss)
+                val snoozeLabel = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_snooze_label", null) ?: context.getString(R.string.alarm_action_snooze)
+                val snoozeMinutes = getSnoozeMinutes(context, ruleId, occurrenceId) ?: 5
+                
+                if (time > now) {
+                    scheduleStrongAlarm(context, ruleId, occurrenceId, title, body, time, payload, dismissLabel, snoozeLabel, snoozeMinutes)
+                } else {
+                    removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
+                }
             }
         }
     }
@@ -397,12 +450,16 @@ object NativeAlarmScheduler {
             putExtra("scheduledTriggerMillis", scheduledTriggerMillis)
         }
 
+        // Identity contract:
+        // FLAG_UPDATE_CURRENT + deterministic requestCode ensures that rescheduling
+        // the same occurrence overwrites the existing alarm instead of accumulating duplicates.
         val pendingIntent = PendingIntent.getBroadcast(
             context,
             requestCode,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+
         val showIntent = PendingIntent.getActivity(
             context,
             requestCode xor 0x5157A11,
@@ -421,6 +478,8 @@ object NativeAlarmScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        // Standard wake/gentle/silent reminders use exact APIs. We use setAlarmClock 
+        // to guarantee exact delivery even in deep Doze, avoiding 9-minute quotas or App Standby.
         val success = try {
             alarmManager.setAlarmClock(
                 AlarmManager.AlarmClockInfo(triggerAtMillis, showIntent),
@@ -655,6 +714,9 @@ object NativeAlarmScheduler {
         val intent = Intent(context, StandardReminderReceiver::class.java).apply {
             if (action != null) this.action = action
         }
+        // Cancel contract:
+        // Uses FLAG_NO_CREATE to only cancel if it exactly matches the scheduled identity
+        // (same receiver, action, and requestCode).
         val pendingIntent = PendingIntent.getBroadcast(
             context,
             requestCode,

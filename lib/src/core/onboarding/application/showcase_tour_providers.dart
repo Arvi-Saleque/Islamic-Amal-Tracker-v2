@@ -6,7 +6,7 @@ import '../data/showcase_tour_storage.dart';
 import '../domain/showcase_tour_id.dart';
 import 'showcase_tour_controller.dart';
 
-/// Provider for checking if auto-start is enabled. 
+/// Provider for checking if auto-start is enabled.
 /// Tests can override this to false. Production defaults to true.
 final showcaseAutoStartEnabledProvider = Provider<bool>((ref) => true);
 
@@ -30,9 +30,10 @@ class PendingShowcaseReplayNotifier extends Notifier<ShowcaseTourId?> {
   }
 }
 
-final pendingShowcaseReplayProvider = NotifierProvider<PendingShowcaseReplayNotifier, ShowcaseTourId?>(
-  PendingShowcaseReplayNotifier.new,
-);
+final pendingShowcaseReplayProvider =
+    NotifierProvider<PendingShowcaseReplayNotifier, ShowcaseTourId?>(
+      PendingShowcaseReplayNotifier.new,
+    );
 
 final showcaseTourControllerProvider = Provider<ShowcaseTourController>((ref) {
   final storage = ref.watch(showcaseTourStorageProvider);

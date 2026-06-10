@@ -2212,6 +2212,23 @@
   "reminderReliabilityExactAlarmTestDelayWarning": "এক্স্যাক্ট অ্যালার্ম অনুমতি বন্ধ আছে, তাই লক-স্ক্রিন টেস্ট রিমাইন্ডার দেরিতে আসতে পারে।",
   "reminderReliabilityTestCancelled": "টেস্ট অ্যালার্ম বাতিল করা হয়েছে।",
   "reminderReliabilityTestCancelFailed": "টেস্ট অ্যালার্ম বাতিল করা যায়নি।",
+  "reminderReliabilityDuplicatesTitle": "ডুপ্লিকেট রিমাইন্ডার",
+  "reminderReliabilityDuplicatesMessageNone": "নেই",
+  "reminderReliabilityDuplicatesMessageFound": "ডুপ্লিকেট পাওয়া গেছে",
+  "reminderReliabilityPendingAlarmsTitle": "অপেক্ষমাণ নেটিভ অ্যালার্ম",
+  "reminderReliabilityPendingAlarmsMessage": "বর্তমানে {count}টি নেটিভ অ্যালার্ম অপেক্ষমাণ",
+  "@reminderReliabilityPendingAlarmsMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderReliabilityLastTestTitle": "সর্বশেষ টেস্ট",
+  "reminderReliabilityLastTestPassed": "পাস করেছে",
+  "reminderReliabilityLastTestFailed": "ফেইল করেছে",
+  "reminderReliabilityLastTestNotTested": "টেস্ট করা হয়নি",
+  "reminderReliabilityRepairDuplicates": "ঠিক করুন",
   "reminderHubTitle": "রিমাইন্ডার হাব",
   "reminderHubSubtitle": "আজকের রিমাইন্ডার, অ্যালার্ম এবং সেটআপ পরিচালনা করুন।",
   "reminderTabToday": "আজ",

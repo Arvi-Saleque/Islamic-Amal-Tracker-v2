@@ -729,6 +729,7 @@ class PendingNotificationDiagnostic {
 class NativeAlarmDiagnostic {
   const NativeAlarmDiagnostic({
     required this.ruleId,
+    required this.occurrenceId,
     required this.title,
     required this.body,
     required this.triggerAtMillis,
@@ -741,6 +742,7 @@ class NativeAlarmDiagnostic {
   });
 
   final String ruleId;
+  final String occurrenceId;
   final String title;
   final String body;
   final int triggerAtMillis;
@@ -758,6 +760,7 @@ class NativeAlarmDiagnostic {
   factory NativeAlarmDiagnostic.fromMap(Map<String, Object?> map) {
     return NativeAlarmDiagnostic(
       ruleId: '${map['ruleId'] ?? ''}',
+      occurrenceId: '${map['occurrenceId'] ?? ''}',
       title: '${map['title'] ?? ''}',
       body: '${map['body'] ?? ''}',
       triggerAtMillis: _intValue(map['triggerAtMillis']),
@@ -771,8 +774,9 @@ class NativeAlarmDiagnostic {
   }
 
   Map<String, Object?> toJson() => {
-    'ruleId': ruleId,
-    'title': title,
+        'ruleId': ruleId,
+        'occurrenceId': occurrenceId,
+        'title': title,
     'body': body,
     'triggerAtMillis': triggerAtMillis,
     'triggerAt': triggerAt?.toIso8601String(),

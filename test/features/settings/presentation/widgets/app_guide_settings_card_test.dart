@@ -19,9 +19,7 @@ void main() {
     testWidgets('shows actions and can trigger reset', (tester) async {
       final prefs = await SharedPreferences.getInstance();
       final container = ProviderContainer(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-        ],
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       );
       addTearDown(container.dispose);
 
@@ -32,9 +30,7 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             theme: AppTheme.fromPreset(AppThemePreset.iamLight),
-            home: const Scaffold(
-              body: AppGuideSettingsCard(),
-            ),
+            home: const Scaffold(body: AppGuideSettingsCard()),
           ),
         ),
       );
@@ -51,7 +47,7 @@ void main() {
 
       // Verify snackbar
       expect(find.text('All guides have been reset.'), findsOneWidget);
-      
+
       // Verify provider state for pending is null
       expect(container.read(pendingShowcaseReplayProvider), isNull);
     });
@@ -59,9 +55,7 @@ void main() {
     testWidgets('Replay Home guide sets provider and queues', (tester) async {
       final prefs = await SharedPreferences.getInstance();
       final container = ProviderContainer(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-        ],
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       );
       addTearDown(container.dispose);
 
@@ -74,7 +68,8 @@ void main() {
           ),
           GoRoute(
             path: '/settings',
-            builder: (context, state) => const Scaffold(body: AppGuideSettingsCard()),
+            builder: (context, state) =>
+                const Scaffold(body: AppGuideSettingsCard()),
           ),
         ],
       );
@@ -94,8 +89,14 @@ void main() {
       await tester.tap(find.text('Replay Home guide'));
       await tester.pumpAndSettle();
 
-      expect(container.read(pendingShowcaseReplayProvider), equals(ShowcaseTourId.home));
-      expect(find.text('Home guide will replay when you return to Home.'), findsOneWidget);
+      expect(
+        container.read(pendingShowcaseReplayProvider),
+        equals(ShowcaseTourId.home),
+      );
+      expect(
+        find.text('Home guide will replay when you return to Home.'),
+        findsOneWidget,
+      );
     });
   });
 }

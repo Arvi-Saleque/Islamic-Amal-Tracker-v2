@@ -4563,6 +4563,40 @@ class AppLocalizationsBn extends AppLocalizations {
       'টেস্ট অ্যালার্ম বাতিল করা যায়নি।';
 
   @override
+  String get reminderReliabilityDuplicatesTitle => 'ডুপ্লিকেট রিমাইন্ডার';
+
+  @override
+  String get reminderReliabilityDuplicatesMessageNone => 'নেই';
+
+  @override
+  String get reminderReliabilityDuplicatesMessageFound =>
+      'ডুপ্লিকেট পাওয়া গেছে';
+
+  @override
+  String get reminderReliabilityPendingAlarmsTitle =>
+      'অপেক্ষমাণ নেটিভ অ্যালার্ম';
+
+  @override
+  String reminderReliabilityPendingAlarmsMessage(int count) {
+    return 'বর্তমানে $countটি নেটিভ অ্যালার্ম অপেক্ষমাণ';
+  }
+
+  @override
+  String get reminderReliabilityLastTestTitle => 'সর্বশেষ টেস্ট';
+
+  @override
+  String get reminderReliabilityLastTestPassed => 'পাস করেছে';
+
+  @override
+  String get reminderReliabilityLastTestFailed => 'ফেইল করেছে';
+
+  @override
+  String get reminderReliabilityLastTestNotTested => 'টেস্ট করা হয়নি';
+
+  @override
+  String get reminderReliabilityRepairDuplicates => 'ঠিক করুন';
+
+  @override
   String get reminderHubTitle => 'রিমাইন্ডার হাব';
 
   @override

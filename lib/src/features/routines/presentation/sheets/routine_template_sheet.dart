@@ -30,7 +30,8 @@ class _RoutineTemplateSheet extends ConsumerWidget {
 
     return PremiumBottomSheet(
       title: 'Templates for ${slot.name}',
-      subtitle: 'Coming soon! You will be able to populate this slot with predefined routines.',
+      subtitle:
+          'Coming soon! You will be able to populate this slot with predefined routines.',
       children: [
         Center(
           child: Padding(
@@ -38,7 +39,11 @@ class _RoutineTemplateSheet extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.build_circle_outlined, size: 64, color: colorScheme.onSurfaceVariant.withOpacity(0.3)),
+                Icon(
+                  Icons.build_circle_outlined,
+                  size: 64,
+                  color: colorScheme.onSurfaceVariant.withOpacity(0.3),
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(
                   'Template engine under construction.',

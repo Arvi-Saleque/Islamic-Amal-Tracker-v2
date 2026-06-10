@@ -35,112 +35,115 @@ class _FloatingNotchedBottomNavState extends State<FloatingNotchedBottomNav> {
     final totalHeight = kIamPillHeight + kIamFabSticksOut + extraBottomSpace;
 
     return TweenAnimationBuilder<double>(
-        tween: Tween<double>(
-          begin: widget.currentIndex.toDouble(),
-          end: widget.currentIndex.toDouble(),
-        ),
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-        builder: (context, animatedIndex, child) {
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              final availableWidth = constraints.maxWidth;
-              final pillWidth = availableWidth - (kIamNavHorizontalMargin * 2);
-              final tabWidth = pillWidth / widget.items.length;
-              final activeTabCenterX = (animatedIndex + 0.5) * tabWidth;
+      tween: Tween<double>(
+        begin: widget.currentIndex.toDouble(),
+        end: widget.currentIndex.toDouble(),
+      ),
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+      builder: (context, animatedIndex, child) {
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final availableWidth = constraints.maxWidth;
+            final pillWidth = availableWidth - (kIamNavHorizontalMargin * 2);
+            final tabWidth = pillWidth / widget.items.length;
+            final activeTabCenterX = (animatedIndex + 0.5) * tabWidth;
 
-              return SizedBox(
-                height: totalHeight,
-                width: availableWidth,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // 1. The Pill Background
-                    Positioned(
-                      top: kIamFabSticksOut,
-                      left: kIamNavHorizontalMargin,
-                      right: kIamNavHorizontalMargin,
-                      bottom: 0,
-                      child: CustomPaint(
-                        painter: _NotchedPillPainter(
-                          color: tokens.elevatedCardBackground,
-                          shadowColor: tokens.shadowColor,
-                          notchCenterX: activeTabCenterX,
-                          notchRadius: (kIamFabSize / 2) + kIamNotchMargin,
-                          fabTopRelative: -kIamFabSticksOut,
-                          topCornerRadius: 24.0,
-                        ),
+            return SizedBox(
+              height: totalHeight,
+              width: availableWidth,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  // 1. The Pill Background
+                  Positioned(
+                    top: kIamFabSticksOut,
+                    left: kIamNavHorizontalMargin,
+                    right: kIamNavHorizontalMargin,
+                    bottom: 0,
+                    child: CustomPaint(
+                      painter: _NotchedPillPainter(
+                        color: tokens.elevatedCardBackground,
+                        shadowColor: tokens.shadowColor,
+                        notchCenterX: activeTabCenterX,
+                        notchRadius: (kIamFabSize / 2) + kIamNotchMargin,
+                        fabTopRelative: -kIamFabSticksOut,
+                        topCornerRadius: 24.0,
                       ),
                     ),
+                  ),
 
-                    // 2. The Inactive Tabs inside the Pill
-                    Positioned(
-                      top: kIamFabSticksOut,
-                      left: kIamNavHorizontalMargin,
-                      right: kIamNavHorizontalMargin,
-                      bottom: extraBottomSpace,
-                      child: Row(
-                        children: List.generate(widget.items.length, (index) {
-                          final item = widget.items[index];
-                          // Opacity approaches 0 as animatedIndex approaches index
-                          final distance = (animatedIndex - index).abs();
-                          final opacity = distance.clamp(0.0, 1.0);
+                  // 2. The Inactive Tabs inside the Pill
+                  Positioned(
+                    top: kIamFabSticksOut,
+                    left: kIamNavHorizontalMargin,
+                    right: kIamNavHorizontalMargin,
+                    bottom: extraBottomSpace,
+                    child: Row(
+                      children: List.generate(widget.items.length, (index) {
+                        final item = widget.items[index];
+                        // Opacity approaches 0 as animatedIndex approaches index
+                        final distance = (animatedIndex - index).abs();
+                        final opacity = distance.clamp(0.0, 1.0);
 
-                          return SizedBox(
-                            width: tabWidth,
-                            child: Opacity(
-                              opacity: opacity,
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(24),
-                                  onTap: item.onTap,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        item.icon,
+                        return SizedBox(
+                          width: tabWidth,
+                          child: Opacity(
+                            opacity: opacity,
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(24),
+                                onTap: item.onTap,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      item.icon,
+                                      color: tokens.unselectedNavColor,
+                                      size: 24,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      item.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
                                         color: tokens.unselectedNavColor,
-                                        size: 24,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: -0.1,
                                       ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        item.label,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: tokens.unselectedNavColor,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                          letterSpacing: -0.1,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
-                          );
-                        }),
-                      ),
+                          ),
+                        );
+                      }),
                     ),
+                  ),
 
-                    // 3. The Floating Active Button
-                    Positioned(
-                      top: 0,
-                      left: kIamNavHorizontalMargin + activeTabCenterX - (kIamFabSize / 2),
-                      child: _ActiveFloatingButton(
-                        item: widget.items[widget.currentIndex],
-                        tokens: tokens,
-                      ),
+                  // 3. The Floating Active Button
+                  Positioned(
+                    top: 0,
+                    left:
+                        kIamNavHorizontalMargin +
+                        activeTabCenterX -
+                        (kIamFabSize / 2),
+                    child: _ActiveFloatingButton(
+                      item: widget.items[widget.currentIndex],
+                      tokens: tokens,
                     ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
-      );
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 }
 
@@ -231,7 +234,7 @@ class _NotchedPillPainter extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.fill;
     canvas.drawPath(path, paint);
-    
+
     // Subtle border for premium feel
     final borderPaint = Paint()
       ..color = shadowColor.withValues(alpha: 0.05)
@@ -242,11 +245,13 @@ class _NotchedPillPainter extends CustomPainter {
 
   Path _getOuterPath(Rect host, Rect guest, double radius) {
     final pillPath = Path()
-      ..addRRect(RRect.fromRectAndCorners(
-        host,
-        topLeft: Radius.circular(radius),
-        topRight: Radius.circular(radius),
-      ));
+      ..addRRect(
+        RRect.fromRectAndCorners(
+          host,
+          topLeft: Radius.circular(radius),
+          topRight: Radius.circular(radius),
+        ),
+      );
 
     if (!host.overlaps(guest)) {
       return pillPath;
@@ -284,11 +289,7 @@ class _NotchedPillPainter extends CustomPainter {
       ..moveTo(host.left - 1000, host.top)
       ..lineTo(p[0].dx, p[0].dy)
       ..quadraticBezierTo(p[1].dx, p[1].dy, p[2].dx, p[2].dy)
-      ..arcToPoint(
-        p[3],
-        radius: Radius.circular(r),
-        clockwise: false,
-      )
+      ..arcToPoint(p[3], radius: Radius.circular(r), clockwise: false)
       ..quadraticBezierTo(p[4].dx, p[4].dy, p[5].dx, p[5].dy)
       ..lineTo(host.right + 1000, host.top)
       ..lineTo(host.right + 1000, host.bottom + 1000)

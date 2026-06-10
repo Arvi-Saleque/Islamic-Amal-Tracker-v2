@@ -35,9 +35,13 @@ class WeeklyProgressTrendCard extends StatelessWidget {
         }
       }
     }
-    final bestDayDate = (bestDay != null && bestDay.overallProgress > 0) ? bestDay.date : null;
+    final bestDayDate = (bestDay != null && bestDay.overallProgress > 0)
+        ? bestDay.date
+        : null;
 
-    final progressValues = visibleDays.map((d) => _isFuture(d.date) ? 0.0 : d.overallProgress).toList();
+    final progressValues = visibleDays
+        .map((d) => _isFuture(d.date) ? 0.0 : d.overallProgress)
+        .toList();
     final futureFlags = visibleDays.map((d) => _isFuture(d.date)).toList();
 
     return PremiumCard(
@@ -110,7 +114,9 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final width = constraints.maxWidth;
-                      final height = constraints.maxHeight - 25; // Leave space for weekday labels
+                      final height =
+                          constraints.maxHeight -
+                          25; // Leave space for weekday labels
                       const double paddingX = 16.0;
                       final double chartWidth = width - 2 * paddingX;
 
@@ -128,7 +134,9 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                 progressValues: progressValues,
                                 futureFlags: futureFlags,
                                 lineColor: tokens.primaryAccent,
-                                gridColor: tokens.dividerColor.withValues(alpha: 0.15),
+                                gridColor: tokens.dividerColor.withValues(
+                                  alpha: 0.15,
+                                ),
                                 paddingX: paddingX,
                               ),
                             ),
@@ -161,9 +169,12 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                               final x = paddingX + (i / 6) * chartWidth;
                               final y = 10 + (1.0 - progressValues[i]) * height;
                               final isToday = _isToday(visibleDays[i].date);
-                              final isBest = bestDayDate != null &&
-                                  visibleDays[i].date.year == bestDayDate.year &&
-                                  visibleDays[i].date.month == bestDayDate.month &&
+                              final isBest =
+                                  bestDayDate != null &&
+                                  visibleDays[i].date.year ==
+                                      bestDayDate.year &&
+                                  visibleDays[i].date.month ==
+                                      bestDayDate.month &&
                                   visibleDays[i].date.day == bestDayDate.day;
                               final isFuture = futureFlags[i];
 
@@ -180,7 +191,8 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                         height: 16,
                                         child: isBest
                                             ? Row(
-                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   Icon(
@@ -191,33 +203,46 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                                   const SizedBox(width: 1),
                                                   Text(
                                                     l10n.statsLabelBest, // "Best"
-                                                    style: textTheme.labelSmall?.copyWith(
-                                                      color: tokens.warningColor,
-                                                      fontSize: 7,
-                                                      fontWeight: FontWeight.w900,
-                                                    ),
+                                                    style: textTheme.labelSmall
+                                                        ?.copyWith(
+                                                          color: tokens
+                                                              .warningColor,
+                                                          fontSize: 7,
+                                                          fontWeight:
+                                                              FontWeight.w900,
+                                                        ),
                                                   ),
                                                 ],
                                               )
                                             : (isToday
-                                                ? Text(
-                                                    l10n.statsPeriodToday, // "Today"
-                                                    style: textTheme.labelSmall?.copyWith(
-                                                      color: tokens.primaryAccent,
-                                                      fontSize: 7,
-                                                      fontWeight: FontWeight.w900,
-                                                    ),
-                                                  )
-                                                : const SizedBox.shrink()),
+                                                  ? Text(
+                                                      l10n.statsPeriodToday, // "Today"
+                                                      style: textTheme
+                                                          .labelSmall
+                                                          ?.copyWith(
+                                                            color: tokens
+                                                                .primaryAccent,
+                                                            fontSize: 7,
+                                                            fontWeight:
+                                                                FontWeight.w900,
+                                                          ),
+                                                    )
+                                                  : const SizedBox.shrink()),
                                       ),
                                       const SizedBox(height: 1),
                                       // Percentage text
                                       Text(
-                                        isFuture ? '' : '${(progressValues[i] * 100).round()}%',
+                                        isFuture
+                                            ? ''
+                                            : '${(progressValues[i] * 100).round()}%',
                                         style: textTheme.labelSmall?.copyWith(
-                                          color: isToday ? tokens.textPrimary : tokens.textSecondary,
+                                          color: isToday
+                                              ? tokens.textPrimary
+                                              : tokens.textSecondary,
                                           fontSize: 8,
-                                          fontWeight: isToday ? FontWeight.w900 : FontWeight.bold,
+                                          fontWeight: isToday
+                                              ? FontWeight.w900
+                                              : FontWeight.bold,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
@@ -231,7 +256,12 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                           border: Border.all(
                                             color: isFuture
                                                 ? tokens.progressTrack
-                                                : (isToday ? tokens.primaryAccent : tokens.primaryAccent.withValues(alpha: 0.7)),
+                                                : (isToday
+                                                      ? tokens.primaryAccent
+                                                      : tokens.primaryAccent
+                                                            .withValues(
+                                                              alpha: 0.7,
+                                                            )),
                                             width: isToday ? 2.5 : 2.0,
                                           ),
                                         ),
@@ -364,21 +394,26 @@ class WeeklyCategoryConsistencyCard extends StatelessWidget {
 
   double _getCategoryProgress(CalendarDaySummary day, StatsSectionType type) {
     return switch (type) {
-      StatsSectionType.prayer => day.prayerTargetCount > 0
-          ? (day.prayerCompletedCount / day.prayerTargetCount)
-          : 0.0,
-      StatsSectionType.dailyAmal => day.amalTargetCount > 0
-          ? (day.amalCompletedCount / day.amalTargetCount)
-          : 0.0,
-      StatsSectionType.dhikr => day.dhikrTargetTotal > 0
-          ? (day.dhikrCompletedTotal / day.dhikrTargetTotal)
-          : 0.0,
-      StatsSectionType.reading => day.readingTargetTotal > 0
-          ? (day.readingCompletedTotal / day.readingTargetTotal)
-          : 0.0,
-      StatsSectionType.reflection => day.reflectionTotalCount > 0
-          ? (day.reflectionPositiveCount / day.reflectionTotalCount)
-          : 0.0,
+      StatsSectionType.prayer =>
+        day.prayerTargetCount > 0
+            ? (day.prayerCompletedCount / day.prayerTargetCount)
+            : 0.0,
+      StatsSectionType.dailyAmal =>
+        day.amalTargetCount > 0
+            ? (day.amalCompletedCount / day.amalTargetCount)
+            : 0.0,
+      StatsSectionType.dhikr =>
+        day.dhikrTargetTotal > 0
+            ? (day.dhikrCompletedTotal / day.dhikrTargetTotal)
+            : 0.0,
+      StatsSectionType.reading =>
+        day.readingTargetTotal > 0
+            ? (day.readingCompletedTotal / day.readingTargetTotal)
+            : 0.0,
+      StatsSectionType.reflection =>
+        day.reflectionTotalCount > 0
+            ? (day.reflectionPositiveCount / day.reflectionTotalCount)
+            : 0.0,
       _ => 0.0,
     };
   }
@@ -497,11 +532,7 @@ class WeeklyCategoryConsistencyCard extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              cat.icon,
-                              size: 11,
-                              color: cat.accent(tokens),
-                            ),
+                            Icon(cat.icon, size: 11, color: cat.accent(tokens)),
                             const SizedBox(width: AppSpacing.xs),
                             Text(
                               cat.label(l10n),
@@ -531,12 +562,16 @@ class WeeklyCategoryConsistencyCard extends StatelessWidget {
                               Border? border;
 
                               if (isFuture) {
-                                cellColor = tokens.cardBackgroundSoft.withValues(alpha: 0.1);
+                                cellColor = tokens.cardBackgroundSoft
+                                    .withValues(alpha: 0.1);
                                 border = Border.all(
-                                  color: tokens.progressTrack.withValues(alpha: 0.2),
+                                  color: tokens.progressTrack.withValues(
+                                    alpha: 0.2,
+                                  ),
                                 );
                               } else if (!hasRecord) {
-                                cellColor = tokens.cardBackgroundSoft.withValues(alpha: 0.3);
+                                cellColor = tokens.cardBackgroundSoft
+                                    .withValues(alpha: 0.3);
                               } else {
                                 final accent = cat.accent(tokens);
                                 if (progress < 0.34) {
@@ -554,7 +589,9 @@ class WeeklyCategoryConsistencyCard extends StatelessWidget {
                                 child: AspectRatio(
                                   aspectRatio: 1.0,
                                   child: Container(
-                                    margin: const EdgeInsets.symmetric(horizontal: 4.0),
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 4.0,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: cellColor,
                                       borderRadius: BorderRadius.circular(6),

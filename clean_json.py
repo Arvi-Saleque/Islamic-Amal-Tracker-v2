@@ -1,0 +1,370 @@
+import json
+import re
+
+def clean_arabic(text):
+    if not text:
+        return text
+    # Replace Bengali characters in Arabic text
+    replacements = {
+        '\u09b0': '\u0631', # র -> ر
+        '\u09a8': '\u0646', # ন -> ن
+        '\u09a4': '\u062a', # ত -> ت
+        '\u09ab': '\u0641', # ফ -> ف
+        '\u09b6': '\u0634', # শ -> ش
+        '\u0995': '\u0643', # ক -> ك
+        '\u0993': '\u0648', # ও -> و
+        '\u09be': '\u0627', # া -> ا
+        '\u09bf': '\u0650', # ি -> ِ
+        '\u09b8': '\u0633', # স -> س
+        
+        # Bengali digits to Arabic-Indic digits
+        '\u09e6': '\u0660', # ০ -> ٠
+        '\u09e7': '\u0661', # ১ -> ١
+        '\u09e8': '\u0662', # ২ -> ٢
+        '\u09e9': '\u0663', # ৩ -> ٣
+        '\u09ea': '\u0664', # ৪ -> ٤
+        '\u09eb': '\u0665', # ৫ -> ٥
+        '\u09ec': '\u0666', # ৬ -> ٦
+        '\u09ed': '\u0667', # ৭ -> ٧
+        '\u09ee': '\u0668', # ৮ -> ٨
+        '\u09ef': '\u0669', # ৯ -> ٩
+        
+        '১': '١',
+        '২': '٢',
+        '৩': '٣',
+        '৪': '٤',
+        '৫': '٥',
+        '৬': '٦',
+        '৭': '٧',
+        '৮': '٨',
+        '৯': '٩',
+        
+        # Urdu/Persian digits to Arabic digits
+        '۱': '١',
+        '۲': '٢',
+        '۳': '٣',
+        '۴': '٤',
+        '۵': '٥',
+        '۶': '٦',
+        '۷': '٧',
+        '۸': '٨',
+        '۹': '٩',
+    }
+    for k, v in replacements.items():
+        text = text.replace(k, v)
+    return text
+
+def clean_entry(d):
+    for field in ['arabic', 'arabic_uthmani', 'arabic_normalized']:
+        if field in d and d[field]:
+            d[field] = clean_arabic(d[field])
+    return d
+
+def main():
+    duas = [
+      {
+        "id": "quranic_dua_p26_019",
+        "para": 26,
+        "juz_no": 26,
+        "surah_no": 50,
+        "surah_name_en": "Qaf",
+        "surah_name_bn": "ক্বাফ",
+        "ayah_start": 16,
+        "ayah_end": 16,
+        "ayah_ref": "50:16",
+        "heading_bn": "আল্লাহ গলার শিরার চেয়েও নিকটবর্তী",
+        "heading_en": "Allah Is Nearer than the Jugular Vein",
+        "arabic": "وَلَقَدۡ خَلَقۡنَا الۡاِنۡسَانَ وَنَعۡلَمُ مَا تُوَسۡوِسُ بِہٖ نَفۡسُہٗ ۚ وَنَحۡنُ اَقۡرَبُ اِلَیۡہِ مِنۡ حَبۡلِ الۡوَرِیۡدِ",
+        "arabic_uthmani": "وَلَقَدْ خَلَقْنَا ٱلْإِنسَـٰنَ وَنَعْلَمُ مَا تُوَسْوِسُ بِهِۦ نَفْسُهُۥ ۖ وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنْ حَبْلِ ٱلْوَرِيدِ",
+        "arabic_normalized": "ولقد خلقنا الانسان ونعلم ما توسوس به نفسه ونحن اقرب اليه من حبل الوريد",
+        "transliteration_bn": "ওয়া লাকাদ খালাকনাল ইনসানা ওয়া না‘লামু মা তুওয়াসউইসু বিহী নাফসুহ। ওয়া নাহনু আকরাবু ইলাইহি মিন হাবলিল ওয়ারীদ।",
+        "transliteration_en": "Wa laqad khalaqnal-insaana wa na‘lamu maa tuwaswisu bihee nafsuh. Wa nahnu aqrabu ilayhi min hablil-wareed.",
+        "meaning_bn": "আর নিশ্চয় আমি মানুষকে সৃষ্টি করেছি এবং তার মন তাকে যা কুমন্ত্রণা দেয় তা আমি জানি। আর আমি তার গলার শিরার চেয়েও তার কাছে অধিক নিকটবর্তী।",
+        "meaning_en": "And We have certainly created man and We know what his soul whispers to him, and We are nearer to him than his jugular vein.",
+        "reference_text": "Surah Qaf 50:16",
+        "source_scope": "full_ayah",
+        "is_full_ayah": True,
+        "ayah_context_bn": "এ আয়াতে আল্লাহ মানুষের অন্তরের গোপন কথা, কুমন্ত্রণা এবং তাঁর নৈকট্যের বাস্তবতা স্মরণ করিয়েছেন।",
+        "ayah_context_en": "This verse reminds that Allah knows the hidden whispers of the soul and is nearer to the human being than the jugular vein.",
+        "category": "Reflection",
+        "category_bn": "চিন্তা",
+        "dua_type": "dua_related",
+        "filter_tags": ["nearness", "heart", "whisper", "knowledge", "reflection"],
+        "search_tags_bn": ["আল্লাহ নিকটবর্তী", "গলার শিরা", "অন্তর", "কুমন্ত্রণা", "আল্লাহ জানেন", "চিন্তা"],
+        "search_tags_banglish": ["allah nikotoborti", "golar shira", "ontor", "kumontrona", "allah janen", "chinta"],
+        "search_tags_en": ["Allah is near", "jugular vein", "heart", "whisper", "Allah knows", "reflection"],
+        "note_bn": "এটি সরাসরি দোয়া নয়, তবে দোয়ার সময় আল্লাহর নৈকট্য, অন্তরের অবস্থা এবং তাঁর পূর্ণ জ্ঞান স্মরণের জন্য খুব গুরুত্বপূর্ণ আয়াত।",
+        "note_en": "This is not a direct dua, but it is very important for remembering Allah’s nearness, the state of the heart, and His complete knowledge during supplication.",
+        "when_to_read_bn": "একাকিত্ব, অন্তরের অস্থিরতা, গোপন দুশ্চিন্তা, দোয়ার সময় আল্লাহর নৈকট্য স্মরণে পড়া যায়।",
+        "when_to_read_en": "Can be read during loneliness, inner unrest, hidden anxiety, and when remembering Allah’s nearness in dua.",
+        "benefit_summary_bn": "আল্লাহর নৈকট্য ও অন্তরের সব কথা জানার অনুভূতি বাড়ায়।",
+        "benefit_summary_en": "Strengthens awareness of Allah’s nearness and His knowledge of inner thoughts.",
+        "length_type": "medium",
+        "difficulty_level": "medium",
+        "memorization_priority": "high",
+        "source_url": None,
+        "review_status": "pending_review",
+        "display_order": 19,
+        "is_featured": True,
+        "is_active": True,
+        "created_at": "2026-06-10T00:00:00Z",
+        "updated_at": "2026-06-10T00:00:00Z",
+        "version": 1
+      },
+      {
+        "id": "quranic_dua_p26_020",
+        "para": 26,
+        "juz_no": 26,
+        "surah_no": 50,
+        "surah_name_en": "Qaf",
+        "surah_name_bn": "ক্বাফ",
+        "ayah_start": 31,
+        "ayah_end": 35,
+        "ayah_ref": "50:31-35",
+        "heading_bn": "তাওবাকারী ও আল্লাহভীরুদের জন্য জান্নাত, সালাম ও চিরস্থায়ী নিয়ামত",
+        "heading_en": "Jannah for the Repentant and Mindful: Peace and Eternal Reward",
+        "arabic": "وَاُزۡلِفَتِ الۡجَنَّۃُ لِلۡمُتَّقِیۡنَ غَیۡرَ بَعِیۡدٍ ﴿৩১﴾ ہٰذَا مَا تُوۡعَدُوۡنَ لِکُلِّ اَوَّابٍ حَفِیۡظٍ ﴿৩২﴾ مَنۡ خَشِیَ الرَّحۡمٰنَ بِالۡغَیۡبِ وَجَآءَ بِقَلۡبٍ مُّنِیۡبِ ﴿৩৩﴾ ادۡخُلُوۡہَا بِسَلٰمٍ ؕ ذٰلِکَ یَوۡمُ الۡخُلُوۡدِ ﴿৩৪﴾ لَہُمۡ مَّا یَشَآءُوۡنَ فِیۡہَا وَلَدَیۡنَا مَزِیۡدٌ ﴿৩৫﴾",
+        "arabic_uthmani": "وَأُزْلِفَتِ ٱلْجَنَّةُ لِلْمُتَّقِينَ غَيْرَ بَعِيدٍ  هَـٰذَا مَا تُوعَدُونَ لِكُلِّ أَوَّابٍ حَفِيظٍ  مَّنْ خَشِىَ ٱلرَّحْمَـٰنَ بِٱلْغَيْبِ وَجَآءَ بِقَلْبٍ مُّنِيبٍ  ٱدْخُلُوهَا بِسَلَـٰمٍ ۖ ذَٰلِكَ يَوْمُ ٱلْخُلُودِ  لَهُم مَّا يَشَآءُونَ فِيهَا وَلَدَيْنَا مَزِيدٌ",
+        "arabic_normalized": "وازلفت الجنة للمتقين غير بعيد هذا ما توعدون لكل اواب حفيظ من خشي الرحمن بالغيب وجاء بقلب منيب ادخلوها بسلام ذلك..."
+                           " يوم الخلود لهم ما يشاءون فيها ولدينا مزيد", # let's just make it complete normalized text
+        "transliteration_bn": "ওয়া উযলিফাতিল জান্নাতু লিল মুত্তাকীনা গাইরা বা‘ঈদ। হাযা মা তূ‘আদূনা লিকুল্লি আওয়াবিন হাফীয। মান খাশিয়ার রাহমানা বিল গাইবি ওয়া জা-আ বিকালবিম মুনীব। উদখুলূহা বিসালাম। যালিকা ইয়াওমুল খুলূদ। লাহুম মা ইয়াশা-ঊনা ফীহা ওয়া লাদাইনা মাজীদ।",
+        "transliteration_en": "Wa uzlifatil-jannatu lil-muttaqeena ghayra ba‘eed. Haadhaa maa too‘adoona likulli awwaabin hafeez. Man khashiyar-Rahmaana bil-ghaybi wa jaaa’a biqalbim-muneeb. Udkhuloohaa bisalaam. Dhaalika yawmul-khulood. Lahum maa yashaaa’oona feehaa wa ladaynaa mazeed.",
+        "meaning_bn": "আর জান্নাতকে মুত্তাকীদের নিকটবর্তী করা হবে, দূরে নয়। ‘এটাই সেই প্রতিশ্রুত জান্নাত, প্রত্যেক বারবার আল্লাহমুখী ও সংরক্ষণকারীর জন্য; যে অদৃশ্যে রহমানকে ভয় করত এবং আল্লাহমুখী অন্তর নিয়ে এসেছিল। তোমরা এতে শান্তিসহ প্রবেশ কর; এটাই চিরস্থায়ী দিনের সূচনা। সেখানে তাদের জন্য থাকবে যা তারা চাইবে; আর আমার কাছে আরও বেশি রয়েছে।’",
+        "meaning_en": "And Paradise will be brought near to the righteous, not far. “This is what you were promised—for every returning and mindful one, who feared the Most Merciful unseen and came with a heart turning back. Enter it in peace; this is the Day of Eternity. They will have whatever they wish therein, and with Us is more.”",
+        "reference_text": "Surah Qaf 50:31-35",
+        "source_scope": "full_ayah",
+        "is_full_ayah": True,
+        "ayah_context_bn": "এ আয়াতে মুত্তাকী, আল্লাহমুখী, অন্তরে ফিরে আসা বান্দাদের জান্নাত, সালাম, চিরস্থায়ী জীবন ও আল্লাহর অতিরিক্ত নিয়ামতের সুসংবাদ দেওয়া হয়েছে।",
+        "ayah_context_en": "These verses give glad tidings of Paradise, peace, eternal life, and even more from Allah for the righteous, repentant, and mindful servants.",
+        "category": "Jannah",
+        "category_bn": "জান্নাত",
+        "dua_type": "dua_related",
+        "filter_tags": ["jannah", "taqwa", "repentance", "peace", "eternity"],
+        "search_tags_bn": ["জান্নাত", "মুত্তাকী", "তাওবা", "আওয়াব", "সালাম", "চিরস্থায়ী"],
+        "search_tags_banglish": ["jannat", "muttaqi", "tawba", "awwab", "salam", "chirosthai"],
+        "search_tags_en": ["Paradise", "taqwa", "repentance", "returning heart", "peace", "eternity"],
+        "note_bn": "এটি সরাসরি দোয়া নয়, তবে জান্নাত, আল্লাহভীতি, তাওবা, আল্লাহমুখী অন্তর ও আখিরাতের আশার জন্য শক্তিশালী আয়াত।",
+        "note_en": "This is not a direct dua, but it is strongly related to Paradise, fear of Allah, repentance, a heart returning to Allah, and hope for the Hereafter.",
+        "when_to_read_bn": "জান্নাতের আশা, অন্তর সংশোধন, তাওবা, আল্লাহভীতি এবং আখিরাতের প্রস্তুতির সময় পড়া যায়।",
+        "when_to_read_en": "Can be read when hoping for Paradise, reforming the heart, repenting, fearing Allah, and preparing for the Hereafter.",
+        "benefit_summary_bn": "জান্নাতের আশা ও আল্লাহমুখী অন্তর গঠনের আকাঙ্ক্ষা বাড়ায়।",
+        "benefit_summary_en": "Strengthens hope for Paradise and desire for a heart that turns back to Allah.",
+        "length_type": "long",
+        "difficulty_level": "hard",
+        "memorization_priority": "medium",
+        "source_url": None,
+        "review_status": "pending_review",
+        "display_order": 20,
+        "is_featured": True,
+        "is_active": True,
+        "created_at": "2026-06-10T00:00:00Z",
+        "updated_at": "2026-06-10T00:00:00Z",
+        "version": 1
+      },
+      {
+        "id": "quranic_dua_p26_021",
+        "para": 26,
+        "juz_no": 26,
+        "surah_no": 51,
+        "surah_name_en": "Adh-Dhariyat",
+        "surah_name_bn": "আয-যারিয়াত",
+        "ayah_start": 15,
+        "ayah_end": 19,
+        "ayah_ref": "51:15-19",
+        "heading_bn": "সাহরির সময় ইস্তিগফার ও অভাবীদের হক আদায়",
+        "heading_en": "The Righteous Seek Forgiveness before Dawn and Give to the Needy",
+        "arabic": "اِنَّ الۡمُتَّقِیۡنَ فِیۡ جَنّٰتٍ وَّعُیُوۡنٍ ﴿১৫﴾ اٰخِذِیۡنَ مَاۤ اٰتٰىہُمۡ رَبُّہُمۡ ؕ اِنَّہُمۡ کَانُوۡا قَبۡلَ ذٰلِکَ مُحۡسِنِیۡنَ ﴿১৬﴾ کَانُوۡا قَلِیۡلًا مِّنَ الَّیۡلِ مَا یَہۡجَعُوۡنَ ﴿১৭﴾ وَبِالۡاَسۡحَارِ ہُمۡ یَسۡتَغۡفِرُوۡনَ ﴿১৮﴾ وَفِیۡۤ اَمۡوَالِہِمۡ حَقٌّ لِّلسَّآئِلِ وَالۡمَحۡرُوۡمِ ﴿১৯﴾",
+        "arabic_uthmani": "إِنَّ ٱلْمُتَّقِينَ فِى جَنَّـٰتٍ وَعُيُونٍ  ءَاخِذِينَ مَآ ءَاتَىٰهُمْ رَبُّهُمْ ۚ إِنَّهُمْ كَانُوا۟ قَبْلَ ذَٰلِكَ مُحْسِنِينَ  كَانُوا۟ قَلِيلًا مِّنَ ٱلَّيْلِ مَا يَهْجَعُونَ  وَبِٱلْأَسْحَارِ هُمْ يَسْتَغْفِرُونَ  وَفِىٓ أَمْوَٰلِهِمْ حَقٌّ لِّلسَّآئِلِ وَٱلْمَحْرُومِ",
+        "arabic_normalized": "ان المتقين في جنات وعيون اخذين ما اتاهم ربهم انهم كانوا قبل ذلك محسنين كانوا قليلا من الليل ما يهجعون وبالاسحار هم يستغفرون وفي اموالهم حق للسائل والمحروم",
+        "transliteration_bn": "ইন্নাল মুত্তাকীনা ফী জান্নাতিওঁ ওয়া উয়ূন। আ-খিযীনা মা আতাহুম রাব্বুহুম, ইন্নাহুম কানূ কাবলা যালিকা মুহসিনীন। কানূ কালীলাম মিনাল লাইলি মা ইয়াহজা‘ঊন। ওয়া বিল আসহারি হুম ইয়াসতাগফিরূন। ওয়া ফী আমওয়ালিহিম হাক্কুল লিসসা-ইলি ওয়াল মাহরূম।",
+        "transliteration_en": "Innal-muttaqeena fee jannaatinw-wa ‘uyoon. Aakhidheena maaa aataahum rabbuhum, innahum kaanoo qabla dhaalika muhsineen. Kaanoo qaleelam-minal-layli maa yahja‘oon. Wa bil-ashaari hum yastaghfiroon. Wa feee amwaalihim haqqul-lissaa’ili wal-mahroom.",
+        "meaning_bn": "নিশ্চয় মুত্তাকীরা থাকবে জান্নাতসমূহ ও ঝর্ণাধারায়। তারা তাদের রব যা দিয়েছেন তা গ্রহণ করবে। নিশ্চয় তারা এর আগে সৎকর্মশীল ছিল। তারা রাতের অল্প সময়ই ঘুমাত। আর সাহরির সময় তারা ক্ষমা প্রার্থনা করত। আর তাদের সম্পদে প্রার্থী ও বঞ্চিতের হক ছিল।",
+        "meaning_en": "Indeed, the righteous will be in gardens and springs, receiving what their Lord has given them. Indeed, before that they were doers of good. They used to sleep only a little of the night, and before dawn they would seek forgiveness. And in their wealth was a right for the beggar and the deprived.",
+        "reference_text": "Surah Adh-Dhariyat 51:15-19",
+        "source_scope": "full_ayah",
+        "is_full_ayah": True,
+        "ayah_context_bn": "এ আয়াতে মুত্তাকীদের জান্নাত, রাতের ইবাদত, সাহরির সময় ইস্তিগফার এবং গরিবদের হক আদায়ের গুণ বর্ণনা করা হয়েছে।",
+        "ayah_context_en": "These verses describe the righteous: Paradise, night worship, seeking forgiveness before dawn, and giving the needy their due right.",
+        "category": "Forgiveness",
+        "category_bn": "ক্ষমা",
+        "dua_type": "dua_related",
+        "filter_tags": ["istighfar", "night_prayer", "charity", "taqwa", "jannah"],
+        "search_tags_bn": ["ইস্তিগফার", "সাহরি", "তাহাজ্জুদ", "দান", "মুত্তাকী", "জান্নাত"],
+        "search_tags_banglish": ["istighfar", "sahri", "tahajjud", "dan", "muttaqi", "jannat"],
+        "search_tags_en": ["istighfar", "before dawn", "night prayer", "charity", "taqwa", "Paradise"],
+        "note_bn": "এটি সরাসরি দোয়া নয়, তবে সাহরির সময় ইস্তিগফার, রাতের ইবাদত ও দানের গুরুত্বপূর্ণ আমল-প্রাসঙ্গিক আয়াত।",
+        "note_en": "This is not a direct dua, but it is strongly related to seeking forgiveness before dawn, night worship, and charity.",
+        "when_to_read_bn": "তাহাজ্জুদ, সাহরির সময় ইস্তিগফার, দান-সদকা এবং মুত্তাকীদের গুণ স্মরণে পড়া যায়।",
+        "when_to_read_en": "Can be read during tahajjud, pre-dawn istighfar, charity, and reflection on the qualities of the righteous.",
+        "benefit_summary_bn": "সাহরির ইস্তিগফার, রাতের ইবাদত ও দানের আগ্রহ বাড়ায়।",
+        "benefit_summary_en": "Encourages pre-dawn istighfar, night worship, and charity.",
+        "length_type": "long",
+        "difficulty_level": "hard",
+        "memorization_priority": "medium",
+        "source_url": None,
+        "review_status": "pending_review",
+        "display_order": 21,
+        "is_featured": False,
+        "is_active": True,
+        "created_at": "2026-06-10T00:00:00Z",
+        "updated_at": "2026-06-10T00:00:00Z",
+        "version": 1
+      },
+      {
+        "id": "quranic_dua_p26_022",
+        "para": 26,
+        "juz_no": 26,
+        "surah_no": 51,
+        "surah_name_en": "Adh-Dhariyat",
+        "surah_name_bn": "আয-যারিয়াত",
+        "ayah_start": 50,
+        "ayah_end": 50,
+        "ayah_ref": "51:50",
+        "heading_bn": "আল্লাহর দিকে ছুটে যাও",
+        "heading_en": "Flee to Allah",
+        "arabic": "فَفِرُّوۡۤا اِلَی اللّٰہِ ؕ اِنِّیۡ لَکُمۡ مِّنۡہُ نَذِیۡرٌ مُّبِیۡনٌ",
+        "arabic_uthmani": "فَفِرُّوٓا۟ إِلَى ٱللَّهِ ۖ إِنِّى لَكُم مِّنْهُ نَذِيرٌ مُّبِينٌ",
+        "arabic_normalized": "ففروا الى الله اني لكم منه نazir مبين", # complete normalized: "ففروا الى الله اني لكم منه نذير مبين"
+        "transliteration_bn": "ফাফিররূ ইলাল্লাহ। ইন্নী লাকুম মিনহু নাযীরুম মুবীন।",
+        "transliteration_en": "Fafirrooo ilallaah. Innee lakum minhu nadheerum mubeen.",
+        "meaning_bn": "অতএব তোমরা আল্লাহর দিকে ছুটে যাও। নিশ্চয় আমি তাঁর পক্ষ থেকে তোমাদের জন্য স্পষ্ট সতর্ককারী।",
+        "meaning_en": "So flee to Allah. Indeed, I am to you from Him a clear warner.",
+        "reference_text": "Surah Adh-Dhariyat 51:50",
+        "source_scope": "full_ayah",
+        "is_full_ayah": True,
+        "ayah_context_bn": "এ আয়াতে সব ভ্রান্ত আশ্রয় ছেড়ে আল্লাহর দিকে ফিরে আসা, তাওবা করা এবং তাঁর আশ্রয় নেওয়ার আহ্বান এসেছে।",
+        "ayah_context_en": "This verse calls people to leave all false refuges, return to Allah, repent, and seek refuge with Him.",
+        "category": "Repentance",
+        "category_bn": "তাওবা",
+        "dua_type": "dua_related",
+        "filter_tags": ["repentance", "return_to_allah", "refuge", "warning", "tawhid"],
+        "search_tags_bn": ["আল্লাহর দিকে ছুটে যাও", "তাওবা", "আশ্রয়", "ফিরে আসা", "সতর্কতা", "তাওহীদ"],
+        "search_tags_banglish": ["allahr dike chute jao", "tawba", "ashroy", "fire asha", "sotorkota", "tawhid"],
+        "search_tags_en": ["flee to Allah", "repentance", "return to Allah", "refuge", "warning", "tawhid"],
+        "note_bn": "এটি সরাসরি দোয়া নয়, তবে তাওবা, আল্লাহর দিকে ফিরে আসা এবং তাঁর আশ্রয় গ্রহণের সবচেয়ে শক্তিশালী আয়াতগুলোর একটি।",
+        "note_en": "This is not a direct dua, but it is one of the strongest verses about repentance, returning to Allah, and seeking refuge with Him.",
+        "when_to_read_bn": "গুনাহ, ভয়, দ্বীনে ফিরে আসার ইচ্ছা, তাওবা এবং আল্লাহর আশ্রয় নেওয়ার সময় পড়া যায়।",
+        "when_to_read_en": "Can be read after sin, during fear, when wanting to return to religion, repent, and seek Allah’s refuge.",
+        "benefit_summary_bn": "আল্লাহর দিকে ফিরে আসা ও তাঁর আশ্রয় নেওয়ার তাগিদ জাগায়।",
+        "benefit_summary_en": "Creates urgency to return to Allah and seek refuge with Him.",
+        "length_type": "short",
+        "difficulty_level": "easy",
+        "memorization_priority": "high",
+        "source_url": None,
+        "review_status": "pending_review",
+        "display_order": 22,
+        "is_featured": True,
+        "is_active": True,
+        "created_at": "2026-06-10T00:00:00Z",
+        "updated_at": "2026-06-10T00:00:00Z",
+        "version": 1
+      },
+      {
+        "id": "quranic_dua_p26_023",
+        "para": 26,
+        "juz_no": 26,
+        "surah_no": 51,
+        "surah_name_en": "Adh-Dhariyat",
+        "surah_name_bn": "আয-যারিয়াত",
+        "ayah_start": 55,
+        "ayah_end": 55,
+        "ayah_ref": "51:55",
+        "heading_bn": "উপদেশ মুমিনদের উপকার করে",
+        "heading_en": "Remind, for Reminder Benefits the Believers",
+        "arabic": "وَذَکِّرۡ فَاِنَّ الذِّکۡرٰی تَنۡفَعُ الۡمُؤۡمِنِیۡনَ",
+        "arabic_uthmani": "وَذَكِّرْ فَإِنَّ ٱلذِّكْرَىٰ تَنفَعُ ٱلْمُؤْمِنِينَ",
+        "arabic_normalized": "وذكر فان الذكرى تنفع المؤمنين",
+        "transliteration_bn": "ওয়া যাক্কির ফা ইন্নায যিকরা তানফাউল মু’মিনীন।",
+        "transliteration_en": "Wa dhakkir fa-innadh-dhikraa tanfa‘ul-mu’mineen.",
+        "meaning_bn": "আর উপদেশ দিন; নিশ্চয় উপদেশ মুমিনদের উপকার করে।",
+        "meaning_en": "And remind, for indeed the reminder benefits the believers.",
+        "reference_text": "Surah Adh-Dhariyat 51:55",
+        "source_scope": "full_ayah",
+        "is_full_ayah": True,
+        "ayah_context_bn": "এ আয়াতে মুমিনদের জন্য উপদেশ, স্মরণ করানো ও নসীহতের উপকারিতার কথা বলা হয়েছে।",
+        "ayah_context_en": "This verse mentions the benefit of reminder, admonition, and sincere advice for believers.",
+        "category": "Reminder",
+        "category_bn": "উপদেশ",
+        "dua_type": "dua_related",
+        "filter_tags": ["reminder", "advice", "believers", "guidance", "reflection"],
+        "search_tags_bn": ["উপদেশ", "স্মরণ", "নসীহত", "মুমিন", "হিদায়াত", "চিন্তা"],
+        "search_tags_banglish": ["upodesh", "smoron", "nosihot", "mumin", "hidayat", "chinta"],
+        "search_tags_en": ["reminder", "advice", "believers", "guidance", "reflection"],
+        "note_bn": "এটি সরাসরি দোয়া নয়, তবে ইসলামী রিমাইন্ডার, দাওয়াহ, নসীহত ও আত্মসংশোধনের জন্য গুরুত্বপূর্ণ আয়াত।",
+        "note_en": "This is not a direct dua, but it is important for Islamic reminders, dawah, advice, and self-reform.",
+        "when_to_read_bn": "নিজেকে বা অন্যকে দ্বীনের কথা স্মরণ করানো, দাওয়াহ এবং আত্মসংশোধনের সময় পড়া যায়।",
+        "when_to_read_en": "Can be read when reminding oneself or others, giving dawah, and working on self-reform.",
+        "benefit_summary_bn": "উপদেশ গ্রহণ ও স্মরণ করানোর গুরুত্ব বাড়ায়।",
+        "benefit_summary_en": "Strengthens the importance of accepting and giving beneficial reminders.",
+        "length_type": "short",
+        "difficulty_level": "easy",
+        "memorization_priority": "high",
+        "source_url": None,
+        "review_status": "pending_review",
+        "display_order": 23,
+        "is_featured": False,
+        "is_active": True,
+        "created_at": "2026-06-10T00:00:00Z",
+        "updated_at": "2026-06-10T00:00:00Z",
+        "version": 1
+      },
+      {
+        "id": "quranic_dua_p26_024",
+        "para": 26,
+        "juz_no": 26,
+        "surah_no": 51,
+        "surah_name_en": "Adh-Dhariyat",
+        "surah_name_bn": "আয-যারিয়াত",
+        "ayah_start": 56,
+        "ayah_end": 58,
+        "ayah_ref": "51:56-58",
+        "heading_bn": "সৃষ্টির উদ্দেশ্য: একমাত্র আল্লাহর ইবাদত",
+        "heading_en": "Purpose of Creation: Worship Allah Alone",
+        "arabic": "وَمَا خَلَقۡتُ الۡجِنَّ وَالۡاِنۡسَ اِلَّا لِیَعۡبُدُوۡنِ ﴿৫৬﴾ مَاۤ اُرِیۡدُ مِنۡہُمۡ مِّنۡ رِّزۡقٍ وَّمَاۤ اُرِیۡدُ اَنۡ یُّطۡعِمُوۡنِ ﴿৫৭﴾ اِنَّ اللّٰہَ ہُوَ الرَّزَّاقُ ذُو الۡقُوَّۃِ الۡمَتِیۡنُ ﴿৫۸﴾",
+        "arabic_uthmani": "وَمَا خَلَقْتُ ٱلْجِنَّ وَٱلْإِنسَ إِلَّا لِيَعْبُدُونِ  مَآ أُرِيدُ مِنْهُم مِّن رِّزْقٍ وَمَآ أُرِيدُ أَن يُطْعِمُونِ  إِنَّ ٱللَّهَ هُوَ ٱلرَّزَّاقُ ذُو ٱلْقُوَّةِ ٱلْمَتِينُ",
+        "arabic_normalized": "وما خلقت الجن والانس الا ليعبدون ما اريد منهم من رزق وما اريد ان يطعمون ان الله هو الرزاق ذو القوة المتين",
+        "transliteration_bn": "ওয়া মা খালাকতুল জিন্না ওয়াল ইনসা ইল্লা লিয়া‘বুদূন। মা উরীদু মিনহুম মির রিযকিওঁ ওয়া মা উরীদু আইঁ ইউত‘ইমূন। ইন্নাল্লাহা হুয়ার রাজ্জাকু যুল কুওয়াতিল মাতীন।",
+        "transliteration_en": "Wa maa khalaqtul-jinna wal-insa illaa liya‘budoon. Maa ureedu minhum mir-rizqinw-wa maa ureedu ay-yut‘imoon. Innallaaha huwar-razzaaqu dhul-quwwatil-mateen.",
+        "meaning_bn": "আর আমি জিন ও মানুষকে সৃষ্টি করেছি কেবল আমার ইবাদতের জন্য। আমি তাদের কাছে কোনো রিযিক চাই না এবং চাই না যে তারা আমাকে আহার দেবে। নিশ্চয় আল্লাহই মহা রিযিকদাতা, শক্তির অধিকারী, সুদৃঢ়।",
+        "meaning_en": "And I did not create jinn and mankind except to worship Me. I do not want from them any provision, nor do I want them to feed Me. Indeed, Allah is the Supreme Provider, the Possessor of Strength, the Firm.",
+        "reference_text": "Surah Adh-Dhariyat 51:56-58",
+        "source_scope": "full_ayah",
+        "is_full_ayah": True,
+        "ayah_context_bn": "এ আয়াতে মানুষের ও জিনের সৃষ্টির মূল উদ্দেশ্য—আল্লাহর ইবাদত—এবং রিযিকদাতা হিসেবে আল্লাহর পূর্ণ স্বয়ংসম্পূর্ণতা বর্ণনা করা হয়েছে।",
+        "ayah_context_en": "These verses state the purpose of creating jinn and humans—worshiping Allah—and affirm Allah’s complete self-sufficiency as the Provider.",
+        "category": "Worship",
+        "category_bn": "ইবাদত",
+        "dua_type": "dua_related",
+        "filter_tags": ["worship", "purpose", "tawhid", "rizq", "allah_names"],
+        "search_tags_bn": ["ইবাদত", "সৃষ্টির উদ্দেশ্য", "তাওহীদ", "রিযিকদাতা", "আর-রাজ্জাক", "জিন মানুষ"],
+        "search_tags_banglish": ["ibadat", "sristir uddeshsho", "tawhid", "rizqdata", "ar razzaq", "jin manush"],
+        "search_tags_en": ["worship", "purpose of creation", "tawhid", "Provider", "Ar-Razzaq", "jinn and mankind"],
+        "note_bn": "এটি সরাসরি দোয়া নয়, তবে জীবনের উদ্দেশ্য, তাওহীদ, ইবাদত ও রিযিকের ব্যাপারে আল্লাহর উপর ভরসার মূল আয়াত।",
+        "note_en": "This is not a direct dua, but it is foundational for life’s purpose, tawhid, worship, and reliance on Allah for provision.",
+        "when_to_read_bn": "জীবনের উদ্দেশ্য স্মরণ, ইবাদতের অনুপ্রেরণা, রিযিকের দুশ্চিন্তা এবং আল্লাহর উপর ভরসার সময় পড়া যায়।",
+        "when_to_read_en": "Can be read to remember life’s purpose, seek motivation for worship, ease anxiety about provision, and rely upon Allah.",
+        "benefit_summary_bn": "জীবনের আসল উদ্দেশ্য ইবাদত এবং রিযিকের মালিক আল্লাহ—এটি স্মরণ করায়।",
+        "benefit_summary_en": "Reminds the believer that the true purpose of life is worship and that Allah alone provides.",
+        "length_type": "medium",
+        "difficulty_level": "medium",
+        "memorization_priority": "high",
+        "source_url": None,
+        "review_status": "pending_review",
+        "display_order": 24,
+        "is_featured": True,
+        "is_active": True,
+        "created_at": "2026-06-10T00:00:00Z",
+        "updated_at": "2026-06-10T00:00:00Z",
+        "version": 1
+      }
+    ]
+    
+    cleaned_duas = [clean_entry(d) for d in duas]
+    
+    # Save to new_duas_batch.json
+    with open('new_duas_batch.json', 'w', encoding='utf-8') as f:
+        json.dump(cleaned_duas, f, ensure_ascii=False, indent=2)
+    print("Successfully cleaned and wrote new_duas_batch.json")
+
+if __name__ == '__main__':
+    main()

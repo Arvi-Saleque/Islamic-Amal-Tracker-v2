@@ -176,7 +176,11 @@ void main() {
       final defaultRequest = await batcher.buildNextPushRequest(
         deviceId: _deviceId,
       );
-      final retryingBatcher = SyncBatcher(outboxDao, includeFailed: true, database: database);
+      final retryingBatcher = SyncBatcher(
+        outboxDao,
+        includeFailed: true,
+        database: database,
+      );
       final retryRequest = await retryingBatcher.buildNextPushRequest(
         deviceId: _deviceId,
       );
@@ -225,60 +229,70 @@ void main() {
     );
 
     group('Dhikr logs dependency resolution', () {
-      test('maps dhikr parent remoteId to dhikr_item_id and clears tracker_item_id', () async {
-        final parentLocalId = 'tracker_item_local_1';
-        final parentRemoteId = '333f496a-c511-4b22-b6a1-5eb7499f8682';
+      test(
+        'maps dhikr parent remoteId to dhikr_item_id and clears tracker_item_id',
+        () async {
+          final parentLocalId = 'tracker_item_local_1';
+          final parentRemoteId = '333f496a-c511-4b22-b6a1-5eb7499f8682';
 
-        await database.into(database.trackerItems).insert(
-          TrackerItemsCompanion.insert(
-            id: parentLocalId,
-            remoteId: Value(parentRemoteId),
-            section: 'dhikr',
-            categoryId: 'cat_1',
-            title: 'test',
-            trackerType: 'counter',
-            iconKey: 'test',
-            colorToken: 'test',
-            sortOrder: 1,
-            syncStatus: const Value('synced'),
-          ),
-        );
+          await database
+              .into(database.trackerItems)
+              .insert(
+                TrackerItemsCompanion.insert(
+                  id: parentLocalId,
+                  remoteId: Value(parentRemoteId),
+                  section: 'dhikr',
+                  categoryId: 'cat_1',
+                  title: 'test',
+                  trackerType: 'counter',
+                  iconKey: 'test',
+                  colorToken: 'test',
+                  sortOrder: 1,
+                  syncStatus: const Value('synced'),
+                ),
+              );
 
-        await _insertOutboxOperation(
-          database,
-          index: 1,
-          tableName: SyncTableNames.dhikrLogs,
-          payloadJson: '{"tracker_item_id": "a1b2c3d4-e5f6-4a1b-8c9d-0e1f2a3b4c5d", "tracker_item_local_id": "$parentLocalId"}',
-          createdAt: DateTime.utc(2026, 6, 1, 9),
-        );
+          await _insertOutboxOperation(
+            database,
+            index: 1,
+            tableName: SyncTableNames.dhikrLogs,
+            payloadJson:
+                '{"tracker_item_id": "a1b2c3d4-e5f6-4a1b-8c9d-0e1f2a3b4c5d", "tracker_item_local_id": "$parentLocalId"}',
+            createdAt: DateTime.utc(2026, 6, 1, 9),
+          );
 
-        final request = await batcher.buildNextPushRequest(deviceId: _deviceId);
+          final request = await batcher.buildNextPushRequest(
+            deviceId: _deviceId,
+          );
 
-        expect(request.operations, hasLength(1));
-        final payload = jsonDecode(request.operations.single.payloadJson);
-        expect(payload['tracker_item_id'], equals(null));
-        expect(payload['tracker_item_remote_id'], parentRemoteId);
-        expect(payload['dhikr_item_id'], parentRemoteId);
-        expect(payload['dhikr_item_remote_id'], parentRemoteId);
-      });
+          expect(request.operations, hasLength(1));
+          final payload = jsonDecode(request.operations.single.payloadJson);
+          expect(payload['tracker_item_id'], equals(null));
+          expect(payload['tracker_item_remote_id'], parentRemoteId);
+          expect(payload['dhikr_item_id'], parentRemoteId);
+          expect(payload['dhikr_item_remote_id'], parentRemoteId);
+        },
+      );
 
       test('blocks row if parent remoteId is missing', () async {
         final parentLocalId = 'tracker_item_local_2';
 
-        await database.into(database.trackerItems).insert(
-          TrackerItemsCompanion.insert(
-            id: parentLocalId,
-            remoteId: const Value('not-a-uuid'),
-            section: 'dhikr',
-            categoryId: 'cat_1',
-            title: 'test',
-            trackerType: 'counter',
-            iconKey: 'test',
-            colorToken: 'test',
-            sortOrder: 1,
-            syncStatus: const Value('pending'),
-          ),
-        );
+        await database
+            .into(database.trackerItems)
+            .insert(
+              TrackerItemsCompanion.insert(
+                id: parentLocalId,
+                remoteId: const Value('not-a-uuid'),
+                section: 'dhikr',
+                categoryId: 'cat_1',
+                title: 'test',
+                trackerType: 'counter',
+                iconKey: 'test',
+                colorToken: 'test',
+                sortOrder: 1,
+                syncStatus: const Value('pending'),
+              ),
+            );
 
         await _insertOutboxOperation(
           database,
@@ -292,9 +306,9 @@ void main() {
 
         expect(request.operations, isEmpty);
 
-        final failedRow = await (database.select(database.syncOutbox)
-              ..where((tbl) => tbl.operationId.equals(_operationId(1))))
-            .getSingle();
+        final failedRow = await (database.select(
+          database.syncOutbox,
+        )..where((tbl) => tbl.operationId.equals(_operationId(1)))).getSingle();
         expect(failedRow.status, SyncOutboxStatuses.failed);
       });
 
@@ -311,9 +325,9 @@ void main() {
 
         expect(request.operations, isEmpty);
 
-        final failedRow = await (database.select(database.syncOutbox)
-              ..where((tbl) => tbl.operationId.equals(_operationId(1))))
-            .getSingle();
+        final failedRow = await (database.select(
+          database.syncOutbox,
+        )..where((tbl) => tbl.operationId.equals(_operationId(1)))).getSingle();
         expect(failedRow.status, SyncOutboxStatuses.failed);
       });
     });
@@ -362,8 +376,3 @@ String _operationId(int index) {
 String _recordRemoteId(int index) {
   return '30000000-0000-4000-8000-${index.toString().padLeft(12, '0')}';
 }
-
-
-
-
-

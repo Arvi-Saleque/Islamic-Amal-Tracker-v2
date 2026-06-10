@@ -38,7 +38,7 @@ class SettingsShowcase {
     final tourConfig = config(context);
     final index = tourConfig.steps.indexWhere((s) => s.key == key);
     if (index == -1) return child;
-    
+
     final step = tourConfig.steps[index];
     return IamShowcaseTarget(
       showcaseKey: step.key,
@@ -56,13 +56,23 @@ class SettingsShowcase {
     required BuildContext context,
     required Widget child,
   }) {
-    return _buildTarget(context, key: profileKey, child: child, borderRadius: BorderRadius.circular(24));
+    return _buildTarget(
+      context,
+      key: profileKey,
+      child: child,
+      borderRadius: BorderRadius.circular(24),
+    );
   }
 
   static Widget buildAppGuideTarget({
     required BuildContext context,
     required Widget child,
   }) {
-    return _buildTarget(context, key: appGuideKey, child: child, borderRadius: BorderRadius.circular(24));
+    return _buildTarget(
+      context,
+      key: appGuideKey,
+      child: child,
+      borderRadius: BorderRadius.circular(24),
+    );
   }
 }

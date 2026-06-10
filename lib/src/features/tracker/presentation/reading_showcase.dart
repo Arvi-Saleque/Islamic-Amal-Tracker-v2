@@ -39,7 +39,7 @@ class ReadingShowcase {
     final tourConfig = config(context);
     final index = tourConfig.steps.indexWhere((s) => s.key == key);
     if (index == -1) return child; // Failsafe if key is filtered out
-    
+
     final step = tourConfig.steps[index];
     return IamShowcaseTarget(
       showcaseKey: step.key,
@@ -53,11 +53,24 @@ class ReadingShowcase {
     );
   }
 
-  static Widget buildProgressTarget(BuildContext context, {required Widget child}) {
-    return _buildTarget(context, key: readingProgressKey, child: child, borderRadius: BorderRadius.circular(24));
+  static Widget buildProgressTarget(
+    BuildContext context, {
+    required Widget child,
+  }) {
+    return _buildTarget(
+      context,
+      key: readingProgressKey,
+      child: child,
+      borderRadius: BorderRadius.circular(24),
+    );
   }
 
   static Widget buildFabTarget(BuildContext context, {required Widget child}) {
-    return _buildTarget(context, key: readingFabKey, child: child, borderRadius: BorderRadius.circular(100));
+    return _buildTarget(
+      context,
+      key: readingFabKey,
+      child: child,
+      borderRadius: BorderRadius.circular(100),
+    );
   }
 }

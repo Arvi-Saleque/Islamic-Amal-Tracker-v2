@@ -50,11 +50,14 @@ void main() {
       expect(version, 2);
     });
 
-    test('first run with no stored version should initialize without reset', () async {
-      // shouldResetForVersion should be false when no stored version exists
-      final shouldReset = await storage.shouldResetForVersion(1);
-      expect(shouldReset, isFalse);
-    });
+    test(
+      'first run with no stored version should initialize without reset',
+      () async {
+        // shouldResetForVersion should be false when no stored version exists
+        final shouldReset = await storage.shouldResetForVersion(1);
+        expect(shouldReset, isFalse);
+      },
+    );
 
     test('version mismatch should reset tours', () async {
       await storage.setStoredOnboardingVersion(1);
@@ -68,12 +71,15 @@ void main() {
       expect(shouldReset, isFalse);
     });
 
-    test('markAllIncompleteForNewVersion resets tours and updates version', () async {
-      await storage.markTourCompleted(ShowcaseTourId.home);
-      await storage.markAllIncompleteForNewVersion(5);
+    test(
+      'markAllIncompleteForNewVersion resets tours and updates version',
+      () async {
+        await storage.markTourCompleted(ShowcaseTourId.home);
+        await storage.markAllIncompleteForNewVersion(5);
 
-      expect(await storage.isTourCompleted(ShowcaseTourId.home), isFalse);
-      expect(await storage.getStoredOnboardingVersion(), 5);
-    });
+        expect(await storage.isTourCompleted(ShowcaseTourId.home), isFalse);
+        expect(await storage.getStoredOnboardingVersion(), 5);
+      },
+    );
   });
 }

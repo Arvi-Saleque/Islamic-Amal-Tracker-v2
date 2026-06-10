@@ -154,17 +154,6 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
             final isEditing = widget.reminder != null;
             final isCustom = widget.targetType == ReminderTargetType.custom;
 
-            if (isCustom) {
-              return _buildCustomFlow(
-                context,
-                form,
-                tokens,
-                l10n,
-                readinessAsync,
-                isDark,
-              );
-            }
-
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -182,6 +171,17 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (isCustom) ...[
+                          _buildTitleSection(
+                            tokens,
+                            TextStyle(
+                              color: tokens.textSecondary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                        ],
                         // STEP 1: REMINDER TYPE
                         _buildStepHeader(
                           context,

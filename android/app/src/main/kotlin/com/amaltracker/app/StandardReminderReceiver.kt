@@ -12,6 +12,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
@@ -60,11 +62,20 @@ class StandardReminderReceiver : BroadcastReceiver() {
             isLocked
         )
 
-        postStandardReminderNotification(context, intent)
-
         if (!isInteractive || isLocked) {
             wakeScreen(context, powerManager)
         }
+
+        // Delay the native fallback notification to give Flutter Local Notifications 
+        // a chance to post its rich notification first (and prevent double-beeps).
+        val pendingResult = goAsync()
+        Handler(Looper.getMainLooper()).postDelayed({
+            try {
+                postStandardReminderNotification(context, intent)
+            } finally {
+                pendingResult?.finish()
+            }
+        }, 2000L)
     }
 
     @Suppress("DEPRECATION")
@@ -109,6 +120,7 @@ class StandardReminderReceiver : BroadcastReceiver() {
                 Log.w(TAG, "Skipping native fallback notification because POST_NOTIFICATIONS is denied")
                 return
             }
+            // Prevents duplicate visible notification / double alert when Flutter local notification already fired.
             if (isNotificationAlreadyActive(context, fallbackNotificationId)) {
                 recordStandardFallbackSkippedAlreadyActive(context, fallbackNotificationId)
                 Log.d(TAG, "Skipping native fallback notification because id $fallbackNotificationId is already active")
@@ -144,10 +156,15 @@ class StandardReminderReceiver : BroadcastReceiver() {
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setVibrate(longArrayOf(0L, 250L, 120L, 250L))
                 .setWhen(scheduledTriggerMillis)
                 .setShowWhen(true)
                 .setOnlyAlertOnce(true)
+            
+            if (channelId != CHANNEL_SILENT) {
+                builder.setVibrate(longArrayOf(0L, 250L, 120L, 250L))
+            } else {
+                builder.setSilent(true)
+            }
             if (body.isNotEmpty()) {
                 builder.setStyle(NotificationCompat.BigTextStyle().bigText(body))
             }
@@ -254,12 +271,14 @@ class StandardReminderReceiver : BroadcastReceiver() {
             if (isSilent) NotificationManager.IMPORTANCE_DEFAULT else NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = context.getString(channelDescriptionResource(channelId))
-            enableVibration(true)
-            vibrationPattern = longArrayOf(0L, 250L, 120L, 250L)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             if (isSilent) {
+                enableVibration(false)
+                vibrationPattern = null
                 setSound(null, null)
             } else {
+                enableVibration(true)
+                vibrationPattern = longArrayOf(0L, 250L, 120L, 250L)
                 setSound(
                     Settings.System.DEFAULT_NOTIFICATION_URI,
                     AudioAttributes.Builder()

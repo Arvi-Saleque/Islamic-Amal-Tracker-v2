@@ -10,10 +10,7 @@ import '../utils/showcase_route_guard.dart';
 
 /// Manages the state and execution of showcase tours.
 class ShowcaseTourController {
-  ShowcaseTourController({
-    required this.storage,
-    this.enableAutoStart = true,
-  });
+  ShowcaseTourController({required this.storage, this.enableAutoStart = true});
 
   final ShowcaseTourStorage storage;
 
@@ -22,14 +19,14 @@ class ShowcaseTourController {
 
   /// Tracks active tours to prevent duplicate starts.
   final Set<ShowcaseTourId> _activeTours = {};
-  
+
   bool _versionHandled = false;
 
   /// Ensures the stored onboarding version is up to date, resetting tours if needed.
   Future<void> handleOnboardingVersion() async {
     if (_versionHandled) return;
     _versionHandled = true;
-    
+
     final shouldReset = await storage.shouldResetForVersion(
       currentShowcaseOnboardingVersion,
     );
@@ -51,7 +48,7 @@ class ShowcaseTourController {
   /// Checks if a tour should automatically start.
   Future<bool> shouldAutoStart(ShowcaseTourId id) async {
     if (!enableAutoStart) return false;
-    
+
     await handleOnboardingVersion();
 
     if (_activeTours.contains(id)) return false;
@@ -98,7 +95,7 @@ class ShowcaseTourController {
         _activeTours.remove(config.tourId);
         return;
       }
-      
+
       try {
         final keys = config.steps.map((step) => step.key).toList();
         // ignore: deprecated_member_use
@@ -117,7 +114,10 @@ class ShowcaseTourController {
   }
 
   /// Handles when a user skips a tour.
-  Future<void> skipTour(ShowcaseTourId id, {required bool markCompleted}) async {
+  Future<void> skipTour(
+    ShowcaseTourId id, {
+    required bool markCompleted,
+  }) async {
     _activeTours.remove(id);
     if (markCompleted) {
       await storage.markTourCompleted(id);

@@ -131,8 +131,6 @@ class DailyAmalScreenHeader extends ConsumerWidget {
                       ],
                     ),
                   ),
-
-
                 ],
               ),
             ),

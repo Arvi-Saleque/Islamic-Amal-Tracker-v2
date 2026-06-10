@@ -583,12 +583,12 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
   final service = ref.read(reminderNotificationServiceProvider);
   await service.initialize();
   await service.processPendingNotificationResponses();
-  
+
   var didChange = false;
   if (!hasRemoteRules) {
     didChange = await service.verifyCoreReminders(reminderRepository);
-    await _repairDuplicateReminderRulesOnStartup(ref);
   }
+  await _repairDuplicateReminderRulesOnStartup(ref);
 
   // 3. load active reminders
   final rules = await reminderRepository.watchEnabledRules().first;
@@ -727,6 +727,114 @@ Future<void> _repairDuplicateReminderRulesOnStartup(Ref ref) async {
   final fixedCount = await repository.repairDuplicateReminderRules();
   if (fixedCount > 0) {
     debugPrint('Reminder startup repair disabled $fixedCount duplicate rules.');
+  }
+}
+
+final reminderReconciliationProvider = Provider<ReminderReconciliationService>((
+  ref,
+) {
+  return ReminderReconciliationService(ref);
+});
+
+class ReminderReconciliationService {
+  ReminderReconciliationService(
+    this._ref, {
+    this.cancelPrayerRelativeRuleForDaysOverride,
+    this.rescheduleAllPrayerLinkedOverride,
+    this.getPrayerTimeSettingsOverride,
+  });
+
+  final Ref _ref;
+  final Future<void> Function(ReminderRule rule)?
+  cancelPrayerRelativeRuleForDaysOverride;
+  final Future<void> Function({
+    required PrayerTimeSettings settings,
+    required List<ReminderRule> prayerRelativeRules,
+  })?
+  rescheduleAllPrayerLinkedOverride;
+  final Future<PrayerTimeSettings> Function()? getPrayerTimeSettingsOverride;
+
+  Future<void> reconcileScheduledRemindersAfterDataChange() async {
+    // 1. Repair duplicates first.
+    await _repairDuplicateReminderRulesOnStartup(_ref);
+
+    final repository = _ref.read(reminderRepositoryProvider);
+    final notificationService = _ref.read(reminderNotificationServiceProvider);
+    final prayerScheduler = _ref.read(prayerNotificationSchedulerProvider);
+
+    // 2. Load all rules for reconciliation.
+    final allRules = await repository.getAllRulesForAlarmReconciliation();
+
+    final staleRules = <ReminderRule>[];
+    final activeFixedTimeRules = <ReminderRule>[];
+    final activePrayerRelativeRules = <ReminderRule>[];
+
+    for (final rule in allRules) {
+      if (!rule.isEnabled || rule.deletedAt != null) {
+        staleRules.add(rule);
+      } else if (rule.scheduleType == ReminderScheduleType.fixedTime.value) {
+        activeFixedTimeRules.add(rule);
+      } else if (_isPrayerRelativeReminderRule(rule)) {
+        activePrayerRelativeRules.add(rule);
+      }
+    }
+
+    // 3. Process stale rules: cancel all scheduled alarms/windows and do not reschedule.
+    for (final rule in staleRules) {
+      if (rule.scheduleType == ReminderScheduleType.fixedTime.value) {
+        await notificationService.cancelReminder(rule);
+      } else if (_isPrayerRelativeReminderRule(rule)) {
+        if (cancelPrayerRelativeRuleForDaysOverride != null) {
+          await cancelPrayerRelativeRuleForDaysOverride!(rule);
+        } else {
+          await prayerScheduler.cancelPrayerRelativeRuleForDays(rule);
+        }
+      }
+    }
+
+    // 4. Process active fixed-time rules: cancel existing and reschedule once.
+    for (final rule in activeFixedTimeRules) {
+      await notificationService.cancelReminder(rule);
+      await notificationService.scheduleReminder(rule);
+    }
+
+    // 5. Process active prayer-relative rules: cancel existing and reschedule via prayer path.
+    for (final rule in activePrayerRelativeRules) {
+      if (cancelPrayerRelativeRuleForDaysOverride != null) {
+        await cancelPrayerRelativeRuleForDaysOverride!(rule);
+      } else {
+        await prayerScheduler.cancelPrayerRelativeRuleForDays(rule);
+      }
+    }
+
+    if (activePrayerRelativeRules.isNotEmpty) {
+      try {
+        final settings = getPrayerTimeSettingsOverride != null
+            ? await getPrayerTimeSettingsOverride!()
+            : await _ref.read(prayerTimeSettingsProvider.future);
+        if (settings.hasLocation) {
+          if (rescheduleAllPrayerLinkedOverride != null) {
+            await rescheduleAllPrayerLinkedOverride!(
+              settings: settings,
+              prayerRelativeRules: activePrayerRelativeRules,
+            );
+          } else {
+            await prayerScheduler.rescheduleAllPrayerLinked(
+              settings: settings,
+              prayerRelativeRules: activePrayerRelativeRules,
+            );
+          }
+        } else {
+          debugPrint(
+            'ReminderReconciliationService: Missing location, skipping prayer-relative reschedule.',
+          );
+        }
+      } catch (e, st) {
+        debugPrint(
+          'ReminderReconciliationService: Error getting prayer settings: $e\n$st',
+        );
+      }
+    }
   }
 }
 

@@ -9,6 +9,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action ?: return
         val ruleId = intent.getStringExtra("ruleId") ?: ""
+        val occurrenceId = intent.getStringExtra("occurrenceId") ?: ""
         val payload = intent.getStringExtra("payload") ?: ""
         val title = intent.getStringExtra("title") ?: context.getString(R.string.alarm_fallback_title)
         val body = intent.getStringExtra("body") ?: ""
@@ -23,6 +24,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
         context.stopService(serviceIntent)
 
         if (ruleId == "reminder_reliability_test_alarm") {
+            NativeAlarmScheduler.removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
             NativeAlarmScheduler.removeAlarmMetadata(context, ruleId)
             NativeReminderEventStore.append(
                 context,
@@ -35,11 +37,12 @@ class AlarmActionReceiver : BroadcastReceiver() {
         }
 
         if (action == "SNOOZE") {
-            val snoozeMinutes = NativeAlarmScheduler.getSnoozeMinutes(context, ruleId)
+            val snoozeMinutes = NativeAlarmScheduler.getSnoozeMinutes(context, ruleId, occurrenceId)
                 ?: fallbackSnoozeMinutes
             NativeAlarmScheduler.snoozeStrongAlarm(
                 context,
                 ruleId,
+                occurrenceId,
                 title,
                 body,
                 snoozeMinutes,
@@ -56,7 +59,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 snoozedUntilMillis = System.currentTimeMillis() + snoozeMinutes.toLong() * 60L * 1000L
             )
         } else if (action == "DISMISS") {
-            NativeAlarmScheduler.removeAlarmMetadata(context, ruleId)
+            NativeAlarmScheduler.removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
             NativeReminderEventStore.append(
                 context,
                 ruleId,

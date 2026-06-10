@@ -22,7 +22,6 @@ class NextReminderFocusCard extends StatelessWidget {
       return _NextReminderShell(
         accent: tokens.textMuted,
         icon: Icons.event_available_rounded,
-        title: l10n.nextReminder,
         child: Text(
           l10n.reminderNoNextReminderToday,
           style: TextStyle(color: tokens.textSecondary, fontSize: 13),
@@ -52,60 +51,102 @@ class NextReminderFocusCard extends StatelessWidget {
     return _NextReminderShell(
       accent: accent,
       icon: _iconForTarget(targetType),
-      title: l10n.nextReminder,
-      trailing: _FocusDeliveryBadge(label: delivery, accent: badgeColor),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                time,
-                style: TextStyle(
-                  color: tokens.textPrimary,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 4,
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(tokens.pillRadius),
+                ),
                 child: Text(
-                  '($remaining)',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  l10n.nextReminder.toUpperCase(),
                   style: TextStyle(
                     color: accent,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.2,
                   ),
                 ),
               ),
+              _FocusDeliveryBadge(label: delivery, accent: badgeColor),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.md),
           Text(
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: tokens.textPrimary,
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            time,
+            style: TextStyle(
+              color: tokens.textPrimary,
+              fontSize: 36,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -1,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            remaining,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: accent,
               fontSize: 16,
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 2),
-          if (definition.isNotEmpty)
-            Text(
-              definition,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: tokens.textSecondary,
-                fontSize: 12,
+          if (definition.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Container(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: tokens.borderColor.withValues(alpha: 0.1),
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.schedule_rounded,
+                    size: 14,
+                    color: tokens.textSecondary,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      definition,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: tokens.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
+          ],
         ],
       ),
     );
@@ -134,109 +175,54 @@ class _NextReminderShell extends StatelessWidget {
   const _NextReminderShell({
     required this.accent,
     required this.icon,
-    required this.title,
     required this.child,
-    this.trailing,
   });
 
   final Color accent;
   final IconData icon;
-  final String title;
   final Widget child;
-  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final radius = BorderRadius.circular(tokens.cardRadius);
+    final radius = BorderRadius.circular(tokens.cardRadius + 8); // Extra rounded
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [
-                  tokens.cardBackground,
-                  Color.alphaBlend(accent.withValues(alpha: 0.08), tokens.cardBackground),
-                ]
-              : [
-                  tokens.cardBackground,
-                  Color.alphaBlend(accent.withValues(alpha: 0.04), tokens.cardBackground),
-                ],
-        ),
+        color: tokens.cardBackground,
         borderRadius: radius,
         border: Border.all(
-          color: accent.withValues(alpha: 0.35),
+          color: accent.withValues(alpha: 0.25),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: accent.withValues(alpha: isDark ? 0.15 : 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: accent.withValues(alpha: isDark ? 0.1 : 0.05),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PremiumRoundIconBadge(
-            icon: icon,
-            accent: accent,
-            size: 42,
-            iconSize: 22,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(tokens.pillRadius),
-                        border: Border.all(color: accent.withValues(alpha: 0.26)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: accent,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            title.toUpperCase(),
-                            style: TextStyle(
-                              color: accent,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.0,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    // ignore: use_null_aware_elements
-                    if (trailing != null) trailing as Widget,
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                child,
-              ],
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              icon,
+              color: accent,
+              size: 32,
             ),
           ),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(child: child),
         ],
       ),
     );
@@ -252,19 +238,26 @@ class _FocusDeliveryBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.1),
+        color: context.tokens.cardBackground,
         borderRadius: BorderRadius.circular(context.tokens.pillRadius),
-        border: Border.all(color: accent.withValues(alpha: 0.2)),
+        border: Border.all(color: accent.withValues(alpha: 0.4)),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: accent,
-          fontSize: 10,
-          fontWeight: FontWeight.w800,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.notifications_active_rounded, size: 12, color: accent),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: accent,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
       ),
     );
   }

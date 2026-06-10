@@ -49,7 +49,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (previous, next) {
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (
+      previous,
+      next,
+    ) {
       if (next == ShowcaseTourId.home) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
@@ -109,7 +112,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           context,
           stepIndex: 4,
           child: const HomeQuickActionsRow(),
-          borderRadius: BorderRadius.circular(tokens.cardRadius), // Or leave null
+          borderRadius: BorderRadius.circular(
+            tokens.cardRadius,
+          ), // Or leave null
         ),
       ],
     );

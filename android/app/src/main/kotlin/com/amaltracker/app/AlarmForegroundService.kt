@@ -31,6 +31,7 @@ class AlarmForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Log.d(TAG, "AlarmForegroundService onStartCommand")
         val ruleId = intent?.getStringExtra("ruleId") ?: ""
+        val occurrenceId = intent?.getStringExtra("occurrenceId") ?: ""
         val title = intent?.getStringExtra("title") ?: getString(R.string.alarm_fallback_title)
         val body = intent?.getStringExtra("body") ?: ""
         val scheduledTriggerAtMillis = intent?.getLongExtra("triggerAtMillis", 0L) ?: 0L
@@ -51,10 +52,16 @@ class AlarmForegroundService : Service() {
         if (ruleId.isNotEmpty() && payload.isNotEmpty()) {
             NativeReminderEventStore.append(this, ruleId, "FIRED", payload)
         }
+        
+        getSharedPreferences("iam_native_alarms_prefs", Context.MODE_PRIVATE).edit().apply {
+            putLong("lastStrongAlarmFiredAt", System.currentTimeMillis())
+            putString("lastStrongAlarmFiredRuleId", ruleId)
+            apply()
+        }
 
         Log.d(
             TAG,
-            "Alarm trigger metadata: ruleId=$ruleId, triggerAtMillis=$triggerAtMillis, " +
+            "Alarm trigger metadata: ruleId=$ruleId, occurrenceId=$occurrenceId, triggerAtMillis=$triggerAtMillis, " +
                 "scheduledTriggerAtMillis=$scheduledTriggerAtMillis, title=$title, " +
                 "hasBody=${body.isNotEmpty()}, hasPayload=${payload.isNotEmpty()}"
         )
@@ -73,6 +80,7 @@ class AlarmForegroundService : Service() {
             action = "DISMISS"
             setData(alarmUri.buildUpon().appendPath("dismiss").build())
             putExtra("ruleId", ruleId)
+            putExtra("occurrenceId", occurrenceId)
             putExtra("payload", payload)
         }
         val dismissPendingIntent = PendingIntent.getBroadcast(
@@ -86,6 +94,7 @@ class AlarmForegroundService : Service() {
             action = "SNOOZE"
             setData(alarmUri.buildUpon().appendPath("snooze").build())
             putExtra("ruleId", ruleId)
+            putExtra("occurrenceId", occurrenceId)
             putExtra("payload", payload)
             putExtra("title", title)
             putExtra("body", body)

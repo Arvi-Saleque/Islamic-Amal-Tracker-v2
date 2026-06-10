@@ -3,14 +3,12 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../src/core/database/database_enums.dart';
 import '../../../src/features/home/presentation/providers/home_dashboard_provider.dart';
 import '../../../src/features/home/presentation/providers/home_smart_context_provider.dart';
 import '../../../src/features/home/presentation/providers/today_dashboard_providers.dart';
 import '../../../src/features/prayer/data/prayer_settings_repository.dart';
 import '../../../src/features/prayer/data/notifications/prayer_notification_scheduler.dart';
-import '../../../src/features/reminders/data/reminder_notification_service.dart';
-import '../../../src/features/reminders/data/reminder_repository.dart';
+
 import '../../../src/features/reminders/presentation/providers/reminders_providers.dart';
 import '../../../src/features/stats/data/stats_repository_provider.dart';
 import '../../../src/features/stats/presentation/stats_screen.dart';
@@ -22,8 +20,13 @@ final postRestoreRebuilderProvider = Provider<PostRestoreRebuilder>((ref) {
     providerInvalidator: () => _invalidateRestoredTableProviders(ref),
     dashboardRebuilder: () => _rebuildDashboardAndStats(ref),
     habitInsightsRebuilder: null,
-    reminderRescheduler: () => _rescheduleFixedTimeReminders(ref),
-    prayerAlarmsRescheduler: () => _reschedulePrayerRelativeReminders(ref),
+    reminderRescheduler: () => ref
+        .read(reminderReconciliationProvider)
+        .reconcileScheduledRemindersAfterDataChange(),
+    // prayerAlarmsRescheduler is null because prayer-relative reminder alarms
+    // are now handled centrally by ReminderReconciliationService.
+    // This hook is preserved for any future non-reminder prayer alarms.
+    prayerAlarmsRescheduler: null,
     widgetRefresher: () =>
         ref.read(homeWidgetUpdateServiceProvider).refreshOnly(),
     shouldRefreshWidgets: () => Platform.isAndroid,
@@ -255,42 +258,6 @@ Future<void> _rebuildDashboardAndStats(Ref ref) async {
     ..invalidate(homeStreakProvider)
     ..invalidate(yesterdayProgressProvider);
   await ref.read(statsSnapshotBackfillProvider.future);
-}
-
-Future<void> _rescheduleFixedTimeReminders(Ref ref) async {
-  final rules = await ref
-      .read(reminderRepositoryProvider)
-      .getAllRulesForAlarmReconciliation();
-  final notificationService = ref.read(reminderNotificationServiceProvider);
-  for (final rule in rules) {
-    if (rule.scheduleType != ReminderScheduleType.fixedTime.value) continue;
-    if (!rule.isEnabled || rule.deletedAt != null) {
-      await notificationService.cancelReminder(rule);
-      continue;
-    }
-    await notificationService.scheduleReminder(rule);
-  }
-}
-
-Future<void> _reschedulePrayerRelativeReminders(Ref ref) async {
-  final repository = ref.read(reminderRepositoryProvider);
-  final scheduler = ref.read(prayerNotificationSchedulerProvider);
-  final rules = await repository
-      .getAllPrayerRelativeRulesForAlarmReconciliation();
-  for (final rule in rules) {
-    await scheduler.cancelPrayerRelativeRuleForDays(rule);
-  }
-
-  final settings = await ref.read(prayerTimeSettingsProvider.future);
-  if (!settings.hasLocation) return;
-  final activeRules = rules
-      .where((rule) => rule.isEnabled && rule.deletedAt == null)
-      .toList(growable: false);
-  if (activeRules.isEmpty) return;
-  await scheduler.rescheduleAllPrayerLinked(
-    settings: settings,
-    prayerRelativeRules: activeRules,
-  );
 }
 
 bool _defaultWidgetGuard() => Platform.isAndroid;

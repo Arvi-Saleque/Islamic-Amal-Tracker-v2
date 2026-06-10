@@ -181,21 +181,34 @@ void main() {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
     final metadataDao = SyncMetadataDao(database);
-    
+
     // Set metadata values for the new tracking fields
     await metadataDao.setValue(SyncMetadataKeys.lastPushBatchCount, '3');
-    await metadataDao.setValue(SyncMetadataKeys.lastPushedOperationsCount, '15');
+    await metadataDao.setValue(
+      SyncMetadataKeys.lastPushedOperationsCount,
+      '15',
+    );
     await metadataDao.setValue(SyncMetadataKeys.lastPullPageCount, '2');
-    await metadataDao.setValue(SyncMetadataKeys.lastBootstrapRestoredTable, 'dhikr_logs');
-    await metadataDao.setValue(SyncMetadataKeys.lastBootstrapRestoredRowCount, '120');
+    await metadataDao.setValue(
+      SyncMetadataKeys.lastBootstrapRestoredTable,
+      'dhikr_logs',
+    );
+    await metadataDao.setValue(
+      SyncMetadataKeys.lastBootstrapRestoredRowCount,
+      '120',
+    );
     await metadataDao.setValue(SyncMetadataKeys.lastSyncDurationMs, '750');
-    await metadataDao.setValue(SyncMetadataKeys.lastStaleSyncingRecoveredCount, '5');
+    await metadataDao.setValue(
+      SyncMetadataKeys.lastStaleSyncingRecoveredCount,
+      '5',
+    );
 
     await tester.pumpWidget(
       _TestApp(
         database: database,
         pushRunner: () async => const SyncPushRunResult.noOp(),
-        pullRunner: () async => const SyncPullRunResult.noOp(serverCursor: 'cursor'),
+        pullRunner: () async =>
+            const SyncPullRunResult.noOp(serverCursor: 'cursor'),
       ),
     );
     await tester.pumpAndSettle();

@@ -169,40 +169,45 @@ void main() {
     expect(await outboxDao.countPendingOperations(), 0);
   });
 
-  test('sync_outbox deletePermanentlyFailedOperations removes only failed rows', () async {
-    final outboxDao = SyncOutboxDao(database);
+  test(
+    'sync_outbox deletePermanentlyFailedOperations removes only failed rows',
+    () async {
+      final outboxDao = SyncOutboxDao(database);
 
-    await outboxDao.insertOperation(
-      tableName: 'tracker_items',
-      recordRemoteId: _uuid(),
-      operationType: SyncOperationTypes.upsert,
-      payloadJson: jsonEncode({'title': 'Pending'}),
-      status: SyncOutboxStatuses.pending,
-    );
-
-    final failedOpId = _uuid();
-    await database.into(database.syncOutbox).insert(
-      SyncOutboxCompanion.insert(
-        operationId: Value(failedOpId),
-        recordTableName: 'tracker_items',
+      await outboxDao.insertOperation(
+        tableName: 'tracker_items',
         recordRemoteId: _uuid(),
         operationType: SyncOperationTypes.upsert,
-        payloadJson: jsonEncode({'title': 'Failed'}),
-        status: const Value(SyncOutboxStatuses.failed),
-        attemptCount: const Value(5),
-        createdAt: Value(DateTime.now()),
-      ),
-    );
+        payloadJson: jsonEncode({'title': 'Pending'}),
+        status: SyncOutboxStatuses.pending,
+      );
 
-    expect(await outboxDao.countPendingOperations(), 1);
-    expect(await outboxDao.countFailedOperations(), 1);
+      final failedOpId = _uuid();
+      await database
+          .into(database.syncOutbox)
+          .insert(
+            SyncOutboxCompanion.insert(
+              operationId: Value(failedOpId),
+              recordTableName: 'tracker_items',
+              recordRemoteId: _uuid(),
+              operationType: SyncOperationTypes.upsert,
+              payloadJson: jsonEncode({'title': 'Failed'}),
+              status: const Value(SyncOutboxStatuses.failed),
+              attemptCount: const Value(5),
+              createdAt: Value(DateTime.now()),
+            ),
+          );
 
-    final deletedCount = await outboxDao.deletePermanentlyFailedOperations();
-    expect(deletedCount, 1);
+      expect(await outboxDao.countPendingOperations(), 1);
+      expect(await outboxDao.countFailedOperations(), 1);
 
-    expect(await outboxDao.countPendingOperations(), 1);
-    expect(await outboxDao.countFailedOperations(), 0);
-  });
+      final deletedCount = await outboxDao.deletePermanentlyFailedOperations();
+      expect(deletedCount, 1);
+
+      expect(await outboxDao.countPendingOperations(), 1);
+      expect(await outboxDao.countFailedOperations(), 0);
+    },
+  );
 
   test('pending upsert replacement collapses duplicate queued rows', () async {
     final outboxDao = SyncOutboxDao(database);

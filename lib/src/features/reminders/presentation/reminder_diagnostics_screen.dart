@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../data/reminder_diagnostics_service.dart';
 import '../data/reminder_notification_service.dart';
+import '../data/reminder_reliability_service.dart';
 
 class ReminderDiagnosticsScreen extends ConsumerStatefulWidget {
   const ReminderDiagnosticsScreen({super.key});
@@ -98,6 +99,8 @@ class _ReminderDiagnosticsScreenState
                 },
               ),
               const SizedBox(height: AppSpacing.lg),
+              const _QAModeSection(),
+              const SizedBox(height: AppSpacing.lg),
               _ActiveAlarmSection(snapshot: data),
               const SizedBox(height: AppSpacing.lg),
               _StandardWakeSection(diagnostic: data.standardWake),
@@ -116,6 +119,149 @@ class _ReminderDiagnosticsScreenState
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _QAModeSection extends ConsumerWidget {
+  const _QAModeSection();
+
+  Future<void> _runTest(
+    BuildContext context,
+    WidgetRef ref,
+    Future<bool> Function() testFn,
+    String successMsg,
+    String failMsg,
+  ) async {
+    final success = await testFn();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(success ? successMsg : failMsg),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    return Card(
+      elevation: 0,
+      color: tokens.warningColor.withValues(alpha: 0.1),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.md),
+        side: BorderSide(color: tokens.warningColor.withValues(alpha: 0.3)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.science_rounded, color: tokens.warningColor),
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  'Reminder QA Mode',
+                  style: TextStyle(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => _runTest(
+                    context,
+                    ref,
+                    () => ref
+                        .read(reminderReliabilityServiceProvider)
+                        .showGentleTest(
+                          title: 'QA Gentle Test',
+                          body: 'Fires in 2 minutes',
+                        )
+                        .then((r) => r.primaryDeliveryOk),
+                    'Gentle test scheduled',
+                    'Gentle test failed',
+                  ),
+                  icon: const Icon(
+                    Icons.notifications_active_rounded,
+                    size: 16,
+                  ),
+                  label: const Text('Test Gentle (2m)'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: tokens.primaryAccent,
+                  ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => _runTest(
+                    context,
+                    ref,
+                    () => ref
+                        .read(reminderReliabilityServiceProvider)
+                        .showSilentTest(
+                          title: 'QA Silent Test',
+                          body: 'Fires in 2 minutes without sound',
+                        )
+                        .then((r) => r.primaryDeliveryOk),
+                    'Silent test scheduled',
+                    'Silent test failed',
+                  ),
+                  icon: const Icon(Icons.notifications_off_rounded, size: 16),
+                  label: const Text('Test Silent (2m)'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: tokens.textSecondary,
+                  ),
+                ),
+                FilledButton.icon(
+                  onPressed: () => _runTest(
+                    context,
+                    ref,
+                    () => ref
+                        .read(reminderReliabilityServiceProvider)
+                        .scheduleTestAlarm(
+                          title: 'QA Strong Test',
+                          body: 'Fires in 2 minutes',
+                          dismissLabel: 'Dismiss',
+                          snoozeLabel: 'Snooze',
+                        ),
+                    'Strong test scheduled',
+                    'Strong test failed',
+                  ),
+                  icon: const Icon(Icons.alarm_add_rounded, size: 16),
+                  label: const Text('Test Strong (2m)'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: tokens.dangerColor,
+                    foregroundColor: Colors.white,
+                  ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => _runTest(
+                    context,
+                    ref,
+                    () => ref
+                        .read(reminderReliabilityServiceProvider)
+                        .cancelTestAlarm(),
+                    'Test alarms cancelled',
+                    'Failed to cancel',
+                  ),
+                  icon: const Icon(Icons.alarm_off_rounded, size: 16),
+                  label: const Text('Cancel Test Alarm'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: tokens.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

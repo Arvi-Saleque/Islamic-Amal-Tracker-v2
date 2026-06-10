@@ -34,7 +34,9 @@ class IamShowcaseTooltip extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 340, minWidth: 280),
       decoration: BoxDecoration(
         color: IamShowcaseTheme.tooltipBackgroundColor(context),
-        borderRadius: BorderRadius.circular(IamShowcaseTheme.tooltipBorderRadius),
+        borderRadius: BorderRadius.circular(
+          IamShowcaseTheme.tooltipBorderRadius,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.15),
@@ -52,10 +54,7 @@ class IamShowcaseTooltip extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
-                  title,
-                  style: IamShowcaseTheme.titleStyle(context),
-                ),
+                child: Text(title, style: IamShowcaseTheme.titleStyle(context)),
               ),
               const SizedBox(width: AppSpacing.sm),
               IconButton(
@@ -71,15 +70,9 @@ class IamShowcaseTooltip extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            description,
-            style: IamShowcaseTheme.descriptionStyle(context),
-          ),
+          Text(description, style: IamShowcaseTheme.descriptionStyle(context)),
           const SizedBox(height: AppSpacing.md),
-          IamShowcaseProgress(
-            currentStep: currentStep,
-            totalSteps: totalSteps,
-          ),
+          IamShowcaseProgress(currentStep: currentStep, totalSteps: totalSteps),
           const SizedBox(height: AppSpacing.md),
           IamShowcaseActions(
             currentStep: currentStep,

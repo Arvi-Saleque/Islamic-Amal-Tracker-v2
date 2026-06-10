@@ -143,9 +143,14 @@ Future<void> _cancelPrayerRelativeRuleInstance(
     final nativeRuleId = '${rule.id}_$dateStr';
     try {
       const channel = MethodChannel('iam/native_alarm');
-      await channel.invokeMethod('cancelStrongAlarm', {'ruleId': nativeRuleId});
+      await channel.invokeMethod('cancelStrongAlarmOccurrence', {
+        'ruleId': rule.id,
+        'occurrenceId': nativeRuleId,
+      });
     } catch (e) {
-      debugPrint('Error cancelling native strong alarm $nativeRuleId: $e');
+      debugPrint(
+        'Error cancelling native strong alarm occurrence $nativeRuleId: $e',
+      );
     }
   } else {
     try {
@@ -235,7 +240,8 @@ Future<void> _scheduleDayRule(
         'Scheduling native alarm labels: dismiss=${l10n.dismissAction}, snooze=${l10n.snoozeAction}',
       );
       final res = await channel.invokeMethod<bool>('scheduleStrongAlarm', {
-        'ruleId': '${rule.id}_$dateStr',
+        'ruleId': rule.id,
+        'occurrenceId': '${rule.id}_$dateStr',
         'title': titleText,
         'body': bodyText,
         'triggerAtMillis': notifyTime.millisecondsSinceEpoch,

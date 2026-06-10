@@ -2,13 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 /// Wraps the application shell to provide the [ShowCaseWidget] context.
-/// Note: showcaseview 5.x deprecates ShowCaseWidget in favor of ShowcaseView, 
+/// Note: showcaseview 5.x deprecates ShowCaseWidget in favor of ShowcaseView,
 /// but this wrapper keeps the API isolated for future migration.
 class IamShowcaseScope extends StatelessWidget {
-  const IamShowcaseScope({
-    super.key,
-    required this.child,
-  });
+  const IamShowcaseScope({super.key, required this.child});
 
   final Widget child;
 

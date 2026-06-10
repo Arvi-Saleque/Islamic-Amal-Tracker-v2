@@ -14,7 +14,10 @@ import '../../data/prayer_time_service.dart';
 import '../../../reminders/data/reminder_repository.dart';
 import '../sheets/bd_location_selector_sheet.dart';
 
-Future<void> handleLocationSetupFlow(BuildContext context, WidgetRef ref) async {
+Future<void> handleLocationSetupFlow(
+  BuildContext context,
+  WidgetRef ref,
+) async {
   final l10n = AppLocalizations.of(context);
   final scaffoldMessenger = ScaffoldMessenger.of(context);
 
@@ -32,7 +35,9 @@ Future<void> handleLocationSetupFlow(BuildContext context, WidgetRef ref) async 
 
   // 2. Check connectivity
   final connectivityResults = await Connectivity().checkConnectivity();
-  final hasInternet = connectivityResults.any((result) => result != ConnectivityResult.none);
+  final hasInternet = connectivityResults.any(
+    (result) => result != ConnectivityResult.none,
+  );
 
   // 3. Check Location Service
   final serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -43,7 +48,13 @@ Future<void> handleLocationSetupFlow(BuildContext context, WidgetRef ref) async 
       // We cannot fetch GPS coordinates. So we ask user to select city manually,
       // BUT we use Al Adhan API to fetch prayer times.
       if (context.mounted) {
-        _openLocationSelector(context, ref, scaffoldMessenger, l10n, isOffline: false);
+        _openLocationSelector(
+          context,
+          ref,
+          scaffoldMessenger,
+          l10n,
+          isOffline: false,
+        );
       }
       return;
     }
@@ -59,7 +70,9 @@ Future<void> handleLocationSetupFlow(BuildContext context, WidgetRef ref) async 
       final locationService = PrayerLocationService();
       final result = await locationService.getCurrentPosition();
 
-      final currentSettings = await ref.read(prayerSettingsRepositoryProvider).getPrayerTimeSettings();
+      final currentSettings = await ref
+          .read(prayerSettingsRepositoryProvider)
+          .getPrayerTimeSettings();
       final newSettings = currentSettings.copyWith(
         latitude: result.position.latitude,
         longitude: result.position.longitude,
@@ -72,8 +85,12 @@ Future<void> handleLocationSetupFlow(BuildContext context, WidgetRef ref) async 
 
       // Reschedule notifications
       try {
-        final rules = await ref.read(reminderRepositoryProvider).getPrayerRelativeRules();
-        await ref.read(prayerNotificationSchedulerProvider).scheduleIfNeeded(
+        final rules = await ref
+            .read(reminderRepositoryProvider)
+            .getPrayerRelativeRules();
+        await ref
+            .read(prayerNotificationSchedulerProvider)
+            .scheduleIfNeeded(
               settings: newSettings,
               prayerRelativeRules: rules,
               force: true,
@@ -89,13 +106,25 @@ Future<void> handleLocationSetupFlow(BuildContext context, WidgetRef ref) async 
       );
     } catch (e) {
       if (context.mounted) {
-        _openLocationSelector(context, ref, scaffoldMessenger, l10n, isOffline: false);
+        _openLocationSelector(
+          context,
+          ref,
+          scaffoldMessenger,
+          l10n,
+          isOffline: false,
+        );
       }
     }
   } else {
     // No Internet. Show offline manual selector.
     if (context.mounted) {
-      _openLocationSelector(context, ref, scaffoldMessenger, l10n, isOffline: true);
+      _openLocationSelector(
+        context,
+        ref,
+        scaffoldMessenger,
+        l10n,
+        isOffline: true,
+      );
     }
   }
 }
@@ -109,7 +138,9 @@ void _openLocationSelector(
 }) {
   showBdLocationSelector(context, (selectedCity) async {
     try {
-      final currentSettings = await ref.read(prayerSettingsRepositoryProvider).getPrayerTimeSettings();
+      final currentSettings = await ref
+          .read(prayerSettingsRepositoryProvider)
+          .getPrayerTimeSettings();
       final newSettings = currentSettings.copyWith(
         latitude: selectedCity.latitude,
         longitude: selectedCity.longitude,
@@ -157,8 +188,12 @@ void _openLocationSelector(
 
       // Reschedule notifications
       try {
-        final rules = await ref.read(reminderRepositoryProvider).getPrayerRelativeRules();
-        await ref.read(prayerNotificationSchedulerProvider).scheduleIfNeeded(
+        final rules = await ref
+            .read(reminderRepositoryProvider)
+            .getPrayerRelativeRules();
+        await ref
+            .read(prayerNotificationSchedulerProvider)
+            .scheduleIfNeeded(
               settings: newSettings,
               prayerRelativeRules: rules,
               force: true,
@@ -174,7 +209,13 @@ void _openLocationSelector(
       );
     } catch (e) {
       scaffoldMessenger.showSnackBar(
-        SnackBar(content: Text(isOffline ? l10n.failedToConfigureLocationOffline : l10n.homePrayerTimesUnableToLoad)),
+        SnackBar(
+          content: Text(
+            isOffline
+                ? l10n.failedToConfigureLocationOffline
+                : l10n.homePrayerTimesUnableToLoad,
+          ),
+        ),
       );
     }
   });

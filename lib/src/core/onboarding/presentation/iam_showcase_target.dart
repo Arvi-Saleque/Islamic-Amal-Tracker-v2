@@ -66,13 +66,18 @@ class IamShowcaseTarget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Showcase.withWidget(
       key: showcaseKey,
-      targetBorderRadius: targetBorderRadius ?? 
+      targetBorderRadius:
+          targetBorderRadius ??
           BorderRadius.circular(IamShowcaseTheme.targetBorderRadius),
       targetPadding: tooltipPadding ?? const EdgeInsets.all(4),
       disableBarrierInteraction: disableBarrierInteraction,
-      onBarrierClick: disableBarrierInteraction ? null : () {
-        ref.read(showcaseTourControllerProvider).skipTour(tourId, markCompleted: markCompletedOnSkip);
-      },
+      onBarrierClick: disableBarrierInteraction
+          ? null
+          : () {
+              ref
+                  .read(showcaseTourControllerProvider)
+                  .skipTour(tourId, markCompleted: markCompletedOnSkip);
+            },
       container: IamShowcaseTooltip(
         title: title,
         description: description,
@@ -81,7 +86,9 @@ class IamShowcaseTarget extends ConsumerWidget {
         onSkip: () {
           // ignore: deprecated_member_use
           ShowCaseWidget.of(context).dismiss();
-          ref.read(showcaseTourControllerProvider).skipTour(tourId, markCompleted: markCompletedOnSkip);
+          ref
+              .read(showcaseTourControllerProvider)
+              .skipTour(tourId, markCompleted: markCompletedOnSkip);
         },
         onComplete: () {
           // ignore: deprecated_member_use
@@ -89,7 +96,9 @@ class IamShowcaseTarget extends ConsumerWidget {
           if (markCompletedOnFinish) {
             ref.read(showcaseTourControllerProvider).completeTour(tourId);
           } else {
-            ref.read(showcaseTourControllerProvider).skipTour(tourId, markCompleted: false);
+            ref
+                .read(showcaseTourControllerProvider)
+                .skipTour(tourId, markCompleted: false);
           }
         },
         onNext: () {

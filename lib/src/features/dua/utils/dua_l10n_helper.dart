@@ -31,17 +31,17 @@ class DuaL10nHelper {
   static String entryTitle(BuildContext context, DuaEntry entry) {
     final metadata = metadataOf(entry);
     return isBangla(context)
-        ? _firstText(metadata['heading_bn'], entry.title) // Keeping entry.title as it's the core DB field, usually English but only fallback available if no bn title
+        ? _firstText(
+            metadata['heading_bn'],
+            entry.title,
+          ) // Keeping entry.title as it's the core DB field, usually English but only fallback available if no bn title
         : _firstText(metadata['heading_en'], entry.title);
   }
 
   static String entryMeaning(BuildContext context, DuaEntry entry) {
     final metadata = metadataOf(entry);
     return isBangla(context)
-        ? _firstText(
-            metadata['meaning_bn'],
-            entry.banglaMeaning,
-          )
+        ? _firstText(metadata['meaning_bn'], entry.banglaMeaning)
         : _firstText(metadata['meaning_en'], entry.englishMeaning);
   }
 
@@ -63,9 +63,7 @@ class DuaL10nHelper {
   static String entryTransliteration(BuildContext context, DuaEntry entry) {
     final metadata = metadataOf(entry);
     return isBangla(context)
-        ? _firstText(
-            metadata['transliteration_bn'],
-          )
+        ? _firstText(metadata['transliteration_bn'])
         : _firstText(metadata['transliteration_en'], entry.transliteration);
   }
 

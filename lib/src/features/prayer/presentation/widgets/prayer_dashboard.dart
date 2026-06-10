@@ -12,6 +12,7 @@ import 'prayer_helpers.dart';
 import 'prayer_log_card.dart';
 import '../prayer_showcase.dart';
 import '../../data/prayer_settings_repository.dart';
+
 class PrayerDashboard extends ConsumerWidget {
   const PrayerDashboard({required this.logs, this.times, super.key});
 
@@ -49,9 +50,8 @@ class PrayerDashboard extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         for (final log in logs) ...[
           (() {
-            final matched = times?.entries().where(
-              (e) => e.name == log.prayerName,
-            ) ?? [];
+            final matched =
+                times?.entries().where((e) => e.name == log.prayerName) ?? [];
             final timeOfDay = matched.isNotEmpty ? matched.first.time : null;
             return PrayerLogCard(
               log: log,

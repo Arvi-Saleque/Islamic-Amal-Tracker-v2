@@ -40,11 +40,11 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
 
   void _handleShowcaseStart() {
     if (!mounted) return;
-    
+
     final pendingReplay = ref.read(pendingShowcaseReplayProvider);
     final tourController = ref.read(showcaseTourControllerProvider);
     final config = DuaShowcase.config(context);
-    
+
     if (pendingReplay == ShowcaseTourId.dua) {
       ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
       tourController.startTour(context, config, force: true);
@@ -146,19 +146,21 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                       children: [
                         Text(
                           DuaL10nHelper.libraryTitle(context),
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: tokens.textPrimary,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 19,
-                          ),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: tokens.textPrimary,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 19,
+                              ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           DuaL10nHelper.librarySubtitle(context),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: tokens.textSecondary,
-                            fontSize: 12.5,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: tokens.textSecondary,
+                                fontSize: 12.5,
+                              ),
                         ),
                       ],
                     ),

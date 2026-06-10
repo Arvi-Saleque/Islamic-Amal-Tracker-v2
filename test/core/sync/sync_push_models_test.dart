@@ -42,14 +42,23 @@ void main() {
       expect(operation.createdAt, DateTime.utc(2026, 6, 1, 4, 30));
     });
 
-    test('strictly parses valid operation JSON with changedFields in payload', () {
-      final jsonWithChangedFields = Map<String, dynamic>.from(_operationJson());
-      jsonWithChangedFields['payloadJson'] = '{"title":"Read notes","changedFields":["title"]}';
+    test(
+      'strictly parses valid operation JSON with changedFields in payload',
+      () {
+        final jsonWithChangedFields = Map<String, dynamic>.from(
+          _operationJson(),
+        );
+        jsonWithChangedFields['payloadJson'] =
+            '{"title":"Read notes","changedFields":["title"]}';
 
-      final operation = PendingSyncOperation.fromJson(jsonWithChangedFields);
+        final operation = PendingSyncOperation.fromJson(jsonWithChangedFields);
 
-      expect(operation.payloadJson, '{"title":"Read notes","changedFields":["title"]}');
-    });
+        expect(
+          operation.payloadJson,
+          '{"title":"Read notes","changedFields":["title"]}',
+        );
+      },
+    );
 
     test('removes client-only changedFields from payloadJson during toJson', () {
       final createdAt = DateTime.utc(2026, 6, 1, 4, 30);
@@ -59,7 +68,8 @@ void main() {
         recordRemoteId: _recordRemoteId,
         operationType: SyncOperationType.upsert,
         baseVersion: 2,
-        payloadJson: '{"title":"Read notes","changedFields":["title"],"color_token":"amal"}',
+        payloadJson:
+            '{"title":"Read notes","changedFields":["title"],"color_token":"amal"}',
         createdAt: createdAt,
       );
 

@@ -11,6 +11,7 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Log.d("AlarmReceiver", "AlarmReceiver triggered!")
         val ruleId = intent.getStringExtra("ruleId") ?: ""
+        val occurrenceId = intent.getStringExtra("occurrenceId") ?: ""
         val title = intent.getStringExtra("title") ?: context.getString(R.string.alarm_fallback_title)
         val body = intent.getStringExtra("body") ?: ""
         val triggerAtMillis = intent.getLongExtra("triggerAtMillis", 0L)
@@ -28,6 +29,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
         val serviceIntent = Intent(context, AlarmForegroundService::class.java).apply {
             putExtra("ruleId", ruleId)
+            putExtra("occurrenceId", occurrenceId)
             putExtra("title", title)
             putExtra("body", body)
             putExtra("triggerAtMillis", triggerAtMillis)

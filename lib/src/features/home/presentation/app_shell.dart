@@ -42,7 +42,9 @@ class AppShell extends StatelessWidget {
       child: Scaffold(
         extendBody: true,
         body: navigationShell,
-        bottomNavigationBar: _PremiumBottomBar(navigationShell: navigationShell),
+        bottomNavigationBar: _PremiumBottomBar(
+          navigationShell: navigationShell,
+        ),
       ),
     );
   }

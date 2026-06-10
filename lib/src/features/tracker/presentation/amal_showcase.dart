@@ -12,7 +12,10 @@ class AmalShowcase {
   static final amalCategoryKey = GlobalKey();
   static final amalFabKey = GlobalKey();
 
-  static ShowcaseTourConfig config(BuildContext context, {bool hasCategories = true}) {
+  static ShowcaseTourConfig config(
+    BuildContext context, {
+    bool hasCategories = true,
+  }) {
     final l10n = AppLocalizations.of(context);
     return ShowcaseTourConfig(
       tourId: ShowcaseTourId.amal,
@@ -47,7 +50,7 @@ class AmalShowcase {
     final tourConfig = config(context, hasCategories: hasCategories);
     final index = tourConfig.steps.indexWhere((s) => s.key == key);
     if (index == -1) return child; // Failsafe if key is filtered out
-    
+
     final step = tourConfig.steps[index];
     return IamShowcaseTarget(
       showcaseKey: step.key,
@@ -61,15 +64,45 @@ class AmalShowcase {
     );
   }
 
-  static Widget buildProgressTarget(BuildContext context, {required Widget child, bool hasCategories = true}) {
-    return _buildTarget(context, key: amalProgressKey, child: child, hasCategories: hasCategories, borderRadius: BorderRadius.circular(24));
+  static Widget buildProgressTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasCategories = true,
+  }) {
+    return _buildTarget(
+      context,
+      key: amalProgressKey,
+      child: child,
+      hasCategories: hasCategories,
+      borderRadius: BorderRadius.circular(24),
+    );
   }
 
-  static Widget buildCategoryTarget(BuildContext context, {required Widget child, bool hasCategories = true}) {
-    return _buildTarget(context, key: amalCategoryKey, child: child, hasCategories: hasCategories, borderRadius: BorderRadius.circular(24));
+  static Widget buildCategoryTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasCategories = true,
+  }) {
+    return _buildTarget(
+      context,
+      key: amalCategoryKey,
+      child: child,
+      hasCategories: hasCategories,
+      borderRadius: BorderRadius.circular(24),
+    );
   }
 
-  static Widget buildFabTarget(BuildContext context, {required Widget child, bool hasCategories = true}) {
-    return _buildTarget(context, key: amalFabKey, child: child, hasCategories: hasCategories, borderRadius: BorderRadius.circular(100));
+  static Widget buildFabTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasCategories = true,
+  }) {
+    return _buildTarget(
+      context,
+      key: amalFabKey,
+      child: child,
+      hasCategories: hasCategories,
+      borderRadius: BorderRadius.circular(100),
+    );
   }
 }

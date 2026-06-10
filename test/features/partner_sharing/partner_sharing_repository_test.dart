@@ -192,50 +192,53 @@ void main() {
   });
 
   group('PartnerConnectionStatus', () {
-    test('fromJson parses accepted_friends list with 2 items and exposes legacy getter', () {
-      final json = {
-        'accepted_friends': [
-          {
-            'connection_id': 'conn-1',
-            'status': 'accepted',
-            'requester_id': 'req-1',
-            'receiver_id': 'rec-1',
-            'created_at': '2026-06-06T10:00:00.000Z',
-            'updated_at': '2026-06-06T10:00:00.000Z',
-            'partner': {
-              'user_id': 'friend-1',
-              'email': 'friend1@example.com',
-              'display_name': 'Friend 1'
-            }
-          },
-          {
-            'connection_id': 'conn-2',
-            'status': 'accepted',
-            'requester_id': 'req-2',
-            'receiver_id': 'rec-2',
-            'created_at': '2026-06-06T11:00:00.000Z',
-            'updated_at': '2026-06-06T11:00:00.000Z',
-            'partner': {
-              'user_id': 'friend-2',
-              'email': 'friend2@example.com',
-              'display_name': 'Friend 2'
-            }
-          }
-        ],
-        'incoming_pending': [],
-        'outgoing_pending': [],
-      };
+    test(
+      'fromJson parses accepted_friends list with 2 items and exposes legacy getter',
+      () {
+        final json = {
+          'accepted_friends': [
+            {
+              'connection_id': 'conn-1',
+              'status': 'accepted',
+              'requester_id': 'req-1',
+              'receiver_id': 'rec-1',
+              'created_at': '2026-06-06T10:00:00.000Z',
+              'updated_at': '2026-06-06T10:00:00.000Z',
+              'partner': {
+                'user_id': 'friend-1',
+                'email': 'friend1@example.com',
+                'display_name': 'Friend 1',
+              },
+            },
+            {
+              'connection_id': 'conn-2',
+              'status': 'accepted',
+              'requester_id': 'req-2',
+              'receiver_id': 'rec-2',
+              'created_at': '2026-06-06T11:00:00.000Z',
+              'updated_at': '2026-06-06T11:00:00.000Z',
+              'partner': {
+                'user_id': 'friend-2',
+                'email': 'friend2@example.com',
+                'display_name': 'Friend 2',
+              },
+            },
+          ],
+          'incoming_pending': [],
+          'outgoing_pending': [],
+        };
 
-      final status = PartnerConnectionStatus.fromJson(json);
+        final status = PartnerConnectionStatus.fromJson(json);
 
-      expect(status.acceptedFriends, hasLength(2));
-      expect(status.acceptedFriends[0].partnerEmail, 'friend1@example.com');
-      expect(status.acceptedFriends[1].partnerEmail, 'friend2@example.com');
-      
-      // legacy getter
-      expect(status.acceptedConnection, isNotNull);
-      expect(status.acceptedConnection!.partnerEmail, 'friend1@example.com');
-    });
+        expect(status.acceptedFriends, hasLength(2));
+        expect(status.acceptedFriends[0].partnerEmail, 'friend1@example.com');
+        expect(status.acceptedFriends[1].partnerEmail, 'friend2@example.com');
+
+        // legacy getter
+        expect(status.acceptedConnection, isNotNull);
+        expect(status.acceptedConnection!.partnerEmail, 'friend1@example.com');
+      },
+    );
   });
 }
 

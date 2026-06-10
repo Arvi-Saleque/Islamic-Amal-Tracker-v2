@@ -10,13 +10,12 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'settings_detail_pages.dart';
-import 'widgets/settings_menu_card.dart';
 import 'widgets/settings_showcase.dart';
+import 'strong_alarm_readiness_screen.dart';
 
 import '../../../core/onboarding/application/showcase_tour_controller.dart';
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
-import 'package:showcaseview/showcaseview.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -36,11 +35,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   void _handleShowcaseStart() {
     if (!mounted) return;
-    
+
     final pendingReplay = ref.read(pendingShowcaseReplayProvider);
     final tourController = ref.read(showcaseTourControllerProvider);
     final config = SettingsShowcase.config(context);
-    
+
     if (pendingReplay == ShowcaseTourId.settings) {
       ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
       tourController.startTour(context, config, force: true);
@@ -78,86 +77,172 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           accent: tokens.settingsAccent,
         ),
         const SizedBox(height: 24),
-        // Profile Card
-        SettingsShowcase.buildProfileTarget(
-          context: context,
-          child: authState is AuthAuthenticated
-              ? SettingsMenuCard(
-                  icon: Icons.account_circle_rounded,
-                  title: 'Profile',
-                  subtitle:
-                      'Logged in as ${authState.user.displayName ?? authState.user.email}',
-                  accent: tokens.primaryAccent,
-                  onTap: () => _openDetail(context, const ProfileDetailPage()),
-                )
-              : SettingsMenuCard(
-                  icon: Icons.account_circle_outlined,
-                  title: 'Profile (Not Signed In)',
-                  subtitle: 'Sign in to sync and back up your tracker data.',
-                  accent: tokens.textSecondary,
-                  onTap: () => _openDetail(context, const ProfileDetailPage()),
-                ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        SettingsShowcase.buildAppGuideTarget(
-          context: context,
-          child: SettingsMenuCard(
-            icon: Icons.help_outline_rounded,
-            title: l10n.settingsAppGuideTitle,
-            subtitle: l10n.settingsAppGuideSubtitle,
-            accent: tokens.primaryAccent,
-            onTap: () => _openDetail(context, const AppGuidePage()),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        SettingsMenuCard(
-          icon: Icons.cloud_sync_rounded,
-          title: 'Cloud Backup & Sync',
-          subtitle: 'Sign in, backup, restore, and sync your tracker data.',
+
+        // Account & Backup
+        _SettingsGroup(
+          title: 'Account & Backup', // TODO: use l10n
           accent: tokens.primaryAccent,
-          onTap: () => _openDetail(context, const CloudBackupSyncPage()),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        SettingsMenuCard(
-          icon: Icons.palette_rounded,
-          title: 'Theme & Appearance',
-          subtitle: 'Choose your app theme and visual style.',
-          accent: tokens.settingsAccent,
-          onTap: () => _openDetail(context, const ThemeAppearancePage()),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        SettingsMenuCard(
-          icon: Icons.schedule_rounded,
-          title: 'Time Selection Style',
-          subtitle: 'Choose analog or digital time picker style.',
-          accent: tokens.primaryAccent,
-          onTap: () => _openDetail(context, const TimeSelectionStylePage()),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        SettingsMenuCard(
-          icon: Icons.translate_rounded,
-          title: 'Language',
-          subtitle: 'Select app language and text preference.',
-          accent: tokens.duaAccent,
-          onTap: () => _openDetail(context, const LanguageSettingsPage()),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        SettingsMenuCard(
-          icon: Icons.mosque_rounded,
-          title: 'Prayer Time Settings',
-          subtitle: 'Manage location and prayer calculation settings.',
-          accent: tokens.prayerAccent,
-          onTap: () => _openDetail(context, const PrayerTimeSettingsPage()),
+          children: [
+            SettingsShowcase.buildProfileTarget(
+              context: context,
+              child: _SettingsTile(
+                icon: authState is AuthAuthenticated
+                    ? Icons.account_circle_rounded
+                    : Icons.account_circle_outlined,
+                title: 'Profile', // TODO: l10n
+                subtitle: authState is AuthAuthenticated
+                    ? 'Logged in as ${authState.user.displayName ?? authState.user.email}'
+                    : 'Sign in to sync and back up your tracker data.',
+                accent: authState is AuthAuthenticated
+                    ? tokens.primaryAccent
+                    : tokens.textSecondary,
+                onTap: () => _openDetail(context, const ProfileDetailPage()),
+              ),
+            ),
+            _SettingsTile(
+              icon: Icons.cloud_sync_rounded,
+              title: 'Cloud Backup & Sync', // TODO: l10n
+              subtitle: 'Sign in, backup, restore, and sync your tracker data.',
+              accent: tokens.primaryAccent,
+              trailing: authState is AuthAuthenticated
+                  ? _buildStatusBadge(context, 'Synced', tokens.successColor)
+                  : null,
+              onTap: () => _openDetail(context, const CloudBackupSyncPage()),
+            ),
+          ],
         ),
 
-        SettingsMenuCard(
-          icon: Icons.lock_rounded,
-          title: 'Privacy & Data',
-          subtitle: 'Review local-first storage and privacy information.',
-          accent: tokens.successColor,
-          onTap: () => _openDetail(context, const PrivacyDataPage()),
+        // Personalization
+        _SettingsGroup(
+          title: 'Personalization', // TODO: l10n
+          accent: tokens.settingsAccent,
+          children: [
+            _SettingsTile(
+              icon: Icons.palette_rounded,
+              title: 'Theme & Appearance',
+              subtitle: 'Choose your app theme and visual style.',
+              accent: tokens.settingsAccent,
+              onTap: () => _openDetail(context, const ThemeAppearancePage()),
+            ),
+            _SettingsTile(
+              icon: Icons.translate_rounded,
+              title: 'Language',
+              subtitle: 'Select app language and text preference.',
+              accent: tokens.duaAccent,
+              onTap: () => _openDetail(context, const LanguageSettingsPage()),
+            ),
+            _SettingsTile(
+              icon: Icons.schedule_rounded,
+              title: 'Time Selection Style',
+              subtitle: 'Choose analog or digital time picker style.',
+              accent: tokens.primaryAccent,
+              onTap: () => _openDetail(context, const TimeSelectionStylePage()),
+            ),
+          ],
         ),
-        const SizedBox(height: AppSpacing.md),
+
+        // Prayer & Reminders
+        _SettingsGroup(
+          title: 'Prayer & Reminders',
+          accent: tokens.prayerAccent,
+          children: [
+            _SettingsTile(
+              icon: Icons.mosque_rounded,
+              title: 'Prayer Time Settings',
+              subtitle: 'Manage location and prayer calculation settings.',
+              accent: tokens.prayerAccent,
+              onTap: () => _openDetail(context, const PrayerTimeSettingsPage()),
+            ),
+            _SettingsTile(
+              icon: Icons.notifications_active_rounded,
+              title: 'Reminder Settings',
+              subtitle: 'Manage notifications and alarm reliability.',
+              accent: tokens.warningColor,
+              onTap: () => _openDetail(context, const RemindersSettingsPage()),
+            ),
+            _SettingsTile(
+              icon: Icons.volume_up_rounded,
+              title: 'Strong Alarm',
+              subtitle: 'Reliable alarm even in silent mode.',
+              accent: tokens.warningColor,
+              onTap: () =>
+                  _openDetail(context, const StrongAlarmReadinessScreen()),
+            ),
+          ],
+        ),
+
+        // Privacy & Data
+        _SettingsGroup(
+          title: 'Privacy & Data',
+          accent: tokens.successColor,
+          children: [
+            _SettingsTile(
+              icon: Icons.lock_rounded,
+              title: 'Privacy Settings',
+              subtitle: 'Review local-first storage and privacy information.',
+              accent: tokens.successColor,
+              onTap: () => _openDetail(context, const PrivacyDataPage()),
+            ),
+            _SettingsTile(
+              icon: Icons.people_rounded,
+              title: 'Friend Sharing',
+              subtitle: 'Manage your connected friends and shared data.',
+              accent: tokens.successColor,
+              onTap: () {
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('Coming soon!')));
+              },
+            ),
+            _SettingsTile(
+              icon: Icons.data_usage_rounded,
+              title: 'Data Management',
+              subtitle: 'Export, import, and manage your local data.',
+              accent: tokens.successColor,
+              onTap: () {
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('Coming soon!')));
+              },
+            ),
+          ],
+        ),
+
+        // Help & App
+        _SettingsGroup(
+          title: 'Help & App',
+          accent: tokens.primaryAccent,
+          children: [
+            SettingsShowcase.buildAppGuideTarget(
+              context: context,
+              child: _SettingsTile(
+                icon: Icons.help_outline_rounded,
+                title: l10n.settingsAppGuideTitle,
+                subtitle: l10n.settingsAppGuideSubtitle,
+                accent: tokens.primaryAccent,
+                onTap: () => _openDetail(context, const AppGuidePage()),
+              ),
+            ),
+            _SettingsTile(
+              icon: Icons.info_outline_rounded,
+              title: 'About App',
+              subtitle: 'Version info, updates, and credits.',
+              accent: tokens.primaryAccent,
+              onTap: () {
+                showAboutDialog(
+                  context: context,
+                  applicationName: 'Islamic Amal Tracker',
+                  applicationVersion: '2.0.0',
+                  applicationIcon: PremiumRoundIconBadge(
+                    icon: Icons.mosque_rounded,
+                    accent: tokens.successColor,
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+
         const SizedBox(height: AppSpacing.xxl),
       ],
     );
@@ -167,5 +252,160 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (context) => page));
+  }
+
+  Widget _buildStatusBadge(BuildContext context, String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({
+    required this.title,
+    required this.children,
+    this.accent,
+  });
+
+  final String title;
+  final List<Widget> children;
+  final Color? accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final groupAccent = accent ?? tokens.primaryAccent;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.sm,
+          ),
+          child: Text(
+            title,
+            style: textTheme.titleSmall?.copyWith(
+              color: groupAccent,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        PremiumCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0)
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: tokens.textMuted.withValues(alpha: 0.1),
+                    indent: AppSpacing.xl + 36, // Align with text roughly
+                  ),
+                children[i],
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+      ],
+    );
+  }
+}
+
+class _SettingsTile extends StatelessWidget {
+  const _SettingsTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.accent,
+    this.trailing,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final Color? accent;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final effectiveAccent = accent ?? tokens.primaryAccent;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              PremiumRoundIconBadge(
+                icon: icon,
+                accent: effectiveAccent,
+                size: 36,
+                iconSize: 18,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.7,
+                        ),
+                        height: AppLineHeights.normal,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              if (trailing != null)
+                trailing!
+              else
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+                  size: 20,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -13,7 +13,10 @@ class PrayerShowcase {
   static final missedPrayersKey = GlobalKey();
   static final prayerSettingsKey = GlobalKey();
 
-  static ShowcaseTourConfig config(BuildContext context, {bool hasLocation = true}) {
+  static ShowcaseTourConfig config(
+    BuildContext context, {
+    bool hasLocation = true,
+  }) {
     final l10n = AppLocalizations.of(context);
     return ShowcaseTourConfig(
       tourId: ShowcaseTourId.prayer,

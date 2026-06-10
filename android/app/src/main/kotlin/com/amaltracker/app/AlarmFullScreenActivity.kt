@@ -36,12 +36,6 @@ class AlarmFullScreenActivity : Activity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
-            try {
-                val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-                km?.requestDismissKeyguard(this, null)
-            } catch (e: Exception) {
-                Log.w(TAG, "Unable to request keyguard dismissal", e)
-            }
         } else {
             @Suppress("DEPRECATION")
             window.addFlags(

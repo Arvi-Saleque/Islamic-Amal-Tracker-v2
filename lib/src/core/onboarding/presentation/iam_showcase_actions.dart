@@ -30,10 +30,7 @@ class IamShowcaseActions extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        TextButton(
-          onPressed: onSkip,
-          child: Text(l10n.showcaseSkip),
-        ),
+        TextButton(onPressed: onSkip, child: Text(l10n.showcaseSkip)),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [

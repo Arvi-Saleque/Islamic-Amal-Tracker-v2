@@ -25,7 +25,9 @@ class IamShowcaseProgress extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          AppLocalizations.of(context).showcaseProgressLabel(currentStep, totalSteps),
+          AppLocalizations.of(
+            context,
+          ).showcaseProgressLabel(currentStep, totalSteps),
           style: IamShowcaseTheme.progressTextStyle(context),
         ),
         const SizedBox(height: AppSpacing.xs),

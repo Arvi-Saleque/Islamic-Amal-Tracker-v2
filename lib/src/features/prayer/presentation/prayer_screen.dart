@@ -49,7 +49,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
   void _handlePrayerShowcaseStart() {
     final selectedDate = ref.read(selectedPrayerDateProvider);
     final logsAsync = ref.read(prayerScreenLogsProvider(selectedDate));
-    
+
     // We must wait for data to load so that PrayerDashboard and KazaManager keys are in the widget tree
     if (logsAsync.isLoading || !logsAsync.hasValue) return;
 
@@ -75,16 +75,22 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
     final selectedDate = ref.watch(selectedPrayerDateProvider);
 
     // If data just finished loading, we might need to start the showcase
-    ref.listen<AsyncValue<List<PrayerLog>>>(prayerScreenLogsProvider(selectedDate), (previous, next) {
-      if (next.hasValue && !next.isLoading) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          _handlePrayerShowcaseStart();
-        });
-      }
-    });
+    ref.listen<AsyncValue<List<PrayerLog>>>(
+      prayerScreenLogsProvider(selectedDate),
+      (previous, next) {
+        if (next.hasValue && !next.isLoading) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            _handlePrayerShowcaseStart();
+          });
+        }
+      },
+    );
 
-    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (previous, next) {
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (
+      previous,
+      next,
+    ) {
       if (next == ShowcaseTourId.prayer) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
@@ -152,7 +158,10 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                       context,
                       stepIndex: 1,
                       borderRadius: BorderRadius.circular(24),
-                      child: PrayerTimesHorizontalCard(date: selectedDate, times: times),
+                      child: PrayerTimesHorizontalCard(
+                        date: selectedDate,
+                        times: times,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
                   ],
@@ -168,7 +177,10 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                           context,
                           stepIndex: 2,
                           hasLocation: settings.hasLocation,
-                          child: PrayerDashboard(logs: orderedLogs, times: times),
+                          child: PrayerDashboard(
+                            logs: orderedLogs,
+                            times: times,
+                          ),
                         );
                       },
                       error: (error, _) => PremiumErrorCard(

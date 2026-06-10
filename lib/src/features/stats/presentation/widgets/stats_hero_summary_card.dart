@@ -163,7 +163,8 @@ class StatsHeroSummaryCard extends StatelessWidget {
                       children: [
                         _buildMetricTile(
                           icon: Icons.track_changes,
-                          value: '${report.completedCount}/${report.targetCount}',
+                          value:
+                              '${report.completedCount}/${report.targetCount}',
                           label: l10n.statsCompleted,
                           tokens: tokens,
                           textTheme: textTheme,
@@ -224,11 +225,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
-                color: tokens.primaryAccent,
-                size: 15,
-              ),
+              Icon(icon, color: tokens.primaryAccent, size: 15),
               const SizedBox(width: AppSpacing.xs),
               FittedBox(
                 fit: BoxFit.scaleDown,

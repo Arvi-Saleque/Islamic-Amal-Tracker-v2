@@ -446,11 +446,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                   ),
                                   const SizedBox(width: AppSpacing.sm),
                                   Text(
-                                    rule?.snoozePolicy == 'ten_minutes'
-                                        ? l10n.snoozeTenMins
-                                        : (rule != null
-                                              ? l10n.snoozeFiveMins
-                                              : l10n.reminderAlarmSnooze),
+                                    l10n.snoozeAction,
                                     style: TextStyle(
                                       color: tokens.alarmOverlayText,
                                       fontSize: 16,

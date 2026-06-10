@@ -165,9 +165,8 @@ class _EmptyRoutineSlotSection extends StatelessWidget {
                               Text(
                                 l10n.noItemsInRoutineSlot,
                                 style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant.withValues(
-                                    alpha: 0.9,
-                                  ),
+                                  color: colorScheme.onSurfaceVariant
+                                      .withValues(alpha: 0.9),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -175,9 +174,8 @@ class _EmptyRoutineSlotSection extends StatelessWidget {
                               Text(
                                 l10n.assignRoutineSlotHint,
                                 style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant.withValues(
-                                    alpha: 0.6,
-                                  ),
+                                  color: colorScheme.onSurfaceVariant
+                                      .withValues(alpha: 0.6),
                                   fontSize: 11,
                                 ),
                               ),
@@ -313,14 +311,18 @@ class _RoutineSlotSection extends ConsumerWidget {
                     items.insert(newIndex, item);
 
                     final orderedIds = items.map((i) => i.item.id).toList();
-                    await ref.read(trackerRepositoryProvider).reorderRoutineItems(orderedIds);
+                    await ref
+                        .read(trackerRepositoryProvider)
+                        .reorderRoutineItems(orderedIds);
                   },
                   children: [
                     for (var i = 0; i < summary.items.length; i++)
                       Padding(
                         key: ValueKey(summary.items[i].item.id),
                         padding: EdgeInsets.only(
-                          bottom: i < summary.items.length - 1 ? AppSpacing.sm : 0,
+                          bottom: i < summary.items.length - 1
+                              ? AppSpacing.sm
+                              : 0,
                         ),
                         child: Row(
                           children: [
@@ -340,7 +342,9 @@ class _RoutineSlotSection extends ConsumerWidget {
 
                                   if (!context.mounted) return;
 
-                                  ScaffoldMessenger.of(context).clearSnackBars();
+                                  ScaffoldMessenger.of(
+                                    context,
+                                  ).clearSnackBars();
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(l10n.routineSlotRemoved),
@@ -365,10 +369,14 @@ class _RoutineSlotSection extends ConsumerWidget {
                             ReorderableDragStartListener(
                               index: i,
                               child: Padding(
-                                padding: const EdgeInsets.only(left: AppSpacing.sm, right: AppSpacing.xs),
+                                padding: const EdgeInsets.only(
+                                  left: AppSpacing.sm,
+                                  right: AppSpacing.xs,
+                                ),
                                 child: Icon(
                                   Icons.drag_indicator_rounded,
-                                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                                  color: colorScheme.onSurfaceVariant
+                                      .withValues(alpha: 0.3),
                                   size: 20,
                                 ),
                               ),

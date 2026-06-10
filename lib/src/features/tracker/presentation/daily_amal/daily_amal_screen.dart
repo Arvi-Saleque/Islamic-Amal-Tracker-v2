@@ -112,7 +112,9 @@ class _DailyAmalScreenState extends ConsumerState<DailyAmalScreen> {
       },
       floatingActionButton: AmalShowcase.buildFabTarget(
         context,
-        hasCategories: dailyCategories.where((c) => dailyItems.any((i) => i.categoryId == c.id)).isNotEmpty,
+        hasCategories: dailyCategories
+            .where((c) => dailyItems.any((i) => i.categoryId == c.id))
+            .isNotEmpty,
         child: IamFloatingAddButton(
           section: AppSection.amal,
           tooltip: l10n.addNewAmal,

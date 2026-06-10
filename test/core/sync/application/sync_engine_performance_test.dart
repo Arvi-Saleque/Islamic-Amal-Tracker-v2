@@ -21,27 +21,33 @@ void main() {
     await database.close();
   });
 
-  test('SyncBatcher efficiently processes 1000 pending operations without fetching all at once', () async {
-    // Insert 1000 pending operations
-    for (int i = 0; i < 1000; i++) {
-      // Create a valid record UUID
-      final recordRemoteId = '11111111-2222-4333-8444-55555555${i.toString().padLeft(4, '0')}';
-      await outboxDao.insertOperation(
-        tableName: 'tracker_items',
-        recordRemoteId: recordRemoteId,
-        operationType: SyncOperationTypes.upsert,
-        payloadJson: '{"id": "$recordRemoteId"}',
+  test(
+    'SyncBatcher efficiently processes 1000 pending operations without fetching all at once',
+    () async {
+      // Insert 1000 pending operations
+      for (int i = 0; i < 1000; i++) {
+        // Create a valid record UUID
+        final recordRemoteId =
+            '11111111-2222-4333-8444-55555555${i.toString().padLeft(4, '0')}';
+        await outboxDao.insertOperation(
+          tableName: 'tracker_items',
+          recordRemoteId: recordRemoteId,
+          operationType: SyncOperationTypes.upsert,
+          payloadJson: '{"id": "$recordRemoteId"}',
+        );
+      }
+
+      // Verify 1000 pending operations exist
+      final totalCount = await outboxDao.countPendingOperations();
+      expect(totalCount, 1000);
+
+      // Run batcher
+      final request = await batcher.buildNextPushRequest(
+        deviceId: 'test-device',
       );
-    }
 
-    // Verify 1000 pending operations exist
-    final totalCount = await outboxDao.countPendingOperations();
-    expect(totalCount, 1000);
-
-    // Run batcher
-    final request = await batcher.buildNextPushRequest(deviceId: 'test-device');
-
-    // Should return exactly 50
-    expect(request.operations.length, 50);
-  });
+      // Should return exactly 50
+      expect(request.operations.length, 50);
+    },
+  );
 }

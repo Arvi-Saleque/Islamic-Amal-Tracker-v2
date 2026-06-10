@@ -38,7 +38,7 @@ class DuaShowcase {
     final tourConfig = config(context);
     final index = tourConfig.steps.indexWhere((s) => s.key == key);
     if (index == -1) return child;
-    
+
     final step = tourConfig.steps[index];
     return IamShowcaseTarget(
       showcaseKey: step.key,
@@ -56,13 +56,23 @@ class DuaShowcase {
     required BuildContext context,
     required Widget child,
   }) {
-    return _buildTarget(context, key: searchKey, child: child, borderRadius: BorderRadius.circular(100));
+    return _buildTarget(
+      context,
+      key: searchKey,
+      child: child,
+      borderRadius: BorderRadius.circular(100),
+    );
   }
 
   static Widget buildLibraryTarget({
     required BuildContext context,
     required Widget child,
   }) {
-    return _buildTarget(context, key: libraryKey, child: child, borderRadius: BorderRadius.circular(24));
+    return _buildTarget(
+      context,
+      key: libraryKey,
+      child: child,
+      borderRadius: BorderRadius.circular(24),
+    );
   }
 }

@@ -4589,6 +4589,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to cancel the test alarm.';
 
   @override
+  String get reminderReliabilityDuplicatesTitle => 'Duplicate reminders';
+
+  @override
+  String get reminderReliabilityDuplicatesMessageNone => 'None';
+
+  @override
+  String get reminderReliabilityDuplicatesMessageFound => 'Duplicates found';
+
+  @override
+  String get reminderReliabilityPendingAlarmsTitle => 'Pending native alarms';
+
+  @override
+  String reminderReliabilityPendingAlarmsMessage(int count) {
+    return '$count native alarm(s) currently pending';
+  }
+
+  @override
+  String get reminderReliabilityLastTestTitle => 'Last test';
+
+  @override
+  String get reminderReliabilityLastTestPassed => 'Passed';
+
+  @override
+  String get reminderReliabilityLastTestFailed => 'Failed';
+
+  @override
+  String get reminderReliabilityLastTestNotTested => 'Not tested';
+
+  @override
+  String get reminderReliabilityRepairDuplicates => 'Repair';
+
+  @override
   String get reminderHubTitle => 'Reminder Hub';
 
   @override

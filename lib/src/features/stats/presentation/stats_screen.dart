@@ -67,7 +67,6 @@ part 'widgets/stats_section_card.dart';
 part 'widgets/stats_section_grid.dart';
 part 'widgets/stats_weekly_breakdown.dart';
 
-
 class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
 
@@ -78,11 +77,11 @@ class StatsScreen extends ConsumerStatefulWidget {
 class _StatsScreenState extends ConsumerState<StatsScreen> {
   void _handleShowcaseStart() {
     if (!mounted) return;
-    
+
     final pendingReplay = ref.read(pendingShowcaseReplayProvider);
     final tourController = ref.read(showcaseTourControllerProvider);
     final config = StatsShowcase.config(context);
-    
+
     if (pendingReplay == ShowcaseTourId.stats) {
       ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
       tourController.startTour(context, config, force: true);
@@ -102,7 +101,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final today = AppDateUtils.dateOnly(DateTime.now());
     final statsRequest = StatsPeriodRequest(mode: mode, anchor: normalizedDate);
     final periodStats = ref.watch(statsPeriodProvider(statsRequest));
-    
+
     ref.listen(statsPeriodProvider(statsRequest), (previous, next) {
       if (next.hasValue && !next.isLoading) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -121,13 +120,19 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
 
     final partnerStatus = ref.watch(statsPartnerStatusProvider);
 
-    final acceptedFriends = partnerStatus.asData?.value.acceptedFriends ?? const <partner.PartnerConnection>[];
-    final selectedFriendConnectionId = ref.watch(selectedStatsFriendConnectionIdProvider);
+    final acceptedFriends =
+        partnerStatus.asData?.value.acceptedFriends ??
+        const <partner.PartnerConnection>[];
+    final selectedFriendConnectionId = ref.watch(
+      selectedStatsFriendConnectionIdProvider,
+    );
 
     partner.PartnerConnection? selectedFriend;
     if (acceptedFriends.isNotEmpty) {
       if (selectedFriendConnectionId != null) {
-        selectedFriend = acceptedFriends.where((f) => f.id == selectedFriendConnectionId).firstOrNull;
+        selectedFriend = acceptedFriends
+            .where((f) => f.id == selectedFriendConnectionId)
+            .firstOrNull;
       }
       selectedFriend ??= acceptedFriends.first;
     }
@@ -143,7 +148,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             anchor: normalizedDate,
           );
 
-    final partnerSnapshot = effectiveOwner == StatsOwner.partner && partnerRequest != null
+    final partnerSnapshot =
+        effectiveOwner == StatsOwner.partner && partnerRequest != null
         ? ref.watch(statsPartnerSnapshotProvider(partnerRequest))
         : null;
 
@@ -174,7 +180,9 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           }
           try {
             if (partnerRequest != null) {
-              await ref.read(statsPartnerSnapshotProvider(partnerRequest).future);
+              await ref.read(
+                statsPartnerSnapshotProvider(partnerRequest).future,
+              );
             }
           } catch (_) {}
           return;
@@ -197,13 +205,17 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             value: effectiveOwner,
             onChanged: (value) {
               ref.read(selectedStatsOwnerProvider.notifier).select(value);
-              if (value == StatsOwner.partner && 
-                  (mode == StatsViewMode.month || mode == StatsViewMode.calendar)) {
-                ref.read(selectedStatsModeProvider.notifier).select(StatsViewMode.week);
+              if (value == StatsOwner.partner &&
+                  (mode == StatsViewMode.month ||
+                      mode == StatsViewMode.calendar)) {
+                ref
+                    .read(selectedStatsModeProvider.notifier)
+                    .select(StatsViewMode.week);
               }
             },
           ),
-          if (effectiveOwner == StatsOwner.partner && acceptedFriends.length > 1) ...[
+          if (effectiveOwner == StatsOwner.partner &&
+              acceptedFriends.length > 1) ...[
             const SizedBox(height: AppSpacing.md),
             Center(
               child: Container(
@@ -222,15 +234,23 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                       fontWeight: FontWeight.w600,
                     ),
                     items: acceptedFriends.map((friend) {
-                      final name = friend.partnerDisplayName?.trim() ?? friend.partnerEmail;
+                      final name =
+                          friend.partnerDisplayName?.trim() ??
+                          friend.partnerEmail;
                       return DropdownMenuItem(
                         value: friend.id,
-                        child: Text('Viewing: ${name.isNotEmpty ? name : friend.partnerEmail}'),
+                        child: Text(
+                          'Viewing: ${name.isNotEmpty ? name : friend.partnerEmail}',
+                        ),
                       );
                     }).toList(),
                     onChanged: (id) {
                       if (id != null) {
-                        ref.read(selectedStatsFriendConnectionIdProvider.notifier).select(id);
+                        ref
+                            .read(
+                              selectedStatsFriendConnectionIdProvider.notifier,
+                            )
+                            .select(id);
                       }
                     },
                   ),
@@ -263,8 +283,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             onNext: () => shiftDate(1),
             onRefresh: () {
               if (partnerRequest != null) {
-            ref.invalidate(statsPartnerSnapshotProvider(partnerRequest));
-          }
+                ref.invalidate(statsPartnerSnapshotProvider(partnerRequest));
+              }
             },
           )
         else
@@ -434,22 +454,34 @@ class StatsTodayContent extends ConsumerWidget {
       ),
     );
     final dayDetailAsync = ref.watch(statsDayDetailProvider(anchor));
-    
+
     int jamaatCount = 0;
     int aloneCount = 0;
     int lateCount = 0;
     int missCount = 0;
     int kazaCount = 0;
-    
+
     if (dayDetailAsync.hasValue && dayDetailAsync.value != null) {
       final detail = dayDetailAsync.value!;
-      jamaatCount = detail.prayers.where((p) => p.fardStatus == 'prayed' && p.jamaatStatus == 'congregation').length;
-      aloneCount = detail.prayers.where((p) => p.fardStatus == 'prayed' && p.jamaatStatus == 'alone').length;
-      lateCount = detail.prayers.where((p) => p.fardStatus == 'prayed' && p.punctualityStatus == 'late_within_time').length;
+      jamaatCount = detail.prayers
+          .where(
+            (p) => p.fardStatus == 'prayed' && p.jamaatStatus == 'congregation',
+          )
+          .length;
+      aloneCount = detail.prayers
+          .where((p) => p.fardStatus == 'prayed' && p.jamaatStatus == 'alone')
+          .length;
+      lateCount = detail.prayers
+          .where(
+            (p) =>
+                p.fardStatus == 'prayed' &&
+                p.punctualityStatus == 'late_within_time',
+          )
+          .length;
       missCount = detail.prayers.where((p) => p.fardStatus == 'missed').length;
       kazaCount = detail.prayers.where((p) => p.fardStatus == 'kaza').length;
     }
-    
+
     final prayerStat = sectionStats.firstWhere(
       (s) => s.type == StatsSectionType.prayer,
       orElse: () => const StatsSectionStat(
@@ -460,12 +492,17 @@ class StatsTodayContent extends ConsumerWidget {
       ),
     );
 
-    final habitStats = sectionStats.where((stat) =>
-      stat.type != StatsSectionType.prayer &&
-      stat.type != StatsSectionType.kaza
-    ).toList();
+    final habitStats = sectionStats
+        .where(
+          (stat) =>
+              stat.type != StatsSectionType.prayer &&
+              stat.type != StatsSectionType.kaza,
+        )
+        .toList();
 
-    final gridItems = habitStats.map((stat) => StatsQuickMetricCard(stat: stat)).toList();
+    final gridItems = habitStats
+        .map((stat) => StatsQuickMetricCard(stat: stat))
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -482,7 +519,7 @@ class StatsTodayContent extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        
+
         Row(
           children: [
             Text(
@@ -494,34 +531,49 @@ class StatsTodayContent extends ConsumerWidget {
             ),
             const Spacer(),
             IconButton(
-              icon: Icon(Icons.info_outline_rounded, color: tokens.textSecondary),
+              icon: Icon(
+                Icons.info_outline_rounded,
+                color: tokens.textSecondary,
+              ),
               onPressed: () {
-                 showDialog(
-                   context: context,
-                   builder: (ctx) => AlertDialog(
-                     backgroundColor: tokens.cardBackground,
-                     title: Row(
-                       children: [
-                         Icon(Icons.info_outline_rounded, color: tokens.primaryAccent),
-                         const SizedBox(width: AppSpacing.sm),
-                         Text('Info', style: TextStyle(color: tokens.textPrimary)),
-                       ],
-                     ),
-                     content: Text(l10n.statsTodayInfoTooltip, style: TextStyle(color: tokens.textSecondary)),
-                     actions: [
-                       TextButton(
-                         onPressed: () => Navigator.pop(ctx),
-                         child: Text('OK', style: TextStyle(color: tokens.primaryAccent)),
-                       )
-                     ],
-                   ),
-                 );
+                showDialog(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    backgroundColor: tokens.cardBackground,
+                    title: Row(
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          color: tokens.primaryAccent,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          'Info',
+                          style: TextStyle(color: tokens.textPrimary),
+                        ),
+                      ],
+                    ),
+                    content: Text(
+                      l10n.statsTodayInfoTooltip,
+                      style: TextStyle(color: tokens.textSecondary),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        child: Text(
+                          'OK',
+                          style: TextStyle(color: tokens.primaryAccent),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
               },
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        
+
         WeeklyPrayerCard(
           jamaatCount: jamaatCount,
           aloneCount: aloneCount,
@@ -577,10 +629,25 @@ class StatsWeekContent extends ConsumerWidget {
       final dayDetailAsync = ref.watch(statsDayDetailProvider(day.date));
       if (dayDetailAsync.hasValue && dayDetailAsync.value != null) {
         final detail = dayDetailAsync.value!;
-        jamaatCount += detail.prayers.where((p) => p.fardStatus == 'prayed' && p.jamaatStatus == 'congregation').length;
-        aloneCount += detail.prayers.where((p) => p.fardStatus == 'prayed' && p.jamaatStatus == 'alone').length;
-        lateCount += detail.prayers.where((p) => p.fardStatus == 'prayed' && p.punctualityStatus == 'late_within_time').length;
-        missCount += detail.prayers.where((p) => p.fardStatus == 'missed').length;
+        jamaatCount += detail.prayers
+            .where(
+              (p) =>
+                  p.fardStatus == 'prayed' && p.jamaatStatus == 'congregation',
+            )
+            .length;
+        aloneCount += detail.prayers
+            .where((p) => p.fardStatus == 'prayed' && p.jamaatStatus == 'alone')
+            .length;
+        lateCount += detail.prayers
+            .where(
+              (p) =>
+                  p.fardStatus == 'prayed' &&
+                  p.punctualityStatus == 'late_within_time',
+            )
+            .length;
+        missCount += detail.prayers
+            .where((p) => p.fardStatus == 'missed')
+            .length;
         kazaCount += detail.prayers.where((p) => p.fardStatus == 'kaza').length;
       }
     }
@@ -619,28 +686,49 @@ class StatsWeekContent extends ConsumerWidget {
             ),
             const Spacer(),
             IconButton(
-              icon: Icon(Icons.info_outline_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              icon: Icon(
+                Icons.info_outline_rounded,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               onPressed: () {
-                 showDialog(
-                   context: context,
-                   builder: (ctx) => AlertDialog(
-                     backgroundColor: Theme.of(context).cardColor,
-                     title: Row(
-                       children: [
-                         Icon(Icons.info_outline_rounded, color: Theme.of(context).primaryColor),
-                         const SizedBox(width: AppSpacing.sm),
-                         Text('Info', style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
-                       ],
-                     ),
-                     content: Text(l10n.statsWeeklyInfoTooltip, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                     actions: [
-                       TextButton(
-                         onPressed: () => Navigator.pop(ctx),
-                         child: Text('OK', style: TextStyle(color: Theme.of(context).primaryColor)),
-                       )
-                     ],
-                   ),
-                 );
+                showDialog(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    backgroundColor: Theme.of(context).cardColor,
+                    title: Row(
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          color: Theme.of(context).primaryColor,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          'Info',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                    content: Text(
+                      l10n.statsWeeklyInfoTooltip,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        child: Text(
+                          'OK',
+                          style: TextStyle(
+                            color: Theme.of(context).primaryColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
               },
             ),
           ],
@@ -697,7 +785,9 @@ class StatsMonthContent extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        MonthlyActivityStrip(days: report.days),
+        MonthlyActivityCalendar(days: report.days),
+        const SizedBox(height: AppSpacing.md),
+        MonthlyProgressTrendCard(days: report.days),
         const SizedBox(height: AppSpacing.md),
         SectionProgressBreakdown(stats: sectionStats),
       ],
@@ -1116,7 +1206,3 @@ DayRecordStatus _progressStatus({
   if (loggedAt != null) return DayRecordStatus.partial;
   return DayRecordStatus.notMarked;
 }
-
-
-
-

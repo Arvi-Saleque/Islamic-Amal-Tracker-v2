@@ -65,35 +65,64 @@ void main() {
       );
     });
 
-    test('bootstrap restore invokes reminder reconciliation hooks', () async {
-      var reminderCalls = 0;
-      var prayerCalls = 0;
-      final rebuilder = DefaultPostRestoreRebuilder(
-        providerInvalidator: () {},
-        dashboardRebuilder: () {},
-        reminderRescheduler: () => reminderCalls += 1,
-        prayerAlarmsRescheduler: () => prayerCalls += 1,
-        shouldRefreshWidgets: () => false,
-      );
-
-      final result = await rebuilder.rebuildAfterBootstrapRestore();
-
-      expect(reminderCalls, 1);
-      expect(prayerCalls, 1);
-      expect(result.remindersRescheduled, isTrue);
-      expect(result.prayerAlarmsRescheduled, isTrue);
-    });
-
     test(
-      'reminder and prayer reschedule run when explicitly enabled',
+      'bootstrap restore invokes unified reminder reconciliation hook once',
       () async {
         var reminderCalls = 0;
-        var prayerCalls = 0;
         final rebuilder = DefaultPostRestoreRebuilder(
           providerInvalidator: () {},
           dashboardRebuilder: () {},
           reminderRescheduler: () => reminderCalls += 1,
-          prayerAlarmsRescheduler: () => prayerCalls += 1,
+          shouldRefreshWidgets: () => false,
+        );
+
+        final result = await rebuilder.rebuildAfterBootstrapRestore();
+
+        expect(reminderCalls, 1);
+        expect(result.remindersRescheduled, isTrue);
+        expect(result.prayerAlarmsRescheduled, isFalse);
+        expect(
+          result.warnings.any(
+            (w) => w.contains('Prayer alarm reschedule hook is unavailable'),
+          ),
+          isFalse,
+        );
+      },
+    );
+
+    test(
+      'reminder pull changes invoke unified reminder reconciliation once',
+      () async {
+        var reminderCalls = 0;
+        final rebuilder = DefaultPostRestoreRebuilder(
+          providerInvalidator: () {},
+          dashboardRebuilder: () {},
+          reminderRescheduler: () => reminderCalls += 1,
+          shouldRefreshWidgets: () => false,
+        );
+
+        final result = await rebuilder.rebuildAfterRestore(
+          PostRestoreRebuildRequest.reminderPullChanges(),
+        );
+
+        expect(reminderCalls, 1);
+        expect(result.remindersRescheduled, isTrue);
+        expect(result.prayerAlarmsRescheduled, isFalse);
+        expect(
+          result.warnings.any(
+            (w) => w.contains('Prayer alarm reschedule hook is unavailable'),
+          ),
+          isFalse,
+        );
+      },
+    );
+
+    test(
+      'explicitly setting reschedulePrayerRelativeAlarms still produces a warning if hook is missing',
+      () async {
+        final rebuilder = DefaultPostRestoreRebuilder(
+          providerInvalidator: () {},
+          dashboardRebuilder: () {},
           shouldRefreshWidgets: () => false,
         );
 
@@ -101,18 +130,22 @@ void main() {
           const PostRestoreRebuildRequest(
             rebuildDashboardCache: false,
             rebuildHabitInsights: false,
-            rescheduleReminders: true,
+            rescheduleReminders: false,
             reschedulePrayerRelativeAlarms: true,
             refreshAndroidWidgets: false,
             reloadProviders: false,
-            reason: 'test_reminder_restore',
+            reason: 'test_future_prayer_alarms',
           ),
         );
 
-        expect(reminderCalls, 1);
-        expect(prayerCalls, 1);
-        expect(result.remindersRescheduled, isTrue);
-        expect(result.prayerAlarmsRescheduled, isTrue);
+        expect(result.remindersRescheduled, isFalse);
+        expect(result.prayerAlarmsRescheduled, isFalse);
+        expect(
+          result.warnings,
+          contains(
+            'Prayer alarm reschedule hook is unavailable; prayer alarms were not restored in this phase.',
+          ),
+        );
       },
     );
   });

@@ -8166,6 +8166,66 @@ abstract class AppLocalizations {
   /// **'Unable to cancel the test alarm.'**
   String get reminderReliabilityTestCancelFailed;
 
+  /// No description provided for @reminderReliabilityDuplicatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate reminders'**
+  String get reminderReliabilityDuplicatesTitle;
+
+  /// No description provided for @reminderReliabilityDuplicatesMessageNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get reminderReliabilityDuplicatesMessageNone;
+
+  /// No description provided for @reminderReliabilityDuplicatesMessageFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicates found'**
+  String get reminderReliabilityDuplicatesMessageFound;
+
+  /// No description provided for @reminderReliabilityPendingAlarmsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending native alarms'**
+  String get reminderReliabilityPendingAlarmsTitle;
+
+  /// No description provided for @reminderReliabilityPendingAlarmsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} native alarm(s) currently pending'**
+  String reminderReliabilityPendingAlarmsMessage(int count);
+
+  /// No description provided for @reminderReliabilityLastTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last test'**
+  String get reminderReliabilityLastTestTitle;
+
+  /// No description provided for @reminderReliabilityLastTestPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get reminderReliabilityLastTestPassed;
+
+  /// No description provided for @reminderReliabilityLastTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get reminderReliabilityLastTestFailed;
+
+  /// No description provided for @reminderReliabilityLastTestNotTested.
+  ///
+  /// In en, this message translates to:
+  /// **'Not tested'**
+  String get reminderReliabilityLastTestNotTested;
+
+  /// No description provided for @reminderReliabilityRepairDuplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair'**
+  String get reminderReliabilityRepairDuplicates;
+
   /// No description provided for @reminderHubTitle.
   ///
   /// In en, this message translates to:

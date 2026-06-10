@@ -2258,6 +2258,23 @@
   "reminderReliabilityExactAlarmTestDelayWarning": "Exact alarm permission is off, so locked-screen test reminders may be delayed.",
   "reminderReliabilityTestCancelled": "Test alarm cancelled.",
   "reminderReliabilityTestCancelFailed": "Unable to cancel the test alarm.",
+  "reminderReliabilityDuplicatesTitle": "Duplicate reminders",
+  "reminderReliabilityDuplicatesMessageNone": "None",
+  "reminderReliabilityDuplicatesMessageFound": "Duplicates found",
+  "reminderReliabilityPendingAlarmsTitle": "Pending native alarms",
+  "reminderReliabilityPendingAlarmsMessage": "{count} native alarm(s) currently pending",
+  "@reminderReliabilityPendingAlarmsMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderReliabilityLastTestTitle": "Last test",
+  "reminderReliabilityLastTestPassed": "Passed",
+  "reminderReliabilityLastTestFailed": "Failed",
+  "reminderReliabilityLastTestNotTested": "Not tested",
+  "reminderReliabilityRepairDuplicates": "Repair",
   "reminderHubTitle": "Reminder Hub",
   "reminderHubSubtitle": "Manage today's reminders, alarms, and setup.",
   "reminderTabToday": "Today",

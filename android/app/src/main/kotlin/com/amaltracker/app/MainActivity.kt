@@ -45,6 +45,7 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "scheduleStrongAlarm" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ruleId
                     val title = call.argument<String>("title") ?: ""
                     val body = call.argument<String>("body") ?: ""
                     val triggerAtMillis = call.argument<Number>("triggerAtMillis")?.toLong() ?: 0L
@@ -52,13 +53,13 @@ class MainActivity : FlutterActivity() {
                     val dismissLabel = call.argument<String>("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
                     val snoozeLabel = call.argument<String>("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
                     val snoozeMinutes = call.argument<Number>("snoozeMinutes")?.toInt() ?: 5
-                    if (ruleId.isNotEmpty() && triggerAtMillis > 0L) {
+                    if (ruleId.isNotEmpty() && occurrenceId.isNotEmpty() && triggerAtMillis > 0L) {
                         val success = NativeAlarmScheduler.scheduleStrongAlarm(
-                            this, ruleId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel, snoozeMinutes
+                            this, ruleId, occurrenceId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel, snoozeMinutes
                         )
                         result.success(success)
                     } else {
-                        result.error("INVALID_ARGUMENTS", "ruleId or triggerAtMillis is invalid", null)
+                        result.error("INVALID_ARGUMENTS", "ruleId, occurrenceId, or triggerAtMillis is invalid", null)
                     }
                 }
                 "scheduleStandardWake" -> {
@@ -133,15 +134,30 @@ class MainActivity : FlutterActivity() {
                         result.error("INVALID_ARGUMENTS", "ruleId is invalid", null)
                     }
                 }
+                "cancelStrongAlarmOccurrence" -> {
+                    val ruleId = call.argument<String>("ruleId") ?: ""
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ""
+                    if (ruleId.isNotEmpty() && occurrenceId.isNotEmpty()) {
+                        val success = NativeAlarmScheduler.cancelStrongAlarmOccurrence(this, ruleId, occurrenceId)
+                        result.success(success)
+                    } else {
+                        result.error("INVALID_ARGUMENTS", "ruleId or occurrenceId is invalid", null)
+                    }
+                }
                 "dismissStrongAlarm" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
-                    val payload = NativeAlarmScheduler.getAlarmPayload(this, ruleId)
+                    // Legacy fallback: if occurrenceId is missing, assume single-occurrence alarm where occurrenceId == ruleId
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ruleId
+                    val payload = NativeAlarmScheduler.getAlarmDiagnostics(this)
+                        .firstOrNull { it["ruleId"] == ruleId && it["occurrenceId"] == occurrenceId }
+                        ?.get("payload") as? String
+                        ?: ""
                     val serviceIntent = Intent(this, AlarmForegroundService::class.java)
                     stopService(serviceIntent)
                     clearStrongAlarmWindowFlags()
                     channel?.invokeMethod("alarmStopped", null)
                     if (ruleId.isNotEmpty()) {
-                        NativeAlarmScheduler.removeAlarmMetadata(this, ruleId)
+                        NativeAlarmScheduler.removeAlarmOccurrenceMetadata(this, ruleId, occurrenceId)
                         if (payload.isNotEmpty()) {
                             NativeReminderEventStore.append(this, ruleId, "DISMISS", payload)
                         }
@@ -150,12 +166,16 @@ class MainActivity : FlutterActivity() {
                 }
                 "snoozeStrongAlarm" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
+                    // Legacy fallback: if occurrenceId is missing, assume single-occurrence alarm where occurrenceId == ruleId
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ruleId
                     val title = call.argument<String>("title") ?: ""
                     val body = call.argument<String>("body") ?: ""
                     val snoozeMinutes = call.argument<Number>("snoozeMinutes")?.toInt() ?: 5
                     val requestedPayload = call.argument<String>("payload") ?: ""
-                    val payload = NativeAlarmScheduler.getAlarmPayload(this, ruleId)
-                        .ifEmpty { requestedPayload }
+                    val payload = NativeAlarmScheduler.getAlarmDiagnostics(this)
+                        .firstOrNull { it["ruleId"] == ruleId && it["occurrenceId"] == occurrenceId }
+                        ?.get("payload") as? String
+                        ?: requestedPayload
                     val dismissLabel = call.argument<String>("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
                     val snoozeLabel = call.argument<String>("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
                     
@@ -166,7 +186,7 @@ class MainActivity : FlutterActivity() {
                     
                     if (ruleId.isNotEmpty()) {
                         val success = NativeAlarmScheduler.snoozeStrongAlarm(
-                            this, ruleId, title, body, snoozeMinutes, payload, dismissLabel, snoozeLabel
+                            this, ruleId, occurrenceId, title, body, snoozeMinutes, payload, dismissLabel, snoozeLabel
                         )
                         if (success && payload.isNotEmpty()) {
                             NativeReminderEventStore.append(
@@ -249,10 +269,12 @@ class MainActivity : FlutterActivity() {
                     val body = call.argument<String>("body") ?: getString(R.string.alarm_reliability_test_body)
                     val dismissLabel = call.argument<String>("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
                     val snoozeLabel = call.argument<String>("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: RELIABILITY_TEST_ALARM_ID
                     val triggerAtMillis = System.currentTimeMillis() + 30_000L
                     val success = NativeAlarmScheduler.scheduleStrongAlarm(
                         this,
                         RELIABILITY_TEST_ALARM_ID,
+                        occurrenceId,
                         title,
                         body,
                         triggerAtMillis,
@@ -264,11 +286,18 @@ class MainActivity : FlutterActivity() {
                     result.success(success)
                 }
                 "cancelReliabilityTestAlarm" -> {
+                    val occurrenceId = call.argument<String>("occurrenceId")
                     val serviceIntent = Intent(this, AlarmForegroundService::class.java)
                     stopService(serviceIntent)
                     clearStrongAlarmWindowFlags()
                     channel?.invokeMethod("alarmStopped", null)
-                    result.success(NativeAlarmScheduler.cancelStrongAlarm(this, RELIABILITY_TEST_ALARM_ID))
+                    
+                    val cancelSuccess = if (occurrenceId != null && occurrenceId.isNotEmpty()) {
+                        NativeAlarmScheduler.cancelStrongAlarmOccurrence(this, RELIABILITY_TEST_ALARM_ID, occurrenceId)
+                    } else {
+                        NativeAlarmScheduler.cancelStrongAlarm(this, RELIABILITY_TEST_ALARM_ID)
+                    }
+                    result.success(cancelSuccess)
                 }
                 "canUseFullScreenIntent" -> {
                     result.success(canUseFullScreenIntent())
@@ -626,20 +655,22 @@ class MainActivity : FlutterActivity() {
 
     private fun requestIgnoreBatteryOptimizations(): Boolean {
         return try {
-            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                data = Uri.parse("package:$packageName")
-            }
-            startActivity(intent)
-            true
-        } catch (e: Exception) {
-            Log.w("MainActivity", "Unable to open app battery optimization request", e)
+            android.widget.Toast.makeText(
+                this, 
+                "To ensure alarms ring exactly on time, please allow unrestricted battery usage or disable battery optimization for this app.", 
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+            
             try {
                 startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                true
-            } catch (t: Throwable) {
-                Log.w("MainActivity", "Unable to open battery optimization settings", t)
+            } catch (e: Exception) {
                 openAppDetailsSettings()
             }
+            true
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to open battery optimization settings", e)
+            openAppDetailsSettings()
+            true
         }
     }
 
@@ -736,12 +767,6 @@ class MainActivity : FlutterActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
-            try {
-                val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-                keyguardManager?.requestDismissKeyguard(this, null)
-            } catch (e: Exception) {
-                Log.w("MainActivity", "Unable to request keyguard dismissal for strong alarm", e)
-            }
         } else {
             @Suppress("DEPRECATION")
             window.addFlags(

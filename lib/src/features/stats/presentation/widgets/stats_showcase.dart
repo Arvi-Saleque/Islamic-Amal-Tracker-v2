@@ -50,7 +50,7 @@ class StatsShowcase {
     final tourConfig = config(context);
     final index = tourConfig.steps.indexWhere((s) => s.key == key);
     if (index == -1) return child;
-    
+
     final step = tourConfig.steps[index];
     return IamShowcaseTarget(
       showcaseKey: step.key,
@@ -68,27 +68,47 @@ class StatsShowcase {
     required BuildContext context,
     required Widget child,
   }) {
-    return _buildTarget(context, key: periodKey, child: child, borderRadius: BorderRadius.circular(100));
+    return _buildTarget(
+      context,
+      key: periodKey,
+      child: child,
+      borderRadius: BorderRadius.circular(100),
+    );
   }
 
   static Widget buildHeroTarget({
     required BuildContext context,
     required Widget child,
   }) {
-    return _buildTarget(context, key: heroKey, child: child, borderRadius: BorderRadius.circular(24));
+    return _buildTarget(
+      context,
+      key: heroKey,
+      child: child,
+      borderRadius: BorderRadius.circular(24),
+    );
   }
 
   static Widget buildInsightTarget({
     required BuildContext context,
     required Widget child,
   }) {
-    return _buildTarget(context, key: insightKey, child: child, borderRadius: BorderRadius.circular(24));
+    return _buildTarget(
+      context,
+      key: insightKey,
+      child: child,
+      borderRadius: BorderRadius.circular(24),
+    );
   }
 
   static Widget buildTodayTarget({
     required BuildContext context,
     required Widget child,
   }) {
-    return _buildTarget(context, key: todayKey, child: child, borderRadius: BorderRadius.circular(24));
+    return _buildTarget(
+      context,
+      key: todayKey,
+      child: child,
+      borderRadius: BorderRadius.circular(24),
+    );
   }
 }

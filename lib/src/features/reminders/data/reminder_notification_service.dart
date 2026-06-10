@@ -327,8 +327,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
           description: labels.softDescription,
           importance: Importance.defaultImportance,
           playSound: false,
-          enableVibration: true,
-          vibrationPattern: _standardReminderVibrationPattern,
+          enableVibration: false,
         ),
       );
 
@@ -957,7 +956,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final playSound = deliveryMode != DeliveryMode.silentNotification.value;
     // Android 8+ applies vibration at channel level, so beep channels keep a
     // stable vibration policy instead of pretending this is reliable per rule.
-    final enableVibration = true;
+    final enableVibration =
+        deliveryMode != DeliveryMode.silentNotification.value;
     final sound = deliveryMode == DeliveryMode.silentNotification.value
         ? null
         : (deliveryMode == DeliveryMode.strongAlarm.value
@@ -994,7 +994,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
       playSound: playSound,
       sound: sound,
       enableVibration: enableVibration,
-      vibrationPattern: _standardReminderVibrationPattern,
+      vibrationPattern: deliveryMode == DeliveryMode.silentNotification.value
+          ? null
+          : _standardReminderVibrationPattern,
       fullScreenIntent: isAlarm && exactAlarmAllowed,
       actions: actions,
       onlyAlertOnce: onlyAlertOnce,
@@ -1031,7 +1033,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
             );
             final res = await _nativeAlarmChannel
                 .invokeMethod<bool>('scheduleStrongAlarm', {
-                  'ruleId': nativeRuleId,
+                  'ruleId': rule.id,
+                  'occurrenceId': nativeRuleId,
                   'title': resolved.$1,
                   'body': resolved.$2,
                   'triggerAtMillis': date.millisecondsSinceEpoch,
@@ -1063,9 +1066,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
         for (final nativeRuleId in scheduledNativeRuleIds) {
           try {
-            await _nativeAlarmChannel.invokeMethod('cancelStrongAlarm', {
-              'ruleId': nativeRuleId,
-            });
+            await _nativeAlarmChannel.invokeMethod(
+              'cancelStrongAlarmOccurrence',
+              {'ruleId': rule.id, 'occurrenceId': nativeRuleId},
+            );
           } catch (e) {
             debugPrint(
               'Native strong alarm cleanup failed for $nativeRuleId after partial schedule failure: $e',
@@ -1089,7 +1093,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
       }
     }
 
-    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+    if (rule.deliveryMode != DeliveryMode.strongAlarm.value &&
+        rule.deliveryMode != DeliveryMode.silentNotification.value) {
       final resolved = await resolveTitleAndBody(rule);
       final wakeSuccess = await _scheduleFixedStandardWakeWindow(
         rule: rule,
@@ -1107,9 +1112,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
   Future<void> cancelReminder(ReminderRule rule) async {
     await initialize();
     if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
-      if (rule.scheduleType == ReminderScheduleType.fixedTime.value) {
-        await _cancelFixedTimeStrongAlarmInstances(rule);
-      }
       await _nativeAlarmChannel.invokeMethod('cancelStrongAlarm', {
         'ruleId': rule.id,
       });
@@ -1155,9 +1157,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
           final expectedId = _fixedStrongAlarmNativeRuleId(rule, date);
           final alarmExists = (raw ?? []).any((item) {
             if (item is Map) {
-              final ruleId = item['ruleId'] ?? '';
+              final diagnosticRuleId = item['ruleId'] ?? '';
+              final occurrenceId = item['occurrenceId'] ?? '';
               final pendingIntentExists = item['pendingIntentExists'] == true;
-              return ruleId == expectedId && pendingIntentExists;
+              return diagnosticRuleId == rule.id &&
+                  occurrenceId == expectedId &&
+                  pendingIntentExists;
             }
             return false;
           });
@@ -1294,7 +1299,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       notificationId: notificationId,
       diagnostic: true,
     ).encodePayload();
-
+    // Silent QA uses Flutter local notification AND standard wake.
     final wakeSuccess = await scheduleStandardWake(
       ruleId: 'silent_test',
       notificationId: notificationId,
@@ -1314,11 +1319,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
         notificationId: notificationId,
         scheduledTriggerMillis: scheduledTriggerMillis,
       ),
-    );
-    _logStandardWakeWarning(
-      wakeSuccess: wakeSuccess,
-      ruleId: 'silent_test',
-      notificationId: notificationId,
     );
 
     await _plugin.zonedSchedule(
@@ -1466,8 +1466,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
   Future<void> dismissNativeAlarmById(String nativeRuleId) async {
     try {
+      final baseRuleId = baseReminderRuleId(nativeRuleId);
       await _nativeAlarmChannel.invokeMethod('dismissStrongAlarm', {
-        'ruleId': nativeRuleId,
+        'ruleId': baseRuleId,
+        'occurrenceId': nativeRuleId,
       });
       await syncPendingNativeActions();
     } catch (e) {
@@ -1480,7 +1482,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
     if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
       final nativeRuleId = _activeNativeRuleIdFor(rule);
       await _nativeAlarmChannel.invokeMethod('dismissStrongAlarm', {
-        'ruleId': nativeRuleId,
+        'ruleId': rule.id,
+        'occurrenceId': nativeRuleId,
       });
       await syncPendingNativeActions();
       final isPrayer =
@@ -1524,7 +1527,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
       final l10n = await loadL10n();
       final nativeRuleId = _activeNativeRuleIdFor(rule);
       await _nativeAlarmChannel.invokeMethod('snoozeStrongAlarm', {
-        'ruleId': nativeRuleId,
+        'ruleId': rule.id,
+        'occurrenceId': nativeRuleId,
         'title': resolved.$1,
         'body': resolved.$2,
         'snoozeMinutes': minutes,
@@ -1549,20 +1553,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     return rule.id;
   }
 
-  Future<void> _cancelFixedTimeStrongAlarmInstances(ReminderRule rule) async {
-    for (final date in _nextFixedReminderOccurrences(rule)) {
-      final nativeRuleId = _fixedStrongAlarmNativeRuleId(rule, date);
-      try {
-        await _nativeAlarmChannel.invokeMethod('cancelStrongAlarm', {
-          'ruleId': nativeRuleId,
-        });
-      } catch (e) {
-        debugPrint(
-          'Native fixed-time strong alarm cancellation failed for $nativeRuleId: $e',
-        );
-      }
-    }
-  }
+  // _cancelFixedTimeStrongAlarmInstances removed as Kotlin handles bulk cancellation
 
   String _fixedStrongAlarmNativeRuleId(ReminderRule rule, DateTime date) {
     return '${rule.id}_${_prayerNotifDateStr(date)}';
@@ -1882,6 +1873,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String title,
     required String body,
   }) async {
+
     final occurrences = _nextFixedReminderOccurrences(
       rule,
       maxOccurrences: fixedStandardWakeScheduleWindowOccurrences,
@@ -2359,8 +2351,14 @@ class ReminderScheduleResult {
   final bool exactAlarmAllowed;
 
   bool get primaryDeliveryOk => notificationScheduled;
+
+  bool get silentModeSkippedStandardWake =>
+      notificationScheduled && !standardWakeScheduled && exactAlarmAllowed;
   bool get hasLockScreenWakeWarning =>
-      notificationScheduled && !standardWakeScheduled;
+      notificationScheduled &&
+      !standardWakeScheduled &&
+      !silentModeSkippedStandardWake;
   bool get hasExactAlarmDelayWarning =>
-      notificationScheduled && !exactAlarmAllowed;
+      !silentModeSkippedStandardWake &&
+      (notificationScheduled && !exactAlarmAllowed);
 }

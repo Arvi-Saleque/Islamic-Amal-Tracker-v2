@@ -28,9 +28,13 @@ class AppGuideSettingsCard extends ConsumerWidget {
             subtitle: '',
             accent: tokens.primaryAccent,
             onTap: () async {
-              await ref.read(showcaseTourControllerProvider).resetTour(ShowcaseTourId.home);
-              ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(ShowcaseTourId.home);
-              
+              await ref
+                  .read(showcaseTourControllerProvider)
+                  .resetTour(ShowcaseTourId.home);
+              ref
+                  .read(pendingShowcaseReplayProvider.notifier)
+                  .queueReplay(ShowcaseTourId.home);
+
               if (context.mounted) {
                 ScaffoldMessenger.of(context).clearSnackBars();
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -39,7 +43,7 @@ class AppGuideSettingsCard extends ConsumerWidget {
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
-                
+
                 context.go('/');
               }
             },
@@ -51,9 +55,13 @@ class AppGuideSettingsCard extends ConsumerWidget {
             subtitle: '',
             accent: tokens.prayer,
             onTap: () async {
-              await ref.read(showcaseTourControllerProvider).resetTour(ShowcaseTourId.prayer);
-              ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(ShowcaseTourId.prayer);
-              
+              await ref
+                  .read(showcaseTourControllerProvider)
+                  .resetTour(ShowcaseTourId.prayer);
+              ref
+                  .read(pendingShowcaseReplayProvider.notifier)
+                  .queueReplay(ShowcaseTourId.prayer);
+
               if (context.mounted) {
                 ScaffoldMessenger.of(context).clearSnackBars();
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -62,7 +70,7 @@ class AppGuideSettingsCard extends ConsumerWidget {
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
-                
+
                 context.go('/prayer');
               }
             },
@@ -74,9 +82,13 @@ class AppGuideSettingsCard extends ConsumerWidget {
             subtitle: '',
             accent: tokens.amal,
             onTap: () async {
-              await ref.read(showcaseTourControllerProvider).resetTour(ShowcaseTourId.amal);
-              ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(ShowcaseTourId.amal);
-              
+              await ref
+                  .read(showcaseTourControllerProvider)
+                  .resetTour(ShowcaseTourId.amal);
+              ref
+                  .read(pendingShowcaseReplayProvider.notifier)
+                  .queueReplay(ShowcaseTourId.amal);
+
               if (context.mounted) {
                 ScaffoldMessenger.of(context).clearSnackBars();
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -85,7 +97,7 @@ class AppGuideSettingsCard extends ConsumerWidget {
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
-                
+
                 context.go('/amal');
               }
             },
@@ -96,9 +108,13 @@ class AppGuideSettingsCard extends ConsumerWidget {
             subtitle: '',
             accent: tokens.dhikrAccent,
             onTap: () async {
-              await ref.read(showcaseTourControllerProvider).resetTour(ShowcaseTourId.dhikr);
-              ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(ShowcaseTourId.dhikr);
-              
+              await ref
+                  .read(showcaseTourControllerProvider)
+                  .resetTour(ShowcaseTourId.dhikr);
+              ref
+                  .read(pendingShowcaseReplayProvider.notifier)
+                  .queueReplay(ShowcaseTourId.dhikr);
+
               if (context.mounted) {
                 ScaffoldMessenger.of(context).clearSnackBars();
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -107,7 +123,7 @@ class AppGuideSettingsCard extends ConsumerWidget {
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
-                
+
                 context.go('/dhikr');
               }
             },
@@ -119,9 +135,13 @@ class AppGuideSettingsCard extends ConsumerWidget {
             subtitle: '',
             accent: tokens.readingAccent,
             onTap: () async {
-              await ref.read(showcaseTourControllerProvider).resetTour(ShowcaseTourId.reading);
-              ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(ShowcaseTourId.reading);
-              
+              await ref
+                  .read(showcaseTourControllerProvider)
+                  .resetTour(ShowcaseTourId.reading);
+              ref
+                  .read(pendingShowcaseReplayProvider.notifier)
+                  .queueReplay(ShowcaseTourId.reading);
+
               if (context.mounted) {
                 ScaffoldMessenger.of(context).clearSnackBars();
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -130,7 +150,7 @@ class AppGuideSettingsCard extends ConsumerWidget {
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
-                
+
                 context.go('/reading');
               }
             },
@@ -142,9 +162,13 @@ class AppGuideSettingsCard extends ConsumerWidget {
             subtitle: '',
             accent: tokens.duaAccent,
             onTap: () async {
-              await ref.read(showcaseTourControllerProvider).resetTour(ShowcaseTourId.dua);
-              ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(ShowcaseTourId.dua);
-              
+              await ref
+                  .read(showcaseTourControllerProvider)
+                  .resetTour(ShowcaseTourId.dua);
+              ref
+                  .read(pendingShowcaseReplayProvider.notifier)
+                  .queueReplay(ShowcaseTourId.dua);
+
               if (context.mounted) {
                 ScaffoldMessenger.of(context).clearSnackBars();
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -153,7 +177,7 @@ class AppGuideSettingsCard extends ConsumerWidget {
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
-                
+
                 context.go('/dua');
               }
             },
@@ -165,9 +189,13 @@ class AppGuideSettingsCard extends ConsumerWidget {
             subtitle: '',
             accent: tokens.settingsAccent,
             onTap: () async {
-              await ref.read(showcaseTourControllerProvider).resetTour(ShowcaseTourId.reminders);
-              ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(ShowcaseTourId.reminders);
-              
+              await ref
+                  .read(showcaseTourControllerProvider)
+                  .resetTour(ShowcaseTourId.reminders);
+              ref
+                  .read(pendingShowcaseReplayProvider.notifier)
+                  .queueReplay(ShowcaseTourId.reminders);
+
               if (context.mounted) {
                 ScaffoldMessenger.of(context).clearSnackBars();
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -176,7 +204,7 @@ class AppGuideSettingsCard extends ConsumerWidget {
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
-                
+
                 context.go('/reminders');
               }
             },
@@ -188,9 +216,13 @@ class AppGuideSettingsCard extends ConsumerWidget {
             subtitle: '',
             accent: tokens.reportsAccent,
             onTap: () async {
-              await ref.read(showcaseTourControllerProvider).resetTour(ShowcaseTourId.stats);
-              ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(ShowcaseTourId.stats);
-              
+              await ref
+                  .read(showcaseTourControllerProvider)
+                  .resetTour(ShowcaseTourId.stats);
+              ref
+                  .read(pendingShowcaseReplayProvider.notifier)
+                  .queueReplay(ShowcaseTourId.stats);
+
               if (context.mounted) {
                 ScaffoldMessenger.of(context).clearSnackBars();
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -199,7 +231,7 @@ class AppGuideSettingsCard extends ConsumerWidget {
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
-                
+
                 context.go('/stats');
               }
             },
@@ -211,9 +243,13 @@ class AppGuideSettingsCard extends ConsumerWidget {
             subtitle: '',
             accent: tokens.settingsAccent,
             onTap: () async {
-              await ref.read(showcaseTourControllerProvider).resetTour(ShowcaseTourId.settings);
-              ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(ShowcaseTourId.settings);
-              
+              await ref
+                  .read(showcaseTourControllerProvider)
+                  .resetTour(ShowcaseTourId.settings);
+              ref
+                  .read(pendingShowcaseReplayProvider.notifier)
+                  .queueReplay(ShowcaseTourId.settings);
+
               if (context.mounted) {
                 ScaffoldMessenger.of(context).clearSnackBars();
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -222,7 +258,7 @@ class AppGuideSettingsCard extends ConsumerWidget {
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
-                
+
                 context.go('/settings');
               }
             },
@@ -235,8 +271,10 @@ class AppGuideSettingsCard extends ConsumerWidget {
             accent: tokens.dangerColor,
             onTap: () async {
               await ref.read(showcaseTourControllerProvider).resetAllTours();
-              ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
-              
+              ref
+                  .read(pendingShowcaseReplayProvider.notifier)
+                  .queueReplay(null);
+
               if (context.mounted) {
                 ScaffoldMessenger.of(context).clearSnackBars();
                 ScaffoldMessenger.of(context).showSnackBar(

@@ -4,14 +4,20 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'reminder_notification_service.dart';
 import 'reminder_repository.dart';
+import '../presentation/providers/reminders_providers.dart';
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
 
 final reminderReliabilityServiceProvider = Provider<ReminderReliabilityService>(
   (ref) {
     return ReminderReliabilityService(
       notificationService: ref.watch(reminderNotificationServiceProvider),
       reminderRepository: ref.watch(reminderRepositoryProvider),
+      reconciliationService: ref.watch(reminderReconciliationProvider),
+      sharedPreferences: ref.watch(sharedPreferencesProvider),
     );
   },
 );
@@ -63,8 +69,8 @@ class ReminderReliabilityStatusController
     required String body,
     required String dismissLabel,
     required String snoozeLabel,
-  }) {
-    return ref
+  }) async {
+    final result = await ref
         .read(reminderReliabilityServiceProvider)
         .scheduleTestAlarm(
           title: title,
@@ -72,28 +78,38 @@ class ReminderReliabilityStatusController
           dismissLabel: dismissLabel,
           snoozeLabel: snoozeLabel,
         );
+    unawaited(refresh());
+    return result;
   }
 
-  Future<bool> cancelTestAlarm() {
-    return ref.read(reminderReliabilityServiceProvider).cancelTestAlarm();
+  Future<bool> cancelTestAlarm() async {
+    final result = await ref
+        .read(reminderReliabilityServiceProvider)
+        .cancelTestAlarm();
+    unawaited(refresh());
+    return result;
   }
 
   Future<ReminderScheduleResult> showSilentTest({
     required String title,
     required String body,
-  }) {
-    return ref
+  }) async {
+    final result = await ref
         .read(reminderReliabilityServiceProvider)
         .showSilentTest(title: title, body: body);
+    unawaited(refresh());
+    return result;
   }
 
   Future<ReminderScheduleResult> showGentleTest({
     required String title,
     required String body,
-  }) {
-    return ref
+  }) async {
+    final result = await ref
         .read(reminderReliabilityServiceProvider)
         .showGentleTest(title: title, body: body);
+    unawaited(refresh());
+    return result;
   }
 
   Future<bool> dismissReliabilityTestAlarm() {
@@ -101,27 +117,104 @@ class ReminderReliabilityStatusController
         .read(reminderReliabilityServiceProvider)
         .dismissReliabilityTestAlarm();
   }
+
+  Future<void> pollTimingDiagnostic() async {
+    final currentStatus = state.whenOrNull(data: (d) => d);
+    if (currentStatus == null) return;
+    final newDiagnostic = await ref
+        .read(reminderReliabilityServiceProvider)
+        .getTimingDiagnostic();
+    if (newDiagnostic != null &&
+        newDiagnostic.actualTriggerAt !=
+            currentStatus.timingDiagnostic?.actualTriggerAt) {
+      state = AsyncValue.data(
+        ReminderReliabilityStatus(
+          notificationsAllowed: currentStatus.notificationsAllowed,
+          exactAlarmAllowed: currentStatus.exactAlarmAllowed,
+          fullScreenIntentLikelyAllowed:
+              currentStatus.fullScreenIntentLikelyAllowed,
+          batteryOptimizationIgnored: currentStatus.batteryOptimizationIgnored,
+          strongAlarmChannelEnabled: currentStatus.strongAlarmChannelEnabled,
+          gentleChannel: currentStatus.gentleChannel,
+          prayerChannel: currentStatus.prayerChannel,
+          azkarChannel: currentStatus.azkarChannel,
+          jamaahChannel: currentStatus.jamaahChannel,
+          strongAlarmFallbackChannel: currentStatus.strongAlarmFallbackChannel,
+          silentChannel: currentStatus.silentChannel,
+          silentChannelEnabled: currentStatus.silentChannelEnabled,
+          doNotDisturbMayBlock: currentStatus.doNotDisturbMayBlock,
+          nativeAlarmBridgeAvailable: currentStatus.nativeAlarmBridgeAvailable,
+          manufacturer: currentStatus.manufacturer,
+          canOpenManufacturerSettings:
+              currentStatus.canOpenManufacturerSettings,
+          hasEnabledAzkarReminders: currentStatus.hasEnabledAzkarReminders,
+          hasEnabledJamaahReminders: currentStatus.hasEnabledJamaahReminders,
+          duplicateActiveReminderCount:
+              currentStatus.duplicateActiveReminderCount,
+          pendingNativeAlarmCount: currentStatus.pendingNativeAlarmCount,
+          lastTestResult: currentStatus.lastTestResult,
+          timingDiagnostic: newDiagnostic,
+        ),
+      );
+    }
+  }
 }
 
 class ReminderReliabilityService {
   ReminderReliabilityService({
     required ReminderNotificationService notificationService,
     required ReminderRepository reminderRepository,
+    required ReminderReconciliationService reconciliationService,
+    required SharedPreferences sharedPreferences,
   }) : _notificationService = notificationService,
-       _reminderRepository = reminderRepository;
+       _reminderRepository = reminderRepository,
+       _reconciliationService = reconciliationService,
+       _sharedPreferences = sharedPreferences;
 
   static const MethodChannel _nativeAlarmChannel = MethodChannel(
     'iam/native_alarm',
   );
 
   static const String testAlarmRuleId = 'reminder_reliability_test_alarm';
+  static const String testAlarmOccurrenceId =
+      'reminder_reliability_test_alarm_once';
+  static const String _lastTestResultKey = 'reminder_reliability_last_test';
 
   final ReminderNotificationService _notificationService;
   final ReminderRepository _reminderRepository;
+  final ReminderReconciliationService _reconciliationService;
+  final SharedPreferences _sharedPreferences;
 
   Future<ReminderReliabilityStatus> getStatus() async {
     await _notificationService.initialize();
     final optionalFeatureUsage = await _loadOptionalFeatureUsage();
+
+    int duplicateCount = 0;
+    try {
+      final groups = await _reminderRepository.getActiveDuplicateRuleGroups();
+      duplicateCount = groups.length;
+    } catch (_) {}
+
+    int? pendingAlarms;
+    try {
+      final rawDiagnostics = await _nativeAlarmChannel
+          .invokeMethod<List<dynamic>>('getNativeAlarmDiagnostics');
+      if (rawDiagnostics != null) {
+        pendingAlarms = rawDiagnostics
+            .where((item) => item is Map && item['pendingIntentExists'] == true)
+            .length;
+      }
+    } catch (_) {}
+
+    ReminderTestResult lastTestResult = ReminderTestResult.notTested;
+    final savedResult = _sharedPreferences.getString(_lastTestResultKey);
+    if (savedResult == 'passed') {
+      lastTestResult = ReminderTestResult.passed;
+    } else if (savedResult == 'failed') {
+      lastTestResult = ReminderTestResult.failed;
+    }
+
+    final timingDiagnostic = await getTimingDiagnostic();
     try {
       final raw = await _nativeAlarmChannel.invokeMethod<Map<dynamic, dynamic>>(
         'getReminderReliabilityStatus',
@@ -130,6 +223,10 @@ class ReminderReliabilityService {
         return ReminderReliabilityStatus.fromNativeMap(
           raw,
           optionalFeatureUsage: optionalFeatureUsage,
+          duplicateActiveReminderCount: duplicateCount,
+          pendingNativeAlarmCount: pendingAlarms,
+          lastTestResult: lastTestResult,
+          timingDiagnostic: timingDiagnostic,
         );
       }
     } catch (_) {
@@ -168,6 +265,110 @@ class ReminderReliabilityService {
       canOpenManufacturerSettings: canOpenManufacturerSettings,
       hasEnabledAzkarReminders: optionalFeatureUsage.hasEnabledAzkarReminders,
       hasEnabledJamaahReminders: optionalFeatureUsage.hasEnabledJamaahReminders,
+      duplicateActiveReminderCount: duplicateCount,
+      pendingNativeAlarmCount: pendingAlarms,
+      lastTestResult: lastTestResult,
+      timingDiagnostic: timingDiagnostic,
+    );
+  }
+
+  Future<ReminderTestTimingDiagnostic?> getTimingDiagnostic() async {
+    final savedTestType = _sharedPreferences.getString('test_diagnostic_type');
+    final savedRequestedAt = _sharedPreferences.getInt(
+      'test_diagnostic_requested_at',
+    );
+    final savedExpectedAt = _sharedPreferences.getInt(
+      'test_diagnostic_expected_at',
+    );
+
+    if (savedTestType == null ||
+        savedRequestedAt == null ||
+        savedExpectedAt == null) {
+      return null;
+    }
+
+    final testType = ReminderTestType.values.firstWhere(
+      (e) => e.name == savedTestType,
+      orElse: () => ReminderTestType.gentle,
+    );
+    final requestedAt = DateTime.fromMillisecondsSinceEpoch(savedRequestedAt);
+    final expectedAt = DateTime.fromMillisecondsSinceEpoch(savedExpectedAt);
+
+    final notificationScheduled = _sharedPreferences.getBool('test_diagnostic_flutter_scheduled');
+    final standardWakeScheduledFromPrefs = _sharedPreferences.getBool('test_diagnostic_native_scheduled');
+
+    DateTime? actualAt;
+
+    String? scheduleError;
+    bool? standardWakeScheduled = standardWakeScheduledFromPrefs;
+
+    try {
+      final rawStandard = await _nativeAlarmChannel
+          .invokeMethod<Map<dynamic, dynamic>>('getStandardWakeDiagnostics');
+      if (rawStandard != null) {
+        scheduleError = rawStandard['lastStandardWakeScheduleError'] as String?;
+        final firedRuleId =
+            rawStandard['lastStandardWakeFiredRuleId'] as String?;
+        final firedAtMillis = rawStandard['lastStandardWakeFiredAt'] as int?;
+        if (firedAtMillis != null && firedRuleId != null) {
+          final firedAt = DateTime.fromMillisecondsSinceEpoch(firedAtMillis);
+          if ((testType == ReminderTestType.gentle &&
+                  firedRuleId == 'gentle_test') ||
+              (testType == ReminderTestType.silent &&
+                  firedRuleId == 'silent_test')) {
+            if (firedAt.isAfter(requestedAt)) {
+              actualAt = firedAt;
+            }
+          }
+        }
+      }
+    } catch (_) {}
+
+    if (testType == ReminderTestType.strong && actualAt == null) {
+      if (ReminderNotificationService.activeAlarmRuleIdNotifier.value ==
+          testAlarmRuleId) {
+        actualAt = DateTime.now();
+      } else {
+        try {
+          final rawStandard = await _nativeAlarmChannel
+              .invokeMethod<Map<dynamic, dynamic>>('getStandardWakeDiagnostics');
+          if (rawStandard != null) {
+            final firedRuleId = rawStandard['lastStrongAlarmFiredRuleId'] as String?;
+            final firedAtMillis = rawStandard['lastStrongAlarmFiredAt'] as int?;
+            if (firedRuleId == testAlarmRuleId && firedAtMillis != null) {
+              final firedAt = DateTime.fromMillisecondsSinceEpoch(firedAtMillis);
+              if (firedAt.isAfter(requestedAt)) {
+                actualAt = firedAt;
+              }
+            }
+          }
+
+          if (actualAt == null) {
+            final rawDiagnostics = await _nativeAlarmChannel
+                .invokeMethod<List<dynamic>>('getNativeAlarmDiagnostics');
+            if (rawDiagnostics != null) {
+              final testAlarm = rawDiagnostics.firstWhere(
+                (item) => item is Map && item['ruleId'] == testAlarmRuleId,
+                orElse: () => null,
+              );
+              if (testAlarm == null) {
+                // The alarm is gone from scheduled diagnostics, meaning it likely fired.
+                // But we don't have the exact time if it wasn't recorded, or if it was cleared.
+              }
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    return ReminderTestTimingDiagnostic(
+      testType: testType,
+      requestedAt: requestedAt,
+      expectedTriggerAt: expectedAt,
+      actualTriggerAt: actualAt,
+      failureReason: scheduleError,
+      notificationScheduled: notificationScheduled,
+      standardWakeScheduled: standardWakeScheduled,
     );
   }
 
@@ -243,8 +444,41 @@ class ReminderReliabilityService {
         );
       case ReminderReliabilityAction.openManufacturerSettings:
         await _notificationService.openManufacturerAutoStartSettings();
+      case ReminderReliabilityAction.repairDuplicates:
+        await _reconciliationService
+            .reconcileScheduledRemindersAfterDataChange();
       case ReminderReliabilityAction.none:
         break;
+    }
+  }
+
+  Future<void> _saveTestDiagnostic(
+    ReminderTestType type,
+    DateTime expectedAt,
+    ReminderScheduleResult? scheduleResult,
+  ) async {
+    final now = DateTime.now();
+    await _sharedPreferences.setString('test_diagnostic_type', type.name);
+    await _sharedPreferences.setInt(
+      'test_diagnostic_requested_at',
+      now.millisecondsSinceEpoch,
+    );
+    await _sharedPreferences.setInt(
+      'test_diagnostic_expected_at',
+      expectedAt.millisecondsSinceEpoch,
+    );
+    if (scheduleResult != null) {
+      await _sharedPreferences.setBool(
+        'test_diagnostic_flutter_scheduled',
+        scheduleResult.notificationScheduled,
+      );
+      await _sharedPreferences.setBool(
+        'test_diagnostic_native_scheduled',
+        scheduleResult.standardWakeScheduled,
+      );
+    } else {
+      await _sharedPreferences.remove('test_diagnostic_flutter_scheduled');
+      await _sharedPreferences.remove('test_diagnostic_native_scheduled');
     }
   }
 
@@ -267,21 +501,43 @@ class ReminderReliabilityService {
     try {
       final result = await _nativeAlarmChannel
           .invokeMethod<bool>('scheduleReliabilityTestAlarm', {
+            'ruleId': testAlarmRuleId,
+            'occurrenceId': testAlarmOccurrenceId,
             'title': title,
             'body': body,
             'dismissLabel': dismissLabel,
             'snoozeLabel': snoozeLabel,
           });
-      return result ?? false;
+      final bool success = result ?? false;
+      if (success) {
+        await _saveTestDiagnostic(
+          ReminderTestType.strong,
+          DateTime.now().add(const Duration(seconds: 30)),
+          const ReminderScheduleResult(
+            notificationScheduled: false,
+            standardWakeScheduled: true,
+            exactAlarmAllowed: true,
+          ),
+        );
+      }
+      await _sharedPreferences.setString(
+        _lastTestResultKey,
+        success ? 'passed' : 'failed',
+      );
+      return success;
     } catch (_) {
+      await _sharedPreferences.setString(_lastTestResultKey, 'failed');
       return false;
     }
   }
 
   Future<bool> cancelTestAlarm() async {
     try {
+      // Intentionally uses bulk rule cancel if occurrenceId is omitted in native,
+      // but we pass it anyway to be precise if native supports occurrence cleanup.
       final result = await _nativeAlarmChannel.invokeMethod<bool>(
         'cancelReliabilityTestAlarm',
+        {'occurrenceId': testAlarmOccurrenceId},
       );
       return result ?? false;
     } catch (_) {
@@ -294,11 +550,24 @@ class ReminderReliabilityService {
     required String body,
   }) async {
     try {
-      return await _notificationService.showSilentTest(
+      final result = await _notificationService.showSilentTest(
         title: title,
         body: body,
       );
+      if (result.primaryDeliveryOk) {
+        await _saveTestDiagnostic(
+          ReminderTestType.silent,
+          DateTime.now().add(const Duration(seconds: 20)),
+          result,
+        );
+      }
+      await _sharedPreferences.setString(
+        _lastTestResultKey,
+        result.primaryDeliveryOk ? 'passed' : 'failed',
+      );
+      return result;
     } catch (_) {
+      await _sharedPreferences.setString(_lastTestResultKey, 'failed');
       return const ReminderScheduleResult(
         notificationScheduled: false,
         standardWakeScheduled: false,
@@ -312,11 +581,24 @@ class ReminderReliabilityService {
     required String body,
   }) async {
     try {
-      return await _notificationService.showGentleTest(
+      final result = await _notificationService.showGentleTest(
         title: title,
         body: body,
       );
+      if (result.primaryDeliveryOk) {
+        await _saveTestDiagnostic(
+          ReminderTestType.gentle,
+          DateTime.now().add(const Duration(seconds: 20)),
+          result,
+        );
+      }
+      await _sharedPreferences.setString(
+        _lastTestResultKey,
+        result.primaryDeliveryOk ? 'passed' : 'failed',
+      );
+      return result;
     } catch (_) {
+      await _sharedPreferences.setString(_lastTestResultKey, 'failed');
       return const ReminderScheduleResult(
         notificationScheduled: false,
         standardWakeScheduled: false,
@@ -329,7 +611,7 @@ class ReminderReliabilityService {
     try {
       final result = await _nativeAlarmChannel.invokeMethod<bool>(
         'dismissStrongAlarm',
-        {'ruleId': testAlarmRuleId},
+        {'ruleId': testAlarmRuleId, 'occurrenceId': testAlarmOccurrenceId},
       );
       return result ?? false;
     } catch (_) {
@@ -427,6 +709,10 @@ class ReminderReliabilityStatus {
     this.canOpenManufacturerSettings = false,
     this.hasEnabledAzkarReminders = false,
     this.hasEnabledJamaahReminders = false,
+    this.duplicateActiveReminderCount = 0,
+    this.pendingNativeAlarmCount,
+    this.lastTestResult = ReminderTestResult.notTested,
+    this.timingDiagnostic,
   }) : silentChannelEnabled = silentChannelEnabled ?? true;
 
   final bool notificationsAllowed;
@@ -447,6 +733,10 @@ class ReminderReliabilityStatus {
   final bool canOpenManufacturerSettings;
   final bool hasEnabledAzkarReminders;
   final bool hasEnabledJamaahReminders;
+  final int duplicateActiveReminderCount;
+  final int? pendingNativeAlarmCount;
+  final ReminderTestResult lastTestResult;
+  final ReminderTestTimingDiagnostic? timingDiagnostic;
 
   bool get gentleChannelEnabled => gentleChannel.isHealthy;
 
@@ -604,6 +894,15 @@ class ReminderReliabilityStatus {
         ),
       );
     }
+    if (duplicateActiveReminderCount > 0) {
+      result.add(
+        const ReminderReliabilityIssue(
+          type: ReminderReliabilityIssueType.duplicateReminders,
+          severity: ReminderReliabilityIssueSeverity.warning,
+          action: ReminderReliabilityAction.repairDuplicates,
+        ),
+      );
+    }
     return result;
   }
 
@@ -615,6 +914,10 @@ class ReminderReliabilityStatus {
     Map<dynamic, dynamic> map, {
     ReminderOptionalFeatureUsage optionalFeatureUsage =
         const ReminderOptionalFeatureUsage(),
+    int duplicateActiveReminderCount = 0,
+    int? pendingNativeAlarmCount,
+    ReminderTestResult lastTestResult = ReminderTestResult.notTested,
+    ReminderTestTimingDiagnostic? timingDiagnostic,
   }) {
     final gentleChannelEnabled = _boolValue(
       map['gentleChannelEnabled'],
@@ -679,6 +982,10 @@ class ReminderReliabilityStatus {
       ),
       hasEnabledAzkarReminders: optionalFeatureUsage.hasEnabledAzkarReminders,
       hasEnabledJamaahReminders: optionalFeatureUsage.hasEnabledJamaahReminders,
+      duplicateActiveReminderCount: duplicateActiveReminderCount,
+      pendingNativeAlarmCount: pendingNativeAlarmCount,
+      lastTestResult: lastTestResult,
+      timingDiagnostic: timingDiagnostic,
     );
   }
 }
@@ -710,6 +1017,9 @@ enum ReminderReliabilityIssueType {
   background,
   doNotDisturb,
   nativeBridge,
+  duplicateReminders,
+  pendingAlarms,
+  lastTest,
 }
 
 enum ReminderReliabilityIssueSeverity { critical, warning, info }
@@ -730,7 +1040,46 @@ enum ReminderReliabilityAction {
   openJamaahChannelSettings,
   openSilentChannelSettings,
   openManufacturerSettings,
+  repairDuplicates,
 }
+
+enum ReminderTestType { silent, gentle, strong }
+
+class ReminderTestTimingDiagnostic {
+  const ReminderTestTimingDiagnostic({
+    required this.testType,
+    required this.requestedAt,
+    required this.expectedTriggerAt,
+    this.actualTriggerAt,
+    this.failureReason,
+    this.notificationScheduled,
+    this.standardWakeScheduled,
+  });
+
+  final ReminderTestType testType;
+  final DateTime requestedAt;
+  final DateTime expectedTriggerAt;
+  final DateTime? actualTriggerAt;
+  final String? failureReason;
+  final bool? notificationScheduled;
+  final bool? standardWakeScheduled;
+
+  Duration? get drift => actualTriggerAt?.difference(expectedTriggerAt);
+
+  bool get isWaiting {
+    if (actualTriggerAt != null) return false;
+    final now = DateTime.now();
+    return now.isBefore(expectedTriggerAt.add(const Duration(seconds: 15)));
+  }
+
+  bool get hasFailed {
+    if (actualTriggerAt != null) return false;
+    final now = DateTime.now();
+    return now.isAfter(expectedTriggerAt.add(const Duration(seconds: 15)));
+  }
+}
+
+enum ReminderTestResult { passed, failed, notTested }
 
 bool _boolValue(Object? value, {bool fallback = false}) {
   return value is bool ? value : fallback;

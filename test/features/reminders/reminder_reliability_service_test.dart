@@ -1,7 +1,36 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_reliability_service.dart';
+import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_notification_service.dart';
+import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/reminders/presentation/providers/reminders_providers.dart';
+
+class _FakeNotificationService implements ReminderNotificationService {
+  @override
+  Future<void> initialize({bool reset = false, ReminderNotificationChannelLabels? channelLabels}) async {}
+  @override
+  Future<bool> requestNotificationPermission() async => true;
+  @override
+  Future<bool> requestExactAlarmPermission() async => true;
+  @override
+  Future<bool> requestFullScreenIntentPermission() async => true;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeReminderRepository implements ReminderRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeReconciliationService implements ReminderReconciliationService {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('ReminderReliabilityStatus', () {
     test('ready status has no attention issues', () {
       const status = ReminderReliabilityStatus(
@@ -321,6 +350,68 @@ void main() {
 
       expect(status.isReady, isFalse);
       expect(issue.action, ReminderReliabilityAction.openSilentChannelSettings);
+    });
+  });
+
+  group('ReminderReliabilityService MethodChannel', () {
+    const MethodChannel nativeAlarmChannel = MethodChannel('iam/native_alarm');
+    final List<MethodCall> log = <MethodCall>[];
+    late ReminderReliabilityService service;
+
+    setUp(() async {
+      log.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(nativeAlarmChannel, (MethodCall methodCall) async {
+        log.add(methodCall);
+        return true;
+      });
+
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+
+      service = ReminderReliabilityService(
+        notificationService: _FakeNotificationService(),
+        reminderRepository: _FakeReminderRepository(),
+        reconciliationService: _FakeReconciliationService(),
+        sharedPreferences: prefs,
+      );
+    });
+
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(nativeAlarmChannel, null);
+    });
+
+    test('scheduleTestAlarm sends ruleId and occurrenceId', () async {
+      await service.scheduleTestAlarm(
+        title: 'Title',
+        body: 'Body',
+        dismissLabel: 'Dismiss',
+        snoozeLabel: 'Snooze',
+      );
+
+      final call = log.firstWhere(
+          (c) => c.method == 'scheduleReliabilityTestAlarm');
+      expect(call.arguments['ruleId'], ReminderReliabilityService.testAlarmRuleId);
+      expect(call.arguments['occurrenceId'], ReminderReliabilityService.testAlarmOccurrenceId);
+      expect(call.arguments['title'], 'Title');
+    });
+
+    test('dismissReliabilityTestAlarm sends ruleId and occurrenceId', () async {
+      await service.dismissReliabilityTestAlarm();
+
+      final call = log.firstWhere(
+          (c) => c.method == 'dismissStrongAlarm');
+      expect(call.arguments['ruleId'], ReminderReliabilityService.testAlarmRuleId);
+      expect(call.arguments['occurrenceId'], ReminderReliabilityService.testAlarmOccurrenceId);
+    });
+
+    test('cancelTestAlarm sends occurrenceId payload', () async {
+      await service.cancelTestAlarm();
+
+      final call = log.firstWhere(
+          (c) => c.method == 'cancelReliabilityTestAlarm');
+      expect(call.arguments['occurrenceId'], ReminderReliabilityService.testAlarmOccurrenceId);
     });
   });
 }

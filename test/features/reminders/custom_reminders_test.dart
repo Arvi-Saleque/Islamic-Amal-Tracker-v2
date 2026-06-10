@@ -138,101 +138,42 @@ void main() {
   });
 
   group('Custom Reminders Integration Tests', () {
-    test(
-      'custom fixed-time silent reminder schedules a notification',
-      () async {
-        final service = container.read(reminderNotificationServiceProvider);
+    test('custom fixed-time silent reminder schedules a notification', () async {
+      final service = container.read(reminderNotificationServiceProvider);
 
-        final rule = await repository.saveFixedTimeReminder(
-          targetType: ReminderTargetType.custom,
-          targetId: 'custom_silent_test',
-          title: 'Test Silent',
-          hour: 10,
-          minute: 0,
-          daysOfWeek: const [1], // Monday
-          deliveryMode: DeliveryMode.silentNotification,
-        );
+      final rule = await repository.saveFixedTimeReminder(
+        targetType: ReminderTargetType.custom,
+        targetId: 'custom_silent_test',
+        title: 'Test Silent',
+        hour: 10,
+        minute: 0,
+        daysOfWeek: const [1], // Monday
+        deliveryMode: DeliveryMode.silentNotification,
+      );
 
-        mockPendingNotifications.add({
-          'id': service.getNotificationIdFor(rule.id) + 1,
-          'title': 'Test Silent',
-          'body': 'Notification body',
-          'payload': 'payload',
-        });
+      mockPendingNotifications.add({
+        'id': service.getNotificationIdFor(rule.id) + 1,
+        'title': 'Test Silent',
+        'body': 'Notification body',
+        'payload': 'payload',
+      });
 
-        await service.scheduleReminder(rule);
+      await service.scheduleReminder(rule);
 
-        final isVerified = await service.verifyFixedTimeReminderScheduled(rule);
-        expect(isVerified, isTrue);
+      final isVerified = await service.verifyFixedTimeReminderScheduled(rule);
+      expect(isVerified, isTrue);
 
-        final wakeCalls = nativeAlarmCalls
-            .where((call) => call.method == 'scheduleStandardWake')
-            .toList(growable: false);
-        expect(
-          wakeCalls,
-          hasLength(fixedStandardWakeScheduleWindowOccurrences),
-        );
-        final notificationIds = wakeCalls
-            .map((call) => call.arguments['notificationId'] as int)
-            .toSet();
-        final occurrenceIds = wakeCalls
-            .map((call) => call.arguments['occurrenceId'] as String)
-            .toSet();
-        final triggerMillis = wakeCalls
-            .map((call) => call.arguments['scheduledTriggerMillis'] as int)
-            .toSet();
-        final requestCodes = wakeCalls
-            .map((call) => call.arguments['nativeWakeRequestCode'] as int)
-            .toSet();
-        expect(notificationIds, hasLength(wakeCalls.length));
-        expect(occurrenceIds, hasLength(wakeCalls.length));
-        expect(triggerMillis, hasLength(wakeCalls.length));
-        expect(requestCodes, hasLength(wakeCalls.length));
+      final wakeCalls = nativeAlarmCalls
+          .where((call) => call.method == 'scheduleStandardWake')
+          .toList(growable: false);
 
-        final wakeCall = wakeCalls.first;
-        final expectedFallbackNotificationId =
-            service.getNotificationIdFor(rule.id) + DateTime.monday;
-        expect(wakeCall.arguments['ruleId'], rule.id);
-        expect(
-          wakeCall.arguments['notificationId'],
-          isNot(service.getNotificationIdFor(rule.id) + 1),
-        );
-        expect(
-          wakeCall.arguments['fallbackNotificationId'],
-          expectedFallbackNotificationId,
-        );
-        expect(wakeCall.arguments['title'], 'Test Silent');
-        expect(
-          wakeCall.arguments['deliveryMode'],
-          DeliveryMode.silentNotification.value,
-        );
-        expect(
-          wakeCall.arguments['channelId'],
-          ReminderNotificationService.channelSoft,
-        );
-        expect(
-          wakeCall.arguments['targetType'],
-          ReminderTargetType.custom.value,
-        );
-        expect(wakeCall.arguments['targetId'], 'custom_silent_test');
-        expect(
-          wakeCall.arguments['scheduleType'],
-          ReminderScheduleType.fixedTime.value,
-        );
-        expect(wakeCall.arguments['occurrenceId'], isNotEmpty);
-        expect(wakeCall.arguments['scheduledTriggerMillis'], isA<int>());
-        expect(wakeCall.arguments['nativeWakeRequestCode'], isA<int>());
-        expect(
-          wakeCall.arguments['nativeWakeRequestCode'],
-          ReminderNotificationService.standardWakeRequestCode(
-            ruleId: rule.id,
-            notificationId: wakeCall.arguments['notificationId'] as int,
-            scheduledTriggerMillis:
-                wakeCall.arguments['scheduledTriggerMillis'] as int,
-          ),
-        );
-      },
-    );
+      expect(
+        wakeCalls,
+        isEmpty,
+        reason:
+            'Silent fixed-time reminders must not schedule native standard wake fallback.',
+      );
+    });
 
     test(
       'custom fixed-time gentle reminder schedules on v6 default-sound channel',
@@ -369,7 +310,8 @@ void main() {
 
       for (final date in occurrences) {
         mockNativeAlarms.add({
-          'ruleId': '${rule.id}_${service.debugReminderDateStr(date)}',
+          'ruleId': rule.id,
+          'occurrenceId': '${rule.id}_${service.debugReminderDateStr(date)}',
           'pendingIntentExists': true,
         });
       }
@@ -454,7 +396,7 @@ void main() {
     );
 
     test(
-      'silent reliability test reports wake warning after local scheduling',
+      'silent reliability test schedules local notification without native wake warning',
       () async {
         final service = container.read(reminderNotificationServiceProvider);
 
@@ -472,7 +414,7 @@ void main() {
         );
 
         expect(result.primaryDeliveryOk, isTrue);
-        expect(result.hasLockScreenWakeWarning, isTrue);
+        expect(result.hasLockScreenWakeWarning, isFalse);
         expect(result.hasExactAlarmDelayWarning, isFalse);
         expect(
           localNotificationCalls.where(
@@ -516,7 +458,7 @@ void main() {
     );
 
     test(
-      'silent and gentle reliability tests use fresh notification and wake request codes',
+      'gentle reliability test uses fresh wake request code while silent skips native wake',
       () async {
         final service = container.read(reminderNotificationServiceProvider);
 
@@ -536,9 +478,10 @@ void main() {
             .map((call) => call.arguments['nativeWakeRequestCode'] as int)
             .toList();
 
-        expect(wakeCalls, hasLength(3));
-        expect(notificationIds.toSet(), hasLength(3));
-        expect(requestCodes.toSet(), hasLength(3));
+        expect(wakeCalls, hasLength(1));
+        expect(wakeCalls.single.arguments['ruleId'], 'gentle_test');
+        expect(notificationIds.toSet(), hasLength(1));
+        expect(requestCodes.toSet(), hasLength(1));
         for (final call in wakeCalls) {
           expect(
             call.arguments['nativeWakeRequestCode'],

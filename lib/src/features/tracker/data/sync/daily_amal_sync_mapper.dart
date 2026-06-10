@@ -44,7 +44,8 @@ class DailyAmalSyncMapper implements SyncPayloadMapper<DailyAmalLog> {
       'remote_id',
     );
     final logDate =
-        _localDateValue(payload, 'local_date') ?? _localDateValue(payload, 'log_date');
+        _localDateValue(payload, 'local_date') ??
+        _localDateValue(payload, 'log_date');
     if (logDate == null) {
       throw FormatException(
         'Daily amal payload requires ISO date "local_date".',
@@ -148,7 +149,9 @@ class DailyAmalSyncMapper implements SyncPayloadMapper<DailyAmalLog> {
     if (value is DateTime) return value.toUtc();
     if (value is String && value.trim().isNotEmpty) {
       final trimmed = value.trim();
-      final dateValueStr = trimmed.length == 10 ? '${trimmed}T00:00:00.000Z' : trimmed;
+      final dateValueStr = trimmed.length == 10
+          ? '${trimmed}T00:00:00.000Z'
+          : trimmed;
       final parsed = DateTime.tryParse(dateValueStr);
       if (parsed != null) return parsed.toUtc();
     }

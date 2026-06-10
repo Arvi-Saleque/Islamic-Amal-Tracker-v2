@@ -32,10 +32,13 @@ class StatsWeeklyBreakdown extends StatelessWidget {
       ),
     );
 
-    final habitStats = sectionStats.where((stat) =>
-      stat.type != StatsSectionType.prayer &&
-      stat.type != StatsSectionType.kaza
-    ).toList();
+    final habitStats = sectionStats
+        .where(
+          (stat) =>
+              stat.type != StatsSectionType.prayer &&
+              stat.type != StatsSectionType.kaza,
+        )
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -109,7 +112,8 @@ class WeeklyPrayerCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      stat.targetLabel == l10n.statsSeparate || stat.targetLabel.isEmpty
+                      stat.targetLabel == l10n.statsSeparate ||
+                              stat.targetLabel.isEmpty
                           ? '${stat.completedLabel} prayed'
                           : '${stat.completedLabel} / ${stat.targetLabel} completed',
                       style: textTheme.labelSmall?.copyWith(
@@ -128,10 +132,7 @@ class WeeklyPrayerCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Container(
-            height: 1,
-            color: tokens.borderColor,
-          ),
+          Container(height: 1, color: tokens.borderColor),
           const SizedBox(height: AppSpacing.md),
           Text(
             '${l10n.statsJamaat} vs ${l10n.alone}',
@@ -178,10 +179,7 @@ class WeeklyPrayerCard extends StatelessWidget {
                 label: '${l10n.statsJamaat}: $jamaatCount',
               ),
               const SizedBox(width: AppSpacing.lg),
-              _IndicatorDot(
-                color: accent,
-                label: '${l10n.alone}: $aloneCount',
-              ),
+              _IndicatorDot(color: accent, label: '${l10n.alone}: $aloneCount'),
             ],
           ),
         ],
@@ -191,10 +189,7 @@ class WeeklyPrayerCard extends StatelessWidget {
 }
 
 class WeeklyHabitsCard extends StatelessWidget {
-  const WeeklyHabitsCard({
-    required this.habitStats,
-    super.key,
-  });
+  const WeeklyHabitsCard({required this.habitStats, super.key});
 
   final List<StatsSectionStat> habitStats;
 
@@ -276,7 +271,8 @@ class _HabitsRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    stat.targetLabel == l10n.statsSeparate || stat.targetLabel.isEmpty
+                    stat.targetLabel == l10n.statsSeparate ||
+                            stat.targetLabel.isEmpty
                         ? stat.completedLabel
                         : '${stat.completedLabel} / ${stat.targetLabel}',
                     style: textTheme.bodySmall?.copyWith(
@@ -325,10 +321,7 @@ class _IndicatorDot extends StatelessWidget {
         Container(
           width: 8,
           height: 8,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: AppSpacing.xs),
         Text(
