@@ -59,48 +59,40 @@ class _EmptyRoutineSlotSection extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Timeline indicator
-          SizedBox(
-            width: 38,
-            child: Stack(
-              alignment: Alignment.topCenter,
-              children: [
-                if (!isLast)
-                  Positioned.fill(
-                    top: 38,
-                    child: Center(
-                      child: Container(
-                        width: 2,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              tokens.borderColor.withValues(alpha: 0.3),
-                              tokens.borderColor.withValues(alpha: 0.05),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                PremiumRoundIconBadge(
-                  icon: routineSlotIcon(slot),
-                  accent: tokens.primaryAccent.withValues(alpha: 0.35),
-                  size: 38,
-                  iconSize: 18,
+    return Stack(
+      children: [
+        if (!isLast)
+          Positioned(
+            top: 38,
+            bottom: -AppSpacing.md, // Stretch to the next item
+            left: 19 - 1, // Center of the 38px badge (38/2 = 19, minus 1 for half width)
+            child: Container(
+              width: 2,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    tokens.borderColor.withValues(alpha: 0.3),
+                    tokens.borderColor.withValues(alpha: 0.05),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PremiumRoundIconBadge(
+              icon: routineSlotIcon(slot),
+              accent: tokens.primaryAccent.withValues(alpha: 0.35),
+              size: 38,
+              iconSize: 18,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
@@ -196,6 +188,7 @@ class _EmptyRoutineSlotSection extends StatelessWidget {
           ),
         ],
       ),
+      ],
     );
   }
 }
@@ -213,48 +206,40 @@ class _RoutineSlotSection extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Timeline indicator
-          SizedBox(
-            width: 38,
-            child: Stack(
-              alignment: Alignment.topCenter,
-              children: [
-                if (!isLast)
-                  Positioned.fill(
-                    top: 38,
-                    child: Center(
-                      child: Container(
-                        width: 2,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              tokens.primaryAccent.withValues(alpha: 0.4),
-                              tokens.borderColor.withValues(alpha: 0.05),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                PremiumRoundIconBadge(
-                  icon: routineSlotIcon(summary.slot),
-                  accent: tokens.primaryAccent,
-                  size: 38,
-                  iconSize: 18,
+    return Stack(
+      children: [
+        if (!isLast)
+          Positioned(
+            top: 38,
+            bottom: -AppSpacing.md, // Stretch to the next item
+            left: 19 - 1, // Center of the 38px badge
+            child: Container(
+              width: 2,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    tokens.primaryAccent.withValues(alpha: 0.4),
+                    tokens.borderColor.withValues(alpha: 0.05),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PremiumRoundIconBadge(
+              icon: routineSlotIcon(summary.slot),
+              accent: tokens.primaryAccent,
+              size: 38,
+              iconSize: 18,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
@@ -410,6 +395,7 @@ class _RoutineSlotSection extends ConsumerWidget {
           ),
         ],
       ),
+      ],
     );
   }
 }
