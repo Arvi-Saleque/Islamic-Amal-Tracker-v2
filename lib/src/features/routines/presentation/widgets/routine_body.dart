@@ -452,8 +452,8 @@ class _RoutineItemCard extends ConsumerWidget {
             border: Border(left: BorderSide(color: sectionColor, width: 4)),
           ),
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm + 4,
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.sm,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -462,10 +462,10 @@ class _RoutineItemCard extends ConsumerWidget {
               PremiumRoundIconBadge(
                 icon: _iconForKey(item.iconKey),
                 accent: sectionColor,
-                size: 36,
-                iconSize: 18,
+                size: 32,
+                iconSize: 16,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.sm),
 
               // Item details
               Expanded(
@@ -510,18 +510,13 @@ class _RoutineItemCard extends ConsumerWidget {
                       alignment: WrapAlignment.start,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        _buildSectionChip(
-                          context,
-                          item.section,
-                          tokens,
-                          l10n,
-                          Theme.of(context),
-                        ),
-                        ?categoryChip,
+                        if (categoryChip != null) categoryChip,
 
                         // Status text
                         Text(
-                          '•  ${_statusText(context, progressData, l10n)}',
+                          categoryChip != null
+                              ? '• ${_statusText(context, progressData, l10n)}'
+                              : _statusText(context, progressData, l10n),
                           style: textTheme.labelSmall?.copyWith(
                             color: isDone
                                 ? tokens.successColor
@@ -539,18 +534,19 @@ class _RoutineItemCard extends ConsumerWidget {
 
               // Compact action button
               _buildActionButton(context, ref, tokens, colorScheme, textTheme),
-              const SizedBox(width: 4),
 
               // Overflow / remove menu
-              PopupMenuButton<String>(
-                tooltip: l10n.moreOptions,
-                icon: Icon(
-                  Icons.more_vert_rounded,
-                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-                  size: 20,
-                ),
-                padding: EdgeInsets.zero,
-                onSelected: (value) {
+              SizedBox(
+                width: 32,
+                child: PopupMenuButton<String>(
+                  tooltip: l10n.moreOptions,
+                  icon: Icon(
+                    Icons.more_vert_rounded,
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                    size: 20,
+                  ),
+                  padding: EdgeInsets.zero,
+                  onSelected: (value) {
                   if (value == 'remove') {
                     onRemove();
                   }
@@ -576,6 +572,7 @@ class _RoutineItemCard extends ConsumerWidget {
                     ),
                   ),
                 ],
+              ),
               ),
             ],
           ),
@@ -659,77 +656,31 @@ class _RoutineItemCard extends ConsumerWidget {
     }
 
     if (section == 'reading') {
-      return InkWell(
-        onTap: () => showReadingLogSheet(
+      return IconButton(
+        onPressed: () => showReadingLogSheet(
           context,
           DateTime.now(),
           item,
           progressData.readingLog,
           null,
         ),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: 4,
-          ),
-          decoration: BoxDecoration(
-            color: sectionColor.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: sectionColor.withValues(alpha: 0.15)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.edit_note_rounded, color: sectionColor, size: 14),
-              const SizedBox(width: 4),
-              Text(
-                l10n.routineActionUpdate,
-                style: textTheme.labelSmall?.copyWith(
-                  color: sectionColor,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
+        visualDensity: VisualDensity.compact,
+        padding: EdgeInsets.zero,
+        icon: Icon(Icons.edit_note_rounded, color: sectionColor, size: 24),
       );
     }
 
     if (section == 'reflection' || section == 'gunah') {
-      return InkWell(
-        onTap: () => showReflectionLogSheet(
+      return IconButton(
+        onPressed: () => showReflectionLogSheet(
           context,
           DateTime.now(),
           item,
           progressData.gunahLog,
         ),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: 4,
-          ),
-          decoration: BoxDecoration(
-            color: sectionColor.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: sectionColor.withValues(alpha: 0.15)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.rate_review_rounded, color: sectionColor, size: 14),
-              const SizedBox(width: 4),
-              Text(
-                l10n.routineActionLog,
-                style: textTheme.labelSmall?.copyWith(
-                  color: sectionColor,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
+        visualDensity: VisualDensity.compact,
+        padding: EdgeInsets.zero,
+        icon: Icon(Icons.rate_review_rounded, color: sectionColor, size: 22),
       );
     }
 
@@ -812,35 +763,6 @@ class _RoutineItemCard extends ConsumerWidget {
     return progressData.isComplete
         ? l10n.routineItemDone
         : l10n.routineItemPending;
-  }
-
-  Widget _buildSectionChip(
-    BuildContext context,
-    String section,
-    AppThemeTokens tokens,
-    AppLocalizations l10n,
-    ThemeData theme,
-  ) {
-    final color = _sectionColor(tokens, section);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 2,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: color.withValues(alpha: 0.15), width: 0.5),
-      ),
-      child: Text(
-        _sectionLabel(l10n, section),
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: color,
-          fontWeight: FontWeight.bold,
-          fontSize: 10,
-        ),
-      ),
-    );
   }
 
   Widget? _buildCategoryChip(
