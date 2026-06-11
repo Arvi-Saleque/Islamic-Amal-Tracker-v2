@@ -246,7 +246,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
               style: textTheme.labelSmall?.copyWith(
                 color: tokens.textSecondary,
                 fontSize: 8,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),

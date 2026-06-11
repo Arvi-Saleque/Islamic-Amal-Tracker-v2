@@ -139,7 +139,7 @@ class WeeklyPrayerCard extends StatelessWidget {
             '${l10n.statsJamaat} vs ${l10n.alone}',
             style: textTheme.labelMedium?.copyWith(
               color: tokens.textSecondary,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -267,7 +267,7 @@ class _HabitsRow extends StatelessWidget {
                       stat.type.label(l10n),
                       style: textTheme.bodyMedium?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -278,7 +278,7 @@ class _HabitsRow extends StatelessWidget {
                         : AppTimeFormatter.localizeDigits('${stat.completedLabel} / ${stat.targetLabel}', l10n.localeName),
                     style: textTheme.bodySmall?.copyWith(
                       color: tokens.textSecondary,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -329,7 +329,7 @@ class _IndicatorDot extends StatelessWidget {
           label,
           style: textTheme.labelSmall?.copyWith(
             color: tokens.textSecondary,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -444,7 +444,7 @@ class _KazaCounterBadge extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.labelMedium?.copyWith(
                   color: tokens.textSecondary,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),

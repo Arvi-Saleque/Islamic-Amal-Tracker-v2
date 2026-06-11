@@ -40,7 +40,7 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
             'অন্যান্য অগ্রগতি', // TODO localize
             style: textTheme.titleMedium?.copyWith(
               color: tokens.textPrimary,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -170,7 +170,7 @@ class _OtherProgressCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.labelLarge?.copyWith(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -181,7 +181,7 @@ class _OtherProgressCard extends StatelessWidget {
             localizedValue,
             style: textTheme.bodySmall?.copyWith(
               color: tokens.textSecondary,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
             ),
           ),
           if (subtitle != null) ...[
@@ -190,7 +190,7 @@ class _OtherProgressCard extends StatelessWidget {
               subtitle!,
               style: textTheme.labelSmall?.copyWith(
                 color: tokens.warningColor,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],

@@ -182,7 +182,7 @@ class MonthlyActivityCalendar extends StatelessWidget {
                       AppTimeFormatter.localizeDigits(daySummary.date.day.toString(), l10n.localeName),
                       style: textTheme.labelSmall?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: isToday ? FontWeight.w700 : FontWeight.bold,
+                        fontWeight: isToday ? FontWeight.w700 : FontWeight.w700,
                         fontSize: 10,
                       ),
                     ),
@@ -354,7 +354,7 @@ class MonthlyProgressTrendCard extends StatelessWidget {
             l10n.statsMonthlyTrendSubtitle,
             style: textTheme.labelSmall?.copyWith(
               color: tokens.textSecondary,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -473,7 +473,7 @@ class MonthlyProgressTrendCard extends StatelessWidget {
                                     style: textTheme.labelSmall?.copyWith(
                                       color: tokens.textMuted,
                                       fontSize: 8,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),

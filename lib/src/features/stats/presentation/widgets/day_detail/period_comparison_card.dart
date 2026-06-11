@@ -78,7 +78,7 @@ class PeriodComparisonCard extends StatelessWidget {
                   message,
                   style: textTheme.bodyMedium?.copyWith(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                     height: AppLineHeights.normal,
                   ),
                 ),

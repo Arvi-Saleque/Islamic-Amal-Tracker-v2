@@ -530,7 +530,7 @@ class StatsTodayContent extends ConsumerWidget {
               l10n.statsShowcaseTodayTitle,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: tokens.textPrimary,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const Spacer(),
@@ -685,7 +685,7 @@ class StatsWeekContent extends ConsumerWidget {
               l10n.statsHeroWeekTitle,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const Spacer(),

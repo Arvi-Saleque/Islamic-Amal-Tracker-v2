@@ -75,7 +75,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                       l10n.statsWeeklyProgressTrendSubtitle,
                       style: textTheme.labelSmall?.copyWith(
                         color: tokens.textSecondary,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -102,7 +102,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                           style: textTheme.labelSmall?.copyWith(
                             color: tokens.textMuted,
                             fontSize: 9,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                     ],
@@ -157,7 +157,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                           : tokens.textMuted,
                                       fontWeight: _isToday(visibleDays[i].date)
                                           ? FontWeight.w700
-                                          : FontWeight.bold,
+                                          : FontWeight.w700,
                                     ),
                                   ),
                                 ),
@@ -242,7 +242,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                           fontSize: 8,
                                           fontWeight: isToday
                                               ? FontWeight.w700
-                                              : FontWeight.bold,
+                                              : FontWeight.w700,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
@@ -466,7 +466,7 @@ class WeeklyCategoryConsistencyCard extends StatelessWidget {
                       l10n.statsWeeklyConsistencyCategorySubtitle,
                       style: textTheme.labelSmall?.copyWith(
                         color: tokens.textSecondary,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -499,7 +499,7 @@ class WeeklyCategoryConsistencyCard extends StatelessWidget {
                                 _weekdayShort(day.date, l10n),
                                 style: textTheme.labelSmall?.copyWith(
                                   color: tokens.textMuted,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
@@ -538,7 +538,7 @@ class WeeklyCategoryConsistencyCard extends StatelessWidget {
                               cat.label(l10n),
                               style: textTheme.labelSmall?.copyWith(
                                 color: tokens.textPrimary,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w700,
                                 fontSize: 9,
                               ),
                             ),
@@ -618,7 +618,7 @@ class WeeklyCategoryConsistencyCard extends StatelessWidget {
                 style: textTheme.labelSmall?.copyWith(
                   color: tokens.textMuted,
                   fontSize: 8,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
@@ -638,7 +638,7 @@ class WeeklyCategoryConsistencyCard extends StatelessWidget {
                 style: textTheme.labelSmall?.copyWith(
                   color: tokens.textMuted,
                   fontSize: 8,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],

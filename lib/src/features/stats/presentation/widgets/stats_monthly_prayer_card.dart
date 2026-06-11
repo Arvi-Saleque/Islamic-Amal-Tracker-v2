@@ -73,7 +73,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
                   'নামাজের মাসিক হিসাব', // TODO localize
                   style: textTheme.titleMedium?.copyWith(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -93,7 +93,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
                   ),
                   style: textTheme.labelSmall?.copyWith(
                     color: tokens.prayerAccent,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -143,7 +143,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
             'ওয়াক্তের অবস্থা', // TODO localize
             style: textTheme.titleSmall?.copyWith(
               color: tokens.textSecondary,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -185,7 +185,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
             label,
             style: textTheme.labelMedium?.copyWith(
               color: tokens.textSecondary,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -197,7 +197,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
                   localizedRatio,
                   style: textTheme.titleMedium?.copyWith(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -205,7 +205,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
                 localizedPercent,
                 style: textTheme.labelMedium?.copyWith(
                   color: accent,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -359,7 +359,7 @@ class _StatusBox extends StatelessWidget {
             AppTimeFormatter.localizeDigits(count.toString(), l10n.localeName),
             style: textTheme.titleMedium?.copyWith(
               color: tokens.textPrimary,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
