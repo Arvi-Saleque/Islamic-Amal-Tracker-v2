@@ -88,7 +88,7 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
                 suffix: 'সম্পন্ন', // TODO localize
                 subtitle: report.correctionTargetCount > report.correctionCompletedCount
                     ? AppTimeFormatter.localizeDigits(
-                        '\${report.correctionTargetCount - report.correctionCompletedCount}টি বাকি আছে', // TODO localize
+                        '${report.correctionTargetCount - report.correctionCompletedCount}টি বাকি আছে', // TODO localize
                         l10n.localeName)
                     : null,
                 l10n: l10n,
@@ -133,8 +133,8 @@ class _OtherProgressCard extends StatelessWidget {
     
     // For Dhikr and Reading, we just show the completed count.
     final valueText = showProgressBar
-        ? '\$completed / \$target \${suffix ?? ''}'
-        : '\$completed \${suffix ?? ''}';
+        ? '$completed / $target ${suffix ?? ''}'
+        : '$completed ${suffix ?? ''}';
         
     final localizedValue = AppTimeFormatter.localizeDigits(valueText.trim(), l10n.localeName);
 

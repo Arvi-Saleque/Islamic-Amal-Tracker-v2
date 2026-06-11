@@ -67,7 +67,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
                 ),
                 child: Text(
                   AppTimeFormatter.localizeDigits(
-                    '\${report.activeDays} দিন', // TODO localize
+                    '${report.activeDays} দিন', // TODO localize
                     l10n.localeName,
                   ),
                   style: textTheme.labelSmall?.copyWith(
@@ -146,9 +146,9 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final percent = (progress * 100).round();
 
-    final ratioText = '\$completed / \$target \${suffix ?? ''}'.trim();
+    final ratioText = '$completed / $target ${suffix ?? ''}'.trim();
     final localizedRatio = AppTimeFormatter.localizeDigits(ratioText, l10n.localeName);
-    final localizedPercent = AppTimeFormatter.localizeDigits('\$percent%', l10n.localeName);
+    final localizedPercent = AppTimeFormatter.localizeDigits('$percent%', l10n.localeName);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
