@@ -343,7 +343,6 @@ class _RoutineSlotSection extends ConsumerWidget {
                                       behavior: SnackBarBehavior.floating,
                                       action: SnackBarAction(
                                         label: l10n.undo,
-                                        textColor: tokens.primaryAccent,
                                         onPressed: () {
                                           ref
                                               .read(trackerRepositoryProvider)
