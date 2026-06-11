@@ -536,17 +536,19 @@ class _RoutineItemCard extends ConsumerWidget {
               _buildActionButton(context, ref, tokens, colorScheme, textTheme),
 
               // Overflow / remove menu
-              SizedBox(
-                width: 32,
-                child: PopupMenuButton<String>(
-                  tooltip: l10n.moreOptions,
-                  icon: Icon(
-                    Icons.more_vert_rounded,
-                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-                    size: 20,
-                  ),
-                  padding: EdgeInsets.zero,
-                  onSelected: (value) {
+              PopupMenuButton<String>(
+                tooltip: l10n.moreOptions,
+                icon: Icon(
+                  Icons.more_vert_rounded,
+                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                  size: 20,
+                ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(
+                  minWidth: 40,
+                  maxWidth: 200,
+                ),
+                onSelected: (value) {
                   if (value == 'remove') {
                     onRemove();
                   }
@@ -572,7 +574,6 @@ class _RoutineItemCard extends ConsumerWidget {
                     ),
                   ),
                 ],
-              ),
               ),
             ],
           ),
