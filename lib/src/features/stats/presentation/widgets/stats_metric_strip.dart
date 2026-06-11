@@ -110,7 +110,7 @@ class StatsQuickMetricCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  '${(stat.progress * 100).round()}%',
+                  AppTimeFormatter.localizeDigits('${(stat.progress * 100).round()}%', l10n.localeName),
                   style: textTheme.labelMedium?.copyWith(
                     color: accent,
                     fontWeight: FontWeight.w700,
@@ -130,9 +130,12 @@ class StatsQuickMetricCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              stat.targetLabel == l10n.statsSeparate || stat.targetLabel.isEmpty
-                  ? stat.completedLabel
-                  : '${stat.completedLabel} / ${stat.targetLabel}',
+              AppTimeFormatter.localizeDigits(
+                stat.targetLabel == l10n.statsSeparate || stat.targetLabel.isEmpty
+                    ? stat.completedLabel
+                    : '${stat.completedLabel} / ${stat.targetLabel}',
+                l10n.localeName,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: textTheme.labelSmall?.copyWith(
