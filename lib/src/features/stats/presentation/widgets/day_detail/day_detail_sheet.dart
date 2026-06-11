@@ -20,9 +20,16 @@ class DayDetailContent extends StatelessWidget {
 }
 
 class DayDetailAccordions extends StatelessWidget {
-  const DayDetailAccordions({required this.report, super.key});
+  const DayDetailAccordions({
+    required this.report,
+    this.showReflection = true,
+    this.showKaza = true,
+    super.key,
+  });
   
   final DayDetailReport report;
+  final bool showReflection;
+  final bool showKaza;
 
   @override
   Widget build(BuildContext context) {
@@ -69,27 +76,29 @@ class DayDetailAccordions extends StatelessWidget {
               DayReadingRecordCard(record: record),
           ],
         ),
-        DayDetailSection(
-          title: l10n.statsAccordionReflection,
-          icon: StatsSectionType.reflection.icon,
-          accent: tokens.reflectionAccent,
-          privacyNote: l10n.statsPrivateReflectionHidden,
-          children: [
-            for (final record in report.reflections)
-              DayReflectionRecordCard(record: record),
-          ],
-        ),
-        DayDetailSection(
-          title: StatsSectionType.kaza.label(l10n),
-          icon: StatsSectionType.kaza.icon,
-          accent: tokens.warningColor,
-          children: report.kazaLogs.isEmpty
-              ? [DayDetailEmptyRow(message: l10n.statsNoKazaRecordForDay)]
-              : [
-                  for (final record in report.kazaLogs)
-                    DayKazaRecordCard(record: record),
-                ],
-        ),
+        if (showReflection)
+          DayDetailSection(
+            title: l10n.statsAccordionReflection,
+            icon: StatsSectionType.reflection.icon,
+            accent: tokens.reflectionAccent,
+            privacyNote: l10n.statsPrivateReflectionHidden,
+            children: [
+              for (final record in report.reflections)
+                DayReflectionRecordCard(record: record),
+            ],
+          ),
+        if (showKaza)
+          DayDetailSection(
+            title: StatsSectionType.kaza.label(l10n),
+            icon: StatsSectionType.kaza.icon,
+            accent: tokens.warningColor,
+            children: report.kazaLogs.isEmpty
+                ? [DayDetailEmptyRow(message: l10n.statsNoKazaRecordForDay)]
+                : [
+                    for (final record in report.kazaLogs)
+                      DayKazaRecordCard(record: record),
+                  ],
+          ),
       ],
     );
   }

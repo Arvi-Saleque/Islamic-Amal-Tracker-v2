@@ -534,7 +534,11 @@ class StatsTodayContent extends ConsumerWidget {
           child: dayDetailAsync.when(
             data: (detail) {
               if (detail == null) return const SizedBox.shrink();
-              return DayDetailAccordions(report: detail);
+              return DayDetailAccordions(
+                report: detail,
+                showReflection: false,
+                showKaza: false,
+              );
             },
             loading: () => const Padding(
               padding: EdgeInsets.all(AppSpacing.xl),
