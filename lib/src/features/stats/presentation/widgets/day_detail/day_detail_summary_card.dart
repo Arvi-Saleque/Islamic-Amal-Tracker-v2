@@ -17,7 +17,10 @@ class DayDetailSummaryCard extends StatelessWidget {
       accent: tokens.reportsAccent,
       progress: report.summary.overallProgress,
       valueLabel: _statusText(report.summary.statusCode, l10n),
-      heroValue: report.summary.progressPercent.toString(),
+      heroValue: AppTimeFormatter.localizeDigits(
+        report.summary.progressPercent.toString(),
+        l10n.localeName,
+      ),
       heroSuffix: '%',
       heroLabel: AppTimeFormatter.localizeDigits(
         l10n.statsCompletedOfTarget(
@@ -30,19 +33,28 @@ class DayDetailSummaryCard extends StatelessWidget {
         PremiumMetricChip(
           icon: Icons.timelapse_rounded,
           label: l10n.statsPartial,
-          value: report.summary.partialCount.toString(),
+          value: AppTimeFormatter.localizeDigits(
+            report.summary.partialCount.toString(),
+            l10n.localeName,
+          ),
           accent: tokens.warningColor,
         ),
         PremiumMetricChip(
           icon: Icons.close_rounded,
           label: l10n.statsMissed,
-          value: report.summary.missedCount.toString(),
+          value: AppTimeFormatter.localizeDigits(
+            report.summary.missedCount.toString(),
+            l10n.localeName,
+          ),
           accent: tokens.dangerColor,
         ),
         PremiumMetricChip(
           icon: Icons.radio_button_unchecked_rounded,
           label: l10n.statsNotMarked,
-          value: report.summary.notMarkedCount.toString(),
+          value: AppTimeFormatter.localizeDigits(
+            report.summary.notMarkedCount.toString(),
+            l10n.localeName,
+          ),
           accent: tokens.textMuted,
         ),
       ],

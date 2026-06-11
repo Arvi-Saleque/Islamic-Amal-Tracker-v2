@@ -5,6 +5,7 @@ void _showDayDetailModal(BuildContext context, DateTime date) {
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
+    useRootNavigator: true,
     builder: (_) => _DayDetailModal(date: date),
   );
 }
