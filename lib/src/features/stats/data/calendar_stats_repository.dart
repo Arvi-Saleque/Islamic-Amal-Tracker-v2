@@ -134,7 +134,15 @@ class CalendarStatsRepository {
         ? 0.0
         : readingTotalProgress / readings.length;
 
+    int fardRakats = 0;
+    int sunnahRakats = 0;
+    int jamaatCount = 0;
+    int aloneCount = 0;
+    int lateKazaCount = 0;
+    int missedCount = 0;
+
     double prayerScore = 0.0;
+
     for (final record in prayers) {
       if (_isPrayerRecordCompleted(record)) {
         if (record.isJumuah) {
