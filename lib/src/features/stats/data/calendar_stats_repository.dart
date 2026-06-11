@@ -178,9 +178,6 @@ class CalendarStatsRepository {
         } else if (record.jamaatStatus == 'alone') {
           aloneCount++;
         }
-        if (record.punctualityStatus == 'late_within_time') {
-          lateKazaCount++;
-        }
       } else if (record.fardStatus == 'kaza') {
         lateKazaCount++;
       } else if (record.fardStatus == 'missed' || record.jumuahStatus == 'missed') {
