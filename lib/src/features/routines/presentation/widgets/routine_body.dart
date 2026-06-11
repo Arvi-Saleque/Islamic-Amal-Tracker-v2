@@ -64,35 +64,38 @@ class _EmptyRoutineSlotSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Timeline indicator
-          Column(
-            children: [
-              PremiumRoundIconBadge(
-                icon: routineSlotIcon(slot),
-                accent: tokens.primaryAccent.withValues(alpha: 0.35),
-                size: 38,
-                iconSize: 18,
-              ),
-              if (!isLast)
-                Expanded(
-                  child: Center(
-                    child: Container(
-                      width: 2,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            tokens.borderColor.withValues(alpha: 0.3),
-                            tokens.borderColor.withValues(alpha: 0.05),
-                          ],
+          SizedBox(
+            width: 38,
+            child: Stack(
+              alignment: Alignment.topCenter,
+              children: [
+                if (!isLast)
+                  Positioned.fill(
+                    top: 38,
+                    child: Center(
+                      child: Container(
+                        width: 2,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              tokens.borderColor.withValues(alpha: 0.3),
+                              tokens.borderColor.withValues(alpha: 0.05),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                )
-              else
-                const SizedBox(height: AppSpacing.md),
-            ],
+                PremiumRoundIconBadge(
+                  icon: routineSlotIcon(slot),
+                  accent: tokens.primaryAccent.withValues(alpha: 0.35),
+                  size: 38,
+                  iconSize: 18,
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -215,35 +218,38 @@ class _RoutineSlotSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Timeline indicator
-          Column(
-            children: [
-              PremiumRoundIconBadge(
-                icon: routineSlotIcon(summary.slot),
-                accent: tokens.primaryAccent,
-                size: 38,
-                iconSize: 18,
-              ),
-              if (!isLast)
-                Expanded(
-                  child: Center(
-                    child: Container(
-                      width: 2,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            tokens.primaryAccent.withValues(alpha: 0.4),
-                            tokens.borderColor.withValues(alpha: 0.05),
-                          ],
+          SizedBox(
+            width: 38,
+            child: Stack(
+              alignment: Alignment.topCenter,
+              children: [
+                if (!isLast)
+                  Positioned.fill(
+                    top: 38,
+                    child: Center(
+                      child: Container(
+                        width: 2,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              tokens.primaryAccent.withValues(alpha: 0.4),
+                              tokens.borderColor.withValues(alpha: 0.05),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                )
-              else
-                const SizedBox(height: AppSpacing.md),
-            ],
+                PremiumRoundIconBadge(
+                  icon: routineSlotIcon(summary.slot),
+                  accent: tokens.primaryAccent,
+                  size: 38,
+                  iconSize: 18,
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
