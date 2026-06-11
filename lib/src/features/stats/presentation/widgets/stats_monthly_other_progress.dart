@@ -149,9 +149,7 @@ class _OtherProgressCard extends StatelessWidget {
     final progress = target > 0 ? completed / target : 0.0;
     
     // For Dhikr and Reading, we just show the completed count.
-    final valueText = showProgressBar
-        ? '$completed / $target ${suffix ?? ''}'
-        : '$completed ${suffix ?? ''}';
+    final valueText = '$completed / $target ${suffix ?? ''}';
         
     final localizedValue = AppTimeFormatter.localizeDigits(valueText.trim(), l10n.localeName);
 

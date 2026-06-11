@@ -280,7 +280,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: _StatusBox(
-                label: 'কাযা / লেট', // TODO localize
+                label: 'কাযা', // TODO localize
                 count: lateKazaCount,
                 icon: Icons.access_time_rounded,
                 color: tokens.warningColor,
