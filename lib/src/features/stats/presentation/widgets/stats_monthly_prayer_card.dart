@@ -24,7 +24,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
     final now = DateTime.now();
     int activeDays = 0;
     if (report.startDate.year == now.year && report.startDate.month == now.month) {
-      activeDays = now.day > 1 ? now.day - 1 : 0;
+      activeDays = now.day;
     } else if (report.startDate.isBefore(now)) {
       activeDays = report.days.length;
     } else {
