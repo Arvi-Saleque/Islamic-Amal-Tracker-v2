@@ -89,7 +89,6 @@ enum AppRoute {
   dua('/dua', AppSection.dua),
   reflection('/reflection', AppSection.reflection),
   stats('/stats', AppSection.stats),
-  reports('/reports', AppSection.reports),
   friendSharing('/friend-sharing', AppSection.friendSharing),
   settings('/settings', AppSection.settings),
   reminders('/reminders', AppSection.reminders),
