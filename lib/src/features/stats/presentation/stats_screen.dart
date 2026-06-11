@@ -20,6 +20,8 @@ import '../data/stats_models.dart';
 import '../data/stats_repository_provider.dart';
 
 import 'widgets/stats_showcase.dart';
+import 'widgets/stats_monthly_prayer_card.dart';
+import 'widgets/stats_monthly_other_progress.dart';
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
 
@@ -789,9 +791,9 @@ class StatsMonthContent extends ConsumerWidget {
         ],
         MonthlyActivityCalendar(days: report.days),
         const SizedBox(height: AppSpacing.md),
-        MonthlyProgressTrendCard(days: report.days),
+        StatsMonthlyPrayerCard(report: report),
         const SizedBox(height: AppSpacing.md),
-        SectionProgressBreakdown(stats: sectionStats),
+        StatsMonthlyOtherProgress(report: report),
       ],
     );
   }
@@ -938,17 +940,26 @@ String _heroSubtitle(
   AppLocalizations l10n,
 ) {
   return switch (mode) {
-    StatsViewMode.today => l10n.statsTargetsCompleted(
-      report.completedCount,
-      report.targetCount,
+    StatsViewMode.today => AppTimeFormatter.localizeDigits(
+      l10n.statsTargetsCompleted(
+        report.completedCount,
+        report.targetCount,
+      ),
+      l10n.localeName,
     ),
-    StatsViewMode.week => l10n.statsActiveDaysOutOf(
-      report.activeDays,
-      report.totalDays,
+    StatsViewMode.week => AppTimeFormatter.localizeDigits(
+      l10n.statsActiveDaysOutOf(
+        report.activeDays,
+        report.totalDays,
+      ),
+      l10n.localeName,
     ),
-    StatsViewMode.month => l10n.statsProgressDays(
-      report.activeDays,
-      l10n.statsPeriodThisMonth,
+    StatsViewMode.month => AppTimeFormatter.localizeDigits(
+      l10n.statsProgressDays(
+        report.activeDays,
+        l10n.statsPeriodThisMonth,
+      ),
+      l10n.localeName,
     ),
     StatsViewMode.calendar => AppTimeFormatter.localizeDigits(
       l10n.statsActiveDaysThisMonth(report.activeDays),
@@ -965,13 +976,19 @@ String _heroMessage(
   final encouragement = _encouragementFor(report.overallProgress, l10n);
   return switch (mode) {
     StatsViewMode.today => encouragement,
-    StatsViewMode.week => l10n.statsCurrentStreakDays(
-      report.currentStreak,
-      encouragement,
+    StatsViewMode.week => AppTimeFormatter.localizeDigits(
+      l10n.statsCurrentStreakDays(
+        report.currentStreak,
+        encouragement,
+      ),
+      l10n.localeName,
     ),
-    StatsViewMode.month => l10n.statsBestStreakDays(
-      report.bestStreak,
-      encouragement,
+    StatsViewMode.month => AppTimeFormatter.localizeDigits(
+      l10n.statsBestStreakDays(
+        report.bestStreak,
+        encouragement,
+      ),
+      l10n.localeName,
     ),
     StatsViewMode.calendar => encouragement,
   };
@@ -999,9 +1016,12 @@ String _simpleInsight(
       strongest.type.label(l10n),
     );
   }
-  return l10n.statsProgressDays(
-    report.activeDays,
-    _periodInsightRange(mode, l10n),
+  return AppTimeFormatter.localizeDigits(
+    l10n.statsProgressDays(
+      report.activeDays,
+      _periodInsightRange(mode, l10n),
+    ),
+    l10n.localeName,
   );
 }
 

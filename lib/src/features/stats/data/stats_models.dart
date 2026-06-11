@@ -25,6 +25,16 @@ class CalendarDaySummary {
     required this.hasAnyActivity,
     required this.hasAnyRecord,
     required this.hasPrivateReflection,
+    this.prayerFardCompletedRakats = 0,
+    this.prayerFardTargetRakats = 0,
+    this.prayerSunnahCompletedRakats = 0,
+    this.prayerSunnahTargetRakats = 0,
+    this.prayerJamaatCount = 0,
+    this.prayerAloneCount = 0,
+    this.prayerLateKazaCount = 0,
+    this.prayerMissedCount = 0,
+    this.correctionCompletedCount = 0,
+    this.correctionTargetCount = 0,
   });
 
   final DateTime date;
@@ -52,6 +62,16 @@ class CalendarDaySummary {
   final bool hasAnyActivity;
   final bool hasAnyRecord;
   final bool hasPrivateReflection;
+  final int prayerFardCompletedRakats;
+  final int prayerFardTargetRakats;
+  final int prayerSunnahCompletedRakats;
+  final int prayerSunnahTargetRakats;
+  final int prayerJamaatCount;
+  final int prayerAloneCount;
+  final int prayerLateKazaCount;
+  final int prayerMissedCount;
+  final int correctionCompletedCount;
+  final int correctionTargetCount;
 
   int get progressPercent => (overallProgress * 100).round();
   bool get isPerfectDay =>
@@ -274,6 +294,8 @@ class DayReflectionRecord {
     required this.note,
     required this.loggedAt,
     required this.completedAt,
+    this.reflectionType = 'daily_reflection',
+    this.correctionStatus,
   });
 
   final String trackerItemId;
@@ -289,6 +311,8 @@ class DayReflectionRecord {
   final String? note;
   final DateTime? loggedAt;
   final DateTime? completedAt;
+  final String reflectionType;
+  final String? correctionStatus;
 }
 
 class DayKazaRecord {
@@ -323,6 +347,16 @@ class PeriodStatsReport {
     required this.bestStreak,
     required this.sectionProgress,
     required this.hasMeaningfulStatsData,
+    this.prayerFardCompletedRakats = 0,
+    this.prayerFardTargetRakats = 0,
+    this.prayerSunnahCompletedRakats = 0,
+    this.prayerSunnahTargetRakats = 0,
+    this.prayerJamaatCount = 0,
+    this.prayerAloneCount = 0,
+    this.prayerLateKazaCount = 0,
+    this.prayerMissedCount = 0,
+    this.correctionCompletedCount = 0,
+    this.correctionTargetCount = 0,
   });
 
   final DateTime startDate;
@@ -339,6 +373,16 @@ class PeriodStatsReport {
   final int bestStreak;
   final Map<String, double> sectionProgress;
   final bool hasMeaningfulStatsData;
+  final int prayerFardCompletedRakats;
+  final int prayerFardTargetRakats;
+  final int prayerSunnahCompletedRakats;
+  final int prayerSunnahTargetRakats;
+  final int prayerJamaatCount;
+  final int prayerAloneCount;
+  final int prayerLateKazaCount;
+  final int prayerMissedCount;
+  final int correctionCompletedCount;
+  final int correctionTargetCount;
 
   int get progressPercent => (overallProgress * 100).round();
   bool get isEmptyDay => activeDays == 0;

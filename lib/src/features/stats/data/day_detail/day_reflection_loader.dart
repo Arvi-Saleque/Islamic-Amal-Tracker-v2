@@ -51,6 +51,8 @@ DayReflectionRecord _reflectionRecordFromItem(
     note: log?.note,
     loggedAt: log?.loggedAt,
     completedAt: log?.completedAt,
+    reflectionType: log?.reflectionType ?? 'daily_reflection',
+    correctionStatus: log?.correctionStatus,
   );
 }
 
@@ -69,6 +71,8 @@ DayReflectionRecord _reflectionRecordFromLog(GunahLog log) {
     note: log.note,
     loggedAt: log.loggedAt,
     completedAt: log.completedAt,
+    reflectionType: log.reflectionType,
+    correctionStatus: log.correctionStatus,
   );
 }
 
