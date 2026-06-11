@@ -18,7 +18,7 @@ class AppTimeFormatter {
   }
 
   static String localizeDigits(String text, String locale) {
-    if (locale != 'bn') return text;
+    if (!locale.startsWith('bn')) return text;
     const english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
     const bengali = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
     for (int i = 0; i < english.length; i++) {
