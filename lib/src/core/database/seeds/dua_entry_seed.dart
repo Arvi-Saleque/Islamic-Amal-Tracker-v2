@@ -230,7 +230,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_rabbana_zalamna',
-        categoryId: 'dua_category_forgiveness',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Seeking mercy after a mistake',
         arabicText:
             'رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ',
@@ -247,7 +247,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_rabbi_zidni_ilma',
-        categoryId: 'dua_category_knowledge',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Increase me in knowledge',
         arabicText: 'رَّبِّ زِدْنِي عِلْمًا',
         transliteration: 'Rabbi zidni ilma.',
@@ -260,7 +260,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_la_ilaha_illa_anta',
-        categoryId: 'dua_category_forgiveness',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Dua of Yunus',
         arabicText:
             'لَّا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ',
@@ -277,7 +277,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_rabbana_la_tuzigh',
-        categoryId: 'dua_category_knowledge',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Keep our hearts firm',
         arabicText:
             'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً إِنَّكَ أَنتَ الْوَهَّابُ',
@@ -294,7 +294,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_rabbana_atmim_nurana',
-        categoryId: 'dua_category_akhirah',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Perfect our light',
         arabicText:
             'رَبَّنَا أَتْمِمْ لَنَا نُورَنَا وَاغْفِرْ لَنَا إِنَّكَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',
@@ -312,7 +312,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
 
       _duaEntry(
         id: 'dua_ahmadullah_1',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #1 — Ayatul Kursi',
         arabicText:
             'اَللّٰهُ لَاۤ اِلٰهَ اِلَّا هُوَ ۚ اَلْحَيُّ الْقَيُّوْمُ ۚ لَا تَاْخُذُهٗ سِنَةٌ وَّلَا نَوْمٌ ۚ لَهٗ مَا فِي السَّمٰوٰتِ وَمَا فِي الْاَرْضِ ۗ مَنْ ذَا الَّذِيْ يَشْفَعُ عِنْدَهٗٓ اِلَّا بِاِذْنِهٖ ۗ يَعْلَمُ مَا بَيْنَ اَيْدِيْهِمْ وَمَا خَلْفَهُمْ ۚ وَلَا يُحِيْطُوْنَ بِشَيْءٍ مِّنْ عِلْمِهٖٓ اِلَّا بِمَا شَاۤءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمٰوٰتِ وَالْاَرْضَ ۚ وَلَا يَئُوْدُهٗ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيْمُ',
@@ -330,7 +330,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_2',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #2 — 3 Quls (Ikhlas, Falaq, Nas)',
         arabicText:
             'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ\nقُلْ هُوَ اللّٰهُ اَحَدٌ ۚ اَللّٰهُ الصَّمَدُ ۚ لَمْ يَلِدْ وَلَمْ يُوْلَدْ ۙ وَلَمْ يَكُنْ لَّهٗ كُفُوًا اَحَدٌ\n\nبِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ\nقُلْ اَعُوْذُ بِرَبِّ الْفَلَقِ ۙ مِنْ شَرِّ مَا خَلَقَ ۙ وَمِنْ شَرِّ غَاسِقٍ اِذَا وَقَبَ ۙ وَمِنْ شَرِّ النَّفّٰثٰتِ فِي الْعُقَدِ ۙ وَمِنْ شَرِّ حَاسِدٍ اِذَا حَسَدَ\n\nبِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ\nقُلْ اَعُوْذُ بِرَبِّ النَّاسِ ۙ مَلِكِ النَّاسِ ۙ اِلٰهِ النَّاسِ ۙ مِنْ شَرِّ الْوَسْوَاسِ  الْخَنَّاسِ ۖ الَّذِيْ يُوَسْوِسُ فِيْ صُدُوْرِ النَّاسِ ۙ مِنَ الْجِنَّةِ وَالنَّاسِ',
@@ -348,7 +348,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_3',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #3 — Hasbiyallahu la ilaha illa huwa',
         arabicText:
             'حَسْبِيَ اللّٰهُ لَاۤ اِلٰهَ اِلَّا هُوَ ؕ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيْمِ',
@@ -366,7 +366,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_4',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #4 — Sayyidul Istighfar',
         arabicText:
             'اَللّٰهُمَّ اَنْتَ رَبِّيْ لَاۤ اِلٰهَ اِلَّاۤ اَنْتَ ؕ خَلَقْتَنِيْ وَاَنَا عَبْدُكَ وَاَنَا عَلٰى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ ۚ اَعُوْذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ ۚ اَبُوْءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَاَبُوْءُ بِذَنْبِيْ فَاغْفِرْ لِيْ فَاِنَّهٗ لَا يَغْفِرُ الذُّنُوْبَ اِلَّاۤ اَنْتَ',
@@ -384,7 +384,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_5',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #5 — Bismillahilladhi la yadurru',
         arabicText:
             'بِسْمِ اللّٰهِ الَّذِيْ لَا يَضُرُّ مَعَ اسْمِهٖ شَيْءٌ فِي الْاَرْضِ وَلَا فِي السَّمَاۤءِ وَهُوَ السَّمِيْعُ الْعَلِيْمُ',
@@ -402,7 +402,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_6',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #6 — La ilaha illallahu... (Tahlil)',
         arabicText:
             'لَاۤ اِلٰهَ اِلَّا اللّٰهُ وَحْدَهٗ لَا شَرِيْكَ لَهٗ ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلٰى كُلِّ شَيْءٍ قَدِيْرٌ',
@@ -420,7 +420,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_7',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #7 — Allahumma ajirni minan-nar',
         arabicText: 'اَللّٰهُمَّ اَجِرْنِيْ مِنَ النَّارِ',
         transliteration: 'Allahumma ajirni minan-nar.',
@@ -434,7 +434,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_8',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #8 — Allahumma inni as\'alukal \'afwa',
         arabicText:
             'اَللّٰهُمَّ اِنِّيْۤ اَسْاَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْاٰخِرَةِ ، اَللّٰهُمَّ اِنِّيْۤ اَسْاَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِيْ دِيْنِيْ وَدُنْيَايَ وَاَهْلِيْ وَمَالِيْ ، اَللّٰهُمَّ اسْتُرْ عَوْرٰتِيْ وَاٰمِنْ رَوْعٰتِيْ ، اَللّٰهُمَّ احْفَظْنِيْ مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِيْ وَعَنْ يَّمِيْنِيْ وَعَنْ شِمَالِيْ وَمِنْ فَوْقِيْ وَاَعُوْذُ بِعَظَمَتِكَ اَنْ اُغْتَالَ مِنْ تَحْتِيْ',
@@ -452,7 +452,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_9',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #9 — Allahumma inni asbahtu ushhiduka',
         arabicText:
             'اَللّٰهُمَّ اِنِّيْۤ اَصْبَحْتُ اُشْهِدُكَ وَاُشْهِدُ حَمَلَةَ عَرْشِكَ وَمَلٰٓئِكَتَكَ وَجَمِيْعَ خَلْقِكَ ، بِاَنَّكَ اَنْتَ اللّٰهُ لَاۤ اِلٰهَ اِلَّاۤ اَنْتَ وَحْدَكَ لَا شَرِيْكَ لَكَ وَاَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُوْلُكَ',
@@ -470,7 +470,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_10',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #10 — A\'udhu bi kalimatillahit-tammat',
         arabicText:
             'اَعُوْذُ بِكَلِمٰتِ اللّٰهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
@@ -488,7 +488,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_11',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Allahumma \'afini fi badani',
         arabicText:
             'اَللّٰهُمَّ عَافِنِيْ فِيْ بَدَنِيْ ، اَللّٰهُمَّ عَافِنِيْ فِيْ سَمْعِيْ ، اَللّٰهُمَّ عَافِنِيْ فِيْ بَصَرِيْ ، لَاۤ اِلٰهَ اِلَّاۤ اَنْتَ ، اَللّٰهُمَّ اِنِّيْۤ اَعُوْذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ ، اَللّٰهُمَّ اِنِّيْۤ اَعُوْذُ بِكَ مِنْ عَذَابِ الْقَبْرِ ، لَاۤ اِلٰهَ اِلَّاۤ اَنْتَ',
@@ -505,7 +505,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_12',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Asbahna wa asbahal mulku lillah',
         arabicText:
             'اَصْبَحْنَا وَاَصْبَحَ الْمُلْكُ لِلّٰهِ وَالْحَمْدُ لِلّٰهِ ، لَاۤ اِلٰهَ اِلَّا اللّٰهُ وَحْدَهٗ لَا شَرِيْكَ لَهٗ ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلٰى كُلِّ شَيْءٍ قَدِيْرٌ ، رَبِّ اَسْاَلُكَ خَيْرَ مَا فِيْ هٰذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهٗ ، وَاَعُوْذُ بِكَ مِنْ شَرِّ مَا فِيْ هٰذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهٗ ، رَبِّ اَعُوْذُ بِكَ مِنَ الْكَسَلِ وَسُوْٓءِ الْكِبَرِ ، رَبِّ اَعُوْذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ',
@@ -524,7 +524,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_13',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Subhanallahi wa bihamdih',
         arabicText: 'سُبْحَانَ اللّٰهِ وَبِحَمْدِهٖ',
         transliteration: 'Subhanallahi wa bihamdih.',
@@ -538,7 +538,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_14',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #14 — Allahumma fatiras-samawati',
         arabicText:
             'اَللّٰهُمَّ فَاطِرَ السَّمٰوٰتِ وَالْاَرْضِ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ لَاۤ اِلٰهَ اِلَّاۤ اَنْتَ رَبَّ كُلِّ شَيْءٍ وَّمَلِيْكَهٗ ، اَعُوْذُ بِكَ مِنْ شَرِّ نَفْسِيْ وَمِنْ شَرِّ الشَّيْطٰنِ وَشِرْكِهٖ وَاَنْ اَقْتَرِفَ عَلٰى نَفْسِيْ سُوْٓءًا اَوْ اَجُرَّهٗۤ اِلٰى مُسْلِمٍ',
@@ -557,7 +557,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_15',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #15 — Ya Hayyu Ya Qayyum',
         arabicText:
             'يَا حَيُّ يَا قَيُّوْمُ بِرَحْمَتِكَ اَسْتَغِيْثُ ، اَصْلِحْ لِيْ شَاْنِيْ كُلَّهٗ وَلَا تَكِلْنِيْۤ اِلٰى نَفْسِيْ طَرْفَةَ عَيْنٍ',
@@ -575,7 +575,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_16',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title:
             'Morning & evening dhikr #16 — Allahumma ma asbaha bi min ni\'matin',
         arabicText:
@@ -594,7 +594,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_17',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #17 — Subhanallahi... \'adada khalqihi',
         arabicText:
             'سُبْحَانَ اللّٰهِ وَبِحَمْدِهٖ عَدَدَ خَلْقِهٖ وَرِضَا نَفْسِهٖ وَزِنَةَ عَرْشِهٖ وَمِدَادَ كَلِمٰتِهٖ',
@@ -612,7 +612,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_18',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title:
             'Morning & evening dhikr #18 — Allahumma inni as\'aluka ilman nafi\'an',
         arabicText:
@@ -631,7 +631,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_19',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #19 — Asbahna \'ala fitratil Islam',
         arabicText:
             'اَصْبَحْنَا عَلٰى فِطْرَةِ الْاِسْلَامِ وَعَلٰى كَلِمَةِ الْاِخْلَاصِ وَعَلٰى دِيْنِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللّٰهُ عَلَيْهِ وَسَلَّمَ وَعَلٰى مِلَّةِ اَبِيْنَاۤ اِبْرٰهِيْمَ حَنِيْفًا مُّسْلِمًا وَّمَا كَانَ مِنَ الْمُشْرِكِيْنَ',
@@ -648,7 +648,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_20',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #20 — Radhitu billahi rabba',
         arabicText:
             'رَضِيْتُ بِاللّٰهِ رَبًّا وَّبِالْاِسْلَامِ دِيْنًا وَّبِمُحَمَّدٍ نَبِيًّا',
@@ -667,7 +667,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_21',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Morning & evening dhikr #21 — Allahumma bika asbahna',
         arabicText:
             'اَللّٰهُمَّ بِكَ اَصْبَحْنَا وَبِكَ اَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوْتُ وَاِلَيْكَ النُّشُوْرُ',
@@ -684,7 +684,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_ahmadullah_22',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title:
             'Morning & evening dhikr #22 — Tasbih (Subhanallah, Alhamdulillah, Allahu Akbar)',
         arabicText: 'سُبْحَانَ اللّٰهِ\nاَلْحَمْدُ لِلّٰهِ\nاَللّٰهُ اَكْبَرُ',
@@ -704,7 +704,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
 
       _duaEntry(
         id: 'dua_daily_waking_up',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Dua for Waking Up',
         arabicText:
             'اَلْحَمْدُ لِلّٰهِ الَّذِيْ أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُوْرُ',
@@ -722,7 +722,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_daily_entering_house',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Entering the House',
         arabicText:
             'بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى رَبِّنَا تَوَكَّلْنَا',
@@ -739,7 +739,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'dua_daily_leaving_house',
-        categoryId: 'dua_category_morning_evening',
+        categoryId: 'dua_category_ahmadullah',
         title: 'Leaving the House',
         arabicText:
             'بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',

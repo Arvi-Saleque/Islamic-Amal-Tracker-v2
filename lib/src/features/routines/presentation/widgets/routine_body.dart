@@ -322,8 +322,33 @@ class _RoutineSlotSection extends ConsumerWidget {
                               child: _RoutineItemCard(
                                 progressData: summary.items[i],
                                 onRemove: () async {
+                                  final confirm = await showDialog<bool>(
+                                    context: context,
+                                    builder: (context) => AlertDialog(
+                                      title: Text(l10n.removeFromRoutine),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(context, false),
+                                          child: Text(l10n.cancel),
+                                        ),
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(context, true),
+                                          child: Text(
+                                            l10n.removeFromRoutine,
+                                            style: TextStyle(
+                                              color: colorScheme.error,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+
+                                  if (confirm != true) return;
+
                                   final itemId = summary.items[i].item.id;
-                                  final oldSlot = summary.slot;
 
                                   await ref
                                       .read(trackerRepositoryProvider)
@@ -341,17 +366,6 @@ class _RoutineSlotSection extends ConsumerWidget {
                                     SnackBar(
                                       content: Text(l10n.routineSlotRemoved),
                                       behavior: SnackBarBehavior.floating,
-                                      action: SnackBarAction(
-                                        label: l10n.undo,
-                                        onPressed: () {
-                                          ref
-                                              .read(trackerRepositoryProvider)
-                                              .updateTrackerItemRoutineSlot(
-                                                trackerItemId: itemId,
-                                                slot: oldSlot,
-                                              );
-                                        },
-                                      ),
                                     ),
                                   );
                                 },
