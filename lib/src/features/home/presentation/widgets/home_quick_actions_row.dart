@@ -30,14 +30,6 @@ class HomeQuickActionsRow extends StatelessWidget {
         iconColor: tokens.primaryAccent,
       ),
       _QuickGridAction(
-        icon: Icons.description_outlined, // Report sheet
-        label: l10n.quickReport,
-        subtitle: l10n.homeQuickActionReportsSubtitle,
-        route: '/reports',
-        badgeColor: tokens.primaryAccent.withValues(alpha: 0.12),
-        iconColor: tokens.primaryAccent,
-      ),
-      _QuickGridAction(
         icon: Icons.bar_chart_rounded, // Bar chart stats
         label: l10n.homeStatsShortcut,
         subtitle: l10n.homeQuickActionStatsSubtitle,
@@ -142,10 +134,7 @@ class HomeQuickActionsRow extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: _GridItem(
-                      action: actions[5],
-                      onTap: () => context.go(actions[5].route),
-                    ),
+                    child: const SizedBox(),
                   ),
                 ],
               ),
