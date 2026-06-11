@@ -20,18 +20,39 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
 
-    // Fard and Sunnah
-    final fardProgress = report.prayerFardTargetRakats > 0
-        ? report.prayerFardCompletedRakats / report.prayerFardTargetRakats
-        : 0.0;
-    final sunnahProgress = report.prayerSunnahTargetRakats > 0
-        ? report.prayerSunnahCompletedRakats / report.prayerSunnahTargetRakats
-        : 0.0;
+    // Calculate active days
+    final now = DateTime.now();
+    int activeDays = 0;
+    if (report.startDate.year == now.year && report.startDate.month == now.month) {
+      activeDays = now.day > 1 ? now.day - 1 : 0;
+    } else if (report.startDate.isBefore(now)) {
+      activeDays = report.days.length;
+    } else {
+      activeDays = 0;
+    }
 
-    // Waqt
-    final totalWaqt = report.days.fold<int>(0, (sum, day) => sum + day.prayerTargetCount);
-    final waqtProgress =
-        totalWaqt > 0 ? report.days.fold<int>(0, (sum, day) => sum + day.prayerCompletedCount) / totalWaqt : 0.0;
+    final activeDaysList = report.days.take(activeDays).toList();
+
+    // Targets
+    final targetWaqt = activeDays * 5;
+    final targetFard = activeDays * 17;
+    final targetSunnah = activeDays * 12;
+
+    // Completed
+    final completedWaqt = activeDaysList.fold<int>(0, (sum, day) => sum + day.prayerCompletedCount);
+    final completedFard = activeDaysList.fold<int>(0, (sum, day) => sum + day.prayerFardCompletedRakats);
+    final completedSunnah = activeDaysList.fold<int>(0, (sum, day) => sum + day.prayerSunnahCompletedRakats);
+
+    // Progress
+    final waqtProgress = targetWaqt > 0 ? completedWaqt / targetWaqt : 0.0;
+    final fardProgress = targetFard > 0 ? completedFard / targetFard : 0.0;
+    final sunnahProgress = targetSunnah > 0 ? completedSunnah / targetSunnah : 0.0;
+
+    // Breakdowns
+    final jamaatCount = activeDaysList.fold<int>(0, (sum, day) => sum + day.prayerJamaatCount);
+    final aloneCount = activeDaysList.fold<int>(0, (sum, day) => sum + day.prayerAloneCount);
+    final lateKazaCount = activeDaysList.fold<int>(0, (sum, day) => sum + day.prayerLateKazaCount);
+    final missedCount = activeDaysList.fold<int>(0, (sum, day) => sum + day.prayerMissedCount);
 
     return PremiumCard(
       accent: tokens.prayerAccent,
@@ -67,7 +88,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
                 ),
                 child: Text(
                   AppTimeFormatter.localizeDigits(
-                    '${report.activeDays} দিন', // TODO localize
+                    '$activeDays দিন', // TODO localize
                     l10n.localeName,
                   ),
                   style: textTheme.labelSmall?.copyWith(
@@ -82,8 +103,8 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
           _buildDetailedProgress(
             context,
             label: 'ওয়াক্ত পড়া', // TODO localize
-            completed: report.days.fold<int>(0, (sum, day) => sum + day.prayerCompletedCount),
-            target: totalWaqt,
+            completed: completedWaqt,
+            target: targetWaqt,
             suffix: 'ওয়াক্ত', // TODO localize
             progress: waqtProgress,
             accent: tokens.prayerAccent,
@@ -96,8 +117,8 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
                 child: _buildDetailedProgress(
                   context,
                   label: 'ফরজ রাকাত', // TODO localize
-                  completed: report.prayerFardCompletedRakats,
-                  target: report.prayerFardTargetRakats,
+                  completed: completedFard,
+                  target: targetFard,
                   progress: fardProgress,
                   accent: tokens.prayerAccent,
                   l10n: l10n,
@@ -108,8 +129,8 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
                 child: _buildDetailedProgress(
                   context,
                   label: 'সুন্নত রাকাত', // TODO localize
-                  completed: report.prayerSunnahCompletedRakats,
-                  target: report.prayerSunnahTargetRakats,
+                  completed: completedSunnah,
+                  target: targetSunnah,
                   progress: sunnahProgress,
                   accent: tokens.prayerAccent,
                   l10n: l10n,
@@ -126,7 +147,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          _buildStatusBreakdown(context, tokens, l10n),
+          _buildStatusBreakdown(context, tokens, l10n, jamaatCount, aloneCount, lateKazaCount, missedCount),
         ],
       ),
     );
@@ -204,17 +225,17 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
     BuildContext context,
     AppThemeTokens tokens,
     AppLocalizations l10n,
+    int jamaatCount,
+    int aloneCount,
+    int lateKazaCount,
+    int missedCount,
   ) {
-    final textTheme = Theme.of(context).textTheme;
-    final total = report.prayerJamaatCount +
-        report.prayerAloneCount +
-        report.prayerLateKazaCount +
-        report.prayerMissedCount;
+    final total = jamaatCount + aloneCount + lateKazaCount + missedCount;
 
-    final jamaatFlex = total == 0 ? 1 : report.prayerJamaatCount;
-    final aloneFlex = total == 0 ? 1 : report.prayerAloneCount;
-    final kazaFlex = total == 0 ? 1 : report.prayerLateKazaCount;
-    final missedFlex = total == 0 ? 1 : report.prayerMissedCount;
+    final jamaatFlex = total == 0 ? 1 : jamaatCount;
+    final aloneFlex = total == 0 ? 1 : aloneCount;
+    final kazaFlex = total == 0 ? 1 : lateKazaCount;
+    final missedFlex = total == 0 ? 1 : missedCount;
 
     return Column(
       children: [
@@ -240,7 +261,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
             Expanded(
               child: _StatusBox(
                 label: 'জামাতে', // TODO localize
-                count: report.prayerJamaatCount,
+                count: jamaatCount,
                 icon: Icons.groups_rounded,
                 color: tokens.successColor,
                 l10n: l10n,
@@ -250,7 +271,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
             Expanded(
               child: _StatusBox(
                 label: 'একাকি', // TODO localize
-                count: report.prayerAloneCount,
+                count: aloneCount,
                 icon: Icons.person_rounded,
                 color: tokens.prayerAccent,
                 l10n: l10n,
@@ -260,7 +281,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
             Expanded(
               child: _StatusBox(
                 label: 'কাযা / লেট', // TODO localize
-                count: report.prayerLateKazaCount,
+                count: lateKazaCount,
                 icon: Icons.access_time_rounded,
                 color: tokens.warningColor,
                 l10n: l10n,
@@ -270,7 +291,7 @@ class StatsMonthlyPrayerCard extends StatelessWidget {
             Expanded(
               child: _StatusBox(
                 label: 'মিসড', // TODO localize
-                count: report.prayerMissedCount,
+                count: missedCount,
                 icon: Icons.close_rounded,
                 color: tokens.dangerColor,
                 l10n: l10n,
