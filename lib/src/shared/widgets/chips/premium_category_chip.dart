@@ -47,7 +47,7 @@ class PremiumCategoryChip extends StatelessWidget {
       ),
       labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
         color: selected ? Colors.white : tokens.textSecondary,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(tokens.pillRadius),

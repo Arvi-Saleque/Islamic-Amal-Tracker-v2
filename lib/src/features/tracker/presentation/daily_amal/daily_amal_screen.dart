@@ -121,8 +121,12 @@ class _DailyAmalScreenState extends ConsumerState<DailyAmalScreen> {
           onPressed: () {
             showIamAddActionSheet(
               context: context,
-              newLabel: l10n.addNewAmal,
+              title: l10n.addAmalTitle,
+              titleSubtitle: l10n.addAmalSubtitle,
+              newLabel: l10n.createCustomAmal,
+              newSubtitle: l10n.createCustomAmalDesc,
               presetLabel: l10n.addFromPresets,
+              presetSubtitle: l10n.addFromPresetsDescAmal,
               onNewTap: () => _showAddDailyAmalSheet(context),
               onPresetTap: () => showDailyAmalPresetSheet(
                 context: context,

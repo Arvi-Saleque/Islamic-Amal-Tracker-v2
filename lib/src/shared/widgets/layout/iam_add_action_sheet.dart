@@ -11,6 +11,9 @@ class IamAddActionSheet extends StatelessWidget {
     this.newIcon = Icons.add_rounded,
     this.presetIcon = Icons.auto_awesome_rounded,
     this.title,
+    this.titleSubtitle,
+    this.newSubtitle,
+    this.presetSubtitle,
   });
 
   final String newLabel;
@@ -20,6 +23,9 @@ class IamAddActionSheet extends StatelessWidget {
   final IconData newIcon;
   final IconData presetIcon;
   final String? title;
+  final String? titleSubtitle;
+  final String? newSubtitle;
+  final String? presetSubtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -58,12 +64,22 @@ class IamAddActionSheet extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
             Text(
               title!,
-              style: textTheme.titleMedium?.copyWith(
+              style: textTheme.headlineSmall?.copyWith(
                 color: tokens.textPrimary,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            if (titleSubtitle != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                titleSubtitle!,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: tokens.textSecondary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.lg),
           ] else
             const SizedBox(height: AppSpacing.xl),
           // Option 1: Add new completely
@@ -71,6 +87,7 @@ class IamAddActionSheet extends StatelessWidget {
             context,
             icon: newIcon,
             label: newLabel,
+            subtitle: newSubtitle,
             onTap: () {
               Navigator.of(context).pop();
               onNewTap();
@@ -82,6 +99,7 @@ class IamAddActionSheet extends StatelessWidget {
             context,
             icon: presetIcon,
             label: presetLabel,
+            subtitle: presetSubtitle,
             onTap: () {
               Navigator.of(context).pop();
               onPresetTap();
@@ -96,34 +114,81 @@ class IamAddActionSheet extends StatelessWidget {
     BuildContext context, {
     required IconData icon,
     required String label,
+    String? subtitle,
     required VoidCallback onTap,
   }) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(tokens.cardRadius),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.lg,
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: tokens.textPrimary, size: 24),
-            const SizedBox(width: AppSpacing.lg),
-            Expanded(
-              child: Text(
-                label,
-                style: textTheme.titleMedium?.copyWith(
-                  color: tokens.textPrimary,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        child: Ink(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            color: tokens.cardBackgroundSoft,
+            borderRadius: BorderRadius.circular(tokens.cardRadius),
+            border: Border.all(
+              color: tokens.borderColor.withValues(alpha: isDark ? 1.0 : 0.4),
+              width: 1.0,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: tokens.shadowColor.withValues(alpha: isDark ? 0.15 : 0.03),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: tokens.primaryAccent.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: tokens.primaryAccent, size: 26),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16.5,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        subtitle,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: tokens.textSecondary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: AppSpacing.sm),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: tokens.textSecondary.withValues(alpha: 0.7),
+                size: 22,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -136,9 +201,12 @@ Future<void> showIamAddActionSheet({
   required String presetLabel,
   required VoidCallback onNewTap,
   required VoidCallback onPresetTap,
-  IconData newIcon = Icons.add_rounded,
-  IconData presetIcon = Icons.auto_awesome_rounded,
+  IconData newIcon = Icons.edit_outlined,
+  IconData presetIcon = Icons.auto_stories_outlined,
   String? title,
+  String? titleSubtitle,
+  String? newSubtitle,
+  String? presetSubtitle,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -152,6 +220,9 @@ Future<void> showIamAddActionSheet({
       newIcon: newIcon,
       presetIcon: presetIcon,
       title: title,
+      titleSubtitle: titleSubtitle,
+      newSubtitle: newSubtitle,
+      presetSubtitle: presetSubtitle,
     ),
   );
 }

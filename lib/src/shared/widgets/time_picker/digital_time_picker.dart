@@ -260,7 +260,7 @@ class _DigitalTimePickerState extends State<DigitalTimePicker> {
                 textAlign: TextAlign.center,
                 style: textTheme.titleLarge?.copyWith(
                   color: tokens.textPrimary,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -463,7 +463,7 @@ class _DigitalWheel extends StatelessWidget {
                               ? tokens.primaryAccent
                               : tokens.textMuted,
                           fontWeight: selected
-                              ? FontWeight.w900
+                              ? FontWeight.w700
                               : FontWeight.w700,
                           fontSize: selected ? 24 : 19,
                           fontFeatures: AppTypography.digitalTimeFontFeatures,
@@ -473,7 +473,7 @@ class _DigitalWheel extends StatelessWidget {
                               ? tokens.primaryAccent
                               : tokens.textMuted,
                           fontWeight: selected
-                              ? FontWeight.w900
+                              ? FontWeight.w700
                               : FontWeight.w700,
                           fontSize: selected ? 24 : 19,
                           fontFeatures: AppTypography.digitalTimeFontFeatures,

@@ -152,7 +152,7 @@ class PrayerLogSummary extends StatelessWidget {
 
     final subtitle = log.isJumuah
         ? l10n.jumuahMode
-        : l10n.fardRakat(log.fardRakat);
+        : AppTimeFormatter.localizeDigits(l10n.fardRakat(log.fardRakat), l10n.localeName);
 
     final timeString = timeOfDay != null
         ? AppTimeFormatter.formatTimeOfDay(timeOfDay!, l10n.localeName)
@@ -183,7 +183,7 @@ class PrayerLogSummary extends StatelessWidget {
                 title,
                 style: textTheme.titleMedium?.copyWith(
                   color: tokens.textPrimary,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   fontSize: 18,
                 ),
               ),
@@ -192,7 +192,7 @@ class PrayerLogSummary extends StatelessWidget {
                 subtitle,
                 style: textTheme.bodySmall?.copyWith(
                   color: tokens.textSecondary,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -205,7 +205,7 @@ class PrayerLogSummary extends StatelessWidget {
               timeString,
               style: TextStyle(
                 color: timeColor,
-                fontWeight: isExpanded ? FontWeight.w900 : FontWeight.w700,
+                fontWeight: isExpanded ? FontWeight.w700 : FontWeight.w700,
                 fontSize: 14.5,
               ),
             ),

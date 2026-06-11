@@ -79,7 +79,7 @@ class _PrayerTimesSetupCard extends ConsumerWidget {
                       l10n.prayerTimesNotConfiguredTitle,
                       style: textTheme.titleMedium?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -142,7 +142,7 @@ class _PrayerTimesContent extends StatelessWidget {
                       l10n.prayerTimes,
                       style: textTheme.titleMedium?.copyWith(
                         color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     if (locationLabel case final String label
@@ -191,19 +191,12 @@ void showPrayerTimeSettings(BuildContext context) {
     useRootNavigator: true,
     backgroundColor: tokens.bottomSheetBackground.withValues(alpha: 0),
     builder: (context) {
-      return DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.55,
-        minChildSize: 0.4,
-        maxChildSize: 0.95,
-        builder: (context, controller) {
-          return PremiumBottomSheet(
-            controller: controller,
-            title: l10n.prayerTimeSettingsTitle,
-            subtitle: l10n.prayerTimeSettingsDescription,
-            children: const [PrayerTimeSettingsPanel()],
-          );
-        },
+      return SafeArea(
+        child: PremiumBottomSheet(
+          title: l10n.prayerTimeSettingsTitle,
+          subtitle: l10n.prayerTimeSettingsDescription,
+          children: const [PrayerTimeSettingsPanel()],
+        ),
       );
     },
   );

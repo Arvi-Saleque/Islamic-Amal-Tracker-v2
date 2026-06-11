@@ -80,7 +80,7 @@ class PremiumProgressCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.titleLarge?.copyWith(
                             color: tokens.textPrimary,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
@@ -111,7 +111,7 @@ class PremiumProgressCard extends StatelessWidget {
                   text: TextSpan(
                     style: textTheme.displaySmall?.copyWith(
                       color: effectiveAccent,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                     ),
                     children: [
                       TextSpan(text: heroValue),
@@ -120,7 +120,7 @@ class PremiumProgressCard extends StatelessWidget {
                           text: heroSuffix,
                           style: textTheme.headlineMedium?.copyWith(
                             color: tokens.textPrimary,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                     ],
@@ -132,7 +132,7 @@ class PremiumProgressCard extends StatelessWidget {
                     heroLabel!,
                     style: textTheme.titleMedium?.copyWith(
                       color: tokens.textSecondary,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],

@@ -53,7 +53,7 @@ class ReadingPresetSheet extends ConsumerWidget {
             l10n.presets,
             style: Theme.of(
               context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: AppSpacing.lg),
           for (final pack in packs) ...[
@@ -149,19 +149,19 @@ List<ReadingPresetPack> _presetPacks(AppLocalizations l10n) {
       items: [
         ReadingPresetItem(
           title: l10n.presetDailyQuran10Min,
-          categoryName: 'Quran',
+          categoryName: l10n.quran,
           targetValue: 10,
           unit: 'minutes',
         ),
         ReadingPresetItem(
           title: l10n.presetHadith1_2,
-          categoryName: 'Hadith',
+          categoryName: l10n.hadith,
           targetValue: 2,
           unit: 'hadith_count',
         ),
         ReadingPresetItem(
           title: l10n.presetTafsir10Min,
-          categoryName: 'Tafsir',
+          categoryName: l10n.tafsir,
           targetValue: 10,
           unit: 'minutes',
         ),
@@ -173,19 +173,19 @@ List<ReadingPresetPack> _presetPacks(AppLocalizations l10n) {
       items: [
         ReadingPresetItem(
           title: l10n.presetReadOnePageQuran,
-          categoryName: 'Quran',
+          categoryName: l10n.quran,
           targetValue: 1,
           unit: 'pages',
         ),
         ReadingPresetItem(
           title: l10n.presetReviewShortSurah,
-          categoryName: 'Quran',
+          categoryName: l10n.quran,
           targetValue: 1,
           unit: 'surah',
         ),
         ReadingPresetItem(
           title: l10n.presetListenQuranRecitation,
-          categoryName: 'Quran',
+          categoryName: l10n.quran,
           targetValue: 10,
           unit: 'minutes',
         ),

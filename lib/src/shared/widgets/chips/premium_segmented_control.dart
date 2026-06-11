@@ -115,7 +115,7 @@ class _PremiumSegmentItem<T> extends StatelessWidget {
                 option.label,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: selected ? itemAccent : tokens.textPrimary,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],

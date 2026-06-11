@@ -29,7 +29,7 @@ class JumuahControls extends ConsumerWidget {
           l10n.jumuah,
           style: textTheme.titleSmall?.copyWith(
             color: colorScheme.onSurface,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -56,12 +56,6 @@ class JumuahControls extends ConsumerWidget {
               selected: status == JumuahStatus.missed,
               accent: colorScheme.error,
               onTap: () => _updateJumuah(ref, JumuahStatus.missed),
-            ),
-            PremiumSelectablePill(
-              label: l10n.excused,
-              selected: status == JumuahStatus.excused,
-              accent: colorScheme.onSurfaceVariant,
-              onTap: () => _updateJumuah(ref, JumuahStatus.excused),
             ),
           ],
         ),

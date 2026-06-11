@@ -5,6 +5,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../data/prayer_repository.dart';
 import '../../data/prayer_settings_repository.dart';
 import 'jumuah_controls.dart';
@@ -73,7 +74,7 @@ class MockupSelectablePill<T> extends StatelessWidget {
               label,
               style: TextStyle(
                 color: selected ? activeText : inactiveText,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
                 fontSize: 11.5,
               ),
             ),
@@ -123,7 +124,7 @@ class PillsSectionContainer extends StatelessWidget {
                   title,
                   style: textTheme.titleSmall?.copyWith(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),
                 ),
@@ -203,7 +204,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                           l10n.jumuahMode,
                           style: textTheme.titleSmall?.copyWith(
                             color: tokens.textPrimary,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             fontSize: 13,
                           ),
                         ),
@@ -212,7 +213,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                           l10n.jumuahTracking,
                           style: textTheme.bodySmall?.copyWith(
                             color: tokens.textSecondary,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w700,
                             fontSize: 11,
                           ),
                         ),
@@ -316,13 +317,6 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   activeColor: redColor,
                   onTap: () => _updateFard(ref, FardStatus.missed),
                 ),
-                MockupSelectablePill<FardStatus>(
-                  label: l10n.excused,
-                  value: FardStatus.excused,
-                  selectedValue: fardStatus,
-                  activeColor: greyColor,
-                  onTap: () => _updateFard(ref, FardStatus.excused),
-                ),
               ],
             ),
           ),
@@ -332,7 +326,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
         // 3. Sunnah Before Segment
         if (log.sunnahBeforeRakat > 0) ...[
           PillsSectionContainer(
-            title: l10n.sunnahBeforeRakat(log.sunnahBeforeRakat),
+            title: AppTimeFormatter.localizeDigits(l10n.sunnahBeforeRakat(log.sunnahBeforeRakat), l10n.localeName),
             children: Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
@@ -382,7 +376,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
         // 3. Sunnah After Segment
         if (log.sunnahAfterRakat > 0) ...[
           PillsSectionContainer(
-            title: l10n.sunnahAfterRakat(log.sunnahAfterRakat),
+            title: AppTimeFormatter.localizeDigits(l10n.sunnahAfterRakat(log.sunnahAfterRakat), l10n.localeName),
             children: Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
@@ -432,7 +426,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
         // 4. Witr Segment
         if (log.witrRakat > 0) ...[
           PillsSectionContainer(
-            title: l10n.witrRakat(log.witrRakat),
+            title: AppTimeFormatter.localizeDigits(l10n.witrRakat(log.witrRakat), l10n.localeName),
             children: Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,

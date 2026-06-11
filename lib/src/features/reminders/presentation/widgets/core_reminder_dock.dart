@@ -9,6 +9,7 @@ import '../../../../shared/widgets/premium_widgets.dart';
 import '../providers/reminders_providers.dart';
 import '../reminder_sheet.dart';
 import 'reminder_schedule_helpers.dart';
+import 'package:islamic_amal_tracker_v2/src/core/utils/app_time_formatter.dart';
 
 class CoreReminderDock extends ConsumerWidget {
   const CoreReminderDock({super.key});
@@ -109,7 +110,7 @@ class _CoreReminderCard extends ConsumerWidget {
           return l10n.notScheduled;
         }
         final isToday = DateUtils.isSameDay(time, DateTime.now());
-        final formattedTime = TimeOfDay.fromDateTime(time).format(context);
+        final formattedTime = AppTimeFormatter.formatTimeOfDay(TimeOfDay.fromDateTime(time), Localizations.localeOf(context).languageCode);
         return isToday ? formattedTime : l10n.tomorrowAtTime(formattedTime);
       },
       loading: () => '...',

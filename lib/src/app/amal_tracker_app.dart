@@ -16,6 +16,8 @@ import '../features/stats/data/stats_repository_provider.dart';
 import '../features/widgets/services/home_widget_update_service.dart';
 import 'app_router.dart';
 
+
+
 class AmalTrackerApp extends ConsumerStatefulWidget {
   const AmalTrackerApp({super.key});
 
@@ -66,12 +68,13 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     return onboardingCompleted.when(
       data: (completed) {
         final router = ref.watch(appRouterProvider(completed));
+        final theme = AppTheme.fromPreset(selectedTheme);
 
         return MaterialApp.router(
           title: 'Amal Tracker',
           debugShowCheckedModeBanner: false,
           routerConfig: router,
-          theme: AppTheme.fromPreset(selectedTheme),
+          theme: theme,
           locale: selectedLocale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -116,7 +116,7 @@ class _ReminderTestTimingCardState extends ConsumerState<ReminderTestTimingCard>
                     "QA Timing Diagnostic",
                     style: TextStyle(
                       color: tokens.textPrimary,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 14,
                     ),
                   ),
@@ -245,7 +245,7 @@ class _TimingRow extends StatelessWidget {
             value,
             style: TextStyle(
               color: valueColor ?? tokens.textPrimary,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               fontSize: 12,
             ),
           ),

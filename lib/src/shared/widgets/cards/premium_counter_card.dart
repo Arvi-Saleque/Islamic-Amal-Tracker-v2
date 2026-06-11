@@ -39,7 +39,7 @@ class PremiumCounterCard extends StatelessWidget {
             value,
             style: textTheme.displaySmall?.copyWith(
               color: effectiveAccent,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: AppSpacing.xs),

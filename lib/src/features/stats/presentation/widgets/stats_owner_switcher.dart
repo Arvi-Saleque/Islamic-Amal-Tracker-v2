@@ -14,19 +14,21 @@ class StatsOwnerSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
 
+    final l10n = AppLocalizations.of(context);
+
     return PremiumSegmentedControl<StatsOwner>(
       value: value,
       accent: tokens.reportsAccent,
       onChanged: onChanged,
-      options: const [
+      options: [
         PremiumSegmentedOption(
           value: StatsOwner.me,
-          label: 'My Stats',
+          label: l10n.statsOwnerMyStats,
           icon: Icons.person_rounded,
         ),
         PremiumSegmentedOption(
           value: StatsOwner.partner,
-          label: 'Partner Stats',
+          label: l10n.statsOwnerPartnerStats,
           icon: Icons.people_alt_rounded,
         ),
       ],

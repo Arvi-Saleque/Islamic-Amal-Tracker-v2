@@ -97,7 +97,7 @@ class DuaCard extends ConsumerWidget {
                   searchQuery: searchQuery,
                   style: textTheme.titleMedium!.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

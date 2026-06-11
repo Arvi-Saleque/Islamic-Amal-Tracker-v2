@@ -44,7 +44,7 @@ class DayKazaRecordCard extends StatelessWidget {
                     l10n.statsGunahKaza,
                     style: textTheme.labelSmall?.copyWith(
                       color: accent,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 0.3,
                     ),
                   ),

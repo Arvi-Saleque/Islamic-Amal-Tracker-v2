@@ -30,7 +30,7 @@ class ReminderWeekdaySelector extends StatelessWidget {
           l10n.repeatDays,
           style: textTheme.titleSmall?.copyWith(
             color: colorScheme.onSurface,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: AppSpacing.sm),

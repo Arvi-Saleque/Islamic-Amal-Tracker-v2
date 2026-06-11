@@ -31,6 +31,7 @@ class PremiumBottomSheet extends StatelessWidget {
       ),
       child: ListView(
         controller: controller,
+        shrinkWrap: controller == null, // Wrap content if no controller
         padding: EdgeInsets.fromLTRB(
           tokens.pagePadding,
           AppSpacing.md,
@@ -54,7 +55,7 @@ class PremiumBottomSheet extends StatelessWidget {
               title!,
               style: textTheme.headlineSmall?.copyWith(
                 color: tokens.textPrimary,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],

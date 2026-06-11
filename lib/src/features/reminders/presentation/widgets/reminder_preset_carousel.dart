@@ -54,7 +54,7 @@ class ReminderPresetCarousel extends StatelessWidget {
             style: TextStyle(
               color: tokens.textMuted,
               fontSize: 11,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -174,7 +174,7 @@ class _PresetCard extends StatelessWidget {
               style: TextStyle(
                 color: tokens.textMuted,
                 fontSize: 10,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 6),

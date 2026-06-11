@@ -134,7 +134,7 @@ class _LogReflectionSheetState extends ConsumerState<LogReflectionSheet> {
                       Text(
                         _isGratitude ? l10n.logGratitude : l10n.logReflection,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       Text(

@@ -6,6 +6,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import '../../../tracker/presentation/reading/widgets/reading_helpers.dart';
@@ -105,7 +106,7 @@ class _EmptyRoutineSlotSection extends StatelessWidget {
                         routineSlotLabel(l10n, slot),
                         style: textTheme.titleSmall?.copyWith(
                           color: colorScheme.onSurface.withValues(alpha: 0.55),
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.1,
                         ),
                       ),
@@ -167,7 +168,7 @@ class _EmptyRoutineSlotSection extends StatelessWidget {
                                 style: textTheme.bodySmall?.copyWith(
                                   color: colorScheme.onSurfaceVariant
                                       .withValues(alpha: 0.9),
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -256,7 +257,7 @@ class _RoutineSlotSection extends ConsumerWidget {
                         routineSlotLabel(l10n, summary.slot),
                         style: textTheme.titleSmall?.copyWith(
                           color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.1,
                         ),
                       ),
@@ -276,12 +277,12 @@ class _RoutineSlotSection extends ConsumerWidget {
                       ),
                       child: Text(
                         l10n.routineSlotDoneCount(
-                          summary.completedCount.toString(),
-                          summary.totalCount.toString(),
+                          AppTimeFormatter.localizeDigits(summary.completedCount.toString(), l10n.localeName),
+                          AppTimeFormatter.localizeDigits(summary.totalCount.toString(), l10n.localeName),
                         ),
                         style: textTheme.labelSmall?.copyWith(
                           color: tokens.primaryAccent,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           fontSize: 10,
                         ),
                       ),
@@ -775,7 +776,7 @@ class _RoutineItemCard extends ConsumerWidget {
       final comp = progressData.completedCount?.toInt() ?? 0;
       final target = progressData.targetCount?.toInt() ?? 0;
       if (target > 0) {
-        return '$comp/$target';
+        return AppTimeFormatter.localizeDigits('$comp/$target', l10n.localeName);
       }
       return progressData.isComplete
           ? l10n.routineItemDone
@@ -790,7 +791,7 @@ class _RoutineItemCard extends ConsumerWidget {
           ? readingUnitFromValue(rawUnit).label(l10n)
           : l10n.pages;
       if (target > 0) {
-        return '${numberText(comp)}/${numberText(target)} $unitLabel';
+        return '${AppTimeFormatter.localizeDigits('${numberText(comp)}/${numberText(target)}', l10n.localeName)} $unitLabel';
       }
       return progressData.isComplete
           ? l10n.routineItemDone
@@ -877,7 +878,7 @@ class _RoutineItemCard extends ConsumerWidget {
           type.label(l10n),
           style: theme.textTheme.labelSmall?.copyWith(
             color: tokens.textSecondary,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             fontSize: 10,
           ),
         ),
@@ -913,7 +914,7 @@ class _RoutineItemCard extends ConsumerWidget {
             localizedMode,
             style: theme.textTheme.labelSmall?.copyWith(
               color: tokens.textSecondary,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               fontSize: 10,
             ),
           ),

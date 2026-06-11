@@ -1,5 +1,6 @@
 part of '../stats_screen.dart';
 
+
 class StatsWeeklyBreakdown extends StatelessWidget {
   const StatsWeeklyBreakdown({
     required this.report,
@@ -107,15 +108,15 @@ class WeeklyPrayerCard extends StatelessWidget {
                       stat.type.label(l10n),
                       style: textTheme.titleSmall?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       stat.targetLabel == l10n.statsSeparate ||
                               stat.targetLabel.isEmpty
-                          ? '${stat.completedLabel} prayed'
-                          : '${stat.completedLabel} / ${stat.targetLabel} completed',
+                          ? '${stat.completedLabel}${l10n.statsPrayedSuffix}'
+                          : AppTimeFormatter.localizeDigits('${stat.completedLabel} / ${stat.targetLabel}', l10n.localeName) + l10n.statsCompletedSuffix,
                       style: textTheme.labelSmall?.copyWith(
                         color: tokens.textSecondary,
                         fontWeight: FontWeight.w700,
@@ -125,7 +126,7 @@ class WeeklyPrayerCard extends StatelessWidget {
                 ),
               ),
               MiniValuePill(
-                label: '${(stat.progress * 100).round()}%',
+                label: AppTimeFormatter.localizeDigits('${(stat.progress * 100).round()}%', l10n.localeName),
                 icon: Icons.trending_up_rounded,
                 accent: accent,
               ),
@@ -176,10 +177,10 @@ class WeeklyPrayerCard extends StatelessWidget {
             children: [
               _IndicatorDot(
                 color: tokens.successColor,
-                label: '${l10n.statsJamaat}: $jamaatCount',
+                label: AppTimeFormatter.localizeDigits('${l10n.statsJamaat}: $jamaatCount', l10n.localeName),
               ),
               const SizedBox(width: AppSpacing.lg),
-              _IndicatorDot(color: accent, label: '${l10n.alone}: $aloneCount'),
+              _IndicatorDot(color: accent, label: AppTimeFormatter.localizeDigits('${l10n.alone}: $aloneCount', l10n.localeName)),
             ],
           ),
         ],
@@ -218,7 +219,7 @@ class WeeklyHabitsCard extends StatelessWidget {
                 l10n.statsWeeklyRhythm,
                 style: textTheme.titleSmall?.copyWith(
                   color: tokens.textPrimary,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -274,7 +275,7 @@ class _HabitsRow extends StatelessWidget {
                     stat.targetLabel == l10n.statsSeparate ||
                             stat.targetLabel.isEmpty
                         ? stat.completedLabel
-                        : '${stat.completedLabel} / ${stat.targetLabel}',
+                        : AppTimeFormatter.localizeDigits('${stat.completedLabel} / ${stat.targetLabel}', l10n.localeName),
                     style: textTheme.bodySmall?.copyWith(
                       color: tokens.textSecondary,
                       fontWeight: FontWeight.bold,
@@ -293,10 +294,10 @@ class _HabitsRow extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.md),
         Text(
-          '${(stat.progress * 100).round()}%',
+          AppTimeFormatter.localizeDigits('${(stat.progress * 100).round()}%', l10n.localeName),
           style: textTheme.bodyMedium?.copyWith(
             color: accent,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -374,7 +375,7 @@ class WeeklyKazaCard extends StatelessWidget {
                 l10n.statsLateKazaMiss,
                 style: textTheme.titleSmall?.copyWith(
                   color: tokens.textPrimary,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -448,10 +449,10 @@ class _KazaCounterBadge extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                count.toString(),
+                AppTimeFormatter.localizeDigits(count.toString(), Localizations.localeOf(context).languageCode),
                 style: textTheme.headlineMedium?.copyWith(
                   color: color,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],

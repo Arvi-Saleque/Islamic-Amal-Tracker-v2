@@ -54,7 +54,7 @@ class ReportMetricCard extends StatelessWidget {
                 '$percent%',
                 style: textTheme.titleMedium?.copyWith(
                   color: color,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -66,7 +66,7 @@ class ReportMetricCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: textTheme.titleSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: AppSpacing.xs),

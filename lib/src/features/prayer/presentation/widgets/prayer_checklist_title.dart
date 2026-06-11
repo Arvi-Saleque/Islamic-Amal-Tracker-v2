@@ -29,7 +29,7 @@ class PrayerChecklistTitle extends StatelessWidget {
               title,
               style: textTheme.headlineSmall?.copyWith(
                 color: tokens.textPrimary,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
                 fontSize: 22,
               ),

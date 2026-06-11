@@ -131,7 +131,7 @@ class PremiumScreenHeader extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.headlineMedium?.copyWith(
                             color: tokens.textPrimary,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             fontSize: compact ? 20 : 26,
                             height: 1.1,
                           ),
@@ -144,7 +144,7 @@ class PremiumScreenHeader extends StatelessWidget {
                           style: textTheme.bodySmall?.copyWith(
                             color: tokens.textSecondary,
                             fontSize: compact ? 11.5 : 12.5,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w700,
                             height: 1.3,
                           ),
                         ),

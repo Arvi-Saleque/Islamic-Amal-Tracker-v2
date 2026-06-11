@@ -19,9 +19,12 @@ class DayDetailSummaryCard extends StatelessWidget {
       valueLabel: _statusText(report.summary.statusCode, l10n),
       heroValue: report.summary.progressPercent.toString(),
       heroSuffix: '%',
-      heroLabel: l10n.statsCompletedOfTarget(
-        report.summary.completedCount,
-        report.summary.targetCount,
+      heroLabel: AppTimeFormatter.localizeDigits(
+        l10n.statsCompletedOfTarget(
+          report.summary.completedCount,
+          report.summary.targetCount,
+        ),
+        l10n.localeName,
       ),
       metrics: [
         PremiumMetricChip(

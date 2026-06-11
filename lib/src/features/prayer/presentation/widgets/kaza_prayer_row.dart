@@ -47,7 +47,7 @@ class KazaPrayerRow extends ConsumerWidget {
                   Text(
                     prayerNameLabel(l10n, log.prayerName),
                     style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: tokens.textPrimary,
                     ),
                   ),
@@ -56,7 +56,7 @@ class KazaPrayerRow extends ConsumerWidget {
                     isDone ? l10n.kazaDone : l10n.missed,
                     style: textTheme.bodySmall?.copyWith(
                       color: accent,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],

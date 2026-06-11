@@ -9,6 +9,7 @@ class CalendarDaySummary {
     required this.notMarkedCount,
     required this.prayerCompletedCount,
     required this.prayerTargetCount,
+    required this.prayerScore,
     required this.amalCompletedCount,
     required this.amalTargetCount,
     required this.dhikrCompletedTotal,
@@ -35,6 +36,7 @@ class CalendarDaySummary {
   final int notMarkedCount;
   final int prayerCompletedCount;
   final int prayerTargetCount;
+  final double prayerScore;
   final int amalCompletedCount;
   final int amalTargetCount;
   final int dhikrCompletedTotal;

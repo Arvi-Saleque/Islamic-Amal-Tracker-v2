@@ -101,7 +101,7 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                             Text(
                               'Islamic Amal Tracker',
                               style: theme.textTheme.headlineMedium?.copyWith(
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w700,
                                 color: theme.colorScheme.onSurface,
                                 letterSpacing: -0.5,
                               ),
@@ -164,7 +164,7 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                                 style: TextStyle(
                                   color: tokens.textSecondary,
                                   fontSize: 13,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                               const SizedBox(height: 8),

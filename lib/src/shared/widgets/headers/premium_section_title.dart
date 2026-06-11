@@ -19,7 +19,7 @@ class PremiumSectionTitle extends StatelessWidget {
             label,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               color: tokens.textPrimary,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),

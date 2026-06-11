@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/app_date_utils.dart';
 import '../../../../core/utils/app_date_formatter.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../shared/providers/minute_ticker_provider.dart';
 export '../../../../shared/providers/minute_ticker_provider.dart';
 import '../models/home_dashboard_data.dart';
@@ -38,9 +39,9 @@ final homeDateProvider = Provider<HomeDateData>((ref) {
   // Hijri (arithmetic tabular)
   final (hYear, hMonth, hDay) = AppDateFormatter.gregorianToHijri(now);
   final hMonthName = (hMonth >= 1 && hMonth <= 12)
-      ? AppDateFormatter.hijriMonthNames[hMonth - 1]
+      ? AppDateFormatter.hijriMonthNamesBengali[hMonth - 1]
       : '';
-  final hijriFull = '${AppDateFormatter.toArabicNumerals(hDay)} $hMonthName';
+  final hijriFull = '${AppDateFormatter.toBengaliDigits(hDay)} $hMonthName';
 
   final hMonthNameEnglish = (hMonth >= 1 && hMonth <= 12)
       ? AppDateFormatter.hijriMonthNamesEnglish[hMonth - 1]

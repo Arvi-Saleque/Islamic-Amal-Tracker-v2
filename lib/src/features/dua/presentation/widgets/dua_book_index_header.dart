@@ -115,7 +115,7 @@ class DuaBookIndexHeader extends StatelessWidget {
                               title,
                               style: textTheme.titleMedium?.copyWith(
                                 color: tokens.textPrimary,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w700,
                                 fontSize: 18,
                               ),
                             ),

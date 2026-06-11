@@ -119,7 +119,7 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
                 l10n.logReading,
                 style: Theme.of(
                   context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(widget.item.title),

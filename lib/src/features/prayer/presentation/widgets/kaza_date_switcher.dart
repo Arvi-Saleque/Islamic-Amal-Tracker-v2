@@ -52,7 +52,7 @@ class KazaDateSwitcher extends ConsumerWidget {
                         isToday ? l10n.today : _shortDate(context, date),
                         style: textTheme.titleMedium?.copyWith(
                           color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],

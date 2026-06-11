@@ -89,7 +89,7 @@ class PremiumSelectablePill extends StatelessWidget {
                       style: textTheme.labelLarge?.copyWith(
                         color: foreground,
                         fontWeight: selected
-                            ? FontWeight.w900
+                            ? FontWeight.w700
                             : FontWeight.w700,
                       ),
                     ),

@@ -69,7 +69,7 @@ class AppTypography {
     return TextStyle(
       color: tokens.textPrimary,
       fontSize: 44,
-      fontWeight: FontWeight.w900,
+      fontWeight: FontWeight.w700,
       letterSpacing: 0,
       fontFamily: primaryFontFamily,
       fontFamilyFallback: fontFamilyFallback,

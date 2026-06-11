@@ -7,11 +7,13 @@ import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/database_enums.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import '../../../../routines/presentation/widgets/routine_helpers.dart';
 import '../sheets/log_reading_sheet.dart';
 import 'reading_helpers.dart';
 import 'reading_item_menu.dart';
+import '../utils/reading_l10n_helper.dart';
 
 class ReadingItemCard extends ConsumerWidget {
   const ReadingItemCard({
@@ -82,7 +84,7 @@ class ReadingItemCard extends ConsumerWidget {
                       item.title,
                       style: textTheme.titleMedium?.copyWith(
                         color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -117,7 +119,7 @@ class ReadingItemCard extends ConsumerWidget {
                         ),
                         Text(
                           [
-                            category?.name ?? l10n.reading,
+                            category?.name != null ? ReadingL10nHelper.localizeCategoryName(context, category!.name) : l10n.reading,
                             if (sourceName != null && sourceName.isNotEmpty)
                               sourceName,
                           ].join(' • '),
@@ -191,12 +193,15 @@ class ReadingItemCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  target == 0
-                      ? '${numberText(completed)} ${unit.label(l10n)}'
-                      : '${numberText(completed)}/${numberText(target)} ${unit.label(l10n)}',
+                  AppTimeFormatter.localizeDigits(
+                    target == 0
+                        ? '${numberText(completed)} ${unit.label(l10n)}'
+                        : '${numberText(completed)}/${numberText(target)} ${unit.label(l10n)}',
+                    l10n.localeName,
+                  ),
                   style: textTheme.titleSmall?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),

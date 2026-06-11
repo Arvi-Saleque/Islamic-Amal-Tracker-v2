@@ -10,7 +10,7 @@ AppBarTheme _buildAppBarTheme(AppThemeTokens tokens) {
     titleTextStyle: TextStyle(
       color: tokens.textPrimary,
       fontSize: 20,
-      fontWeight: FontWeight.w800,
+      fontWeight: FontWeight.w700,
       letterSpacing: 0,
     ),
   );
@@ -47,7 +47,7 @@ NavigationBarThemeData _buildNavigationBarTheme(AppThemeTokens tokens) {
       return TextStyle(
         color: selected ? tokens.selectedNavColor : tokens.unselectedNavColor,
         fontSize: 12,
-        fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w700,
         letterSpacing: 0,
       );
     }),
@@ -68,7 +68,7 @@ FilledButtonThemeData _buildFilledButtonTheme(AppThemeTokens tokens) {
       ),
       textStyle: const TextStyle(
         fontSize: 14,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
         letterSpacing: 0,
       ),
     ),
@@ -123,7 +123,7 @@ ChipThemeData _buildChipTheme(AppThemeTokens tokens) {
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
     labelStyle: TextStyle(
       color: tokens.textPrimary,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w700,
       fontSize: 12.5,
       letterSpacing: 0,
     ),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../../../core/utils/app_time_formatter.dart';
 import '../../../../../stats/data/stats_repository_provider.dart';
 
 class CircularProgressWithSparklePainter extends CustomPainter {
@@ -87,20 +88,11 @@ class DailyAmalProgressSummary extends ConsumerWidget {
     final progress = total == 0 ? 0.0 : completed / total;
     final percent = (progress * 100).round();
 
-    // Fetch streak dynamically using the unified stats provider
-    final streakAsync = ref.watch(currentStreakProvider);
-    final streakDays = streakAsync.when(
-      data: (streak) => streak,
-      error: (e, s) => 0,
-      loading: () => 0,
-    );
-
     final completedLabel = l10n.completed;
     final completedLabelCapitalized = completedLabel.isNotEmpty
         ? completedLabel[0].toUpperCase() + completedLabel.substring(1)
         : '';
     final remainingLabel = l10n.widgetTimeRemainingPrefix;
-    final streakLabel = l10n.streak;
 
     final remainingCount = (total - completed).clamp(0, total);
 
@@ -140,12 +132,12 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                             l10n.todayAmal,
                             style: textTheme.titleLarge?.copyWith(
                               color: tokens.textPrimary,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            l10n.itemsPlannedToday(total),
+                            AppTimeFormatter.localizeDigits(l10n.itemsPlannedToday(total), l10n.localeName),
                             style: textTheme.bodySmall?.copyWith(
                               color: tokens.textSecondary,
                             ),
@@ -176,10 +168,10 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                '$percent%',
+                                AppTimeFormatter.localizeDigits('$percent%', l10n.localeName),
                                 style: textTheme.titleSmall?.copyWith(
                                   color: tokens.textPrimary,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w700,
                                   fontSize: 13,
                                 ),
                               ),
@@ -215,7 +207,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                     _buildStatColumn(
                       context: context,
                       label: completedLabelCapitalized,
-                      value: '$completed/$total',
+                      value: AppTimeFormatter.localizeDigits('$completed/$total', l10n.localeName),
                       icon: Icons.check_circle_outline_rounded,
                       accent: tokens.successColor,
                       iconSize: 22,
@@ -228,22 +220,9 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                     _buildStatColumn(
                       context: context,
                       label: remainingLabel,
-                      value: '$remainingCount',
+                      value: AppTimeFormatter.localizeDigits('$remainingCount', l10n.localeName),
                       icon: Icons.hourglass_empty_rounded,
                       accent: tokens.warningColor,
-                      iconSize: 19,
-                    ),
-                    Container(
-                      width: 1.5,
-                      height: 48,
-                      color: tokens.borderColor.withValues(alpha: 0.4),
-                    ),
-                    _buildStatColumn(
-                      context: context,
-                      label: streakLabel,
-                      value: l10n.daysCount(streakDays),
-                      icon: Icons.local_fire_department_rounded,
-                      accent: tokens.amalAccent,
                       iconSize: 19,
                     ),
                   ],
@@ -290,7 +269,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
             style: textTheme.bodySmall?.copyWith(
               color: tokens.textSecondary,
               fontSize: 11.5,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 4),
@@ -298,7 +277,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
             value,
             style: textTheme.titleMedium?.copyWith(
               color: tokens.textPrimary,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -306,3 +285,4 @@ class DailyAmalProgressSummary extends ConsumerWidget {
     );
   }
 }
+

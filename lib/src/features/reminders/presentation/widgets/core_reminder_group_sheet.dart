@@ -77,7 +77,7 @@ class CoreReminderGroupSheet extends ConsumerWidget {
                       style: TextStyle(
                         color: tokens.textPrimary,
                         fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -153,7 +153,7 @@ class CoreReminderGroupSheet extends ConsumerWidget {
                               style: TextStyle(
                                 color: tokens.textPrimary,
                                 fontSize: 16,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),

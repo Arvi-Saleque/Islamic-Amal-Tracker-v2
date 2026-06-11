@@ -18,14 +18,13 @@ class MonthlyActivityCalendar extends StatelessWidget {
   }
 
   String _getLegendLabel(BuildContext context, String key) {
-    final locale = Localizations.localeOf(context).languageCode;
-    final isBn = locale == 'bn';
+    final l10n = AppLocalizations.of(context);
     return switch (key) {
-      'none' => isBn ? 'কোনোটি নয়' : 'None',
-      'low' => isBn ? 'কম' : 'Low',
-      'good' => isBn ? 'ভালো' : 'Good',
-      'better' => isBn ? 'খুব ভালো' : 'Better',
-      'best' => isBn ? 'সেরা' : 'Best',
+      'none' => l10n.statsActivityNone,
+      'low' => l10n.statsActivityLow,
+      'good' => l10n.statsActivityGood,
+      'better' => l10n.statsActivityBetter,
+      'best' => l10n.statsActivityBest,
       _ => '',
     };
   }
@@ -33,6 +32,7 @@ class MonthlyActivityCalendar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
 
     final monthDays = days.isEmpty
@@ -75,10 +75,10 @@ class MonthlyActivityCalendar extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               Text(
-                "Monthly Activity Calendar",
+                l10n.statsMonthlyCalendarTitle,
                 style: textTheme.titleSmall?.copyWith(
                   color: tokens.textPrimary,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               Wrap(
@@ -179,10 +179,10 @@ class MonthlyActivityCalendar extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      daySummary.date.day.toString(),
+                      AppTimeFormatter.localizeDigits(daySummary.date.day.toString(), l10n.localeName),
                       style: textTheme.labelSmall?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: isToday ? FontWeight.w900 : FontWeight.bold,
+                        fontWeight: isToday ? FontWeight.w700 : FontWeight.bold,
                         fontSize: 10,
                       ),
                     ),
@@ -241,7 +241,7 @@ class _CalendarWeekdayHeader extends StatelessWidget {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: tokens.textSecondary,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
                 fontSize: 10,
               ),
             ),
@@ -330,10 +330,10 @@ class MonthlyProgressTrendCard extends StatelessWidget {
     final lastDayNum = days.last.date.day;
 
     final weekRanges = [
-      "$monthStr 1 - $monthStr 7",
-      "$monthStr 8 - $monthStr 14",
-      "$monthStr 15 - $monthStr 21",
-      "$monthStr 22 - $monthStr $lastDayNum",
+      AppTimeFormatter.localizeDigits("$monthStr 1 - $monthStr 7", l10n.localeName),
+      AppTimeFormatter.localizeDigits("$monthStr 8 - $monthStr 14", l10n.localeName),
+      AppTimeFormatter.localizeDigits("$monthStr 15 - $monthStr 21", l10n.localeName),
+      AppTimeFormatter.localizeDigits("$monthStr 22 - $monthStr $lastDayNum", l10n.localeName),
     ];
 
     return PremiumCard(
@@ -343,15 +343,15 @@ class MonthlyProgressTrendCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Monthly Progress Trend",
+            l10n.statsMonthlyTrendTitle,
             style: textTheme.titleSmall?.copyWith(
               color: tokens.textPrimary,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 2),
           Text(
-            "Average completion by week",
+            l10n.statsMonthlyTrendSubtitle,
             style: textTheme.labelSmall?.copyWith(
               color: tokens.textSecondary,
               fontWeight: FontWeight.bold,
@@ -411,11 +411,11 @@ class MonthlyProgressTrendCard extends StatelessWidget {
                                 width: 50,
                                 child: Center(
                                   child: Text(
-                                    '${(weeklyAverages[i] * 100).round()}%',
+                                    AppTimeFormatter.localizeDigits('${(weeklyAverages[i] * 100).round()}%', l10n.localeName),
                                     style: textTheme.labelSmall?.copyWith(
                                       color: tokens.textPrimary,
                                       fontSize: 9,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),
@@ -453,10 +453,10 @@ class MonthlyProgressTrendCard extends StatelessWidget {
                                 width: 80,
                                 child: Center(
                                   child: Text(
-                                    "Week ${i + 1}",
+                                    AppTimeFormatter.localizeDigits(l10n.statsWeekNumber((i + 1).toString()), l10n.localeName),
                                     style: textTheme.labelSmall?.copyWith(
                                       color: tokens.textPrimary,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w700,
                                       fontSize: 10,
                                     ),
                                   ),

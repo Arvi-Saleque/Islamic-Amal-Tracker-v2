@@ -43,7 +43,7 @@ class DuaHighlightText extends StatelessWidget {
     final defaultHighlight = baseStyle.copyWith(
       backgroundColor: tokens.dua.withValues(alpha: 0.15),
       color: tokens.dua,
-      fontWeight: FontWeight.w800,
+      fontWeight: FontWeight.w700,
     );
 
     final finalHighlightStyle = highlightStyle ?? defaultHighlight;

@@ -5,15 +5,16 @@ import 'package:intl/intl.dart' as intl;
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/database_enums.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
+import '../../../../../core/utils/app_time_formatter.dart';
 
 String shortReadingDate(DateTime date) {
   return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 }
 
 String longReadingDate(BuildContext context, DateTime date) {
-  return intl.DateFormat.yMMMMEEEEd(
-    AppLocalizations.of(context).localeName,
-  ).format(date);
+  final l10n = AppLocalizations.of(context);
+  final formatted = intl.DateFormat.yMMMMEEEEd(l10n.localeName).format(date);
+  return AppTimeFormatter.localizeDigits(formatted, l10n.localeName);
 }
 
 String numberText(double value) {

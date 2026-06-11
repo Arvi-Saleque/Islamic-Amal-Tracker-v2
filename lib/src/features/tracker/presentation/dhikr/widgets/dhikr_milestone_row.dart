@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../../core/utils/app_time_formatter.dart';
 
 class DhikrMilestoneRow extends StatelessWidget {
   const DhikrMilestoneRow({
@@ -135,10 +137,10 @@ class _MilestoneBead extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          '$value',
+          AppTimeFormatter.localizeDigits('$value', AppLocalizations.of(context).localeName),
           style: textTheme.labelSmall?.copyWith(
             color: color,
-            fontWeight: reached ? FontWeight.w800 : FontWeight.w600,
+            fontWeight: reached ? FontWeight.w700 : FontWeight.w700,
           ),
         ),
       ],

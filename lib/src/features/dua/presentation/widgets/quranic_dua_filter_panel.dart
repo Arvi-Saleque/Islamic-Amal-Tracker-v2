@@ -68,7 +68,7 @@ class QuranicDuaFilterPanel extends StatelessWidget {
                   isBn ? 'কুরআনিক দোয়া ফিল্টার' : 'Quranic Dua Filters',
                   style: TextStyle(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     fontSize: 14,
                   ),
                 ),
@@ -85,7 +85,7 @@ class QuranicDuaFilterPanel extends StatelessWidget {
                   child: Text(
                     isBn ? 'রিসেট' : 'Reset',
                     style: const TextStyle(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 12,
                     ),
                   ),
@@ -195,7 +195,7 @@ class QuranicDuaFilterPanel extends StatelessWidget {
               style: TextStyle(
                 color: accentColor,
                 fontSize: 12,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),

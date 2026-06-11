@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'providers/routine_progress_provider.dart';
 import 'widgets/routine_body.dart';
@@ -121,7 +122,7 @@ class _RoutineSummaryCard extends ConsumerWidget {
                 l10n.todaysRoutine.toUpperCase(),
                 style: textTheme.labelMedium?.copyWith(
                   color: tokens.primaryAccent,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 1.2,
                 ),
               ),
@@ -133,20 +134,20 @@ class _RoutineSummaryCard extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       l10n.routineCompletedCount(
-                        completed.toString(),
-                        total.toString(),
+                        AppTimeFormatter.localizeDigits(completed.toString(), l10n.localeName),
+                        AppTimeFormatter.localizeDigits(total.toString(), l10n.localeName),
                       ),
                       style: textTheme.titleMedium?.copyWith(
                         color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                   Text(
-                    '$percent%',
+                    AppTimeFormatter.localizeDigits('$percent%', l10n.localeName),
                     style: textTheme.displaySmall?.copyWith(
                       color: tokens.primaryAccent,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       height: 1.0,
                     ),
                   ),

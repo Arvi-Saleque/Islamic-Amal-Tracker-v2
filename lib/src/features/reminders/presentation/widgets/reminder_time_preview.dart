@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:islamic_amal_tracker_v2/src/core/utils/app_time_formatter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
@@ -28,7 +29,7 @@ class FixedReminderTimePreview extends StatelessWidget {
     final now = DateTime.now();
     final triggerAt = _nextFixedTrigger(now, selectedTime, selectedDays);
     return ReminderTimePreview(
-      exactTime: selectedTime.format(context),
+      exactTime: AppTimeFormatter.formatTimeOfDay(selectedTime, Localizations.localeOf(context).languageCode),
       relativeText: l10n.reminderRingsIn(
         formatReminderRelativeTime(l10n, triggerAt.difference(now)),
       ),
@@ -122,7 +123,7 @@ class PrayerRelativeTimePreview extends ConsumerWidget {
 
     return ReminderTimePreview(
       ruleDefinition: ruleDefinition,
-      exactTime: TimeOfDay.fromDateTime(triggerAt).format(context),
+      exactTime: AppTimeFormatter.formatTimeOfDay(TimeOfDay.fromDateTime(triggerAt), Localizations.localeOf(context).languageCode),
       relativeText: l10n.reminderRingsIn(
         formatReminderRelativeTime(l10n, triggerAt.difference(now)),
       ),

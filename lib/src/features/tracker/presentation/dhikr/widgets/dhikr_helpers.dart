@@ -3,6 +3,7 @@ import 'package:intl/intl.dart' as intl;
 
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
+import '../../../../../core/utils/app_time_formatter.dart';
 
 int dhikrTargetFor(TrackerItem item, DhikrLog? log) {
   return log?.targetCount ?? item.targetValue?.round() ?? 0;
@@ -13,9 +14,9 @@ String shortDhikrDate(DateTime date) {
 }
 
 String longDhikrDate(BuildContext context, DateTime date) {
-  return intl.DateFormat.yMMMMEEEEd(
-    AppLocalizations.of(context).localeName,
-  ).format(date);
+  final l10n = AppLocalizations.of(context);
+  final formatted = intl.DateFormat.yMMMMEEEEd(l10n.localeName).format(date);
+  return AppTimeFormatter.localizeDigits(formatted, l10n.localeName);
 }
 
 IconData dhikrIconForKey(String iconKey) {

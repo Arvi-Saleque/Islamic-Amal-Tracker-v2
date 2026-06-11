@@ -166,7 +166,7 @@ class SmartSuggestionsSection extends ConsumerWidget {
                                     style: TextStyle(
                                       color: tokens.textMuted,
                                       fontSize: 11,
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),
@@ -210,7 +210,7 @@ class SmartSuggestionsSection extends ConsumerWidget {
                                     style: TextStyle(
                                       color: tokens.textSecondary,
                                       fontSize: 11,
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),

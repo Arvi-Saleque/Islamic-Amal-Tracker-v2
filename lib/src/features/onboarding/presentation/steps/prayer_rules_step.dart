@@ -160,7 +160,7 @@ class _PrayerRulesContent extends StatelessWidget {
           l10n.onboardingPrayerRulesTitle,
           style: textTheme.headlineSmall?.copyWith(
             color: tokens.textPrimary,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -247,7 +247,7 @@ class _PrayerRulesContent extends StatelessWidget {
                 l10n.jumuahTracking,
                 style: textTheme.titleSmall?.copyWith(
                   color: tokens.textPrimary,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               subtitle: Text(
@@ -282,7 +282,7 @@ class _RulesSection extends StatelessWidget {
           title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             color: tokens.textPrimary,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: AppSpacing.md),

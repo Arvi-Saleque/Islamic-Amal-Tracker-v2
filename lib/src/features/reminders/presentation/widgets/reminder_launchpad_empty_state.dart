@@ -144,7 +144,7 @@ class ReminderLaunchpadEmptyState extends StatelessWidget {
               style: TextStyle(
                 color: tokens.textPrimary,
                 fontSize: 20,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
             ),
@@ -248,7 +248,7 @@ class ReminderLaunchpadEmptyState extends StatelessWidget {
                               style: TextStyle(
                                 color: tokens.textMuted,
                                 fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],

@@ -181,7 +181,7 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                           style: textTheme.bodyLarge?.copyWith(
                             color: textColor,
                             fontWeight: isActive
-                                ? FontWeight.w900
+                                ? FontWeight.w700
                                 : FontWeight.w700,
                           ),
                         ),
@@ -217,7 +217,7 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                         style: textTheme.labelSmall?.copyWith(
                           color: tokens.primaryAccent,
                           fontSize: 8.5,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -320,8 +320,8 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                                       ? tokens.textPrimary
                                       : tokens.textSecondary,
                                   fontWeight: isTimelineActive
-                                      ? FontWeight.w900
-                                      : FontWeight.w600,
+                                      ? FontWeight.w700
+                                      : FontWeight.w700,
                                 ),
                               ),
                               if (isTimelineActive) ...[
@@ -340,7 +340,7 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                                     style: textTheme.labelSmall?.copyWith(
                                       color: activeColor,
                                       fontSize: 7.5,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w700,
                                       letterSpacing: 0.5,
                                     ),
                                   ),
@@ -461,8 +461,8 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                                       ? tokens.textPrimary
                                       : tokens.textSecondary,
                                   fontWeight: isTimelineActive
-                                      ? FontWeight.w900
-                                      : FontWeight.w600,
+                                      ? FontWeight.w700
+                                      : FontWeight.w700,
                                 ),
                               ),
                               if (isTimelineActive) ...[
@@ -482,7 +482,7 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                                     style: textTheme.labelSmall?.copyWith(
                                       color: activeColor,
                                       fontSize: 7.5,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w700,
                                       letterSpacing: 0.5,
                                     ),
                                   ),

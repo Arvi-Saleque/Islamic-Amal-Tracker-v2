@@ -4,6 +4,7 @@ import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/database_enums.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import 'reflection_item_card.dart';
 import 'reflection_list_title.dart';
@@ -154,14 +155,14 @@ Widget _buildReflectionFocusCard(
               l10n.privateByDefault,
               style: textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const Spacer(),
             Text(
-              '$percent%',
+              AppTimeFormatter.localizeDigits('$percent%', l10n.localeName),
               style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
                 color: tokens.reflectionAccent,
               ),
             ),
@@ -171,7 +172,7 @@ Widget _buildReflectionFocusCard(
         Text(
           isGratitude ? l10n.gratitudeProgress : l10n.reflectionProgress,
           style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
             color: colorScheme.onSurface,
           ),
         ),
@@ -258,10 +259,11 @@ class _MiniStat extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         Text(
-          '$count ${status.label(l10n)}',
+          '${AppTimeFormatter.localizeDigits('$count', l10n.localeName)} ${status.label(l10n)}',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
             fontSize: 11,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],

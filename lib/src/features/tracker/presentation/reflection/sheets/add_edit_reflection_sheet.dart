@@ -166,7 +166,7 @@ class _AddEditReflectionSheetState
                   Text(
                     _isEditing ? l10n.editReflection : l10n.addReflection,
                     style: textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       color: tokens.textPrimary,
                     ),
                   ),

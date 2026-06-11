@@ -176,6 +176,22 @@ class AppDateFormatter {
     'ذو الحجة',
   ];
 
+  // ─── Hijri month names (Bengali) ──────────────────────────────────────────────
+  static const hijriMonthNamesBengali = [
+    'মহররম',
+    'সফর',
+    'রবিউল আউয়াল',
+    'রবিউস সানি',
+    'জমাদিউল আউয়াল',
+    'জমাদিউস সানি',
+    'রজব',
+    'শাবান',
+    'রমজান',
+    'শওয়াল',
+    'জিলকদ',
+    'জিলহজ',
+  ];
+
   // ─── Hijri month names (English) ──────────────────────────────────────────────
   static const hijriMonthNamesEnglish = [
     'Muharram',

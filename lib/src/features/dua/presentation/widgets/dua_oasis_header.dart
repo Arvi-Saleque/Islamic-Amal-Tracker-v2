@@ -113,7 +113,7 @@ class DuaOasisHeader extends StatelessWidget {
                           title,
                           style: textTheme.headlineMedium?.copyWith(
                             color: tokens.textPrimary,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             fontSize: 26,
                             height: 1.1,
                           ),
@@ -124,7 +124,7 @@ class DuaOasisHeader extends StatelessWidget {
                           style: textTheme.bodySmall?.copyWith(
                             color: tokens.textSecondary,
                             fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w700,
                             height: 1.3,
                           ),
                         ),

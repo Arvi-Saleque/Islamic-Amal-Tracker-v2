@@ -32,7 +32,7 @@ class SettingsSectionCard extends StatelessWidget {
             title,
             style: textTheme.titleMedium?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.1,
             ),
           ),

@@ -58,7 +58,7 @@ class _RoutineSlotPickerDialogState extends State<_RoutineSlotPickerDialog> {
             Text(
               l10n.assignToRoutine,
               style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
                 color: colorScheme.onSurface,
               ),
             ),
@@ -198,7 +198,7 @@ class _SlotSelectionTile extends StatelessWidget {
                     color: selected
                         ? colorScheme.onSurface
                         : tokens.textSecondary,
-                    fontWeight: selected ? FontWeight.bold : FontWeight.w600,
+                    fontWeight: selected ? FontWeight.bold : FontWeight.w700,
                   ),
                 ),
               ),

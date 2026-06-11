@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../../core/utils/app_time_formatter.dart';
 
 class DhikrTotalSummaryCard extends StatelessWidget {
   const DhikrTotalSummaryCard({
@@ -89,7 +90,7 @@ class DhikrTotalSummaryCard extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          '$completedItems/$totalItems ${l10n.completed}',
+                          '${AppTimeFormatter.localizeDigits('$completedItems/$totalItems', l10n.localeName)} ${l10n.completed}',
                           style: TextStyle(
                             color: accentColor,
                             fontSize: 13,
@@ -140,11 +141,11 @@ class DhikrTotalSummaryCard extends StatelessWidget {
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
           child: Text(
-            '$completedCount',
+            AppTimeFormatter.localizeDigits('$completedCount', l10n.localeName),
             style: TextStyle(
               color: accentColor,
               fontSize: 48,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               height: 1.0,
               letterSpacing: -1.0,
             ),
@@ -154,11 +155,11 @@ class DhikrTotalSummaryCard extends StatelessWidget {
         Text(
           targetCount == 0
               ? l10n.noTarget
-              : '${l10n.targetCount}: $targetCount',
+              : AppTimeFormatter.localizeDigits('${l10n.targetCount}: $targetCount', l10n.localeName),
           style: TextStyle(
             color: titleColor,
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 18),
@@ -208,11 +209,11 @@ class DhikrTotalSummaryCard extends StatelessWidget {
             },
           ),
           Text(
-            targetCount == 0 ? '—' : '$percent%',
+            targetCount == 0 ? '—' : AppTimeFormatter.localizeDigits('$percent%', AppLocalizations.of(context).localeName),
             style: TextStyle(
               color: accentColor,
               fontSize: ringSize > 100 ? 20 : 16,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

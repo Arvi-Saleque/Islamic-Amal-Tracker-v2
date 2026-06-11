@@ -81,7 +81,7 @@ class ReadingDateSwitcher extends ConsumerWidget {
                       dayLabel,
                       style: textTheme.headlineMedium?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         fontSize: 22,
                         height: 1.1,
                       ),
@@ -91,7 +91,7 @@ class ReadingDateSwitcher extends ConsumerWidget {
                       fullDateLabel,
                       style: textTheme.bodySmall?.copyWith(
                         color: tokens.textSecondary,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
                     ),

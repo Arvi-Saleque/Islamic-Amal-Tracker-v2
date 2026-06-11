@@ -60,8 +60,8 @@ class PremiumBottomNavItem extends StatelessWidget {
                       color: isSelected ? selectedColor : unselectedColor,
                       fontSize: 10.5,
                       fontWeight: isSelected
-                          ? FontWeight.w800
-                          : FontWeight.w600,
+                          ? FontWeight.w700
+                          : FontWeight.w700,
                       letterSpacing: -0.1,
                     ),
                   ),

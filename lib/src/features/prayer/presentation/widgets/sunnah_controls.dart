@@ -5,6 +5,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../data/prayer_repository.dart';
 import 'optional_prayer_segment.dart';
 import 'prayer_helpers.dart';
@@ -22,7 +23,7 @@ class SunnahControls extends ConsumerWidget {
       children: [
         if (log.sunnahBeforeRakat > 0)
           OptionalPrayerSegment<SunnahStatus>(
-            title: l10n.sunnahBeforeRakat(log.sunnahBeforeRakat),
+            title: AppTimeFormatter.localizeDigits(l10n.sunnahBeforeRakat(log.sunnahBeforeRakat), l10n.localeName),
             value: sunnahStatusFromValue(log.sunnahBeforeStatus),
             prayedValue: SunnahStatus.prayed,
             missedValue: SunnahStatus.missed,
@@ -36,7 +37,7 @@ class SunnahControls extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
         if (log.sunnahAfterRakat > 0)
           OptionalPrayerSegment<SunnahStatus>(
-            title: l10n.sunnahAfterRakat(log.sunnahAfterRakat),
+            title: AppTimeFormatter.localizeDigits(l10n.sunnahAfterRakat(log.sunnahAfterRakat), l10n.localeName),
             value: sunnahStatusFromValue(log.sunnahAfterStatus),
             prayedValue: SunnahStatus.prayed,
             missedValue: SunnahStatus.missed,
@@ -51,7 +52,7 @@ class SunnahControls extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
         if (log.witrRakat > 0)
           OptionalPrayerSegment<WitrStatus>(
-            title: l10n.witrRakat(log.witrRakat),
+            title: AppTimeFormatter.localizeDigits(l10n.witrRakat(log.witrRakat), l10n.localeName),
             value: witrStatusFromValue(log.witrStatus),
             prayedValue: WitrStatus.prayed,
             missedValue: WitrStatus.missed,

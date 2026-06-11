@@ -44,7 +44,7 @@ class DangerZoneCard extends ConsumerWidget {
           title: Text(
             l10n.settingsResetOnboardingConfirmTitle,
             style: textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               color: colorScheme.onSurface,
             ),
           ),

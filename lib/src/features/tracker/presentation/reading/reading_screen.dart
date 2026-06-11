@@ -113,8 +113,12 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
           onPressed: () {
             showIamAddActionSheet(
               context: context,
-              newLabel: l10n.addNewReading,
+              title: l10n.addReadingTitle,
+              titleSubtitle: l10n.addReadingSubtitle,
+              newLabel: l10n.createCustomReading,
+              newSubtitle: l10n.createCustomReadingDesc,
               presetLabel: l10n.addFromPresets,
+              presetSubtitle: l10n.addFromPresetsDescReading,
               onNewTap: () => showAddReadingSheet(context),
               onPresetTap: () => showReadingPresetSheet(
                 context: context,

@@ -149,7 +149,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(
                                 color: tokens.textPrimary,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w700,
                                 fontSize: 19,
                               ),
                         ),
@@ -253,7 +253,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                 chip.$1,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: tokens.textSecondary,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               backgroundColor: tokens.cardBackground,

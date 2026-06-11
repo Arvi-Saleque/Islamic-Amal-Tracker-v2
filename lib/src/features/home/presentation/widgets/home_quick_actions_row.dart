@@ -73,7 +73,7 @@ class HomeQuickActionsRow extends StatelessWidget {
               l10n.homeQuickActionsTitle.toUpperCase(),
               style: TextStyle(
                 color: tokens.textMuted,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 fontSize: 11,
                 letterSpacing: 0.6,
               ),
@@ -229,7 +229,7 @@ class _GridItem extends StatelessWidget {
                 action.label,
                 style: TextStyle(
                   color: tokens.textPrimary,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   fontSize: 13.5,
                   height: 1.2,
                 ),
@@ -244,7 +244,7 @@ class _GridItem extends StatelessWidget {
                 action.subtitle,
                 style: TextStyle(
                   color: tokens.textMuted,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w700,
                   fontSize: 10.5,
                   height: 1.2,
                 ),

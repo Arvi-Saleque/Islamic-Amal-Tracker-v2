@@ -96,7 +96,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
           widget.book.getTitle(context),
           style: TextStyle(
             color: tokens.textPrimary,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
             fontSize: 18,
           ),
         ),
@@ -247,7 +247,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                           DuaL10nHelper.contents(context),
                           style: TextStyle(
                             color: tokens.textPrimary,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             fontSize: 16,
                           ),
                         ),

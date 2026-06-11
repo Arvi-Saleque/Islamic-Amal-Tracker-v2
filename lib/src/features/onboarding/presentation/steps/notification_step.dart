@@ -44,7 +44,7 @@ class _NotificationStepState extends ConsumerState<NotificationStep> {
           l10n.onboardingNotificationsSetupTitle,
           style: textTheme.headlineSmall?.copyWith(
             color: tokens.textPrimary,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: AppSpacing.sm),

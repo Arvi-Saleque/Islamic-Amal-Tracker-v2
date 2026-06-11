@@ -300,9 +300,9 @@ int _bestStreak(List<CalendarDaySummary> days) {
 }
 
 Map<String, double> _sectionProgress(List<CalendarDaySummary> days) {
-  final prayerCompleted = days.fold<int>(
-    0,
-    (sum, day) => sum + day.prayerCompletedCount,
+  final prayerScoreTotal = days.fold<double>(
+    0.0,
+    (sum, day) => sum + day.prayerScore,
   );
   final prayerTarget = days.fold<int>(
     0,
@@ -346,7 +346,7 @@ Map<String, double> _sectionProgress(List<CalendarDaySummary> days) {
   );
 
   return {
-    'prayer': _ratio(prayerCompleted, prayerTarget),
+    'prayer': _ratio(prayerScoreTotal, prayerTarget),
     'daily_amal': _ratio(amalCompleted, amalTarget),
     'dhikr': _ratio(dhikrCompleted, dhikrTarget),
     'reading': readingProgress,
@@ -390,6 +390,21 @@ CalendarDaySummary _calendarDaySummaryFromReport(DayDetailReport report) {
     (sum, record) => sum + (record.targetValue ?? 0),
   );
 
+  double prayerScore = 0.0;
+  for (final record in prayers) {
+    if (_isPrayerRecordCompleted(record)) {
+      if (record.isJumuah) {
+        prayerScore += 1.0;
+      } else if (record.fardStatus == FardStatus.kaza.value) {
+        prayerScore += 0.3;
+      } else if (record.jamaatStatus == JamaatStatus.alone.value) {
+        prayerScore += 0.5;
+      } else {
+        prayerScore += 1.0;
+      }
+    }
+  }
+
   return CalendarDaySummary(
     date: report.date,
     overallProgress: report.summary.overallProgress,
@@ -400,6 +415,7 @@ CalendarDaySummary _calendarDaySummaryFromReport(DayDetailReport report) {
     notMarkedCount: report.summary.notMarkedCount,
     prayerCompletedCount: prayers.where(_isPrayerRecordCompleted).length,
     prayerTargetCount: prayers.length,
+    prayerScore: prayerScore,
     amalCompletedCount: amals.where((record) => record.isCompleted).length,
     amalTargetCount: amals.length,
     dhikrCompletedTotal: dhikrCompletedTotal,
@@ -436,12 +452,10 @@ CalendarDaySummary _calendarDaySummaryFromReport(DayDetailReport report) {
 bool _isPrayerRecordCompleted(DayPrayerRecord record) {
   if (record.isJumuah) {
     return record.jumuahStatus == JumuahStatus.prayedJumuah.value ||
-        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value ||
-        record.jumuahStatus == JumuahStatus.excused.value;
+        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value;
   }
   return record.fardStatus == FardStatus.prayed.value ||
-      record.fardStatus == FardStatus.kaza.value ||
-      record.fardStatus == FardStatus.excused.value;
+      record.fardStatus == FardStatus.kaza.value;
 }
 
 bool _hasAnyRecord({

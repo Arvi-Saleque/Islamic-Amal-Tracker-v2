@@ -201,7 +201,7 @@ class _FilterChip extends ConsumerWidget {
                   color: isSelected
                       ? tokens.pageBackground
                       : tokens.textSecondary,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w700,
                   fontSize: 13,
                 ),
               ),

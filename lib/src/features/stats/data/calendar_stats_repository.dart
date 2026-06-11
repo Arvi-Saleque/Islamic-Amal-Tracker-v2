@@ -134,6 +134,21 @@ class CalendarStatsRepository {
         ? 0.0
         : readingTotalProgress / readings.length;
 
+    double prayerScore = 0.0;
+    for (final record in prayers) {
+      if (_isPrayerRecordCompleted(record)) {
+        if (record.isJumuah) {
+          prayerScore += 1.0;
+        } else if (record.fardStatus == FardStatus.kaza.value) {
+          prayerScore += 0.3;
+        } else if (record.jamaatStatus == JamaatStatus.alone.value) {
+          prayerScore += 0.5;
+        } else {
+          prayerScore += 1.0;
+        }
+      }
+    }
+
     return CalendarDaySummary(
       date: report.date,
       overallProgress: report.summary.overallProgress,
@@ -144,6 +159,7 @@ class CalendarStatsRepository {
       notMarkedCount: report.summary.notMarkedCount,
       prayerCompletedCount: prayers.where(_isPrayerRecordCompleted).length,
       prayerTargetCount: prayers.length,
+      prayerScore: prayerScore,
       amalCompletedCount: amals.where((record) => record.isCompleted).length,
       amalTargetCount: amals.length,
       dhikrCompletedTotal: dhikrCompletedTotal,
@@ -187,12 +203,10 @@ class CalendarStatsRepository {
 bool _isPrayerRecordCompleted(DayPrayerRecord record) {
   if (record.isJumuah) {
     return record.jumuahStatus == JumuahStatus.prayedJumuah.value ||
-        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value ||
-        record.jumuahStatus == JumuahStatus.excused.value;
+        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value;
   }
   return record.fardStatus == FardStatus.prayed.value ||
-      record.fardStatus == FardStatus.kaza.value ||
-      record.fardStatus == FardStatus.excused.value;
+      record.fardStatus == FardStatus.kaza.value;
 }
 
 bool _hasAnyRecord({

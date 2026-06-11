@@ -111,7 +111,7 @@ class _FloatingNotchedBottomNavState extends State<FloatingNotchedBottomNav> {
                                       style: TextStyle(
                                         color: tokens.unselectedNavColor,
                                         fontSize: 11,
-                                        fontWeight: FontWeight.w600,
+                                        fontWeight: FontWeight.w700,
                                         letterSpacing: -0.1,
                                       ),
                                     ),
@@ -187,7 +187,7 @@ class _ActiveFloatingButton extends StatelessWidget {
             style: TextStyle(
               color: tokens.textPrimary,
               fontSize: 12,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.1,
             ),
           ),

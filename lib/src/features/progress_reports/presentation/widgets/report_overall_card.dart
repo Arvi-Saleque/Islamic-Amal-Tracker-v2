@@ -45,7 +45,7 @@ class ReportOverallCard extends StatelessWidget {
                 l10n.todaySnapshot.toUpperCase(),
                 style: textTheme.labelMedium?.copyWith(
                   color: tokens.reportsAccent,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 1.2,
                 ),
               ),
@@ -59,7 +59,7 @@ class ReportOverallCard extends StatelessWidget {
                       dateText,
                       style: textTheme.titleMedium?.copyWith(
                         color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -67,7 +67,7 @@ class ReportOverallCard extends StatelessWidget {
                     '$percent%',
                     style: textTheme.displaySmall?.copyWith(
                       color: tokens.reportsAccent,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       height: 1.0,
                     ),
                   ),

@@ -851,6 +851,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addNewAmal => 'Add new amal';
 
   @override
+  String get addAmalTitle => 'Add Amal';
+
+  @override
+  String get addAmalSubtitle => 'Choose how you want to add a new amal';
+
+  @override
+  String get createCustomAmal => 'Create custom amal';
+
+  @override
+  String get createCustomAmalDesc => 'Add your own daily task and schedule';
+
+  @override
+  String get addFromPresetsDescAmal => 'Tahajjud, Yasin, Mulk, Istighfar...';
+
+  @override
   String get done => 'Done';
 
   @override
@@ -1124,6 +1139,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addNewDhikr => 'Add new dhikr';
 
   @override
+  String get addDhikrTitle => 'Add Dhikr';
+
+  @override
+  String get addDhikrSubtitle => 'Choose how you want to add a new dhikr';
+
+  @override
+  String get createCustomDhikr => 'Create custom dhikr';
+
+  @override
+  String get createCustomDhikrDesc => 'Create a custom dhikr to track daily';
+
+  @override
+  String get addFromPresetsDescDhikr =>
+      'Morning, Evening, After Prayer Adhkar...';
+
+  @override
+  String get morning => 'Morning';
+
+  @override
   String get plusOne => '+1';
 
   @override
@@ -1263,6 +1297,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingFocusSubtitle => 'Knowledge is light.';
 
   @override
+  String get nextReading => 'Next Reading';
+
+  @override
   String get plansCompleted => 'Plans Completed';
 
   @override
@@ -1276,6 +1313,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addNewReading => 'Add new reading';
+
+  @override
+  String get addReadingTitle => 'Add Reading';
+
+  @override
+  String get addReadingSubtitle => 'Choose how you want to track your reading';
+
+  @override
+  String get createCustomReading => 'Create custom reading';
+
+  @override
+  String get createCustomReadingDesc => 'Track any Islamic book or material';
+
+  @override
+  String get addFromPresetsDescReading => 'Quran, Hadith, Seerah, Tafsir...';
 
   @override
   String get noReadingItems => 'No reading plans yet';
@@ -2070,7 +2122,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrayerLocationNotSet => 'Location not set';
 
   @override
-  String get settingsRemindersTitle => 'Reminders';
+  String get settingsRemindersTitle => 'Reminder Settings';
 
   @override
   String get settingsRemindersDescription =>
@@ -2562,7 +2614,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGreeting => 'Assalamu Alaikum';
 
   @override
-  String get homeArabicGreeting => 'ٱلسَّلَامُ عَلَيْكُمْ';
+  String get homeArabicGreeting => 'السَّلَامُ عَلَيْكُمْ';
 
   @override
   String get homeGreetingMorning => 'Good Morning';
@@ -4625,7 +4677,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderHubSubtitle =>
-      'Manage today\'s reminders, alarms, and setup.';
+      'Your prayer, dhikr, and amal reminders for today.';
 
   @override
   String get reminderTabToday => 'Today';
@@ -5399,6 +5451,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Update location, calculation method, madhhab, and prayer time preferences.';
 
   @override
+  String get prayerShowcaseScoringInfoTitle => 'Scoring System';
+
+  @override
+  String get prayerShowcaseScoringInfoDesc =>
+      'Tap here to see how points are calculated for Jamaah, Awal, and Kaza.';
+
+  @override
   String get settingsReplayPrayerGuide => 'Replay Prayer guide';
 
   @override
@@ -5736,4 +5795,623 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsWeeklyConsistencyCategorySubtitle =>
       'See which areas stayed active each day';
+
+  @override
+  String get exitAppTitle => 'Exit App?';
+
+  @override
+  String get exitAppMessage => 'Do you really want to exit the app?';
+
+  @override
+  String get exitAppCancel => 'Cancel';
+
+  @override
+  String get exitAppConfirm => 'Exit';
+
+  @override
+  String get scoringSystemTitle => 'Scoring System';
+
+  @override
+  String get scoringSystemDescription =>
+      'Your daily prayer progress is calculated based on how you performed your prayers. Each prayer is worth up to 20% of your daily goal (1.0 points).';
+
+  @override
+  String get scoringJamaah => 'Jamaah / Congregation';
+
+  @override
+  String get scoringAwalAlone => 'Awal / Late (Alone)';
+
+  @override
+  String get scoringKaza => 'Kaza';
+
+  @override
+  String get scoringGotIt => 'Got it';
+
+  @override
+  String get dhikrManualInputHint => 'Input (ex: 50)';
+
+  @override
+  String get moodPeaceful => 'Peaceful';
+
+  @override
+  String get moodGrateful => 'Grateful';
+
+  @override
+  String get moodStruggling => 'Struggling';
+
+  @override
+  String get moodGuilty => 'Guilty';
+
+  @override
+  String get moodMotivated => 'Motivated';
+
+  @override
+  String get moodTired => 'Tired';
+
+  @override
+  String get moodHopeful => 'Hopeful';
+
+  @override
+  String get moodCustom => 'Custom';
+
+  @override
+  String get intentionFajr => 'Fajr on time';
+
+  @override
+  String get intentionQuran => 'Quran recitation';
+
+  @override
+  String get intentionAnger => 'Control anger';
+
+  @override
+  String get intentionTime => 'Avoid wasting time';
+
+  @override
+  String get intentionDhikr => 'Dhikr focus';
+
+  @override
+  String get intentionPatient => 'Be patient';
+
+  @override
+  String get mistakeAnger => 'Anger';
+
+  @override
+  String get mistakeBackbiting => 'Backbiting';
+
+  @override
+  String get mistakeLie => 'Lie';
+
+  @override
+  String get mistakeTime => 'Wasted time';
+
+  @override
+  String get mistakePrayer => 'Missed prayer';
+
+  @override
+  String get mistakeDelayed => 'Delayed prayer';
+
+  @override
+  String get mistakeHabit => 'Bad habit';
+
+  @override
+  String get mistakeDisrespect => 'Disrespect';
+
+  @override
+  String get mistakeJealousy => 'Jealousy';
+
+  @override
+  String get actionIstighfar => 'Istighfar';
+
+  @override
+  String get actionNafl => 'Nafl Salah';
+
+  @override
+  String get actionCharity => 'Charity';
+
+  @override
+  String get actionQuran => 'Quran';
+
+  @override
+  String get actionDhikr => 'Dhikr';
+
+  @override
+  String get actionApology => 'Apology';
+
+  @override
+  String get actionHelp => 'Help Someone';
+
+  @override
+  String get actionFasting => 'Fasting';
+
+  @override
+  String get customMoodLabel => 'Enter Custom Mood';
+
+  @override
+  String get customMoodHint => 'How are you feeling?';
+
+  @override
+  String get shortNoteHint => 'Summarize today\'s state of mind...';
+
+  @override
+  String get intentionDetailsLabel => 'Intention details';
+
+  @override
+  String get gratitudeLabel => 'Gratitude / Alhamdulillah for';
+
+  @override
+  String get gratitudeHint => 'What are you grateful for today?';
+
+  @override
+  String get lessonsHint => 'What did you learn today?';
+
+  @override
+  String get goodDeedsHint => 'Any special good deeds?';
+
+  @override
+  String get mistakesHint => 'Mistakes observed to correct';
+
+  @override
+  String get privateNoteHint => 'Additional private note...';
+
+  @override
+  String get unknownMood => 'Unknown Mood';
+
+  @override
+  String get noNote => 'No note';
+
+  @override
+  String get correctionActionPresetLabel => 'Correction Action Plan Preset';
+
+  @override
+  String get statusPlanned => 'Planned';
+
+  @override
+  String get statusDone => 'Done';
+
+  @override
+  String get statusSkipped => 'Skipped';
+
+  @override
+  String get unknownMistake => 'Unknown Mistake';
+
+  @override
+  String get mistakePresetLabel => 'Log Mistake / Sin Preset';
+
+  @override
+  String get mistakeWhatHappenedHint =>
+      'What happened? (e.g. Anger, Backbiting...)';
+
+  @override
+  String get actionPlanHint => 'Action plan (e.g. Istighfar, Apology...)';
+
+  @override
+  String get triggerContextHint => 'Trigger context or what happened...';
+
+  @override
+  String get whyHappenedHint => 'Why did it happen?';
+
+  @override
+  String get preventionPlanHint => 'How to avoid this sin in the future?';
+
+  @override
+  String get noRecentDailyReflections => 'No recent daily reflections.';
+
+  @override
+  String get noPendingSelfCorrections =>
+      'No pending self-corrections. Mashallah!';
+
+  @override
+  String get noRecentSelfCorrections => 'No recent self-correction logs.';
+
+  @override
+  String get intentionPrefix => 'Intention: ';
+
+  @override
+  String get actionPrefix => 'Action: ';
+
+  @override
+  String get manageTabLabel => 'Manage';
+
+  @override
+  String get upcomingToday => 'Upcoming Today';
+
+  @override
+  String get completedToday => 'Completed Today';
+
+  @override
+  String get recommendedPresets => 'Recommended Presets';
+
+  @override
+  String get recommendedPresetsDesc =>
+      'One-tap presets for common islamic habits.';
+
+  @override
+  String get presetTahajjud => 'Tahajjud Reminder';
+
+  @override
+  String get presetSurahWaqiah => 'Surah Waqiah Reminder';
+
+  @override
+  String get presetSurahYasin => 'Surah Yasin Reminder';
+
+  @override
+  String get presetSurahMulk => 'Surah Mulk Reminder';
+
+  @override
+  String get presetEndDayIstighfar => 'End Day Istighfar';
+
+  @override
+  String get presetDailySadaqah => 'Daily Sadaqah Reminder';
+
+  @override
+  String get coreRemindersDesc =>
+      'Always active. You can customize timing and alarm style.';
+
+  @override
+  String get prayerReminders => 'Prayer Reminders';
+
+  @override
+  String get prayerRemindersDesc => 'Fajr, Dhuhr, Asr, Maghrib, Isha';
+
+  @override
+  String get dhikrRemindersTitle => 'Dhikr Reminders';
+
+  @override
+  String get dhikrRemindersDesc => 'Morning Dhikr, Evening Dhikr';
+
+  @override
+  String get nightAmalTitle => 'Night Amal';
+
+  @override
+  String get nightAmalDesc => 'Daily night accountability';
+
+  @override
+  String get customReminders => 'Custom Reminders';
+
+  @override
+  String get customRemindersDesc => 'Optional reminders created by you.';
+
+  @override
+  String get basicSetup => 'Basic Setup';
+
+  @override
+  String get testReminderDelivery => 'Test Reminder Delivery';
+
+  @override
+  String get testReminderDesc =>
+      'Check how each reminder style behaves on this device.';
+
+  @override
+  String get silentTest => 'Silent Test';
+
+  @override
+  String get notificationOnly => 'Notification only';
+
+  @override
+  String get gentleTest => 'Gentle Test';
+
+  @override
+  String get soundVibration => 'Sound + vibration';
+
+  @override
+  String get strongAlarmTest => 'Strong Alarm Test';
+
+  @override
+  String get fullScreenAlarm30s => 'Full-screen alarm in 30 seconds';
+
+  @override
+  String get cancelTest => 'Cancel Test';
+
+  @override
+  String get stopAnyTestAlarm => 'Stop any test alarm';
+
+  @override
+  String get presetNoteTahajjud => 'Wake up for Tahajjud prayers.';
+
+  @override
+  String get presetNoteSurahWaqiah => 'Recite Surah Waqiah after Maghrib.';
+
+  @override
+  String get presetNoteSurahYasin => 'Recite Surah Yasin for blessings.';
+
+  @override
+  String get presetNoteSurahMulk => 'Recite Surah Mulk before sleeping.';
+
+  @override
+  String get presetNoteIstighfar =>
+      'End the day with istighfar and reflection.';
+
+  @override
+  String get presetNoteSadaqah => 'Give sadaqah, even a small amount.';
+
+  @override
+  String get settingsGroupAccountBackup => 'Account & Backup';
+
+  @override
+  String get settingsProfileTitle => 'Profile';
+
+  @override
+  String get settingsProfileSubtitleLoggedOut =>
+      'Sign in to sync and back up your tracker data.';
+
+  @override
+  String settingsProfileSubtitleLoggedIn(String name) {
+    return 'Logged in as $name';
+  }
+
+  @override
+  String get settingsCloudSyncTitle => 'Cloud Backup & Sync';
+
+  @override
+  String get settingsCloudSyncSubtitle =>
+      'Sign in, backup, restore, and sync your tracker data.';
+
+  @override
+  String get settingsCloudSyncBadgeSynced => 'Synced';
+
+  @override
+  String get settingsGroupPersonalization => 'Personalization';
+
+  @override
+  String get settingsThemeAppearanceTitle => 'Theme & Appearance';
+
+  @override
+  String get settingsThemeAppearanceSubtitle =>
+      'Choose your app theme and visual style.';
+
+  @override
+  String get settingsLanguageSubtitle =>
+      'Select app language and text preference.';
+
+  @override
+  String get settingsTimeStyleTitle => 'Time Selection Style';
+
+  @override
+  String get settingsTimeStyleSubtitle =>
+      'Choose analog or digital time picker style.';
+
+  @override
+  String get settingsGroupPrayerReminders => 'Prayer & Reminders';
+
+  @override
+  String get settingsPrayerTimeTitle => 'Prayer Time Settings';
+
+  @override
+  String get settingsPrayerTimeSubtitle =>
+      'Manage location and prayer calculation settings.';
+
+  @override
+  String get settingsRemindersSubtitle =>
+      'Manage notifications and alarm reliability.';
+
+  @override
+  String get settingsStrongAlarmTitle => 'Strong Alarm';
+
+  @override
+  String get settingsStrongAlarmSubtitle =>
+      'Reliable alarm even in silent mode.';
+
+  @override
+  String get settingsGroupPrivacyData => 'Privacy & Data';
+
+  @override
+  String get settingsPrivacyTitle => 'Privacy Settings';
+
+  @override
+  String get settingsPrivacySubtitle =>
+      'Review local-first storage and privacy information.';
+
+  @override
+  String get settingsFriendSharingTitle => 'Friend Sharing';
+
+  @override
+  String get settingsFriendSharingSubtitle =>
+      'Manage your connected friends and shared data.';
+
+  @override
+  String get settingsComingSoon => 'Coming soon!';
+
+  @override
+  String get settingsDataManagementTitle => 'Data Management';
+
+  @override
+  String get settingsDataManagementSubtitle =>
+      'Export, import, and manage your local data.';
+
+  @override
+  String get settingsGroupHelpApp => 'Help & App';
+
+  @override
+  String get settingsAboutAppTitle => 'About App';
+
+  @override
+  String get settingsAboutAppSubtitle => 'Version info, updates, and credits.';
+
+  @override
+  String get settingsDetailProfileSubtitle =>
+      'Manage your profile details and sync account.';
+
+  @override
+  String get settingsDetailProfileNotSignedIn => 'Not Signed In';
+
+  @override
+  String get settingsDetailProfileSyncInfo =>
+      'Sign in to synchronize your prayer times, daily habits, reading logs, and reflection journal with the cloud.';
+
+  @override
+  String get settingsDetailProfileSignInBtn => 'Sign In / Sign Up';
+
+  @override
+  String get settingsDetailProfileName => 'Name';
+
+  @override
+  String get settingsDetailProfileNameNotSet => 'Not set';
+
+  @override
+  String get settingsDetailProfileEmail => 'Email';
+
+  @override
+  String get settingsDetailProfileSyncStatus => 'Sync Status';
+
+  @override
+  String get settingsDetailProfileLogOut => 'Log Out';
+
+  @override
+  String get settingsSyncRestoring => 'Restoring cloud backup';
+
+  @override
+  String get settingsSyncComplete => 'Restore complete';
+
+  @override
+  String get settingsSyncConnected => 'Connected & Synced';
+
+  @override
+  String get settingsSyncPendingOffline => 'Pending offline restore';
+
+  @override
+  String get settingsSyncFailed => 'Restore failed';
+
+  @override
+  String get settingsSyncBlocked => 'Restore blocked';
+
+  @override
+  String get partnerTrustedCircleTitle => 'Trusted Circle';
+
+  @override
+  String get partnerTrustedCircleSubtitle =>
+      'Share your progress summary only with people you approve.';
+
+  @override
+  String get partnerPrivateByDefault => 'Private by default';
+
+  @override
+  String get partnerConnectedFriends => 'Connected\nFriends';
+
+  @override
+  String get partnerPendingRequests => 'Pending\nRequests';
+
+  @override
+  String get partnerSummaryOnly => 'Summary\nOnly';
+
+  @override
+  String get partnerSharingMode => 'Sharing Mode';
+
+  @override
+  String get partnerSecurityBanner =>
+      'Only approved friends can see summary stats. Private notes, reflection details, and personal logs are never shared.';
+
+  @override
+  String get partnerTabConnected => 'Connected';
+
+  @override
+  String get partnerTabRequests => 'Requests';
+
+  @override
+  String get partnerTabAddFriend => 'Add Friend';
+
+  @override
+  String get partnerNoConnectedFriends => 'No connected friends yet.';
+
+  @override
+  String get partnerStatusConnected => 'Connected';
+
+  @override
+  String get partnerDisconnect => 'Disconnect';
+
+  @override
+  String get partnerNoPendingRequests => 'No pending requests.';
+
+  @override
+  String get partnerRequestsToYou => 'Trust Requests to You';
+
+  @override
+  String get partnerYourRequests => 'Your Trust Requests';
+
+  @override
+  String get partnerDecline => 'Decline';
+
+  @override
+  String get partnerAcceptTrust => 'Accept Trust';
+
+  @override
+  String get partnerRequestPending => 'Trust Request Pending';
+
+  @override
+  String get partnerAddTrustedFriend => 'Add a trusted friend';
+
+  @override
+  String get partnerAddFriendSubtitle =>
+      'Enter an account email to send a private trust request.';
+
+  @override
+  String get partnerEmailHint => 'friend@example.com';
+
+  @override
+  String get partnerFindFriendBtn => 'Find Friend';
+
+  @override
+  String get partnerSearchResult => 'Search result';
+
+  @override
+  String get partnerSendRequestBtn => 'Send Trust Request';
+
+  @override
+  String get statsDialogInfoTitle => 'Info';
+
+  @override
+  String get statsDialogOkBtn => 'OK';
+
+  @override
+  String get partnerStatsNoInternet => 'Friend stats need internet connection.';
+
+  @override
+  String get partnerStatsNotAvailable =>
+      'No friend stats available yet. Ask your friend to open/sync their Stats page.';
+
+  @override
+  String get partnerStatsNoFriend => 'No connected friend yet.';
+
+  @override
+  String get partnerStatsGenericError => 'Friend sharing request failed.';
+
+  @override
+  String get statsOwnerMyStats => 'My Stats';
+
+  @override
+  String get statsOwnerPartnerStats => 'Partner Stats';
+
+  @override
+  String get statsActivityNone => 'None';
+
+  @override
+  String get statsActivityLow => 'Low';
+
+  @override
+  String get statsActivityGood => 'Good';
+
+  @override
+  String get statsActivityBetter => 'Better';
+
+  @override
+  String get statsActivityBest => 'Best';
+
+  @override
+  String get statsCompletedSuffix => ' completed';
+
+  @override
+  String get statsPrayedSuffix => ' prayed';
+
+  @override
+  String get statsMonthlyCalendarTitle => 'Monthly Activity Calendar';
+
+  @override
+  String get statsMonthlyTrendTitle => 'Monthly Progress Trend';
+
+  @override
+  String get statsMonthlyTrendSubtitle => 'Average completion by week';
+
+  @override
+  String statsWeekNumber(String number) {
+    return 'Week $number';
+  }
 }

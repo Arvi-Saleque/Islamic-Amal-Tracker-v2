@@ -1,6 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-// TODO: Connect this to actual user profile repository/service when implemented.
+import '../../../../../core/auth/application/auth_notifier.dart';
+import '../../../../../core/auth/application/auth_state.dart';
+
 final profileDisplayNameProvider = Provider<String?>((ref) {
+  final authState = ref.watch(authNotifierProvider);
+  if (authState is AuthAuthenticated) {
+    return authState.user.displayName;
+  }
   return null;
 });

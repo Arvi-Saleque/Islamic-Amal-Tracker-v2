@@ -28,7 +28,7 @@ class ThemeStep extends StatelessWidget {
           l10n.onboardingThemeTitle,
           style: textTheme.headlineSmall?.copyWith(
             color: tokens.textPrimary,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: AppSpacing.sm),

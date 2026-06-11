@@ -50,7 +50,7 @@ class SettingsHeaderCard extends StatelessWidget {
                       title,
                       style: textTheme.titleLarge?.copyWith(
                         color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.3,
                       ),
                     ),

@@ -16,6 +16,7 @@ import '../sheets/all_prayer_times_sheet.dart';
 import '../prayer_showcase.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../shared/providers/minute_ticker_provider.dart';
+import '../../utils/location_name_localizer.dart';
 
 class PrayerTimesHorizontalCard extends ConsumerWidget {
   const PrayerTimesHorizontalCard({
@@ -39,13 +40,15 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
 
     // Retrieve active location label from prayerTimeSettingsProvider
     final settingsAsync = ref.watch(prayerTimeSettingsProvider);
-    final locationLabel = switch (settingsAsync) {
+    final rawLocationLabel = switch (settingsAsync) {
       AsyncData(:final value) =>
         value.locationLabel?.isNotEmpty == true
             ? value.locationLabel!
             : l10n.currentLocation,
       _ => l10n.currentLocation,
     };
+    final localeCode = Localizations.localeOf(context).languageCode;
+    final locationLabel = LocationNameLocalizer.localize(rawLocationLabel, localeCode);
 
     // Watch tomorrow's times for resolving today's Isha/Tahajjud
     final tomorrow = date.add(const Duration(days: 1));
@@ -114,7 +117,6 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
       isHeroActive = false;
     }
 
-    final localeCode = Localizations.localeOf(context).languageCode;
     final timeRange = AppTimeFormatter.formatRange(
       heroWindow.startTime,
       heroWindow.endTime,
@@ -169,7 +171,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                       l10n.prayerTimes,
                       style: textTheme.headlineMedium?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         fontSize: 22,
                         height: 1.1,
                       ),
@@ -190,7 +192,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.bodySmall?.copyWith(
                               color: tokens.textSecondary,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                               fontSize: 12.5,
                             ),
                           ),
@@ -204,7 +206,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
               // Settings circular badge
               PrayerShowcase.buildTarget(
                 context,
-                stepIndex: 4,
+                stepIndex: 5,
                 borderRadius: BorderRadius.circular(22),
                 child: GestureDetector(
                   onTap: () => showPrayerTimeSettings(context),
@@ -306,7 +308,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                         l10n.prayerSeeAllTimes.toUpperCase(),
                         style: textTheme.labelLarge?.copyWith(
                           color: tokens.primaryAccent,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: 0.5,
                           fontSize: 13,
                         ),
@@ -472,7 +474,7 @@ class _HeroPrayerCard extends StatelessWidget {
                         style: textTheme.labelSmall?.copyWith(
                           color: badgeTextColor,
                           fontSize: 9,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -494,7 +496,7 @@ class _HeroPrayerCard extends StatelessWidget {
                       style: textTheme.labelSmall?.copyWith(
                         color: badgeTextColor,
                         fontSize: 9,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -561,7 +563,7 @@ class _HalfRingProgressIndicator extends StatelessWidget {
                       style: TextStyle(
                         color: tokens.homePrayerCardText,
                         fontSize: 16,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         height: 1.1,
                       ),
                       textAlign: TextAlign.center,
@@ -572,7 +574,7 @@ class _HalfRingProgressIndicator extends StatelessWidget {
                       style: TextStyle(
                         color: tokens.homeProgressAccent,
                         fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         height: 1.1,
                       ),
                       textAlign: TextAlign.center,

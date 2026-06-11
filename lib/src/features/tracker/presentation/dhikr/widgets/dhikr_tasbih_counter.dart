@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../../core/utils/app_time_formatter.dart';
 
 import '../utils/dhikr_l10n_helper.dart';
 
@@ -143,7 +144,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                 localizedTitle,
                 style: textTheme.titleMedium?.copyWith(
                   color: tokens.textPrimary,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -0.3,
                 ),
                 textAlign: TextAlign.center,
@@ -154,7 +155,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                   localizedSubtitle,
                   style: textTheme.labelSmall?.copyWith(
                     color: tokens.textSecondary,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -240,10 +241,10 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              '${widget.completed}',
+                              AppTimeFormatter.localizeDigits('${widget.completed}', l10n.localeName),
                               style: textTheme.displayLarge?.copyWith(
                                 color: primaryColor,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w700,
                                 fontSize: countFontSize,
                                 height: 1.0,
                                 letterSpacing: -1.0,
@@ -253,10 +254,10 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                             Text(
                               widget.target == 0
                                   ? l10n.noTarget
-                                  : l10n.ofTarget(widget.target),
+                                  : AppTimeFormatter.localizeDigits(l10n.ofTarget(widget.target), l10n.localeName),
                               style: textTheme.titleSmall?.copyWith(
                                 color: tokens.textMuted,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
@@ -288,13 +289,10 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                     enabled: !isComplete,
                     style: textTheme.bodyMedium?.copyWith(
                       color: isComplete ? tokens.textMuted : tokens.textPrimary,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                     ),
                     decoration: InputDecoration(
-                      hintText:
-                          Localizations.localeOf(context).languageCode == 'bn'
-                          ? 'ইনপুট (যেমন: ৫০)'
-                          : 'Input (ex: 50)',
+                      hintText: l10n.dhikrManualInputHint,
                       hintStyle: textTheme.bodyMedium?.copyWith(
                         color: tokens.textMuted,
                         fontSize: 13,
@@ -398,7 +396,7 @@ class _ActionButton extends StatelessWidget {
                 label,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: color,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                   fontSize: 15,
                   letterSpacing: 0.5,
                 ),

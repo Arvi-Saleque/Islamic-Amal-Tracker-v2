@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import 'package:islamic_amal_tracker_v2/src/core/utils/app_time_formatter.dart';
 
 class ReminderSummaryCard extends StatelessWidget {
   const ReminderSummaryCard({
@@ -40,21 +41,21 @@ class ReminderSummaryCard extends StatelessWidget {
         children: [
           _buildStat(
             l10n.reminderTabToday,
-            todayCount,
+            AppTimeFormatter.localizeDigits(todayCount.toString(), l10n.localeName),
             Icons.calendar_today_rounded,
             tokens.primaryAccent,
           ),
           _buildDivider(),
           _buildStat(
             l10n.reminderUpcomingSectionTitle,
-            upcomingCount,
+            AppTimeFormatter.localizeDigits(upcomingCount.toString(), l10n.localeName),
             Icons.schedule_rounded,
             tokens.primaryAccent,
           ),
           _buildDivider(),
           _buildStat(
             l10n.done,
-            doneCount,
+            AppTimeFormatter.localizeDigits(doneCount.toString(), l10n.localeName),
             Icons.check_circle_rounded,
             tokens.successColor,
           ),
@@ -71,7 +72,7 @@ class ReminderSummaryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStat(String label, int count, IconData icon, Color color) {
+  Widget _buildStat(String label, String countStr, IconData icon, Color color) {
     return Expanded(
       child: Column(
         children: [
@@ -82,11 +83,11 @@ class ReminderSummaryCard extends StatelessWidget {
               Icon(icon, color: color, size: 16),
               const SizedBox(width: 6),
               Text(
-                count.toString(),
+                countStr,
                 style: TextStyle(
                   color: color,
                   fontSize: 18,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -97,7 +98,7 @@ class ReminderSummaryCard extends StatelessWidget {
             style: TextStyle(
               color: tokens.textSecondary,
               fontSize: 11,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

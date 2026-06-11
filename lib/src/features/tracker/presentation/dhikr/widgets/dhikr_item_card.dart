@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import '../../../data/tracker_repository.dart';
 import '../utils/dhikr_l10n_helper.dart';
@@ -72,7 +73,7 @@ class DhikrItemCard extends ConsumerWidget {
                       style: textTheme.titleMedium?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: selected
-                            ? FontWeight.w900
+                            ? FontWeight.w700
                             : FontWeight.w700,
                       ),
                     ),
@@ -121,7 +122,7 @@ class DhikrItemCard extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          '$completed${target > 0 ? '/$target' : ''}',
+                          AppTimeFormatter.localizeDigits('$completed${target > 0 ? '/$target' : ''}', l10n.localeName),
                           style: textTheme.labelSmall?.copyWith(
                             color: tokens.textPrimary,
                             fontWeight: FontWeight.w700,

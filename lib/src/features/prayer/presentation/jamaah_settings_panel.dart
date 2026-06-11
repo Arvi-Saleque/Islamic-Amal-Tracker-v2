@@ -59,7 +59,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
               l10n.jamaahReminderHubTitle,
               style: TextStyle(
                 color: tokens.textPrimary,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
                 fontSize: 16,
                 letterSpacing: -0.3,
               ),
@@ -190,7 +190,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                             ? tokens.warningColor
                                             : tokens.textSecondary,
                                         fontSize: 11,
-                                        fontWeight: FontWeight.w600,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                   ],
@@ -257,7 +257,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                   style: TextStyle(
                                     color: tokens.textSecondary,
                                     fontSize: 12,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 TextButton.icon(
@@ -331,7 +331,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                       style: TextStyle(
                                         color: tokens.textSecondary,
                                         fontSize: 12,
-                                        fontWeight: FontWeight.w500,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                   ],
@@ -592,7 +592,7 @@ class _OffsetSelector extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: isSelected
                           ? FontWeight.bold
-                          : FontWeight.w500,
+                          : FontWeight.w700,
                     ),
                   ),
                 ),
@@ -682,7 +682,7 @@ class _AlertStyleSelector extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: isSelected
                           ? FontWeight.bold
-                          : FontWeight.w500,
+                          : FontWeight.w700,
                     ),
                   ),
                 ],

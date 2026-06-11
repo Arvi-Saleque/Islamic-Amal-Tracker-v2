@@ -155,3 +155,11 @@ flutter:
         - asset: assets/fonts/Li Mehdi Ekushey Unicode.ttf
         - asset: assets/fonts/Li Mehdi Ekushey Unicode Italic.ttf
           style: italic
+          
+    - family: AnekBangla
+      fonts:
+        - asset: assets/fonts/AnekBangla/AnekBangla-VariableFont.ttf
+        
+    - family: Noorehuda
+      fonts:
+        - asset: assets/fonts/arabic/noorehuda_Regular.ttf

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/database/app_database.dart';
+import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import '../providers/selected_dhikr_item_controller.dart';
 import '../utils/dhikr_l10n_helper.dart';
@@ -140,7 +142,7 @@ class _CarouselCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    '$completed${target > 0 ? '/$target' : ''}',
+                    AppTimeFormatter.localizeDigits('$completed${target > 0 ? '/$target' : ''}', AppLocalizations.of(context).localeName),
                     style: textTheme.labelSmall?.copyWith(
                       color: primaryColor,
                       fontWeight: FontWeight.w700,
@@ -155,7 +157,7 @@ class _CarouselCard extends StatelessWidget {
               DhikrL10nHelper.localizeItemTitle(context, item.title),
               style: textTheme.labelMedium?.copyWith(
                 color: tokens.textPrimary,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w700,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

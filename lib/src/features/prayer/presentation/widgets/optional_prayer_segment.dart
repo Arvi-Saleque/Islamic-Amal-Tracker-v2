@@ -36,7 +36,7 @@ class OptionalPrayerSegment<T> extends StatelessWidget {
           title,
           style: textTheme.titleSmall?.copyWith(
             color: colorScheme.onSurface,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: AppSpacing.sm),

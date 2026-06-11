@@ -58,7 +58,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                           _heroTitle(mode, l10n),
                           style: textTheme.headlineSmall?.copyWith(
                             color: tokens.textPrimary,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
@@ -85,7 +85,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                   StatsProgressRing(
                     progress: report.overallProgress,
                     accent: tokens.reportsAccent,
-                    label: '${report.progressPercent}%',
+                    label: AppTimeFormatter.localizeDigits('${report.progressPercent}%', l10n.localeName),
                     caption: l10n.statsCompletedLowercase,
                     size: 116,
                   ),
@@ -102,7 +102,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                   StatsSoftMetricTile(
                     icon: Icons.done_all_rounded,
                     label: l10n.statsCompleted,
-                    value: '${report.completedCount}/${report.targetCount}',
+                    value: AppTimeFormatter.localizeDigits('${report.completedCount}/${report.targetCount}', l10n.localeName),
                     accent: tokens.successColor,
                   ),
                   StatsSoftMetricTile(
@@ -141,7 +141,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
             l10n.statsHeroMonthTitle, // "Monthly Progress"
             style: textTheme.titleSmall?.copyWith(
               color: tokens.textPrimary,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -150,7 +150,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
               StatsProgressRing(
                 progress: report.overallProgress,
                 accent: tokens.primaryAccent,
-                label: '${report.progressPercent}%',
+                label: AppTimeFormatter.localizeDigits('${report.progressPercent}%', l10n.localeName),
                 caption: l10n.statsCompletedLowercase,
                 size: 80,
               ),
@@ -192,7 +192,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                         _buildVerticalDivider(tokens),
                         _buildMetricTile(
                           icon: Icons.calendar_month_rounded,
-                          value: '${report.activeDays}/${report.totalDays}',
+                          value: AppTimeFormatter.localizeDigits('${report.activeDays}/${report.totalDays}', l10n.localeName),
                           label: l10n.activeDays,
                           tokens: tokens,
                           textTheme: textTheme,
@@ -233,7 +233,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                   value,
                   style: textTheme.bodyMedium?.copyWith(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),

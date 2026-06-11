@@ -48,7 +48,7 @@ class DuaIndexDuaRow extends StatelessWidget {
             '${index + 1}',
             style: TextStyle(
               color: accentColor,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               fontSize: 12,
             ),
           ),

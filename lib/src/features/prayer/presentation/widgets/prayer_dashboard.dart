@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../data/prayer_time_models.dart';
 import '../kaza_screen.dart';
 import '../providers/expanded_prayer_log_controller.dart';
@@ -30,7 +32,23 @@ class PrayerDashboard extends ConsumerWidget {
     final kaza = logs.where(isPrayerKaza).length;
     final missed = logs.where(isPrayerMissed).length;
     final jamaat = logs.where(isPrayerInCongregation).length;
-    final progress = logs.isEmpty ? 0.0 : completeFard / logs.length;
+
+    double score = 0.0;
+    for (final log in logs) {
+      if (isPrayerCompleted(log) || isPrayerKaza(log)) {
+        if (log.isJumuah) {
+          score += 1.0;
+        } else if (log.fardStatus == FardStatus.kaza.value) {
+          score += 0.3;
+        } else if (log.jamaatStatus == JamaatStatus.alone.value) {
+          score += 0.5;
+        } else {
+          score += 1.0;
+        }
+      }
+    }
+    
+    final progress = logs.isEmpty ? 0.0 : (score / logs.length).clamp(0.0, 1.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,14 +125,31 @@ Widget _buildPrayerProgressCard(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Title
-        Text(
-          l10n.prayerProgress,
-          style: textTheme.headlineMedium?.copyWith(
-            color: tokens.textPrimary,
-            fontWeight: FontWeight.w900,
-            fontSize: 22,
-            height: 1.1,
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              l10n.prayerProgress,
+              style: textTheme.headlineMedium?.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w700,
+                fontSize: 22,
+                height: 1.1,
+              ),
+            ),
+            PrayerShowcase.buildTarget(
+              context,
+              stepIndex: 4, // 1: prayer times, 2: track, 3: missed, 4: scoring
+              hasLocation: hasLocation,
+              borderRadius: BorderRadius.circular(20),
+              child: IconButton(
+                icon: Icon(Icons.info_outline_rounded, color: tokens.textSecondary),
+                onPressed: () => _showScoringInfoSheet(context, tokens),
+                tooltip: 'Scoring Info',
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: AppSpacing.lg),
 
@@ -159,19 +194,19 @@ Widget _buildPrayerProgressCard(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        '$percent%',
+                        AppTimeFormatter.localizeDigits('$percent%', l10n.localeName),
                         style: textTheme.headlineMedium?.copyWith(
                           color: tokens.textPrimary,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           fontSize: isCompact ? 19 : 22,
                           height: 1.1,
                         ),
                       ),
                       Text(
-                        '$completed / $total',
+                        AppTimeFormatter.localizeDigits('$completed / $total', l10n.localeName),
                         style: textTheme.labelSmall?.copyWith(
                           color: tokens.textPrimary,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           fontSize: isCompact ? 10 : 11,
                         ),
                       ),
@@ -180,7 +215,7 @@ Widget _buildPrayerProgressCard(
                         style: textTheme.labelSmall?.copyWith(
                           color: tokens.textSecondary,
                           fontSize: isCompact ? 8 : 9,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
@@ -213,7 +248,7 @@ Widget _buildPrayerProgressCard(
                           context,
                           icon: Icons.edit_calendar_outlined,
                           label: l10n.kaza,
-                          value: '$kaza',
+                          value: AppTimeFormatter.localizeDigits('$kaza', l10n.localeName),
                           accentColor: tokens.primaryAccent,
                           isDark: isDark,
                           tokens: tokens,
@@ -226,7 +261,7 @@ Widget _buildPrayerProgressCard(
                           context,
                           icon: Icons.error_outline_rounded,
                           label: l10n.missed,
-                          value: '$missed',
+                          value: AppTimeFormatter.localizeDigits('$missed', l10n.localeName),
                           accentColor: tokens.dangerColor,
                           isDark: isDark,
                           tokens: tokens,
@@ -239,7 +274,7 @@ Widget _buildPrayerProgressCard(
                           context,
                           icon: Icons.people_outline_rounded,
                           label: l10n.jamaah,
-                          value: '$jamaat/$completed',
+                          value: AppTimeFormatter.localizeDigits('$jamaat/$completed', l10n.localeName),
                           accentColor: tokens.primaryAccent,
                           isDark: isDark,
                           tokens: tokens,
@@ -254,7 +289,7 @@ Widget _buildPrayerProgressCard(
                   // Kaza Manager Button
                   PrayerShowcase.buildTarget(
                     context,
-                    stepIndex: 3,
+                    stepIndex: 3, // Kaza manager is step 3 (Missed Prayers)
                     hasLocation: hasLocation,
                     borderRadius: BorderRadius.circular(12),
                     child: _buildKazaManagerButton(
@@ -316,7 +351,7 @@ Widget _buildMiniMetricCard(
           style: textTheme.titleMedium?.copyWith(
             color: tokens.textPrimary,
             fontSize: isCompact ? 13 : 15,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 2),
@@ -328,7 +363,7 @@ Widget _buildMiniMetricCard(
           style: textTheme.labelSmall?.copyWith(
             color: tokens.textSecondary,
             fontSize: isCompact ? 9 : 10,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -369,7 +404,7 @@ Widget _buildKazaManagerButton(
               l10n.kazaManager,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: tokens.textPrimary,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 fontSize: 12.5,
               ),
             ),
@@ -381,6 +416,110 @@ Widget _buildKazaManagerButton(
           ),
         ],
       ),
+    ),
+  );
+}
+
+void _showScoringInfoSheet(BuildContext context, AppThemeTokens tokens) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: tokens.bottomSheetBackground,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (context) {
+      final l10n = AppLocalizations.of(context);
+      final textTheme = Theme.of(context).textTheme;
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.stars_rounded, color: tokens.primaryAccent, size: 28),
+                  const SizedBox(width: AppSpacing.md),
+                  Text(
+                    l10n.scoringSystemTitle,
+                    style: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: tokens.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.scoringSystemDescription,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: tokens.textSecondary,
+                  height: 1.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              _buildScoreRow(context, tokens, l10n.scoringJamaah, AppTimeFormatter.localizeDigits('+1.0 (20%)', AppLocalizations.of(context).localeName), Icons.groups_rounded, tokens.successColor),
+              _buildScoreRow(context, tokens, l10n.scoringAwalAlone, AppTimeFormatter.localizeDigits('+0.5 (10%)', AppLocalizations.of(context).localeName), Icons.person_outline_rounded, tokens.primaryAccent),
+              _buildScoreRow(context, tokens, l10n.scoringKaza, AppTimeFormatter.localizeDigits('+0.3 (6%)', AppLocalizations.of(context).localeName), Icons.schedule_rounded, tokens.warning),
+              const SizedBox(height: AppSpacing.xl),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: tokens.primaryAccent,
+                    foregroundColor: tokens.textInverse,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  child: Text(l10n.scoringGotIt, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+Widget _buildScoreRow(BuildContext context, AppThemeTokens tokens, String label, String value, IconData icon, Color iconColor) {
+  final textTheme = Theme.of(context).textTheme;
+  return Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+    child: Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: iconColor.withValues(alpha: 0.1),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: iconColor, size: 20),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Text(
+            label,
+            style: textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: tokens.textPrimary,
+            ),
+          ),
+        ),
+        Text(
+          value,
+          style: textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: tokens.textPrimary,
+          ),
+        ),
+      ],
     ),
   );
 }

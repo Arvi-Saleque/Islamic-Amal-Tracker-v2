@@ -160,17 +160,17 @@ class _HomeContinueTodayCardState extends ConsumerState<HomeContinueTodayCard> {
                             l10n.homeSmartGuidanceTitle.toUpperCase(),
                             style: TextStyle(
                               color: accent,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w700,
                               fontSize: 10,
                               letterSpacing: 0.8,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            action.title,
+                            action.subtitle,
                             style: TextStyle(
                               color: tokens.textPrimary,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w700,
                               fontSize: 15.5,
                               height: AppLineHeights.compact,
                               letterSpacing: -0.1,
@@ -178,10 +178,10 @@ class _HomeContinueTodayCardState extends ConsumerState<HomeContinueTodayCard> {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            action.subtitle,
+                            action.title,
                             style: TextStyle(
                               color: tokens.textSecondary,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w700,
                               fontSize: 11.75,
                               height: AppLineHeights.normal,
                             ),
@@ -280,27 +280,27 @@ class _SmartStatusCard extends StatelessWidget {
                   l10n.homeSmartGuidanceTitle.toUpperCase(),
                   style: TextStyle(
                     color: accent,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     fontSize: 10,
                     letterSpacing: 0.75,
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  title,
+                  subtitle,
                   style: TextStyle(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     fontSize: 14,
                     height: AppLineHeights.compact,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  subtitle,
+                  title,
                   style: TextStyle(
                     color: tokens.textSecondary,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w700,
                     fontSize: 11.5,
                     height: AppLineHeights.normal,
                   ),
@@ -401,14 +401,14 @@ class _ReasonLine extends StatelessWidget {
               children: [
                 TextSpan(
                   text: '${l10n.homeSmartWhyThisSuggestion}: ',
-                  style: TextStyle(color: accent, fontWeight: FontWeight.w800),
+                  style: TextStyle(color: accent, fontWeight: FontWeight.w700),
                 ),
                 TextSpan(text: reason),
               ],
             ),
             style: TextStyle(
               color: tokens.textSecondary,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w700,
               fontSize: 10.75,
               height: AppLineHeights.normal,
             ),
@@ -454,7 +454,7 @@ class _ActionChip extends StatelessWidget {
             label,
             style: TextStyle(
               color: tokens.textInverse,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               fontSize: 11,
             ),
           ),

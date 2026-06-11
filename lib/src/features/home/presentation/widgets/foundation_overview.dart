@@ -29,7 +29,7 @@ class FoundationBanner extends StatelessWidget {
           Text(
             l10n.foundationStatus,
             style: textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: colorScheme.onSurface,
             ),
           ),

@@ -53,7 +53,7 @@ class DailyAmalPresetSheet extends ConsumerWidget {
             l10n.presets,
             style: Theme.of(
               context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: AppSpacing.lg),
           for (final pack in packs) ...[

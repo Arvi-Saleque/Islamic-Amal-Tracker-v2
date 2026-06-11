@@ -10,6 +10,7 @@ import '../../../prayer/data/jamaah_settings_repository.dart';
 import '../controllers/reminder_form_controller.dart';
 import '../models/reminder_mode.dart';
 import 'reminder_prayer_offset_controls.dart';
+import 'package:islamic_amal_tracker_v2/src/core/utils/app_time_formatter.dart';
 
 class PrayerRelativeReminderSection extends ConsumerWidget {
   const PrayerRelativeReminderSection({
@@ -181,5 +182,5 @@ String? _computePreviewTime(
   int totalMinutes = baseTime.hour * 60 + baseTime.minute + delta;
   totalMinutes = ((totalMinutes % 1440) + 1440) % 1440;
   final tod = TimeOfDay(hour: totalMinutes ~/ 60, minute: totalMinutes % 60);
-  return tod.format(context);
+  return AppTimeFormatter.formatTimeOfDay(tod, Localizations.localeOf(context).languageCode);
 }

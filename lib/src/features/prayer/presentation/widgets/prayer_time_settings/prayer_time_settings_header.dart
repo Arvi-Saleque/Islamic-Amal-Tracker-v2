@@ -69,7 +69,7 @@ class PrayerTimeSettingsHeader extends StatelessWidget {
                   l10n.prayerTimeSettingsAccuracyNote,
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     height: 1.3,
                   ),
                 ),

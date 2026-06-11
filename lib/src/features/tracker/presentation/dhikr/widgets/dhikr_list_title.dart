@@ -18,7 +18,7 @@ class DhikrListTitle extends StatelessWidget {
             l10n.dhikrList,
             style: textTheme.headlineSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),

@@ -250,7 +250,7 @@ class _CustomReminderComposerState
                                               : '',
                                           style: textTheme.bodySmall?.copyWith(
                                             color: previewColor,
-                                            fontWeight: FontWeight.w600,
+                                            fontWeight: FontWeight.w700,
                                           ),
                                         ),
                                       ],
@@ -413,7 +413,7 @@ class _CustomReminderComposerState
                                                 : tokens.textSecondary,
                                             fontWeight: isSelected
                                                 ? FontWeight.bold
-                                                : FontWeight.w500,
+                                                : FontWeight.w700,
                                           ),
                                         ),
                                       ],

@@ -62,7 +62,7 @@ class OnboardingChoiceCard extends StatelessWidget {
                         title,
                         style: textTheme.titleSmall?.copyWith(
                           color: tokens.textPrimary,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),

@@ -4,6 +4,7 @@ import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/database_enums.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import 'reading_helpers.dart';
 import 'reading_item_card.dart';
@@ -157,7 +158,7 @@ Widget _buildReadingFocusCard(
                     l10n.dailyReadingFocus,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: tokens.textPrimary,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       height: 1.2,
                     ),
                   ),
@@ -182,7 +183,7 @@ Widget _buildReadingFocusCard(
                 ),
               ),
               child: Text(
-                '$completedItems/$totalItems ${l10n.completed}',
+                '${AppTimeFormatter.localizeDigits('$completedItems/$totalItems', l10n.localeName)} ${l10n.completed}',
                 style: TextStyle(
                   color: tokens.readingAccent,
                   fontSize: 13,
@@ -262,10 +263,10 @@ Widget _buildReadingFocusCard(
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  "Next Reading",
+                  l10n.nextReading,
                   style: TextStyle(
                     color: tokens.textSecondary,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     fontSize: 12,
                   ),
                 ),
@@ -275,7 +276,7 @@ Widget _buildReadingFocusCard(
                     nextReading.title,
                     style: TextStyle(
                       color: tokens.textPrimary,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 12,
                     ),
                     maxLines: 1,
@@ -342,9 +343,12 @@ Widget _buildDynamicCategoryItem(
     }
   }
 
-  final valueText = progress.target > 0
-      ? '${numberText(progress.completed)}/${numberText(progress.target)}'
-      : numberText(progress.completed);
+  final valueText = AppTimeFormatter.localizeDigits(
+    progress.target > 0
+        ? '${numberText(progress.completed)}/${numberText(progress.target)}'
+        : numberText(progress.completed),
+    l10n.localeName,
+  );
 
   return Row(
     mainAxisSize: MainAxisSize.min,
@@ -369,7 +373,7 @@ Widget _buildDynamicCategoryItem(
             style: TextStyle(
               color: tokens.textSecondary,
               fontSize: 10,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               height: 1.1,
             ),
           ),
@@ -378,7 +382,7 @@ Widget _buildDynamicCategoryItem(
             style: TextStyle(
               color: tokens.textPrimary,
               fontSize: 13,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               height: 1.2,
             ),
           ),
@@ -387,7 +391,7 @@ Widget _buildDynamicCategoryItem(
             style: TextStyle(
               color: tokens.textMuted,
               fontSize: 9,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               height: 1.1,
             ),
           ),

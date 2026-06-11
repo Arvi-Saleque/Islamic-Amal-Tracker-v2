@@ -67,7 +67,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                       l10n.statsWeeklyProgressTrend,
                       style: textTheme.titleSmall?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -98,7 +98,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                     children: [
                       for (final val in ['100%', '75%', '50%', '25%', '0%'])
                         Text(
-                          val,
+                          AppTimeFormatter.localizeDigits(val, l10n.localeName),
                           style: textTheme.labelSmall?.copyWith(
                             color: tokens.textMuted,
                             fontSize: 9,
@@ -156,7 +156,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                           ? tokens.textPrimary
                                           : tokens.textMuted,
                                       fontWeight: _isToday(visibleDays[i].date)
-                                          ? FontWeight.w900
+                                          ? FontWeight.w700
                                           : FontWeight.bold,
                                     ),
                                   ),
@@ -209,7 +209,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                                               .warningColor,
                                                           fontSize: 7,
                                                           fontWeight:
-                                                              FontWeight.w900,
+                                                              FontWeight.w700,
                                                         ),
                                                   ),
                                                 ],
@@ -224,7 +224,7 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                                                 .primaryAccent,
                                                             fontSize: 7,
                                                             fontWeight:
-                                                                FontWeight.w900,
+                                                                FontWeight.w700,
                                                           ),
                                                     )
                                                   : const SizedBox.shrink()),
@@ -234,14 +234,14 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                       Text(
                                         isFuture
                                             ? ''
-                                            : '${(progressValues[i] * 100).round()}%',
+                                            : AppTimeFormatter.localizeDigits('${(progressValues[i] * 100).round()}%', l10n.localeName),
                                         style: textTheme.labelSmall?.copyWith(
                                           color: isToday
                                               ? tokens.textPrimary
                                               : tokens.textSecondary,
                                           fontSize: 8,
                                           fontWeight: isToday
-                                              ? FontWeight.w900
+                                              ? FontWeight.w700
                                               : FontWeight.bold,
                                         ),
                                       ),
@@ -458,7 +458,7 @@ class WeeklyCategoryConsistencyCard extends StatelessWidget {
                       l10n.statsWeeklyConsistencyCategory,
                       style: textTheme.titleSmall?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 2),

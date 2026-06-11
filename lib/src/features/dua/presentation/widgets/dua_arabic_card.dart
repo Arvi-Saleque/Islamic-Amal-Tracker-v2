@@ -88,11 +88,9 @@ class _DuaArabicCardState extends State<DuaArabicCard>
     // Emulates Indopak bold style vs elegant Uthmani style fallback
     final baseArabicStyle = TextStyle(
       fontSize: widget.fontSize,
-      fontWeight: widget.isIndopak ? FontWeight.w900 : FontWeight.w700,
+      fontWeight: FontWeight.normal,
       height: widget.isIndopak ? 2.1 : 1.7,
-      fontFamily: widget.isIndopak
-          ? 'IndoPak'
-          : 'Uthmani', // optional check if font is registered, fallback is default
+      fontFamily: 'Noorehuda', // updated to use Noorehuda font
     );
 
     final highlightColor = widget.accentColor;
@@ -260,7 +258,7 @@ class _DuaArabicCardState extends State<DuaArabicCard>
                             : '$_tapCount / ${widget.recommendedCount}',
                         style: TextStyle(
                           color: onPrimary,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           fontSize: 14,
                         ),
                       ),

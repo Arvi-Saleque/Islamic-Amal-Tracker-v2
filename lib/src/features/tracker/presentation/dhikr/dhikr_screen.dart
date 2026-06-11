@@ -116,8 +116,12 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen> {
           onPressed: () {
             showIamAddActionSheet(
               context: context,
-              newLabel: l10n.addNewDhikr,
+              title: l10n.addDhikrTitle,
+              titleSubtitle: l10n.addDhikrSubtitle,
+              newLabel: l10n.createCustomDhikr,
+              newSubtitle: l10n.createCustomDhikrDesc,
               presetLabel: l10n.addFromPresets,
+              presetSubtitle: l10n.addFromPresetsDescDhikr,
               onNewTap: () => _showAddDhikrSheet(context),
               onPresetTap: () => showDhikrPresetSheet(
                 context: context,

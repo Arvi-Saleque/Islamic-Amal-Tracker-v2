@@ -113,7 +113,7 @@ class StatsQuickMetricCard extends StatelessWidget {
                   '${(stat.progress * 100).round()}%',
                   style: textTheme.labelMedium?.copyWith(
                     color: accent,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
@@ -125,7 +125,7 @@ class StatsQuickMetricCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: textTheme.labelLarge?.copyWith(
                 color: tokens.textPrimary,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -192,7 +192,7 @@ class StatsSoftMetricTile extends StatelessWidget {
               value,
               style: textTheme.labelLarge?.copyWith(
                 color: tokens.textPrimary,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(width: AppSpacing.xs),

@@ -34,7 +34,7 @@ class OnboardingProgressHeader extends StatelessWidget {
                 currentStep.label(l10n),
                 style: textTheme.labelLarge?.copyWith(
                   color: tokens.textPrimary,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),

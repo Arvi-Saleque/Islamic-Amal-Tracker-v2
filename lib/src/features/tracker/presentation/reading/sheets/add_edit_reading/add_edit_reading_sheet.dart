@@ -103,7 +103,7 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
                 _isEditing ? l10n.editReading : l10n.addReading,
                 style: Theme.of(
                   context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpacing.lg),
               ReadingTitleField(

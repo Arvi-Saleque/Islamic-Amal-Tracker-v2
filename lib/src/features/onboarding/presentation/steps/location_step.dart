@@ -49,7 +49,7 @@ class _LocationStepState extends ConsumerState<LocationStep> {
           l10n.onboardingLocationTitle,
           style: textTheme.headlineSmall?.copyWith(
             color: tokens.textPrimary,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -57,7 +57,7 @@ class _LocationStepState extends ConsumerState<LocationStep> {
           l10n.onboardingLocationBoldMessage,
           style: textTheme.titleMedium?.copyWith(
             color: tokens.textPrimary,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
             height: AppLineHeights.normal,
           ),
         ),

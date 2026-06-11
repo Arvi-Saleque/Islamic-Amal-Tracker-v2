@@ -98,7 +98,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   l10n.signIn,
                   style: textTheme.headlineMedium?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.5,
                   ),
                   textAlign: TextAlign.center,
@@ -360,7 +360,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   l10n.signUp,
                   style: textTheme.headlineMedium?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.5,
                   ),
                   textAlign: TextAlign.center,
@@ -614,7 +614,7 @@ class AccountMismatchScreen extends StatelessWidget {
                 l10n.accountMismatch,
                 style: textTheme.headlineMedium?.copyWith(
                   color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -0.5,
                 ),
                 textAlign: TextAlign.center,
@@ -687,7 +687,7 @@ class _PasswordRuleRow extends StatelessWidget {
                 color: isValid
                     ? colorScheme.onSurface
                     : colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
-                fontWeight: isValid ? FontWeight.w600 : FontWeight.normal,
+                fontWeight: isValid ? FontWeight.w700 : FontWeight.normal,
               ),
             ),
           ),

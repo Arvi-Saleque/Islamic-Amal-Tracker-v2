@@ -29,7 +29,7 @@ class ReminderPrayerOffsetControls extends StatelessWidget {
                 l10n.offsetMinutes(offsetMinutes),
                 style: textTheme.titleSmall?.copyWith(
                   color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),

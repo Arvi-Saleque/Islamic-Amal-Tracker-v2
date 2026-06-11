@@ -21,7 +21,7 @@ class ReflectionListTitle extends StatelessWidget {
           l10n.reflectionList,
           style: textTheme.titleLarge?.copyWith(
             color: colorScheme.onSurface,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const Expanded(

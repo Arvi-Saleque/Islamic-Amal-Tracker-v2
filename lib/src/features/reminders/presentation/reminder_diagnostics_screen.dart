@@ -766,7 +766,7 @@ class _SectionCard extends StatelessWidget {
               title,
               style: textTheme.titleMedium?.copyWith(
                 color: colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: AppSpacing.md),

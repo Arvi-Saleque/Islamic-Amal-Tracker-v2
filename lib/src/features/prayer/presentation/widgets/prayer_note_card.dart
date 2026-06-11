@@ -34,7 +34,7 @@ class PrayerNoteCard extends ConsumerWidget {
                   l10n.note,
                   style: textTheme.titleMedium?.copyWith(
                     color: tokens.warning,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -93,7 +93,7 @@ Future<void> showPrayerNoteSheet(
                 ),
                 style: Theme.of(
                   context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpacing.lg),
               PremiumTextField(

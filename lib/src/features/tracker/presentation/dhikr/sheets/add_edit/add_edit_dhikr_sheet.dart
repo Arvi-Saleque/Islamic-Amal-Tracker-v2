@@ -69,7 +69,7 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                 _isEditing ? l10n.editDhikr : l10n.addDhikr,
                 style: Theme.of(
                   context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpacing.lg),
               DhikrTitleField(

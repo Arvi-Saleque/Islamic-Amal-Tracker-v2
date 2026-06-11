@@ -204,7 +204,7 @@ class _BdLocationSelectorSheetState extends State<BdLocationSelectorSheet> {
           ),
           child: Text(
             l10n.confirmLocation,
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
           ),
         ),
       ],

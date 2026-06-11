@@ -38,7 +38,7 @@ class DayPrayerRecordCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleSmall?.copyWith(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -110,7 +110,7 @@ class DayPrayerRecordCard extends StatelessWidget {
                           l10n.statsSunnah,
                           style: textTheme.labelSmall?.copyWith(
                             color: accent,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: 0.3,
                           ),
                         ),

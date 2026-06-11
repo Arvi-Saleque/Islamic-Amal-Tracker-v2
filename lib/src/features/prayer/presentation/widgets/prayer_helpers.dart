@@ -7,6 +7,8 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_date_formatter.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../core/utils/prayer_settings_localizer.dart';
 import '../../data/prayer_location_service.dart';
 import '../../data/prayer_settings_saver.dart';
@@ -28,9 +30,9 @@ String shortPrayerDate(DateTime date) {
 }
 
 String longPrayerDate(BuildContext context, DateTime date) {
-  return intl.DateFormat.yMMMMEEEEd(
-    AppLocalizations.of(context).localeName,
-  ).format(date);
+  final l10n = AppLocalizations.of(context);
+  final formatted = intl.DateFormat.yMMMMEEEEd(l10n.localeName).format(date);
+  return AppTimeFormatter.localizeDigits(formatted, l10n.localeName);
 }
 
 String prayerNameLabel(AppLocalizations l10n, String prayerName) {

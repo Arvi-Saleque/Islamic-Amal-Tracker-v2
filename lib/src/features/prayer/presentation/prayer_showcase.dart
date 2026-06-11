@@ -11,6 +11,7 @@ class PrayerShowcase {
   static final prayerTimesKey = GlobalKey();
   static final trackPrayerKey = GlobalKey();
   static final missedPrayersKey = GlobalKey();
+  static final scoringInfoKey = GlobalKey();
   static final prayerSettingsKey = GlobalKey();
 
   static ShowcaseTourConfig config(
@@ -35,6 +36,11 @@ class PrayerShowcase {
           key: missedPrayersKey,
           title: l10n.prayerShowcaseMissedPrayersTitle,
           description: l10n.prayerShowcaseMissedPrayersDesc,
+        ),
+        ShowcaseTourStep(
+          key: scoringInfoKey,
+          title: l10n.prayerShowcaseScoringInfoTitle,
+          description: l10n.prayerShowcaseScoringInfoDesc,
         ),
         if (hasLocation)
           ShowcaseTourStep(

@@ -40,7 +40,7 @@ class OnboardingInfoCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: textTheme.headlineSmall?.copyWith(
               color: tokens.textPrimary,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: AppSpacing.md),

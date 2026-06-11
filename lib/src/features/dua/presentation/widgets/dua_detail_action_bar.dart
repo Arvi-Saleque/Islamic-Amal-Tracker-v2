@@ -127,7 +127,7 @@ class DuaDetailActionBar extends StatelessWidget {
             addToDailyAmalLabel,
             style: textTheme.labelLarge?.copyWith(
               color: primaryOnColor,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               fontSize: 14,
             ),
           ),

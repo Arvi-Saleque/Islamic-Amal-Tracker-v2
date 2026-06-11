@@ -143,7 +143,7 @@ class _TimePickerStyleOptionCard extends StatelessWidget {
                             title,
                             style: textTheme.bodyMedium?.copyWith(
                               color: tokens.textPrimary,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -239,7 +239,7 @@ class _TimePickerMiniVisual extends StatelessWidget {
                     '12',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: accent,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       fontFeatures: AppTypography.digitalTimeFontFeatures,
                     ),
                   ),

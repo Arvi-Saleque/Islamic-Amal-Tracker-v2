@@ -74,7 +74,7 @@ class StatsInlineError extends StatelessWidget {
                       l10n.statsSomethingWentWrong,
                       style: textTheme.labelMedium?.copyWith(
                         color: tokens.dangerColor,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -148,7 +148,7 @@ class StatsEmptyState extends StatelessWidget {
                   l10n.statsEmpty,
                   style: textTheme.titleMedium?.copyWith(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                   textAlign: TextAlign.center,
                 ),

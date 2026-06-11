@@ -328,7 +328,7 @@ class _StatusSummaryCard extends StatelessWidget {
                       title,
                       style: textTheme.titleSmall?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -387,7 +387,7 @@ class _SectionCard extends StatelessWidget {
             title,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
               color: tokens.textPrimary,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -520,7 +520,7 @@ class _ReadinessRowText extends StatelessWidget {
           status,
           style: textTheme.labelSmall?.copyWith(
             color: statusColor,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],

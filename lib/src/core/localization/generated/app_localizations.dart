@@ -1608,6 +1608,36 @@ abstract class AppLocalizations {
   /// **'Add new amal'**
   String get addNewAmal;
 
+  /// No description provided for @addAmalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Amal'**
+  String get addAmalTitle;
+
+  /// No description provided for @addAmalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you want to add a new amal'**
+  String get addAmalSubtitle;
+
+  /// No description provided for @createCustomAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom amal'**
+  String get createCustomAmal;
+
+  /// No description provided for @createCustomAmalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own daily task and schedule'**
+  String get createCustomAmalDesc;
+
+  /// No description provided for @addFromPresetsDescAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Tahajjud, Yasin, Mulk, Istighfar...'**
+  String get addFromPresetsDescAmal;
+
   /// No description provided for @done.
   ///
   /// In en, this message translates to:
@@ -2112,6 +2142,42 @@ abstract class AppLocalizations {
   /// **'Add new dhikr'**
   String get addNewDhikr;
 
+  /// No description provided for @addDhikrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Dhikr'**
+  String get addDhikrTitle;
+
+  /// No description provided for @addDhikrSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you want to add a new dhikr'**
+  String get addDhikrSubtitle;
+
+  /// No description provided for @createCustomDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom dhikr'**
+  String get createCustomDhikr;
+
+  /// No description provided for @createCustomDhikrDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a custom dhikr to track daily'**
+  String get createCustomDhikrDesc;
+
+  /// No description provided for @addFromPresetsDescDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning, Evening, After Prayer Adhkar...'**
+  String get addFromPresetsDescDhikr;
+
+  /// No description provided for @morning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get morning;
+
   /// No description provided for @plusOne.
   ///
   /// In en, this message translates to:
@@ -2376,6 +2442,12 @@ abstract class AppLocalizations {
   /// **'Knowledge is light.'**
   String get readingFocusSubtitle;
 
+  /// No description provided for @nextReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Reading'**
+  String get nextReading;
+
   /// No description provided for @plansCompleted.
   ///
   /// In en, this message translates to:
@@ -2405,6 +2477,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add new reading'**
   String get addNewReading;
+
+  /// No description provided for @addReadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Reading'**
+  String get addReadingTitle;
+
+  /// No description provided for @addReadingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you want to track your reading'**
+  String get addReadingSubtitle;
+
+  /// No description provided for @createCustomReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom reading'**
+  String get createCustomReading;
+
+  /// No description provided for @createCustomReadingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Track any Islamic book or material'**
+  String get createCustomReadingDesc;
+
+  /// No description provided for @addFromPresetsDescReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran, Hadith, Seerah, Tafsir...'**
+  String get addFromPresetsDescReading;
 
   /// No description provided for @noReadingItems.
   ///
@@ -3885,7 +3987,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRemindersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Reminders'**
+  /// **'Reminder Settings'**
   String get settingsRemindersTitle;
 
   /// No description provided for @settingsRemindersDescription.
@@ -4659,7 +4761,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeArabicGreeting.
   ///
   /// In en, this message translates to:
-  /// **'ٱلسَّلَامُ عَلَيْكُمْ'**
+  /// **'السَّلَامُ عَلَيْكُمْ'**
   String get homeArabicGreeting;
 
   /// No description provided for @homeGreetingMorning.
@@ -8235,7 +8337,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderHubSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Manage today\'s reminders, alarms, and setup.'**
+  /// **'Your prayer, dhikr, and amal reminders for today.'**
   String get reminderHubSubtitle;
 
   /// No description provided for @reminderTabToday.
@@ -9552,6 +9654,18 @@ abstract class AppLocalizations {
   /// **'Update location, calculation method, madhhab, and prayer time preferences.'**
   String get prayerShowcasePrayerSettingsDesc;
 
+  /// No description provided for @prayerShowcaseScoringInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoring System'**
+  String get prayerShowcaseScoringInfoTitle;
+
+  /// No description provided for @prayerShowcaseScoringInfoDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap here to see how points are calculated for Jamaah, Awal, and Kaza.'**
+  String get prayerShowcaseScoringInfoDesc;
+
   /// No description provided for @settingsReplayPrayerGuide.
   ///
   /// In en, this message translates to:
@@ -10151,6 +10265,1188 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See which areas stayed active each day'**
   String get statsWeeklyConsistencyCategorySubtitle;
+
+  /// No description provided for @exitAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit App?'**
+  String get exitAppTitle;
+
+  /// No description provided for @exitAppMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you really want to exit the app?'**
+  String get exitAppMessage;
+
+  /// No description provided for @exitAppCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get exitAppCancel;
+
+  /// No description provided for @exitAppConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get exitAppConfirm;
+
+  /// No description provided for @scoringSystemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoring System'**
+  String get scoringSystemTitle;
+
+  /// No description provided for @scoringSystemDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily prayer progress is calculated based on how you performed your prayers. Each prayer is worth up to 20% of your daily goal (1.0 points).'**
+  String get scoringSystemDescription;
+
+  /// No description provided for @scoringJamaah.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaah / Congregation'**
+  String get scoringJamaah;
+
+  /// No description provided for @scoringAwalAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'Awal / Late (Alone)'**
+  String get scoringAwalAlone;
+
+  /// No description provided for @scoringKaza.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza'**
+  String get scoringKaza;
+
+  /// No description provided for @scoringGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get scoringGotIt;
+
+  /// No description provided for @dhikrManualInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Input (ex: 50)'**
+  String get dhikrManualInputHint;
+
+  /// No description provided for @moodPeaceful.
+  ///
+  /// In en, this message translates to:
+  /// **'Peaceful'**
+  String get moodPeaceful;
+
+  /// No description provided for @moodGrateful.
+  ///
+  /// In en, this message translates to:
+  /// **'Grateful'**
+  String get moodGrateful;
+
+  /// No description provided for @moodStruggling.
+  ///
+  /// In en, this message translates to:
+  /// **'Struggling'**
+  String get moodStruggling;
+
+  /// No description provided for @moodGuilty.
+  ///
+  /// In en, this message translates to:
+  /// **'Guilty'**
+  String get moodGuilty;
+
+  /// No description provided for @moodMotivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Motivated'**
+  String get moodMotivated;
+
+  /// No description provided for @moodTired.
+  ///
+  /// In en, this message translates to:
+  /// **'Tired'**
+  String get moodTired;
+
+  /// No description provided for @moodHopeful.
+  ///
+  /// In en, this message translates to:
+  /// **'Hopeful'**
+  String get moodHopeful;
+
+  /// No description provided for @moodCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get moodCustom;
+
+  /// No description provided for @intentionFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr on time'**
+  String get intentionFajr;
+
+  /// No description provided for @intentionQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran recitation'**
+  String get intentionQuran;
+
+  /// No description provided for @intentionAnger.
+  ///
+  /// In en, this message translates to:
+  /// **'Control anger'**
+  String get intentionAnger;
+
+  /// No description provided for @intentionTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid wasting time'**
+  String get intentionTime;
+
+  /// No description provided for @intentionDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr focus'**
+  String get intentionDhikr;
+
+  /// No description provided for @intentionPatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Be patient'**
+  String get intentionPatient;
+
+  /// No description provided for @mistakeAnger.
+  ///
+  /// In en, this message translates to:
+  /// **'Anger'**
+  String get mistakeAnger;
+
+  /// No description provided for @mistakeBackbiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Backbiting'**
+  String get mistakeBackbiting;
+
+  /// No description provided for @mistakeLie.
+  ///
+  /// In en, this message translates to:
+  /// **'Lie'**
+  String get mistakeLie;
+
+  /// No description provided for @mistakeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Wasted time'**
+  String get mistakeTime;
+
+  /// No description provided for @mistakePrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed prayer'**
+  String get mistakePrayer;
+
+  /// No description provided for @mistakeDelayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delayed prayer'**
+  String get mistakeDelayed;
+
+  /// No description provided for @mistakeHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad habit'**
+  String get mistakeHabit;
+
+  /// No description provided for @mistakeDisrespect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disrespect'**
+  String get mistakeDisrespect;
+
+  /// No description provided for @mistakeJealousy.
+  ///
+  /// In en, this message translates to:
+  /// **'Jealousy'**
+  String get mistakeJealousy;
+
+  /// No description provided for @actionIstighfar.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar'**
+  String get actionIstighfar;
+
+  /// No description provided for @actionNafl.
+  ///
+  /// In en, this message translates to:
+  /// **'Nafl Salah'**
+  String get actionNafl;
+
+  /// No description provided for @actionCharity.
+  ///
+  /// In en, this message translates to:
+  /// **'Charity'**
+  String get actionCharity;
+
+  /// No description provided for @actionQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get actionQuran;
+
+  /// No description provided for @actionDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr'**
+  String get actionDhikr;
+
+  /// No description provided for @actionApology.
+  ///
+  /// In en, this message translates to:
+  /// **'Apology'**
+  String get actionApology;
+
+  /// No description provided for @actionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help Someone'**
+  String get actionHelp;
+
+  /// No description provided for @actionFasting.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting'**
+  String get actionFasting;
+
+  /// No description provided for @customMoodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Custom Mood'**
+  String get customMoodLabel;
+
+  /// No description provided for @customMoodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How are you feeling?'**
+  String get customMoodHint;
+
+  /// No description provided for @shortNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize today\'s state of mind...'**
+  String get shortNoteHint;
+
+  /// No description provided for @intentionDetailsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Intention details'**
+  String get intentionDetailsLabel;
+
+  /// No description provided for @gratitudeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude / Alhamdulillah for'**
+  String get gratitudeLabel;
+
+  /// No description provided for @gratitudeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you grateful for today?'**
+  String get gratitudeHint;
+
+  /// No description provided for @lessonsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you learn today?'**
+  String get lessonsHint;
+
+  /// No description provided for @goodDeedsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Any special good deeds?'**
+  String get goodDeedsHint;
+
+  /// No description provided for @mistakesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistakes observed to correct'**
+  String get mistakesHint;
+
+  /// No description provided for @privateNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional private note...'**
+  String get privateNoteHint;
+
+  /// No description provided for @unknownMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Mood'**
+  String get unknownMood;
+
+  /// No description provided for @noNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No note'**
+  String get noNote;
+
+  /// No description provided for @correctionActionPresetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction Action Plan Preset'**
+  String get correctionActionPresetLabel;
+
+  /// No description provided for @statusPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get statusPlanned;
+
+  /// No description provided for @statusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get statusDone;
+
+  /// No description provided for @statusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get statusSkipped;
+
+  /// No description provided for @unknownMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Mistake'**
+  String get unknownMistake;
+
+  /// No description provided for @mistakePresetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Mistake / Sin Preset'**
+  String get mistakePresetLabel;
+
+  /// No description provided for @mistakeWhatHappenedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened? (e.g. Anger, Backbiting...)'**
+  String get mistakeWhatHappenedHint;
+
+  /// No description provided for @actionPlanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Action plan (e.g. Istighfar, Apology...)'**
+  String get actionPlanHint;
+
+  /// No description provided for @triggerContextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger context or what happened...'**
+  String get triggerContextHint;
+
+  /// No description provided for @whyHappenedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Why did it happen?'**
+  String get whyHappenedHint;
+
+  /// No description provided for @preventionPlanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How to avoid this sin in the future?'**
+  String get preventionPlanHint;
+
+  /// No description provided for @noRecentDailyReflections.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent daily reflections.'**
+  String get noRecentDailyReflections;
+
+  /// No description provided for @noPendingSelfCorrections.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending self-corrections. Mashallah!'**
+  String get noPendingSelfCorrections;
+
+  /// No description provided for @noRecentSelfCorrections.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent self-correction logs.'**
+  String get noRecentSelfCorrections;
+
+  /// No description provided for @intentionPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Intention: '**
+  String get intentionPrefix;
+
+  /// No description provided for @actionPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Action: '**
+  String get actionPrefix;
+
+  /// No description provided for @manageTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get manageTabLabel;
+
+  /// No description provided for @upcomingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Today'**
+  String get upcomingToday;
+
+  /// No description provided for @completedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed Today'**
+  String get completedToday;
+
+  /// No description provided for @recommendedPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended Presets'**
+  String get recommendedPresets;
+
+  /// No description provided for @recommendedPresetsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'One-tap presets for common islamic habits.'**
+  String get recommendedPresetsDesc;
+
+  /// No description provided for @presetTahajjud.
+  ///
+  /// In en, this message translates to:
+  /// **'Tahajjud Reminder'**
+  String get presetTahajjud;
+
+  /// No description provided for @presetSurahWaqiah.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah Waqiah Reminder'**
+  String get presetSurahWaqiah;
+
+  /// No description provided for @presetSurahYasin.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah Yasin Reminder'**
+  String get presetSurahYasin;
+
+  /// No description provided for @presetSurahMulk.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah Mulk Reminder'**
+  String get presetSurahMulk;
+
+  /// No description provided for @presetEndDayIstighfar.
+  ///
+  /// In en, this message translates to:
+  /// **'End Day Istighfar'**
+  String get presetEndDayIstighfar;
+
+  /// No description provided for @presetDailySadaqah.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Sadaqah Reminder'**
+  String get presetDailySadaqah;
+
+  /// No description provided for @coreRemindersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Always active. You can customize timing and alarm style.'**
+  String get coreRemindersDesc;
+
+  /// No description provided for @prayerReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Reminders'**
+  String get prayerReminders;
+
+  /// No description provided for @prayerRemindersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr, Dhuhr, Asr, Maghrib, Isha'**
+  String get prayerRemindersDesc;
+
+  /// No description provided for @dhikrRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr Reminders'**
+  String get dhikrRemindersTitle;
+
+  /// No description provided for @dhikrRemindersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning Dhikr, Evening Dhikr'**
+  String get dhikrRemindersDesc;
+
+  /// No description provided for @nightAmalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Night Amal'**
+  String get nightAmalTitle;
+
+  /// No description provided for @nightAmalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily night accountability'**
+  String get nightAmalDesc;
+
+  /// No description provided for @customReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Reminders'**
+  String get customReminders;
+
+  /// No description provided for @customRemindersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional reminders created by you.'**
+  String get customRemindersDesc;
+
+  /// No description provided for @basicSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic Setup'**
+  String get basicSetup;
+
+  /// No description provided for @testReminderDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Reminder Delivery'**
+  String get testReminderDelivery;
+
+  /// No description provided for @testReminderDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Check how each reminder style behaves on this device.'**
+  String get testReminderDesc;
+
+  /// No description provided for @silentTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent Test'**
+  String get silentTest;
+
+  /// No description provided for @notificationOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification only'**
+  String get notificationOnly;
+
+  /// No description provided for @gentleTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle Test'**
+  String get gentleTest;
+
+  /// No description provided for @soundVibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound + vibration'**
+  String get soundVibration;
+
+  /// No description provided for @strongAlarmTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong Alarm Test'**
+  String get strongAlarmTest;
+
+  /// No description provided for @fullScreenAlarm30s.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen alarm in 30 seconds'**
+  String get fullScreenAlarm30s;
+
+  /// No description provided for @cancelTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Test'**
+  String get cancelTest;
+
+  /// No description provided for @stopAnyTestAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop any test alarm'**
+  String get stopAnyTestAlarm;
+
+  /// No description provided for @presetNoteTahajjud.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake up for Tahajjud prayers.'**
+  String get presetNoteTahajjud;
+
+  /// No description provided for @presetNoteSurahWaqiah.
+  ///
+  /// In en, this message translates to:
+  /// **'Recite Surah Waqiah after Maghrib.'**
+  String get presetNoteSurahWaqiah;
+
+  /// No description provided for @presetNoteSurahYasin.
+  ///
+  /// In en, this message translates to:
+  /// **'Recite Surah Yasin for blessings.'**
+  String get presetNoteSurahYasin;
+
+  /// No description provided for @presetNoteSurahMulk.
+  ///
+  /// In en, this message translates to:
+  /// **'Recite Surah Mulk before sleeping.'**
+  String get presetNoteSurahMulk;
+
+  /// No description provided for @presetNoteIstighfar.
+  ///
+  /// In en, this message translates to:
+  /// **'End the day with istighfar and reflection.'**
+  String get presetNoteIstighfar;
+
+  /// No description provided for @presetNoteSadaqah.
+  ///
+  /// In en, this message translates to:
+  /// **'Give sadaqah, even a small amount.'**
+  String get presetNoteSadaqah;
+
+  /// No description provided for @settingsGroupAccountBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & Backup'**
+  String get settingsGroupAccountBackup;
+
+  /// No description provided for @settingsProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get settingsProfileTitle;
+
+  /// No description provided for @settingsProfileSubtitleLoggedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to sync and back up your tracker data.'**
+  String get settingsProfileSubtitleLoggedOut;
+
+  /// No description provided for @settingsProfileSubtitleLoggedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged in as {name}'**
+  String settingsProfileSubtitleLoggedIn(String name);
+
+  /// No description provided for @settingsCloudSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud Backup & Sync'**
+  String get settingsCloudSyncTitle;
+
+  /// No description provided for @settingsCloudSyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in, backup, restore, and sync your tracker data.'**
+  String get settingsCloudSyncSubtitle;
+
+  /// No description provided for @settingsCloudSyncBadgeSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get settingsCloudSyncBadgeSynced;
+
+  /// No description provided for @settingsGroupPersonalization.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalization'**
+  String get settingsGroupPersonalization;
+
+  /// No description provided for @settingsThemeAppearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme & Appearance'**
+  String get settingsThemeAppearanceTitle;
+
+  /// No description provided for @settingsThemeAppearanceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your app theme and visual style.'**
+  String get settingsThemeAppearanceSubtitle;
+
+  /// No description provided for @settingsLanguageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select app language and text preference.'**
+  String get settingsLanguageSubtitle;
+
+  /// No description provided for @settingsTimeStyleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Selection Style'**
+  String get settingsTimeStyleTitle;
+
+  /// No description provided for @settingsTimeStyleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose analog or digital time picker style.'**
+  String get settingsTimeStyleSubtitle;
+
+  /// No description provided for @settingsGroupPrayerReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer & Reminders'**
+  String get settingsGroupPrayerReminders;
+
+  /// No description provided for @settingsPrayerTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Time Settings'**
+  String get settingsPrayerTimeTitle;
+
+  /// No description provided for @settingsPrayerTimeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage location and prayer calculation settings.'**
+  String get settingsPrayerTimeSubtitle;
+
+  /// No description provided for @settingsRemindersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage notifications and alarm reliability.'**
+  String get settingsRemindersSubtitle;
+
+  /// No description provided for @settingsStrongAlarmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong Alarm'**
+  String get settingsStrongAlarmTitle;
+
+  /// No description provided for @settingsStrongAlarmSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reliable alarm even in silent mode.'**
+  String get settingsStrongAlarmSubtitle;
+
+  /// No description provided for @settingsGroupPrivacyData.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & Data'**
+  String get settingsGroupPrivacyData;
+
+  /// No description provided for @settingsPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Settings'**
+  String get settingsPrivacyTitle;
+
+  /// No description provided for @settingsPrivacySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review local-first storage and privacy information.'**
+  String get settingsPrivacySubtitle;
+
+  /// No description provided for @settingsFriendSharingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend Sharing'**
+  String get settingsFriendSharingTitle;
+
+  /// No description provided for @settingsFriendSharingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your connected friends and shared data.'**
+  String get settingsFriendSharingSubtitle;
+
+  /// No description provided for @settingsComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon!'**
+  String get settingsComingSoon;
+
+  /// No description provided for @settingsDataManagementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data Management'**
+  String get settingsDataManagementTitle;
+
+  /// No description provided for @settingsDataManagementSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export, import, and manage your local data.'**
+  String get settingsDataManagementSubtitle;
+
+  /// No description provided for @settingsGroupHelpApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & App'**
+  String get settingsGroupHelpApp;
+
+  /// No description provided for @settingsAboutAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About App'**
+  String get settingsAboutAppTitle;
+
+  /// No description provided for @settingsAboutAppSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version info, updates, and credits.'**
+  String get settingsAboutAppSubtitle;
+
+  /// No description provided for @settingsDetailProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your profile details and sync account.'**
+  String get settingsDetailProfileSubtitle;
+
+  /// No description provided for @settingsDetailProfileNotSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Signed In'**
+  String get settingsDetailProfileNotSignedIn;
+
+  /// No description provided for @settingsDetailProfileSyncInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to synchronize your prayer times, daily habits, reading logs, and reflection journal with the cloud.'**
+  String get settingsDetailProfileSyncInfo;
+
+  /// No description provided for @settingsDetailProfileSignInBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In / Sign Up'**
+  String get settingsDetailProfileSignInBtn;
+
+  /// No description provided for @settingsDetailProfileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get settingsDetailProfileName;
+
+  /// No description provided for @settingsDetailProfileNameNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get settingsDetailProfileNameNotSet;
+
+  /// No description provided for @settingsDetailProfileEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get settingsDetailProfileEmail;
+
+  /// No description provided for @settingsDetailProfileSyncStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Status'**
+  String get settingsDetailProfileSyncStatus;
+
+  /// No description provided for @settingsDetailProfileLogOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Out'**
+  String get settingsDetailProfileLogOut;
+
+  /// No description provided for @settingsSyncRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring cloud backup'**
+  String get settingsSyncRestoring;
+
+  /// No description provided for @settingsSyncComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore complete'**
+  String get settingsSyncComplete;
+
+  /// No description provided for @settingsSyncConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected & Synced'**
+  String get settingsSyncConnected;
+
+  /// No description provided for @settingsSyncPendingOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending offline restore'**
+  String get settingsSyncPendingOffline;
+
+  /// No description provided for @settingsSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore failed'**
+  String get settingsSyncFailed;
+
+  /// No description provided for @settingsSyncBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore blocked'**
+  String get settingsSyncBlocked;
+
+  /// No description provided for @partnerTrustedCircleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted Circle'**
+  String get partnerTrustedCircleTitle;
+
+  /// No description provided for @partnerTrustedCircleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your progress summary only with people you approve.'**
+  String get partnerTrustedCircleSubtitle;
+
+  /// No description provided for @partnerPrivateByDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Private by default'**
+  String get partnerPrivateByDefault;
+
+  /// No description provided for @partnerConnectedFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected\nFriends'**
+  String get partnerConnectedFriends;
+
+  /// No description provided for @partnerPendingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending\nRequests'**
+  String get partnerPendingRequests;
+
+  /// No description provided for @partnerSummaryOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary\nOnly'**
+  String get partnerSummaryOnly;
+
+  /// No description provided for @partnerSharingMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing Mode'**
+  String get partnerSharingMode;
+
+  /// No description provided for @partnerSecurityBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Only approved friends can see summary stats. Private notes, reflection details, and personal logs are never shared.'**
+  String get partnerSecurityBanner;
+
+  /// No description provided for @partnerTabConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get partnerTabConnected;
+
+  /// No description provided for @partnerTabRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get partnerTabRequests;
+
+  /// No description provided for @partnerTabAddFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Friend'**
+  String get partnerTabAddFriend;
+
+  /// No description provided for @partnerNoConnectedFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'No connected friends yet.'**
+  String get partnerNoConnectedFriends;
+
+  /// No description provided for @partnerStatusConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get partnerStatusConnected;
+
+  /// No description provided for @partnerDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get partnerDisconnect;
+
+  /// No description provided for @partnerNoPendingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending requests.'**
+  String get partnerNoPendingRequests;
+
+  /// No description provided for @partnerRequestsToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust Requests to You'**
+  String get partnerRequestsToYou;
+
+  /// No description provided for @partnerYourRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Trust Requests'**
+  String get partnerYourRequests;
+
+  /// No description provided for @partnerDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get partnerDecline;
+
+  /// No description provided for @partnerAcceptTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept Trust'**
+  String get partnerAcceptTrust;
+
+  /// No description provided for @partnerRequestPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust Request Pending'**
+  String get partnerRequestPending;
+
+  /// No description provided for @partnerAddTrustedFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a trusted friend'**
+  String get partnerAddTrustedFriend;
+
+  /// No description provided for @partnerAddFriendSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an account email to send a private trust request.'**
+  String get partnerAddFriendSubtitle;
+
+  /// No description provided for @partnerEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'friend@example.com'**
+  String get partnerEmailHint;
+
+  /// No description provided for @partnerFindFriendBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Friend'**
+  String get partnerFindFriendBtn;
+
+  /// No description provided for @partnerSearchResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Search result'**
+  String get partnerSearchResult;
+
+  /// No description provided for @partnerSendRequestBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Trust Request'**
+  String get partnerSendRequestBtn;
+
+  /// No description provided for @statsDialogInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get statsDialogInfoTitle;
+
+  /// No description provided for @statsDialogOkBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get statsDialogOkBtn;
+
+  /// No description provided for @partnerStatsNoInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend stats need internet connection.'**
+  String get partnerStatsNoInternet;
+
+  /// No description provided for @partnerStatsNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No friend stats available yet. Ask your friend to open/sync their Stats page.'**
+  String get partnerStatsNotAvailable;
+
+  /// No description provided for @partnerStatsNoFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'No connected friend yet.'**
+  String get partnerStatsNoFriend;
+
+  /// No description provided for @partnerStatsGenericError.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend sharing request failed.'**
+  String get partnerStatsGenericError;
+
+  /// No description provided for @statsOwnerMyStats.
+  ///
+  /// In en, this message translates to:
+  /// **'My Stats'**
+  String get statsOwnerMyStats;
+
+  /// No description provided for @statsOwnerPartnerStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner Stats'**
+  String get statsOwnerPartnerStats;
+
+  /// No description provided for @statsActivityNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get statsActivityNone;
+
+  /// No description provided for @statsActivityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get statsActivityLow;
+
+  /// No description provided for @statsActivityGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get statsActivityGood;
+
+  /// No description provided for @statsActivityBetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Better'**
+  String get statsActivityBetter;
+
+  /// No description provided for @statsActivityBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get statsActivityBest;
+
+  /// No description provided for @statsCompletedSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **' completed'**
+  String get statsCompletedSuffix;
+
+  /// No description provided for @statsPrayedSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **' prayed'**
+  String get statsPrayedSuffix;
+
+  /// No description provided for @statsMonthlyCalendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Activity Calendar'**
+  String get statsMonthlyCalendarTitle;
+
+  /// No description provided for @statsMonthlyTrendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Progress Trend'**
+  String get statsMonthlyTrendTitle;
+
+  /// No description provided for @statsMonthlyTrendSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Average completion by week'**
+  String get statsMonthlyTrendSubtitle;
+
+  /// No description provided for @statsWeekNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {number}'**
+  String statsWeekNumber(String number);
 }
 
 class _AppLocalizationsDelegate

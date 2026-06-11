@@ -71,7 +71,7 @@ class _DayDetailSectionState extends State<DayDetailSection> {
                       widget.title,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),

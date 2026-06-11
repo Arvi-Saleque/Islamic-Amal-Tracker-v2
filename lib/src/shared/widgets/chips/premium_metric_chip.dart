@@ -53,7 +53,7 @@ class PremiumMetricChip extends StatelessWidget {
                 Text(
                   value!,
                   style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     color: effectiveAccent,
                   ),
                 ),
@@ -94,7 +94,7 @@ class PremiumMetricChip extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.labelLarge?.copyWith(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),

@@ -39,7 +39,7 @@ class ReportStreakCard extends StatelessWidget {
                   l10n.comebackStreak,
                   style: textTheme.titleSmall?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -58,7 +58,7 @@ class ReportStreakCard extends StatelessWidget {
             l10n.daysCount(streak.currentDays),
             style: textTheme.titleMedium?.copyWith(
               color: tokens.amal,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

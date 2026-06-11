@@ -27,7 +27,7 @@ class DuaTransliterationSection extends StatelessWidget {
           title,
           style: textTheme.titleSmall?.copyWith(
             color: accentColor,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
             letterSpacing: 0.5,
             fontSize: 12,
           ),

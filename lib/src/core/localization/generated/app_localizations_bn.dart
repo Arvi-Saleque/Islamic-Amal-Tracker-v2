@@ -856,6 +856,23 @@ class AppLocalizationsBn extends AppLocalizations {
   String get addNewAmal => 'নতুন আমল যোগ করুন';
 
   @override
+  String get addAmalTitle => 'আমল যুক্ত করুন';
+
+  @override
+  String get addAmalSubtitle =>
+      'আপনি কীভাবে নতুন আমল যুক্ত করতে চান তা নির্বাচন করুন';
+
+  @override
+  String get createCustomAmal => 'কাস্টম আমল তৈরি করুন';
+
+  @override
+  String get createCustomAmalDesc =>
+      'আপনার নিজের দৈনন্দিন আমল এবং সময়সূচী যোগ করুন';
+
+  @override
+  String get addFromPresetsDescAmal => 'তাহাজ্জুদ, ইয়াসিন, মুলক, ইস্তেগফার...';
+
+  @override
   String get done => 'সম্পন্ন';
 
   @override
@@ -1129,6 +1146,25 @@ class AppLocalizationsBn extends AppLocalizations {
   String get addNewDhikr => 'নতুন যিকির যোগ করুন';
 
   @override
+  String get addDhikrTitle => 'যিকির যুক্ত করুন';
+
+  @override
+  String get addDhikrSubtitle =>
+      'আপনি কীভাবে নতুন যিকির যুক্ত করতে চান তা নির্বাচন করুন';
+
+  @override
+  String get createCustomDhikr => 'কাস্টম যিকির তৈরি করুন';
+
+  @override
+  String get createCustomDhikrDesc => 'প্রতিদিনের জন্য কাস্টম যিকির তৈরি করুন';
+
+  @override
+  String get addFromPresetsDescDhikr => 'সকাল, সন্ধ্যা, নামাজের পরের যিকির...';
+
+  @override
+  String get morning => 'Morning';
+
+  @override
   String get plusOne => '+১';
 
   @override
@@ -1268,6 +1304,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get readingFocusSubtitle => 'জ্ঞানই আলো।';
 
   @override
+  String get nextReading => 'পরবর্তী পড়া';
+
+  @override
   String get plansCompleted => 'পরিকল্পনা সম্পন্ন';
 
   @override
@@ -1281,6 +1320,23 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get addNewReading => 'নতুন পড়া যোগ করুন';
+
+  @override
+  String get addReadingTitle => 'পড়া যুক্ত করুন';
+
+  @override
+  String get addReadingSubtitle =>
+      'আপনি কীভাবে আপনার পড়া ট্র্যাক করতে চান তা নির্বাচন করুন';
+
+  @override
+  String get createCustomReading => 'কাস্টম পড়া তৈরি করুন';
+
+  @override
+  String get createCustomReadingDesc =>
+      'যেকোনো ইসলামিক বই বা পাঠ্য ট্র্যাক করুন';
+
+  @override
+  String get addFromPresetsDescReading => 'কুরআন, হাদিস, সিরাত, তাফসির...';
 
   @override
   String get noReadingItems => 'এখনো কোনো পড়ার পরিকল্পনা নেই';
@@ -2081,7 +2137,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get settingsPrayerLocationNotSet => 'অবস্থান নির্ধারিত নেই';
 
   @override
-  String get settingsRemindersTitle => 'রিমাইন্ডার';
+  String get settingsRemindersTitle => 'রিমাইন্ডার সেটিংস';
 
   @override
   String get settingsRemindersDescription =>
@@ -2518,7 +2574,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeGreeting => 'আস-সালামু আলাইকুম';
 
   @override
-  String get homeArabicGreeting => 'ٱلسَّلَامُ عَلَيْكُمْ';
+  String get homeArabicGreeting => 'السَّلَامُ عَلَيْكُمْ';
 
   @override
   String get homeGreetingMorning => 'শুভ সকাল';
@@ -4601,7 +4657,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderHubSubtitle =>
-      'আজকের রিমাইন্ডার, অ্যালার্ম এবং সেটআপ পরিচালনা করুন।';
+      'আপনার আজকের নামাজ, যিকির এবং আমলের রিমাইন্ডার।';
 
   @override
   String get reminderTabToday => 'আজ';
@@ -5370,6 +5426,13 @@ class AppLocalizationsBn extends AppLocalizations {
       'লোকেশন, ক্যালকুলেশন পদ্ধতি, মাজহাব এবং নামাজের সময়ের পছন্দ আপডেট করুন।';
 
   @override
+  String get prayerShowcaseScoringInfoTitle => 'Scoring System';
+
+  @override
+  String get prayerShowcaseScoringInfoDesc =>
+      'Tap here to see how points are calculated for Jamaah, Awal, and Kaza.';
+
+  @override
   String get settingsReplayPrayerGuide => 'নামাজ গাইড আবার দেখুন';
 
   @override
@@ -5707,4 +5770,624 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get statsWeeklyConsistencyCategorySubtitle =>
       'প্রতিদিন কোন কোন বিভাগে আমল সক্রিয় ছিল';
+
+  @override
+  String get exitAppTitle => 'অ্যাপ থেকে বের হবেন?';
+
+  @override
+  String get exitAppMessage => 'আপনি কি সত্যিই অ্যাপ থেকে বের হতে চান?';
+
+  @override
+  String get exitAppCancel => 'না';
+
+  @override
+  String get exitAppConfirm => 'হ্যাঁ';
+
+  @override
+  String get scoringSystemTitle => 'স্কোরিং পদ্ধতি';
+
+  @override
+  String get scoringSystemDescription =>
+      'আপনি কীভাবে নামাজ আদায় করেছেন তার ওপর ভিত্তি করে আপনার দৈনন্দিন নামাজের অগ্রগতি হিসাব করা হয়। প্রতিটি নামাজের মান আপনার দৈনন্দিন লক্ষ্যের ২০% (১.০ পয়েন্ট) পর্যন্ত।';
+
+  @override
+  String get scoringJamaah => 'জামাত / দলবদ্ধভাবে';
+
+  @override
+  String get scoringAwalAlone => 'আউয়াল / একাকী';
+
+  @override
+  String get scoringKaza => 'কাজা';
+
+  @override
+  String get scoringGotIt => 'ঠিক আছে';
+
+  @override
+  String get dhikrManualInputHint => 'ইনপুট (যেমন: ৫০)';
+
+  @override
+  String get moodPeaceful => 'শান্তিপূর্ণ';
+
+  @override
+  String get moodGrateful => 'কৃতজ্ঞ';
+
+  @override
+  String get moodStruggling => 'সংগ্রামরত';
+
+  @override
+  String get moodGuilty => 'অপরাধবোধ';
+
+  @override
+  String get moodMotivated => 'অনুপ্রাণিত';
+
+  @override
+  String get moodTired => 'ক্লান্ত';
+
+  @override
+  String get moodHopeful => 'আশাবাদী';
+
+  @override
+  String get moodCustom => 'কাস্টম';
+
+  @override
+  String get intentionFajr => 'সময়মতো ফজর';
+
+  @override
+  String get intentionQuran => 'কুরআন তিলাওয়াত';
+
+  @override
+  String get intentionAnger => 'রাগ নিয়ন্ত্রণ';
+
+  @override
+  String get intentionTime => 'সময় অপচয় রোধ';
+
+  @override
+  String get intentionDhikr => 'জিকিরে মনোযোগ';
+
+  @override
+  String get intentionPatient => 'ধৈর্য ধারণ';
+
+  @override
+  String get mistakeAnger => 'রাগ';
+
+  @override
+  String get mistakeBackbiting => 'গীবত';
+
+  @override
+  String get mistakeLie => 'মিথ্যা';
+
+  @override
+  String get mistakeTime => 'সময় অপচয়';
+
+  @override
+  String get mistakePrayer => 'নামাজ কাজা';
+
+  @override
+  String get mistakeDelayed => 'নামাজ দেরিতে পড়া';
+
+  @override
+  String get mistakeHabit => 'বদভ্যাস';
+
+  @override
+  String get mistakeDisrespect => 'অসম্মান';
+
+  @override
+  String get mistakeJealousy => 'ঈর্ষা';
+
+  @override
+  String get actionIstighfar => 'ইস্তিগফার';
+
+  @override
+  String get actionNafl => 'নফল নামাজ';
+
+  @override
+  String get actionCharity => 'সাদাকাহ';
+
+  @override
+  String get actionQuran => 'কুরআন';
+
+  @override
+  String get actionDhikr => 'জিকির';
+
+  @override
+  String get actionApology => 'ক্ষমা প্রার্থনা';
+
+  @override
+  String get actionHelp => 'সাহায্য করা';
+
+  @override
+  String get actionFasting => 'রোজা';
+
+  @override
+  String get customMoodLabel => 'কাস্টম মুড লিখুন';
+
+  @override
+  String get customMoodHint => 'আপনি কেমন অনুভব করছেন?';
+
+  @override
+  String get shortNoteHint => 'আজকের মানসিক অবস্থা সংক্ষেপে লিখুন...';
+
+  @override
+  String get intentionDetailsLabel => 'নিয়তের বিস্তারিত';
+
+  @override
+  String get gratitudeLabel => 'কৃতজ্ঞতা / আলহামদুলিল্লাহ';
+
+  @override
+  String get gratitudeHint => 'আজ আপনি কোন বিষয়ের জন্য কৃতজ্ঞ?';
+
+  @override
+  String get lessonsHint => 'আজ আপনি কী শিখলেন?';
+
+  @override
+  String get goodDeedsHint => 'কোনো বিশেষ নেক আমল?';
+
+  @override
+  String get mistakesHint => 'সংশোধনের জন্য চিহ্নিত ভুল';
+
+  @override
+  String get privateNoteHint => 'অতিরিক্ত ব্যক্তিগত নোট...';
+
+  @override
+  String get unknownMood => 'অজানা মুড';
+
+  @override
+  String get noNote => 'কোনো নোট নেই';
+
+  @override
+  String get correctionActionPresetLabel => 'সংশোধনমূলক কাজের প্রিসেট';
+
+  @override
+  String get statusPlanned => 'পরিকল্পিত';
+
+  @override
+  String get statusDone => 'সম্পন্ন';
+
+  @override
+  String get statusSkipped => 'বাদ দেওয়া হয়েছে';
+
+  @override
+  String get unknownMistake => 'অজানা ভুল';
+
+  @override
+  String get mistakePresetLabel => 'ভুল / গুনাহ এর প্রিসেট';
+
+  @override
+  String get mistakeWhatHappenedHint => 'কী ঘটেছিল? (যেমন: রাগ, গীবত...)';
+
+  @override
+  String get actionPlanHint => 'সংশোধনের উপায় (যেমন: ইস্তিগফার, ক্ষমা...)';
+
+  @override
+  String get triggerContextHint => 'কী কারণে ঘটলো বা প্রসঙ্গ...';
+
+  @override
+  String get whyHappenedHint => 'কেন এমন হলো?';
+
+  @override
+  String get preventionPlanHint => 'ভবিষ্যতে কীভাবে এই গুনাহ থেকে বাঁচবেন?';
+
+  @override
+  String get noRecentDailyReflections => 'সাম্প্রতিক কোনো দৈনিক মুহাসাবাহ নেই।';
+
+  @override
+  String get noPendingSelfCorrections =>
+      'অমীমাংসিত কোনো আত্মসংশোধন নেই। মাশাআল্লাহ!';
+
+  @override
+  String get noRecentSelfCorrections => 'সাম্প্রতিক কোনো আত্মসংশোধন লগ নেই।';
+
+  @override
+  String get intentionPrefix => 'নিয়ত: ';
+
+  @override
+  String get actionPrefix => 'কাজ: ';
+
+  @override
+  String get manageTabLabel => 'পরিচালনা';
+
+  @override
+  String get upcomingToday => 'আজকের আগামী';
+
+  @override
+  String get completedToday => 'আজকের সম্পন্ন';
+
+  @override
+  String get recommendedPresets => 'প্রস্তাবিত প্রিসেট';
+
+  @override
+  String get recommendedPresetsDesc =>
+      'সাধারণ ইসলামিক অভ্যাসের জন্য এক-ক্লিক প্রিসেট।';
+
+  @override
+  String get presetTahajjud => 'তাহাজ্জুদ রিমাইন্ডার';
+
+  @override
+  String get presetSurahWaqiah => 'সূরা ওয়াকিয়াহ রিমাইন্ডার';
+
+  @override
+  String get presetSurahYasin => 'সূরা ইয়াসিন রিমাইন্ডার';
+
+  @override
+  String get presetSurahMulk => 'সূরা মুলক রিমাইন্ডার';
+
+  @override
+  String get presetEndDayIstighfar => 'দিন শেষে ইস্তিগফার';
+
+  @override
+  String get presetDailySadaqah => 'দৈনিক সাদাকাহ রিমাইন্ডার';
+
+  @override
+  String get coreRemindersDesc =>
+      'সর্বদা সচল। আপনি সময় এবং অ্যালার্ম স্টাইল কাস্টমাইজ করতে পারেন।';
+
+  @override
+  String get prayerReminders => 'নামাজের রিমাইন্ডার';
+
+  @override
+  String get prayerRemindersDesc => 'ফজর, জোহর, আসর, মাগরিব, এশা';
+
+  @override
+  String get dhikrRemindersTitle => 'জিকির রিমাইন্ডার';
+
+  @override
+  String get dhikrRemindersDesc => 'সকালের জিকির, সন্ধ্যার জিকির';
+
+  @override
+  String get nightAmalTitle => 'রাতের আমল';
+
+  @override
+  String get nightAmalDesc => 'দৈনিক রাতের জবাবদিহিতা';
+
+  @override
+  String get customReminders => 'কাস্টম রিমাইন্ডার';
+
+  @override
+  String get customRemindersDesc => 'আপনার দ্বারা তৈরি ঐচ্ছিক রিমাইন্ডার।';
+
+  @override
+  String get basicSetup => 'সাধারণ সেটআপ';
+
+  @override
+  String get testReminderDelivery => 'রিমাইন্ডার ডেলিভারি টেস্ট করুন';
+
+  @override
+  String get testReminderDesc =>
+      'এই ডিভাইসে প্রতিটি রিমাইন্ডার স্টাইল কীভাবে কাজ করে তা চেক করুন।';
+
+  @override
+  String get silentTest => 'সাইলেন্ট টেস্ট';
+
+  @override
+  String get notificationOnly => 'শুধুমাত্র নোটিফিকেশন';
+
+  @override
+  String get gentleTest => 'জেন্টল টেস্ট';
+
+  @override
+  String get soundVibration => 'সাউন্ড + ভাইব্রেশন';
+
+  @override
+  String get strongAlarmTest => 'স্ট্রং অ্যালার্ম টেস্ট';
+
+  @override
+  String get fullScreenAlarm30s => '৩০ সেকেন্ডে ফুল-স্ক্রিন অ্যালার্ম';
+
+  @override
+  String get cancelTest => 'টেস্ট বাতিল করুন';
+
+  @override
+  String get stopAnyTestAlarm => 'যেকোনো টেস্ট অ্যালার্ম থামান';
+
+  @override
+  String get presetNoteTahajjud => 'তাহাজ্জুদ নামাজের জন্য উঠুন।';
+
+  @override
+  String get presetNoteSurahWaqiah => 'মাগরিবের পর সূরা ওয়াকিয়াহ পাঠ করুন।';
+
+  @override
+  String get presetNoteSurahYasin => 'রহমতের জন্য সূরা ইয়াসিন পাঠ করুন।';
+
+  @override
+  String get presetNoteSurahMulk => 'ঘুমানোর আগে সূরা মুলক পাঠ করুন।';
+
+  @override
+  String get presetNoteIstighfar =>
+      'ইস্তিগফার ও আত্মালোচনার মাধ্যমে দিন শেষ করুন।';
+
+  @override
+  String get presetNoteSadaqah => 'এমনকি অল্প পরিমাণ হলেও সাদাকাহ দিন।';
+
+  @override
+  String get settingsGroupAccountBackup => 'অ্যাকাউন্ট ও ব্যাকআপ';
+
+  @override
+  String get settingsProfileTitle => 'প্রোফাইল';
+
+  @override
+  String get settingsProfileSubtitleLoggedOut =>
+      'আপনার ট্র্যাকার ডেটা সিঙ্ক ও ব্যাকআপ করতে সাইন ইন করুন।';
+
+  @override
+  String settingsProfileSubtitleLoggedIn(String name) {
+    return '$name হিসেবে লগ ইন আছেন';
+  }
+
+  @override
+  String get settingsCloudSyncTitle => 'ক্লাউড ব্যাকআপ ও সিঙ্ক';
+
+  @override
+  String get settingsCloudSyncSubtitle =>
+      'সাইন ইন, ব্যাকআপ, রিস্টোর এবং আপনার ট্র্যাকার ডেটা সিঙ্ক করুন।';
+
+  @override
+  String get settingsCloudSyncBadgeSynced => 'সিঙ্কড';
+
+  @override
+  String get settingsGroupPersonalization => 'পার্সোনালাইজেশন';
+
+  @override
+  String get settingsThemeAppearanceTitle => 'থিম ও অ্যাপিয়ারেন্স';
+
+  @override
+  String get settingsThemeAppearanceSubtitle =>
+      'আপনার অ্যাপ থিম ও ভিজ্যুয়াল স্টাইল বেছে নিন।';
+
+  @override
+  String get settingsLanguageSubtitle =>
+      'অ্যাপের ভাষা ও টেক্সট পছন্দ বেছে নিন।';
+
+  @override
+  String get settingsTimeStyleTitle => 'সময় নির্বাচনের ধরন';
+
+  @override
+  String get settingsTimeStyleSubtitle =>
+      'অ্যানালগ বা ডিজিটাল টাইম পিকার ধরন বেছে নিন।';
+
+  @override
+  String get settingsGroupPrayerReminders => 'নামাজ ও রিমাইন্ডার';
+
+  @override
+  String get settingsPrayerTimeTitle => 'নামাজের সময় সেটিংস';
+
+  @override
+  String get settingsPrayerTimeSubtitle =>
+      'অবস্থান ও নামাজের হিসাব সেটিংস পরিচালনা করুন।';
+
+  @override
+  String get settingsRemindersSubtitle =>
+      'নোটিফিকেশন এবং অ্যালার্ম নির্ভরযোগ্যতা পরিচালনা করুন।';
+
+  @override
+  String get settingsStrongAlarmTitle => 'স্ট্রং অ্যালার্ম';
+
+  @override
+  String get settingsStrongAlarmSubtitle =>
+      'সাইলেন্ট মোডেও নির্ভরযোগ্য অ্যালার্ম।';
+
+  @override
+  String get settingsGroupPrivacyData => 'প্রাইভেসি ও ডেটা';
+
+  @override
+  String get settingsPrivacyTitle => 'প্রাইভেসি সেটিংস';
+
+  @override
+  String get settingsPrivacySubtitle =>
+      'লোকাল-ফার্স্ট স্টোরেজ এবং প্রাইভেসির তথ্য পর্যালোচনা করুন।';
+
+  @override
+  String get settingsFriendSharingTitle => 'ফ্রেন্ড শেয়ারিং';
+
+  @override
+  String get settingsFriendSharingSubtitle =>
+      'আপনার সংযুক্ত বন্ধু এবং শেয়ার করা ডেটা পরিচালনা করুন।';
+
+  @override
+  String get settingsComingSoon => 'শীঘ্রই আসছে!';
+
+  @override
+  String get settingsDataManagementTitle => 'ডেটা ম্যানেজমেন্ট';
+
+  @override
+  String get settingsDataManagementSubtitle =>
+      'আপনার লোকাল ডেটা এক্সপোর্ট, ইমপোর্ট এবং পরিচালনা করুন।';
+
+  @override
+  String get settingsGroupHelpApp => 'হেল্প ও অ্যাপ';
+
+  @override
+  String get settingsAboutAppTitle => 'অ্যাপ সম্পর্কে';
+
+  @override
+  String get settingsAboutAppSubtitle => 'ভার্সন তথ্য, আপডেট এবং ক্রেডিট।';
+
+  @override
+  String get settingsDetailProfileSubtitle =>
+      'আপনার প্রোফাইলের বিবরণ এবং সিঙ্ক অ্যাকাউন্ট পরিচালনা করুন।';
+
+  @override
+  String get settingsDetailProfileNotSignedIn => 'সাইন ইন করা হয়নি';
+
+  @override
+  String get settingsDetailProfileSyncInfo =>
+      'ক্লাউডে আপনার নামাজের সময়, প্রতিদিনের অভ্যাস, পড়ার লগ এবং রিফ্লেকশন জার্নাল সিঙ্ক করতে সাইন ইন করুন।';
+
+  @override
+  String get settingsDetailProfileSignInBtn => 'সাইন ইন / সাইন আপ';
+
+  @override
+  String get settingsDetailProfileName => 'নাম';
+
+  @override
+  String get settingsDetailProfileNameNotSet => 'সেট করা হয়নি';
+
+  @override
+  String get settingsDetailProfileEmail => 'ইমেইল';
+
+  @override
+  String get settingsDetailProfileSyncStatus => 'সিঙ্ক স্ট্যাটাস';
+
+  @override
+  String get settingsDetailProfileLogOut => 'লগ আউট';
+
+  @override
+  String get settingsSyncRestoring => 'ক্লাউড ব্যাকআপ রিস্টোর হচ্ছে';
+
+  @override
+  String get settingsSyncComplete => 'রিস্টোর সম্পন্ন হয়েছে';
+
+  @override
+  String get settingsSyncConnected => 'সংযুক্ত ও সিঙ্কড';
+
+  @override
+  String get settingsSyncPendingOffline => 'অফলাইন রিস্টোর অপেক্ষমাণ';
+
+  @override
+  String get settingsSyncFailed => 'রিস্টোর ব্যর্থ হয়েছে';
+
+  @override
+  String get settingsSyncBlocked => 'রিস্টোর অবরুদ্ধ';
+
+  @override
+  String get partnerTrustedCircleTitle => 'বিশ্বস্ত সার্কেল';
+
+  @override
+  String get partnerTrustedCircleSubtitle =>
+      'শুধুমাত্র অনুমোদিত বন্ধুদের সাথে আপনার অগ্রগতির সারাংশ শেয়ার করুন।';
+
+  @override
+  String get partnerPrivateByDefault => 'ডিফল্টরূপে ব্যক্তিগত';
+
+  @override
+  String get partnerConnectedFriends => 'সংযুক্ত\nবন্ধু';
+
+  @override
+  String get partnerPendingRequests => 'অপেক্ষমাণ\nঅনুরোধ';
+
+  @override
+  String get partnerSummaryOnly => 'শুধুমাত্র\nসারাংশ';
+
+  @override
+  String get partnerSharingMode => 'শেয়ারিং মোড';
+
+  @override
+  String get partnerSecurityBanner =>
+      'শুধুমাত্র অনুমোদিত বন্ধুরা সারাংশ পরিসংখ্যান দেখতে পাবে। ব্যক্তিগত নোট, চিন্তাভাবনা, এবং ব্যক্তিগত লগ কখনোই শেয়ার করা হয় না।';
+
+  @override
+  String get partnerTabConnected => 'সংযুক্ত';
+
+  @override
+  String get partnerTabRequests => 'অনুরোধ';
+
+  @override
+  String get partnerTabAddFriend => 'বন্ধু যোগ করুন';
+
+  @override
+  String get partnerNoConnectedFriends => 'এখনও কোন সংযুক্ত বন্ধু নেই।';
+
+  @override
+  String get partnerStatusConnected => 'সংযুক্ত';
+
+  @override
+  String get partnerDisconnect => 'বিচ্ছিন্ন করুন';
+
+  @override
+  String get partnerNoPendingRequests => 'কোন অপেক্ষমাণ অনুরোধ নেই।';
+
+  @override
+  String get partnerRequestsToYou => 'আপনার কাছে আসা অনুরোধ';
+
+  @override
+  String get partnerYourRequests => 'আপনার পাঠানো অনুরোধ';
+
+  @override
+  String get partnerDecline => 'প্রত্যাখ্যান';
+
+  @override
+  String get partnerAcceptTrust => 'গ্রহণ করুন';
+
+  @override
+  String get partnerRequestPending => 'অনুরোধ অপেক্ষমাণ';
+
+  @override
+  String get partnerAddTrustedFriend => 'বিশ্বস্ত বন্ধু যোগ করুন';
+
+  @override
+  String get partnerAddFriendSubtitle =>
+      'একটি ব্যক্তিগত বিশ্বস্ত অনুরোধ পাঠাতে অ্যাকাউন্টের ইমেইল লিখুন।';
+
+  @override
+  String get partnerEmailHint => 'friend@example.com';
+
+  @override
+  String get partnerFindFriendBtn => 'বন্ধু খুঁজুন';
+
+  @override
+  String get partnerSearchResult => 'অনুসন্ধান ফলাফল';
+
+  @override
+  String get partnerSendRequestBtn => 'অনুরোধ পাঠান';
+
+  @override
+  String get statsDialogInfoTitle => 'তথ্য';
+
+  @override
+  String get statsDialogOkBtn => 'ঠিক আছে';
+
+  @override
+  String get partnerStatsNoInternet =>
+      'বন্ধুর পরিসংখ্যান দেখতে ইন্টারনেট সংযোগ প্রয়োজন।';
+
+  @override
+  String get partnerStatsNotAvailable =>
+      'বন্ধুর পরিসংখ্যান এখনও উপলব্ধ নয়। আপনার বন্ধুকে তাদের পরিসংখ্যান পেজ খুলতে/সিঙ্ক করতে বলুন।';
+
+  @override
+  String get partnerStatsNoFriend => 'এখনও কোন বন্ধু সংযুক্ত নেই।';
+
+  @override
+  String get partnerStatsGenericError =>
+      'বন্ধুর শেয়ারিং অনুরোধ ব্যর্থ হয়েছে।';
+
+  @override
+  String get statsOwnerMyStats => 'আমার পরিসংখ্যান';
+
+  @override
+  String get statsOwnerPartnerStats => 'বন্ধুর পরিসংখ্যান';
+
+  @override
+  String get statsActivityNone => 'কোনোটি নয়';
+
+  @override
+  String get statsActivityLow => 'কম';
+
+  @override
+  String get statsActivityGood => 'ভালো';
+
+  @override
+  String get statsActivityBetter => 'খুব ভালো';
+
+  @override
+  String get statsActivityBest => 'সেরা';
+
+  @override
+  String get statsCompletedSuffix => ' সম্পন্ন';
+
+  @override
+  String get statsPrayedSuffix => ' পড়া হয়েছে';
+
+  @override
+  String get statsMonthlyCalendarTitle => 'মাসিক কার্যকলাপ ক্যালেন্ডার';
+
+  @override
+  String get statsMonthlyTrendTitle => 'মাসিক অগ্রগতি ট্রেন্ড';
+
+  @override
+  String get statsMonthlyTrendSubtitle => 'সপ্তাহ অনুযায়ী গড় সম্পন্ন';
+
+  @override
+  String statsWeekNumber(String number) {
+    return 'সপ্তাহ $number';
+  }
 }

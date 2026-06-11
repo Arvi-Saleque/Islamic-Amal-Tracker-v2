@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../data/partner_sharing_models.dart';
 import '../providers/partner_sharing_controller.dart';
 
@@ -70,6 +70,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
   Widget _buildHeader(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
     return Row(
@@ -112,16 +113,16 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Trusted Circle',
+                l10n.partnerTrustedCircleTitle,
                 style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   color: colorScheme.onSurface,
                   letterSpacing: -0.5,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                'Share your progress summary only with people you approve.',
+                l10n.partnerTrustedCircleSubtitle,
                 style: textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
                   height: 1.4,
@@ -147,7 +148,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'Private by default',
+                      l10n.partnerPrivateByDefault,
                       style: textTheme.labelSmall?.copyWith(
                         color: tokens.primaryAccent,
                         fontWeight: FontWeight.w700,
@@ -167,6 +168,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     BuildContext context,
     PartnerConnectionStatus status,
   ) {
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -192,7 +194,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                 context,
                 icon: Icons.people_alt_rounded,
                 value: status.acceptedFriends.length.toString(),
-                label: 'Connected\nFriends',
+                label: l10n.partnerConnectedFriends,
               ),
             ),
             VerticalDivider(
@@ -209,7 +211,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                     (status.incomingRequests.length +
                             status.outgoingRequests.length)
                         .toString(),
-                label: 'Pending\nRequests',
+                label: l10n.partnerPendingRequests,
               ),
             ),
             VerticalDivider(
@@ -222,8 +224,8 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               child: _buildStatItem(
                 context,
                 icon: Icons.description_rounded,
-                value: 'Summary\nOnly',
-                label: 'Sharing Mode',
+                value: l10n.partnerSummaryOnly,
+                label: l10n.partnerSharingMode,
               ),
             ),
           ],
@@ -240,6 +242,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
   }) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
     return Padding(
@@ -264,7 +267,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                 Text(
                   value,
                   style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     color: colorScheme.onSurface,
                     height: 1.1,
                   ),
@@ -287,6 +290,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
 
   Widget _buildSecurityBanner(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -314,7 +318,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
-              'Only approved friends can see summary stats. Private notes, reflection details, and personal logs are never shared.',
+              l10n.partnerSecurityBanner,
               style: textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 height: 1.4,
@@ -327,6 +331,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
   }
 
   Widget _buildTabs(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -343,7 +348,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               context,
               tab: _TrustTab.connected,
               icon: Icons.people_rounded,
-              label: 'Connected',
+              label: l10n.partnerTabConnected,
             ),
           ),
           Container(
@@ -356,7 +361,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               context,
               tab: _TrustTab.requests,
               icon: Icons.mail_outline_rounded,
-              label: 'Requests',
+              label: l10n.partnerTabRequests,
             ),
           ),
           Container(
@@ -369,7 +374,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               context,
               tab: _TrustTab.addFriend,
               icon: Icons.person_add_outlined,
-              label: 'Add Friend',
+              label: l10n.partnerTabAddFriend,
             ),
           ),
         ],
@@ -425,7 +430,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             Text(
               label,
               style: textTheme.labelMedium?.copyWith(
-                fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w700,
                 color: isActive
                     ? tokens.primaryAccent
                     : colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
@@ -463,12 +468,13 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     PartnerConnectionStatus status,
     PartnerSharingController controller,
   ) {
+    final l10n = AppLocalizations.of(context);
     if (status.acceptedFriends.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(top: AppSpacing.xxl),
         child: Center(
           child: Text(
-            'No connected friends yet.',
+            l10n.partnerNoConnectedFriends,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(
                 context,
@@ -495,6 +501,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     PartnerConnection connection,
     PartnerSharingController controller,
   ) {
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -530,7 +537,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               initials,
               style: textTheme.titleMedium?.copyWith(
                 color: tokens.primaryAccent,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -542,7 +549,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                 Text(
                   name,
                   style: textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: colorScheme.onSurface,
                   ),
                 ),
@@ -562,7 +569,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              'Connected',
+              l10n.partnerTabConnected,
               style: textTheme.labelSmall?.copyWith(
                 color: tokens.success,
                 fontWeight: FontWeight.w700,
@@ -581,9 +588,9 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               }
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'disconnect',
-                child: Text('Disconnect'),
+                child: Text(l10n.partnerDisconnect),
               ),
             ],
           ),
@@ -598,12 +605,13 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     PartnerSharingController controller,
     PartnerSharingState state,
   ) {
+    final l10n = AppLocalizations.of(context);
     if (status.incomingRequests.isEmpty && status.outgoingRequests.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(top: AppSpacing.xxl),
         child: Center(
           child: Text(
-            'No pending requests.',
+            l10n.partnerNoPendingRequests,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(
                 context,
@@ -622,10 +630,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Text(
-              'Trust Requests to You',
+              l10n.partnerRequestsToYou,
               style: Theme.of(
                 context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
           ...status.incomingRequests.map(
@@ -646,10 +654,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Text(
-              'Your Trust Requests',
+              l10n.partnerYourRequests,
               style: Theme.of(
                 context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
           ...status.outgoingRequests.map(
@@ -676,6 +684,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     PartnerSharingState state, {
     required bool isIncoming,
   }) {
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -706,7 +715,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                   initials,
                   style: textTheme.titleSmall?.copyWith(
                     color: tokens.primaryAccent,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -718,7 +727,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                     Text(
                       name,
                       style: textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: colorScheme.onSurface,
                       ),
                     ),
@@ -744,7 +753,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                     onPressed: state.isLoading
                         ? null
                         : () => controller.declineRequest(connection.id),
-                    child: const Text('Decline'),
+                    child: Text(l10n.partnerDecline),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -753,7 +762,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                     onPressed: state.isLoading
                         ? null
                         : () => controller.acceptRequest(connection.id),
-                    child: const Text('Accept Trust'),
+                    child: Text(l10n.partnerDecline),
                   ),
                 ),
               ],
@@ -768,10 +777,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                'Trust Request Pending',
+                l10n.partnerRequestPending,
                 style: textTheme.labelMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -786,6 +795,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     PartnerSharingController controller,
     PartnerSharingState state,
   ) {
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -810,15 +820,15 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Add a trusted friend',
+                      l10n.partnerAddTrustedFriend,
                       style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Enter an account email to send a private trust request.',
+                      l10n.partnerAddFriendSubtitle,
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant.withValues(
                           alpha: 0.7,
@@ -836,7 +846,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: 'friend@example.com',
+              hintText: l10n.partnerEmailHint,
               prefixIcon: Icon(
                 Icons.person_outline_rounded,
                 color: tokens.primaryAccent,
@@ -869,9 +879,9 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             onPressed: state.isLoading
                 ? null
                 : () => controller.searchByEmail(_emailController.text),
-            child: const Text(
-              'Find Friend',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            child: Text(
+              l10n.partnerFindFriendBtn,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
           ),
           if (state.searchResult != null) ...[
@@ -884,12 +894,12 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                     horizontal: AppSpacing.md,
                   ),
                   child: Text(
-                    'Search result',
+                    l10n.partnerSearchResult,
                     style: textTheme.labelSmall?.copyWith(
                       color: colorScheme.onSurfaceVariant.withValues(
                         alpha: 0.6,
                       ),
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -915,6 +925,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     PartnerSharingController controller,
     bool isLoading,
   ) {
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -940,7 +951,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               initials,
               style: textTheme.titleSmall?.copyWith(
                 color: tokens.primaryAccent,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -952,7 +963,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                 Text(
                   name,
                   style: textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: colorScheme.onSurface,
                   ),
                 ),
@@ -969,7 +980,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             onPressed: isLoading
                 ? null
                 : () => controller.sendRequest(result.email),
-            child: const Text('Send Trust Request'),
+            child: Text(l10n.partnerDecline),
           ),
         ],
       ),

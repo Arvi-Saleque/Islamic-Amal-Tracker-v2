@@ -29,6 +29,7 @@ import '../../../core/onboarding/application/showcase_tour_controller.dart';
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
 import 'package:showcaseview/showcaseview.dart';
+import 'package:islamic_amal_tracker_v2/src/core/utils/app_time_formatter.dart';
 
 class RemindersScreen extends ConsumerStatefulWidget {
   const RemindersScreen({super.key});
@@ -163,7 +164,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                         dividerColor: Colors.transparent,
                         tabs: [
                           Tab(text: l10n.reminderTabToday),
-                          Tab(text: "Manage"), // Renamed from "Reminders"
+                          Tab(text: l10n.manageTabLabel), // Renamed from "Reminders"
                           Tab(text: l10n.reminderTabSetup),
                         ],
                       ),
@@ -265,7 +266,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                 if (upcomingTimeline.isNotEmpty) ...[
                   _buildSectionTitle(
                     context: context,
-                    title: "Upcoming Today",
+                    title: l10n.upcomingToday,
                     accent: tokens.primaryAccent,
                     compact: true,
                     count: upcomingTimeline.length + (nextOccurrence != null ? 1 : 0),
@@ -282,7 +283,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                 if (completedTimeline.isNotEmpty) ...[
                   _buildSectionTitle(
                     context: context,
-                    title: "Completed Today",
+                    title: l10n.completedToday,
                     accent: tokens.successColor,
                     compact: true,
                     count: completedTimeline.length,
@@ -359,7 +360,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
       children: occurrences.map((occ) {
         final targetType = reminderTargetTypeFor(occ.rule);
         final accent = _getAccentColor(targetType, tokens);
-        final time = TimeOfDay.fromDateTime(occ.triggerAt).format(context);
+        final time = AppTimeFormatter.formatTimeOfDay(TimeOfDay.fromDateTime(occ.triggerAt), Localizations.localeOf(context).languageCode);
         final relative = formatReminderRelativeTime(
           l10n,
           occ.remaining,
@@ -602,6 +603,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   Widget _buildRemindersTab(BuildContext context, AppThemeTokens tokens) {
     final rulesAsync = ref.watch(allRemindersProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context);
 
     return _buildTabList(
       children: [
@@ -622,8 +624,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
               children: [
                 _buildManageSectionHeader(
                   context: context,
-                  title: "Recommended Presets",
-                  subtitle: "One-tap presets for common islamic habits.",
+                  title: l10n.recommendedPresets,
+                  subtitle: l10n.recommendedPresetsDesc,
                   accent: tokens.primaryAccent,
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -633,13 +635,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                   children: [
                     _buildQuickActionChip(
                       context: context,
-                      label: "Tahajjud Reminder",
+                      label: l10n.presetTahajjud,
                       icon: Icons.nights_stay_rounded,
                       accent: tokens.prayer,
                       onTap: () => _openPresetReminderFlow(
                         context: context,
                         ref: ref,
-                        title: "Tahajjud Reminder",
+                        title: l10n.presetTahajjud,
                         icon: Icons.nights_stay_rounded,
                         accentColor: tokens.prayer,
                         note: "Wake up before Fajr for Tahajjud and dua.",
@@ -651,13 +653,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     ),
                     _buildQuickActionChip(
                       context: context,
-                      label: "Surah Waqiah",
+                      label: l10n.presetSurahWaqiah,
                       icon: Icons.menu_book_rounded,
                       accent: tokens.dhikr,
                       onTap: () => _openPresetReminderFlow(
                         context: context,
                         ref: ref,
-                        title: "Surah Waqiah Reminder",
+                        title: l10n.presetSurahWaqiah,
                         icon: Icons.menu_book_rounded,
                         accentColor: tokens.dhikr,
                         note: "Read Surah Al-Waqiah as part of your evening routine.",
@@ -669,13 +671,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     ),
                     _buildQuickActionChip(
                       context: context,
-                      label: "Surah Yasin",
+                      label: l10n.presetSurahYasin,
                       icon: Icons.menu_book_rounded,
                       accent: tokens.dhikr,
                       onTap: () => _openPresetReminderFlow(
                         context: context,
                         ref: ref,
-                        title: "Surah Yasin Reminder",
+                        title: l10n.presetSurahYasin,
                         icon: Icons.menu_book_rounded,
                         accentColor: tokens.dhikr,
                         note: "Read Surah Yasin with your daily Quran routine.",
@@ -687,13 +689,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     ),
                     _buildQuickActionChip(
                       context: context,
-                      label: "Surah Mulk",
+                      label: l10n.presetSurahMulk,
                       icon: Icons.nightlight_round,
                       accent: tokens.amal,
                       onTap: () => _openPresetReminderFlow(
                         context: context,
                         ref: ref,
-                        title: "Surah Mulk Reminder",
+                        title: l10n.presetSurahMulk,
                         icon: Icons.nightlight_round,
                         accentColor: tokens.amal,
                         note: "Read Surah Al-Mulk before sleeping.",
@@ -705,16 +707,16 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     ),
                     _buildQuickActionChip(
                       context: context,
-                      label: "End Day Istighfar",
+                      label: l10n.presetEndDayIstighfar,
                       icon: Icons.self_improvement_rounded,
                       accent: tokens.amal,
                       onTap: () => _openPresetReminderFlow(
                         context: context,
                         ref: ref,
-                        title: "End Day Istighfar",
+                        title: l10n.presetEndDayIstighfar,
                         icon: Icons.self_improvement_rounded,
                         accentColor: tokens.amal,
-                        note: "End the day with istighfar and reflection.",
+                        note: l10n.presetNoteIstighfar,
                         initialScheduleType: ReminderScheduleType.fixedTime.value,
                         initialHour: 22,
                         initialMinute: 30,
@@ -723,16 +725,16 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     ),
                     _buildQuickActionChip(
                       context: context,
-                      label: "Daily Sadaqah",
+                      label: l10n.presetDailySadaqah,
                       icon: Icons.volunteer_activism_rounded,
                       accent: tokens.primaryAccent,
                       onTap: () => _openPresetReminderFlow(
                         context: context,
                         ref: ref,
-                        title: "Daily Sadaqah Reminder",
+                        title: l10n.presetDailySadaqah,
                         icon: Icons.volunteer_activism_rounded,
                         accentColor: tokens.primaryAccent,
-                        note: "Give sadaqah, even a small amount.",
+                        note: l10n.presetNoteSadaqah,
                         initialScheduleType: ReminderScheduleType.fixedTime.value,
                         initialHour: 9,
                         initialMinute: 0,
@@ -744,8 +746,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                 const SizedBox(height: AppSpacing.xl),
                 _buildManageSectionHeader(
                   context: context,
-                  title: "Core Reminders",
-                  subtitle: "Always active. You can customize timing and alarm style.",
+                  title: l10n.coreReminders,
+                  subtitle: l10n.coreRemindersDesc,
                   accent: tokens.prayer,
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -759,9 +761,9 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                       _buildCoreGroupCard(
                         context: context,
                         tokens: tokens,
-                        title: "Prayer Reminders",
-                        subtitle: "Fajr, Dhuhr, Asr, Maghrib, Isha",
-                        countLabel: "${prayerRules.length} active",
+                        title: l10n.prayerReminders,
+                        subtitle: l10n.prayerRemindersDesc,
+                        countLabel: "${AppTimeFormatter.localizeDigits(prayerRules.length.toString(), l10n.localeName)} active",
                         icon: Icons.mosque_rounded,
                         accent: tokens.prayer,
                         deliveryMode: "Gentle",
@@ -772,9 +774,9 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                       _buildCoreGroupCard(
                         context: context,
                         tokens: tokens,
-                        title: "Dhikr Reminders",
-                        subtitle: "Morning Dhikr, Evening Dhikr",
-                        countLabel: "${dhikrRules.length} active",
+                        title: l10n.dhikrRemindersTitle,
+                        subtitle: l10n.dhikrRemindersDesc,
+                        countLabel: "${AppTimeFormatter.localizeDigits(dhikrRules.length.toString(), l10n.localeName)} active",
                         icon: Icons.mediation_rounded,
                         accent: tokens.dhikr,
                         deliveryMode: "Silent",
@@ -785,9 +787,9 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                       _buildCoreGroupCard(
                         context: context,
                         tokens: tokens,
-                        title: "Night Amal",
-                        subtitle: "Daily night accountability",
-                        countLabel: "${amalRules.length} active",
+                        title: l10n.nightAmalTitle,
+                        subtitle: l10n.nightAmalDesc,
+                        countLabel: "${AppTimeFormatter.localizeDigits(amalRules.length.toString(), l10n.localeName)} active",
                         icon: Icons.nightlight_round,
                         accent: tokens.amal,
                         deliveryMode: "Gentle",
@@ -800,13 +802,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                 const SizedBox(height: AppSpacing.xl),
                 _buildManageSectionHeader(
                   context: context,
-                  title: "Custom Reminders",
-                  subtitle: "Optional reminders created by you.",
+                  title: l10n.customReminders,
+                  subtitle: l10n.customRemindersDesc,
                   accent: tokens.settingsAccent,
                   trailing: FilledButton.icon(
                     onPressed: () => _openCustomReminderFlow(context: context, ref: ref),
                     icon: const Icon(Icons.add_rounded, size: 16),
-                    label: const Text("Create Custom Reminder"),
+                    label: Text(l10n.createCustomReminder),
                     style: FilledButton.styleFrom(
                       backgroundColor: tokens.settingsAccent,
                       foregroundColor: tokens.pageBackground,
@@ -1094,7 +1096,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                             ),
                           ),
                           child: Text(
-                            count.toString(),
+                            AppTimeFormatter.localizeDigits(count.toString(), AppLocalizations.of(context).localeName),
                             style: TextStyle(
                               color: accent,
                               fontSize: 10,
@@ -1739,7 +1741,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                           if (nextOccurrence == null) {
                             return const SizedBox.shrink();
                           }
-                          final time = TimeOfDay.fromDateTime(nextOccurrence).format(context);
+                          final time = AppTimeFormatter.formatTimeOfDay(TimeOfDay.fromDateTime(nextOccurrence), Localizations.localeOf(context).languageCode);
                           return Text(
                             time,
                             style: TextStyle(

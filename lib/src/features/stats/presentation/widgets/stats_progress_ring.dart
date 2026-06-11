@@ -44,14 +44,14 @@ class StatsProgressRing extends StatelessWidget {
                 label,
                 style: textTheme.titleLarge?.copyWith(
                   color: accent,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               Text(
                 caption,
                 style: textTheme.labelMedium?.copyWith(
                   color: tokens.textSecondary,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],

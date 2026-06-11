@@ -37,7 +37,7 @@ class ReminderSheetHeader extends StatelessWidget {
                 hasEnabledReminder ? l10n.editReminder : l10n.addReminder,
                 style: textTheme.titleLarge?.copyWith(
                   color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),

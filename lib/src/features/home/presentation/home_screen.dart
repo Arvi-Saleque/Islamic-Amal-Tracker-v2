@@ -1,5 +1,6 @@
 import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
 import 'package:flutter/material.dart';
+
 import 'providers/home_smart_context_provider.dart';
 import 'providers/home_dashboard_provider.dart';
 
@@ -116,6 +117,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             tokens.cardRadius,
           ), // Or leave null
         ),
+        
       ],
     );
   }

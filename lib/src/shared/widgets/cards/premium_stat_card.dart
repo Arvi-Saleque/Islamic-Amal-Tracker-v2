@@ -41,7 +41,7 @@ class PremiumStatCard extends StatelessWidget {
                   title,
                   style: textTheme.titleMedium?.copyWith(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 if (subtitle != null) ...[
@@ -61,7 +61,7 @@ class PremiumStatCard extends StatelessWidget {
             value,
             style: textTheme.titleLarge?.copyWith(
               color: effectiveAccent,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

@@ -43,7 +43,7 @@ class IamShowcaseTheme {
   static TextStyle progressTextStyle(BuildContext context) {
     return Theme.of(context).textTheme.labelSmall!.copyWith(
       color: context.tokens.textSecondary,
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w700,
     );
   }
 }

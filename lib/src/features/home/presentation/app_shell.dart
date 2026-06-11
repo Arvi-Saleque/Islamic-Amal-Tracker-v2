@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
@@ -39,11 +40,66 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IamShowcaseScope(
-      child: Scaffold(
-        extendBody: true,
-        body: navigationShell,
-        bottomNavigationBar: _PremiumBottomBar(
-          navigationShell: navigationShell,
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) async {
+          if (didPop) return;
+
+          if (navigationShell.currentIndex != 0) {
+            navigationShell.goBranch(0);
+          } else {
+            final l10n = AppLocalizations.of(context);
+            final tokens = context.tokens;
+            final shouldExit = await showDialog<bool>(
+              context: context,
+              builder: (context) {
+                return AlertDialog(
+                  backgroundColor: tokens.elevatedCardBackground,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(tokens.cardRadius),
+                  ),
+                  title: Text(
+                    l10n.exitAppTitle,
+                    style: TextStyle(
+                      color: tokens.textPrimary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  content: Text(
+                    l10n.exitAppMessage,
+                    style: TextStyle(color: tokens.textSecondary),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(false),
+                      child: Text(
+                        l10n.exitAppCancel,
+                        style: TextStyle(color: tokens.primaryAccent),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(true),
+                      child: Text(
+                        l10n.exitAppConfirm,
+                        style: TextStyle(color: tokens.dangerColor),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            );
+
+            if (shouldExit ?? false) {
+              SystemNavigator.pop();
+            }
+          }
+        },
+        child: Scaffold(
+          extendBody: true,
+          body: navigationShell,
+          bottomNavigationBar: _PremiumBottomBar(
+            navigationShell: navigationShell,
+          ),
         ),
       ),
     );
@@ -196,7 +252,7 @@ class _MoreSheetTile extends StatelessWidget {
           Text(
             section.label(l10n),
             style: textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: tokens.textPrimary,
             ),
           ),

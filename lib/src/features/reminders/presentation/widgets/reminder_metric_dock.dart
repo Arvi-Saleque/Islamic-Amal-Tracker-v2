@@ -153,7 +153,7 @@ class _MetricItem extends StatelessWidget {
             style: TextStyle(
               color: tokens.textSecondary,
               fontSize: 10,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               fontFamily: 'HindSiliguri',
             ),
             textAlign: TextAlign.center,

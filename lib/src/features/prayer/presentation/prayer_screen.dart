@@ -317,7 +317,7 @@ class _PrayerScreenSetupCard extends ConsumerWidget {
                       l10n.prayerTimesNotConfiguredTitle,
                       style: textTheme.titleMedium?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -372,7 +372,7 @@ class _PrayerScreenOfflineCard extends ConsumerWidget {
                       l10n.homePrayerTimesOfflineUnavailable,
                       style: textTheme.titleMedium?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),

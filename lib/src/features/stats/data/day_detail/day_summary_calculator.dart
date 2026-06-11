@@ -31,10 +31,25 @@ DayOverallSummary _buildOverallSummary({
       readings.length +
       reflections.length;
 
+  double prayerScore = 0.0;
+  for (final record in prayers) {
+    if (_isPrayerCompleted(record)) {
+      if (record.isJumuah) {
+        prayerScore += 1.0;
+      } else if (record.fardStatus == FardStatus.kaza.value) {
+        prayerScore += 0.3;
+      } else if (record.jamaatStatus == JamaatStatus.alone.value) {
+        prayerScore += 0.5;
+      } else {
+        prayerScore += 1.0;
+      }
+    }
+  }
+
   // Module-balanced overall progress
   final double? prayerProgress = prayers.isEmpty
       ? null
-      : (prayerCompleted / prayers.length).clamp(0.0, 1.0);
+      : (prayerScore / prayers.length).clamp(0.0, 1.0);
   final double? amalProgress = amals.isEmpty
       ? null
       : (amalCompleted / amals.length).clamp(0.0, 1.0);
@@ -109,12 +124,10 @@ DayOverallSummary _buildOverallSummary({
 bool _isPrayerCompleted(DayPrayerRecord record) {
   if (record.isJumuah) {
     return record.jumuahStatus == JumuahStatus.prayedJumuah.value ||
-        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value ||
-        record.jumuahStatus == JumuahStatus.excused.value;
+        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value;
   }
   return record.fardStatus == FardStatus.prayed.value ||
-      record.fardStatus == FardStatus.kaza.value ||
-      record.fardStatus == FardStatus.excused.value;
+      record.fardStatus == FardStatus.kaza.value;
 }
 
 bool _isPrayerMissed(DayPrayerRecord record) {

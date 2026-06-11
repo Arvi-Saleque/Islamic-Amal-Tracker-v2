@@ -114,7 +114,7 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                               color: widget.isCompleted
                                   ? colorScheme.onSurface.withValues(alpha: 0.5)
                                   : colorScheme.onSurface,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w700,
                               decoration: widget.isCompleted
                                   ? TextDecoration.lineThrough
                                   : null,

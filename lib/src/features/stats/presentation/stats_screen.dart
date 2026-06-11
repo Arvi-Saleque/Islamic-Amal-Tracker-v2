@@ -11,6 +11,7 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_utils.dart';
+import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../partner_sharing/data/partner_sharing_models.dart' as partner;
 import '../../partner_sharing/data/partner_sharing_repository.dart';
@@ -231,7 +232,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                     icon: const Icon(Icons.arrow_drop_down_rounded, size: 20),
                     isDense: true,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                     ),
                     items: acceptedFriends.map((friend) {
                       final name =
@@ -326,15 +327,16 @@ Widget _buildPartnerStatsContent({
   required VoidCallback onNext,
   required VoidCallback onRefresh,
 }) {
+  final l10n = AppLocalizations.of(context);
   if (snapshot == null) {
-    return const StatsPartnerMessageCard(message: 'No connected friend yet.');
+    return StatsPartnerMessageCard(message: l10n.partnerStatsNoFriend);
   }
 
   return snapshot.when(
     loading: () =>
         PremiumLoadingCard(accentColor: context.tokens.reportsAccent),
     error: (error, _) =>
-        StatsPartnerMessageCard(message: _partnerStatsErrorMessage(error)),
+        StatsPartnerMessageCard(message: _partnerStatsErrorMessage(error, AppLocalizations.of(context))),
     data: (partnerSnapshot) {
       final viewModel = StatsViewModel.partner(
         snapshot: partnerSnapshot,
@@ -548,7 +550,7 @@ class StatsTodayContent extends ConsumerWidget {
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         Text(
-                          'Info',
+                          l10n.statsDialogInfoTitle,
                           style: TextStyle(color: tokens.textPrimary),
                         ),
                       ],
@@ -561,7 +563,7 @@ class StatsTodayContent extends ConsumerWidget {
                       TextButton(
                         onPressed: () => Navigator.pop(ctx),
                         child: Text(
-                          'OK',
+                          l10n.statsDialogOkBtn,
                           style: TextStyle(color: tokens.primaryAccent),
                         ),
                       ),
@@ -703,7 +705,7 @@ class StatsWeekContent extends ConsumerWidget {
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         Text(
-                          'Info',
+                          l10n.statsDialogInfoTitle,
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
@@ -720,7 +722,7 @@ class StatsWeekContent extends ConsumerWidget {
                       TextButton(
                         onPressed: () => Navigator.pop(ctx),
                         child: Text(
-                          'OK',
+                          l10n.statsDialogOkBtn,
                           style: TextStyle(
                             color: Theme.of(context).primaryColor,
                           ),
@@ -894,20 +896,20 @@ void _publishMyStatsSnapshot({
       );
 }
 
-String _partnerStatsErrorMessage(Object error) {
+String _partnerStatsErrorMessage(Object error, AppLocalizations l10n) {
   if (error is PartnerSharingException) {
     return switch (error.reason) {
       PartnerSharingFailureReason.noInternet =>
-        'Friend stats need internet connection.',
+        l10n.partnerStatsNoInternet,
       PartnerSharingFailureReason.snapshotUnavailable =>
-        'No friend stats available yet. Ask your friend to open/sync their Stats page.',
+        l10n.partnerStatsNotAvailable,
       PartnerSharingFailureReason.noAcceptedPartner =>
-        'No connected friend yet.',
-      PartnerSharingFailureReason.notSignedIn => 'No connected friend yet.',
+        l10n.partnerStatsNoFriend,
+      PartnerSharingFailureReason.notSignedIn => l10n.partnerStatsNoFriend,
       _ => error.message,
     };
   }
-  return 'Friend sharing request failed.';
+  return l10n.partnerStatsGenericError;
 }
 
 List<StatsSectionStat> _visibleSectionStats(

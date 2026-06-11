@@ -48,8 +48,8 @@ class CloudBackupSyncPage extends ConsumerWidget {
     final tokens = context.tokens;
 
     return SettingsDetailScaffold(
-      title: 'Cloud Backup & Sync',
-      subtitle: 'Sign in, backup, restore, and sync your tracker data.',
+      title: l10n.settingsCloudSyncTitle,
+      subtitle: l10n.settingsCloudSyncSubtitle,
       icon: Icons.cloud_sync_rounded,
       accent: tokens.primaryAccent,
       onRefresh: () async {
@@ -77,8 +77,8 @@ class ThemeAppearancePage extends StatelessWidget {
     final tokens = context.tokens;
 
     return SettingsDetailScaffold(
-      title: 'Theme & Appearance',
-      subtitle: 'Choose your app theme and visual style.',
+      title: l10n.settingsThemeAppearanceTitle,
+      subtitle: l10n.settingsThemeAppearanceSubtitle,
       icon: Icons.palette_rounded,
       accent: tokens.settingsAccent,
       children: const [AppearanceSettingsCard()],
@@ -94,8 +94,8 @@ class TimeSelectionStylePage extends StatelessWidget {
     final tokens = context.tokens;
 
     return SettingsDetailScaffold(
-      title: 'Time Selection Style',
-      subtitle: 'Choose analog or digital time picker style.',
+      title: l10n.settingsTimeStyleTitle,
+      subtitle: l10n.settingsTimeStyleSubtitle,
       icon: Icons.schedule_rounded,
       accent: tokens.primaryAccent,
       children: const [TimePickerStyleSettingsCard()],
@@ -111,8 +111,8 @@ class LanguageSettingsPage extends StatelessWidget {
     final tokens = context.tokens;
 
     return SettingsDetailScaffold(
-      title: 'Language',
-      subtitle: 'Select app language and text preference.',
+      title: l10n.settingsLanguageTitle,
+      subtitle: l10n.settingsLanguageSubtitle,
       icon: Icons.translate_rounded,
       accent: tokens.duaAccent,
       children: const [LanguageSettingsCard()],
@@ -128,8 +128,8 @@ class PrayerTimeSettingsPage extends StatelessWidget {
     final tokens = context.tokens;
 
     return SettingsDetailScaffold(
-      title: 'Prayer Time Settings',
-      subtitle: 'Manage location and prayer calculation settings.',
+      title: l10n.settingsPrayerTimeTitle,
+      subtitle: l10n.settingsPrayerTimeSubtitle,
       icon: Icons.mosque_rounded,
       accent: tokens.prayerAccent,
       children: const [PrayerSettingsSummaryCard()],
@@ -145,8 +145,8 @@ class RemindersSettingsPage extends StatelessWidget {
     final tokens = context.tokens;
 
     return SettingsDetailScaffold(
-      title: 'Reminders',
-      subtitle: 'Manage notifications and alarm reliability.',
+      title: l10n.settingsRemindersTitle,
+      subtitle: l10n.settingsRemindersSubtitle,
       icon: Icons.notifications_active_rounded,
       accent: tokens.warningColor,
       children: const [NotificationSettingsCard()],
@@ -162,8 +162,8 @@ class PrivacyDataPage extends StatelessWidget {
     final tokens = context.tokens;
 
     return SettingsDetailScaffold(
-      title: 'Privacy & Data',
-      subtitle: 'Review local-first storage and privacy information.',
+      title: l10n.settingsGroupPrivacyData,
+      subtitle: l10n.settingsPrivacySubtitle,
       icon: Icons.lock_rounded,
       accent: tokens.successColor,
       children: const [
@@ -194,8 +194,8 @@ class ProfileDetailPage extends ConsumerWidget {
 
     if (authState is! AuthAuthenticated) {
       return SettingsDetailScaffold(
-        title: 'Profile',
-        subtitle: 'Manage your profile details and sync account.',
+        title: l10n.settingsProfileTitle,
+        subtitle: l10n.settingsDetailProfileSubtitle,
         icon: Icons.account_circle_rounded,
         accent: tokens.primaryAccent,
         children: [
@@ -211,7 +211,7 @@ class ProfileDetailPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'Not Signed In',
+                  l10n.settingsDetailProfileNotSignedIn,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: tokens.textPrimary,
@@ -219,7 +219,7 @@ class ProfileDetailPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'Sign in to synchronize your prayer times, daily habits, reading logs, and reflection journal with the cloud.',
+                  l10n.settingsDetailProfileSyncInfo,
                   textAlign: TextAlign.center,
                   style: textTheme.bodyMedium?.copyWith(
                     color: tokens.textSecondary,
@@ -227,7 +227,7 @@ class ProfileDetailPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 PremiumPillButton(
-                  label: 'Sign In / Sign Up',
+                  label: l10n.settingsDetailProfileSignInBtn,
                   onPressed: () {
                     // Navigate to sign in route
                     Navigator.of(context).pop();
@@ -247,8 +247,8 @@ class ProfileDetailPage extends ConsumerWidget {
         : 'U';
 
     return SettingsDetailScaffold(
-      title: 'Profile',
-      subtitle: 'Manage your profile details and sync account.',
+      title: l10n.settingsProfileTitle,
+      subtitle: l10n.settingsDetailProfileSubtitle,
       icon: Icons.account_circle_rounded,
       accent: tokens.primaryAccent,
       children: [
@@ -274,14 +274,14 @@ class ProfileDetailPage extends ConsumerWidget {
               _buildProfileRow(
                 context,
                 icon: Icons.person_rounded,
-                label: 'Name',
-                value: user.displayName ?? 'Not set',
+                label: l10n.settingsDetailProfileName,
+                value: user.displayName ?? l10n.settingsDetailProfileNameNotSet,
               ),
               const Divider(height: AppSpacing.lg),
               _buildProfileRow(
                 context,
                 icon: Icons.email_rounded,
-                label: 'Email',
+                label: l10n.settingsDetailProfileEmail,
                 value: user.email,
               ),
 
@@ -289,8 +289,8 @@ class ProfileDetailPage extends ConsumerWidget {
               _buildProfileRow(
                 context,
                 icon: Icons.cloud_done_rounded,
-                label: 'Sync Status',
-                value: _getSyncStatusString(authState.restoreStatus),
+                label: l10n.settingsDetailProfileSyncStatus,
+                value: _getSyncStatusString(authState.restoreStatus, l10n),
               ),
               const SizedBox(height: AppSpacing.xl),
 
@@ -303,7 +303,7 @@ class ProfileDetailPage extends ConsumerWidget {
                   },
                   icon: Icon(Icons.logout_rounded, color: colorScheme.error),
                   label: Text(
-                    'Log Out',
+                    l10n.settingsDetailProfileLogOut,
                     style: TextStyle(
                       color: colorScheme.error,
                       fontWeight: FontWeight.bold,
@@ -329,15 +329,15 @@ class ProfileDetailPage extends ConsumerWidget {
     );
   }
 
-  String _getSyncStatusString(AuthRestoreStatus status) {
+  String _getSyncStatusString(AuthRestoreStatus status, AppLocalizations l10n) {
     return switch (status) {
-      AuthRestoreStatus.restoring => 'Restoring cloud backup',
-      AuthRestoreStatus.bootstrapRestored => 'Restore complete',
-      AuthRestoreStatus.normalPullComplete => 'Connected & Synced',
-      AuthRestoreStatus.pendingOffline => 'Pending offline restore',
-      AuthRestoreStatus.failed => 'Restore failed',
-      AuthRestoreStatus.blocked => 'Restore blocked',
-      AuthRestoreStatus.idle => 'Connected & Synced',
+      AuthRestoreStatus.restoring => l10n.settingsSyncRestoring,
+      AuthRestoreStatus.bootstrapRestored => l10n.settingsSyncComplete,
+      AuthRestoreStatus.normalPullComplete => l10n.settingsSyncConnected,
+      AuthRestoreStatus.pendingOffline => l10n.settingsSyncPendingOffline,
+      AuthRestoreStatus.failed => l10n.settingsSyncFailed,
+      AuthRestoreStatus.blocked => l10n.settingsSyncBlocked,
+      AuthRestoreStatus.idle => l10n.settingsSyncConnected,
     };
   }
 

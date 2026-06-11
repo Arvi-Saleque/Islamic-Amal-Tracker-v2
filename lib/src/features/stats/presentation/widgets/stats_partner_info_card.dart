@@ -1,5 +1,6 @@
 part of '../stats_screen.dart';
 
+
 class StatsPartnerInfoCard extends StatelessWidget {
   const StatsPartnerInfoCard({
     required this.viewModel,
@@ -37,14 +38,14 @@ class StatsPartnerInfoCard extends StatelessWidget {
                   l10n.statsViewingPartnerStats,
                   style: textTheme.titleSmall?.copyWith(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   updatedAt == null
                       ? viewModel.ownerName
-                      : '${viewModel.ownerName} - ${l10n.statsUpdatedAt(_formatUpdatedAt(updatedAt))}',
+                      : '${viewModel.ownerName} - ${l10n.statsUpdatedAt(_formatUpdatedAt(updatedAt, l10n.localeName))}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodySmall?.copyWith(
@@ -102,6 +103,6 @@ class StatsPartnerMessageCard extends StatelessWidget {
   }
 }
 
-String _formatUpdatedAt(DateTime updatedAt) {
-  return intl.DateFormat.yMMMd().add_jm().format(updatedAt);
+String _formatUpdatedAt(DateTime updatedAt, String locale) {
+  return AppTimeFormatter.localizeDigits(intl.DateFormat.yMMMd(locale).add_jm().format(updatedAt), locale);
 }

@@ -120,7 +120,7 @@ class _PrayerFocusCardSurface extends StatelessWidget {
                               alpha: 0.7,
                             ),
                             fontSize: 9.5,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -343,15 +343,15 @@ class _CountdownPillSection extends StatelessWidget {
                       ),
                       style: TextStyle(
                         color: tokens.homePrayerCardMuted,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const TextSpan(text: ' '),
+                    const TextSpan(text: '\n'),
                     TextSpan(
                       text: countdownStr,
                       style: TextStyle(
                         color: tokens.homePrayerCardText,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -410,7 +410,7 @@ class _PrayerTimesErrorPanel extends StatelessWidget {
               : l10n.homePrayerTimesUnableToLoad,
           style: TextStyle(
             color: tokens.homePrayerCardText,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 14,
           ),
         ),
@@ -529,7 +529,7 @@ class _SetupPrompt extends ConsumerWidget {
           l10n.prayerTimesNotConfiguredTitle,
           style: TextStyle(
             color: tokens.homePrayerCardText,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 15,
           ),
         ),
@@ -575,7 +575,7 @@ class _LocationDisabledPanel extends StatelessWidget {
           l10n.locationServicesDisabled,
           style: TextStyle(
             color: tokens.homePrayerCardText,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 14,
           ),
         ),
@@ -657,7 +657,7 @@ class _PermissionDeniedPanel extends StatelessWidget {
           l10n.locationPermissionDenied,
           style: TextStyle(
             color: tokens.homePrayerCardText,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 14,
           ),
         ),
@@ -759,7 +759,7 @@ class _NoInternetPanel extends StatelessWidget {
           title,
           style: TextStyle(
             color: tokens.homePrayerCardText,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 14,
           ),
         ),
@@ -869,7 +869,7 @@ class _ForbiddenTimesInsidePrayerCard extends StatelessWidget {
             color: tokens.primaryAccent,
             letterSpacing: 0.8,
             fontSize: 9.5,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 12),
@@ -924,7 +924,7 @@ class _ForbiddenTimeCardItem extends StatelessWidget {
               style: TextStyle(
                 color: tokens.homePrayerCardMuted,
                 fontSize: 10.5,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
                 height: 1.1,
               ),
             ),
@@ -934,7 +934,7 @@ class _ForbiddenTimeCardItem extends StatelessWidget {
               style: TextStyle(
                 color: tokens.homePrayerCardText,
                 fontSize: 13.0,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 height: 1.1,
               ),
             ),
@@ -1093,7 +1093,7 @@ class _PrayerStatusColumn extends StatelessWidget {
                 ? tokens.primaryAccent
                 : tokens.homePrayerCardText,
             fontSize: 10.5,
-            fontWeight: isPerformed ? FontWeight.bold : FontWeight.w600,
+            fontWeight: isPerformed ? FontWeight.bold : FontWeight.w700,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -1107,7 +1107,7 @@ class _PrayerStatusColumn extends StatelessWidget {
                 ? tokens.primaryAccent
                 : tokens.homePrayerCardMuted,
             fontSize: 9.5,
-            fontWeight: isPerformed ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: isPerformed ? FontWeight.w700 : FontWeight.w700,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -1186,7 +1186,7 @@ class _HalfRingProgressIndicator extends StatelessWidget {
                                   : const Color(0xFFD32F2F))
                             : tokens.homePrayerCardText,
                         fontSize: 16,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         height: 1.1,
                       ),
                       textAlign: TextAlign.center,
@@ -1197,7 +1197,7 @@ class _HalfRingProgressIndicator extends StatelessWidget {
                       style: TextStyle(
                         color: tokens.homeProgressAccent,
                         fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         height: 1.1,
                       ),
                       textAlign: TextAlign.center,

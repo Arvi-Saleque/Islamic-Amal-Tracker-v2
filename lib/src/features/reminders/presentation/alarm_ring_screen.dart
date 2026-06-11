@@ -287,7 +287,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                       _currentTimeStr,
                       style: TextStyle(
                         fontSize: 54,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         color: tokens.alarmOverlayText,
                         letterSpacing: -1.0,
                         fontFeatures: const [FontFeature.tabularFigures()],
@@ -301,7 +301,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                         style: TextStyle(
                           color: tokens.alarmOverlayText.withValues(alpha: 0.7),
                           fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
@@ -386,7 +386,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 26,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         color: tokens.alarmOverlayText,
                         letterSpacing: -0.5,
                       ),
@@ -408,7 +408,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                             color: tokens.alarmOverlayText.withValues(
                               alpha: 0.8,
                             ),
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -505,7 +505,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                   style: TextStyle(
                                     color: tokens.alarmOverlayText,
                                     fontSize: 17,
-                                    fontWeight: FontWeight.w900,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ],

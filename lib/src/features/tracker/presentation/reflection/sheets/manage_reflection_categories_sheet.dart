@@ -32,7 +32,7 @@ class ManageReflectionCategoriesSheet extends ConsumerWidget {
                   l10n.manageCategories,
                   style: Theme.of(
                     context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               FilledButton.icon(

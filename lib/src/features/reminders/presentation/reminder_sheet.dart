@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:islamic_amal_tracker_v2/src/core/utils/app_time_formatter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
@@ -489,7 +490,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                             ),
                                             const SizedBox(width: 8),
                                             Text(
-                                              form.selectedTime.format(context),
+                                              AppTimeFormatter.formatTimeOfDay(form.selectedTime, Localizations.localeOf(context).languageCode),
                                               style: TextStyle(
                                                 color: tokens.textPrimary,
                                                 fontSize: 14,
@@ -1761,7 +1762,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Text(
-                        form.selectedTime.format(context),
+                        AppTimeFormatter.formatTimeOfDay(form.selectedTime, Localizations.localeOf(context).languageCode),
                         style: TextStyle(
                           color: tokens.textPrimary,
                           fontSize: 16,
@@ -1796,7 +1797,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     AppThemeTokens tokens,
   ) {
     final l10n = AppLocalizations.of(context);
-    final timeStr = form.selectedTime.format(context);
+    final timeStr = AppTimeFormatter.formatTimeOfDay(form.selectedTime, Localizations.localeOf(context).languageCode);
 
     String repeatStr = '';
     if (_selectedSchedule == 'daily') {

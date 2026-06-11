@@ -34,7 +34,7 @@ class FinishStep extends ConsumerWidget {
           l10n.onboardingFinishReadyTitle,
           style: textTheme.headlineSmall?.copyWith(
             color: tokens.textPrimary,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -42,7 +42,7 @@ class FinishStep extends ConsumerWidget {
           l10n.onboardingFinishStartSmallMessage,
           style: textTheme.titleMedium?.copyWith(
             color: tokens.textPrimary,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             height: AppLineHeights.normal,
           ),
         ),
@@ -168,7 +168,7 @@ class _SummaryTile extends StatelessWidget {
                   value,
                   style: textTheme.titleSmall?.copyWith(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     height: AppLineHeights.normal,
                   ),
                 ),

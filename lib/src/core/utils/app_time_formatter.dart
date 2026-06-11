@@ -17,6 +17,16 @@ class AppTimeFormatter {
     return '${formatDateTime(start, locale)} - ${formatDateTime(end, locale)}';
   }
 
+  static String localizeDigits(String text, String locale) {
+    if (locale != 'bn') return text;
+    const english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    const bengali = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    for (int i = 0; i < english.length; i++) {
+      text = text.replaceAll(english[i], bengali[i]);
+    }
+    return text;
+  }
+
   static String formatCountdown(
     AppLocalizations l10n,
     DateTime scheduledTime, [
@@ -24,16 +34,19 @@ class AppTimeFormatter {
   ]) {
     final baseNow = now ?? DateTime.now();
     final remaining = scheduledTime.difference(baseNow);
+    String result;
     if (remaining.isNegative) {
-      return l10n.homeCountdownCompactHoursMinutes(0, 0);
-    }
-    final hours = remaining.inHours;
-    final minutes = remaining.inMinutes % 60;
-
-    if (hours > 0) {
-      return l10n.homeCountdownCompactHoursMinutes(hours, minutes);
+      result = l10n.homeCountdownCompactHoursMinutes(0, 0);
     } else {
-      return l10n.homeCountdownCompactMinutes(minutes);
+      final hours = remaining.inHours;
+      final minutes = remaining.inMinutes % 60;
+
+      if (hours > 0) {
+        result = l10n.homeCountdownCompactHoursMinutes(hours, minutes);
+      } else {
+        result = l10n.homeCountdownCompactMinutes(minutes);
+      }
     }
+    return localizeDigits(result, l10n.localeName);
   }
 }

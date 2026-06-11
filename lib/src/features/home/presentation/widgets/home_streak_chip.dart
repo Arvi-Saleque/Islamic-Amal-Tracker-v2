@@ -38,7 +38,7 @@ class HomeStreakChip extends StatelessWidget {
             l10n.homeStreakDays(streakDays),
             style: textTheme.labelSmall?.copyWith(
               color: tokens.warningColor,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

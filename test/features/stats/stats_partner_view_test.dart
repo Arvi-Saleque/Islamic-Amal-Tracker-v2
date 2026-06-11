@@ -390,6 +390,7 @@ final _sampleDay = CalendarDaySummary(
   notMarkedCount: 0,
   prayerCompletedCount: 5,
   prayerTargetCount: 5,
+  prayerScore: 5.0,
   amalCompletedCount: 2,
   amalTargetCount: 3,
   dhikrCompletedTotal: 60,

@@ -50,7 +50,7 @@ class WeeklyHighlightsCard extends StatelessWidget {
             l10n.statsWeeklyHighsLows,
             style: textTheme.labelMedium?.copyWith(
               color: tokens.reportsAccent,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
             ),
           ),
@@ -61,7 +61,7 @@ class WeeklyHighlightsCard extends StatelessWidget {
                 child: _HighlightItem(
                   title: l10n.statsHighlightBestDay,
                   dayName: bestDayName,
-                  percent: '${(bestDay.overallProgress * 100).round()}%',
+                  percent: AppTimeFormatter.localizeDigits('${(bestDay.overallProgress * 100).round()}%', l10n.localeName),
                   accent: tokens.successColor,
                   icon: Icons.star_rounded,
                 ),
@@ -72,7 +72,7 @@ class WeeklyHighlightsCard extends StatelessWidget {
                   child: _HighlightItem(
                     title: l10n.statsHighlightWeakestDay,
                     dayName: weakestDayName,
-                    percent: '${(weakestDay.overallProgress * 100).round()}%',
+                    percent: AppTimeFormatter.localizeDigits('${(weakestDay.overallProgress * 100).round()}%', l10n.localeName),
                     accent: tokens.warningColor,
                     icon: Icons.trending_down_rounded,
                   ),
@@ -139,7 +139,7 @@ class _HighlightItem extends StatelessWidget {
               dayName,
               style: textTheme.titleSmall?.copyWith(
                 color: tokens.textPrimary,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 2),
@@ -147,7 +147,7 @@ class _HighlightItem extends StatelessWidget {
               percent,
               style: textTheme.bodySmall?.copyWith(
                 color: accent,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],

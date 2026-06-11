@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../providers/home_dashboard_provider.dart';
 
 class HomeHeroProgressCard extends ConsumerWidget {
@@ -70,7 +71,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
                 l10n.homeTodayProgressTitle,
                 style: TextStyle(
                   color: tokens.textPrimary,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   fontSize: 16.5,
                   letterSpacing: -0.2,
                 ),
@@ -93,17 +94,17 @@ class HomeHeroProgressCard extends ConsumerWidget {
                       "--",
                       style: TextStyle(
                         color: tokens.textMuted,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         fontSize: 24,
                         height: 1.0,
                       ),
                     )
                   else
                     Text(
-                      "$overallPercent%",
+                      AppTimeFormatter.localizeDigits("$overallPercent%", l10n.localeName),
                       style: TextStyle(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         fontSize: 24,
                         height: 1.0,
                       ),
@@ -142,10 +143,10 @@ class HomeHeroProgressCard extends ConsumerWidget {
                           ),
                           const SizedBox(width: 1),
                           Text(
-                            "$deltaPercent% ",
+                            AppTimeFormatter.localizeDigits("$deltaPercent% ", l10n.localeName),
                             style: TextStyle(
                               color: trendColor, // Soft green or amber trend
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               fontSize: 11,
                             ),
                           ),
@@ -153,7 +154,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
                             l10n.homeProgressFromYesterday,
                             style: TextStyle(
                               color: tokens.textMuted,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w700,
                               fontSize: 10,
                             ),
                           ),
@@ -226,10 +227,10 @@ class HomeHeroProgressCard extends ConsumerWidget {
               FootstepsIcon(size: 14, color: tokens.textMuted),
               const SizedBox(width: 8),
               Text(
-                l10n.homeProgressStepsCompleted(stepsCompleted),
+                AppTimeFormatter.localizeDigits(l10n.homeProgressStepsCompleted(stepsCompleted), l10n.localeName),
                 style: TextStyle(
                   color: tokens.textMuted,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                   fontSize: 12.5,
                 ),
               ),
@@ -327,7 +328,7 @@ class _ProgressRingItem extends StatelessWidget {
                     label,
                     style: TextStyle(
                       color: tokens.textPrimary,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 14.5,
                     ),
                   ),
@@ -346,16 +347,16 @@ class _ProgressRingItem extends StatelessWidget {
                       "-- / --",
                       style: TextStyle(
                         color: tokens.textMuted,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         fontSize: 13.5,
                       ),
                     )
                   else
                     Text(
-                      "$completed / $total",
+                      AppTimeFormatter.localizeDigits("$completed / $total", AppLocalizations.of(context).localeName),
                       style: TextStyle(
                         color: color,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         fontSize: 13.5,
                       ),
                     ),

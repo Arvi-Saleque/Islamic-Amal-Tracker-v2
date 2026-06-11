@@ -42,7 +42,7 @@ class HomeSectionHeader extends StatelessWidget {
             label,
             style: textTheme.titleMedium?.copyWith(
               color: tokens.textPrimary,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

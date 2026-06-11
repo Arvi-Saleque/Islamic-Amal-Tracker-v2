@@ -26,7 +26,7 @@ class DuaSourceSection extends StatelessWidget {
           title,
           style: textTheme.titleSmall?.copyWith(
             color: accentColor,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
             letterSpacing: 0.5,
             fontSize: 12,
           ),
@@ -37,7 +37,7 @@ class DuaSourceSection extends StatelessWidget {
           style: textTheme.bodyMedium?.copyWith(
             color: tokens.textSecondary,
             fontSize: 13,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: AppSpacing.xl),

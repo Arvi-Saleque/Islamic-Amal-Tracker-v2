@@ -38,7 +38,7 @@ class KazaEstimateCard extends StatelessWidget {
                 Text(
                   l10n.kazaEstimate,
                   style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: colorScheme.onSurface,
                   ),
                 ),

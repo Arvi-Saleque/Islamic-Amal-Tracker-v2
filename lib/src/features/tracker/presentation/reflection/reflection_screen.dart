@@ -73,50 +73,50 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
   String? _lastLoadedLogId;
   int? _lastLoadedLogVersion;
 
-  final List<Map<String, String>> _moodPresets = const [
-    {'key': 'peaceful', 'label': 'Peaceful'},
-    {'key': 'grateful', 'label': 'Grateful'},
-    {'key': 'struggling', 'label': 'Struggling'},
-    {'key': 'guilty', 'label': 'Guilty'},
-    {'key': 'motivated', 'label': 'Motivated'},
-    {'key': 'tired', 'label': 'Tired'},
-    {'key': 'hopeful', 'label': 'Hopeful'},
-    {'key': 'custom', 'label': 'Custom'},
+  List<Map<String, String>> _getMoodPresets(AppLocalizations l10n) => [
+    {'key': 'peaceful', 'label': l10n.moodPeaceful},
+    {'key': 'grateful', 'label': l10n.moodGrateful},
+    {'key': 'struggling', 'label': l10n.moodStruggling},
+    {'key': 'guilty', 'label': l10n.moodGuilty},
+    {'key': 'motivated', 'label': l10n.moodMotivated},
+    {'key': 'tired', 'label': l10n.moodTired},
+    {'key': 'hopeful', 'label': l10n.moodHopeful},
+    {'key': 'custom', 'label': l10n.moodCustom},
   ];
 
-  final List<String> _intentionPresets = const [
-    'Fajr on time',
-    'Quran recitation',
-    'Control anger',
-    'Avoid wasting time',
-    'Dhikr focus',
-    'Be patient',
-    'Custom',
+  List<String> _getIntentionPresets(AppLocalizations l10n) => [
+    l10n.intentionFajr,
+    l10n.intentionQuran,
+    l10n.intentionAnger,
+    l10n.intentionTime,
+    l10n.intentionDhikr,
+    l10n.intentionPatient,
+    l10n.moodCustom,
   ];
 
-  final List<String> _mistakePresets = const [
-    'Anger',
-    'Backbiting',
-    'Lie',
-    'Wasted time',
-    'Missed prayer',
-    'Delayed prayer',
-    'Bad habit',
-    'Disrespect',
-    'Jealousy',
-    'Custom',
+  List<String> _getMistakePresets(AppLocalizations l10n) => [
+    l10n.mistakeAnger,
+    l10n.mistakeBackbiting,
+    l10n.mistakeLie,
+    l10n.mistakeTime,
+    l10n.mistakePrayer,
+    l10n.mistakeDelayed,
+    l10n.mistakeHabit,
+    l10n.mistakeDisrespect,
+    l10n.mistakeJealousy,
+    l10n.moodCustom,
   ];
 
-  final List<String> _actionPresets = const [
-    'Istighfar',
-    'Nafl Salah',
-    'Charity',
-    'Quran',
-    'Dhikr',
-    'Apology',
-    'Help Someone',
-    'Fasting',
-    'Custom',
+  List<String> _getActionPresets(AppLocalizations l10n) => [
+    l10n.actionIstighfar,
+    l10n.actionNafl,
+    l10n.actionCharity,
+    l10n.actionQuran,
+    l10n.actionDhikr,
+    l10n.actionApology,
+    l10n.actionHelp,
+    l10n.actionFasting,
+    l10n.moodCustom,
   ];
 
   @override
@@ -141,7 +141,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
     super.dispose();
   }
 
-  void _populateDailyReflection(GunahLog? log, DateTime date) {
+  void _populateDailyReflection(GunahLog? log, DateTime date, AppLocalizations l10n) {
     if (_lastLoadedDate == date &&
         log?.id == _lastLoadedLogId &&
         log?.version == _lastLoadedLogVersion) {
@@ -156,7 +156,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
       if (log != null) {
         final moodStr = log.mood ?? '';
         final lowerMood = moodStr.toLowerCase();
-        final matchesPreset = _moodPresets.any((m) => m['key'] == lowerMood);
+        final matchesPreset = _getMoodPresets(l10n).any((m) => m['key'] == lowerMood);
         if (matchesPreset) {
           _selectedMood = lowerMood;
           _customMoodController.text = '';
@@ -171,11 +171,11 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
         _shortNoteController.text = log.shortNote ?? '';
 
         final intentionStr = log.tomorrowIntention ?? '';
-        final matchesIntention = _intentionPresets.any(
+        final matchesIntention = _getIntentionPresets(l10n).any(
           (i) => i.toLowerCase() == intentionStr.toLowerCase(),
         );
         if (matchesIntention) {
-          _selectedIntention = _intentionPresets.firstWhere(
+          _selectedIntention = _getIntentionPresets(l10n).firstWhere(
             (i) => i.toLowerCase() == intentionStr.toLowerCase(),
           );
           _customIntentionController.text = '';
@@ -309,8 +309,8 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
         );
   }
 
-  void _onMistakeTextChanged(String text) {
-    final match = _mistakePresets.firstWhere(
+  void _onMistakeTextChanged(String text, AppLocalizations l10n) {
+    final match = _getMistakePresets(l10n).firstWhere(
       (p) => p.toLowerCase() == text.trim().toLowerCase(),
       orElse: () => '',
     );
@@ -325,8 +325,8 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
     });
   }
 
-  void _onActionTextChanged(String text) {
-    final match = _actionPresets.firstWhere(
+  void _onActionTextChanged(String text, AppLocalizations l10n) {
+    final match = _getActionPresets(l10n).firstWhere(
       (p) => p.toLowerCase() == text.trim().toLowerCase(),
       orElse: () => '',
     );
@@ -551,10 +551,14 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
     if (logsAsync.value != null && logsAsync.value!.isNotEmpty) {
       dailyLog = logsAsync.value!.first;
     }
-    _populateDailyReflection(dailyLog, selectedDate);
+    _populateDailyReflection(dailyLog, selectedDate, l10n);
 
     final items = itemsAsync.value ?? const [];
     final categories = categoriesAsync.value ?? const [];
+
+    final moodPresetsList = _getMoodPresets(l10n);
+    final mistakePresetsList = _getMistakePresets(l10n);
+    final actionPresetsList = _getActionPresets(l10n);
 
     return PremiumPageScaffold(
       onRefresh: () async {
@@ -609,11 +613,11 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
               children: [
                 PremiumDropdownField<Map<String, String>>(
                   labelText: l10n.muhasabahMood,
-                  value: _moodPresets.cast<Map<String, String>?>().firstWhere(
+                  value: moodPresetsList.cast<Map<String, String>?>().firstWhere(
                     (m) => m?['key'] == _selectedMood,
                     orElse: () => null,
                   ),
-                  items: _moodPresets,
+                  items: moodPresetsList,
                   itemLabelBuilder: (mood) => mood['label']!,
                   onChanged: (val) {
                     setState(() {
@@ -625,8 +629,8 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                   const SizedBox(height: AppSpacing.sm),
                   PremiumTextField(
                     controller: _customMoodController,
-                    labelText: 'Enter Custom Mood',
-                    hintText: 'How are you feeling?',
+                    labelText: l10n.customMoodLabel,
+                    hintText: l10n.customMoodHint,
                     prefixIcon: Icons.edit_note,
                   ),
                 ],
@@ -635,7 +639,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                 PremiumTextField(
                   controller: _shortNoteController,
                   labelText: l10n.muhasabahShortNote,
-                  hintText: 'Summarize today\'s state of mind...',
+                  hintText: l10n.shortNoteHint,
                   minLines: 2,
                   maxLines: 5,
                   prefixIcon: Icons.description_outlined,
@@ -644,10 +648,10 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
 
                 PremiumDropdownField<String>(
                   labelText: l10n.reflectionIntention,
-                  value: _intentionPresets.contains(_selectedIntention)
+                  value: _getIntentionPresets(l10n).contains(_selectedIntention)
                       ? _selectedIntention
                       : null,
-                  items: _intentionPresets,
+                  items: _getIntentionPresets(l10n),
                   itemLabelBuilder: (intention) => intention,
                   onChanged: (val) {
                     setState(() {
@@ -665,11 +669,11 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                   const SizedBox(height: AppSpacing.sm),
                   PremiumTextField(
                     controller: _customIntentionController,
-                    labelText: 'Intention details',
+                    labelText: l10n.intentionDetailsLabel,
                     hintText: l10n.reflectionIntentionHint,
                     prefixIcon: Icons.flag_outlined,
                     onChanged: (text) {
-                      final matches = _intentionPresets.any(
+                      final matches = _getIntentionPresets(l10n).any(
                         (i) => i.toLowerCase() == text.trim().toLowerCase(),
                       );
                       if (!matches && text.trim().isNotEmpty) {
@@ -719,8 +723,8 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                             const SizedBox(height: AppSpacing.sm),
                             PremiumTextField(
                               controller: _gratitudeController,
-                              labelText: 'Gratitude / Alhamdulillah for',
-                              hintText: 'What are you grateful for today?',
+                              labelText: l10n.gratitudeLabel,
+                              hintText: l10n.gratitudeHint,
                               minLines: 1,
                               maxLines: 3,
                             ),
@@ -728,7 +732,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                             PremiumTextField(
                               controller: _lessonsLearnedController,
                               labelText: l10n.muhasabahLessonsLearned,
-                              hintText: 'What did you learn today?',
+                              hintText: l10n.lessonsHint,
                               minLines: 1,
                               maxLines: 3,
                             ),
@@ -736,7 +740,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                             PremiumTextField(
                               controller: _goodDeedsController,
                               labelText: l10n.muhasabahGoodDeeds,
-                              hintText: 'Any special good deeds?',
+                              hintText: l10n.goodDeedsHint,
                               minLines: 1,
                               maxLines: 3,
                             ),
@@ -744,7 +748,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                             PremiumTextField(
                               controller: _mistakesNoticedController,
                               labelText: l10n.muhasabahMistakesNoticed,
-                              hintText: 'Mistakes observed to correct',
+                              hintText: l10n.mistakesHint,
                               minLines: 1,
                               maxLines: 3,
                             ),
@@ -752,7 +756,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                             PremiumTextField(
                               controller: _privateNoteController,
                               labelText: l10n.muhasabahPrivateNote,
-                              hintText: 'Additional private note...',
+                              hintText: l10n.privateNoteHint,
                               minLines: 2,
                               maxLines: 5,
                             ),
@@ -798,7 +802,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
           Text(
             l10n.muhasabahRecentHistory,
             style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               color: tokens.textPrimary,
             ),
           ),
@@ -811,7 +815,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.lg),
                       child: Text(
-                        'No recent daily reflections.',
+                        l10n.noRecentDailyReflections,
                         style: TextStyle(color: tokens.textSecondary),
                       ),
                     ),
@@ -828,7 +832,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                 itemBuilder: (context, index) {
                   final log = dailyLogs[index];
                   final dateStr = DateFormat.yMMMd().format(log.logDate);
-                  final mood = log.mood ?? 'Unknown Mood';
+                  final mood = log.mood ?? l10n.unknownMood;
                   final shortNote = log.shortNote ?? '';
 
                   return PremiumCard(
@@ -840,7 +844,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                shortNote.isNotEmpty ? shortNote : 'No note',
+                                shortNote.isNotEmpty ? shortNote : l10n.noNote,
                                 style: textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: tokens.textPrimary,
@@ -880,7 +884,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                             log.tomorrowIntention!.isNotEmpty) ...[
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            'Intention: ${log.tomorrowIntention}',
+                            '${l10n.intentionPrefix}${log.tomorrowIntention}',
                             style: textTheme.bodyMedium?.copyWith(
                               color: tokens.textSecondary,
                             ),
@@ -910,11 +914,11 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 PremiumDropdownField<String>(
-                  labelText: 'Log Mistake / Sin Preset',
-                  value: _mistakePresets.contains(_selectedMistakePreset)
+                  labelText: l10n.mistakePresetLabel,
+                  value: mistakePresetsList.contains(_selectedMistakePreset)
                       ? _selectedMistakePreset
                       : null,
-                  items: _mistakePresets,
+                  items: mistakePresetsList,
                   itemLabelBuilder: (mistake) => mistake,
                   onChanged: (val) {
                     setState(() {
@@ -931,18 +935,18 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                 PremiumTextField(
                   controller: _mistakeTextController,
                   labelText: l10n.muhasabahMistakeOrSin,
-                  hintText: 'What happened? (e.g. Anger, Backbiting...)',
+                  hintText: l10n.mistakeWhatHappenedHint,
                   prefixIcon: Icons.error_outline,
-                  onChanged: _onMistakeTextChanged,
+                  onChanged: (val) => _onMistakeTextChanged(val, l10n),
                 ),
                 const SizedBox(height: AppSpacing.md),
 
                 PremiumDropdownField<String>(
-                  labelText: 'Correction Action Plan Preset',
-                  value: _actionPresets.contains(_selectedActionPreset)
+                  labelText: l10n.correctionActionPresetLabel,
+                  value: actionPresetsList.contains(_selectedActionPreset)
                       ? _selectedActionPreset
                       : null,
-                  items: _actionPresets,
+                  items: actionPresetsList,
                   itemLabelBuilder: (act) => act,
                   onChanged: (val) {
                     setState(() {
@@ -959,9 +963,9 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                 PremiumTextField(
                   controller: _correctionActionTextController,
                   labelText: l10n.muhasabahCorrectionAction,
-                  hintText: 'Action plan (e.g. Istighfar, Apology...)',
+                  hintText: l10n.actionPlanHint,
                   prefixIcon: Icons.build_circle_outlined,
-                  onChanged: _onActionTextChanged,
+                  onChanged: (val) => _onActionTextChanged(val, l10n),
                 ),
                 const SizedBox(height: AppSpacing.md),
 
@@ -1043,7 +1047,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                             PremiumTextField(
                               controller: _whatHappenedController,
                               labelText: l10n.muhasabahWhatHappened,
-                              hintText: 'Trigger context or what happened...',
+                              hintText: l10n.triggerContextHint,
                               minLines: 1,
                               maxLines: 3,
                             ),
@@ -1051,7 +1055,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                             PremiumTextField(
                               controller: _whyHappenedController,
                               labelText: l10n.muhasabahWhyHappened,
-                              hintText: 'Why did it happen?',
+                              hintText: l10n.whyHappenedHint,
                               minLines: 1,
                               maxLines: 3,
                             ),
@@ -1077,7 +1081,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                             PremiumTextField(
                               controller: _preventionPlanController,
                               labelText: l10n.muhasabahPreventionPlan,
-                              hintText: 'How to avoid this sin in the future?',
+                              hintText: l10n.preventionPlanHint,
                               minLines: 1,
                               maxLines: 3,
                             ),
@@ -1085,7 +1089,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                             PremiumTextField(
                               controller: _selfCorrectionNoteController,
                               labelText: l10n.muhasabahPrivateNote,
-                              hintText: 'Additional private note...',
+                              hintText: l10n.privateNoteHint,
                               minLines: 2,
                               maxLines: 5,
                             ),
@@ -1131,7 +1135,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
           Text(
             l10n.muhasabahPendingCorrections,
             style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               color: tokens.textPrimary,
             ),
           ),
@@ -1144,7 +1148,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.lg),
                       child: Text(
-                        'No pending self-corrections. Mashallah!',
+                        l10n.noPendingSelfCorrections,
                         style: TextStyle(color: tokens.textSecondary),
                       ),
                     ),
@@ -1171,7 +1175,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                log.mistakeText ?? 'Unknown Mistake',
+                                log.mistakeText ?? l10n.unknownMistake,
                                 style: textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: tokens.textPrimary,
@@ -1181,7 +1185,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                                   log.correctionActionText!.isNotEmpty) ...[
                                 const SizedBox(height: AppSpacing.xs),
                                 Text(
-                                  'Action: ${log.correctionActionText}',
+                                  '${l10n.actionPrefix}${log.correctionActionText}',
                                   style: textTheme.bodyMedium?.copyWith(
                                     color: tokens.textSecondary,
                                   ),
@@ -1228,7 +1232,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
           Text(
             l10n.muhasabahRecentHistory,
             style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               color: tokens.textPrimary,
             ),
           ),
@@ -1241,7 +1245,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.lg),
                       child: Text(
-                        'No recent self-correction logs.',
+                        l10n.noRecentSelfCorrections,
                         style: TextStyle(color: tokens.textSecondary),
                       ),
                     ),
@@ -1274,7 +1278,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                log.mistakeText ?? 'Unknown Mistake',
+                                log.mistakeText ?? l10n.unknownMistake,
                                 style: textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: tokens.textPrimary,
@@ -1314,7 +1318,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                             log.correctionActionText!.isNotEmpty) ...[
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            'Action: ${log.correctionActionText}',
+                            '${l10n.actionPrefix}${log.correctionActionText}',
                             style: textTheme.bodyMedium?.copyWith(
                               color: tokens.textSecondary,
                             ),

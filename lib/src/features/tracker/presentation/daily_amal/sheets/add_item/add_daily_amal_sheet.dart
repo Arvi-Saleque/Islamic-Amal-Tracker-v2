@@ -69,7 +69,7 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
                 _isEditing ? l10n.editDailyAmal : l10n.addDailyAmal,
                 style: Theme.of(
                   context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpacing.lg),
               DailyAmalTargetFields(

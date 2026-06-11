@@ -30,7 +30,7 @@ class ReminderModeSelector extends StatelessWidget {
           l10n.reminderType,
           style: textTheme.titleSmall?.copyWith(
             color: colorScheme.onSurface,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: AppSpacing.sm),

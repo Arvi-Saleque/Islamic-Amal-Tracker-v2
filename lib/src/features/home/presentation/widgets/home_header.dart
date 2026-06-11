@@ -155,7 +155,7 @@ class HomeHeader extends ConsumerWidget {
                     greetingPrefix,
                     style: textTheme.titleMedium?.copyWith(
                       color: tokens.textSecondary,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w700,
                       fontSize: 16,
                       height: 1.1,
                     ),
@@ -164,7 +164,7 @@ class HomeHeader extends ConsumerWidget {
                     displayName,
                     style: textTheme.headlineMedium?.copyWith(
                       color: tokens.textPrimary,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 28,
                       height: 1.1,
                     ),
@@ -174,7 +174,7 @@ class HomeHeader extends ConsumerWidget {
                     motivationText,
                     style: textTheme.bodySmall?.copyWith(
                       color: tokens.textMuted,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w700,
                       fontSize: 11.5,
                       height: 1.2,
                     ),
@@ -194,7 +194,7 @@ class HomeHeader extends ConsumerWidget {
                     weekdayString,
                     style: textTheme.labelSmall?.copyWith(
                       color: tokens.primaryAccent,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 10.5,
                       letterSpacing: 0.5,
                     ),

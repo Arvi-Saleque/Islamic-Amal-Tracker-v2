@@ -112,7 +112,7 @@ class StatsCalendarDayCell extends StatelessWidget {
                             ? tokens.textPrimary
                             : tokens.textMuted,
                         fontWeight: isToday || selected
-                            ? FontWeight.w900
+                            ? FontWeight.w700
                             : FontWeight.w700,
                       ),
                     ),

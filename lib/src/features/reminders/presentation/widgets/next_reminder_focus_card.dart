@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/today_reminder_occurrences.dart';
 import 'reminder_schedule_helpers.dart';
+import 'package:islamic_amal_tracker_v2/src/core/utils/app_time_formatter.dart';
 
 class NextReminderFocusCard extends StatelessWidget {
   const NextReminderFocusCard({required this.occurrence, super.key});
@@ -37,7 +38,7 @@ class NextReminderFocusCard extends StatelessWidget {
       rule.titleKey,
       rule.title,
     );
-    final time = TimeOfDay.fromDateTime(next.triggerAt).format(context);
+    final time = AppTimeFormatter.formatTimeOfDay(TimeOfDay.fromDateTime(next.triggerAt), Localizations.localeOf(context).languageCode);
     final remaining = formatReminderRelativeTime(l10n, next.remaining);
     final delivery = formatReminderDeliveryLabel(l10n, next.deliveryMode);
     final definition = formatReminderRuleDefinitionSummary(context, rule);

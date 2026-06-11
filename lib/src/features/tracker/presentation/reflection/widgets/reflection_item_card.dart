@@ -98,7 +98,7 @@ class ReflectionItemCard extends StatelessWidget {
                   item.title,
                   style: textTheme.titleMedium?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),

@@ -97,7 +97,7 @@ class _ScreenOnBehaviorCard extends StatelessWidget {
                   l10n.strongAlarm_screenOnBehaviorTitle,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: tokens.textPrimary,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -138,7 +138,7 @@ class _AdvancedReliabilityGuidanceCard extends ConsumerWidget {
           l10n.strongAlarm_advancedReliabilityGuidance,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
             color: tokens.textPrimary,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
         data: (value) {
@@ -152,7 +152,7 @@ class _AdvancedReliabilityGuidanceCard extends ConsumerWidget {
                 l10n.strongAlarm_advancedReliabilityGuidance,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: tokens.textPrimary,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
