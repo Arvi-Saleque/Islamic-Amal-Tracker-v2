@@ -622,35 +622,50 @@ class _RoutineItemCard extends ConsumerWidget {
     }
 
     if (section == 'dhikr') {
-      return InkWell(
-        onTap: () async {
-          await ref
-              .read(trackerRepositoryProvider)
-              .addDhikrCount(
-                trackerItemId: item.id,
-                date: DateTime.now(),
-                amount: 1,
-                targetCount: progressData.targetCount?.toInt(),
-              );
-        },
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: 4,
+      return SizedBox(
+        width: 56,
+        height: 28,
+        child: TextField(
+          keyboardType: const TextInputType.numberWithOptions(signed: false, decimal: false),
+          textAlign: TextAlign.center,
+          style: textTheme.labelMedium?.copyWith(
+            color: sectionColor,
+            fontWeight: FontWeight.bold,
           ),
-          decoration: BoxDecoration(
-            color: sectionColor.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: sectionColor.withValues(alpha: 0.15)),
-          ),
-          child: Text(
-            l10n.routineActionCount,
-            style: textTheme.labelSmall?.copyWith(
-              color: sectionColor,
-              fontWeight: FontWeight.bold,
+          decoration: InputDecoration(
+            hintText: '+#',
+            hintStyle: textTheme.labelMedium?.copyWith(
+              color: sectionColor.withValues(alpha: 0.5),
+            ),
+            contentPadding: EdgeInsets.zero,
+            filled: true,
+            fillColor: sectionColor.withValues(alpha: 0.08),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              borderSide: BorderSide(color: sectionColor.withValues(alpha: 0.15)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              borderSide: BorderSide(color: sectionColor.withValues(alpha: 0.15)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              borderSide: BorderSide(color: sectionColor),
             ),
           ),
+          onSubmitted: (value) async {
+            final count = int.tryParse(value);
+            if (count != null && count > 0) {
+              await ref
+                  .read(trackerRepositoryProvider)
+                  .addDhikrCount(
+                    trackerItemId: item.id,
+                    date: DateTime.now(),
+                    amount: count,
+                    targetCount: progressData.targetCount?.toInt(),
+                  );
+            }
+          },
         ),
       );
     }
