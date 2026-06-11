@@ -133,7 +133,7 @@ class DayPrayerRecordCard extends StatelessWidget {
                             status: record.sunnahAfterStatus!,
                             accent: accent,
                           ),
-                        if (record.witrStatus != null)
+                        if (record.witrStatus != null && record.prayerName == 'isha')
                           _SunnahChip(
                             label: l10n.statsWitr,
                             status: record.witrStatus!,
@@ -160,7 +160,7 @@ class DayPrayerRecordCard extends StatelessWidget {
   bool _hasSunnahInfo(DayPrayerRecord r) =>
       r.sunnahBeforeStatus != null ||
       r.sunnahAfterStatus != null ||
-      r.witrStatus != null;
+      (r.witrStatus != null && r.prayerName == 'isha');
 }
 
 class _SunnahChip extends StatelessWidget {
