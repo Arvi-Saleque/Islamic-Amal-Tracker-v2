@@ -81,9 +81,9 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
                 title: 'পড়াশোনা', // TODO localize
                 icon: Icons.menu_book_rounded,
                 accent: tokens.readingAccent,
-                completed: activeDaysList.fold<double>(0.0, (sum, day) => sum + day.readingCompletedTotal).toInt(),
-                target: activeDaysList.fold<double>(0.0, (sum, day) => sum + day.readingTargetTotal).toInt(),
-                suffix: 'পৃষ্ঠা পড়া হয়েছে', // TODO localize
+                completed: activeDaysList.fold<int>(0, (sum, day) => sum + day.readingCompletedPlanCount),
+                target: activeDaysList.fold<int>(0, (sum, day) => sum + day.readingTotalPlanCount),
+                suffix: 'সম্পন্ন', // TODO localize
                 showProgressBar: false,
                 l10n: l10n,
               ),
