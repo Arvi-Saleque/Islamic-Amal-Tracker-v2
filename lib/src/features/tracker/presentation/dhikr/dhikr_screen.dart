@@ -15,7 +15,6 @@ import 'widgets/dhikr_dashboard.dart';
 import 'widgets/dhikr_date_switcher.dart';
 import 'widgets/dhikr_sanctuary_header.dart';
 import '../dhikr_showcase.dart';
-import '../../../../core/onboarding/application/showcase_tour_controller.dart';
 import '../../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 

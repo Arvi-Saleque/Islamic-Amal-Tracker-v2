@@ -16,8 +16,8 @@ import 'reading_source_field.dart';
 import 'reading_target_fields.dart';
 import 'reading_title_field.dart';
 import 'reading_type_selector.dart';
-import '../../../../../routines/presentation/routines_screen.dart';
-import '../../daily_amal/widgets/routine_slot_row.dart';
+import '../../../../../routines/presentation/sheets/routine_slot_picker_dialog.dart';
+import '../../../daily_amal/widgets/routine_slot_row.dart';
 
 class AddEditReadingSheet extends ConsumerStatefulWidget {
   const AddEditReadingSheet({super.key, this.item});
