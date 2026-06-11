@@ -178,6 +178,13 @@ class DuaL10nHelper {
       ? 'পবিত্র কুরআন থেকে সরাসরি সংকলিত দোয়া'
       : 'Direct supplications from the Holy Quran';
 
+  static String collectionQuranicMessage(BuildContext context) =>
+      isBangla(context) ? 'কুরআনে বর্ণিত মেসেজ' : 'Quranic Messages';
+  static String collectionQuranicMessageDesc(BuildContext context) =>
+      isBangla(context)
+      ? 'পবিত্র কুরআন থেকে বর্ণিত বিভিন্ন মেসেজ'
+      : 'Messages and guidance from the Holy Quran';
+
   static String collectionHisnulMuslim(BuildContext context) =>
       isBangla(context) ? 'হিসনুল মুসলিম' : 'Hisnul Muslim';
   static String collectionHisnulMuslimDesc(BuildContext context) =>

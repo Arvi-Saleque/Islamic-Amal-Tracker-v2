@@ -16,6 +16,8 @@ import 'reading_source_field.dart';
 import 'reading_target_fields.dart';
 import 'reading_title_field.dart';
 import 'reading_type_selector.dart';
+import '../../../../../routines/presentation/routines_screen.dart';
+import '../../daily_amal/widgets/routine_slot_row.dart';
 
 class AddEditReadingSheet extends ConsumerStatefulWidget {
   const AddEditReadingSheet({super.key, this.item});
@@ -36,6 +38,7 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
   final _noteController = TextEditingController();
   ReadingType _readingType = ReadingType.custom;
   ReadingUnit _unit = ReadingUnit.pages;
+  RoutineSlot? _selectedRoutineSlot;
   bool _saving = false;
   bool _showMoreInfo = false;
 
@@ -48,6 +51,7 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
     if (item != null) {
       _titleController.text = item.title;
       _unit = readingUnitFromValue(item.unit);
+      _selectedRoutineSlot = RoutineSlot.fromValue(item.routineSlot);
       if (item.targetValue != null) {
         _targetController.text = numberText(item.targetValue!);
       }
@@ -122,6 +126,19 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
                 unit: _unit,
                 onUnitChanged: (value) {
                   if (value != null) setState(() => _unit = value);
+                },
+              ),
+              const SizedBox(height: AppSpacing.md),
+              RoutineSlotRow(
+                slot: _selectedRoutineSlot,
+                onTap: () async {
+                  final result = await showRoutineSlotPickerDialog(
+                    context: context,
+                    currentSlot: _selectedRoutineSlot,
+                  );
+                  if (result != null) {
+                    setState(() => _selectedRoutineSlot = result.slot);
+                  }
                 },
               ),
               const SizedBox(height: AppSpacing.md),
@@ -246,8 +263,9 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
 
     final metadataJson = jsonEncode(metadataMap);
 
+    String newItemId;
     if (item == null) {
-      await repository.createTrackerItem(
+      newItemId = await repository.createTrackerItem(
         section: TrackerSection.reading,
         categoryId: categoryId,
         title: _titleController.text.trim(),
@@ -269,7 +287,13 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
         colorToken: 'reading',
         metadataJson: metadataJson,
       );
+      newItemId = item.id;
     }
+
+    await repository.updateTrackerItemRoutineSlot(
+      trackerItemId: newItemId,
+      slot: _selectedRoutineSlot,
+    );
 
     if (mounted) {
       Navigator.of(context).pop();

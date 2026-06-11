@@ -76,16 +76,22 @@ class DuaHierarchyAdapter {
 
     return [
       createBook(
-        id: '__collection_ahmadullah__',
-        titleBuilder: DuaL10nHelper.collectionAhmadullah,
-        subtitleBuilder: DuaL10nHelper.collectionAhmadullahDesc,
-        icon: Icons.verified_user_rounded,
-      ),
-      createBook(
         id: '__collection_quranic__',
         titleBuilder: DuaL10nHelper.collectionQuranicNew,
         subtitleBuilder: DuaL10nHelper.collectionQuranicNewDesc,
         icon: Icons.menu_book_rounded,
+      ),
+      createBook(
+        id: '__collection_quranic_message__',
+        titleBuilder: DuaL10nHelper.collectionQuranicMessage,
+        subtitleBuilder: DuaL10nHelper.collectionQuranicMessageDesc,
+        icon: Icons.auto_awesome,
+      ),
+      createBook(
+        id: '__collection_ahmadullah__',
+        titleBuilder: DuaL10nHelper.collectionAhmadullah,
+        subtitleBuilder: DuaL10nHelper.collectionAhmadullahDesc,
+        icon: Icons.verified_user_rounded,
       ),
     ];
   }

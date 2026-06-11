@@ -11,6 +11,9 @@ import 'dhikr_category_selector.dart';
 import 'dhikr_sheet_actions.dart';
 import 'dhikr_target_field.dart';
 import 'dhikr_title_field.dart';
+import '../../../../../../core/database/database_enums.dart';
+import '../../../../routines/presentation/routines_screen.dart';
+import '../../daily_amal/widgets/routine_slot_row.dart';
 
 class AddEditDhikrSheet extends ConsumerStatefulWidget {
   const AddEditDhikrSheet({super.key, this.item});
@@ -26,6 +29,7 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
   final _titleController = TextEditingController();
   final _targetController = TextEditingController();
   String? _selectedCategoryId;
+  RoutineSlot? _selectedRoutineSlot;
   bool _saving = false;
 
   bool get _isEditing => widget.item != null;
@@ -37,6 +41,7 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
     if (item != null) {
       _titleController.text = item.title;
       _selectedCategoryId = item.categoryId;
+      _selectedRoutineSlot = RoutineSlot.fromValue(item.routineSlot);
       if (item.targetValue != null) {
         _targetController.text = item.targetValue!.round().toString();
       }
@@ -102,6 +107,19 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                 onChanged: (value) =>
                     setState(() => _selectedCategoryId = value),
               ),
+              const SizedBox(height: AppSpacing.md),
+              RoutineSlotRow(
+                slot: _selectedRoutineSlot,
+                onTap: () async {
+                  final result = await showRoutineSlotPickerDialog(
+                    context: context,
+                    currentSlot: _selectedRoutineSlot,
+                  );
+                  if (result != null) {
+                    setState(() => _selectedRoutineSlot = result.slot);
+                  }
+                },
+              ),
               const SizedBox(height: AppSpacing.lg),
               DhikrSheetActions(
                 saving: _saving,
@@ -142,8 +160,9 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
         ? null
         : int.tryParse(targetText)?.toDouble();
 
+    String newItemId;
     if (item == null) {
-      await repository.createTrackerItem(
+      newItemId = await repository.createTrackerItem(
         section: TrackerSection.dhikr,
         categoryId: categoryId,
         title: _titleController.text.trim(),
@@ -163,7 +182,13 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
         iconKey: item.iconKey,
         colorToken: item.colorToken,
       );
+      newItemId = item.id;
     }
+
+    await repository.updateTrackerItemRoutineSlot(
+      trackerItemId: newItemId,
+      slot: _selectedRoutineSlot,
+    );
 
     if (mounted) {
       Navigator.of(context).pop();

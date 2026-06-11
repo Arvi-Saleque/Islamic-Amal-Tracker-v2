@@ -90,6 +90,8 @@ Color _getAccentColor(BuildContext context, String id) {
       return tokens.dhikr;
     case '__collection_quranic__':
       return tokens.dua;
+    case '__collection_quranic_message__':
+      return tokens.successColor;
     case '__collection_hisnul_muslim__':
       return tokens.primaryAccent;
     case '__collection_protection__':

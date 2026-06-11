@@ -338,16 +338,15 @@ class DuaSearchHelper {
     required String virtualFilterId,
   }) {
     if (virtualFilterId == '__collection_ahmadullah__') {
-      final normalizedSource = normalize(entry.sourceReference);
-      final normalizedTitle = normalize(entry.title);
-      return entry.id.startsWith('dua_ahmadullah_') ||
-          normalizedSource.contains('shaykh ahmadullah') ||
-          normalizedSource.contains('আহমাদুল্লাহ') ||
-          normalizedTitle.contains('ahmadullah');
+      return entry.categoryId == 'dua_category_ahmadullah';
+    }
+
+    if (virtualFilterId == '__collection_quranic_message__') {
+      return entry.categoryId == 'dua_category_quranic_message';
     }
 
     if (virtualFilterId == '__collection_quranic__') {
-      return matchesQuranicCollection(entry, categoryName);
+      return entry.categoryId == 'dua_category_quranic';
     }
 
     if (virtualFilterId == '__collection_hisnul_muslim__') {
