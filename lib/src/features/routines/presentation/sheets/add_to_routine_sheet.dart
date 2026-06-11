@@ -39,10 +39,17 @@ class _AddToRoutineSheet extends ConsumerWidget {
 
     final asyncItems = ref.watch(allActiveItemsProvider);
 
-    return PremiumBottomSheet(
-      title: 'Add to ${routineSlotLabel(l10n, slot)}',
-      subtitle: 'Select an item to add to this routine slot',
-      children: [
+    return DraggableScrollableSheet(
+      initialChildSize: 0.6,
+      maxChildSize: 0.9,
+      minChildSize: 0.3,
+      expand: false,
+      builder: (context, scrollController) {
+        return PremiumBottomSheet(
+          controller: scrollController,
+          title: 'Add to ${routineSlotLabel(l10n, slot)}',
+          subtitle: 'Select an item to add to this routine slot',
+          children: [
         asyncItems.when(
           data: (items) {
             final unassignedItems = items
@@ -63,6 +70,7 @@ class _AddToRoutineSheet extends ConsumerWidget {
 
             return ListView.separated(
               shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
               padding: const EdgeInsets.all(AppSpacing.md),
               itemCount: unassignedItems.length,
               separatorBuilder: (_, __) =>
@@ -145,6 +153,8 @@ class _AddToRoutineSheet extends ConsumerWidget {
           ),
         ),
       ],
+    );
+      },
     );
   }
 }
