@@ -950,7 +950,10 @@ String _heroSubtitle(
       report.activeDays,
       l10n.statsPeriodThisMonth,
     ),
-    StatsViewMode.calendar => l10n.statsActiveDaysThisMonth(report.activeDays),
+    StatsViewMode.calendar => AppTimeFormatter.localizeDigits(
+      l10n.statsActiveDaysThisMonth(report.activeDays),
+      l10n.localeName,
+    ),
   };
 }
 

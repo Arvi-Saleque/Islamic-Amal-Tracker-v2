@@ -108,13 +108,13 @@ class StatsHeroSummaryCard extends StatelessWidget {
                   StatsSoftMetricTile(
                     icon: Icons.local_fire_department_rounded,
                     label: l10n.statsCurrentStreak,
-                    value: l10n.statsDaysCount(report.currentStreak),
+                    value: AppTimeFormatter.localizeDigits(l10n.statsDaysCount(report.currentStreak), l10n.localeName),
                     accent: tokens.warningColor,
                   ),
                   StatsSoftMetricTile(
                     icon: Icons.emoji_events_rounded,
                     label: l10n.statsBestStreak,
-                    value: l10n.statsDaysCount(report.bestStreak),
+                    value: AppTimeFormatter.localizeDigits(l10n.statsDaysCount(report.bestStreak), l10n.localeName),
                     accent: tokens.reportsAccent,
                   ),
                 ],
@@ -163,8 +163,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                       children: [
                         _buildMetricTile(
                           icon: Icons.track_changes,
-                          value:
-                              '${report.completedCount}/${report.targetCount}',
+                          value: AppTimeFormatter.localizeDigits('${report.completedCount}/${report.targetCount}', l10n.localeName),
                           label: l10n.statsCompleted,
                           tokens: tokens,
                           textTheme: textTheme,
@@ -172,7 +171,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                         _buildVerticalDivider(tokens),
                         _buildMetricTile(
                           icon: Icons.local_fire_department_rounded,
-                          value: l10n.statsDaysCount(report.currentStreak),
+                          value: AppTimeFormatter.localizeDigits(l10n.statsDaysCount(report.currentStreak), l10n.localeName),
                           label: l10n.statsCurrentStreak,
                           tokens: tokens,
                           textTheme: textTheme,
@@ -184,7 +183,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                       children: [
                         _buildMetricTile(
                           icon: Icons.emoji_events_rounded,
-                          value: l10n.statsDaysCount(report.bestStreak),
+                          value: AppTimeFormatter.localizeDigits(l10n.statsDaysCount(report.bestStreak), l10n.localeName),
                           label: l10n.statsBestStreak,
                           tokens: tokens,
                           textTheme: textTheme,

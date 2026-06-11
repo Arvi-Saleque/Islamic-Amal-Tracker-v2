@@ -46,7 +46,7 @@ class StatsSectionCard extends StatelessWidget {
               ),
               const Spacer(),
               MiniValuePill(
-                label: '${(stat.progress * 100).round()}%',
+                label: AppTimeFormatter.localizeDigits('${(stat.progress * 100).round()}%', l10n.localeName),
                 icon: Icons.trending_up_rounded,
                 accent: accent,
               ),
@@ -70,7 +70,7 @@ class StatsSectionCard extends StatelessWidget {
               Expanded(
                 child: TinyInfoBlock(
                   label: l10n.done,
-                  value: stat.completedLabel,
+                  value: AppTimeFormatter.localizeDigits(stat.completedLabel, l10n.localeName),
                   accent: accent,
                 ),
               ),
@@ -80,7 +80,7 @@ class StatsSectionCard extends StatelessWidget {
                 Expanded(
                   child: TinyInfoBlock(
                     label: l10n.statsTarget,
-                    value: stat.targetLabel,
+                    value: AppTimeFormatter.localizeDigits(stat.targetLabel, l10n.localeName),
                     accent: tokens.textMuted,
                   ),
                 ),
