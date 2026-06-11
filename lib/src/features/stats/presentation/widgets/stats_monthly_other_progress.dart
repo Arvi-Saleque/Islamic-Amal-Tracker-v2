@@ -20,6 +20,17 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
 
+    final now = DateTime.now();
+    int activeDays = 0;
+    if (report.startDate.year == now.year && report.startDate.month == now.month) {
+      activeDays = now.day > 1 ? now.day - 1 : 0;
+    } else if (report.startDate.isBefore(now)) {
+      activeDays = report.days.length;
+    } else {
+      activeDays = 0;
+    }
+    final activeDaysList = report.days.take(activeDays).toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -41,8 +52,8 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
                 title: 'প্রতিদিনের আমল', // TODO localize
                 icon: Icons.checklist_rounded,
                 accent: tokens.amalAccent,
-                completed: report.days.fold<int>(0, (sum, day) => sum + day.amalCompletedCount),
-                target: report.days.fold<int>(0, (sum, day) => sum + day.amalTargetCount),
+                completed: activeDaysList.fold<int>(0, (sum, day) => sum + day.amalCompletedCount),
+                target: activeDaysList.fold<int>(0, (sum, day) => sum + day.amalTargetCount),
                 suffix: 'সম্পন্ন', // TODO localize
                 l10n: l10n,
               ),
@@ -53,8 +64,8 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
                 title: 'যিকির', // TODO localize
                 icon: Icons.fingerprint_rounded,
                 accent: tokens.dhikrAccent,
-                completed: report.days.fold<int>(0, (sum, day) => sum + day.dhikrCompletedTotal),
-                target: report.days.fold<int>(0, (sum, day) => sum + day.dhikrTargetTotal),
+                completed: activeDaysList.fold<int>(0, (sum, day) => sum + day.dhikrCompletedTotal),
+                target: activeDaysList.fold<int>(0, (sum, day) => sum + day.dhikrTargetTotal),
                 suffix: 'বার পঠিত', // TODO localize
                 showProgressBar: false,
                 l10n: l10n,
@@ -70,8 +81,8 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
                 title: 'পড়াশোনা', // TODO localize
                 icon: Icons.menu_book_rounded,
                 accent: tokens.readingAccent,
-                completed: report.days.fold<double>(0.0, (sum, day) => sum + day.readingCompletedTotal).toInt(),
-                target: report.days.fold<double>(0.0, (sum, day) => sum + day.readingTargetTotal).toInt(),
+                completed: activeDaysList.fold<double>(0.0, (sum, day) => sum + day.readingCompletedTotal).toInt(),
+                target: activeDaysList.fold<double>(0.0, (sum, day) => sum + day.readingTargetTotal).toInt(),
                 suffix: 'পৃষ্ঠা পড়া হয়েছে', // TODO localize
                 showProgressBar: false,
                 l10n: l10n,
@@ -79,19 +90,25 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: _OtherProgressCard(
-                title: 'প্রতিফলন ও কাফফারা', // TODO localize
-                icon: Icons.psychology_rounded,
-                accent: tokens.reflectionAccent, // Fallback if gunahAccent is missing
-                completed: report.correctionCompletedCount,
-                target: report.correctionTargetCount,
-                suffix: 'সম্পন্ন', // TODO localize
-                subtitle: report.correctionTargetCount > report.correctionCompletedCount
-                    ? AppTimeFormatter.localizeDigits(
-                        '${report.correctionTargetCount - report.correctionCompletedCount}টি বাকি আছে', // TODO localize
-                        l10n.localeName)
-                    : null,
-                l10n: l10n,
+              child: Builder(
+                builder: (context) {
+                  final kaffaraCompleted = activeDaysList.fold<int>(0, (sum, day) => sum + day.correctionCompletedCount);
+                  final kaffaraTarget = activeDaysList.fold<int>(0, (sum, day) => sum + day.correctionTargetCount);
+                  return _OtherProgressCard(
+                    title: 'প্রতিফলন ও কাফফারা', // TODO localize
+                    icon: Icons.psychology_rounded,
+                    accent: tokens.reflectionAccent, // Fallback if gunahAccent is missing
+                    completed: kaffaraCompleted,
+                    target: kaffaraTarget,
+                    suffix: 'সম্পন্ন', // TODO localize
+                    subtitle: kaffaraTarget > kaffaraCompleted
+                        ? AppTimeFormatter.localizeDigits(
+                            '${kaffaraTarget - kaffaraCompleted}টি বাকি আছে', // TODO localize
+                            l10n.localeName)
+                        : null,
+                    l10n: l10n,
+                  );
+                }
               ),
             ),
           ],
