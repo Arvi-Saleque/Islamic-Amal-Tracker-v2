@@ -13,15 +13,7 @@ class StatsWeeklyBreakdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final prayerStat = sectionStats.firstWhere(
-      (s) => s.type == StatsSectionType.prayer,
-      orElse: () => const StatsSectionStat(
-        type: StatsSectionType.prayer,
-        completedLabel: '0',
-        targetLabel: '0',
-        progress: 0.0,
-      ),
-    );
+
 
     final habitStats = sectionStats
         .where(

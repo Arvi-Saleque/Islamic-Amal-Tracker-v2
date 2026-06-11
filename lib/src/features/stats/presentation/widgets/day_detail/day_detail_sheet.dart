@@ -7,16 +7,31 @@ class DayDetailContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = AppLocalizations.of(context);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DayDetailHeader(date: report.date),
         const SizedBox(height: AppSpacing.md),
         DayDetailSummaryCard(report: report),
-        const SizedBox(height: AppSpacing.lg),
+        DayDetailAccordions(report: report),
+      ],
+    );
+  }
+}
+
+class DayDetailAccordions extends StatelessWidget {
+  const DayDetailAccordions({required this.report, super.key});
+  
+  final DayDetailReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         DayDetailSection(
           title: l10n.statsAccordionPrayer,
           icon: StatsSectionType.prayer.icon,

@@ -449,7 +449,6 @@ class StatsTodayContent extends ConsumerWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final report = viewModel.report;
-    final sectionStats = _visibleSectionStats(context, viewModel);
     final yesterdayStats = ref.watch(
       statsPeriodProvider(
         StatsPeriodRequest(
@@ -459,55 +458,6 @@ class StatsTodayContent extends ConsumerWidget {
       ),
     );
     final dayDetailAsync = ref.watch(statsDayDetailProvider(anchor));
-
-    int jamaatCount = 0;
-    int aloneCount = 0;
-    int lateCount = 0;
-    int missCount = 0;
-    int kazaCount = 0;
-
-    if (dayDetailAsync.hasValue && dayDetailAsync.value != null) {
-      final detail = dayDetailAsync.value!;
-      jamaatCount = detail.prayers
-          .where(
-            (p) => p.fardStatus == 'prayed' && p.jamaatStatus == 'congregation',
-          )
-          .length;
-      aloneCount = detail.prayers
-          .where((p) => p.fardStatus == 'prayed' && p.jamaatStatus == 'alone')
-          .length;
-      lateCount = detail.prayers
-          .where(
-            (p) =>
-                p.fardStatus == 'prayed' &&
-                p.punctualityStatus == 'late_within_time',
-          )
-          .length;
-      missCount = detail.prayers.where((p) => p.fardStatus == 'missed').length;
-      kazaCount = detail.prayers.where((p) => p.fardStatus == 'kaza').length;
-    }
-
-    final prayerStat = sectionStats.firstWhere(
-      (s) => s.type == StatsSectionType.prayer,
-      orElse: () => const StatsSectionStat(
-        type: StatsSectionType.prayer,
-        completedLabel: '0',
-        targetLabel: '0',
-        progress: 0.0,
-      ),
-    );
-
-    final habitStats = sectionStats
-        .where(
-          (stat) =>
-              stat.type != StatsSectionType.prayer &&
-              stat.type != StatsSectionType.kaza,
-        )
-        .toList();
-
-    final gridItems = habitStats
-        .map((stat) => StatsQuickMetricCard(stat: stat))
-        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -579,22 +529,19 @@ class StatsTodayContent extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
 
-        WeeklyPrayerCard(
-          jamaatCount: jamaatCount,
-          aloneCount: aloneCount,
-          stat: prayerStat,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        WeeklyKazaCard(
-          lateCount: lateCount,
-          kazaCount: kazaCount,
-          missCount: missCount,
-        ),
-        const SizedBox(height: AppSpacing.md),
-
         StatsShowcase.buildTodayTarget(
           context: context,
-          child: StatsTodayGrid(metrics: gridItems),
+          child: dayDetailAsync.when(
+            data: (detail) {
+              if (detail == null) return const SizedBox.shrink();
+              return DayDetailAccordions(report: detail);
+            },
+            loading: () => const Padding(
+              padding: EdgeInsets.all(AppSpacing.xl),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+            error: (_, __) => const SizedBox.shrink(),
+          ),
         ),
       ],
     );
@@ -728,7 +675,6 @@ class StatsMonthContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final report = viewModel.report;
-    final sectionStats = _visibleSectionStats(context, viewModel);
     final previousMonthStats = ref.watch(
       statsPeriodProvider(
         StatsPeriodRequest(

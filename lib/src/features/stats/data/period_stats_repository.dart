@@ -141,9 +141,8 @@ class PeriodStatsRepository {
 }
 
 ({DateTime start, DateTime end}) _weekRange(DateTime anchorDate) {
-  final day = AppDateUtils.dateOnly(anchorDate);
-  final start = day.subtract(Duration(days: day.weekday - DateTime.monday));
-  final end = start.add(const Duration(days: DateTime.daysPerWeek - 1));
+  final end = AppDateUtils.dateOnly(anchorDate);
+  final start = end.subtract(const Duration(days: 6));
   return (start: start, end: end);
 }
 
