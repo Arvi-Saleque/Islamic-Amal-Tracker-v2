@@ -277,7 +277,7 @@ class TrackerRepository {
       );
       await _database
           .into(_database.trackerItems)
-          .insertOnConflictUpdate(updatedItem);
+          .insertOnConflictUpdate(updatedItem.toCompanion(false));
       if (syncIdentity.shouldEnqueueSync) {
         await _enqueueTrackerItemUpsert(
           updatedItem,
@@ -321,7 +321,7 @@ class TrackerRepository {
 
     await _database
         .into(_database.trackerCategories)
-        .insertOnConflictUpdate(deletedCategory);
+        .insertOnConflictUpdate(deletedCategory.toCompanion(false));
     if (syncIdentity.shouldEnqueueSync) {
       await _outboxWriter.enqueueDelete(
         tableName: SyncTableNames.trackerCategories,
@@ -349,7 +349,7 @@ class TrackerRepository {
 
     await _database
         .into(_database.trackerItems)
-        .insertOnConflictUpdate(deletedItem);
+        .insertOnConflictUpdate(deletedItem.toCompanion(false));
 
     final category = await _getTrackerCategory(item.categoryId);
     final categoryRemoteId = category?.remoteId;

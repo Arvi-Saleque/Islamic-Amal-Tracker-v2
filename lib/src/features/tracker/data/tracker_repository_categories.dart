@@ -95,7 +95,7 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
 
       await _database
           .into(_database.trackerCategories)
-          .insertOnConflictUpdate(updatedCategory);
+          .insertOnConflictUpdate(updatedCategory.toCompanion(false));
       if (syncIdentity.shouldEnqueueSync) {
         await _enqueueTrackerCategoryUpsert(
           updatedCategory,

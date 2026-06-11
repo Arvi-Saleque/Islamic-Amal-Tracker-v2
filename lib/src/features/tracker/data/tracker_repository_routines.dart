@@ -58,7 +58,7 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
 
         await _database
             .into(_database.trackerItems)
-            .insertOnConflictUpdate(updatedItem);
+            .insertOnConflictUpdate(updatedItem.toCompanion(false));
 
         if (syncIdentity.shouldEnqueueSync) {
           await _enqueueTrackerItemUpsert(
