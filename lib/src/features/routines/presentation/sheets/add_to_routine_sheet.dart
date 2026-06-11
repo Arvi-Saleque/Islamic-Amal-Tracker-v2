@@ -20,6 +20,7 @@ void showAddToRoutineSheet(BuildContext context, RoutineSlot slot) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    useRootNavigator: true,
     backgroundColor: Colors.transparent,
     builder: (ctx) => _AddToRoutineSheet(slot: slot),
   );
