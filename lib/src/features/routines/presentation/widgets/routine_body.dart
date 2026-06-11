@@ -654,16 +654,29 @@ class _RoutineItemCard extends ConsumerWidget {
             ),
           ),
           onSubmitted: (value) async {
-            final count = int.tryParse(value);
-            if (count != null && count > 0) {
-              await ref
-                  .read(trackerRepositoryProvider)
-                  .addDhikrCount(
-                    trackerItemId: item.id,
-                    date: DateTime.now(),
-                    amount: count,
-                    targetCount: progressData.targetCount?.toInt(),
-                  );
+            final amount = int.tryParse(value);
+            if (amount != null && amount >= 0) {
+              final current = progressData.completedCount?.toInt() ?? 0;
+              final target = progressData.targetCount?.toInt() ?? 0;
+              
+              int nextCount = amount;
+              if (target > 0) {
+                nextCount = nextCount.clamp(0, target);
+              } else {
+                nextCount = nextCount < 0 ? 0 : nextCount;
+              }
+              
+              final delta = nextCount - current;
+              if (delta != 0) {
+                await ref
+                    .read(trackerRepositoryProvider)
+                    .addDhikrCount(
+                      trackerItemId: item.id,
+                      date: DateTime.now(),
+                      amount: delta,
+                      targetCount: target,
+                    );
+              }
             }
           },
         ),
