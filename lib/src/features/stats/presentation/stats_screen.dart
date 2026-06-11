@@ -22,6 +22,7 @@ import '../data/stats_repository_provider.dart';
 import 'widgets/stats_showcase.dart';
 import 'widgets/stats_monthly_prayer_card.dart';
 import 'widgets/stats_monthly_other_progress.dart';
+import 'widgets/stats_weekly_prayer_card.dart';
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
 
@@ -623,39 +624,6 @@ class StatsWeekContent extends ConsumerWidget {
       ),
     );
 
-    int jamaatCount = 0;
-    int aloneCount = 0;
-    int lateCount = 0;
-    int missCount = 0;
-    int kazaCount = 0;
-
-    for (final day in report.days) {
-      final dayDetailAsync = ref.watch(statsDayDetailProvider(day.date));
-      if (dayDetailAsync.hasValue && dayDetailAsync.value != null) {
-        final detail = dayDetailAsync.value!;
-        jamaatCount += detail.prayers
-            .where(
-              (p) =>
-                  p.fardStatus == 'prayed' && p.jamaatStatus == 'congregation',
-            )
-            .length;
-        aloneCount += detail.prayers
-            .where((p) => p.fardStatus == 'prayed' && p.jamaatStatus == 'alone')
-            .length;
-        lateCount += detail.prayers
-            .where(
-              (p) =>
-                  p.fardStatus == 'prayed' &&
-                  p.punctualityStatus == 'late_within_time',
-            )
-            .length;
-        missCount += detail.prayers
-            .where((p) => p.fardStatus == 'missed')
-            .length;
-        kazaCount += detail.prayers.where((p) => p.fardStatus == 'kaza').length;
-      }
-    }
-
     return Column(
       children: [
         if (!viewModel.isPartnerView) ...[
@@ -741,11 +709,6 @@ class StatsWeekContent extends ConsumerWidget {
         StatsWeeklyBreakdown(
           report: report,
           sectionStats: sectionStats,
-          jamaatCount: jamaatCount,
-          aloneCount: aloneCount,
-          lateCount: lateCount,
-          missCount: missCount,
-          kazaCount: kazaCount,
         ),
       ],
     );

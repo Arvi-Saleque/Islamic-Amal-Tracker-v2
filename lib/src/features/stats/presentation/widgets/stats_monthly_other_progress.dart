@@ -20,14 +20,21 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
 
+    // Calculate active days
     final now = DateTime.now();
     int activeDays = 0;
-    if (report.startDate.year == now.year && report.startDate.month == now.month) {
-      activeDays = now.day;
-    } else if (report.startDate.isBefore(now)) {
+    
+    final startOfDay = DateTime(now.year, now.month, now.day);
+    final reportStart = DateTime(report.startDate.year, report.startDate.month, report.startDate.day);
+    final reportEnd = DateTime(report.endDate.year, report.endDate.month, report.endDate.day);
+    
+    if (startOfDay.isBefore(reportStart)) {
+      activeDays = 0;
+    } else if (startOfDay.isAfter(reportEnd)) {
       activeDays = report.days.length;
     } else {
-      activeDays = 0;
+      activeDays = startOfDay.difference(reportStart).inDays + 1;
+      if (activeDays > report.days.length) activeDays = report.days.length;
     }
     final activeDaysList = report.days.take(activeDays).toList();
 

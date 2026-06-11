@@ -5,21 +5,11 @@ class StatsWeeklyBreakdown extends StatelessWidget {
   const StatsWeeklyBreakdown({
     required this.report,
     required this.sectionStats,
-    required this.jamaatCount,
-    required this.aloneCount,
-    required this.lateCount,
-    required this.missCount,
-    required this.kazaCount,
     super.key,
   });
 
   final PeriodStatsReport report;
   final List<StatsSectionStat> sectionStats;
-  final int jamaatCount;
-  final int aloneCount;
-  final int lateCount;
-  final int missCount;
-  final int kazaCount;
 
   @override
   Widget build(BuildContext context) {
@@ -44,17 +34,7 @@ class StatsWeeklyBreakdown extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        WeeklyPrayerCard(
-          jamaatCount: jamaatCount,
-          aloneCount: aloneCount,
-          stat: prayerStat,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        WeeklyKazaCard(
-          lateCount: lateCount,
-          kazaCount: kazaCount,
-          missCount: missCount,
-        ),
+        StatsWeeklyPrayerCard(report: report),
         if (habitStats.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
           WeeklyHabitsCard(habitStats: habitStats),
