@@ -46,6 +46,7 @@ class CloudBackupSyncPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return SettingsDetailScaffold(
       title: l10n.settingsCloudSyncTitle,
@@ -75,6 +76,7 @@ class ThemeAppearancePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return SettingsDetailScaffold(
       title: l10n.settingsThemeAppearanceTitle,
@@ -92,6 +94,7 @@ class TimeSelectionStylePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return SettingsDetailScaffold(
       title: l10n.settingsTimeStyleTitle,
@@ -109,6 +112,7 @@ class LanguageSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return SettingsDetailScaffold(
       title: l10n.settingsLanguageTitle,
@@ -126,6 +130,7 @@ class PrayerTimeSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return SettingsDetailScaffold(
       title: l10n.settingsPrayerTimeTitle,
@@ -143,6 +148,7 @@ class RemindersSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return SettingsDetailScaffold(
       title: l10n.settingsRemindersTitle,
@@ -160,6 +166,7 @@ class PrivacyDataPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return SettingsDetailScaffold(
       title: l10n.settingsGroupPrivacyData,
@@ -181,6 +188,7 @@ class ProfileDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final authState = ref.watch(authNotifierProvider);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
