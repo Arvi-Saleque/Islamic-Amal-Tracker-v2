@@ -3010,5 +3010,12 @@
         "type": "String"
       }
     }
-  }
+  },
+  "arabicFontSettingsTitle": "Arabic Reading Settings",
+  "arabicFontSettingsDescription": "Customize how Arabic text appears throughout the app.",
+  "fontSize": "Font Size",
+  "fontFace": "Font Script",
+  "preview": "Preview",
+  "fontFamily": "Font Family",
+  "systemDefault": "System Default"
 }

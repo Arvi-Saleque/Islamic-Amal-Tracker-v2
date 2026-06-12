@@ -6390,4 +6390,26 @@ class AppLocalizationsBn extends AppLocalizations {
   String statsWeekNumber(String number) {
     return 'সপ্তাহ $number';
   }
+
+  @override
+  String get arabicFontSettingsTitle => 'আরবি পড়ার সেটিংস';
+
+  @override
+  String get arabicFontSettingsDescription =>
+      'অ্যাপের সর্বত্র আরবি লেখা কেমন দেখাবে তা কাস্টমাইজ করুন।';
+
+  @override
+  String get fontSize => 'ফন্টের আকার';
+
+  @override
+  String get fontFace => 'ফন্ট স্টাইল';
+
+  @override
+  String get preview => 'প্রিভিউ';
+
+  @override
+  String get fontFamily => 'ফন্ট ফ্যামিলি';
+
+  @override
+  String get systemDefault => 'সিস্টেম ডিফল্ট';
 }

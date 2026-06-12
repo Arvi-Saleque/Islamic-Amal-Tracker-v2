@@ -559,7 +559,7 @@ void main() {
   test('adds a dua to Daily Amal with source metadata', () async {
     final dua = (await database.select(database.duaEntries).get()).first;
 
-    final result = await repository.addDuaToDailyAmal(dua);
+    final result = await repository.addDuaToRoutine(dua, null);
 
     final item = (await database.select(database.trackerItems).get())
         .singleWhere((item) => item.id == result.trackerItemId);
@@ -584,8 +584,8 @@ void main() {
   test('does not duplicate a dua already added to Daily Amal', () async {
     final dua = (await database.select(database.duaEntries).get()).first;
 
-    final firstResult = await repository.addDuaToDailyAmal(dua);
-    final secondResult = await repository.addDuaToDailyAmal(dua);
+    final firstResult = await repository.addDuaToRoutine(dua, null);
+    final secondResult = await repository.addDuaToRoutine(dua, null);
 
     final items = await repository.getItems(TrackerSection.dailyAmal);
     final linkedItems = items.where((item) {

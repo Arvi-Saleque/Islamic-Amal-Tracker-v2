@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../settings/data/arabic_font_settings_repository.dart';
 
 /// Localized strings and metadata-backed text selection for the Dua feature.
 class DuaL10nHelper {
@@ -65,6 +66,31 @@ class DuaL10nHelper {
     return isBangla(context)
         ? _firstText(metadata['transliteration_bn'])
         : _firstText(metadata['transliteration_en'], entry.transliteration);
+  }
+
+  static bool hasIndoPakText(DuaEntry entry) {
+    final metadata = metadataOf(entry);
+    final indopak = metadata['arabic_indopak'];
+    return indopak is String && indopak.trim().isNotEmpty;
+  }
+
+  static String entryArabicText(DuaEntry entry, {required ArabicScriptMode scriptMode}) {
+    final metadata = metadataOf(entry);
+    
+    if (scriptMode == ArabicScriptMode.indopak) {
+      final indopak = metadata['arabic_indopak'];
+      if (indopak is String && indopak.trim().isNotEmpty) {
+        return indopak.trim();
+      }
+      // Fallback to Uthmani if IndoPak text is missing
+    }
+    
+    final uthmani = metadata['arabic_uthmani'];
+    if (uthmani is String && uthmani.trim().isNotEmpty) {
+      return uthmani.trim();
+    }
+    
+    return entry.arabicText; // Fallback to current default (assumed Uthmani)
   }
 
   static String entrySourceReference(BuildContext context, DuaEntry entry) {

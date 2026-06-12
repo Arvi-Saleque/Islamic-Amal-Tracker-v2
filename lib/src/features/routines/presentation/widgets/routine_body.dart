@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
+import '../../../../core/database/database_provider.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
@@ -15,6 +16,8 @@ import '../../../tracker/presentation/reflection/sheets/log_reflection_sheet.dar
 import '../models/routine_item_progress.dart';
 import 'routine_helpers.dart';
 import '../sheets/add_to_routine_sheet.dart';
+import '../../../dua/data/dua_repository.dart';
+import '../../../dua/presentation/sheets/dua_detail_sheet.dart';
 
 class RoutineBody extends StatelessWidget {
   const RoutineBody({required this.summaryMap, super.key});
@@ -458,12 +461,33 @@ class _RoutineItemCard extends ConsumerWidget {
                 ),
               ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(tokens.cardRadius - 1),
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border(left: BorderSide(color: sectionColor, width: 4)),
-          ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(tokens.cardRadius - 1),
+          onTap: () async {
+            final metadataRaw = item.metadataJson;
+            if (metadataRaw != null && metadataRaw.isNotEmpty) {
+              try {
+                final metadata = jsonDecode(metadataRaw);
+                if (metadata['source'] == 'dua' && metadata['duaId'] != null) {
+                  final duaId = metadata['duaId'];
+                  final db = ref.read(appDatabaseProvider);
+                  final entry = await (db.select(db.duaEntries)
+                        ..where((e) => e.id.equals(duaId)))
+                      .getSingleOrNull();
+
+                  if (entry != null && context.mounted) {
+                    showDuaDetailSheet(context, entry, null, null, null);
+                  }
+                }
+              } catch (_) {}
+            }
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border(left: BorderSide(color: sectionColor, width: 4)),
+            ),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.sm,
             vertical: AppSpacing.sm,
@@ -588,7 +612,8 @@ class _RoutineItemCard extends ConsumerWidget {
                   ),
                 ],
               ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

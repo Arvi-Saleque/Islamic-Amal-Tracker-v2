@@ -10,6 +10,7 @@ import '../../../../core/sync/application/phase6_manual_push_controller.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'widgets/appearance_settings_card.dart';
+import 'widgets/arabic_font_settings_card.dart';
 import 'widgets/cloud_sync_auth_card.dart';
 import 'widgets/danger_zone_card.dart';
 import 'widgets/debug_data_card.dart';
@@ -83,7 +84,11 @@ class ThemeAppearancePage extends StatelessWidget {
       subtitle: l10n.settingsThemeAppearanceSubtitle,
       icon: Icons.palette_rounded,
       accent: tokens.settingsAccent,
-      children: const [AppearanceSettingsCard()],
+      children: const [
+        AppearanceSettingsCard(),
+        SizedBox(height: AppSpacing.md),
+        ArabicFontSettingsCard(),
+      ],
     );
   }
 }

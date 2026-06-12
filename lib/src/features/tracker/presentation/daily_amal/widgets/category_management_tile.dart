@@ -60,6 +60,7 @@ class CategoryManagementTile extends ConsumerWidget {
                     .archiveCategory(category.id);
               }
             case DailyAmalItemAction.reminder:
+            case DailyAmalItemAction.assignToRoutine:
               break;
           }
         },

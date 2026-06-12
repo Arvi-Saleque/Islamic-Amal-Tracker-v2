@@ -65,7 +65,7 @@ class QuranicDuaFilterPanel extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  isBn ? 'কুরআনিক দোয়া ফিল্টার' : 'Quranic Dua Filters',
+                  isBn ? 'কুরআনিক ফিল্টার' : 'Quranic Filters',
                   style: TextStyle(
                     color: tokens.textPrimary,
                     fontWeight: FontWeight.w700,

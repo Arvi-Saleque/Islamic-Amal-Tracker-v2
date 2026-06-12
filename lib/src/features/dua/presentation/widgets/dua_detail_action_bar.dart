@@ -3,17 +3,17 @@ import 'package:flutter/services.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 
 /// A premium, consistent bottom action bar for the Dua Detail sheet.
-/// Contains toggle buttons for Favorite, Reminder, and Add to Daily Amal.
+/// Contains toggle buttons for Favorite, Reminder, and Add to Routine.
 class DuaDetailActionBar extends StatelessWidget {
   const DuaDetailActionBar({
     required this.isFavorite,
     required this.hasReminder,
     required this.onFavoriteTap,
     required this.onReminderTap,
-    required this.onAddToDailyAmalTap,
+    required this.onAddToRoutineTap,
     required this.favoriteLabel,
     required this.reminderLabel,
-    required this.addToDailyAmalLabel,
+    required this.addToRoutineLabel,
     required this.accentColor,
     super.key,
   });
@@ -22,10 +22,10 @@ class DuaDetailActionBar extends StatelessWidget {
   final bool hasReminder;
   final VoidCallback onFavoriteTap;
   final VoidCallback onReminderTap;
-  final VoidCallback onAddToDailyAmalTap;
+  final VoidCallback onAddToRoutineTap;
   final String favoriteLabel;
   final String reminderLabel;
-  final String addToDailyAmalLabel;
+  final String addToRoutineLabel;
   final Color accentColor;
 
   @override
@@ -111,7 +111,7 @@ class DuaDetailActionBar extends StatelessWidget {
         FilledButton.icon(
           onPressed: () {
             HapticFeedback.mediumImpact();
-            onAddToDailyAmalTap();
+            onAddToRoutineTap();
           },
           style: FilledButton.styleFrom(
             backgroundColor: primaryButtonColor,
@@ -122,9 +122,9 @@ class DuaDetailActionBar extends StatelessWidget {
             ),
             elevation: 0,
           ),
-          icon: const Icon(Icons.playlist_add_check_rounded, size: 20),
+          icon: const Icon(Icons.playlist_add_rounded, size: 20),
           label: Text(
-            addToDailyAmalLabel,
+            addToRoutineLabel,
             style: textTheme.labelLarge?.copyWith(
               color: primaryOnColor,
               fontWeight: FontWeight.w700,

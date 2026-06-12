@@ -10,7 +10,9 @@ import '../../data/dua_repository.dart';
 import '../sheets/dua_detail_sheet.dart';
 import '../../utils/dua_l10n_helper.dart';
 import '../../utils/dua_icon_helper.dart';
-import 'dua_highlight_text.dart';
+import '../widgets/dua_highlight_text.dart';
+import '../widgets/quran_arabic_text.dart';
+import '../../../settings/data/arabic_font_settings_repository.dart';
 
 /// A premium, highly customizable, and reusable Dua Card.
 /// Can be easily instantiated from direct code or backend payloads.
@@ -24,7 +26,7 @@ class DuaCard extends ConsumerWidget {
     this.onTap,
     this.onFavoriteTap,
     this.onReminderTap,
-    this.onAddToAmalTap,
+    this.onAddToRoutineTap,
     super.key,
   });
 
@@ -40,7 +42,7 @@ class DuaCard extends ConsumerWidget {
   final VoidCallback? onTap;
   final VoidCallback? onFavoriteTap;
   final VoidCallback? onReminderTap;
-  final VoidCallback? onAddToAmalTap;
+  final VoidCallback? onAddToRoutineTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,6 +56,7 @@ class DuaCard extends ConsumerWidget {
     final title = DuaL10nHelper.entryTitle(context, entry);
     final meaning = DuaL10nHelper.entryMeaning(context, entry);
     final sourceReference = DuaL10nHelper.entrySourceReference(context, entry);
+    final fontSettings = ref.watch(arabicFontSettingsProvider).value;
 
     // Handle default fallbacks if custom callbacks are not provided
     final handleTap =
@@ -71,8 +74,8 @@ class DuaCard extends ConsumerWidget {
     final handleReminderTap =
         onReminderTap ?? () => showDuaReminderSheet(context, entry, reminder);
 
-    final handleAddToAmalTap =
-        onAddToAmalTap ?? () => addDuaToDailyAmal(context, ref, entry);
+    final handleAddToRoutineTap =
+        onAddToRoutineTap ?? () => addDuaToRoutine(context, ref, entry);
 
     return PremiumCard(
       accent: tokens.dua,
@@ -170,19 +173,28 @@ class DuaCard extends ConsumerWidget {
 
           const SizedBox(height: AppSpacing.md),
 
-          // Main preview: Arabic and Meaning
-          Text(
-            entry.arabicText,
-            textAlign: TextAlign.right,
-            textDirection: TextDirection.rtl,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.titleLarge?.copyWith(
-              color: colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
-              height: AppLineHeights.relaxed,
+          if (fontSettings != null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: QuranArabicText(
+                text: DuaL10nHelper.entryArabicText(entry, scriptMode: fontSettings.scriptMode),
+                fontSize: 26.0, // Used for list items, slightly smaller than details
+                fontMode: fontSettings.fontMode,
+              ),
+            )
+          else
+            Text(
+              entry.arabicText,
+              textAlign: TextAlign.right,
+              textDirection: TextDirection.rtl,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.titleLarge?.copyWith(
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.w700,
+                height: 1.7,
+              ),
             ),
-          ),
           const SizedBox(height: AppSpacing.sm),
           DuaHighlightText(
             text: meaning,
@@ -232,10 +244,10 @@ class DuaCard extends ConsumerWidget {
                 visualDensity: VisualDensity.compact,
               ),
               IconButton(
-                tooltip: l10n.addDuaToDailyAmal,
-                onPressed: handleAddToAmalTap,
+                tooltip: l10n.assignToRoutine,
+                onPressed: handleAddToRoutineTap,
                 icon: Icon(
-                  Icons.playlist_add_check_rounded,
+                  Icons.playlist_add_rounded,
                   color: colorScheme.onSurfaceVariant,
                 ),
                 visualDensity: VisualDensity.compact,

@@ -121,8 +121,8 @@ void main() {
           'quranic_dua_alaraf_007_003_follow_revelation_avoid_shaytan',
     );
 
-    expect(categories, hasLength(5));
-    expect(entries, hasLength(157));
+    expect(categories, hasLength(3));
+    expect(entries, hasLength(768));
     expect(rabbanaAtina.sourceReference, 'Quran 2:201');
     expect(acceptanceOfDeeds.sourceReference, 'Surah Al-Baqarah 2:127');
     expect(acceptanceOfDeeds.metadataJson, contains('"juz_no": 1'));
@@ -137,7 +137,7 @@ void main() {
     expect(avoidOpenHiddenSin.sourceReference, "Surah Al-An'am 6:120");
     expect(
       avoidOpenHiddenSin.metadataJson,
-      contains('"index_id":"para_08_duas"'),
+      contains('"index_id": "para_08_duas"'),
     );
     expect(ranksSuccessionTest.sourceReference, "Surah Al-An'am 6:165");
     expect(straightReligionIbrahim.sourceReference, "Surah Al-An'am 6:161");

@@ -1,7 +1,7 @@
 part of 'tracker_repository.dart';
 
 extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
-  Future<AddDuaToDailyAmalResult> addDuaToDailyAmal(DuaEntry dua) async {
+  Future<AddDuaToRoutineResult> addDuaToRoutine(DuaEntry dua, RoutineSlot? slot) async {
     final existingItems = await getItems(TrackerSection.dailyAmal);
     TrackerItem? existingItem;
     for (final item in existingItems) {
@@ -13,7 +13,11 @@ extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
     }
 
     if (existingItem != null) {
-      return AddDuaToDailyAmalResult(
+      await updateTrackerItemRoutineSlot(
+        trackerItemId: existingItem.id,
+        slot: slot,
+      );
+      return AddDuaToRoutineResult(
         trackerItemId: existingItem.id,
         wasCreated: false,
       );
@@ -35,7 +39,12 @@ extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
       }),
     );
 
-    return AddDuaToDailyAmalResult(
+    await updateTrackerItemRoutineSlot(
+      trackerItemId: trackerItemId,
+      slot: slot,
+    );
+
+    return AddDuaToRoutineResult(
       trackerItemId: trackerItemId,
       wasCreated: true,
     );

@@ -116,7 +116,8 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                 .where((s) => bookDuaIds.contains(s.duaId) && s.isFavorite)
                 .length;
 
-            final isQuranicBook = widget.book.id == '__collection_quranic__';
+            final isQuranicBook = widget.book.id == '__collection_quranic__' ||
+                widget.book.id == '__collection_quranic_message__';
             final quranicContexts = isQuranicBook
                 ? QuranicDuaFilterHelper.contextsFromGroups(widget.book.groups)
                 : const <QuranicDuaEntryContext>[];

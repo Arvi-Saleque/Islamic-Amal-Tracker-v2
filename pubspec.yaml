@@ -163,3 +163,16 @@ flutter:
     - family: Noorehuda
       fonts:
         - asset: assets/fonts/arabic/noorehuda_Regular.ttf
+        
+    - family: NotoNaskhArabic
+      fonts:
+        - asset: assets/fonts/arabic/NotoNaskhArabic-Regular.ttf
+        
+    - family: ScheherazadeNew
+      fonts:
+        - asset: assets/fonts/arabic/ScheherazadeNew-Regular.ttf
+        
+    - family: AmiriQuran
+      fonts:
+        - asset: assets/fonts/arabic/AmiriQuran-Regular.ttf
+

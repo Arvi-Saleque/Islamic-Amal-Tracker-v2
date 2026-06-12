@@ -1,1 +1,1 @@
-enum DailyAmalItemAction { edit, reminder, remove }
+enum DailyAmalItemAction { edit, reminder, assignToRoutine, remove }

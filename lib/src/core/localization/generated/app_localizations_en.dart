@@ -6414,4 +6414,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String statsWeekNumber(String number) {
     return 'Week $number';
   }
+
+  @override
+  String get arabicFontSettingsTitle => 'Arabic Reading Settings';
+
+  @override
+  String get arabicFontSettingsDescription =>
+      'Customize how Arabic text appears throughout the app.';
+
+  @override
+  String get fontSize => 'Font Size';
+
+  @override
+  String get fontFace => 'Font Script';
+
+  @override
+  String get preview => 'Preview';
+
+  @override
+  String get fontFamily => 'Font Family';
+
+  @override
+  String get systemDefault => 'System Default';
 }

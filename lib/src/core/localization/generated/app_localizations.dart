@@ -11447,6 +11447,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Week {number}'**
   String statsWeekNumber(String number);
+
+  /// No description provided for @arabicFontSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic Reading Settings'**
+  String get arabicFontSettingsTitle;
+
+  /// No description provided for @arabicFontSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize how Arabic text appears throughout the app.'**
+  String get arabicFontSettingsDescription;
+
+  /// No description provided for @fontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Font Size'**
+  String get fontSize;
+
+  /// No description provided for @fontFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Font Script'**
+  String get fontFace;
+
+  /// No description provided for @preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get preview;
+
+  /// No description provided for @fontFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Font Family'**
+  String get fontFamily;
+
+  /// No description provided for @systemDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'System Default'**
+  String get systemDefault;
 }
 
 class _AppLocalizationsDelegate

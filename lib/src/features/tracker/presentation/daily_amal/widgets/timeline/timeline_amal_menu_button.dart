@@ -7,12 +7,14 @@ class TimelineAmalMenuButton extends StatelessWidget {
   const TimelineAmalMenuButton({
     required this.onEdit,
     required this.onReminder,
+    required this.onAssignToRoutine,
     required this.onRemove,
     super.key,
   });
 
   final VoidCallback onEdit;
   final VoidCallback onReminder;
+  final VoidCallback onAssignToRoutine;
   final VoidCallback onRemove;
 
   @override
@@ -32,6 +34,8 @@ class TimelineAmalMenuButton extends StatelessWidget {
             onEdit();
           case DailyAmalItemAction.reminder:
             onReminder();
+          case DailyAmalItemAction.assignToRoutine:
+            onAssignToRoutine();
           case DailyAmalItemAction.remove:
             onRemove();
         }
@@ -41,6 +45,10 @@ class TimelineAmalMenuButton extends StatelessWidget {
         PopupMenuItem(
           value: DailyAmalItemAction.reminder,
           child: Text(l10n.reminder),
+        ),
+        PopupMenuItem(
+          value: DailyAmalItemAction.assignToRoutine,
+          child: Text(l10n.assignToRoutine),
         ),
         PopupMenuItem(
           value: DailyAmalItemAction.remove,

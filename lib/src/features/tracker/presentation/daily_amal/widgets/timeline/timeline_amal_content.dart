@@ -18,6 +18,7 @@ class TimelineAmalContent extends StatefulWidget {
     required this.onLongPress,
     required this.onEdit,
     required this.onReminder,
+    required this.onAssignToRoutine,
     required this.onRemove,
     super.key,
   });
@@ -30,6 +31,7 @@ class TimelineAmalContent extends StatefulWidget {
   final VoidCallback onLongPress;
   final VoidCallback onEdit;
   final VoidCallback onReminder;
+  final VoidCallback onAssignToRoutine;
   final VoidCallback onRemove;
 
   @override
@@ -142,7 +144,7 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                                     : colorScheme.onSurfaceVariant,
                                 height: AppLineHeights.normal,
                               ),
-                              child: Text(widget.item.description!.trim()),
+                              child: Text(_truncateWords(widget.item.description!.trim(), 10)),
                             ),
                           ],
                           if ((widget.category?.name ?? '').isNotEmpty ||
@@ -194,6 +196,7 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                     TimelineAmalMenuButton(
                       onEdit: widget.onEdit,
                       onReminder: widget.onReminder,
+                      onAssignToRoutine: widget.onAssignToRoutine,
                       onRemove: widget.onRemove,
                     ),
                   ],
@@ -204,5 +207,12 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
         ),
       ),
     );
+  }
+
+  String _truncateWords(String text, int maxWords) {
+    if (text.isEmpty) return text;
+    final words = text.split(RegExp(r'\s+'));
+    if (words.length <= maxWords) return text;
+    return '${words.take(maxWords).join(' ')}...';
   }
 }

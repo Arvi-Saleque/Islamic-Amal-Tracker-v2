@@ -441,8 +441,8 @@ SmartRoutineSlot? _smartRoutineSlotFromValue(String? value) {
   return null;
 }
 
-class AddDuaToDailyAmalResult {
-  const AddDuaToDailyAmalResult({
+class AddDuaToRoutineResult {
+  const AddDuaToRoutineResult({
     required this.trackerItemId,
     required this.wasCreated,
   });

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../utils/dua_l10n_helper.dart';
+import '../../../settings/data/arabic_font_settings_repository.dart';
+import '../widgets/quran_arabic_text.dart';
 
 /// An immersive card displaying the Arabic scripture.
 /// Includes support for copy actions, dynamic haptic repeat counts (Tasbih counter) and tap ripple waves.
@@ -9,7 +11,7 @@ class DuaArabicCard extends StatefulWidget {
   const DuaArabicCard({
     required this.arabicText,
     required this.fontSize,
-    required this.isIndopak,
+    required this.fontMode,
     required this.recommendedCount,
     required this.onCompleted,
     required this.accentColor,
@@ -18,7 +20,7 @@ class DuaArabicCard extends StatefulWidget {
 
   final String arabicText;
   final double fontSize;
-  final bool isIndopak;
+  final ArabicFontMode fontMode;
   final int recommendedCount;
   final VoidCallback onCompleted;
   final Color accentColor;
@@ -84,14 +86,6 @@ class _DuaArabicCardState extends State<DuaArabicCard>
     final colorScheme = Theme.of(context).colorScheme;
     final goldColor = tokens.warning;
     final onPrimary = colorScheme.onPrimary;
-
-    // Emulates Indopak bold style vs elegant Uthmani style fallback
-    final baseArabicStyle = TextStyle(
-      fontSize: widget.fontSize,
-      fontWeight: FontWeight.normal,
-      height: widget.isIndopak ? 2.1 : 1.7,
-      fontFamily: 'Noorehuda', // updated to use Noorehuda font
-    );
 
     final highlightColor = widget.accentColor;
 
@@ -160,15 +154,11 @@ class _DuaArabicCardState extends State<DuaArabicCard>
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 200),
-                  style: baseArabicStyle.copyWith(color: tokens.textPrimary),
-                  child: Text(
-                    widget.arabicText,
-                    textAlign: TextAlign
-                        .center, // Center for general floating layout readability
-                    textDirection: TextDirection.rtl,
-                  ),
+                QuranArabicText(
+                  text: widget.arabicText,
+                  fontSize: widget.fontSize,
+                  fontMode: widget.fontMode,
+                  color: tokens.textPrimary,
                 ),
               ],
             ),

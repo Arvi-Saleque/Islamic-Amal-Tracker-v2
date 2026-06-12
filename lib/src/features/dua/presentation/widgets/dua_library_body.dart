@@ -51,17 +51,6 @@ class DuaLibraryBody extends ConsumerWidget {
           if (!(statesByDuaId[entry.id]?.isFavorite ?? false)) return false;
         } else if (virtualFilterId == '__collection_reminders__') {
           if (!(remindersByDuaId[entry.id]?.isEnabled ?? false)) return false;
-        } else if (virtualFilterId == '__collection_quranic__') {
-          if (!DuaSearchHelper.matchesQuranicCollection(entry, categoryName)) {
-            return false;
-          }
-        } else if (virtualFilterId == '__collection_prophetic__') {
-          if (!DuaSearchHelper.matchesPropheticCollection(
-            entry,
-            categoryName,
-          )) {
-            return false;
-          }
         } else {
           final matchVirtual = DuaSearchHelper.matchesVirtualFilter(
             entry: entry,

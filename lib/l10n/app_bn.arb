@@ -2893,5 +2893,12 @@
   "statsMonthlyCalendarTitle": "মাসিক কার্যকলাপ ক্যালেন্ডার",
   "statsMonthlyTrendTitle": "মাসিক অগ্রগতি ট্রেন্ড",
   "statsMonthlyTrendSubtitle": "সপ্তাহ অনুযায়ী গড় সম্পন্ন",
-  "statsWeekNumber": "সপ্তাহ {number}"
+  "statsWeekNumber": "সপ্তাহ {number}",
+  "arabicFontSettingsTitle": "আরবি পড়ার সেটিংস",
+  "arabicFontSettingsDescription": "অ্যাপের সর্বত্র আরবি লেখা কেমন দেখাবে তা কাস্টমাইজ করুন।",
+  "fontSize": "ফন্টের আকার",
+  "fontFace": "ফন্ট স্টাইল",
+  "preview": "প্রিভিউ",
+  "fontFamily": "ফন্ট ফ্যামিলি",
+  "systemDefault": "সিস্টেম ডিফল্ট"
 }

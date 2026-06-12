@@ -11,6 +11,7 @@ import '../../../../data/tracker_repository.dart';
 import '../../providers/selected_daily_amal_category_controller.dart';
 import '../../sheets/add_item/add_daily_amal_sheet.dart';
 import '../../utils/daily_amal_l10n_helper.dart';
+import '../../../../../routines/presentation/sheets/routine_slot_picker_dialog.dart';
 import '../category_filter_chips.dart';
 import '../no_items_in_category_card.dart';
 import '../timeline/timeline_amal_item.dart';
@@ -125,6 +126,11 @@ class DailyAmalDashboard extends ConsumerWidget {
                 visibleItems[i],
                 remindersByItemId[visibleItems[i].id],
               ),
+              onAssignToRoutine: () => _showAssignToRoutineSheet(
+                context,
+                ref,
+                visibleItems[i],
+              ),
               onRemove: () => _confirmRemoveItem(context, ref, visibleItems[i]),
               onChanged: (value) {
                 ref
@@ -167,6 +173,25 @@ class DailyAmalDashboard extends ConsumerWidget {
         reminder: reminder,
       ),
     );
+  }
+
+  Future<void> _showAssignToRoutineSheet(
+    BuildContext context,
+    WidgetRef ref,
+    TrackerItem item,
+  ) async {
+    final currentSlot = RoutineSlot.fromValue(item.routineSlot);
+    final pickResult = await showRoutineSlotPickerDialog(
+      context: context,
+      currentSlot: currentSlot,
+    );
+
+    if (pickResult != null && pickResult.slot != currentSlot) {
+      await ref.read(trackerRepositoryProvider).updateTrackerItemRoutineSlot(
+            trackerItemId: item.id,
+            slot: pickResult.slot,
+          );
+    }
   }
 
   Future<void> _confirmRemoveItem(

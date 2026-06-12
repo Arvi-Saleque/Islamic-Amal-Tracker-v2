@@ -14,6 +14,7 @@ class TimelineAmalItem extends StatefulWidget {
     required this.isLast,
     required this.onEdit,
     required this.onReminder,
+    required this.onAssignToRoutine,
     required this.onRemove,
     required this.onChanged,
     this.index = 0,
@@ -27,6 +28,7 @@ class TimelineAmalItem extends StatefulWidget {
   final bool isLast;
   final VoidCallback onEdit;
   final VoidCallback onReminder;
+  final VoidCallback onAssignToRoutine;
   final VoidCallback onRemove;
   final ValueChanged<bool> onChanged;
   final int index;
@@ -151,6 +153,7 @@ class _TimelineAmalItemState extends State<TimelineAmalItem>
                     onLongPress: widget.onEdit,
                     onEdit: widget.onEdit,
                     onReminder: widget.onReminder,
+                    onAssignToRoutine: widget.onAssignToRoutine,
                     onRemove: widget.onRemove,
                   ),
                 ],
