@@ -7,6 +7,8 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_dhikr_date_controller.dart';
+import 'providers/selected_dhikr_item_controller.dart';
+import 'providers/pending_dhikr_input_provider.dart';
 import 'sheets/add_edit_dhikr_sheet.dart';
 import 'sheets/presets/dhikr_preset_sheet.dart';
 import '../../../home/presentation/models/app_section.dart';
@@ -85,6 +87,16 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen> {
         });
       }
     });
+
+    final pendingInput = ref.watch(pendingDhikrInputProvider);
+    if (pendingInput != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ref.read(pendingDhikrInputProvider) == pendingInput) {
+          ref.read(selectedDhikrItemIdProvider.notifier).select(pendingInput);
+          ref.read(pendingDhikrInputProvider.notifier).set(null);
+        }
+      });
+    }
 
     final items = ref.watch(dhikrItemsProvider);
     final logs = ref.watch(dhikrLogsProvider(selectedDate));

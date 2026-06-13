@@ -71,6 +71,13 @@ class DhikirRemoteViewsFactory(
         val btnBg = if (isDark) R.drawable.widget_action_button_secondary_dark else R.drawable.widget_action_button_secondary_light
         views.setInt(R.id.btn_increment, "setBackgroundResource", btnBg)
 
+        // Setup row click intent to open input dialog
+        val rowFillInIntent = Intent().apply {
+            putExtra("action", "OPEN_DHIKIR_INPUT")
+            putExtra("trackerItemId", id)
+        }
+        views.setOnClickFillInIntent(R.id.dhikir_item_root, rowFillInIntent)
+
         if (targetCount > 0 && completedCount >= targetCount) {
             views.setOnClickFillInIntent(R.id.btn_increment, Intent())
             val disabledColor = Color.argb(100, 150, 150, 150)
@@ -78,6 +85,7 @@ class DhikirRemoteViewsFactory(
         } else {
             // Setup increment click intent
             val fillInIntent = Intent().apply {
+                putExtra("action", "INCREMENT_DHIKIR")
                 putExtra("trackerItemId", id)
                 putExtra("dateIso", getTodayIsoDate())
             }

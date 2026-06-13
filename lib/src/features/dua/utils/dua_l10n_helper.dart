@@ -211,6 +211,13 @@ class DuaL10nHelper {
       ? 'পবিত্র কুরআন থেকে বর্ণিত বিভিন্ন মেসেজ'
       : 'Messages and guidance from the Holy Quran';
 
+  static String collectionMasnunDua(BuildContext context) =>
+      isBangla(context) ? 'রেগুলার মাসনূন দু‘আ' : 'Regular Masnun Dua';
+  static String collectionMasnunDuaDesc(BuildContext context) =>
+      isBangla(context)
+      ? 'নূরানী পদ্ধতির দৈনন্দিন মাসনূন দু‘আসমূহ'
+      : 'Daily essential duas from authentic sources';
+
   static String collectionHisnulMuslim(BuildContext context) =>
       isBangla(context) ? 'হিসনুল মুসলিম' : 'Hisnul Muslim';
   static String collectionHisnulMuslimDesc(BuildContext context) =>
@@ -335,6 +342,10 @@ class DuaL10nHelper {
     switch (categoryId) {
       case 'dua_category_quranic':
         return isBn ? 'কুরআনিক দোয়া' : 'Quranic Duas';
+      case 'dua_category_quranic_message':
+        return isBn ? 'কুরআনিক মেসেজ' : 'Quranic Messages';
+      case 'dua_category_ahmadullah':
+        return isBn ? 'শায়খ আহমাদুল্লাহর দোয়া' : "Shaykh Ahmadullah's Duas";
       case 'dua_category_forgiveness':
         return isBn ? 'ক্ষমা' : 'Forgiveness';
       case 'dua_category_knowledge':

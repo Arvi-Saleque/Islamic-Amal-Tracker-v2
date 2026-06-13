@@ -28,7 +28,7 @@ class PeriodComparisonCard extends StatelessWidget {
 
     if (diff > 0.005) {
       outlineColor = tokens.primaryAccent;
-      badgeColor = Colors.green;
+      badgeColor = tokens.success;
       icon = Icons.trending_up_rounded;
       message = AppTimeFormatter.localizeDigits(
         l10n.statsCompareImprovement(
@@ -39,7 +39,7 @@ class PeriodComparisonCard extends StatelessWidget {
       );
     } else if (diff < -0.005) {
       outlineColor = tokens.primaryAccent;
-      badgeColor = Colors.red;
+      badgeColor = tokens.dangerColor;
       icon = Icons.trending_down_rounded;
       message = AppTimeFormatter.localizeDigits(
         l10n.statsCompareDecline(diffPercent.toString(), periodName),

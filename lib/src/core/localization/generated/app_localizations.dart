@@ -7965,13 +7965,13 @@ abstract class AppLocalizations {
   /// No description provided for @reminderReliabilityBatteryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Battery optimization'**
+  /// **'Background Auto Start'**
   String get reminderReliabilityBatteryTitle;
 
   /// No description provided for @reminderReliabilityBatteryMessage.
   ///
   /// In en, this message translates to:
-  /// **'Recommended for better delivery on phones with aggressive battery saving.'**
+  /// **'Optional: Required on devices like Xiaomi/Realme to allow alarms to ring properly.'**
   String get reminderReliabilityBatteryMessage;
 
   /// No description provided for @reminderReliabilityFullScreenTitle.

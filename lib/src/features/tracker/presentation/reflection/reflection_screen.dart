@@ -990,9 +990,9 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                               : l10n.muhasabahSkipped,
                           selected: _correctionStatus == status,
                           accent: status == 'done'
-                              ? Colors.green
+                              ? tokens.success
                               : status == 'skipped'
-                              ? Colors.grey
+                              ? tokens.textSecondary.withValues(alpha: 0.5)
                               : tokens.reflectionAccent,
                           dense: true,
                           onTap: () =>
@@ -1206,7 +1206,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                         const SizedBox(width: AppSpacing.sm),
                         FilledButton(
                           style: FilledButton.styleFrom(
-                            backgroundColor: Colors.green,
+                            backgroundColor: tokens.success,
                             padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.md,
                             ),
@@ -1264,9 +1264,9 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                   final dateStr = DateFormat.yMMMd().format(log.logDate);
                   final status = log.correctionStatus ?? 'planned';
                   final statusColor = status == 'done'
-                      ? Colors.green
+                      ? tokens.success
                       : status == 'skipped'
-                      ? Colors.grey
+                      ? tokens.textSecondary.withValues(alpha: 0.5)
                       : tokens.reflectionAccent;
 
                   return PremiumCard(

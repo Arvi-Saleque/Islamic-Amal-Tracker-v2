@@ -332,6 +332,23 @@ class DuaSearchHelper {
     return false;
   }
 
+  static bool _isQuranicDua(String? metadataJson) {
+    if (metadataJson == null || metadataJson.isEmpty) return true; // Default to dua if no metadata
+    final typeMatch = RegExp(r'"dua_type"\s*:\s*"([^"]+)"').firstMatch(metadataJson);
+    if (typeMatch != null) {
+      final type = typeMatch.group(1)!;
+      // List of dua types that are considered direct supplications
+      return type.contains('direct_dua') || 
+             type.contains('prophetic_quranic_dua') ||
+             type.contains('direct_quranic_supplication') ||
+             type == 'dua' ||
+             type.contains('seeking_help') ||
+             type.contains('seeking_refuge') ||
+             type.contains('invocation');
+    }
+    return true; // Default to true if type is not found
+  }
+
   static bool matchesVirtualFilter({
     required DuaEntry entry,
     required String categoryName,
@@ -341,12 +358,24 @@ class DuaSearchHelper {
       return entry.categoryId == 'dua_category_ahmadullah';
     }
 
+    if (virtualFilterId == '__collection_masnun__') {
+      return entry.categoryId.startsWith('dua_category_masnun_');
+    }
+
     if (virtualFilterId == '__collection_quranic_message__') {
-      return entry.categoryId == 'dua_category_quranic_message';
+      if (entry.categoryId == 'dua_category_quranic_message') return true;
+      // Fallback for seed data where they are still under quranic category
+      if (entry.categoryId == 'dua_category_quranic') {
+        return !_isQuranicDua(entry.metadataJson);
+      }
+      return false;
     }
 
     if (virtualFilterId == '__collection_quranic__') {
-      return entry.categoryId == 'dua_category_quranic';
+      if (entry.categoryId == 'dua_category_quranic') {
+        return _isQuranicDua(entry.metadataJson);
+      }
+      return false;
     }
 
     if (virtualFilterId == '__collection_hisnul_muslim__') {

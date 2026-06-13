@@ -190,8 +190,8 @@ class _ReliabilitySetupContent extends ConsumerWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final needsAttention = !status.isReady || status.attentionCount > 0;
-    final accent = needsAttention ? tokens.dangerColor : const Color(0xFF5CB85C); // Green like the mockup
-    final bgColor = needsAttention ? accent.withValues(alpha: 0.05) : const Color(0xFFF3FAF5); // Very soft green
+    final accent = needsAttention ? tokens.dangerColor : tokens.success;
+    final bgColor = needsAttention ? accent.withValues(alpha: 0.05) : tokens.success.withValues(alpha: 0.05);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -306,12 +306,27 @@ class _ReliabilityGroupedSections extends StatelessWidget {
               icon: Icons.access_time_rounded,
               iconColor: tokens.warningColor,
             ),
+
             _ModernReliabilityRow(
               type: ReminderReliabilityIssueType.fullScreen,
               ok: status.fullScreenIntentLikelyAllowed,
               action: ReminderReliabilityAction.openFullScreenIntentSettings,
               icon: Icons.smartphone_rounded,
               iconColor: tokens.warningColor,
+              isLast: true,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _SettingsSectionContainer(
+          title: l10n.reminderAdvancedTroubleshootingTitle,
+          children: [
+            _ModernReliabilityRow(
+              type: ReminderReliabilityIssueType.battery,
+              ok: status.batteryOptimizationIgnored,
+              action: ReminderReliabilityAction.openManufacturerSettings,
+              icon: Icons.autorenew_rounded,
+              iconColor: tokens.infoColor,
               isLast: true,
             ),
           ],
@@ -897,13 +912,13 @@ class _ModernReliabilityRow extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF5CB85C).withValues(alpha: 0.1),
+                  color: tokens.success.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(tokens.pillRadius),
                 ),
-                child: const Text(
-                  "Ready",
+                child: Text(
+                  l10n.reminderReliabilityReady,
                   style: TextStyle(
-                    color: Color(0xFF5CB85C),
+                    color: tokens.success,
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
                   ),
@@ -1052,6 +1067,7 @@ String _labelForAction(
     ReminderReliabilityAction.openExactAlarmSettings ||
     ReminderReliabilityAction.openBatteryOptimizationSettings ||
     ReminderReliabilityAction.requestIgnoreBatteryOptimizations ||
+    ReminderReliabilityAction.openManufacturerSettings ||
     ReminderReliabilityAction.openFullScreenIntentSettings ||
     ReminderReliabilityAction.openStrongAlarmChannelSettings ||
     ReminderReliabilityAction.openStrongAlarmFallbackChannelSettings ||

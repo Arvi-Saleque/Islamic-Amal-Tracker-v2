@@ -4433,11 +4433,12 @@ class AppLocalizationsBn extends AppLocalizations {
       'রিমাইন্ডার যেন নির্ধারিত সময়ে বাজতে পারে।';
 
   @override
-  String get reminderReliabilityBatteryTitle => 'ব্যাটারি অপ্টিমাইজেশন';
+  String get reminderReliabilityBatteryTitle =>
+      'ব্যাকগ্রাউন্ড অটো স্টার্ট (Auto Start)';
 
   @override
   String get reminderReliabilityBatteryMessage =>
-      'কঠোর ব্যাটারি সেভিং থাকা ফোনে ভালো ডেলিভারির জন্য সুপারিশকৃত।';
+      'অপশনাল: Realme/Xiaomi এর মতো ফোনে অ্যালার্ম ঠিকমতো কাজ করার জন্য এটি চালু করা জরুরি।';
 
   @override
   String get reminderReliabilityFullScreenTitle => 'ফুল-স্ক্রিন অ্যালার্ম';
@@ -5654,54 +5655,54 @@ class AppLocalizationsBn extends AppLocalizations {
       'Sign in to sync your local data safely.';
 
   @override
-  String get friendSharingLabel => 'Friend Sharing';
+  String get friendSharingLabel => 'ফ্রেন্ড শেয়ারিং';
 
   @override
   String get friendSharingSubtitle =>
-      'Share summary stats with one accepted friend.';
+      'আপনার অনুমোদিত একজন বন্ধুর সাথে অগ্রগতি শেয়ার করুন।';
 
   @override
   String get friendSharingDesc =>
-      'Share summary stats with friends you approve.';
+      'আপনার অনুমোদিত বন্ধুদের সাথে অগ্রগতির পরিসংখ্যান শেয়ার করুন।';
 
   @override
-  String get friendSharingNoConnected => 'No connected friend yet.';
+  String get friendSharingNoConnected => 'এখনো কোনো বন্ধু যুক্ত নেই।';
 
   @override
-  String get friendSharingEmailLabel => 'Friend email';
+  String get friendSharingEmailLabel => 'বন্ধুর ইমেইল';
 
   @override
-  String get friendSharingSearchBtn => 'Search';
+  String get friendSharingSearchBtn => 'অনুসন্ধান করুন';
 
   @override
-  String get friendSharingSendReqBtn => 'Send request';
+  String get friendSharingSendReqBtn => 'অনুরোধ পাঠান';
 
   @override
-  String get friendSharingFoundPrefix => 'Found: ';
+  String get friendSharingFoundPrefix => 'পাওয়া গেছে: ';
 
   @override
-  String get friendSharingDisconnectBtn => 'Disconnect';
+  String get friendSharingDisconnectBtn => 'সংযোগ বিচ্ছিন্ন করুন';
 
   @override
-  String get friendSharingIncomingTitle => 'Incoming requests';
+  String get friendSharingIncomingTitle => 'আসা অনুরোধ';
 
   @override
-  String get friendSharingAcceptBtn => 'Accept';
+  String get friendSharingAcceptBtn => 'গ্রহণ করুন';
 
   @override
-  String get friendSharingDeclineBtn => 'Decline';
+  String get friendSharingDeclineBtn => 'প্রত্যাখ্যান করুন';
 
   @override
-  String get friendSharingOutgoingTitle => 'Outgoing request';
+  String get friendSharingOutgoingTitle => 'পাঠানো অনুরোধ';
 
   @override
-  String get friendSharingPending => 'Pending';
+  String get friendSharingPending => 'অপেক্ষমাণ';
 
   @override
-  String get friendSharingRefreshBtn => 'Refresh';
+  String get friendSharingRefreshBtn => 'রিফ্রেশ করুন';
 
   @override
-  String get statsViewingPartnerStats => 'Viewing partner stats';
+  String get statsViewingPartnerStats => 'বন্ধুর পরিসংখ্যান দেখছেন';
 
   @override
   String statsUpdatedAt(String date) {
@@ -5709,7 +5710,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get statsRefreshPartnerStats => 'রিফ্রেশ করুন';
+  String get statsRefreshPartnerStats => 'বন্ধুর পরিসংখ্যান রিফ্রেশ করুন';
 
   @override
   String get statsWaktLateAlone => 'দেরি / একা';
@@ -6176,11 +6177,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'লোকাল-ফার্স্ট স্টোরেজ এবং প্রাইভেসির তথ্য পর্যালোচনা করুন।';
 
   @override
-  String get settingsFriendSharingTitle => 'ফ্রেন্ড শেয়ারিং';
+  String get settingsFriendSharingTitle => 'ফ্রেন্ড শেয়ারিং';
 
   @override
   String get settingsFriendSharingSubtitle =>
-      'আপনার সংযুক্ত বন্ধু এবং শেয়ার করা ডেটা পরিচালনা করুন।';
+      'আপনার যুক্ত করা বন্ধু এবং শেয়ার করা ডেটা পরিচালনা করুন।';
 
   @override
   String get settingsComingSoon => 'শীঘ্রই আসছে!';
@@ -6249,17 +6250,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get settingsSyncBlocked => 'রিস্টোর অবরুদ্ধ';
 
   @override
-  String get partnerTrustedCircleTitle => 'বিশ্বস্ত সার্কেল';
+  String get partnerTrustedCircleTitle => 'বিশ্বস্ত বৃত্ত';
 
   @override
   String get partnerTrustedCircleSubtitle =>
-      'শুধুমাত্র অনুমোদিত বন্ধুদের সাথে আপনার অগ্রগতির সারাংশ শেয়ার করুন।';
+      'আপনার অগ্রগতির সারাংশ শুধুমাত্র আপনার অনুমোদিত মানুষের সাথে শেয়ার করুন।';
 
   @override
   String get partnerPrivateByDefault => 'ডিফল্টরূপে ব্যক্তিগত';
 
   @override
-  String get partnerConnectedFriends => 'সংযুক্ত\nবন্ধু';
+  String get partnerConnectedFriends => 'যুক্ত\nবন্ধু';
 
   @override
   String get partnerPendingRequests => 'অপেক্ষমাণ\nঅনুরোধ';
@@ -6272,28 +6273,28 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get partnerSecurityBanner =>
-      'শুধুমাত্র অনুমোদিত বন্ধুরা সারাংশ পরিসংখ্যান দেখতে পাবে। ব্যক্তিগত নোট, চিন্তাভাবনা, এবং ব্যক্তিগত লগ কখনোই শেয়ার করা হয় না।';
+      'শুধুমাত্র অনুমোদিত বন্ধুরা অগ্রগতির সারাংশ দেখতে পারেন। ব্যক্তিগত নোট এবং প্রতিফলন শেয়ার করা হয় না।';
 
   @override
-  String get partnerTabConnected => 'সংযুক্ত';
+  String get partnerTabConnected => 'যুক্ত আছে';
 
   @override
   String get partnerTabRequests => 'অনুরোধ';
 
   @override
-  String get partnerTabAddFriend => 'বন্ধু যোগ করুন';
+  String get partnerTabAddFriend => 'বন্ধু যুক্ত করুন';
 
   @override
-  String get partnerNoConnectedFriends => 'এখনও কোন সংযুক্ত বন্ধু নেই।';
+  String get partnerNoConnectedFriends => 'এখনো কোনো বন্ধু যুক্ত নেই।';
 
   @override
-  String get partnerStatusConnected => 'সংযুক্ত';
+  String get partnerStatusConnected => 'যুক্ত আছে';
 
   @override
   String get partnerDisconnect => 'বিচ্ছিন্ন করুন';
 
   @override
-  String get partnerNoPendingRequests => 'কোন অপেক্ষমাণ অনুরোধ নেই।';
+  String get partnerNoPendingRequests => 'কোনো অপেক্ষমাণ অনুরোধ নেই।';
 
   @override
   String get partnerRequestsToYou => 'আপনার কাছে আসা অনুরোধ';
@@ -6302,7 +6303,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get partnerYourRequests => 'আপনার পাঠানো অনুরোধ';
 
   @override
-  String get partnerDecline => 'প্রত্যাখ্যান';
+  String get partnerDecline => 'প্রত্যাখ্যান করুন';
 
   @override
   String get partnerAcceptTrust => 'গ্রহণ করুন';
@@ -6311,11 +6312,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get partnerRequestPending => 'অনুরোধ অপেক্ষমাণ';
 
   @override
-  String get partnerAddTrustedFriend => 'বিশ্বস্ত বন্ধু যোগ করুন';
+  String get partnerAddTrustedFriend => 'বিশ্বস্ত বন্ধু যুক্ত করুন';
 
   @override
   String get partnerAddFriendSubtitle =>
-      'একটি ব্যক্তিগত বিশ্বস্ত অনুরোধ পাঠাতে অ্যাকাউন্টের ইমেইল লিখুন।';
+      'একটি ব্যক্তিগত অনুরোধ পাঠাতে ইমেইল লিখুন।';
 
   @override
   String get partnerEmailHint => 'friend@example.com';
@@ -6324,7 +6325,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get partnerFindFriendBtn => 'বন্ধু খুঁজুন';
 
   @override
-  String get partnerSearchResult => 'অনুসন্ধান ফলাফল';
+  String get partnerSearchResult => 'অনুসন্ধানের ফলাফল';
 
   @override
   String get partnerSendRequestBtn => 'অনুরোধ পাঠান';
@@ -6341,14 +6342,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get partnerStatsNotAvailable =>
-      'বন্ধুর পরিসংখ্যান এখনও উপলব্ধ নয়। আপনার বন্ধুকে তাদের পরিসংখ্যান পেজ খুলতে/সিঙ্ক করতে বলুন।';
+      'এখনো কোনো পরিসংখ্যান পাওয়া যায়নি। আপনার বন্ধুকে অ্যাপ সিঙ্ক করতে বলুন।';
 
   @override
-  String get partnerStatsNoFriend => 'এখনও কোন বন্ধু সংযুক্ত নেই।';
+  String get partnerStatsNoFriend => 'এখনো কোনো বন্ধু যুক্ত নেই।';
 
   @override
   String get partnerStatsGenericError =>
-      'বন্ধুর শেয়ারিং অনুরোধ ব্যর্থ হয়েছে।';
+      'বন্ধুর সাথে শেয়ার করার অনুরোধ ব্যর্থ হয়েছে।';
 
   @override
   String get statsOwnerMyStats => 'আমার পরিসংখ্যান';

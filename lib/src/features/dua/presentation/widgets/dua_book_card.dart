@@ -245,28 +245,33 @@ class DuaBookCard extends StatelessWidget {
                               size: 21,
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? tokens.cardBackgroundSoft
-                                  : accentColor.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: accentColor.withValues(alpha: 0.12),
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
                               ),
-                            ),
-                            child: Text(
-                              DuaL10nHelper.duaCount(context, book.totalDuas),
-                              style: TextStyle(
+                              decoration: BoxDecoration(
                                 color: isDark
-                                    ? tokens.textSecondary
-                                    : accentColor,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 9.5,
+                                    ? tokens.cardBackgroundSoft
+                                    : accentColor.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: accentColor.withValues(alpha: 0.12),
+                                ),
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  DuaL10nHelper.duaCount(context, book.totalDuas),
+                                  style: TextStyle(
+                                    color: isDark
+                                        ? tokens.textSecondary
+                                        : accentColor,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 9.5,
+                                  ),
+                                ),
                               ),
                             ),
                           ),

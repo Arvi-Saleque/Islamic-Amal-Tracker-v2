@@ -4458,11 +4458,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Allows reminders to fire at the scheduled time.';
 
   @override
-  String get reminderReliabilityBatteryTitle => 'Battery optimization';
+  String get reminderReliabilityBatteryTitle => 'Background Auto Start';
 
   @override
   String get reminderReliabilityBatteryMessage =>
-      'Recommended for better delivery on phones with aggressive battery saving.';
+      'Optional: Required on devices like Xiaomi/Realme to allow alarms to ring properly.';
 
   @override
   String get reminderReliabilityFullScreenTitle => 'Full-screen alarms';

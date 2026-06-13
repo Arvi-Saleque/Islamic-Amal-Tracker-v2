@@ -144,21 +144,21 @@ class ArabicFontSettingsCard extends ConsumerWidget {
                         ? const [
                             DropdownMenuItem(
                               value: ArabicFontMode.noorehuda,
-                              child: Text('সহজ বাংলা (Noorehuda)'),
+                              child: Text('সহজ বাংলা'),
                             ),
                           ]
                         : const [
                             DropdownMenuItem(
                               value: ArabicFontMode.notoNaskh,
-                              child: Text('সহজ পাঠ (Noto Naskh)'),
+                              child: Text('সহজ পাঠ'),
                             ),
                             DropdownMenuItem(
                               value: ArabicFontMode.amiriQuran,
-                              child: Text('কুরআনিক (Amiri Quran)'),
+                              child: Text('কুরআনিক'),
                             ),
                             DropdownMenuItem(
                               value: ArabicFontMode.scheherazade,
-                              child: Text('ক্লাসিক (Scheherazade)'),
+                              child: Text('ক্লাসিক'),
                             ),
                           ],
                     onChanged: (value) {

@@ -5217,7 +5217,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
             r'''{"id": "quranic_dua_p30_030", "para": 30, "juz_no": 30, "surah_no": 99, "surah_name_en": "Az-Zalzalah", "surah_name_bn": "আয-যালযালাহ", "ayah_start": 7, "ayah_end": 8, "ayah_ref": "99:7-8", "heading_bn": "ক্ষুদ্রতম ভালো-মন্দ আমলের হিসাব", "heading_en": "Accountability for the Smallest Good and Evil Deeds", "arabic": "فَمَنْ يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُ، وَمَنْ يَعْمَلْ مِثْقَالَ ذَرَّةٍ شَرًّا يَرَهُ", "arabic_uthmani": "فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًۭا يَرَهُۥ  وَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍۢ شَرًّۭا يَرَهُۥ", "arabic_normalized": "فمن يعمل مثقال ذرة خيرا يره ومن يعمل مثقال ذرة شرا يره", "transliteration_bn": "ফামাই ইয়ামাল মিসক্বা-লা যাররাতিন খাইরাইঁ ইয়ারাহ। ওয়া মাই ইয়ামাল মিসক্বা-লা যাররাতিন শাররাইঁ ইয়ারাহ।", "transliteration_en": "Famay-ya‘mal mithqaala dharratin khayray-yarah. Wa may-ya‘mal mithqaala dharratin sharray-yarah.", "meaning_bn": "অতএব যে অণু পরিমাণ ভালো কাজ করবে, সে তা দেখতে পাবে। আর যে অণু পরিমাণ মন্দ কাজ করবে, সে তাও দেখতে পাবে।", "meaning_en": "Whoever does an atom’s weight of good will see it, and whoever does an atom’s weight of evil will see it.", "reference_text": "Surah Az-Zalzalah 99:7-8", "source_scope": "ayah", "is_full_ayah": true, "ayah_context_bn": "কিয়ামতের দিন মানুষের ক্ষুদ্রতম ভালো ও মন্দ কাজও সামনে আসবে—এই পূর্ণ হিসাবের স্মরণ।", "ayah_context_en": "A reminder that even the smallest good and evil deeds will be shown on the Day of Judgment.", "category": "Accountability, Good Deeds, Warning", "category_bn": "হিসাব, নেক আমল, সতর্কতা", "dua_type": "accountability_context", "filter_tags": ["accountability", "small deeds", "good deeds", "sins", "judgment"], "search_tags_bn": ["অণু পরিমাণ", "ভালো কাজ", "মন্দ কাজ", "হিসাব", "কিয়ামত"], "search_tags_banglish": ["onu poriman", "valo kaj", "mondo kaj", "hisab", "qiyamat"], "search_tags_en": ["atom weight", "good deed", "evil deed", "accountability", "judgment"], "note_bn": "Daily amal tracker-এর জন্য অত্যন্ত গুরুত্বপূর্ণ—ছোট আমলও মূল্যবান, ছোট গুনাহও হিসাবযোগ্য।", "note_en": "Extremely relevant for a daily amal tracker: small deeds matter, and small sins are accountable.", "when_to_read_bn": "ছোট নেক আমলকে অবহেলা করলে, গুনাহকে ছোট মনে হলে, বা daily review-এর সময়।", "when_to_read_en": "When neglecting small good deeds, belittling sins, or doing daily review.", "benefit_summary_bn": "ছোট ভালো কাজের motivation দেয় এবং ছোট গুনাহ থেকেও সতর্ক করে।", "benefit_summary_en": "Motivates small good deeds and warns against even small sins.", "length_type": "short", "difficulty_level": "easy", "memorization_priority": "high", "source_url": null, "review_status": "pending_review", "display_order": 57, "is_featured": true, "is_active": true, "created_at": "2026-06-10T00:00:00Z", "updated_at": "2026-06-10T00:00:00Z", "version": 1, "book_id": "quranic_dua", "index_id": "para_30_duas"}''',
         now: now,
       ),
-          _quranicDuaEntryFromMetadataJson(
+      _quranicDuaEntryFromMetadataJson(
         metadataJson:
             r'''{"id": "quranic_msg_baqarah_002_045_patience_prayer", "book_id": "quranic_dua", "index_id": "para_01_duas", "heading_bn": "ধৈর্য ও সালাতের মাধ্যমে সাহায্য লাভ", "heading_en": "Seeking Help through Patience and Prayer", "arabic": "واستعينوا بالصبر والصلاة وإنها لكبيرة إلا على الخاشعين", "arabic_uthmani": "وَٱسْتَعِينُوا۟ بِٱلصَّبْرِ وَٱلصَّلَوٰةِ ۚ وَإِنَّهَا لَكَبِيرَةٌ إِلَّا عَلَى ٱلْخَـٰشِعِينَ", "transliteration_bn": "ওয়াসতাঈনূ বিসসবরি ওয়াসসালা-হ, ওয়া ইন্নাহা লাকাবীরাতুন ইল্লা- 'আলাল খা-শি'ঈন।", "transliteration_en": "Wasta'inu bis-sabri was-salah; wa innaha lakabiratun illa 'alal-khashi'in.", "meaning_bn": "আর তোমরা ধৈর্য ও নামাযের মাধ্যমে (আল্লাহর কাছে) সাহায্য প্রার্থনা করো। অবশ্য তা বিনয়ীগণ ছাড়া অন্যদের জন্য অত্যন্ত কঠিন।", "meaning_en": "And seek help through patience and prayer, and indeed, it is difficult except for the humbly submissive [to Allah].", "reference_text": "সূরা আল-বাকারাহ ২:৪৫", "reference_text_en": "Surah Al-Baqarah 2:45", "surah_no": 2, "surah_name_ar": "البقرة", "surah_name_en": "Al-Baqarah", "surah_name_bn": "আল-বাকারাহ", "ayah_start": 45, "ayah_end": 45, "juz_no": 1, "source_scope": "full_ayah", "is_full_ayah": true, "ayah_context_bn": "আল্লাহ তাআলা মুমিনদেরকে জীবনের যেকোনো পরীক্ষায় সবর (ধৈর্য) এবং সালাতের মাধ্যমে সাহায্য চাওয়ার নির্দেশনা দিয়েছেন।", "ayah_context_en": "Allah instructs the believers to seek assistance in all life trials through patience and establishing prayer.", "category": "Patience & Prayer", "category_bn": "ধৈর্য ও সালাত", "dua_type": "instruction_reflection", "filter_tags": ["patience", "salah", "help", "submission", "trials"], "search_tags_bn": ["ধৈর্য", "সবর", "নামাজ", "সালাত", "সাহায্য", "বিনয়ী"], "search_tags_banglish": ["sabbar", "sabor", "namaz", "salah", "sahajjo", "binoyi"], "search_tags_en": ["patience", "prayer", "salah", "help", "humbly submissive"], "note_bn": "ধৈর্য ও সালাত হলো মুমিনের প্রধান অস্ত্র। যেকোনো কঠিন পরিস্থিতিতে এই দুইটির গুরুত্ব অপরিসীম।", "note_en": "Patience and prayer are the primary tools of a believer. Their importance is unmatched during difficult times.", "when_to_read_bn": "যেকোনো বিপদে বা কঠিন পরিস্থিতিতে মানসিক শান্তি ও আল্লাহর সাহায্য পেতে এটি স্মরণ করা যায়।", "when_to_read_en": "Read to find mental peace and seek Allah's help during trials or difficulties.", "benefit_summary_bn": "ধৈর্য ও সালাতের ফজিলত জানা, মনকে শান্ত করা এবং আল্লাহর সাহায্য ও বিনয়ের প্রতি গুরুত্ব বৃদ্ধি করে।", "benefit_summary_en": "Highlights the virtue of patience and prayer, calms the heart, and fosters humility and reliance on Allah.", "length_type": "medium", "difficulty_level": "medium", "memorization_priority": "high", "source_url": "https://quran.com/2/45", "review_status": "draft", "display_order": 20, "is_featured": true, "is_active": true, "timestamps": {"created_at": "2026-06-12T00:00:00Z", "updated_at": "2026-06-12T00:00:00Z"}, "version": 1, "arabic_normalized": "واستعينوا بالصبر والصلاة وإنها لكبيرة إلا على الخاشعين"}''',
         now: now,
@@ -5532,7 +5532,1109 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
             r'''{"id": "quranic_msg_muminun_023_115_created_with_purpose", "book_id": "quranic_dua", "index_id": "para_18_duas", "heading_bn": "সৃষ্টির উদ্দেশ্য ও আল্লাহর নিকট প্রত্যাবর্তন", "heading_en": "Created with Purpose and Returning to Allah", "arabic": "أفحسبتم أنما خلقناكم عبثا وأنكم إلينا لا ترجعون", "arabic_uthmani": "أَفَحَسِبْتُمْ أَنَّمَا خَلَقْنَٰكُمْ عَبَثًا وَأَنَّكُمْ إِلَيْنَا لَا تُرْجَعُونَ", "transliteration_bn": "আফাহাছিবতুম আন্নামা- খালাক্বনা-কুম ‘আবাছাওঁ ওয়া আন্নাকুম ইলাইনা-লা-তুর্জা’ঊন্।", "transliteration_en": "Afahasibtum annama khalaqnakum 'abathaw-wa annakum ilayna la turja'un.", "meaning_bn": "তোমরা কি মনে করেছিলে যে আমি তোমাদেরকে কেবল খেলাচ্ছলে (অনর্থক) সৃষ্টি করেছি এবং তোমরা আমার কাছে ফিরে আসবে না?", "meaning_en": "Then did you think that We created you uselessly and that to Us you would not be returned?", "reference_text": "সূরা আল-মু’মিনূন ২৩:১১৫", "reference_text_en": "Surah Al-Mu'minun 23:115", "surah_no": 23, "surah_name_ar": "المؤمنون", "surah_name_en": "Al-Mu'minun", "surah_name_bn": "আল-মু’মিনূন", "ayah_start": 115, "ayah_end": 115, "juz_no": 18, "source_scope": "full_ayah", "is_full_ayah": true, "ayah_context_bn": "জাহান্নামীদের আক্ষেপ এবং দুনিয়ার সময়ের তুচ্ছতা বর্ণনার পর মানুষকে তাদের সৃষ্টির মূল লক্ষ্য ও জবাবদিহিতা স্মরণ করাতে এই চমৎকার ও গভীর প্রশ্ন রাখা হয়েছে।", "ayah_context_en": "After depicting the regrets of the dwellers of Hell, Allah addresses humanity with this soul-stirring question on the ultimate purpose of their existence.", "category": "World & Hereafter", "category_bn": "দুনিয়া ও আখেরাত", "dua_type": "instruction_reflection", "filter_tags": ["purpose of creation", "return to Allah", "accountability", "world life", "hereafter"], "search_tags_bn": ["সৃষ্টির লক্ষ্য", "খেলার বস্তু", "আল্লাহর কাছে ফেরা", "মৃত্যুর পর", "জবাবদিহিতা"], "search_tags_banglish": ["sristir uddesso", "kheladhula", "fire jaoa", "porokol"], "search_tags_en": ["purpose of life", "created in play", "return to Us", "hereafter accountability"], "note_bn": "মানুষকে কোনো উদ্দেশ্য ছাড়া অহেতুক বা খেলার ছলে সৃষ্টি করা হয়নি। দুনিয়ার প্রতিটি কাজের জন্য আখেরাতে আল্লাহর দরবারে জবাবদিহি করতে হবে।", "note_en": "Rejects the nihilistic view of life: existence has absolute moral weight, leading to accountability and resurrection.", "when_to_read_bn": "জীবনের উদ্দেশ্য হারিয়ে ফেললে, অলসতায় সময় নষ্ট করার প্রবৃত্তি জাগলে এবং পরকালের জবাবদিহিতার অনুভূতি বাড়াতে এটি স্মরণ করা যায়।", "when_to_read_en": "Reflect on this to find meaning in life, combat procrastination/time wasting, and keep eternity in view.", "benefit_summary_bn": "জীবনের অর্থ খোঁজা, সময়ের সঠিক ব্যবহার, গাফিলতি দূর করা এবং পরকালের প্রস্তুতির অনুভূতি বৃদ্ধি।", "benefit_summary_en": "Instills a sense of purpose, encourages proper time management, cures neglect, and prepares for meeting Allah.", "length_type": "medium", "difficulty_level": "medium", "memorization_priority": "high", "source_url": "https://quran.com/23/115", "review_status": "draft", "display_order": 87, "is_featured": true, "is_active": true, "timestamps": {"created_at": "2026-06-12T00:00:00Z", "updated_at": "2026-06-12T00:00:00Z"}, "version": 1, "arabic_normalized": "أفحسبتم أنما خلقناكم عبثا وأنكم إلينا لا ترجعون"}''',
         now: now,
       ),
-];
+      _duaEntry(
+        id: 'masnun_dua_01_sleep',
+        categoryId: 'dua_category_masnun_sleep',
+        title: 'নিদ্রা যাইবার সময়ের দু\'আ',
+        arabicText: 'اَللّٰهُمَّ بِاسْمِكَ اَمُوْتُ وَاَحْيَا',
+        transliteration: 'Allahumma bismika amutu wa ahya',
+        englishMeaning: 'O Allah! In Your Name, I die and I live.',
+        banglaMeaning:
+            'হে আল্লাহ! আপনার নামে নিদ্রা যাইতেছি এবং জাগ্রত হইতেছি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর নামে ঘুমানো এবং জাগ্রত হওয়া',
+        sortOrder: 10,
+        metadataJson:
+            r'''{"id": "masnun_dua_01_sleep", "book_id": "__collection_masnun__", "index_id": "masnun_01", "heading_bn": "নিদ্রা যাইবার সময়ের দু'আ", "heading_en": "Dua Before Sleeping", "short_meaning_bn": "আল্লাহর নামে ঘুমানো এবং জাগ্রত হওয়া", "short_meaning_en": "Sleeping and waking in Allah's name", "arabic_normalized": "اللهم باسمك اموت واحيا", "search_tags_bn": ["ঘুম", "নিদ্রা", "রাত", "ঘুমানোর দোয়া", "শোয়া", "masnun"], "search_tags_en": ["sleep", "bed", "night", "sleeping", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_02_wake',
+        categoryId: 'dua_category_masnun_sleep',
+        title: 'নিদ্রা হইতে জাগ্রত হইবার দু\'আ',
+        arabicText:
+            'اَلْحَمْدُ لِلّٰهِ الَّذِيْ اَحْيَانَا بَعْدَمَا اَمَاتَنَا وَاِلَيْهِ النُّشُوْرُ',
+        transliteration:
+            'Alhamdu lillahil-ladhi ahyana ba\'dama amatana wa ilayhin-nushoor',
+        englishMeaning:
+            'All praise is for Allah who gave us life after having taken it from us and unto Him is the resurrection.',
+        banglaMeaning:
+            'সমস্ত প্রশংসা আল্লাহ তা\'আলার জন্য, যিনি আমাদিগকে নিদ্রা দেওয়ার পর আবার জাগ্রত করিয়াছেন এবং তাঁহার দিকে (কিয়ামতের দিন) কবর হইতে জীবিত হইয়া উঠিয়া যাইতে হইবে।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'ঘুম থেকে উঠে আল্লাহর প্রশংসা',
+        sortOrder: 20,
+        metadataJson:
+            r'''{"id": "masnun_dua_02_wake", "book_id": "__collection_masnun__", "index_id": "masnun_01", "heading_bn": "নিদ্রা হইতে জাগ্রত হইবার দু'আ", "heading_en": "Dua Upon Waking Up", "short_meaning_bn": "ঘুম থেকে উঠে আল্লাহর প্রশংসা", "short_meaning_en": "Praising Allah upon waking up", "arabic_normalized": "الحمد لله الذي احيانا بعدما اماتنا واليه النشور", "search_tags_bn": ["ঘুম", "জাগরণ", "সকাল", "ওঠা", "জাগ্রত", "masnun"], "search_tags_en": ["wake", "morning", "waking up", "sleep", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_03_morning_evening',
+        categoryId: 'dua_category_masnun_morning_evening',
+        title: 'সকাল ও সন্ধ্যার দু\'আ',
+        arabicText:
+            'بِسْمِ اللّٰهِ الَّذِيْ لَا يَضُرُّ مَعَ اسْمِهٖ شَيْئٌ فِى الْاَرْضِ وَلَا فِى السَّمَاءِ وَهُوَ السَّمِيْعُ الْعَلِيْمُ',
+        transliteration:
+            'Bismillahil-ladhi la yadurru ma\'as-mihi shay\'un fil-ardi wa la fis-sama\'i, wa Huwas-Samee\'ul-\'Aleem',
+        englishMeaning:
+            'In the Name of Allah, with Whose Name nothing is harmed on earth nor in the heavens, and He is the All-Hearing, the All-Knowing.',
+        banglaMeaning:
+            'আমি ঐ আল্লাহর নামে আরম্ভ করিতেছি যাঁহার নাম লইয়া শুরু করিলে আসমান যমীনে কোন বস্তুই অনিষ্ট করিতে পারে না এবং তিনি সব কিছু শ্রবণকারী ও মহাজ্ঞানী।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর নামে সব অনিষ্ট থেকে রক্ষা',
+        sortOrder: 30,
+        metadataJson:
+            r'''{"id": "masnun_dua_03_morning_evening", "book_id": "__collection_masnun__", "index_id": "masnun_01", "heading_bn": "সকাল ও সন্ধ্যার দু'আ", "heading_en": "Morning and Evening Dua", "short_meaning_bn": "আল্লাহর নামে সব অনিষ্ট থেকে রক্ষা", "short_meaning_en": "Protection from harm in Allah's name", "arabic_normalized": "بسم الله الذي لا يضر مع اسمه شيئ فى الارض ولا فى السماء وهو السميع العليم", "search_tags_bn": ["সকাল", "সন্ধ্যা", "অনিষ্ট", "রক্ষা", "masnun"], "search_tags_en": ["morning", "evening", "protection", "harm", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_04_save_from_hell',
+        categoryId: 'dua_category_masnun_morning_evening',
+        title: 'ফজর ও মাগরিবের পর পড়ার দু\'আ',
+        arabicText: 'اَللّٰهُمَّ اَجِرْنِىْ مِنَ النَّارِ',
+        transliteration: 'Allahumma ajirni minan-nar',
+        englishMeaning: 'O Allah! Save me from the fire of Hell.',
+        banglaMeaning: 'হে আল্লাহ! আমাকে জাহান্নামের আগুন হইতে মুক্তি দাও।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'জাহান্নামের আগুন থেকে মুক্তি',
+        sortOrder: 40,
+        metadataJson:
+            r'''{"id": "masnun_dua_04_save_from_hell", "book_id": "__collection_masnun__", "index_id": "masnun_01", "heading_bn": "ফজর ও মাগরিবের পর পড়ার দু'আ", "heading_en": "Dua After Fajr and Maghrib", "short_meaning_bn": "জাহান্নামের আগুন থেকে মুক্তি", "short_meaning_en": "Protection from Hellfire", "arabic_normalized": "اللهم اجرنى من النار", "search_tags_bn": ["ফজর", "মাগরিব", "জাহান্নাম", "আগুন", "মুক্তি", "masnun"], "search_tags_en": ["fajr", "maghrib", "hellfire", "protection", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_05_after_salah',
+        categoryId: 'dua_category_masnun_salah',
+        title: 'প্রত্যেক নামাযের পর পড়ার দু\'আ',
+        arabicText:
+            'لَا اِلٰهَ اِلَّا اللّٰهُ وَحْدَهٗ لَا شَرِيْكَ لَهٗ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِىْ وَيُمِيْتُ بِيَدِهِ الْخَيْرُ وَهُوَ عَلٰى كُلِّ شَيْءٍ قَدِيْرٌ - اَللّٰهُمَّ لَا مَانِعَ لِمَا اَعْطَيْتَ وَلَا مُعْطِىَ لِمَا مَنَعْتَ وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ',
+        transliteration:
+            'La ilaha illallahu wahdahu la sharika lahu, lahul-mulku wa lahul-hamdu yuhyi wa yumitu biyadihil khairu wa huwa \'ala kulli shay\'in qadeer. Allahumma la mani\'a lima a\'tayta, wa la mu\'tiya lima mana\'ta, wa la yanfa\'u dhal-jaddi minkal-jadd.',
+        englishMeaning:
+            'None has the right to be worshipped but Allah alone, Who has no partner. His is the dominion and His is the praise. He brings life and He causes death, in His hand is all good, and He is Able to do all things. O Allah, there is none who can withhold what You give, and none may give what You have withheld, and the might of a mighty person cannot benefit him against You.',
+        banglaMeaning:
+            'একমাত্র আল্লাহ পাক ছাড়া অন্য কোন মা\'বুদ নাই, তিনি অদ্বিতীয়, তাঁহার কেহ অংশীদার নাই, তাঁহারই সব রাজত্ব, তাঁহার জন্যই সমস্ত প্রশংসা, তিনি জীবন দান করেন, তিনি মৃত্যুদান করেন তাঁহার হাতেই কল্যাণ এবং তিনিই সর্বশক্তিমান। আল্লাহ! আপনি যাহা দান করিয়াছেন, তাহাতে কেহ প্রতিবন্ধক নাই। যাহা আপনি বন্ধ করিয়াছেন, তাহা দান করিবার ক্ষমতা কাহারও নাই এবং ধনবানের ধন সম্পদও কোন প্রকার উপকার বা আপনার আযাব হইতে মুক্তি দিতে পারিবে অমর।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'একমাত্র আল্লাহর ইবাদত ও প্রশংসা',
+        sortOrder: 50,
+        metadataJson:
+            r'''{"id": "masnun_dua_05_after_salah", "book_id": "__collection_masnun__", "index_id": "masnun_01", "heading_bn": "প্রত্যেক নামাযের পর পড়ার দু'আ", "heading_en": "Dua After Every Salah", "short_meaning_bn": "একমাত্র আল্লাহর ইবাদত ও প্রশংসা", "short_meaning_en": "Praising Allah alone after prayer", "arabic_normalized": "لا اله الا الله وحده لا شريك له له الملك وله الحمد يحيى ويميت بيده الخير وهو على كل شيء قدير - اللهم لا مانع لما اعطيت ولا معطى لما منعت ولا ينفع ذا الجد منك الجد", "search_tags_bn": ["নামাজ", "সালাত", "ফরজ", "শেষ", "masnun"], "search_tags_en": ["salah", "prayer", "after salah", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_06_enter_toilet',
+        categoryId: 'dua_category_masnun_toilet',
+        title: 'পায়খানায় যাওয়ার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ اِنِّىْ اَعُوْذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ',
+        transliteration:
+            'Allahumma inni a\'udhu bika minal-khubuthi wal-khaba\'ith',
+        englishMeaning:
+            'O Allah! I seek refuge with You from male and female devils.',
+        banglaMeaning:
+            'আয় আল্লাহ! আমি আপনার আশ্রয় প্রার্থনা করিতেছি, নাপাকী ও অনিষ্টকারী শয়তান হইতে। (আমাকে রক্ষা কর।)',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'শয়তান থেকে আল্লাহর আশ্রয়',
+        sortOrder: 60,
+        metadataJson:
+            r'''{"id": "masnun_dua_06_enter_toilet", "book_id": "__collection_masnun__", "index_id": "masnun_01", "heading_bn": "পায়খানায় যাওয়ার দু'আ", "heading_en": "Dua Before Entering Toilet", "short_meaning_bn": "শয়তান থেকে আল্লাহর আশ্রয়", "short_meaning_en": "Seeking refuge from devils", "arabic_normalized": "اللهم انى اعوذ بك من الخبث والخبائث", "search_tags_bn": ["বাথরুম", "টয়লেট", "পায়খানা", "প্রবেশ", "masnun"], "search_tags_en": ["toilet", "bathroom", "enter", "devils", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_07_leave_toilet',
+        categoryId: 'dua_category_masnun_toilet',
+        title: 'পায়খানা হইতে বাহির হইবার দু\'আ',
+        arabicText:
+            'اَلْحَمْدُ لِلّٰهِ الَّذِيْ اَذْهَبَ عَنِّى الْاَذٰى وَعَافَانِىْ',
+        transliteration:
+            'Alhamdu lillahil-ladhi adhhaba \'annil adha wa \'afani',
+        englishMeaning:
+            'All praise is to Allah who removed the harm from me and gave me health.',
+        banglaMeaning:
+            'সমস্ত প্রশংসা বিশ্বপ্রতিপালক আল্লাহ পাকের জন্য, যিনি আমার কষ্টদায়ক বস্তুকে আমার নিকট হইতে দূরীভূত করিয়াছেন এবং আমাকে সুখ দান করিয়াছেন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'কষ্ট দূর করায় আল্লাহর প্রশংসা',
+        sortOrder: 70,
+        metadataJson:
+            r'''{"id": "masnun_dua_07_leave_toilet", "book_id": "__collection_masnun__", "index_id": "masnun_01", "heading_bn": "পায়খানা হইতে বাহির হইবার দু'আ", "heading_en": "Dua After Leaving Toilet", "short_meaning_bn": "কষ্ট দূর করায় আল্লাহর প্রশংসা", "short_meaning_en": "Praising Allah for removing discomfort", "arabic_normalized": "الحمد لله الذي اذهب عنى الاذى وعافانى", "search_tags_bn": ["বাথরুম", "টয়লেট", "পায়খানা", "বাহির", "masnun"], "search_tags_en": ["toilet", "bathroom", "leave", "health", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_08_after_adhan',
+        categoryId: 'dua_category_masnun_salah',
+        title: 'আযানের পরের দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ رَبَّ هٰذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ اٰتِ مُحَمَّدًا الْوَسِيْلَةَ وَالْفَضِيْلَةَ وَابْعَثْهُ مَقَامًا مَّحْمُوْدًا الَّذِىْ وَعَدْتَّهٗ',
+        transliteration:
+            'Allahumma rabba hadhihid-da\'watit-tammah, was-salatil qa\'imah, aati Muhammadanil-waseelata wal-fadeelah, wab\'ath-hu maqamam-mahmudanil-ladhi wa\'adtah',
+        englishMeaning:
+            'O Allah, Lord of this perfect call and established prayer. Grant Muhammad the intercession and favor, and raise him to the honored station You have promised him.',
+        banglaMeaning:
+            'আয় আল্লাহ! আপনি এই পরিপূর্ণ আহবানের এবং প্রতিষ্ঠিত সালাতের প্রভু। মুহাম্মদ সাল্লাল্লাহু আলাইহি ওয়াসাল্লামকে অছিলা নামক খোদার নৈকট্য লাভের উচ্চ আসন ও বুযূর্গী দান করুন এবং আপনার প্রতিশ্রুত সুপারিশের প্রশংসনীয় স্থানে তাঁহাকে স্থান দান করুন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'নবীর জন্য মাকামে মাহমুদের প্রার্থনা',
+        sortOrder: 80,
+        metadataJson:
+            r'''{"id": "masnun_dua_08_after_adhan", "book_id": "__collection_masnun__", "index_id": "masnun_01", "heading_bn": "আযানের পরের দু'আ", "heading_en": "Dua After Adhan", "short_meaning_bn": "নবীর জন্য মাকামে মাহমুদের প্রার্থনা", "short_meaning_en": "Praying for the Prophet's honored station", "arabic_normalized": "اللهم رب هذه الدعوة التامة والصلاة القائمة ات محمدا الوسيلة والفضيلة وابعثه مقاما محمودا الذى وعدته", "search_tags_bn": ["আযান", "আজান", "সালাত", "নামাজ", "masnun"], "search_tags_en": ["adhan", "azan", "prayer", "call", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_09_start_wudu',
+        categoryId: 'dua_category_masnun_salah',
+        title: 'অজুর শুরুর দু\'আ',
+        arabicText: 'بِسْمِ اللّٰهِ وَالْحَمْدُ لِلّٰهِ',
+        transliteration: 'Bismillahi wal-hamdulillah',
+        englishMeaning: 'In the Name of Allah, and all praise is for Allah.',
+        banglaMeaning:
+            'আমি আল্লাহর নামে আরম্ভ করিতেছি এবং সমস্ত প্রশংসা আল্লাহর জন্য।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর নামে শুরু ও প্রশংসা',
+        sortOrder: 90,
+        metadataJson:
+            r'''{"id": "masnun_dua_09_start_wudu", "book_id": "__collection_masnun__", "index_id": "masnun_01", "heading_bn": "অজুর শুরুর দু'আ", "heading_en": "Dua Before Wudu", "short_meaning_bn": "আল্লাহর নামে শুরু ও প্রশংসা", "short_meaning_en": "Starting in Allah's name", "arabic_normalized": "بسم الله والحمد لله", "search_tags_bn": ["অজু", "ওজু", "শুরু", "masnun"], "search_tags_en": ["wudu", "ablution", "start", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_10_during_wudu',
+        categoryId: 'dua_category_masnun_salah',
+        title: 'অজুর মাঝের দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ اغْفِرْ لِىْ ذَنْبِىْ وَوَسِّعْ لِىْ فِىْ دَارِىْ وَبَارِكْ لِىْ فِىْ رِزْقِىْ',
+        transliteration:
+            'Allahummaghfir li dhanbi, wa wassi\' li fi dari, wa barik li fi rizqi',
+        englishMeaning:
+            'O Allah! Forgive my sins, expand my home for me, and bless my provision.',
+        banglaMeaning:
+            'আয় আল্লাহ! আমার গুনাহ মাফ করিয়া দাও। আমার বাড়ী প্রশস্ত করিয়া দাও, আমার রিযিক বৃদ্ধি করিয়া দাও।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'গুনাহ মাফ ও রিযিক বৃদ্ধির দোয়া',
+        sortOrder: 100,
+        metadataJson:
+            r'''{"id": "masnun_dua_10_during_wudu", "book_id": "__collection_masnun__", "index_id": "masnun_01", "heading_bn": "অজুর মাঝের দু'আ", "heading_en": "Dua During Wudu", "short_meaning_bn": "গুনাহ মাফ ও রিযিক বৃদ্ধির দোয়া", "short_meaning_en": "Prayer for forgiveness and provision", "arabic_normalized": "اللهم اغفر لى ذنبى ووسع لى فى دارى وبارك لى فى رزقى", "search_tags_bn": ["অজু", "ওজু", "মাঝে", "রিযিক", "masnun"], "search_tags_en": ["wudu", "ablution", "during", "provision", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_11_after_wudu',
+        categoryId: 'dua_category_masnun_salah',
+        title: 'অজু শেষ করার দু\'আ',
+        arabicText:
+            'اَشْهَدُ اَنْ لَّا اِلٰهَ اِلَّا اللّٰهُ وَحْدَهٗ لَا شَرِيْكَ لَهٗ وَاَشْهَدُ اَنَّ مُحَمَّدًا عَبْدُهٗ وَرَسُوْلُهٗ اَللّٰهُمَّ اجْعَلْنِىْ مِنَ التَّوَّابِيْنَ وَاجْعَلْنِىْ مِنَ الْمُتَطَهِّرِيْنَ',
+        transliteration:
+            'Ashhadu alla ilaha illallahu wahdahu la sharika lahu, wa ashhadu anna Muhammadan \'abduhu wa rasuluhu. Allahummaj\'alni minat-tawwabeena waj\'alni minal-mutatahhireen',
+        englishMeaning:
+            'I bear witness that none has the right to be worshipped but Allah alone, Who has no partner; and I bear witness that Muhammad is His slave and His Messenger. O Allah, make me among those who turn to You in repentance, and make me among those who are purified.',
+        banglaMeaning:
+            'আমি সাক্ষ্য দিতেছি যে, আল্লাহ তাআলা ব্যতীত ইবাদতের উপযুক্ত আর কোন মা\'বুদ নাই, তিনি একক এবং তাঁহার কোন শরীক নাই। আমি আরও সাক্ষ্য দিতেছি যে, হযরত মুহাম্মদ মুস্তফা সা. আল্লাহ তাআলার বান্দা ও রাসূল। আয় আল্লাহ! আমাকে তাওবাকারীদের শ্রেণীভুক্ত করিয়া লাও। আয় আল্লাহ! আমাকে পবিত্রতা রক্ষাকারীদের শ্রেণীভুক্ত করিয়া লও।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর একত্ববাদ ও মুহাম্মাদ (সা.)-এর রিসালাতের সাক্ষ্য',
+        sortOrder: 110,
+        metadataJson:
+            r'''{"id": "masnun_dua_11_after_wudu", "book_id": "__collection_masnun__", "index_id": "masnun_02", "heading_bn": "অজু শেষ করার দু'আ", "heading_en": "Dua After Completing Wudu", "short_meaning_bn": "আল্লাহর একত্ববাদ ও মুহাম্মাদ (সা.)-এর রিসালাতের সাক্ষ্য", "short_meaning_en": "Testifying to Allah's oneness and Muhammad's (SAW) prophethood", "arabic_normalized": "اشهد ان لا اله الا الله وحده لا شريك له واشهد ان محمدا عبده ورسوله اللهم اجعلنى من التوابين واجعلنى من المتطهرين", "search_tags_bn": ["অজু", "ওজু", "শেষ", "পবিত্রতা", "তাওবা", "masnun"], "search_tags_en": ["wudu", "ablution", "after", "purification", "repentance", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_12_enter_mosque',
+        categoryId: 'dua_category_masnun_salah',
+        title: 'মসজিদে প্রবেশ করার দু\'আ',
+        arabicText: 'اَللّٰهُمَّ افْتَحْ لِىْ اَبْوَابَ رَحْمَتِكَ',
+        transliteration: 'Allahummaf-tah li abwaba rahmatik',
+        englishMeaning: 'O Allah! Open the doors of Your mercy for me.',
+        banglaMeaning:
+            'আয় আল্লাহ! আমার জন্য আপনার দয়ার সমস্ত দরজাগুলি খুলিয়া দিন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর রহমতের দরজা খোলার প্রার্থনা',
+        sortOrder: 120,
+        metadataJson:
+            r'''{"id": "masnun_dua_12_enter_mosque", "book_id": "__collection_masnun__", "index_id": "masnun_02", "heading_bn": "মসজিদে প্রবেশ করার দু'আ", "heading_en": "Dua Upon Entering the Mosque", "short_meaning_bn": "আল্লাহর রহমতের দরজা খোলার প্রার্থনা", "short_meaning_en": "Asking Allah to open the doors of mercy", "arabic_normalized": "اللهم افتح لى ابواب رحمتك", "search_tags_bn": ["মসজিদ", "প্রবেশ", "রহমত", "masnun"], "search_tags_en": ["mosque", "enter", "mercy", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_13_leave_mosque',
+        categoryId: 'dua_category_masnun_salah',
+        title: 'মসজিদ হইতে বাহির হবার দু\'আ',
+        arabicText: 'اَللّٰهُمَّ اِنِّىْ اَسْئَلُكَ مِنْ فَضْلِكَ',
+        transliteration: 'Allahumma inni as\'aluka min fadlik',
+        englishMeaning: 'O Allah! I ask You for Your bounty.',
+        banglaMeaning: 'আয় আল্লাহ! আমি আপনার অনুগ্রহ প্রার্থনা করিতেছি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর অনুগ্রহ প্রার্থনা',
+        sortOrder: 130,
+        metadataJson:
+            r'''{"id": "masnun_dua_13_leave_mosque", "book_id": "__collection_masnun__", "index_id": "masnun_02", "heading_bn": "মসজিদ হইতে বাহির হবার দু'আ", "heading_en": "Dua Upon Leaving the Mosque", "short_meaning_bn": "আল্লাহর অনুগ্রহ প্রার্থনা", "short_meaning_en": "Asking for Allah's bounty", "arabic_normalized": "اللهم انى اسئلك من فضلك", "search_tags_bn": ["মসজিদ", "বাহির", "অনুগ্রহ", "masnun"], "search_tags_en": ["mosque", "leave", "bounty", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_14_enter_home',
+        categoryId: 'dua_category_masnun_daily',
+        title: 'নিজের ঘরে প্রবেশ করার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ اِنِّىْ اَسْئَلُكَ خَيْرَ الْمَوْلِجِ وَخَيْرَ الْمَخْرَجِ بِسْمِ اللّٰهِ وَلَجْنَا وَبِسْمِ اللّٰهِ خَرَجْنَا وَعَلَى اللّٰهِ رَبِّنَا تَوَكَّلْنَا',
+        transliteration:
+            'Allahumma inni as\'aluka khairal-mauliji wa khairal-makhraji, bismillahi walajna, wa bismillahi kharajna, wa \'alallahi rabbina tawakkalna',
+        englishMeaning:
+            'O Allah! I ask You for the best entrance and the best exit. In the Name of Allah we enter, and in the Name of Allah we leave, and upon our Lord we depend.',
+        banglaMeaning:
+            'আয় আল্লাহ! নিশ্চয় আমি আপনার নিকট উত্তম প্রবেশ স্থান ও উত্তম বাহির হইবার জায়গা প্রার্থনা করিতেছি। আল্লাহ তাআলার নামে প্রবেশ করিতেছি ও আল্লাহর নামে বাহির হইতেছি এবং আমাদের প্রভু আল্লাহ তাআলার উপর ভরসা স্থাপন করিতেছি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'উত্তম প্রবেশ ও প্রস্থান প্রার্থনা',
+        sortOrder: 140,
+        metadataJson:
+            r'''{"id": "masnun_dua_14_enter_home", "book_id": "__collection_masnun__", "index_id": "masnun_02", "heading_bn": "নিজের ঘরে প্রবেশ করার দু'আ", "heading_en": "Dua Upon Entering Home", "short_meaning_bn": "উত্তম প্রবেশ ও প্রস্থান প্রার্থনা", "short_meaning_en": "Asking for a good entrance and exit", "arabic_normalized": "اللهم انى اسئلك خير المولج وخير المخرج بسم الله ولجنا وبسم الله خرجنا وعلى الله ربنا توكلنا", "search_tags_bn": ["ঘর", "বাড়ী", "বাসা", "প্রবেশ", "masnun"], "search_tags_en": ["home", "house", "enter", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_15_leave_home',
+        categoryId: 'dua_category_masnun_daily',
+        title: 'নিজের ঘর হইতে বাহির হবার দু\'আ',
+        arabicText:
+            'بِسْمِ اللّٰهِ تَوَكَّلْتُ عَلَى اللّٰهِ لَا حَوْلَ وَلَا قُوَّةَ اِلَّا بِاللّٰهِ',
+        transliteration:
+            'Bismillahi tawakkaltu \'alallah, la hawla wa la quwwata illa billah',
+        englishMeaning:
+            'In the Name of Allah, I have placed my trust in Allah, there is no might and no power except by Allah.',
+        banglaMeaning:
+            'আল্লাহ তাআলার নামে (বাহির হইতেছি) আল্লাহ তাআলার উপর ভরসা করিতেছি। পাপ হইতে ফিরিবার সামর্থ্য ও সৎকাজ করিবার শক্তি প্রদানকারী একমাত্র আল্লাহ তাআলাই।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর উপর পূর্ণ ভরসা',
+        sortOrder: 150,
+        metadataJson:
+            r'''{"id": "masnun_dua_15_leave_home", "book_id": "__collection_masnun__", "index_id": "masnun_02", "heading_bn": "নিজের ঘর হইতে বাহির হবার দু'আ", "heading_en": "Dua Upon Leaving Home", "short_meaning_bn": "আল্লাহর উপর পূর্ণ ভরসা", "short_meaning_en": "Complete reliance on Allah", "arabic_normalized": "بسم الله توكلت على الله لا حول ولا قوة الا بالله", "search_tags_bn": ["ঘর", "বাড়ী", "বাসা", "বাহির", "masnun"], "search_tags_en": ["home", "house", "leave", "exit", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_16_food_placed',
+        categoryId: 'dua_category_masnun_food',
+        title: 'খাবারের সামনে আসার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ بَارِكْ لَنَا فِيْمَا رَزَقْتَنَا وَقِنَا عَذَابَ النَّارِ',
+        transliteration:
+            'Allahumma barik lana feema razaqtana waqina \'adhaban-nar',
+        englishMeaning:
+            'O Allah! Bless for us what You have provided us and protect us from the punishment of the Fire.',
+        banglaMeaning:
+            'আয় আল্লাহ! তুমি আমাদের রুজিতে বরকত দাও ও দোযখের শাস্তি হইতে বাঁচাও।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'বরকতের দোয়া ও আগুন থেকে মুক্তি',
+        sortOrder: 160,
+        metadataJson:
+            r'''{"id": "masnun_dua_16_food_placed", "book_id": "__collection_masnun__", "index_id": "masnun_02", "heading_bn": "খাবারের সামনে আসার দু'আ", "heading_en": "Dua When Food is Placed Before You", "short_meaning_bn": "বরকতের দোয়া ও আগুন থেকে মুক্তি", "short_meaning_en": "Praying for blessing and protection from Fire", "arabic_normalized": "اللهم بارك لنا فيما رزقتنا وقنا عذاب النار", "search_tags_bn": ["খাবার", "খানা", "সামনে", "রুজী", "masnun"], "search_tags_en": ["food", "meal", "placed", "provision", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_17_start_eating',
+        categoryId: 'dua_category_masnun_food',
+        title: 'খানা খাওয়ার শুরুর দু\'আ',
+        arabicText: 'بِسْمِ اللّٰهِ وَعَلٰى بَرَكَةِ اللّٰهِ',
+        transliteration: 'Bismillahi wa \'ala barakatillah',
+        englishMeaning: 'In the Name of Allah and with the blessings of Allah.',
+        banglaMeaning: 'আল্লাহর নামে ও আল্লাহর বরকত চাহিয়া শুরু করিলাম।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর নামে শুরু করা',
+        sortOrder: 170,
+        metadataJson:
+            r'''{"id": "masnun_dua_17_start_eating", "book_id": "__collection_masnun__", "index_id": "masnun_02", "heading_bn": "খানা খাওয়ার শুরুর দু'আ", "heading_en": "Dua Before Eating", "short_meaning_bn": "আল্লাহর নামে শুরু করা", "short_meaning_en": "Starting in the name of Allah", "arabic_normalized": "بسم الله وعلى بركة الله", "search_tags_bn": ["খাবার", "খানা", "শুরু", "masnun"], "search_tags_en": ["food", "eating", "start", "meal", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_18_forget_bismillah',
+        categoryId: 'dua_category_masnun_food',
+        title: 'খানার শুরুতে বিসমিল্লাহ ভুলিয়া গেলে পড়ার দু\'আ',
+        arabicText: 'بِسْمِ اللّٰهِ اَوَّلَهٗ وَاٰخِرَهٗ',
+        transliteration: 'Bismillahi awwalahu wa akhirahu',
+        englishMeaning:
+            'In the Name of Allah, at its beginning and at its end.',
+        banglaMeaning: 'ইহার শুরুতে ও শেষে আল্লাহর নামে (শুরু করিতেছি)।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'শুরু ও শেষে আল্লাহর নাম',
+        sortOrder: 180,
+        metadataJson:
+            r'''{"id": "masnun_dua_18_forget_bismillah", "book_id": "__collection_masnun__", "index_id": "masnun_02", "heading_bn": "খানার শুরুতে বিসমিল্লাহ ভুলিয়া গেলে পড়ার দু'আ", "heading_en": "Dua if You Forget Bismillah Before Eating", "short_meaning_bn": "শুরু ও শেষে আল্লাহর নাম", "short_meaning_en": "In the name of Allah at the beginning and end", "arabic_normalized": "بسم الله اوله واخره", "search_tags_bn": ["খাবার", "ভুল", "বিসমিল্লাহ", "masnun"], "search_tags_en": ["food", "forget", "bismillah", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_19_finish_eating',
+        categoryId: 'dua_category_masnun_food',
+        title: 'খানা খাওয়া শেষ হবার দু\'আ',
+        arabicText:
+            'اَلْحَمْدُ لِلّٰهِ الَّذِىْ اَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مِنَ الْمُسْلِمِيْنَ',
+        transliteration:
+            'Alhamdu lillahil-ladhi at\'amana wa saqana wa ja\'alana minal-muslimeen',
+        englishMeaning:
+            'All praise is to Allah Who has fed us, given us drink, and made us Muslims.',
+        banglaMeaning:
+            'সমস্ত প্রশংসা ঐ আল্লাহর জন্য যিনি আমাদিগকে খাওয়াইলেন, পান করাইলেন এবং মুসলমান বানাইলেন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর প্রশংসা যিনি আহার করিয়েছেন',
+        sortOrder: 190,
+        metadataJson:
+            r'''{"id": "masnun_dua_19_finish_eating", "book_id": "__collection_masnun__", "index_id": "masnun_02", "heading_bn": "খানা খাওয়া শেষ হবার দু'আ", "heading_en": "Dua After Finishing a Meal", "short_meaning_bn": "আল্লাহর প্রশংসা যিনি আহার করিয়েছেন", "short_meaning_en": "Praising Allah who fed us", "arabic_normalized": "الحمد لله الذى اطعمنا وسقانا وجعلنا من المسلمين", "search_tags_bn": ["খাবার", "খানা", "শেষ", "masnun"], "search_tags_en": ["food", "meal", "finish", "after", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_20_invited_meal',
+        categoryId: 'dua_category_masnun_food',
+        title: 'দাওয়াত বা অন্যের ঘরে খাওয়ার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ اَطْعِمْ مَنْ اَطْعَمَنِىْ وَاسْقِ مَنْ سَقَانِىْ',
+        transliteration: 'Allahumma at\'im man at\'amani wasqi man saqani',
+        englishMeaning:
+            'O Allah! Feed the one who fed me, and give drink to the one who gave me drink.',
+        banglaMeaning:
+            'আয় আল্লাহ! যিনি আমাকে খাওয়াইলেন ও পান করাইলেন তাহাকে তুমি খানা দাও ও পান করাও।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'মেহমানদারকারীর জন্য বরকতের দোয়া',
+        sortOrder: 200,
+        metadataJson:
+            r'''{"id": "masnun_dua_20_invited_meal", "book_id": "__collection_masnun__", "index_id": "masnun_02", "heading_bn": "দাওয়াত বা অন্যের ঘরে খাওয়ার দু'আ", "heading_en": "Dua After Eating at Someone's House", "short_meaning_bn": "মেহমানদারকারীর জন্য বরকতের দোয়া", "short_meaning_en": "Praying for the host's blessing", "arabic_normalized": "اللهم اطعم من اطعمنى واسق من سقانى", "search_tags_bn": ["দাওয়াত", "মেহমান", "অন্যের ঘর", "masnun"], "search_tags_en": ["guest", "host", "invited", "meal", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_21_drink_milk',
+        categoryId: 'dua_category_masnun_food',
+        title: 'দুধ পান করার পর দু\'আ',
+        arabicText: 'اَللّٰهُمَّ بَارِكْ لَنَا فِيْهِ وَزِدْنَا مِنْهُ',
+        transliteration: 'Allahumma barik lana feehi wa zidna minhu',
+        englishMeaning:
+            'O Allah! Bless this milk for us and give us more of it.',
+        banglaMeaning:
+            'আয় আল্লাহ! আমাদের জন্য উক্ত দুগ্ধের বরকত দান করুন এবং উহা অপেক্ষা আরো অধিক পরিমাণে তাহা বৃদ্ধি করিয়া দিন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'বরকত ও বৃদ্ধির প্রার্থনা',
+        sortOrder: 210,
+        metadataJson:
+            r'''{"id": "masnun_dua_21_drink_milk", "book_id": "__collection_masnun__", "index_id": "masnun_03", "heading_bn": "দুধ পান করার পর দু'আ", "heading_en": "Dua After Drinking Milk", "short_meaning_bn": "বরকত ও বৃদ্ধির প্রার্থনা", "short_meaning_en": "Prayer for blessing and increase", "arabic_normalized": "اللهم بارك لنا فيه وزدنا منه", "search_tags_bn": ["দুধ", "পান", "masnun"], "search_tags_en": ["milk", "drink", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_22_wear_clothes',
+        categoryId: 'dua_category_masnun_daily',
+        title: 'কাপড় পরিধান করার দু\'আ',
+        arabicText:
+            'اَلْحَمْدُ لِلّٰهِ الَّذِىْ كَسَانِىْ هٰذَا وَرَزَقَنِيْهِ مِنْ غَيْرِ حَوْلٍ مِّنِّىْ وَلَا قُوَّةٍ',
+        transliteration:
+            'Alhamdu lillahil-ladhi kasani hadha wa razaqaneehi min ghayri hawlim-minni wa la quwwah',
+        englishMeaning:
+            'All praise is to Allah who has clothed me with this and provided it for me without any power or might from myself.',
+        banglaMeaning:
+            'সমস্ত প্রশংসা আল্লাহ তাআলার জন্য, যিনি আমাকে (এই কাপড়) পরাইলেন এবং তাহা আমাকে দান করিয়াছেন আমার পক্ষ হইতে (তাহা পাওয়ার জন্য) কোন শক্তি ও সামর্থ্য থাকা ব্যতীত।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর দেয়া কাপড়ের জন্য প্রশংসা',
+        sortOrder: 220,
+        metadataJson:
+            r'''{"id": "masnun_dua_22_wear_clothes", "book_id": "__collection_masnun__", "index_id": "masnun_03", "heading_bn": "কাপড় পরিধান করার দু'আ", "heading_en": "Dua When Wearing Clothes", "short_meaning_bn": "আল্লাহর দেয়া কাপড়ের জন্য প্রশংসা", "short_meaning_en": "Praising Allah for the clothes provided", "arabic_normalized": "الحمد لله الذى كسانى هذا ورزقنيه من غير حول منى ولا قوة", "search_tags_bn": ["কাপড়", "পোশাক", "পরিধান", "masnun"], "search_tags_en": ["clothes", "dress", "wearing", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_23_wear_new_clothes',
+        categoryId: 'dua_category_masnun_daily',
+        title: 'নতুন কাপড় পরিধান করার দু\'আ',
+        arabicText:
+            'اَلْحَمْدُ لِلّٰهِ الَّذِىْ كَسَانِىْ مَا اُوَارِىْ بِهٖ عَوْرَتِىْ وَاَتَجَمَّلُ بِهٖ فِىْ حَيَاتِىْ',
+        transliteration:
+            'Alhamdu lillahil-ladhi kasani ma uwari bihi \'awrati wa atajammalu bihi fi hayati',
+        englishMeaning:
+            'All praise is to Allah who clothed me with what covers my \'awrah and with which I adorn myself in my life.',
+        banglaMeaning:
+            'সমস্ত প্রশংসা আল্লাহ পাকের জন্য, যিনি এমন কাপড় পরাইলেন, যাহা দ্বারা আমার সতর ঢাকিব এবং আমার জীবনে তদ্দ্বারা সৌন্দর্য লাভ করিব।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'নতুন কাপড়ের জন্য আল্লাহর প্রশংসা',
+        sortOrder: 230,
+        metadataJson:
+            r'''{"id": "masnun_dua_23_wear_new_clothes", "book_id": "__collection_masnun__", "index_id": "masnun_03", "heading_bn": "নতুন কাপড় পরিধান করার দু'আ", "heading_en": "Dua When Wearing New Clothes", "short_meaning_bn": "নতুন কাপড়ের জন্য আল্লাহর প্রশংসা", "short_meaning_en": "Praising Allah for new clothes", "arabic_normalized": "الحمد لله الذى كسانى ما اوارى به عورتى واتجمل به فى حياتى", "search_tags_bn": ["নতুন", "কাপড়", "পোশাক", "masnun"], "search_tags_en": ["new", "clothes", "dress", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_24_start_journey',
+        categoryId: 'dua_category_masnun_travel',
+        title: 'সফরে বাহির হবার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ اَنْتَ الصَّاحِبُ فِى السَّفَرِ وَالْخَلِيْفَةُ فِى الْاَهْلِ اَللّٰهُمَّ اصْحَبْنَا فِىْ سَفَرِنَا وَاخْلُفْنَا فِىْ اَهْلِنَا اَللّٰهُمَّ اِنِّىْ اَعُوْذُ بِكَ مِنْ وَّعْثَاءِ السَّفَرِ وَكَآبَةِ الْمُنْقَلَبِ وَمِنَ الْحَوْرِ بَعْدَ الْكَوْرِ وَمِنْ دَعْوَةِ الْمَظْلُوْمِ وَسُوْءِ الْمَنْظَرِ فِى الْاَهْلِ وَالْمَالِ',
+        transliteration:
+            'Allahumma antas-sahibu fis-safari wal-khalifatu fil-ahli. Allahummas-habna fi safarina wakhlufna fi ahlina. Allahumma inni a\'udhu bika min wa\'tha\'is-safari wa ka\'abatil-munqalabi wa minal-hawri ba\'dal-kawri wa min da\'watil-mazloomi wa soo\'il-manzari fil-ahli wal-maal.',
+        englishMeaning:
+            'O Allah! You are the companion on the journey and the successor over the family. O Allah! Accompany us on our journey and look after our family. O Allah! I seek refuge with You from the hardships of travel, from a sad return, from loss after gain, from the supplication of the oppressed, and from seeing a bad state in my family and wealth.',
+        banglaMeaning:
+            'আয় আল্লাহ! আপনি ভ্রমণে আমার সঙ্গী ও আমার পশ্চাতে আমার পরিবারের নায়েব ও নেগাহবান। আয় আল্লাহ! সফরে আমাদের সঙ্গী হউন। পশ্চাতে আমাদের পরিবারের তত্ত্বাবধায়ক হউন। আয় আল্লাহ! আমি আপনার আশ্রয় চাহিতেছি, সফরের কষ্ট ও ফিরিবার সময়ে মনে মনে ব্যথা হইতে এবং লাভের পর ক্ষতি হইতে ও মজলুম ব্যক্তির বদদোয়া হইতে, আর আমার পরিবারের ও মালের খারাপ অবস্থা হইতে।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'সফরে আল্লাহর সঙ্গ ও পরিবারের হেফাজত',
+        sortOrder: 240,
+        metadataJson:
+            r'''{"id": "masnun_dua_24_start_journey", "book_id": "__collection_masnun__", "index_id": "masnun_03", "heading_bn": "সফরে বাহির হবার দু'আ", "heading_en": "Dua When Starting a Journey", "short_meaning_bn": "সফরে আল্লাহর সঙ্গ ও পরিবারের হেফাজত", "short_meaning_en": "Allah's companionship and family's protection", "arabic_normalized": "اللهم انت الصاحب فى السفر والخليفة فى الاهل اللهم اصحبنا فى سفرنا واخلفنا فى اهلنا اللهم انى اعوذ بك من وعثاء السفر وكآبة المنقلب ومن الحور بعد الكور ومن دعوة المظلوم وسوء المنظر فى الاهل والمال", "search_tags_bn": ["সফর", "ভ্রমণ", "বাহির", "masnun"], "search_tags_en": ["travel", "journey", "start", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_25_stop_during_journey',
+        categoryId: 'dua_category_masnun_travel',
+        title: 'সফরে পথে কোথাও নামিলে পড়ার দু\'আ',
+        arabicText:
+            'اَعُوْذُ بِكَلِمَاتِ اللّٰهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
+        transliteration:
+            'A\'udhu bikalimatillahit-tammati min sharri ma khalaq',
+        englishMeaning:
+            'I seek refuge in the perfect words of Allah from the evil of what He has created.',
+        banglaMeaning:
+            'আল্লাহ পাকের পরিপূর্ণ কালিমাগুলির দ্বারা- তিনি যাহা কিছু সৃজন করিয়াছেন- তাহার অপকারিতা হইতে পানাহ চাহিতেছি, আশ্রয় লইতেছি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর কালিমার সাহায্যে আশ্রয়',
+        sortOrder: 250,
+        metadataJson:
+            r'''{"id": "masnun_dua_25_stop_during_journey", "book_id": "__collection_masnun__", "index_id": "masnun_03", "heading_bn": "সফরে পথে কোথাও নামিলে পড়ার দু'আ", "heading_en": "Dua When Stopping During a Journey", "short_meaning_bn": "আল্লাহর কালিমার সাহায্যে আশ্রয়", "short_meaning_en": "Seeking refuge in Allah's words", "arabic_normalized": "اعوذ بكلمات الله التامات من شر ما خلق", "search_tags_bn": ["সফর", "ভ্রমণ", "থামা", "masnun"], "search_tags_en": ["travel", "journey", "stop", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_26_return_from_journey',
+        categoryId: 'dua_category_masnun_travel',
+        title: 'সফর হইতে বাড়ী ফিরলে পড়ার দু\'আ',
+        arabicText: 'اٰيِبُوْنَ تَائِبُوْنَ عَابِدُوْنَ لِرَبِّنَا حَامِدُوْنَ',
+        transliteration:
+            'Aayiboona taa\'iboona \'aabidoona lirabbina haamidoon',
+        englishMeaning:
+            'We return repentant, worshipping, and praising our Lord.',
+        banglaMeaning:
+            'আমরা সকলে সফর হইতে ফিরিয়া আসিতেছি, আল্লাহর নিকট তাওবা করিতেছি, আমাদের প্রভুর ইবাদত করিতেছি, তাঁহার প্রশংসা করিতেছি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'তাওবাকারী ও প্রশংসাকারী হয়ে ফেরা',
+        sortOrder: 260,
+        metadataJson:
+            r'''{"id": "masnun_dua_26_return_from_journey", "book_id": "__collection_masnun__", "index_id": "masnun_03", "heading_bn": "সফর হইতে বাড়ী ফিরলে পড়ার দু'আ", "heading_en": "Dua Upon Returning from a Journey", "short_meaning_bn": "তাওবাকারী ও প্রশংসাকারী হয়ে ফেরা", "short_meaning_en": "Returning repentant and praising Allah", "arabic_normalized": "آيبون تائبون عابدون لربنا حامدون", "search_tags_bn": ["সফর", "ভ্রমণ", "ফিরে আসা", "বাড়ী", "masnun"], "search_tags_en": ["travel", "journey", "return", "home", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_27_bid_farewell',
+        categoryId: 'dua_category_masnun_travel',
+        title: 'কাহাকেও বিদায় দিবার দু\'আ',
+        arabicText:
+            'اَسْتَوْدِعُ اللّٰهَ دِيْنَكَ وَاَمَانَتَكَ وَخَوَاتِيْمَ عَمَلِكَ',
+        transliteration:
+            'Astawdi\'ullaha deenaka wa amanataka wa khawatima \'amalik',
+        englishMeaning:
+            'I entrust to Allah your religion, your trusts, and your final deeds.',
+        banglaMeaning:
+            'আল্লাহ তাআলার হিফাযতে প্রদান করিতেছি, তোমার ধর্মকেও তোমার আমানতকে এবং তোমার সর্বশেষ আমলকে।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'দ্বীন, আমানত ও আমল আল্লাহর হাওলা করা',
+        sortOrder: 270,
+        metadataJson:
+            r'''{"id": "masnun_dua_27_bid_farewell", "book_id": "__collection_masnun__", "index_id": "masnun_03", "heading_bn": "কাহাকেও বিদায় দিবার দু'আ", "heading_en": "Dua When Bidding Farewell", "short_meaning_bn": "দ্বীন, আমানত ও আমল আল্লাহর হাওলা করা", "short_meaning_en": "Entrusting religion, trusts, and deeds to Allah", "arabic_normalized": "استودع الله دينك وامانتك وخواتيم عملك", "search_tags_bn": ["বিদায়", "সফর", "masnun"], "search_tags_en": ["farewell", "travel", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_28_see_afflicted',
+        categoryId: 'dua_category_masnun_protection',
+        title: 'কোন বিপদগ্রস্তকে দেখিলে পড়ার দু\'আ',
+        arabicText:
+            'اَلْحَمْدُ لِلّٰهِ الَّذِىْ عَافَانِىْ مِمَّا ابْتَلَاكَ بِهٖ وَفَضَّلَنِىْ عَلٰى كَثِيْرٍ مِّمَّنْ خَلَقَ تَفْضِيْلًا',
+        transliteration:
+            'Alhamdu lillahil-ladhi \'afani mimmabtalaaka bihi wa faddalani \'ala katheerin mimman khalaqa tafdeela',
+        englishMeaning:
+            'All praise is to Allah Who has saved me from that which He has afflicted you with, and Who has preferred me greatly over many of those whom He has created.',
+        banglaMeaning:
+            'সমস্ত প্রশংসা আল্লাহ তাআলার জন্য, যিনি সুখ শান্তি প্রদান করিয়াছেন এমন বিপদ আপদ হইতে, যাহাতে তোমাকে লিপ্ত করিয়া দিয়াছেন এবং আমাকে বহু বহু সম্মান প্রদান করিয়াছেন এমন অনেক ব্যক্তির উপর, যাহাদিগকে তিনি সৃজন করিয়াছেন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'বিপদ থেকে নিরাপদ রাখায় আল্লাহর প্রশংসা',
+        sortOrder: 280,
+        metadataJson:
+            r'''{"id": "masnun_dua_28_see_afflicted", "book_id": "__collection_masnun__", "index_id": "masnun_03", "heading_bn": "কোন বিপদগ্রস্তকে দেখিলে পড়ার দু'আ", "heading_en": "Dua When Seeing Someone Afflicted", "short_meaning_bn": "বিপদ থেকে নিরাপদ রাখায় আল্লাহর প্রশংসা", "short_meaning_en": "Praising Allah for safety from affliction", "arabic_normalized": "الحمد لله الذى عافانى مما ابتلاك به وفضلنى على كثير ممن خلق تفضيلا", "search_tags_bn": ["বিপদ", "অসুস্থ", "বিপদগ্রস্ত", "masnun"], "search_tags_en": ["affliction", "hardship", "calamity", "sick", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_29_ride_animal_vehicle',
+        categoryId: 'dua_category_masnun_travel',
+        title: 'জন্তুর পিঠে বা ইঞ্জিন ছাড়া গাড়িতে আরোহনের দু\'আ',
+        arabicText:
+            'سُبْحَانَ الَّذِىْ سَخَّرَلَنَا هٰذَا وَمَا كُنَّا لَهٗ مُقْرِنِيْنَ وَاِنَّا اِلٰى رَبِّنَا لَمُنْقَلِبُوْنَ',
+        transliteration:
+            'Subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrineen, wa inna ila rabbina lamunqaliboon',
+        englishMeaning:
+            'Glory be to Him Who has subjected this to us, and we could not have otherwise subdued it. And indeed to our Lord we will surely return.',
+        banglaMeaning:
+            'পবিত্রতা বর্ণনা করিতেছি খোদা তাআলার, যিনি ইহা আমাদের অধীনস্থ করিয়া দিয়াছেন, অথচ তাহাকে আদেশ মান্যকারী বানানো আমাদের জন্য দুষ্কর ছিল। অবশ্য আমাদের আপন প্রভুর নিকট ফিরিয়া যাইতে হইবে।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'বাহনকে অনুগত করে দেয়ার জন্য আল্লাহর প্রশংসা',
+        sortOrder: 290,
+        metadataJson:
+            r'''{"id": "masnun_dua_29_ride_animal_vehicle", "book_id": "__collection_masnun__", "index_id": "masnun_03", "heading_bn": "জন্তুর পিঠে বা ইঞ্জিন ছাড়া গাড়িতে আরোহনের দু'আ", "heading_en": "Dua When Riding an Animal or Non-Motorized Vehicle", "short_meaning_bn": "বাহনকে অনুগত করে দেয়ার জন্য আল্লাহর প্রশংসা", "short_meaning_en": "Praising Allah who subjected the mount to us", "arabic_normalized": "سبحان الذى سخرلنا هذا وما كنا له مقرنين وانا الى ربنا لمنقلبون", "search_tags_bn": ["বাহন", "গাড়ী", "আরোহন", "masnun"], "search_tags_en": ["mount", "vehicle", "ride", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_30_ride_boat',
+        categoryId: 'dua_category_masnun_travel',
+        title: 'নৌকায় আরোহনের দু\'আ',
+        arabicText:
+            'بِسْمِ اللّٰهِ مَجْرٖهَا وَمُرْسٰهَا اِنَّ رَبِّىْ لَغَفُوْرٌ رَّحِيْمٌ',
+        transliteration:
+            'Bismillahi majreha wa mursaha inna Rabbi laghafurur-raheem',
+        englishMeaning:
+            'In the name of Allah is its course and its anchorage. Indeed, my Lord is Forgiving and Merciful.',
+        banglaMeaning:
+            'আল্লাহ তাআলার নামেই এই নৌকার চলন ও স্থিতি, নিশ্চয়ই আমার প্রভু ক্ষমাকারী ও সর্বশ্রেষ্ঠ দয়াবান।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'নৌকার চলন ও স্থিতি আল্লাহর নামে',
+        sortOrder: 300,
+        metadataJson:
+            r'''{"id": "masnun_dua_30_ride_boat", "book_id": "__collection_masnun__", "index_id": "masnun_03", "heading_bn": "নৌকায় আরোহনের দু'আ", "heading_en": "Dua When Riding a Boat", "short_meaning_bn": "নৌকার চলন ও স্থিতি আল্লাহর নামে", "short_meaning_en": "Boat's movement and rest in Allah's name", "arabic_normalized": "بسم الله مجرها ومرسها ان ربى لغفور رحيم", "search_tags_bn": ["নৌকা", "পানি", "আরোহন", "masnun"], "search_tags_en": ["boat", "ship", "water", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_31_ride_motor_vehicle',
+        categoryId: 'dua_category_masnun_travel',
+        title: 'ইঞ্জিনযুক্ত গাড়িতে আরোহনের দু\'আ',
+        arabicText:
+            'اَلْحَمْدُ لِلّٰهِ سُبْحَانَ الَّذِىْ سَخَّرَلَنَا هٰذَا وَمَا كُنَّا لَهٗ مُقْرِنِيْنَ وَاِنَّا اِلٰى رَبِّنَا لَمُنْقَلِبُوْنَ',
+        transliteration:
+            'Alhamdu lillah, subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrineen, wa inna ila rabbina lamunqaliboon',
+        englishMeaning:
+            'All praise is to Allah, Glory be to Him Who has subjected this to us, and we could not have otherwise subdued it. And indeed to our Lord we will surely return.',
+        banglaMeaning:
+            'সমস্ত প্রশংসা আল্লাহর জন্য, পবিত্রতা বর্ণনা করিতেছি খোদা তাআলার, যিনি ইহা আমাদের অধীনস্থ করিয়া দিয়াছেন, অথচ তাহাকে আদেশ মান্যকারী বানানো আমাদের জন্য দুষ্কর ছিল। অবশ্য আমাদের আপন প্রভুর নিকট ফিরিয়া যাইতে হইবে।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'বাহনকে অনুগত করে দেয়ার জন্য আল্লাহর প্রশংসা',
+        sortOrder: 310,
+        metadataJson:
+            r'''{"id": "masnun_dua_31_ride_motor_vehicle", "book_id": "__collection_masnun__", "index_id": "masnun_04", "heading_bn": "ইঞ্জিনযুক্ত গাড়িতে আরোহনের দু'আ", "heading_en": "Dua When Riding a Motor Vehicle", "short_meaning_bn": "বাহনকে অনুগত করে দেয়ার জন্য আল্লাহর প্রশংসা", "short_meaning_en": "Praising Allah who subjected the vehicle", "arabic_normalized": "الحمد لله سبحان الذى سخرلنا هذا وما كنا له مقرنين وانا الى ربنا لمنقلبون", "search_tags_bn": ["ইঞ্জিন", "গাড়ী", "বাহন", "আরোহন", "masnun"], "search_tags_en": ["engine", "vehicle", "car", "ride", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_32_enter_market',
+        categoryId: 'dua_category_masnun_daily',
+        title: 'বাজারে প্রবেশ করার দু\'আ',
+        arabicText:
+            'لَا اِلٰهَ اِلَّا اللّٰهُ وَحْدَهٗ لَا شَرِيْكَ لَهٗ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِىْ وَيُمِيْتُ وَهُوَ حَىٌّ لَّا يَمُوْتُ بِيَدِهِ الْخَيْرُ وَهُوَ عَلٰى كُلِّ شَيْءٍ قَدِيْرٌ',
+        transliteration:
+            'La ilaha illallahu wahdahu la sharika lahu, lahul mulku wa lahul hamdu, yuhyi wa yumeetu, wa huwa hayyun la yamootu, biyadihil khayru, wa huwa \'ala kulli shay\'in qadeer.',
+        englishMeaning:
+            'None has the right to be worshipped but Allah alone, Who has no partner. His is the dominion and His is the praise. He brings life and He causes death, and He is living and does not die. In His Hand is all good, and He is Able to do all things.',
+        banglaMeaning:
+            'একমাত্র আল্লাহ ব্যতীত আর কোন মা\'বুদ নাই, তিনি এক, তাঁহার কোন অংশীদার নাই, তাঁহারই রাজত্ব, তাঁহারই জন্য প্রশংসা। তিনি জীবন দান করেন ও মৃত্যু দান করেন। অথচ তিনি সর্বদা জীবিত, কখনও তাঁহার মৃত্যু হইবে না। তাঁহার হাতেই উত্তম ও সৎ বস্তুগুলি বিদ্যমান এবং তিনি সর্বশক্তিমান।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর একত্ববাদ ও সার্বভৈমত্বের ঘোষণা',
+        sortOrder: 320,
+        metadataJson:
+            r'''{"id": "masnun_dua_32_enter_market", "book_id": "__collection_masnun__", "index_id": "masnun_04", "heading_bn": "বাজারে প্রবেশ করার দু'আ", "heading_en": "Dua When Entering the Market", "short_meaning_bn": "আল্লাহর একত্ববাদ ও সার্বভৈমত্বের ঘোষণা", "short_meaning_en": "Declaring Allah's oneness and sovereignty", "arabic_normalized": "لا اله الا الله وحده لا شريك له له الملك وله الحمد يحيى ويميت وهو حى لا يموت بيده الخير وهو على كل شيء قدير", "search_tags_bn": ["বাজার", "মার্কেট", "প্রবেশ", "masnun"], "search_tags_en": ["market", "bazaar", "enter", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_33_see_new_moon',
+        categoryId: 'dua_category_masnun_nature',
+        title: 'নতুন চাঁদ দেখিলে পড়ার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ اَهِلَّهٗ عَلَيْنَا بِالْيُمْنِ وَالْاِيْمَانِ وَالسَّلَامَةِ وَالْاِسْلَامِ وَالتَّوْفِيْقِ لِمَا تُحِبُّ وَتَرْضٰى رَبِّىْ وَرَبُّكَ اللّٰهُ',
+        transliteration:
+            'Allahumma ahillahu \'alayna bil-yumni wal-eemani was-salaamati wal-islami wat-tawfeeqi lima tuhibbu wa tarda, rabbi wa rabbukallah',
+        englishMeaning:
+            'O Allah, let this moon appear on us with security and faith; with safety and Islam, and with guidance to what You love and are pleased with. My Lord and your Lord is Allah.',
+        banglaMeaning:
+            'আয় আল্লাহ! আমাদিগকে এই চন্দ্র দেখান নিরাপত্তা ও ঈমানের সহিত, শান্তি ও ইসলামের সহিত। আপনার সন্তুষ্টি ও পছন্দের তৌফীকের সহিত। হে চন্দ্র! আমার ও তোমার প্রভু আল্লাহ তাআলাই।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'নিরাপত্তা ও ঈমানের সাথে চাঁদের উদয় কামনা',
+        sortOrder: 330,
+        metadataJson:
+            r'''{"id": "masnun_dua_33_see_new_moon", "book_id": "__collection_masnun__", "index_id": "masnun_04", "heading_bn": "নতুন চাঁদ দেখিলে পড়ার দু'আ", "heading_en": "Dua Upon Seeing the New Moon", "short_meaning_bn": "নিরাপত্তা ও ঈমানের সাথে চাঁদের উদয় কামনা", "short_meaning_en": "Praying for security and faith with the new moon", "arabic_normalized": "اللهم اهله علينا باليمن والايمان والسلامة والاسلام والتوفيق لما تحب وترضى ربى وربك الله", "search_tags_bn": ["চাঁদ", "নতুন", "মাস", "masnun"], "search_tags_en": ["moon", "new moon", "month", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_34_leave_gathering',
+        categoryId: 'dua_category_masnun_social',
+        title: 'কোন বৈঠক হইতে উঠিবার আগে পড়ার দু\'আ',
+        arabicText:
+            'سُبْحَانَكَ اللّٰهُمَّ وَبِحَمْدِكَ اَشْهَدُ اَنْ لَّا اِلٰهَ اِلَّا اَنْتَ اَسْتَغْفِرُكَ وَاَتُوْبُ اِلَيْكَ',
+        transliteration:
+            'Subhaanaka Allahumma wa bihamdika ash-hadu alla ilaha illa anta astaghfiruka wa atoobu ilayk',
+        englishMeaning:
+            'Glory be to You, O Allah, and praise be to You. I bear witness that there is none worthy of worship but You. I seek Your forgiveness and repent to You.',
+        banglaMeaning:
+            'আয় আল্লাহ! আপনার পবিত্রতা ও প্রশংসা বর্ণনা করিতেছি, এই বিষয়ে সাক্ষ্য দিতেছি যে, আপনি ব্যতীত কোন মা\'বুদ নাই। আপনার নিকট গুনাহ মাফ চাহিতেছি ও তাওবা করিতেছি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'বৈঠকের গুনাহ মাফ ও আল্লাহর পবিত্রতা ঘোষণা',
+        sortOrder: 340,
+        metadataJson:
+            r'''{"id": "masnun_dua_34_leave_gathering", "book_id": "__collection_masnun__", "index_id": "masnun_04", "heading_bn": "কোন বৈঠক হইতে উঠিবার আগে পড়ার দু'আ", "heading_en": "Dua Before Leaving a Gathering", "short_meaning_bn": "বৈঠকের গুনাহ মাফ ও আল্লাহর পবিত্রতা ঘোষণা", "short_meaning_en": "Expiation of sins from a gathering", "arabic_normalized": "سبحانك اللهم وبحمدك اشهد ان لا اله الا انت استغفرك واتوب اليك", "search_tags_bn": ["বৈঠক", "সভা", "গল্প", "ওঠা", "কাফফারা", "masnun"], "search_tags_en": ["gathering", "meeting", "leave", "expiation", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_35_during_hardship',
+        categoryId: 'dua_category_masnun_protection',
+        title: 'বিপদের সময় পড়ার দু\'আ',
+        arabicText:
+            'لَا اِلٰهَ اِلَّا اللّٰهُ الْعَظِيْمُ الْحَلِيْمُ لَا اِلٰهَ اِلَّا اللّٰهُ رَبُّ الْعَرْشِ الْعَظِيْمِ لَا اِلٰهَ اِلَّا اللّٰهُ رَبُّ السَّمٰوَاتِ وَالْاَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيْمِ',
+        transliteration:
+            'La ilaha illallahul \'Azeemul Haleemu, la ilaha illallahu Rabbul \'arshil \'azeemi, la ilaha illallahu Rabbus-samawati wal ardi wa Rabbul \'arshil kareem',
+        englishMeaning:
+            'There is no deity but Allah, the Great, the Forbearing. There is no deity but Allah, Lord of the magnificent Throne. There is no deity but Allah, Lord of the heavens and the earth and Lord of the noble Throne.',
+        banglaMeaning:
+            'সর্ব মহান ধৈর্যশীল আল্লাহ পাক ব্যতীত কোন মা\'বুদ নাই। মহান আরশের মালিক আল্লাহ পাক ব্যতীত আর কোন মা\'বুদ নাই। আকাশ ও জমিনসমূহের মালিক ও সম্মানিত আরশের মালিক আল্লাহ ব্যতীত আর কোন মা\'বুদ বা উপাস্য নাই।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'মহান আল্লাহর একত্ববাদের ঘোষণা',
+        sortOrder: 350,
+        metadataJson:
+            r'''{"id": "masnun_dua_35_during_hardship", "book_id": "__collection_masnun__", "index_id": "masnun_04", "heading_bn": "বিপদের সময় পড়ার দু'আ", "heading_en": "Dua During Times of Hardship", "short_meaning_bn": "মহান আল্লাহর একত্ববাদের ঘোষণা", "short_meaning_en": "Declaring Allah's greatness and oneness", "arabic_normalized": "لا اله الا الله العظيم الحليم لا اله الا الله رب العرش العظيم لا اله الا الله رب السموات والارض ورب العرش الكريم", "search_tags_bn": ["বিপদ", "কষ্ট", "অসুবিধা", "masnun"], "search_tags_en": ["hardship", "calamity", "distress", "danger", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_36_in_debt',
+        categoryId: 'dua_category_masnun_daily',
+        title: 'ঋণগ্রস্ত হইলে পড়ার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ اكْفِنِىْ بِحَلَالِكَ عَنْ حَرَامِكَ وَاَغْنِنِىْ بِفَضْلِكَ عَمَّنْ سِوَاكَ',
+        transliteration:
+            'Allahummak-fini bihalalika \'an haramika wa aghnini bifadlika \'amman siwaak',
+        englishMeaning:
+            'O Allah! Suffice me with what You have made lawful over what You have made unlawful, and enrich me with Your bounty, freeing me from depending on anyone other than You.',
+        banglaMeaning:
+            'আয় আল্লাহ! আপনার হালাল দ্বারা হারাম হইতে আমাকে বাঁচাইয়া দিন এবং আপনার অনুগ্রহ দ্বারা আমাকে অন্য ব্যক্তির মুখাপেক্ষী হওয়া থেকে রক্ষা করুন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'হালাল রুজি ও আল্লাহর অনুগ্রহের প্রার্থনা',
+        sortOrder: 360,
+        metadataJson:
+            r'''{"id": "masnun_dua_36_in_debt", "book_id": "__collection_masnun__", "index_id": "masnun_04", "heading_bn": "ঋণগ্রস্ত হইলে পড়ার দু'আ", "heading_en": "Dua for Relief from Debt", "short_meaning_bn": "হালাল রুজি ও আল্লাহর অনুগ্রহের প্রার্থনা", "short_meaning_en": "Praying for halal provision and Allah's bounty", "arabic_normalized": "اللهم اكفنى بحلالك عن حرامك واغننى بفضلك عمن سواك", "search_tags_bn": ["ঋণ", "ধার", "পরিশোধ", "হালাল", "masnun"], "search_tags_en": ["debt", "loan", "halal", "provision", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_37_laylatul_qadr',
+        categoryId: 'dua_category_masnun_special_occasions',
+        title: 'শবে কদরের রাতের দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ اِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّىْ',
+        transliteration:
+            'Allahumma innaka \'afuwwun tuhibbul-\'afwa fa\'fu \'anni',
+        englishMeaning:
+            'O Allah! Indeed You are Pardoning, and You love to pardon, so pardon me.',
+        banglaMeaning:
+            'আয় আল্লাহ! নিশ্চয়ই আপনি ক্ষমাকারী ও ক্ষমা করাকে আপনি ভালবাসেন, অতএব আমার গুনাহ মাফ করিয়া দিন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর কাছে ক্ষমার প্রার্থনা',
+        sortOrder: 370,
+        metadataJson:
+            r'''{"id": "masnun_dua_37_laylatul_qadr", "book_id": "__collection_masnun__", "index_id": "masnun_04", "heading_bn": "শবে কদরের রাতের দু'আ", "heading_en": "Dua for Laylatul Qadr", "short_meaning_bn": "আল্লাহর কাছে ক্ষমার প্রার্থনা", "short_meaning_en": "Praying for Allah's forgiveness", "arabic_normalized": "اللهم انك عفو تحب العفو فاعف عنى", "search_tags_bn": ["কদর", "শবে কদর", "রাত", "রমজান", "ক্ষমা", "masnun"], "search_tags_en": ["qadr", "night of power", "ramadan", "forgive", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_38_during_rain',
+        categoryId: 'dua_category_masnun_nature',
+        title: 'বৃষ্টির সময় পড়ার দু\'আ',
+        arabicText: 'اَللّٰهُمَّ صَيِّبًا نَافِعًا',
+        transliteration: 'Allahumma sayyiban naafi\'a',
+        englishMeaning: 'O Allah! Bring beneficial rain clouds.',
+        banglaMeaning: 'আয় আল্লাহ! উপকারী বৃষ্টি বর্ষণ করুন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'উপকারী বৃষ্টির প্রার্থনা',
+        sortOrder: 380,
+        metadataJson:
+            r'''{"id": "masnun_dua_38_during_rain", "book_id": "__collection_masnun__", "index_id": "masnun_04", "heading_bn": "বৃষ্টির সময় পড়ার দু'আ", "heading_en": "Dua When it Rains", "short_meaning_bn": "উপকারী বৃষ্টির প্রার্থনা", "short_meaning_en": "Prayer for beneficial rain", "arabic_normalized": "اللهم صيبا نافعا", "search_tags_bn": ["বৃষ্টি", "বাদল", "পানি", "masnun"], "search_tags_en": ["rain", "raining", "weather", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_39_during_storm',
+        categoryId: 'dua_category_masnun_nature',
+        title: 'তুফানের সময় পড়ার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ اِنِّىْ اَسْئَلُكَ خَيْرَهَا وَخَيْرَ مَا فِيْهَا وَخَيْرَ مَا اُرْسِلَتْ بِهٖ وَاَعُوْذُبِكَ مِنْ شَرِّهَا وَشَرِّ مَا فِيْهَا وَشَرِّ مَا اُرْسِلَتْ بِهٖ',
+        transliteration:
+            'Allahumma inni as\'aluka khayraha wa khayra ma feeha wa khayra ma ursilat bihi, wa a\'udhu bika min sharriha wa sharri ma feeha wa sharri ma ursilat bihi',
+        englishMeaning:
+            'O Allah, I ask You for it\'s goodness, the good within it, and the good it was sent with, and I seek refuge with You from it\'s evil, the evil within it, and the evil it was sent with.',
+        banglaMeaning:
+            'আয় আল্লাহ! তুফানের উপকারিতা ও তাহার ভিতরে যাহা রাখা হইয়াছে তাহার উপকারিতা এবং তাহাকে যেই কারণে পাঠাইয়া দিয়াছেন, তাহার উপকারিতা আপনার নিকট প্রার্থনা করিতেছি এবং তাহার অপকারিতা ও তাহার ভিতর যাহা রাখা হইয়াছে তাহার অপকারিতা এবং তাহাকে যে কারণে পাঠাইয়াছেন তাহার অপকারিতা হইতে আপনার নিকট আশ্রয় চাহিতেছি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'তুফানের অপকারিতা থেকে রক্ষা',
+        sortOrder: 390,
+        metadataJson:
+            r'''{"id": "masnun_dua_39_during_storm", "book_id": "__collection_masnun__", "index_id": "masnun_04", "heading_bn": "তুফানের সময় পড়ার দু'আ", "heading_en": "Dua During a Storm", "short_meaning_bn": "তুফানের অপকারিতা থেকে রক্ষা", "short_meaning_en": "Protection from the harm of a storm", "arabic_normalized": "اللهم انى اسئلك خيرها وخير ما فيها وخير ما ارسلت به واعوذبك من شرها وشر ما فيها وشر ما ارسلت به", "search_tags_bn": ["তুফান", "ঝড়", "বাতাস", "masnun"], "search_tags_en": ["storm", "wind", "cyclone", "hurricane", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_40_hear_thunder',
+        categoryId: 'dua_category_masnun_nature',
+        title: 'বজ্রের শব্দ শুনিলে পড়ার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ لَا تَقْتُلْنَا بِغَضَبِكَ وَلَا تُهْلِكْنَا بِعَذَابِكَ وَعَافِنَا قَبْلَ ذٰلِكَ',
+        transliteration:
+            'Allahumma la taqtulna bighadabika wa la tuhlikna bi\'adhabika wa \'afina qabla dhalika',
+        englishMeaning:
+            'O Allah, do not kill us with Your wrath, and do not destroy us with Your punishment, and save us before that.',
+        banglaMeaning:
+            'আয় আল্লাহ! আমাদিগকে আপনার গযব দ্বারা মারিবেন না ও আপনার আযাব দ্বারা আমাদিগকে ধ্বংস করিবেন না এবং এই সবের পূর্বে নিরাপদ ও সুখ প্রদান করুন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর আযাব থেকে নিরাপত্তা',
+        sortOrder: 400,
+        metadataJson:
+            r'''{"id": "masnun_dua_40_hear_thunder", "book_id": "__collection_masnun__", "index_id": "masnun_04", "heading_bn": "বজ্রের শব্দ শুনিলে পড়ার দু'আ", "heading_en": "Dua When Hearing Thunder", "short_meaning_bn": "আল্লাহর আযাব থেকে নিরাপত্তা", "short_meaning_en": "Safety from Allah's punishment", "arabic_normalized": "اللهم لا تقتلنا بغضبك ولا تهلكنا بعذابك وعافنا قبل ذلك", "search_tags_bn": ["বজ্র", "বজ্রপাত", "শব্দ", "masnun"], "search_tags_en": ["thunder", "lightning", "sound", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_41_fear_oppressor',
+        categoryId: 'dua_category_masnun_protection',
+        title: 'জালিমকে ভয় করিলে পড়ার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ اِنَّا نَجْعَلُكَ فِىْ نُحُوْرِهِمْ وَنَعُوْذُبِكَ مِنْ شُرُوْرِهِمْ',
+        transliteration:
+            'Allahumma inna naj\'aluka fi nuhoorihim wa na\'udhu bika min shuroorihim',
+        englishMeaning:
+            'O Allah, we place You before them and we seek refuge in You from their evils.',
+        banglaMeaning:
+            'আয় আল্লাহ! আপনাকে জালিমদের শাস্তি প্রদানকারী মনে করিতেছি এবং তাহাদের অপকারিতা হইতে আপনার আশ্রয় চাহিতেছি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'জালিমদের অপকারিতা থেকে আশ্রয়',
+        sortOrder: 410,
+        metadataJson:
+            r'''{"id": "masnun_dua_41_fear_oppressor", "book_id": "__collection_masnun__", "index_id": "masnun_05", "heading_bn": "জালিমকে ভয় করিলে পড়ার দু'আ", "heading_en": "Dua When Fearing an Oppressor", "short_meaning_bn": "জালিমদের অপকারিতা থেকে আশ্রয়", "short_meaning_en": "Seeking refuge from the harm of oppressors", "arabic_normalized": "اللهم انا نجعلك فى نحورهم ونعوذبك من شرورهم", "search_tags_bn": ["জালিম", "ভয়", "অত্যাচারী", "শাস্তি", "masnun"], "search_tags_en": ["oppressor", "fear", "tyrant", "evil", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_42_when_sneezing',
+        categoryId: 'dua_category_masnun_daily',
+        title: 'হাঁচি দিলে পড়ার দু\'আ',
+        arabicText: 'اَلْحَمْدُ لِلّٰهِ',
+        transliteration: 'Alhamdu lillah',
+        englishMeaning: 'All praise is for Allah.',
+        banglaMeaning: 'সমস্ত প্রশংসা আল্লাহর জন্য।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'সমস্ত প্রশংসা আল্লাহর',
+        sortOrder: 420,
+        metadataJson:
+            r'''{"id": "masnun_dua_42_when_sneezing", "book_id": "__collection_masnun__", "index_id": "masnun_05", "heading_bn": "হাঁচি দিলে পড়ার দু'আ", "heading_en": "Dua When Sneezing", "short_meaning_bn": "সমস্ত প্রশংসা আল্লাহর", "short_meaning_en": "All praise is for Allah", "arabic_normalized": "الحمد لله", "search_tags_bn": ["হাঁচি", "আলহামদুলিল্লাহ", "masnun"], "search_tags_en": ["sneeze", "sneezing", "alhamdulillah", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_43_reply_to_sneezer',
+        categoryId: 'dua_category_masnun_social',
+        title: 'হাঁচির উত্তরে পড়ার দু\'আ',
+        arabicText: 'يَرْحَمُكَ اللّٰهُ',
+        transliteration: 'Yarhamukallah',
+        englishMeaning: 'May Allah have mercy on you.',
+        banglaMeaning: 'আল্লাহ আপনার উপর রহম করুন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহ তোমার ওপর রহম করুন',
+        sortOrder: 430,
+        metadataJson:
+            r'''{"id": "masnun_dua_43_reply_to_sneezer", "book_id": "__collection_masnun__", "index_id": "masnun_05", "heading_bn": "হাঁচির উত্তরে পড়ার দু'আ", "heading_en": "Dua When Hearing Someone Sneeze", "short_meaning_bn": "আল্লাহ তোমার ওপর রহম করুন", "short_meaning_en": "May Allah have mercy on you", "arabic_normalized": "يرحمك الله", "search_tags_bn": ["হাঁচি", "উত্তর", "রহম", "masnun"], "search_tags_en": ["sneeze", "reply", "mercy", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_44_reply_to_reply',
+        categoryId: 'dua_category_masnun_social',
+        title: 'হাঁচিদাতা তদুত্তরে পড়ার দু\'আ',
+        arabicText: 'يَهْدِيْكُمُ اللّٰهُ وَيُصْلِحُ بَالَكُمْ',
+        transliteration: 'Yahdeekumullahu wa yuslihu baalakum',
+        englishMeaning: 'May Allah guide you and rectify your condition.',
+        banglaMeaning: 'আল্লাহ আপনাকে সঠিক পথ দেখান এবং আপনার সমাধা করুন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'সঠিক পথ ও সমাধানের দোয়া',
+        sortOrder: 440,
+        metadataJson:
+            r'''{"id": "masnun_dua_44_reply_to_reply", "book_id": "__collection_masnun__", "index_id": "masnun_05", "heading_bn": "হাঁচিদাতা তদুত্তরে পড়ার দু'আ", "heading_en": "Dua in Reply to the Sneezer's Companion", "short_meaning_bn": "সঠিক পথ ও সমাধানের দোয়া", "short_meaning_en": "Prayer for guidance and well-being", "arabic_normalized": "يهديكم الله ويصلح بالكم", "search_tags_bn": ["হাঁচি", "তদুত্তর", "হেদায়াত", "masnun"], "search_tags_en": ["sneeze", "reply back", "guidance", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_45_see_brother_smiling',
+        categoryId: 'dua_category_masnun_social',
+        title: 'কোন মুসলমান ভাইকে হাসিতে দেখিলে পড়ার দু\'আ',
+        arabicText: 'اَضْحَكَ اللّٰهُ سِنَّكَ',
+        transliteration: 'Adhakallahu sinnak',
+        englishMeaning: 'May Allah keep you smiling/happy.',
+        banglaMeaning: 'আল্লাহ তাআলা আপনাকে হাসি খুশি রাখুন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'হাসি-খুশি থাকার দোয়া',
+        sortOrder: 450,
+        metadataJson:
+            r'''{"id": "masnun_dua_45_see_brother_smiling", "book_id": "__collection_masnun__", "index_id": "masnun_05", "heading_bn": "কোন মুসলমান ভাইকে হাসিতে দেখিলে পড়ার দু'আ", "heading_en": "Dua When Seeing a Muslim Brother Smiling", "short_meaning_bn": "হাসি-খুশি থাকার দোয়া", "short_meaning_en": "Prayer for continuous happiness", "arabic_normalized": "اضحك الله سنك", "search_tags_bn": ["হাসি", "খুশি", "ভাই", "masnun"], "search_tags_en": ["smile", "smiling", "brother", "happy", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_46_wish_martyrdom_madinah',
+        categoryId: 'dua_category_masnun_special_occasions',
+        title: 'মদীনায় শাহাদাত ও মৃত্যুর ইচ্ছা করিলে পড়ার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ ارْزُقْنِىْ شَهَادَةً فِىْ سَبِيْلِكَ وَاجْعَلْ مَوْتِىْ بِبَلَدِ رَسُوْلِكَ',
+        transliteration:
+            'Allahummar-zuqni shahadatan fee sabeelika waj\'al mawti bibaladi rasoolik',
+        englishMeaning:
+            'O Allah! Grant me martyrdom in Your path, and make my death in the city of Your Messenger (SAW).',
+        banglaMeaning:
+            'হে আল্লাহ! আমাকে আপনার পথে শাহাদত নসীব করুন এবং আপনার রাসূল সা. -এর শহর মদীনায় মৃত্যু দান করুন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'শাহাদাত ও মদীনায় মৃত্যুর দোয়া',
+        sortOrder: 460,
+        metadataJson:
+            r'''{"id": "masnun_dua_46_wish_martyrdom_madinah", "book_id": "__collection_masnun__", "index_id": "masnun_05", "heading_bn": "মদীনায় শাহাদাত ও মৃত্যুর ইচ্ছা করিলে পড়ার দু'আ", "heading_en": "Dua for Martyrdom and Death in Madinah", "short_meaning_bn": "শাহাদাত ও মদীনায় মৃত্যুর দোয়া", "short_meaning_en": "Prayer for martyrdom and death in Madinah", "arabic_normalized": "اللهم ارزقنى شهادة فى سبيلك واجعل موتى ببلد رسولك", "search_tags_bn": ["মদীনা", "শাহাদাত", "মৃত্যু", "masnun"], "search_tags_en": ["madinah", "martyrdom", "death", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_47_repent_after_sin',
+        categoryId: 'dua_category_masnun_protection',
+        title: 'গুনাহ করার পর ক্ষমা চাইতে পড়ার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ مَغْفِرَتُكَ اَوْسَعُ مِنْ ذُنُوْبِىْ وَرَحْمَتُكَ اَرْجٰى عِنْدِىْ مِنْ عَمَلِىْ',
+        transliteration:
+            'Allahumma maghfiratuka awsa\'u min dhunnoobi wa rahmatuka arja \'indee min \'amalee',
+        englishMeaning:
+            'O Allah! Your forgiveness is vaster than my sins, and Your mercy is more hopeful to me than my deeds.',
+        banglaMeaning:
+            'আয় আল্লাহ! আপনার ক্ষমা আমার গুনাহ হইতে অত্যাধিক ব্যাপক এবং আপনার দয়া আমার আমল অপেক্ষা খুব বেশী আশার বস্তু। (৩ বার)',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর ক্ষমা ও দয়ার প্রশস্ততা',
+        sortOrder: 470,
+        metadataJson:
+            r'''{"id": "masnun_dua_47_repent_after_sin", "book_id": "__collection_masnun__", "index_id": "masnun_05", "heading_bn": "গুনাহ করার পর ক্ষমা চাইতে পড়ার দু'আ", "heading_en": "Dua for Forgiveness After Committing a Sin", "short_meaning_bn": "আল্লাহর ক্ষমা ও দয়ার প্রশস্ততা", "short_meaning_en": "Allah's vast forgiveness and mercy", "arabic_normalized": "اللهم مغفرتك اوسع من ذنوبى ورحمتك ارجى عندى من عملى", "search_tags_bn": ["গুনাহ", "ক্ষমা", "তাওবা", "দয়া", "masnun"], "search_tags_en": ["sin", "forgiveness", "mercy", "repentance", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_48_looking_in_mirror',
+        categoryId: 'dua_category_masnun_daily',
+        title: 'আয়নায় মুখ দেখিলে পড়ার দু\'আ',
+        arabicText: 'اَللّٰهُمَّ حَسَّنْتَ خَلْقِىْ فَحَسِّنْ خُلُقِىْ',
+        transliteration: 'Allahumma hassanta khalqi fahassin khuluqi',
+        englishMeaning:
+            'O Allah! You have made my physical form beautiful, so beautify my character.',
+        banglaMeaning:
+            'আয় আল্লাহ! আপনি আমার ছবি ও গঠনকে সুন্দর করিয়া সৃষ্টি করিয়াছেন। অতএব আমাদের স্বভাব ও চরিত্রকে সুন্দর করিয়া দিন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'চরিত্রকে সুন্দর করার দোয়া',
+        sortOrder: 480,
+        metadataJson:
+            r'''{"id": "masnun_dua_48_looking_in_mirror", "book_id": "__collection_masnun__", "index_id": "masnun_05", "heading_bn": "আয়নায় মুখ দেখিলে পড়ার দু'আ", "heading_en": "Dua When Looking in the Mirror", "short_meaning_bn": "চরিত্রকে সুন্দর করার দোয়া", "short_meaning_en": "Prayer for beautifying one's character", "arabic_normalized": "اللهم حسنت خلقى فحسن خلقى", "search_tags_bn": ["আয়না", "মুখ", "চরিত্র", "স্বভাব", "masnun"], "search_tags_en": ["mirror", "face", "character", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_49_evil_thoughts',
+        categoryId: 'dua_category_masnun_protection',
+        title: 'দিলে ওয়াছওয়াছা (কু-ধারণা) আসিলে পড়ার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ لَا يَأْتِىْ بِالْحَسَنَاتِ اِلَّا اَنْتَ وَلَا يَذْهَبُ بِالسَّيِّئَاتِ اِلَّا اَنْتَ وَلَا حَوْلَ وَلَا قُوَّةَ اِلَّا بِاللّٰهِ',
+        transliteration:
+            'Allahumma la ya\'ti bil-hasanati illa anta wa la yadh-habu bis-sayyi\'ati illa anta wa la hawla wa la quwwata illa billah',
+        englishMeaning:
+            'O Allah! None brings good things except You, and none removes evil things except You. There is no might and no power except with Allah.',
+        banglaMeaning:
+            'আয় আল্লাহ! আপনি ব্যতীত অন্য কেহ কোন ভাল বস্তুগুলি দিতে পারে না এবং একমাত্র আপনি ব্যতীত অন্য কেহ খারাপ বস্তুগুলি দূর করিতে পারে না। অতএব, খারাপগুলি দূরীভূত করার সামর্থ্য ও ভালগুলি লওয়ার শক্তিলাভ একমাত্র আল্লাহ তাআলা ব্যতীত অন্য কাহারও দ্বারা সম্ভব নহে।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'খারাপ দূর ও ভালো করার সামর্থ্য আল্লাহর',
+        sortOrder: 490,
+        metadataJson:
+            r'''{"id": "masnun_dua_49_evil_thoughts", "book_id": "__collection_masnun__", "index_id": "masnun_05", "heading_bn": "দিলে ওয়াছওয়াছা (কু-ধারণা) আসিলে পড়ার দু'আ", "heading_en": "Dua When Evil Thoughts Come to Mind", "short_meaning_bn": "খারাপ দূর ও ভালো করার সামর্থ্য আল্লাহর", "short_meaning_en": "Allah's sole power over good and evil", "arabic_normalized": "اللهم لا يأتى بالحسنات الا انت ولا يذهب بالسيئات الا انت ولا حول ولا قوة الا بالله", "search_tags_bn": ["ওয়াছওয়াছা", "কু-ধারণা", "খারাপ চিন্তা", "masnun"], "search_tags_en": ["waswasa", "evil thoughts", "whispers", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_50_iftar',
+        categoryId: 'dua_category_masnun_food',
+        title: 'ইফতারের সময় পড়ার দু\'আ',
+        arabicText:
+            'ذَهَبَ الظَّمَاُ وَابْتَلَّتِ الْعُرُوْقُ وَثَبَتَ الْاَجْرُ اِنْ شَاءَ اللّٰهُ تَعَالٰى',
+        transliteration:
+            'Dhahabaz-zama\'u wabtallatil-\'urooqu wa thabatal-ajru in sha\'Allah Ta\'ala',
+        englishMeaning:
+            'The thirst is gone, the veins are moistened, and the reward is confirmed, if Allah wills.',
+        banglaMeaning:
+            'পিপাসা দূরীভূত হইল ও শিরাগুলি ঠাণ্ডা হইয়া গেল এবং নেকী সাব্যস্ত হইল ইনশাআল্লাহ।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'পিপাসা দূর ও নেকী সাব্যস্ত হওয়ার কথা',
+        sortOrder: 500,
+        metadataJson:
+            r'''{"id": "masnun_dua_50_iftar", "book_id": "__collection_masnun__", "index_id": "masnun_05", "heading_bn": "ইফতারের সময় পড়ার দু'আ", "heading_en": "Dua at the Time of Iftar", "short_meaning_bn": "পিপাসা দূর ও নেকী সাব্যস্ত হওয়ার কথা", "short_meaning_en": "Thirst is gone and reward is established", "arabic_normalized": "ذهب الظما وابتلت العروق وثبت الاجر ان شاء الله تعالى", "search_tags_bn": ["ইফতার", "রোজা", "রমজান", "masnun"], "search_tags_en": ["iftar", "fasting", "ramadan", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_51_hear_rooster',
+        categoryId: 'dua_category_masnun_nature',
+        title: 'মোরগ ডাকিতে শুনিলে পড়ার দু\'আ',
+        arabicText: 'اَللّٰهُمَّ اِنِّىْ اَسْئَلُكَ مِنْ فَضْلِكَ',
+        transliteration: 'Allahumma inni as\'aluka min fadlik',
+        englishMeaning: 'O Allah! I ask You from Your bounty.',
+        banglaMeaning:
+            'আয় আল্লাহ! আপনার নিকট আপনার অনুগ্রহ হইতে কিছু প্রার্থনা করিতেছি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর অনুগ্রহ প্রার্থনা',
+        sortOrder: 510,
+        metadataJson:
+            r'''{"id": "masnun_dua_51_hear_rooster", "book_id": "__collection_masnun__", "index_id": "masnun_06", "heading_bn": "মোরগ ডাকিতে শুনিলে পড়ার দু'আ", "heading_en": "Dua When Hearing a Rooster Crow", "short_meaning_bn": "আল্লাহর অনুগ্রহ প্রার্থনা", "short_meaning_en": "Asking for Allah's bounty", "arabic_normalized": "اللهم انى اسئلك من فضلك", "search_tags_bn": ["মোরগ", "ডাক", "পাখি", "masnun"], "search_tags_en": ["rooster", "bird", "crow", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_52_hear_donkey_dog',
+        categoryId: 'dua_category_masnun_protection',
+        title: 'গাধা বা কুকুর ডাকিলে ও রাগান্বিত হইলে পড়ার দু\'আ',
+        arabicText: 'اَعُوْذُ بِاللّٰهِ مِنَ الشَّيْطَانِ الرَّجِيْمِ',
+        transliteration: 'A\'udhu billahi minash-shaytanir rajeem',
+        englishMeaning: 'I seek refuge in Allah from the accursed Satan.',
+        banglaMeaning: 'আমি (বিতারিত) শয়তান হইতে আল্লাহ তাআলার আশ্রয় চাহিতেছি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'শয়তান থেকে আল্লাহর আশ্রয়',
+        sortOrder: 520,
+        metadataJson:
+            r'''{"id": "masnun_dua_52_hear_donkey_dog", "book_id": "__collection_masnun__", "index_id": "masnun_06", "heading_bn": "গাধা বা কুকুর ডাকিলে ও রাগান্বিত হইলে পড়ার দু'আ", "heading_en": "Dua When Hearing a Donkey or Dog, or When Angry", "short_meaning_bn": "শয়তান থেকে আল্লাহর আশ্রয়", "short_meaning_en": "Seeking refuge from Satan", "arabic_normalized": "اعوذ بالله من الشيطان الرجيم", "search_tags_bn": ["গাধা", "কুকুর", "ডাক", "রাগ", "শয়তান", "masnun"], "search_tags_en": ["donkey", "dog", "anger", "satan", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_53_thoughts_of_kufr',
+        categoryId: 'dua_category_masnun_protection',
+        title: 'মনে কুফরীর ভাব আসিলে পড়ার দু\'আ',
+        arabicText:
+            'اَعُوْذُ بِاللّٰهِ مِنَ الشَّيْطَانِ الرَّجِيْمِ اٰمَنْتُ بِاللّٰهِ وَمَلٰئِكَتِهٖ وَكُتُبِهٖ وَرُسُلِهٖ وَالْيَوْمِ الْاٰخِرِ وَالْقَدْرِ خَيْرِهٖ وَشَرِّهٖ مِنَ اللّٰهِ تَعَالٰى وَالْبَعْثِ بَعْدَ الْمَوْتِ',
+        transliteration:
+            'A\'udhu billahi minash-shaytanir rajeem. Amantu billahi wa mala\'ikatihi wa kutubihi wa rusulihi wal yawmil akhiri wal qadri khayrihi wa sharrihi minallahi ta\'ala wal ba\'thi ba\'dal mawt',
+        englishMeaning:
+            'I seek refuge with Allah from the accursed Satan. I believe in Allah, His Angels, His Books, His Messengers, the Last Day, and that predestination, both good and bad, is from Allah the Most High, and in the resurrection after death.',
+        banglaMeaning:
+            'আমি (বিতারিত) শয়তান হইতে আল্লাহ তাআলার আশ্রয়ে আসিতেছি, ঈমান আনিয়াছি আমি আল্লাহ তাআলার প্রতি, তাঁহার ফেরেশ্তাদের প্রতি, তাঁহার কিতাবসমূহের প্রতি, রাসূলগণের প্রতি, অদৃষ্টে যাহা আল্লাহ তাআলার পক্ষ হইতে নির্ধারিত হইয়াছে- তাহার প্রতি এবং মৃত্যুর পর যে খোদার হুকুমে পুনর্জীবিত হইয়া উঠিতে হইবে- তাহার প্রতি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'ঈমানের ঘোষণা ও শয়তান থেকে আশ্রয়',
+        sortOrder: 530,
+        metadataJson:
+            r'''{"id": "masnun_dua_53_thoughts_of_kufr", "book_id": "__collection_masnun__", "index_id": "masnun_06", "heading_bn": "মনে কুফরীর ভাব আসিলে পড়ার দু'আ", "heading_en": "Dua When Thoughts of Disbelief Occur", "short_meaning_bn": "ঈমানের ঘোষণা ও শয়তান থেকে আশ্রয়", "short_meaning_en": "Declaring faith and seeking refuge from Satan", "arabic_normalized": "اعوذ بالله من الشيطان الرجيم آمنت بالله وملئكته وكتبه ورسله واليوم الاخر والقدر خيره وشره من الله تعالى والبعث بعد الموت", "search_tags_bn": ["কুফরী", "ভাব", "সন্দেহ", "ঈমান", "masnun"], "search_tags_en": ["disbelief", "kufr", "doubt", "faith", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_54_eat_new_fruit',
+        categoryId: 'dua_category_masnun_food',
+        title: 'নতুন ফল খাইলে পড়ার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ بَارِكْ لَنَا فِىْ ثَمَرِنَا وَبَارِكْ لَنَا فِىْ مَدِيْنَتِنَا وَبَارِكْ لَنَا فِىْ صَاعِنَا وَبَارِكْ لَنَا فِىْ مُدِّنَا',
+        transliteration:
+            'Allahumma barik lana fee thamarina wa barik lana fee madeenatina wa barik lana fee saa\'ina wa barik lana fee muddina',
+        englishMeaning:
+            'O Allah! Bless our fruits for us, bless our city for us, bless our saa\' (a measure) for us, and bless our mudd (a measure) for us.',
+        banglaMeaning:
+            'আয় আল্লাহ! আমাদের ফলের মাঝে বরকত দান করুন। আমাদের শহরে বরকত দান করুন ও আমাদের দাড়িপাল্লার মধ্যে বরকত দান করুন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'ফল ও শহরে বরকতের দোয়া',
+        sortOrder: 540,
+        metadataJson:
+            r'''{"id": "masnun_dua_54_eat_new_fruit", "book_id": "__collection_masnun__", "index_id": "masnun_06", "heading_bn": "নতুন ফল খাইলে পড়ার দু'আ", "heading_en": "Dua When Eating New Fruit", "short_meaning_bn": "ফল ও শহরে বরকতের দোয়া", "short_meaning_en": "Prayer for blessings in fruits and the city", "arabic_normalized": "اللهم بارك لنا فى ثمرنا وبارك لنا فى مدينتنا وبارك لنا فى صاعنا وبارك لنا فى مدنا", "search_tags_bn": ["ফল", "নতুন ফল", "খাবার", "masnun"], "search_tags_en": ["fruit", "new fruit", "eat", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_55_body_pain',
+        categoryId: 'dua_category_masnun_protection',
+        title: 'শরীরের কোন স্থানে ব্যথা ও বেদনা হইলে পড়ার দু\'আ',
+        arabicText:
+            'اَعُوْذُ بِعِزَّةِ اللّٰهِ وَقُدْرَتِهٖ مِنْ شَرِّ مَا اَجِدُ وَاُحَاذِرُ',
+        transliteration:
+            'A\'udhu bi\'izzatillahi wa qudratihi min sharri ma ajidu wa uhadhiru (Place hand, say Bismillah 3 times, then this Dua 7 times).',
+        englishMeaning:
+            'I seek refuge in the glory and power of Allah from the evil of what I feel and what I fear.',
+        banglaMeaning:
+            'আল্লাহ তাআলার শক্তি দ্বারা যে বেদনা আমি বর্তমানে অনুভব করিতেছি ও যাহাকে আগামীতে বৃদ্ধি পাইবার আশংকা করিতেছি তাহার অনিষ্ট হইতে আশ্রয় চাহিতেছি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর শক্তিতে ব্যথা থেকে মুক্তি প্রার্থনা',
+        sortOrder: 550,
+        metadataJson:
+            r'''{"id": "masnun_dua_55_body_pain", "book_id": "__collection_masnun__", "index_id": "masnun_06", "heading_bn": "শরীরের কোন স্থানে ব্যথা ও বেদনা হইলে পড়ার দু'আ", "heading_en": "Dua When Experiencing Body Pain", "short_meaning_bn": "আল্লাহর শক্তিতে ব্যথা থেকে মুক্তি প্রার্থনা", "short_meaning_en": "Seeking relief from pain through Allah's power", "arabic_normalized": "اعوذ بعزة الله وقدرته من شر ما اجد واحاذر", "search_tags_bn": ["ব্যথা", "বেদনা", "শরীর", "অসুস্থ", "masnun"], "search_tags_en": ["pain", "body", "sick", "ache", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_56_fever',
+        categoryId: 'dua_category_masnun_protection',
+        title: 'জ্বর হইলে পড়ার দু\'আ',
+        arabicText:
+            'بِسْمِ اللّٰهِ الْكَبِيْرِ اَعُوْذُ بِاللّٰهِ الْعَظِيْمِ مِنْ شَرِّ كُلِّ عِرْقٍ نَّعَّارٍ وَّمِنْ شَرِّ حَرِّ النَّارِ',
+        transliteration:
+            'Bismillahil kabir, a\'udhu billahil \'azeemi min sharri kulli \'irqin na\'aarin wa min sharri harrin naar',
+        englishMeaning:
+            'In the name of Allah, the Great. I seek refuge with Allah, the Magnificent, from the evil of every gushing vein and from the evil of the heat of the Fire.',
+        banglaMeaning:
+            'সর্বাধিক বড় আল্লাহ তাআলার নামে আরম্ভ করিতেছি, প্রত্যেক রক্ত প্রবাহিতকারী ব্যথাদায়ক শিরার যন্ত্রণা ও অপকারিতা হইতে এবং দোযখের আগুনের অনিষ্টতা হইতে মহান আল্লাহ পাকের আশ্রয় চাহিতেছি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর নামে রোগের কষ্ট থেকে আশ্রয়',
+        sortOrder: 560,
+        metadataJson:
+            r'''{"id": "masnun_dua_56_fever", "book_id": "__collection_masnun__", "index_id": "masnun_06", "heading_bn": "জ্বর হইলে পড়ার দু'আ", "heading_en": "Dua When Having a Fever", "short_meaning_bn": "আল্লাহর নামে রোগের কষ্ট থেকে আশ্রয়", "short_meaning_en": "Seeking refuge from illness in Allah's name", "arabic_normalized": "بسم الله الكبير اعوذ بالله العظيم من شر كل عرق نعار ومن شر حر النار", "search_tags_bn": ["জ্বর", "অসুস্থ", "তাপ", "রোগ", "masnun"], "search_tags_en": ["fever", "sick", "heat", "illness", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_57_visiting_sick',
+        categoryId: 'dua_category_masnun_social',
+        title: 'রোগীকে দেখিতে গেলে পড়ার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ اَذْهِبِ الْبَأْسَ رَبَّ النَّاسِ اِشْفِهٖ وَاَنْتَ الشَّافِىْ لَا شِفَاءَ اِلَّا شِفَاءُكَ شِفَاءً لَّا يُغَادِرُ سُقْمًا',
+        transliteration:
+            'Allahumma adhhibil ba\'sa rabban naasi, ishfihi wa antash shaafi, la shifaa\'a illa shifa\'uka shifaa\'an la yughadiru suqma',
+        englishMeaning:
+            'O Lord of mankind, remove the difficulty and bring about healing as You are the Healer. There is no healing but Your healing, a healing that will leave no ailment.',
+        banglaMeaning:
+            'হে মানবজাতির প্রভু! এই রোগকে দূরীভূত করুন ও আরোগ্য দান করুন, কারণ আপনি শেফা প্রদানকারী, আপনার আরোগ্য ব্যতীত কোন চিকিৎসা নাই, এমন আরোগ্য যাহাতে কোন প্রকার রোগই বাকী না থাকে।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'প্রকৃত শেফা দানকারী আল্লাহর কাছে আরোগ্য কামনা',
+        sortOrder: 570,
+        metadataJson:
+            r'''{"id": "masnun_dua_57_visiting_sick", "book_id": "__collection_masnun__", "index_id": "masnun_06", "heading_bn": "রোগীকে দেখিতে গেলে পড়ার দু'আ", "heading_en": "Dua When Visiting the Sick", "short_meaning_bn": "প্রকৃত শেফা দানকারী আল্লাহর কাছে আরোগ্য কামনা", "short_meaning_en": "Asking Allah, the Healer, for complete recovery", "arabic_normalized": "اللهم اذهب البأس رب الناس اشفه وانت الشافى لا شفاء الا شفاءك شفاء لا يغادر سقما", "search_tags_bn": ["রোগী", "দেখতে যাওয়া", "অসুস্থ", "শেফা", "আরোগ্য", "masnun"], "search_tags_en": ["sick", "visit", "healing", "shifa", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_58_anxiety_sorrow',
+        categoryId: 'dua_category_masnun_protection',
+        title: 'চিন্তাযুক্ত হইলে পড়ার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ اِنِّىْ اَعُوْذُبِكَ مِنَ الْهَمِّ وَالْحُزْنِ وَاَعُوْذُبِكَ مِنَ الْعَجْزِ وَالْكَسَلِ وَاَعُوْذُبِكَ مِنَ الْبُخْلِ وَالْجُبْنِ وَاَعُوْذُبِكَ مِنْ غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ',
+        transliteration:
+            'Allahumma inni a\'udhu bika minal-hammi wal-huzni wa a\'udhu bika minal-\'ajzi wal-kasali wa a\'udhu bika minal-bukhli wal-jubni wa a\'udhu bika min ghalabatid-dayni wa qahrir-rijal.',
+        englishMeaning:
+            'O Allah! I seek refuge in You from anxiety and sorrow, from inability and laziness, from miserliness and cowardice, and from the burden of debts and from being overpowered by men.',
+        banglaMeaning:
+            'আয় আল্লাহ! আমি চিন্তা ও পেরেশানী হইতে আপনার আশ্রয় লইতেছি। অক্ষমতা ও অলসতা হইতে আপনার পানাহ চাহিতেছি। কৃপণতা ও ভীরুতা হইতে আপনার আশ্রয় প্রার্থনা করিতেছি এবং কর্জের চাপ ও মানুষের প্রবলতা হইতে আশ্রয় চাহিতেছি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'চিন্তা, অক্ষমতা ও অলসতা থেকে মুক্তি',
+        sortOrder: 580,
+        metadataJson:
+            r'''{"id": "masnun_dua_58_anxiety_sorrow", "book_id": "__collection_masnun__", "index_id": "masnun_06", "heading_bn": "চিন্তাযুক্ত হইলে পড়ার দু'আ", "heading_en": "Dua When Feeling Anxious or Sorrowful", "short_meaning_bn": "চিন্তা, অক্ষমতা ও অলসতা থেকে মুক্তি", "short_meaning_en": "Relief from anxiety, incapacity, and laziness", "arabic_normalized": "اللهم انى اعوذبك من الهم والحزن واعوذبك من العجز والكسل واعوذبك من البخل والجبن واعوذبك من غلبة الدين وقهر الرجال", "search_tags_bn": ["চিন্তা", "টেনশন", "পেরেশানী", "দুঃখ", "masnun"], "search_tags_en": ["anxiety", "worry", "sorrow", "stress", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_59_marriage_buy_animal',
+        categoryId: 'dua_category_masnun_social',
+        title: 'বিবাহ করিলে বা কোন জন্তু কিনিয়া আনিলে পড়ার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ اِنِّىْ اَسْئَلُكَ خَيْرَهَا وَخَيْرَمَا جَبَلْتَهَا عَلَيْهِ وَاَعُوْذُبِكَ مِنْ شَرِّهَا وَشَرِّمَا جَبَلْتَهَا عَلَيْهِ',
+        transliteration:
+            'Allahumma inni as\'aluka khayraha wa khayrama jabaltaha \'alayhi, wa a\'udhu bika min sharriha wa sharrima jabaltaha \'alayh',
+        englishMeaning:
+            'O Allah! I ask You for her good and the good of the disposition upon which You have created her, and I seek refuge in You from her evil and the evil of the disposition upon which You have created her.',
+        banglaMeaning:
+            'আয় আল্লাহ! এই স্ত্রী বা জন্তুর উপকারিতা ও যে স্বভাবের উপর তাহাকে সৃজন করিয়াছেন, তাহার উপকারিতা আপনার নিকট প্রার্থনা করিতেছি এবং তাহার অপকারিতা ও যে স্বভাবের উপর তাহাকে সৃষ্টি করিয়াছেন তাহার অপকারিতা হইতে আপনার নিকট আশ্রয় চাহিতেছি।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'উপকারিতা প্রার্থনা ও অপকারিতা থেকে আশ্রয়',
+        sortOrder: 590,
+        metadataJson:
+            r'''{"id": "masnun_dua_59_marriage_buy_animal", "book_id": "__collection_masnun__", "index_id": "masnun_06", "heading_bn": "বিবাহ করিলে বা কোন জন্তু কিনিয়া আনিলে পড়ার দু'আ", "heading_en": "Dua When Marrying or Buying an Animal", "short_meaning_bn": "উপকারিতা প্রার্থনা ও অপকারিতা থেকে আশ্রয়", "short_meaning_en": "Seeking good and taking refuge from evil", "arabic_normalized": "اللهم انى اسئلك خيرها وخيرما جبلتها عليه واعوذبك من شرها وشرما جبلتها عليه", "search_tags_bn": ["বিবাহ", "বিয়ে", "জন্তু", "কিনা", "স্ত্রী", "masnun"], "search_tags_en": ["marriage", "wife", "animal", "buy", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_60_before_intimacy',
+        categoryId: 'dua_category_masnun_social',
+        title: 'সহবাসের পূর্বক্ষণে পড়ার দু\'আ',
+        arabicText:
+            'بِسْمِ اللّٰهِ اَللّٰهُمَّ جَنِّبْنَا الشَّيْطَانَ وَجَنِّبِ الشَّيْطَانَ مَا رَزَقْتَنَا',
+        transliteration:
+            'Bismillahi Allahumma jannibnash-shaytaana wa jannibish-shaytaana ma razaqtanaa',
+        englishMeaning:
+            'In the name of Allah. O Allah, keep the devil away from us and keep the devil away from what You have provided us with (offspring).',
+        banglaMeaning:
+            'আল্লাহ তাআলার নামের সহিত আরম্ভ করিতেছি। আয় আল্লাহ আমাদিগকে শয়তান হইতে দূরে সরাইয়া রাখুন এবং আমাদিগকে অদৃষ্টে যাহা প্রদান করিয়াছেন তাহা হইতে শয়তানকে দূরে সরাইয়া দিন।',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'সন্তানকে শয়তান থেকে রক্ষার দোয়া',
+        sortOrder: 600,
+        metadataJson:
+            r'''{"id": "masnun_dua_60_before_intimacy", "book_id": "__collection_masnun__", "index_id": "masnun_06", "heading_bn": "সহবাসের পূর্বক্ষণে পড়ার দু'আ", "heading_en": "Dua Before Intimacy", "short_meaning_bn": "সন্তানকে শয়তান থেকে রক্ষার দোয়া", "short_meaning_en": "Protecting offspring from Satan", "arabic_normalized": "بسم الله اللهم جنبنا الشيطان وجنب الشيطان ما رزقتنا", "search_tags_bn": ["সহবাস", "স্বামী", "স্ত্রী", "masnun"], "search_tags_en": ["intimacy", "spouse", "intercourse", "masnun"]}''',
+        now: now,
+      ),
+      _duaEntry(
+        id: 'masnun_dua_61_istikhara',
+        categoryId: 'dua_category_masnun_special_occasions',
+        title: 'ইস্তিখারার দু\'আ',
+        arabicText:
+            'اَللّٰهُمَّ اِنِّىْ اَسْتَخِيْرُكَ بِعِلْمِكَ وَاَسْتَقْدِرُكَ بِقُدْرَتِكَ وَاَسْئَلُكَ مِنْ فَضْلِكَ الْعَظِيْمِ - فَاِنَّكَ تَقْدِرُ وَلَا اَقْدِرُ وَتَعْلَمُ وَلَا اَعْلَمُ وَاَنْتَ عَلَّامُ الْغُيُوْبِ - اَللّٰهُمَّ اِنْ كُنْتَ تَعْلَمُ اَنَّ هٰذَا الْاَمْرَ خَيْرٌ لِّىْ فِىْ دِيْنِىْ وَمَعَاشِىْ وَعَاقِبَةِ اَمْرِىْ اَوْ عَاجِلِ اَمْرِىْ وَاٰجِلِهٖ فَاقْدِرْهُ لِىْ وَيَسِّرْهُ لِىْ ثُمَّ بَارِكْ لِىْ فِيْهِ وَاِنْ كُنْتَ تَعْلَمُ اَنَّ هٰذَا الْاَمْرَ شَرٌّ لِّىْ فِىْ دِيْنِىْ وَمَعَاشِىْ وَعَاقِبَةِ اَمْرِىْ اَوْ عَاجِلِ اَمْرِىْ وَاٰجِلِهٖ فَاصْرِفْهُ عَنِّىْ وَاصْرِفْنِىْ عَنْهُ وَاقْدِرْ لِىَ الْخَيْرَ حَيْثُ كَانَ ثُمَّ اَرْضِنِىْ بِهٖ',
+        transliteration:
+            'Allahumma inni astakheeruka bi\'ilmika wa astaqdiruka biqudratika wa as\'aluka min fadlikal \'azeem. Fa innaka taqdiru wa la aqdiru wa ta\'lamu wa la a\'lamu wa anta \'allamul ghuyoob. Allahumma in kunta ta\'lamu anna hadhal amra khayrul-lee fi deeni wa ma\'ashi wa \'aqibati amri, aw \'ajili amri wa ajilihi, faqdirhu lee wa yassirhu lee thumma barik lee feeh. Wa in kunta ta\'lamu anna hadhal amra sharrul-lee fi deeni wa ma\'ashi wa \'aqibati amri, aw \'ajili amri wa ajilihi, fasrifhu \'anni wasrifnee \'anhu waqdir liyal khayra haythu kana thumma ardinee bih.',
+        englishMeaning:
+            'O Allah! I seek goodness from You through Your knowledge, and I seek strength through Your power, and I ask of Your great bounty. For You are capable and I am not, You know and I do not know, and You are the Knower of the unseen. O Allah! If You know that this matter is good for me in my religion, my livelihood, and the outcome of my affairs (in this world and the Hereafter), then ordain it for me, make it easy for me, and bless me in it. But if You know that this matter is bad for me in my religion, my livelihood, and the outcome of my affairs (in this world and the Hereafter), then turn it away from me and turn me away from it, and ordain the good for me wherever it may be, and make me pleased with it. (While saying \'this matter\', think of your intention.)',
+        banglaMeaning:
+            'হে আল্লাহ! আমি আপনার জ্ঞানের সাহায্যে আপনার নিকট কল্যাণ কামনা করছি। আপনার কুদরতের সাহায্যে আপনার নিকট শক্তি কামনা করছি এবং আপনার মহান অনুগ্রহের প্রার্থনা করছি। কেননা আপনি শক্তিমান, আমি ক্ষমতাহীন। আপনি জ্ঞানবান, আমি জ্ঞানহীন এবং আপনি অদৃশ্য বিষয়ে সম্পূর্ণ জ্ঞানী। হে আল্লাহ! আপনার জ্ঞানে যদি এ কাজটি আমার দ্বীন, আমার জীবন-জীবিকা এবং আমার কাজের পরিণতির দিক দিয়ে (অথবা দুনিয়া ও আখেরাতে) আমার জন্য কল্যাণকর হয়, তবে তা আমার জন্য নির্ধারিত করে দিন এবং সেটা আমার জন্য সহজ করে দিন, অতঃপর তাতে আমার জন্য বরকত দিন। আর আপনার জ্ঞানে যদি এ কাজটি আমার দ্বীন, আমার জীবন-জীবিকা এবং আমার কাজের পরিণতির দিক দিয়ে (অথবা দুনিয়া ও আখেরাতে) আমার জন্য অকল্যাণকর হয়, তবে তা আমার থেকে দূরে সরিয়ে দিন এবং আমাকেও তা থেকে দূরে সরিয়ে দিন। আর কল্যাণ যেখানেই থাকুক না কেন, তা আমার জন্য নির্ধারিত করে দিন। অতঃপর আমাকে সেটির প্রতি সন্তুষ্ট করে দিন। (উচ্চারণ করার সময় "হাযাল আমরা" বলার সময় নিজের উদ্দেশ্যের কথা স্মরণ করবে।)',
+        sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
+        benefitNote: 'আল্লাহর জ্ঞানের সাহায্যে সঠিক সিদ্ধান্ত নেওয়া',
+        sortOrder: 610,
+        metadataJson:
+            r'''{"id": "masnun_dua_61_istikhara", "book_id": "__collection_masnun__", "index_id": "masnun_06", "heading_bn": "ইস্তিখারার দু'আ", "heading_en": "Dua of Istikhara", "short_meaning_bn": "আল্লাহর জ্ঞানের সাহায্যে সঠিক সিদ্ধান্ত নেওয়া", "short_meaning_en": "Seeking guidance in making a decision", "arabic_normalized": "اللهم انى استخيرك بعلمك واستقدرك بقدرتك واسئلك من فضلك العظيم - فانك تقدر ولا اقدر وتعلم ولا اعلم وانت علام الغيوب - اللهم ان كنت تعلم ان هذا الامر خير لى فى دينى ومعاشى وعاقبة امرى او عاجل امرى وآجله فاقدره لى ويسره لى ثم بارك لى فيه وان كنت تعلم ان هذا الامر شر لى فى دينى ومعاشى وعاقبة امرى او عاجل امرى وآجله فاصرفه عنى واصرفنى عنه واقدر لى الخير حيث كان ثم ارضنى به", "search_tags_bn": ["ইস্তিখারা", "সিদ্ধান্ত", "কল্যাণ", "masnun"], "search_tags_en": ["istikhara", "decision", "guidance", "masnun"]}''',
+        now: now,
+      ),
+    ];
 
     final uniqueEntries = <String, DuaEntriesCompanion>{};
     for (final e in allEntries) {

@@ -122,7 +122,7 @@ void main() {
     );
 
     expect(categories, hasLength(3));
-    expect(entries, hasLength(768));
+    expect(entries, hasLength(784));
     expect(rabbanaAtina.sourceReference, 'Quran 2:201');
     expect(acceptanceOfDeeds.sourceReference, 'Surah Al-Baqarah 2:127');
     expect(acceptanceOfDeeds.metadataJson, contains('"juz_no": 1'));

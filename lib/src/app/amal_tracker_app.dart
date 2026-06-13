@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:home_widget/home_widget.dart';
+
 import '../core/localization/generated/app_localizations.dart';
 import '../core/localization/locale_controller.dart';
 import '../core/theme/app_theme.dart';
@@ -14,6 +16,7 @@ import '../features/reminders/presentation/alarm_ring_screen.dart';
 import '../features/reminders/presentation/providers/reminders_providers.dart';
 import '../features/stats/data/stats_repository_provider.dart';
 import '../features/widgets/services/home_widget_update_service.dart';
+import '../features/tracker/presentation/dhikr/providers/pending_dhikr_input_provider.dart';
 import 'app_router.dart';
 
 
@@ -27,15 +30,61 @@ class AmalTrackerApp extends ConsumerStatefulWidget {
 
 class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     with WidgetsBindingObserver {
+  StreamSubscription<Uri?>? _widgetClickSubscription;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     Future.microtask(_syncHomeWidget);
+    _checkInitialWidgetLaunch();
+
+    _widgetClickSubscription = HomeWidget.widgetClicked.listen(_handleWidgetClick);
+  }
+
+  Future<void> _checkInitialWidgetLaunch() async {
+    try {
+      final uri = await HomeWidget.initiallyLaunchedFromHomeWidget();
+      _handleWidgetClick(uri);
+    } catch (_) {
+      // Ignore
+    }
+  }
+
+  void _handleWidgetClick(Uri? uri) async {
+    if (uri != null && uri.host == 'dhikir' && uri.path == '/input') {
+      final id = uri.queryParameters['id'];
+      if (id != null) {
+        ref.read(pendingDhikrInputProvider.notifier).set(id);
+        
+        // Navigate to the Dhikr tab
+        final onboardingState = ref.read(onboardingCompletedProvider);
+        if (onboardingState.hasValue) {
+          if (onboardingState.value == true && mounted) {
+            ref.read(appRouterProvider(true)).go('/dhikr');
+          }
+        } else {
+          try {
+            final completed = await ref.read(onboardingCompletedProvider.future);
+            if (completed && mounted) {
+              // Wait for MaterialApp.router to fully mount
+              Future.delayed(const Duration(milliseconds: 250), () {
+                if (mounted) {
+                  ref.read(appRouterProvider(true)).go('/dhikr');
+                }
+              });
+            }
+          } catch (_) {
+            // Ignore
+          }
+        }
+      }
+    }
   }
 
   @override
   void dispose() {
+    _widgetClickSubscription?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

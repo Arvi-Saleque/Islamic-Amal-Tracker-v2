@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,6 +15,7 @@ import '../providers/selected_dua_filter_controller.dart';
 import '../../utils/dua_search_helper.dart';
 import '../../../routines/presentation/sheets/routine_slot_picker_dialog.dart';
 import '../../../routines/presentation/models/routine_slot_pick_result.dart';
+import '../../../routines/presentation/widgets/routine_helpers.dart';
 
 import '../widgets/dua_detail_header.dart';
 import '../widgets/dua_arabic_card.dart';
@@ -505,9 +507,9 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     ];
                   }
                   return [
-                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.notoNaskh, 'সহজ পাঠ (Noto Naskh)'),
-                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.amiriQuran, 'কুরআনিক (Amiri Quran)'),
-                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.scheherazade, 'ক্লাসিক (Scheherazade)'),
+                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.notoNaskh, 'সহজ পাঠ'),
+                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.amiriQuran, 'কুরআনিক'),
+                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.scheherazade, 'ক্লাসিক'),
                   ];
                 },
               ),
@@ -568,9 +570,26 @@ Future<void> addDuaToRoutine(
   final messenger = ScaffoldMessenger.of(context);
   final trackerRepo = ref.read(trackerRepositoryProvider);
 
+  TrackerItem? existingItem;
+  final existingItems = await trackerRepo.getItems(TrackerSection.dailyAmal);
+  for (final item in existingItems) {
+    if (item.metadataJson != null) {
+      try {
+        final metadata = jsonDecode(item.metadataJson!);
+        if (metadata['source'] == 'dua' && metadata['duaId'] == entry.id) {
+          existingItem = item;
+          break;
+        }
+      } catch (_) {}
+    }
+  }
+
   RoutineSlotPickResult? slotResult;
   if (!markCompleted) {
-    slotResult = await showRoutineSlotPickerDialog(context: context);
+    slotResult = await showRoutineSlotPickerDialog(
+      context: context,
+      currentSlot: RoutineSlot.fromValue(existingItem?.routineSlot),
+    );
     if (slotResult == null) return; // User cancelled
   }
 
@@ -588,14 +607,19 @@ Future<void> addDuaToRoutine(
     return;
   }
 
+  String toastMessage;
+  if (slotResult?.slot != null) {
+    toastMessage = l10n.routineSlotAssigned(routineSlotLabel(l10n, slotResult!.slot!));
+  } else if (result.wasCreated) {
+    toastMessage = l10n.duaAddedToDailyAmal;
+  } else {
+    toastMessage = l10n.routineSlotRemoved;
+  }
+
   messenger.clearSnackBars();
   messenger.showSnackBar(
     SnackBar(
-      content: Text(
-        result.wasCreated
-            ? l10n.duaAddedToDailyAmal // We can keep or update this string later
-            : 'Added to Routine', // Will update string if needed
-      ),
+      content: Text(toastMessage),
       behavior: SnackBarBehavior.floating,
     ),
   );

@@ -10,6 +10,18 @@ class DhikirWidgetActionReceiver : BroadcastReceiver() {
         if (intent.action != ACTION_INCREMENT_DHIKIR_COUNT) return
 
         val trackerItemId = intent.getStringExtra(EXTRA_TRACKER_ITEM_ID) ?: return
+        val actionExtra = intent.getStringExtra("action")
+
+        if (actionExtra == "OPEN_DHIKIR_INPUT") {
+            val mainIntent = Intent(context, com.amaltracker.app.MainActivity::class.java).apply {
+                action = "es.antonborri.home_widget.action.LAUNCH"
+                data = android.net.Uri.parse("homeWidget://dhikir/input?id=$trackerItemId")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
+            context.startActivity(mainIntent)
+            return
+        }
+
         val dateIso = intent.getStringExtra(EXTRA_DATE_ISO) ?: return
 
         val event = AmalWidgetActionEvent(

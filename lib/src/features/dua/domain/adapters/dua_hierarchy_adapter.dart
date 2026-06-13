@@ -26,8 +26,44 @@ class DuaHierarchyAdapter {
       }).toList();
     }
 
-    // Helper to group entries by their database category
-    List<DuaIndexGroup> groupEntriesByCategory(List<DuaEntry> entries) {
+    // Helper to group entries by their database category or internal JSON category
+    List<DuaIndexGroup> groupEntriesByCategory(List<DuaEntry> entries, String bookId) {
+      if (bookId == '__collection_quranic__' || bookId == '__collection_quranic_message__') {
+        final grouped = <String, List<DuaEntry>>{};
+        for (final entry in entries) {
+          String catName = 'Other';
+          final metadataJson = entry.metadataJson;
+          if (metadataJson != null && metadataJson.isNotEmpty) {
+            final matchBn = RegExp(r'"category_bn"\s*:\s*"([^"]+)"').firstMatch(metadataJson);
+            if (matchBn != null) {
+              catName = matchBn.group(1)!;
+            } else {
+              final matchEn = RegExp(r'"category"\s*:\s*"([^"]+)"').firstMatch(metadataJson);
+              if (matchEn != null) {
+                catName = matchEn.group(1)!;
+              }
+            }
+          }
+          grouped.putIfAbsent(catName, () => []).add(entry);
+        }
+
+        final groups = <DuaIndexGroup>[];
+        for (final entry in grouped.entries) {
+          groups.add(
+            DuaIndexGroup(
+              id: 'quranic_${entry.key}',
+              title: entry.key,
+              subtitle: '',
+              icon: Icons.menu_book_rounded,
+              entries: entry.value,
+              category: null,
+            ),
+          );
+        }
+        groups.sort((a, b) => a.title.compareTo(b.title));
+        return groups;
+      }
+
       final grouped = <String, List<DuaEntry>>{};
       for (final entry in entries) {
         grouped.putIfAbsent(entry.categoryId, () => []).add(entry);
@@ -39,8 +75,7 @@ class DuaHierarchyAdapter {
         final cat = categoryMap[categoryId];
         final catName = cat?.name ?? 'Other Duas';
         final catDesc = cat?.description ?? '';
-        final catIcon =
-            Icons.folder_open_rounded; // Or map from cat.iconKey if needed
+        final catIcon = Icons.folder_open_rounded;
 
         groups.add(
           DuaIndexGroup(
@@ -63,7 +98,7 @@ class DuaHierarchyAdapter {
       required IconData icon,
     }) {
       final entries = getEntriesForBook(id);
-      final groups = groupEntriesByCategory(entries);
+      final groups = groupEntriesByCategory(entries, id);
       return DuaBook(
         id: id,
         titleBuilder: titleBuilder,
@@ -92,6 +127,12 @@ class DuaHierarchyAdapter {
         titleBuilder: DuaL10nHelper.collectionAhmadullah,
         subtitleBuilder: DuaL10nHelper.collectionAhmadullahDesc,
         icon: Icons.verified_user_rounded,
+      ),
+      createBook(
+        id: '__collection_masnun__',
+        titleBuilder: DuaL10nHelper.collectionMasnunDua,
+        subtitleBuilder: DuaL10nHelper.collectionMasnunDuaDesc,
+        icon: Icons.auto_awesome_mosaic_rounded,
       ),
     ];
   }
