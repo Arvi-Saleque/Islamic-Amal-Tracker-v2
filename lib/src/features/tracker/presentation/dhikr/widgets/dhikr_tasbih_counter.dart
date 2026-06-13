@@ -71,7 +71,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
     final current = widget.completed;
     final target = widget.target;
 
-    int nextCount = amount;
+    int nextCount = current + amount;
     if (target > 0) {
       nextCount = nextCount.clamp(0, target);
     } else {

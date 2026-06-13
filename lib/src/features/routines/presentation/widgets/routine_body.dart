@@ -698,7 +698,7 @@ class _RoutineItemCard extends ConsumerWidget {
               final current = progressData.completedCount?.toInt() ?? 0;
               final target = progressData.targetCount?.toInt() ?? 0;
               
-              int nextCount = amount;
+              int nextCount = current + amount;
               if (target > 0) {
                 nextCount = nextCount.clamp(0, target);
               } else {
