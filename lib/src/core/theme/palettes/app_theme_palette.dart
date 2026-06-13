@@ -86,11 +86,11 @@ class _ThemePalette {
     selectedNavBackground: selectedNavBackground,
     selectedNavColor: primaryAccent,
     unselectedNavColor: textSecondary,
-    // State colors — derived from the theme's own palette
-    successColor: primaryAccent,
-    warningColor: secondaryAccent,
-    dangerColor: secondaryAccent,
-    infoColor: primaryAccent,
+    // State colors — dynamic semantic colors
+    successColor: brightness == Brightness.dark ? const Color(0xFF34D399) : const Color(0xFF10B981),
+    warningColor: brightness == Brightness.dark ? const Color(0xFFFBBF24) : const Color(0xFFF59E0B),
+    dangerColor: brightness == Brightness.dark ? const Color(0xFFF87171) : const Color(0xFFEF4444),
+    infoColor: brightness == Brightness.dark ? const Color(0xFF60A5FA) : const Color(0xFF3B82F6),
     // Section accents — derived from the theme's own palette
     prayerAccent: primaryAccent,
     amalAccent: primaryAccent,

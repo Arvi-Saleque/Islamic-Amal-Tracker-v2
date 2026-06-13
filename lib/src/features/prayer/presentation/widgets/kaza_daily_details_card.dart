@@ -252,7 +252,7 @@ class _DailyPrayerRow extends ConsumerWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
 
-    if (isDone || isPending) {
+    if (isDone || isPending || isKaza) {
       return Text(
         '—',
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -261,28 +261,7 @@ class _DailyPrayerRow extends ConsumerWidget {
       );
     }
 
-    if (isKaza) {
-      return OutlinedButton.icon(
-        onPressed: () async {
-          if (log != null) {
-            await ref.read(prayerRepositoryProvider).updateFardStatus(
-                  prayerLogId: log!.id,
-                  fardStatus: FardStatus.missed,
-                );
-          }
-        },
-        icon: Icon(Icons.undo, size: 16, color: tokens.success),
-        label: Text(
-          l10n.undo,
-          style: TextStyle(color: tokens.success, fontWeight: FontWeight.bold),
-        ),
-        style: OutlinedButton.styleFrom(
-          side: BorderSide(color: tokens.success.withValues(alpha: 0.5)),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-          visualDensity: VisualDensity.compact,
-        ),
-      );
-    }
+    // No Undo button needed.
 
     if (isMissed) {
       return OutlinedButton.icon(
