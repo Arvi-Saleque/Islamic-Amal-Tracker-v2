@@ -44,42 +44,34 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
     final dashboardAsync = ref.watch(kazaDashboardProvider(_selectedDate));
     final kazaLogsAsync = ref.watch(kazaLogsForMonthProvider(_selectedDate));
 
-    return Scaffold(
-      backgroundColor: tokens.pageBackground,
-      appBar: AppBar(
-        backgroundColor: tokens.pageBackground,
-        elevation: 0,
-        title: Text(
-          'Monthly Kaza Summary',
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: tokens.textPrimary,
+    return PremiumPageScaffold(
+      children: [
+        PremiumScreenHeader(
+          title: 'Monthly Kaza Summary',
+          subtitle: 'A quick overview of your kaza for the selected month',
+          accent: tokens.prayerAccent,
+          leading: PremiumSquareIconButton(
+            icon: Icons.arrow_back_ios_new_rounded,
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            onPressed: () => Navigator.of(context).pop(),
+            color: tokens.prayerAccent,
           ),
         ),
-        actions: [
-          TextButton.icon(
-            onPressed: _showMonthPicker,
-            icon: Icon(Icons.calendar_month, color: tokens.textSecondary, size: 18),
-            label: Text(
-              monthFormat.format(_selectedDate),
-              style: textTheme.labelMedium?.copyWith(color: tokens.textSecondary),
-            ),
-          ),
-        ],
-      ),
-      body: dashboardAsync.when(
-        data: (dashboardData) {
-          return kazaLogsAsync.when(
-            data: (kazaLogs) {
-              return _buildContent(context, dashboardData, kazaLogs);
-            },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, st) => Center(child: Text(e.toString())),
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => Center(child: Text(e.toString())),
-      ),
+        const SizedBox(height: AppSpacing.lg),
+        dashboardAsync.when(
+          data: (dashboardData) {
+            return kazaLogsAsync.when(
+              data: (kazaLogs) {
+                return _buildContent(context, dashboardData, kazaLogs);
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, st) => Center(child: Text(e.toString())),
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, st) => Center(child: Text(e.toString())),
+        ),
+      ],
     );
   }
 
@@ -124,41 +116,54 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
           const SizedBox(height: AppSpacing.lg),
 
           // 4 Stats Grid
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: AppSpacing.md,
-            crossAxisSpacing: AppSpacing.md,
-            childAspectRatio: 1.5,
+          Column(
             children: [
-              _StatCard(
-                icon: Icons.event_busy,
-                iconColor: tokens.dangerColor,
-                title: 'Missed this month',
-                count: missedThisMonth,
-                subtitle: 'New kaza in ${DateFormat.MMMM(l10n.localeName).format(_selectedDate)}',
+              Row(
+                children: [
+                  Expanded(
+                    child: _StatCard(
+                      icon: Icons.event_busy,
+                      iconColor: tokens.dangerColor,
+                      title: 'Missed this month',
+                      count: missedThisMonth,
+                      subtitle: 'New kaza in ${DateFormat.MMMM(l10n.localeName).format(_selectedDate)}',
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: _StatCard(
+                      icon: Icons.check_circle_outline,
+                      iconColor: tokens.success,
+                      title: 'Made up this month',
+                      count: totalMadeUpThisMonth,
+                      subtitle: 'Completed in ${DateFormat.MMMM(l10n.localeName).format(_selectedDate)}',
+                    ),
+                  ),
+                ],
               ),
-              _StatCard(
-                icon: Icons.check_circle_outline,
-                iconColor: tokens.success,
-                title: 'Made up this month',
-                count: totalMadeUpThisMonth,
-                subtitle: 'Completed in ${DateFormat.MMMM(l10n.localeName).format(_selectedDate)}',
-              ),
-              _StatCard(
-                icon: Icons.history,
-                iconColor: tokens.warningColor,
-                title: 'Still pending from ${DateFormat.MMMM(l10n.localeName).format(_selectedDate)}',
-                count: pendingFromThisMonth,
-                subtitle: 'From this month',
-              ),
-              _StatCard(
-                icon: Icons.layers_outlined,
-                iconColor: tokens.prayerAccent,
-                title: 'Older backlog reduced',
-                count: olderBacklogReduced,
-                subtitle: 'Completed from older balance',
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: _StatCard(
+                      icon: Icons.history,
+                      iconColor: tokens.warningColor,
+                      title: 'Still pending from ${DateFormat.MMMM(l10n.localeName).format(_selectedDate)}',
+                      count: pendingFromThisMonth,
+                      subtitle: 'From this month',
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: _StatCard(
+                      icon: Icons.layers_outlined,
+                      iconColor: tokens.prayerAccent,
+                      title: 'Older backlog reduced',
+                      count: olderBacklogReduced,
+                      subtitle: 'Completed from older balance',
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -180,45 +185,9 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
           _buildPrayerBreakdown(context, monthlyLogs, kazaLogs),
           const SizedBox(height: AppSpacing.xl),
 
-          // Insights
+        // Insights
           _buildInsights(context, totalMadeUpThisMonth, madeUpFromThisMonth, olderBacklogReduced, pendingFromThisMonth),
-          const SizedBox(height: AppSpacing.xl),
-          
-          // Change Month
-          OutlinedButton(
-            onPressed: _showMonthPicker,
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-              side: BorderSide(color: tokens.borderColor),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.calendar_month, color: tokens.textSecondary),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Change Month',
-                        style: textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: tokens.textPrimary,
-                        ),
-                      ),
-                      Text(
-                        'View summary of other months',
-                        style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(Icons.chevron_right, color: tokens.textSecondary),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.xxl),
         ],
       ),
     );
@@ -361,7 +330,7 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
             return _PrayerBreakdownRow(
               prayer: prayer,
               missed: missed,
-              madeUpFromMonth: madeUp + older, // Wait, is "Made up this month" total or just from this month? In the design, Made up this month = 5 for fajr. Older = 3. Wait, "Made up this month" in the design is 5, but total was 12. If Fajr made up is 5, and older is 3. That means from this month is 2. Let's make "Made up this month" = madeUp + older to match the top card. Wait, no. Top card "Made up this month" = 12. Breakdown "Made up this month" total column = 12. So yes, madeUp + older. Wait, in design fajr has 5 made up, 3 older backlog. So madeUp (from this month) is 2. The column says "Made up this month".
+              madeUpFromMonth: madeUp,
               pending: pending,
               older: older,
             );
@@ -473,24 +442,6 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
     );
   }
 
-  Future<void> _showMonthPicker() async {
-    // A simple month picker since flutter doesn't have a built-in month-only picker
-    // We will just show a date picker but it's okay for now.
-    final initialDate = DateTime(_selectedDate.year, _selectedDate.month, 1);
-    final selectedDate = await showDatePicker(
-      context: context,
-      initialDate: initialDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
-      initialDatePickerMode: DatePickerMode.year,
-    );
-
-    if (selectedDate != null && mounted) {
-      setState(() {
-        _selectedDate = DateTime(selectedDate.year, selectedDate.month, 1);
-      });
-    }
-  }
 }
 
 class _StatCard extends StatelessWidget {
@@ -791,15 +742,16 @@ class _DonutChartPainter extends CustomPainter {
     final sweep2 = value2 * 2 * pi;
 
     final rect = Rect.fromCircle(center: center, radius: radius - strokeWidth / 2);
+    final gap = (value1 > 0 && value2 > 0) ? 0.1 : 0.0;
 
     if (value1 > 0) {
-      canvas.drawArc(rect, startAngle, sweep1, false, paint1);
+      final actualSweep1 = (sweep1 - gap).clamp(0.001, double.infinity).toDouble();
+      canvas.drawArc(rect, startAngle, actualSweep1, false, paint1);
     }
     
     if (value2 > 0) {
-      // Add a tiny gap if both are present
-      final gap = (value1 > 0 && value1 < 1.0) ? 0.1 : 0.0;
-      canvas.drawArc(rect, startAngle + sweep1 + gap, sweep2 - gap * 2, false, paint2);
+      final actualSweep2 = (sweep2 - gap).clamp(0.001, double.infinity).toDouble();
+      canvas.drawArc(rect, startAngle + sweep1, actualSweep2, false, paint2);
     }
   }
 

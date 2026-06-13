@@ -113,7 +113,7 @@ class KazaTopSummary extends ConsumerWidget {
           ),
         ],
       ),
-    ));
+    )));
   }
 }
 
