@@ -94,21 +94,15 @@ class KazaDailyDetailsCard extends ConsumerWidget {
                 ),
               ),
               _StatBadge(
-                count: missed,
+                count: pending, // remaining missed
                 label: 'Missed',
                 color: tokens.dangerColor,
               ),
               const SizedBox(width: AppSpacing.xs),
               _StatBadge(
                 count: completed,
-                label: l10n.completed,
+                label: 'Completed',
                 color: tokens.success,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              _StatBadge(
-                count: pending,
-                label: l10n.pending,
-                color: tokens.dangerColor,
               ),
             ],
           ),
@@ -349,7 +343,7 @@ class _StatusPill extends StatelessWidget {
       text = l10n.done;
     } else {
       color = tokens.textMuted;
-      text = l10n.pending;
+      text = 'No Record';
     }
 
     return Container(

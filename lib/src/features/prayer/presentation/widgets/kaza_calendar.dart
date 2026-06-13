@@ -140,7 +140,7 @@ class KazaCalendar extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _LegendItem(color: tokens.dangerColor, label: l10n.pending),
+              _LegendItem(color: tokens.dangerColor, label: 'Missed'),
               _LegendItem(color: tokens.success, label: l10n.completed),
               _LegendItem(
                 isMixed: true,
