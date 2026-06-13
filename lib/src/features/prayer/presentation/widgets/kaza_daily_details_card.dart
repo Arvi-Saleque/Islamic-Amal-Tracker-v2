@@ -212,9 +212,7 @@ class _DailyPrayerRow extends ConsumerWidget {
       child: Row(
         children: [
           Icon(
-            prayer == PrayerName.isha || prayer == PrayerName.maghrib || prayer == PrayerName.fajr
-                ? Icons.bedtime_outlined
-                : Icons.wb_sunny_outlined,
+            _getPrayerIcon(prayer),
             color: tokens.prayerAccent,
             size: 20,
           ),
@@ -298,6 +296,23 @@ class _DailyPrayerRow extends ConsumerWidget {
       case PrayerName.maghrib: return l10n.maghrib;
       case PrayerName.isha: return l10n.isha;
       default: return prayer.value;
+    }
+  }
+
+  IconData _getPrayerIcon(PrayerName prayer) {
+    switch (prayer) {
+      case PrayerName.fajr:
+        return Icons.brightness_4_outlined;
+      case PrayerName.dhuhr:
+        return Icons.light_mode_outlined;
+      case PrayerName.asr:
+        return Icons.wb_sunny_outlined;
+      case PrayerName.maghrib:
+        return Icons.nights_stay_outlined;
+      case PrayerName.isha:
+        return Icons.bedtime_outlined;
+      default:
+        return Icons.access_time;
     }
   }
 }

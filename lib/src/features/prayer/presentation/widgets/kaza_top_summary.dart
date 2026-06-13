@@ -1,25 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../data/kaza_repository.dart';
 
-class KazaTopSummary extends StatelessWidget {
+class KazaTopSummary extends ConsumerWidget {
   const KazaTopSummary({required this.data, super.key});
 
   final KazaDashboardData data;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
 
-    final totalPending = data.lifetime.remaining;
+    final trackersAsync = ref.watch(kazaTrackersProvider);
+    final olderBalance = trackersAsync.maybeWhen(
+      data: (trackers) => trackers.fold(0, (sum, t) => sum + t.pendingCount),
+      orElse: () => 0,
+    );
+
     final doneThisMonth = data.monthly.completed;
-    final thisMonthPending = data.monthly.remaining;
-    final olderBalance = totalPending - thisMonthPending;
+    final thisMonthPending = data.lifetime.remaining; // Recent 31 Days
+    final totalPending = thisMonthPending + olderBalance;
 
     return Container(
       decoration: BoxDecoration(

@@ -7,6 +7,7 @@ import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/kaza_repository.dart';
 import 'kaza_calendar.dart';
 import 'kaza_daily_details_card.dart';
+import 'kaza_older_balance_card.dart';
 import 'kaza_top_summary.dart';
 
 class KazaBody extends ConsumerStatefulWidget {
@@ -101,35 +102,7 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
             ),
           ),
         ] else ...[
-          // Older Balance Placeholder
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.xxl),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: tokens.cardBackground,
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-              border: Border.all(color: tokens.borderColor),
-            ),
-            child: Column(
-              children: [
-                Icon(Icons.folder_open_rounded, size: 48, color: tokens.textMuted),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  'Older Balance',
-                  style: textTheme.titleMedium?.copyWith(
-                    color: tokens.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  'This section will be available soon.',
-                  style: textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
+          KazaOlderBalanceCard(data: widget.data),
         ],
         
         const SizedBox(height: AppSpacing.xl),
