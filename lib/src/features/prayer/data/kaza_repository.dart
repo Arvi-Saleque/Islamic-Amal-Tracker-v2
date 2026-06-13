@@ -50,6 +50,13 @@ final kazaLogsForDateProvider = StreamProvider.family<List<KazaLog>, DateTime>((
   return ref.watch(kazaRepositoryProvider).watchKazaLogsForDate(date);
 });
 
+final kazaLogsForMonthProvider = StreamProvider.family<List<KazaLog>, DateTime>((
+  ref,
+  date,
+) {
+  return ref.watch(kazaRepositoryProvider).watchKazaLogsForMonth(date);
+});
+
 final kazaDashboardProvider =
     StreamProvider.family<KazaDashboardData, DateTime>((ref, date) {
       return ref.watch(kazaRepositoryProvider).watchKazaDashboard(date);
@@ -317,6 +324,18 @@ class KazaRepository {
     return (_database.select(
           _database.kazaLogs,
         )..where((log) => log.logDate.equals(logDate) & log.deletedAt.isNull()))
+        .watch();
+  }
+
+  Stream<List<KazaLog>> watchKazaLogsForMonth(DateTime date) {
+    final monthStart = DateTime(date.year, date.month);
+    final monthEnd = DateTime(date.year, date.month + 1);
+    return (_database.select(
+          _database.kazaLogs,
+        )..where((log) => 
+            log.logDate.isBiggerOrEqualValue(monthStart) & 
+            log.logDate.isSmallerThanValue(monthEnd) & 
+            log.deletedAt.isNull()))
         .watch();
   }
 

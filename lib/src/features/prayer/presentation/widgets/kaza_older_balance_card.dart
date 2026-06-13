@@ -20,30 +20,35 @@ class KazaOlderBalanceCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     final trackersAsync = ref.watch(kazaTrackersProvider);
+    final kazaLogsAsync = ref.watch(kazaLogsForMonthProvider(DateTime.now()));
 
     return trackersAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Center(child: Text('Error: $error')),
       data: (trackers) {
-        // Calculate totals
-        int totalPending = 0;
-        for (final tracker in trackers) {
-          totalPending += tracker.pendingCount;
-        }
+        return kazaLogsAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stack) => Center(child: Text('Error: $error')),
+          data: (kazaLogs) {
+            // Calculate totals
+            int totalPending = 0;
+            for (final tracker in trackers) {
+              totalPending += tracker.pendingCount;
+            }
 
-        // Using total completed this month from data.monthly.completed
-        // Alternatively, could sum monthly kazaLogs if needed.
-        final completedThisMonth = data.monthly.completed;
+            // Using total completed this month from kazaLogs
+            int completedThisMonth = 0;
+            for (final log in kazaLogs) {
+              completedThisMonth += log.count;
+            }
 
-        // Find most completed prayer this month
-        String mostCompletedPrayer = '—';
-        int mostCompletedCount = 0;
-        final Map<String, int> completedMap = {};
-        for (final log in data.monthlyLogs) {
-          if (log.fardStatus == FardStatus.kaza.value) {
-            completedMap[log.prayerName] = (completedMap[log.prayerName] ?? 0) + 1;
-          }
-        }
+            // Find most completed prayer this month
+            String mostCompletedPrayer = '—';
+            int mostCompletedCount = 0;
+            final Map<String, int> completedMap = {};
+            for (final log in kazaLogs) {
+              completedMap[log.prayerName] = (completedMap[log.prayerName] ?? 0) + log.count;
+            }
         if (completedMap.isNotEmpty) {
           final mostCompletedEntry = completedMap.entries.reduce((a, b) => a.value > b.value ? a : b);
           mostCompletedPrayer = _localizePrayerName(context, mostCompletedEntry.key);
@@ -219,6 +224,8 @@ class KazaOlderBalanceCard extends ConsumerWidget {
               ),
             ),
           ],
+        );
+      },
         );
       },
     );
