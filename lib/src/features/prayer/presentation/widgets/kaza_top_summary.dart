@@ -17,15 +17,8 @@ class KazaTopSummary extends ConsumerWidget {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
 
-    final trackersAsync = ref.watch(kazaTrackersProvider);
-    final olderBalance = trackersAsync.maybeWhen(
-      data: (trackers) => trackers.fold(0, (sum, t) => sum + t.pendingCount),
-      orElse: () => 0,
-    );
-
     final doneThisMonth = data.monthly.completed;
-    final thisMonthPending = data.lifetime.remaining; // Recent 31 Days
-    final totalPending = thisMonthPending + olderBalance;
+    final thisMonthPending = data.lifetime.remaining; // Recent Missed
 
     return Container(
       decoration: BoxDecoration(
@@ -60,7 +53,7 @@ class KazaTopSummary extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            l10n.kazaTotalPending ?? 'Total Pending',
+                            'Recent Missed',
                             style: textTheme.labelSmall?.copyWith(
                               color: tokens.textSecondary,
                               fontWeight: FontWeight.w700,
@@ -68,7 +61,7 @@ class KazaTopSummary extends ConsumerWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            AppTimeFormatter.localizeDigits(totalPending.toString(), l10n.localeName),
+                            AppTimeFormatter.localizeDigits(thisMonthPending.toString(), l10n.localeName),
                             style: textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w800,
                               color: tokens.textPrimary,
@@ -95,31 +88,6 @@ class KazaTopSummary extends ConsumerWidget {
                   iconColor: tokens.success,
                   label: 'Done This Month',
                   count: doneThisMonth,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Divider(height: 1, color: tokens.borderColor),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              Expanded(
-                child: _StatColumn(
-                  icon: Icons.calendar_today_rounded,
-                  iconColor: tokens.textSecondary,
-                  label: 'Recent 31 Days',
-                  count: thisMonthPending,
-                ),
-              ),
-              Container(width: 1, height: 40, color: tokens.borderColor),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: _StatColumn(
-                  icon: Icons.folder_open_rounded,
-                  iconColor: tokens.dangerColor,
-                  label: 'Older Balance',
-                  count: olderBalance < 0 ? 0 : olderBalance,
                 ),
               ),
             ],
