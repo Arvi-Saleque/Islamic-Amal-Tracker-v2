@@ -33,8 +33,13 @@ class KazaDateSwitcher extends ConsumerWidget {
             PremiumSquareIconButton(
               icon: Icons.chevron_left_rounded,
               tooltip: l10n.previousDay,
-              onPressed: () =>
-                  ref.read(selectedKazaDateProvider.notifier).previousDay(),
+              onPressed: () {
+                final prev = date.subtract(const Duration(days: 1));
+                final now = DateTime.now();
+                if (prev.month == now.month && prev.year == now.year) {
+                  ref.read(selectedKazaDateProvider.notifier).previousDay();
+                }
+              },
             ),
             Expanded(
               child: Column(
@@ -73,7 +78,13 @@ class KazaDateSwitcher extends ConsumerWidget {
               tooltip: l10n.nextDay,
               onPressed: isToday
                   ? null
-                  : () => ref.read(selectedKazaDateProvider.notifier).nextDay(),
+                  : () {
+                      final next = date.add(const Duration(days: 1));
+                      final now = DateTime.now();
+                      if (next.month == now.month && next.year == now.year) {
+                        ref.read(selectedKazaDateProvider.notifier).nextDay();
+                      }
+                    },
             ),
           ],
         ),

@@ -6,6 +6,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../data/kaza_repository.dart';
+import '../dialogs/edit_lifetime_backlog_dialog.dart';
 import '../providers/selected_kaza_date_controller.dart';
 
 class KazaOlderBalanceCard extends ConsumerWidget {
@@ -94,20 +95,27 @@ class KazaOlderBalanceCard extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Lifetime Kaza Balance',
+                              'Lifetime Backlog',
                               style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w800,
                                 color: tokens.textPrimary,
                               ),
                             ),
                             Text(
-                              'Missed more than 31 days ago',
+                              'Use this section to track bulk missed prayers',
                               style: textTheme.bodySmall?.copyWith(
                                 color: tokens.textSecondary,
                               ),
                             ),
                           ],
                         ),
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          EditLifetimeBacklogDialog.show(context, trackers);
+                        },
+                        icon: Icon(Icons.edit_rounded, color: tokens.textSecondary, size: 20),
+                        tooltip: 'Edit Initial Balance',
                       ),
                     ],
                   ),
@@ -160,78 +168,8 @@ class KazaOlderBalanceCard extends ConsumerWidget {
               );
             }),
 
-            const SizedBox(height: AppSpacing.md),
-
-            // Bottom Summary Card
-            Container(
-              decoration: BoxDecoration(
-                color: tokens.cardBackgroundSoft,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-                border: Border.all(color: tokens.borderColor),
-              ),
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'This Month Summary (from older balance)',
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: tokens.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _BottomSummaryItem(
-                          icon: Icons.arrow_downward_rounded,
-                          label: 'Older backlog reduced',
-                          valueText: AppTimeFormatter.localizeDigits('$completedThisMonth', l10n.localeName),
-                          subtitle: 'prayers',
-                        ),
-                      ),
-                      Container(width: 1, height: 40, color: tokens.borderColor),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                          child: _BottomSummaryItem(
-                            icon: Icons.star_border_rounded,
-                            label: 'Most completed',
-                            valueText: mostCompletedPrayer,
-                            subtitle: '(${AppTimeFormatter.localizeDigits('$mostCompletedCount', l10n.localeName)} prayers)',
-                          ),
-                        ),
-                      ),
-                      Container(width: 1, height: 40, color: tokens.borderColor),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: AppSpacing.sm),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                child: _BottomSummaryItem(
-                                  icon: Icons.layers_rounded,
-                                  label: 'Current older balance',
-                                  valueText: AppTimeFormatter.localizeDigits('$totalPending', l10n.localeName),
-                                  subtitle: 'prayers',
-                                ),
-                              ),
-                              Icon(Icons.chevron_right_rounded, color: tokens.textSecondary, size: 20),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
+          ];
+        },
         );
       },
     );
@@ -398,27 +336,26 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          OutlinedButton.icon(
-            onPressed: () {
-              if (pendingCount > 0) {
+          if (pendingCount > 0)
+            OutlinedButton.icon(
+              onPressed: () {
                 ref.read(kazaRepositoryProvider).incrementKaza(
                   prayerName: prayer.value,
                   date: DateTime.now(),
                 );
-              }
-            },
-            icon: Icon(Icons.check_circle_outline_rounded, size: 16, color: tokens.warningColor),
-            label: Text(
-              'Mark 1 as\ndone',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: tokens.warningColor, fontSize: 10, fontWeight: FontWeight.bold, height: 1.1),
+              },
+              icon: Icon(Icons.check_circle_outline_rounded, size: 16, color: tokens.warningColor),
+              label: Text(
+                'Mark 1 as\ndone',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: tokens.warningColor, fontSize: 10, fontWeight: FontWeight.bold, height: 1.1),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: tokens.warningColor.withValues(alpha: 0.5)),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                minimumSize: const Size(0, 36),
+              ),
             ),
-            style: OutlinedButton.styleFrom(
-              side: BorderSide(color: tokens.warningColor.withValues(alpha: 0.5)),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              minimumSize: const Size(0, 36),
-            ),
-          ),
         ],
       ),
     );
@@ -445,67 +382,5 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
       case PrayerName.isha: return Icons.bedtime_outlined;
       default: return Icons.access_time;
     }
-  }
-}
-
-class _BottomSummaryItem extends StatelessWidget {
-  const _BottomSummaryItem({
-    required this.icon,
-    required this.label,
-    required this.valueText,
-    required this.subtitle,
-  });
-
-  final IconData icon;
-  final String label;
-  final String valueText;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(icon, size: 14, color: tokens.textSecondary),
-            const SizedBox(width: 4),
-            Expanded(
-              child: Text(
-                label,
-                style: textTheme.labelSmall?.copyWith(
-                  color: tokens.textSecondary,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w600,
-                  height: 1.1,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(
-          valueText,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: tokens.textPrimary,
-            height: 1.1,
-          ),
-        ),
-        Text(
-          subtitle,
-          style: textTheme.bodySmall?.copyWith(
-            color: tokens.textPrimary,
-            fontWeight: FontWeight.w600,
-            fontSize: 10,
-          ),
-        ),
-      ],
-    );
   }
 }

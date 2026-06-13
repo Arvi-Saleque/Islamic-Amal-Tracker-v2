@@ -219,6 +219,9 @@ class KazaRepository {
       deviceId: baseIdentity.deviceId,
       shouldEnqueueSync: false,
     );
+    
+    // First run the month-end sweep to transfer any older kazas to the backlog.
+    await _runMonthEndSweep(identityToUse.userId);
 
     await _syncTransaction.runSyncWrite(() async {
       final existing = await _database.select(_database.kazaTrackers).get();
@@ -753,6 +756,60 @@ class KazaRepository {
 
   static int _prayerOrderIndex(String prayerName) {
     return _prayerOrder.indexWhere((name) => name.value == prayerName);
+  }
+
+  Future<void> _runMonthEndSweep(String? userId) async {
+    final now = DateTime.now();
+    final firstDayOfCurrentMonth = DateTime(now.year, now.month, 1);
+
+    await _database.transaction(() async {
+      // Find all missed prayers before this month that are not archived
+      final olderMissedLogs = await (_database.select(_database.prayerLogs)
+            ..where((l) =>
+                l.prayerDate.isSmallerThanValue(firstDayOfCurrentMonth) &
+                l.fardStatus.equals(FardStatus.missed.value) &
+                l.isArchived.equals(false)))
+          .get();
+
+      if (olderMissedLogs.isEmpty) return;
+
+      // Group by prayer name
+      final Map<String, int> missedCounts = {};
+      for (final log in olderMissedLogs) {
+        missedCounts[log.prayerName] = (missedCounts[log.prayerName] ?? 0) + 1;
+      }
+
+      // Update trackers
+      for (final entry in missedCounts.entries) {
+        final tracker = await (_database.select(_database.kazaTrackers)
+              ..where((t) =>
+                  t.prayerName.equals(entry.key) & t.deletedAt.isNull()))
+            .getSingleOrNull();
+
+        if (tracker != null) {
+          await (_database.update(_database.kazaTrackers)
+                ..where((t) => t.id.equals(tracker.id)))
+              .write(
+            KazaTrackersCompanion(
+              pendingCount: Value(tracker.pendingCount + entry.value),
+              updatedAt: Value(DateTime.now().toUtc()),
+            ),
+          );
+        }
+      }
+
+      // Mark all these logs as archived
+      for (final log in olderMissedLogs) {
+        await (_database.update(_database.prayerLogs)
+              ..where((l) => l.id.equals(log.id)))
+            .write(
+          PrayerLogsCompanion(
+            isArchived: const Value(true),
+            updatedAt: Value(DateTime.now().toUtc()),
+          ),
+        );
+      }
+    });
   }
 }
 

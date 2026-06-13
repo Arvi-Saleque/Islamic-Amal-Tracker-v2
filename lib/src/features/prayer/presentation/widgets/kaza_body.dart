@@ -57,12 +57,12 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
           child: Row(
             children: [
               _buildTab(
-                title: 'Recent Details',
+                title: 'Recent Kazas',
                 isSelected: _selectedTabIndex == 0,
                 onTap: () => setState(() => _selectedTabIndex = 0),
               ),
               _buildTab(
-                title: 'Older Balance',
+                title: 'Lifetime Backlog',
                 isSelected: _selectedTabIndex == 1,
                 onTap: () => setState(() => _selectedTabIndex = 1),
               ),
@@ -92,7 +92,7 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
-                    'Detailed records are available only for the last 31 days.\nOlder kaza records are available in Older Balance.',
+                    'Calendar shows only the current month.\nOlder kazas are automatically moved to Lifetime Backlog.',
                     style: textTheme.bodySmall?.copyWith(
                       color: tokens.textSecondary,
                     ),

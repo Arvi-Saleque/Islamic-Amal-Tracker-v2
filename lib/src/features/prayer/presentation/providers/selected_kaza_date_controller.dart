@@ -11,13 +11,28 @@ class SelectedKazaDateController extends Notifier<DateTime> {
   @override
   DateTime build() => AppDateUtils.dateOnly(DateTime.now());
 
-  void previousDay() =>
-      state = AppDateUtils.dateOnly(state.subtract(const Duration(days: 1)));
+  void previousDay() {
+    final prev = AppDateUtils.dateOnly(state.subtract(const Duration(days: 1)));
+    final now = DateTime.now();
+    if (prev.month == now.month && prev.year == now.year) {
+      state = prev;
+    }
+  }
 
-  void nextDay() =>
-      state = AppDateUtils.dateOnly(state.add(const Duration(days: 1)));
+  void nextDay() {
+    final next = AppDateUtils.dateOnly(state.add(const Duration(days: 1)));
+    final now = DateTime.now();
+    if (next.month == now.month && next.year == now.year && !next.isAfter(now)) {
+      state = next;
+    }
+  }
 
   void today() => state = AppDateUtils.dateOnly(DateTime.now());
 
-  void setDate(DateTime date) => state = AppDateUtils.dateOnly(date);
+  void setDate(DateTime date) {
+    final now = DateTime.now();
+    if (date.month == now.month && date.year == now.year && !date.isAfter(now)) {
+      state = AppDateUtils.dateOnly(date);
+    }
+  }
 }
