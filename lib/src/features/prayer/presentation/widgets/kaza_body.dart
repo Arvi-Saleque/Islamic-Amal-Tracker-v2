@@ -102,7 +102,10 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
             ),
           ),
         ] else ...[
-          KazaOlderBalanceCard(data: widget.data),
+          KazaOlderBalanceCard(
+            data: widget.data,
+            selectedDate: widget.selectedDate,
+          ),
         ],
         
         const SizedBox(height: AppSpacing.xl),

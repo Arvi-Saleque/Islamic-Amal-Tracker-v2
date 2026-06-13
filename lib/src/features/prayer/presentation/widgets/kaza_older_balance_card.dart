@@ -9,9 +9,14 @@ import '../../data/kaza_repository.dart';
 import '../providers/selected_kaza_date_controller.dart';
 
 class KazaOlderBalanceCard extends ConsumerWidget {
-  const KazaOlderBalanceCard({required this.data, super.key});
+  const KazaOlderBalanceCard({
+    required this.data,
+    required this.selectedDate,
+    super.key,
+  });
 
   final KazaDashboardData data;
+  final DateTime selectedDate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,7 +25,8 @@ class KazaOlderBalanceCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     final trackersAsync = ref.watch(kazaTrackersProvider);
-    final kazaLogsAsync = ref.watch(kazaLogsForMonthProvider(DateTime.now()));
+    final monthStart = DateTime(selectedDate.year, selectedDate.month);
+    final kazaLogsAsync = ref.watch(kazaLogsForMonthProvider(monthStart));
 
     return trackersAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
