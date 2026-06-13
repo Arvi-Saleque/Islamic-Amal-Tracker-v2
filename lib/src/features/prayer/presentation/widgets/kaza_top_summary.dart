@@ -106,6 +106,7 @@ class KazaTopSummary extends ConsumerWidget {
                   label: 'Done This Month',
                   count: doneThisMonth,
                 ),
+              ),
               const SizedBox(width: AppSpacing.sm),
               Icon(Icons.chevron_right, color: tokens.textSecondary, size: 24),
             ],

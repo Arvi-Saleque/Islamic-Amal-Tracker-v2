@@ -45,9 +45,9 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
     final kazaLogsAsync = ref.watch(kazaLogsForMonthProvider(_selectedDate));
 
     return Scaffold(
-      backgroundColor: tokens.background,
+      backgroundColor: tokens.pageBackground,
       appBar: AppBar(
-        backgroundColor: tokens.background,
+        backgroundColor: tokens.pageBackground,
         elevation: 0,
         title: Text(
           'Monthly Kaza Summary',
@@ -361,8 +361,7 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
             return _PrayerBreakdownRow(
               prayer: prayer,
               missed: missed,
-              madeUp: madeUp + older, // Wait, is "Made up this month" total or just from this month? In the design, Made up this month = 5 for fajr. Older = 3. Wait, "Made up this month" in the design is 5, but total was 12. If Fajr made up is 5, and older is 3. That means from this month is 2. Let's make "Made up this month" = madeUp + older to match the top card. Wait, no. Top card "Made up this month" = 12. Breakdown "Made up this month" total column = 12. So yes, madeUp + older. Wait, in design fajr has 5 made up, 3 older backlog. So madeUp (from this month) is 2. The column says "Made up this month".
-              madeUpFromMonth: madeUp,
+              madeUpFromMonth: madeUp + older, // Wait, is "Made up this month" total or just from this month? In the design, Made up this month = 5 for fajr. Older = 3. Wait, "Made up this month" in the design is 5, but total was 12. If Fajr made up is 5, and older is 3. That means from this month is 2. Let's make "Made up this month" = madeUp + older to match the top card. Wait, no. Top card "Made up this month" = 12. Breakdown "Made up this month" total column = 12. So yes, madeUp + older. Wait, in design fajr has 5 made up, 3 older backlog. So madeUp (from this month) is 2. The column says "Made up this month".
               pending: pending,
               older: older,
             );
