@@ -343,7 +343,7 @@ class _StatusPill extends StatelessWidget {
       text = l10n.done;
     } else {
       color = tokens.textMuted;
-      text = l10n.pending;
+      text = 'Pending';
     }
 
     return Container(

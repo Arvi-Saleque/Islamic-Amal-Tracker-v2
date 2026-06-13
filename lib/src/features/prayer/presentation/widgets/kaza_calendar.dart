@@ -148,7 +148,7 @@ class KazaCalendar extends ConsumerWidget {
                 color2: tokens.success,
                 label: 'Mixed',
               ),
-              _LegendItem(color: tokens.textMuted.withValues(alpha: 0.2), label: 'No Record'),
+              _LegendItem(color: tokens.textMuted.withValues(alpha: 0.2), label: 'Pending'),
             ],
           ),
         ],
