@@ -70,7 +70,7 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
         const SizedBox(height: AppSpacing.lg),
         
         if (_selectedTabIndex == 0) ...[
-          KazaTopSummary(data: widget.data),
+          KazaTopSummary(data: widget.data, selectedDate: widget.selectedDate),
           const SizedBox(height: AppSpacing.lg),
           KazaCalendar(data: widget.data, selectedDate: widget.selectedDate),
           const SizedBox(height: AppSpacing.lg),

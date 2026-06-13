@@ -5,11 +5,17 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../data/kaza_repository.dart';
+import '../screens/kaza_monthly_summary_screen.dart';
 
 class KazaTopSummary extends ConsumerWidget {
-  const KazaTopSummary({required this.data, super.key});
+  const KazaTopSummary({
+    required this.data,
+    required this.selectedDate,
+    super.key,
+  });
 
   final KazaDashboardData data;
+  final DateTime selectedDate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,14 +26,25 @@ class KazaTopSummary extends ConsumerWidget {
     final doneThisMonth = data.monthly.completed;
     final thisMonthPending = data.lifetime.remaining; // Recent Missed
 
-    return Container(
-      decoration: BoxDecoration(
-        color: tokens.cardBackground,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => KazaMonthlySummaryScreen(initialDate: selectedDate),
+            ),
+          );
+        },
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: tokens.borderColor),
-      ),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
+        child: Container(
+          decoration: BoxDecoration(
+            color: tokens.cardBackground,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: tokens.borderColor),
+          ),
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -89,12 +106,13 @@ class KazaTopSummary extends ConsumerWidget {
                   label: 'Done This Month',
                   count: doneThisMonth,
                 ),
-              ),
+              const SizedBox(width: AppSpacing.sm),
+              Icon(Icons.chevron_right, color: tokens.textSecondary, size: 24),
             ],
           ),
         ],
       ),
-    );
+    ));
   }
 }
 
