@@ -6,7 +6,7 @@ class PremiumScreenHeader extends StatelessWidget {
   const PremiumScreenHeader({
     required this.title,
     required this.subtitle,
-    required this.icon,
+    this.icon,
     super.key,
     this.accent,
     this.leading,
@@ -16,7 +16,7 @@ class PremiumScreenHeader extends StatelessWidget {
 
   final String title;
   final String subtitle;
-  final IconData icon;
+  final IconData? icon;
   final Color? accent;
   final Widget? leading;
   final Widget? trailing;
@@ -107,17 +107,19 @@ class PremiumScreenHeader extends StatelessWidget {
                     leading!,
                     const SizedBox(width: AppSpacing.md),
                   ],
-                  // Icon container
-                  Container(
-                    width: iconBoxSize,
-                    height: iconBoxSize,
-                    decoration: BoxDecoration(
-                      color: effectiveAccent.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
+                  if (icon != null) ...[
+                    // Icon container
+                    Container(
+                      width: iconBoxSize,
+                      height: iconBoxSize,
+                      decoration: BoxDecoration(
+                        color: effectiveAccent.withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(icon, color: effectiveAccent, size: iconSize),
                     ),
-                    child: Icon(icon, color: effectiveAccent, size: iconSize),
-                  ),
-                  const SizedBox(width: AppSpacing.md + 2),
+                    const SizedBox(width: AppSpacing.md + 2),
+                  ],
 
                   // Text content in the center
                   Expanded(

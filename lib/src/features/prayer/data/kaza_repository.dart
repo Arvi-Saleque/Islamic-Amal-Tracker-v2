@@ -61,6 +61,7 @@ class KazaDashboardData {
     required this.daily,
     required this.weekly,
     required this.monthly,
+    required this.monthlyLogs,
     required this.lifetime,
   });
 
@@ -68,6 +69,7 @@ class KazaDashboardData {
   final KazaPeriodStats daily;
   final KazaPeriodStats weekly;
   final KazaPeriodStats monthly;
+  final List<PrayerLog> monthlyLogs;
   final KazaPeriodStats lifetime;
 }
 
@@ -332,11 +334,10 @@ class KazaRepository {
           ).compareTo(_prayerOrderIndex(b.prayerName));
         });
 
-      final selectedLogs = kazaLogs
+      final selectedLogs = logs
           .where(
             (log) =>
-                AppDateUtils.isSameDate(log.prayerDate, date) &&
-                log.fardStatus == FardStatus.missed.value,
+                AppDateUtils.isSameDate(log.prayerDate, date) && !log.isJumuah,
           )
           .toList();
       final weekStart = date.subtract(Duration(days: date.weekday - 1));
@@ -353,6 +354,13 @@ class KazaRepository {
         ),
         weekly: _statsForRange(kazaLogs, weekStart, weekEnd),
         monthly: _statsForRange(kazaLogs, monthStart, monthEnd),
+        monthlyLogs: kazaLogs
+            .where(
+              (log) =>
+                  !log.prayerDate.isBefore(monthStart) &&
+                  log.prayerDate.isBefore(monthEnd),
+            )
+            .toList(),
         lifetime: _statsForLogs(kazaLogs),
       );
     });

@@ -3,142 +3,192 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../../../core/utils/app_date_utils.dart';
-import '../../../../shared/providers/minute_ticker_provider.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/kaza_repository.dart';
-import 'kaza_date_switcher.dart';
-import 'kaza_encouragement_card.dart';
-import 'kaza_helpers.dart';
-import 'kaza_prayer_row.dart';
-import 'kaza_summary_card.dart';
+import 'kaza_calendar.dart';
+import 'kaza_daily_details_card.dart';
+import 'kaza_top_summary.dart';
 
-class KazaBody extends ConsumerWidget {
+class KazaBody extends ConsumerStatefulWidget {
   const KazaBody({required this.data, required this.selectedDate, super.key});
 
   final KazaDashboardData data;
   final DateTime selectedDate;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<KazaBody> createState() => _KazaBodyState();
+}
+
+class _KazaBodyState extends ConsumerState<KazaBody> {
+  int _selectedTabIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final now = ref.watch(minuteTickerProvider);
-    final isToday = AppDateUtils.isSameDate(selectedDate, now);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PremiumScreenHeader(
           title: l10n.kazaManager,
           subtitle: l10n.kazaManagerSubtitle,
-          icon: Icons.history_edu_rounded,
-          accent: context.tokens.prayerAccent,
+          accent: tokens.prayerAccent,
           leading: PremiumSquareIconButton(
             icon: Icons.arrow_back_ios_new_rounded,
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             onPressed: () => Navigator.of(context).pop(),
-            color: context.tokens.prayerAccent,
+            color: tokens.prayerAccent,
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        KazaSummaryCard(data: data),
-        const SizedBox(height: AppSpacing.lg),
-        KazaDateSwitcher(date: selectedDate),
-        const SizedBox(height: AppSpacing.lg),
-        _KazaChecklistTitle(
-          title: isToday ? l10n.kazaTodayMakeup : l10n.kazaDateMakeup,
+        KazaTopSummary(data: widget.data),
+        const SizedBox(height: AppSpacing.xl),
+        
+        // Segmented Tabs
+        Container(
+          decoration: BoxDecoration(
+            color: tokens.cardBackgroundSoft,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+          ),
+          padding: const EdgeInsets.all(4),
+          child: Row(
+            children: [
+              _buildTab(
+                title: 'Recent Details',
+                isSelected: _selectedTabIndex == 0,
+                onTap: () => setState(() => _selectedTabIndex = 0),
+              ),
+              _buildTab(
+                title: 'Older Balance',
+                isSelected: _selectedTabIndex == 1,
+                onTap: () => setState(() => _selectedTabIndex = 1),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        if (data.selectedDateLogs.isEmpty)
-          const _NoKazaPrayersCard()
-        else
-          for (final log in data.selectedDateLogs)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: KazaPrayerRow(log: log),
+        const SizedBox(height: AppSpacing.lg),
+        
+        if (_selectedTabIndex == 0) ...[
+          KazaCalendar(data: widget.data, selectedDate: widget.selectedDate),
+          const SizedBox(height: AppSpacing.lg),
+          KazaDailyDetailsCard(
+            selectedDate: widget.selectedDate,
+            logs: widget.data.selectedDateLogs,
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: tokens.cardBackgroundSoft,
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-        const SizedBox(height: AppSpacing.sm),
-        const KazaEncouragementCard(),
-      ],
-    );
-  }
-}
-
-class _NoKazaPrayersCard extends StatelessWidget {
-  const _NoKazaPrayersCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-
-    return kazaPanelCard(
-      context,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PremiumRoundIconBadge(
-              icon: Icons.check_circle_outline_rounded,
-              accent: tokens.success,
-              size: AppIconSizes.badge,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.kazaNoPrayersTitle,
-                    style: textTheme.titleSmall?.copyWith(
-                      color: tokens.textPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    l10n.kazaNoPrayersSubtitle,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline_rounded, color: tokens.textSecondary, size: 20),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    'Detailed records are available only for the last 31 days.\nOlder kaza records are available in Older Balance.',
                     style: textTheme.bodySmall?.copyWith(
                       color: tokens.textSecondary,
-                      height: AppLineHeights.normal,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        ] else ...[
+          // Older Balance Placeholder
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.xxl),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: tokens.cardBackground,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: tokens.borderColor),
+            ),
+            child: Column(
+              children: [
+                Icon(Icons.folder_open_rounded, size: 48, color: tokens.textMuted),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Older Balance',
+                  style: textTheme.titleMedium?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'This section will be available soon.',
+                  style: textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ],
+        
+        const SizedBox(height: AppSpacing.xl),
+      ],
     );
   }
-}
 
-class _KazaChecklistTitle extends StatelessWidget {
-  const _KazaChecklistTitle({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
+  Widget _buildTab({
+    required String title,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
     final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
 
-    return Row(
-      children: [
-        Icon(Icons.mosque_outlined, color: tokens.prayer, size: 18),
-        const SizedBox(width: AppSpacing.sm),
-        Text(
-          title,
-          style: textTheme.titleSmall?.copyWith(
-            color: colorScheme.onSurface,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.2,
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: isSelected ? tokens.cardBackground : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: tokens.shadowColor.withValues(alpha: 0.05),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    )
+                  ]
+                : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: textTheme.labelLarge?.copyWith(
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                  color: isSelected ? tokens.textPrimary : tokens.textSecondary,
+                ),
+              ),
+              if (isSelected)
+                Container(
+                  margin: const EdgeInsets.only(top: 4),
+                  width: 32,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: tokens.prayerAccent,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

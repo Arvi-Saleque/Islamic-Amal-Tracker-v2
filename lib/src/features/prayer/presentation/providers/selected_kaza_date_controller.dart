@@ -18,4 +18,6 @@ class SelectedKazaDateController extends Notifier<DateTime> {
       state = AppDateUtils.dateOnly(state.add(const Duration(days: 1)));
 
   void today() => state = AppDateUtils.dateOnly(DateTime.now());
+
+  void setDate(DateTime date) => state = AppDateUtils.dateOnly(date);
 }
