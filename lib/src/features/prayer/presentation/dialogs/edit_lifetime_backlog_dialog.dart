@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
@@ -29,19 +30,9 @@ class _EditLifetimeBacklogDialogState extends ConsumerState<EditLifetimeBacklogD
   void initState() {
     super.initState();
     for (final prayer in [PrayerName.fajr, PrayerName.dhuhr, PrayerName.asr, PrayerName.maghrib, PrayerName.isha]) {
-      final tracker = widget.trackers.firstWhere(
-        (t) => t.prayerName == prayer.value,
-        orElse: () => KazaTracker(
-          id: '',
-          userId: '',
-          prayerName: prayer.value,
-          pendingCount: 0,
-          completedCount: 0,
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-        ),
-      );
-      _controllers[prayer.value] = TextEditingController(text: tracker.pendingCount.toString());
+      final matchingTrackers = widget.trackers.where((t) => t.prayerName == prayer.value).toList();
+      final pendingCount = matchingTrackers.isNotEmpty ? matchingTrackers.first.pendingCount : 0;
+      _controllers[prayer.value] = TextEditingController(text: pendingCount.toString());
     }
   }
 

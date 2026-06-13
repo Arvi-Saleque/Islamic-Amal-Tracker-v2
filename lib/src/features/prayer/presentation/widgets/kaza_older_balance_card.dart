@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
@@ -168,12 +169,13 @@ class KazaOlderBalanceCard extends ConsumerWidget {
               );
             }),
 
-          ];
-        },
+          ],
         );
       },
-    );
-  }
+      );
+    },
+  );
+}
 
   String _localizePrayerName(BuildContext context, String prayerVal) {
     final l10n = AppLocalizations.of(context);
@@ -336,26 +338,34 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          if (pendingCount > 0)
-            OutlinedButton.icon(
-              onPressed: () {
-                ref.read(kazaRepositoryProvider).incrementKaza(
-                  prayerName: prayer.value,
-                  date: DateTime.now(),
-                );
-              },
-              icon: Icon(Icons.check_circle_outline_rounded, size: 16, color: tokens.warningColor),
-              label: Text(
-                'Mark 1 as\ndone',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: tokens.warningColor, fontSize: 10, fontWeight: FontWeight.bold, height: 1.1),
-              ),
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(color: tokens.warningColor.withValues(alpha: 0.5)),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                minimumSize: const Size(0, 36),
+          OutlinedButton.icon(
+            onPressed: pendingCount > 0
+                ? () {
+                    ref.read(kazaRepositoryProvider).incrementKaza(
+                          prayerName: prayer.value,
+                          date: DateTime.now(),
+                        );
+                  }
+                : null,
+            icon: Icon(Icons.check_circle_outline_rounded, size: 16, color: pendingCount > 0 ? tokens.warningColor : tokens.textSecondary),
+            label: Text(
+              'Mark 1 as\ndone',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: pendingCount > 0 ? tokens.warningColor : tokens.textSecondary,
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                height: 1.1,
               ),
             ),
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(
+                color: pendingCount > 0 ? tokens.warningColor.withValues(alpha: 0.5) : tokens.borderColor,
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              minimumSize: const Size(0, 36),
+            ),
+          ),
         ],
       ),
     );
