@@ -235,7 +235,7 @@ class _StatBlock extends StatelessWidget {
                 style: textTheme.labelSmall?.copyWith(
                   color: tokens.textSecondary,
                   fontSize: 10,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 2),
@@ -254,7 +254,7 @@ class _StatBlock extends StatelessWidget {
                       text: ' ${l10n.kazaPrayersCount}',
                       style: textTheme.bodySmall?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         fontSize: 11,
                       ),
                     ),
@@ -331,7 +331,7 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
                   '${l10n.kazaDoneThisMonth}: ${AppTimeFormatter.localizeDigits(completedThisMonth.toString(), l10n.localeName)}',
                   style: textTheme.labelSmall?.copyWith(
                     color: tokens.success,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],

@@ -521,6 +521,7 @@ class _StatCard extends StatelessWidget {
             style: textTheme.bodySmall?.copyWith(
               color: tokens.textSecondary,
               fontSize: 10,
+              fontWeight: FontWeight.w700,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

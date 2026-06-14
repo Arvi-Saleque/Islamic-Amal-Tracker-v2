@@ -199,7 +199,7 @@ class KazaCalendar extends ConsumerWidget {
             Text(
               AppTimeFormatter.localizeDigits(day.toString(), l10n.localeName),
               style: textTheme.bodyMedium?.copyWith(
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w700,
                 color: isCurrentMonth 
                     ? tokens.textPrimary 
                     : tokens.textMuted.withValues(alpha: 0.4),
@@ -291,7 +291,7 @@ class _LegendItem extends StatelessWidget {
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: context.tokens.textSecondary,
             fontSize: 10,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
