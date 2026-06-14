@@ -167,6 +167,11 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
       orElse: () => SnoozePolicy.disabled,
     );
 
+    final tone = ReminderTone.values.firstWhere(
+      (e) => e.value == reminder?.tone,
+      orElse: () => ReminderTone.defaultTone,
+    );
+
     final vibrationEnabled = reminder?.vibrationEnabled ?? true;
 
     return ReminderFormState(
@@ -178,6 +183,7 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
       saving: false,
       deliveryMode: deliveryMode,
       snoozePolicy: snoozePolicy,
+      tone: tone,
       vibrationEnabled: vibrationEnabled,
     );
   }
@@ -212,6 +218,10 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
 
   void setSaving(bool saving) {
     value = value.copyWith(saving: saving);
+  }
+
+  void setTone(ReminderTone tone) {
+    value = value.copyWith(tone: tone);
   }
 }
 

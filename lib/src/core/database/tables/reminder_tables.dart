@@ -36,7 +36,7 @@ class ReminderRules extends Table {
   IntColumn get anchorOffset => integer()
       .nullable()(); // minutes offset from prayer (positive = after, negative = before)
   TextColumn get tone =>
-      text().withDefault(Constant(ReminderTone.gentle.value))();
+      text().withDefault(Constant(ReminderTone.defaultTone.value))();
   BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();
   TextColumn get syncStatus =>
       text().clientDefault(() => SyncStatus.pending.value)();

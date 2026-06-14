@@ -253,6 +253,7 @@ Future<void> _scheduleDayRule(
         'dismissLabel': l10n.dismissAction,
         'snoozeLabel': l10n.snoozeAction,
         'snoozeMinutes': snoozeMinutesForRule(rule),
+        'tone': rule.tone,
       });
       success = res ?? false;
     } catch (e) {

@@ -16521,7 +16521,7 @@ class $ReminderRulesTable extends ReminderRules
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(ReminderTone.gentle.value),
+    defaultValue: Constant(ReminderTone.defaultTone.value),
   );
   static const VerificationMeta _isEnabledMeta = const VerificationMeta(
     'isEnabled',

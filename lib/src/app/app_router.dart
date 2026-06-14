@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../features/auth/presentation/auth_screens.dart';
+import '../features/auth/presentation/update_password_screen.dart';
 import '../features/home/presentation/app_shell.dart';
 import '../features/home/presentation/section_page.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
@@ -54,6 +57,10 @@ final appRouterProvider = Provider.family<GoRouter, bool>((
         path: '/auth/mismatch',
         builder: (context, state) => const AccountMismatchScreen(),
       ),
+      GoRoute(
+        path: '/auth/update-password',
+        builder: (context, state) => const UpdatePasswordScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppShell(navigationShell: navigationShell);
@@ -76,7 +83,17 @@ final appRouterProvider = Provider.family<GoRouter, bool>((
       ),
     ],
   );
-  ref.onDispose(router.dispose);
+
+  final sub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+    if (data.event == AuthChangeEvent.passwordRecovery) {
+      router.go('/auth/update-password');
+    }
+  });
+
+  ref.onDispose(() {
+    sub.cancel();
+    router.dispose();
+  });
   return router;
 });
 

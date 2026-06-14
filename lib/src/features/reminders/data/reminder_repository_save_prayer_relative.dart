@@ -8,7 +8,7 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
     required ReminderScheduleType scheduleType,
     required String anchorPrayer,
     required int anchorOffset,
-    ReminderTone tone = ReminderTone.gentle,
+    ReminderTone tone = ReminderTone.defaultTone,
     String? note,
     String? categoryId,
     DeliveryMode? deliveryMode,

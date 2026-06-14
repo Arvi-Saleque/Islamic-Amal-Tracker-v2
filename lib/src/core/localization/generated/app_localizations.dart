@@ -8886,6 +8886,114 @@ abstract class AppLocalizations {
   /// **'Snooze duration'**
   String get reminderSnoozeDurationTitle;
 
+  /// No description provided for @reminderRingtoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ringtone'**
+  String get reminderRingtoneTitle;
+
+  /// No description provided for @ringtoneDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get ringtoneDefault;
+
+  /// No description provided for @ringtoneBeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Beep Beep'**
+  String get ringtoneBeep;
+
+  /// No description provided for @ringtoneAzan.
+  ///
+  /// In en, this message translates to:
+  /// **'Azan'**
+  String get ringtoneAzan;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address and we\'ll send you a link to reset your password.'**
+  String get resetPasswordSubtitle;
+
+  /// No description provided for @sendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Reset Link'**
+  String get sendResetLink;
+
+  /// No description provided for @resetLinkSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Your Inbox'**
+  String get resetLinkSentTitle;
+
+  /// No description provided for @resetLinkSentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We have sent a password reset link to your email address. Please check your inbox and spam folder.'**
+  String get resetLinkSentSubtitle;
+
+  /// No description provided for @updatePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Password'**
+  String get updatePasswordTitle;
+
+  /// No description provided for @updatePasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new password must be different from previous used passwords.'**
+  String get updatePasswordSubtitle;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get newPassword;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get confirmPassword;
+
+  /// No description provided for @updatePasswordBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Password'**
+  String get updatePasswordBtn;
+
+  /// No description provided for @passwordUpdatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password Updated'**
+  String get passwordUpdatedTitle;
+
+  /// No description provided for @passwordUpdatedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password has been changed successfully.'**
+  String get passwordUpdatedSubtitle;
+
+  /// No description provided for @authErrorPasswordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get authErrorPasswordsDoNotMatch;
+
   /// No description provided for @reminderAlarmFallbackTitle.
   ///
   /// In en, this message translates to:

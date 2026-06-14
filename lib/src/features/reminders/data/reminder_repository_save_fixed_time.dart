@@ -8,7 +8,7 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
     required int hour,
     required int minute,
     List<int> daysOfWeek = const [],
-    ReminderTone tone = ReminderTone.gentle,
+    ReminderTone tone = ReminderTone.defaultTone,
     String? note,
     String? categoryId,
     DeliveryMode? deliveryMode,

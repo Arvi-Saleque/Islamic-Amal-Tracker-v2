@@ -716,14 +716,91 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                 ),
                               ],
                             ),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+
+                          // RINGTONE (Render only for Strong Alarm)
+                          _buildStepHeader(
+                            context,
+                            5,
+                            l10n.reminderRingtoneTitle,
+                            tokens,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: AppSpacing.sm,
+                            ),
+                            decoration: BoxDecoration(
+                              color: tokens.cardBackground,
+                              borderRadius: BorderRadius.circular(
+                                tokens.cardRadius,
+                              ),
+                              border: Border.all(
+                                color: tokens.borderColor.withValues(
+                                  alpha: 0.15,
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  l10n.reminderRingtoneTitle,
+                                  style: TextStyle(
+                                    color: tokens.textPrimary,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Row(
+                                  children: [
+                                    _buildSnoozeButton(
+                                      l10n.ringtoneDefault,
+                                      form.tone == ReminderTone.defaultTone,
+                                      () {
+                                        _formController.setTone(
+                                          ReminderTone.defaultTone,
+                                        );
+                                      },
+                                      tokens,
+                                    ),
+                                    const SizedBox(width: AppSpacing.xs),
+                                    _buildSnoozeButton(
+                                      l10n.ringtoneBeep,
+                                      form.tone == ReminderTone.beep,
+                                      () {
+                                        _formController.setTone(
+                                          ReminderTone.beep,
+                                        );
+                                      },
+                                      tokens,
+                                    ),
+                                    const SizedBox(width: AppSpacing.xs),
+                                    _buildSnoozeButton(
+                                      l10n.ringtoneAzan,
+                                      form.tone == ReminderTone.azan,
+                                      () {
+                                        _formController.setTone(
+                                          ReminderTone.azan,
+                                        );
+                                      },
+                                      tokens,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.lg),
                         ],
 
-                        // STEP 5: PREVIEW
+                        // PREVIEW
                         _buildStepHeader(
                           context,
-                          form.deliveryMode == DeliveryMode.strongAlarm ? 5 : 4,
+                          form.deliveryMode == DeliveryMode.strongAlarm ? 6 : 4,
                           l10n.reminderPreviewTitle,
                           tokens,
                         ),

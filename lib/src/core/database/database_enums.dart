@@ -269,9 +269,9 @@ enum SnoozePolicy {
 }
 
 enum ReminderTone {
-  gentle('gentle'),
-  normal('normal'),
-  strong('strong');
+  defaultTone('default'),
+  beep('beep'),
+  azan('azan');
 
   const ReminderTone(this.value);
 

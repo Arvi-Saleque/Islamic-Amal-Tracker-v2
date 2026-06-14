@@ -37,4 +37,10 @@ abstract class AuthRepository {
   /// Refreshes the current session (best effort).
   /// Returns the refreshed AuthUser, or null if unauthenticated.
   Future<AuthUser?> refreshSession();
+
+  /// Sends a password reset email to the given email address.
+  Future<void> resetPassword(String email);
+
+  /// Updates the password for the currently authenticated user.
+  Future<void> updatePassword(String newPassword);
 }

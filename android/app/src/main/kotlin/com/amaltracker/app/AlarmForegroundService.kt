@@ -166,7 +166,13 @@ class AlarmForegroundService : Service() {
         // 6. Play Audio in loop
         stopAudio()
         try {
-            mediaPlayer = MediaPlayer.create(this, R.raw.alarm).apply {
+            val tone = intent?.getStringExtra("tone") ?: "default"
+            val audioResId = when (tone) {
+                "beep" -> R.raw.beep
+                "azan" -> R.raw.azan
+                else -> R.raw.alarm
+            }
+            mediaPlayer = MediaPlayer.create(this, audioResId).apply {
                 isLooping = true
                 start()
             }

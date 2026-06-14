@@ -4972,6 +4972,64 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reminderSnoozeDurationTitle => 'স্নুজ করার সময়কাল';
 
   @override
+  String get reminderRingtoneTitle => 'রিংটোন';
+
+  @override
+  String get ringtoneDefault => 'ডিফল্ট';
+
+  @override
+  String get ringtoneBeep => 'বিপ বিপ';
+
+  @override
+  String get ringtoneAzan => 'আযান';
+
+  @override
+  String get forgotPassword => 'পাসওয়ার্ড ভুলে গেছেন?';
+
+  @override
+  String get resetPasswordTitle => 'পাসওয়ার্ড রিসেট';
+
+  @override
+  String get resetPasswordSubtitle =>
+      'আপনার ইমেইল ঠিকানা লিখুন এবং আমরা আপনাকে পাসওয়ার্ড রিসেট করার জন্য একটি লিংক পাঠাবো।';
+
+  @override
+  String get sendResetLink => 'রিসেট লিংক পাঠান';
+
+  @override
+  String get resetLinkSentTitle => 'আপনার ইনবক্স চেক করুন';
+
+  @override
+  String get resetLinkSentSubtitle =>
+      'আমরা আপনার ইমেইল ঠিকানায় একটি পাসওয়ার্ড রিসেট লিংক পাঠিয়েছি। অনুগ্রহ করে আপনার ইনবক্স এবং স্প্যাম ফোল্ডার চেক করুন।';
+
+  @override
+  String get updatePasswordTitle => 'নতুন পাসওয়ার্ড তৈরি করুন';
+
+  @override
+  String get updatePasswordSubtitle =>
+      'আপনার নতুন পাসওয়ার্ডটি পূর্বে ব্যবহৃত পাসওয়ার্ড থেকে আলাদা হতে হবে।';
+
+  @override
+  String get newPassword => 'নতুন পাসওয়ার্ড';
+
+  @override
+  String get confirmPassword => 'পাসওয়ার্ড নিশ্চিত করুন';
+
+  @override
+  String get updatePasswordBtn => 'পাসওয়ার্ড আপডেট করুন';
+
+  @override
+  String get passwordUpdatedTitle => 'পাসওয়ার্ড আপডেট হয়েছে';
+
+  @override
+  String get passwordUpdatedSubtitle =>
+      'আপনার পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে।';
+
+  @override
+  String get authErrorPasswordsDoNotMatch => 'পাসওয়ার্ড মিলছে না.';
+
+  @override
   String get reminderAlarmFallbackTitle => 'রিমাইন্ডার';
 
   @override

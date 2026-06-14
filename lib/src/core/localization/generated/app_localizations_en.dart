@@ -4988,6 +4988,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderSnoozeDurationTitle => 'Snooze duration';
 
   @override
+  String get reminderRingtoneTitle => 'Ringtone';
+
+  @override
+  String get ringtoneDefault => 'Default';
+
+  @override
+  String get ringtoneBeep => 'Beep Beep';
+
+  @override
+  String get ringtoneAzan => 'Azan';
+
+  @override
+  String get forgotPassword => 'Forgot Password?';
+
+  @override
+  String get resetPasswordTitle => 'Reset Password';
+
+  @override
+  String get resetPasswordSubtitle =>
+      'Enter your email address and we\'ll send you a link to reset your password.';
+
+  @override
+  String get sendResetLink => 'Send Reset Link';
+
+  @override
+  String get resetLinkSentTitle => 'Check Your Inbox';
+
+  @override
+  String get resetLinkSentSubtitle =>
+      'We have sent a password reset link to your email address. Please check your inbox and spam folder.';
+
+  @override
+  String get updatePasswordTitle => 'Create New Password';
+
+  @override
+  String get updatePasswordSubtitle =>
+      'Your new password must be different from previous used passwords.';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get confirmPassword => 'Confirm Password';
+
+  @override
+  String get updatePasswordBtn => 'Update Password';
+
+  @override
+  String get passwordUpdatedTitle => 'Password Updated';
+
+  @override
+  String get passwordUpdatedSubtitle =>
+      'Your password has been changed successfully.';
+
+  @override
+  String get authErrorPasswordsDoNotMatch => 'Passwords do not match.';
+
+  @override
   String get reminderAlarmFallbackTitle => 'Reminder';
 
   @override

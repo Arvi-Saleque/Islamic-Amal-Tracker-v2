@@ -53,9 +53,10 @@ class MainActivity : FlutterActivity() {
                     val dismissLabel = call.argument<String>("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
                     val snoozeLabel = call.argument<String>("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
                     val snoozeMinutes = call.argument<Number>("snoozeMinutes")?.toInt() ?: 5
+                    val tone = call.argument<String>("tone") ?: "default"
                     if (ruleId.isNotEmpty() && occurrenceId.isNotEmpty() && triggerAtMillis > 0L) {
                         val success = NativeAlarmScheduler.scheduleStrongAlarm(
-                            this, ruleId, occurrenceId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel, snoozeMinutes
+                            this, ruleId, occurrenceId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel, snoozeMinutes, tone
                         )
                         result.success(success)
                     } else {
@@ -281,7 +282,8 @@ class MainActivity : FlutterActivity() {
                         "reminder_reliability_test",
                         dismissLabel,
                         snoozeLabel,
-                        5
+                        5,
+                        "default"
                     )
                     result.success(success)
                 }

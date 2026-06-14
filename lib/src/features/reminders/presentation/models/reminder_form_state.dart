@@ -12,6 +12,7 @@ class ReminderFormState {
     required this.saving,
     required this.deliveryMode,
     required this.snoozePolicy,
+    required this.tone,
     required this.vibrationEnabled,
   });
 
@@ -23,6 +24,7 @@ class ReminderFormState {
   final bool saving;
   final DeliveryMode deliveryMode;
   final SnoozePolicy snoozePolicy;
+  final ReminderTone tone;
   // Android 8+ controls notification vibration at channel level. This legacy
   // field remains persisted for backward compatibility and must not be exposed
   // as reliable per-reminder vibration control for beep notifications.
@@ -37,6 +39,7 @@ class ReminderFormState {
     bool? saving,
     DeliveryMode? deliveryMode,
     SnoozePolicy? snoozePolicy,
+    ReminderTone? tone,
     bool? vibrationEnabled,
   }) {
     return ReminderFormState(
@@ -48,6 +51,7 @@ class ReminderFormState {
       saving: saving ?? this.saving,
       deliveryMode: deliveryMode ?? this.deliveryMode,
       snoozePolicy: snoozePolicy ?? this.snoozePolicy,
+      tone: tone ?? this.tone,
       vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
     );
   }

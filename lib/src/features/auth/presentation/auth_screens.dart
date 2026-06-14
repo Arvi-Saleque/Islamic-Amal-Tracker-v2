@@ -8,6 +8,8 @@ import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_loca
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
 import 'package:islamic_amal_tracker_v2/src/shared/widgets/premium_widgets.dart';
 
+import 'sheets/forgot_password_sheet.dart';
+
 /// Screen allowing users to sign in to their Supabase cloud account.
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -155,6 +157,24 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         validator: (value) => _getLocalizedValidation(
                           context,
                           AuthValidator.validatePassword(value),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: isLoading
+                              ? null
+                              : () {
+                                  showForgotPasswordSheet(context);
+                                },
+                          child: Text(
+                            l10n.forgotPassword,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: tokens.primaryAccent,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                       ),
                     ],

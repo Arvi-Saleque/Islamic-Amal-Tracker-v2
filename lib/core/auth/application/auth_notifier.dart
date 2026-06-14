@@ -247,10 +247,28 @@ class AuthNotifier extends Notifier<AuthState> {
       await _repository.signOut();
       await _metadataRepository.setCurrentUserId(null);
       state = const AuthUnauthenticated();
-    } catch (e) {
-      _logAuthFailure('sign out', e);
-      final result = AuthErrorMapper.map(e);
-      state = AuthFailure(result.key, reason: result.reason);
+    } catch (e, st) {
+      _logger.e('Failed to sign out', error: e, stackTrace: st);
+    }
+  }
+
+  Future<AuthErrorResult?> resetPassword(String email) async {
+    try {
+      await _repository.resetPassword(email);
+      return null; // success
+    } catch (e, st) {
+      _logger.e('Failed to reset password', error: e, stackTrace: st);
+      return AuthErrorMapper.map(e);
+    }
+  }
+
+  Future<AuthErrorResult?> updatePassword(String newPassword) async {
+    try {
+      await _repository.updatePassword(newPassword);
+      return null; // success
+    } catch (e, st) {
+      _logger.e('Failed to update password', error: e, stackTrace: st);
+      return AuthErrorMapper.map(e);
     }
   }
 

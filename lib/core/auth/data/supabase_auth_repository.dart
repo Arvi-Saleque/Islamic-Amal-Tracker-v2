@@ -108,6 +108,23 @@ class SupabaseAuthRepository implements AuthRepository {
     }
   }
 
+  @override
+  Future<void> resetPassword(String email) async {
+    final client = _ensureClient;
+    await client.auth.resetPasswordForEmail(
+      email,
+      redirectTo: 'io.supabase.amaltracker://login-callback/',
+    );
+  }
+
+  @override
+  Future<void> updatePassword(String newPassword) async {
+    final client = _ensureClient;
+    await client.auth.updateUser(
+      net.UserAttributes(password: newPassword),
+    );
+  }
+
   AuthUser _mapUser(net.User user) {
     return AuthUser(
       id: user.id,

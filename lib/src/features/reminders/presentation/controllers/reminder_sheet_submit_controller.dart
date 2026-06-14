@@ -56,6 +56,7 @@ class ReminderSheetSubmitController {
         categoryId: categoryId,
         deliveryMode: form.deliveryMode,
         snoozePolicy: form.snoozePolicy,
+        tone: form.tone,
         vibrationEnabled: form.vibrationEnabled,
       );
       bool isScheduled = false;
@@ -121,6 +122,7 @@ Verification Succeeded: $isScheduled
         categoryId: categoryId,
         deliveryMode: form.deliveryMode,
         snoozePolicy: form.snoozePolicy,
+        tone: form.tone,
         vibrationEnabled: form.vibrationEnabled,
       );
 

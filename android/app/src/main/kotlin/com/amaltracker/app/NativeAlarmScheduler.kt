@@ -46,7 +46,8 @@ object NativeAlarmScheduler {
         payload: String,
         dismissLabel: String? = null,
         snoozeLabel: String? = null,
-        snoozeMinutes: Int = 5
+        snoozeMinutes: Int = 5,
+        tone: String = "default"
     ): Boolean {
         Log.d("NativeAlarmScheduler", "Scheduling strong alarm for rule $ruleId, occurrence $occurrenceId at $triggerAtMillis")
         val safeDismissLabel = dismissLabel ?: context.getString(R.string.alarm_action_dismiss)
@@ -66,6 +67,7 @@ object NativeAlarmScheduler {
             putExtra("dismissLabel", safeDismissLabel)
             putExtra("snoozeLabel", safeSnoozeLabel)
             putExtra("snoozeMinutes", safeSnoozeMinutes)
+            putExtra("tone", tone)
         }
 
         // IDENTITY CONTRACT:
@@ -122,7 +124,7 @@ object NativeAlarmScheduler {
         }
 
         if (success) {
-            saveAlarmMetadata(context, ruleId, occurrenceId, title, body, triggerAtMillis, payload, safeDismissLabel, safeSnoozeLabel, safeSnoozeMinutes)
+            saveAlarmMetadata(context, ruleId, occurrenceId, title, body, triggerAtMillis, payload, safeDismissLabel, safeSnoozeLabel, safeSnoozeMinutes, tone)
         } else {
             removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
         }
@@ -176,7 +178,8 @@ object NativeAlarmScheduler {
         snoozeMinutes: Int,
         payload: String,
         dismissLabel: String? = null,
-        snoozeLabel: String? = null
+        snoozeLabel: String? = null,
+        tone: String = "default"
     ): Boolean {
         val safeSnoozeMinutes = sanitizeSnoozeMinutes(snoozeMinutes)
         val triggerAtMillis = System.currentTimeMillis() + (safeSnoozeMinutes.toLong() * 60L * 1000L)
@@ -186,7 +189,7 @@ object NativeAlarmScheduler {
         removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
         // Schedule new snooze occurrence (append _snooze to occurrenceId so it can be repeatedly snoozed and overwritten if needed)
         val snoozeOccurrenceId = if (occurrenceId.endsWith("_snooze")) occurrenceId else "${occurrenceId}_snooze"
-        return scheduleStrongAlarm(context, ruleId, snoozeOccurrenceId, title, body, triggerAtMillis, snoozePayload, dismissLabel, snoozeLabel, safeSnoozeMinutes)
+        return scheduleStrongAlarm(context, ruleId, snoozeOccurrenceId, title, body, triggerAtMillis, snoozePayload, dismissLabel, snoozeLabel, safeSnoozeMinutes, tone)
     }
 
     private fun sanitizeSnoozeMinutes(snoozeMinutes: Int): Int {
@@ -207,7 +210,8 @@ object NativeAlarmScheduler {
         payload: String,
         dismissLabel: String,
         snoozeLabel: String,
-        snoozeMinutes: Int
+        snoozeMinutes: Int,
+        tone: String
     ) {
         val prefs = getPrefs(context)
         val activeRules = prefs.getStringSet("active_strong_rule_ids", HashSet<String>()) ?: HashSet<String>()
@@ -228,6 +232,7 @@ object NativeAlarmScheduler {
             putString("strong_alarm_${ruleId}_${occurrenceId}_dismiss_label", dismissLabel)
             putString("strong_alarm_${ruleId}_${occurrenceId}_snooze_label", snoozeLabel)
             putInt("strong_alarm_${ruleId}_${occurrenceId}_snooze_minutes", sanitizeSnoozeMinutes(snoozeMinutes))
+            putString("strong_alarm_${ruleId}_${occurrenceId}_tone", tone)
             apply()
         }
     }
@@ -382,9 +387,10 @@ object NativeAlarmScheduler {
                 val dismissLabel = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_dismiss_label", null) ?: context.getString(R.string.alarm_action_dismiss)
                 val snoozeLabel = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_snooze_label", null) ?: context.getString(R.string.alarm_action_snooze)
                 val snoozeMinutes = getSnoozeMinutes(context, ruleId, occurrenceId) ?: 5
+                val tone = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_tone", "default") ?: "default"
                 
                 if (time > now) {
-                    scheduleStrongAlarm(context, ruleId, occurrenceId, title, body, time, payload, dismissLabel, snoozeLabel, snoozeMinutes)
+                    scheduleStrongAlarm(context, ruleId, occurrenceId, title, body, time, payload, dismissLabel, snoozeLabel, snoozeMinutes, tone)
                 } else {
                     removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
                 }
