@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:islamic_amal_tracker_v2/core/supabase/supabase_config.dart';
 
 import '../features/auth/presentation/auth_screens.dart';
 import '../features/auth/presentation/update_password_screen.dart';
@@ -84,16 +85,23 @@ final appRouterProvider = Provider.family<GoRouter, bool>((
     ],
   );
 
-  final sub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
-    if (data.event == AuthChangeEvent.passwordRecovery) {
-      router.go('/auth/update-password');
-    }
-  });
+  if (SupabaseConfig.isValid) {
+    final sub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+      if (data.event == AuthChangeEvent.passwordRecovery) {
+        router.go('/auth/update-password');
+      }
+    });
 
-  ref.onDispose(() {
-    sub.cancel();
-    router.dispose();
-  });
+    ref.onDispose(() {
+      sub.cancel();
+      router.dispose();
+    });
+  } else {
+    ref.onDispose(() {
+      router.dispose();
+    });
+  }
+
   return router;
 });
 
