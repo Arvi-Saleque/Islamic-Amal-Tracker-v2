@@ -6550,4 +6550,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kazaDoneThisMonth => 'Done This Month';
+
+  @override
+  String get kazaRecentKazas => 'Recent Kazas';
+
+  @override
+  String get kazaLifetimeBacklogTab => 'Lifetime Backlog';
+
+  @override
+  String get kazaCalendarInfo =>
+      'Calendar shows only the current month.\nOlder kazas are automatically moved to Lifetime Backlog.';
+
+  @override
+  String get kazaMixed => 'Mixed';
+
+  @override
+  String get kazaCompleteAction => 'Complete';
 }

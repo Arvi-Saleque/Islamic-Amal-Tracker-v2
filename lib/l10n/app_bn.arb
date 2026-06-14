@@ -3023,5 +3023,15 @@
   "kazaChartMadeUp": "এই মাসে\nআদায়",
   "kazaRecentMissed": "রিসেন্ট মিসড",
   "kazaPrayersCount": "ওয়াক্ত",
-  "kazaDoneThisMonth": "এই মাসে সম্পন্ন"
+  "kazaDoneThisMonth": "এই মাসে সম্পন্ন",
+  "kazaRecentKazas": "রিসেন্ট কাযা",
+  "kazaLifetimeBacklogTab": "লাইফটাইম ব্যাকলগ",
+  "kazaCalendarInfo": "ক্যালেন্ডারে শুধুমাত্র বর্তমান মাস দেখানো হচ্ছে।\nপুরনো কাযাগুলো স্বয়ংক্রিয়ভাবে লাইফটাইম ব্যাকলগে যুক্ত হয়ে যায়।",
+  "kazaMixed": "মিক্সড",
+  "kazaCompleteAction": "আদায়",
+  "kazaTotalOlderPending": "মোট পুরনো পেন্ডিং",
+  "kazaCompletedOlderThisMonth": "এই মাসে সম্পন্ন (পুরনো থেকে)",
+  "kazaOlderTrackerSubtitle": "বাল্ক বা অনেক পুরনো কাযা ট্র্যাক করতে এটি ব্যবহার করুন",
+  "kazaOlderTrackerEditBalance": "প্রাথমিক ব্যালেন্স পরিবর্তন করুন",
+  "kazaMarkOneDone": "১টি আদায়\nকরুন"
 }

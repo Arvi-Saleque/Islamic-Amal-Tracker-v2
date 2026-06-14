@@ -63,7 +63,7 @@ class KazaCalendar extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             child: Text(
-              monthFormat.format(selectedDate),
+              AppTimeFormatter.localizeDigits(monthFormat.format(selectedDate), l10n.localeName),
               textAlign: TextAlign.center,
               style: textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
@@ -77,13 +77,13 @@ class KazaCalendar extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildWeekdayLabel(context, 'Sun'),
-              _buildWeekdayLabel(context, 'Mon'),
-              _buildWeekdayLabel(context, 'Tue'),
-              _buildWeekdayLabel(context, 'Wed'),
-              _buildWeekdayLabel(context, 'Thu'),
-              _buildWeekdayLabel(context, 'Fri'),
-              _buildWeekdayLabel(context, 'Sat'),
+              _buildWeekdayLabel(context, DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 1))),
+              _buildWeekdayLabel(context, DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 2))),
+              _buildWeekdayLabel(context, DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 3))),
+              _buildWeekdayLabel(context, DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 4))),
+              _buildWeekdayLabel(context, DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 5))),
+              _buildWeekdayLabel(context, DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 6))),
+              _buildWeekdayLabel(context, DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 7))),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
@@ -140,15 +140,15 @@ class KazaCalendar extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _LegendItem(color: tokens.dangerColor, label: 'Missed'),
+              _LegendItem(color: tokens.dangerColor, label: l10n.missed),
               _LegendItem(color: tokens.success, label: l10n.completed),
               _LegendItem(
                 isMixed: true,
                 color1: tokens.dangerColor,
                 color2: tokens.success,
-                label: 'Mixed',
+                label: l10n.kazaMixed,
               ),
-              _LegendItem(color: tokens.textMuted.withValues(alpha: 0.2), label: 'Pending'),
+              _LegendItem(color: tokens.textMuted.withValues(alpha: 0.2), label: l10n.pending),
             ],
           ),
         ],
@@ -195,7 +195,7 @@ class KazaCalendar extends ConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              '$day',
+              AppTimeFormatter.localizeDigits(day.toString(), l10n.localeName),
               style: textTheme.bodyMedium?.copyWith(
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                 color: isCurrentMonth 

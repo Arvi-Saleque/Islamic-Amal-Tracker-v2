@@ -3090,5 +3090,15 @@
   "kazaChartMadeUp": "Made up\nthis month",
   "kazaRecentMissed": "Recent Missed",
   "kazaPrayersCount": "prayers",
-  "kazaDoneThisMonth": "Done This Month"
+  "kazaDoneThisMonth": "Done This Month",
+  "kazaRecentKazas": "Recent Kazas",
+  "kazaLifetimeBacklogTab": "Lifetime Backlog",
+  "kazaCalendarInfo": "Calendar shows only the current month.\nOlder kazas are automatically moved to Lifetime Backlog.",
+  "kazaMixed": "Mixed",
+  "kazaCompleteAction": "Complete",
+  "kazaTotalOlderPending": "Total older pending",
+  "kazaCompletedOlderThisMonth": "Completed this month (from older)",
+  "kazaOlderTrackerSubtitle": "Use this section to track bulk missed prayers",
+  "kazaOlderTrackerEditBalance": "Edit Initial Balance",
+  "kazaMarkOneDone": "Mark 1 as\ndone"
 }

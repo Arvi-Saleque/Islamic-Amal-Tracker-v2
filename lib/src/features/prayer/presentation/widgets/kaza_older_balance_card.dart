@@ -96,14 +96,14 @@ class KazaOlderBalanceCard extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Lifetime Backlog',
+                              l10n.kazaLifetimeBacklogTab,
                               style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w800,
                                 color: tokens.textPrimary,
                               ),
                             ),
                             Text(
-                              'Use this section to track bulk missed prayers',
+                              l10n.kazaOlderTrackerSubtitle,
                               style: textTheme.bodySmall?.copyWith(
                                 color: tokens.textSecondary,
                               ),
@@ -116,7 +116,7 @@ class KazaOlderBalanceCard extends ConsumerWidget {
                           EditLifetimeBacklogDialog.show(context, trackers);
                         },
                         icon: Icon(Icons.edit_rounded, color: tokens.textSecondary, size: 20),
-                        tooltip: 'Edit Initial Balance',
+                        tooltip: l10n.kazaOlderTrackerEditBalance,
                       ),
                     ],
                   ),
@@ -130,7 +130,7 @@ class KazaOlderBalanceCard extends ConsumerWidget {
                         child: _StatBlock(
                           icon: Icons.list_alt_rounded,
                           iconColor: tokens.prayerAccent,
-                          label: 'Total older pending',
+                          label: l10n.kazaTotalOlderPending,
                           count: totalPending,
                         ),
                       ),
@@ -141,7 +141,7 @@ class KazaOlderBalanceCard extends ConsumerWidget {
                         child: _StatBlock(
                           icon: Icons.trending_up_rounded,
                           iconColor: tokens.success,
-                          label: 'Completed this month (from older)',
+                          label: l10n.kazaCompletedOlderThisMonth,
                           count: completedThisMonth,
                         ),
                       ),
@@ -321,14 +321,14 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  '${AppTimeFormatter.localizeDigits(pendingCount.toString(), l10n.localeName)} prayers pending',
+                  AppTimeFormatter.localizeDigits(l10n.kazaPendingPrayers(pendingCount.toString()), l10n.localeName),
                   style: textTheme.labelSmall?.copyWith(
                     color: tokens.dangerColor,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
-                  'Completed this month: ${AppTimeFormatter.localizeDigits(completedThisMonth.toString(), l10n.localeName)}',
+                  '${l10n.kazaDoneThisMonth}: ${AppTimeFormatter.localizeDigits(completedThisMonth.toString(), l10n.localeName)}',
                   style: textTheme.labelSmall?.copyWith(
                     color: tokens.success,
                     fontWeight: FontWeight.w600,
@@ -349,7 +349,7 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
                 : null,
             icon: Icon(Icons.check_circle_outline_rounded, size: 16, color: pendingCount > 0 ? tokens.warningColor : tokens.textSecondary),
             label: Text(
-              'Mark 1 as\ndone',
+              l10n.kazaMarkOneDone,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: pendingCount > 0 ? tokens.warningColor : tokens.textSecondary,

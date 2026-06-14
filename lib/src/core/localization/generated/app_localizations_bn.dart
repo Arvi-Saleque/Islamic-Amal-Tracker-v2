@@ -6528,4 +6528,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get kazaDoneThisMonth => 'এই মাসে সম্পন্ন';
+
+  @override
+  String get kazaRecentKazas => 'রিসেন্ট কাযা';
+
+  @override
+  String get kazaLifetimeBacklogTab => 'লাইফটাইম ব্যাকলগ';
+
+  @override
+  String get kazaCalendarInfo =>
+      'ক্যালেন্ডারে শুধুমাত্র বর্তমান মাস দেখানো হচ্ছে।\nপুরনো কাযাগুলো স্বয়ংক্রিয়ভাবে লাইফটাইম ব্যাকলগে যুক্ত হয়ে যায়।';
+
+  @override
+  String get kazaMixed => 'মিক্সড';
+
+  @override
+  String get kazaCompleteAction => 'আদায়';
 }

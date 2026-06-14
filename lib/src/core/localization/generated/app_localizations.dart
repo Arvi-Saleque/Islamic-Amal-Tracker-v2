@@ -11681,6 +11681,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done This Month'**
   String get kazaDoneThisMonth;
+
+  /// No description provided for @kazaRecentKazas.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Kazas'**
+  String get kazaRecentKazas;
+
+  /// No description provided for @kazaLifetimeBacklogTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime Backlog'**
+  String get kazaLifetimeBacklogTab;
+
+  /// No description provided for @kazaCalendarInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar shows only the current month.\nOlder kazas are automatically moved to Lifetime Backlog.'**
+  String get kazaCalendarInfo;
+
+  /// No description provided for @kazaMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed'**
+  String get kazaMixed;
+
+  /// No description provided for @kazaCompleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get kazaCompleteAction;
 }
 
 class _AppLocalizationsDelegate

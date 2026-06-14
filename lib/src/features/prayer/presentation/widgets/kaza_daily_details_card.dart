@@ -95,13 +95,13 @@ class KazaDailyDetailsCard extends ConsumerWidget {
               ),
               _StatBadge(
                 count: pending, // remaining missed
-                label: 'Missed',
+                label: l10n.missed,
                 color: tokens.dangerColor,
               ),
               const SizedBox(width: AppSpacing.xs),
               _StatBadge(
                 count: completed,
-                label: 'Completed',
+                label: l10n.completed,
                 color: tokens.success,
               ),
             ],
@@ -267,7 +267,7 @@ class _DailyPrayerRow extends ConsumerWidget {
         },
         icon: Icon(Icons.check, size: 16, color: tokens.dangerColor),
         label: Text(
-          'Complete',
+          l10n.kazaCompleteAction,
           style: TextStyle(color: tokens.dangerColor, fontWeight: FontWeight.bold),
         ),
         style: OutlinedButton.styleFrom(
@@ -334,7 +334,7 @@ class _StatusPill extends StatelessWidget {
 
     if (isMissed) {
       color = tokens.dangerColor;
-      text = 'Missed';
+      text = l10n.missed;
     } else if (isKaza) {
       color = tokens.success;
       text = l10n.completed;
@@ -343,7 +343,7 @@ class _StatusPill extends StatelessWidget {
       text = l10n.done;
     } else {
       color = tokens.textMuted;
-      text = 'Pending';
+      text = l10n.pending;
     }
 
     return Container(
