@@ -196,6 +196,7 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
 
   Widget _buildProgressBanner(BuildContext context, int madeUp, int missed) {
     final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
 
     String title;
