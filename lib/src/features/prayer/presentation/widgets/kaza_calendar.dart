@@ -6,6 +6,7 @@ import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_date_utils.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../data/kaza_repository.dart';
 import '../providers/selected_kaza_date_controller.dart';
 
@@ -179,6 +180,7 @@ class KazaCalendar extends ConsumerWidget {
   }) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     return GestureDetector(
       onTap: isCurrentMonth ? onTap : null,

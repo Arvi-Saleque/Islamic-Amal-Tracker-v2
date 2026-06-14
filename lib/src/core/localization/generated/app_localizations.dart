@@ -11711,6 +11711,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Complete'**
   String get kazaCompleteAction;
+
+  /// No description provided for @kazaTotalOlderPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Total older pending'**
+  String get kazaTotalOlderPending;
+
+  /// No description provided for @kazaCompletedOlderThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed this month (from older)'**
+  String get kazaCompletedOlderThisMonth;
+
+  /// No description provided for @kazaOlderTrackerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this section to track bulk missed prayers'**
+  String get kazaOlderTrackerSubtitle;
+
+  /// No description provided for @kazaOlderTrackerEditBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Initial Balance'**
+  String get kazaOlderTrackerEditBalance;
+
+  /// No description provided for @kazaMarkOneDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark 1 as\ndone'**
+  String get kazaMarkOneDone;
 }
 
 class _AppLocalizationsDelegate

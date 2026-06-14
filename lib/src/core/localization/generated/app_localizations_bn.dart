@@ -6544,4 +6544,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get kazaCompleteAction => 'আদায়';
+
+  @override
+  String get kazaTotalOlderPending => 'মোট পুরনো পেন্ডিং';
+
+  @override
+  String get kazaCompletedOlderThisMonth => 'এই মাসে সম্পন্ন (পুরনো থেকে)';
+
+  @override
+  String get kazaOlderTrackerSubtitle =>
+      'বাল্ক বা অনেক পুরনো কাযা ট্র্যাক করতে এটি ব্যবহার করুন';
+
+  @override
+  String get kazaOlderTrackerEditBalance => 'প্রাথমিক ব্যালেন্স পরিবর্তন করুন';
+
+  @override
+  String get kazaMarkOneDone => '১টি আদায়\nকরুন';
 }

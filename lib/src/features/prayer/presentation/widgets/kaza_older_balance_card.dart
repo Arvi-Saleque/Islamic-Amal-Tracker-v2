@@ -321,7 +321,7 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  AppTimeFormatter.localizeDigits(l10n.kazaPendingPrayers(pendingCount.toString()), l10n.localeName),
+                  AppTimeFormatter.localizeDigits(l10n.kazaPendingPrayers(pendingCount), l10n.localeName),
                   style: textTheme.labelSmall?.copyWith(
                     color: tokens.dangerColor,
                     fontWeight: FontWeight.w700,

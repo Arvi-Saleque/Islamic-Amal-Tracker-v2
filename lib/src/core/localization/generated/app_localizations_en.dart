@@ -6566,4 +6566,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kazaCompleteAction => 'Complete';
+
+  @override
+  String get kazaTotalOlderPending => 'Total older pending';
+
+  @override
+  String get kazaCompletedOlderThisMonth => 'Completed this month (from older)';
+
+  @override
+  String get kazaOlderTrackerSubtitle =>
+      'Use this section to track bulk missed prayers';
+
+  @override
+  String get kazaOlderTrackerEditBalance => 'Edit Initial Balance';
+
+  @override
+  String get kazaMarkOneDone => 'Mark 1 as\ndone';
 }
