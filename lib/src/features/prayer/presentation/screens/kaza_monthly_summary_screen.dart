@@ -48,8 +48,8 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
     return PremiumPageScaffold(
       children: [
         PremiumScreenHeader(
-          title: 'Monthly Kaza Summary',
-          subtitle: 'A quick overview of your kaza for the selected month',
+          title: l10n.kazaMonthlySummaryTitle,
+          subtitle: l10n.kazaMonthlySummarySubtitle,
           accent: tokens.prayerAccent,
           leading: PremiumSquareIconButton(
             icon: Icons.arrow_back_ios_new_rounded,
@@ -111,7 +111,7 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Complete overview of your kaza for the selected month',
+            l10n.kazaMonthlySummaryDesc,
             style: textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -125,9 +125,9 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
                     child: _StatCard(
                       icon: Icons.event_busy,
                       iconColor: tokens.dangerColor,
-                      title: 'Missed this month',
+                      title: l10n.kazaMissedThisMonth,
                       count: missedThisMonth,
-                      subtitle: 'New kaza in ${DateFormat.MMMM(l10n.localeName).format(_selectedDate)}',
+                      subtitle: l10n.kazaNewKazaInMonth(DateFormat.MMMM(l10n.localeName).format(_selectedDate)),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -135,9 +135,9 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
                     child: _StatCard(
                       icon: Icons.check_circle_outline,
                       iconColor: tokens.success,
-                      title: 'Made up this month',
+                      title: l10n.kazaMadeUpThisMonth,
                       count: totalMadeUpThisMonth,
-                      subtitle: 'Completed in ${DateFormat.MMMM(l10n.localeName).format(_selectedDate)}',
+                      subtitle: l10n.kazaCompletedInMonth(DateFormat.MMMM(l10n.localeName).format(_selectedDate)),
                     ),
                   ),
                 ],
@@ -149,9 +149,9 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
                     child: _StatCard(
                       icon: Icons.history,
                       iconColor: tokens.warningColor,
-                      title: 'Still pending from ${DateFormat.MMMM(l10n.localeName).format(_selectedDate)}',
+                      title: l10n.kazaPendingFromMonth(DateFormat.MMMM(l10n.localeName).format(_selectedDate)),
                       count: pendingFromThisMonth,
-                      subtitle: 'From this month',
+                      subtitle: l10n.kazaFromThisMonth,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -159,9 +159,9 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
                     child: _StatCard(
                       icon: Icons.layers_outlined,
                       iconColor: tokens.prayerAccent,
-                      title: 'Older backlog reduced',
+                      title: l10n.kazaOlderBacklogReduced,
                       count: olderBacklogReduced,
-                      subtitle: 'Completed from older balance',
+                      subtitle: l10n.kazaCompletedFromOlder,
                     ),
                   ),
                 ],
@@ -176,7 +176,7 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
 
           // Breakdown
           Text(
-            'Prayer-wise breakdown',
+            l10n.kazaPrayerBreakdown,
             style: textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
               color: tokens.textPrimary,
@@ -196,7 +196,7 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
 
   Widget _buildProgressBanner(BuildContext context, int madeUp, int missed) {
     final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     String title;
     String subtitle;
@@ -204,18 +204,21 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
     Color color;
 
     if (madeUp == 0 && missed == 0) {
-      title = 'No Data Yet';
-      subtitle = 'Start tracking your prayers this month.';
+      title = l10n.kazaNoDataTitle;
+      subtitle = l10n.kazaNoDataSubtitle;
       icon = Icons.insights;
       color = tokens.textSecondary;
     } else if (madeUp >= missed && madeUp > 0) {
-      title = 'Great progress!';
-      subtitle = 'You completed $madeUp prayers this month.\nKeep it up and stay consistent.';
+      title = l10n.kazaGreatProgressTitle;
+      subtitle = l10n.kazaGreatProgressSubtitle(AppTimeFormatter.localizeDigits(madeUp.toString(), l10n.localeName));
       icon = Icons.track_changes;
       color = tokens.success;
     } else {
-      title = 'Needs attention';
-      subtitle = 'You missed more prayers ($missed) than you made up ($madeUp).\nTry to cover your pending kazas.';
+      title = l10n.kazaNeedsAttentionTitle;
+      subtitle = l10n.kazaNeedsAttentionSubtitle(
+        AppTimeFormatter.localizeDigits(missed.toString(), l10n.localeName),
+        AppTimeFormatter.localizeDigits(madeUp.toString(), l10n.localeName),
+      );
       icon = Icons.trending_down;
       color = tokens.dangerColor;
     }
@@ -283,19 +286,19 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
               children: [
                 Expanded(
                   flex: 2,
-                  child: Text('Prayer', style: textTheme.labelSmall?.copyWith(color: tokens.textSecondary)),
+                  child: Text(l10n.prayer, style: textTheme.labelSmall?.copyWith(color: tokens.textSecondary)),
                 ),
                 Expanded(
-                  child: Text('Missed\nthis month', textAlign: TextAlign.center, style: textTheme.labelSmall?.copyWith(color: tokens.dangerColor, fontSize: 10)),
+                  child: Text(l10n.kazaBreakdownMissed, textAlign: TextAlign.center, style: textTheme.labelSmall?.copyWith(color: tokens.dangerColor, fontSize: 10)),
                 ),
                 Expanded(
-                  child: Text('Made up\nthis month', textAlign: TextAlign.center, style: textTheme.labelSmall?.copyWith(color: tokens.success, fontSize: 10)),
+                  child: Text(l10n.kazaBreakdownMadeUp, textAlign: TextAlign.center, style: textTheme.labelSmall?.copyWith(color: tokens.success, fontSize: 10)),
                 ),
                 Expanded(
-                  child: Text('Still pending\nfrom month', textAlign: TextAlign.center, style: textTheme.labelSmall?.copyWith(color: tokens.warningColor, fontSize: 10)),
+                  child: Text(l10n.kazaBreakdownPending, textAlign: TextAlign.center, style: textTheme.labelSmall?.copyWith(color: tokens.warningColor, fontSize: 10)),
                 ),
                 Expanded(
-                  child: Text('Older backlog\nreduced', textAlign: TextAlign.center, style: textTheme.labelSmall?.copyWith(color: tokens.prayerAccent, fontSize: 10)),
+                  child: Text(l10n.kazaBreakdownOlder, textAlign: TextAlign.center, style: textTheme.labelSmall?.copyWith(color: tokens.prayerAccent, fontSize: 10)),
                 ),
               ],
             ),
@@ -344,6 +347,7 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
   Widget _buildInsights(BuildContext context, int totalMadeUp, int madeUpFromMonth, int olderBacklog, int pendingFromMonth) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -367,7 +371,7 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(
-                'Insights',
+                l10n.kazaInsightsTitle,
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: tokens.textPrimary,
@@ -384,11 +388,11 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _InsightBullet('You completed $totalMadeUp prayers this month.'),
+                    _InsightBullet(l10n.kazaInsightsCompleted(AppTimeFormatter.localizeDigits(totalMadeUp.toString(), l10n.localeName))),
                     const SizedBox(height: 4),
-                    _InsightBullet('$olderBacklog of them were from older backlog.'),
+                    _InsightBullet(l10n.kazaInsightsOlderBacklog(AppTimeFormatter.localizeDigits(olderBacklog.toString(), l10n.localeName))),
                     const SizedBox(height: 4),
-                    _InsightBullet('$pendingFromMonth prayers from this month are still pending.'),
+                    _InsightBullet(l10n.kazaInsightsPending(AppTimeFormatter.localizeDigits(pendingFromMonth.toString(), l10n.localeName))),
                   ],
                 ),
               ),
@@ -413,11 +417,11 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            totalMadeUp.toString(),
+                            AppTimeFormatter.localizeDigits(totalMadeUp.toString(), l10n.localeName),
                             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           Text(
-                            'Made up\nthis month',
+                            l10n.kazaChartMadeUp,
                             textAlign: TextAlign.center,
                             style: textTheme.labelSmall?.copyWith(fontSize: 8, color: tokens.textSecondary),
                           ),
@@ -433,9 +437,9 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _ChartLegend(color: tokens.success, label: 'From this month'),
+              _ChartLegend(color: tokens.success, label: l10n.kazaChartFromThisMonth),
               const SizedBox(width: AppSpacing.lg),
-              _ChartLegend(color: tokens.prayerAccent, label: 'From older balance'),
+              _ChartLegend(color: tokens.prayerAccent, label: l10n.kazaChartFromOlder),
             ],
           ),
         ],

@@ -2950,5 +2950,78 @@
   "partnerStatsNoInternet": "বন্ধুর পরিসংখ্যান দেখতে ইন্টারনেট সংযোগ প্রয়োজন।",
   "partnerStatsNotAvailable": "এখনো কোনো পরিসংখ্যান পাওয়া যায়নি। আপনার বন্ধুকে অ্যাপ সিঙ্ক করতে বলুন।",
   "partnerStatsNoFriend": "এখনো কোনো বন্ধু যুক্ত নেই।",
-  "partnerStatsGenericError": "বন্ধুর সাথে শেয়ার করার অনুরোধ ব্যর্থ হয়েছে।"
+  "partnerStatsGenericError": "বন্ধুর সাথে শেয়ার করার অনুরোধ ব্যর্থ হয়েছে।",
+  "kazaMonthlySummaryTitle": "মাসিক কাযা সামারি",
+  "kazaMonthlySummarySubtitle": "সিলেক্ট করা মাসের কাযা নামাজের একটি সংক্ষিপ্ত ধারণা",
+  "kazaMonthlySummaryDesc": "সিলেক্ট করা মাসের কাযা নামাজের সম্পূর্ণ বিবরণ",
+  "kazaMissedThisMonth": "এই মাসে মিস হয়েছে",
+  "kazaNewKazaInMonth": "{month}-এ নতুন কাযা",
+  "@kazaNewKazaInMonth": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "kazaMadeUpThisMonth": "এই মাসে আদায় হয়েছে",
+  "kazaCompletedInMonth": "{month}-এ সম্পন্ন হয়েছে",
+  "@kazaCompletedInMonth": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "kazaPendingFromMonth": "{month} থেকে এখনো বাকি",
+  "@kazaPendingFromMonth": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "kazaFromThisMonth": "এই মাস থেকে",
+  "kazaOlderBacklogReduced": "পুরনো কাযা ক্লিয়ার",
+  "kazaCompletedFromOlder": "পুরনো ব্যালেন্স থেকে সম্পন্ন",
+  "kazaNoDataTitle": "কোনো ডাটা নেই",
+  "kazaNoDataSubtitle": "এই মাসে আপনার নামাজের হিসাব রাখা শুরু করুন।",
+  "kazaGreatProgressTitle": "অসাধারণ অগ্রগতি!",
+  "kazaGreatProgressSubtitle": "আপনি এই মাসে {count} ওয়াক্ত কাযা আদায় করেছেন।\nএভাবে চালিয়ে যান।",
+  "@kazaGreatProgressSubtitle": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "kazaNeedsAttentionTitle": "নজর দেওয়া প্রয়োজন",
+  "kazaNeedsAttentionSubtitle": "আদায়ের ({madeUp}) চেয়ে মিস হওয়ার পরিমাণ ({missed}) বেশি।\nবাকি থাকা কাযাগুলো পড়ে ফেলার চেষ্টা করুন।",
+  "@kazaNeedsAttentionSubtitle": {
+    "placeholders": {
+      "missed": { "type": "String" },
+      "madeUp": { "type": "String" }
+    }
+  },
+  "kazaPrayerBreakdown": "নামাজ অনুযায়ী বিবরণ",
+  "kazaBreakdownMissed": "এই মাসে\nমিস হয়েছে",
+  "kazaBreakdownMadeUp": "এই মাসে\nআদায়",
+  "kazaBreakdownPending": "এখনো\nবাকি",
+  "kazaBreakdownOlder": "পুরনো কাযা\nক্লিয়ার",
+  "kazaInsightsTitle": "ইনসাইটস",
+  "kazaInsightsCompleted": "এই মাসে আপনি মোট {count} ওয়াক্ত আদায় করেছেন।",
+  "@kazaInsightsCompleted": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "kazaInsightsOlderBacklog": "যার মধ্যে {count} ওয়াক্ত পুরনো কাযা থেকে ক্লিয়ার করেছেন।",
+  "@kazaInsightsOlderBacklog": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "kazaInsightsPending": "এই মাসের মিস হওয়া নামাজের {count} ওয়াক্ত এখনো বাকি।",
+  "@kazaInsightsPending": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "kazaChartFromThisMonth": "এই মাস থেকে",
+  "kazaChartFromOlder": "পুরনো ব্যালেন্স থেকে",
+  "kazaChartMadeUp": "এই মাসে\nআদায়",
+  "kazaRecentMissed": "রিসেন্ট মিসড",
+  "kazaPrayersCount": "ওয়াক্ত",
+  "kazaDoneThisMonth": "এই মাসে সম্পন্ন"
 }

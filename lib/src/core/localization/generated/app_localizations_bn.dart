@@ -6413,4 +6413,119 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get systemDefault => 'সিস্টেম ডিফল্ট';
+
+  @override
+  String get kazaMonthlySummaryTitle => 'মাসিক কাযা সামারি';
+
+  @override
+  String get kazaMonthlySummarySubtitle =>
+      'সিলেক্ট করা মাসের কাযা নামাজের একটি সংক্ষিপ্ত ধারণা';
+
+  @override
+  String get kazaMonthlySummaryDesc =>
+      'সিলেক্ট করা মাসের কাযা নামাজের সম্পূর্ণ বিবরণ';
+
+  @override
+  String get kazaMissedThisMonth => 'এই মাসে মিস হয়েছে';
+
+  @override
+  String kazaNewKazaInMonth(String month) {
+    return '$month-এ নতুন কাযা';
+  }
+
+  @override
+  String get kazaMadeUpThisMonth => 'এই মাসে আদায় হয়েছে';
+
+  @override
+  String kazaCompletedInMonth(String month) {
+    return '$month-এ সম্পন্ন হয়েছে';
+  }
+
+  @override
+  String kazaPendingFromMonth(String month) {
+    return '$month থেকে এখনো বাকি';
+  }
+
+  @override
+  String get kazaFromThisMonth => 'এই মাস থেকে';
+
+  @override
+  String get kazaOlderBacklogReduced => 'পুরনো কাযা ক্লিয়ার';
+
+  @override
+  String get kazaCompletedFromOlder => 'পুরনো ব্যালেন্স থেকে সম্পন্ন';
+
+  @override
+  String get kazaNoDataTitle => 'কোনো ডাটা নেই';
+
+  @override
+  String get kazaNoDataSubtitle =>
+      'এই মাসে আপনার নামাজের হিসাব রাখা শুরু করুন।';
+
+  @override
+  String get kazaGreatProgressTitle => 'অসাধারণ অগ্রগতি!';
+
+  @override
+  String kazaGreatProgressSubtitle(String count) {
+    return 'আপনি এই মাসে $count ওয়াক্ত কাযা আদায় করেছেন।\nএভাবে চালিয়ে যান।';
+  }
+
+  @override
+  String get kazaNeedsAttentionTitle => 'নজর দেওয়া প্রয়োজন';
+
+  @override
+  String kazaNeedsAttentionSubtitle(String missed, String madeUp) {
+    return 'আদায়ের ($madeUp) চেয়ে মিস হওয়ার পরিমাণ ($missed) বেশি।\nবাকি থাকা কাযাগুলো পড়ে ফেলার চেষ্টা করুন।';
+  }
+
+  @override
+  String get kazaPrayerBreakdown => 'নামাজ অনুযায়ী বিবরণ';
+
+  @override
+  String get kazaBreakdownMissed => 'এই মাসে\nমিস হয়েছে';
+
+  @override
+  String get kazaBreakdownMadeUp => 'এই মাসে\nআদায়';
+
+  @override
+  String get kazaBreakdownPending => 'এখনো\nবাকি';
+
+  @override
+  String get kazaBreakdownOlder => 'পুরনো কাযা\nক্লিয়ার';
+
+  @override
+  String get kazaInsightsTitle => 'ইনসাইটস';
+
+  @override
+  String kazaInsightsCompleted(String count) {
+    return 'এই মাসে আপনি মোট $count ওয়াক্ত আদায় করেছেন।';
+  }
+
+  @override
+  String kazaInsightsOlderBacklog(String count) {
+    return 'যার মধ্যে $count ওয়াক্ত পুরনো কাযা থেকে ক্লিয়ার করেছেন।';
+  }
+
+  @override
+  String kazaInsightsPending(String count) {
+    return 'এই মাসের মিস হওয়া নামাজের $count ওয়াক্ত এখনো বাকি।';
+  }
+
+  @override
+  String get kazaChartFromThisMonth => 'এই মাস থেকে';
+
+  @override
+  String get kazaChartFromOlder => 'পুরনো ব্যালেন্স থেকে';
+
+  @override
+  String get kazaChartMadeUp => 'এই মাসে\nআদায়';
+
+  @override
+  String get kazaRecentMissed => 'রিসেন্ট মিসড';
+
+  @override
+  String get kazaPrayersCount => 'ওয়াক্ত';
+
+  @override
+  String get kazaDoneThisMonth => 'এই মাসে সম্পন্ন';
 }

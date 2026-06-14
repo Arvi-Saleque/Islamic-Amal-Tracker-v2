@@ -70,7 +70,7 @@ class KazaTopSummary extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Recent Missed',
+                            l10n.kazaRecentMissed,
                             style: textTheme.labelSmall?.copyWith(
                               color: tokens.textSecondary,
                               fontWeight: FontWeight.w700,
@@ -86,7 +86,7 @@ class KazaTopSummary extends ConsumerWidget {
                             ),
                           ),
                           Text(
-                            'prayers',
+                            l10n.kazaPrayersCount,
                             style: textTheme.bodySmall?.copyWith(
                               color: tokens.textSecondary,
                             ),
@@ -103,7 +103,7 @@ class KazaTopSummary extends ConsumerWidget {
                 child: _StatColumn(
                   icon: Icons.check_circle_outline_rounded,
                   iconColor: tokens.success,
-                  label: 'Done This Month',
+                  label: l10n.kazaDoneThisMonth,
                   count: doneThisMonth,
                 ),
               ),
@@ -163,7 +163,7 @@ class _StatColumn extends StatelessWidget {
           ),
         ),
         Text(
-          'prayers',
+          l10n.kazaPrayersCount,
           style: textTheme.bodySmall?.copyWith(
             color: tokens.textSecondary,
             fontSize: 10,

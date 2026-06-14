@@ -3017,5 +3017,78 @@
   "fontFace": "Font Script",
   "preview": "Preview",
   "fontFamily": "Font Family",
-  "systemDefault": "System Default"
+  "systemDefault": "System Default",
+  "kazaMonthlySummaryTitle": "Monthly Kaza Summary",
+  "kazaMonthlySummarySubtitle": "A quick overview of your kaza for the selected month",
+  "kazaMonthlySummaryDesc": "Complete overview of your kaza for the selected month",
+  "kazaMissedThisMonth": "Missed this month",
+  "kazaNewKazaInMonth": "New kaza in {month}",
+  "@kazaNewKazaInMonth": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "kazaMadeUpThisMonth": "Made up this month",
+  "kazaCompletedInMonth": "Completed in {month}",
+  "@kazaCompletedInMonth": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "kazaPendingFromMonth": "Still pending from {month}",
+  "@kazaPendingFromMonth": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "kazaFromThisMonth": "From this month",
+  "kazaOlderBacklogReduced": "Older backlog reduced",
+  "kazaCompletedFromOlder": "Completed from older balance",
+  "kazaNoDataTitle": "No Data Yet",
+  "kazaNoDataSubtitle": "Start tracking your prayers this month.",
+  "kazaGreatProgressTitle": "Great progress!",
+  "kazaGreatProgressSubtitle": "You completed {count} prayers this month.\nKeep it up and stay consistent.",
+  "@kazaGreatProgressSubtitle": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "kazaNeedsAttentionTitle": "Needs attention",
+  "kazaNeedsAttentionSubtitle": "You missed more prayers ({missed}) than you made up ({madeUp}).\nTry to cover your pending kazas.",
+  "@kazaNeedsAttentionSubtitle": {
+    "placeholders": {
+      "missed": { "type": "String" },
+      "madeUp": { "type": "String" }
+    }
+  },
+  "kazaPrayerBreakdown": "Prayer-wise breakdown",
+  "kazaBreakdownMissed": "Missed\nthis month",
+  "kazaBreakdownMadeUp": "Made up\nthis month",
+  "kazaBreakdownPending": "Still pending\nfrom month",
+  "kazaBreakdownOlder": "Older backlog\nreduced",
+  "kazaInsightsTitle": "Insights",
+  "kazaInsightsCompleted": "You completed {count} prayers this month.",
+  "@kazaInsightsCompleted": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "kazaInsightsOlderBacklog": "{count} of them were from older backlog.",
+  "@kazaInsightsOlderBacklog": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "kazaInsightsPending": "{count} prayers from this month are still pending.",
+  "@kazaInsightsPending": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "kazaChartFromThisMonth": "From this month",
+  "kazaChartFromOlder": "From older balance",
+  "kazaChartMadeUp": "Made up\nthis month",
+  "kazaRecentMissed": "Recent Missed",
+  "kazaPrayersCount": "prayers",
+  "kazaDoneThisMonth": "Done This Month"
 }

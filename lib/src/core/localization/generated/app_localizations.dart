@@ -11489,6 +11489,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System Default'**
   String get systemDefault;
+
+  /// No description provided for @kazaMonthlySummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Kaza Summary'**
+  String get kazaMonthlySummaryTitle;
+
+  /// No description provided for @kazaMonthlySummarySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick overview of your kaza for the selected month'**
+  String get kazaMonthlySummarySubtitle;
+
+  /// No description provided for @kazaMonthlySummaryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete overview of your kaza for the selected month'**
+  String get kazaMonthlySummaryDesc;
+
+  /// No description provided for @kazaMissedThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed this month'**
+  String get kazaMissedThisMonth;
+
+  /// No description provided for @kazaNewKazaInMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'New kaza in {month}'**
+  String kazaNewKazaInMonth(String month);
+
+  /// No description provided for @kazaMadeUpThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Made up this month'**
+  String get kazaMadeUpThisMonth;
+
+  /// No description provided for @kazaCompletedInMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed in {month}'**
+  String kazaCompletedInMonth(String month);
+
+  /// No description provided for @kazaPendingFromMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Still pending from {month}'**
+  String kazaPendingFromMonth(String month);
+
+  /// No description provided for @kazaFromThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'From this month'**
+  String get kazaFromThisMonth;
+
+  /// No description provided for @kazaOlderBacklogReduced.
+  ///
+  /// In en, this message translates to:
+  /// **'Older backlog reduced'**
+  String get kazaOlderBacklogReduced;
+
+  /// No description provided for @kazaCompletedFromOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed from older balance'**
+  String get kazaCompletedFromOlder;
+
+  /// No description provided for @kazaNoDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Data Yet'**
+  String get kazaNoDataTitle;
+
+  /// No description provided for @kazaNoDataSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start tracking your prayers this month.'**
+  String get kazaNoDataSubtitle;
+
+  /// No description provided for @kazaGreatProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Great progress!'**
+  String get kazaGreatProgressTitle;
+
+  /// No description provided for @kazaGreatProgressSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You completed {count} prayers this month.\nKeep it up and stay consistent.'**
+  String kazaGreatProgressSubtitle(String count);
+
+  /// No description provided for @kazaNeedsAttentionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get kazaNeedsAttentionTitle;
+
+  /// No description provided for @kazaNeedsAttentionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You missed more prayers ({missed}) than you made up ({madeUp}).\nTry to cover your pending kazas.'**
+  String kazaNeedsAttentionSubtitle(String missed, String madeUp);
+
+  /// No description provided for @kazaPrayerBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer-wise breakdown'**
+  String get kazaPrayerBreakdown;
+
+  /// No description provided for @kazaBreakdownMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed\nthis month'**
+  String get kazaBreakdownMissed;
+
+  /// No description provided for @kazaBreakdownMadeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Made up\nthis month'**
+  String get kazaBreakdownMadeUp;
+
+  /// No description provided for @kazaBreakdownPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Still pending\nfrom month'**
+  String get kazaBreakdownPending;
+
+  /// No description provided for @kazaBreakdownOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Older backlog\nreduced'**
+  String get kazaBreakdownOlder;
+
+  /// No description provided for @kazaInsightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get kazaInsightsTitle;
+
+  /// No description provided for @kazaInsightsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'You completed {count} prayers this month.'**
+  String kazaInsightsCompleted(String count);
+
+  /// No description provided for @kazaInsightsOlderBacklog.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of them were from older backlog.'**
+  String kazaInsightsOlderBacklog(String count);
+
+  /// No description provided for @kazaInsightsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} prayers from this month are still pending.'**
+  String kazaInsightsPending(String count);
+
+  /// No description provided for @kazaChartFromThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'From this month'**
+  String get kazaChartFromThisMonth;
+
+  /// No description provided for @kazaChartFromOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'From older balance'**
+  String get kazaChartFromOlder;
+
+  /// No description provided for @kazaChartMadeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Made up\nthis month'**
+  String get kazaChartMadeUp;
+
+  /// No description provided for @kazaRecentMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Missed'**
+  String get kazaRecentMissed;
+
+  /// No description provided for @kazaPrayersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'prayers'**
+  String get kazaPrayersCount;
+
+  /// No description provided for @kazaDoneThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Done This Month'**
+  String get kazaDoneThisMonth;
 }
 
 class _AppLocalizationsDelegate

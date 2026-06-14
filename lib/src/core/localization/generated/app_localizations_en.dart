@@ -6436,4 +6436,118 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get systemDefault => 'System Default';
+
+  @override
+  String get kazaMonthlySummaryTitle => 'Monthly Kaza Summary';
+
+  @override
+  String get kazaMonthlySummarySubtitle =>
+      'A quick overview of your kaza for the selected month';
+
+  @override
+  String get kazaMonthlySummaryDesc =>
+      'Complete overview of your kaza for the selected month';
+
+  @override
+  String get kazaMissedThisMonth => 'Missed this month';
+
+  @override
+  String kazaNewKazaInMonth(String month) {
+    return 'New kaza in $month';
+  }
+
+  @override
+  String get kazaMadeUpThisMonth => 'Made up this month';
+
+  @override
+  String kazaCompletedInMonth(String month) {
+    return 'Completed in $month';
+  }
+
+  @override
+  String kazaPendingFromMonth(String month) {
+    return 'Still pending from $month';
+  }
+
+  @override
+  String get kazaFromThisMonth => 'From this month';
+
+  @override
+  String get kazaOlderBacklogReduced => 'Older backlog reduced';
+
+  @override
+  String get kazaCompletedFromOlder => 'Completed from older balance';
+
+  @override
+  String get kazaNoDataTitle => 'No Data Yet';
+
+  @override
+  String get kazaNoDataSubtitle => 'Start tracking your prayers this month.';
+
+  @override
+  String get kazaGreatProgressTitle => 'Great progress!';
+
+  @override
+  String kazaGreatProgressSubtitle(String count) {
+    return 'You completed $count prayers this month.\nKeep it up and stay consistent.';
+  }
+
+  @override
+  String get kazaNeedsAttentionTitle => 'Needs attention';
+
+  @override
+  String kazaNeedsAttentionSubtitle(String missed, String madeUp) {
+    return 'You missed more prayers ($missed) than you made up ($madeUp).\nTry to cover your pending kazas.';
+  }
+
+  @override
+  String get kazaPrayerBreakdown => 'Prayer-wise breakdown';
+
+  @override
+  String get kazaBreakdownMissed => 'Missed\nthis month';
+
+  @override
+  String get kazaBreakdownMadeUp => 'Made up\nthis month';
+
+  @override
+  String get kazaBreakdownPending => 'Still pending\nfrom month';
+
+  @override
+  String get kazaBreakdownOlder => 'Older backlog\nreduced';
+
+  @override
+  String get kazaInsightsTitle => 'Insights';
+
+  @override
+  String kazaInsightsCompleted(String count) {
+    return 'You completed $count prayers this month.';
+  }
+
+  @override
+  String kazaInsightsOlderBacklog(String count) {
+    return '$count of them were from older backlog.';
+  }
+
+  @override
+  String kazaInsightsPending(String count) {
+    return '$count prayers from this month are still pending.';
+  }
+
+  @override
+  String get kazaChartFromThisMonth => 'From this month';
+
+  @override
+  String get kazaChartFromOlder => 'From older balance';
+
+  @override
+  String get kazaChartMadeUp => 'Made up\nthis month';
+
+  @override
+  String get kazaRecentMissed => 'Recent Missed';
+
+  @override
+  String get kazaPrayersCount => 'prayers';
+
+  @override
+  String get kazaDoneThisMonth => 'Done This Month';
 }
