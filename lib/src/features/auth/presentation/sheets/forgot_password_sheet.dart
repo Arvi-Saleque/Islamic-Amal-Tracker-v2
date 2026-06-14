@@ -132,7 +132,7 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            l10n.resetPasswordSubtitle ?? 'Enter your email address and we\\'ll send you a link to reset your password.',
+            l10n.resetPasswordSubtitle ?? "Enter your email address and we'll send you a link to reset your password.",
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
             ),

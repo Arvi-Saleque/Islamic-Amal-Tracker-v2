@@ -896,7 +896,7 @@ final class BootstrapRestoreTableMapper {
         daysOfWeek: _stringValue(row, 'days_of_week'),
         anchorPrayer: _stringValue(row, 'anchor_prayer'),
         anchorOffset: _intValue(row, 'anchor_offset'),
-        tone: _stringValue(row, 'tone') ?? ReminderTone.gentle.value,
+        tone: _stringValue(row, 'tone') ?? ReminderTone.defaultTone.value,
         isEnabled: _boolValue(row, 'is_enabled') ?? true,
         syncStatus: SyncRecordStatuses.synced,
         note: _stringValue(row, 'note'),

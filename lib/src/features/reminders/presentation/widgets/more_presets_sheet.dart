@@ -285,6 +285,7 @@ class MorePresetsSheet extends ConsumerWidget {
         offsetMinutes: preset.offsetMinutes ?? 15,
         saving: false,
         deliveryMode: DeliveryMode.gentleBeep,
+        tone: ReminderTone.defaultTone,
         snoozePolicy: SnoozePolicy.disabled,
         vibrationEnabled: true,
       );

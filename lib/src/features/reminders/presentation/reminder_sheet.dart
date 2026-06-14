@@ -716,7 +716,6 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                 ),
                               ],
                             ),
-                            ),
                           ),
                           const SizedBox(height: AppSpacing.lg),
 
