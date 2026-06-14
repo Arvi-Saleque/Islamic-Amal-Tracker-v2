@@ -251,7 +251,7 @@ class _StatBlock extends StatelessWidget {
                       ),
                     ),
                     TextSpan(
-                      text: ' prayers',
+                      text: ' ${l10n.kazaPrayersCount}',
                       style: textTheme.bodySmall?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: FontWeight.w600,

@@ -509,7 +509,7 @@ class _StatCard extends StatelessWidget {
             ),
           ),
           Text(
-            'prayers',
+            l10n.kazaPrayersCount,
             style: textTheme.labelSmall?.copyWith(
               color: tokens.textPrimary,
               fontWeight: FontWeight.bold,
