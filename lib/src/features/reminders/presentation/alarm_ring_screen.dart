@@ -419,7 +419,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (!isTestAlarm && !isFallback) ...[
+                    if (!isTestAlarm && !isFallback && rule?.snoozePolicy != SnoozePolicy.disabled.value) ...[
                       // Large Snooze Button
                       Container(
                         width: double.infinity,
