@@ -42,7 +42,9 @@ class KazaCalendar extends ConsumerWidget {
       final status = dayStatuses[day] ?? _DayStatus();
       if (log.fardStatus == FardStatus.missed.value) {
         status.hasPending = true;
-      } else if (log.fardStatus == FardStatus.kaza.value) {
+      } else if (log.fardStatus == FardStatus.kaza.value ||
+                 log.fardStatus == FardStatus.prayed.value ||
+                 log.fardStatus == FardStatus.excused.value) {
         status.hasCompleted = true;
       }
       dayStatuses[day] = status;
