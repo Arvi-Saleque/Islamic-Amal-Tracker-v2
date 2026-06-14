@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/app_time_formatter.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
@@ -61,6 +62,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   late final ReminderFormController _formController;
   late final TextEditingController _titleController;
   late final TextEditingController _noteController;
+  late final AudioPlayer _audioPlayer;
   String _selectedSchedule = 'daily';
 
   bool get _isCore => widget.reminder?.isCore ?? false;
@@ -68,6 +70,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   @override
   void initState() {
     super.initState();
+    _audioPlayer = AudioPlayer();
     _formController = ReminderFormController(
       reminder: widget.reminder,
       targetId: widget.targetId,
@@ -114,7 +117,22 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     _titleController.dispose();
     _noteController.dispose();
     _formController.dispose();
+    _audioPlayer.dispose();
     super.dispose();
+  }
+
+  Future<void> _playDemoTone(ReminderTone tone) async {
+    try {
+      await _audioPlayer.stop();
+      final assetPath = switch (tone) {
+        ReminderTone.beep => 'sounds/beep.wav',
+        ReminderTone.azan => 'sounds/azan.wav',
+        ReminderTone.defaultTone => 'sounds/alarm.wav',
+      };
+      await _audioPlayer.play(AssetSource(assetPath));
+    } catch (e) {
+      debugPrint('Error playing demo tone: $e');
+    }
   }
 
   @override
@@ -763,6 +781,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                         _formController.setTone(
                                           ReminderTone.defaultTone,
                                         );
+                                        _playDemoTone(ReminderTone.defaultTone);
                                       },
                                       tokens,
                                     ),
@@ -774,6 +793,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                         _formController.setTone(
                                           ReminderTone.beep,
                                         );
+                                        _playDemoTone(ReminderTone.beep);
                                       },
                                       tokens,
                                     ),
@@ -785,6 +805,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                         _formController.setTone(
                                           ReminderTone.azan,
                                         );
+                                        _playDemoTone(ReminderTone.azan);
                                       },
                                       tokens,
                                     ),
