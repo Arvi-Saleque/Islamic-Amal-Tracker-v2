@@ -18,7 +18,7 @@ class QuranArabicText extends StatelessWidget {
   String? _getFontFamily() {
     switch (fontMode) {
       case ArabicFontMode.noorehuda:
-        return 'Noorehuda';
+        return 'QuranIndopak';
       case ArabicFontMode.notoNaskh:
         return 'NotoNaskhArabic';
       case ArabicFontMode.amiriQuran:
@@ -40,14 +40,14 @@ class QuranArabicText extends StatelessWidget {
       locale: const Locale('ar'),
       style: TextStyle(
         fontSize: fontSize,
-        height: 2.05,
+        height: 1.9,
         fontWeight: FontWeight.w400,
         fontFamily: fontFamily,
         color: textColor,
       ),
       strutStyle: StrutStyle(
-        forceStrutHeight: true,
-        height: 2.05,
+        forceStrutHeight: false,
+        height: 1.9,
         fontSize: fontSize,
       ),
     );
