@@ -87,8 +87,8 @@ class ArabicFontSettingsCard extends ConsumerWidget {
 
               
               // Script Mode Toggle
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Reading Mode',
@@ -97,29 +97,33 @@ class ArabicFontSettingsCard extends ConsumerWidget {
                       color: tokens.textPrimary,
                     ),
                   ),
-                  SegmentedButton<ArabicScriptMode>(
-                    segments: const [
-                      ButtonSegment(
-                        value: ArabicScriptMode.uthmani,
-                        label: Text('উসমানী পাঠ'),
-                      ),
-                      ButtonSegment(
-                        value: ArabicScriptMode.indopak,
-                        label: Text('সহজ বাংলা পাঠ'),
-                      ),
-                    ],
-                    selected: {settings.scriptMode},
-                    onSelectionChanged: (selected) {
-                      final mode = selected.first;
-                      ref.read(arabicFontSettingsRepositoryProvider).saveArabicFontSettings(
-                            settings.copyWith(
-                              scriptMode: mode,
-                              fontMode: mode == ArabicScriptMode.indopak
-                                  ? ArabicFontMode.noorehuda
-                                  : ArabicFontMode.notoNaskh,
-                            ),
-                          );
-                    },
+                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<ArabicScriptMode>(
+                      segments: const [
+                        ButtonSegment(
+                          value: ArabicScriptMode.uthmani,
+                          label: Text('উসমানী পাঠ'),
+                        ),
+                        ButtonSegment(
+                          value: ArabicScriptMode.indopak,
+                          label: Text('সহজ বাংলা পাঠ'),
+                        ),
+                      ],
+                      selected: {settings.scriptMode},
+                      onSelectionChanged: (selected) {
+                        final mode = selected.first;
+                        ref.read(arabicFontSettingsRepositoryProvider).saveArabicFontSettings(
+                              settings.copyWith(
+                                scriptMode: mode,
+                                fontMode: mode == ArabicScriptMode.indopak
+                                    ? ArabicFontMode.noorehuda
+                                    : ArabicFontMode.notoNaskh,
+                              ),
+                            );
+                      },
+                    ),
                   ),
                 ],
               ),
