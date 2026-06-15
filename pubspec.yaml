@@ -176,3 +176,7 @@ flutter:
       fonts:
         - asset: assets/fonts/arabic/AmiriQuran-Regular.ttf
 
+    - family: QuranIndopak
+      fonts:
+        - asset: assets/fonts/indopak_nastaleeq.ttf
+          weight: 400
