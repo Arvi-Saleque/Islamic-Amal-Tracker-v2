@@ -16,6 +16,9 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
     bool? vibrationEnabled,
     String? titleKey,
     String? descriptionKey,
+    String? missionType,
+    int? missionTarget,
+    String? missionDhikrText,
   }) async {
     final syncIdentity = await _syncIdentity();
     final now = DateTime.now().toUtc();
@@ -59,6 +62,9 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
                 vibrationEnabled: vibrationEnabled != null
                     ? Value(vibrationEnabled)
                     : const Value.absent(),
+                missionType: Value(missionType),
+                missionTarget: Value(missionTarget),
+                missionDhikrText: Value(missionDhikrText),
                 syncStatus: Value(
                   syncIdentity.shouldEnqueueSync
                       ? SyncRecordStatuses.pending
@@ -120,6 +126,9 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
             vibrationEnabled: vibrationEnabled != null
                 ? Value(vibrationEnabled)
                 : const Value.absent(),
+            missionType: Value(missionType),
+            missionTarget: Value(missionTarget),
+            missionDhikrText: Value(missionDhikrText),
             syncStatus: Value(
               syncIdentity.shouldEnqueueSync
                   ? SyncRecordStatuses.pending

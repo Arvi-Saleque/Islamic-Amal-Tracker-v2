@@ -16,6 +16,9 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
     bool? vibrationEnabled,
     String? titleKey,
     String? descriptionKey,
+    String? missionType,
+    int? missionTarget,
+    String? missionDhikrText,
   }) async {
     _validateFixedTime(hour: hour, minute: minute, daysOfWeek: daysOfWeek);
 
@@ -63,6 +66,9 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
                 vibrationEnabled: vibrationEnabled != null
                     ? Value(vibrationEnabled)
                     : const Value.absent(),
+                missionType: Value(missionType),
+                missionTarget: Value(missionTarget),
+                missionDhikrText: Value(missionDhikrText),
                 syncStatus: Value(
                   syncIdentity.shouldEnqueueSync
                       ? SyncRecordStatuses.pending
@@ -126,6 +132,9 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
           vibrationEnabled: vibrationEnabled != null
               ? Value(vibrationEnabled)
               : const Value.absent(),
+          missionType: Value(missionType),
+          missionTarget: Value(missionTarget),
+          missionDhikrText: Value(missionDhikrText),
           syncStatus: Value(
             syncIdentity.shouldEnqueueSync
                 ? SyncRecordStatuses.pending

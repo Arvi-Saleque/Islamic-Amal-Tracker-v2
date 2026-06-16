@@ -53,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 19;
+  int get schemaVersion => 21;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -63,6 +63,13 @@ class AppDatabase extends _$AppDatabase {
       await _createIntelligenceIndexes();
     },
     onUpgrade: (migrator, from, to) async {
+      if (from < 21) {
+        if (!await _columnExists('reminder_rules', 'mission_type')) {
+          await migrator.addColumn(reminderRules, reminderRules.missionType);
+          await migrator.addColumn(reminderRules, reminderRules.missionTarget);
+          await migrator.addColumn(reminderRules, reminderRules.missionDhikrText);
+        }
+      }
       if (from < 2) {
         await migrator.createTable(duaCategories);
         await migrator.createTable(duaEntries);

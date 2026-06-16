@@ -24,6 +24,9 @@ class ReminderRules extends Table {
   BoolColumn get vibrationEnabled =>
       boolean().withDefault(const Constant(true))();
   TextColumn get soundKey => text().nullable()();
+  TextColumn get missionType => text().nullable()();
+  IntColumn get missionTarget => integer().nullable()();
+  TextColumn get missionDhikrText => text().nullable()();
 
   // --- Existing fields (preserved) ---
   TextColumn get scheduleType =>

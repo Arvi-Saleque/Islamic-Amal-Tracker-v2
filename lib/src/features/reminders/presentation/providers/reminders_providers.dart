@@ -33,7 +33,7 @@ final activeDuaEntriesProvider = StreamProvider<List<DuaEntry>>((ref) {
 });
 
 final allRemindersProvider = StreamProvider<List<ReminderRule>>((ref) {
-  return ref.watch(reminderRepositoryProvider).watchEnabledRules();
+  return ref.watch(reminderRepositoryProvider).watchAllActiveRules();
 });
 
 final notificationPermissionProvider =

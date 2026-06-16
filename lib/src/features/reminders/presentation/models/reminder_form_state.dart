@@ -14,6 +14,9 @@ class ReminderFormState {
     required this.snoozePolicy,
     required this.tone,
     required this.vibrationEnabled,
+    this.missionType,
+    this.missionTarget,
+    this.missionDhikrText,
   });
 
   final TimeOfDay selectedTime;
@@ -29,6 +32,9 @@ class ReminderFormState {
   // field remains persisted for backward compatibility and must not be exposed
   // as reliable per-reminder vibration control for beep notifications.
   final bool vibrationEnabled;
+  final String? missionType;
+  final int? missionTarget;
+  final String? missionDhikrText;
 
   ReminderFormState copyWith({
     TimeOfDay? selectedTime,
@@ -41,6 +47,9 @@ class ReminderFormState {
     SnoozePolicy? snoozePolicy,
     ReminderTone? tone,
     bool? vibrationEnabled,
+    String? missionType,
+    int? missionTarget,
+    String? missionDhikrText,
   }) {
     return ReminderFormState(
       selectedTime: selectedTime ?? this.selectedTime,
@@ -53,6 +62,9 @@ class ReminderFormState {
       snoozePolicy: snoozePolicy ?? this.snoozePolicy,
       tone: tone ?? this.tone,
       vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
+      missionType: missionType ?? this.missionType,
+      missionTarget: missionTarget ?? this.missionTarget,
+      missionDhikrText: missionDhikrText ?? this.missionDhikrText,
     );
   }
 }

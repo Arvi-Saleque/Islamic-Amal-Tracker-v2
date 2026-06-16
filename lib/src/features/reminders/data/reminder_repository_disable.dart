@@ -58,6 +58,33 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
     });
   }
 
+  Future<void> toggleReminderEnabled(String ruleId, bool isEnabled) async {
+    final syncIdentity = await _syncIdentity();
+    final now = DateTime.now().toUtc();
+    final rule = await _getReminderRule(ruleId);
+    if (rule == null) return;
+
+    await _syncTransaction.runSyncWrite(() async {
+      final updated = rule.copyWith(
+        isEnabled: isEnabled,
+        userId: Value(rule.userId ?? syncIdentity.userId),
+        syncStatus: syncIdentity.shouldEnqueueSync
+            ? SyncRecordStatuses.pending
+            : SyncRecordStatuses.localOnly,
+        updatedAt: now,
+        version: rule.version + 1,
+        sourceDeviceId: Value(syncIdentity.deviceId),
+      );
+      await _database.into(_database.reminderRules).insertOnConflictUpdate(updated);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueReminderRuleUpsert(
+          updated,
+          baseVersion: _baseVersionForLocalReminderRule(rule),
+        );
+      }
+    });
+  }
+
   Future<int> repairDuplicateReminderRules() async {
     final duplicateGroups = await getActiveDuplicateRuleGroups();
     if (duplicateGroups.isEmpty) return 0;

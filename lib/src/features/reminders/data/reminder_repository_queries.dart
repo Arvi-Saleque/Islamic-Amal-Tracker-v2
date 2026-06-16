@@ -48,6 +48,13 @@ extension ReminderRepositoryQueriesExtension on ReminderRepository {
     return query.watch();
   }
 
+  Stream<List<ReminderRule>> watchAllActiveRules() {
+    final query = _database.select(_database.reminderRules)
+      ..where((rule) => rule.deletedAt.isNull());
+
+    return query.watch();
+  }
+
   Future<List<ReminderRule>> getAllRulesForAlarmReconciliation() {
     final query = _database.select(_database.reminderRules)
       ..orderBy([

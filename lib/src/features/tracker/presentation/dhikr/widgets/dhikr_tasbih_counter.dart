@@ -18,6 +18,7 @@ class DhikrTasbihCounter extends StatefulWidget {
     required this.onPlusTen,
     required this.onReset,
     this.onCustomAmount,
+    this.isMissionMode = false,
     super.key,
   });
 
@@ -30,6 +31,7 @@ class DhikrTasbihCounter extends StatefulWidget {
   final VoidCallback onPlusTen;
   final VoidCallback onReset;
   final ValueChanged<int>? onCustomAmount;
+  final bool isMissionMode;
 
   @override
   State<DhikrTasbihCounter> createState() => _DhikrTasbihCounterState();
@@ -115,6 +117,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
         : null;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         // Title & Subtitle Info Focus
         Container(
@@ -270,10 +273,11 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.xxl),
+        if (!widget.isMissionMode) ...[
+          const SizedBox(height: AppSpacing.xxl),
 
-        // Custom Input Field & Reset Button
-        Padding(
+          // Custom Input Field & Reset Button
+          Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
           child: Row(
             children: [
@@ -351,6 +355,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
             ],
           ),
         ),
+        ],
       ],
     );
   }

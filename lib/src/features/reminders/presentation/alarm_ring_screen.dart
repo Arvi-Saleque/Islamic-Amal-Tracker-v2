@@ -13,7 +13,12 @@ import '../data/reminder_notification_service.dart';
 import '../data/reminder_reliability_service.dart';
 import '../data/reminder_rule_id_utils.dart';
 import 'providers/reminders_providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../tracker/presentation/dhikr/widgets/dhikr_tasbih_counter.dart';
+import 'widgets/typing_mission_widget.dart';
+import 'widgets/husna_mission_widget.dart';
 import 'widgets/reminder_schedule_helpers.dart';
+import '../../../shared/widgets/premium_widgets.dart';
 
 class ActiveAlarmOverlayWatcher extends ConsumerWidget {
   const ActiveAlarmOverlayWatcher({required this.accentColor, super.key});
@@ -44,11 +49,13 @@ class AlarmRingScreen extends ConsumerStatefulWidget {
   const AlarmRingScreen({
     required this.ruleId,
     required this.accentColor,
+    this.demoRule,
     super.key,
   });
 
   final String ruleId;
   final Color accentColor;
+  final ReminderRule? demoRule;
 
   @override
   ConsumerState<AlarmRingScreen> createState() => _AlarmRingScreenState();
@@ -66,9 +73,16 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   bool _alarmEffectsStarted = false;
   AppLifecycleListener? _lifecycleListener;
 
+  int _snoozeCount = 0;
+  bool _showMission = false;
+  bool _showWakeUpDua = false;
+  int _missionProgress = 0;
+
   @override
   void initState() {
     super.initState();
+    
+    _loadSnoozeCount();
 
     _audioPlayer = AudioPlayer();
 
@@ -94,17 +108,29 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       _checkNativeStateSync();
     });
 
-    _rulesSubscription = ref.listenManual<AsyncValue<List<ReminderRule>>>(
-      allRemindersProvider,
-      (_, next) => _handleRulesChanged(next),
-      fireImmediately: true,
-    );
+    if (widget.demoRule != null) {
+      _startAlarmEffects();
+    } else {
+      _rulesSubscription = ref.listenManual<AsyncValue<List<ReminderRule>>>(
+        allRemindersProvider,
+        (_, next) => _handleRulesChanged(next),
+        fireImmediately: true,
+      );
+    }
+  }
+
+  Future<void> _loadSnoozeCount() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _snoozeCount = prefs.getInt('snooze_count_${baseReminderRuleId(widget.ruleId)}') ?? 0;
+    });
   }
 
   Future<void> _checkNativeStateSync() async {
     final service = ref.read(reminderNotificationServiceProvider);
     final isActive = await service.isNativeAlarmActive();
     if (!isActive && mounted) {
+      if (_showMission || _showWakeUpDua) return; // Keep screen open during mission and dua
       ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
       ReminderNotificationService.activeAlarmRuleIdNotifier.value = null;
     }
@@ -190,10 +216,43 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     super.dispose();
   }
 
-  Future<void> _dismiss(ReminderRule? rule) async {
+  Future<void> _dismiss(ReminderRule? rule, {bool force = false}) async {
+    final isTestAlarm = widget.ruleId == ReminderReliabilityService.testAlarmRuleId;
+
+    if (!force &&
+        (rule?.missionType == 'dhikr' || rule?.missionType == 'typing' || rule?.missionType == 'husna') &&
+        !isTestAlarm) {
+      await _stopAlarmEffects();
+      
+      // Stop the native alarm as well so it's quiet during Dhikr
+      if (widget.demoRule == null) {
+        final nativeId =
+            ReminderNotificationService.activeNativeAlarmIdNotifier.value ??
+            widget.ruleId;
+        final service = ref.read(reminderNotificationServiceProvider);
+        await service.dismissNativeAlarmById(nativeId);
+      }
+      
+      setState(() {
+        _showMission = true;
+      });
+      return;
+    }
+
     await _stopAlarmEffects();
-    final isTestAlarm =
-        widget.ruleId == ReminderReliabilityService.testAlarmRuleId;
+    
+    if (widget.demoRule != null) {
+      if (mounted && Navigator.canPop(context)) {
+        Navigator.of(context).pop();
+      }
+      return;
+    }
+
+    if (rule != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('snooze_count_${baseReminderRuleId(widget.ruleId)}');
+    }
+
     if (isTestAlarm) {
       final service = ref.read(reminderReliabilityServiceProvider);
       await service.dismissReliabilityTestAlarm();
@@ -213,10 +272,20 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
   Future<void> _snooze(ReminderRule? rule) async {
     await _stopAlarmEffects();
+    
+    if (widget.demoRule != null) {
+      if (mounted && Navigator.canPop(context)) {
+        Navigator.of(context).pop();
+      }
+      return;
+    }
+
     if (widget.ruleId == ReminderReliabilityService.testAlarmRuleId) {
       final service = ref.read(reminderReliabilityServiceProvider);
       await service.dismissReliabilityTestAlarm();
     } else if (rule != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('snooze_count_${baseReminderRuleId(widget.ruleId)}', _snoozeCount + 1);
       final service = ref.read(reminderNotificationServiceProvider);
       await service.snoozeReminder(rule);
     }
@@ -234,11 +303,13 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
     final baseRuleId = baseReminderRuleId(widget.ruleId);
 
-    ReminderRule? rule;
-    for (final r in rules) {
-      if (r.id == baseRuleId) {
-        rule = r;
-        break;
+    ReminderRule? rule = widget.demoRule;
+    if (rule == null) {
+      for (final r in rules) {
+        if (r.id == baseRuleId) {
+          rule = r;
+          break;
+        }
       }
     }
 
@@ -265,9 +336,10 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
     final primaryColor = widget.accentColor;
 
-    return Material(
-      color: tokens.alarmOverlayBackground,
-      child: BackdropFilter(
+    return Scaffold(
+      backgroundColor: tokens.alarmOverlayBackground,
+      resizeToAvoidBottomInset: true,
+      body: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: SafeArea(
           child: Padding(
@@ -278,6 +350,110 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
+                if (_showWakeUpDua)
+                  Expanded(
+                    child: Center(
+                      child: PremiumCard(
+                        padding: const EdgeInsets.all(AppSpacing.xl),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Dua Upon Waking Up',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: tokens.textMuted,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            Text(
+                              'اَلْحَمْدُ لِلّٰهِ الَّذِيْ اَحْيَانَا بَعْدَمَا اَمَاتَنَا وَاِلَيْهِ النُّشُوْرُ',
+                              textAlign: TextAlign.center,
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(
+                                fontSize: 28,
+                                height: 1.8,
+                                fontWeight: FontWeight.bold,
+                                color: tokens.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            Text(
+                              'Alhamdulillahilladhi ahyana ba\'dama amatana wa ilayhin-nushur',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontStyle: FontStyle.italic,
+                                color: tokens.textMuted,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xl),
+                            SizedBox(
+                              width: double.infinity,
+                              child: FilledButton(
+                                onPressed: () => _dismiss(rule, force: true),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: primaryColor,
+                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                child: const Text('Done', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                else if (_showMission)
+                  Expanded(
+                    child: Center(
+                      child: rule?.missionType == 'husna'
+                          ? HusnaMissionWidget(
+                              targetCount: rule?.missionTarget ?? 10,
+                              onComplete: () {
+                                setState(() {
+                                  _showMission = false;
+                                  _showWakeUpDua = true;
+                                });
+                              },
+                            )
+                          : rule?.missionType == 'typing'
+                              ? TypingMissionWidget(
+                                  onComplete: () {
+                                    setState(() {
+                                      _showMission = false;
+                                      _showWakeUpDua = true;
+                                    });
+                                  },
+                                )
+                              : DhikrTasbihCounter(
+                                  title: 'Mission',
+                                  subtitle: rule?.missionDhikrText ?? 'Dhikr',
+                                  completed: _missionProgress,
+                                  target: rule?.missionTarget ?? 10,
+                                  onAdd: () {
+                                    setState(() {
+                                      _missionProgress++;
+                                    });
+                                    if (_missionProgress >= (rule?.missionTarget ?? 10)) {
+                                      setState(() {
+                                        _showMission = false;
+                                        _showWakeUpDua = true;
+                                      });
+                                    }
+                                  },
+                                  onMinus: () {},
+                                  onPlusTen: () {},
+                                  onReset: () {},
+                                  isMissionMode: true,
+                                ),
+                    ),
+                  )
+                else ...[
                 // Top digital clock section
                 Column(
                   mainAxisSize: MainAxisSize.min,
@@ -419,7 +595,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (!isTestAlarm && !isFallback && rule?.snoozePolicy != SnoozePolicy.disabled.value) ...[
+                    if (!isTestAlarm && !isFallback && rule?.snoozePolicy != SnoozePolicy.disabled.value && _snoozeCount < 2) ...[
                       // Large Snooze Button
                       Container(
                         width: double.infinity,
@@ -517,6 +693,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                     const SizedBox(height: AppSpacing.lg),
                   ],
                 ),
+                ],
               ],
             ),
           ),

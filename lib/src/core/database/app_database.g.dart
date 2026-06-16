@@ -16450,19 +16450,38 @@ class $ReminderRulesTable extends ReminderRules
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _requireDhikrMissionMeta =
-      const VerificationMeta('requireDhikrMission');
+  static const VerificationMeta _missionTypeMeta = const VerificationMeta(
+    'missionType',
+  );
   @override
-  late final GeneratedColumn<bool> requireDhikrMission = GeneratedColumn<bool>(
-    'require_dhikr_mission',
+  late final GeneratedColumn<String> missionType = GeneratedColumn<String>(
+    'mission_type',
     aliasedName,
-    false,
-    type: DriftSqlType.bool,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("require_dhikr_mission" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _missionTargetMeta = const VerificationMeta(
+    'missionTarget',
+  );
+  @override
+  late final GeneratedColumn<int> missionTarget = GeneratedColumn<int>(
+    'mission_target',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _missionDhikrTextMeta = const VerificationMeta(
+    'missionDhikrText',
+  );
+  @override
+  late final GeneratedColumn<String> missionDhikrText = GeneratedColumn<String>(
+    'mission_dhikr_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _scheduleTypeMeta = const VerificationMeta(
     'scheduleType',
@@ -16673,7 +16692,9 @@ class $ReminderRulesTable extends ReminderRules
     snoozePolicy,
     vibrationEnabled,
     soundKey,
-    requireDhikrMission,
+    missionType,
+    missionTarget,
+    missionDhikrText,
     scheduleType,
     hour,
     minute,
@@ -16835,12 +16856,30 @@ class $ReminderRulesTable extends ReminderRules
         soundKey.isAcceptableOrUnknown(data['sound_key']!, _soundKeyMeta),
       );
     }
-    if (data.containsKey('require_dhikr_mission')) {
+    if (data.containsKey('mission_type')) {
       context.handle(
-        _requireDhikrMissionMeta,
-        requireDhikrMission.isAcceptableOrUnknown(
-          data['require_dhikr_mission']!,
-          _requireDhikrMissionMeta,
+        _missionTypeMeta,
+        missionType.isAcceptableOrUnknown(
+          data['mission_type']!,
+          _missionTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('mission_target')) {
+      context.handle(
+        _missionTargetMeta,
+        missionTarget.isAcceptableOrUnknown(
+          data['mission_target']!,
+          _missionTargetMeta,
+        ),
+      );
+    }
+    if (data.containsKey('mission_dhikr_text')) {
+      context.handle(
+        _missionDhikrTextMeta,
+        missionDhikrText.isAcceptableOrUnknown(
+          data['mission_dhikr_text']!,
+          _missionDhikrTextMeta,
         ),
       );
     }
@@ -17045,10 +17084,18 @@ class $ReminderRulesTable extends ReminderRules
         DriftSqlType.string,
         data['${effectivePrefix}sound_key'],
       ),
-      requireDhikrMission: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}require_dhikr_mission'],
-      )!,
+      missionType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mission_type'],
+      ),
+      missionTarget: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}mission_target'],
+      ),
+      missionDhikrText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mission_dhikr_text'],
+      ),
       scheduleType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}schedule_type'],
@@ -17145,7 +17192,9 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
   final String snoozePolicy;
   final bool vibrationEnabled;
   final String? soundKey;
-  final bool requireDhikrMission;
+  final String? missionType;
+  final int? missionTarget;
+  final String? missionDhikrText;
   final String scheduleType;
   final int? hour;
   final int? minute;
@@ -17182,7 +17231,9 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     required this.snoozePolicy,
     required this.vibrationEnabled,
     this.soundKey,
-    required this.requireDhikrMission,
+    this.missionType,
+    this.missionTarget,
+    this.missionDhikrText,
     required this.scheduleType,
     this.hour,
     this.minute,
@@ -17238,7 +17289,15 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     if (!nullToAbsent || soundKey != null) {
       map['sound_key'] = Variable<String>(soundKey);
     }
-    map['require_dhikr_mission'] = Variable<bool>(requireDhikrMission);
+    if (!nullToAbsent || missionType != null) {
+      map['mission_type'] = Variable<String>(missionType);
+    }
+    if (!nullToAbsent || missionTarget != null) {
+      map['mission_target'] = Variable<int>(missionTarget);
+    }
+    if (!nullToAbsent || missionDhikrText != null) {
+      map['mission_dhikr_text'] = Variable<String>(missionDhikrText);
+    }
     map['schedule_type'] = Variable<String>(scheduleType);
     if (!nullToAbsent || hour != null) {
       map['hour'] = Variable<int>(hour);
@@ -17315,7 +17374,15 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       soundKey: soundKey == null && nullToAbsent
           ? const Value.absent()
           : Value(soundKey),
-      requireDhikrMission: Value(requireDhikrMission),
+      missionType: missionType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(missionType),
+      missionTarget: missionTarget == null && nullToAbsent
+          ? const Value.absent()
+          : Value(missionTarget),
+      missionDhikrText: missionDhikrText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(missionDhikrText),
       scheduleType: Value(scheduleType),
       hour: hour == null && nullToAbsent ? const Value.absent() : Value(hour),
       minute: minute == null && nullToAbsent
@@ -17376,9 +17443,9 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       snoozePolicy: serializer.fromJson<String>(json['snoozePolicy']),
       vibrationEnabled: serializer.fromJson<bool>(json['vibrationEnabled']),
       soundKey: serializer.fromJson<String?>(json['soundKey']),
-      requireDhikrMission: serializer.fromJson<bool>(
-        json['requireDhikrMission'],
-      ),
+      missionType: serializer.fromJson<String?>(json['missionType']),
+      missionTarget: serializer.fromJson<int?>(json['missionTarget']),
+      missionDhikrText: serializer.fromJson<String?>(json['missionDhikrText']),
       scheduleType: serializer.fromJson<String>(json['scheduleType']),
       hour: serializer.fromJson<int?>(json['hour']),
       minute: serializer.fromJson<int?>(json['minute']),
@@ -17420,7 +17487,9 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       'snoozePolicy': serializer.toJson<String>(snoozePolicy),
       'vibrationEnabled': serializer.toJson<bool>(vibrationEnabled),
       'soundKey': serializer.toJson<String?>(soundKey),
-      'requireDhikrMission': serializer.toJson<bool>(requireDhikrMission),
+      'missionType': serializer.toJson<String?>(missionType),
+      'missionTarget': serializer.toJson<int?>(missionTarget),
+      'missionDhikrText': serializer.toJson<String?>(missionDhikrText),
       'scheduleType': serializer.toJson<String>(scheduleType),
       'hour': serializer.toJson<int?>(hour),
       'minute': serializer.toJson<int?>(minute),
@@ -17460,7 +17529,9 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     String? snoozePolicy,
     bool? vibrationEnabled,
     Value<String?> soundKey = const Value.absent(),
-    bool? requireDhikrMission,
+    Value<String?> missionType = const Value.absent(),
+    Value<int?> missionTarget = const Value.absent(),
+    Value<String?> missionDhikrText = const Value.absent(),
     String? scheduleType,
     Value<int?> hour = const Value.absent(),
     Value<int?> minute = const Value.absent(),
@@ -17503,7 +17574,13 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     snoozePolicy: snoozePolicy ?? this.snoozePolicy,
     vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
     soundKey: soundKey.present ? soundKey.value : this.soundKey,
-    requireDhikrMission: requireDhikrMission ?? this.requireDhikrMission,
+    missionType: missionType.present ? missionType.value : this.missionType,
+    missionTarget: missionTarget.present
+        ? missionTarget.value
+        : this.missionTarget,
+    missionDhikrText: missionDhikrText.present
+        ? missionDhikrText.value
+        : this.missionDhikrText,
     scheduleType: scheduleType ?? this.scheduleType,
     hour: hour.present ? hour.value : this.hour,
     minute: minute.present ? minute.value : this.minute,
@@ -17564,9 +17641,15 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
           ? data.vibrationEnabled.value
           : this.vibrationEnabled,
       soundKey: data.soundKey.present ? data.soundKey.value : this.soundKey,
-      requireDhikrMission: data.requireDhikrMission.present
-          ? data.requireDhikrMission.value
-          : this.requireDhikrMission,
+      missionType: data.missionType.present
+          ? data.missionType.value
+          : this.missionType,
+      missionTarget: data.missionTarget.present
+          ? data.missionTarget.value
+          : this.missionTarget,
+      missionDhikrText: data.missionDhikrText.present
+          ? data.missionDhikrText.value
+          : this.missionDhikrText,
       scheduleType: data.scheduleType.present
           ? data.scheduleType.value
           : this.scheduleType,
@@ -17624,7 +17707,9 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
           ..write('snoozePolicy: $snoozePolicy, ')
           ..write('vibrationEnabled: $vibrationEnabled, ')
           ..write('soundKey: $soundKey, ')
-          ..write('requireDhikrMission: $requireDhikrMission, ')
+          ..write('missionType: $missionType, ')
+          ..write('missionTarget: $missionTarget, ')
+          ..write('missionDhikrText: $missionDhikrText, ')
           ..write('scheduleType: $scheduleType, ')
           ..write('hour: $hour, ')
           ..write('minute: $minute, ')
@@ -17666,7 +17751,9 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     snoozePolicy,
     vibrationEnabled,
     soundKey,
-    requireDhikrMission,
+    missionType,
+    missionTarget,
+    missionDhikrText,
     scheduleType,
     hour,
     minute,
@@ -17707,7 +17794,9 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
           other.snoozePolicy == this.snoozePolicy &&
           other.vibrationEnabled == this.vibrationEnabled &&
           other.soundKey == this.soundKey &&
-          other.requireDhikrMission == this.requireDhikrMission &&
+          other.missionType == this.missionType &&
+          other.missionTarget == this.missionTarget &&
+          other.missionDhikrText == this.missionDhikrText &&
           other.scheduleType == this.scheduleType &&
           other.hour == this.hour &&
           other.minute == this.minute &&
@@ -17746,7 +17835,9 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
   final Value<String> snoozePolicy;
   final Value<bool> vibrationEnabled;
   final Value<String?> soundKey;
-  final Value<bool> requireDhikrMission;
+  final Value<String?> missionType;
+  final Value<int?> missionTarget;
+  final Value<String?> missionDhikrText;
   final Value<String> scheduleType;
   final Value<int?> hour;
   final Value<int?> minute;
@@ -17784,7 +17875,9 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     this.snoozePolicy = const Value.absent(),
     this.vibrationEnabled = const Value.absent(),
     this.soundKey = const Value.absent(),
-    this.requireDhikrMission = const Value.absent(),
+    this.missionType = const Value.absent(),
+    this.missionTarget = const Value.absent(),
+    this.missionDhikrText = const Value.absent(),
     this.scheduleType = const Value.absent(),
     this.hour = const Value.absent(),
     this.minute = const Value.absent(),
@@ -17823,7 +17916,9 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     this.snoozePolicy = const Value.absent(),
     this.vibrationEnabled = const Value.absent(),
     this.soundKey = const Value.absent(),
-    this.requireDhikrMission = const Value.absent(),
+    this.missionType = const Value.absent(),
+    this.missionTarget = const Value.absent(),
+    this.missionDhikrText = const Value.absent(),
     this.scheduleType = const Value.absent(),
     this.hour = const Value.absent(),
     this.minute = const Value.absent(),
@@ -17865,7 +17960,9 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     Expression<String>? snoozePolicy,
     Expression<bool>? vibrationEnabled,
     Expression<String>? soundKey,
-    Expression<bool>? requireDhikrMission,
+    Expression<String>? missionType,
+    Expression<int>? missionTarget,
+    Expression<String>? missionDhikrText,
     Expression<String>? scheduleType,
     Expression<int>? hour,
     Expression<int>? minute,
@@ -17904,8 +18001,9 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
       if (snoozePolicy != null) 'snooze_policy': snoozePolicy,
       if (vibrationEnabled != null) 'vibration_enabled': vibrationEnabled,
       if (soundKey != null) 'sound_key': soundKey,
-      if (requireDhikrMission != null)
-        'require_dhikr_mission': requireDhikrMission,
+      if (missionType != null) 'mission_type': missionType,
+      if (missionTarget != null) 'mission_target': missionTarget,
+      if (missionDhikrText != null) 'mission_dhikr_text': missionDhikrText,
       if (scheduleType != null) 'schedule_type': scheduleType,
       if (hour != null) 'hour': hour,
       if (minute != null) 'minute': minute,
@@ -17946,7 +18044,9 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     Value<String>? snoozePolicy,
     Value<bool>? vibrationEnabled,
     Value<String?>? soundKey,
-    Value<bool>? requireDhikrMission,
+    Value<String?>? missionType,
+    Value<int?>? missionTarget,
+    Value<String?>? missionDhikrText,
     Value<String>? scheduleType,
     Value<int?>? hour,
     Value<int?>? minute,
@@ -17985,7 +18085,9 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
       snoozePolicy: snoozePolicy ?? this.snoozePolicy,
       vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
       soundKey: soundKey ?? this.soundKey,
-      requireDhikrMission: requireDhikrMission ?? this.requireDhikrMission,
+      missionType: missionType ?? this.missionType,
+      missionTarget: missionTarget ?? this.missionTarget,
+      missionDhikrText: missionDhikrText ?? this.missionDhikrText,
       scheduleType: scheduleType ?? this.scheduleType,
       hour: hour ?? this.hour,
       minute: minute ?? this.minute,
@@ -18064,8 +18166,14 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     if (soundKey.present) {
       map['sound_key'] = Variable<String>(soundKey.value);
     }
-    if (requireDhikrMission.present) {
-      map['require_dhikr_mission'] = Variable<bool>(requireDhikrMission.value);
+    if (missionType.present) {
+      map['mission_type'] = Variable<String>(missionType.value);
+    }
+    if (missionTarget.present) {
+      map['mission_target'] = Variable<int>(missionTarget.value);
+    }
+    if (missionDhikrText.present) {
+      map['mission_dhikr_text'] = Variable<String>(missionDhikrText.value);
     }
     if (scheduleType.present) {
       map['schedule_type'] = Variable<String>(scheduleType.value);
@@ -18145,7 +18253,9 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
           ..write('snoozePolicy: $snoozePolicy, ')
           ..write('vibrationEnabled: $vibrationEnabled, ')
           ..write('soundKey: $soundKey, ')
-          ..write('requireDhikrMission: $requireDhikrMission, ')
+          ..write('missionType: $missionType, ')
+          ..write('missionTarget: $missionTarget, ')
+          ..write('missionDhikrText: $missionDhikrText, ')
           ..write('scheduleType: $scheduleType, ')
           ..write('hour: $hour, ')
           ..write('minute: $minute, ')
@@ -38034,7 +38144,9 @@ typedef $$ReminderRulesTableCreateCompanionBuilder =
       Value<String> snoozePolicy,
       Value<bool> vibrationEnabled,
       Value<String?> soundKey,
-      Value<bool> requireDhikrMission,
+      Value<String?> missionType,
+      Value<int?> missionTarget,
+      Value<String?> missionDhikrText,
       Value<String> scheduleType,
       Value<int?> hour,
       Value<int?> minute,
@@ -38074,7 +38186,9 @@ typedef $$ReminderRulesTableUpdateCompanionBuilder =
       Value<String> snoozePolicy,
       Value<bool> vibrationEnabled,
       Value<String?> soundKey,
-      Value<bool> requireDhikrMission,
+      Value<String?> missionType,
+      Value<int?> missionTarget,
+      Value<String?> missionDhikrText,
       Value<String> scheduleType,
       Value<int?> hour,
       Value<int?> minute,
@@ -38230,8 +38344,18 @@ class $$ReminderRulesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get requireDhikrMission => $composableBuilder(
-    column: $table.requireDhikrMission,
+  ColumnFilters<String> get missionType => $composableBuilder(
+    column: $table.missionType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get missionTarget => $composableBuilder(
+    column: $table.missionTarget,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get missionDhikrText => $composableBuilder(
+    column: $table.missionDhikrText,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -38445,8 +38569,18 @@ class $$ReminderRulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get requireDhikrMission => $composableBuilder(
-    column: $table.requireDhikrMission,
+  ColumnOrderings<String> get missionType => $composableBuilder(
+    column: $table.missionType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get missionTarget => $composableBuilder(
+    column: $table.missionTarget,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get missionDhikrText => $composableBuilder(
+    column: $table.missionDhikrText,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -38619,8 +38753,18 @@ class $$ReminderRulesTableAnnotationComposer
   GeneratedColumn<String> get soundKey =>
       $composableBuilder(column: $table.soundKey, builder: (column) => column);
 
-  GeneratedColumn<bool> get requireDhikrMission => $composableBuilder(
-    column: $table.requireDhikrMission,
+  GeneratedColumn<String> get missionType => $composableBuilder(
+    column: $table.missionType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get missionTarget => $composableBuilder(
+    column: $table.missionTarget,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get missionDhikrText => $composableBuilder(
+    column: $table.missionDhikrText,
     builder: (column) => column,
   );
 
@@ -38764,7 +38908,9 @@ class $$ReminderRulesTableTableManager
                 Value<String> snoozePolicy = const Value.absent(),
                 Value<bool> vibrationEnabled = const Value.absent(),
                 Value<String?> soundKey = const Value.absent(),
-                Value<bool> requireDhikrMission = const Value.absent(),
+                Value<String?> missionType = const Value.absent(),
+                Value<int?> missionTarget = const Value.absent(),
+                Value<String?> missionDhikrText = const Value.absent(),
                 Value<String> scheduleType = const Value.absent(),
                 Value<int?> hour = const Value.absent(),
                 Value<int?> minute = const Value.absent(),
@@ -38802,7 +38948,9 @@ class $$ReminderRulesTableTableManager
                 snoozePolicy: snoozePolicy,
                 vibrationEnabled: vibrationEnabled,
                 soundKey: soundKey,
-                requireDhikrMission: requireDhikrMission,
+                missionType: missionType,
+                missionTarget: missionTarget,
+                missionDhikrText: missionDhikrText,
                 scheduleType: scheduleType,
                 hour: hour,
                 minute: minute,
@@ -38842,7 +38990,9 @@ class $$ReminderRulesTableTableManager
                 Value<String> snoozePolicy = const Value.absent(),
                 Value<bool> vibrationEnabled = const Value.absent(),
                 Value<String?> soundKey = const Value.absent(),
-                Value<bool> requireDhikrMission = const Value.absent(),
+                Value<String?> missionType = const Value.absent(),
+                Value<int?> missionTarget = const Value.absent(),
+                Value<String?> missionDhikrText = const Value.absent(),
                 Value<String> scheduleType = const Value.absent(),
                 Value<int?> hour = const Value.absent(),
                 Value<int?> minute = const Value.absent(),
@@ -38880,7 +39030,9 @@ class $$ReminderRulesTableTableManager
                 snoozePolicy: snoozePolicy,
                 vibrationEnabled: vibrationEnabled,
                 soundKey: soundKey,
-                requireDhikrMission: requireDhikrMission,
+                missionType: missionType,
+                missionTarget: missionTarget,
+                missionDhikrText: missionDhikrText,
                 scheduleType: scheduleType,
                 hour: hour,
                 minute: minute,

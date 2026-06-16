@@ -58,6 +58,9 @@ class ReminderSheetSubmitController {
         snoozePolicy: form.snoozePolicy,
         tone: form.tone,
         vibrationEnabled: form.vibrationEnabled,
+        missionType: form.missionType,
+        missionTarget: form.missionTarget,
+        missionDhikrText: form.missionDhikrText,
       );
       bool isScheduled = false;
       try {
@@ -124,6 +127,9 @@ Verification Succeeded: $isScheduled
         snoozePolicy: form.snoozePolicy,
         tone: form.tone,
         vibrationEnabled: form.vibrationEnabled,
+        missionType: form.missionType,
+        missionTarget: form.missionTarget,
+        missionDhikrText: form.missionDhikrText,
       );
 
       final settings = await _ref.read(prayerTimeSettingsProvider.future);
@@ -191,6 +197,34 @@ Expected ID: $expectedIdStr
 
     final rulesToCancel = activeRules.isEmpty ? [reminder] : activeRules;
     for (final rule in rulesToCancel) {
+      await _cancelScheduledInstances(rule);
+    }
+  }
+
+  Future<void> toggleEnabled(ReminderRule rule, bool isEnabled) async {
+    final repository = _ref.read(reminderRepositoryProvider);
+    await repository.toggleReminderEnabled(rule.id, isEnabled);
+
+    if (isEnabled) {
+      final service = _ref.read(reminderNotificationServiceProvider);
+      try {
+        final permissionGranted = await service.requestNotificationPermission();
+        if (permissionGranted) {
+          if (_isPrayerRelativeReminder(rule)) {
+            final settings = await _ref.read(prayerTimeSettingsProvider.future);
+            if (settings.hasLocation) {
+              await _ref
+                  .read(prayerNotificationSchedulerProvider)
+                  .scheduleRuleForDays(rule, settings);
+            }
+          } else {
+            await service.scheduleReminder(rule);
+          }
+        }
+      } catch (e) {
+        debugPrint('Error re-scheduling toggled reminder: $e');
+      }
+    } else {
       await _cancelScheduledInstances(rule);
     }
   }

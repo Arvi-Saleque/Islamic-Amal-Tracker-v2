@@ -185,6 +185,9 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
       snoozePolicy: snoozePolicy,
       tone: tone,
       vibrationEnabled: vibrationEnabled,
+      missionType: reminder?.missionType,
+      missionTarget: reminder?.missionTarget,
+      missionDhikrText: reminder?.missionDhikrText,
     );
   }
 
@@ -222,6 +225,60 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
 
   void setTone(ReminderTone tone) {
     value = value.copyWith(tone: tone);
+  }
+
+  void setMissionType(String? missionType) {
+    value = ReminderFormState(
+      selectedTime: value.selectedTime,
+      selectedDays: value.selectedDays,
+      mode: value.mode,
+      anchorPrayer: value.anchorPrayer,
+      offsetMinutes: value.offsetMinutes,
+      saving: value.saving,
+      deliveryMode: value.deliveryMode,
+      snoozePolicy: value.snoozePolicy,
+      tone: value.tone,
+      vibrationEnabled: value.vibrationEnabled,
+      missionType: missionType,
+      missionTarget: value.missionTarget,
+      missionDhikrText: value.missionDhikrText,
+    );
+  }
+
+  void setMissionTarget(int? missionTarget) {
+    value = ReminderFormState(
+      selectedTime: value.selectedTime,
+      selectedDays: value.selectedDays,
+      mode: value.mode,
+      anchorPrayer: value.anchorPrayer,
+      offsetMinutes: value.offsetMinutes,
+      saving: value.saving,
+      deliveryMode: value.deliveryMode,
+      snoozePolicy: value.snoozePolicy,
+      tone: value.tone,
+      vibrationEnabled: value.vibrationEnabled,
+      missionType: value.missionType,
+      missionTarget: missionTarget,
+      missionDhikrText: value.missionDhikrText,
+    );
+  }
+
+  void setMissionDhikrText(String? missionDhikrText) {
+    value = ReminderFormState(
+      selectedTime: value.selectedTime,
+      selectedDays: value.selectedDays,
+      mode: value.mode,
+      anchorPrayer: value.anchorPrayer,
+      offsetMinutes: value.offsetMinutes,
+      saving: value.saving,
+      deliveryMode: value.deliveryMode,
+      snoozePolicy: value.snoozePolicy,
+      tone: value.tone,
+      vibrationEnabled: value.vibrationEnabled,
+      missionType: value.missionType,
+      missionTarget: value.missionTarget,
+      missionDhikrText: missionDhikrText,
+    );
   }
 }
 
