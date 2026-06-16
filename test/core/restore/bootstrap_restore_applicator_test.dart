@@ -901,7 +901,7 @@ Map<String, dynamic> _reminderRuleRow({
     'days_of_week': '1,2,3,4,5,6,7',
     'anchor_prayer': null,
     'anchor_offset': null,
-    'tone': ReminderTone.gentle.value,
+    'tone': ReminderTone.defaultTone.value,
     'is_enabled': isEnabled,
     'note': 'restore note',
     'category_id': categoryRemoteId,

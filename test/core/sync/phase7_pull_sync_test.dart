@@ -387,7 +387,7 @@ void main() {
                 snoozePolicy: Value(SnoozePolicy.disabled.value),
                 vibrationEnabled: const Value(true),
                 scheduleType: Value(ReminderScheduleType.fixedTime.value),
-                tone: Value(ReminderTone.gentle.value),
+                tone: Value(ReminderTone.defaultTone.value),
                 categoryId: const Value(_localReminderCategoryId),
               ),
             );
@@ -411,7 +411,7 @@ void main() {
                 snoozePolicy: Value(SnoozePolicy.disabled.value),
                 vibrationEnabled: const Value(true),
                 scheduleType: Value(ReminderScheduleType.fixedTime.value),
-                tone: Value(ReminderTone.gentle.value),
+                tone: Value(ReminderTone.defaultTone.value),
                 categoryId: const Value(_localReminderCategoryId),
               ),
             );
@@ -474,7 +474,7 @@ void main() {
                 snoozePolicy: Value(SnoozePolicy.disabled.value),
                 vibrationEnabled: const Value(true),
                 scheduleType: Value(ReminderScheduleType.fixedTime.value),
-                tone: Value(ReminderTone.gentle.value),
+                tone: Value(ReminderTone.defaultTone.value),
                 categoryId: const Value(_localReminderCategoryId),
               ),
             );
@@ -498,7 +498,7 @@ void main() {
                 snoozePolicy: Value(SnoozePolicy.disabled.value),
                 vibrationEnabled: const Value(true),
                 scheduleType: Value(ReminderScheduleType.fixedTime.value),
-                tone: Value(ReminderTone.gentle.value),
+                tone: Value(ReminderTone.defaultTone.value),
                 categoryId: const Value(_localReminderCategoryId),
               ),
             );
@@ -1031,7 +1031,7 @@ SyncPullChange _reminderRuleChange({
       'days_of_week': '1,2,3,4,5,6,7',
       'anchor_prayer': null,
       'anchor_offset': null,
-      'tone': ReminderTone.gentle.value,
+      'tone': ReminderTone.defaultTone.value,
       'is_enabled': isEnabled,
       'note': 'remote reminder note',
       'category_id': _reminderCategoryRemoteId,
@@ -1194,7 +1194,7 @@ Future<void> _insertSyncedReminderRule(AppDatabase database) {
           scheduleType: Value(ReminderScheduleType.fixedTime.value),
           hour: const Value(9),
           minute: const Value(0),
-          tone: Value(ReminderTone.gentle.value),
+          tone: Value(ReminderTone.defaultTone.value),
           isEnabled: const Value(true),
           categoryId: const Value(_localReminderCategoryId),
           syncStatus: const Value(SyncRecordStatuses.synced),

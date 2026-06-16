@@ -83,7 +83,7 @@ void main() {
       hour: 21,
       minute: 15,
       daysOfWeek: const [DateTime.friday, DateTime.monday, DateTime.friday],
-      tone: ReminderTone.normal,
+      tone: ReminderTone.defaultTone,
     );
 
     final item = (await database.select(database.trackerItems).get())
@@ -104,7 +104,7 @@ void main() {
     expect(rule.hour, 21);
     expect(rule.minute, 15);
     expect(rule.daysOfWeek, '1,5');
-    expect(rule.tone, ReminderTone.normal.value);
+    expect(rule.tone, ReminderTone.defaultTone.value);
     expect(rule.isEnabled, isTrue);
     expect(rule.syncStatus, SyncStatus.pending.value);
     expect(item.reminderEnabled, isTrue);

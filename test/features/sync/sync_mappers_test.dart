@@ -473,6 +473,7 @@ void main() {
         repeatDays: '1,5',
         snoozePolicy: SnoozePolicy.fiveMinutes.value,
         vibrationEnabled: true,
+    requireDhikrMission: false,
         soundKey: 'soft_chime',
         scheduleType: ReminderScheduleType.beforePrayerStart.value,
         hour: 5,
@@ -480,7 +481,7 @@ void main() {
         daysOfWeek: '1,5',
         anchorPrayer: PrayerName.fajr.value,
         anchorOffset: -10,
-        tone: ReminderTone.gentle.value,
+        tone: ReminderTone.defaultTone.value,
         isEnabled: true,
         syncStatus: SyncRecordStatuses.pending,
         note: 'brief note',
@@ -547,7 +548,7 @@ void main() {
           ReminderScheduleType.beforePrayerStart.value,
         ),
       );
-      expect(rulePayload, containsPair('tone', ReminderTone.gentle.value));
+      expect(rulePayload, containsPair('tone', ReminderTone.defaultTone.value));
       expect(rulePayload, containsPair('category_id', _otherRemoteId));
       expect(
         rulePayload,
@@ -910,8 +911,9 @@ void main() {
             deliveryMode: DeliveryMode.gentleBeep.value,
             snoozePolicy: SnoozePolicy.fiveMinutes.value,
             vibrationEnabled: true,
+    requireDhikrMission: false,
             scheduleType: ReminderScheduleType.beforePrayerStart.value,
-            tone: ReminderTone.gentle.value,
+            tone: ReminderTone.defaultTone.value,
             isEnabled: true,
             categoryId: 'local-cat-999',
             createdAt: _createdAt,
@@ -947,8 +949,9 @@ void main() {
           deliveryMode: DeliveryMode.gentleBeep.value,
           snoozePolicy: SnoozePolicy.disabled.value,
           vibrationEnabled: true,
+    requireDhikrMission: false,
           scheduleType: ReminderScheduleType.fixedTime.value,
-          tone: ReminderTone.gentle.value,
+          tone: ReminderTone.defaultTone.value,
           isEnabled: true,
           categoryId: 'local_category_id',
           syncStatus: SyncRecordStatuses.pending,

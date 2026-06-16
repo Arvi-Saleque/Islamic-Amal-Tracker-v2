@@ -878,6 +878,7 @@ final class BootstrapRestoreTableMapper {
         descriptionKey: _stringValue(row, 'description_key'),
         isCore: _boolValue(row, 'is_core') ?? false,
         canDisable: _boolValue(row, 'can_disable') ?? true,
+        requireDhikrMission: _boolValue(row, 'require_dhikr_mission') ?? false,
         deliveryMode:
             _stringValue(row, 'delivery_mode') ?? DeliveryMode.gentleBeep.value,
         prayerName: _stringValue(row, 'prayer_name'),
