@@ -444,6 +444,8 @@ class ReminderReliabilityService {
         );
       case ReminderReliabilityAction.openManufacturerSettings:
         await _notificationService.openManufacturerAutoStartSettings();
+      case ReminderReliabilityAction.openManufacturerOtherPermissions:
+        await _notificationService.openManufacturerOtherPermissionsSettings();
       case ReminderReliabilityAction.repairDuplicates:
         await _reconciliationService
             .reconcileScheduledRemindersAfterDataChange();
@@ -1040,6 +1042,7 @@ enum ReminderReliabilityAction {
   openJamaahChannelSettings,
   openSilentChannelSettings,
   openManufacturerSettings,
+  openManufacturerOtherPermissions,
   repairDuplicates,
 }
 

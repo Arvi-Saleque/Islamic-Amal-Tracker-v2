@@ -1083,6 +1083,7 @@ String _labelForAction(
     ReminderReliabilityAction.openJamaahChannelSettings ||
     ReminderReliabilityAction.openSilentChannelSettings ||
     ReminderReliabilityAction.openManufacturerSettings ||
+    ReminderReliabilityAction.openManufacturerOtherPermissions ||
     ReminderReliabilityAction.openAppNotificationSettings =>
       l10n.reminderReliabilityOpenSettings,
     ReminderReliabilityAction.repairDuplicates =>

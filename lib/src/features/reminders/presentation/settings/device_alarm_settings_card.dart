@@ -52,8 +52,16 @@ class DeviceAlarmSettingsCard extends ConsumerWidget {
           action: ReminderReliabilityAction.openManufacturerSettings,
         ),
         _DeviceGuide(
+          title: l10n.deviceGuideXiaomiOtherPermissionsTitle,
+          description: l10n.deviceGuideXiaomiOtherPermissionsDesc,
+          isImportant: true,
+          actionLabel: l10n.deviceGuideXiaomiOtherPermissionsAction,
+          action: ReminderReliabilityAction.openManufacturerOtherPermissions,
+        ),
+        _DeviceGuide(
           title: l10n.deviceGuideXiaomiBatteryTitle,
           description: l10n.deviceGuideXiaomiBatteryDesc,
+          isImportant: false,
           actionLabel: l10n.deviceGuideXiaomiBatteryAction,
           action: ReminderReliabilityAction.openBatteryOptimizationSettings,
         ),

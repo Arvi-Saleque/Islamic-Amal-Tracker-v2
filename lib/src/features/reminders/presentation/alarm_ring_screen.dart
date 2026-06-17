@@ -78,6 +78,33 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   bool _showWakeUpDua = false;
   int _missionProgress = 0;
 
+  Timer? _inactivityTimeout;
+  int _inactivityKey = 0;
+
+  void _startInactivityTimer() {
+    _inactivityTimeout?.cancel();
+    _inactivityTimeout = Timer(const Duration(seconds: 30), _onInactivityTimeout);
+    setState(() {
+      _inactivityKey++;
+    });
+  }
+
+  void _resetInactivityTimer() {
+    if (_showMission || _showWakeUpDua) {
+      _startInactivityTimer();
+    }
+  }
+
+  void _onInactivityTimeout() {
+    if (!mounted) return;
+    setState(() {
+      _showMission = false;
+      _showWakeUpDua = false;
+      _missionProgress = 0;
+    });
+    _startAlarmEffects();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -211,6 +238,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     _vibrationTimer?.cancel();
     _clockTimer.cancel();
     _syncTimer?.cancel();
+    _inactivityTimeout?.cancel();
     _audioPlayer.stop();
     _audioPlayer.dispose();
     super.dispose();
@@ -236,6 +264,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       setState(() {
         _showMission = true;
       });
+      _startInactivityTimer();
       return;
     }
 
@@ -342,14 +371,17 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       body: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.xl,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
+          child: Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (_) => _resetInactivityTimer(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.xl,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
                 if (_showWakeUpDua)
                   Expanded(
                     child: Center(
@@ -392,7 +424,10 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                             SizedBox(
                               width: double.infinity,
                               child: FilledButton(
-                                onPressed: () => _dismiss(rule, force: true),
+                                onPressed: () {
+                                  _inactivityTimeout?.cancel();
+                                  _dismiss(rule, force: true);
+                                },
                                 style: FilledButton.styleFrom(
                                   backgroundColor: primaryColor,
                                   padding: const EdgeInsets.symmetric(vertical: 16),
@@ -419,6 +454,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                   _showMission = false;
                                   _showWakeUpDua = true;
                                 });
+                                _startInactivityTimer();
                               },
                             )
                           : rule?.missionType == 'typing'
@@ -428,6 +464,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                       _showMission = false;
                                       _showWakeUpDua = true;
                                     });
+                                    _startInactivityTimer();
                                   },
                                 )
                               : DhikrTasbihCounter(
@@ -444,6 +481,9 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                         _showMission = false;
                                         _showWakeUpDua = true;
                                       });
+                                      _startInactivityTimer();
+                                    } else {
+                                      _resetInactivityTimer();
                                     }
                                   },
                                   onMinus: () {},
@@ -693,12 +733,34 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                     const SizedBox(height: AppSpacing.lg),
                   ],
                 ),
-                ],
+                ], // Close the else ...[ block
+
+                if (_showMission || _showWakeUpDua)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xl),
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey(_inactivityKey),
+                      tween: Tween<double>(begin: 1.0, end: 0.0),
+                      duration: const Duration(seconds: 30),
+                      builder: (context, value, _) {
+                        return LinearProgressIndicator(
+                          value: value,
+                          backgroundColor: tokens.borderColor.withValues(alpha: 0.2),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            value < 0.2 ? tokens.dangerColor : primaryColor,
+                          ),
+                          minHeight: 6,
+                          borderRadius: BorderRadius.circular(3),
+                        );
+                      },
+                    ),
+                  ),
               ],
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }

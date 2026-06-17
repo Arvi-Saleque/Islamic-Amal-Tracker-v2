@@ -869,6 +869,25 @@ class ReminderNotificationService with WidgetsBindingObserver {
     } catch (_) {}
   }
 
+  Future<bool> canOpenManufacturerOtherPermissionsSettings() async {
+    try {
+      final bool? canOpen = await _nativeAlarmChannel.invokeMethod<bool>(
+        'canOpenManufacturerOtherPermissionsSettings',
+      );
+      return canOpen ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> openManufacturerOtherPermissionsSettings() async {
+    try {
+      await _nativeAlarmChannel.invokeMethod<bool>(
+        'openManufacturerOtherPermissionsSettings',
+      );
+    } catch (_) {}
+  }
+
   static String getChannelId({
     required String deliveryMode,
     required String targetType,
