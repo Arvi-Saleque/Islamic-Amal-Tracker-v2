@@ -101,8 +101,6 @@ class HomeSmartContext {
 
   bool get isDayEnding => currentWindowType == PrayerWindowType.isha;
 
-  bool get hasPendingMorningRoutine =>
-      _hasPendingAmalInSlot(SmartRoutineSlot.morning);
   bool get hasPendingEveningRoutine =>
       _hasPendingAmalInSlot(SmartRoutineSlot.afterAsr) ||
       _hasPendingAmalInSlot(SmartRoutineSlot.afterMaghrib);
@@ -113,8 +111,7 @@ class HomeSmartContext {
 
   bool get hasAnyPendingRoutineForCurrentSlot {
     if (currentWindowType == PrayerWindowType.fajr) {
-      return _hasPendingAmalInSlot(SmartRoutineSlot.afterFajr) ||
-          hasPendingMorningRoutine;
+      return _hasPendingAmalInSlot(SmartRoutineSlot.afterFajr);
     } else if (currentWindowType == PrayerWindowType.asr) {
       return _hasPendingAmalInSlot(SmartRoutineSlot.afterAsr) ||
           hasPendingEveningRoutine;

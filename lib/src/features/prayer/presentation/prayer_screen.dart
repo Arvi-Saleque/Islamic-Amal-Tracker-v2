@@ -150,10 +150,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                     const _PrayerScreenOfflineCard(),
                     const SizedBox(height: AppSpacing.lg),
                   ] else if (times != null) ...[
-                    if (isCached) ...[
-                      _buildOfflineBadge(context),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
+
                     PrayerShowcase.buildTarget(
                       context,
                       stepIndex: 1,
@@ -245,44 +242,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
     );
   }
 
-  Widget _buildOfflineBadge(BuildContext context) {
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: tokens.warningColor.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(
-          color: tokens.warningColor.withValues(alpha: 0.2),
-          width: 1.0,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.wifi_off_rounded,
-            color: tokens.warningColor,
-            size: AppIconSizes.sm,
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            l10n.prayerOfflineBadge,
-            style: textTheme.bodySmall?.copyWith(
-              color: tokens.warningColor,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _PrayerScreenSetupCard extends ConsumerWidget {
