@@ -11957,6 +11957,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark 1 as\ndone'**
   String get kazaMarkOneDone;
+
+  /// No description provided for @deviceAlarmSettingsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get deviceAlarmSettingsRequired;
+
+  /// No description provided for @deviceAlarmSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{brandName} Setup'**
+  String deviceAlarmSettingsTitle(String brandName);
+
+  /// No description provided for @deviceAlarmSettingsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'To ensure alarms ring even when the app is closed, please check these specific settings on your phone:'**
+  String get deviceAlarmSettingsIntro;
+
+  /// No description provided for @deviceGuideXiaomiAutoStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-start (most important)'**
+  String get deviceGuideXiaomiAutoStartTitle;
+
+  /// No description provided for @deviceGuideXiaomiAutoStartDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Apps → Permissions → Autostart / Background autostart\n• IAM = ON'**
+  String get deviceGuideXiaomiAutoStartDesc;
+
+  /// No description provided for @deviceGuideXiaomiAutoStartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Auto-start'**
+  String get deviceGuideXiaomiAutoStartAction;
+
+  /// No description provided for @deviceGuideXiaomiBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery Settings'**
+  String get deviceGuideXiaomiBatteryTitle;
+
+  /// No description provided for @deviceGuideXiaomiBatteryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Apps → Manage apps → IAM → Battery\n• Select \"No restrictions\" / \"Unrestricted\"\n• Allow background activity = ON'**
+  String get deviceGuideXiaomiBatteryDesc;
+
+  /// No description provided for @deviceGuideXiaomiBatteryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Battery Settings'**
+  String get deviceGuideXiaomiBatteryAction;
+
+  /// No description provided for @deviceGuideRealmeAutoLaunchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-launch / Startup'**
+  String get deviceGuideRealmeAutoLaunchTitle;
+
+  /// No description provided for @deviceGuideRealmeAutoLaunchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Apps → Special app access → Auto-launch / Startup manager\n• IAM = Enable\n• Secondary launch / Background launch = Allow'**
+  String get deviceGuideRealmeAutoLaunchDesc;
+
+  /// No description provided for @deviceGuideRealmeAutoLaunchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Auto-launch'**
+  String get deviceGuideRealmeAutoLaunchAction;
+
+  /// No description provided for @deviceGuideRealmeBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery Optimization'**
+  String get deviceGuideRealmeBatteryTitle;
+
+  /// No description provided for @deviceGuideRealmeBatteryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Battery → Battery optimization\n• IAM → Don\'t optimize'**
+  String get deviceGuideRealmeBatteryDesc;
+
+  /// No description provided for @deviceGuideRealmeBatteryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Battery Settings'**
+  String get deviceGuideRealmeBatteryAction;
+
+  /// No description provided for @deviceGuideVivoAutoStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-start'**
+  String get deviceGuideVivoAutoStartTitle;
+
+  /// No description provided for @deviceGuideVivoAutoStartDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Apps and Notifications → App manager → IAM\n• Turn ON \"Auto-start\"'**
+  String get deviceGuideVivoAutoStartDesc;
+
+  /// No description provided for @deviceGuideVivoAutoStartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Auto-start'**
+  String get deviceGuideVivoAutoStartAction;
+
+  /// No description provided for @deviceGuideVivoBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery Optimization'**
+  String get deviceGuideVivoBatteryTitle;
+
+  /// No description provided for @deviceGuideVivoBatteryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Battery → Battery optimization\n• Select \"Don\'t optimize\" for IAM'**
+  String get deviceGuideVivoBatteryDesc;
+
+  /// No description provided for @deviceGuideVivoBatteryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Battery Settings'**
+  String get deviceGuideVivoBatteryAction;
+
+  /// No description provided for @deviceGuideSamsungSleepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleeping Apps'**
+  String get deviceGuideSamsungSleepTitle;
+
+  /// No description provided for @deviceGuideSamsungSleepDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Battery → Background usage limits\n• Remove IAM from \"Sleeping apps\" and \"Deep sleeping apps\"\n• Add IAM to \"Never sleeping apps\"'**
+  String get deviceGuideSamsungSleepDesc;
+
+  /// No description provided for @deviceGuideSamsungSleepAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Battery Limits'**
+  String get deviceGuideSamsungSleepAction;
+
+  /// No description provided for @deviceGuideSamsungBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery Optimization'**
+  String get deviceGuideSamsungBatteryTitle;
+
+  /// No description provided for @deviceGuideSamsungBatteryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Apps → IAM → Battery\n• Select \"Unrestricted\"'**
+  String get deviceGuideSamsungBatteryDesc;
+
+  /// No description provided for @deviceGuideSamsungBatteryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open App Info'**
+  String get deviceGuideSamsungBatteryAction;
+
+  /// No description provided for @deviceGuideGenericBackgroundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Background Activity'**
+  String get deviceGuideGenericBackgroundTitle;
+
+  /// No description provided for @deviceGuideGenericBackgroundDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Settings → Apps → IAM\n• Enable Auto-start / Allow background activity'**
+  String get deviceGuideGenericBackgroundDesc;
+
+  /// No description provided for @deviceGuideGenericBackgroundAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Auto-start'**
+  String get deviceGuideGenericBackgroundAction;
+
+  /// No description provided for @deviceGuideGenericBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery Optimization'**
+  String get deviceGuideGenericBatteryTitle;
+
+  /// No description provided for @deviceGuideGenericBatteryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Battery settings for IAM\n• Set to \"Unrestricted\" or \"Don\'t optimize\"'**
+  String get deviceGuideGenericBatteryDesc;
+
+  /// No description provided for @deviceGuideGenericBatteryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open App Settings'**
+  String get deviceGuideGenericBatteryAction;
 }
 
 class _AppLocalizationsDelegate

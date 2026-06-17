@@ -6673,4 +6673,117 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get kazaMarkOneDone => '১টি আদায়\nকরুন';
+
+  @override
+  String get deviceAlarmSettingsRequired => 'প্রয়োজনীয়';
+
+  @override
+  String deviceAlarmSettingsTitle(String brandName) {
+    return '$brandName সেটআপ';
+  }
+
+  @override
+  String get deviceAlarmSettingsIntro =>
+      'অ্যালার্ম ঠিকমতো কাজ করার জন্য এবং অ্যাপ বন্ধ থাকলেও যাতে রিমাইন্ডার বাজে, সেজন্য আপনার ফোনের এই সেটিংসগুলো চেক করুন:';
+
+  @override
+  String get deviceGuideXiaomiAutoStartTitle =>
+      'Auto-start (সবচেয়ে গুরুত্বপূর্ণ)';
+
+  @override
+  String get deviceGuideXiaomiAutoStartDesc =>
+      'Settings → Apps → Permissions → Autostart / Background autostart\n• IAM = ON';
+
+  @override
+  String get deviceGuideXiaomiAutoStartAction => 'Auto-start ওপেন করুন';
+
+  @override
+  String get deviceGuideXiaomiBatteryTitle => 'Battery Settings';
+
+  @override
+  String get deviceGuideXiaomiBatteryDesc =>
+      'Settings → Apps → Manage apps → IAM → Battery\n• Select \"No restrictions\" / \"Unrestricted\"\n• Allow background activity = ON';
+
+  @override
+  String get deviceGuideXiaomiBatteryAction => 'Battery Settings ওপেন করুন';
+
+  @override
+  String get deviceGuideRealmeAutoLaunchTitle => 'Auto-launch / Startup';
+
+  @override
+  String get deviceGuideRealmeAutoLaunchDesc =>
+      'Settings → Apps → Special app access → Auto-launch / Startup manager\n• IAM = Enable\n• Secondary launch / Background launch = Allow';
+
+  @override
+  String get deviceGuideRealmeAutoLaunchAction => 'Auto-launch ওপেন করুন';
+
+  @override
+  String get deviceGuideRealmeBatteryTitle => 'Battery Optimization';
+
+  @override
+  String get deviceGuideRealmeBatteryDesc =>
+      'Settings → Battery → Battery optimization\n• IAM → Don\'t optimize';
+
+  @override
+  String get deviceGuideRealmeBatteryAction => 'Battery Settings ওপেন করুন';
+
+  @override
+  String get deviceGuideVivoAutoStartTitle => 'Auto-start';
+
+  @override
+  String get deviceGuideVivoAutoStartDesc =>
+      'Settings → Apps and Notifications → App manager → IAM\n• Turn ON \"Auto-start\"';
+
+  @override
+  String get deviceGuideVivoAutoStartAction => 'Auto-start ওপেন করুন';
+
+  @override
+  String get deviceGuideVivoBatteryTitle => 'Battery Optimization';
+
+  @override
+  String get deviceGuideVivoBatteryDesc =>
+      'Settings → Battery → Battery optimization\n• Select \"Don\'t optimize\" for IAM';
+
+  @override
+  String get deviceGuideVivoBatteryAction => 'Battery Settings ওপেন করুন';
+
+  @override
+  String get deviceGuideSamsungSleepTitle => 'Sleeping Apps';
+
+  @override
+  String get deviceGuideSamsungSleepDesc =>
+      'Settings → Battery → Background usage limits\n• Remove IAM from \"Sleeping apps\" and \"Deep sleeping apps\"\n• Add IAM to \"Never sleeping apps\"';
+
+  @override
+  String get deviceGuideSamsungSleepAction => 'Battery Limits ওপেন করুন';
+
+  @override
+  String get deviceGuideSamsungBatteryTitle => 'Battery Optimization';
+
+  @override
+  String get deviceGuideSamsungBatteryDesc =>
+      'Settings → Apps → IAM → Battery\n• Select \"Unrestricted\"';
+
+  @override
+  String get deviceGuideSamsungBatteryAction => 'App Info ওপেন করুন';
+
+  @override
+  String get deviceGuideGenericBackgroundTitle => 'Allow Background Activity';
+
+  @override
+  String get deviceGuideGenericBackgroundDesc =>
+      'Go to Settings → Apps → IAM\n• Enable Auto-start / Allow background activity';
+
+  @override
+  String get deviceGuideGenericBackgroundAction => 'Auto-start ওপেন করুন';
+
+  @override
+  String get deviceGuideGenericBatteryTitle => 'Battery Optimization';
+
+  @override
+  String get deviceGuideGenericBatteryDesc =>
+      'Go to Battery settings for IAM\n• Set to \"Unrestricted\" or \"Don\'t optimize\"';
+
+  @override
+  String get deviceGuideGenericBatteryAction => 'App Settings ওপেন করুন';
 }
