@@ -743,6 +743,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetTafsir10Min => '১০ মিনিট তাফসির';
 
   @override
+  String get selectItemsToAdd => 'রুটিনে যোগ করার জন্য আইটেমগুলো নির্বাচন করুন';
+
+  @override
   String get reflectionStatusRequired =>
       'একটি রিফ্লেকশন স্ট্যাটাস নির্বাচন করুন';
 
@@ -750,25 +753,74 @@ class AppLocalizationsBn extends AppLocalizations {
   String get privateNoteSaved => 'ব্যক্তিগত নোট সংরক্ষিত';
 
   @override
-  String get presetBeginnerDailyAmal => 'শুরুর দৈনিক আমল';
+  String get presetMiswakStarter => 'মেসওয়াক স্টার্টার';
 
   @override
-  String get presetBeginnerDailyAmalDescription =>
-      'মিসওয়াক, কুরআন ও দোয়ার হালকা স্টার্টার সেট।';
+  String get presetMiswakStarterDescription =>
+      '৫ ওয়াক্ত নামাজের সাথে মেসওয়াক করার সুন্নাহ।';
 
   @override
-  String get presetSunnahRoutine => 'সুন্নাহ রুটিন';
+  String get presetAyatulKursiStarter => 'আয়াতুল কুরসি স্টার্টার';
 
   @override
-  String get presetSunnahRoutineDescription =>
-      'আজকার ও নফল নামাজের ব্যালান্সড রুটিন।';
+  String get presetAyatulKursiStarterDescription =>
+      'প্রতি ফরজ নামাজের পর আয়াতুল কুরসি পড়া।';
 
   @override
   String get presetQuranStarter => 'কুরআন স্টার্টার';
 
   @override
   String get presetQuranStarterDescription =>
-      'কুরআন পড়া ও রিভিউর সহজ চেকলিস্ট।';
+      'সূরা ইয়াসিন, ওয়াকিয়াহ এবং মুলক রিমাইন্ডার সহ।';
+
+  @override
+  String get presetBasicDailyStarter => 'বেসিক ডেইলি স্টার্টার';
+
+  @override
+  String get presetBasicDailyStarterDescription =>
+      'দান-সদকা ও অন্যকে সাহায্য করার মতো প্রয়োজনীয় দৈনন্দিন অভ্যাস।';
+
+  @override
+  String get presetMiswakFajr => 'মেসওয়াক (ফজর)';
+
+  @override
+  String get presetMiswakDhuhr => 'মেসওয়াক (জোহর)';
+
+  @override
+  String get presetMiswakAsr => 'মেসওয়াক (আসর)';
+
+  @override
+  String get presetMiswakMaghrib => 'মেসওয়াক (মাগরিব)';
+
+  @override
+  String get presetMiswakIsha => 'মেসওয়াক (এশা)';
+
+  @override
+  String get presetAyatulKursiFajr => 'আয়াতুল কুরসি (ফজর)';
+
+  @override
+  String get presetAyatulKursiDhuhr => 'আয়াতুল কুরসি (জোহর)';
+
+  @override
+  String get presetAyatulKursiAsr => 'আয়াতুল কুরসি (আসর)';
+
+  @override
+  String get presetAyatulKursiMaghrib => 'আয়াতুল কুরসি (মাগরিব)';
+
+  @override
+  String get presetAyatulKursiIsha => 'আয়াতুল কুরসি (এশা)';
+
+  @override
+  String get presetSurahYasin => 'সূরা ইয়াসিন রিমাইন্ডার';
+
+  @override
+  String get presetSurahWaqiah => 'সূরা ওয়াকিয়াহ রিমাইন্ডার';
+
+  @override
+  String get presetGiveCharity => 'দান-সদকা করা';
+
+  @override
+  String get presetHelpSomeone => 'কাউকে সাহায্য করা';
 
   @override
   String get presetUseMiswak => 'মিসওয়াক ব্যবহার';
@@ -2008,6 +2060,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get routineSlotFriday => 'শুক্রবার';
+
+  @override
+  String get routineSlotTahajjud => 'তাহাজ্জুদ';
+
+  @override
+  String get routineSlotAfterDhuhr => 'জোহরের পর';
 
   @override
   String get assignToRoutine => 'রুটিনে যোগ করুন';
@@ -6060,12 +6118,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get presetTahajjud => 'তাহাজ্জুদ রিমাইন্ডার';
-
-  @override
-  String get presetSurahWaqiah => 'সূরা ওয়াকিয়াহ রিমাইন্ডার';
-
-  @override
-  String get presetSurahYasin => 'সূরা ইয়াসিন রিমাইন্ডার';
 
   @override
   String get presetSurahMulk => 'সূরা মুলক রিমাইন্ডার';

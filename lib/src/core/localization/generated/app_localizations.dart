@@ -1398,6 +1398,12 @@ abstract class AppLocalizations {
   /// **'Tafsir 10 minutes'**
   String get presetTafsir10Min;
 
+  /// No description provided for @selectItemsToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Select items to add to your routine'**
+  String get selectItemsToAdd;
+
   /// No description provided for @reflectionStatusRequired.
   ///
   /// In en, this message translates to:
@@ -1410,29 +1416,29 @@ abstract class AppLocalizations {
   /// **'Private note saved'**
   String get privateNoteSaved;
 
-  /// No description provided for @presetBeginnerDailyAmal.
+  /// No description provided for @presetMiswakStarter.
   ///
   /// In en, this message translates to:
-  /// **'Beginner Daily Amal'**
-  String get presetBeginnerDailyAmal;
+  /// **'Miswak Starter'**
+  String get presetMiswakStarter;
 
-  /// No description provided for @presetBeginnerDailyAmalDescription.
+  /// No description provided for @presetMiswakStarterDescription.
   ///
   /// In en, this message translates to:
-  /// **'A light starter set for miswak, Quran, and dua.'**
-  String get presetBeginnerDailyAmalDescription;
+  /// **'Sunnah of using Miswak with 5 daily prayers.'**
+  String get presetMiswakStarterDescription;
 
-  /// No description provided for @presetSunnahRoutine.
+  /// No description provided for @presetAyatulKursiStarter.
   ///
   /// In en, this message translates to:
-  /// **'Sunnah Routine'**
-  String get presetSunnahRoutine;
+  /// **'Ayatul Kursi Starter'**
+  String get presetAyatulKursiStarter;
 
-  /// No description provided for @presetSunnahRoutineDescription.
+  /// No description provided for @presetAyatulKursiStarterDescription.
   ///
   /// In en, this message translates to:
-  /// **'A balanced routine for azkar and nafl prayer.'**
-  String get presetSunnahRoutineDescription;
+  /// **'Read Ayatul Kursi after every obligatory prayer.'**
+  String get presetAyatulKursiStarterDescription;
 
   /// No description provided for @presetQuranStarter.
   ///
@@ -1443,8 +1449,104 @@ abstract class AppLocalizations {
   /// No description provided for @presetQuranStarterDescription.
   ///
   /// In en, this message translates to:
-  /// **'A simple Quran reading and review checklist.'**
+  /// **'Surah Yasin, Waqiah, and Mulk with reminders.'**
   String get presetQuranStarterDescription;
+
+  /// No description provided for @presetBasicDailyStarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic Daily Starter'**
+  String get presetBasicDailyStarter;
+
+  /// No description provided for @presetBasicDailyStarterDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Essential daily habits like charity and helping others.'**
+  String get presetBasicDailyStarterDescription;
+
+  /// No description provided for @presetMiswakFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Miswak (Fajr)'**
+  String get presetMiswakFajr;
+
+  /// No description provided for @presetMiswakDhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'Miswak (Dhuhr)'**
+  String get presetMiswakDhuhr;
+
+  /// No description provided for @presetMiswakAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'Miswak (Asr)'**
+  String get presetMiswakAsr;
+
+  /// No description provided for @presetMiswakMaghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'Miswak (Maghrib)'**
+  String get presetMiswakMaghrib;
+
+  /// No description provided for @presetMiswakIsha.
+  ///
+  /// In en, this message translates to:
+  /// **'Miswak (Isha)'**
+  String get presetMiswakIsha;
+
+  /// No description provided for @presetAyatulKursiFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayatul Kursi (Fajr)'**
+  String get presetAyatulKursiFajr;
+
+  /// No description provided for @presetAyatulKursiDhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayatul Kursi (Dhuhr)'**
+  String get presetAyatulKursiDhuhr;
+
+  /// No description provided for @presetAyatulKursiAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayatul Kursi (Asr)'**
+  String get presetAyatulKursiAsr;
+
+  /// No description provided for @presetAyatulKursiMaghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayatul Kursi (Maghrib)'**
+  String get presetAyatulKursiMaghrib;
+
+  /// No description provided for @presetAyatulKursiIsha.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayatul Kursi (Isha)'**
+  String get presetAyatulKursiIsha;
+
+  /// No description provided for @presetSurahYasin.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah Yasin Reminder'**
+  String get presetSurahYasin;
+
+  /// No description provided for @presetSurahWaqiah.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah Waqiah Reminder'**
+  String get presetSurahWaqiah;
+
+  /// No description provided for @presetGiveCharity.
+  ///
+  /// In en, this message translates to:
+  /// **'Give Charity'**
+  String get presetGiveCharity;
+
+  /// No description provided for @presetHelpSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'Help Someone'**
+  String get presetHelpSomeone;
 
   /// No description provided for @presetUseMiswak.
   ///
@@ -3761,6 +3863,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Friday'**
   String get routineSlotFriday;
+
+  /// No description provided for @routineSlotTahajjud.
+  ///
+  /// In en, this message translates to:
+  /// **'Tahajjud'**
+  String get routineSlotTahajjud;
+
+  /// No description provided for @routineSlotAfterDhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'After Dhuhr'**
+  String get routineSlotAfterDhuhr;
 
   /// No description provided for @assignToRoutine.
   ///
@@ -10829,18 +10943,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tahajjud Reminder'**
   String get presetTahajjud;
-
-  /// No description provided for @presetSurahWaqiah.
-  ///
-  /// In en, this message translates to:
-  /// **'Surah Waqiah Reminder'**
-  String get presetSurahWaqiah;
-
-  /// No description provided for @presetSurahYasin.
-  ///
-  /// In en, this message translates to:
-  /// **'Surah Yasin Reminder'**
-  String get presetSurahYasin;
 
   /// No description provided for @presetSurahMulk.
   ///

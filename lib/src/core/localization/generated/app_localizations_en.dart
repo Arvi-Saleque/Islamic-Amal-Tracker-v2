@@ -739,31 +739,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetTafsir10Min => 'Tafsir 10 minutes';
 
   @override
+  String get selectItemsToAdd => 'Select items to add to your routine';
+
+  @override
   String get reflectionStatusRequired => 'Choose a reflection status';
 
   @override
   String get privateNoteSaved => 'Private note saved';
 
   @override
-  String get presetBeginnerDailyAmal => 'Beginner Daily Amal';
+  String get presetMiswakStarter => 'Miswak Starter';
 
   @override
-  String get presetBeginnerDailyAmalDescription =>
-      'A light starter set for miswak, Quran, and dua.';
+  String get presetMiswakStarterDescription =>
+      'Sunnah of using Miswak with 5 daily prayers.';
 
   @override
-  String get presetSunnahRoutine => 'Sunnah Routine';
+  String get presetAyatulKursiStarter => 'Ayatul Kursi Starter';
 
   @override
-  String get presetSunnahRoutineDescription =>
-      'A balanced routine for azkar and nafl prayer.';
+  String get presetAyatulKursiStarterDescription =>
+      'Read Ayatul Kursi after every obligatory prayer.';
 
   @override
   String get presetQuranStarter => 'Quran Starter';
 
   @override
   String get presetQuranStarterDescription =>
-      'A simple Quran reading and review checklist.';
+      'Surah Yasin, Waqiah, and Mulk with reminders.';
+
+  @override
+  String get presetBasicDailyStarter => 'Basic Daily Starter';
+
+  @override
+  String get presetBasicDailyStarterDescription =>
+      'Essential daily habits like charity and helping others.';
+
+  @override
+  String get presetMiswakFajr => 'Miswak (Fajr)';
+
+  @override
+  String get presetMiswakDhuhr => 'Miswak (Dhuhr)';
+
+  @override
+  String get presetMiswakAsr => 'Miswak (Asr)';
+
+  @override
+  String get presetMiswakMaghrib => 'Miswak (Maghrib)';
+
+  @override
+  String get presetMiswakIsha => 'Miswak (Isha)';
+
+  @override
+  String get presetAyatulKursiFajr => 'Ayatul Kursi (Fajr)';
+
+  @override
+  String get presetAyatulKursiDhuhr => 'Ayatul Kursi (Dhuhr)';
+
+  @override
+  String get presetAyatulKursiAsr => 'Ayatul Kursi (Asr)';
+
+  @override
+  String get presetAyatulKursiMaghrib => 'Ayatul Kursi (Maghrib)';
+
+  @override
+  String get presetAyatulKursiIsha => 'Ayatul Kursi (Isha)';
+
+  @override
+  String get presetSurahYasin => 'Surah Yasin Reminder';
+
+  @override
+  String get presetSurahWaqiah => 'Surah Waqiah Reminder';
+
+  @override
+  String get presetGiveCharity => 'Give Charity';
+
+  @override
+  String get presetHelpSomeone => 'Help Someone';
 
   @override
   String get presetUseMiswak => 'Use miswak';
@@ -1995,6 +2047,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routineSlotFriday => 'Friday';
+
+  @override
+  String get routineSlotTahajjud => 'Tahajjud';
+
+  @override
+  String get routineSlotAfterDhuhr => 'After Dhuhr';
 
   @override
   String get assignToRoutine => 'Assign to routine';
@@ -6085,12 +6143,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get presetTahajjud => 'Tahajjud Reminder';
-
-  @override
-  String get presetSurahWaqiah => 'Surah Waqiah Reminder';
-
-  @override
-  String get presetSurahYasin => 'Surah Yasin Reminder';
 
   @override
   String get presetSurahMulk => 'Surah Mulk Reminder';
