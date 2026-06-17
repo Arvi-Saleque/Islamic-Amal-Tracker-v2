@@ -32,11 +32,13 @@ String _routineSlotLabel(AppLocalizations l10n, RoutineSlot? slot) {
   if (slot == null) return l10n.routineSlotNone;
   return switch (slot) {
     RoutineSlot.afterFajr => l10n.routineSlotAfterFajr,
-    RoutineSlot.morning => l10n.routineSlotMorning,
+
     RoutineSlot.afterAsr => l10n.routineSlotAfterAsr,
     RoutineSlot.afterMaghrib => l10n.routineSlotAfterMaghrib,
     RoutineSlot.afterIsha => l10n.routineSlotAfterIsha,
     RoutineSlot.beforeSleep => l10n.routineSlotBeforeSleep,
+    RoutineSlot.tahajjud => l10n.routineSlotTahajjud,
+    RoutineSlot.afterDhuhr => l10n.routineSlotAfterDhuhr,
     RoutineSlot.friday => l10n.routineSlotFriday,
   };
 }

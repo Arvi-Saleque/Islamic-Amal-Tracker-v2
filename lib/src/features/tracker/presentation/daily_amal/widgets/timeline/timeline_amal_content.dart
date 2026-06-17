@@ -148,7 +148,8 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                             ),
                           ],
                           if ((widget.category?.name ?? '').isNotEmpty ||
-                              widget.item.reminderEnabled) ...[
+                              widget.item.reminderEnabled ||
+                              (widget.item.routineSlot != null && widget.item.routineSlot!.isNotEmpty)) ...[
                             const SizedBox(height: AppSpacing.xs),
                             Wrap(
                               spacing: AppSpacing.sm,
@@ -179,6 +180,18 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                                     duration: const Duration(milliseconds: 300),
                                     child: Icon(
                                       Icons.notifications_active_outlined,
+                                      size: AppIconSizes.sm,
+                                      color: widget.isCompleted
+                                          ? tokens.amal.withValues(alpha: 0.5)
+                                          : tokens.amal,
+                                    ),
+                                  ),
+                                if (widget.item.routineSlot != null && widget.item.routineSlot!.isNotEmpty)
+                                  AnimatedScale(
+                                    scale: widget.isCompleted ? 0.95 : 1.0,
+                                    duration: const Duration(milliseconds: 300),
+                                    child: Icon(
+                                      Icons.event_repeat_rounded,
                                       size: AppIconSizes.sm,
                                       color: widget.isCompleted
                                           ? tokens.amal.withValues(alpha: 0.5)
