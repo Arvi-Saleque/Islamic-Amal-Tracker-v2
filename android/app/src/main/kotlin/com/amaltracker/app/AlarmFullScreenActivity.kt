@@ -16,9 +16,15 @@ class AlarmFullScreenActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.i("IAM_ALARM", "AlarmFullScreenActivity onCreate")
         Log.d(TAG, "onCreate triggered")
         setupScreenFlags()
         handleAlarmIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.i("IAM_ALARM", "AlarmFullScreenActivity onResume")
     }
 
     override fun onNewIntent(intent: Intent?) {

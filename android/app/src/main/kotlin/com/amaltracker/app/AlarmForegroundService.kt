@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.*
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import android.app.KeyguardManager
 
 class AlarmForegroundService : Service() {
     private var mediaPlayer: MediaPlayer? = null
@@ -29,9 +30,10 @@ class AlarmForegroundService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val occurrenceId = intent?.getStringExtra("occurrenceId") ?: ""
+        Log.i("IAM_ALARM", "Service started: id=$occurrenceId")
         Log.d(TAG, "AlarmForegroundService onStartCommand")
         val ruleId = intent?.getStringExtra("ruleId") ?: ""
-        val occurrenceId = intent?.getStringExtra("occurrenceId") ?: ""
         val title = intent?.getStringExtra("title") ?: getString(R.string.alarm_fallback_title)
         val body = intent?.getStringExtra("body") ?: ""
         val scheduledTriggerAtMillis = intent?.getLongExtra("triggerAtMillis", 0L) ?: 0L
@@ -135,6 +137,22 @@ class AlarmForegroundService : Service() {
             fullScreenIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+
+        // Definitive Logging for screen state
+        val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+        var fsiAllowed = true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val manager = getSystemService(NotificationManager::class.java)
+            fsiAllowed = manager.canUseFullScreenIntent()
+        }
+        Log.i(
+            "IAM_ALARM",
+            "deviceLocked=${keyguardManager.isKeyguardLocked}, " +
+            "interactive=${powerManager.isInteractive}, " +
+            "fsiAllowed=$fsiAllowed"
+        )
+        Log.i("IAM_ALARM", "Posting full-screen notification")
 
         // 4. Build Notification
         val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)

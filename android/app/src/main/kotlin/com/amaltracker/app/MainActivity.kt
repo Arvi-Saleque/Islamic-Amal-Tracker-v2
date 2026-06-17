@@ -337,6 +337,12 @@ class MainActivity : FlutterActivity() {
                 "openManufacturerAutoStartSettings" -> {
                     result.success(openManufacturerAutoStartSettings())
                 }
+                "canOpenManufacturerOtherPermissionsSettings" -> {
+                    result.success(knownManufacturerOtherPermissionsComponents().isNotEmpty())
+                }
+                "openManufacturerOtherPermissionsSettings" -> {
+                    result.success(openManufacturerOtherPermissionsSettings())
+                }
                 else -> {
                     result.notImplemented()
                 }
@@ -685,6 +691,7 @@ class MainActivity : FlutterActivity() {
                 val intent = Intent().apply {
                     component?.let { this.component = it }
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    putExtra("extra_pkgname", packageName)
                 }
                 startActivity(intent)
                 return true
@@ -731,6 +738,35 @@ class MainActivity : FlutterActivity() {
                 manufacturer.contains("itel") -> listOf(
                 ComponentName("com.transsion.phonemanager", "com.itel.autobootmanager.activity.AutoBootMgrActivity"),
                 ComponentName("com.transsion.phonemanager", "com.transsion.phonemanager.autostart.AutoStartActivity")
+            )
+            else -> emptyList()
+        }
+    }
+
+    private fun openManufacturerOtherPermissionsSettings(): Boolean {
+        for (component in knownManufacturerOtherPermissionsComponents()) {
+            try {
+                val intent = Intent().apply {
+                    component?.let { this.component = it }
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    putExtra("extra_pkgname", packageName)
+                }
+                startActivity(intent)
+                return true
+            } catch (e: Exception) {
+                Log.w("MainActivity", "Manufacturer other permissions intent failed: $component", e)
+            }
+        }
+        return openAppDetailsSettings()
+    }
+
+    private fun knownManufacturerOtherPermissionsComponents(): List<ComponentName> {
+        val manufacturer = (Build.MANUFACTURER ?: "").lowercase()
+        return when {
+            manufacturer.contains("xiaomi") ||
+                manufacturer.contains("redmi") ||
+                manufacturer.contains("poco") -> listOf(
+                ComponentName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
             )
             else -> emptyList()
         }
