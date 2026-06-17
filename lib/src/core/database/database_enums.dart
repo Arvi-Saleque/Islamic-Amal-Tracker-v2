@@ -279,8 +279,9 @@ enum ReminderTone {
 }
 
 enum RoutineSlot {
+  tahajjud('tahajjud'),
   afterFajr('after_fajr'),
-  morning('morning'),
+  afterDhuhr('after_dhuhr'),
   afterAsr('after_asr'),
   afterMaghrib('after_maghrib'),
   afterIsha('after_isha'),

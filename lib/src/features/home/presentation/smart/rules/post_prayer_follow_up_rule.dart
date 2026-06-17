@@ -41,7 +41,6 @@ class PostPrayerFollowUpRule extends HomeSmartRule {
     switch (recentlyCompleted.type) {
       case HomePrayerType.fajr:
         targetSlots.addAll([
-          SmartRoutineSlot.morning,
           SmartRoutineSlot.afterFajr,
         ]);
         break;

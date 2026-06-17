@@ -57,8 +57,9 @@ enum SmartEventSource implements SmartStoredValue {
 }
 
 enum SmartRoutineSlot implements SmartStoredValue {
+  tahajjud('tahajjud'),
   afterFajr('after_fajr'),
-  morning('morning'),
+  afterDhuhr('after_dhuhr'),
   afterAsr('after_asr'),
   afterMaghrib('after_maghrib'),
   afterIsha('after_isha'),

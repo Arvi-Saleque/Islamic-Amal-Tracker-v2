@@ -40,16 +40,16 @@ class PrayerWindowRoutineRule extends HomeSmartRule {
         context.currentWindowType == PrayerWindowType.ishraq) {
       selectedAmal = _findMatchingAmal(
         context.pendingAmalCandidates,
-        SmartRoutineSlot.morning,
+        SmartRoutineSlot.afterFajr,
       );
       selectedDhikr = _findMatchingDhikr(
         context.pendingDhikrCandidates,
-        SmartRoutineSlot.morning,
+        SmartRoutineSlot.afterFajr,
       );
       if (selectedAmal != null || selectedDhikr != null) {
         routineSlotLabel = SmartRoutineSlotMatcher.getRoutineSlotLabel(
           l10n,
-          SmartRoutineSlot.morning,
+          SmartRoutineSlot.afterFajr,
         );
       }
     } else if (context.currentWindowType == PrayerWindowType.asr ||

@@ -24,7 +24,7 @@ class SmartRoutineSlotMatcher {
         case PrayerWindowType.fajr:
         case PrayerWindowType.ishraq:
         case PrayerWindowType.chasht:
-          slots.addAll([SmartRoutineSlot.morning, SmartRoutineSlot.afterFajr]);
+          slots.addAll([SmartRoutineSlot.afterFajr]);
           break;
         case PrayerWindowType.asr:
           slots.addAll([SmartRoutineSlot.afterAsr]);
@@ -45,7 +45,7 @@ class SmartRoutineSlotMatcher {
       // Fallback based on hour if no prayer times / window is null
       final hour = context.now.hour;
       if (hour >= 4 && hour < 10) {
-        slots.addAll([SmartRoutineSlot.morning, SmartRoutineSlot.afterFajr]);
+        slots.addAll([SmartRoutineSlot.afterFajr]);
       } else if (hour >= 15 && hour < 18) {
         slots.addAll([SmartRoutineSlot.afterAsr]);
       } else if (hour >= 18 && hour < 20) {
@@ -81,8 +81,7 @@ class SmartRoutineSlotMatcher {
     SmartRoutineSlot targetSlot,
   ) {
     switch (targetSlot) {
-      case SmartRoutineSlot.morning:
-        return itemSlot == RoutineSlot.morning;
+
       case SmartRoutineSlot.afterFajr:
         return itemSlot == RoutineSlot.afterFajr;
       case SmartRoutineSlot.afterAsr:
@@ -95,6 +94,10 @@ class SmartRoutineSlotMatcher {
         return itemSlot == RoutineSlot.beforeSleep;
       case SmartRoutineSlot.friday:
         return itemSlot == RoutineSlot.friday;
+      case SmartRoutineSlot.tahajjud:
+        return itemSlot == RoutineSlot.tahajjud;
+      case SmartRoutineSlot.afterDhuhr:
+        return itemSlot == RoutineSlot.afterDhuhr;
       case SmartRoutineSlot.custom:
         return false;
     }
@@ -113,7 +116,6 @@ class SmartRoutineSlotMatcher {
 
   static List<String> _keywordsForSlot(SmartRoutineSlot slot) {
     switch (slot) {
-      case SmartRoutineSlot.morning:
       case SmartRoutineSlot.afterFajr:
         return ['morning', 'fajr', 'am'];
       case SmartRoutineSlot.afterAsr:
@@ -126,6 +128,10 @@ class SmartRoutineSlotMatcher {
         return ['sleep', 'night'];
       case SmartRoutineSlot.friday:
         return ['friday', 'jumuah'];
+      case SmartRoutineSlot.tahajjud:
+        return ['tahajjud', 'night'];
+      case SmartRoutineSlot.afterDhuhr:
+        return ['dhuhr', 'noon'];
       default:
         return [];
     }
@@ -139,8 +145,7 @@ class SmartRoutineSlotMatcher {
     switch (slot) {
       case SmartRoutineSlot.afterFajr:
         return l10n.routineSlotAfterFajr;
-      case SmartRoutineSlot.morning:
-        return l10n.routineSlotMorning;
+
       case SmartRoutineSlot.afterAsr:
         return l10n.routineSlotAfterAsr;
       case SmartRoutineSlot.afterMaghrib:
@@ -151,6 +156,10 @@ class SmartRoutineSlotMatcher {
         return l10n.routineSlotBeforeSleep;
       case SmartRoutineSlot.friday:
         return l10n.routineSlotFriday;
+      case SmartRoutineSlot.tahajjud:
+        return l10n.routineSlotTahajjud;
+      case SmartRoutineSlot.afterDhuhr:
+        return l10n.routineSlotAfterDhuhr;
       case SmartRoutineSlot.custom:
         return l10n.routineSlotCustom;
     }
