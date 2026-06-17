@@ -5,6 +5,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/reminder_reliability_service.dart';
+import '../settings/device_alarm_settings_card.dart';
 
 class ReminderReliabilityCard extends ConsumerWidget {
   const ReminderReliabilityCard({super.key});
@@ -276,13 +277,13 @@ class _ReliabilitySetupContent extends ConsumerWidget {
   }
 }
 
-class _ReliabilityGroupedSections extends StatelessWidget {
+class _ReliabilityGroupedSections extends ConsumerWidget {
   const _ReliabilityGroupedSections({required this.status});
 
   final ReminderReliabilityStatus status;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
 
@@ -321,14 +322,19 @@ class _ReliabilityGroupedSections extends StatelessWidget {
         _SettingsSectionContainer(
           title: l10n.reminderAdvancedTroubleshootingTitle,
           children: [
-            _ModernReliabilityRow(
-              type: ReminderReliabilityIssueType.battery,
-              ok: status.batteryOptimizationIgnored,
-              action: ReminderReliabilityAction.openManufacturerSettings,
-              icon: Icons.autorenew_rounded,
-              iconColor: tokens.infoColor,
-              isLast: true,
-            ),
+            if (status.manufacturer != null && status.manufacturer!.isNotEmpty)
+              DeviceAlarmSettingsCard(
+                manufacturer: status.manufacturer!,
+              )
+            else
+              _ModernReliabilityRow(
+                type: ReminderReliabilityIssueType.battery,
+                ok: status.batteryOptimizationIgnored,
+                action: ReminderReliabilityAction.openManufacturerSettings,
+                icon: Icons.autorenew_rounded,
+                iconColor: tokens.infoColor,
+                isLast: true,
+              ),
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
