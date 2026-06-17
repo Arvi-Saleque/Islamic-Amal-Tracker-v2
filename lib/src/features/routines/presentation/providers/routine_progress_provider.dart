@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -106,6 +108,8 @@ final routineProgressProvider =
           String? reflStatus;
           ReadingLog? rLog;
           GunahLog? gLog;
+          Map<String, int>? sCounts;
+          Map<String, double>? sValues;
 
           final secStr = item.section.toLowerCase().trim();
           final section = secStr == 'reflection'
@@ -135,6 +139,15 @@ final routineProgressProvider =
               compCount = completed.toDouble();
               tgtCount = target.toDouble();
 
+              if (log?.sessionCountsJson != null && log!.sessionCountsJson!.isNotEmpty) {
+                try {
+                  final decoded = jsonDecode(log.sessionCountsJson!);
+                  sCounts = (decoded as Map<String, dynamic>).map(
+                    (key, value) => MapEntry(key, (value as num).toInt()),
+                  );
+                } catch (_) {}
+              }
+
               if (target > 0) {
                 progress = (completed / target).clamp(0.0, 1.0);
               } else if (completed > 0) {
@@ -153,6 +166,15 @@ final routineProgressProvider =
               compCount = log?.completedValue ?? 0.0;
               tgtCount = log?.targetValue ?? item.targetValue ?? 0.0;
               itemUnit = log?.unit ?? item.unit;
+
+              if (log?.sessionValuesJson != null && log!.sessionValuesJson!.isNotEmpty) {
+                try {
+                  final decoded = jsonDecode(log.sessionValuesJson!);
+                  sValues = (decoded as Map<String, dynamic>).map(
+                    (key, value) => MapEntry(key, (value as num).toDouble()),
+                  );
+                } catch (_) {}
+              }
               break;
             case TrackerSection.gunah:
               final log = gunahLogs
@@ -190,6 +212,8 @@ final routineProgressProvider =
               reflectionStatus: reflStatus,
               readingLog: rLog,
               gunahLog: gLog,
+              sessionCounts: sCounts,
+              sessionValues: sValues,
             ),
           );
         }

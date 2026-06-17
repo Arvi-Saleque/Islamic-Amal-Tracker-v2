@@ -12,6 +12,8 @@ class RoutineItemProgress {
     this.reflectionStatus,
     this.readingLog,
     this.gunahLog,
+    this.sessionCounts,
+    this.sessionValues,
   });
 
   final TrackerItem item;
@@ -23,6 +25,8 @@ class RoutineItemProgress {
   final String? reflectionStatus;
   final ReadingLog? readingLog;
   final GunahLog? gunahLog;
+  final Map<String, int>? sessionCounts;
+  final Map<String, double>? sessionValues;
 }
 
 class RoutineSlotSummary {

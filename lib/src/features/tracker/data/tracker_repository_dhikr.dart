@@ -16,6 +16,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     int? targetCount,
     SmartEventSource source = SmartEventSource.manual,
     DateTime? actionAt,
+    RoutineSlot? routineSlot,
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
@@ -36,6 +37,11 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         final logId = _idGenerator.newId();
         final insertedCompletedCount = amount < 0 ? 0 : amount;
         final resolvedActionAt = actionAt ?? now;
+
+        String? sessionCountsJsonValue;
+        if (routineSlot != null && amount > 0) {
+          sessionCountsJsonValue = jsonEncode({routineSlot.value: amount});
+        }
 
         final newLog = DhikrLogsCompanion.insert(
           id: logId,
@@ -71,6 +77,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           targetCount: Value(targetCount),
           completedCount: Value(insertedCompletedCount),
           sessionCount: Value(amount > 0 ? 1 : 0),
+          sessionCountsJson: Value(sessionCountsJsonValue),
           syncStatus: Value(syncIdentity.syncStatus),
           createdAt: Value(now),
           updatedAt: Value(now),
@@ -141,6 +148,21 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         final previousVersion = existing.version;
         final newVersion = previousVersion + 1;
         final resolvedActionAt = actionAt ?? now;
+
+        String? updatedSessionCountsJson;
+        if (routineSlot != null) {
+          Map<String, dynamic> countsMap = {};
+          if (existing.sessionCountsJson != null && existing.sessionCountsJson!.isNotEmpty) {
+            try {
+              countsMap = jsonDecode(existing.sessionCountsJson!);
+            } catch (_) {}
+          }
+          final currentSlotCount = (countsMap[routineSlot.value] as num?)?.toInt() ?? 0;
+          countsMap[routineSlot.value] = currentSlotCount + amount < 0 ? 0 : currentSlotCount + amount;
+          updatedSessionCountsJson = jsonEncode(countsMap);
+        } else {
+          updatedSessionCountsJson = existing.sessionCountsJson;
+        }
 
         final updatedCompanion = DhikrLogsCompanion(
           snapshotItemTitle: _snapshotValueIfMissing(
@@ -225,6 +247,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           sessionCount: Value(
             amount > 0 ? existing.sessionCount + 1 : existing.sessionCount,
           ),
+          sessionCountsJson: Value(updatedSessionCountsJson),
           syncStatus: Value(syncIdentity.syncStatus),
           updatedAt: Value(now),
           version: Value(newVersion),
@@ -317,6 +340,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     int? targetCount,
     SmartEventSource source = SmartEventSource.manual,
     DateTime? actionAt,
+    RoutineSlot? routineSlot,
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
@@ -337,6 +361,11 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
       if (existing == null) {
         final remoteId = const Uuid().v4();
         final logId = _idGenerator.newId();
+
+        String? sessionCountsJsonValue;
+        if (routineSlot != null && safeCompletedCount > 0) {
+          sessionCountsJsonValue = jsonEncode({routineSlot.value: safeCompletedCount});
+        }
 
         final newLog = DhikrLogsCompanion.insert(
           id: logId,
@@ -372,6 +401,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           targetCount: Value(targetCount),
           completedCount: Value(safeCompletedCount),
           sessionCount: Value(safeCompletedCount > 0 ? 1 : 0),
+          sessionCountsJson: Value(sessionCountsJsonValue),
           syncStatus: Value(syncIdentity.syncStatus),
           createdAt: Value(now),
           updatedAt: Value(now),
@@ -439,6 +469,20 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
       } else {
         final previousVersion = existing.version;
         final newVersion = previousVersion + 1;
+
+        String? updatedSessionCountsJson;
+        if (routineSlot != null) {
+          Map<String, dynamic> countsMap = {};
+          if (existing.sessionCountsJson != null && existing.sessionCountsJson!.isNotEmpty) {
+            try {
+              countsMap = jsonDecode(existing.sessionCountsJson!);
+            } catch (_) {}
+          }
+          countsMap[routineSlot.value] = safeCompletedCount;
+          updatedSessionCountsJson = jsonEncode(countsMap);
+        } else {
+          updatedSessionCountsJson = existing.sessionCountsJson;
+        }
 
         final updatedCompanion = DhikrLogsCompanion(
           snapshotItemTitle: _snapshotValueIfMissing(
@@ -520,6 +564,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           ),
           targetCount: Value(targetCount ?? existing.targetCount),
           completedCount: Value(safeCompletedCount),
+          sessionCountsJson: Value(updatedSessionCountsJson),
           syncStatus: Value(syncIdentity.syncStatus),
           updatedAt: Value(now),
           version: Value(newVersion),

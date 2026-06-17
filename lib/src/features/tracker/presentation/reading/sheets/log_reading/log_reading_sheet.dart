@@ -20,6 +20,7 @@ class LogReadingSheet extends ConsumerStatefulWidget {
     required this.item,
     required this.log,
     required this.category,
+    this.routineSlot,
     super.key,
   });
 
@@ -27,6 +28,7 @@ class LogReadingSheet extends ConsumerStatefulWidget {
   final TrackerItem item;
   final ReadingLog? log;
   final TrackerCategory? category;
+  final RoutineSlot? routineSlot;
 
   @override
   ConsumerState<LogReadingSheet> createState() => _LogReadingSheetState();
@@ -215,6 +217,7 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
               ? null
               : int.parse(durationText),
           note: _noteController.text,
+          routineSlot: widget.routineSlot,
         );
 
     if (mounted) {
@@ -229,6 +232,7 @@ Future<void> showReadingLogSheet(
   TrackerItem item,
   ReadingLog? log,
   TrackerCategory? category,
+  RoutineSlot? routineSlot,
 ) {
   return showModalBottomSheet<void>(
     context: context,
@@ -236,6 +240,12 @@ Future<void> showReadingLogSheet(
     useSafeArea: true,
     useRootNavigator: true,
     builder: (context) =>
-        LogReadingSheet(date: date, item: item, log: log, category: category),
+        LogReadingSheet(
+          date: date, 
+          item: item, 
+          log: log, 
+          category: category,
+          routineSlot: routineSlot,
+        ),
   );
 }

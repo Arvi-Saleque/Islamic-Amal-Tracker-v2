@@ -16,8 +16,7 @@ import 'reading_source_field.dart';
 import 'reading_target_fields.dart';
 import 'reading_title_field.dart';
 import 'reading_type_selector.dart';
-import '../../../../../routines/presentation/sheets/routine_slot_picker_dialog.dart';
-import '../../../daily_amal/widgets/routine_slot_row.dart';
+import '../../../../../routines/presentation/widgets/routine_helpers.dart';
 
 class AddEditReadingSheet extends ConsumerStatefulWidget {
   const AddEditReadingSheet({super.key, this.item});
@@ -38,7 +37,8 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
   final _noteController = TextEditingController();
   ReadingType _readingType = ReadingType.custom;
   ReadingUnit _unit = ReadingUnit.pages;
-  RoutineSlot? _selectedRoutineSlot;
+  List<RoutineSlot> _selectedRoutineSlots = [];
+  final _sessionTargetController = TextEditingController();
   bool _saving = false;
   bool _showMoreInfo = false;
 
@@ -51,7 +51,13 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
     if (item != null) {
       _titleController.text = item.title;
       _unit = readingUnitFromValue(item.unit);
-      _selectedRoutineSlot = RoutineSlot.fromValue(item.routineSlot);
+      if (item.routineSlot != null) {
+        _selectedRoutineSlots = item.routineSlot!
+            .split(',')
+            .map((s) => RoutineSlot.fromValue(s.trim()))
+            .whereType<RoutineSlot>()
+            .toList();
+      }
       if (item.targetValue != null) {
         _targetController.text = numberText(item.targetValue!);
       }
@@ -62,6 +68,9 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
           _sourceController.text = metadata['sourceName'] as String? ?? '';
           _startController.text = metadata['startReference'] as String? ?? '';
           _noteController.text = metadata['note'] as String? ?? '';
+          if (item.sessionTarget != null) {
+            _sessionTargetController.text = numberText(item.sessionTarget!);
+          }
           if (_sourceController.text.isNotEmpty ||
               _startController.text.isNotEmpty ||
               _noteController.text.isNotEmpty) {
@@ -85,6 +94,7 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
     _sourceController.dispose();
     _startController.dispose();
     _noteController.dispose();
+    _sessionTargetController.dispose();
     super.dispose();
   }
 
@@ -129,18 +139,43 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
                 },
               ),
               const SizedBox(height: AppSpacing.md),
-              RoutineSlotRow(
-                slot: _selectedRoutineSlot,
-                onTap: () async {
-                  final result = await showRoutineSlotPickerDialog(
-                    context: context,
-                    currentSlot: _selectedRoutineSlot,
-                  );
-                  if (result != null) {
-                    setState(() => _selectedRoutineSlot = result.slot);
-                  }
-                },
+              Text(
+                l10n.assignToRoutine,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
               ),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: RoutineSlot.values.map((slot) {
+                  final isSelected = _selectedRoutineSlots.contains(slot);
+                  return FilterChip(
+                    label: Text(routineSlotLabel(l10n, slot)),
+                    selected: isSelected,
+                    onSelected: (selected) {
+                      setState(() {
+                        if (selected) {
+                          _selectedRoutineSlots.add(slot);
+                        } else {
+                          _selectedRoutineSlots.remove(slot);
+                        }
+                      });
+                    },
+                    selectedColor: context.tokens.readingAccent.withValues(alpha: 0.15),
+                    checkmarkColor: context.tokens.readingAccent,
+                  );
+                }).toList(),
+              ),
+              if (_selectedRoutineSlots.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                PremiumTextField(
+                  controller: _sessionTargetController,
+                  labelText: l10n.dhikrSessionTargetOptional,
+                  keyboardType: TextInputType.number,
+                  prefixIcon: Icons.track_changes_rounded,
+                  textInputAction: TextInputAction.next,
+                ),
+              ],
               const SizedBox(height: AppSpacing.md),
               if (!_showMoreInfo)
                 Center(
@@ -244,6 +279,9 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
     final targetText = _targetController.text.trim();
     final target = targetText.isEmpty ? null : double.tryParse(targetText);
 
+    final sessionTargetText = _sessionTargetController.text.trim();
+    final sessionTarget = sessionTargetText.isEmpty ? null : double.tryParse(sessionTargetText);
+
     final Map<String, dynamic> metadataMap = {
       'readingType': _readingType.value,
     };
@@ -272,6 +310,7 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
         trackerType: TrackerType.readingProgress,
         targetValue: target,
         unit: _unit.value,
+        sessionTarget: sessionTarget,
         iconKey: 'menu_book',
         colorToken: 'reading',
         metadataJson: metadataJson,
@@ -282,6 +321,7 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
         categoryId: categoryId,
         title: _titleController.text.trim(),
         targetValue: target,
+        sessionTarget: sessionTarget,
         unit: _unit.value,
         iconKey: item.iconKey,
         colorToken: 'reading',
@@ -290,9 +330,9 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
       newItemId = item.id;
     }
 
-    await repository.updateTrackerItemRoutineSlot(
+    await repository.updateTrackerItemRoutineSlots(
       trackerItemId: newItemId,
-      slot: _selectedRoutineSlot,
+      slots: _selectedRoutineSlots,
     );
 
     if (mounted) {

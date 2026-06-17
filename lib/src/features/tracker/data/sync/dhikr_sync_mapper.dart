@@ -45,6 +45,7 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
       'count': row.completedCount,
       'completed_count': row.completedCount,
       'session_count': row.sessionCount,
+      'session_counts_json': row.sessionCountsJson,
       'note': row.note,
     };
   }
@@ -76,6 +77,7 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
       targetCount: Value(targetCount),
       completedCount: Value(completedCount),
       sessionCount: Value(_intValue(payload, 'session_count') ?? 0),
+      sessionCountsJson: Value(_stringValue(payload, 'session_counts_json')),
       note: Value(_stringValue(payload, 'note')),
       createdAt: Value(_dateValue(payload, 'created_at')),
       updatedAt: Value(_dateValue(payload, 'updated_at')),

@@ -53,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 21;
+  int get schemaVersion => 24;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -191,6 +191,24 @@ class AppDatabase extends _$AppDatabase {
         if (await _tableExists('dua_entries') &&
             !await _columnExists('dua_entries', 'metadata_json')) {
           await migrator.addColumn(duaEntries, duaEntries.metadataJson);
+        }
+      }
+      if (from < 22) {
+        if (await _tableExists('tracker_items') &&
+            !await _columnExists('tracker_items', 'session_target')) {
+          await migrator.addColumn(trackerItems, trackerItems.sessionTarget);
+        }
+      }
+      if (from < 23) {
+        if (await _tableExists('dhikr_logs') &&
+            !await _columnExists('dhikr_logs', 'session_counts_json')) {
+          await migrator.addColumn(dhikrLogs, dhikrLogs.sessionCountsJson);
+        }
+      }
+      if (from < 24) {
+        if (await _tableExists('reading_logs') &&
+            !await _columnExists('reading_logs', 'session_values_json')) {
+          await migrator.addColumn(readingLogs, readingLogs.sessionValuesJson);
         }
       }
     },

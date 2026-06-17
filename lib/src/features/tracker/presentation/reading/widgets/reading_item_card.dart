@@ -62,7 +62,7 @@ class ReadingItemCard extends ConsumerWidget {
     }
 
     return PremiumCard(
-      onTap: () => showReadingLogSheet(context, date, item, log, category),
+      onTap: () => showReadingLogSheet(context, date, item, log, category, null),
       padding: const EdgeInsets.all(AppSpacing.md),
       glow: true,
       child: Column(
@@ -207,7 +207,7 @@ class ReadingItemCard extends ConsumerWidget {
               ),
               FilledButton.icon(
                 onPressed: () =>
-                    showReadingLogSheet(context, date, item, log, category),
+                    showReadingLogSheet(context, date, item, log, category, null),
                 icon: const Icon(Icons.edit_note_rounded),
                 label: Text(l10n.updateProgress),
                 style: FilledButton.styleFrom(

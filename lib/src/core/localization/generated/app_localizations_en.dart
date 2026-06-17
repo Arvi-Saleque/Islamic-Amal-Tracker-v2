@@ -1170,6 +1170,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get optionalTarget => 'Target count';
 
   @override
+  String get dhikrSessionTargetOptional => 'Session Target (Optional)';
+
+  @override
   String get targetCount => 'Target';
 
   @override

@@ -477,6 +477,7 @@
   "dhikrName": "Dhikr name",
   "dhikrNameRequired": "Enter a dhikr name",
   "optionalTarget": "Target count",
+  "dhikrSessionTargetOptional": "Session Target (Optional)",
   "targetCount": "Target",
   "targetCountInvalid": "Enter a positive target count",
   "dhikrProgress": "Dhikr progress",

@@ -37,6 +37,7 @@ class TrackerItems extends Table {
   TextColumn get description => text().nullable()();
   TextColumn get trackerType => text()();
   RealColumn get targetValue => real().nullable()();
+  RealColumn get sessionTarget => real().nullable()();
   TextColumn get unit => text().nullable()();
   TextColumn get iconKey => text()();
   TextColumn get colorToken => text()();
@@ -138,6 +139,7 @@ class DhikrLogs extends Table {
   IntColumn get targetCount => integer().nullable()();
   IntColumn get completedCount => integer().withDefault(const Constant(0))();
   IntColumn get sessionCount => integer().withDefault(const Constant(0))();
+  TextColumn get sessionCountsJson => text().nullable()();
   TextColumn get note => text().nullable()();
   TextColumn get syncStatus =>
       text().clientDefault(() => SyncStatus.pending.value)();
@@ -193,6 +195,7 @@ class ReadingLogs extends Table {
   TextColumn get startReference => text().nullable()();
   TextColumn get endReference => text().nullable()();
   IntColumn get durationMinutes => integer().nullable()();
+  TextColumn get sessionValuesJson => text().nullable()();
   TextColumn get note => text().nullable()();
   TextColumn get syncStatus =>
       text().clientDefault(() => SyncStatus.pending.value)();

@@ -3355,6 +3355,17 @@ class $TrackerItemsTable extends TrackerItems
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _sessionTargetMeta = const VerificationMeta(
+    'sessionTarget',
+  );
+  @override
+  late final GeneratedColumn<double> sessionTarget = GeneratedColumn<double>(
+    'session_target',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _unitMeta = const VerificationMeta('unit');
   @override
   late final GeneratedColumn<String> unit = GeneratedColumn<String>(
@@ -3571,6 +3582,7 @@ class $TrackerItemsTable extends TrackerItems
     description,
     trackerType,
     targetValue,
+    sessionTarget,
     unit,
     iconKey,
     colorToken,
@@ -3668,6 +3680,15 @@ class $TrackerItemsTable extends TrackerItems
         targetValue.isAcceptableOrUnknown(
           data['target_value']!,
           _targetValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('session_target')) {
+      context.handle(
+        _sessionTargetMeta,
+        sessionTarget.isAcceptableOrUnknown(
+          data['session_target']!,
+          _sessionTargetMeta,
         ),
       );
     }
@@ -3839,6 +3860,10 @@ class $TrackerItemsTable extends TrackerItems
         DriftSqlType.double,
         data['${effectivePrefix}target_value'],
       ),
+      sessionTarget: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}session_target'],
+      ),
       unit: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}unit'],
@@ -3926,6 +3951,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
   final String? description;
   final String trackerType;
   final double? targetValue;
+  final double? sessionTarget;
   final String? unit;
   final String iconKey;
   final String colorToken;
@@ -3953,6 +3979,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     this.description,
     required this.trackerType,
     this.targetValue,
+    this.sessionTarget,
     this.unit,
     required this.iconKey,
     required this.colorToken,
@@ -3988,6 +4015,9 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     map['tracker_type'] = Variable<String>(trackerType);
     if (!nullToAbsent || targetValue != null) {
       map['target_value'] = Variable<double>(targetValue);
+    }
+    if (!nullToAbsent || sessionTarget != null) {
+      map['session_target'] = Variable<double>(sessionTarget);
     }
     if (!nullToAbsent || unit != null) {
       map['unit'] = Variable<String>(unit);
@@ -4038,6 +4068,9 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
       targetValue: targetValue == null && nullToAbsent
           ? const Value.absent()
           : Value(targetValue),
+      sessionTarget: sessionTarget == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sessionTarget),
       unit: unit == null && nullToAbsent ? const Value.absent() : Value(unit),
       iconKey: Value(iconKey),
       colorToken: Value(colorToken),
@@ -4083,6 +4116,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
       description: serializer.fromJson<String?>(json['description']),
       trackerType: serializer.fromJson<String>(json['trackerType']),
       targetValue: serializer.fromJson<double?>(json['targetValue']),
+      sessionTarget: serializer.fromJson<double?>(json['sessionTarget']),
       unit: serializer.fromJson<String?>(json['unit']),
       iconKey: serializer.fromJson<String>(json['iconKey']),
       colorToken: serializer.fromJson<String>(json['colorToken']),
@@ -4115,6 +4149,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
       'description': serializer.toJson<String?>(description),
       'trackerType': serializer.toJson<String>(trackerType),
       'targetValue': serializer.toJson<double?>(targetValue),
+      'sessionTarget': serializer.toJson<double?>(sessionTarget),
       'unit': serializer.toJson<String?>(unit),
       'iconKey': serializer.toJson<String>(iconKey),
       'colorToken': serializer.toJson<String>(colorToken),
@@ -4145,6 +4180,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     Value<String?> description = const Value.absent(),
     String? trackerType,
     Value<double?> targetValue = const Value.absent(),
+    Value<double?> sessionTarget = const Value.absent(),
     Value<String?> unit = const Value.absent(),
     String? iconKey,
     String? colorToken,
@@ -4172,6 +4208,9 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     description: description.present ? description.value : this.description,
     trackerType: trackerType ?? this.trackerType,
     targetValue: targetValue.present ? targetValue.value : this.targetValue,
+    sessionTarget: sessionTarget.present
+        ? sessionTarget.value
+        : this.sessionTarget,
     unit: unit.present ? unit.value : this.unit,
     iconKey: iconKey ?? this.iconKey,
     colorToken: colorToken ?? this.colorToken,
@@ -4211,6 +4250,9 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
       targetValue: data.targetValue.present
           ? data.targetValue.value
           : this.targetValue,
+      sessionTarget: data.sessionTarget.present
+          ? data.sessionTarget.value
+          : this.sessionTarget,
       unit: data.unit.present ? data.unit.value : this.unit,
       iconKey: data.iconKey.present ? data.iconKey.value : this.iconKey,
       colorToken: data.colorToken.present
@@ -4261,6 +4303,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
           ..write('description: $description, ')
           ..write('trackerType: $trackerType, ')
           ..write('targetValue: $targetValue, ')
+          ..write('sessionTarget: $sessionTarget, ')
           ..write('unit: $unit, ')
           ..write('iconKey: $iconKey, ')
           ..write('colorToken: $colorToken, ')
@@ -4293,6 +4336,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     description,
     trackerType,
     targetValue,
+    sessionTarget,
     unit,
     iconKey,
     colorToken,
@@ -4324,6 +4368,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
           other.description == this.description &&
           other.trackerType == this.trackerType &&
           other.targetValue == this.targetValue &&
+          other.sessionTarget == this.sessionTarget &&
           other.unit == this.unit &&
           other.iconKey == this.iconKey &&
           other.colorToken == this.colorToken &&
@@ -4353,6 +4398,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
   final Value<String?> description;
   final Value<String> trackerType;
   final Value<double?> targetValue;
+  final Value<double?> sessionTarget;
   final Value<String?> unit;
   final Value<String> iconKey;
   final Value<String> colorToken;
@@ -4381,6 +4427,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     this.description = const Value.absent(),
     this.trackerType = const Value.absent(),
     this.targetValue = const Value.absent(),
+    this.sessionTarget = const Value.absent(),
     this.unit = const Value.absent(),
     this.iconKey = const Value.absent(),
     this.colorToken = const Value.absent(),
@@ -4410,6 +4457,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     this.description = const Value.absent(),
     required String trackerType,
     this.targetValue = const Value.absent(),
+    this.sessionTarget = const Value.absent(),
     this.unit = const Value.absent(),
     required String iconKey,
     required String colorToken,
@@ -4446,6 +4494,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     Expression<String>? description,
     Expression<String>? trackerType,
     Expression<double>? targetValue,
+    Expression<double>? sessionTarget,
     Expression<String>? unit,
     Expression<String>? iconKey,
     Expression<String>? colorToken,
@@ -4475,6 +4524,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
       if (description != null) 'description': description,
       if (trackerType != null) 'tracker_type': trackerType,
       if (targetValue != null) 'target_value': targetValue,
+      if (sessionTarget != null) 'session_target': sessionTarget,
       if (unit != null) 'unit': unit,
       if (iconKey != null) 'icon_key': iconKey,
       if (colorToken != null) 'color_token': colorToken,
@@ -4506,6 +4556,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     Value<String?>? description,
     Value<String>? trackerType,
     Value<double?>? targetValue,
+    Value<double?>? sessionTarget,
     Value<String?>? unit,
     Value<String>? iconKey,
     Value<String>? colorToken,
@@ -4535,6 +4586,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
       description: description ?? this.description,
       trackerType: trackerType ?? this.trackerType,
       targetValue: targetValue ?? this.targetValue,
+      sessionTarget: sessionTarget ?? this.sessionTarget,
       unit: unit ?? this.unit,
       iconKey: iconKey ?? this.iconKey,
       colorToken: colorToken ?? this.colorToken,
@@ -4585,6 +4637,9 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     }
     if (targetValue.present) {
       map['target_value'] = Variable<double>(targetValue.value);
+    }
+    if (sessionTarget.present) {
+      map['session_target'] = Variable<double>(sessionTarget.value);
     }
     if (unit.present) {
       map['unit'] = Variable<String>(unit.value);
@@ -4655,6 +4710,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
           ..write('description: $description, ')
           ..write('trackerType: $trackerType, ')
           ..write('targetValue: $targetValue, ')
+          ..write('sessionTarget: $sessionTarget, ')
           ..write('unit: $unit, ')
           ..write('iconKey: $iconKey, ')
           ..write('colorToken: $colorToken, ')
@@ -7065,6 +7121,18 @@ class $DhikrLogsTable extends DhikrLogs
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _sessionCountsJsonMeta = const VerificationMeta(
+    'sessionCountsJson',
+  );
+  @override
+  late final GeneratedColumn<String> sessionCountsJson =
+      GeneratedColumn<String>(
+        'session_counts_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
@@ -7184,6 +7252,7 @@ class $DhikrLogsTable extends DhikrLogs
     targetCount,
     completedCount,
     sessionCount,
+    sessionCountsJson,
     note,
     syncStatus,
     createdAt,
@@ -7436,6 +7505,15 @@ class $DhikrLogsTable extends DhikrLogs
         ),
       );
     }
+    if (data.containsKey('session_counts_json')) {
+      context.handle(
+        _sessionCountsJsonMeta,
+        sessionCountsJson.isAcceptableOrUnknown(
+          data['session_counts_json']!,
+          _sessionCountsJsonMeta,
+        ),
+      );
+    }
     if (data.containsKey('note')) {
       context.handle(
         _noteMeta,
@@ -7607,6 +7685,10 @@ class $DhikrLogsTable extends DhikrLogs
         DriftSqlType.int,
         data['${effectivePrefix}session_count'],
       )!,
+      sessionCountsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_counts_json'],
+      ),
       note: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}note'],
@@ -7676,6 +7758,7 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
   final int? targetCount;
   final int completedCount;
   final int sessionCount;
+  final String? sessionCountsJson;
   final String? note;
   final String syncStatus;
   final DateTime createdAt;
@@ -7712,6 +7795,7 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     this.targetCount,
     required this.completedCount,
     required this.sessionCount,
+    this.sessionCountsJson,
     this.note,
     required this.syncStatus,
     required this.createdAt,
@@ -7805,6 +7889,9 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     }
     map['completed_count'] = Variable<int>(completedCount);
     map['session_count'] = Variable<int>(sessionCount);
+    if (!nullToAbsent || sessionCountsJson != null) {
+      map['session_counts_json'] = Variable<String>(sessionCountsJson);
+    }
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
@@ -7896,6 +7983,9 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
           : Value(targetCount),
       completedCount: Value(completedCount),
       sessionCount: Value(sessionCount),
+      sessionCountsJson: sessionCountsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sessionCountsJson),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       syncStatus: Value(syncStatus),
       createdAt: Value(createdAt),
@@ -7974,6 +8064,9 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
       targetCount: serializer.fromJson<int?>(json['targetCount']),
       completedCount: serializer.fromJson<int>(json['completedCount']),
       sessionCount: serializer.fromJson<int>(json['sessionCount']),
+      sessionCountsJson: serializer.fromJson<String?>(
+        json['sessionCountsJson'],
+      ),
       note: serializer.fromJson<String?>(json['note']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -8027,6 +8120,7 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
       'targetCount': serializer.toJson<int?>(targetCount),
       'completedCount': serializer.toJson<int>(completedCount),
       'sessionCount': serializer.toJson<int>(sessionCount),
+      'sessionCountsJson': serializer.toJson<String?>(sessionCountsJson),
       'note': serializer.toJson<String?>(note),
       'syncStatus': serializer.toJson<String>(syncStatus),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -8066,6 +8160,7 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     Value<int?> targetCount = const Value.absent(),
     int? completedCount,
     int? sessionCount,
+    Value<String?> sessionCountsJson = const Value.absent(),
     Value<String?> note = const Value.absent(),
     String? syncStatus,
     DateTime? createdAt,
@@ -8132,6 +8227,9 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     targetCount: targetCount.present ? targetCount.value : this.targetCount,
     completedCount: completedCount ?? this.completedCount,
     sessionCount: sessionCount ?? this.sessionCount,
+    sessionCountsJson: sessionCountsJson.present
+        ? sessionCountsJson.value
+        : this.sessionCountsJson,
     note: note.present ? note.value : this.note,
     syncStatus: syncStatus ?? this.syncStatus,
     createdAt: createdAt ?? this.createdAt,
@@ -8216,6 +8314,9 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
       sessionCount: data.sessionCount.present
           ? data.sessionCount.value
           : this.sessionCount,
+      sessionCountsJson: data.sessionCountsJson.present
+          ? data.sessionCountsJson.value
+          : this.sessionCountsJson,
       note: data.note.present ? data.note.value : this.note,
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
@@ -8263,6 +8364,7 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
           ..write('targetCount: $targetCount, ')
           ..write('completedCount: $completedCount, ')
           ..write('sessionCount: $sessionCount, ')
+          ..write('sessionCountsJson: $sessionCountsJson, ')
           ..write('note: $note, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
@@ -8304,6 +8406,7 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     targetCount,
     completedCount,
     sessionCount,
+    sessionCountsJson,
     note,
     syncStatus,
     createdAt,
@@ -8344,6 +8447,7 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
           other.targetCount == this.targetCount &&
           other.completedCount == this.completedCount &&
           other.sessionCount == this.sessionCount &&
+          other.sessionCountsJson == this.sessionCountsJson &&
           other.note == this.note &&
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
@@ -8382,6 +8486,7 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
   final Value<int?> targetCount;
   final Value<int> completedCount;
   final Value<int> sessionCount;
+  final Value<String?> sessionCountsJson;
   final Value<String?> note;
   final Value<String> syncStatus;
   final Value<DateTime> createdAt;
@@ -8419,6 +8524,7 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     this.targetCount = const Value.absent(),
     this.completedCount = const Value.absent(),
     this.sessionCount = const Value.absent(),
+    this.sessionCountsJson = const Value.absent(),
     this.note = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -8457,6 +8563,7 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     this.targetCount = const Value.absent(),
     this.completedCount = const Value.absent(),
     this.sessionCount = const Value.absent(),
+    this.sessionCountsJson = const Value.absent(),
     this.note = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -8497,6 +8604,7 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     Expression<int>? targetCount,
     Expression<int>? completedCount,
     Expression<int>? sessionCount,
+    Expression<String>? sessionCountsJson,
     Expression<String>? note,
     Expression<String>? syncStatus,
     Expression<DateTime>? createdAt,
@@ -8547,6 +8655,7 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
       if (targetCount != null) 'target_count': targetCount,
       if (completedCount != null) 'completed_count': completedCount,
       if (sessionCount != null) 'session_count': sessionCount,
+      if (sessionCountsJson != null) 'session_counts_json': sessionCountsJson,
       if (note != null) 'note': note,
       if (syncStatus != null) 'sync_status': syncStatus,
       if (createdAt != null) 'created_at': createdAt,
@@ -8587,6 +8696,7 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     Value<int?>? targetCount,
     Value<int>? completedCount,
     Value<int>? sessionCount,
+    Value<String?>? sessionCountsJson,
     Value<String?>? note,
     Value<String>? syncStatus,
     Value<DateTime>? createdAt,
@@ -8631,6 +8741,7 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
       targetCount: targetCount ?? this.targetCount,
       completedCount: completedCount ?? this.completedCount,
       sessionCount: sessionCount ?? this.sessionCount,
+      sessionCountsJson: sessionCountsJson ?? this.sessionCountsJson,
       note: note ?? this.note,
       syncStatus: syncStatus ?? this.syncStatus,
       createdAt: createdAt ?? this.createdAt,
@@ -8749,6 +8860,9 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     if (sessionCount.present) {
       map['session_count'] = Variable<int>(sessionCount.value);
     }
+    if (sessionCountsJson.present) {
+      map['session_counts_json'] = Variable<String>(sessionCountsJson.value);
+    }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
@@ -8809,6 +8923,7 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
           ..write('targetCount: $targetCount, ')
           ..write('completedCount: $completedCount, ')
           ..write('sessionCount: $sessionCount, ')
+          ..write('sessionCountsJson: $sessionCountsJson, ')
           ..write('note: $note, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
@@ -9195,6 +9310,18 @@ class $ReadingLogsTable extends ReadingLogs
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _sessionValuesJsonMeta = const VerificationMeta(
+    'sessionValuesJson',
+  );
+  @override
+  late final GeneratedColumn<String> sessionValuesJson =
+      GeneratedColumn<String>(
+        'session_values_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
@@ -9320,6 +9447,7 @@ class $ReadingLogsTable extends ReadingLogs
     startReference,
     endReference,
     durationMinutes,
+    sessionValuesJson,
     note,
     syncStatus,
     createdAt,
@@ -9620,6 +9748,15 @@ class $ReadingLogsTable extends ReadingLogs
         ),
       );
     }
+    if (data.containsKey('session_values_json')) {
+      context.handle(
+        _sessionValuesJsonMeta,
+        sessionValuesJson.isAcceptableOrUnknown(
+          data['session_values_json']!,
+          _sessionValuesJsonMeta,
+        ),
+      );
+    }
     if (data.containsKey('note')) {
       context.handle(
         _noteMeta,
@@ -9815,6 +9952,10 @@ class $ReadingLogsTable extends ReadingLogs
         DriftSqlType.int,
         data['${effectivePrefix}duration_minutes'],
       ),
+      sessionValuesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_values_json'],
+      ),
       note: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}note'],
@@ -9890,6 +10031,7 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
   final String? startReference;
   final String? endReference;
   final int? durationMinutes;
+  final String? sessionValuesJson;
   final String? note;
   final String syncStatus;
   final DateTime createdAt;
@@ -9932,6 +10074,7 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     this.startReference,
     this.endReference,
     this.durationMinutes,
+    this.sessionValuesJson,
     this.note,
     required this.syncStatus,
     required this.createdAt,
@@ -10041,6 +10184,9 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     if (!nullToAbsent || durationMinutes != null) {
       map['duration_minutes'] = Variable<int>(durationMinutes);
     }
+    if (!nullToAbsent || sessionValuesJson != null) {
+      map['session_values_json'] = Variable<String>(sessionValuesJson);
+    }
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
@@ -10148,6 +10294,9 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
       durationMinutes: durationMinutes == null && nullToAbsent
           ? const Value.absent()
           : Value(durationMinutes),
+      sessionValuesJson: sessionValuesJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sessionValuesJson),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       syncStatus: Value(syncStatus),
       createdAt: Value(createdAt),
@@ -10234,6 +10383,9 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
       startReference: serializer.fromJson<String?>(json['startReference']),
       endReference: serializer.fromJson<String?>(json['endReference']),
       durationMinutes: serializer.fromJson<int?>(json['durationMinutes']),
+      sessionValuesJson: serializer.fromJson<String?>(
+        json['sessionValuesJson'],
+      ),
       note: serializer.fromJson<String?>(json['note']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -10293,6 +10445,7 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
       'startReference': serializer.toJson<String?>(startReference),
       'endReference': serializer.toJson<String?>(endReference),
       'durationMinutes': serializer.toJson<int?>(durationMinutes),
+      'sessionValuesJson': serializer.toJson<String?>(sessionValuesJson),
       'note': serializer.toJson<String?>(note),
       'syncStatus': serializer.toJson<String>(syncStatus),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -10338,6 +10491,7 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     Value<String?> startReference = const Value.absent(),
     Value<String?> endReference = const Value.absent(),
     Value<int?> durationMinutes = const Value.absent(),
+    Value<String?> sessionValuesJson = const Value.absent(),
     Value<String?> note = const Value.absent(),
     String? syncStatus,
     DateTime? createdAt,
@@ -10416,6 +10570,9 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     durationMinutes: durationMinutes.present
         ? durationMinutes.value
         : this.durationMinutes,
+    sessionValuesJson: sessionValuesJson.present
+        ? sessionValuesJson.value
+        : this.sessionValuesJson,
     note: note.present ? note.value : this.note,
     syncStatus: syncStatus ?? this.syncStatus,
     createdAt: createdAt ?? this.createdAt,
@@ -10516,6 +10673,9 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
       durationMinutes: data.durationMinutes.present
           ? data.durationMinutes.value
           : this.durationMinutes,
+      sessionValuesJson: data.sessionValuesJson.present
+          ? data.sessionValuesJson.value
+          : this.sessionValuesJson,
       note: data.note.present ? data.note.value : this.note,
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
@@ -10569,6 +10729,7 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
           ..write('startReference: $startReference, ')
           ..write('endReference: $endReference, ')
           ..write('durationMinutes: $durationMinutes, ')
+          ..write('sessionValuesJson: $sessionValuesJson, ')
           ..write('note: $note, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
@@ -10616,6 +10777,7 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     startReference,
     endReference,
     durationMinutes,
+    sessionValuesJson,
     note,
     syncStatus,
     createdAt,
@@ -10662,6 +10824,7 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
           other.startReference == this.startReference &&
           other.endReference == this.endReference &&
           other.durationMinutes == this.durationMinutes &&
+          other.sessionValuesJson == this.sessionValuesJson &&
           other.note == this.note &&
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
@@ -10706,6 +10869,7 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
   final Value<String?> startReference;
   final Value<String?> endReference;
   final Value<int?> durationMinutes;
+  final Value<String?> sessionValuesJson;
   final Value<String?> note;
   final Value<String> syncStatus;
   final Value<DateTime> createdAt;
@@ -10749,6 +10913,7 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     this.startReference = const Value.absent(),
     this.endReference = const Value.absent(),
     this.durationMinutes = const Value.absent(),
+    this.sessionValuesJson = const Value.absent(),
     this.note = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -10793,6 +10958,7 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     this.startReference = const Value.absent(),
     this.endReference = const Value.absent(),
     this.durationMinutes = const Value.absent(),
+    this.sessionValuesJson = const Value.absent(),
     this.note = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -10839,6 +11005,7 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     Expression<String>? startReference,
     Expression<String>? endReference,
     Expression<int>? durationMinutes,
+    Expression<String>? sessionValuesJson,
     Expression<String>? note,
     Expression<String>? syncStatus,
     Expression<DateTime>? createdAt,
@@ -10896,6 +11063,7 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
       if (startReference != null) 'start_reference': startReference,
       if (endReference != null) 'end_reference': endReference,
       if (durationMinutes != null) 'duration_minutes': durationMinutes,
+      if (sessionValuesJson != null) 'session_values_json': sessionValuesJson,
       if (note != null) 'note': note,
       if (syncStatus != null) 'sync_status': syncStatus,
       if (createdAt != null) 'created_at': createdAt,
@@ -10942,6 +11110,7 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     Value<String?>? startReference,
     Value<String?>? endReference,
     Value<int?>? durationMinutes,
+    Value<String?>? sessionValuesJson,
     Value<String?>? note,
     Value<String>? syncStatus,
     Value<DateTime>? createdAt,
@@ -10992,6 +11161,7 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
       startReference: startReference ?? this.startReference,
       endReference: endReference ?? this.endReference,
       durationMinutes: durationMinutes ?? this.durationMinutes,
+      sessionValuesJson: sessionValuesJson ?? this.sessionValuesJson,
       note: note ?? this.note,
       syncStatus: syncStatus ?? this.syncStatus,
       createdAt: createdAt ?? this.createdAt,
@@ -11130,6 +11300,9 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     if (durationMinutes.present) {
       map['duration_minutes'] = Variable<int>(durationMinutes.value);
     }
+    if (sessionValuesJson.present) {
+      map['session_values_json'] = Variable<String>(sessionValuesJson.value);
+    }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
@@ -11196,6 +11369,7 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
           ..write('startReference: $startReference, ')
           ..write('endReference: $endReference, ')
           ..write('durationMinutes: $durationMinutes, ')
+          ..write('sessionValuesJson: $sessionValuesJson, ')
           ..write('note: $note, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
@@ -31350,6 +31524,7 @@ typedef $$TrackerItemsTableCreateCompanionBuilder =
       Value<String?> description,
       required String trackerType,
       Value<double?> targetValue,
+      Value<double?> sessionTarget,
       Value<String?> unit,
       required String iconKey,
       required String colorToken,
@@ -31380,6 +31555,7 @@ typedef $$TrackerItemsTableUpdateCompanionBuilder =
       Value<String?> description,
       Value<String> trackerType,
       Value<double?> targetValue,
+      Value<double?> sessionTarget,
       Value<String?> unit,
       Value<String> iconKey,
       Value<String> colorToken,
@@ -31557,6 +31733,11 @@ class $$TrackerItemsTableFilterComposer
 
   ColumnFilters<double> get targetValue => $composableBuilder(
     column: $table.targetValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sessionTarget => $composableBuilder(
+    column: $table.sessionTarget,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -31818,6 +31999,11 @@ class $$TrackerItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get sessionTarget => $composableBuilder(
+    column: $table.sessionTarget,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get unit => $composableBuilder(
     column: $table.unit,
     builder: (column) => ColumnOrderings(column),
@@ -31963,6 +32149,11 @@ class $$TrackerItemsTableAnnotationComposer
 
   GeneratedColumn<double> get targetValue => $composableBuilder(
     column: $table.targetValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get sessionTarget => $composableBuilder(
+    column: $table.sessionTarget,
     builder: (column) => column,
   );
 
@@ -32203,6 +32394,7 @@ class $$TrackerItemsTableTableManager
                 Value<String?> description = const Value.absent(),
                 Value<String> trackerType = const Value.absent(),
                 Value<double?> targetValue = const Value.absent(),
+                Value<double?> sessionTarget = const Value.absent(),
                 Value<String?> unit = const Value.absent(),
                 Value<String> iconKey = const Value.absent(),
                 Value<String> colorToken = const Value.absent(),
@@ -32231,6 +32423,7 @@ class $$TrackerItemsTableTableManager
                 description: description,
                 trackerType: trackerType,
                 targetValue: targetValue,
+                sessionTarget: sessionTarget,
                 unit: unit,
                 iconKey: iconKey,
                 colorToken: colorToken,
@@ -32261,6 +32454,7 @@ class $$TrackerItemsTableTableManager
                 Value<String?> description = const Value.absent(),
                 required String trackerType,
                 Value<double?> targetValue = const Value.absent(),
+                Value<double?> sessionTarget = const Value.absent(),
                 Value<String?> unit = const Value.absent(),
                 required String iconKey,
                 required String colorToken,
@@ -32289,6 +32483,7 @@ class $$TrackerItemsTableTableManager
                 description: description,
                 trackerType: trackerType,
                 targetValue: targetValue,
+                sessionTarget: sessionTarget,
                 unit: unit,
                 iconKey: iconKey,
                 colorToken: colorToken,
@@ -33455,6 +33650,7 @@ typedef $$DhikrLogsTableCreateCompanionBuilder =
       Value<int?> targetCount,
       Value<int> completedCount,
       Value<int> sessionCount,
+      Value<String?> sessionCountsJson,
       Value<String?> note,
       Value<String> syncStatus,
       Value<DateTime> createdAt,
@@ -33494,6 +33690,7 @@ typedef $$DhikrLogsTableUpdateCompanionBuilder =
       Value<int?> targetCount,
       Value<int> completedCount,
       Value<int> sessionCount,
+      Value<String?> sessionCountsJson,
       Value<String?> note,
       Value<String> syncStatus,
       Value<DateTime> createdAt,
@@ -33665,6 +33862,11 @@ class $$DhikrLogsTableFilterComposer
 
   ColumnFilters<int> get sessionCount => $composableBuilder(
     column: $table.sessionCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionCountsJson => $composableBuilder(
+    column: $table.sessionCountsJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -33871,6 +34073,11 @@ class $$DhikrLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get sessionCountsJson => $composableBuilder(
+    column: $table.sessionCountsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get note => $composableBuilder(
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
@@ -34064,6 +34271,11 @@ class $$DhikrLogsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get sessionCountsJson => $composableBuilder(
+    column: $table.sessionCountsJson,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
@@ -34174,6 +34386,7 @@ class $$DhikrLogsTableTableManager
                 Value<int?> targetCount = const Value.absent(),
                 Value<int> completedCount = const Value.absent(),
                 Value<int> sessionCount = const Value.absent(),
+                Value<String?> sessionCountsJson = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -34211,6 +34424,7 @@ class $$DhikrLogsTableTableManager
                 targetCount: targetCount,
                 completedCount: completedCount,
                 sessionCount: sessionCount,
+                sessionCountsJson: sessionCountsJson,
                 note: note,
                 syncStatus: syncStatus,
                 createdAt: createdAt,
@@ -34251,6 +34465,7 @@ class $$DhikrLogsTableTableManager
                 Value<int?> targetCount = const Value.absent(),
                 Value<int> completedCount = const Value.absent(),
                 Value<int> sessionCount = const Value.absent(),
+                Value<String?> sessionCountsJson = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -34288,6 +34503,7 @@ class $$DhikrLogsTableTableManager
                 targetCount: targetCount,
                 completedCount: completedCount,
                 sessionCount: sessionCount,
+                sessionCountsJson: sessionCountsJson,
                 note: note,
                 syncStatus: syncStatus,
                 createdAt: createdAt,
@@ -34400,6 +34616,7 @@ typedef $$ReadingLogsTableCreateCompanionBuilder =
       Value<String?> startReference,
       Value<String?> endReference,
       Value<int?> durationMinutes,
+      Value<String?> sessionValuesJson,
       Value<String?> note,
       Value<String> syncStatus,
       Value<DateTime> createdAt,
@@ -34445,6 +34662,7 @@ typedef $$ReadingLogsTableUpdateCompanionBuilder =
       Value<String?> startReference,
       Value<String?> endReference,
       Value<int?> durationMinutes,
+      Value<String?> sessionValuesJson,
       Value<String?> note,
       Value<String> syncStatus,
       Value<DateTime> createdAt,
@@ -34646,6 +34864,11 @@ class $$ReadingLogsTableFilterComposer
 
   ColumnFilters<int> get durationMinutes => $composableBuilder(
     column: $table.durationMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionValuesJson => $composableBuilder(
+    column: $table.sessionValuesJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -34882,6 +35105,11 @@ class $$ReadingLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get sessionValuesJson => $composableBuilder(
+    column: $table.sessionValuesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get note => $composableBuilder(
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
@@ -35103,6 +35331,11 @@ class $$ReadingLogsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get sessionValuesJson => $composableBuilder(
+    column: $table.sessionValuesJson,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
@@ -35219,6 +35452,7 @@ class $$ReadingLogsTableTableManager
                 Value<String?> startReference = const Value.absent(),
                 Value<String?> endReference = const Value.absent(),
                 Value<int?> durationMinutes = const Value.absent(),
+                Value<String?> sessionValuesJson = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -35262,6 +35496,7 @@ class $$ReadingLogsTableTableManager
                 startReference: startReference,
                 endReference: endReference,
                 durationMinutes: durationMinutes,
+                sessionValuesJson: sessionValuesJson,
                 note: note,
                 syncStatus: syncStatus,
                 createdAt: createdAt,
@@ -35308,6 +35543,7 @@ class $$ReadingLogsTableTableManager
                 Value<String?> startReference = const Value.absent(),
                 Value<String?> endReference = const Value.absent(),
                 Value<int?> durationMinutes = const Value.absent(),
+                Value<String?> sessionValuesJson = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -35351,6 +35587,7 @@ class $$ReadingLogsTableTableManager
                 startReference: startReference,
                 endReference: endReference,
                 durationMinutes: durationMinutes,
+                sessionValuesJson: sessionValuesJson,
                 note: note,
                 syncStatus: syncStatus,
                 createdAt: createdAt,

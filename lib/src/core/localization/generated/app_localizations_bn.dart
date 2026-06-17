@@ -1177,6 +1177,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get optionalTarget => 'টার্গেট সংখ্যা';
 
   @override
+  String get dhikrSessionTargetOptional => 'সেশন টার্গেট (অপশনাল)';
+
+  @override
   String get targetCount => 'টার্গেট';
 
   @override

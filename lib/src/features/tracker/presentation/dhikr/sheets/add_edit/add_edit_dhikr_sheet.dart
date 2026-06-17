@@ -11,8 +11,7 @@ import 'dhikr_category_selector.dart';
 import 'dhikr_sheet_actions.dart';
 import 'dhikr_target_field.dart';
 import 'dhikr_title_field.dart';
-import '../../../../../routines/presentation/sheets/routine_slot_picker_dialog.dart';
-import '../../../daily_amal/widgets/routine_slot_row.dart';
+import '../../../../../routines/presentation/widgets/routine_helpers.dart';
 
 class AddEditDhikrSheet extends ConsumerStatefulWidget {
   const AddEditDhikrSheet({super.key, this.item});
@@ -28,7 +27,8 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
   final _titleController = TextEditingController();
   final _targetController = TextEditingController();
   String? _selectedCategoryId;
-  RoutineSlot? _selectedRoutineSlot;
+  List<RoutineSlot> _selectedRoutineSlots = [];
+  final _sessionTargetController = TextEditingController();
   bool _saving = false;
 
   bool get _isEditing => widget.item != null;
@@ -40,9 +40,18 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
     if (item != null) {
       _titleController.text = item.title;
       _selectedCategoryId = item.categoryId;
-      _selectedRoutineSlot = RoutineSlot.fromValue(item.routineSlot);
+      if (item.routineSlot != null) {
+        _selectedRoutineSlots = item.routineSlot!
+            .split(',')
+            .map((s) => RoutineSlot.fromValue(s.trim()))
+            .whereType<RoutineSlot>()
+            .toList();
+      }
       if (item.targetValue != null) {
         _targetController.text = item.targetValue!.round().toString();
+      }
+      if (item.sessionTarget != null) {
+        _sessionTargetController.text = item.sessionTarget!.round().toString();
       }
     }
   }
@@ -51,6 +60,7 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
   void dispose() {
     _titleController.dispose();
     _targetController.dispose();
+    _sessionTargetController.dispose();
     super.dispose();
   }
 
@@ -107,18 +117,57 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                     setState(() => _selectedCategoryId = value),
               ),
               const SizedBox(height: AppSpacing.md),
-              RoutineSlotRow(
-                slot: _selectedRoutineSlot,
-                onTap: () async {
-                  final result = await showRoutineSlotPickerDialog(
-                    context: context,
-                    currentSlot: _selectedRoutineSlot,
-                  );
-                  if (result != null) {
-                    setState(() => _selectedRoutineSlot = result.slot);
-                  }
-                },
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.assignToRoutine,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
               ),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: RoutineSlot.values.map((slot) {
+                  final isSelected = _selectedRoutineSlots.contains(slot);
+                  return FilterChip(
+                    label: Text(routineSlotLabel(l10n, slot)),
+                    selected: isSelected,
+                    onSelected: (selected) {
+                      setState(() {
+                        if (selected) {
+                          _selectedRoutineSlots.add(slot);
+                        } else {
+                          _selectedRoutineSlots.remove(slot);
+                        }
+                      });
+                    },
+                    selectedColor: context.tokens.primaryAccent.withValues(alpha: 0.15),
+                    checkmarkColor: context.tokens.primaryAccent,
+                  );
+                }).toList(),
+              ),
+              if (_selectedRoutineSlots.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.lg),
+                DhikrTargetField(
+                  targetController: _sessionTargetController,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) return null; // Optional
+                    final parsed = int.tryParse(value.trim());
+                    if (parsed == null || parsed <= 0) {
+                      return l10n.targetCountInvalid;
+                    }
+                    return null;
+                  },
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 4.0),
+                  child: Text(
+                    l10n.dhikrSessionTargetOptional,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: AppSpacing.lg),
               DhikrSheetActions(
                 saving: _saving,
@@ -159,6 +208,11 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
         ? null
         : int.tryParse(targetText)?.toDouble();
 
+    final sessionTargetText = _sessionTargetController.text.trim();
+    final double? sessionTarget = sessionTargetText.isEmpty
+        ? null
+        : int.tryParse(sessionTargetText)?.toDouble();
+
     String newItemId;
     if (item == null) {
       newItemId = await repository.createTrackerItem(
@@ -167,6 +221,7 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
         title: _titleController.text.trim(),
         trackerType: TrackerType.counter,
         targetValue: target,
+        sessionTarget: sessionTarget,
         unit: 'count',
         iconKey: 'repeat',
         colorToken: 'dhikr',
@@ -177,6 +232,7 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
         categoryId: categoryId,
         title: _titleController.text.trim(),
         targetValue: target,
+        sessionTarget: sessionTarget,
         unit: 'count',
         iconKey: item.iconKey,
         colorToken: item.colorToken,
@@ -184,9 +240,9 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
       newItemId = item.id;
     }
 
-    await repository.updateTrackerItemRoutineSlot(
+    await repository.updateTrackerItemRoutineSlots(
       trackerItemId: newItemId,
-      slot: _selectedRoutineSlot,
+      slots: _selectedRoutineSlots,
     );
 
     if (mounted) {

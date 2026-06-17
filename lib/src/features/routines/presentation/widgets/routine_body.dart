@@ -324,6 +324,7 @@ class _RoutineSlotSection extends ConsumerWidget {
                             Expanded(
                               child: _RoutineItemCard(
                                 progressData: summary.items[i],
+                                slot: summary.slot,
                                 onRemove: () async {
                                   final confirm = await showDialog<bool>(
                                     context: context,
@@ -417,9 +418,10 @@ class _RoutineSlotSection extends ConsumerWidget {
 }
 
 class _RoutineItemCard extends ConsumerWidget {
-  const _RoutineItemCard({required this.progressData, required this.onRemove});
+  const _RoutineItemCard({required this.progressData, required this.slot, required this.onRemove});
 
   final RoutineItemProgress progressData;
+  final RoutineSlot slot;
   final VoidCallback onRemove;
 
   @override
@@ -552,8 +554,8 @@ class _RoutineItemCard extends ConsumerWidget {
                         // Status text
                         Text(
                           categoryChip != null
-                              ? '• ${_statusText(context, progressData, l10n)}'
-                              : _statusText(context, progressData, l10n),
+                              ? '• ${_statusText(context, progressData, slot, l10n)}'
+                              : _statusText(context, progressData, slot, l10n),
                           style: textTheme.labelSmall?.copyWith(
                             color: isDone
                                 ? tokens.successColor
@@ -570,7 +572,7 @@ class _RoutineItemCard extends ConsumerWidget {
               const SizedBox(width: AppSpacing.sm),
 
               // Compact action button
-              _buildActionButton(context, ref, tokens, colorScheme, textTheme),
+              _buildActionButton(context, ref, tokens, colorScheme, textTheme, slot),
 
               // Overflow / remove menu
               PopupMenuButton<String>(
@@ -626,6 +628,7 @@ class _RoutineItemCard extends ConsumerWidget {
     AppThemeTokens tokens,
     ColorScheme colorScheme,
     TextTheme textTheme,
+    RoutineSlot slot,
   ) {
     final item = progressData.item;
     final section = item.section.toLowerCase().trim();
@@ -693,12 +696,12 @@ class _RoutineItemCard extends ConsumerWidget {
             ),
           ),
           onSubmitted: (value) async {
-            final amount = int.tryParse(value);
-            if (amount != null && amount >= 0) {
+            final val = int.tryParse(value);
+            if (val != null && val >= 0) {
               final current = progressData.completedCount?.toInt() ?? 0;
               final target = progressData.targetCount?.toInt() ?? 0;
               
-              int nextCount = current + amount;
+              int nextCount = current + val;
               if (target > 0) {
                 nextCount = nextCount.clamp(0, target);
               } else {
@@ -707,13 +710,12 @@ class _RoutineItemCard extends ConsumerWidget {
               
               final delta = nextCount - current;
               if (delta != 0) {
-                await ref
-                    .read(trackerRepositoryProvider)
-                    .addDhikrCount(
+                await ref.read(trackerRepositoryProvider).addDhikrCount(
                       trackerItemId: item.id,
                       date: DateTime.now(),
                       amount: delta,
                       targetCount: target,
+                      routineSlot: slot,
                     );
               }
             }
@@ -730,6 +732,7 @@ class _RoutineItemCard extends ConsumerWidget {
           item,
           progressData.readingLog,
           null,
+          slot,
         ),
         visualDensity: VisualDensity.compact,
         padding: EdgeInsets.zero,
@@ -777,6 +780,7 @@ class _RoutineItemCard extends ConsumerWidget {
   String _statusText(
     BuildContext context,
     RoutineItemProgress progressData,
+    RoutineSlot slot,
     AppLocalizations l10n,
   ) {
     final item = progressData.item;
@@ -785,6 +789,20 @@ class _RoutineItemCard extends ConsumerWidget {
     if (section == 'dhikr') {
       final comp = progressData.completedCount?.toInt() ?? 0;
       final target = progressData.targetCount?.toInt() ?? 0;
+      final sessionTarget = item.sessionTarget?.toInt();
+      
+      String text = '';
+      if (sessionTarget != null && sessionTarget > 0) {
+        final sessionCount = progressData.sessionCounts?[slot.value] ?? 0;
+        text = 'Session: ${AppTimeFormatter.localizeDigits('$sessionCount/$sessionTarget', l10n.localeName)} ';
+        if (target > 0) {
+          text += '(Overall: ${AppTimeFormatter.localizeDigits('$comp/$target', l10n.localeName)})';
+        } else {
+          text += '(${AppTimeFormatter.localizeDigits(comp.toString(), l10n.localeName)})';
+        }
+        return text;
+      }
+      
       if (target > 0) {
         return AppTimeFormatter.localizeDigits('$comp/$target', l10n.localeName);
       }
@@ -796,10 +814,23 @@ class _RoutineItemCard extends ConsumerWidget {
     if (section == 'reading') {
       final comp = progressData.completedCount ?? 0.0;
       final target = progressData.targetCount ?? 0.0;
+      final sessionTarget = item.sessionTarget;
       final rawUnit = progressData.unit;
       final unitLabel = rawUnit != null
           ? readingUnitFromValue(rawUnit).label(l10n)
           : l10n.pages;
+
+      if (sessionTarget != null && sessionTarget > 0) {
+        final sessionCount = progressData.sessionValues?[slot.value] ?? 0.0;
+        String text = 'Session: ${AppTimeFormatter.localizeDigits('${numberText(sessionCount)}/${numberText(sessionTarget)}', l10n.localeName)} ';
+        if (target > 0) {
+          text += '(Overall: ${AppTimeFormatter.localizeDigits('${numberText(comp)}/${numberText(target)}', l10n.localeName)}) $unitLabel';
+        } else {
+          text += '(${AppTimeFormatter.localizeDigits(numberText(comp), l10n.localeName)}) $unitLabel';
+        }
+        return text;
+      }
+
       if (target > 0) {
         return '${AppTimeFormatter.localizeDigits('${numberText(comp)}/${numberText(target)}', l10n.localeName)} $unitLabel';
       }

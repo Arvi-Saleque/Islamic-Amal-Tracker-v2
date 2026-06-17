@@ -34,6 +34,7 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
       'start_reference': row.startReference,
       'end_reference': row.endReference,
       'duration_minutes': row.durationMinutes,
+      'session_values_json': row.sessionValuesJson,
       'note': row.note,
     };
   }
@@ -75,6 +76,7 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
       startReference: Value(payload['start_reference'] as String?),
       endReference: Value(payload['end_reference'] as String?),
       durationMinutes: Value(payload['duration_minutes'] as int?),
+      sessionValuesJson: Value(payload['session_values_json'] as String?),
       note: Value(payload['note'] as String?),
       syncStatus: const Value('synced'),
       createdAt: Value(DateTime.parse(payload['created_at'] as String)),

@@ -2202,6 +2202,12 @@ abstract class AppLocalizations {
   /// **'Target count'**
   String get optionalTarget;
 
+  /// No description provided for @dhikrSessionTargetOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Session Target (Optional)'**
+  String get dhikrSessionTargetOptional;
+
   /// No description provided for @targetCount.
   ///
   /// In en, this message translates to:

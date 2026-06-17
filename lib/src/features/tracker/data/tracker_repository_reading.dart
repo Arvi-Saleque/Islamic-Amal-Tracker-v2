@@ -24,6 +24,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
     String? note,
     SmartEventSource source = SmartEventSource.manual,
     DateTime? actionAt,
+    RoutineSlot? routineSlot,
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
@@ -48,6 +49,11 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
       if (existing == null) {
         final logId = _idGenerator.newId();
         final remoteId = const Uuid().v4();
+
+        String? sessionValuesJsonValue;
+        if (routineSlot != null && safeCompletedValue > 0) {
+          sessionValuesJsonValue = jsonEncode({routineSlot.value: safeCompletedValue});
+        }
 
         await _database
             .into(_database.readingLogs)
@@ -92,6 +98,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
                 startReference: Value(_blankToNull(startReference)),
                 endReference: Value(_blankToNull(endReference)),
                 durationMinutes: Value(durationMinutes),
+                sessionValuesJson: Value(sessionValuesJsonValue),
                 note: Value(_blankToNull(note)),
                 syncStatus: Value(syncIdentity.syncStatus),
                 createdAt: Value(now),
@@ -119,6 +126,24 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
 
       final previousVersion = existing.version;
       final newVersion = previousVersion + 1;
+
+      String? updatedSessionValuesJson;
+      final delta = safeCompletedValue - existing.completedValue;
+      
+      if (routineSlot != null && delta != 0) {
+        Map<String, dynamic> valsMap = {};
+        if (existing.sessionValuesJson != null && existing.sessionValuesJson!.isNotEmpty) {
+          try {
+            valsMap = jsonDecode(existing.sessionValuesJson!);
+          } catch (_) {}
+        }
+        final currentSlotVal = (valsMap[routineSlot.value] as num?)?.toDouble() ?? 0.0;
+        final nextVal = currentSlotVal + delta;
+        valsMap[routineSlot.value] = nextVal < 0 ? 0.0 : nextVal;
+        updatedSessionValuesJson = jsonEncode(valsMap);
+      } else {
+        updatedSessionValuesJson = existing.sessionValuesJson;
+      }
 
       await (_database.update(
         _database.readingLogs,
@@ -201,6 +226,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
           startReference: Value(_blankToNull(startReference)),
           endReference: Value(_blankToNull(endReference)),
           durationMinutes: Value(durationMinutes),
+          sessionValuesJson: Value(updatedSessionValuesJson),
           note: Value(_blankToNull(note)),
           syncStatus: Value(syncIdentity.syncStatus),
           updatedAt: Value(now),

@@ -484,6 +484,7 @@
   "dhikrName": "যিকিরের নাম",
   "dhikrNameRequired": "যিকিরের নাম লিখুন",
   "optionalTarget": "টার্গেট সংখ্যা",
+  "dhikrSessionTargetOptional": "সেশন টার্গেট (অপশনাল)",
   "targetCount": "টার্গেট",
   "targetCountInvalid": "পজিটিভ টার্গেট সংখ্যা লিখুন",
   "dhikrProgress": "যিকির অগ্রগতি",

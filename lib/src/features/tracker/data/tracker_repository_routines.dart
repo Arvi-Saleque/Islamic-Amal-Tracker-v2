@@ -11,6 +11,17 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
     );
   }
 
+  Future<void> updateTrackerItemRoutineSlots({
+    required String trackerItemId,
+    required List<RoutineSlot> slots,
+  }) {
+    final slotsString = slots.isEmpty ? null : slots.map((s) => s.value).join(',');
+    return _updateTrackerItemRoutineSlot(
+      trackerItemId: trackerItemId,
+      routineSlot: slotsString,
+    );
+  }
+
   Stream<Map<RoutineSlot, List<TrackerItem>>> watchItemsByRoutineSlot() {
     final query = _database.select(_database.trackerItems)
       ..where(
@@ -24,9 +35,13 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
     return query.watch().map((items) {
       final grouped = <RoutineSlot, List<TrackerItem>>{};
       for (final item in items) {
-        final slot = RoutineSlot.fromValue(item.routineSlot);
-        if (slot != null) {
-          grouped.putIfAbsent(slot, () => []).add(item);
+        if (item.routineSlot == null) continue;
+        final slotValues = item.routineSlot!.split(',');
+        for (final val in slotValues) {
+          final slot = RoutineSlot.fromValue(val.trim());
+          if (slot != null) {
+            grouped.putIfAbsent(slot, () => []).add(item);
+          }
         }
       }
       return grouped;
