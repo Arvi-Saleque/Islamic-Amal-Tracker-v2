@@ -149,14 +149,17 @@ class MainActivity : FlutterActivity() {
                     val ruleId = call.argument<String>("ruleId") ?: ""
                     // Legacy fallback: if occurrenceId is missing, assume single-occurrence alarm where occurrenceId == ruleId
                     val occurrenceId = call.argument<String>("occurrenceId") ?: ruleId
+                    val keepWindowFlags = call.argument<Boolean>("keepWindowFlags") ?: false
                     val payload = NativeAlarmScheduler.getAlarmDiagnostics(this)
                         .firstOrNull { it["ruleId"] == ruleId && it["occurrenceId"] == occurrenceId }
                         ?.get("payload") as? String
                         ?: ""
                     val serviceIntent = Intent(this, AlarmForegroundService::class.java)
                     stopService(serviceIntent)
-                    clearStrongAlarmWindowFlags()
-                    channel?.invokeMethod("alarmStopped", null)
+                    if (!keepWindowFlags) {
+                        clearStrongAlarmWindowFlags()
+                        channel?.invokeMethod("alarmStopped", null)
+                    }
                     if (ruleId.isNotEmpty()) {
                         NativeAlarmScheduler.removeAlarmOccurrenceMetadata(this, ruleId, occurrenceId)
                         if (payload.isNotEmpty()) {

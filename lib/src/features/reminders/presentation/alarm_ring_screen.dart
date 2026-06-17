@@ -230,7 +230,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
             ReminderNotificationService.activeNativeAlarmIdNotifier.value ??
             widget.ruleId;
         final service = ref.read(reminderNotificationServiceProvider);
-        await service.dismissNativeAlarmById(nativeId);
+        await service.dismissNativeAlarmById(nativeId, keepWindowFlags: true);
       }
       
       setState(() {
