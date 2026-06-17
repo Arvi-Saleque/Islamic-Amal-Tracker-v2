@@ -11991,8 +11991,26 @@ abstract class AppLocalizations {
   /// No description provided for @deviceGuideXiaomiAutoStartAction.
   ///
   /// In en, this message translates to:
-  /// **'Open Auto-start'**
+  /// **'Open Auto-start Settings'**
   String get deviceGuideXiaomiAutoStartAction;
+
+  /// No description provided for @deviceGuideXiaomiOtherPermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other Permissions (Lock screen)'**
+  String get deviceGuideXiaomiOtherPermissionsTitle;
+
+  /// No description provided for @deviceGuideXiaomiOtherPermissionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Xiaomi blocks alarms over the lock screen by default.\n\nPlease allow:\n• Show on Lock screen\n• Open new windows while running in the background\n• Display pop-up windows'**
+  String get deviceGuideXiaomiOtherPermissionsDesc;
+
+  /// No description provided for @deviceGuideXiaomiOtherPermissionsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Other Permissions'**
+  String get deviceGuideXiaomiOtherPermissionsAction;
 
   /// No description provided for @deviceGuideXiaomiBatteryTitle.
   ///

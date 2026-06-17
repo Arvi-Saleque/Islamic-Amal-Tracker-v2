@@ -3085,9 +3085,9 @@
     }
   },
   "deviceAlarmSettingsIntro": "অ্যালার্ম ঠিকমতো কাজ করার জন্য এবং অ্যাপ বন্ধ থাকলেও যাতে রিমাইন্ডার বাজে, সেজন্য আপনার ফোনের এই সেটিংসগুলো চেক করুন:",
-  "deviceGuideXiaomiAutoStartTitle": "Auto-start (সবচেয়ে গুরুত্বপূর্ণ)",
-  "deviceGuideXiaomiAutoStartDesc": "Settings → Apps → Permissions → Autostart / Background autostart\n• IAM = ON",
-  "deviceGuideXiaomiAutoStartAction": "Auto-start ওপেন করুন",
+  "deviceGuideXiaomiAutoStartTitle": "Xiaomi / Redmi / POCO Additional Permissions",
+  "deviceGuideXiaomiAutoStartDesc": "অ্যান্ড্রয়েড পারমিশন দেওয়া থাকলেও Xiaomi অনেক সময় লক স্ক্রিনে অ্যালার্ম ব্লক করে দেয়।\n\nদয়া করে Allow করুন:\n• Show on Lock screen\n• Open new windows while running in the background\n• Display pop-up windows\n• Background autostart\n• Battery: No restrictions\n\nএগুলো Xiaomi-র নিজস্ব সেটিংস এবং ম্যানুয়ালি অন করতে হবে।",
+  "deviceGuideXiaomiAutoStartAction": "Permissions ওপেন করুন",
   "deviceGuideXiaomiBatteryTitle": "Battery Settings",
   "deviceGuideXiaomiBatteryDesc": "Settings → Apps → Manage apps → IAM → Battery\n• Select \"No restrictions\" / \"Unrestricted\"\n• Allow background activity = ON",
   "deviceGuideXiaomiBatteryAction": "Battery Settings ওপেন করুন",

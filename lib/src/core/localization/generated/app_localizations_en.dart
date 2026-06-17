@@ -6716,7 +6716,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Settings → Apps → Permissions → Autostart / Background autostart\n• IAM = ON';
 
   @override
-  String get deviceGuideXiaomiAutoStartAction => 'Open Auto-start';
+  String get deviceGuideXiaomiAutoStartAction => 'Open Auto-start Settings';
+
+  @override
+  String get deviceGuideXiaomiOtherPermissionsTitle =>
+      'Other Permissions (Lock screen)';
+
+  @override
+  String get deviceGuideXiaomiOtherPermissionsDesc =>
+      'Xiaomi blocks alarms over the lock screen by default.\n\nPlease allow:\n• Show on Lock screen\n• Open new windows while running in the background\n• Display pop-up windows';
+
+  @override
+  String get deviceGuideXiaomiOtherPermissionsAction =>
+      'Open Other Permissions';
 
   @override
   String get deviceGuideXiaomiBatteryTitle => 'Battery Settings';

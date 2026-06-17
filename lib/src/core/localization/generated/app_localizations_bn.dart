@@ -6688,14 +6688,26 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deviceGuideXiaomiAutoStartTitle =>
-      'Auto-start (সবচেয়ে গুরুত্বপূর্ণ)';
+      'Xiaomi / Redmi / POCO Additional Permissions';
 
   @override
   String get deviceGuideXiaomiAutoStartDesc =>
-      'Settings → Apps → Permissions → Autostart / Background autostart\n• IAM = ON';
+      'অ্যান্ড্রয়েড পারমিশন দেওয়া থাকলেও Xiaomi অনেক সময় লক স্ক্রিনে অ্যালার্ম ব্লক করে দেয়।\n\nদয়া করে Allow করুন:\n• Show on Lock screen\n• Open new windows while running in the background\n• Display pop-up windows\n• Background autostart\n• Battery: No restrictions\n\nএগুলো Xiaomi-র নিজস্ব সেটিংস এবং ম্যানুয়ালি অন করতে হবে।';
 
   @override
-  String get deviceGuideXiaomiAutoStartAction => 'Auto-start ওপেন করুন';
+  String get deviceGuideXiaomiAutoStartAction => 'Permissions ওপেন করুন';
+
+  @override
+  String get deviceGuideXiaomiOtherPermissionsTitle =>
+      'Other Permissions (Lock screen)';
+
+  @override
+  String get deviceGuideXiaomiOtherPermissionsDesc =>
+      'Xiaomi blocks alarms over the lock screen by default.\n\nPlease allow:\n• Show on Lock screen\n• Open new windows while running in the background\n• Display pop-up windows';
+
+  @override
+  String get deviceGuideXiaomiOtherPermissionsAction =>
+      'Open Other Permissions';
 
   @override
   String get deviceGuideXiaomiBatteryTitle => 'Battery Settings';
