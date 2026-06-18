@@ -331,31 +331,6 @@ String _slug(String value) {
       .replaceAll(RegExp(r'^_|_$'), '');
 }
 
-String _fallbackCategoryBn(String categoryId, String categoryName) {
-  final key = _slug(categoryId);
-  final nameKey = _slug(categoryName);
-  final lookupKey = key.isEmpty ? nameKey : key;
-
-  switch (lookupKey) {
-    case 'dua_category_quranic':
-    case 'quranic_duas':
-      return 'কুরআনিক দোয়া';
-    case 'dua_category_forgiveness':
-    case 'forgiveness':
-      return 'ক্ষমা';
-    case 'dua_category_knowledge':
-    case 'knowledge':
-      return 'জ্ঞান';
-    case 'dua_category_akhirah':
-    case 'akhirah':
-      return 'আখিরাত';
-    case 'dua_category_morning_evening':
-    case 'morning_evening':
-      return 'সকাল-সন্ধ্যা';
-    default:
-      return '';
-  }
-}
 
 String _surahNameEn(int? surahNo) {
   if (surahNo == null) return '';

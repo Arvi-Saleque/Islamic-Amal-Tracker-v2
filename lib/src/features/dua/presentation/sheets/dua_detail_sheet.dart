@@ -13,7 +13,6 @@ import '../../../tracker/data/tracker_repository.dart';
 import '../../data/dua_repository.dart';
 import '../../utils/dua_l10n_helper.dart';
 import '../providers/selected_dua_filter_controller.dart';
-import '../../utils/dua_search_helper.dart';
 import '../../../routines/presentation/sheets/routine_slot_picker_dialog.dart';
 import '../../../routines/presentation/models/routine_slot_pick_result.dart';
 import '../../../routines/presentation/widgets/routine_helpers.dart';
@@ -176,7 +175,6 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
           )
         : l10n.dua;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final accentColor = widget.accentColor ?? tokens.dua;
 
     return Container(
@@ -242,7 +240,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                             accentColor: accentColor,
                           ),
                           loading: () => const SizedBox.shrink(),
-                          error: (_, __) => const SizedBox.shrink(),
+                          error: (error, stack) => const SizedBox.shrink(),
                         ),
 
                     // 3. Customization Font Bar
@@ -254,7 +252,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                             fontSettings,
                           ),
                           loading: () => const SizedBox.shrink(),
-                          error: (_, __) => const SizedBox.shrink(),
+                          error: (error, stack) => const SizedBox.shrink(),
                         ),
                     const SizedBox(height: AppSpacing.lg),
 
@@ -540,6 +538,7 @@ Future<void> addDuaToRoutine(
 
   RoutineSlotPickResult? slotResult;
   if (!markCompleted) {
+    if (!context.mounted) return;
     slotResult = await showRoutineSlotPickerDialog(
       context: context,
       currentSlot: RoutineSlot.fromValue(existingItem?.routineSlot),

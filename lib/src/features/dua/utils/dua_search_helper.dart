@@ -1,5 +1,14 @@
 import '../../../core/database/app_database.dart';
 
+/// Defines the scope of the search query
+enum DuaSearchScope {
+  smart,
+  meaning,
+  arabic,
+  transliteration,
+  reference,
+}
+
 /// Helper class for smart, localized, and alias-expanded search matching
 /// for Duas in the Islamic Amal Tracker v2 application.
 class DuaSearchHelper {
@@ -285,11 +294,13 @@ class DuaSearchHelper {
   }
 
   /// Evaluates whether a [DuaEntry] and its [categoryName] matches the user's [query],
-  /// taking into account normalized fields and Romanized Bangladeshi/English aliases.
+  /// taking into account normalized fields, Romanized Bangladeshi/English aliases,
+  /// and the provided [DuaSearchScope].
   static bool matchesDua({
     required DuaEntry entry,
     required String categoryName,
     required String query,
+    DuaSearchScope scope = DuaSearchScope.smart,
   }) {
     final normalizedQuery = normalize(query);
     if (normalizedQuery.isEmpty) return true;
@@ -297,27 +308,63 @@ class DuaSearchHelper {
     // Build the set of search terms we are looking for (starting with the normalized query itself)
     final searchTerms = getSearchTermsForQuery(query);
 
-    // Expand search terms based on any alias keys found in the normalized query
-    for (final aliasEntry in _aliasMap.entries) {
-      if (normalizedQuery.contains(aliasEntry.key)) {
-        for (final val in aliasEntry.value) {
-          searchTerms.add(normalize(val));
-        }
+    // Prepare fields to search within based on scope
+    final List<String> fieldsToSearch = [];
+    
+    // Check if query is in Arabic (contains Arabic characters)
+    final bool hasArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(query);
+    // Check if query looks like a reference (digits and colons)
+    final bool isReferenceFormat = RegExp(r'^\s*\d+[:\-]\d+').hasMatch(query);
+
+    DuaSearchScope effectiveScope = scope;
+    if (scope == DuaSearchScope.smart) {
+      if (hasArabic) {
+        effectiveScope = DuaSearchScope.arabic;
+      } else if (isReferenceFormat) {
+        effectiveScope = DuaSearchScope.reference;
+      } else {
+        effectiveScope = DuaSearchScope.meaning;
       }
     }
 
-    // Prepare fields to search within
-    final fieldsToSearch = [
-      normalize(entry.title),
-      normalize(entry.arabicText),
-      normalize(entry.transliteration),
-      normalize(entry.englishMeaning),
-      normalize(entry.banglaMeaning),
-      normalize(entry.sourceReference),
-      normalize(entry.benefitNote),
-      normalize(entry.metadataJson),
-      normalize(categoryName),
-    ];
+    switch (effectiveScope) {
+      case DuaSearchScope.meaning:
+        fieldsToSearch.addAll([
+          normalize(entry.title),
+          normalize(entry.englishMeaning),
+          normalize(entry.banglaMeaning),
+          normalize(entry.benefitNote),
+          normalize(entry.metadataJson),
+          normalize(categoryName),
+        ]);
+        break;
+      case DuaSearchScope.arabic:
+        fieldsToSearch.addAll([
+          normalize(entry.arabicText),
+        ]);
+        break;
+      case DuaSearchScope.transliteration:
+        fieldsToSearch.addAll([
+          normalize(entry.transliteration),
+        ]);
+        break;
+      case DuaSearchScope.reference:
+        fieldsToSearch.addAll([
+          normalize(entry.sourceReference),
+        ]);
+        break;
+      case DuaSearchScope.smart:
+        // Fallback, should be handled by logic above, but for completeness
+        fieldsToSearch.addAll([
+          normalize(entry.title),
+          normalize(entry.englishMeaning),
+          normalize(entry.banglaMeaning),
+          normalize(entry.benefitNote),
+          normalize(entry.metadataJson),
+          normalize(categoryName),
+        ]);
+        break;
+    }
 
     // Check if any field contains any of the expanded search terms
     for (final term in searchTerms) {

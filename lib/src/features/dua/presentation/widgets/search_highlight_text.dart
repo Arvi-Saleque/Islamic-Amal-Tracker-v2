@@ -67,7 +67,7 @@ class SearchHighlightText extends StatelessWidget {
     final spans = <TextSpan>[];
     int currentIndex = 0;
     
-    final hColor = highlightColor ?? context.tokens.dua.withOpacity(0.3);
+    final hColor = highlightColor ?? context.tokens.dua.withValues(alpha: 0.3);
     final hTextColor = highlightTextColor ?? context.tokens.textPrimary;
     final baseStyle = style ?? DefaultTextStyle.of(context).style;
     final highlightStyle = baseStyle.copyWith(

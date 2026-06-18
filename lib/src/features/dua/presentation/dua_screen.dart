@@ -10,14 +10,14 @@ import 'providers/dua_books_provider.dart';
 import 'widgets/dua_library_body.dart';
 import 'dua_book_index_screen.dart';
 import 'widgets/dua_search_field.dart';
+import 'widgets/dua_search_scope_selector.dart';
 import '../utils/dua_l10n_helper.dart';
+import '../utils/dua_search_helper.dart';
 import 'widgets/dua_library_header.dart';
 import 'widgets/dua_book_grid.dart';
 import 'widgets/dua_showcase.dart';
-import '../../../core/onboarding/application/showcase_tour_controller.dart';
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
-import 'package:showcaseview/showcaseview.dart';
 
 class DuaScreen extends ConsumerStatefulWidget {
   const DuaScreen({super.key});
@@ -29,6 +29,7 @@ class DuaScreen extends ConsumerStatefulWidget {
 class _DuaScreenState extends ConsumerState<DuaScreen> {
   final _searchController = TextEditingController();
   String _query = '';
+  DuaSearchScope _selectedScope = DuaSearchScope.smart;
 
   @override
   void initState() {
@@ -119,6 +120,13 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                       child: DuaSearchField(controller: _searchController),
                     ),
                     if (_query.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      DuaSearchScopeSelector(
+                        selectedScope: _selectedScope,
+                        onScopeChanged: (scope) {
+                          setState(() => _selectedScope = scope);
+                        },
+                      ),
                       const SizedBox(height: AppSpacing.sm),
                       _buildEmotionalChips(context, tokens),
                     ],
@@ -220,6 +228,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                   selectedFilter: selectedFilter,
                   virtualFilterId: null,
                   query: _query,
+                  searchScope: _selectedScope,
                   onCategoryFilterSelected: (filterId) {
                     ref
                         .read(selectedDuaFilterProvider.notifier)
