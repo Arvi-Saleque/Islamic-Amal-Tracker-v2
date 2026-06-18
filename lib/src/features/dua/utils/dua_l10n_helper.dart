@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/app_time_formatter.dart';
 import '../../settings/data/arabic_font_settings_repository.dart';
+import 'quranic_dua_filter_helper.dart';
 
 /// Localized strings and metadata-backed text selection for the Dua feature.
 class DuaL10nHelper {
@@ -102,9 +103,27 @@ class DuaL10nHelper {
 
   static String entrySourceReference(BuildContext context, DuaEntry entry) {
     final metadata = metadataOf(entry);
-    final text = isBangla(context)
+    String text = isBangla(context)
         ? _firstText(metadata['reference_text'], entry.sourceReference)
         : _firstText(metadata['reference_text_en'], entry.sourceReference);
+        
+    if (isBangla(context) && text.startsWith('Surah ')) {
+      final surahNo = metadata['surah_no'] as int?;
+      if (surahNo != null) {
+        final surahNameBn = QuranicDuaFilterHelper.getSurahNameBn(surahNo);
+        text = text.replaceFirst(RegExp(r'^Surah .*?(?=\s*\d|$)'), 'সূরা $surahNameBn');
+      } else {
+        // Fallback to regex extraction if surah_no is missing
+        final match = RegExp(r'^Surah .*? (\d+)').firstMatch(text);
+        if (match != null) {
+          final parsedNo = int.tryParse(match.group(1)!);
+          if (parsedNo != null) {
+            final surahNameBn = QuranicDuaFilterHelper.getSurahNameBn(parsedNo);
+            text = text.replaceFirst(RegExp(r'^Surah .*?(?=\s*\d|$)'), 'সূরা $surahNameBn');
+          }
+        }
+      }
+    }
         
     return isBangla(context) ? AppTimeFormatter.localizeDigits(text, 'bn') : text;
   }
