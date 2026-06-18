@@ -194,21 +194,7 @@ class DuaBookCard extends StatelessWidget {
                 ),
               ),
             ),
-            Positioned(
-              left: 22,
-              top: 0,
-              bottom: 0,
-              width: 36,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [accentColor, _darken(accentColor, 0.2)],
-                  ),
-                ),
-              ),
-            ),
+
 
             // Tap gesture detector and contents
             Material(
@@ -252,12 +238,10 @@ class DuaBookCard extends StatelessWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: isDark
-                                    ? tokens.cardBackgroundSoft
-                                    : accentColor.withValues(alpha: 0.08),
+                                color: tokens.cardBackground.withValues(alpha: 0.85),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: accentColor.withValues(alpha: 0.12),
+                                  color: tokens.borderColor.withValues(alpha: 0.5),
                                 ),
                               ),
                               child: FittedBox(
@@ -265,9 +249,7 @@ class DuaBookCard extends StatelessWidget {
                                 child: Text(
                                   DuaL10nHelper.duaCount(context, book.totalDuas),
                                   style: TextStyle(
-                                    color: isDark
-                                        ? tokens.textSecondary
-                                        : accentColor,
+                                    color: tokens.textSecondary,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 9.5,
                                   ),

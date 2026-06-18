@@ -39,11 +39,11 @@ enum OnboardingStep {
   Color accent(AppThemeTokens tokens) {
     return switch (this) {
       OnboardingStep.welcome => tokens.primaryAccent,
-      OnboardingStep.language => tokens.infoColor,
-      OnboardingStep.theme => tokens.settingsAccent,
+      OnboardingStep.language => tokens.primaryAccent,
+      OnboardingStep.theme => tokens.primaryAccent,
       OnboardingStep.location => tokens.prayerAccent,
       OnboardingStep.setupMode => tokens.amalAccent,
-      OnboardingStep.notifications => tokens.warningColor,
+      OnboardingStep.notifications => tokens.secondaryAccent,
       OnboardingStep.finish => tokens.successColor,
     };
   }

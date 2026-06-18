@@ -97,8 +97,8 @@ class _ThemePalette {
     dhikrAccent: secondaryAccent,
     duaAccent: primaryAccent,
     readingAccent: secondaryAccent,
-    reflectionAccent: secondaryAccent,
-    reportsAccent: textMuted,
+    reflectionAccent: primaryAccent,
+    reportsAccent: primaryAccent,
     settingsAccent: textMuted,
     shadowColor: shadowColor,
     // Home screen tokens — sensible defaults for all themes

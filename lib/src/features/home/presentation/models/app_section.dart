@@ -87,17 +87,17 @@ enum AppSection {
 
   Color accentColor(AppThemeTokens tokens) {
     return switch (this) {
-      AppSection.today => tokens.success,
+      AppSection.today => tokens.primaryAccent,
       AppSection.prayer => tokens.prayer,
       AppSection.amal => tokens.amal,
       AppSection.dhikr => tokens.dhikr,
       AppSection.reading => tokens.readingAccent,
       AppSection.dua => tokens.dua,
       AppSection.reflection => tokens.reflectionAccent,
-      AppSection.stats => tokens.reportsAccent,
-      AppSection.friendSharing => tokens.infoColor,
-      AppSection.settings => tokens.settingsAccent,
-      AppSection.reminders => tokens.settingsAccent,
+      AppSection.stats => tokens.primaryAccent,
+      AppSection.friendSharing => tokens.secondaryAccent,
+      AppSection.settings => tokens.primaryAccent,
+      AppSection.reminders => tokens.secondaryAccent,
       AppSection.routines => tokens.amal,
     };
   }

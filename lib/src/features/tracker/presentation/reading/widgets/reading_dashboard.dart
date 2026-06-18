@@ -316,7 +316,7 @@ Widget _buildDynamicCategoryItem(
         break;
       case ReadingType.hadith:
         iconData = Icons.library_books_rounded;
-        color = tokens.successColor;
+        color = tokens.secondaryAccent;
         break;
       case ReadingType.seerah:
         iconData = Icons.auto_stories_rounded;

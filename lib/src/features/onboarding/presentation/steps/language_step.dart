@@ -44,7 +44,7 @@ class LanguageStep extends StatelessWidget {
           description: l10n.onboardingEnglishDescription,
           selected: selectedLocaleCode == 'en',
           onTap: () => onSelected('en'),
-          accent: tokens.infoColor,
+          accent: tokens.primaryAccent,
         ),
         const SizedBox(height: AppSpacing.md),
         OnboardingChoiceCard(
@@ -53,7 +53,7 @@ class LanguageStep extends StatelessWidget {
           description: l10n.onboardingBanglaDescription,
           selected: selectedLocaleCode == 'bn',
           onTap: () => onSelected('bn'),
-          accent: tokens.infoColor,
+          accent: tokens.primaryAccent,
         ),
       ],
     );

@@ -37,7 +37,7 @@ class DuaBookGrid extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: SizedBox(
                 width: coverWidth,
-                height: 310,
+                height: 260,
                 child: DuaBookCard(
                   book: book,
                   userStates: userStates,
@@ -60,7 +60,7 @@ class DuaBookGrid extends StatelessWidget {
         crossAxisCount: crossAxisCount,
         mainAxisSpacing: spacing,
         crossAxisSpacing: spacing,
-        mainAxisExtent: 260,
+        mainAxisExtent: 215,
       ),
       delegate: SliverChildBuilderDelegate((context, index) {
         final book = books[index];
@@ -81,25 +81,25 @@ Color _getAccentColor(BuildContext context, String id) {
   final tokens = context.tokens;
   switch (id) {
     case '__collection_morning_evening__':
-      return tokens.warning;
+      return tokens.dhikr;
     case '__collection_ahmadullah__':
       return tokens.primaryAccent;
     case '__collection_other_authors__':
-      return tokens.mutedAccent;
+      return tokens.secondaryAccent;
     case '__collection_life_moments__':
-      return tokens.dhikr;
+      return tokens.amal;
     case '__collection_quranic__':
       return tokens.dua;
     case '__collection_quranic_message__':
-      return tokens.successColor;
+      return tokens.readingAccent;
     case '__collection_hisnul_muslim__':
       return tokens.primaryAccent;
     case '__collection_protection__':
-      return tokens.successColor;
+      return tokens.reflectionAccent;
     case '__collection_forgiveness__':
-      return tokens.warning;
+      return tokens.prayer;
     case '__collection_saved__':
-      return tokens.dangerColor;
+      return tokens.secondaryAccent;
     default:
       return tokens.dua;
   }

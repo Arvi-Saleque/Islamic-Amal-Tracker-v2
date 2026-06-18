@@ -172,19 +172,18 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                                 onPressed: () =>
                                     context.pushReplacement('/onboarding'),
                                 style: FilledButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 16,
-                                  ),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(100),
+                                    borderRadius: BorderRadius.circular(tokens.pillRadius),
                                   ),
                                 ),
-                                child: const Text(
-                                  'Start Offline',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Flexible(
+                                      child: const Text('Start Offline', maxLines: 1, overflow: TextOverflow.ellipsis),
+                                    ),
+                                  ],
                                 ),
                               ),
                               const SizedBox(height: 24),
