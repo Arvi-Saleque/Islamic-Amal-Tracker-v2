@@ -197,6 +197,10 @@ class QuranicDuaEntryContext {
 class QuranicDuaFilterHelper {
   QuranicDuaFilterHelper._();
 
+  static String getSurahNameBn(int surahNo) {
+    return _surahNamesBn[surahNo] ?? 'Unknown Surah';
+  }
+
   static List<QuranicDuaEntryContext> contextsFromGroups(
     Iterable<dynamic> groups,
   ) {
