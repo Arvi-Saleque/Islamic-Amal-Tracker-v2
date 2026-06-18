@@ -220,7 +220,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                           ),
                         ],
                         const SizedBox(height: 20),
-                        if (isQuranicBook) ...[
+                        if (isQuranicBook && _query.isEmpty) ...[
                           QuranicDuaFilterPanel(
                             contentStyle: _quranicContentStyle,
                             surahOptions: surahOptions,

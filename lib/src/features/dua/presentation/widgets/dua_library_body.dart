@@ -96,7 +96,7 @@ class DuaLibraryBody extends ConsumerWidget {
 
     return SliverMainAxisGroup(
       slivers: [
-        if (meaningfulCategories.length > 1)
+        if (meaningfulCategories.length > 1 && query.isEmpty)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.only(
