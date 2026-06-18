@@ -6819,4 +6819,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceGuideGenericBatteryAction => 'Open App Settings';
+
+  @override
+  String get statsPrayerMonthlySummary => 'Monthly Prayer Summary';
+
+  @override
+  String get statsPrayerWeeklySummary => 'Weekly Prayer Summary';
+
+  @override
+  String get statsWaqtRead => 'Waqt Read';
+
+  @override
+  String get statsWaqt => 'Waqt';
+
+  @override
+  String get statsFardRakatLabel => 'Fard Rakat';
+
+  @override
+  String get statsSunnahRakatLabel => 'Sunnah Rakat';
+
+  @override
+  String get statsWaqtStatus => 'Waqt Status';
+
+  @override
+  String get statsOtherProgress => 'Other Progress';
+
+  @override
+  String get statsTimesRead => 'times read';
+
+  @override
+  String get statsSectionReflectionAndKaffarah => 'Reflection & Kaffarah';
 }

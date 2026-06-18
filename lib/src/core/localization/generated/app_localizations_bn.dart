@@ -2430,7 +2430,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String statsProgressDays(int activeDays, String period) {
-    return '$period আপনি $activeDays দিন অগ্রগতি করেছেন।';
+    String _temp0 = intl.Intl.pluralLogic(
+      activeDays,
+      locale: localeName,
+      other: '$period আপনি $activeDays দিন অগ্রগতি করেছেন।',
+      one: '$period আপনি ১ দিন অগ্রগতি করেছেন।',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6798,4 +6804,34 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deviceGuideGenericBatteryAction => 'App Settings ওপেন করুন';
+
+  @override
+  String get statsPrayerMonthlySummary => 'নামাজের মাসিক হিসাব';
+
+  @override
+  String get statsPrayerWeeklySummary => 'নামাজের সাপ্তাহিক হিসাব';
+
+  @override
+  String get statsWaqtRead => 'ওয়াক্ত পড়া';
+
+  @override
+  String get statsWaqt => 'ওয়াক্ত';
+
+  @override
+  String get statsFardRakatLabel => 'ফরজ রাকাত';
+
+  @override
+  String get statsSunnahRakatLabel => 'সুন্নত রাকাত';
+
+  @override
+  String get statsWaqtStatus => 'ওয়াক্তের অবস্থা';
+
+  @override
+  String get statsOtherProgress => 'অন্যান্য অগ্রগতি';
+
+  @override
+  String get statsTimesRead => 'বার পঠিত';
+
+  @override
+  String get statsSectionReflectionAndKaffarah => 'প্রতিফলন ও কাফফারা';
 }

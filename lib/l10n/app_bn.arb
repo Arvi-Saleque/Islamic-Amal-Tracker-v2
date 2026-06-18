@@ -1097,7 +1097,7 @@
       }
     }
   },
-  "statsProgressDays": "{period} আপনি {activeDays} দিন অগ্রগতি করেছেন।",
+  "statsProgressDays": "{activeDays, plural, =1{{period} আপনি ১ দিন অগ্রগতি করেছেন।} other{{period} আপনি {activeDays} দিন অগ্রগতি করেছেন।}}",
   "@statsProgressDays": {
     "placeholders": {
       "activeDays": {
@@ -3114,5 +3114,25 @@
   "deviceGuideGenericBackgroundAction": "Auto-start ওপেন করুন",
   "deviceGuideGenericBatteryTitle": "Battery Optimization",
   "deviceGuideGenericBatteryDesc": "Go to Battery settings for IAM\n• Set to \"Unrestricted\" or \"Don't optimize\"",
-  "deviceGuideGenericBatteryAction": "App Settings ওপেন করুন"
+  "deviceGuideGenericBatteryAction": "App Settings ওপেন করুন",
+  "statsPrayerMonthlySummary": "নামাজের মাসিক হিসাব",
+  "@statsPrayerMonthlySummary": {},
+  "statsPrayerWeeklySummary": "নামাজের সাপ্তাহিক হিসাব",
+  "@statsPrayerWeeklySummary": {},
+  "statsWaqtRead": "ওয়াক্ত পড়া",
+  "@statsWaqtRead": {},
+  "statsWaqt": "ওয়াক্ত",
+  "@statsWaqt": {},
+  "statsFardRakatLabel": "ফরজ রাকাত",
+  "@statsFardRakatLabel": {},
+  "statsSunnahRakatLabel": "সুন্নত রাকাত",
+  "@statsSunnahRakatLabel": {},
+  "statsWaqtStatus": "ওয়াক্তের অবস্থা",
+  "@statsWaqtStatus": {},
+  "statsOtherProgress": "অন্যান্য অগ্রগতি",
+  "@statsOtherProgress": {},
+  "statsTimesRead": "বার পঠিত",
+  "@statsTimesRead": {},
+  "statsSectionReflectionAndKaffarah": "প্রতিফলন ও কাফফারা",
+  "@statsSectionReflectionAndKaffarah": {}
 }

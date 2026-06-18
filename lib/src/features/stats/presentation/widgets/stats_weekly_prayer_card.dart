@@ -76,7 +76,7 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'নামাজের মাসিক হিসাব', // TODO localize
+                  l10n.statsPrayerWeeklySummary,
                   style: textTheme.titleMedium?.copyWith(
                     color: tokens.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -94,7 +94,7 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
                 ),
                 child: Text(
                   AppTimeFormatter.localizeDigits(
-                    '$activeDays দিন', // TODO localize
+                    l10n.statsDaysCount(activeDays),
                     l10n.localeName,
                   ),
                   style: textTheme.labelSmall?.copyWith(
@@ -108,10 +108,10 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           _buildDetailedProgress(
             context,
-            label: 'ওয়াক্ত পড়া', // TODO localize
+            label: l10n.statsWaqtRead,
             completed: completedWaqt,
             target: targetWaqt,
-            suffix: 'ওয়াক্ত', // TODO localize
+            suffix: l10n.statsWaqt,
             progress: waqtProgress,
             accent: tokens.prayerAccent,
             l10n: l10n,
@@ -122,7 +122,7 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
               Expanded(
                 child: _buildDetailedProgress(
                   context,
-                  label: 'ফরজ রাকাত', // TODO localize
+                  label: l10n.statsFardRakatLabel,
                   completed: completedFard,
                   target: targetFard,
                   progress: fardProgress,
@@ -134,7 +134,7 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
               Expanded(
                 child: _buildDetailedProgress(
                   context,
-                  label: 'সুন্নত রাকাত', // TODO localize
+                  label: l10n.statsSunnahRakatLabel,
                   completed: completedSunnah,
                   target: targetSunnah,
                   progress: sunnahProgress,
@@ -146,7 +146,7 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
           Text(
-            'ওয়াক্তের অবস্থা', // TODO localize
+            l10n.statsWaqtStatus,
             style: textTheme.titleSmall?.copyWith(
               color: tokens.textSecondary,
               fontWeight: FontWeight.w700,
@@ -266,7 +266,7 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
           children: [
             Expanded(
               child: _StatusBox(
-                label: 'জামাতে', // TODO localize
+                label: l10n.statsJamaat,
                 count: jamaatCount,
                 icon: Icons.groups_rounded,
                 color: tokens.successColor,
@@ -276,7 +276,7 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: _StatusBox(
-                label: 'একাকি', // TODO localize
+                label: l10n.statsSeparate,
                 count: aloneCount,
                 icon: Icons.person_rounded,
                 color: tokens.prayerAccent,
@@ -286,7 +286,7 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: _StatusBox(
-                label: 'কাযা', // TODO localize
+                label: l10n.statsSectionKaza,
                 count: lateKazaCount,
                 icon: Icons.access_time_rounded,
                 color: tokens.warningColor,
@@ -296,7 +296,7 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: _StatusBox(
-                label: 'মিসড', // TODO localize
+                label: l10n.statsMissed,
                 count: missedCount,
                 icon: Icons.close_rounded,
                 color: tokens.dangerColor,

@@ -12173,6 +12173,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open App Settings'**
   String get deviceGuideGenericBatteryAction;
+
+  /// No description provided for @statsPrayerMonthlySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Prayer Summary'**
+  String get statsPrayerMonthlySummary;
+
+  /// No description provided for @statsPrayerWeeklySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Prayer Summary'**
+  String get statsPrayerWeeklySummary;
+
+  /// No description provided for @statsWaqtRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Waqt Read'**
+  String get statsWaqtRead;
+
+  /// No description provided for @statsWaqt.
+  ///
+  /// In en, this message translates to:
+  /// **'Waqt'**
+  String get statsWaqt;
+
+  /// No description provided for @statsFardRakatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fard Rakat'**
+  String get statsFardRakatLabel;
+
+  /// No description provided for @statsSunnahRakatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunnah Rakat'**
+  String get statsSunnahRakatLabel;
+
+  /// No description provided for @statsWaqtStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Waqt Status'**
+  String get statsWaqtStatus;
+
+  /// No description provided for @statsOtherProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Other Progress'**
+  String get statsOtherProgress;
+
+  /// No description provided for @statsTimesRead.
+  ///
+  /// In en, this message translates to:
+  /// **'times read'**
+  String get statsTimesRead;
+
+  /// No description provided for @statsSectionReflectionAndKaffarah.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection & Kaffarah'**
+  String get statsSectionReflectionAndKaffarah;
 }
 
 class _AppLocalizationsDelegate

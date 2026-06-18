@@ -87,7 +87,7 @@ class WeeklyPrayerCard extends StatelessWidget {
                     Text(
                       stat.targetLabel == l10n.statsSeparate ||
                               stat.targetLabel.isEmpty
-                          ? '${stat.completedLabel}${l10n.statsPrayedSuffix}'
+                          ? AppTimeFormatter.localizeDigits(stat.completedLabel, l10n.localeName) + l10n.statsPrayedSuffix
                           : AppTimeFormatter.localizeDigits('${stat.completedLabel} / ${stat.targetLabel}', l10n.localeName) + l10n.statsCompletedSuffix,
                       style: textTheme.labelSmall?.copyWith(
                         color: tokens.textSecondary,
@@ -246,7 +246,7 @@ class _HabitsRow extends StatelessWidget {
                   Text(
                     stat.targetLabel == l10n.statsSeparate ||
                             stat.targetLabel.isEmpty
-                        ? stat.completedLabel
+                        ? AppTimeFormatter.localizeDigits(stat.completedLabel, l10n.localeName)
                         : AppTimeFormatter.localizeDigits('${stat.completedLabel} / ${stat.targetLabel}', l10n.localeName),
                     style: textTheme.bodySmall?.copyWith(
                       color: tokens.textSecondary,
