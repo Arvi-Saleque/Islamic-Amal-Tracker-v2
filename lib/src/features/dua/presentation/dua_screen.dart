@@ -177,7 +177,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                   isLoading: booksAsync.isLoading,
                   onBookTap: (book) {
                     HapticFeedback.mediumImpact();
-                    Navigator.of(context).push(
+                    Navigator.of(context, rootNavigator: true).push(
                       MaterialPageRoute(
                         builder: (context) => DuaBookIndexScreen(book: book),
                       ),
