@@ -103,7 +103,7 @@ class DuaL10nHelper {
   static String entrySourceReference(BuildContext context, DuaEntry entry) {
     final metadata = metadataOf(entry);
     final text = isBangla(context)
-        ? _firstText(metadata['reference_text'])
+        ? _firstText(metadata['reference_text'], entry.sourceReference)
         : _firstText(metadata['reference_text_en'], entry.sourceReference);
         
     return isBangla(context) ? AppTimeFormatter.localizeDigits(text, 'bn') : text;
