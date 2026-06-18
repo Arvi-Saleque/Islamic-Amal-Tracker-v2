@@ -119,6 +119,10 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                       context: context,
                       child: DuaSearchField(controller: _searchController),
                     ),
+                    if (_query.isEmpty) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      _buildEmotionalChips(context, tokens),
+                    ],
                     if (_query.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.sm),
                       DuaSearchScopeSelector(
@@ -127,8 +131,6 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                           setState(() => _selectedScope = scope);
                         },
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      _buildEmotionalChips(context, tokens),
                     ],
                     const SizedBox(height: AppSpacing.md),
                   ],
