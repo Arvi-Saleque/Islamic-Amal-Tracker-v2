@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 
 class DuaSummaryCard extends StatelessWidget {
@@ -57,7 +58,7 @@ class DuaSummaryCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '$visibleCount',
+                    AppTimeFormatter.localizeDigits('$visibleCount', l10n.localeName),
                     style: textTheme.headlineSmall?.copyWith(
                       color: tokens.dua,
                       fontWeight: FontWeight.w700,
@@ -73,13 +74,13 @@ class DuaSummaryCard extends StatelessWidget {
                   PremiumMetricChip(
                     icon: Icons.menu_book_rounded,
                     label: l10n.duasAvailable,
-                    value: '$totalCount',
+                    value: AppTimeFormatter.localizeDigits('$totalCount', l10n.localeName),
                     color: tokens.dua,
                   ),
                   PremiumMetricChip(
                     icon: Icons.favorite_rounded,
                     label: l10n.savedDuas,
-                    value: '$favoriteCount',
+                    value: AppTimeFormatter.localizeDigits('$favoriteCount', l10n.localeName),
                     color: tokens.dua,
                   ),
                 ],

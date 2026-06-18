@@ -32,24 +32,28 @@ class DuaL10nHelper {
 
   static String entryTitle(BuildContext context, DuaEntry entry) {
     final metadata = metadataOf(entry);
-    return isBangla(context)
+    final text = isBangla(context)
         ? _firstText(
             metadata['heading_bn'],
             entry.title,
-          ) // Keeping entry.title as it's the core DB field, usually English but only fallback available if no bn title
+          )
         : _firstText(metadata['heading_en'], entry.title);
+        
+    return isBangla(context) ? AppTimeFormatter.localizeDigits(text, 'bn') : text;
   }
 
   static String entryMeaning(BuildContext context, DuaEntry entry) {
     final metadata = metadataOf(entry);
-    return isBangla(context)
+    final text = isBangla(context)
         ? _firstText(metadata['meaning_bn'], entry.banglaMeaning)
         : _firstText(metadata['meaning_en'], entry.englishMeaning);
+        
+    return isBangla(context) ? AppTimeFormatter.localizeDigits(text, 'bn') : text;
   }
 
   static String entryShortMeaning(BuildContext context, DuaEntry entry) {
     final metadata = metadataOf(entry);
-    return isBangla(context)
+    final text = isBangla(context)
         ? _firstText(
             metadata['short_meaning_bn'],
             metadata['meaning_bn'],
@@ -60,6 +64,8 @@ class DuaL10nHelper {
             metadata['meaning_en'],
             entry.englishMeaning,
           );
+          
+    return isBangla(context) ? AppTimeFormatter.localizeDigits(text, 'bn') : text;
   }
 
   static String entryTransliteration(BuildContext context, DuaEntry entry) {
@@ -96,9 +102,11 @@ class DuaL10nHelper {
 
   static String entrySourceReference(BuildContext context, DuaEntry entry) {
     final metadata = metadataOf(entry);
-    return isBangla(context)
+    final text = isBangla(context)
         ? _firstText(metadata['reference_text'])
         : _firstText(metadata['reference_text_en'], entry.sourceReference);
+        
+    return isBangla(context) ? AppTimeFormatter.localizeDigits(text, 'bn') : text;
   }
 
   static String entryNote(BuildContext context, DuaEntry entry) {
@@ -107,11 +115,13 @@ class DuaL10nHelper {
       return _firstText(metadata['note_en'], entry.benefitNote);
     }
 
-    return _joinNonEmpty([
+    final text = _joinNonEmpty([
       metadata['note_bn'],
       metadata['when_to_read_bn'],
       metadata['benefit_summary_bn'],
     ]);
+    
+    return AppTimeFormatter.localizeDigits(text, 'bn');
   }
 
   static String read(BuildContext context) =>
