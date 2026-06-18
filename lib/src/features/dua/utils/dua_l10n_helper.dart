@@ -158,6 +158,14 @@ class DuaL10nHelper {
   static String noDuasMatchingSearch(BuildContext context) => isBangla(context)
       ? 'সার্চের সাথে মিলে এমন কোনো দোয়া পাওয়া যায়নি'
       : 'No duas found matching search';
+      
+  // Search Scope localized labels
+  static String searchScopeSmart(BuildContext context) => isBangla(context) ? 'স্মার্ট' : 'Smart';
+  static String searchScopeMeaning(BuildContext context) => isBangla(context) ? 'বিষয় ও অর্থ' : 'Subject & Meaning';
+  static String searchScopeArabic(BuildContext context) => isBangla(context) ? 'আরবি' : 'Arabic';
+  static String searchScopeTransliteration(BuildContext context) => isBangla(context) ? 'উচ্চারণ' : 'Pronunciation';
+  static String searchScopeReference(BuildContext context) => isBangla(context) ? 'রেফারেন্স' : 'Reference';
+
   static String duaCount(BuildContext context, int count) {
     final bnCount = AppTimeFormatter.localizeDigits(count.toString(), 'bn');
     return isBangla(context) ? '$bnCount টি দোয়া' : '$count Duas';

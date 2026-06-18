@@ -12,6 +12,7 @@ import '../utils/dua_l10n_helper.dart';
 import '../utils/dua_search_helper.dart';
 import '../utils/quranic_dua_filter_helper.dart';
 import 'widgets/dua_book_index_header.dart';
+import 'widgets/dua_search_scope_selector.dart';
 import 'widgets/dua_index_expandable_section.dart';
 import 'widgets/quranic_dua_filter_panel.dart';
 
@@ -32,6 +33,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
   QuranicDuaContentStyle _quranicContentStyle = QuranicDuaContentStyle.category;
   int? _selectedSurahNo;
   String? _selectedQuranicCategoryKey;
+  DuaSearchScope _selectedScope = DuaSearchScope.smart;
 
   @override
   void initState() {
@@ -208,6 +210,15 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                             ),
                           ),
                         ),
+                        if (_query.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          DuaSearchScopeSelector(
+                            selectedScope: _selectedScope,
+                            onScopeChanged: (scope) {
+                              setState(() => _selectedScope = scope);
+                            },
+                          ),
+                        ],
                         const SizedBox(height: 20),
                         if (isQuranicBook) ...[
                           QuranicDuaFilterPanel(
@@ -352,6 +363,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
               entry: entry,
               categoryName: group.title,
               query: _query,
+              scope: _selectedScope,
             );
           }).toList();
 
@@ -384,6 +396,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
         entry: item.entry,
         categoryName: item.categoryName,
         query: _query,
+        scope: _selectedScope,
       );
     }).toList();
 

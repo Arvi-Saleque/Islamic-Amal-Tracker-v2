@@ -18,6 +18,7 @@ class DuaLibraryBody extends ConsumerWidget {
     required this.selectedFilter,
     required this.virtualFilterId,
     required this.query,
+    required this.searchScope,
     required this.onCategoryFilterSelected,
     required this.onClearSearch,
     super.key,
@@ -30,6 +31,7 @@ class DuaLibraryBody extends ConsumerWidget {
   final String? selectedFilter;
   final String? virtualFilterId;
   final String query;
+  final DuaSearchScope searchScope;
   final ValueChanged<String?> onCategoryFilterSelected;
   final VoidCallback onClearSearch;
 
@@ -66,6 +68,7 @@ class DuaLibraryBody extends ConsumerWidget {
           entry: entry,
           categoryName: categoryName,
           query: query,
+          scope: searchScope,
         );
         if (!matchesQ) return false;
       }
