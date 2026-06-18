@@ -317,6 +317,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                               group.category,
                               state,
                               reminder,
+                              accentColor: accentColor,
                             );
                           },
                         );

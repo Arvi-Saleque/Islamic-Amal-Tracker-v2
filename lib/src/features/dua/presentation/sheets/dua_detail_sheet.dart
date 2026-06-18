@@ -36,92 +36,13 @@ int getRecommendedCount(String duaId) {
   return 1; // Default count is 1
 }
 
-/// Dynamically determines the accent color of a Dua based on its matched Virtual Filter/Book.
-Color getDuaAccentColor(
-  BuildContext context,
-  DuaEntry entry,
-  String categoryName,
-) {
-  final tokens = context.tokens;
-  if (DuaSearchHelper.matchesVirtualFilter(
-    entry: entry,
-    categoryName: categoryName,
-    virtualFilterId: '__collection_morning_evening__',
-  )) {
-    return tokens.dhikr;
-  }
-  if (DuaSearchHelper.matchesVirtualFilter(
-    entry: entry,
-    categoryName: categoryName,
-    virtualFilterId: '__collection_ahmadullah__',
-  )) {
-    return tokens.primaryAccent;
-  }
-  if (DuaSearchHelper.matchesVirtualFilter(
-    entry: entry,
-    categoryName: categoryName,
-    virtualFilterId: '__collection_other_authors__',
-  )) {
-    return tokens.secondaryAccent;
-  }
-  if (DuaSearchHelper.matchesVirtualFilter(
-    entry: entry,
-    categoryName: categoryName,
-    virtualFilterId: '__collection_life_moments__',
-  )) {
-    return tokens.warning;
-  }
-  if (DuaSearchHelper.matchesVirtualFilter(
-    entry: entry,
-    categoryName: categoryName,
-    virtualFilterId: '__collection_masnun__',
-  )) {
-    return tokens.dua;
-  }
-  if (DuaSearchHelper.matchesVirtualFilter(
-    entry: entry,
-    categoryName: categoryName,
-    virtualFilterId: '__collection_quranic__',
-  )) {
-    return tokens.dua;
-  }
-  if (DuaSearchHelper.matchesVirtualFilter(
-    entry: entry,
-    categoryName: categoryName,
-    virtualFilterId: '__collection_quranic_message__',
-  )) {
-    return tokens.readingAccent;
-  }
-  if (DuaSearchHelper.matchesVirtualFilter(
-    entry: entry,
-    categoryName: categoryName,
-    virtualFilterId: '__collection_hisnul_muslim__',
-  )) {
-    return tokens.primaryAccent;
-  }
-  if (DuaSearchHelper.matchesVirtualFilter(
-    entry: entry,
-    categoryName: categoryName,
-    virtualFilterId: '__collection_protection__',
-  )) {
-    return tokens.reflectionAccent;
-  }
-  if (DuaSearchHelper.matchesVirtualFilter(
-    entry: entry,
-    categoryName: categoryName,
-    virtualFilterId: '__collection_forgiveness__',
-  )) {
-    return tokens.warning;
-  }
-  return tokens.dua;
-}
-
 class DuaDetailSheet extends ConsumerStatefulWidget {
   const DuaDetailSheet({
     required this.entry,
     required this.category,
     required this.state,
     required this.reminder,
+    this.accentColor,
     super.key,
   });
 
@@ -129,6 +50,7 @@ class DuaDetailSheet extends ConsumerStatefulWidget {
   final DuaCategory? category;
   final DuaUserState? state;
   final ReminderRule? reminder;
+  final Color? accentColor;
 
   @override
   ConsumerState<DuaDetailSheet> createState() => _DuaDetailSheetState();
@@ -252,7 +174,8 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
           )
         : l10n.dua;
 
-    final accentColor = getDuaAccentColor(context, widget.entry, categoryName);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = widget.accentColor ?? tokens.dua;
 
     return Container(
       constraints: BoxConstraints(
@@ -545,8 +468,9 @@ Future<void> showDuaDetailSheet(
   DuaEntry entry,
   DuaCategory? category,
   DuaUserState? state,
-  ReminderRule? reminder,
-) {
+  ReminderRule? reminder, {
+  Color? accentColor,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -556,6 +480,7 @@ Future<void> showDuaDetailSheet(
       category: category,
       state: state,
       reminder: reminder,
+      accentColor: accentColor,
     ),
   );
 }
