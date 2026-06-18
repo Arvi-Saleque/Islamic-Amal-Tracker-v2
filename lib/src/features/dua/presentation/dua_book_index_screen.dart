@@ -442,26 +442,29 @@ Color _getAccentColor(BuildContext context, String id) {
   final tokens = context.tokens;
   switch (id) {
     case '__collection_morning_evening__':
-      return tokens.warning;
+      return tokens.dhikr;
     case '__collection_ahmadullah__':
       return tokens.primaryAccent;
     case '__collection_other_authors__':
-      return tokens.mutedAccent;
+      return tokens.secondaryAccent;
     case '__collection_life_moments__':
-      return tokens.dhikr;
+      return tokens.warning;
     case '__collection_quranic__':
       return tokens.dua;
+    case '__collection_quranic_message__':
+      return tokens.readingAccent;
     case '__collection_masnun__':
-      return tokens.successColor;
+      return tokens.dua;
     case '__collection_hisnul_muslim__':
       return tokens.primaryAccent;
     case '__collection_protection__':
-      return tokens.successColor;
+      return tokens.reflectionAccent;
     case '__collection_forgiveness__':
       return tokens.warning;
-    case '__collection_saved__':
-      return tokens.dangerColor;
     default:
+      if (id.startsWith('surah_')) {
+        return tokens.dua;
+      }
       return tokens.dua;
   }
 }

@@ -48,7 +48,7 @@ Color getDuaAccentColor(
     categoryName: categoryName,
     virtualFilterId: '__collection_morning_evening__',
   )) {
-    return tokens.warning;
+    return tokens.dhikr;
   }
   if (DuaSearchHelper.matchesVirtualFilter(
     entry: entry,
@@ -60,16 +60,23 @@ Color getDuaAccentColor(
   if (DuaSearchHelper.matchesVirtualFilter(
     entry: entry,
     categoryName: categoryName,
-    virtualFilterId: '__collection_protection__',
+    virtualFilterId: '__collection_other_authors__',
   )) {
-    return tokens.successColor;
+    return tokens.secondaryAccent;
   }
   if (DuaSearchHelper.matchesVirtualFilter(
     entry: entry,
     categoryName: categoryName,
-    virtualFilterId: '__collection_forgiveness__',
+    virtualFilterId: '__collection_life_moments__',
   )) {
     return tokens.warning;
+  }
+  if (DuaSearchHelper.matchesVirtualFilter(
+    entry: entry,
+    categoryName: categoryName,
+    virtualFilterId: '__collection_masnun__',
+  )) {
+    return tokens.dua;
   }
   if (DuaSearchHelper.matchesVirtualFilter(
     entry: entry,
@@ -81,6 +88,13 @@ Color getDuaAccentColor(
   if (DuaSearchHelper.matchesVirtualFilter(
     entry: entry,
     categoryName: categoryName,
+    virtualFilterId: '__collection_quranic_message__',
+  )) {
+    return tokens.readingAccent;
+  }
+  if (DuaSearchHelper.matchesVirtualFilter(
+    entry: entry,
+    categoryName: categoryName,
     virtualFilterId: '__collection_hisnul_muslim__',
   )) {
     return tokens.primaryAccent;
@@ -88,16 +102,16 @@ Color getDuaAccentColor(
   if (DuaSearchHelper.matchesVirtualFilter(
     entry: entry,
     categoryName: categoryName,
-    virtualFilterId: '__collection_life_moments__',
+    virtualFilterId: '__collection_protection__',
   )) {
-    return tokens.dhikr;
+    return tokens.reflectionAccent;
   }
   if (DuaSearchHelper.matchesVirtualFilter(
     entry: entry,
     categoryName: categoryName,
-    virtualFilterId: '__collection_other_authors__',
+    virtualFilterId: '__collection_forgiveness__',
   )) {
-    return tokens.mutedAccent;
+    return tokens.warning;
   }
   return tokens.dua;
 }
