@@ -6,6 +6,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../../settings/data/arabic_font_settings_repository.dart';
 import '../../../reminders/presentation/reminder_sheet.dart';
 import '../../../tracker/data/tracker_repository.dart';
@@ -121,18 +122,19 @@ class DuaDetailSheet extends ConsumerStatefulWidget {
 
 class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
   String _getFontDisplayName(BuildContext context, ArabicFontSettings settings) {
+    final isBn = DuaL10nHelper.isBangla(context);
     if (settings.scriptMode == ArabicScriptMode.indopak) {
-      return 'সহজ বাংলা'; // Noorehuda
+      return isBn ? 'সহজ বাংলা' : 'IndoPak';
     }
     switch (settings.fontMode) {
       case ArabicFontMode.notoNaskh:
-        return 'সহজ পাঠ';
+        return isBn ? 'সহজ পাঠ' : 'Standard';
       case ArabicFontMode.amiriQuran:
-        return 'কুরআনিক';
+        return isBn ? 'কুরআনিক' : 'Quranic';
       case ArabicFontMode.scheherazade:
-        return 'ক্লাসিক';
+        return isBn ? 'ক্লাসিক' : 'Classic';
       default:
-        return 'সহজ পাঠ';
+        return isBn ? 'সহজ পাঠ' : 'Standard';
     }
   }
 
@@ -413,14 +415,14 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.sm),
             child: SegmentedButton<ArabicScriptMode>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: ArabicScriptMode.uthmani,
-                  label: Text('উসমানী পাঠ'),
+                  label: Text(DuaL10nHelper.isBangla(context) ? 'উসমানী পাঠ' : 'Uthmani Script'),
                 ),
                 ButtonSegment(
                   value: ArabicScriptMode.indopak,
-                  label: Text('সহজ বাংলা পাঠ'),
+                  label: Text(DuaL10nHelper.isBangla(context) ? 'সহজ বাংলা পাঠ' : 'IndoPak Script'),
                 ),
               ],
               selected: {fontSettings.scriptMode},
@@ -463,7 +465,9 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     tooltip: DuaL10nHelper.decreaseFontSize(context),
                   ),
                   Text(
-                    '${fontSettings.fontSize.toInt()}',
+                    DuaL10nHelper.isBangla(context) 
+                      ? AppTimeFormatter.localizeDigits('${fontSettings.fontSize.toInt()}', 'bn') 
+                      : '${fontSettings.fontSize.toInt()}',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: tokens.textPrimary,
@@ -501,15 +505,16 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                   ],
                 ),
                 itemBuilder: (context) {
+                  final isBn = DuaL10nHelper.isBangla(context);
                   if (fontSettings.scriptMode == ArabicScriptMode.indopak) {
                     return [
-                      _buildFontMenuItem(context, fontSettings, ArabicFontMode.noorehuda, 'সহজ বাংলা'),
+                      _buildFontMenuItem(context, fontSettings, ArabicFontMode.noorehuda, isBn ? 'সহজ বাংলা' : 'IndoPak'),
                     ];
                   }
                   return [
-                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.notoNaskh, 'সহজ পাঠ'),
-                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.amiriQuran, 'কুরআনিক'),
-                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.scheherazade, 'ক্লাসিক'),
+                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.notoNaskh, isBn ? 'সহজ পাঠ' : 'Standard'),
+                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.amiriQuran, isBn ? 'কুরআনিক' : 'Quranic'),
+                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.scheherazade, isBn ? 'ক্লাসিক' : 'Classic'),
                   ];
                 },
               ),

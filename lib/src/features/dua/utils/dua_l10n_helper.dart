@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/utils/app_time_formatter.dart';
 import '../../settings/data/arabic_font_settings_repository.dart';
 
 /// Localized strings and metadata-backed text selection for the Dua feature.
@@ -128,16 +129,26 @@ class DuaL10nHelper {
   static String noDuasMatchingSearch(BuildContext context) => isBangla(context)
       ? 'সার্চের সাথে মিলে এমন কোনো দোয়া পাওয়া যায়নি'
       : 'No duas found matching search';
-  static String duaCount(BuildContext context, int count) =>
-      isBangla(context) ? '$count টি দোয়া' : '$count Duas';
-  static String totalDuaCount(BuildContext context, int count) =>
-      isBangla(context) ? 'মোট $count টি দোয়া' : '$count Duas Total';
-  static String savedCount(BuildContext context, int count) =>
-      isBangla(context) ? '$count টি সেভ করা' : '$count Saved';
-  static String repeatCount(BuildContext context, int count) =>
-      isBangla(context) ? '$count বার' : '${count}x';
-  static String compiledCount(BuildContext context, int count) =>
-      isBangla(context) ? '$count টি দোয়া সংকলিত' : '$count Duas compiled';
+  static String duaCount(BuildContext context, int count) {
+    final bnCount = AppTimeFormatter.localizeDigits(count.toString(), 'bn');
+    return isBangla(context) ? '$bnCount টি দোয়া' : '$count Duas';
+  }
+  static String totalDuaCount(BuildContext context, int count) {
+    final bnCount = AppTimeFormatter.localizeDigits(count.toString(), 'bn');
+    return isBangla(context) ? 'মোট $bnCount টি দোয়া' : '$count Duas Total';
+  }
+  static String savedCount(BuildContext context, int count) {
+    final bnCount = AppTimeFormatter.localizeDigits(count.toString(), 'bn');
+    return isBangla(context) ? '$bnCount টি সেভ করা' : '$count Saved';
+  }
+  static String repeatCount(BuildContext context, int count) {
+    final bnCount = AppTimeFormatter.localizeDigits(count.toString(), 'bn');
+    return isBangla(context) ? '$bnCount বার' : '${count}x';
+  }
+  static String compiledCount(BuildContext context, int count) {
+    final bnCount = AppTimeFormatter.localizeDigits(count.toString(), 'bn');
+    return isBangla(context) ? '$bnCount টি দোয়া সংকলিত' : '$count Duas compiled';
+  }
 
   static String collections(BuildContext context) =>
       isBangla(context) ? 'সংগ্রহ' : 'Collections';

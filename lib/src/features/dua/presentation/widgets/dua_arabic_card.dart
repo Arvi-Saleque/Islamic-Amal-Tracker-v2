@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../utils/dua_l10n_helper.dart';
 import '../../../settings/data/arabic_font_settings_repository.dart';
 import '../widgets/quran_arabic_text.dart';
@@ -245,7 +247,9 @@ class _DuaArabicCardState extends State<DuaArabicCard>
                       Text(
                         _burstActive
                             ? DuaL10nHelper.complete(context)
-                            : '$_tapCount / ${widget.recommendedCount}',
+                            : DuaL10nHelper.isBangla(context)
+                                ? '${AppTimeFormatter.localizeDigits(_tapCount.toString(), 'bn')} / ${AppTimeFormatter.localizeDigits(widget.recommendedCount.toString(), 'bn')}'
+                                : '$_tapCount / ${widget.recommendedCount}',
                         style: TextStyle(
                           color: onPrimary,
                           fontWeight: FontWeight.w700,

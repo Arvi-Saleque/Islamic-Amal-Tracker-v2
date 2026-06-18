@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../utils/dua_l10n_helper.dart';
 import '../../utils/quranic_dua_filter_helper.dart';
 
@@ -190,7 +191,7 @@ class QuranicDuaFilterPanel extends StatelessWidget {
             ),
             child: Text(
               isBn
-                  ? '$totalCountটির মধ্যে $resultCountটি দোয়া দেখানো হচ্ছে'
+                  ? '${AppTimeFormatter.localizeDigits(totalCount.toString(), 'bn')}টির মধ্যে ${AppTimeFormatter.localizeDigits(resultCount.toString(), 'bn')}টি দোয়া দেখানো হচ্ছে'
                   : 'Showing $resultCount of $totalCount duas',
               style: TextStyle(
                 color: accentColor,

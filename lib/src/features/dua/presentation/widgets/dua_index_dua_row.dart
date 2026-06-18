@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../utils/dua_l10n_helper.dart';
 
 /// A tappable row widget representing a single supplication (DuaEntry) in a book index.
@@ -45,7 +46,7 @@ class DuaIndexDuaRow extends StatelessWidget {
         ),
         child: Center(
           child: Text(
-            '${index + 1}',
+            AppTimeFormatter.localizeDigits('${index + 1}', DuaL10nHelper.isBangla(context) ? 'bn' : 'en'),
             style: TextStyle(
               color: accentColor,
               fontWeight: FontWeight.w700,
