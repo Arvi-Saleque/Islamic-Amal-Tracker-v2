@@ -63,6 +63,7 @@ class AlarmRingScreen extends ConsumerStatefulWidget {
 
 class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     with SingleTickerProviderStateMixin {
+  bool _allowPop = false;
   late AnimationController _pulseController;
   Timer? _vibrationTimer;
   late String _currentTimeStr;
@@ -205,9 +206,31 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
         );
         return;
       }
-      debugPrint('Native alarm not active, playing fallback audio player.');
+      // Determine tone
+      String tone = 'default';
+      if (widget.demoRule != null) {
+        tone = widget.demoRule!.tone;
+      } else {
+        final rulesAsync = ref.read(allRemindersProvider);
+        final rules = rulesAsync.value ?? [];
+        final baseRuleId = baseReminderRuleId(widget.ruleId);
+        for (final r in rules) {
+          if (r.id == baseRuleId) {
+            tone = r.tone;
+            break;
+          }
+        }
+      }
+
+      final fileName = switch (tone) {
+        'azan' => 'azan.wav',
+        'beep' => 'beep.wav',
+        _ => 'alarm.wav',
+      };
+
+      debugPrint('Native alarm not active, playing fallback audio player: $fileName');
       await _audioPlayer.setReleaseMode(ReleaseMode.loop);
-      await _audioPlayer.play(AssetSource('sounds/alarm.wav'));
+      await _audioPlayer.play(AssetSource('sounds/$fileName'));
     } catch (e, stack) {
       debugPrint('Error playing fallback alarm: $e\n$stack');
     }
@@ -272,7 +295,10 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     
     if (widget.demoRule != null) {
       if (mounted && Navigator.canPop(context)) {
-        Navigator.of(context).pop();
+        setState(() { _allowPop = true; });
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) Navigator.of(context).pop();
+        });
       }
       return;
     }
@@ -304,7 +330,10 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     
     if (widget.demoRule != null) {
       if (mounted && Navigator.canPop(context)) {
-        Navigator.of(context).pop();
+        setState(() { _allowPop = true; });
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) Navigator.of(context).pop();
+        });
       }
       return;
     }
@@ -365,9 +394,11 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
     final primaryColor = widget.accentColor;
 
-    return Scaffold(
-      backgroundColor: tokens.alarmOverlayBackground,
-      resizeToAvoidBottomInset: true,
+    return PopScope(
+      canPop: _allowPop,
+      child: Scaffold(
+        backgroundColor: tokens.alarmOverlayBackground,
+        resizeToAvoidBottomInset: true,
       body: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: SafeArea(
@@ -761,6 +792,6 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
         ),
       ),
     ),
-  );
+  ));
 }
 }

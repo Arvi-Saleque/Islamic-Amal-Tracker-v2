@@ -57,7 +57,7 @@ class ReminderSummaryCard extends StatelessWidget {
             l10n.done,
             AppTimeFormatter.localizeDigits(doneCount.toString(), l10n.localeName),
             Icons.check_circle_rounded,
-            tokens.successColor,
+            tokens.primaryAccent,
           ),
         ],
       ),

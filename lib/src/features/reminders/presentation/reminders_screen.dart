@@ -804,14 +804,14 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                   context: context,
                   title: l10n.customReminders,
                   subtitle: l10n.customRemindersDesc,
-                  accent: tokens.settingsAccent,
+                  accent: tokens.primaryAccent,
                   trailing: FilledButton.icon(
                     onPressed: () => _openCustomReminderFlow(context: context, ref: ref),
                     icon: const Icon(Icons.add_rounded, size: 16),
                     label: Text(l10n.createCustomReminder),
                     style: FilledButton.styleFrom(
-                      backgroundColor: tokens.settingsAccent,
-                      foregroundColor: tokens.pageBackground,
+                      backgroundColor: tokens.primaryAccent,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       minimumSize: const Size(0, 36),
                     ),
@@ -2100,7 +2100,7 @@ class _ReminderHubHeader extends StatelessWidget {
                         if (customCount != null)
                           _ReminderHeaderStatChip(
                             label: "Custom $customCount",
-                            color: tokens.settingsAccent,
+                            color: tokens.primaryAccent,
                             tokens: tokens,
                             isDark: isDark,
                           ),
