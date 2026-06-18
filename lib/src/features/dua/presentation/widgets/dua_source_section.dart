@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import 'search_highlight_text.dart';
 
 /// A reusable source/reference section.
 class DuaSourceSection extends StatelessWidget {
@@ -7,12 +8,14 @@ class DuaSourceSection extends StatelessWidget {
     required this.title,
     required this.source,
     required this.accentColor,
+    this.searchQuery = '',
     super.key,
   });
 
   final String title;
   final String source;
   final Color accentColor;
+  final String searchQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -32,13 +35,15 @@ class DuaSourceSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text(
-          source,
+        SearchHighlightText(
+          text: source,
+          searchQuery: searchQuery,
           style: textTheme.bodyMedium?.copyWith(
             color: tokens.textSecondary,
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
+          highlightColor: accentColor.withValues(alpha: 0.3),
         ),
         const SizedBox(height: AppSpacing.xl),
       ],

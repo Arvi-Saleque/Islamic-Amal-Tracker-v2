@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../utils/dua_icon_helper.dart';
+import 'search_highlight_text.dart';
 
 /// A premium top header for the Dua Detail bottom sheet/window.
 /// Displays the drag handle, book category, primary title, and quick action icons.
@@ -17,6 +18,7 @@ class DuaDetailHeader extends StatelessWidget {
     required this.accentColor,
     required this.favoriteTooltip,
     required this.reminderTooltip,
+    this.searchQuery = '',
     super.key,
   });
 
@@ -30,6 +32,7 @@ class DuaDetailHeader extends StatelessWidget {
   final Color accentColor;
   final String favoriteTooltip;
   final String reminderTooltip;
+  final String searchQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -92,15 +95,15 @@ class DuaDetailHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    SearchHighlightText(
+                      text: title,
+                      searchQuery: searchQuery,
                       style: textTheme.titleMedium?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
                       ),
+                      highlightColor: accentColor.withValues(alpha: 0.3),
                     ),
                     const SizedBox(height: 3),
                     Text(

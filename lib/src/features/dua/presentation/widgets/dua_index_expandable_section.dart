@@ -17,6 +17,7 @@ class DuaIndexExpandableSection extends StatelessWidget {
     required this.remindersByDuaId,
     required this.accentColor,
     required this.onDuaTap,
+    this.searchQuery = '',
     super.key,
   });
 
@@ -26,6 +27,7 @@ class DuaIndexExpandableSection extends StatelessWidget {
   final Map<String, ReminderRule> remindersByDuaId;
   final Color accentColor;
   final ValueChanged<DuaEntry> onDuaTap;
+  final String searchQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +93,7 @@ class DuaIndexExpandableSection extends StatelessWidget {
                   isFavorite: state?.isFavorite ?? false,
                   hasReminder: reminder?.isEnabled ?? false,
                   accentColor: accentColor,
+                  searchQuery: searchQuery,
                   onTap: () => onDuaTap(entry),
                 );
               },

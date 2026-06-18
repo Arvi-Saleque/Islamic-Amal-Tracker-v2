@@ -42,6 +42,7 @@ class DuaDetailSheet extends ConsumerStatefulWidget {
     required this.category,
     required this.state,
     required this.reminder,
+    this.searchQuery = '',
     this.accentColor,
     super.key,
   });
@@ -50,6 +51,7 @@ class DuaDetailSheet extends ConsumerStatefulWidget {
   final DuaCategory? category;
   final DuaUserState? state;
   final ReminderRule? reminder;
+  final String searchQuery;
   final Color? accentColor;
 
   @override
@@ -206,6 +208,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
               accentColor: accentColor,
               favoriteTooltip: isFavorite ? l10n.removeFavorite : l10n.favorite,
               reminderTooltip: l10n.reminder,
+              searchQuery: widget.searchQuery,
             ),
 
             // Scrollable Content
@@ -261,6 +264,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                         title: l10n.meaning,
                         meaning: localizedMeaning,
                         accentColor: accentColor,
+                        searchQuery: widget.searchQuery,
                       ),
 
                     // 5. Transliteration Section
@@ -269,6 +273,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                         title: l10n.transliteration,
                         transliteration: localizedTransliteration,
                         accentColor: accentColor,
+                        searchQuery: widget.searchQuery,
                       ),
 
                     // 6. Source Section
@@ -277,6 +282,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                         title: l10n.source,
                         source: localizedSource,
                         accentColor: accentColor,
+                        searchQuery: widget.searchQuery,
                       ),
 
                     // 7. Benefit/virtue card
@@ -285,6 +291,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                         title: l10n.note,
                         note: localizedNote,
                         accentColor: accentColor,
+                        searchQuery: widget.searchQuery,
                       ),
 
                     const Divider(),
@@ -470,17 +477,20 @@ Future<void> showDuaDetailSheet(
   DuaUserState? state,
   ReminderRule? reminder, {
   Color? accentColor,
+  String searchQuery = '',
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    useRootNavigator: true,
     builder: (context) => DuaDetailSheet(
       entry: entry,
       category: category,
       state: state,
       reminder: reminder,
       accentColor: accentColor,
+      searchQuery: searchQuery,
     ),
   );
 }

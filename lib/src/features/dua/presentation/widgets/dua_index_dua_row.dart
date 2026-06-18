@@ -4,6 +4,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../utils/dua_l10n_helper.dart';
+import 'dua_highlight_text.dart';
 
 /// A tappable row widget representing a single supplication (DuaEntry) in a book index.
 /// Shows the entry title, repeat count, source reference, and mini status icons.
@@ -15,6 +16,7 @@ class DuaIndexDuaRow extends StatelessWidget {
     required this.hasReminder,
     required this.accentColor,
     required this.onTap,
+    this.searchQuery = '',
     super.key,
   });
 
@@ -24,6 +26,7 @@ class DuaIndexDuaRow extends StatelessWidget {
   final bool hasReminder;
   final Color accentColor;
   final VoidCallback onTap;
+  final String searchQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -58,12 +61,19 @@ class DuaIndexDuaRow extends StatelessWidget {
       title: Row(
         children: [
           Expanded(
-            child: Text(
-              title,
-              style: textTheme.bodyLarge?.copyWith(
+            child: DuaHighlightText(
+              text: title,
+              searchQuery: searchQuery,
+              style: textTheme.bodyLarge!.copyWith(
                 color: tokens.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 14.5,
+              ),
+              highlightStyle: textTheme.bodyLarge!.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w700,
+                fontSize: 14.5,
+                backgroundColor: accentColor.withValues(alpha: 0.3),
               ),
             ),
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import 'search_highlight_text.dart';
 
 /// A reusable transliteration/pronunciation section.
 /// Displays the title and italicized transliteration text.
@@ -8,12 +9,14 @@ class DuaTransliterationSection extends StatelessWidget {
     required this.title,
     required this.transliteration,
     required this.accentColor,
+    this.searchQuery = '',
     super.key,
   });
 
   final String title;
   final String transliteration;
   final Color accentColor;
+  final String searchQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -33,14 +36,16 @@ class DuaTransliterationSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text(
-          transliteration,
+        SearchHighlightText(
+          text: transliteration,
+          searchQuery: searchQuery,
           style: textTheme.bodyLarge?.copyWith(
             color: tokens.textSecondary,
             height: AppLineHeights.relaxed,
             fontStyle: FontStyle.italic,
             fontSize: 14.5,
           ),
+          highlightColor: accentColor.withValues(alpha: 0.3),
         ),
         const SizedBox(height: AppSpacing.xl),
       ],

@@ -61,7 +61,14 @@ class DuaCard extends ConsumerWidget {
     // Handle default fallbacks if custom callbacks are not provided
     final handleTap =
         onTap ??
-        () => showDuaDetailSheet(context, entry, category, state, reminder);
+        () => showDuaDetailSheet(
+              context,
+              entry,
+              category,
+              state,
+              reminder,
+              searchQuery: searchQuery,
+            );
 
     final handleFavoriteTap =
         onFavoriteTap ??

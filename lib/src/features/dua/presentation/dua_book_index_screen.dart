@@ -308,6 +308,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                           statesByDuaId: statesByDuaId,
                           remindersByDuaId: remindersByDuaId,
                           accentColor: accentColor,
+                          searchQuery: _query,
                           onDuaTap: (entry) {
                             final state = statesByDuaId[entry.id];
                             final reminder = remindersByDuaId[entry.id];
@@ -318,6 +319,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                               state,
                               reminder,
                               accentColor: accentColor,
+                              searchQuery: _query,
                             );
                           },
                         );

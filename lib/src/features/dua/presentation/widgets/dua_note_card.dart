@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import 'search_highlight_text.dart';
 
 /// A reusable note card with an icon decoration.
 /// Used to display benefits, virtues, or tips for reciting the Dua.
@@ -8,12 +9,14 @@ class DuaNoteCard extends StatelessWidget {
     required this.title,
     required this.note,
     required this.accentColor,
+    this.searchQuery = '',
     super.key,
   });
 
   final String title;
   final String note;
   final Color accentColor;
+  final String searchQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -53,13 +56,15 @@ class DuaNoteCard extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Text(
-                  note,
+                child: SearchHighlightText(
+                  text: note,
+                  searchQuery: searchQuery,
                   style: textTheme.bodyMedium?.copyWith(
                     color: tokens.textPrimary,
                     height: AppLineHeights.normal,
                     fontSize: 13.5,
                   ),
+                  highlightColor: accentColor.withValues(alpha: 0.3),
                 ),
               ),
             ],
