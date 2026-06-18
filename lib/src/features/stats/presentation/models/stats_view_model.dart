@@ -30,7 +30,7 @@ class StatsViewModel {
       todaySummary: period == StatsViewMode.today ? report : null,
       weeklySummary: period == StatsViewMode.week ? report : null,
       monthlySummary:
-          period == StatsViewMode.month || period == StatsViewMode.calendar
+          period == StatsViewMode.month
           ? report
           : null,
       prayerStats: _sectionPayload(report, 'prayer'),
@@ -62,7 +62,7 @@ class StatsViewModel {
       todaySummary: period == StatsViewMode.today ? report : null,
       weeklySummary: period == StatsViewMode.week ? report : null,
       monthlySummary:
-          period == StatsViewMode.month || period == StatsViewMode.calendar
+          period == StatsViewMode.month
           ? report
           : null,
       prayerStats: _sectionPayload(report, 'prayer'),
@@ -154,8 +154,7 @@ DateTime normalizedPartnerStatsSummaryDate({
     StatsViewMode.week => normalized.subtract(
       Duration(days: normalized.weekday - DateTime.monday),
     ),
-    StatsViewMode.month ||
-    StatsViewMode.calendar => DateTime(normalized.year, normalized.month),
+    StatsViewMode.month => DateTime(normalized.year, normalized.month),
   };
 }
 
@@ -351,6 +350,6 @@ partner.StatsPeriod _statsPeriodForMode(StatsViewMode mode) {
   return switch (mode) {
     StatsViewMode.today => partner.StatsPeriod.today,
     StatsViewMode.week => partner.StatsPeriod.week,
-    StatsViewMode.month || StatsViewMode.calendar => partner.StatsPeriod.month,
+    StatsViewMode.month => partner.StatsPeriod.month,
   };
 }

@@ -168,10 +168,6 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           Duration(days: DateTime.daysPerWeek * direction),
         ),
         StatsViewMode.month => _shiftMonth(normalizedDate, direction),
-        StatsViewMode.calendar => DateTime(
-          normalizedDate.year,
-          normalizedDate.month + direction,
-        ),
       };
       selectDate(shifted);
     }
@@ -210,8 +206,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             onChanged: (value) {
               ref.read(selectedStatsOwnerProvider.notifier).select(value);
               if (value == StatsOwner.partner &&
-                  (mode == StatsViewMode.month ||
-                      mode == StatsViewMode.calendar)) {
+                  mode == StatsViewMode.month) {
                 ref
                     .read(selectedStatsModeProvider.notifier)
                     .select(StatsViewMode.week);
@@ -385,7 +380,7 @@ class StatsViewContent extends StatelessWidget {
     final report = viewModel.report;
     final sectionStats = _visibleSectionStats(context, viewModel);
     final isEmptyPeriod =
-        !report.hasMeaningfulStatsData && mode != StatsViewMode.calendar;
+        !report.hasMeaningfulStatsData;
 
     return Column(
       children: [
@@ -772,12 +767,6 @@ class StatsMainContent extends ConsumerWidget {
         viewModel: viewModel,
         anchor: anchor,
       ),
-      StatsViewMode.calendar => StatsCalendarContent(
-        report: viewModel.report,
-        anchor: anchor,
-        onSelectedDate: onSelectedDate,
-        enableDayDetail: !viewModel.isPartnerView,
-      ),
     };
   }
 }
@@ -843,7 +832,6 @@ String _heroTitle(StatsViewMode mode, AppLocalizations l10n) {
     StatsViewMode.today => l10n.statsHeroTodayTitle,
     StatsViewMode.week => l10n.statsHeroWeekTitle,
     StatsViewMode.month => l10n.statsHeroMonthTitle,
-    StatsViewMode.calendar => l10n.statsCalendarProgress,
   };
 }
 
@@ -874,10 +862,6 @@ String _heroSubtitle(
       ),
       l10n.localeName,
     ),
-    StatsViewMode.calendar => AppTimeFormatter.localizeDigits(
-      l10n.statsActiveDaysThisMonth(report.activeDays),
-      l10n.localeName,
-    ),
   };
 }
 
@@ -903,7 +887,6 @@ String _heroMessage(
       ),
       l10n.localeName,
     ),
-    StatsViewMode.calendar => encouragement,
   };
 }
 
@@ -942,7 +925,7 @@ String _periodInsightRange(StatsViewMode mode, AppLocalizations l10n) {
   return switch (mode) {
     StatsViewMode.today => l10n.statsPeriodToday,
     StatsViewMode.week => l10n.statsPeriodThisWeek,
-    StatsViewMode.month || StatsViewMode.calendar => l10n.statsPeriodThisMonth,
+    StatsViewMode.month => l10n.statsPeriodThisMonth,
   };
 }
 
@@ -950,7 +933,7 @@ String _previousTooltip(StatsViewMode mode, AppLocalizations l10n) {
   return switch (mode) {
     StatsViewMode.today => l10n.statsPreviousDay,
     StatsViewMode.week => l10n.statsPreviousWeek,
-    StatsViewMode.month || StatsViewMode.calendar => l10n.statsPreviousMonth,
+    StatsViewMode.month => l10n.statsPreviousMonth,
   };
 }
 
@@ -958,7 +941,7 @@ String _nextTooltip(StatsViewMode mode, AppLocalizations l10n) {
   return switch (mode) {
     StatsViewMode.today => l10n.statsNextDay,
     StatsViewMode.week => l10n.statsNextWeek,
-    StatsViewMode.month || StatsViewMode.calendar => l10n.statsNextMonth,
+    StatsViewMode.month => l10n.statsNextMonth,
   };
 }
 
@@ -981,8 +964,7 @@ String _periodTitle(
     StatsViewMode.today => _dateLabel(report.startDate, l10n),
     StatsViewMode.week =>
       '${_dateLabel(report.startDate, l10n)} - ${_dateLabel(report.endDate, l10n)}',
-    StatsViewMode.month ||
-    StatsViewMode.calendar => _monthLabel(report.startDate, l10n),
+    StatsViewMode.month => _monthLabel(report.startDate, l10n),
   };
 }
 
@@ -991,7 +973,6 @@ String _periodSubtitle(StatsViewMode mode, AppLocalizations l10n) {
     StatsViewMode.today => l10n.statsGentleDayLook,
     StatsViewMode.week => l10n.statsWeeklyRhythm,
     StatsViewMode.month => l10n.statsMonthlySubtitle,
-    StatsViewMode.calendar => l10n.statsCalendarSubtitle,
   };
 }
 

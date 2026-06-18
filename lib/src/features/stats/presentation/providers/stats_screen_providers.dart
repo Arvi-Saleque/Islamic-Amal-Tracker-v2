@@ -11,8 +11,6 @@ final statsPeriodProvider = StreamProvider.autoDispose
           yield* repo.watchWeekly(request.anchor);
         case StatsViewMode.month:
           yield* repo.watchMonthly(request.anchor);
-        case StatsViewMode.calendar:
-          yield* repo.watchCalendar(request.anchor);
       }
     });
 
