@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../utils/dua_icon_helper.dart';
 import '../../utils/dua_l10n_helper.dart';
 import '../../domain/models/dua_book_hierarchy.dart';
+import '../../models/dua_search_models.dart';
 import 'dua_index_dua_row.dart';
 
 /// An expandable/collapsible book index section card.
@@ -18,6 +19,7 @@ class DuaIndexExpandableSection extends StatelessWidget {
     required this.accentColor,
     required this.onDuaTap,
     this.searchQuery = '',
+    this.searchMatchesByDuaId = const {},
     super.key,
   });
 
@@ -28,6 +30,7 @@ class DuaIndexExpandableSection extends StatelessWidget {
   final Color accentColor;
   final ValueChanged<DuaEntry> onDuaTap;
   final String searchQuery;
+  final Map<String, DuaSearchMatch> searchMatchesByDuaId;
 
   @override
   Widget build(BuildContext context) {
@@ -35,13 +38,15 @@ class DuaIndexExpandableSection extends StatelessWidget {
 
     final tokens = context.tokens;
     // Sort entries by sort order
-    final categoryEntries = List<DuaEntry>.from(entries)
-      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final categoryEntries = List<DuaEntry>.from(entries);
+    if (searchQuery.trim().isEmpty) {
+      categoryEntries.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    }
 
-    final categoryTitle = DuaL10nHelper.categoryNameById(
+    final categoryTitle = DuaL10nHelper.localizeCategoryName(
       context,
-      group.id,
-      group.title,
+      group.category,
+      fallback: group.title,
     );
 
     return Card(
@@ -90,10 +95,12 @@ class DuaIndexExpandableSection extends StatelessWidget {
                 return DuaIndexDuaRow(
                   entry: entry,
                   index: index,
+                  categoryName: categoryTitle,
                   isFavorite: state?.isFavorite ?? false,
                   hasReminder: reminder?.isEnabled ?? false,
                   accentColor: accentColor,
                   searchQuery: searchQuery,
+                  searchMatch: searchMatchesByDuaId[entry.id],
                   onTap: () => onDuaTap(entry),
                 );
               },

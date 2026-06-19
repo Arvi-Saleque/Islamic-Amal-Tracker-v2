@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,7 @@ import '../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_dua_filter_controller.dart';
 import 'sheets/dua_detail_sheet.dart';
 import '../domain/models/dua_book_hierarchy.dart';
+import '../models/dua_search_models.dart';
 import '../utils/dua_l10n_helper.dart';
 import '../utils/dua_search_helper.dart';
 import '../utils/quranic_dua_filter_helper.dart';
@@ -34,12 +37,19 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
   int? _selectedSurahNo;
   String? _selectedQuranicCategoryKey;
   DuaSearchScope _selectedScope = DuaSearchScope.smart;
+  final Map<String, DuaSearchMatch> _searchMatches = {};
+  Timer? _debounceTimer;
 
   @override
   void initState() {
     super.initState();
     _searchController.addListener(() {
-      setState(() => _query = _searchController.text.trim().toLowerCase());
+      if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
+      _debounceTimer = Timer(const Duration(milliseconds: 250), () {
+        if (mounted) {
+          setState(() => _query = _searchController.text.trim().toLowerCase());
+        }
+      });
     });
     _ayahStartController.addListener(_refreshFilters);
     _ayahEndController.addListener(_refreshFilters);
@@ -47,6 +57,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _searchController.dispose();
     _ayahStartController.dispose();
     _ayahEndController.dispose();
@@ -118,7 +129,8 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                 .where((s) => bookDuaIds.contains(s.duaId) && s.isFavorite)
                 .length;
 
-            final isQuranicBook = widget.book.id == '__collection_quranic__' ||
+            final isQuranicBook =
+                widget.book.id == '__collection_quranic__' ||
                 widget.book.id == '__collection_quranic_message__';
             final quranicContexts = isQuranicBook
                 ? QuranicDuaFilterHelper.contextsFromGroups(widget.book.groups)
@@ -320,6 +332,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                           remindersByDuaId: remindersByDuaId,
                           accentColor: accentColor,
                           searchQuery: _query,
+                          searchMatchesByDuaId: _searchMatches,
                           onDuaTap: (entry) {
                             final state = statesByDuaId[entry.id];
                             final reminder = remindersByDuaId[entry.id];
@@ -355,17 +368,39 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
   }
 
   List<MapEntry<DuaIndexGroup, List<DuaEntry>>> _buildDefaultFilteredGroups() {
+    _searchMatches.clear();
+
     return widget.book.groups
         .map((group) {
           final matchingEntries = group.entries.where((entry) {
             if (_query.isEmpty) return true;
-            return DuaSearchHelper.matchesDua(
-              entry: entry,
-              categoryName: group.title,
+            final doc = DuaSearchDocument.fromEntry(
+              entry,
+              categoryNameEn: group.category?.nameEn ?? group.title,
+              categoryNameBn: group.category?.nameBn,
+            );
+            final match = DuaSearchHelper.searchDua(
+              document: doc,
               query: _query,
               scope: _selectedScope,
             );
+            if (match.isMatch) {
+              _searchMatches[entry.id] = match;
+              return true;
+            }
+            return false;
           }).toList();
+
+          if (_query.isNotEmpty) {
+            matchingEntries.sort((a, b) {
+              return DuaSearchHelper.compareSearchMatches(
+                a: a,
+                matchA: _searchMatches[a.id],
+                b: b,
+                matchB: _searchMatches[b.id],
+              );
+            });
+          }
 
           return MapEntry(group, matchingEntries);
         })
@@ -377,6 +412,8 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
     BuildContext context,
     List<QuranicDuaEntryContext> contexts,
   ) {
+    _searchMatches.clear();
+
     final filtered = contexts.where((item) {
       if (!item.info.matchesSurahRange(
         selectedSurahNo: _selectedSurahNo,
@@ -392,15 +429,32 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
       }
 
       if (_query.isEmpty) return true;
-      return DuaSearchHelper.matchesDua(
-        entry: item.entry,
-        categoryName: item.categoryName,
+      final doc = DuaSearchDocument.fromEntry(
+        item.entry,
+        categoryNameEn: item.category?.nameEn ?? item.categoryName,
+        categoryNameBn: item.category?.nameBn,
+      );
+      final match = DuaSearchHelper.searchDua(
+        document: doc,
         query: _query,
         scope: _selectedScope,
       );
+      if (match.isMatch) {
+        _searchMatches[item.entry.id] = match;
+        return true;
+      }
+      return false;
     }).toList();
 
     filtered.sort((a, b) {
+      if (_query.isNotEmpty) {
+        final matchCompare = DuaSearchHelper.compareMatchQuality(
+          _searchMatches[a.entry.id],
+          _searchMatches[b.entry.id],
+        );
+        if (matchCompare != 0) return matchCompare;
+      }
+
       final surahCompare = (a.info.surahNo ?? 999).compareTo(
         b.info.surahNo ?? 999,
       );
@@ -411,7 +465,10 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
       );
       if (ayahCompare != 0) return ayahCompare;
 
-      return a.info.displayOrder.compareTo(b.info.displayOrder);
+      final displayCompare = a.info.displayOrder.compareTo(b.info.displayOrder);
+      if (displayCompare != 0) return displayCompare;
+
+      return a.entry.id.compareTo(b.entry.id);
     });
 
     final grouped = <String, List<QuranicDuaEntryContext>>{};

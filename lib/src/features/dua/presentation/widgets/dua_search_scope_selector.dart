@@ -28,7 +28,7 @@ class DuaSearchScopeSelector extends StatelessWidget {
         clipBehavior: Clip.none,
         children: DuaSearchScope.values.map((scope) {
           final isSelected = scope == selectedScope;
-          
+
           return Padding(
             padding: const EdgeInsets.only(right: AppSpacing.sm),
             child: ChoiceChip(

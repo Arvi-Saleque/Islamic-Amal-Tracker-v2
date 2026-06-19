@@ -195,7 +195,6 @@ class DuaBookCard extends StatelessWidget {
               ),
             ),
 
-
             // Tap gesture detector and contents
             Material(
               color: Colors.transparent,
@@ -238,16 +237,23 @@ class DuaBookCard extends StatelessWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: tokens.cardBackground.withValues(alpha: 0.85),
+                                color: tokens.cardBackground.withValues(
+                                  alpha: 0.85,
+                                ),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: tokens.borderColor.withValues(alpha: 0.5),
+                                  color: tokens.borderColor.withValues(
+                                    alpha: 0.5,
+                                  ),
                                 ),
                               ),
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
-                                  DuaL10nHelper.duaCount(context, book.totalDuas),
+                                  DuaL10nHelper.duaCount(
+                                    context,
+                                    book.totalDuas,
+                                  ),
                                   style: TextStyle(
                                     color: tokens.textSecondary,
                                     fontWeight: FontWeight.bold,

@@ -10,6 +10,8 @@ import '../../data/dua_repository.dart';
 import '../sheets/dua_detail_sheet.dart';
 import '../../utils/dua_l10n_helper.dart';
 import '../../utils/dua_icon_helper.dart';
+import '../../utils/dua_search_helper.dart';
+import '../../models/dua_search_models.dart';
 import '../widgets/dua_highlight_text.dart';
 import '../widgets/quran_arabic_text.dart';
 import '../../../settings/data/arabic_font_settings_repository.dart';
@@ -23,6 +25,7 @@ class DuaCard extends ConsumerWidget {
     this.state,
     this.reminder,
     this.searchQuery = '',
+    this.searchMatch,
     this.onTap,
     this.onFavoriteTap,
     this.onReminderTap,
@@ -37,6 +40,9 @@ class DuaCard extends ConsumerWidget {
 
   /// The search query to highlight inside the card (supports phonetic alias terms)
   final String searchQuery;
+
+  /// Contains information about which fields matched the query
+  final DuaSearchMatch? searchMatch;
 
   /// Custom callbacks to override standard actions (useful for backend or custom lists)
   final VoidCallback? onTap;
@@ -53,22 +59,61 @@ class DuaCard extends ConsumerWidget {
 
     final isFavorite = state?.isFavorite ?? false;
 
-    final title = DuaL10nHelper.entryTitle(context, entry);
-    final meaning = DuaL10nHelper.entryMeaning(context, entry);
-    final sourceReference = DuaL10nHelper.entrySourceReference(context, entry);
+    final title =
+        searchMatch?.matchedTexts[DuaMatchField.title] ??
+        DuaL10nHelper.entryTitle(context, entry);
+    final meaning =
+        searchMatch?.matchedTexts[DuaMatchField.meaning] ??
+        DuaL10nHelper.entryMeaning(context, entry);
+    final sourceReference =
+        searchMatch?.matchedTexts[DuaMatchField.reference] ??
+        DuaL10nHelper.entrySourceReference(context, entry);
+    final transliteration =
+        searchMatch?.matchedTexts[DuaMatchField.transliteration] ??
+        DuaL10nHelper.entryTransliteration(context, entry);
+    final note =
+        searchMatch?.matchedTexts[DuaMatchField.note] ??
+        DuaL10nHelper.entryNote(context, entry);
+    final categoryName = category != null
+        ? DuaL10nHelper.localizeCategoryName(context, category!)
+        : '';
+    final effectiveCategoryName =
+        searchMatch?.matchedTexts[DuaMatchField.category] ?? categoryName;
+    final matchedArabic = searchMatch?.matchedTexts[DuaMatchField.arabic];
     final fontSettings = ref.watch(arabicFontSettingsProvider).value;
+
+    final configuredArabic = fontSettings != null
+        ? DuaL10nHelper.entryArabicText(
+            entry,
+            scriptMode: fontSettings.scriptMode,
+          )
+        : entry.arabicText;
+
+    final searchTerms = DuaSearchHelper.getSearchTermsForQuery(searchQuery);
+    final configuredArabicMatches =
+        searchQuery.isNotEmpty &&
+        DuaSearchHelper.checkMatches(
+              configuredArabic,
+              searchTerms,
+              isArabic: true,
+            ) !=
+            null;
+    final showArabicFallbackSnippet =
+        matchedArabic != null &&
+        !configuredArabicMatches &&
+        matchedArabic != configuredArabic;
 
     // Handle default fallbacks if custom callbacks are not provided
     final handleTap =
         onTap ??
         () => showDuaDetailSheet(
-              context,
-              entry,
-              category,
-              state,
-              reminder,
-              searchQuery: searchQuery,
-            );
+          context,
+          entry,
+          category,
+          state,
+          reminder,
+          searchQuery: searchQuery,
+        );
 
     final handleFavoriteTap =
         onFavoriteTap ??
@@ -144,24 +189,28 @@ class DuaCard extends ConsumerWidget {
                   color: tokens.dua.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(AppSpacing.sm),
                 ),
-                child: Text(
-                  category != null
-                      ? DuaL10nHelper.categoryNameById(
-                          context,
-                          category!.id,
-                          category!.name,
-                        )
-                      : l10n.dua,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: tokens.dua,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                child: category != null
+                    ? DuaHighlightText(
+                        text: effectiveCategoryName,
+                        searchQuery: searchQuery,
+                        style: textTheme.bodySmall!.copyWith(
+                          color: tokens.dua,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      )
+                    : Text(
+                        l10n.dua,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: tokens.dua,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
               ),
               Text('•', style: TextStyle(color: colorScheme.onSurfaceVariant)),
-              Text(
-                sourceReference,
-                style: textTheme.bodySmall?.copyWith(
+              DuaHighlightText(
+                text: sourceReference,
+                searchQuery: searchQuery,
+                style: textTheme.bodySmall!.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
                 maxLines: 1,
@@ -180,28 +229,65 @@ class DuaCard extends ConsumerWidget {
 
           const SizedBox(height: AppSpacing.md),
 
-          if (fontSettings != null)
-            Align(
-              alignment: Alignment.centerRight,
-              child: QuranArabicText(
-                text: DuaL10nHelper.entryArabicText(entry, scriptMode: fontSettings.scriptMode),
-                fontSize: 26.0, // Used for list items, slightly smaller than details
-                fontMode: fontSettings.fontMode,
+          Align(
+            alignment: Alignment.centerRight,
+            child: (fontSettings != null)
+                ? QuranArabicText(
+                    text: configuredArabic,
+                    fontSize: 26.0,
+                    fontMode: fontSettings.fontMode,
+                    searchQuery: configuredArabicMatches ? searchQuery : null,
+                  )
+                : (configuredArabicMatches
+                      ? DuaHighlightText(
+                          text: configuredArabic,
+                          searchQuery: searchQuery,
+                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.right,
+                          style: textTheme.titleLarge!.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.w700,
+                            height: 1.7,
+                            fontSize: 24,
+                          ),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        )
+                      : Text(
+                          configuredArabic,
+                          textAlign: TextAlign.right,
+                          textDirection: TextDirection.rtl,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleLarge?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.w700,
+                            height: 1.7,
+                          ),
+                        )),
+          ),
+          if (showArabicFallbackSnippet)
+            Padding(
+              padding: const EdgeInsets.only(
+                top: AppSpacing.sm,
+                bottom: AppSpacing.xs,
               ),
-            )
-          else
-            Text(
-              entry.arabicText,
-              textAlign: TextAlign.right,
-              textDirection: TextDirection.rtl,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.titleLarge?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-                height: 1.7,
+              child: QuranArabicText(
+                text: matchedArabic,
+                fontSize: 18,
+                fontMode:
+                    matchedArabic ==
+                        DuaL10nHelper.metadataOf(entry)['arabic_indopak']
+                    ? ArabicFontMode.noorehuda
+                    : (fontSettings?.fontMode ?? ArabicFontMode.notoNaskh),
+                searchQuery: searchQuery,
+                color: tokens.textSecondary,
+                textAlign: TextAlign.right,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+
           const SizedBox(height: AppSpacing.sm),
           DuaHighlightText(
             text: meaning,
@@ -213,6 +299,41 @@ class DuaCard extends ConsumerWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
+
+          if (searchMatch != null) ...[
+            if (searchMatch!.matchedFields.contains(
+                  DuaMatchField.transliteration,
+                ) &&
+                transliteration.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: DuaHighlightText(
+                  text: transliteration,
+                  searchQuery: searchQuery,
+                  style: textTheme.bodyMedium!.copyWith(
+                    color: tokens.textSecondary,
+                    height: AppLineHeights.relaxed,
+                    fontStyle: FontStyle.italic,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            if (searchMatch!.matchedFields.contains(DuaMatchField.note))
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: DuaHighlightText(
+                  text: note,
+                  searchQuery: searchQuery,
+                  style: textTheme.bodyMedium!.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    height: AppLineHeights.relaxed,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
 
           const SizedBox(height: AppSpacing.md),
 

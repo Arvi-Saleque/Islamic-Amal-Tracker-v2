@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,12 +32,18 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
   final _searchController = TextEditingController();
   String _query = '';
   DuaSearchScope _selectedScope = DuaSearchScope.smart;
+  Timer? _debounceTimer;
 
   @override
   void initState() {
     super.initState();
     _searchController.addListener(() {
-      setState(() => _query = _searchController.text.trim().toLowerCase());
+      if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
+      _debounceTimer = Timer(const Duration(milliseconds: 250), () {
+        if (mounted) {
+          setState(() => _query = _searchController.text.trim().toLowerCase());
+        }
+      });
     });
   }
 
@@ -56,6 +64,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }

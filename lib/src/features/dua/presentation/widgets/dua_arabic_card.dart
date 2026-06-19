@@ -247,8 +247,8 @@ class _DuaArabicCardState extends State<DuaArabicCard>
                         _burstActive
                             ? DuaL10nHelper.complete(context)
                             : DuaL10nHelper.isBangla(context)
-                                ? '${AppTimeFormatter.localizeDigits(_tapCount.toString(), 'bn')} / ${AppTimeFormatter.localizeDigits(widget.recommendedCount.toString(), 'bn')}'
-                                : '$_tapCount / ${widget.recommendedCount}',
+                            ? '${AppTimeFormatter.localizeDigits(_tapCount.toString(), 'bn')} / ${AppTimeFormatter.localizeDigits(widget.recommendedCount.toString(), 'bn')}'
+                            : '$_tapCount / ${widget.recommendedCount}',
                         style: TextStyle(
                           color: onPrimary,
                           fontWeight: FontWeight.w700,

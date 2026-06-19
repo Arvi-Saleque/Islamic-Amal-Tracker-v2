@@ -58,7 +58,10 @@ class DuaDetailSheet extends ConsumerStatefulWidget {
 }
 
 class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
-  String _getFontDisplayName(BuildContext context, ArabicFontSettings settings) {
+  String _getFontDisplayName(
+    BuildContext context,
+    ArabicFontSettings settings,
+  ) {
     final isBn = DuaL10nHelper.isBangla(context);
     if (settings.scriptMode == ArabicScriptMode.indopak) {
       return isBn ? 'সহজ বাংলা' : 'IndoPak';
@@ -86,6 +89,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
       child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
     );
   }
+
   late final TextEditingController _noteController;
   bool _savingNote = false;
 
@@ -168,10 +172,10 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
 
     final recommendedCount = getRecommendedCount(widget.entry.id);
     final categoryName = widget.category != null
-        ? DuaL10nHelper.categoryNameById(
+        ? DuaL10nHelper.localizeCategoryName(
             context,
-            widget.category!.id,
-            widget.category!.name,
+            widget.category!,
+            fallback: l10n.dua,
           )
         : l10n.dua;
 
@@ -223,9 +227,14 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // 2. Refined Arabic Reading Card
-                    ref.watch(arabicFontSettingsProvider).when(
+                    ref
+                        .watch(arabicFontSettingsProvider)
+                        .when(
                           data: (fontSettings) => DuaArabicCard(
-                            arabicText: DuaL10nHelper.entryArabicText(widget.entry, scriptMode: fontSettings.scriptMode),
+                            arabicText: DuaL10nHelper.entryArabicText(
+                              widget.entry,
+                              scriptMode: fontSettings.scriptMode,
+                            ),
                             fontSize: fontSettings.fontSize,
                             fontMode: fontSettings.fontMode,
                             recommendedCount: recommendedCount,
@@ -244,7 +253,9 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                         ),
 
                     // 3. Customization Font Bar
-                    ref.watch(arabicFontSettingsProvider).when(
+                    ref
+                        .watch(arabicFontSettingsProvider)
+                        .when(
                           data: (fontSettings) => _buildCustomizationBar(
                             tokens,
                             colorScheme,
@@ -355,22 +366,35 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
       children: [
         if (hasIndoPak)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.sm),
+            padding: const EdgeInsets.only(
+              top: AppSpacing.md,
+              bottom: AppSpacing.sm,
+            ),
             child: SegmentedButton<ArabicScriptMode>(
               segments: [
                 ButtonSegment(
                   value: ArabicScriptMode.uthmani,
-                  label: Text(DuaL10nHelper.isBangla(context) ? 'উসমানী পাঠ' : 'Uthmani Script'),
+                  label: Text(
+                    DuaL10nHelper.isBangla(context)
+                        ? 'উসমানী পাঠ'
+                        : 'Uthmani Script',
+                  ),
                 ),
                 ButtonSegment(
                   value: ArabicScriptMode.indopak,
-                  label: Text(DuaL10nHelper.isBangla(context) ? 'সহজ বাংলা পাঠ' : 'IndoPak Script'),
+                  label: Text(
+                    DuaL10nHelper.isBangla(context)
+                        ? 'সহজ বাংলা পাঠ'
+                        : 'IndoPak Script',
+                  ),
                 ),
               ],
               selected: {fontSettings.scriptMode},
               onSelectionChanged: (selected) {
                 final mode = selected.first;
-                ref.read(arabicFontSettingsRepositoryProvider).saveArabicFontSettings(
+                ref
+                    .read(arabicFontSettingsRepositoryProvider)
+                    .saveArabicFontSettings(
                       fontSettings.copyWith(
                         scriptMode: mode,
                         fontMode: mode == ArabicScriptMode.indopak
@@ -383,7 +407,10 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
           ),
         Container(
           margin: EdgeInsets.only(top: hasIndoPak ? 4 : AppSpacing.md),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 4),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: 4,
+          ),
           decoration: BoxDecoration(
             color: tokens.cardBackground,
             borderRadius: BorderRadius.circular(tokens.cardRadius),
@@ -398,8 +425,12 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     icon: const Icon(Icons.remove_circle_outline_rounded),
                     onPressed: () {
                       if (fontSettings.fontSize > 24) {
-                        ref.read(arabicFontSettingsRepositoryProvider).saveArabicFontSettings(
-                              fontSettings.copyWith(fontSize: fontSettings.fontSize - 2),
+                        ref
+                            .read(arabicFontSettingsRepositoryProvider)
+                            .saveArabicFontSettings(
+                              fontSettings.copyWith(
+                                fontSize: fontSettings.fontSize - 2,
+                              ),
                             );
                       }
                     },
@@ -407,9 +438,12 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     tooltip: DuaL10nHelper.decreaseFontSize(context),
                   ),
                   Text(
-                    DuaL10nHelper.isBangla(context) 
-                      ? AppTimeFormatter.localizeDigits('${fontSettings.fontSize.toInt()}', 'bn') 
-                      : '${fontSettings.fontSize.toInt()}',
+                    DuaL10nHelper.isBangla(context)
+                        ? AppTimeFormatter.localizeDigits(
+                            '${fontSettings.fontSize.toInt()}',
+                            'bn',
+                          )
+                        : '${fontSettings.fontSize.toInt()}',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: tokens.textPrimary,
@@ -419,8 +453,12 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     icon: const Icon(Icons.add_circle_outline_rounded),
                     onPressed: () {
                       if (fontSettings.fontSize < 46) {
-                        ref.read(arabicFontSettingsRepositoryProvider).saveArabicFontSettings(
-                              fontSettings.copyWith(fontSize: fontSettings.fontSize + 2),
+                        ref
+                            .read(arabicFontSettingsRepositoryProvider)
+                            .saveArabicFontSettings(
+                              fontSettings.copyWith(
+                                fontSize: fontSettings.fontSize + 2,
+                              ),
                             );
                       }
                     },
@@ -431,18 +469,29 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
               ),
               PopupMenuButton<ArabicFontSettings>(
                 onSelected: (settings) {
-                  ref.read(arabicFontSettingsRepositoryProvider).saveArabicFontSettings(settings);
+                  ref
+                      .read(arabicFontSettingsRepositoryProvider)
+                      .saveArabicFontSettings(settings);
                 },
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 color: tokens.cardBackground,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.font_download_rounded, color: accentColor, size: 18),
+                    Icon(
+                      Icons.font_download_rounded,
+                      color: accentColor,
+                      size: 18,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       _getFontDisplayName(context, fontSettings),
-                      style: TextStyle(color: accentColor, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        color: accentColor,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
@@ -450,13 +499,33 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                   final isBn = DuaL10nHelper.isBangla(context);
                   if (fontSettings.scriptMode == ArabicScriptMode.indopak) {
                     return [
-                      _buildFontMenuItem(context, fontSettings, ArabicFontMode.noorehuda, isBn ? 'সহজ বাংলা' : 'IndoPak'),
+                      _buildFontMenuItem(
+                        context,
+                        fontSettings,
+                        ArabicFontMode.noorehuda,
+                        isBn ? 'সহজ বাংলা' : 'IndoPak',
+                      ),
                     ];
                   }
                   return [
-                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.notoNaskh, isBn ? 'সহজ পাঠ' : 'Standard'),
-                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.amiriQuran, isBn ? 'কুরআনিক' : 'Quranic'),
-                    _buildFontMenuItem(context, fontSettings, ArabicFontMode.scheherazade, isBn ? 'ক্লাসিক' : 'Classic'),
+                    _buildFontMenuItem(
+                      context,
+                      fontSettings,
+                      ArabicFontMode.notoNaskh,
+                      isBn ? 'সহজ পাঠ' : 'Standard',
+                    ),
+                    _buildFontMenuItem(
+                      context,
+                      fontSettings,
+                      ArabicFontMode.amiriQuran,
+                      isBn ? 'কুরআনিক' : 'Quranic',
+                    ),
+                    _buildFontMenuItem(
+                      context,
+                      fontSettings,
+                      ArabicFontMode.scheherazade,
+                      isBn ? 'ক্লাসিক' : 'Classic',
+                    ),
                   ];
                 },
               ),
@@ -562,7 +631,9 @@ Future<void> addDuaToRoutine(
 
   String toastMessage;
   if (slotResult?.slot != null) {
-    toastMessage = l10n.routineSlotAssigned(routineSlotLabel(l10n, slotResult!.slot!));
+    toastMessage = l10n.routineSlotAssigned(
+      routineSlotLabel(l10n, slotResult!.slot!),
+    );
   } else if (result.wasCreated) {
     toastMessage = l10n.duaAddedToDailyAmal;
   } else {
@@ -571,9 +642,6 @@ Future<void> addDuaToRoutine(
 
   messenger.clearSnackBars();
   messenger.showSnackBar(
-    SnackBar(
-      content: Text(toastMessage),
-      behavior: SnackBarBehavior.floating,
-    ),
+    SnackBar(content: Text(toastMessage), behavior: SnackBarBehavior.floating),
   );
 }

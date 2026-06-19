@@ -31,7 +31,7 @@ class SearchHighlightText extends StatelessWidget {
 
     // We only care about terms that are actually present in the text (case-insensitive)
     final textLower = text.toLowerCase();
-    
+
     // Find all matches for all terms
     final matches = <_Match>[];
     for (final term in terms) {
@@ -66,7 +66,7 @@ class SearchHighlightText extends StatelessWidget {
 
     final spans = <TextSpan>[];
     int currentIndex = 0;
-    
+
     final hColor = highlightColor ?? context.tokens.dua.withValues(alpha: 0.3);
     final hTextColor = highlightTextColor ?? context.tokens.textPrimary;
     final baseStyle = style ?? DefaultTextStyle.of(context).style;
@@ -79,10 +79,12 @@ class SearchHighlightText extends StatelessWidget {
       if (match.start > currentIndex) {
         spans.add(TextSpan(text: text.substring(currentIndex, match.start)));
       }
-      spans.add(TextSpan(
-        text: text.substring(match.start, match.end),
-        style: highlightStyle,
-      ));
+      spans.add(
+        TextSpan(
+          text: text.substring(match.start, match.end),
+          style: highlightStyle,
+        ),
+      );
       currentIndex = match.end;
     }
 
@@ -91,10 +93,7 @@ class SearchHighlightText extends StatelessWidget {
     }
 
     return RichText(
-      text: TextSpan(
-        style: baseStyle,
-        children: spans,
-      ),
+      text: TextSpan(style: baseStyle, children: spans),
     );
   }
 }

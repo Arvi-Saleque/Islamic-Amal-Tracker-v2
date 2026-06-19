@@ -72,15 +72,79 @@ class DuaHighlightText extends StatelessWidget {
       );
     }
 
-    // 1. Find all match ranges for each term (case insensitive)
+    // 1. Find all match ranges for each term by building an index map
+    // This allows us to map normalized text (where diacritics/extra spaces are removed)
+    // back to the original string indices.
     final List<HighlightRange> ranges = [];
-    final normalizedText = text.toLowerCase();
+    final List<int> originalIndices = [];
+    final StringBuffer normalizedTextBuf = StringBuffer();
+    const mapBnToEn = {
+      '০': '0',
+      '১': '1',
+      '২': '2',
+      '৩': '3',
+      '৪': '4',
+      '৫': '5',
+      '৬': '6',
+      '৭': '7',
+      '৮': '8',
+      '৯': '9',
+    };
 
-    for (final term in terms) {
+    bool lastWasSpace = false;
+
+    for (int i = 0; i < text.length; i++) {
+      String char = text[i];
+
+      // Arabic diacritics and tatweel removal
+      if (RegExp(
+        r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF\u0640]',
+      ).hasMatch(char)) {
+        continue;
+      }
+
+      // Arabic letter normalization
+      if (RegExp(r'[أإآٱ]').hasMatch(char))
+        char = 'ا';
+      else if (char == 'ى' || char == 'ی')
+        char = 'ي';
+      else if (char == 'ک')
+        char = 'ك';
+
+      // Digit mapping
+      if (mapBnToEn.containsKey(char)) char = mapBnToEn[char]!;
+
+      // Lowercase
+      char = char.toLowerCase();
+
+      // Whitespace collapsing
+      if (RegExp(r'\s').hasMatch(char)) {
+        if (lastWasSpace) continue; // Skip extra space
+        char = ' ';
+        lastWasSpace = true;
+      } else {
+        lastWasSpace = false;
+      }
+
+      normalizedTextBuf.write(char);
+      originalIndices.add(i);
+    }
+
+    final normalizedText = normalizedTextBuf.toString();
+
+    for (final rawTerm in terms) {
+      final term = DuaSearchHelper.normalizeReference(
+        DuaSearchHelper.normalizeArabic(rawTerm),
+      ).toLowerCase();
       if (term.isEmpty) continue;
       int index = normalizedText.indexOf(term);
       while (index != -1) {
-        ranges.add(HighlightRange(index, index + term.length));
+        int startOriginal = originalIndices[index];
+        int endOriginal = index + term.length < originalIndices.length
+            ? originalIndices[index + term.length]
+            : text.length;
+
+        ranges.add(HighlightRange(startOriginal, endOriginal));
         index = normalizedText.indexOf(term, index + 1);
       }
     }

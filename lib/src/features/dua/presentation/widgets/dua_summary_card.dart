@@ -58,7 +58,10 @@ class DuaSummaryCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    AppTimeFormatter.localizeDigits('$visibleCount', l10n.localeName),
+                    AppTimeFormatter.localizeDigits(
+                      '$visibleCount',
+                      l10n.localeName,
+                    ),
                     style: textTheme.headlineSmall?.copyWith(
                       color: tokens.dua,
                       fontWeight: FontWeight.w700,
@@ -74,13 +77,19 @@ class DuaSummaryCard extends StatelessWidget {
                   PremiumMetricChip(
                     icon: Icons.menu_book_rounded,
                     label: l10n.duasAvailable,
-                    value: AppTimeFormatter.localizeDigits('$totalCount', l10n.localeName),
+                    value: AppTimeFormatter.localizeDigits(
+                      '$totalCount',
+                      l10n.localeName,
+                    ),
                     color: tokens.dua,
                   ),
                   PremiumMetricChip(
                     icon: Icons.favorite_rounded,
                     label: l10n.savedDuas,
-                    value: AppTimeFormatter.localizeDigits('$favoriteCount', l10n.localeName),
+                    value: AppTimeFormatter.localizeDigits(
+                      '$favoriteCount',
+                      l10n.localeName,
+                    ),
                     color: tokens.dua,
                   ),
                 ],

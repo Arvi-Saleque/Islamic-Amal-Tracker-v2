@@ -8,6 +8,7 @@ import 'dua_card.dart';
 import 'dua_empty_state.dart';
 import '../../utils/dua_search_helper.dart';
 import '../../utils/dua_l10n_helper.dart';
+import '../../models/dua_search_models.dart';
 
 class DuaLibraryBody extends ConsumerWidget {
   const DuaLibraryBody({
@@ -43,10 +44,13 @@ class DuaLibraryBody extends ConsumerWidget {
       for (final reminder in reminders) reminder.targetId: reminder,
     };
 
-    // Find meaningful subcategories in the active collection/query context
+    final searchMatches = <String, DuaSearchMatch>{};
+
     final collectionEntries = entries.where((entry) {
-      final categoryName =
-          _findCategory(categories, entry.categoryId)?.name ?? '';
+      final category = _findCategory(categories, entry.categoryId);
+      final categoryName = category != null
+          ? DuaL10nHelper.localizeCategoryName(context, category)
+          : '';
 
       if (virtualFilterId != null) {
         if (virtualFilterId == '__collection_saved__') {
@@ -64,13 +68,18 @@ class DuaLibraryBody extends ConsumerWidget {
       }
 
       if (query.isNotEmpty) {
-        final matchesQ = DuaSearchHelper.matchesDua(
-          entry: entry,
-          categoryName: categoryName,
+        final doc = DuaSearchDocument.fromEntry(
+          entry,
+          categoryNameEn: category?.nameEn ?? categoryName,
+          categoryNameBn: category?.nameBn,
+        );
+        final match = DuaSearchHelper.searchDua(
+          document: doc,
           query: query,
           scope: searchScope,
         );
-        if (!matchesQ) return false;
+        if (!match.isMatch) return false;
+        searchMatches[entry.id] = match;
       }
 
       return true;
@@ -93,6 +102,17 @@ class DuaLibraryBody extends ConsumerWidget {
       }
       return true;
     }).toList();
+
+    if (query.isNotEmpty) {
+      filteredEntries.sort((a, b) {
+        return DuaSearchHelper.compareSearchMatches(
+          a: a,
+          matchA: searchMatches[a.id],
+          b: b,
+          matchB: searchMatches[b.id],
+        );
+      });
+    }
 
     return SliverMainAxisGroup(
       slivers: [
@@ -142,11 +162,7 @@ class DuaLibraryBody extends ConsumerWidget {
                     for (final cat in meaningfulCategories) ...[
                       ChoiceChip(
                         label: Text(
-                          DuaL10nHelper.categoryNameById(
-                            context,
-                            cat.id,
-                            cat.name,
-                          ),
+                          DuaL10nHelper.localizeCategoryName(context, cat),
                         ),
                         selected: selectedFilter == cat.id,
                         onSelected: (selected) {
@@ -205,6 +221,7 @@ class DuaLibraryBody extends ConsumerWidget {
                     state: statesByDuaId[entry.id],
                     reminder: remindersByDuaId[entry.id],
                     searchQuery: query,
+                    searchMatch: searchMatches[entry.id],
                   ),
                 );
               },

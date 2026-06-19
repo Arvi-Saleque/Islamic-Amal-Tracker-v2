@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
+import '../../models/dua_search_models.dart';
 import '../../utils/dua_l10n_helper.dart';
 import 'dua_highlight_text.dart';
 
@@ -12,21 +13,25 @@ class DuaIndexDuaRow extends StatelessWidget {
   const DuaIndexDuaRow({
     required this.entry,
     required this.index,
+    required this.categoryName,
     required this.isFavorite,
     required this.hasReminder,
     required this.accentColor,
     required this.onTap,
     this.searchQuery = '',
+    this.searchMatch,
     super.key,
   });
 
   final DuaEntry entry;
   final int index;
+  final String categoryName;
   final bool isFavorite;
   final bool hasReminder;
   final Color accentColor;
   final VoidCallback onTap;
   final String searchQuery;
+  final DuaSearchMatch? searchMatch;
 
   @override
   Widget build(BuildContext context) {
@@ -35,8 +40,30 @@ class DuaIndexDuaRow extends StatelessWidget {
     // Format repeat count text
     final recommendedCount = _getRecommendedCount(entry.id);
     final countText = DuaL10nHelper.repeatCount(context, recommendedCount);
-    final title = DuaL10nHelper.entryTitle(context, entry);
-    final sourceReference = DuaL10nHelper.entrySourceReference(context, entry);
+    final title =
+        searchMatch?.matchedTexts[DuaMatchField.title] ??
+        DuaL10nHelper.entryTitle(context, entry);
+    final meaning =
+        searchMatch?.matchedTexts[DuaMatchField.meaning] ??
+        DuaL10nHelper.entryMeaning(context, entry);
+    final transliteration =
+        searchMatch?.matchedTexts[DuaMatchField.transliteration] ??
+        DuaL10nHelper.entryTransliteration(context, entry);
+    final arabic =
+        searchMatch?.matchedTexts[DuaMatchField.arabic] ?? entry.arabicText;
+    final note =
+        searchMatch?.matchedTexts[DuaMatchField.note] ??
+        DuaL10nHelper.entryNote(context, entry);
+    final sourceReference =
+        searchMatch?.matchedTexts[DuaMatchField.reference] ??
+        DuaL10nHelper.entrySourceReference(context, entry);
+    final effectiveCategoryName =
+        searchMatch?.matchedTexts[DuaMatchField.category] ?? categoryName;
+
+    final matchedFields = searchMatch?.matchedFields ?? const <DuaMatchField>{};
+
+    final bodyLargeStyle = textTheme.bodyLarge ?? const TextStyle();
+    final bodySmallStyle = textTheme.bodySmall ?? const TextStyle();
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -49,7 +76,10 @@ class DuaIndexDuaRow extends StatelessWidget {
         ),
         child: Center(
           child: Text(
-            AppTimeFormatter.localizeDigits('${index + 1}', DuaL10nHelper.isBangla(context) ? 'bn' : 'en'),
+            AppTimeFormatter.localizeDigits(
+              '${index + 1}',
+              DuaL10nHelper.isBangla(context) ? 'bn' : 'en',
+            ),
             style: TextStyle(
               color: accentColor,
               fontWeight: FontWeight.w700,
@@ -64,12 +94,12 @@ class DuaIndexDuaRow extends StatelessWidget {
             child: DuaHighlightText(
               text: title,
               searchQuery: searchQuery,
-              style: textTheme.bodyLarge!.copyWith(
+              style: bodyLargeStyle.copyWith(
                 color: tokens.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 14.5,
               ),
-              highlightStyle: textTheme.bodyLarge!.copyWith(
+              highlightStyle: bodyLargeStyle.copyWith(
                 color: tokens.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 14.5,
@@ -99,31 +129,151 @@ class DuaIndexDuaRow extends StatelessWidget {
       ),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 4.0),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (sourceReference.isNotEmpty)
-              Expanded(
-                child: Text(
-                  sourceReference,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: tokens.textSecondary,
-                    fontSize: 11,
+            Row(
+              children: [
+                if (sourceReference.isNotEmpty)
+                  Expanded(
+                    child: DuaHighlightText(
+                      text: sourceReference,
+                      searchQuery: searchQuery,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: bodySmallStyle.copyWith(
+                        color: tokens.textSecondary,
+                        fontSize: 11,
+                      ),
+                      highlightStyle: bodySmallStyle.copyWith(
+                        color: tokens.textSecondary,
+                        fontSize: 11,
+                        backgroundColor: accentColor.withValues(alpha: 0.3),
+                      ),
+                    ),
+                  ),
+                const SizedBox(width: 8),
+                // Status Icons (Heart & Bell)
+                if (isFavorite)
+                  Icon(
+                    Icons.favorite_rounded,
+                    color: tokens.dangerColor,
+                    size: 13,
+                  ),
+                if (isFavorite && hasReminder) const SizedBox(width: 4),
+                if (hasReminder)
+                  Icon(
+                    Icons.notifications_active_rounded,
+                    color: tokens.warning,
+                    size: 13,
+                  ),
+              ],
+            ),
+            if (searchQuery.isNotEmpty && searchMatch != null) ...[
+              if (matchedFields.contains(DuaMatchField.meaning) &&
+                  meaning.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4.0),
+                  child: DuaHighlightText(
+                    text: meaning,
+                    searchQuery: searchQuery,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: bodySmallStyle.copyWith(
+                      color: tokens.textSecondary.withValues(alpha: 0.8),
+                      fontSize: 11,
+                    ),
+                    highlightStyle: bodySmallStyle.copyWith(
+                      color: tokens.textSecondary.withValues(alpha: 0.8),
+                      fontSize: 11,
+                      backgroundColor: accentColor.withValues(alpha: 0.3),
+                    ),
+                  ),
+                )
+              else if (matchedFields.contains(DuaMatchField.arabic) &&
+                  arabic.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4.0),
+                  child: DuaHighlightText(
+                    text: arabic,
+                    searchQuery: searchQuery,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.rtl,
+                    style: bodySmallStyle.copyWith(
+                      color: tokens.textSecondary.withValues(alpha: 0.8),
+                      fontSize: 13,
+                    ),
+                    highlightStyle: bodySmallStyle.copyWith(
+                      color: tokens.textSecondary.withValues(alpha: 0.8),
+                      fontSize: 13,
+                      backgroundColor: accentColor.withValues(alpha: 0.3),
+                    ),
+                  ),
+                )
+              else if (matchedFields.contains(DuaMatchField.transliteration) &&
+                  transliteration.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4.0),
+                  child: DuaHighlightText(
+                    text: transliteration,
+                    searchQuery: searchQuery,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: bodySmallStyle.copyWith(
+                      color: tokens.textSecondary.withValues(alpha: 0.8),
+                      fontSize: 11,
+                      fontStyle: FontStyle.italic,
+                    ),
+                    highlightStyle: bodySmallStyle.copyWith(
+                      color: tokens.textSecondary.withValues(alpha: 0.8),
+                      fontSize: 11,
+                      fontStyle: FontStyle.italic,
+                      backgroundColor: accentColor.withValues(alpha: 0.3),
+                    ),
+                  ),
+                )
+              else if (matchedFields.contains(DuaMatchField.note) &&
+                  note.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4.0),
+                  child: DuaHighlightText(
+                    text: note,
+                    searchQuery: searchQuery,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: bodySmallStyle.copyWith(
+                      color: tokens.textSecondary.withValues(alpha: 0.8),
+                      fontSize: 11,
+                    ),
+                    highlightStyle: bodySmallStyle.copyWith(
+                      color: tokens.textSecondary.withValues(alpha: 0.8),
+                      fontSize: 11,
+                      backgroundColor: accentColor.withValues(alpha: 0.3),
+                    ),
+                  ),
+                )
+              else if (matchedFields.contains(DuaMatchField.category) &&
+                  effectiveCategoryName.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4.0),
+                  child: DuaHighlightText(
+                    text: effectiveCategoryName,
+                    searchQuery: searchQuery,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: bodySmallStyle.copyWith(
+                      color: tokens.textSecondary.withValues(alpha: 0.8),
+                      fontSize: 11,
+                    ),
+                    highlightStyle: bodySmallStyle.copyWith(
+                      color: tokens.textSecondary.withValues(alpha: 0.8),
+                      fontSize: 11,
+                      backgroundColor: accentColor.withValues(alpha: 0.3),
+                    ),
                   ),
                 ),
-              ),
-            const SizedBox(width: 8),
-            // Status Icons (Heart & Bell)
-            if (isFavorite)
-              Icon(Icons.favorite_rounded, color: tokens.dangerColor, size: 13),
-            if (isFavorite && hasReminder) const SizedBox(width: 4),
-            if (hasReminder)
-              Icon(
-                Icons.notifications_active_rounded,
-                color: tokens.warning,
-                size: 13,
-              ),
+            ],
           ],
         ),
       ),
