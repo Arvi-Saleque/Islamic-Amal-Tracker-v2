@@ -101,7 +101,10 @@ class HomeHeroProgressCard extends ConsumerWidget {
                     )
                   else
                     Text(
-                      AppTimeFormatter.localizeDigits("$overallPercent%", l10n.localeName),
+                      AppTimeFormatter.localizeDigits(
+                        "$overallPercent%",
+                        l10n.localeName,
+                      ),
                       style: TextStyle(
                         color: tokens.textPrimary,
                         fontWeight: FontWeight.w700,
@@ -143,7 +146,10 @@ class HomeHeroProgressCard extends ConsumerWidget {
                           ),
                           const SizedBox(width: 1),
                           Text(
-                            AppTimeFormatter.localizeDigits("$deltaPercent% ", l10n.localeName),
+                            AppTimeFormatter.localizeDigits(
+                              "$deltaPercent% ",
+                              l10n.localeName,
+                            ),
                             style: TextStyle(
                               color: trendColor, // Soft green or amber trend
                               fontWeight: FontWeight.w700,
@@ -227,7 +233,10 @@ class HomeHeroProgressCard extends ConsumerWidget {
               FootstepsIcon(size: 14, color: tokens.textMuted),
               const SizedBox(width: 8),
               Text(
-                AppTimeFormatter.localizeDigits(l10n.homeProgressStepsCompleted(stepsCompleted), l10n.localeName),
+                AppTimeFormatter.localizeDigits(
+                  l10n.homeProgressStepsCompleted(stepsCompleted),
+                  l10n.localeName,
+                ),
                 style: TextStyle(
                   color: tokens.textMuted,
                   fontWeight: FontWeight.w700,
@@ -353,7 +362,10 @@ class _ProgressRingItem extends StatelessWidget {
                     )
                   else
                     Text(
-                      AppTimeFormatter.localizeDigits("$completed / $total", AppLocalizations.of(context).localeName),
+                      AppTimeFormatter.localizeDigits(
+                        "$completed / $total",
+                        AppLocalizations.of(context).localeName,
+                      ),
                       style: TextStyle(
                         color: color,
                         fontWeight: FontWeight.w700,

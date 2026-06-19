@@ -137,7 +137,10 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            AppTimeFormatter.localizeDigits(l10n.itemsPlannedToday(total), l10n.localeName),
+                            AppTimeFormatter.localizeDigits(
+                              l10n.itemsPlannedToday(total),
+                              l10n.localeName,
+                            ),
                             style: textTheme.bodySmall?.copyWith(
                               color: tokens.textSecondary,
                             ),
@@ -168,7 +171,10 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                AppTimeFormatter.localizeDigits('$percent%', l10n.localeName),
+                                AppTimeFormatter.localizeDigits(
+                                  '$percent%',
+                                  l10n.localeName,
+                                ),
                                 style: textTheme.titleSmall?.copyWith(
                                   color: tokens.textPrimary,
                                   fontWeight: FontWeight.w700,
@@ -207,7 +213,10 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                     _buildStatColumn(
                       context: context,
                       label: completedLabelCapitalized,
-                      value: AppTimeFormatter.localizeDigits('$completed/$total', l10n.localeName),
+                      value: AppTimeFormatter.localizeDigits(
+                        '$completed/$total',
+                        l10n.localeName,
+                      ),
                       icon: Icons.check_circle_outline_rounded,
                       accent: tokens.successColor,
                       iconSize: 22,
@@ -220,7 +229,10 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                     _buildStatColumn(
                       context: context,
                       label: remainingLabel,
-                      value: AppTimeFormatter.localizeDigits('$remainingCount', l10n.localeName),
+                      value: AppTimeFormatter.localizeDigits(
+                        '$remainingCount',
+                        l10n.localeName,
+                      ),
                       icon: Icons.hourglass_empty_rounded,
                       accent: tokens.warningColor,
                       iconSize: 19,
@@ -285,4 +297,3 @@ class DailyAmalProgressSummary extends ConsumerWidget {
     );
   }
 }
-

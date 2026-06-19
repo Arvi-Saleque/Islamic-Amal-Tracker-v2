@@ -152,13 +152,17 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         String? updatedSessionCountsJson;
         if (routineSlot != null) {
           Map<String, dynamic> countsMap = {};
-          if (existing.sessionCountsJson != null && existing.sessionCountsJson!.isNotEmpty) {
+          if (existing.sessionCountsJson != null &&
+              existing.sessionCountsJson!.isNotEmpty) {
             try {
               countsMap = jsonDecode(existing.sessionCountsJson!);
             } catch (_) {}
           }
-          final currentSlotCount = (countsMap[routineSlot.value] as num?)?.toInt() ?? 0;
-          countsMap[routineSlot.value] = currentSlotCount + amount < 0 ? 0 : currentSlotCount + amount;
+          final currentSlotCount =
+              (countsMap[routineSlot.value] as num?)?.toInt() ?? 0;
+          countsMap[routineSlot.value] = currentSlotCount + amount < 0
+              ? 0
+              : currentSlotCount + amount;
           updatedSessionCountsJson = jsonEncode(countsMap);
         } else {
           updatedSessionCountsJson = existing.sessionCountsJson;
@@ -364,7 +368,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
 
         String? sessionCountsJsonValue;
         if (routineSlot != null && safeCompletedCount > 0) {
-          sessionCountsJsonValue = jsonEncode({routineSlot.value: safeCompletedCount});
+          sessionCountsJsonValue = jsonEncode({
+            routineSlot.value: safeCompletedCount,
+          });
         }
 
         final newLog = DhikrLogsCompanion.insert(
@@ -473,7 +479,8 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         String? updatedSessionCountsJson;
         if (routineSlot != null) {
           Map<String, dynamic> countsMap = {};
-          if (existing.sessionCountsJson != null && existing.sessionCountsJson!.isNotEmpty) {
+          if (existing.sessionCountsJson != null &&
+              existing.sessionCountsJson!.isNotEmpty) {
             try {
               countsMap = jsonDecode(existing.sessionCountsJson!);
             } catch (_) {}

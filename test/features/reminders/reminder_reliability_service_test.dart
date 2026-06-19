@@ -8,7 +8,10 @@ import 'package:islamic_amal_tracker_v2/src/features/reminders/presentation/prov
 
 class _FakeNotificationService implements ReminderNotificationService {
   @override
-  Future<void> initialize({bool reset = false, ReminderNotificationChannelLabels? channelLabels}) async {}
+  Future<void> initialize({
+    bool reset = false,
+    ReminderNotificationChannelLabels? channelLabels,
+  }) async {}
   @override
   Future<bool> requestNotificationPermission() async => true;
   @override
@@ -361,10 +364,12 @@ void main() {
     setUp(() async {
       log.clear();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(nativeAlarmChannel, (MethodCall methodCall) async {
-        log.add(methodCall);
-        return true;
-      });
+          .setMockMethodCallHandler(nativeAlarmChannel, (
+            MethodCall methodCall,
+          ) async {
+            log.add(methodCall);
+            return true;
+          });
 
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
@@ -391,27 +396,43 @@ void main() {
       );
 
       final call = log.firstWhere(
-          (c) => c.method == 'scheduleReliabilityTestAlarm');
-      expect(call.arguments['ruleId'], ReminderReliabilityService.testAlarmRuleId);
-      expect(call.arguments['occurrenceId'], ReminderReliabilityService.testAlarmOccurrenceId);
+        (c) => c.method == 'scheduleReliabilityTestAlarm',
+      );
+      expect(
+        call.arguments['ruleId'],
+        ReminderReliabilityService.testAlarmRuleId,
+      );
+      expect(
+        call.arguments['occurrenceId'],
+        ReminderReliabilityService.testAlarmOccurrenceId,
+      );
       expect(call.arguments['title'], 'Title');
     });
 
     test('dismissReliabilityTestAlarm sends ruleId and occurrenceId', () async {
       await service.dismissReliabilityTestAlarm();
 
-      final call = log.firstWhere(
-          (c) => c.method == 'dismissStrongAlarm');
-      expect(call.arguments['ruleId'], ReminderReliabilityService.testAlarmRuleId);
-      expect(call.arguments['occurrenceId'], ReminderReliabilityService.testAlarmOccurrenceId);
+      final call = log.firstWhere((c) => c.method == 'dismissStrongAlarm');
+      expect(
+        call.arguments['ruleId'],
+        ReminderReliabilityService.testAlarmRuleId,
+      );
+      expect(
+        call.arguments['occurrenceId'],
+        ReminderReliabilityService.testAlarmOccurrenceId,
+      );
     });
 
     test('cancelTestAlarm sends occurrenceId payload', () async {
       await service.cancelTestAlarm();
 
       final call = log.firstWhere(
-          (c) => c.method == 'cancelReliabilityTestAlarm');
-      expect(call.arguments['occurrenceId'], ReminderReliabilityService.testAlarmOccurrenceId);
+        (c) => c.method == 'cancelReliabilityTestAlarm',
+      );
+      expect(
+        call.arguments['occurrenceId'],
+        ReminderReliabilityService.testAlarmOccurrenceId,
+      );
     });
   });
 }

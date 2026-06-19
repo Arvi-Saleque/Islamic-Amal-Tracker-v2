@@ -66,7 +66,10 @@ class CoreReminderGroupSheet extends ConsumerWidget {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: Icon(Icons.arrow_back_rounded, color: tokens.textSecondary),
+                    icon: Icon(
+                      Icons.arrow_back_rounded,
+                      color: tokens.textSecondary,
+                    ),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
@@ -83,7 +86,10 @@ class CoreReminderGroupSheet extends ConsumerWidget {
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: Icon(Icons.close_rounded, color: tokens.textSecondary),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      color: tokens.textSecondary,
+                    ),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
@@ -94,9 +100,13 @@ class CoreReminderGroupSheet extends ConsumerWidget {
             Flexible(
               child: ListView.separated(
                 shrinkWrap: true,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 8,
+                ),
                 itemCount: rules.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 12),
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final rule = rules[index];
                   final icon = _getIcon(rule.targetType);
@@ -140,11 +150,7 @@ class CoreReminderGroupSheet extends ConsumerWidget {
                               color: accentColor.withValues(alpha: 0.1),
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(
-                              icon,
-                              color: accentColor,
-                              size: 24,
-                            ),
+                            child: Icon(icon, color: accentColor, size: 24),
                           ),
                           const SizedBox(width: 16),
                           Expanded(

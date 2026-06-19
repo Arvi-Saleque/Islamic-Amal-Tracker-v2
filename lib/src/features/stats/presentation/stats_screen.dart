@@ -205,8 +205,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             value: effectiveOwner,
             onChanged: (value) {
               ref.read(selectedStatsOwnerProvider.notifier).select(value);
-              if (value == StatsOwner.partner &&
-                  mode == StatsViewMode.month) {
+              if (value == StatsOwner.partner && mode == StatsViewMode.month) {
                 ref
                     .read(selectedStatsModeProvider.notifier)
                     .select(StatsViewMode.week);
@@ -333,8 +332,9 @@ Widget _buildPartnerStatsContent({
   return snapshot.when(
     loading: () =>
         PremiumLoadingCard(accentColor: context.tokens.reportsAccent),
-    error: (error, _) =>
-        StatsPartnerMessageCard(message: _partnerStatsErrorMessage(error, AppLocalizations.of(context))),
+    error: (error, _) => StatsPartnerMessageCard(
+      message: _partnerStatsErrorMessage(error, AppLocalizations.of(context)),
+    ),
     data: (partnerSnapshot) {
       final viewModel = StatsViewModel.partner(
         snapshot: partnerSnapshot,
@@ -379,8 +379,7 @@ class StatsViewContent extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final report = viewModel.report;
     final sectionStats = _visibleSectionStats(context, viewModel);
-    final isEmptyPeriod =
-        !report.hasMeaningfulStatsData;
+    final isEmptyPeriod = !report.hasMeaningfulStatsData;
 
     return Column(
       children: [
@@ -652,10 +651,7 @@ class StatsWeekContent extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        StatsWeeklyBreakdown(
-          report: report,
-          sectionStats: sectionStats,
-        ),
+        StatsWeeklyBreakdown(report: report, sectionStats: sectionStats),
       ],
     );
   }
@@ -803,8 +799,7 @@ void _publishMyStatsSnapshot({
 String _partnerStatsErrorMessage(Object error, AppLocalizations l10n) {
   if (error is PartnerSharingException) {
     return switch (error.reason) {
-      PartnerSharingFailureReason.noInternet =>
-        l10n.partnerStatsNoInternet,
+      PartnerSharingFailureReason.noInternet => l10n.partnerStatsNoInternet,
       PartnerSharingFailureReason.snapshotUnavailable =>
         l10n.partnerStatsNotAvailable,
       PartnerSharingFailureReason.noAcceptedPartner =>
@@ -842,24 +837,15 @@ String _heroSubtitle(
 ) {
   return switch (mode) {
     StatsViewMode.today => AppTimeFormatter.localizeDigits(
-      l10n.statsTargetsCompleted(
-        report.completedCount,
-        report.targetCount,
-      ),
+      l10n.statsTargetsCompleted(report.completedCount, report.targetCount),
       l10n.localeName,
     ),
     StatsViewMode.week => AppTimeFormatter.localizeDigits(
-      l10n.statsActiveDaysOutOf(
-        report.activeDays,
-        report.totalDays,
-      ),
+      l10n.statsActiveDaysOutOf(report.activeDays, report.totalDays),
       l10n.localeName,
     ),
     StatsViewMode.month => AppTimeFormatter.localizeDigits(
-      l10n.statsProgressDays(
-        report.activeDays,
-        l10n.statsPeriodThisMonth,
-      ),
+      l10n.statsProgressDays(report.activeDays, l10n.statsPeriodThisMonth),
       l10n.localeName,
     ),
   };
@@ -874,17 +860,11 @@ String _heroMessage(
   return switch (mode) {
     StatsViewMode.today => encouragement,
     StatsViewMode.week => AppTimeFormatter.localizeDigits(
-      l10n.statsCurrentStreakDays(
-        report.currentStreak,
-        encouragement,
-      ),
+      l10n.statsCurrentStreakDays(report.currentStreak, encouragement),
       l10n.localeName,
     ),
     StatsViewMode.month => AppTimeFormatter.localizeDigits(
-      l10n.statsBestStreakDays(
-        report.bestStreak,
-        encouragement,
-      ),
+      l10n.statsBestStreakDays(report.bestStreak, encouragement),
       l10n.localeName,
     ),
   };
@@ -913,10 +893,7 @@ String _simpleInsight(
     );
   }
   return AppTimeFormatter.localizeDigits(
-    l10n.statsProgressDays(
-      report.activeDays,
-      _periodInsightRange(mode, l10n),
-    ),
+    l10n.statsProgressDays(report.activeDays, _periodInsightRange(mode, l10n)),
     l10n.localeName,
   );
 }

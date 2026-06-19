@@ -137,7 +137,10 @@ class _MilestoneBead extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          AppTimeFormatter.localizeDigits('$value', AppLocalizations.of(context).localeName),
+          AppTimeFormatter.localizeDigits(
+            '$value',
+            AppLocalizations.of(context).localeName,
+          ),
           style: textTheme.labelSmall?.copyWith(
             color: color,
             fontWeight: reached ? FontWeight.w700 : FontWeight.w700,

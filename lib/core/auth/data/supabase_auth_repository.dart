@@ -120,9 +120,7 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<void> updatePassword(String newPassword) async {
     final client = _ensureClient;
-    await client.auth.updateUser(
-      net.UserAttributes(password: newPassword),
-    );
+    await client.auth.updateUser(net.UserAttributes(password: newPassword));
   }
 
   AuthUser _mapUser(net.User user) {

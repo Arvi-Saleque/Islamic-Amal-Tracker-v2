@@ -26,7 +26,7 @@ class DayDetailAccordions extends StatelessWidget {
     this.showKaza = true,
     super.key,
   });
-  
+
   final DayDetailReport report;
   final bool showReflection;
   final bool showKaza;

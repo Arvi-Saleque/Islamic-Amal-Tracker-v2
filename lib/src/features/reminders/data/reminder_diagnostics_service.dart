@@ -774,9 +774,9 @@ class NativeAlarmDiagnostic {
   }
 
   Map<String, Object?> toJson() => {
-        'ruleId': ruleId,
-        'occurrenceId': occurrenceId,
-        'title': title,
+    'ruleId': ruleId,
+    'occurrenceId': occurrenceId,
+    'title': title,
     'body': body,
     'triggerAtMillis': triggerAtMillis,
     'triggerAt': triggerAt?.toIso8601String(),

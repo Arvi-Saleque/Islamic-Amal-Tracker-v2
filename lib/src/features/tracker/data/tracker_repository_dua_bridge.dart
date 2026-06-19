@@ -1,7 +1,10 @@
 part of 'tracker_repository.dart';
 
 extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
-  Future<AddDuaToRoutineResult> addDuaToRoutine(DuaEntry dua, RoutineSlot? slot) async {
+  Future<AddDuaToRoutineResult> addDuaToRoutine(
+    DuaEntry dua,
+    RoutineSlot? slot,
+  ) async {
     final existingItems = await getItems(TrackerSection.dailyAmal);
     TrackerItem? existingItem;
     for (final item in existingItems) {

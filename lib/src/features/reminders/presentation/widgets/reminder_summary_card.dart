@@ -41,21 +41,30 @@ class ReminderSummaryCard extends StatelessWidget {
         children: [
           _buildStat(
             l10n.reminderTabToday,
-            AppTimeFormatter.localizeDigits(todayCount.toString(), l10n.localeName),
+            AppTimeFormatter.localizeDigits(
+              todayCount.toString(),
+              l10n.localeName,
+            ),
             Icons.calendar_today_rounded,
             tokens.primaryAccent,
           ),
           _buildDivider(),
           _buildStat(
             l10n.reminderUpcomingSectionTitle,
-            AppTimeFormatter.localizeDigits(upcomingCount.toString(), l10n.localeName),
+            AppTimeFormatter.localizeDigits(
+              upcomingCount.toString(),
+              l10n.localeName,
+            ),
             Icons.schedule_rounded,
             tokens.primaryAccent,
           ),
           _buildDivider(),
           _buildStat(
             l10n.done,
-            AppTimeFormatter.localizeDigits(doneCount.toString(), l10n.localeName),
+            AppTimeFormatter.localizeDigits(
+              doneCount.toString(),
+              l10n.localeName,
+            ),
             Icons.check_circle_rounded,
             tokens.primaryAccent,
           ),

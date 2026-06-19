@@ -32,7 +32,12 @@ class ReminderTimePickerTile extends StatelessWidget {
         contentPadding: EdgeInsets.zero,
         leading: Icon(Icons.schedule_rounded, color: accentColor),
         title: Text(l10n.reminderTime),
-        subtitle: Text(AppTimeFormatter.formatTimeOfDay(selectedTime, Localizations.localeOf(context).languageCode)),
+        subtitle: Text(
+          AppTimeFormatter.formatTimeOfDay(
+            selectedTime,
+            Localizations.localeOf(context).languageCode,
+          ),
+        ),
         trailing: Icon(
           Icons.chevron_right_rounded,
           color: tokens.textSecondary,

@@ -4,10 +4,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 class TypingMissionWidget extends StatefulWidget {
   final VoidCallback onComplete;
 
-  const TypingMissionWidget({
-    required this.onComplete,
-    super.key,
-  });
+  const TypingMissionWidget({required this.onComplete, super.key});
 
   @override
   State<TypingMissionWidget> createState() => _TypingMissionWidgetState();
@@ -62,7 +59,7 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
@@ -79,11 +76,7 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.keyboard_outlined,
-            size: 48,
-            color: tokens.primaryAccent,
-          ),
+          Icon(Icons.keyboard_outlined, size: 48, color: tokens.primaryAccent),
           const SizedBox(height: AppSpacing.md),
           Text(
             'Typing Mission',
@@ -97,10 +90,7 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
           Text(
             'Type the exact text below to dismiss the alarm:',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: tokens.textMuted,
-            ),
+            style: TextStyle(fontSize: 14, color: tokens.textMuted),
           ),
           const SizedBox(height: AppSpacing.lg),
           Container(
@@ -136,8 +126,8 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
             decoration: InputDecoration(
               hintText: 'Type here...',
               filled: true,
-              fillColor: _hasError 
-                  ? tokens.dangerColor.withValues(alpha: 0.1) 
+              fillColor: _hasError
+                  ? tokens.dangerColor.withValues(alpha: 0.1)
                   : tokens.pageBackground,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),

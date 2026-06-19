@@ -155,7 +155,10 @@ class DhikrTotalSummaryCard extends StatelessWidget {
         Text(
           targetCount == 0
               ? l10n.noTarget
-              : AppTimeFormatter.localizeDigits('${l10n.targetCount}: $targetCount', l10n.localeName),
+              : AppTimeFormatter.localizeDigits(
+                  '${l10n.targetCount}: $targetCount',
+                  l10n.localeName,
+                ),
           style: TextStyle(
             color: titleColor,
             fontSize: 15,
@@ -209,7 +212,12 @@ class DhikrTotalSummaryCard extends StatelessWidget {
             },
           ),
           Text(
-            targetCount == 0 ? '—' : AppTimeFormatter.localizeDigits('$percent%', AppLocalizations.of(context).localeName),
+            targetCount == 0
+                ? '—'
+                : AppTimeFormatter.localizeDigits(
+                    '$percent%',
+                    AppLocalizations.of(context).localeName,
+                  ),
             style: TextStyle(
               color: accentColor,
               fontSize: ringSize > 100 ? 20 : 16,

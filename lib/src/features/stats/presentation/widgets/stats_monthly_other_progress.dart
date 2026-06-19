@@ -7,10 +7,7 @@ import '../../data/stats_models.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 
 class StatsMonthlyOtherProgress extends StatelessWidget {
-  const StatsMonthlyOtherProgress({
-    required this.report,
-    super.key,
-  });
+  const StatsMonthlyOtherProgress({required this.report, super.key});
 
   final PeriodStatsReport report;
 
@@ -23,11 +20,19 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
     // Calculate active days
     final now = DateTime.now();
     int activeDays = 0;
-    
+
     final startOfDay = DateTime(now.year, now.month, now.day);
-    final reportStart = DateTime(report.startDate.year, report.startDate.month, report.startDate.day);
-    final reportEnd = DateTime(report.endDate.year, report.endDate.month, report.endDate.day);
-    
+    final reportStart = DateTime(
+      report.startDate.year,
+      report.startDate.month,
+      report.startDate.day,
+    );
+    final reportEnd = DateTime(
+      report.endDate.year,
+      report.endDate.month,
+      report.endDate.day,
+    );
+
     if (startOfDay.isBefore(reportStart)) {
       activeDays = 0;
     } else if (startOfDay.isAfter(reportEnd)) {
@@ -59,8 +64,14 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
                 title: l10n.statsSectionDailyAmal,
                 icon: Icons.checklist_rounded,
                 accent: tokens.amalAccent,
-                completed: activeDaysList.fold<int>(0, (sum, day) => sum + day.amalCompletedCount),
-                target: activeDaysList.fold<int>(0, (sum, day) => sum + day.amalTargetCount),
+                completed: activeDaysList.fold<int>(
+                  0,
+                  (sum, day) => sum + day.amalCompletedCount,
+                ),
+                target: activeDaysList.fold<int>(
+                  0,
+                  (sum, day) => sum + day.amalTargetCount,
+                ),
                 suffix: l10n.statsCompleted,
                 l10n: l10n,
               ),
@@ -71,8 +82,14 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
                 title: l10n.statsSectionDhikr,
                 icon: Icons.fingerprint_rounded,
                 accent: tokens.dhikrAccent,
-                completed: activeDaysList.fold<int>(0, (sum, day) => sum + day.dhikrCompletedTotal),
-                target: activeDaysList.fold<int>(0, (sum, day) => sum + day.dhikrTargetTotal),
+                completed: activeDaysList.fold<int>(
+                  0,
+                  (sum, day) => sum + day.dhikrCompletedTotal,
+                ),
+                target: activeDaysList.fold<int>(
+                  0,
+                  (sum, day) => sum + day.dhikrTargetTotal,
+                ),
                 suffix: l10n.statsTimesRead,
                 showProgressBar: false,
                 l10n: l10n,
@@ -88,8 +105,14 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
                 title: l10n.statsSectionReading,
                 icon: Icons.menu_book_rounded,
                 accent: tokens.readingAccent,
-                completed: activeDaysList.fold<int>(0, (sum, day) => sum + day.readingCompletedPlanCount),
-                target: activeDaysList.fold<int>(0, (sum, day) => sum + day.readingTotalPlanCount),
+                completed: activeDaysList.fold<int>(
+                  0,
+                  (sum, day) => sum + day.readingCompletedPlanCount,
+                ),
+                target: activeDaysList.fold<int>(
+                  0,
+                  (sum, day) => sum + day.readingTotalPlanCount,
+                ),
                 suffix: l10n.statsCompleted,
                 showProgressBar: false,
                 l10n: l10n,
@@ -99,18 +122,25 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
             Expanded(
               child: Builder(
                 builder: (context) {
-                  final kaffaraCompleted = activeDaysList.fold<int>(0, (sum, day) => sum + day.correctionCompletedCount);
-                  final kaffaraTarget = activeDaysList.fold<int>(0, (sum, day) => sum + day.correctionTargetCount);
+                  final kaffaraCompleted = activeDaysList.fold<int>(
+                    0,
+                    (sum, day) => sum + day.correctionCompletedCount,
+                  );
+                  final kaffaraTarget = activeDaysList.fold<int>(
+                    0,
+                    (sum, day) => sum + day.correctionTargetCount,
+                  );
                   return _OtherProgressCard(
                     title: l10n.statsSectionReflectionAndKaffarah,
                     icon: Icons.psychology_rounded,
-                    accent: tokens.reflectionAccent, // Fallback if gunahAccent is missing
+                    accent: tokens
+                        .reflectionAccent, // Fallback if gunahAccent is missing
                     completed: kaffaraCompleted,
                     target: kaffaraTarget,
                     suffix: l10n.statsCompleted,
                     l10n: l10n,
                   );
-                }
+                },
               ),
             ),
           ],
@@ -149,11 +179,14 @@ class _OtherProgressCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     final progress = target > 0 ? completed / target : 0.0;
-    
+
     // For Dhikr and Reading, we just show the completed count.
     final valueText = '$completed / $target ${suffix ?? ''}';
-        
-    final localizedValue = AppTimeFormatter.localizeDigits(valueText.trim(), l10n.localeName);
+
+    final localizedValue = AppTimeFormatter.localizeDigits(
+      valueText.trim(),
+      l10n.localeName,
+    );
 
     return PremiumCard(
       accent: accent,
@@ -198,11 +231,7 @@ class _OtherProgressCard extends StatelessWidget {
           ],
           if (showProgressBar) ...[
             const SizedBox(height: AppSpacing.sm),
-            PremiumProgressBar(
-              progress: progress,
-              accent: accent,
-              height: 4,
-            ),
+            PremiumProgressBar(progress: progress, accent: accent, height: 4),
           ],
         ],
       ),

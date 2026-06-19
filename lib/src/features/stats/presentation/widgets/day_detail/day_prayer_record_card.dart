@@ -133,7 +133,8 @@ class DayPrayerRecordCard extends StatelessWidget {
                             status: record.sunnahAfterStatus!,
                             accent: accent,
                           ),
-                        if (record.witrStatus != null && record.prayerName == 'isha')
+                        if (record.witrStatus != null &&
+                            record.prayerName == 'isha')
                           _SunnahChip(
                             label: l10n.statsWitr,
                             status: record.witrStatus!,

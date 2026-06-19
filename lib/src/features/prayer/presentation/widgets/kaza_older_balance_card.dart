@@ -55,137 +55,160 @@ class KazaOlderBalanceCard extends ConsumerWidget {
             int mostCompletedCount = 0;
             final Map<String, int> completedMap = {};
             for (final log in kazaLogs) {
-              completedMap[log.prayerName] = (completedMap[log.prayerName] ?? 0) + log.count;
+              completedMap[log.prayerName] =
+                  (completedMap[log.prayerName] ?? 0) + log.count;
             }
-        if (completedMap.isNotEmpty) {
-          final mostCompletedEntry = completedMap.entries.reduce((a, b) => a.value > b.value ? a : b);
-          mostCompletedPrayer = _localizePrayerName(context, mostCompletedEntry.key);
-          mostCompletedCount = mostCompletedEntry.value;
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Header Section
-            Container(
-              decoration: BoxDecoration(
-                color: tokens.cardBackground,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-                border: Border.all(color: tokens.borderColor),
-              ),
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: tokens.prayerAccent.withValues(alpha: 0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.layers_rounded,
-                          color: tokens.prayerAccent,
-                          size: 24,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.kazaLifetimeBacklogTab,
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: tokens.textPrimary,
-                              ),
-                            ),
-                            Text(
-                              l10n.kazaOlderTrackerSubtitle,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: tokens.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () {
-                          EditLifetimeBacklogDialog.show(context, trackers);
-                        },
-                        icon: Icon(Icons.edit_rounded, color: tokens.textSecondary, size: 20),
-                        tooltip: l10n.kazaOlderTrackerEditBalance,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Divider(height: 1, color: tokens.borderColor),
-                  const SizedBox(height: AppSpacing.md),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 10,
-                        child: _StatBlock(
-                          icon: Icons.list_alt_rounded,
-                          iconColor: tokens.prayerAccent,
-                          label: l10n.kazaTotalOlderPending,
-                          count: totalPending,
-                        ),
-                      ),
-                      Container(width: 1, height: 40, color: tokens.borderColor),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        flex: 12,
-                        child: _StatBlock(
-                          icon: Icons.trending_up_rounded,
-                          iconColor: tokens.success,
-                          label: l10n.kazaCompletedOlderThisMonth,
-                          count: completedThisMonth,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Prayer List
-            ...[
-              PrayerName.fajr,
-              PrayerName.dhuhr,
-              PrayerName.asr,
-              PrayerName.maghrib,
-              PrayerName.isha,
-            ].map((prayer) {
-              final tracker = trackers.firstWhere((t) => t.prayerName == prayer.value, orElse: () => _emptyTracker(prayer));
-              final completedForPrayerThisMonth = completedMap[prayer.value] ?? 0;
-              return _PrayerOlderBalanceCard(
-                prayer: prayer,
-                pendingCount: tracker.pendingCount,
-                completedThisMonth: completedForPrayerThisMonth,
+            if (completedMap.isNotEmpty) {
+              final mostCompletedEntry = completedMap.entries.reduce(
+                (a, b) => a.value > b.value ? a : b,
               );
-            }),
+              mostCompletedPrayer = _localizePrayerName(
+                context,
+                mostCompletedEntry.key,
+              );
+              mostCompletedCount = mostCompletedEntry.value;
+            }
 
-          ],
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Header Section
+                Container(
+                  decoration: BoxDecoration(
+                    color: tokens.cardBackground,
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    border: Border.all(color: tokens.borderColor),
+                  ),
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: tokens.prayerAccent.withValues(alpha: 0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.layers_rounded,
+                              color: tokens.prayerAccent,
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.kazaLifetimeBacklogTab,
+                                  style: textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: tokens.textPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  l10n.kazaOlderTrackerSubtitle,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: tokens.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              EditLifetimeBacklogDialog.show(context, trackers);
+                            },
+                            icon: Icon(
+                              Icons.edit_rounded,
+                              color: tokens.textSecondary,
+                              size: 20,
+                            ),
+                            tooltip: l10n.kazaOlderTrackerEditBalance,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Divider(height: 1, color: tokens.borderColor),
+                      const SizedBox(height: AppSpacing.md),
+                      Row(
+                        children: [
+                          Expanded(
+                            flex: 10,
+                            child: _StatBlock(
+                              icon: Icons.list_alt_rounded,
+                              iconColor: tokens.prayerAccent,
+                              label: l10n.kazaTotalOlderPending,
+                              count: totalPending,
+                            ),
+                          ),
+                          Container(
+                            width: 1,
+                            height: 40,
+                            color: tokens.borderColor,
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            flex: 12,
+                            child: _StatBlock(
+                              icon: Icons.trending_up_rounded,
+                              iconColor: tokens.success,
+                              label: l10n.kazaCompletedOlderThisMonth,
+                              count: completedThisMonth,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+
+                // Prayer List
+                ...[
+                  PrayerName.fajr,
+                  PrayerName.dhuhr,
+                  PrayerName.asr,
+                  PrayerName.maghrib,
+                  PrayerName.isha,
+                ].map((prayer) {
+                  final tracker = trackers.firstWhere(
+                    (t) => t.prayerName == prayer.value,
+                    orElse: () => _emptyTracker(prayer),
+                  );
+                  final completedForPrayerThisMonth =
+                      completedMap[prayer.value] ?? 0;
+                  return _PrayerOlderBalanceCard(
+                    prayer: prayer,
+                    pendingCount: tracker.pendingCount,
+                    completedThisMonth: completedForPrayerThisMonth,
+                  );
+                }),
+              ],
+            );
+          },
         );
       },
-      );
-    },
-  );
-}
+    );
+  }
 
   String _localizePrayerName(BuildContext context, String prayerVal) {
     final l10n = AppLocalizations.of(context);
     switch (prayerVal) {
-      case 'fajr': return l10n.fajr;
-      case 'dhuhr': return l10n.dhuhr;
-      case 'asr': return l10n.asr;
-      case 'maghrib': return l10n.maghrib;
-      case 'isha': return l10n.isha;
-      default: return prayerVal;
+      case 'fajr':
+        return l10n.fajr;
+      case 'dhuhr':
+        return l10n.dhuhr;
+      case 'asr':
+        return l10n.asr;
+      case 'maghrib':
+        return l10n.maghrib;
+      case 'isha':
+        return l10n.isha;
+      default:
+        return prayerVal;
     }
   }
 
@@ -243,7 +266,10 @@ class _StatBlock extends StatelessWidget {
                 text: TextSpan(
                   children: [
                     TextSpan(
-                      text: AppTimeFormatter.localizeDigits(count.toString(), l10n.localeName),
+                      text: AppTimeFormatter.localizeDigits(
+                        count.toString(),
+                        l10n.localeName,
+                      ),
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: tokens.textPrimary,
@@ -321,7 +347,10 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  AppTimeFormatter.localizeDigits(l10n.kazaPendingPrayers(pendingCount), l10n.localeName),
+                  AppTimeFormatter.localizeDigits(
+                    l10n.kazaPendingPrayers(pendingCount),
+                    l10n.localeName,
+                  ),
                   style: textTheme.labelSmall?.copyWith(
                     color: tokens.dangerColor,
                     fontWeight: FontWeight.w700,
@@ -341,18 +370,28 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
           OutlinedButton.icon(
             onPressed: pendingCount > 0
                 ? () {
-                    ref.read(kazaRepositoryProvider).incrementKaza(
+                    ref
+                        .read(kazaRepositoryProvider)
+                        .incrementKaza(
                           prayerName: prayer.value,
                           date: DateTime.now(),
                         );
                   }
                 : null,
-            icon: Icon(Icons.check_circle_outline_rounded, size: 16, color: pendingCount > 0 ? tokens.warningColor : tokens.textSecondary),
+            icon: Icon(
+              Icons.check_circle_outline_rounded,
+              size: 16,
+              color: pendingCount > 0
+                  ? tokens.warningColor
+                  : tokens.textSecondary,
+            ),
             label: Text(
               l10n.kazaMarkOneDone,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: pendingCount > 0 ? tokens.warningColor : tokens.textSecondary,
+                color: pendingCount > 0
+                    ? tokens.warningColor
+                    : tokens.textSecondary,
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
                 height: 1.1,
@@ -360,7 +399,9 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
             ),
             style: OutlinedButton.styleFrom(
               side: BorderSide(
-                color: pendingCount > 0 ? tokens.warningColor.withValues(alpha: 0.5) : tokens.borderColor,
+                color: pendingCount > 0
+                    ? tokens.warningColor.withValues(alpha: 0.5)
+                    : tokens.borderColor,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               minimumSize: const Size(0, 36),
@@ -374,23 +415,35 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
   String _localizePrayerName(BuildContext context, PrayerName prayer) {
     final l10n = AppLocalizations.of(context);
     switch (prayer) {
-      case PrayerName.fajr: return l10n.fajr;
-      case PrayerName.dhuhr: return l10n.dhuhr;
-      case PrayerName.asr: return l10n.asr;
-      case PrayerName.maghrib: return l10n.maghrib;
-      case PrayerName.isha: return l10n.isha;
-      default: return prayer.value;
+      case PrayerName.fajr:
+        return l10n.fajr;
+      case PrayerName.dhuhr:
+        return l10n.dhuhr;
+      case PrayerName.asr:
+        return l10n.asr;
+      case PrayerName.maghrib:
+        return l10n.maghrib;
+      case PrayerName.isha:
+        return l10n.isha;
+      default:
+        return prayer.value;
     }
   }
 
   IconData _getPrayerIcon(PrayerName prayer) {
     switch (prayer) {
-      case PrayerName.fajr: return Icons.brightness_4_outlined;
-      case PrayerName.dhuhr: return Icons.light_mode_outlined;
-      case PrayerName.asr: return Icons.wb_sunny_outlined;
-      case PrayerName.maghrib: return Icons.nights_stay_outlined;
-      case PrayerName.isha: return Icons.bedtime_outlined;
-      default: return Icons.access_time;
+      case PrayerName.fajr:
+        return Icons.brightness_4_outlined;
+      case PrayerName.dhuhr:
+        return Icons.light_mode_outlined;
+      case PrayerName.asr:
+        return Icons.wb_sunny_outlined;
+      case PrayerName.maghrib:
+        return Icons.nights_stay_outlined;
+      case PrayerName.isha:
+        return Icons.bedtime_outlined;
+      default:
+        return Icons.access_time;
     }
   }
 }

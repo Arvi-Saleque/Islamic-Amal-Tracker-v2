@@ -12,10 +12,12 @@ class ReminderTestTimingCard extends ConsumerStatefulWidget {
   const ReminderTestTimingCard({super.key});
 
   @override
-  ConsumerState<ReminderTestTimingCard> createState() => _ReminderTestTimingCardState();
+  ConsumerState<ReminderTestTimingCard> createState() =>
+      _ReminderTestTimingCardState();
 }
 
-class _ReminderTestTimingCardState extends ConsumerState<ReminderTestTimingCard> {
+class _ReminderTestTimingCardState
+    extends ConsumerState<ReminderTestTimingCard> {
   Timer? _timer;
 
   @override
@@ -39,9 +41,13 @@ class _ReminderTestTimingCardState extends ConsumerState<ReminderTestTimingCard>
   void _startTimer() {
     if (_timer?.isActive == true) return;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      final status = ref.read(reminderReliabilityStatusProvider).whenOrNull(data: (d) => d);
+      final status = ref
+          .read(reminderReliabilityStatusProvider)
+          .whenOrNull(data: (d) => d);
       if (status?.timingDiagnostic?.isWaiting == true) {
-        ref.read(reminderReliabilityStatusProvider.notifier).pollTimingDiagnostic();
+        ref
+            .read(reminderReliabilityStatusProvider.notifier)
+            .pollTimingDiagnostic();
       } else {
         _timer?.cancel();
       }
@@ -53,7 +59,8 @@ class _ReminderTestTimingCardState extends ConsumerState<ReminderTestTimingCard>
     ref.listen(reminderReliabilityStatusProvider, (previous, next) {
       final prevDiag = previous?.whenOrNull(data: (d) => d)?.timingDiagnostic;
       final nextDiag = next.whenOrNull(data: (d) => d)?.timingDiagnostic;
-      if (nextDiag?.isWaiting == true && prevDiag?.requestedAt != nextDiag?.requestedAt) {
+      if (nextDiag?.isWaiting == true &&
+          prevDiag?.requestedAt != nextDiag?.requestedAt) {
         _startTimer();
       }
     });
@@ -78,7 +85,7 @@ class _ReminderTestTimingCardState extends ConsumerState<ReminderTestTimingCard>
     if (hasFired) {
       accentColor = tokens.successColor;
       icon = Icons.check_circle_outline_rounded;
-      statusText = l10n.reminderReliabilityLastTestPassed; 
+      statusText = l10n.reminderReliabilityLastTestPassed;
     } else if (hasFailed) {
       accentColor = tokens.dangerColor;
       icon = Icons.error_outline_rounded;
@@ -132,11 +139,7 @@ class _ReminderTestTimingCardState extends ConsumerState<ReminderTestTimingCard>
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            _TimingRow(
-              label: "Test Type",
-              value: testName,
-              tokens: tokens,
-            ),
+            _TimingRow(label: "Test Type", value: testName, tokens: tokens),
             _TimingRow(
               label: "Requested At",
               value: _formatTime(diagnostic.requestedAt),
@@ -147,14 +150,18 @@ class _ReminderTestTimingCardState extends ConsumerState<ReminderTestTimingCard>
                 label: "Flutter Schedule",
                 value: diagnostic.notificationScheduled! ? "Success" : "Failed",
                 tokens: tokens,
-                valueColor: diagnostic.notificationScheduled! ? tokens.successColor : tokens.dangerColor,
+                valueColor: diagnostic.notificationScheduled!
+                    ? tokens.successColor
+                    : tokens.dangerColor,
               ),
             if (diagnostic.standardWakeScheduled != null)
               _TimingRow(
                 label: "Native Wake",
                 value: diagnostic.standardWakeScheduled! ? "Success" : "Failed",
                 tokens: tokens,
-                valueColor: diagnostic.standardWakeScheduled! ? tokens.successColor : tokens.dangerColor,
+                valueColor: diagnostic.standardWakeScheduled!
+                    ? tokens.successColor
+                    : tokens.dangerColor,
               ),
             _TimingRow(
               label: "Expected Trigger",
@@ -172,7 +179,9 @@ class _ReminderTestTimingCardState extends ConsumerState<ReminderTestTimingCard>
                 label: "Drift",
                 value: _formatDrift(diagnostic.drift!),
                 tokens: tokens,
-                valueColor: diagnostic.drift!.inSeconds.abs() > 5 ? tokens.warningColor : tokens.textPrimary,
+                valueColor: diagnostic.drift!.inSeconds.abs() > 5
+                    ? tokens.warningColor
+                    : tokens.textPrimary,
               ),
             ] else if (hasFailed) ...[
               _TimingRow(
@@ -191,7 +200,7 @@ class _ReminderTestTimingCardState extends ConsumerState<ReminderTestTimingCard>
                     valueColor: tokens.dangerColor,
                   ),
                 ),
-            ]
+            ],
           ],
         ),
       ),
@@ -199,7 +208,9 @@ class _ReminderTestTimingCardState extends ConsumerState<ReminderTestTimingCard>
   }
 
   String _formatTime(DateTime time) {
-    final h = time.hour > 12 ? time.hour - 12 : (time.hour == 0 ? 12 : time.hour);
+    final h = time.hour > 12
+        ? time.hour - 12
+        : (time.hour == 0 ? 12 : time.hour);
     final m = time.minute.toString().padLeft(2, '0');
     final s = time.second.toString().padLeft(2, '0');
     final p = time.hour >= 12 ? 'PM' : 'AM';
@@ -236,10 +247,7 @@ class _TimingRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(
-              color: tokens.textSecondary,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: tokens.textSecondary, fontSize: 12),
           ),
           Text(
             value,

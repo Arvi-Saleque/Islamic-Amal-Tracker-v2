@@ -179,7 +179,10 @@ class MonthlyActivityCalendar extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      AppTimeFormatter.localizeDigits(daySummary.date.day.toString(), l10n.localeName),
+                      AppTimeFormatter.localizeDigits(
+                        daySummary.date.day.toString(),
+                        l10n.localeName,
+                      ),
                       style: textTheme.labelSmall?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: isToday ? FontWeight.w700 : FontWeight.w700,
@@ -330,10 +333,22 @@ class MonthlyProgressTrendCard extends StatelessWidget {
     final lastDayNum = days.last.date.day;
 
     final weekRanges = [
-      AppTimeFormatter.localizeDigits("$monthStr 1 - $monthStr 7", l10n.localeName),
-      AppTimeFormatter.localizeDigits("$monthStr 8 - $monthStr 14", l10n.localeName),
-      AppTimeFormatter.localizeDigits("$monthStr 15 - $monthStr 21", l10n.localeName),
-      AppTimeFormatter.localizeDigits("$monthStr 22 - $monthStr $lastDayNum", l10n.localeName),
+      AppTimeFormatter.localizeDigits(
+        "$monthStr 1 - $monthStr 7",
+        l10n.localeName,
+      ),
+      AppTimeFormatter.localizeDigits(
+        "$monthStr 8 - $monthStr 14",
+        l10n.localeName,
+      ),
+      AppTimeFormatter.localizeDigits(
+        "$monthStr 15 - $monthStr 21",
+        l10n.localeName,
+      ),
+      AppTimeFormatter.localizeDigits(
+        "$monthStr 22 - $monthStr $lastDayNum",
+        l10n.localeName,
+      ),
     ];
 
     return PremiumCard(
@@ -411,7 +426,10 @@ class MonthlyProgressTrendCard extends StatelessWidget {
                                 width: 50,
                                 child: Center(
                                   child: Text(
-                                    AppTimeFormatter.localizeDigits('${(weeklyAverages[i] * 100).round()}%', l10n.localeName),
+                                    AppTimeFormatter.localizeDigits(
+                                      '${(weeklyAverages[i] * 100).round()}%',
+                                      l10n.localeName,
+                                    ),
                                     style: textTheme.labelSmall?.copyWith(
                                       color: tokens.textPrimary,
                                       fontSize: 9,
@@ -453,7 +471,10 @@ class MonthlyProgressTrendCard extends StatelessWidget {
                                 width: 80,
                                 child: Center(
                                   child: Text(
-                                    AppTimeFormatter.localizeDigits(l10n.statsWeekNumber((i + 1).toString()), l10n.localeName),
+                                    AppTimeFormatter.localizeDigits(
+                                      l10n.statsWeekNumber((i + 1).toString()),
+                                      l10n.localeName,
+                                    ),
                                     style: textTheme.labelSmall?.copyWith(
                                       color: tokens.textPrimary,
                                       fontWeight: FontWeight.w700,

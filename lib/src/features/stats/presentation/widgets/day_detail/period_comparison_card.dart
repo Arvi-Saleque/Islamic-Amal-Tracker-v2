@@ -31,10 +31,7 @@ class PeriodComparisonCard extends StatelessWidget {
       badgeColor = tokens.success;
       icon = Icons.trending_up_rounded;
       message = AppTimeFormatter.localizeDigits(
-        l10n.statsCompareImprovement(
-          diffPercent.toString(),
-          periodName,
-        ),
+        l10n.statsCompareImprovement(diffPercent.toString(), periodName),
         l10n.localeName,
       );
     } else if (diff < -0.005) {

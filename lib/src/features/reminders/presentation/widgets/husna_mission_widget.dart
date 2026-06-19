@@ -33,9 +33,9 @@ class _HusnaMissionWidgetState extends State<HusnaMissionWidget> {
   void _generateQuiz() {
     final random = Random();
     final list = List<HusnaName>.from(asmaulHusnaList)..shuffle(random);
-    
+
     _correctHusna = list.first;
-    
+
     final wrongOptions = list.skip(1).take(3).map((e) => e.meaningBn).toList();
     _options = [...wrongOptions, _correctHusna.meaningBn]..shuffle(random);
     _selectedIndex = null;
@@ -83,7 +83,7 @@ class _HusnaMissionWidgetState extends State<HusnaMissionWidget> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
@@ -100,11 +100,7 @@ class _HusnaMissionWidgetState extends State<HusnaMissionWidget> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.menu_book_rounded,
-            size: 48,
-            color: tokens.primaryAccent,
-          ),
+          Icon(Icons.menu_book_rounded, size: 48, color: tokens.primaryAccent),
           const SizedBox(height: AppSpacing.md),
           Text(
             'Asmaul Husna Mission (${_progress + 1}/${widget.targetCount})',
@@ -118,15 +114,15 @@ class _HusnaMissionWidgetState extends State<HusnaMissionWidget> {
           Text(
             'Select the correct meaning of this Name to dismiss the alarm:',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: tokens.textMuted,
-            ),
+            style: TextStyle(fontSize: 14, color: tokens.textMuted),
           ),
           const SizedBox(height: AppSpacing.lg),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(
+              vertical: AppSpacing.lg,
+              horizontal: AppSpacing.md,
+            ),
             decoration: BoxDecoration(
               color: tokens.cardBackgroundSoft,
               borderRadius: BorderRadius.circular(12),
@@ -151,10 +147,7 @@ class _HusnaMissionWidgetState extends State<HusnaMissionWidget> {
                 Text(
                   _correctHusna.transliteration,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: tokens.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 16, color: tokens.textSecondary),
                 ),
               ],
             ),
@@ -163,7 +156,7 @@ class _HusnaMissionWidgetState extends State<HusnaMissionWidget> {
           ...List.generate(_options.length, (index) {
             final isSelected = _selectedIndex == index;
             final isCorrect = _options[index] == _correctHusna.meaningBn;
-            
+
             Color buttonColor = tokens.pageBackground;
             Color borderColor = tokens.outlineSubtle;
             Color textColor = tokens.textPrimary;
@@ -183,7 +176,9 @@ class _HusnaMissionWidgetState extends State<HusnaMissionWidget> {
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: InkWell(
-                onTap: _selectedIndex == null ? () => _handleSelection(index) : null,
+                onTap: _selectedIndex == null
+                    ? () => _handleSelection(index)
+                    : null,
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
                   width: double.infinity,

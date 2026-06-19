@@ -15,7 +15,9 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
     required String trackerItemId,
     required List<RoutineSlot> slots,
   }) {
-    final slotsString = slots.isEmpty ? null : slots.map((s) => s.value).join(',');
+    final slotsString = slots.isEmpty
+        ? null
+        : slots.map((s) => s.value).join(',');
     return _updateTrackerItemRoutineSlot(
       trackerItemId: trackerItemId,
       routineSlot: slotsString,

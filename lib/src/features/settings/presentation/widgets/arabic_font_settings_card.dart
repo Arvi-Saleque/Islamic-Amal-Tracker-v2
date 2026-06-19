@@ -44,9 +44,11 @@ class ArabicFontSettingsCard extends ConsumerWidget {
                           if (settings.fontSize > 18) {
                             ref
                                 .read(arabicFontSettingsRepositoryProvider)
-                                .saveArabicFontSettings(settings.copyWith(
-                                  fontSize: settings.fontSize - 2,
-                                ));
+                                .saveArabicFontSettings(
+                                  settings.copyWith(
+                                    fontSize: settings.fontSize - 2,
+                                  ),
+                                );
                           }
                         },
                         color: tokens.primaryAccent,
@@ -69,9 +71,11 @@ class ArabicFontSettingsCard extends ConsumerWidget {
                           if (settings.fontSize < 40) {
                             ref
                                 .read(arabicFontSettingsRepositoryProvider)
-                                .saveArabicFontSettings(settings.copyWith(
-                                  fontSize: settings.fontSize + 2,
-                                ));
+                                .saveArabicFontSettings(
+                                  settings.copyWith(
+                                    fontSize: settings.fontSize + 2,
+                                  ),
+                                );
                           }
                         },
                         color: tokens.primaryAccent,
@@ -85,7 +89,6 @@ class ArabicFontSettingsCard extends ConsumerWidget {
               const Divider(),
               const SizedBox(height: AppSpacing.md),
 
-              
               // Script Mode Toggle
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,7 +117,9 @@ class ArabicFontSettingsCard extends ConsumerWidget {
                       selected: {settings.scriptMode},
                       onSelectionChanged: (selected) {
                         final mode = selected.first;
-                        ref.read(arabicFontSettingsRepositoryProvider).saveArabicFontSettings(
+                        ref
+                            .read(arabicFontSettingsRepositoryProvider)
+                            .saveArabicFontSettings(
                               settings.copyWith(
                                 scriptMode: mode,
                                 fontMode: mode == ArabicScriptMode.indopak
@@ -167,7 +172,9 @@ class ArabicFontSettingsCard extends ConsumerWidget {
                           ],
                     onChanged: (value) {
                       if (value != null) {
-                        ref.read(arabicFontSettingsRepositoryProvider).saveArabicFontSettings(
+                        ref
+                            .read(arabicFontSettingsRepositoryProvider)
+                            .saveArabicFontSettings(
                               settings.copyWith(fontMode: value),
                             );
                       }
@@ -182,7 +189,7 @@ class ArabicFontSettingsCard extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),
-              
+
               // Preview Box
               Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
@@ -203,8 +210,8 @@ class ArabicFontSettingsCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     QuranArabicText(
-                      text: settings.scriptMode == ArabicScriptMode.indopak 
-                          ? 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ' 
+                      text: settings.scriptMode == ArabicScriptMode.indopak
+                          ? 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ'
                           : 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
                       fontSize: settings.fontSize,
                       fontMode: settings.fontMode,

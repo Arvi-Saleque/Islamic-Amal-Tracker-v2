@@ -126,11 +126,8 @@ class DailyAmalDashboard extends ConsumerWidget {
                 visibleItems[i],
                 remindersByItemId[visibleItems[i].id],
               ),
-              onAssignToRoutine: () => _showAssignToRoutineSheet(
-                context,
-                ref,
-                visibleItems[i],
-              ),
+              onAssignToRoutine: () =>
+                  _showAssignToRoutineSheet(context, ref, visibleItems[i]),
               onRemove: () => _confirmRemoveItem(context, ref, visibleItems[i]),
               onChanged: (value) {
                 ref
@@ -187,7 +184,9 @@ class DailyAmalDashboard extends ConsumerWidget {
     );
 
     if (pickResult != null && pickResult.slot != currentSlot) {
-      await ref.read(trackerRepositoryProvider).updateTrackerItemRoutineSlot(
+      await ref
+          .read(trackerRepositoryProvider)
+          .updateTrackerItemRoutineSlot(
             trackerItemId: item.id,
             slot: pickResult.slot,
           );

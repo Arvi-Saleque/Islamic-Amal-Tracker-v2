@@ -150,7 +150,6 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                     const _PrayerScreenOfflineCard(),
                     const SizedBox(height: AppSpacing.lg),
                   ] else if (times != null) ...[
-
                     PrayerShowcase.buildTarget(
                       context,
                       stepIndex: 1,
@@ -241,8 +240,6 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
       ],
     );
   }
-
-
 }
 
 class _PrayerScreenSetupCard extends ConsumerWidget {

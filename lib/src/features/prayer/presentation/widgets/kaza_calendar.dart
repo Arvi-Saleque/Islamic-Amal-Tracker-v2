@@ -27,8 +27,11 @@ class KazaCalendar extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
 
     final firstDayOfMonth = DateTime(selectedDate.year, selectedDate.month, 1);
-    final daysInMonth = DateUtils.getDaysInMonth(selectedDate.year, selectedDate.month);
-    
+    final daysInMonth = DateUtils.getDaysInMonth(
+      selectedDate.year,
+      selectedDate.month,
+    );
+
     // Calculate leading empty days (Sun = 0 to Sat = 6)
     // DateTime.weekday is Mon=1 to Sun=7.
     // In our design, Sun is first column.
@@ -43,8 +46,8 @@ class KazaCalendar extends ConsumerWidget {
       if (log.fardStatus == FardStatus.missed.value) {
         status.hasPending = true;
       } else if (log.fardStatus == FardStatus.kaza.value ||
-                 log.fardStatus == FardStatus.prayed.value ||
-                 log.fardStatus == FardStatus.excused.value) {
+          log.fardStatus == FardStatus.prayed.value ||
+          log.fardStatus == FardStatus.excused.value) {
         status.hasCompleted = true;
       }
       dayStatuses[day] = status;
@@ -66,7 +69,10 @@ class KazaCalendar extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             child: Text(
-              AppTimeFormatter.localizeDigits(monthFormat.format(selectedDate), l10n.localeName),
+              AppTimeFormatter.localizeDigits(
+                monthFormat.format(selectedDate),
+                l10n.localeName,
+              ),
               textAlign: TextAlign.center,
               style: textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
@@ -75,22 +81,43 @@ class KazaCalendar extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          
+
           // Weekdays header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildWeekdayLabel(context, DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 1))),
-              _buildWeekdayLabel(context, DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 2))),
-              _buildWeekdayLabel(context, DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 3))),
-              _buildWeekdayLabel(context, DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 4))),
-              _buildWeekdayLabel(context, DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 5))),
-              _buildWeekdayLabel(context, DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 6))),
-              _buildWeekdayLabel(context, DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 7))),
+              _buildWeekdayLabel(
+                context,
+                DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 1)),
+              ),
+              _buildWeekdayLabel(
+                context,
+                DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 2)),
+              ),
+              _buildWeekdayLabel(
+                context,
+                DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 3)),
+              ),
+              _buildWeekdayLabel(
+                context,
+                DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 4)),
+              ),
+              _buildWeekdayLabel(
+                context,
+                DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 5)),
+              ),
+              _buildWeekdayLabel(
+                context,
+                DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 6)),
+              ),
+              _buildWeekdayLabel(
+                context,
+                DateFormat.E(l10n.localeName).format(DateTime(2023, 10, 7)),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          
+
           // Calendar grid
           GridView.builder(
             shrinkWrap: true,
@@ -106,7 +133,9 @@ class KazaCalendar extends ConsumerWidget {
               if (index < leadingEmptyDays) {
                 // Show previous month faded days if needed, but the mockup shows them faded
                 final prevMonthDays = DateUtils.getDaysInMonth(
-                  selectedDate.month == 1 ? selectedDate.year - 1 : selectedDate.year,
+                  selectedDate.month == 1
+                      ? selectedDate.year - 1
+                      : selectedDate.year,
                   selectedDate.month == 1 ? 12 : selectedDate.month - 1,
                 );
                 final dayNum = prevMonthDays - leadingEmptyDays + index + 1;
@@ -116,12 +145,12 @@ class KazaCalendar extends ConsumerWidget {
                   isCurrentMonth: false,
                 );
               }
-              
+
               final day = index - leadingEmptyDays + 1;
               final date = DateTime(selectedDate.year, selectedDate.month, day);
               final isSelected = AppDateUtils.isSameDate(date, selectedDate);
               final status = dayStatuses[day] ?? _DayStatus();
-              
+
               return _buildDayCell(
                 context: context,
                 day: day,
@@ -134,11 +163,11 @@ class KazaCalendar extends ConsumerWidget {
               );
             },
           ),
-          
+
           const SizedBox(height: AppSpacing.lg),
           const Divider(height: 1),
           const SizedBox(height: AppSpacing.md),
-          
+
           // Legend
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -151,7 +180,10 @@ class KazaCalendar extends ConsumerWidget {
                 color2: tokens.success,
                 label: l10n.kazaMixed,
               ),
-              _LegendItem(color: tokens.textMuted.withValues(alpha: 0.2), label: l10n.pending),
+              _LegendItem(
+                color: tokens.textMuted.withValues(alpha: 0.2),
+                label: l10n.pending,
+              ),
             ],
           ),
         ],
@@ -190,7 +222,9 @@ class KazaCalendar extends ConsumerWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          color: isSelected ? tokens.prayerAccent.withValues(alpha: 0.1) : Colors.transparent,
+          color: isSelected
+              ? tokens.prayerAccent.withValues(alpha: 0.1)
+              : Colors.transparent,
           border: isSelected
               ? Border.all(color: tokens.prayerAccent, width: 1.5)
               : Border.all(color: Colors.transparent, width: 1.5),
@@ -202,8 +236,8 @@ class KazaCalendar extends ConsumerWidget {
               AppTimeFormatter.localizeDigits(day.toString(), l10n.localeName),
               style: textTheme.bodyMedium?.copyWith(
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w700,
-                color: isCurrentMonth 
-                    ? tokens.textPrimary 
+                color: isCurrentMonth
+                    ? tokens.textPrimary
                     : tokens.textMuted.withValues(alpha: 0.4),
               ),
             ),
@@ -232,7 +266,8 @@ class KazaCalendar extends ConsumerWidget {
                         shape: BoxShape.circle,
                       ),
                     ),
-                  if (status?.hasPending != true && status?.hasCompleted != true)
+                  if (status?.hasPending != true &&
+                      status?.hasCompleted != true)
                     const SizedBox(height: 5), // Keep height consistent
                 ],
               ),

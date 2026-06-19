@@ -7,6 +7,7 @@ class PendingDhikrInputNotifier extends Notifier<String?> {
   void set(String? id) => state = id;
 }
 
-final pendingDhikrInputProvider = NotifierProvider<PendingDhikrInputNotifier, String?>(
-  PendingDhikrInputNotifier.new,
-);
+final pendingDhikrInputProvider =
+    NotifierProvider<PendingDhikrInputNotifier, String?>(
+      PendingDhikrInputNotifier.new,
+    );

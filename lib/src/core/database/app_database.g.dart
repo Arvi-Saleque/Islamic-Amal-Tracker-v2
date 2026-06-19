@@ -14249,21 +14249,41 @@ class $DuaCategoriesTable extends DuaCategories
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  static const VerificationMeta _nameEnMeta = const VerificationMeta('nameEn');
   @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
+  late final GeneratedColumn<String> nameEn = GeneratedColumn<String>(
+    'name_en',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _descriptionMeta = const VerificationMeta(
-    'description',
+  static const VerificationMeta _nameBnMeta = const VerificationMeta('nameBn');
+  @override
+  late final GeneratedColumn<String> nameBn = GeneratedColumn<String>(
+    'name_bn',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _descriptionEnMeta = const VerificationMeta(
+    'descriptionEn',
   );
   @override
-  late final GeneratedColumn<String> description = GeneratedColumn<String>(
-    'description',
+  late final GeneratedColumn<String> descriptionEn = GeneratedColumn<String>(
+    'description_en',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _descriptionBnMeta = const VerificationMeta(
+    'descriptionBn',
+  );
+  @override
+  late final GeneratedColumn<String> descriptionBn = GeneratedColumn<String>(
+    'description_bn',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -14342,8 +14362,10 @@ class $DuaCategoriesTable extends DuaCategories
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    name,
-    description,
+    nameEn,
+    nameBn,
+    descriptionEn,
+    descriptionBn,
     iconKey,
     colorToken,
     sortOrder,
@@ -14368,20 +14390,35 @@ class $DuaCategoriesTable extends DuaCategories
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (data.containsKey('name')) {
+    if (data.containsKey('name_en')) {
       context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+        _nameEnMeta,
+        nameEn.isAcceptableOrUnknown(data['name_en']!, _nameEnMeta),
       );
     } else if (isInserting) {
-      context.missing(_nameMeta);
+      context.missing(_nameEnMeta);
     }
-    if (data.containsKey('description')) {
+    if (data.containsKey('name_bn')) {
       context.handle(
-        _descriptionMeta,
-        description.isAcceptableOrUnknown(
-          data['description']!,
-          _descriptionMeta,
+        _nameBnMeta,
+        nameBn.isAcceptableOrUnknown(data['name_bn']!, _nameBnMeta),
+      );
+    }
+    if (data.containsKey('description_en')) {
+      context.handle(
+        _descriptionEnMeta,
+        descriptionEn.isAcceptableOrUnknown(
+          data['description_en']!,
+          _descriptionEnMeta,
+        ),
+      );
+    }
+    if (data.containsKey('description_bn')) {
+      context.handle(
+        _descriptionBnMeta,
+        descriptionBn.isAcceptableOrUnknown(
+          data['description_bn']!,
+          _descriptionBnMeta,
         ),
       );
     }
@@ -14444,13 +14481,21 @@ class $DuaCategoriesTable extends DuaCategories
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      name: attachedDatabase.typeMapping.read(
+      nameEn: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}name'],
+        data['${effectivePrefix}name_en'],
       )!,
-      description: attachedDatabase.typeMapping.read(
+      nameBn: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}description'],
+        data['${effectivePrefix}name_bn'],
+      ),
+      descriptionEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description_en'],
+      ),
+      descriptionBn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description_bn'],
       ),
       iconKey: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -14487,8 +14532,10 @@ class $DuaCategoriesTable extends DuaCategories
 
 class DuaCategory extends DataClass implements Insertable<DuaCategory> {
   final String id;
-  final String name;
-  final String? description;
+  final String nameEn;
+  final String? nameBn;
+  final String? descriptionEn;
+  final String? descriptionBn;
   final String iconKey;
   final String colorToken;
   final int sortOrder;
@@ -14497,8 +14544,10 @@ class DuaCategory extends DataClass implements Insertable<DuaCategory> {
   final DateTime updatedAt;
   const DuaCategory({
     required this.id,
-    required this.name,
-    this.description,
+    required this.nameEn,
+    this.nameBn,
+    this.descriptionEn,
+    this.descriptionBn,
     required this.iconKey,
     required this.colorToken,
     required this.sortOrder,
@@ -14510,9 +14559,15 @@ class DuaCategory extends DataClass implements Insertable<DuaCategory> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['name'] = Variable<String>(name);
-    if (!nullToAbsent || description != null) {
-      map['description'] = Variable<String>(description);
+    map['name_en'] = Variable<String>(nameEn);
+    if (!nullToAbsent || nameBn != null) {
+      map['name_bn'] = Variable<String>(nameBn);
+    }
+    if (!nullToAbsent || descriptionEn != null) {
+      map['description_en'] = Variable<String>(descriptionEn);
+    }
+    if (!nullToAbsent || descriptionBn != null) {
+      map['description_bn'] = Variable<String>(descriptionBn);
     }
     map['icon_key'] = Variable<String>(iconKey);
     map['color_token'] = Variable<String>(colorToken);
@@ -14526,10 +14581,16 @@ class DuaCategory extends DataClass implements Insertable<DuaCategory> {
   DuaCategoriesCompanion toCompanion(bool nullToAbsent) {
     return DuaCategoriesCompanion(
       id: Value(id),
-      name: Value(name),
-      description: description == null && nullToAbsent
+      nameEn: Value(nameEn),
+      nameBn: nameBn == null && nullToAbsent
           ? const Value.absent()
-          : Value(description),
+          : Value(nameBn),
+      descriptionEn: descriptionEn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(descriptionEn),
+      descriptionBn: descriptionBn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(descriptionBn),
       iconKey: Value(iconKey),
       colorToken: Value(colorToken),
       sortOrder: Value(sortOrder),
@@ -14546,8 +14607,10 @@ class DuaCategory extends DataClass implements Insertable<DuaCategory> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DuaCategory(
       id: serializer.fromJson<String>(json['id']),
-      name: serializer.fromJson<String>(json['name']),
-      description: serializer.fromJson<String?>(json['description']),
+      nameEn: serializer.fromJson<String>(json['nameEn']),
+      nameBn: serializer.fromJson<String?>(json['nameBn']),
+      descriptionEn: serializer.fromJson<String?>(json['descriptionEn']),
+      descriptionBn: serializer.fromJson<String?>(json['descriptionBn']),
       iconKey: serializer.fromJson<String>(json['iconKey']),
       colorToken: serializer.fromJson<String>(json['colorToken']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
@@ -14561,8 +14624,10 @@ class DuaCategory extends DataClass implements Insertable<DuaCategory> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'name': serializer.toJson<String>(name),
-      'description': serializer.toJson<String?>(description),
+      'nameEn': serializer.toJson<String>(nameEn),
+      'nameBn': serializer.toJson<String?>(nameBn),
+      'descriptionEn': serializer.toJson<String?>(descriptionEn),
+      'descriptionBn': serializer.toJson<String?>(descriptionBn),
       'iconKey': serializer.toJson<String>(iconKey),
       'colorToken': serializer.toJson<String>(colorToken),
       'sortOrder': serializer.toJson<int>(sortOrder),
@@ -14574,8 +14639,10 @@ class DuaCategory extends DataClass implements Insertable<DuaCategory> {
 
   DuaCategory copyWith({
     String? id,
-    String? name,
-    Value<String?> description = const Value.absent(),
+    String? nameEn,
+    Value<String?> nameBn = const Value.absent(),
+    Value<String?> descriptionEn = const Value.absent(),
+    Value<String?> descriptionBn = const Value.absent(),
     String? iconKey,
     String? colorToken,
     int? sortOrder,
@@ -14584,8 +14651,14 @@ class DuaCategory extends DataClass implements Insertable<DuaCategory> {
     DateTime? updatedAt,
   }) => DuaCategory(
     id: id ?? this.id,
-    name: name ?? this.name,
-    description: description.present ? description.value : this.description,
+    nameEn: nameEn ?? this.nameEn,
+    nameBn: nameBn.present ? nameBn.value : this.nameBn,
+    descriptionEn: descriptionEn.present
+        ? descriptionEn.value
+        : this.descriptionEn,
+    descriptionBn: descriptionBn.present
+        ? descriptionBn.value
+        : this.descriptionBn,
     iconKey: iconKey ?? this.iconKey,
     colorToken: colorToken ?? this.colorToken,
     sortOrder: sortOrder ?? this.sortOrder,
@@ -14596,10 +14669,14 @@ class DuaCategory extends DataClass implements Insertable<DuaCategory> {
   DuaCategory copyWithCompanion(DuaCategoriesCompanion data) {
     return DuaCategory(
       id: data.id.present ? data.id.value : this.id,
-      name: data.name.present ? data.name.value : this.name,
-      description: data.description.present
-          ? data.description.value
-          : this.description,
+      nameEn: data.nameEn.present ? data.nameEn.value : this.nameEn,
+      nameBn: data.nameBn.present ? data.nameBn.value : this.nameBn,
+      descriptionEn: data.descriptionEn.present
+          ? data.descriptionEn.value
+          : this.descriptionEn,
+      descriptionBn: data.descriptionBn.present
+          ? data.descriptionBn.value
+          : this.descriptionBn,
       iconKey: data.iconKey.present ? data.iconKey.value : this.iconKey,
       colorToken: data.colorToken.present
           ? data.colorToken.value
@@ -14615,8 +14692,10 @@ class DuaCategory extends DataClass implements Insertable<DuaCategory> {
   String toString() {
     return (StringBuffer('DuaCategory(')
           ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('description: $description, ')
+          ..write('nameEn: $nameEn, ')
+          ..write('nameBn: $nameBn, ')
+          ..write('descriptionEn: $descriptionEn, ')
+          ..write('descriptionBn: $descriptionBn, ')
           ..write('iconKey: $iconKey, ')
           ..write('colorToken: $colorToken, ')
           ..write('sortOrder: $sortOrder, ')
@@ -14630,8 +14709,10 @@ class DuaCategory extends DataClass implements Insertable<DuaCategory> {
   @override
   int get hashCode => Object.hash(
     id,
-    name,
-    description,
+    nameEn,
+    nameBn,
+    descriptionEn,
+    descriptionBn,
     iconKey,
     colorToken,
     sortOrder,
@@ -14644,8 +14725,10 @@ class DuaCategory extends DataClass implements Insertable<DuaCategory> {
       identical(this, other) ||
       (other is DuaCategory &&
           other.id == this.id &&
-          other.name == this.name &&
-          other.description == this.description &&
+          other.nameEn == this.nameEn &&
+          other.nameBn == this.nameBn &&
+          other.descriptionEn == this.descriptionEn &&
+          other.descriptionBn == this.descriptionBn &&
           other.iconKey == this.iconKey &&
           other.colorToken == this.colorToken &&
           other.sortOrder == this.sortOrder &&
@@ -14656,8 +14739,10 @@ class DuaCategory extends DataClass implements Insertable<DuaCategory> {
 
 class DuaCategoriesCompanion extends UpdateCompanion<DuaCategory> {
   final Value<String> id;
-  final Value<String> name;
-  final Value<String?> description;
+  final Value<String> nameEn;
+  final Value<String?> nameBn;
+  final Value<String?> descriptionEn;
+  final Value<String?> descriptionBn;
   final Value<String> iconKey;
   final Value<String> colorToken;
   final Value<int> sortOrder;
@@ -14667,8 +14752,10 @@ class DuaCategoriesCompanion extends UpdateCompanion<DuaCategory> {
   final Value<int> rowid;
   const DuaCategoriesCompanion({
     this.id = const Value.absent(),
-    this.name = const Value.absent(),
-    this.description = const Value.absent(),
+    this.nameEn = const Value.absent(),
+    this.nameBn = const Value.absent(),
+    this.descriptionEn = const Value.absent(),
+    this.descriptionBn = const Value.absent(),
     this.iconKey = const Value.absent(),
     this.colorToken = const Value.absent(),
     this.sortOrder = const Value.absent(),
@@ -14679,8 +14766,10 @@ class DuaCategoriesCompanion extends UpdateCompanion<DuaCategory> {
   });
   DuaCategoriesCompanion.insert({
     required String id,
-    required String name,
-    this.description = const Value.absent(),
+    required String nameEn,
+    this.nameBn = const Value.absent(),
+    this.descriptionEn = const Value.absent(),
+    this.descriptionBn = const Value.absent(),
     required String iconKey,
     required String colorToken,
     required int sortOrder,
@@ -14689,7 +14778,7 @@ class DuaCategoriesCompanion extends UpdateCompanion<DuaCategory> {
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       name = Value(name),
+       nameEn = Value(nameEn),
        iconKey = Value(iconKey),
        colorToken = Value(colorToken),
        sortOrder = Value(sortOrder),
@@ -14697,8 +14786,10 @@ class DuaCategoriesCompanion extends UpdateCompanion<DuaCategory> {
        updatedAt = Value(updatedAt);
   static Insertable<DuaCategory> custom({
     Expression<String>? id,
-    Expression<String>? name,
-    Expression<String>? description,
+    Expression<String>? nameEn,
+    Expression<String>? nameBn,
+    Expression<String>? descriptionEn,
+    Expression<String>? descriptionBn,
     Expression<String>? iconKey,
     Expression<String>? colorToken,
     Expression<int>? sortOrder,
@@ -14709,8 +14800,10 @@ class DuaCategoriesCompanion extends UpdateCompanion<DuaCategory> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (name != null) 'name': name,
-      if (description != null) 'description': description,
+      if (nameEn != null) 'name_en': nameEn,
+      if (nameBn != null) 'name_bn': nameBn,
+      if (descriptionEn != null) 'description_en': descriptionEn,
+      if (descriptionBn != null) 'description_bn': descriptionBn,
       if (iconKey != null) 'icon_key': iconKey,
       if (colorToken != null) 'color_token': colorToken,
       if (sortOrder != null) 'sort_order': sortOrder,
@@ -14723,8 +14816,10 @@ class DuaCategoriesCompanion extends UpdateCompanion<DuaCategory> {
 
   DuaCategoriesCompanion copyWith({
     Value<String>? id,
-    Value<String>? name,
-    Value<String?>? description,
+    Value<String>? nameEn,
+    Value<String?>? nameBn,
+    Value<String?>? descriptionEn,
+    Value<String?>? descriptionBn,
     Value<String>? iconKey,
     Value<String>? colorToken,
     Value<int>? sortOrder,
@@ -14735,8 +14830,10 @@ class DuaCategoriesCompanion extends UpdateCompanion<DuaCategory> {
   }) {
     return DuaCategoriesCompanion(
       id: id ?? this.id,
-      name: name ?? this.name,
-      description: description ?? this.description,
+      nameEn: nameEn ?? this.nameEn,
+      nameBn: nameBn ?? this.nameBn,
+      descriptionEn: descriptionEn ?? this.descriptionEn,
+      descriptionBn: descriptionBn ?? this.descriptionBn,
       iconKey: iconKey ?? this.iconKey,
       colorToken: colorToken ?? this.colorToken,
       sortOrder: sortOrder ?? this.sortOrder,
@@ -14753,11 +14850,17 @@ class DuaCategoriesCompanion extends UpdateCompanion<DuaCategory> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
+    if (nameEn.present) {
+      map['name_en'] = Variable<String>(nameEn.value);
     }
-    if (description.present) {
-      map['description'] = Variable<String>(description.value);
+    if (nameBn.present) {
+      map['name_bn'] = Variable<String>(nameBn.value);
+    }
+    if (descriptionEn.present) {
+      map['description_en'] = Variable<String>(descriptionEn.value);
+    }
+    if (descriptionBn.present) {
+      map['description_bn'] = Variable<String>(descriptionBn.value);
     }
     if (iconKey.present) {
       map['icon_key'] = Variable<String>(iconKey.value);
@@ -14787,8 +14890,10 @@ class DuaCategoriesCompanion extends UpdateCompanion<DuaCategory> {
   String toString() {
     return (StringBuffer('DuaCategoriesCompanion(')
           ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('description: $description, ')
+          ..write('nameEn: $nameEn, ')
+          ..write('nameBn: $nameBn, ')
+          ..write('descriptionEn: $descriptionEn, ')
+          ..write('descriptionBn: $descriptionBn, ')
           ..write('iconKey: $iconKey, ')
           ..write('colorToken: $colorToken, ')
           ..write('sortOrder: $sortOrder, ')
@@ -36893,8 +36998,10 @@ typedef $$GunahLogsTableProcessedTableManager =
 typedef $$DuaCategoriesTableCreateCompanionBuilder =
     DuaCategoriesCompanion Function({
       required String id,
-      required String name,
-      Value<String?> description,
+      required String nameEn,
+      Value<String?> nameBn,
+      Value<String?> descriptionEn,
+      Value<String?> descriptionBn,
       required String iconKey,
       required String colorToken,
       required int sortOrder,
@@ -36906,8 +37013,10 @@ typedef $$DuaCategoriesTableCreateCompanionBuilder =
 typedef $$DuaCategoriesTableUpdateCompanionBuilder =
     DuaCategoriesCompanion Function({
       Value<String> id,
-      Value<String> name,
-      Value<String?> description,
+      Value<String> nameEn,
+      Value<String?> nameBn,
+      Value<String?> descriptionEn,
+      Value<String?> descriptionBn,
       Value<String> iconKey,
       Value<String> colorToken,
       Value<int> sortOrder,
@@ -36961,13 +37070,23 @@ class $$DuaCategoriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
+  ColumnFilters<String> get nameEn => $composableBuilder(
+    column: $table.nameEn,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get description => $composableBuilder(
-    column: $table.description,
+  ColumnFilters<String> get nameBn => $composableBuilder(
+    column: $table.nameBn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get descriptionEn => $composableBuilder(
+    column: $table.descriptionEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get descriptionBn => $composableBuilder(
+    column: $table.descriptionBn,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -37041,13 +37160,23 @@ class $$DuaCategoriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
+  ColumnOrderings<String> get nameEn => $composableBuilder(
+    column: $table.nameEn,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get description => $composableBuilder(
-    column: $table.description,
+  ColumnOrderings<String> get nameBn => $composableBuilder(
+    column: $table.nameBn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get descriptionEn => $composableBuilder(
+    column: $table.descriptionEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get descriptionBn => $composableBuilder(
+    column: $table.descriptionBn,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -37094,11 +37223,19 @@ class $$DuaCategoriesTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
+  GeneratedColumn<String> get nameEn =>
+      $composableBuilder(column: $table.nameEn, builder: (column) => column);
 
-  GeneratedColumn<String> get description => $composableBuilder(
-    column: $table.description,
+  GeneratedColumn<String> get nameBn =>
+      $composableBuilder(column: $table.nameBn, builder: (column) => column);
+
+  GeneratedColumn<String> get descriptionEn => $composableBuilder(
+    column: $table.descriptionEn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get descriptionBn => $composableBuilder(
+    column: $table.descriptionBn,
     builder: (column) => column,
   );
 
@@ -37177,8 +37314,10 @@ class $$DuaCategoriesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> name = const Value.absent(),
-                Value<String?> description = const Value.absent(),
+                Value<String> nameEn = const Value.absent(),
+                Value<String?> nameBn = const Value.absent(),
+                Value<String?> descriptionEn = const Value.absent(),
+                Value<String?> descriptionBn = const Value.absent(),
                 Value<String> iconKey = const Value.absent(),
                 Value<String> colorToken = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
@@ -37188,8 +37327,10 @@ class $$DuaCategoriesTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => DuaCategoriesCompanion(
                 id: id,
-                name: name,
-                description: description,
+                nameEn: nameEn,
+                nameBn: nameBn,
+                descriptionEn: descriptionEn,
+                descriptionBn: descriptionBn,
                 iconKey: iconKey,
                 colorToken: colorToken,
                 sortOrder: sortOrder,
@@ -37201,8 +37342,10 @@ class $$DuaCategoriesTableTableManager
           createCompanionCallback:
               ({
                 required String id,
-                required String name,
-                Value<String?> description = const Value.absent(),
+                required String nameEn,
+                Value<String?> nameBn = const Value.absent(),
+                Value<String?> descriptionEn = const Value.absent(),
+                Value<String?> descriptionBn = const Value.absent(),
                 required String iconKey,
                 required String colorToken,
                 required int sortOrder,
@@ -37212,8 +37355,10 @@ class $$DuaCategoriesTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => DuaCategoriesCompanion.insert(
                 id: id,
-                name: name,
-                description: description,
+                nameEn: nameEn,
+                nameBn: nameBn,
+                descriptionEn: descriptionEn,
+                descriptionBn: descriptionBn,
                 iconKey: iconKey,
                 colorToken: colorToken,
                 sortOrder: sortOrder,

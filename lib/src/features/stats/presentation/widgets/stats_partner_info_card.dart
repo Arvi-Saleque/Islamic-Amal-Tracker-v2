@@ -1,6 +1,5 @@
 part of '../stats_screen.dart';
 
-
 class StatsPartnerInfoCard extends StatelessWidget {
   const StatsPartnerInfoCard({
     required this.viewModel,
@@ -104,5 +103,8 @@ class StatsPartnerMessageCard extends StatelessWidget {
 }
 
 String _formatUpdatedAt(DateTime updatedAt, String locale) {
-  return AppTimeFormatter.localizeDigits(intl.DateFormat.yMMMd(locale).add_jm().format(updatedAt), locale);
+  return AppTimeFormatter.localizeDigits(
+    intl.DateFormat.yMMMd(locale).add_jm().format(updatedAt),
+    locale,
+  );
 }

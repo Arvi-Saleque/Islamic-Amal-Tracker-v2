@@ -50,12 +50,11 @@ final kazaLogsForDateProvider = StreamProvider.family<List<KazaLog>, DateTime>((
   return ref.watch(kazaRepositoryProvider).watchKazaLogsForDate(date);
 });
 
-final kazaLogsForMonthProvider = StreamProvider.family<List<KazaLog>, DateTime>((
-  ref,
-  date,
-) {
-  return ref.watch(kazaRepositoryProvider).watchKazaLogsForMonth(date);
-});
+final kazaLogsForMonthProvider = StreamProvider.family<List<KazaLog>, DateTime>(
+  (ref, date) {
+    return ref.watch(kazaRepositoryProvider).watchKazaLogsForMonth(date);
+  },
+);
 
 final kazaDashboardProvider =
     StreamProvider.family<KazaDashboardData, DateTime>((ref, date) {
@@ -219,7 +218,7 @@ class KazaRepository {
       deviceId: baseIdentity.deviceId,
       shouldEnqueueSync: false,
     );
-    
+
     // First run the month-end sweep to transfer any older kazas to the backlog.
     await _runMonthEndSweep(identityToUse.userId);
 
@@ -333,12 +332,12 @@ class KazaRepository {
   Stream<List<KazaLog>> watchKazaLogsForMonth(DateTime date) {
     final monthStart = DateTime(date.year, date.month);
     final monthEnd = DateTime(date.year, date.month + 1);
-    return (_database.select(
-          _database.kazaLogs,
-        )..where((log) => 
-            log.logDate.isBiggerOrEqualValue(monthStart) & 
-            log.logDate.isSmallerThanValue(monthEnd) & 
-            log.deletedAt.isNull()))
+    return (_database.select(_database.kazaLogs)..where(
+          (log) =>
+              log.logDate.isBiggerOrEqualValue(monthStart) &
+              log.logDate.isSmallerThanValue(monthEnd) &
+              log.deletedAt.isNull(),
+        ))
         .watch();
   }
 
@@ -764,12 +763,14 @@ class KazaRepository {
 
     await _database.transaction(() async {
       // Find all missed prayers before this month that are not archived
-      final olderMissedLogs = await (_database.select(_database.prayerLogs)
-            ..where((l) =>
-                l.prayerDate.isSmallerThanValue(firstDayOfCurrentMonth) &
-                l.fardStatus.equals(FardStatus.missed.value) &
-                l.isArchived.equals(false)))
-          .get();
+      final olderMissedLogs =
+          await (_database.select(_database.prayerLogs)..where(
+                (l) =>
+                    l.prayerDate.isSmallerThanValue(firstDayOfCurrentMonth) &
+                    l.fardStatus.equals(FardStatus.missed.value) &
+                    l.isArchived.equals(false),
+              ))
+              .get();
 
       if (olderMissedLogs.isEmpty) return;
 
@@ -781,15 +782,16 @@ class KazaRepository {
 
       // Update trackers
       for (final entry in missedCounts.entries) {
-        final tracker = await (_database.select(_database.kazaTrackers)
-              ..where((t) =>
-                  t.prayerName.equals(entry.key) & t.deletedAt.isNull()))
-            .getSingleOrNull();
+        final tracker =
+            await (_database.select(_database.kazaTrackers)..where(
+                  (t) => t.prayerName.equals(entry.key) & t.deletedAt.isNull(),
+                ))
+                .getSingleOrNull();
 
         if (tracker != null) {
-          await (_database.update(_database.kazaTrackers)
-                ..where((t) => t.id.equals(tracker.id)))
-              .write(
+          await (_database.update(
+            _database.kazaTrackers,
+          )..where((t) => t.id.equals(tracker.id))).write(
             KazaTrackersCompanion(
               pendingCount: Value(tracker.pendingCount + entry.value),
               updatedAt: Value(DateTime.now().toUtc()),
@@ -800,9 +802,9 @@ class KazaRepository {
 
       // Mark all these logs as archived
       for (final log in olderMissedLogs) {
-        await (_database.update(_database.prayerLogs)
-              ..where((l) => l.id.equals(log.id)))
-            .write(
+        await (_database.update(
+          _database.prayerLogs,
+        )..where((l) => l.id.equals(log.id))).write(
           PrayerLogsCompanion(
             isArchived: const Value(true),
             updatedAt: Value(DateTime.now().toUtc()),

@@ -144,12 +144,18 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                                     : colorScheme.onSurfaceVariant,
                                 height: AppLineHeights.normal,
                               ),
-                              child: Text(_truncateWords(widget.item.description!.trim(), 10)),
+                              child: Text(
+                                _truncateWords(
+                                  widget.item.description!.trim(),
+                                  10,
+                                ),
+                              ),
                             ),
                           ],
                           if ((widget.category?.name ?? '').isNotEmpty ||
                               widget.item.reminderEnabled ||
-                              (widget.item.routineSlot != null && widget.item.routineSlot!.isNotEmpty)) ...[
+                              (widget.item.routineSlot != null &&
+                                  widget.item.routineSlot!.isNotEmpty)) ...[
                             const SizedBox(height: AppSpacing.xs),
                             Wrap(
                               spacing: AppSpacing.sm,
@@ -186,7 +192,8 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                                           : tokens.amal,
                                     ),
                                   ),
-                                if (widget.item.routineSlot != null && widget.item.routineSlot!.isNotEmpty)
+                                if (widget.item.routineSlot != null &&
+                                    widget.item.routineSlot!.isNotEmpty)
                                   AnimatedScale(
                                     scale: widget.isCompleted ? 0.95 : 1.0,
                                     duration: const Duration(milliseconds: 300),

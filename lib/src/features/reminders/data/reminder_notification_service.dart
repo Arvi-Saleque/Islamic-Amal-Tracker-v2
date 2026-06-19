@@ -1484,7 +1484,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
 
-  Future<void> dismissNativeAlarmById(String nativeRuleId, {bool keepWindowFlags = false}) async {
+  Future<void> dismissNativeAlarmById(
+    String nativeRuleId, {
+    bool keepWindowFlags = false,
+  }) async {
     try {
       final baseRuleId = baseReminderRuleId(nativeRuleId);
       await _nativeAlarmChannel.invokeMethod('dismissStrongAlarm', {
@@ -1894,7 +1897,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String title,
     required String body,
   }) async {
-
     final occurrences = _nextFixedReminderOccurrences(
       rule,
       maxOccurrences: fixedStandardWakeScheduleWindowOccurrences,

@@ -15,7 +15,7 @@ class LocationNameLocalizer {
     'Khulna City': 'খুলনা শহর',
     'Barishal City': 'বরিশাল শহর',
     'Sylhet City': 'সিলেট শহর',
-    
+
     // Dhaka Division
     'Gazipur': 'গাজীপুর',
     'Narayanganj': 'নারায়ণগঞ্জ',
@@ -103,7 +103,7 @@ class LocationNameLocalizer {
         .replaceAll(' Sadar', '')
         .replaceAll(' City', '')
         .trim();
-        
+
     if (_bnTranslations.containsKey(baseName)) {
       final bnBase = _bnTranslations[baseName]!;
       if (englishName.contains('Sadar')) return '$bnBase সদর';

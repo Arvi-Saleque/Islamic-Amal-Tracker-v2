@@ -11,14 +11,15 @@ class UpdatePasswordScreen extends ConsumerStatefulWidget {
   const UpdatePasswordScreen({super.key});
 
   @override
-  ConsumerState<UpdatePasswordScreen> createState() => _UpdatePasswordScreenState();
+  ConsumerState<UpdatePasswordScreen> createState() =>
+      _UpdatePasswordScreenState();
 }
 
 class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  
+
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _isLoading = false;
@@ -61,7 +62,8 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
     if (_formKey.currentState?.validate() ?? false) {
       if (_passwordController.text != _confirmPasswordController.text) {
         setState(() {
-          _errorMsg = 'authErrorPasswordsDoNotMatch'; // We will add this key if needed
+          _errorMsg =
+              'authErrorPasswordsDoNotMatch'; // We will add this key if needed
         });
         return;
       }
@@ -72,7 +74,9 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
       });
 
       final newPassword = _passwordController.text;
-      final result = await ref.read(authNotifierProvider.notifier).updatePassword(newPassword);
+      final result = await ref
+          .read(authNotifierProvider.notifier)
+          .updatePassword(newPassword);
 
       if (mounted) {
         if (result == null) {
@@ -96,10 +100,12 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
         final tokens = context.tokens;
         final l10n = AppLocalizations.of(context);
         final colorScheme = Theme.of(context).colorScheme;
-        
+
         return AlertDialog(
           backgroundColor: tokens.pageBackground,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           contentPadding: const EdgeInsets.all(AppSpacing.xl),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -127,7 +133,8 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                l10n.passwordUpdatedSubtitle ?? 'Your password has been changed successfully.',
+                l10n.passwordUpdatedSubtitle ??
+                    'Your password has been changed successfully.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
                 ),
@@ -163,7 +170,8 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        automaticallyImplyLeading: false, // Force them to complete the process or use back gesture
+        automaticallyImplyLeading:
+            false, // Force them to complete the process or use back gesture
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -199,7 +207,8 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  l10n.updatePasswordSubtitle ?? 'Your new password must be different from previous used passwords.',
+                  l10n.updatePasswordSubtitle ??
+                      'Your new password must be different from previous used passwords.',
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
                   ),
@@ -285,14 +294,18 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
                           ),
                           onPressed: () {
                             setState(() {
-                              _obscureConfirmPassword = !_obscureConfirmPassword;
+                              _obscureConfirmPassword =
+                                  !_obscureConfirmPassword;
                             });
                           },
                         ),
                         onFieldSubmitted: (_) => _submit(),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return _getLocalizedValidation(context, 'validationPasswordEmpty');
+                            return _getLocalizedValidation(
+                              context,
+                              'validationPasswordEmpty',
+                            );
                           }
                           return null;
                         },

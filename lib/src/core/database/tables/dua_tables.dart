@@ -2,8 +2,10 @@ part of '../app_database.dart';
 
 class DuaCategories extends Table {
   TextColumn get id => text()();
-  TextColumn get name => text()();
-  TextColumn get description => text().nullable()();
+  TextColumn get nameEn => text()();
+  TextColumn get nameBn => text().nullable()();
+  TextColumn get descriptionEn => text().nullable()();
+  TextColumn get descriptionBn => text().nullable()();
   TextColumn get iconKey => text()();
   TextColumn get colorToken => text()();
   IntColumn get sortOrder => integer()();

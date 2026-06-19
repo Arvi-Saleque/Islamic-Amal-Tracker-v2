@@ -22,7 +22,9 @@ class SelectedKazaDateController extends Notifier<DateTime> {
   void nextDay() {
     final next = AppDateUtils.dateOnly(state.add(const Duration(days: 1)));
     final now = DateTime.now();
-    if (next.month == now.month && next.year == now.year && !next.isAfter(now)) {
+    if (next.month == now.month &&
+        next.year == now.year &&
+        !next.isAfter(now)) {
       state = next;
     }
   }
@@ -31,7 +33,9 @@ class SelectedKazaDateController extends Notifier<DateTime> {
 
   void setDate(DateTime date) {
     final now = DateTime.now();
-    if (date.month == now.month && date.year == now.year && !date.isAfter(now)) {
+    if (date.month == now.month &&
+        date.year == now.year &&
+        !date.isAfter(now)) {
       state = AppDateUtils.dateOnly(date);
     }
   }

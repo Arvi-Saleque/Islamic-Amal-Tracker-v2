@@ -9,17 +9,9 @@ const _arabicFontSizeKey = 'arabic_font.size';
 const _arabicFontIsIndopakKey = 'arabic_font.is_indopak';
 const _arabicFontFamilyKey = 'arabic_font.family';
 
-enum ArabicScriptMode {
-  indopak,
-  uthmani,
-}
+enum ArabicScriptMode { indopak, uthmani }
 
-enum ArabicFontMode {
-  noorehuda,
-  notoNaskh,
-  amiriQuran,
-  scheherazade,
-}
+enum ArabicFontMode { noorehuda, notoNaskh, amiriQuran, scheherazade }
 
 class ArabicFontSettings {
   const ArabicFontSettings({
@@ -45,23 +37,26 @@ class ArabicFontSettings {
   }
 }
 
-final arabicFontSettingsRepositoryProvider = Provider<ArabicFontSettingsRepository>((ref) {
-  return ArabicFontSettingsRepository(
-    database: ref.watch(appDatabaseProvider),
-    settingsRepository: ref.watch(settingsRepositoryProvider),
-  );
-});
+final arabicFontSettingsRepositoryProvider =
+    Provider<ArabicFontSettingsRepository>((ref) {
+      return ArabicFontSettingsRepository(
+        database: ref.watch(appDatabaseProvider),
+        settingsRepository: ref.watch(settingsRepositoryProvider),
+      );
+    });
 
 final arabicFontSettingsProvider = StreamProvider<ArabicFontSettings>((ref) {
-  return ref.watch(arabicFontSettingsRepositoryProvider).watchArabicFontSettings();
+  return ref
+      .watch(arabicFontSettingsRepositoryProvider)
+      .watchArabicFontSettings();
 });
 
 class ArabicFontSettingsRepository {
   ArabicFontSettingsRepository({
     required AppDatabase database,
     required SettingsRepository settingsRepository,
-  })  : _database = database,
-        _settingsRepository = settingsRepository;
+  }) : _database = database,
+       _settingsRepository = settingsRepository;
 
   final AppDatabase _database;
   final SettingsRepository _settingsRepository;
@@ -69,16 +64,16 @@ class ArabicFontSettingsRepository {
   ArabicFontSettings _migrateFromLegacy(Map<String, String> map) {
     final sizeStr = map[_arabicFontSizeKey];
     final fontSize = double.tryParse(sizeStr ?? '') ?? 34.0;
-    
+
     // Default to Uthmani + Noto Naskh
     var scriptMode = ArabicScriptMode.uthmani;
     var fontMode = ArabicFontMode.notoNaskh;
-    
+
     final isIndopakStr = map[_arabicFontIsIndopakKey];
     final family = map[_arabicFontFamilyKey];
     final scriptModeStr = map['arabic_font.script_mode'];
     final fontModeStr = map['arabic_font.font_mode'];
-    
+
     if (scriptModeStr != null && fontModeStr != null) {
       // Modern format
       scriptMode = ArabicScriptMode.values.firstWhere(
@@ -87,7 +82,9 @@ class ArabicFontSettingsRepository {
       );
       fontMode = ArabicFontMode.values.firstWhere(
         (e) => e.name == fontModeStr,
-        orElse: () => ArabicScriptMode.uthmani == scriptMode ? ArabicFontMode.notoNaskh : ArabicFontMode.noorehuda,
+        orElse: () => ArabicScriptMode.uthmani == scriptMode
+            ? ArabicFontMode.notoNaskh
+            : ArabicFontMode.noorehuda,
       );
     } else {
       // Legacy format migration
@@ -96,12 +93,15 @@ class ArabicFontSettingsRepository {
         fontMode = ArabicFontMode.noorehuda;
       } else {
         scriptMode = ArabicScriptMode.uthmani;
-        if (family == 'AmiriQuran') fontMode = ArabicFontMode.amiriQuran;
-        else if (family == 'ScheherazadeNew') fontMode = ArabicFontMode.scheherazade;
-        else fontMode = ArabicFontMode.notoNaskh;
+        if (family == 'AmiriQuran')
+          fontMode = ArabicFontMode.amiriQuran;
+        else if (family == 'ScheherazadeNew')
+          fontMode = ArabicFontMode.scheherazade;
+        else
+          fontMode = ArabicFontMode.notoNaskh;
       }
     }
-    
+
     return ArabicFontSettings(
       fontSize: fontSize,
       scriptMode: scriptMode,
@@ -111,13 +111,15 @@ class ArabicFontSettingsRepository {
 
   Stream<ArabicFontSettings> watchArabicFontSettings() {
     final query = _database.select(_database.appSettings)
-      ..where((setting) => setting.deletedAt.isNull() & (
-        setting.key.equals(_arabicFontSizeKey) | 
-        setting.key.equals(_arabicFontIsIndopakKey) | 
-        setting.key.equals(_arabicFontFamilyKey) |
-        setting.key.equals('arabic_font.script_mode') |
-        setting.key.equals('arabic_font.font_mode')
-      ));
+      ..where(
+        (setting) =>
+            setting.deletedAt.isNull() &
+            (setting.key.equals(_arabicFontSizeKey) |
+                setting.key.equals(_arabicFontIsIndopakKey) |
+                setting.key.equals(_arabicFontFamilyKey) |
+                setting.key.equals('arabic_font.script_mode') |
+                setting.key.equals('arabic_font.font_mode')),
+      );
     return query.watch().map((settings) {
       final map = {for (final row in settings) row.key: row.value};
       return _migrateFromLegacy(map);
@@ -127,8 +129,11 @@ class ArabicFontSettingsRepository {
   Future<ArabicFontSettings> getArabicFontSettings() async {
     final map = <String, String>{};
     for (final key in [
-      _arabicFontSizeKey, _arabicFontIsIndopakKey, _arabicFontFamilyKey,
-      'arabic_font.script_mode', 'arabic_font.font_mode'
+      _arabicFontSizeKey,
+      _arabicFontIsIndopakKey,
+      _arabicFontFamilyKey,
+      'arabic_font.script_mode',
+      'arabic_font.font_mode',
     ]) {
       final val = await _settingsRepository.getSettingValue(key);
       if (val != null) map[key] = val;

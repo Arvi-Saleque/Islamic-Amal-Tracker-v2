@@ -141,7 +141,9 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
               const SizedBox(height: AppSpacing.md),
               Text(
                 l10n.assignToRoutine,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: AppSpacing.sm),
               Wrap(
@@ -161,7 +163,9 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
                         }
                       });
                     },
-                    selectedColor: context.tokens.readingAccent.withValues(alpha: 0.15),
+                    selectedColor: context.tokens.readingAccent.withValues(
+                      alpha: 0.15,
+                    ),
                     checkmarkColor: context.tokens.readingAccent,
                   );
                 }).toList(),
@@ -280,7 +284,9 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
     final target = targetText.isEmpty ? null : double.tryParse(targetText);
 
     final sessionTargetText = _sessionTargetController.text.trim();
-    final sessionTarget = sessionTargetText.isEmpty ? null : double.tryParse(sessionTargetText);
+    final sessionTarget = sessionTargetText.isEmpty
+        ? null
+        : double.tryParse(sessionTargetText);
 
     final Map<String, dynamic> metadataMap = {
       'readingType': _readingType.value,

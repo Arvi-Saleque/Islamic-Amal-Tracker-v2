@@ -47,7 +47,7 @@ class PrayerDashboard extends ConsumerWidget {
         }
       }
     }
-    
+
     final progress = logs.isEmpty ? 0.0 : (score / logs.length).clamp(0.0, 1.0);
 
     return Column(
@@ -143,7 +143,10 @@ Widget _buildPrayerProgressCard(
               hasLocation: hasLocation,
               borderRadius: BorderRadius.circular(20),
               child: IconButton(
-                icon: Icon(Icons.info_outline_rounded, color: tokens.textSecondary),
+                icon: Icon(
+                  Icons.info_outline_rounded,
+                  color: tokens.textSecondary,
+                ),
                 onPressed: () => _showScoringInfoSheet(context, tokens),
                 tooltip: 'Scoring Info',
                 visualDensity: VisualDensity.compact,
@@ -194,7 +197,10 @@ Widget _buildPrayerProgressCard(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        AppTimeFormatter.localizeDigits('$percent%', l10n.localeName),
+                        AppTimeFormatter.localizeDigits(
+                          '$percent%',
+                          l10n.localeName,
+                        ),
                         style: textTheme.headlineMedium?.copyWith(
                           color: tokens.textPrimary,
                           fontWeight: FontWeight.w700,
@@ -203,7 +209,10 @@ Widget _buildPrayerProgressCard(
                         ),
                       ),
                       Text(
-                        AppTimeFormatter.localizeDigits('$completed / $total', l10n.localeName),
+                        AppTimeFormatter.localizeDigits(
+                          '$completed / $total',
+                          l10n.localeName,
+                        ),
                         style: textTheme.labelSmall?.copyWith(
                           color: tokens.textPrimary,
                           fontWeight: FontWeight.w700,
@@ -248,7 +257,10 @@ Widget _buildPrayerProgressCard(
                           context,
                           icon: Icons.edit_calendar_outlined,
                           label: l10n.kaza,
-                          value: AppTimeFormatter.localizeDigits('$kaza', l10n.localeName),
+                          value: AppTimeFormatter.localizeDigits(
+                            '$kaza',
+                            l10n.localeName,
+                          ),
                           accentColor: tokens.primaryAccent,
                           isDark: isDark,
                           tokens: tokens,
@@ -261,7 +273,10 @@ Widget _buildPrayerProgressCard(
                           context,
                           icon: Icons.error_outline_rounded,
                           label: l10n.missed,
-                          value: AppTimeFormatter.localizeDigits('$missed', l10n.localeName),
+                          value: AppTimeFormatter.localizeDigits(
+                            '$missed',
+                            l10n.localeName,
+                          ),
                           accentColor: tokens.dangerColor,
                           isDark: isDark,
                           tokens: tokens,
@@ -274,7 +289,10 @@ Widget _buildPrayerProgressCard(
                           context,
                           icon: Icons.people_outline_rounded,
                           label: l10n.jamaah,
-                          value: AppTimeFormatter.localizeDigits('$jamaat/$completed', l10n.localeName),
+                          value: AppTimeFormatter.localizeDigits(
+                            '$jamaat/$completed',
+                            l10n.localeName,
+                          ),
                           accentColor: tokens.primaryAccent,
                           isDark: isDark,
                           tokens: tokens,
@@ -440,7 +458,11 @@ void _showScoringInfoSheet(BuildContext context, AppThemeTokens tokens) {
             children: [
               Row(
                 children: [
-                  Icon(Icons.stars_rounded, color: tokens.primaryAccent, size: 28),
+                  Icon(
+                    Icons.stars_rounded,
+                    color: tokens.primaryAccent,
+                    size: 28,
+                  ),
                   const SizedBox(width: AppSpacing.md),
                   Text(
                     l10n.scoringSystemTitle,
@@ -461,9 +483,39 @@ void _showScoringInfoSheet(BuildContext context, AppThemeTokens tokens) {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              _buildScoreRow(context, tokens, l10n.scoringJamaah, AppTimeFormatter.localizeDigits('+1.0 (20%)', AppLocalizations.of(context).localeName), Icons.groups_rounded, tokens.successColor),
-              _buildScoreRow(context, tokens, l10n.scoringAwalAlone, AppTimeFormatter.localizeDigits('+0.5 (10%)', AppLocalizations.of(context).localeName), Icons.person_outline_rounded, tokens.primaryAccent),
-              _buildScoreRow(context, tokens, l10n.scoringKaza, AppTimeFormatter.localizeDigits('+0.3 (6%)', AppLocalizations.of(context).localeName), Icons.schedule_rounded, tokens.warning),
+              _buildScoreRow(
+                context,
+                tokens,
+                l10n.scoringJamaah,
+                AppTimeFormatter.localizeDigits(
+                  '+1.0 (20%)',
+                  AppLocalizations.of(context).localeName,
+                ),
+                Icons.groups_rounded,
+                tokens.successColor,
+              ),
+              _buildScoreRow(
+                context,
+                tokens,
+                l10n.scoringAwalAlone,
+                AppTimeFormatter.localizeDigits(
+                  '+0.5 (10%)',
+                  AppLocalizations.of(context).localeName,
+                ),
+                Icons.person_outline_rounded,
+                tokens.primaryAccent,
+              ),
+              _buildScoreRow(
+                context,
+                tokens,
+                l10n.scoringKaza,
+                AppTimeFormatter.localizeDigits(
+                  '+0.3 (6%)',
+                  AppLocalizations.of(context).localeName,
+                ),
+                Icons.schedule_rounded,
+                tokens.warning,
+              ),
               const SizedBox(height: AppSpacing.xl),
               SizedBox(
                 width: double.infinity,
@@ -477,7 +529,13 @@ void _showScoringInfoSheet(BuildContext context, AppThemeTokens tokens) {
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  child: Text(l10n.scoringGotIt, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                  child: Text(
+                    l10n.scoringGotIt,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -488,7 +546,14 @@ void _showScoringInfoSheet(BuildContext context, AppThemeTokens tokens) {
   );
 }
 
-Widget _buildScoreRow(BuildContext context, AppThemeTokens tokens, String label, String value, IconData icon, Color iconColor) {
+Widget _buildScoreRow(
+  BuildContext context,
+  AppThemeTokens tokens,
+  String label,
+  String value,
+  IconData icon,
+  Color iconColor,
+) {
   final textTheme = Theme.of(context).textTheme;
   return Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.md),

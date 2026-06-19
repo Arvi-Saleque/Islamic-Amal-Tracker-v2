@@ -53,7 +53,12 @@ class KazaSummaryCard extends StatelessWidget {
                       Text(
                         allClear
                             ? l10n.kazaAllClearSubtitle
-                            : AppTimeFormatter.localizeDigits(l10n.kazaPendingPrayers(data.lifetime.remaining), l10n.localeName),
+                            : AppTimeFormatter.localizeDigits(
+                                l10n.kazaPendingPrayers(
+                                  data.lifetime.remaining,
+                                ),
+                                l10n.localeName,
+                              ),
                         style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(
                               fontWeight: FontWeight.w700,
@@ -151,7 +156,10 @@ class _SummaryTile extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              AppTimeFormatter.localizeDigits('${stats.remaining}', l10n.localeName),
+              AppTimeFormatter.localizeDigits(
+                '${stats.remaining}',
+                l10n.localeName,
+              ),
               style: textTheme.titleLarge?.copyWith(
                 color: stats.remaining == 0 ? tokens.success : tokens.warning,
                 fontWeight: FontWeight.w700,
@@ -168,7 +176,10 @@ class _SummaryTile extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              AppTimeFormatter.localizeDigits('${l10n.kazaDone}: ${stats.completed}', l10n.localeName),
+              AppTimeFormatter.localizeDigits(
+                '${l10n.kazaDone}: ${stats.completed}',
+                l10n.localeName,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: textTheme.labelSmall?.copyWith(

@@ -151,13 +151,18 @@ class CalendarStatsRepository {
         if (record.prayerName == 'maghrib') fard = 3;
         fardRakats += fard;
 
-        if (record.prayerName == 'fajr' && record.sunnahBeforeStatus == 'prayed') sunnahRakats += 2;
+        if (record.prayerName == 'fajr' &&
+            record.sunnahBeforeStatus == 'prayed')
+          sunnahRakats += 2;
         if (record.prayerName == 'dhuhr') {
-           if (record.sunnahBeforeStatus == 'prayed') sunnahRakats += 4;
-           if (record.sunnahAfterStatus == 'prayed') sunnahRakats += 2;
+          if (record.sunnahBeforeStatus == 'prayed') sunnahRakats += 4;
+          if (record.sunnahAfterStatus == 'prayed') sunnahRakats += 2;
         }
-        if (record.prayerName == 'maghrib' && record.sunnahAfterStatus == 'prayed') sunnahRakats += 2;
-        if (record.prayerName == 'isha' && record.sunnahAfterStatus == 'prayed') sunnahRakats += 2;
+        if (record.prayerName == 'maghrib' &&
+            record.sunnahAfterStatus == 'prayed')
+          sunnahRakats += 2;
+        if (record.prayerName == 'isha' && record.sunnahAfterStatus == 'prayed')
+          sunnahRakats += 2;
 
         // Calculate Score
         if (record.isJumuah) {
@@ -172,7 +177,9 @@ class CalendarStatsRepository {
       }
 
       // Calculate Statuses
-      if (record.fardStatus == 'prayed' || record.jumuahStatus == 'prayed_jumuah' || record.jumuahStatus == 'prayed_dhuhr_instead') {
+      if (record.fardStatus == 'prayed' ||
+          record.jumuahStatus == 'prayed_jumuah' ||
+          record.jumuahStatus == 'prayed_dhuhr_instead') {
         if (record.jamaatStatus == 'congregation') {
           jamaatCount++;
         } else if (record.jamaatStatus == 'alone') {
@@ -180,7 +187,8 @@ class CalendarStatsRepository {
         }
       } else if (record.fardStatus == 'kaza') {
         lateKazaCount++;
-      } else if (record.fardStatus == 'missed' || record.jumuahStatus == 'missed') {
+      } else if (record.fardStatus == 'missed' ||
+          record.jumuahStatus == 'missed') {
         missedCount++;
       }
     }

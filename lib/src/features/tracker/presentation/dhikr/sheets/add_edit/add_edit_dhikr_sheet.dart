@@ -120,7 +120,9 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
               const SizedBox(height: AppSpacing.md),
               Text(
                 l10n.assignToRoutine,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: AppSpacing.sm),
               Wrap(
@@ -140,7 +142,9 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                         }
                       });
                     },
-                    selectedColor: context.tokens.primaryAccent.withValues(alpha: 0.15),
+                    selectedColor: context.tokens.primaryAccent.withValues(
+                      alpha: 0.15,
+                    ),
                     checkmarkColor: context.tokens.primaryAccent,
                   );
                 }).toList(),
@@ -150,7 +154,8 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                 DhikrTargetField(
                   targetController: _sessionTargetController,
                   validator: (value) {
-                    if (value == null || value.trim().isEmpty) return null; // Optional
+                    if (value == null || value.trim().isEmpty)
+                      return null; // Optional
                     final parsed = int.tryParse(value.trim());
                     if (parsed == null || parsed <= 0) {
                       return l10n.targetCountInvalid;

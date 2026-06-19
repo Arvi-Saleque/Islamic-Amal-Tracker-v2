@@ -59,7 +59,7 @@ class _SelectionSheetState extends State<_SelectionSheet> {
       for (final item in widget.existingItems)
         DailyAmalL10nHelper.canonicalItemTitleKey(item.title),
     };
-    
+
     for (final item in widget.pack.items) {
       final key = DailyAmalL10nHelper.canonicalItemTitleKey(item.title);
       if (!_existingTitleKeys.contains(key)) {
@@ -115,7 +115,9 @@ class _SelectionSheetState extends State<_SelectionSheet> {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
+                  onPressed: _isSaving
+                      ? null
+                      : () => Navigator.of(context).pop(),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
@@ -128,23 +130,22 @@ class _SelectionSheetState extends State<_SelectionSheet> {
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: FilledButton(
-                  onPressed:
-                      (_isSaving || _selectedItems.isEmpty)
-                          ? null
-                          : () async {
-                              setState(() => _isSaving = true);
-                              try {
-                                await widget.onApply(_selectedItems.toList());
-                                if (context.mounted) {
-                                  Navigator.of(context).pop();
-                                  Navigator.of(context).pop();
-                                }
-                              } finally {
-                                if (mounted) {
-                                  setState(() => _isSaving = false);
-                                }
-                              }
-                            },
+                  onPressed: (_isSaving || _selectedItems.isEmpty)
+                      ? null
+                      : () async {
+                          setState(() => _isSaving = true);
+                          try {
+                            await widget.onApply(_selectedItems.toList());
+                            if (context.mounted) {
+                              Navigator.of(context).pop();
+                              Navigator.of(context).pop();
+                            }
+                          } finally {
+                            if (mounted) {
+                              setState(() => _isSaving = false);
+                            }
+                          }
+                        },
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
@@ -206,11 +207,13 @@ class _SelectionSheetState extends State<_SelectionSheet> {
             color: exists
                 ? tokens.cardBackground.withValues(alpha: 0.5)
                 : isSelected
-                    ? tokens.primaryAccent.withValues(alpha: 0.08)
-                    : tokens.cardBackground,
+                ? tokens.primaryAccent.withValues(alpha: 0.08)
+                : tokens.cardBackground,
             borderRadius: BorderRadius.circular(tokens.cardRadius),
             border: Border.all(
-              color: isSelected && !exists ? tokens.primaryAccent : tokens.borderColor,
+              color: isSelected && !exists
+                  ? tokens.primaryAccent
+                  : tokens.borderColor,
               width: isSelected && !exists ? 1.5 : 1.0,
             ),
           ),
@@ -221,8 +224,8 @@ class _SelectionSheetState extends State<_SelectionSheet> {
                 accent: exists
                     ? tokens.textMuted
                     : isSelected
-                        ? tokens.primaryAccent
-                        : tokens.textSecondary,
+                    ? tokens.primaryAccent
+                    : tokens.textSecondary,
                 size: 40,
                 iconSize: 20,
               ),
@@ -234,7 +237,9 @@ class _SelectionSheetState extends State<_SelectionSheet> {
                     Text(
                       item.title,
                       style: textTheme.titleSmall?.copyWith(
-                        color: exists ? tokens.textMuted : colorScheme.onSurface,
+                        color: exists
+                            ? tokens.textMuted
+                            : colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -255,7 +260,11 @@ class _SelectionSheetState extends State<_SelectionSheet> {
               else if (isSelected)
                 Icon(Icons.check_circle, color: tokens.primaryAccent, size: 24)
               else
-                Icon(Icons.radio_button_unchecked, color: tokens.borderColor, size: 24),
+                Icon(
+                  Icons.radio_button_unchecked,
+                  color: tokens.borderColor,
+                  size: 24,
+                ),
             ],
           ),
         ),

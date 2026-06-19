@@ -68,7 +68,9 @@ class _EmptyRoutineSlotSection extends StatelessWidget {
           Positioned(
             top: 38,
             bottom: -AppSpacing.md, // Stretch to the next item
-            left: 19 - 1, // Center of the 38px badge (38/2 = 19, minus 1 for half width)
+            left:
+                19 -
+                1, // Center of the 38px badge (38/2 = 19, minus 1 for half width)
             child: Container(
               width: 2,
               decoration: BoxDecoration(
@@ -96,101 +98,103 @@ class _EmptyRoutineSlotSection extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        routineSlotLabel(l10n, slot),
-                        style: textTheme.titleSmall?.copyWith(
-                          color: colorScheme.onSurface.withValues(alpha: 0.55),
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.1,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          routineSlotLabel(l10n, slot),
+                          style: textTheme.titleSmall?.copyWith(
+                            color: colorScheme.onSurface.withValues(
+                              alpha: 0.55,
+                            ),
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.1,
+                          ),
                         ),
                       ),
-                    ),
-                    Container(
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colorScheme.onSurface.withValues(alpha: 0.03),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                        ),
+                        child: Text(
+                          '0',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant.withValues(
+                              alpha: 0.4,
+                            ),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(tokens.cardRadius),
+                    onTap: () => showAddToRoutineSheet(context, slot),
+                    child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: 2,
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.md,
                       ),
                       decoration: BoxDecoration(
-                        color: colorScheme.onSurface.withValues(alpha: 0.03),
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                      ),
-                      child: Text(
-                        '0',
-                        style: textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant.withValues(
-                            alpha: 0.4,
-                          ),
-                          fontWeight: FontWeight.bold,
+                        color: tokens.cardBackground.withValues(alpha: 0.4),
+                        borderRadius: BorderRadius.circular(tokens.cardRadius),
+                        border: Border.all(
+                          color: tokens.borderColor.withValues(alpha: 0.3),
+                          width: 1.0,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                InkWell(
-                  borderRadius: BorderRadius.circular(tokens.cardRadius),
-                  onTap: () => showAddToRoutineSheet(context, slot),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.md,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tokens.cardBackground.withValues(alpha: 0.4),
-                      borderRadius: BorderRadius.circular(tokens.cardRadius),
-                      border: Border.all(
-                        color: tokens.borderColor.withValues(alpha: 0.3),
-                        width: 1.0,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.add_circle_outline_rounded,
-                          color: colorScheme.onSurfaceVariant.withValues(
-                            alpha: 0.6,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.add_circle_outline_rounded,
+                            color: colorScheme.onSurfaceVariant.withValues(
+                              alpha: 0.6,
+                            ),
+                            size: 20,
                           ),
-                          size: 20,
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.noItemsInRoutineSlot,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant
-                                      .withValues(alpha: 0.9),
-                                  fontWeight: FontWeight.w700,
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.noItemsInRoutineSlot,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant
+                                        .withValues(alpha: 0.9),
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                l10n.assignRoutineSlotHint,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant
-                                      .withValues(alpha: 0.6),
-                                  fontSize: 11,
+                                const SizedBox(height: 2),
+                                Text(
+                                  l10n.assignRoutineSlotHint,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant
+                                        .withValues(alpha: 0.6),
+                                    fontSize: 11,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-              ],
+                  const SizedBox(height: AppSpacing.lg),
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ],
     );
   }
@@ -243,182 +247,198 @@ class _RoutineSlotSection extends ConsumerWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        routineSlotLabel(l10n, summary.slot),
-                        style: textTheme.titleSmall?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.1,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          routineSlotLabel(l10n, summary.slot),
+                          style: textTheme.titleSmall?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.1,
+                          ),
                         ),
                       ),
-                    ),
-                    // Progress chip (X/Y done)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm + 2,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tokens.primaryAccent.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                        border: Border.all(
-                          color: tokens.primaryAccent.withValues(alpha: 0.18),
+                      // Progress chip (X/Y done)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm + 2,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tokens.primaryAccent.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                          border: Border.all(
+                            color: tokens.primaryAccent.withValues(alpha: 0.18),
+                          ),
+                        ),
+                        child: Text(
+                          l10n.routineSlotDoneCount(
+                            AppTimeFormatter.localizeDigits(
+                              summary.completedCount.toString(),
+                              l10n.localeName,
+                            ),
+                            AppTimeFormatter.localizeDigits(
+                              summary.totalCount.toString(),
+                              l10n.localeName,
+                            ),
+                          ),
+                          style: textTheme.labelSmall?.copyWith(
+                            color: tokens.primaryAccent,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 10,
+                          ),
                         ),
                       ),
-                      child: Text(
-                        l10n.routineSlotDoneCount(
-                          AppTimeFormatter.localizeDigits(summary.completedCount.toString(), l10n.localeName),
-                          AppTimeFormatter.localizeDigits(summary.totalCount.toString(), l10n.localeName),
-                        ),
-                        style: textTheme.labelSmall?.copyWith(
-                          color: tokens.primaryAccent,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 10,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                // Item cards
-                ReorderableListView(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  buildDefaultDragHandles: false,
-                  proxyDecorator: (child, index, animation) {
-                    return Material(
-                      type: MaterialType.transparency,
-                      child: child,
-                    );
-                  },
-                  onReorder: (oldIndex, newIndex) async {
-                    if (oldIndex < newIndex) {
-                      newIndex -= 1;
-                    }
-                    if (oldIndex == newIndex) return;
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  // Item cards
+                  ReorderableListView(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    buildDefaultDragHandles: false,
+                    proxyDecorator: (child, index, animation) {
+                      return Material(
+                        type: MaterialType.transparency,
+                        child: child,
+                      );
+                    },
+                    onReorder: (oldIndex, newIndex) async {
+                      if (oldIndex < newIndex) {
+                        newIndex -= 1;
+                      }
+                      if (oldIndex == newIndex) return;
 
-                    final items = List<RoutineItemProgress>.from(summary.items);
-                    final item = items.removeAt(oldIndex);
-                    items.insert(newIndex, item);
+                      final items = List<RoutineItemProgress>.from(
+                        summary.items,
+                      );
+                      final item = items.removeAt(oldIndex);
+                      items.insert(newIndex, item);
 
-                    final orderedIds = items.map((i) => i.item.id).toList();
-                    await ref
-                        .read(trackerRepositoryProvider)
-                        .reorderRoutineItems(orderedIds);
-                  },
-                  children: [
-                    for (var i = 0; i < summary.items.length; i++)
-                      Padding(
-                        key: ValueKey(summary.items[i].item.id),
-                        padding: EdgeInsets.only(
-                          bottom: i < summary.items.length - 1
-                              ? AppSpacing.sm
-                              : 0,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: _RoutineItemCard(
-                                progressData: summary.items[i],
-                                slot: summary.slot,
-                                onRemove: () async {
-                                  final confirm = await showDialog<bool>(
-                                    context: context,
-                                    builder: (context) => AlertDialog(
-                                      title: Text(l10n.removeFromRoutine),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.pop(context, false),
-                                          child: Text(l10n.cancel),
-                                        ),
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.pop(context, true),
-                                          child: Text(
-                                            l10n.removeFromRoutine,
-                                            style: TextStyle(
-                                              color: colorScheme.error,
+                      final orderedIds = items.map((i) => i.item.id).toList();
+                      await ref
+                          .read(trackerRepositoryProvider)
+                          .reorderRoutineItems(orderedIds);
+                    },
+                    children: [
+                      for (var i = 0; i < summary.items.length; i++)
+                        Padding(
+                          key: ValueKey(summary.items[i].item.id),
+                          padding: EdgeInsets.only(
+                            bottom: i < summary.items.length - 1
+                                ? AppSpacing.sm
+                                : 0,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _RoutineItemCard(
+                                  progressData: summary.items[i],
+                                  slot: summary.slot,
+                                  onRemove: () async {
+                                    final confirm = await showDialog<bool>(
+                                      context: context,
+                                      builder: (context) => AlertDialog(
+                                        title: Text(l10n.removeFromRoutine),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(context, false),
+                                            child: Text(l10n.cancel),
+                                          ),
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(context, true),
+                                            child: Text(
+                                              l10n.removeFromRoutine,
+                                              style: TextStyle(
+                                                color: colorScheme.error,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  );
+                                        ],
+                                      ),
+                                    );
 
-                                  if (confirm != true) return;
+                                    if (confirm != true) return;
 
-                                  final itemId = summary.items[i].item.id;
+                                    final itemId = summary.items[i].item.id;
 
-                                  await ref
-                                      .read(trackerRepositoryProvider)
-                                      .updateTrackerItemRoutineSlot(
-                                        trackerItemId: itemId,
-                                        slot: null,
-                                      );
+                                    await ref
+                                        .read(trackerRepositoryProvider)
+                                        .updateTrackerItemRoutineSlot(
+                                          trackerItemId: itemId,
+                                          slot: null,
+                                        );
 
-                                  if (!context.mounted) return;
+                                    if (!context.mounted) return;
 
-                                  ScaffoldMessenger.of(
-                                    context,
-                                  ).clearSnackBars();
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(l10n.routineSlotRemoved),
-                                      behavior: SnackBarBehavior.floating,
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                            ReorderableDragStartListener(
-                              index: i,
-                              child: Padding(
-                                padding: const EdgeInsets.only(
-                                  left: AppSpacing.sm,
-                                  right: AppSpacing.xs,
-                                ),
-                                child: Icon(
-                                  Icons.drag_indicator_rounded,
-                                  color: colorScheme.onSurfaceVariant
-                                      .withValues(alpha: 0.3),
-                                  size: 20,
+                                    ScaffoldMessenger.of(
+                                      context,
+                                    ).clearSnackBars();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(l10n.routineSlotRemoved),
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
+                                  },
                                 ),
                               ),
-                            ),
-                          ],
+                              ReorderableDragStartListener(
+                                index: i,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    left: AppSpacing.sm,
+                                    right: AppSpacing.xs,
+                                  ),
+                                  child: Icon(
+                                    Icons.drag_indicator_rounded,
+                                    color: colorScheme.onSurfaceVariant
+                                        .withValues(alpha: 0.3),
+                                    size: 20,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                // Add Item Button
-                TextButton.icon(
-                  onPressed: () => showAddToRoutineSheet(context, summary.slot),
-                  icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
-                  label: Text(l10n.assignRoutineSlotHint),
-                  style: TextButton.styleFrom(
-                    foregroundColor: tokens.primaryAccent,
-                    visualDensity: VisualDensity.compact,
+                    ],
                   ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-              ],
+                  const SizedBox(height: AppSpacing.sm),
+                  // Add Item Button
+                  TextButton.icon(
+                    onPressed: () =>
+                        showAddToRoutineSheet(context, summary.slot),
+                    icon: const Icon(
+                      Icons.add_circle_outline_rounded,
+                      size: 18,
+                    ),
+                    label: Text(l10n.assignRoutineSlotHint),
+                    style: TextButton.styleFrom(
+                      foregroundColor: tokens.primaryAccent,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ],
     );
   }
 }
 
 class _RoutineItemCard extends ConsumerWidget {
-  const _RoutineItemCard({required this.progressData, required this.slot, required this.onRemove});
+  const _RoutineItemCard({
+    required this.progressData,
+    required this.slot,
+    required this.onRemove,
+  });
 
   final RoutineItemProgress progressData;
   final RoutineSlot slot;
@@ -475,9 +495,9 @@ class _RoutineItemCard extends ConsumerWidget {
                 if (metadata['source'] == 'dua' && metadata['duaId'] != null) {
                   final duaId = metadata['duaId'];
                   final db = ref.read(appDatabaseProvider);
-                  final entry = await (db.select(db.duaEntries)
-                        ..where((e) => e.id.equals(duaId)))
-                      .getSingleOrNull();
+                  final entry = await (db.select(
+                    db.duaEntries,
+                  )..where((e) => e.id.equals(duaId))).getSingleOrNull();
 
                   if (entry != null && context.mounted) {
                     showDuaDetailSheet(context, entry, null, null, null);
@@ -490,130 +510,144 @@ class _RoutineItemCard extends ConsumerWidget {
             decoration: BoxDecoration(
               border: Border(left: BorderSide(color: sectionColor, width: 4)),
             ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.sm,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Section icon badge
-              PremiumRoundIconBadge(
-                icon: _iconForKey(item.iconKey),
-                accent: sectionColor,
-                size: 32,
-                iconSize: 16,
-              ),
-              const SizedBox(width: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.sm,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Section icon badge
+                PremiumRoundIconBadge(
+                  icon: _iconForKey(item.iconKey),
+                  accent: sectionColor,
+                  size: 32,
+                  iconSize: 16,
+                ),
+                const SizedBox(width: AppSpacing.sm),
 
-              // Item details
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            item.title,
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: isDone
-                                  ? colorScheme.onSurfaceVariant.withValues(
-                                      alpha: 0.65,
-                                    )
-                                  : colorScheme.onSurface,
-                              fontWeight: FontWeight.w700,
-                              decoration: isDone
-                                  ? TextDecoration.lineThrough
-                                  : null,
+                // Item details
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              item.title,
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: isDone
+                                    ? colorScheme.onSurfaceVariant.withValues(
+                                        alpha: 0.65,
+                                      )
+                                    : colorScheme.onSurface,
+                                fontWeight: FontWeight.w700,
+                                decoration: isDone
+                                    ? TextDecoration.lineThrough
+                                    : null,
+                              ),
                             ),
                           ),
-                        ),
-                        if (item.reminderEnabled) ...[
-                          const SizedBox(width: AppSpacing.xs),
-                          Icon(
-                            Icons.notifications_active_outlined,
-                            color: tokens.primaryAccent.withValues(alpha: 0.7),
-                            size: 14,
+                          if (item.reminderEnabled) ...[
+                            const SizedBox(width: AppSpacing.xs),
+                            Icon(
+                              Icons.notifications_active_outlined,
+                              color: tokens.primaryAccent.withValues(
+                                alpha: 0.7,
+                              ),
+                              size: 14,
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      // Chips/Metadata row
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: 4,
+                        alignment: WrapAlignment.start,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (categoryChip != null) categoryChip,
+
+                          // Status text
+                          Text(
+                            categoryChip != null
+                                ? '• ${_statusText(context, progressData, slot, l10n)}'
+                                : _statusText(
+                                    context,
+                                    progressData,
+                                    slot,
+                                    l10n,
+                                  ),
+                            style: textTheme.labelSmall?.copyWith(
+                              color: isDone
+                                  ? tokens.successColor
+                                  : tokens.textSecondary,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 10,
+                            ),
                           ),
                         ],
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    // Chips/Metadata row
-                    Wrap(
-                      spacing: AppSpacing.xs,
-                      runSpacing: 4,
-                      alignment: WrapAlignment.start,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (categoryChip != null) categoryChip,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
 
-                        // Status text
-                        Text(
-                          categoryChip != null
-                              ? '• ${_statusText(context, progressData, slot, l10n)}'
-                              : _statusText(context, progressData, slot, l10n),
-                          style: textTheme.labelSmall?.copyWith(
-                            color: isDone
-                                ? tokens.successColor
-                                : tokens.textSecondary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 10,
+                // Compact action button
+                _buildActionButton(
+                  context,
+                  ref,
+                  tokens,
+                  colorScheme,
+                  textTheme,
+                  slot,
+                ),
+
+                // Overflow / remove menu
+                PopupMenuButton<String>(
+                  tooltip: l10n.moreOptions,
+                  icon: Icon(
+                    Icons.more_vert_rounded,
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                    size: 20,
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 40,
+                    maxWidth: 200,
+                  ),
+                  onSelected: (value) {
+                    if (value == 'remove') {
+                      onRemove();
+                    }
+                  },
+                  itemBuilder: (ctx) => [
+                    PopupMenuItem(
+                      value: 'remove',
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.remove_circle_outline_rounded,
+                            color: colorScheme.error,
+                            size: 18,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            l10n.removeFromRoutine,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.error,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-
-              // Compact action button
-              _buildActionButton(context, ref, tokens, colorScheme, textTheme, slot),
-
-              // Overflow / remove menu
-              PopupMenuButton<String>(
-                tooltip: l10n.moreOptions,
-                icon: Icon(
-                  Icons.more_vert_rounded,
-                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-                  size: 20,
-                ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(
-                  minWidth: 40,
-                  maxWidth: 200,
-                ),
-                onSelected: (value) {
-                  if (value == 'remove') {
-                    onRemove();
-                  }
-                },
-                itemBuilder: (ctx) => [
-                  PopupMenuItem(
-                    value: 'remove',
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.remove_circle_outline_rounded,
-                          color: colorScheme.error,
-                          size: 18,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(
-                          l10n.removeFromRoutine,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.error,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
               ],
             ),
           ),
@@ -668,7 +702,10 @@ class _RoutineItemCard extends ConsumerWidget {
         width: 56,
         height: 28,
         child: TextField(
-          keyboardType: const TextInputType.numberWithOptions(signed: false, decimal: false),
+          keyboardType: const TextInputType.numberWithOptions(
+            signed: false,
+            decimal: false,
+          ),
           textAlign: TextAlign.center,
           style: textTheme.labelMedium?.copyWith(
             color: sectionColor,
@@ -684,11 +721,15 @@ class _RoutineItemCard extends ConsumerWidget {
             fillColor: sectionColor.withValues(alpha: 0.08),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.pill),
-              borderSide: BorderSide(color: sectionColor.withValues(alpha: 0.15)),
+              borderSide: BorderSide(
+                color: sectionColor.withValues(alpha: 0.15),
+              ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.pill),
-              borderSide: BorderSide(color: sectionColor.withValues(alpha: 0.15)),
+              borderSide: BorderSide(
+                color: sectionColor.withValues(alpha: 0.15),
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -700,17 +741,19 @@ class _RoutineItemCard extends ConsumerWidget {
             if (val != null && val >= 0) {
               final current = progressData.completedCount?.toInt() ?? 0;
               final target = progressData.targetCount?.toInt() ?? 0;
-              
+
               int nextCount = current + val;
               if (target > 0) {
                 nextCount = nextCount.clamp(0, target);
               } else {
                 nextCount = nextCount < 0 ? 0 : nextCount;
               }
-              
+
               final delta = nextCount - current;
               if (delta != 0) {
-                await ref.read(trackerRepositoryProvider).addDhikrCount(
+                await ref
+                    .read(trackerRepositoryProvider)
+                    .addDhikrCount(
                       trackerItemId: item.id,
                       date: DateTime.now(),
                       amount: delta,
@@ -790,21 +833,27 @@ class _RoutineItemCard extends ConsumerWidget {
       final comp = progressData.completedCount?.toInt() ?? 0;
       final target = progressData.targetCount?.toInt() ?? 0;
       final sessionTarget = item.sessionTarget?.toInt();
-      
+
       String text = '';
       if (sessionTarget != null && sessionTarget > 0) {
         final sessionCount = progressData.sessionCounts?[slot.value] ?? 0;
-        text = 'Session: ${AppTimeFormatter.localizeDigits('$sessionCount/$sessionTarget', l10n.localeName)} ';
+        text =
+            'Session: ${AppTimeFormatter.localizeDigits('$sessionCount/$sessionTarget', l10n.localeName)} ';
         if (target > 0) {
-          text += '(Overall: ${AppTimeFormatter.localizeDigits('$comp/$target', l10n.localeName)})';
+          text +=
+              '(Overall: ${AppTimeFormatter.localizeDigits('$comp/$target', l10n.localeName)})';
         } else {
-          text += '(${AppTimeFormatter.localizeDigits(comp.toString(), l10n.localeName)})';
+          text +=
+              '(${AppTimeFormatter.localizeDigits(comp.toString(), l10n.localeName)})';
         }
         return text;
       }
-      
+
       if (target > 0) {
-        return AppTimeFormatter.localizeDigits('$comp/$target', l10n.localeName);
+        return AppTimeFormatter.localizeDigits(
+          '$comp/$target',
+          l10n.localeName,
+        );
       }
       return progressData.isComplete
           ? l10n.routineItemDone
@@ -822,11 +871,14 @@ class _RoutineItemCard extends ConsumerWidget {
 
       if (sessionTarget != null && sessionTarget > 0) {
         final sessionCount = progressData.sessionValues?[slot.value] ?? 0.0;
-        String text = 'Session: ${AppTimeFormatter.localizeDigits('${numberText(sessionCount)}/${numberText(sessionTarget)}', l10n.localeName)} ';
+        String text =
+            'Session: ${AppTimeFormatter.localizeDigits('${numberText(sessionCount)}/${numberText(sessionTarget)}', l10n.localeName)} ';
         if (target > 0) {
-          text += '(Overall: ${AppTimeFormatter.localizeDigits('${numberText(comp)}/${numberText(target)}', l10n.localeName)}) $unitLabel';
+          text +=
+              '(Overall: ${AppTimeFormatter.localizeDigits('${numberText(comp)}/${numberText(target)}', l10n.localeName)}) $unitLabel';
         } else {
-          text += '(${AppTimeFormatter.localizeDigits(numberText(comp), l10n.localeName)}) $unitLabel';
+          text +=
+              '(${AppTimeFormatter.localizeDigits(numberText(comp), l10n.localeName)}) $unitLabel';
         }
         return text;
       }

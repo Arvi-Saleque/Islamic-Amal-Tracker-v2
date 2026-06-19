@@ -19,8 +19,6 @@ import '../features/widgets/services/home_widget_update_service.dart';
 import '../features/tracker/presentation/dhikr/providers/pending_dhikr_input_provider.dart';
 import 'app_router.dart';
 
-
-
 class AmalTrackerApp extends ConsumerStatefulWidget {
   const AmalTrackerApp({super.key});
 
@@ -39,7 +37,9 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     Future.microtask(_syncHomeWidget);
     _checkInitialWidgetLaunch();
 
-    _widgetClickSubscription = HomeWidget.widgetClicked.listen(_handleWidgetClick);
+    _widgetClickSubscription = HomeWidget.widgetClicked.listen(
+      _handleWidgetClick,
+    );
   }
 
   Future<void> _checkInitialWidgetLaunch() async {
@@ -56,7 +56,7 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
       final id = uri.queryParameters['id'];
       if (id != null) {
         ref.read(pendingDhikrInputProvider.notifier).set(id);
-        
+
         // Navigate to the Dhikr tab
         final onboardingState = ref.read(onboardingCompletedProvider);
         if (onboardingState.hasValue) {
@@ -65,7 +65,9 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
           }
         } else {
           try {
-            final completed = await ref.read(onboardingCompletedProvider.future);
+            final completed = await ref.read(
+              onboardingCompletedProvider.future,
+            );
             if (completed && mounted) {
               // Wait for MaterialApp.router to fully mount
               Future.delayed(const Duration(milliseconds: 250), () {

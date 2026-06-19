@@ -122,7 +122,10 @@ class DhikrItemCard extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          AppTimeFormatter.localizeDigits('$completed${target > 0 ? '/$target' : ''}', l10n.localeName),
+                          AppTimeFormatter.localizeDigits(
+                            '$completed${target > 0 ? '/$target' : ''}',
+                            l10n.localeName,
+                          ),
                           style: textTheme.labelSmall?.copyWith(
                             color: tokens.textPrimary,
                             fontWeight: FontWeight.w700,

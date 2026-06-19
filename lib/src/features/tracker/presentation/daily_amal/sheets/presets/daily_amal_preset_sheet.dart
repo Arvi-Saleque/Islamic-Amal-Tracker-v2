@@ -66,7 +66,8 @@ class DailyAmalPresetSheet extends ConsumerWidget {
                 pack: pack,
                 categories: categories,
                 existingItems: existingItems,
-                onApply: (selectedItems) => _applyPreset(context, ref, selectedItems),
+                onApply: (selectedItems) =>
+                    _applyPreset(context, ref, selectedItems),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -122,7 +123,10 @@ class DailyAmalPresetSheet extends ConsumerWidget {
         colorToken: 'amal',
       );
       if (presetItem.routineSlot != null) {
-        await repository.updateRoutineSlot(itemId, presetItem.routineSlot!.value);
+        await repository.updateRoutineSlot(
+          itemId,
+          presetItem.routineSlot!.value,
+        );
       }
       if (presetItem.onCreated != null) {
         await presetItem.onCreated!(ref, itemId);
@@ -221,7 +225,9 @@ List<DailyAmalPresetPack> _presetPacks(AppLocalizations l10n) {
           iconKey: 'menu_book',
           routineSlot: RoutineSlot.afterFajr,
           onCreated: (ref, itemId) async {
-            await ref.read(reminderRepositoryProvider).savePrayerRelativeReminder(
+            await ref
+                .read(reminderRepositoryProvider)
+                .savePrayerRelativeReminder(
                   targetType: ReminderTargetType.trackerItem,
                   targetId: itemId,
                   title: l10n.presetSurahYasin,
@@ -237,7 +243,9 @@ List<DailyAmalPresetPack> _presetPacks(AppLocalizations l10n) {
           iconKey: 'menu_book',
           routineSlot: RoutineSlot.afterMaghrib,
           onCreated: (ref, itemId) async {
-            await ref.read(reminderRepositoryProvider).savePrayerRelativeReminder(
+            await ref
+                .read(reminderRepositoryProvider)
+                .savePrayerRelativeReminder(
                   targetType: ReminderTargetType.trackerItem,
                   targetId: itemId,
                   title: l10n.presetSurahWaqiah,
@@ -253,7 +261,9 @@ List<DailyAmalPresetPack> _presetPacks(AppLocalizations l10n) {
           iconKey: 'menu_book',
           routineSlot: RoutineSlot.afterIsha,
           onCreated: (ref, itemId) async {
-            await ref.read(reminderRepositoryProvider).saveFixedTimeReminder(
+            await ref
+                .read(reminderRepositoryProvider)
+                .saveFixedTimeReminder(
                   targetType: ReminderTargetType.trackerItem,
                   targetId: itemId,
                   title: l10n.presetReadSurahMulk,

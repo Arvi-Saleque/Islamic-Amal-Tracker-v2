@@ -182,5 +182,8 @@ String? _computePreviewTime(
   int totalMinutes = baseTime.hour * 60 + baseTime.minute + delta;
   totalMinutes = ((totalMinutes % 1440) + 1440) % 1440;
   final tod = TimeOfDay(hour: totalMinutes ~/ 60, minute: totalMinutes % 60);
-  return AppTimeFormatter.formatTimeOfDay(tod, Localizations.localeOf(context).languageCode);
+  return AppTimeFormatter.formatTimeOfDay(
+    tod,
+    Localizations.localeOf(context).languageCode,
+  );
 }

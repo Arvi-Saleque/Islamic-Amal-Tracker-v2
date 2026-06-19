@@ -61,7 +61,10 @@ class WeeklyHighlightsCard extends StatelessWidget {
                 child: _HighlightItem(
                   title: l10n.statsHighlightBestDay,
                   dayName: bestDayName,
-                  percent: AppTimeFormatter.localizeDigits('${(bestDay.overallProgress * 100).round()}%', l10n.localeName),
+                  percent: AppTimeFormatter.localizeDigits(
+                    '${(bestDay.overallProgress * 100).round()}%',
+                    l10n.localeName,
+                  ),
                   accent: tokens.successColor,
                   icon: Icons.star_rounded,
                 ),
@@ -72,7 +75,10 @@ class WeeklyHighlightsCard extends StatelessWidget {
                   child: _HighlightItem(
                     title: l10n.statsHighlightWeakestDay,
                     dayName: weakestDayName,
-                    percent: AppTimeFormatter.localizeDigits('${(weakestDay.overallProgress * 100).round()}%', l10n.localeName),
+                    percent: AppTimeFormatter.localizeDigits(
+                      '${(weakestDay.overallProgress * 100).round()}%',
+                      l10n.localeName,
+                    ),
                     accent: tokens.warningColor,
                     icon: Icons.trending_down_rounded,
                   ),

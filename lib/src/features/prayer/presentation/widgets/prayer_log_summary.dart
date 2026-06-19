@@ -152,7 +152,10 @@ class PrayerLogSummary extends StatelessWidget {
 
     final subtitle = log.isJumuah
         ? l10n.jumuahMode
-        : AppTimeFormatter.localizeDigits(l10n.fardRakat(log.fardRakat), l10n.localeName);
+        : AppTimeFormatter.localizeDigits(
+            l10n.fardRakat(log.fardRakat),
+            l10n.localeName,
+          );
 
     final timeString = timeOfDay != null
         ? AppTimeFormatter.formatTimeOfDay(timeOfDay!, l10n.localeName)

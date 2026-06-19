@@ -7,10 +7,7 @@ import '../../data/stats_models.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 
 class StatsWeeklyPrayerCard extends StatelessWidget {
-  const StatsWeeklyPrayerCard({
-    required this.report,
-    super.key,
-  });
+  const StatsWeeklyPrayerCard({required this.report, super.key});
 
   final PeriodStatsReport report;
 
@@ -23,11 +20,19 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
     // Calculate active days
     final now = DateTime.now();
     int activeDays = 0;
-    
+
     final startOfDay = DateTime(now.year, now.month, now.day);
-    final reportStart = DateTime(report.startDate.year, report.startDate.month, report.startDate.day);
-    final reportEnd = DateTime(report.endDate.year, report.endDate.month, report.endDate.day);
-    
+    final reportStart = DateTime(
+      report.startDate.year,
+      report.startDate.month,
+      report.startDate.day,
+    );
+    final reportEnd = DateTime(
+      report.endDate.year,
+      report.endDate.month,
+      report.endDate.day,
+    );
+
     if (startOfDay.isBefore(reportStart)) {
       activeDays = 0;
     } else if (startOfDay.isAfter(reportEnd)) {
@@ -45,20 +50,43 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
     final targetSunnah = activeDays * 12;
 
     // Completed
-    final completedWaqt = activeDaysList.fold<int>(0, (sum, day) => sum + day.prayerCompletedCount);
-    final completedFard = activeDaysList.fold<int>(0, (sum, day) => sum + day.prayerFardCompletedRakats);
-    final completedSunnah = activeDaysList.fold<int>(0, (sum, day) => sum + day.prayerSunnahCompletedRakats);
+    final completedWaqt = activeDaysList.fold<int>(
+      0,
+      (sum, day) => sum + day.prayerCompletedCount,
+    );
+    final completedFard = activeDaysList.fold<int>(
+      0,
+      (sum, day) => sum + day.prayerFardCompletedRakats,
+    );
+    final completedSunnah = activeDaysList.fold<int>(
+      0,
+      (sum, day) => sum + day.prayerSunnahCompletedRakats,
+    );
 
     // Progress
     final waqtProgress = targetWaqt > 0 ? completedWaqt / targetWaqt : 0.0;
     final fardProgress = targetFard > 0 ? completedFard / targetFard : 0.0;
-    final sunnahProgress = targetSunnah > 0 ? completedSunnah / targetSunnah : 0.0;
+    final sunnahProgress = targetSunnah > 0
+        ? completedSunnah / targetSunnah
+        : 0.0;
 
     // Breakdowns
-    final jamaatCount = activeDaysList.fold<int>(0, (sum, day) => sum + day.prayerJamaatCount);
-    final aloneCount = activeDaysList.fold<int>(0, (sum, day) => sum + day.prayerAloneCount);
-    final lateKazaCount = activeDaysList.fold<int>(0, (sum, day) => sum + day.prayerLateKazaCount);
-    final missedCount = activeDaysList.fold<int>(0, (sum, day) => sum + day.prayerMissedCount);
+    final jamaatCount = activeDaysList.fold<int>(
+      0,
+      (sum, day) => sum + day.prayerJamaatCount,
+    );
+    final aloneCount = activeDaysList.fold<int>(
+      0,
+      (sum, day) => sum + day.prayerAloneCount,
+    );
+    final lateKazaCount = activeDaysList.fold<int>(
+      0,
+      (sum, day) => sum + day.prayerLateKazaCount,
+    );
+    final missedCount = activeDaysList.fold<int>(
+      0,
+      (sum, day) => sum + day.prayerMissedCount,
+    );
 
     return PremiumCard(
       accent: tokens.prayerAccent,
@@ -153,7 +181,15 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          _buildStatusBreakdown(context, tokens, l10n, jamaatCount, aloneCount, lateKazaCount, missedCount),
+          _buildStatusBreakdown(
+            context,
+            tokens,
+            l10n,
+            jamaatCount,
+            aloneCount,
+            lateKazaCount,
+            missedCount,
+          ),
         ],
       ),
     );
@@ -174,8 +210,14 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
     final percent = (progress * 100).round();
 
     final ratioText = '$completed / $target ${suffix ?? ''}'.trim();
-    final localizedRatio = AppTimeFormatter.localizeDigits(ratioText, l10n.localeName);
-    final localizedPercent = AppTimeFormatter.localizeDigits('$percent%', l10n.localeName);
+    final localizedRatio = AppTimeFormatter.localizeDigits(
+      ratioText,
+      l10n.localeName,
+    );
+    final localizedPercent = AppTimeFormatter.localizeDigits(
+      '$percent%',
+      l10n.localeName,
+    );
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -217,11 +259,7 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          PremiumProgressBar(
-            progress: progress,
-            accent: accent,
-            height: 6,
-          ),
+          PremiumProgressBar(progress: progress, accent: accent, height: 6),
         ],
       ),
     );
@@ -252,10 +290,22 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
             height: 8,
             child: Row(
               children: [
-                Expanded(flex: jamaatFlex, child: Container(color: tokens.successColor)),
-                Expanded(flex: aloneFlex, child: Container(color: tokens.prayerAccent)),
-                Expanded(flex: kazaFlex, child: Container(color: tokens.warningColor)),
-                Expanded(flex: missedFlex, child: Container(color: tokens.dangerColor)),
+                Expanded(
+                  flex: jamaatFlex,
+                  child: Container(color: tokens.successColor),
+                ),
+                Expanded(
+                  flex: aloneFlex,
+                  child: Container(color: tokens.prayerAccent),
+                ),
+                Expanded(
+                  flex: kazaFlex,
+                  child: Container(color: tokens.warningColor),
+                ),
+                Expanded(
+                  flex: missedFlex,
+                  child: Container(color: tokens.dangerColor),
+                ),
               ],
             ),
           ),

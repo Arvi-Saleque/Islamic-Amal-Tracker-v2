@@ -29,7 +29,10 @@ class FixedReminderTimePreview extends StatelessWidget {
     final now = DateTime.now();
     final triggerAt = _nextFixedTrigger(now, selectedTime, selectedDays);
     return ReminderTimePreview(
-      exactTime: AppTimeFormatter.formatTimeOfDay(selectedTime, Localizations.localeOf(context).languageCode),
+      exactTime: AppTimeFormatter.formatTimeOfDay(
+        selectedTime,
+        Localizations.localeOf(context).languageCode,
+      ),
       relativeText: l10n.reminderRingsIn(
         formatReminderRelativeTime(l10n, triggerAt.difference(now)),
       ),
@@ -123,7 +126,10 @@ class PrayerRelativeTimePreview extends ConsumerWidget {
 
     return ReminderTimePreview(
       ruleDefinition: ruleDefinition,
-      exactTime: AppTimeFormatter.formatTimeOfDay(TimeOfDay.fromDateTime(triggerAt), Localizations.localeOf(context).languageCode),
+      exactTime: AppTimeFormatter.formatTimeOfDay(
+        TimeOfDay.fromDateTime(triggerAt),
+        Localizations.localeOf(context).languageCode,
+      ),
       relativeText: l10n.reminderRingsIn(
         formatReminderRelativeTime(l10n, triggerAt.difference(now)),
       ),

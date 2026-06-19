@@ -19,7 +19,8 @@ class _ForgotPasswordSheet extends ConsumerStatefulWidget {
   const _ForgotPasswordSheet();
 
   @override
-  ConsumerState<_ForgotPasswordSheet> createState() => _ForgotPasswordSheetState();
+  ConsumerState<_ForgotPasswordSheet> createState() =>
+      _ForgotPasswordSheetState();
 }
 
 class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
@@ -43,7 +44,9 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
       });
 
       final email = _emailController.text.trim();
-      final result = await ref.read(authNotifierProvider.notifier).resetPassword(email);
+      final result = await ref
+          .read(authNotifierProvider.notifier)
+          .resetPassword(email);
 
       if (mounted) {
         if (result == null) {
@@ -116,11 +119,7 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          Icon(
-            Icons.lock_reset_rounded,
-            size: 48,
-            color: tokens.primaryAccent,
-          ),
+          Icon(Icons.lock_reset_rounded, size: 48, color: tokens.primaryAccent),
           const SizedBox(height: AppSpacing.md),
           Text(
             l10n.resetPasswordTitle ?? 'Reset Password',
@@ -132,7 +131,8 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            l10n.resetPasswordSubtitle ?? "Enter your email address and we'll send you a link to reset your password.",
+            l10n.resetPasswordSubtitle ??
+                "Enter your email address and we'll send you a link to reset your password.",
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
             ),
@@ -166,10 +166,7 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.error_outline_rounded,
-                    color: colorScheme.error,
-                  ),
+                  Icon(Icons.error_outline_rounded, color: colorScheme.error),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
@@ -242,7 +239,8 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          l10n.resetLinkSentSubtitle ?? 'We have sent a password reset link to your email address. Please check your inbox and spam folder.',
+          l10n.resetLinkSentSubtitle ??
+              'We have sent a password reset link to your email address. Please check your inbox and spam folder.',
           style: textTheme.bodyMedium?.copyWith(
             color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
             height: 1.5,

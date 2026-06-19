@@ -84,7 +84,10 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
   void _startInactivityTimer() {
     _inactivityTimeout?.cancel();
-    _inactivityTimeout = Timer(const Duration(seconds: 30), _onInactivityTimeout);
+    _inactivityTimeout = Timer(
+      const Duration(seconds: 30),
+      _onInactivityTimeout,
+    );
     setState(() {
       _inactivityKey++;
     });
@@ -109,7 +112,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   @override
   void initState() {
     super.initState();
-    
+
     _loadSnoozeCount();
 
     _audioPlayer = AudioPlayer();
@@ -150,7 +153,9 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   Future<void> _loadSnoozeCount() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
-      _snoozeCount = prefs.getInt('snooze_count_${baseReminderRuleId(widget.ruleId)}') ?? 0;
+      _snoozeCount =
+          prefs.getInt('snooze_count_${baseReminderRuleId(widget.ruleId)}') ??
+          0;
     });
   }
 
@@ -158,7 +163,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     final service = ref.read(reminderNotificationServiceProvider);
     final isActive = await service.isNativeAlarmActive();
     if (!isActive && mounted) {
-      if (_showMission || _showWakeUpDua) return; // Keep screen open during mission and dua
+      if (_showMission || _showWakeUpDua)
+        return; // Keep screen open during mission and dua
       ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
       ReminderNotificationService.activeAlarmRuleIdNotifier.value = null;
     }
@@ -228,7 +234,9 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
         _ => 'alarm.wav',
       };
 
-      debugPrint('Native alarm not active, playing fallback audio player: $fileName');
+      debugPrint(
+        'Native alarm not active, playing fallback audio player: $fileName',
+      );
       await _audioPlayer.setReleaseMode(ReleaseMode.loop);
       await _audioPlayer.play(AssetSource('sounds/$fileName'));
     } catch (e, stack) {
@@ -268,13 +276,16 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   }
 
   Future<void> _dismiss(ReminderRule? rule, {bool force = false}) async {
-    final isTestAlarm = widget.ruleId == ReminderReliabilityService.testAlarmRuleId;
+    final isTestAlarm =
+        widget.ruleId == ReminderReliabilityService.testAlarmRuleId;
 
     if (!force &&
-        (rule?.missionType == 'dhikr' || rule?.missionType == 'typing' || rule?.missionType == 'husna') &&
+        (rule?.missionType == 'dhikr' ||
+            rule?.missionType == 'typing' ||
+            rule?.missionType == 'husna') &&
         !isTestAlarm) {
       await _stopAlarmEffects();
-      
+
       // Stop the native alarm as well so it's quiet during Dhikr
       if (widget.demoRule == null) {
         final nativeId =
@@ -283,7 +294,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
         final service = ref.read(reminderNotificationServiceProvider);
         await service.dismissNativeAlarmById(nativeId, keepWindowFlags: true);
       }
-      
+
       setState(() {
         _showMission = true;
       });
@@ -292,10 +303,12 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     }
 
     await _stopAlarmEffects();
-    
+
     if (widget.demoRule != null) {
       if (mounted && Navigator.canPop(context)) {
-        setState(() { _allowPop = true; });
+        setState(() {
+          _allowPop = true;
+        });
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) Navigator.of(context).pop();
         });
@@ -327,10 +340,12 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
   Future<void> _snooze(ReminderRule? rule) async {
     await _stopAlarmEffects();
-    
+
     if (widget.demoRule != null) {
       if (mounted && Navigator.canPop(context)) {
-        setState(() { _allowPop = true; });
+        setState(() {
+          _allowPop = true;
+        });
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) Navigator.of(context).pop();
         });
@@ -343,7 +358,10 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       await service.dismissReliabilityTestAlarm();
     } else if (rule != null) {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('snooze_count_${baseReminderRuleId(widget.ruleId)}', _snoozeCount + 1);
+      await prefs.setInt(
+        'snooze_count_${baseReminderRuleId(widget.ruleId)}',
+        _snoozeCount + 1,
+      );
       final service = ref.read(reminderNotificationServiceProvider);
       await service.snoozeReminder(rule);
     }
@@ -399,96 +417,104 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       child: Scaffold(
         backgroundColor: tokens.alarmOverlayBackground,
         resizeToAvoidBottomInset: true,
-      body: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-        child: SafeArea(
-          child: Listener(
-            behavior: HitTestBehavior.translucent,
-            onPointerDown: (_) => _resetInactivityTimer(),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.xl,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                if (_showWakeUpDua)
-                  Expanded(
-                    child: Center(
-                      child: PremiumCard(
-                        padding: const EdgeInsets.all(AppSpacing.xl),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'Dua Upon Waking Up',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: tokens.textMuted,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.lg),
-                            Text(
-                              'اَلْحَمْدُ لِلّٰهِ الَّذِيْ اَحْيَانَا بَعْدَمَا اَمَاتَنَا وَاِلَيْهِ النُّشُوْرُ',
-                              textAlign: TextAlign.center,
-                              textDirection: TextDirection.rtl,
-                              style: TextStyle(
-                                fontSize: 28,
-                                height: 1.8,
-                                fontWeight: FontWeight.bold,
-                                color: tokens.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.lg),
-                            Text(
-                              'Alhamdulillahilladhi ahyana ba\'dama amatana wa ilayhin-nushur',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontStyle: FontStyle.italic,
-                                color: tokens.textMuted,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.xl),
-                            SizedBox(
-                              width: double.infinity,
-                              child: FilledButton(
-                                onPressed: () {
-                                  _inactivityTimeout?.cancel();
-                                  _dismiss(rule, force: true);
-                                },
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: primaryColor,
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+        body: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+          child: SafeArea(
+            child: Listener(
+              behavior: HitTestBehavior.translucent,
+              onPointerDown: (_) => _resetInactivityTimer(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.xl,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    if (_showWakeUpDua)
+                      Expanded(
+                        child: Center(
+                          child: PremiumCard(
+                            padding: const EdgeInsets.all(AppSpacing.xl),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'Dua Upon Waking Up',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: tokens.textMuted,
                                   ),
                                 ),
-                                child: const Text('Done', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                              ),
+                                const SizedBox(height: AppSpacing.lg),
+                                Text(
+                                  'اَلْحَمْدُ لِلّٰهِ الَّذِيْ اَحْيَانَا بَعْدَمَا اَمَاتَنَا وَاِلَيْهِ النُّشُوْرُ',
+                                  textAlign: TextAlign.center,
+                                  textDirection: TextDirection.rtl,
+                                  style: TextStyle(
+                                    fontSize: 28,
+                                    height: 1.8,
+                                    fontWeight: FontWeight.bold,
+                                    color: tokens.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.lg),
+                                Text(
+                                  'Alhamdulillahilladhi ahyana ba\'dama amatana wa ilayhin-nushur',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontStyle: FontStyle.italic,
+                                    color: tokens.textMuted,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.xl),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: FilledButton(
+                                    onPressed: () {
+                                      _inactivityTimeout?.cancel();
+                                      _dismiss(rule, force: true);
+                                    },
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: primaryColor,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 16,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    child: const Text(
+                                      'Done',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
-                  )
-                else if (_showMission)
-                  Expanded(
-                    child: Center(
-                      child: rule?.missionType == 'husna'
-                          ? HusnaMissionWidget(
-                              targetCount: rule?.missionTarget ?? 10,
-                              onComplete: () {
-                                setState(() {
-                                  _showMission = false;
-                                  _showWakeUpDua = true;
-                                });
-                                _startInactivityTimer();
-                              },
-                            )
-                          : rule?.missionType == 'typing'
+                      )
+                    else if (_showMission)
+                      Expanded(
+                        child: Center(
+                          child: rule?.missionType == 'husna'
+                              ? HusnaMissionWidget(
+                                  targetCount: rule?.missionTarget ?? 10,
+                                  onComplete: () {
+                                    setState(() {
+                                      _showMission = false;
+                                      _showWakeUpDua = true;
+                                    });
+                                    _startInactivityTimer();
+                                  },
+                                )
+                              : rule?.missionType == 'typing'
                               ? TypingMissionWidget(
                                   onComplete: () {
                                     setState(() {
@@ -507,7 +533,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                     setState(() {
                                       _missionProgress++;
                                     });
-                                    if (_missionProgress >= (rule?.missionTarget ?? 10)) {
+                                    if (_missionProgress >=
+                                        (rule?.missionTarget ?? 10)) {
                                       setState(() {
                                         _showMission = false;
                                         _showWakeUpDua = true;
@@ -522,276 +549,296 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                   onReset: () {},
                                   isMissionMode: true,
                                 ),
-                    ),
-                  )
-                else ...[
-                // Top digital clock section
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      _currentTimeStr,
-                      style: TextStyle(
-                        fontSize: 54,
-                        fontWeight: FontWeight.w700,
-                        color: tokens.alarmOverlayText,
-                        letterSpacing: -1.0,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    if (scheduledTimeStr.isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        l10n.nextAtTime(scheduledTimeStr),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: tokens.alarmOverlayText.withValues(alpha: 0.7),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
                         ),
-                      ),
-                    ],
-                  ],
-                ),
-
-                // Center Alarm Pulsing graphics & reminder details
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedBuilder(
-                      animation: _pulseController,
-                      builder: (context, child) {
-                        final progress = _pulseController.value;
-                        return Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            // Ripple 2
-                            Transform.scale(
-                              scale: 1.0 + (progress * 0.8),
-                              child: Opacity(
-                                opacity: (1.0 - progress) * 0.15,
-                                child: Container(
-                                  width: 130,
-                                  height: 130,
-                                  decoration: BoxDecoration(
-                                    color: primaryColor,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            // Ripple 1
-                            Transform.scale(
-                              scale: 1.0 + (progress * 0.4),
-                              child: Opacity(
-                                opacity: (1.0 - progress) * 0.3,
-                                child: Container(
-                                  width: 130,
-                                  height: 130,
-                                  decoration: BoxDecoration(
-                                    color: primaryColor,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            // Centered Glowing Badge
-                            Container(
-                              width: 130,
-                              height: 130,
-                              decoration: BoxDecoration(
-                                color: tokens.alarmSecondarySurface,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: primaryColor.withValues(alpha: 0.5),
-                                  width: 4,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: primaryColor.withValues(alpha: 0.3),
-                                    blurRadius: 30,
-                                    spreadRadius: 5,
-                                  ),
-                                ],
-                              ),
-                              child: Icon(
-                                Icons.alarm_rounded,
-                                size: 56,
-                                color: primaryColor,
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-
-                    // Localized Reminder Title
-                    Text(
-                      displayTitle,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w700,
-                        color: tokens.alarmOverlayText,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-
-                    // Localized Reminder Note (if any)
-                    if (displayNote.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                        ),
-                        child: Text(
-                          displayNote,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 15,
-                            height: 1.4,
-                            color: tokens.alarmOverlayText.withValues(
-                              alpha: 0.8,
-                            ),
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-
-                // Bottom Snooze / Dismiss buttons
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!isTestAlarm && !isFallback && rule?.snoozePolicy != SnoozePolicy.disabled.value && _snoozeCount < 2) ...[
-                      // Large Snooze Button
-                      Container(
-                        width: double.infinity,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          color: tokens.alarmSecondarySurface,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: tokens.borderColor.withValues(alpha: 0.15),
-                          ),
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () => _snooze(rule),
-                            borderRadius: BorderRadius.circular(20),
-                            child: Center(
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.snooze_rounded,
-                                    color: primaryColor,
-                                  ),
-                                  const SizedBox(width: AppSpacing.sm),
-                                  Text(
-                                    l10n.snoozeAction,
-                                    style: TextStyle(
-                                      color: tokens.alarmOverlayText,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
-
-                    // Large Dismiss Button
-                    Container(
-                      width: double.infinity,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            tokens.alarmCriticalAction,
-                            tokens.alarmCriticalAction.withValues(alpha: 0.85),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: tokens.alarmCriticalAction.withValues(
-                              alpha: 0.35,
-                            ),
-                            blurRadius: 16,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: () => _dismiss(rule),
-                          borderRadius: BorderRadius.circular(20),
-                          child: Center(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.alarm_off_rounded,
-                                  color: tokens.alarmOverlayText,
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Text(
-                                  isFallback
-                                      ? l10n.reminderAlarmDismiss
-                                      : l10n.dismissAlarm,
-                                  style: TextStyle(
-                                    color: tokens.alarmOverlayText,
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
+                      )
+                    else ...[
+                      // Top digital clock section
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            _currentTimeStr,
+                            style: TextStyle(
+                              fontSize: 54,
+                              fontWeight: FontWeight.w700,
+                              color: tokens.alarmOverlayText,
+                              letterSpacing: -1.0,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
                               ],
                             ),
                           ),
+                          if (scheduledTimeStr.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              l10n.nextAtTime(scheduledTimeStr),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: tokens.alarmOverlayText.withValues(
+                                  alpha: 0.7,
+                                ),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+
+                      // Center Alarm Pulsing graphics & reminder details
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AnimatedBuilder(
+                            animation: _pulseController,
+                            builder: (context, child) {
+                              final progress = _pulseController.value;
+                              return Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  // Ripple 2
+                                  Transform.scale(
+                                    scale: 1.0 + (progress * 0.8),
+                                    child: Opacity(
+                                      opacity: (1.0 - progress) * 0.15,
+                                      child: Container(
+                                        width: 130,
+                                        height: 130,
+                                        decoration: BoxDecoration(
+                                          color: primaryColor,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  // Ripple 1
+                                  Transform.scale(
+                                    scale: 1.0 + (progress * 0.4),
+                                    child: Opacity(
+                                      opacity: (1.0 - progress) * 0.3,
+                                      child: Container(
+                                        width: 130,
+                                        height: 130,
+                                        decoration: BoxDecoration(
+                                          color: primaryColor,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  // Centered Glowing Badge
+                                  Container(
+                                    width: 130,
+                                    height: 130,
+                                    decoration: BoxDecoration(
+                                      color: tokens.alarmSecondarySurface,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: primaryColor.withValues(
+                                          alpha: 0.5,
+                                        ),
+                                        width: 4,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: primaryColor.withValues(
+                                            alpha: 0.3,
+                                          ),
+                                          blurRadius: 30,
+                                          spreadRadius: 5,
+                                        ),
+                                      ],
+                                    ),
+                                    child: Icon(
+                                      Icons.alarm_rounded,
+                                      size: 56,
+                                      color: primaryColor,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                          const SizedBox(height: AppSpacing.xl),
+
+                          // Localized Reminder Title
+                          Text(
+                            displayTitle,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w700,
+                              color: tokens.alarmOverlayText,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+
+                          // Localized Reminder Note (if any)
+                          if (displayNote.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.lg,
+                              ),
+                              child: Text(
+                                displayNote,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  height: 1.4,
+                                  color: tokens.alarmOverlayText.withValues(
+                                    alpha: 0.8,
+                                  ),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+
+                      // Bottom Snooze / Dismiss buttons
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (!isTestAlarm &&
+                              !isFallback &&
+                              rule?.snoozePolicy !=
+                                  SnoozePolicy.disabled.value &&
+                              _snoozeCount < 2) ...[
+                            // Large Snooze Button
+                            Container(
+                              width: double.infinity,
+                              height: 60,
+                              decoration: BoxDecoration(
+                                color: tokens.alarmSecondarySurface,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: tokens.borderColor.withValues(
+                                    alpha: 0.15,
+                                  ),
+                                ),
+                              ),
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () => _snooze(rule),
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Center(
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.snooze_rounded,
+                                          color: primaryColor,
+                                        ),
+                                        const SizedBox(width: AppSpacing.sm),
+                                        Text(
+                                          l10n.snoozeAction,
+                                          style: TextStyle(
+                                            color: tokens.alarmOverlayText,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                          ],
+
+                          // Large Dismiss Button
+                          Container(
+                            width: double.infinity,
+                            height: 60,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  tokens.alarmCriticalAction,
+                                  tokens.alarmCriticalAction.withValues(
+                                    alpha: 0.85,
+                                  ),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: tokens.alarmCriticalAction.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                onTap: () => _dismiss(rule),
+                                borderRadius: BorderRadius.circular(20),
+                                child: Center(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.alarm_off_rounded,
+                                        color: tokens.alarmOverlayText,
+                                      ),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      Text(
+                                        isFallback
+                                            ? l10n.reminderAlarmDismiss
+                                            : l10n.dismissAlarm,
+                                        style: TextStyle(
+                                          color: tokens.alarmOverlayText,
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                        ],
+                      ),
+                    ], // Close the else ...[ block
+
+                    if (_showMission || _showWakeUpDua)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xl),
+                        child: TweenAnimationBuilder<double>(
+                          key: ValueKey(_inactivityKey),
+                          tween: Tween<double>(begin: 1.0, end: 0.0),
+                          duration: const Duration(seconds: 30),
+                          builder: (context, value, _) {
+                            return LinearProgressIndicator(
+                              value: value,
+                              backgroundColor: tokens.borderColor.withValues(
+                                alpha: 0.2,
+                              ),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                value < 0.2 ? tokens.dangerColor : primaryColor,
+                              ),
+                              minHeight: 6,
+                              borderRadius: BorderRadius.circular(3),
+                            );
+                          },
                         ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
                   ],
                 ),
-                ], // Close the else ...[ block
-
-                if (_showMission || _showWakeUpDua)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xl),
-                    child: TweenAnimationBuilder<double>(
-                      key: ValueKey(_inactivityKey),
-                      tween: Tween<double>(begin: 1.0, end: 0.0),
-                      duration: const Duration(seconds: 30),
-                      builder: (context, value, _) {
-                        return LinearProgressIndicator(
-                          value: value,
-                          backgroundColor: tokens.borderColor.withValues(alpha: 0.2),
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            value < 0.2 ? tokens.dangerColor : primaryColor,
-                          ),
-                          minHeight: 6,
-                          borderRadius: BorderRadius.circular(3),
-                        );
-                      },
-                    ),
-                  ),
-              ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  ));
-}
+    );
+  }
 }

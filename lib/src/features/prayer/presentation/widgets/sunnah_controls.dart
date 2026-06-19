@@ -23,7 +23,10 @@ class SunnahControls extends ConsumerWidget {
       children: [
         if (log.sunnahBeforeRakat > 0)
           OptionalPrayerSegment<SunnahStatus>(
-            title: AppTimeFormatter.localizeDigits(l10n.sunnahBeforeRakat(log.sunnahBeforeRakat), l10n.localeName),
+            title: AppTimeFormatter.localizeDigits(
+              l10n.sunnahBeforeRakat(log.sunnahBeforeRakat),
+              l10n.localeName,
+            ),
             value: sunnahStatusFromValue(log.sunnahBeforeStatus),
             prayedValue: SunnahStatus.prayed,
             missedValue: SunnahStatus.missed,
@@ -37,7 +40,10 @@ class SunnahControls extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
         if (log.sunnahAfterRakat > 0)
           OptionalPrayerSegment<SunnahStatus>(
-            title: AppTimeFormatter.localizeDigits(l10n.sunnahAfterRakat(log.sunnahAfterRakat), l10n.localeName),
+            title: AppTimeFormatter.localizeDigits(
+              l10n.sunnahAfterRakat(log.sunnahAfterRakat),
+              l10n.localeName,
+            ),
             value: sunnahStatusFromValue(log.sunnahAfterStatus),
             prayedValue: SunnahStatus.prayed,
             missedValue: SunnahStatus.missed,
@@ -52,7 +58,10 @@ class SunnahControls extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
         if (log.witrRakat > 0)
           OptionalPrayerSegment<WitrStatus>(
-            title: AppTimeFormatter.localizeDigits(l10n.witrRakat(log.witrRakat), l10n.localeName),
+            title: AppTimeFormatter.localizeDigits(
+              l10n.witrRakat(log.witrRakat),
+              l10n.localeName,
+            ),
             value: witrStatusFromValue(log.witrStatus),
             prayedValue: WitrStatus.prayed,
             missedValue: WitrStatus.missed,

@@ -326,7 +326,10 @@ class ExpandedPrayerControls extends ConsumerWidget {
         // 3. Sunnah Before Segment
         if (log.sunnahBeforeRakat > 0) ...[
           PillsSectionContainer(
-            title: AppTimeFormatter.localizeDigits(l10n.sunnahBeforeRakat(log.sunnahBeforeRakat), l10n.localeName),
+            title: AppTimeFormatter.localizeDigits(
+              l10n.sunnahBeforeRakat(log.sunnahBeforeRakat),
+              l10n.localeName,
+            ),
             children: Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
@@ -376,7 +379,10 @@ class ExpandedPrayerControls extends ConsumerWidget {
         // 3. Sunnah After Segment
         if (log.sunnahAfterRakat > 0) ...[
           PillsSectionContainer(
-            title: AppTimeFormatter.localizeDigits(l10n.sunnahAfterRakat(log.sunnahAfterRakat), l10n.localeName),
+            title: AppTimeFormatter.localizeDigits(
+              l10n.sunnahAfterRakat(log.sunnahAfterRakat),
+              l10n.localeName,
+            ),
             children: Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
@@ -426,7 +432,10 @@ class ExpandedPrayerControls extends ConsumerWidget {
         // 4. Witr Segment
         if (log.witrRakat > 0) ...[
           PillsSectionContainer(
-            title: AppTimeFormatter.localizeDigits(l10n.witrRakat(log.witrRakat), l10n.localeName),
+            title: AppTimeFormatter.localizeDigits(
+              l10n.witrRakat(log.witrRakat),
+              l10n.localeName,
+            ),
             children: Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,

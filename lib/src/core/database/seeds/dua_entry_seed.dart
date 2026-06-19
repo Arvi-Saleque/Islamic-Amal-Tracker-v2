@@ -135,7 +135,8 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         title: "Seeking Refuge from Ignorance",
         arabicText: "اَعُوۡذُ بِاللّٰہِ اَنۡ اَکُوۡنَ مِنَ الۡجٰہِلِیۡنَ",
         transliteration: "A‘udhu billahi an akuna minal-jahileen",
-        englishMeaning: "I seek refuge in আল্লাহ from being among the ignorant.",
+        englishMeaning:
+            "I seek refuge in আল্লাহ from being among the ignorant.",
         banglaMeaning:
             "আমি আল্লাহর কাছে (এমন) অজ্ঞদের অন্তর্ভুক্ত হওয়া থেকে পানাহ চাই",
         sourceReference: "Surah Al-Baqarah 2:67",
@@ -833,11 +834,13 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         title: 'The Believers\' Deep Love for আল্লাহ',
         arabicText: 'وَالَّذِينَ ءَامَنُوٓا۟ أَشَدُّ حُبًّۭا لِّلَّهِ',
         transliteration: 'Walladhina amanu ashaddu hubban lillah',
-        englishMeaning: 'But those who believe are stronger in love for আল্লাহ.',
+        englishMeaning:
+            'But those who believe are stronger in love for আল্লাহ.',
         banglaMeaning:
             'আর যারা ঈমান এনেছে, তারা আল্লাহকে সবচেয়ে গভীরভাবে ভালোবাসে।',
         sourceReference: 'Surah Al-Baqarah 2:165',
-        benefitNote: 'Reminds the user of the believer\'s deep love for আল্লাহ.',
+        benefitNote:
+            'Reminds the user of the believer\'s deep love for আল্লাহ.',
         metadataJson:
             r'''{"id": "quranic_dua_baqarah_002_165_love_of_allah", "book_id": "quranic_dua", "index_id": "para_02_duas", "heading_bn": "মুমিনদের আল্লাহর প্রতি গভীর ভালোবাসা", "heading_en": "The Believers' Deep Love for আল্লাহ", "short_meaning_bn": "মুমিনরা আল্লাহকে সবচেয়ে বেশি ভালোবাসে", "short_meaning_en": "The believers love আল্লাহ more intensely", "arabic": "وَالَّذِیۡنَ اٰمَنُوۡۤا اَشَدُّ حُبًّا لِّلّٰہِ", "arabic_uthmani": "وَالَّذِينَ ءَامَنُوٓا۟ أَشَدُّ حُبًّۭا لِّلَّهِ", "arabic_normalized": "والذين امنوا اشد حبا لله", "transliteration_bn": "ওয়াল্লাযীনা আ-মানূ আশাদ্দু হুব্বাল লিল্লা-হি", "transliteration_en": "Walladhina amanu ashaddu hubban lillah", "meaning_bn": "তবে যারা ঈমান এনেছে তারা আল্লাহকেই সর্বাপেক্ষা বেশি ভালোবাসে।", "meaning_en": "But those who believe are stronger in love for আল্লাহ.", "reference_text": "সূরা আল-বাকারা ২:১৬৫", "reference_text_en": "Surah Al-Baqarah 2:165", "surah_no": 2, "surah_name_bn": "আল-বাকারা", "surah_name_en": "Al-Baqarah", "surah_name_ar": "البقرة", "আয়াত_start": 165, "আয়াত_end": 165, "juz_no": 2, "source_scope": "partial_আয়াত", "is_full_আয়াত": false, "আয়াত_context_bn": "এই আয়াতে আল্লাহ ছাড়া অন্য কিছুকে আল্লাহর সমকক্ষ বানানোর বিপরীতে মুমিনদের আল্লাহর প্রতি গভীর ভালোবাসা উল্লেখ করা হয়েছে।", "আয়াত_context_en": "This আয়াত contrasts false objects of devotion with the believers' stronger love for আল্লাহ.", "category": "Iman", "category_bn": "ঈমান ও ভালোবাসা", "dua_type": "faith_declaration", "filter_tags": ["Iman", "Love of আল্লাহ", "Tawheed", "Short"], "search_tags_bn": ["ভালোবাসা", "আল্লাহর ভালোবাসা", "ঈমান", "তাওহীদ", "মুমিন"], "search_tags_banglish": ["bhalobasha", "allah er bhalobasha", "iman", "tawheed", "mumin"], "search_tags_en": ["love of আল্লাহ", "faith", "iman", "tawheed", "believers"], "note_bn": "এটি direct dua নয়, তবে আল্লাহর প্রতি ভালোবাসা ও তাওহীদের powerful Quranic phrase।", "note_en": "This is not a direct dua, but it is a powerful Quranic phrase about love of আল্লাহ and tawheed.", "when_to_read_bn": "আল্লাহর প্রতি ভালোবাসা, ঈমান ও তাওহীদ নিয়ে চিন্তাভাবনা করার সময়।", "when_to_read_en": "When reflecting on love of আল্লাহ, faith, and tawheed.", "benefit_summary_bn": "আল্লাহর প্রতি মুমিনের গভীর ভালোবাসা স্মরণ করায়।", "benefit_summary_en": "Reminds the user of the believer's deep love for আল্লাহ.", "length_type": "short", "difficulty_level": "easy", "memorization_priority": "medium", "audio_url": null, "reciter_name": null, "word_by_word_json": null, "arabic_source": "Quran.com / Uthmani Quran text", "translation_source": "Meaning adapted from Quran.com English meaning", "transliteration_source": "Manual Bangla transliteration", "source_url": "https://quran.com/en/al-baqarah/165", "পর্যালোচনা_মর্যাদা": "needs_scholar_পর্যালোচনা", "পর্যালোচনাed_by": null, "পর্যালোচনাed_at": null, "display_order": 2050, "is_featured": false, "is_active": true, "created_at": "2026-06-08T00:00:00Z", "updated_at": "2026-06-08T00:00:00Z", "version": 1, "arabic_indopak": "وَالَّذِينَ ءَامَنُوٓا۟ أَشَدُّ حُبًّۭا لِّلَّهِ"}''',
         sortOrder: 2050,
@@ -1263,7 +1266,8 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         banglaMeaning:
             'যদি আল্লাহ তোমাদের সাহায্য করেন, তবে কেউ তোমাদের পরাজিত করতে পারবে না। আর যদি তিনি তোমাদের সাহায্য না করেন, তবে তাঁর পরে কে আছে যে তোমাদের সাহায্য করবে? সুতরাং মুমিনরা যেন আল্লাহর ওপরই ভরসা করে।',
         sourceReference: 'Surah Ali ‘Imran 3:160',
-        benefitNote: 'Directs the believer back to আল্লাহ\'s help and reliance.',
+        benefitNote:
+            'Directs the believer back to আল্লাহ\'s help and reliance.',
         metadataJson:
             r'''{"id": "quranic_dua_ali_imran_003_160_allah_help_trust", "book_id": "quranic_dua", "index_id": "para_04_duas", "heading_bn": "আল্লাহ সাহায্য করলে কেউ পরাজিত করতে পারে না", "heading_en": "If আল্লাহ Helps, None Can Defeat", "short_meaning_bn": "আল্লাহর সাহায্য ছাড়া আর কোনো সাহায্যকারী নেই", "short_meaning_en": "If আল্লাহ helps, none can defeat; if He withholds help, none can help", "arabic": "اِنۡ یَّنۡصُرۡکُمُ اللّٰہُ فَلَا غَالِبَ لَکُمۡ ۚ وَاِنۡ یَّخۡذُلۡکُمۡ فَمَنۡ ذَا الَّذِیۡ یَنۡصُرُکُمۡ مِّنۡۢ بَعۡدِہٖ ؕ وَعَلَی اللّٰہِ فَلۡیَتَوَکَّلِ الۡمُؤۡمِنُوۡنَ", "arabic_uthmani": "إِن يَنصُرْكُمُ اللَّهُ فَلَا غَالِبَ لَكُمْ ۖ وَإِن يَخْذُلْكُمْ فَمَن ذَا الَّذِى يَنصُرُكُم مِّنۢ بَعْدِهِۦ ۗ وَعَلَى اللَّهِ فَلْيَتَوَكَّلِ الْمُؤْمِنُونَ", "arabic_normalized": "ان ينصركم الله فلا غالب لكم وان يخذلكم فمن ذا الذي ينصركم من بعده وعلى الله فليتوكل المؤمنون", "transliteration_bn": "ইইয়ানসুরকুমুল্লা-হু ফালা-গা-লিবা লাকুম ওয়াইইয়াখযুলকুম ফামান যাল্লাযী ইয়ানসুরুকুম মিম বা‘দিহী ওয়া ‘আলাল্লা-হি ফালইয়াতাওয়াক্কালিল মু’মিনূন।", "transliteration_en": "In yansurkumullahu fala ghaliba lakum, wa in yakhdhulkum faman dhalladhi yansurukum min ba‘dih, wa ‘alallahi falyatawakkalil-mu’minun", "meaning_bn": "আল্লাহ যদি তোমাদেরকে সাহায্য করেন, তবে কেউ তোমাদের উপর জয়ী হতে পারবে না। আর যদি তিনি তোমাদেরকে সাহায্য না করেন, তবে তাঁর পরে কে আছে, যে তোমাদেরকে সাহায্য করবে? আর মুমিনদের উচিত কেবল আল্লাহরই উপর তাওয়াক্কুল করা।", "meaning_en": "If আল্লাহ helps you, none can defeat you. But if He withholds help, who else can help you after Him? So let the believers put their trust in আল্লাহ.", "reference_text": "সূরা আলে ইমরান ৩:১৬০", "reference_text_en": "Surah Ali ‘Imran 3:160", "surah_no": 3, "surah_name_bn": "আলে ইমরান", "surah_name_en": "Ali ‘Imran", "surah_name_ar": "آل عمران", "আয়াত_start": 160, "আয়াত_end": 160, "juz_no": 4, "source_scope": "full_আয়াত", "is_full_আয়াত": true, "আয়াত_context_bn": "এই আয়াতে মুমিনদের আল্লাহর সাহায্যের ওপর পূর্ণ নির্ভরতা ও তাওয়াক্কুল শেখানো হয়েছে।", "আয়াত_context_en": "This আয়াত teaches believers complete reliance on আল্লাহ's help and trust in Him.", "category": "Help", "category_bn": "সাহায্য ও তাওয়াক্কুল", "dua_type": "help_তাওয়াক্কুল", "filter_tags": ["Help", "তাওয়াক্কুল", "Victory", "Trust", "Medium"], "search_tags_bn": ["সাহায্য", "আল্লাহর সাহায্য", "পরাজয়", "বিজয়", "তাওয়াক্কুল", "ভরসা"], "search_tags_banglish": ["help", "allah er sahajjo", "bijoy", "porajoy", "তাওয়াক্কুল", "trust"], "search_tags_en": ["আল্লাহ's help", "victory", "defeat", "trust", "তাওয়াক্কুল", "believers"], "note_bn": "এটি direct dua নয়; তবে আল্লাহর সাহায্য ছাড়া বিজয় নেই—এই ঈমানি নির্ভরতা শেখায়।", "note_en": "This is not a direct dua, but it teaches that victory and help depend entirely on আল্লাহ.", "when_to_read_bn": "ভয়, পরীক্ষা, কঠিন কাজ, সংগ্রাম বা আল্লাহর সাহায্যের প্রয়োজন হলে।", "when_to_read_en": "During fear, tests, difficult work, সংগ্রাম, or need for আল্লাহ's help.", "benefit_summary_bn": "মুমিনকে আল্লাহর সাহায্য ও তাওয়াক্কুলের দিকে ফেরায়।", "benefit_summary_en": "Directs the believer back to আল্লাহ's help and reliance.", "length_type": "medium", "difficulty_level": "medium", "memorization_priority": "medium", "audio_url": null, "reciter_name": null, "word_by_word_json": null, "arabic_source": "Quran.com / Uthmani Quran text", "translation_source": "Meaning adapted from Quran.com English meaning", "transliteration_source": "Manual Bangla transliteration", "source_url": "https://quran.com/en/ali-imran/160", "পর্যালোচনা_মর্যাদা": "needs_scholar_পর্যালোচনা", "পর্যালোচনাed_by": null, "পর্যালোচনাed_at": null, "display_order": 4070, "is_featured": false, "is_active": true, "created_at": "2026-06-08T00:00:00Z", "updated_at": "2026-06-08T00:00:00Z", "version": 1, "arabic_indopak": "اِنْ یَّنْصُرْكُمُ اللّٰهُ فَلَا غَالِبَ لَكُمْۚ وَاِنْ یَّخْذُلْكُمْ فَمَنْ ذَا الَّذِیْ یَنْصُرُكُمْ مِّنْ بَعْدِهٖ ؕ وَعَلَی اللّٰهِ فَلْیَتَوَكَّلِ الْمُؤْمِنُوْنَ ۟"}''',
         sortOrder: 4070,
@@ -5061,7 +5065,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _quranicDuaEntryFromMetadataJson(
         metadataJson:
-            r'''{"id": "quranic_dua_p29_027", "para": 29, "juz_no": 29, "surah_no": 77, "surah_name_en": "Al-Mursalat", "surah_name_bn": "আল-মুরসালাত", "আয়াত_start": 41, "আয়াত_end": 44, "আয়াত_ref": "77:41-44", "heading_bn": "মুত্তাকীদের জান্নাত ও সৎকর্মের প্রতিদান", "heading_en": "Paradise for the Righteous and Reward for সৎকাজs", "arabic": "إِنَّ الْمُتَّقِينَ فِي ظِلَالٍ وَعُيُونٍ، وَفَوَاكِهَ مِمَّا يَشْتَهُونَ، كُلُوا وَاشْرَبُوا هَنِيئًا بِمَا كُنْتُمْ تَعْمَلُونَ، إِنَّا كَذَٰلِكَ نَجْزِي الْمُحْسِنِينَ", "arabic_uthmani": "إِنَّ الْمُتَّقِينَ فِى ظِلَـٰلٍۢ وَعُيُونٍۢ  وَفَوَٰكِهَ مِمَّا يَشْتَهُونَ  ক্লুয়া ওয়াশরাবূ হানীআম বিমা কুনতুম তা‘মালূন। ইন্না কাযা-লিকা নাজযিল মুহসিনীন।", "arabic_normalized": "ان المتقين في ظلال وعيون وفواكه مما يشتهون كلوا واشربوا هنيئا بما كنتم تعملون انا كذلك نجزي المحسنين", "transliteration_bn": "ইন্নাল মুত্তাক্বীনা ফী যিলা-লিওঁ ওয়া ‘উয়ূন। ওয়া ফাওয়া-কিহা মিম্মা ইয়াশতাহূন। ওয়ান লিজা-লিকাল মুহসিনীন।", "transliteration_en": "Innal-muttaqeena fee zilaaliw-wa ‘uyoon. Wa fawaakiha mimmaa yashtahoon. Kuloo washraboo hanee’am bimaa kuntum ta‘maloon. Innaa kadhaalika najzil-muhsineen.", "meaning_bn": "নিশ্চয় মুত্তাকীরা থাকবে ছায়া ও ঝরনাসমূহে এবং তাদের পছন্দের ফলমূলের মধ্যে। বলা হবে, ‘তোমরা যা করতে তার বিনিময়ে তৃপ্তিসহ খাও ও পান করো।’ নিশ্চয় আমরা এভাবেই সৎকর্মশীলদের প্রতিদান দিই।", "meaning_en": "Indeed, the righteous will be among shades and springs, and fruits from whatever they desire. ‘Eat and drink in satisfaction for what you used to do.’ Indeed, this is how We reward the doers of good.", "reference_text": "Surah Al-Mursalat 77:41-44", "source_scope": "আয়াত", "is_full_আয়াত": true, "আয়াত_context_bn": "মুত্তাকী ও মুহসিনদের জন্য জান্নাতের নেয়ামত এবং সৎকর্মের প্রতিদানের ঘোষণা।", "আয়াত_context_en": "A promise of Paradise and reward for the righteous and the doers of good.", "category": "Jannah, Taqwa, সৎকাজs", "category_bn": "জান্নাত, তাকওয়া, সৎকর্ম", "dua_type": "jannah_reward_context", "filter_tags": ["jannah", "taqwa", "সৎকাজs", "reward", "righteous"], "search_tags_bn": ["মুত্তাকী", "জান্নাত", "সৎকর্ম", "মুহসিন", "প্রতিদান", "ছায়া ও ঝরনা"], "search_tags_banglish": ["muttaqi", "jannat", "shotkormo", "muhsin", "protidaan", "chaya o jhorna"], "search_tags_en": ["righteous", "paradise", "সৎকাজs", "reward", "doers of good"], "note_bn": "প্রতিদিনের আমল শেষ করার বা সৎকাজ অনুপ্রেরণা-এর জন্য সুন্দর পুরস্কার-ভিত্তিক আয়াত।", "note_en": "A good পুরস্কার-ভিত্তিক verse for প্রতিদিনের আমল শেষ করার and অনুপ্রেরণা.", "when_to_read_bn": "সৎকর্মে অনুপ্রেরণা, প্রতিদিনের আমল পর্যালোচনা, বা জান্নাতের আশা বাড়াতে।", "when_to_read_en": "For অনুপ্রেরণা in সৎকাজs, প্রতিদিনের আমল পর্যালোচনা, or increasing hope for Paradise.", "benefit_summary_bn": "তাকওয়া ও সৎকর্মের জান্নাতি প্রতিদান স্মরণ করায়।", "benefit_summary_en": "Reminds the believer of the Paradise reward for taqwa and সৎকাজs.", "length_type": "medium", "difficulty_level": "easy", "memorization_priority": "medium", "source_url": null, "পর্যালোচনা_মর্যাদা": "pending_পর্যালোচনা", "display_order": 27, "is_featured": false, "is_active": true, "created_at": "2026-06-10T00:00:00Z", "updated_at": "2026-06-10T00:00:00Z", "version": 1, "book_id": "quranic_dua", "index_id": "para_29_duas", "arabic_indopak": "اِنَّ الْمُتَّقِیْنَ فِیْ ظِلٰلٍ وَّعُیُوْنٍ ۟ۙ وَّفَوَاكِهَ مِمَّا یَشْتَهُوْنَ ۟ؕ كُلُوْا وَاشْرَبُوْا هَنِیْٓـًٔا بِمَا كُنْتُمْ تَعْمَلُوْنَ ۟ اِنَّا كَذٰلِكَ نَجْزِی الْمُحْسِنِیْنَ ۟"}''',
+            r'''{"id": "quranic_dua_p29_027", "para": 29, "juz_no": 29, "surah_no": 77, "surah_name_en": "Al-Mursalat", "surah_name_bn": "আল-মুরসালাত", "আয়াত_start": 41, "আয়াত_end": 44, "আয়াত_ref": "77:41-44", "heading_bn": "মুত্তাকীদের জান্নাত ও সৎকর্মের প্রতিদান", "heading_en": "Paradise for the Righteous and Reward for সৎকাজs", "arabic": "إِنَّ الْمُتَّقِينَ فِي ظِلَالٍ وَعُيُونٍ، وَفَوَاكِهَ مِمَّا يَشْتَهُونَ، كُلُوا وَاشْرَبُوا هَنِيئًا بِمَا كُنْتُمْ تَعْمَلُونَ، إِنَّا كَذَٰلِكَ نَجْزِي الْمُحْسِنِينَ", "arabic_uthmani": "إِنَّ الْمُتَّقِينَ فِى ظِلَـٰلٍۢ وَعُيُونٍۢ وَفَوَٰكِهَ مِمَّا يَشْتَهُونَ كُلُوا وَاشْرَبُوا هَنِيئًا بِمَا كُنْتُمْ تَعْمَلُونَ إِنَّا كَذَٰلِكَ نَجْزِي الْمُحْسِنِينَ", "arabic_normalized": "ان المتقين في ظلال وعيون وفواكه مما يشتهون كلوا واشربوا هنيئا بما كنتم تعملون انا كذلك نجزي المحسنين", "transliteration_bn": "ইন্নাল মুত্তাক্বীনা ফী যিলা-লিওঁ ওয়া ‘উয়ূন। ওয়া ফাওয়া-কিহা মিম্মা ইয়াশতাহূন। কুলূ ওয়াশরাবূ হানী~আম বিমা- কুনতুম তা‘মালূন। ইন্না- কাযা-লিকা নাজযিল মুহসিনীন।", "transliteration_en": "Innal-muttaqeena fee zilaaliw-wa ‘uyoon. Wa fawaakiha mimmaa yashtahoon. Kuloo washraboo hanee’am bimaa kuntum ta‘maloon. Innaa kadhaalika najzil-muhsineen.", "meaning_bn": "নিশ্চয় মুত্তাকীরা থাকবে ছায়া ও ঝরনাসমূহে এবং তাদের পছন্দের ফলমূলের মধ্যে। বলা হবে, ‘তোমরা যা করতে তার বিনিময়ে তৃপ্তিসহ খাও ও পান করো।’ নিশ্চয় আমরা এভাবেই সৎকর্মশীলদের প্রতিদান দিই।", "meaning_en": "Indeed, the righteous will be among shades and springs, and fruits from whatever they desire. ‘Eat and drink in satisfaction for what you used to do.’ Indeed, this is how We reward the doers of good.", "reference_text": "Surah Al-Mursalat 77:41-44", "source_scope": "আয়াত", "is_full_আয়াত": true, "আয়াত_context_bn": "মুত্তাকী ও মুহসিনদের জন্য জান্নাতের নেয়ামত এবং সৎকর্মের প্রতিদানের ঘোষণা।", "আয়াত_context_en": "A promise of Paradise and reward for the righteous and the doers of good.", "category": "Jannah, Taqwa, সৎকাজs", "category_bn": "জান্নাত, তাকওয়া, সৎকর্ম", "dua_type": "jannah_reward_context", "filter_tags": ["jannah", "taqwa", "সৎকাজs", "reward", "righteous"], "search_tags_bn": ["মুত্তাকী", "জান্নাত", "সৎকর্ম", "মুহসিন", "প্রতিদান", "ছায়া ও ঝরনা"], "search_tags_banglish": ["muttaqi", "jannat", "shotkormo", "muhsin", "protidaan", "chaya o jhorna"], "search_tags_en": ["righteous", "paradise", "সৎকাজs", "reward", "doers of good"], "note_bn": "প্রতিদিনের আমল শেষ করার বা সৎকাজ অনুপ্রেরণা-এর জন্য সুন্দর পুরস্কার-ভিত্তিক আয়াত।", "note_en": "A good পুরস্কার-ভিত্তিক verse for প্রতিদিনের আমল শেষ করার and অনুপ্রেরণা.", "when_to_read_bn": "সৎকর্মে অনুপ্রেরণা, প্রতিদিনের আমল পর্যালোচনা, বা জান্নাতের আশা বাড়াতে।", "when_to_read_en": "For অনুপ্রেরণা in সৎকাজs, প্রতিদিনের আমল পর্যালোচনা, or increasing hope for Paradise.", "benefit_summary_bn": "তাকওয়া ও সৎকর্মের জান্নাতি প্রতিদান স্মরণ করায়।", "benefit_summary_en": "Reminds the believer of the Paradise reward for taqwa and সৎকাজs.", "length_type": "medium", "difficulty_level": "easy", "memorization_priority": "medium", "source_url": null, "পর্যালোচনা_মর্যাদা": "pending_পর্যালোচনা", "display_order": 27, "is_featured": false, "is_active": true, "created_at": "2026-06-10T00:00:00Z", "updated_at": "2026-06-10T00:00:00Z", "version": 1, "book_id": "quranic_dua", "index_id": "para_29_duas", "arabic_indopak": "اِنَّ الْمُتَّقِیْنَ فِیْ ظِلٰلٍ وَّعُیُوْنٍ ۟ۙ وَّفَوَاكِهَ مِمَّا یَشْتَهُوْنَ ۟ؕ كُلُوْا وَاشْرَبُوْا هَنِیْٓـًٔا بِمَا كُنْتُمْ تَعْمَلُوْنَ ۟ اِنَّا كَذٰلِكَ نَجْزِی الْمُحْسِنِیْنَ ۟"}''',
         now: now,
       ),
       _quranicDuaEntryFromMetadataJson(
@@ -5761,7 +5765,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'masnun_dua_14_enter_home',
-        categoryId: 'dua_category_masnun_প্রতিদিনের',
+        categoryId: 'dua_category_masnun_daily',
         title: 'নিজের ঘরে প্রবেশ করার দু\'আ',
         arabicText:
             'اَللّٰهُمَّ اِنِّىْ اَسْئَلُكَ خَيْرَ الْمَوْلِجِ وَخَيْرَ الْمَخْرَجِ بِسْمِ اللّٰهِ وَلَجْنَا وَبِسْمِ اللّٰهِ خَرَجْنَا وَعَلَى اللّٰهِ رَبِّنَا تَوَكَّلْنَا',
@@ -5780,7 +5784,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'masnun_dua_15_leave_home',
-        categoryId: 'dua_category_masnun_প্রতিদিনের',
+        categoryId: 'dua_category_masnun_daily',
         title: 'নিজের ঘর হইতে বাহির হবার দু\'আ',
         arabicText:
             'بِسْمِ اللّٰهِ تَوَكَّلْتُ عَلَى اللّٰهِ لَا حَوْلَ وَلَا قُوَّةَ اِلَّا بِاللّٰهِ',
@@ -5822,7 +5826,8 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         title: 'খানা খাওয়ার শুরুর দু\'আ',
         arabicText: 'بِسْمِ اللّٰهِ وَعَلٰى بَرَكَةِ اللّٰهِ',
         transliteration: 'Bismillahi wa \'ala barakatillah',
-        englishMeaning: 'In the Name of আল্লাহ and with the blessings of আল্লাহ.',
+        englishMeaning:
+            'In the Name of আল্লাহ and with the blessings of আল্লাহ.',
         banglaMeaning: 'আল্লাহর নামে ও আল্লাহর বরকত চাহিয়া শুরু করিলাম।',
         sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
         benefitNote: 'আল্লাহর নামে শুরু করা',
@@ -5903,7 +5908,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'masnun_dua_22_wear_clothes',
-        categoryId: 'dua_category_masnun_প্রতিদিনের',
+        categoryId: 'dua_category_masnun_daily',
         title: 'কাপড় পরিধান করার দু\'আ',
         arabicText:
             'اَلْحَمْدُ لِلّٰهِ الَّذِىْ كَسَانِىْ هٰذَا وَرَزَقَنِيْهِ مِنْ غَيْرِ حَوْلٍ مِّنِّىْ وَلَا قُوَّةٍ',
@@ -5922,7 +5927,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'masnun_dua_23_wear_new_clothes',
-        categoryId: 'dua_category_masnun_প্রতিদিনের',
+        categoryId: 'dua_category_masnun_daily',
         title: 'নতুন কাপড় পরিধান করার দু\'আ',
         arabicText:
             'اَلْحَمْدُ لِلّٰهِ الَّذِىْ كَسَانِىْ مَا اُوَارِىْ بِهٖ عَوْرَتِىْ وَاَتَجَمَّلُ بِهٖ فِىْ حَيَاتِىْ',
@@ -6092,7 +6097,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'masnun_dua_32_enter_market',
-        categoryId: 'dua_category_masnun_প্রতিদিনের',
+        categoryId: 'dua_category_masnun_daily',
         title: 'বাজারে প্রবেশ করার দু\'আ',
         arabicText:
             'لَا اِلٰهَ اِلَّا اللّٰهُ وَحْدَهٗ لَا شَرِيْكَ لَهٗ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِىْ وَيُمِيْتُ وَهُوَ حَىٌّ لَّا يَمُوْتُ بِيَدِهِ الْخَيْرُ وَهُوَ عَلٰى كُلِّ شَيْءٍ قَدِيْرٌ',
@@ -6168,7 +6173,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'masnun_dua_36_in_debt',
-        categoryId: 'dua_category_masnun_প্রতিদিনের',
+        categoryId: 'dua_category_masnun_daily',
         title: 'ঋণগ্রস্ত হইলে পড়ার দু\'আ',
         arabicText:
             'اَللّٰهُمَّ اكْفِنِىْ بِحَلَالِكَ عَنْ حَرَامِكَ وَاَغْنِنِىْ بِفَضْلِكَ عَمَّنْ سِوَاكَ',
@@ -6278,7 +6283,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'masnun_dua_42_when_sneezing',
-        categoryId: 'dua_category_masnun_প্রতিদিনের',
+        categoryId: 'dua_category_masnun_daily',
         title: 'হাঁচি দিলে পড়ার দু\'আ',
         arabicText: 'اَلْحَمْدُ لِلّٰهِ',
         transliteration: 'Alhamdu lillah',
@@ -6376,7 +6381,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       ),
       _duaEntry(
         id: 'masnun_dua_48_looking_in_mirror',
-        categoryId: 'dua_category_masnun_প্রতিদিনের',
+        categoryId: 'dua_category_masnun_daily',
         title: 'আয়নায় মুখ দেখিলে পড়ার দু\'আ',
         arabicText: 'اَللّٰهُمَّ حَسَّنْتَ خَلْقِىْ فَحَسِّنْ خُلُقِىْ',
         transliteration: 'আল্লাহumma hassanta khalqi fahassin khuluqi',
@@ -6738,5 +6743,3 @@ DuaEntriesCompanion _duaEntry({
     updatedAt: now,
   );
 }
-
-

@@ -133,9 +133,7 @@ class HomeQuickActionsRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Expanded(
-                    child: const SizedBox(),
-                  ),
+                  Expanded(child: const SizedBox()),
                 ],
               ),
             ),

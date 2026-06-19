@@ -192,16 +192,23 @@ class _ReliabilitySetupContent extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final needsAttention = !status.isReady || status.attentionCount > 0;
     final accent = needsAttention ? tokens.dangerColor : tokens.success;
-    final bgColor = needsAttention ? accent.withValues(alpha: 0.05) : tokens.success.withValues(alpha: 0.05);
+    final bgColor = needsAttention
+        ? accent.withValues(alpha: 0.05)
+        : tokens.success.withValues(alpha: 0.05);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.lg),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.lg,
+          ),
           decoration: BoxDecoration(
             color: bgColor,
-            borderRadius: BorderRadius.circular(tokens.cardRadius + 8), // Extra rounded
+            borderRadius: BorderRadius.circular(
+              tokens.cardRadius + 8,
+            ), // Extra rounded
             border: Border.all(color: accent.withValues(alpha: 0.1)),
           ),
           child: Row(
@@ -254,15 +261,30 @@ class _ReliabilitySetupContent extends ConsumerWidget {
                 onPressed: () => ref
                     .read(reminderReliabilityStatusProvider.notifier)
                     .refresh(),
-                icon: Icon(Icons.refresh_rounded, size: 16, color: tokens.textSecondary),
+                icon: Icon(
+                  Icons.refresh_rounded,
+                  size: 16,
+                  color: tokens.textSecondary,
+                ),
                 label: Text(
                   l10n.strongAlarm_refresh,
-                  style: TextStyle(color: tokens.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: tokens.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  side: BorderSide(color: tokens.borderColor.withValues(alpha: 0.3)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.pillRadius)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  side: BorderSide(
+                    color: tokens.borderColor.withValues(alpha: 0.3),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(tokens.pillRadius),
+                  ),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -323,9 +345,7 @@ class _ReliabilityGroupedSections extends ConsumerWidget {
           title: l10n.reminderAdvancedTroubleshootingTitle,
           children: [
             if (status.manufacturer != null && status.manufacturer!.isNotEmpty)
-              DeviceAlarmSettingsCard(
-                manufacturer: status.manufacturer!,
-              )
+              DeviceAlarmSettingsCard(manufacturer: status.manufacturer!)
             else
               _ModernReliabilityRow(
                 type: ReminderReliabilityIssueType.battery,
@@ -340,13 +360,30 @@ class _ReliabilityGroupedSections extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         Row(
           children: [
-            Container(width: 3, height: 18, decoration: BoxDecoration(color: tokens.settingsAccent, borderRadius: BorderRadius.circular(2))),
+            Container(
+              width: 3,
+              height: 18,
+              decoration: BoxDecoration(
+                color: tokens.settingsAccent,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
             const SizedBox(width: AppSpacing.sm),
-            Text(l10n.testReminderDelivery, style: TextStyle(color: tokens.textPrimary, fontWeight: FontWeight.w800, fontSize: 16)),
+            Text(
+              l10n.testReminderDelivery,
+              style: TextStyle(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
-        Text(l10n.testReminderDesc, style: TextStyle(color: tokens.textSecondary, fontSize: 12)),
+        Text(
+          l10n.testReminderDesc,
+          style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+        ),
         const SizedBox(height: AppSpacing.md),
         _TestReminderDeliveryGrid(status: status),
       ],
@@ -656,7 +693,7 @@ class _TestReminderDeliveryGrid extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    
+
     return Column(
       children: [
         Row(
@@ -673,12 +710,22 @@ class _TestReminderDeliveryGrid extends ConsumerWidget {
                 isSolid: false,
                 buttonColor: tokens.textPrimary,
                 onTap: () async {
-                  final result = await ref.read(reminderReliabilityStatusProvider.notifier).showSilentTest(
-                    title: l10n.testSilentReminder,
-                    body: l10n.testSilentReminderBody,
-                  );
+                  final result = await ref
+                      .read(reminderReliabilityStatusProvider.notifier)
+                      .showSilentTest(
+                        title: l10n.testSilentReminder,
+                        body: l10n.testSilentReminderBody,
+                      );
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(!result.primaryDeliveryOk ? l10n.reminderReliabilityTestFailed : l10n.testSilentReminderScheduled)));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        !result.primaryDeliveryOk
+                            ? l10n.reminderReliabilityTestFailed
+                            : l10n.testSilentReminderScheduled,
+                      ),
+                    ),
+                  );
                 },
               ),
             ),
@@ -694,18 +741,29 @@ class _TestReminderDeliveryGrid extends ConsumerWidget {
                 isSolid: false,
                 buttonColor: tokens.primaryAccent,
                 onTap: () async {
-                  final result = await ref.read(reminderReliabilityStatusProvider.notifier).showGentleTest(
-                    title: l10n.testGentleReminder,
-                    body: l10n.testGentleReminderBody,
-                  );
+                  final result = await ref
+                      .read(reminderReliabilityStatusProvider.notifier)
+                      .showGentleTest(
+                        title: l10n.testGentleReminder,
+                        body: l10n.testGentleReminderBody,
+                      );
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(!result.primaryDeliveryOk ? l10n.reminderReliabilityTestFailed : l10n.testGentleReminderScheduled)));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        !result.primaryDeliveryOk
+                            ? l10n.reminderReliabilityTestFailed
+                            : l10n.testGentleReminderScheduled,
+                      ),
+                    ),
+                  );
                 },
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              flex: 1, // Actually make it fit better if needed, but flex 1 is fine
+              flex:
+                  1, // Actually make it fit better if needed, but flex 1 is fine
               child: _buildTestCard(
                 context,
                 icon: Icons.alarm_add_rounded,
@@ -716,14 +774,24 @@ class _TestReminderDeliveryGrid extends ConsumerWidget {
                 isSolid: true,
                 buttonColor: tokens.dangerColor,
                 onTap: () async {
-                  final success = await ref.read(reminderReliabilityStatusProvider.notifier).scheduleTestAlarm(
-                    title: l10n.reminderReliabilityTestTitle,
-                    body: l10n.reminderReliabilityTestBody,
-                    dismissLabel: l10n.dismissAction,
-                    snoozeLabel: l10n.snoozeAction,
-                  );
+                  final success = await ref
+                      .read(reminderReliabilityStatusProvider.notifier)
+                      .scheduleTestAlarm(
+                        title: l10n.reminderReliabilityTestTitle,
+                        body: l10n.reminderReliabilityTestBody,
+                        dismissLabel: l10n.dismissAction,
+                        snoozeLabel: l10n.snoozeAction,
+                      );
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(success ? l10n.reminderReliabilityTestScheduled : l10n.reminderReliabilityTestFailed)));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        success
+                            ? l10n.reminderReliabilityTestScheduled
+                            : l10n.reminderReliabilityTestFailed,
+                      ),
+                    ),
+                  );
                 },
               ),
             ),
@@ -740,9 +808,19 @@ class _TestReminderDeliveryGrid extends ConsumerWidget {
                 buttonColor: tokens.textPrimary,
                 bgOverride: tokens.textMuted.withValues(alpha: 0.1),
                 onTap: () async {
-                  final success = await ref.read(reminderReliabilityStatusProvider.notifier).cancelTestAlarm();
+                  final success = await ref
+                      .read(reminderReliabilityStatusProvider.notifier)
+                      .cancelTestAlarm();
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(success ? l10n.reminderReliabilityTestCancelled : l10n.reminderReliabilityTestCancelFailed)));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        success
+                            ? l10n.reminderReliabilityTestCancelled
+                            : l10n.reminderReliabilityTestCancelFailed,
+                      ),
+                    ),
+                  );
                 },
               ),
             ),
@@ -752,7 +830,18 @@ class _TestReminderDeliveryGrid extends ConsumerWidget {
     );
   }
 
-  Widget _buildTestCard(BuildContext context, {required IconData icon, required Color iconColor, required String title, required String subtitle, required String buttonLabel, required bool isSolid, required Color buttonColor, required VoidCallback onTap, Color? bgOverride}) {
+  Widget _buildTestCard(
+    BuildContext context, {
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String subtitle,
+    required String buttonLabel,
+    required bool isSolid,
+    required Color buttonColor,
+    required VoidCallback onTap,
+    Color? bgOverride,
+  }) {
     final tokens = context.tokens;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -765,26 +854,78 @@ class _TestReminderDeliveryGrid extends ConsumerWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: bgOverride ?? iconColor.withValues(alpha: 0.1), shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: bgOverride ?? iconColor.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
             child: Icon(icon, color: iconColor, size: 20),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(title, textAlign: TextAlign.center, style: TextStyle(color: tokens.textPrimary, fontWeight: FontWeight.w800, fontSize: 11)),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: tokens.textPrimary,
+              fontWeight: FontWeight.w800,
+              fontSize: 11,
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(subtitle, textAlign: TextAlign.center, style: TextStyle(color: tokens.textSecondary, fontSize: 9, height: 1.2), maxLines: 2),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: tokens.textSecondary,
+              fontSize: 9,
+              height: 1.2,
+            ),
+            maxLines: 2,
+          ),
           const SizedBox(height: AppSpacing.md),
           SizedBox(
             width: double.infinity,
             child: isSolid
                 ? FilledButton(
                     onPressed: onTap,
-                    style: FilledButton.styleFrom(backgroundColor: buttonColor, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8), minimumSize: const Size(0, 32)),
-                    child: Text(buttonLabel, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: buttonColor,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 8,
+                      ),
+                      minimumSize: const Size(0, 32),
+                    ),
+                    child: Text(
+                      buttonLabel,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   )
                 : OutlinedButton(
                     onPressed: onTap,
-                    style: OutlinedButton.styleFrom(foregroundColor: buttonColor, side: BorderSide(color: buttonColor.withValues(alpha: 0.3)), padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8), minimumSize: const Size(0, 32)),
-                    child: Text(buttonLabel, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: buttonColor,
+                      side: BorderSide(
+                        color: buttonColor.withValues(alpha: 0.3),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 8,
+                      ),
+                      minimumSize: const Size(0, 32),
+                    ),
+                    child: Text(
+                      buttonLabel,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
           ),
         ],
@@ -794,7 +935,10 @@ class _TestReminderDeliveryGrid extends ConsumerWidget {
 }
 
 class _SettingsSectionContainer extends StatelessWidget {
-  const _SettingsSectionContainer({required this.title, required this.children});
+  const _SettingsSectionContainer({
+    required this.title,
+    required this.children,
+  });
   final String title;
   final List<Widget> children;
 
@@ -830,11 +974,11 @@ class _SettingsSectionContainer extends StatelessWidget {
           decoration: BoxDecoration(
             color: tokens.cardBackground,
             borderRadius: BorderRadius.circular(tokens.cardRadius),
-            border: Border.all(color: tokens.borderColor.withValues(alpha: 0.1)),
+            border: Border.all(
+              color: tokens.borderColor.withValues(alpha: 0.1),
+            ),
           ),
-          child: Column(
-            children: children,
-          ),
+          child: Column(children: children),
         ),
       ],
     );
@@ -868,15 +1012,25 @@ class _ModernReliabilityRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
-    
+
     return InkWell(
-      onTap: (!ok && action != ReminderReliabilityAction.none) ? () async {
-        await ref.read(reminderReliabilityStatusProvider.notifier).openAction(action);
-      } : null,
+      onTap: (!ok && action != ReminderReliabilityAction.none)
+          ? () async {
+              await ref
+                  .read(reminderReliabilityStatusProvider.notifier)
+                  .openAction(action);
+            }
+          : null,
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          border: isLast ? null : Border(bottom: BorderSide(color: tokens.borderColor.withValues(alpha: 0.1))),
+          border: isLast
+              ? null
+              : Border(
+                  bottom: BorderSide(
+                    color: tokens.borderColor.withValues(alpha: 0.1),
+                  ),
+                ),
         ),
         child: Row(
           children: [
@@ -916,7 +1070,10 @@ class _ModernReliabilityRow extends ConsumerWidget {
             const SizedBox(width: AppSpacing.sm),
             if (ok)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: tokens.success.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(tokens.pillRadius),
@@ -940,7 +1097,11 @@ class _ModernReliabilityRow extends ConsumerWidget {
                 ),
               ),
             const SizedBox(width: AppSpacing.xs),
-            Icon(Icons.chevron_right_rounded, color: tokens.textMuted, size: 20),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: tokens.textMuted,
+              size: 20,
+            ),
           ],
         ),
       ),

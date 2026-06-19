@@ -62,7 +62,8 @@ class ReadingItemCard extends ConsumerWidget {
     }
 
     return PremiumCard(
-      onTap: () => showReadingLogSheet(context, date, item, log, category, null),
+      onTap: () =>
+          showReadingLogSheet(context, date, item, log, category, null),
       padding: const EdgeInsets.all(AppSpacing.md),
       glow: true,
       child: Column(
@@ -119,7 +120,12 @@ class ReadingItemCard extends ConsumerWidget {
                         ),
                         Text(
                           [
-                            category?.name != null ? ReadingL10nHelper.localizeCategoryName(context, category!.name) : l10n.reading,
+                            category?.name != null
+                                ? ReadingL10nHelper.localizeCategoryName(
+                                    context,
+                                    category!.name,
+                                  )
+                                : l10n.reading,
                             if (sourceName != null && sourceName.isNotEmpty)
                               sourceName,
                           ].join(' • '),
@@ -206,8 +212,14 @@ class ReadingItemCard extends ConsumerWidget {
                 ),
               ),
               FilledButton.icon(
-                onPressed: () =>
-                    showReadingLogSheet(context, date, item, log, category, null),
+                onPressed: () => showReadingLogSheet(
+                  context,
+                  date,
+                  item,
+                  log,
+                  category,
+                  null,
+                ),
                 icon: const Icon(Icons.edit_note_rounded),
                 label: Text(l10n.updateProgress),
                 style: FilledButton.styleFrom(

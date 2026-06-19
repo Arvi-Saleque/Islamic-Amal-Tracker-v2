@@ -142,7 +142,10 @@ class _CarouselCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    AppTimeFormatter.localizeDigits('$completed${target > 0 ? '/$target' : ''}', AppLocalizations.of(context).localeName),
+                    AppTimeFormatter.localizeDigits(
+                      '$completed${target > 0 ? '/$target' : ''}',
+                      AppLocalizations.of(context).localeName,
+                    ),
                     style: textTheme.labelSmall?.copyWith(
                       color: primaryColor,
                       fontWeight: FontWeight.w700,

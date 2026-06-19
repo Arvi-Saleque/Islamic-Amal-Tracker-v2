@@ -20,19 +20,33 @@ class EditLifetimeBacklogDialog extends ConsumerStatefulWidget {
   }
 
   @override
-  ConsumerState<EditLifetimeBacklogDialog> createState() => _EditLifetimeBacklogDialogState();
+  ConsumerState<EditLifetimeBacklogDialog> createState() =>
+      _EditLifetimeBacklogDialogState();
 }
 
-class _EditLifetimeBacklogDialogState extends ConsumerState<EditLifetimeBacklogDialog> {
+class _EditLifetimeBacklogDialogState
+    extends ConsumerState<EditLifetimeBacklogDialog> {
   final Map<String, TextEditingController> _controllers = {};
 
   @override
   void initState() {
     super.initState();
-    for (final prayer in [PrayerName.fajr, PrayerName.dhuhr, PrayerName.asr, PrayerName.maghrib, PrayerName.isha]) {
-      final matchingTrackers = widget.trackers.where((t) => t.prayerName == prayer.value).toList();
-      final pendingCount = matchingTrackers.isNotEmpty ? matchingTrackers.first.pendingCount : 0;
-      _controllers[prayer.value] = TextEditingController(text: pendingCount.toString());
+    for (final prayer in [
+      PrayerName.fajr,
+      PrayerName.dhuhr,
+      PrayerName.asr,
+      PrayerName.maghrib,
+      PrayerName.isha,
+    ]) {
+      final matchingTrackers = widget.trackers
+          .where((t) => t.prayerName == prayer.value)
+          .toList();
+      final pendingCount = matchingTrackers.isNotEmpty
+          ? matchingTrackers.first.pendingCount
+          : 0;
+      _controllers[prayer.value] = TextEditingController(
+        text: pendingCount.toString(),
+      );
     }
   }
 
@@ -63,7 +77,9 @@ class _EditLifetimeBacklogDialogState extends ConsumerState<EditLifetimeBacklogD
 
     return AlertDialog(
       backgroundColor: tokens.cardBackground,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
       title: Text(
         'Edit Initial Balance',
         style: textTheme.titleMedium?.copyWith(
@@ -81,7 +97,13 @@ class _EditLifetimeBacklogDialogState extends ConsumerState<EditLifetimeBacklogD
               style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
             ),
             const SizedBox(height: AppSpacing.lg),
-            ...[PrayerName.fajr, PrayerName.dhuhr, PrayerName.asr, PrayerName.maghrib, PrayerName.isha].map((prayer) {
+            ...[
+              PrayerName.fajr,
+              PrayerName.dhuhr,
+              PrayerName.asr,
+              PrayerName.maghrib,
+              PrayerName.isha,
+            ].map((prayer) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.md),
                 child: Row(
@@ -90,7 +112,10 @@ class _EditLifetimeBacklogDialogState extends ConsumerState<EditLifetimeBacklogD
                       flex: 2,
                       child: Text(
                         _localizePrayerName(l10n, prayer),
-                        style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: tokens.textPrimary),
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: tokens.textPrimary,
+                        ),
                       ),
                     ),
                     Expanded(
@@ -100,7 +125,10 @@ class _EditLifetimeBacklogDialogState extends ConsumerState<EditLifetimeBacklogD
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(AppRadius.sm),
                             borderSide: BorderSide(color: tokens.borderColor),
@@ -110,7 +138,9 @@ class _EditLifetimeBacklogDialogState extends ConsumerState<EditLifetimeBacklogD
                             borderSide: BorderSide(color: tokens.borderColor),
                           ),
                         ),
-                        style: textTheme.bodyMedium?.copyWith(color: tokens.textPrimary),
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: tokens.textPrimary,
+                        ),
                       ),
                     ),
                   ],
@@ -136,12 +166,18 @@ class _EditLifetimeBacklogDialogState extends ConsumerState<EditLifetimeBacklogD
 
   String _localizePrayerName(AppLocalizations l10n, PrayerName prayer) {
     switch (prayer) {
-      case PrayerName.fajr: return l10n.fajr;
-      case PrayerName.dhuhr: return l10n.dhuhr;
-      case PrayerName.asr: return l10n.asr;
-      case PrayerName.maghrib: return l10n.maghrib;
-      case PrayerName.isha: return l10n.isha;
-      default: return prayer.value;
+      case PrayerName.fajr:
+        return l10n.fajr;
+      case PrayerName.dhuhr:
+        return l10n.dhuhr;
+      case PrayerName.asr:
+        return l10n.asr;
+      case PrayerName.maghrib:
+        return l10n.maghrib;
+      case PrayerName.isha:
+        return l10n.isha;
+      default:
+        return prayer.value;
     }
   }
 }

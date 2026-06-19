@@ -40,7 +40,7 @@ void main() {
     final entries = await repository.watchEntries().first;
 
     expect(
-      categories.map((category) => category.name),
+      categories.map((category) => category.nameEn),
       contains('Quranic Duas'),
     );
     expect(

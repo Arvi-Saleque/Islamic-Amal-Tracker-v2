@@ -509,7 +509,12 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                             ),
                                             const SizedBox(width: 8),
                                             Text(
-                                              AppTimeFormatter.formatTimeOfDay(form.selectedTime, Localizations.localeOf(context).languageCode),
+                                              AppTimeFormatter.formatTimeOfDay(
+                                                form.selectedTime,
+                                                Localizations.localeOf(
+                                                  context,
+                                                ).languageCode,
+                                              ),
                                               style: TextStyle(
                                                 color: tokens.textPrimary,
                                                 fontSize: 14,
@@ -823,138 +828,181 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                             "Mission (Optional)", // Hardcoding text since l10n isn't updated
                             tokens,
                           ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                            vertical: AppSpacing.sm,
-                          ),
-                          decoration: BoxDecoration(
-                            color: tokens.cardBackground,
-                            borderRadius: BorderRadius.circular(
-                              tokens.cardRadius,
+                          const SizedBox(height: AppSpacing.sm),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: AppSpacing.sm,
                             ),
-                            border: Border.all(
-                              color: tokens.borderColor.withValues(
-                                alpha: 0.15,
+                            decoration: BoxDecoration(
+                              color: tokens.cardBackground,
+                              borderRadius: BorderRadius.circular(
+                                tokens.cardRadius,
+                              ),
+                              border: Border.all(
+                                color: tokens.borderColor.withValues(
+                                  alpha: 0.15,
+                                ),
                               ),
                             ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Column(
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: _buildSnoozeButton(
-                                          'None',
-                                          form.missionType != 'dhikr' && form.missionType != 'typing' && form.missionType != 'husna',
-                                          () {
-                                            _formController.setMissionType(null);
-                                            _formController.setMissionTarget(null);
-                                            _formController.setMissionDhikrText(null);
-                                          },
-                                          tokens,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Column(
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _buildSnoozeButton(
+                                            'None',
+                                            form.missionType != 'dhikr' &&
+                                                form.missionType != 'typing' &&
+                                                form.missionType != 'husna',
+                                            () {
+                                              _formController.setMissionType(
+                                                null,
+                                              );
+                                              _formController.setMissionTarget(
+                                                null,
+                                              );
+                                              _formController
+                                                  .setMissionDhikrText(null);
+                                            },
+                                            tokens,
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(width: AppSpacing.xs),
-                                      Expanded(
-                                        child: _buildSnoozeButton(
-                                          'Dhikr',
-                                          form.missionType == 'dhikr',
-                                          () {
-                                            _formController.setMissionType('dhikr');
-                                            _formController.setMissionTarget(form.missionTarget ?? 10);
-                                            _formController.setMissionDhikrText(form.missionDhikrText ?? 'Subhanallah');
-                                          },
-                                          tokens,
+                                        const SizedBox(width: AppSpacing.xs),
+                                        Expanded(
+                                          child: _buildSnoozeButton(
+                                            'Dhikr',
+                                            form.missionType == 'dhikr',
+                                            () {
+                                              _formController.setMissionType(
+                                                'dhikr',
+                                              );
+                                              _formController.setMissionTarget(
+                                                form.missionTarget ?? 10,
+                                              );
+                                              _formController
+                                                  .setMissionDhikrText(
+                                                    form.missionDhikrText ??
+                                                        'Subhanallah',
+                                                  );
+                                            },
+                                            tokens,
+                                          ),
                                         ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: AppSpacing.xs),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _buildSnoozeButton(
+                                            'Typing',
+                                            form.missionType == 'typing',
+                                            () {
+                                              _formController.setMissionType(
+                                                'typing',
+                                              );
+                                              _formController.setMissionDhikrText(
+                                                form.missionDhikrText ??
+                                                    'Subhanallahi wa bihamdihi',
+                                              );
+                                            },
+                                            tokens,
+                                          ),
+                                        ),
+                                        const SizedBox(width: AppSpacing.xs),
+                                        Expanded(
+                                          child: _buildSnoozeButton(
+                                            'Husna',
+                                            form.missionType == 'husna',
+                                            () {
+                                              _formController.setMissionType(
+                                                'husna',
+                                              );
+                                              _formController.setMissionTarget(
+                                                form.missionTarget ?? 10,
+                                              );
+                                            },
+                                            tokens,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                if (form.missionType == 'dhikr') ...[
+                                  const SizedBox(height: AppSpacing.md),
+                                  TextFormField(
+                                    initialValue:
+                                        form.missionDhikrText ?? 'Subhanallah',
+                                    decoration: InputDecoration(
+                                      labelText: 'Dhikr Text',
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8),
                                       ),
-                                    ],
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 8,
+                                          ),
+                                    ),
+                                    onChanged: (val) {
+                                      _formController.setMissionDhikrText(val);
+                                    },
                                   ),
-                                  const SizedBox(height: AppSpacing.xs),
+                                ],
+                                if (form.missionType == 'dhikr' ||
+                                    form.missionType == 'husna') ...[
+                                  const SizedBox(height: AppSpacing.md),
                                   Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Expanded(
-                                        child: _buildSnoozeButton(
-                                          'Typing',
-                                          form.missionType == 'typing',
-                                          () {
-                                            _formController.setMissionType('typing');
-                                            _formController.setMissionDhikrText(form.missionDhikrText ?? 'Subhanallahi wa bihamdihi');
-                                          },
-                                          tokens,
+                                      Text(
+                                        'Tap Count',
+                                        style: TextStyle(
+                                          color: tokens.textSecondary,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
                                         ),
                                       ),
-                                      const SizedBox(width: AppSpacing.xs),
-                                      Expanded(
-                                        child: _buildSnoozeButton(
-                                          'Husna',
-                                          form.missionType == 'husna',
-                                          () {
-                                            _formController.setMissionType('husna');
-                                            _formController.setMissionTarget(form.missionTarget ?? 10);
-                                          },
-                                          tokens,
-                                        ),
+                                      DropdownButton<int>(
+                                        value: form.missionTarget ?? 10,
+                                        dropdownColor: tokens.cardBackground,
+                                        items: const [
+                                          DropdownMenuItem(
+                                            value: 10,
+                                            child: Text('10 Times'),
+                                          ),
+                                          DropdownMenuItem(
+                                            value: 20,
+                                            child: Text('20 Times'),
+                                          ),
+                                          DropdownMenuItem(
+                                            value: 33,
+                                            child: Text('33 Times'),
+                                          ),
+                                        ],
+                                        onChanged: (val) {
+                                          if (val != null)
+                                            _formController.setMissionTarget(
+                                              val,
+                                            );
+                                        },
                                       ),
                                     ],
                                   ),
                                 ],
-                              ),
-                              if (form.missionType == 'dhikr') ...[
-                                const SizedBox(height: AppSpacing.md),
-                                TextFormField(
-                                  initialValue: form.missionDhikrText ?? 'Subhanallah',
-                                  decoration: InputDecoration(
-                                    labelText: 'Dhikr Text',
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                  ),
-                                  onChanged: (val) {
-                                    _formController.setMissionDhikrText(val);
-                                  },
-                                ),
                               ],
-                              if (form.missionType == 'dhikr' || form.missionType == 'husna') ...[
-                                const SizedBox(height: AppSpacing.md),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'Tap Count',
-                                      style: TextStyle(
-                                        color: tokens.textSecondary,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    DropdownButton<int>(
-                                      value: form.missionTarget ?? 10,
-                                      dropdownColor: tokens.cardBackground,
-                                      items: const [
-                                        DropdownMenuItem(value: 10, child: Text('10 Times')),
-                                        DropdownMenuItem(value: 20, child: Text('20 Times')),
-                                        DropdownMenuItem(value: 33, child: Text('33 Times')),
-                                      ],
-                                      onChanged: (val) {
-                                        if (val != null) _formController.setMissionTarget(val);
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                      ],
+                          const SizedBox(height: AppSpacing.lg),
+                        ],
 
-                      // PREVIEW
+                        // PREVIEW
                         _buildStepHeader(
                           context,
                           form.deliveryMode == DeliveryMode.strongAlarm ? 7 : 5,
@@ -969,13 +1017,19 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                             width: double.infinity,
                             child: ElevatedButton.icon(
                               onPressed: () => _testAlarmUI(context, form),
-                              icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                              icon: const Icon(
+                                Icons.play_arrow_rounded,
+                                size: 20,
+                              ),
                               label: const Text('Test Alarm Screen UI'),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: tokens.primaryAccent.withValues(alpha: 0.1),
+                                backgroundColor: tokens.primaryAccent
+                                    .withValues(alpha: 0.1),
                                 foregroundColor: tokens.primaryAccent,
                                 elevation: 0,
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -2056,7 +2110,10 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Text(
-                        AppTimeFormatter.formatTimeOfDay(form.selectedTime, Localizations.localeOf(context).languageCode),
+                        AppTimeFormatter.formatTimeOfDay(
+                          form.selectedTime,
+                          Localizations.localeOf(context).languageCode,
+                        ),
                         style: TextStyle(
                           color: tokens.textPrimary,
                           fontSize: 16,
@@ -2091,7 +2148,10 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     AppThemeTokens tokens,
   ) {
     final l10n = AppLocalizations.of(context);
-    final timeStr = AppTimeFormatter.formatTimeOfDay(form.selectedTime, Localizations.localeOf(context).languageCode);
+    final timeStr = AppTimeFormatter.formatTimeOfDay(
+      form.selectedTime,
+      Localizations.localeOf(context).languageCode,
+    );
 
     String repeatStr = '';
     if (_selectedSchedule == 'daily') {

@@ -134,8 +134,14 @@ class _RoutineSummaryCard extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       l10n.routineCompletedCount(
-                        AppTimeFormatter.localizeDigits(completed.toString(), l10n.localeName),
-                        AppTimeFormatter.localizeDigits(total.toString(), l10n.localeName),
+                        AppTimeFormatter.localizeDigits(
+                          completed.toString(),
+                          l10n.localeName,
+                        ),
+                        AppTimeFormatter.localizeDigits(
+                          total.toString(),
+                          l10n.localeName,
+                        ),
                       ),
                       style: textTheme.titleMedium?.copyWith(
                         color: colorScheme.onSurface,
@@ -144,7 +150,10 @@ class _RoutineSummaryCard extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    AppTimeFormatter.localizeDigits('$percent%', l10n.localeName),
+                    AppTimeFormatter.localizeDigits(
+                      '$percent%',
+                      l10n.localeName,
+                    ),
                     style: textTheme.displaySmall?.copyWith(
                       color: tokens.primaryAccent,
                       fontWeight: FontWeight.w700,

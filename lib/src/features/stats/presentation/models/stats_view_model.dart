@@ -29,10 +29,7 @@ class StatsViewModel {
       report: report,
       todaySummary: period == StatsViewMode.today ? report : null,
       weeklySummary: period == StatsViewMode.week ? report : null,
-      monthlySummary:
-          period == StatsViewMode.month
-          ? report
-          : null,
+      monthlySummary: period == StatsViewMode.month ? report : null,
       prayerStats: _sectionPayload(report, 'prayer'),
       amalStats: _sectionPayload(report, 'daily_amal'),
       dhikrStats: _sectionPayload(report, 'dhikr'),
@@ -61,10 +58,7 @@ class StatsViewModel {
       report: report,
       todaySummary: period == StatsViewMode.today ? report : null,
       weeklySummary: period == StatsViewMode.week ? report : null,
-      monthlySummary:
-          period == StatsViewMode.month
-          ? report
-          : null,
+      monthlySummary: period == StatsViewMode.month ? report : null,
       prayerStats: _sectionPayload(report, 'prayer'),
       amalStats: _sectionPayload(report, 'daily_amal'),
       dhikrStats: _sectionPayload(report, 'dhikr'),

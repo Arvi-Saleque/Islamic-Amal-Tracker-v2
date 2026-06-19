@@ -141,7 +141,9 @@ class ReminderSyncMapper {
       daysOfWeek: Value(_stringValue(payload, 'days_of_week')),
       anchorPrayer: Value(_stringValue(payload, 'anchor_prayer')),
       anchorOffset: Value(_intValue(payload, 'anchor_offset')),
-      tone: Value(_stringValue(payload, 'tone') ?? ReminderTone.defaultTone.value),
+      tone: Value(
+        _stringValue(payload, 'tone') ?? ReminderTone.defaultTone.value,
+      ),
       isEnabled: Value(_boolValue(payload, 'is_enabled') ?? true),
       note: Value(_stringValue(payload, 'note')),
       categoryId: Value(categoryLocalId),

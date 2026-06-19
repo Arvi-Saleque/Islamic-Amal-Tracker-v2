@@ -48,7 +48,10 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
       _ => l10n.currentLocation,
     };
     final localeCode = Localizations.localeOf(context).languageCode;
-    final locationLabel = LocationNameLocalizer.localize(rawLocationLabel, localeCode);
+    final locationLabel = LocationNameLocalizer.localize(
+      rawLocationLabel,
+      localeCode,
+    );
 
     // Watch tomorrow's times for resolving today's Isha/Tahajjud
     final tomorrow = date.add(const Duration(days: 1));

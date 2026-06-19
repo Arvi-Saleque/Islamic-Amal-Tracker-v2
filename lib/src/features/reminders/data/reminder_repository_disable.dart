@@ -75,7 +75,9 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
         version: rule.version + 1,
         sourceDeviceId: Value(syncIdentity.deviceId),
       );
-      await _database.into(_database.reminderRules).insertOnConflictUpdate(updated);
+      await _database
+          .into(_database.reminderRules)
+          .insertOnConflictUpdate(updated);
       if (syncIdentity.shouldEnqueueSync) {
         await _enqueueReminderRuleUpsert(
           updated,

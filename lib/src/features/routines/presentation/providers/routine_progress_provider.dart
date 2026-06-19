@@ -139,7 +139,8 @@ final routineProgressProvider =
               compCount = completed.toDouble();
               tgtCount = target.toDouble();
 
-              if (log?.sessionCountsJson != null && log!.sessionCountsJson!.isNotEmpty) {
+              if (log?.sessionCountsJson != null &&
+                  log!.sessionCountsJson!.isNotEmpty) {
                 try {
                   final decoded = jsonDecode(log.sessionCountsJson!);
                   sCounts = (decoded as Map<String, dynamic>).map(
@@ -167,7 +168,8 @@ final routineProgressProvider =
               tgtCount = log?.targetValue ?? item.targetValue ?? 0.0;
               itemUnit = log?.unit ?? item.unit;
 
-              if (log?.sessionValuesJson != null && log!.sessionValuesJson!.isNotEmpty) {
+              if (log?.sessionValuesJson != null &&
+                  log!.sessionValuesJson!.isNotEmpty) {
                 try {
                   final decoded = jsonDecode(log.sessionValuesJson!);
                   sValues = (decoded as Map<String, dynamic>).map(

@@ -67,7 +67,7 @@ class ReminderSheetSubmitController {
         await service.scheduleReminder(rule);
         // Bypassing strict verification as platform getPending... methods can lag
         // and return false negatives immediately after scheduling.
-        isScheduled = true; 
+        isScheduled = true;
       } catch (e) {
         debugPrint('Reminder scheduling failed: $e');
         isScheduled = false;

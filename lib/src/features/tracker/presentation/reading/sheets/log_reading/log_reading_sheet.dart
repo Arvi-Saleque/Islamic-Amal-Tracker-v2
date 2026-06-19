@@ -239,13 +239,12 @@ Future<void> showReadingLogSheet(
     isScrollControlled: true,
     useSafeArea: true,
     useRootNavigator: true,
-    builder: (context) =>
-        LogReadingSheet(
-          date: date, 
-          item: item, 
-          log: log, 
-          category: category,
-          routineSlot: routineSlot,
-        ),
+    builder: (context) => LogReadingSheet(
+      date: date,
+      item: item,
+      log: log,
+      category: category,
+      routineSlot: routineSlot,
+    ),
   );
 }

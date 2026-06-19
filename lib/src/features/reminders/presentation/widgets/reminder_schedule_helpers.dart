@@ -48,15 +48,32 @@ String formatPresetScheduleSummary(
 
   if (scheduleType == ReminderScheduleType.beforePrayer) {
     final prayer = reminderPrayerChipLabel(context, prayerAnchor ?? 'fajr');
-    return l10n.minutesBeforeLabel(AppTimeFormatter.localizeDigits(AppTimeFormatter.localizeDigits(offset.toString(), l10n.localeName), l10n.localeName), l10n.beforeWord, prayer);
+    return l10n.minutesBeforeLabel(
+      AppTimeFormatter.localizeDigits(
+        AppTimeFormatter.localizeDigits(offset.toString(), l10n.localeName),
+        l10n.localeName,
+      ),
+      l10n.beforeWord,
+      prayer,
+    );
   }
   if (scheduleType == ReminderScheduleType.afterPrayer) {
     final prayer = reminderPrayerChipLabel(context, prayerAnchor ?? 'fajr');
-    return l10n.minutesAfterLabel(AppTimeFormatter.localizeDigits(AppTimeFormatter.localizeDigits(offset.toString(), l10n.localeName), l10n.localeName), l10n.afterWord, prayer);
+    return l10n.minutesAfterLabel(
+      AppTimeFormatter.localizeDigits(
+        AppTimeFormatter.localizeDigits(offset.toString(), l10n.localeName),
+        l10n.localeName,
+      ),
+      l10n.afterWord,
+      prayer,
+    );
   }
   final hour = defaultHour ?? 9;
   final minute = defaultMinute ?? 0;
-  return AppTimeFormatter.formatTimeOfDay(TimeOfDay(hour: hour, minute: minute), Localizations.localeOf(context).languageCode);
+  return AppTimeFormatter.formatTimeOfDay(
+    TimeOfDay(hour: hour, minute: minute),
+    Localizations.localeOf(context).languageCode,
+  );
 }
 
 String formatPresetScheduleSummaryFromPreset(
@@ -127,8 +144,28 @@ String formatReminderScheduleTime(BuildContext context, ReminderRule rule) {
       _ => isBefore ? l10n.beforeWord : l10n.afterWord,
     };
     return isBefore
-        ? l10n.minutesBeforeLabel(AppTimeFormatter.localizeDigits(AppTimeFormatter.localizeDigits(offset.toString(), l10n.localeName), l10n.localeName), scheduleLabel, prayer)
-        : l10n.minutesAfterLabel(AppTimeFormatter.localizeDigits(AppTimeFormatter.localizeDigits(offset.toString(), l10n.localeName), l10n.localeName), scheduleLabel, prayer);
+        ? l10n.minutesBeforeLabel(
+            AppTimeFormatter.localizeDigits(
+              AppTimeFormatter.localizeDigits(
+                offset.toString(),
+                l10n.localeName,
+              ),
+              l10n.localeName,
+            ),
+            scheduleLabel,
+            prayer,
+          )
+        : l10n.minutesAfterLabel(
+            AppTimeFormatter.localizeDigits(
+              AppTimeFormatter.localizeDigits(
+                offset.toString(),
+                l10n.localeName,
+              ),
+              l10n.localeName,
+            ),
+            scheduleLabel,
+            prayer,
+          );
   }
 
   // Fixed time
@@ -139,7 +176,10 @@ String formatReminderScheduleTime(BuildContext context, ReminderRule rule) {
     min = rule.fixedTimeMinutes! % 60;
   }
   if (hr == null || min == null) return '';
-  return AppTimeFormatter.formatTimeOfDay(TimeOfDay(hour: hr, minute: min), Localizations.localeOf(context).languageCode);
+  return AppTimeFormatter.formatTimeOfDay(
+    TimeOfDay(hour: hr, minute: min),
+    Localizations.localeOf(context).languageCode,
+  );
 }
 
 String formatReminderRepeatSummary(BuildContext context, ReminderRule rule) {
@@ -228,7 +268,10 @@ String formatReminderRelativeTime(
       minutes,
     ),
   };
-  final localizedValue = AppTimeFormatter.localizeDigits(value, l10n.localeName);
+  final localizedValue = AppTimeFormatter.localizeDigits(
+    value,
+    l10n.localeName,
+  );
   return past
       ? l10n.reminderTimeTriggeredAgo(localizedValue)
       : l10n.reminderTimeIn(localizedValue);
@@ -402,17 +445,32 @@ String formatFormScheduleSummary(BuildContext context, ReminderFormState form) {
     };
     return isBefore
         ? l10n.minutesBeforeLabel(
-            AppTimeFormatter.localizeDigits(AppTimeFormatter.localizeDigits(form.offsetMinutes.toString(), l10n.localeName), l10n.localeName),
+            AppTimeFormatter.localizeDigits(
+              AppTimeFormatter.localizeDigits(
+                form.offsetMinutes.toString(),
+                l10n.localeName,
+              ),
+              l10n.localeName,
+            ),
             scheduleLabel,
             prayer,
           )
         : l10n.minutesAfterLabel(
-            AppTimeFormatter.localizeDigits(AppTimeFormatter.localizeDigits(form.offsetMinutes.toString(), l10n.localeName), l10n.localeName),
+            AppTimeFormatter.localizeDigits(
+              AppTimeFormatter.localizeDigits(
+                form.offsetMinutes.toString(),
+                l10n.localeName,
+              ),
+              l10n.localeName,
+            ),
             scheduleLabel,
             prayer,
           );
   } else {
-    final time = AppTimeFormatter.formatTimeOfDay(form.selectedTime, Localizations.localeOf(context).languageCode);
+    final time = AppTimeFormatter.formatTimeOfDay(
+      form.selectedTime,
+      Localizations.localeOf(context).languageCode,
+    );
     final days = form.selectedDays.toList(growable: false);
     if (days.isEmpty || days.length == 7) {
       return '$time • ${l10n.everyDay}';

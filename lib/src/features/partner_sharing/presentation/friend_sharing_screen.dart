@@ -10,8 +10,6 @@ class FriendSharingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    
-
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(partnerSharingControllerProvider.notifier).loadStatus();

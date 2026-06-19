@@ -81,7 +81,6 @@ class SmartRoutineSlotMatcher {
     SmartRoutineSlot targetSlot,
   ) {
     switch (targetSlot) {
-
       case SmartRoutineSlot.afterFajr:
         return itemSlot == RoutineSlot.afterFajr;
       case SmartRoutineSlot.afterAsr:

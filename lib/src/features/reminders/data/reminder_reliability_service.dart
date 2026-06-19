@@ -294,8 +294,12 @@ class ReminderReliabilityService {
     final requestedAt = DateTime.fromMillisecondsSinceEpoch(savedRequestedAt);
     final expectedAt = DateTime.fromMillisecondsSinceEpoch(savedExpectedAt);
 
-    final notificationScheduled = _sharedPreferences.getBool('test_diagnostic_flutter_scheduled');
-    final standardWakeScheduledFromPrefs = _sharedPreferences.getBool('test_diagnostic_native_scheduled');
+    final notificationScheduled = _sharedPreferences.getBool(
+      'test_diagnostic_flutter_scheduled',
+    );
+    final standardWakeScheduledFromPrefs = _sharedPreferences.getBool(
+      'test_diagnostic_native_scheduled',
+    );
 
     DateTime? actualAt;
 
@@ -331,12 +335,17 @@ class ReminderReliabilityService {
       } else {
         try {
           final rawStandard = await _nativeAlarmChannel
-              .invokeMethod<Map<dynamic, dynamic>>('getStandardWakeDiagnostics');
+              .invokeMethod<Map<dynamic, dynamic>>(
+                'getStandardWakeDiagnostics',
+              );
           if (rawStandard != null) {
-            final firedRuleId = rawStandard['lastStrongAlarmFiredRuleId'] as String?;
+            final firedRuleId =
+                rawStandard['lastStrongAlarmFiredRuleId'] as String?;
             final firedAtMillis = rawStandard['lastStrongAlarmFiredAt'] as int?;
             if (firedRuleId == testAlarmRuleId && firedAtMillis != null) {
-              final firedAt = DateTime.fromMillisecondsSinceEpoch(firedAtMillis);
+              final firedAt = DateTime.fromMillisecondsSinceEpoch(
+                firedAtMillis,
+              );
               if (firedAt.isAfter(requestedAt)) {
                 actualAt = firedAt;
               }

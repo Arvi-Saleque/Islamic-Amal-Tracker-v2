@@ -234,7 +234,10 @@ class WeeklyProgressTrendCard extends StatelessWidget {
                                       Text(
                                         isFuture
                                             ? ''
-                                            : AppTimeFormatter.localizeDigits('${(progressValues[i] * 100).round()}%', l10n.localeName),
+                                            : AppTimeFormatter.localizeDigits(
+                                                '${(progressValues[i] * 100).round()}%',
+                                                l10n.localeName,
+                                              ),
                                         style: textTheme.labelSmall?.copyWith(
                                           color: isToday
                                               ? tokens.textPrimary

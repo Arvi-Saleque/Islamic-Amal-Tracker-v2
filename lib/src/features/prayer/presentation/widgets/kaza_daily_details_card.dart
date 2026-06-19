@@ -34,7 +34,7 @@ class KazaDailyDetailsCard extends ConsumerWidget {
     int missed = 0;
     int completed = 0;
     int pending = 0;
-    
+
     // Actually, "logs" contains the prayer logs for that day.
     // Wait, the daily kaza logs only have Missed and Kaza status typically, or No Record.
     for (final log in logs) {
@@ -78,7 +78,10 @@ class KazaDailyDetailsCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppTimeFormatter.localizeDigits(formatter.format(selectedDate), l10n.localeName),
+                      AppTimeFormatter.localizeDigits(
+                        formatter.format(selectedDate),
+                        l10n.localeName,
+                      ),
                       style: textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: tokens.textPrimary,
@@ -106,11 +109,11 @@ class KazaDailyDetailsCard extends ConsumerWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: AppSpacing.lg),
           const Divider(height: 1),
           const SizedBox(height: AppSpacing.md),
-          
+
           // List of prayers
           ...[
             PrayerName.fajr,
@@ -119,7 +122,9 @@ class KazaDailyDetailsCard extends ConsumerWidget {
             PrayerName.maghrib,
             PrayerName.isha,
           ].map((prayer) {
-            final log = logs.where((l) => l.prayerName == prayer.value).firstOrNull;
+            final log = logs
+                .where((l) => l.prayerName == prayer.value)
+                .firstOrNull;
             return _DailyPrayerRow(
               prayer: prayer,
               log: log,
@@ -196,20 +201,18 @@ class _DailyPrayerRow extends ConsumerWidget {
 
     final isMissed = log?.fardStatus == FardStatus.missed.value;
     final isKaza = log?.fardStatus == FardStatus.kaza.value;
-    final isDone = log != null &&
+    final isDone =
+        log != null &&
         (log!.fardStatus == FardStatus.prayed.value ||
-         log!.fardStatus == FardStatus.excused.value);
-    final isPending = log == null || log?.fardStatus == FardStatus.notMarked.value;
+            log!.fardStatus == FardStatus.excused.value);
+    final isPending =
+        log == null || log?.fardStatus == FardStatus.notMarked.value;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
         children: [
-          Icon(
-            _getPrayerIcon(prayer),
-            color: tokens.prayerAccent,
-            size: 20,
-          ),
+          Icon(_getPrayerIcon(prayer), color: tokens.prayerAccent, size: 20),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
@@ -247,9 +250,9 @@ class _DailyPrayerRow extends ConsumerWidget {
     if (isDone || isPending || isKaza) {
       return Text(
         '—',
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: tokens.textMuted,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.bodyMedium?.copyWith(color: tokens.textMuted),
       );
     }
 
@@ -259,7 +262,9 @@ class _DailyPrayerRow extends ConsumerWidget {
       return OutlinedButton.icon(
         onPressed: () async {
           if (log != null) {
-            await ref.read(prayerRepositoryProvider).updateFardStatus(
+            await ref
+                .read(prayerRepositoryProvider)
+                .updateFardStatus(
                   prayerLogId: log!.id,
                   fardStatus: FardStatus.kaza,
                 );
@@ -268,7 +273,10 @@ class _DailyPrayerRow extends ConsumerWidget {
         icon: Icon(Icons.check, size: 16, color: tokens.dangerColor),
         label: Text(
           l10n.kazaCompleteAction,
-          style: TextStyle(color: tokens.dangerColor, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: tokens.dangerColor,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         style: OutlinedButton.styleFrom(
           side: BorderSide(color: tokens.dangerColor.withValues(alpha: 0.5)),
@@ -284,12 +292,18 @@ class _DailyPrayerRow extends ConsumerWidget {
   String _localizePrayerName(BuildContext context, PrayerName prayer) {
     final l10n = AppLocalizations.of(context);
     switch (prayer) {
-      case PrayerName.fajr: return l10n.fajr;
-      case PrayerName.dhuhr: return l10n.dhuhr;
-      case PrayerName.asr: return l10n.asr;
-      case PrayerName.maghrib: return l10n.maghrib;
-      case PrayerName.isha: return l10n.isha;
-      default: return prayer.value;
+      case PrayerName.fajr:
+        return l10n.fajr;
+      case PrayerName.dhuhr:
+        return l10n.dhuhr;
+      case PrayerName.asr:
+        return l10n.asr;
+      case PrayerName.maghrib:
+        return l10n.maghrib;
+      case PrayerName.isha:
+        return l10n.isha;
+      default:
+        return prayer.value;
     }
   }
 

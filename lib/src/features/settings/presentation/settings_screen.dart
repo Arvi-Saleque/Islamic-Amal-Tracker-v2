@@ -13,7 +13,6 @@ import 'settings_detail_pages.dart';
 import 'widgets/settings_showcase.dart';
 import 'strong_alarm_readiness_screen.dart';
 
-
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
 
@@ -91,7 +90,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     : Icons.account_circle_outlined,
                 title: l10n.settingsProfileTitle, // TODO: l10n
                 subtitle: authState is AuthAuthenticated
-                    ? l10n.settingsProfileSubtitleLoggedIn(authState.user.displayName ?? authState.user.email)
+                    ? l10n.settingsProfileSubtitleLoggedIn(
+                        authState.user.displayName ?? authState.user.email,
+                      )
                     : l10n.settingsProfileSubtitleLoggedOut,
                 accent: authState is AuthAuthenticated
                     ? tokens.primaryAccent
@@ -105,7 +106,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               subtitle: l10n.settingsCloudSyncSubtitle,
               accent: tokens.primaryAccent,
               trailing: authState is AuthAuthenticated
-                  ? _buildStatusBadge(context, l10n.settingsCloudSyncBadgeSynced, tokens.successColor)
+                  ? _buildStatusBadge(
+                      context,
+                      l10n.settingsCloudSyncBadgeSynced,
+                      tokens.successColor,
+                    )
                   : null,
               onTap: () => _openDetail(context, const CloudBackupSyncPage()),
             ),
@@ -189,9 +194,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               subtitle: l10n.settingsFriendSharingSubtitle,
               accent: tokens.successColor,
               onTap: () {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(l10n.settingsComingSoon)));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.settingsComingSoon)),
+                );
               },
             ),
             _SettingsTile(
@@ -200,9 +205,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               subtitle: l10n.settingsDataManagementSubtitle,
               accent: tokens.successColor,
               onTap: () {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(l10n.settingsComingSoon)));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.settingsComingSoon)),
+                );
               },
             ),
           ],

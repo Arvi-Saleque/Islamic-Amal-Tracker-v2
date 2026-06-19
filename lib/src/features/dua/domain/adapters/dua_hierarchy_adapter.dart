@@ -12,7 +12,7 @@ class DuaHierarchyAdapter {
     required List<DuaCategory> allCategories,
   }) {
     final categoryMap = {for (final c in allCategories) c.id: c};
-    final categoryNameMap = {for (final c in allCategories) c.id: c.name};
+    final categoryNameMap = {for (final c in allCategories) c.id: c.nameEn};
 
     // Helper to filter entries for a specific book id
     List<DuaEntry> getEntriesForBook(String bookId) {
@@ -27,23 +27,25 @@ class DuaHierarchyAdapter {
     }
 
     // Helper to group entries by their database category or internal JSON category
-    List<DuaIndexGroup> groupEntriesByCategory(List<DuaEntry> entries, String bookId) {
-      if (bookId == '__collection_quranic__' || bookId == '__collection_quranic_message__') {
+    List<DuaIndexGroup> groupEntriesByCategory(
+      List<DuaEntry> entries,
+      String bookId,
+    ) {
+      if (bookId == '__collection_quranic__' ||
+          bookId == '__collection_quranic_message__') {
         final grouped = <String, List<DuaEntry>>{};
         for (final entry in entries) {
           String catName = 'Other';
-          final metadataJson = entry.metadataJson;
-          if (metadataJson != null && metadataJson.isNotEmpty) {
-            final matchBn = RegExp(r'"category_bn"\s*:\s*"([^"]+)"').firstMatch(metadataJson);
-            if (matchBn != null) {
-              catName = matchBn.group(1)!;
-            } else {
-              final matchEn = RegExp(r'"category"\s*:\s*"([^"]+)"').firstMatch(metadataJson);
-              if (matchEn != null) {
-                catName = matchEn.group(1)!;
-              }
-            }
+          final metadata = DuaL10nHelper.metadataOf(entry);
+
+          if (metadata['category_bn'] != null &&
+              metadata['category_bn'].toString().isNotEmpty) {
+            catName = metadata['category_bn'].toString();
+          } else if (metadata['category'] != null &&
+              metadata['category'].toString().isNotEmpty) {
+            catName = metadata['category'].toString();
           }
+
           grouped.putIfAbsent(catName, () => []).add(entry);
         }
 
@@ -73,8 +75,8 @@ class DuaHierarchyAdapter {
       for (final entry in grouped.entries) {
         final categoryId = entry.key;
         final cat = categoryMap[categoryId];
-        final catName = cat?.name ?? 'Other Duas';
-        final catDesc = cat?.description ?? '';
+        final catName = cat?.nameEn ?? 'Other Duas';
+        final catDesc = cat?.descriptionEn ?? '';
         final catIcon = Icons.folder_open_rounded;
 
         groups.add(

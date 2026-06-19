@@ -23,7 +23,10 @@ class DailyAmalStatRow extends StatelessWidget {
     return PremiumMetricChip(
       icon: Icons.check_circle_outline_rounded,
       label: l10n.completed,
-      value: AppTimeFormatter.localizeDigits('$completed/$total', l10n.localeName),
+      value: AppTimeFormatter.localizeDigits(
+        '$completed/$total',
+        l10n.localeName,
+      ),
       color: tokens.amalAccent,
     );
   }

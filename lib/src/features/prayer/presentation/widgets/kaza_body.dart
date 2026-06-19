@@ -44,7 +44,7 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        
+
         // Segmented Tabs
         Container(
           decoration: BoxDecoration(
@@ -68,7 +68,7 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        
+
         if (_selectedTabIndex == 0) ...[
           KazaTopSummary(data: widget.data, selectedDate: widget.selectedDate),
           const SizedBox(height: AppSpacing.lg),
@@ -88,7 +88,11 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline_rounded, color: tokens.textSecondary, size: 20),
+                Icon(
+                  Icons.info_outline_rounded,
+                  color: tokens.textSecondary,
+                  size: 20,
+                ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
@@ -107,7 +111,7 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
             selectedDate: widget.selectedDate,
           ),
         ],
-        
+
         const SizedBox(height: AppSpacing.xl),
       ],
     );
@@ -136,7 +140,7 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
                       color: tokens.shadowColor.withValues(alpha: 0.05),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
-                    )
+                    ),
                   ]
                 : null,
           ),

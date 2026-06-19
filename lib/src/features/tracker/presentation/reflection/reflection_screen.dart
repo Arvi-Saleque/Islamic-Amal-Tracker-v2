@@ -141,7 +141,11 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
     super.dispose();
   }
 
-  void _populateDailyReflection(GunahLog? log, DateTime date, AppLocalizations l10n) {
+  void _populateDailyReflection(
+    GunahLog? log,
+    DateTime date,
+    AppLocalizations l10n,
+  ) {
     if (_lastLoadedDate == date &&
         log?.id == _lastLoadedLogId &&
         log?.version == _lastLoadedLogVersion) {
@@ -156,7 +160,9 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
       if (log != null) {
         final moodStr = log.mood ?? '';
         final lowerMood = moodStr.toLowerCase();
-        final matchesPreset = _getMoodPresets(l10n).any((m) => m['key'] == lowerMood);
+        final matchesPreset = _getMoodPresets(
+          l10n,
+        ).any((m) => m['key'] == lowerMood);
         if (matchesPreset) {
           _selectedMood = lowerMood;
           _customMoodController.text = '';
@@ -171,13 +177,13 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
         _shortNoteController.text = log.shortNote ?? '';
 
         final intentionStr = log.tomorrowIntention ?? '';
-        final matchesIntention = _getIntentionPresets(l10n).any(
-          (i) => i.toLowerCase() == intentionStr.toLowerCase(),
-        );
+        final matchesIntention = _getIntentionPresets(
+          l10n,
+        ).any((i) => i.toLowerCase() == intentionStr.toLowerCase());
         if (matchesIntention) {
-          _selectedIntention = _getIntentionPresets(l10n).firstWhere(
-            (i) => i.toLowerCase() == intentionStr.toLowerCase(),
-          );
+          _selectedIntention = _getIntentionPresets(
+            l10n,
+          ).firstWhere((i) => i.toLowerCase() == intentionStr.toLowerCase());
           _customIntentionController.text = '';
         } else if (intentionStr.isNotEmpty) {
           _selectedIntention = 'Custom';
@@ -613,10 +619,12 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
               children: [
                 PremiumDropdownField<Map<String, String>>(
                   labelText: l10n.muhasabahMood,
-                  value: moodPresetsList.cast<Map<String, String>?>().firstWhere(
-                    (m) => m?['key'] == _selectedMood,
-                    orElse: () => null,
-                  ),
+                  value: moodPresetsList
+                      .cast<Map<String, String>?>()
+                      .firstWhere(
+                        (m) => m?['key'] == _selectedMood,
+                        orElse: () => null,
+                      ),
                   items: moodPresetsList,
                   itemLabelBuilder: (mood) => mood['label']!,
                   onChanged: (val) {

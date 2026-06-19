@@ -13,18 +13,17 @@ import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/kaza_repository.dart';
 
 class KazaMonthlySummaryScreen extends ConsumerStatefulWidget {
-  const KazaMonthlySummaryScreen({
-    required this.initialDate,
-    super.key,
-  });
+  const KazaMonthlySummaryScreen({required this.initialDate, super.key});
 
   final DateTime initialDate;
 
   @override
-  ConsumerState<KazaMonthlySummaryScreen> createState() => _KazaMonthlySummaryScreenState();
+  ConsumerState<KazaMonthlySummaryScreen> createState() =>
+      _KazaMonthlySummaryScreenState();
 }
 
-class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScreen> {
+class _KazaMonthlySummaryScreenState
+    extends ConsumerState<KazaMonthlySummaryScreen> {
   late DateTime _selectedDate;
 
   @override
@@ -76,7 +75,11 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
     );
   }
 
-  Widget _buildContent(BuildContext context, KazaDashboardData dashboardData, List<KazaLog> kazaLogs) {
+  Widget _buildContent(
+    BuildContext context,
+    KazaDashboardData dashboardData,
+    List<KazaLog> kazaLogs,
+  ) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
@@ -127,7 +130,9 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
                       iconColor: tokens.dangerColor,
                       title: l10n.kazaMissedThisMonth,
                       count: missedThisMonth,
-                      subtitle: l10n.kazaNewKazaInMonth(DateFormat.MMMM(l10n.localeName).format(_selectedDate)),
+                      subtitle: l10n.kazaNewKazaInMonth(
+                        DateFormat.MMMM(l10n.localeName).format(_selectedDate),
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -137,7 +142,9 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
                       iconColor: tokens.success,
                       title: l10n.kazaMadeUpThisMonth,
                       count: totalMadeUpThisMonth,
-                      subtitle: l10n.kazaCompletedInMonth(DateFormat.MMMM(l10n.localeName).format(_selectedDate)),
+                      subtitle: l10n.kazaCompletedInMonth(
+                        DateFormat.MMMM(l10n.localeName).format(_selectedDate),
+                      ),
                     ),
                   ),
                 ],
@@ -149,7 +156,9 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
                     child: _StatCard(
                       icon: Icons.history,
                       iconColor: tokens.warningColor,
-                      title: l10n.kazaPendingFromMonth(DateFormat.MMMM(l10n.localeName).format(_selectedDate)),
+                      title: l10n.kazaPendingFromMonth(
+                        DateFormat.MMMM(l10n.localeName).format(_selectedDate),
+                      ),
                       count: pendingFromThisMonth,
                       subtitle: l10n.kazaFromThisMonth,
                     ),
@@ -186,8 +195,14 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
           _buildPrayerBreakdown(context, monthlyLogs, kazaLogs),
           const SizedBox(height: AppSpacing.xl),
 
-        // Insights
-          _buildInsights(context, totalMadeUpThisMonth, madeUpFromThisMonth, olderBacklogReduced, pendingFromThisMonth),
+          // Insights
+          _buildInsights(
+            context,
+            totalMadeUpThisMonth,
+            madeUpFromThisMonth,
+            olderBacklogReduced,
+            pendingFromThisMonth,
+          ),
           const SizedBox(height: AppSpacing.xxl),
         ],
       ),
@@ -211,7 +226,9 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
       color = tokens.textSecondary;
     } else if (madeUp >= missed && madeUp > 0) {
       title = l10n.kazaGreatProgressTitle;
-      subtitle = l10n.kazaGreatProgressSubtitle(AppTimeFormatter.localizeDigits(madeUp.toString(), l10n.localeName));
+      subtitle = l10n.kazaGreatProgressSubtitle(
+        AppTimeFormatter.localizeDigits(madeUp.toString(), l10n.localeName),
+      );
       icon = Icons.track_changes;
       color = tokens.success;
     } else {
@@ -267,7 +284,11 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
     );
   }
 
-  Widget _buildPrayerBreakdown(BuildContext context, List<PrayerLog> monthlyLogs, List<KazaLog> kazaLogs) {
+  Widget _buildPrayerBreakdown(
+    BuildContext context,
+    List<PrayerLog> monthlyLogs,
+    List<KazaLog> kazaLogs,
+  ) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
@@ -287,19 +308,52 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
               children: [
                 Expanded(
                   flex: 2,
-                  child: Text(l10n.prayer, style: textTheme.labelSmall?.copyWith(color: tokens.textSecondary)),
+                  child: Text(
+                    l10n.prayer,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: tokens.textSecondary,
+                    ),
+                  ),
                 ),
                 Expanded(
-                  child: Text(l10n.kazaBreakdownMissed, textAlign: TextAlign.center, style: textTheme.labelSmall?.copyWith(color: tokens.dangerColor, fontSize: 10)),
+                  child: Text(
+                    l10n.kazaBreakdownMissed,
+                    textAlign: TextAlign.center,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: tokens.dangerColor,
+                      fontSize: 10,
+                    ),
+                  ),
                 ),
                 Expanded(
-                  child: Text(l10n.kazaBreakdownMadeUp, textAlign: TextAlign.center, style: textTheme.labelSmall?.copyWith(color: tokens.success, fontSize: 10)),
+                  child: Text(
+                    l10n.kazaBreakdownMadeUp,
+                    textAlign: TextAlign.center,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: tokens.success,
+                      fontSize: 10,
+                    ),
+                  ),
                 ),
                 Expanded(
-                  child: Text(l10n.kazaBreakdownPending, textAlign: TextAlign.center, style: textTheme.labelSmall?.copyWith(color: tokens.warningColor, fontSize: 10)),
+                  child: Text(
+                    l10n.kazaBreakdownPending,
+                    textAlign: TextAlign.center,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: tokens.warningColor,
+                      fontSize: 10,
+                    ),
+                  ),
                 ),
                 Expanded(
-                  child: Text(l10n.kazaBreakdownOlder, textAlign: TextAlign.center, style: textTheme.labelSmall?.copyWith(color: tokens.prayerAccent, fontSize: 10)),
+                  child: Text(
+                    l10n.kazaBreakdownOlder,
+                    textAlign: TextAlign.center,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: tokens.prayerAccent,
+                      fontSize: 10,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -318,7 +372,9 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
             int pending = 0;
             int older = 0;
 
-            for (final log in monthlyLogs.where((l) => l.prayerName == prayer.value)) {
+            for (final log in monthlyLogs.where(
+              (l) => l.prayerName == prayer.value,
+            )) {
               if (log.fardStatus == FardStatus.missed.value) {
                 missed++;
                 pending++;
@@ -328,7 +384,9 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
               }
             }
 
-            for (final log in kazaLogs.where((l) => l.prayerName == prayer.value)) {
+            for (final log in kazaLogs.where(
+              (l) => l.prayerName == prayer.value,
+            )) {
               older += log.count;
             }
 
@@ -345,7 +403,13 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
     );
   }
 
-  Widget _buildInsights(BuildContext context, int totalMadeUp, int madeUpFromMonth, int olderBacklog, int pendingFromMonth) {
+  Widget _buildInsights(
+    BuildContext context,
+    int totalMadeUp,
+    int madeUpFromMonth,
+    int olderBacklog,
+    int pendingFromMonth,
+  ) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
@@ -389,11 +453,32 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _InsightBullet(l10n.kazaInsightsCompleted(AppTimeFormatter.localizeDigits(totalMadeUp.toString(), l10n.localeName))),
+                    _InsightBullet(
+                      l10n.kazaInsightsCompleted(
+                        AppTimeFormatter.localizeDigits(
+                          totalMadeUp.toString(),
+                          l10n.localeName,
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    _InsightBullet(l10n.kazaInsightsOlderBacklog(AppTimeFormatter.localizeDigits(olderBacklog.toString(), l10n.localeName))),
+                    _InsightBullet(
+                      l10n.kazaInsightsOlderBacklog(
+                        AppTimeFormatter.localizeDigits(
+                          olderBacklog.toString(),
+                          l10n.localeName,
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    _InsightBullet(l10n.kazaInsightsPending(AppTimeFormatter.localizeDigits(pendingFromMonth.toString(), l10n.localeName))),
+                    _InsightBullet(
+                      l10n.kazaInsightsPending(
+                        AppTimeFormatter.localizeDigits(
+                          pendingFromMonth.toString(),
+                          l10n.localeName,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -408,8 +493,12 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
                       CustomPaint(
                         size: const Size(100, 100),
                         painter: _DonutChartPainter(
-                          value1: totalMadeUp > 0 ? madeUpFromMonth / totalMadeUp : 0,
-                          value2: totalMadeUp > 0 ? olderBacklog / totalMadeUp : 0,
+                          value1: totalMadeUp > 0
+                              ? madeUpFromMonth / totalMadeUp
+                              : 0,
+                          value2: totalMadeUp > 0
+                              ? olderBacklog / totalMadeUp
+                              : 0,
                           color1: tokens.success,
                           color2: tokens.prayerAccent,
                         ),
@@ -418,13 +507,21 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            AppTimeFormatter.localizeDigits(totalMadeUp.toString(), l10n.localeName),
-                            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                            AppTimeFormatter.localizeDigits(
+                              totalMadeUp.toString(),
+                              l10n.localeName,
+                            ),
+                            style: textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           Text(
                             l10n.kazaChartMadeUp,
                             textAlign: TextAlign.center,
-                            style: textTheme.labelSmall?.copyWith(fontSize: 8, color: tokens.textSecondary),
+                            style: textTheme.labelSmall?.copyWith(
+                              fontSize: 8,
+                              color: tokens.textSecondary,
+                            ),
                           ),
                         ],
                       ),
@@ -438,16 +535,21 @@ class _KazaMonthlySummaryScreenState extends ConsumerState<KazaMonthlySummaryScr
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _ChartLegend(color: tokens.success, label: l10n.kazaChartFromThisMonth),
+              _ChartLegend(
+                color: tokens.success,
+                label: l10n.kazaChartFromThisMonth,
+              ),
               const SizedBox(width: AppSpacing.lg),
-              _ChartLegend(color: tokens.prayerAccent, label: l10n.kazaChartFromOlder),
+              _ChartLegend(
+                color: tokens.prayerAccent,
+                label: l10n.kazaChartFromOlder,
+              ),
             ],
           ),
         ],
       ),
     );
   }
-
 }
 
 class _StatCard extends StatelessWidget {
@@ -554,7 +656,10 @@ class _PrayerBreakdownRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
       child: Row(
         children: [
           Expanded(
@@ -581,7 +686,10 @@ class _PrayerBreakdownRow extends StatelessWidget {
             child: _BarText(count: missed, color: tokens.dangerColor),
           ),
           Expanded(
-            child: _BarText(count: madeUpFromMonth + older, color: tokens.success),
+            child: _BarText(
+              count: madeUpFromMonth + older,
+              color: tokens.success,
+            ),
           ),
           Expanded(
             child: _BarText(count: pending, color: tokens.warningColor),
@@ -596,24 +704,36 @@ class _PrayerBreakdownRow extends StatelessWidget {
 
   IconData _getPrayerIcon(PrayerName prayer) {
     switch (prayer) {
-      case PrayerName.fajr: return Icons.brightness_4_outlined;
-      case PrayerName.dhuhr: return Icons.light_mode_outlined;
-      case PrayerName.asr: return Icons.wb_sunny_outlined;
-      case PrayerName.maghrib: return Icons.nights_stay_outlined;
-      case PrayerName.isha: return Icons.bedtime_outlined;
-      default: return Icons.access_time;
+      case PrayerName.fajr:
+        return Icons.brightness_4_outlined;
+      case PrayerName.dhuhr:
+        return Icons.light_mode_outlined;
+      case PrayerName.asr:
+        return Icons.wb_sunny_outlined;
+      case PrayerName.maghrib:
+        return Icons.nights_stay_outlined;
+      case PrayerName.isha:
+        return Icons.bedtime_outlined;
+      default:
+        return Icons.access_time;
     }
   }
 
   String _localizePrayerName(BuildContext context, PrayerName prayer) {
     final l10n = AppLocalizations.of(context);
     switch (prayer) {
-      case PrayerName.fajr: return l10n.fajr;
-      case PrayerName.dhuhr: return l10n.dhuhr;
-      case PrayerName.asr: return l10n.asr;
-      case PrayerName.maghrib: return l10n.maghrib;
-      case PrayerName.isha: return l10n.isha;
-      default: return prayer.value;
+      case PrayerName.fajr:
+        return l10n.fajr;
+      case PrayerName.dhuhr:
+        return l10n.dhuhr;
+      case PrayerName.asr:
+        return l10n.asr;
+      case PrayerName.maghrib:
+        return l10n.maghrib;
+      case PrayerName.isha:
+        return l10n.isha;
+      default:
+        return prayer.value;
     }
   }
 }
@@ -641,7 +761,9 @@ class _BarText extends StatelessWidget {
           height: 3,
           width: 30,
           decoration: BoxDecoration(
-            color: count > 0 ? color.withValues(alpha: 0.5) : tokens.borderColor,
+            color: count > 0
+                ? color.withValues(alpha: 0.5)
+                : tokens.borderColor,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -665,14 +787,19 @@ class _InsightBullet extends StatelessWidget {
           child: Container(
             width: 4,
             height: 4,
-            decoration: BoxDecoration(color: tokens.textSecondary, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: tokens.textSecondary,
+              shape: BoxShape.circle,
+            ),
           ),
         ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
           ),
         ),
       ],
@@ -698,7 +825,9 @@ class _ChartLegend extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: tokens.textSecondary),
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: tokens.textSecondary),
         ),
       ],
     );
@@ -749,16 +878,23 @@ class _DonutChartPainter extends CustomPainter {
     final sweep1 = value1 * 2 * pi;
     final sweep2 = value2 * 2 * pi;
 
-    final rect = Rect.fromCircle(center: center, radius: radius - strokeWidth / 2);
+    final rect = Rect.fromCircle(
+      center: center,
+      radius: radius - strokeWidth / 2,
+    );
     final gap = (value1 > 0 && value2 > 0) ? 0.1 : 0.0;
 
     if (value1 > 0) {
-      final actualSweep1 = (sweep1 - gap).clamp(0.001, double.infinity).toDouble();
+      final actualSweep1 = (sweep1 - gap)
+          .clamp(0.001, double.infinity)
+          .toDouble();
       canvas.drawArc(rect, startAngle, actualSweep1, false, paint1);
     }
-    
+
     if (value2 > 0) {
-      final actualSweep2 = (sweep2 - gap).clamp(0.001, double.infinity).toDouble();
+      final actualSweep2 = (sweep2 - gap)
+          .clamp(0.001, double.infinity)
+          .toDouble();
       canvas.drawArc(rect, startAngle + sweep1, actualSweep2, false, paint2);
     }
   }

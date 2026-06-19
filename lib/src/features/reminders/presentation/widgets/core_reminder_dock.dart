@@ -110,7 +110,10 @@ class _CoreReminderCard extends ConsumerWidget {
           return l10n.notScheduled;
         }
         final isToday = DateUtils.isSameDay(time, DateTime.now());
-        final formattedTime = AppTimeFormatter.formatTimeOfDay(TimeOfDay.fromDateTime(time), Localizations.localeOf(context).languageCode);
+        final formattedTime = AppTimeFormatter.formatTimeOfDay(
+          TimeOfDay.fromDateTime(time),
+          Localizations.localeOf(context).languageCode,
+        );
         return isToday ? formattedTime : l10n.tomorrowAtTime(formattedTime);
       },
       loading: () => '...',

@@ -244,7 +244,10 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              AppTimeFormatter.localizeDigits('${widget.completed}', l10n.localeName),
+                              AppTimeFormatter.localizeDigits(
+                                '${widget.completed}',
+                                l10n.localeName,
+                              ),
                               style: textTheme.displayLarge?.copyWith(
                                 color: primaryColor,
                                 fontWeight: FontWeight.w700,
@@ -257,7 +260,10 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                             Text(
                               widget.target == 0
                                   ? l10n.noTarget
-                                  : AppTimeFormatter.localizeDigits(l10n.ofTarget(widget.target), l10n.localeName),
+                                  : AppTimeFormatter.localizeDigits(
+                                      l10n.ofTarget(widget.target),
+                                      l10n.localeName,
+                                    ),
                               style: textTheme.titleSmall?.copyWith(
                                 color: tokens.textMuted,
                                 fontWeight: FontWeight.w700,
@@ -278,83 +284,85 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
 
           // Custom Input Field & Reset Button
           Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-          child: Row(
-            children: [
-              Expanded(
-                child: SizedBox(
-                  height: 44,
-                  child: TextField(
-                    controller: _inputController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      signed: false,
-                      decimal: false,
-                    ),
-                    enabled: !isComplete,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: isComplete ? tokens.textMuted : tokens.textPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: l10n.dhikrManualInputHint,
-                      hintStyle: textTheme.bodyMedium?.copyWith(
-                        color: tokens.textMuted,
-                        fontSize: 13,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 44,
+                    child: TextField(
+                      controller: _inputController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        signed: false,
+                        decimal: false,
                       ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
+                      enabled: !isComplete,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: isComplete
+                            ? tokens.textMuted
+                            : tokens.textPrimary,
+                        fontWeight: FontWeight.w700,
                       ),
-                      filled: true,
-                      fillColor: isComplete
-                          ? tokens.cardBackgroundSoft
-                          : tokens.cardBackground,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(22),
-                        borderSide: BorderSide(
-                          color: tokens.borderColor,
-                          width: 1,
+                      decoration: InputDecoration(
+                        hintText: l10n.dhikrManualInputHint,
+                        hintStyle: textTheme.bodyMedium?.copyWith(
+                          color: tokens.textMuted,
+                          fontSize: 13,
                         ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(22),
-                        borderSide: BorderSide(
-                          color: tokens.dhikrAccent.withValues(alpha: 0.3),
-                          width: 1,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
                         ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(22),
-                        borderSide: BorderSide(
-                          color: tokens.dhikrAccent,
-                          width: 1.5,
+                        filled: true,
+                        fillColor: isComplete
+                            ? tokens.cardBackgroundSoft
+                            : tokens.cardBackground,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(22),
+                          borderSide: BorderSide(
+                            color: tokens.borderColor,
+                            width: 1,
+                          ),
                         ),
-                      ),
-                      suffixIcon: isComplete
-                          ? null
-                          : IconButton(
-                              icon: Icon(
-                                Icons.check_circle_rounded,
-                                color: tokens.dhikrAccent,
-                                size: 20,
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(22),
+                          borderSide: BorderSide(
+                            color: tokens.dhikrAccent.withValues(alpha: 0.3),
+                            width: 1,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(22),
+                          borderSide: BorderSide(
+                            color: tokens.dhikrAccent,
+                            width: 1.5,
+                          ),
+                        ),
+                        suffixIcon: isComplete
+                            ? null
+                            : IconButton(
+                                icon: Icon(
+                                  Icons.check_circle_rounded,
+                                  color: tokens.dhikrAccent,
+                                  size: 20,
+                                ),
+                                onPressed: _submitCustomAmount,
                               ),
-                              onPressed: _submitCustomAmount,
-                            ),
+                      ),
+                      onSubmitted: (_) => _submitCustomAmount(),
                     ),
-                    onSubmitted: (_) => _submitCustomAmount(),
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              _ActionButton(
-                icon: Icons.refresh_rounded,
-                label: l10n.reset,
-                onTap: widget.onReset,
-                color: tokens.textSecondary,
-                tokens: tokens,
-              ),
-            ],
+                const SizedBox(width: AppSpacing.md),
+                _ActionButton(
+                  icon: Icons.refresh_rounded,
+                  label: l10n.reset,
+                  onTap: widget.onReset,
+                  color: tokens.textSecondary,
+                  tokens: tokens,
+                ),
+              ],
+            ),
           ),
-        ),
         ],
       ],
     );

@@ -52,7 +52,9 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
 
         String? sessionValuesJsonValue;
         if (routineSlot != null && safeCompletedValue > 0) {
-          sessionValuesJsonValue = jsonEncode({routineSlot.value: safeCompletedValue});
+          sessionValuesJsonValue = jsonEncode({
+            routineSlot.value: safeCompletedValue,
+          });
         }
 
         await _database
@@ -129,15 +131,17 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
 
       String? updatedSessionValuesJson;
       final delta = safeCompletedValue - existing.completedValue;
-      
+
       if (routineSlot != null && delta != 0) {
         Map<String, dynamic> valsMap = {};
-        if (existing.sessionValuesJson != null && existing.sessionValuesJson!.isNotEmpty) {
+        if (existing.sessionValuesJson != null &&
+            existing.sessionValuesJson!.isNotEmpty) {
           try {
             valsMap = jsonDecode(existing.sessionValuesJson!);
           } catch (_) {}
         }
-        final currentSlotVal = (valsMap[routineSlot.value] as num?)?.toDouble() ?? 0.0;
+        final currentSlotVal =
+            (valsMap[routineSlot.value] as num?)?.toDouble() ?? 0.0;
         final nextVal = currentSlotVal + delta;
         valsMap[routineSlot.value] = nextVal < 0 ? 0.0 : nextVal;
         updatedSessionValuesJson = jsonEncode(valsMap);

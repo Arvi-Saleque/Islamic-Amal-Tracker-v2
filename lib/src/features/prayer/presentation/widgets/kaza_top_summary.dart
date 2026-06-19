@@ -32,7 +32,8 @@ class KazaTopSummary extends ConsumerWidget {
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (context) => KazaMonthlySummaryScreen(initialDate: selectedDate),
+              builder: (context) =>
+                  KazaMonthlySummaryScreen(initialDate: selectedDate),
             ),
           );
         },
@@ -45,75 +46,84 @@ class KazaTopSummary extends ConsumerWidget {
           ),
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: tokens.prayerAccent.withValues(alpha: 0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.history_rounded,
-                        color: tokens.prayerAccent,
-                        size: 24,
-                      ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: tokens.prayerAccent.withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.history_rounded,
+                            color: tokens.prayerAccent,
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.kazaRecentMissed,
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: tokens.textSecondary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                AppTimeFormatter.localizeDigits(
+                                  thisMonthPending.toString(),
+                                  l10n.localeName,
+                                ),
+                                style: textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: tokens.textPrimary,
+                                  height: 1.1,
+                                ),
+                              ),
+                              Text(
+                                l10n.kazaPrayersCount,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: tokens.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.kazaRecentMissed,
-                            style: textTheme.labelSmall?.copyWith(
-                              color: tokens.textSecondary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            AppTimeFormatter.localizeDigits(thisMonthPending.toString(), l10n.localeName),
-                            style: textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: tokens.textPrimary,
-                              height: 1.1,
-                            ),
-                          ),
-                          Text(
-                            l10n.kazaPrayersCount,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: tokens.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
+                  ),
+                  Container(width: 1, height: 60, color: tokens.borderColor),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: _StatColumn(
+                      icon: Icons.check_circle_outline_rounded,
+                      iconColor: tokens.success,
+                      label: l10n.kazaDoneThisMonth,
+                      count: doneThisMonth,
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Icon(
+                    Icons.chevron_right,
+                    color: tokens.textSecondary,
+                    size: 24,
+                  ),
+                ],
               ),
-              Container(width: 1, height: 60, color: tokens.borderColor),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: _StatColumn(
-                  icon: Icons.check_circle_outline_rounded,
-                  iconColor: tokens.success,
-                  label: l10n.kazaDoneThisMonth,
-                  count: doneThisMonth,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Icon(Icons.chevron_right, color: tokens.textSecondary, size: 24),
             ],
           ),
-        ],
+        ),
       ),
-    )));
+    );
   }
 }
 
