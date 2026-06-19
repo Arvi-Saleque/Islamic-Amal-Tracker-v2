@@ -1,12 +1,16 @@
+import 'dart:convert';
 import '../../../core/database/app_database.dart';
+import '../models/dua_search_models.dart';
 
-/// Defines the scope of the search query
-enum DuaSearchScope {
-  smart,
-  meaning,
-  arabic,
-  transliteration,
-  reference,
+enum DuaSearchScope { smart, meaning, arabic, transliteration, reference }
+
+enum DuaTermMatchType { primary, alias }
+
+class DuaFieldMatch {
+  final String text;
+  final DuaTermMatchType type;
+
+  const DuaFieldMatch({required this.text, required this.type});
 }
 
 /// Helper class for smart, localized, and alias-expanded search matching
@@ -275,6 +279,53 @@ class DuaSearchHelper {
     return text.toLowerCase().trim().replaceAll(RegExp(r'\s+'), ' ');
   }
 
+  /// Normalizes Arabic text by removing Harakat (diacritics), Tanwin,
+  /// Quranic annotation marks, and Tatweel, to allow for robust matching.
+  static String normalizeArabic(String? text) {
+    if (text == null) return '';
+    return text
+        .replaceAll(
+          RegExp(
+            r'[\u0610-\u061A'
+            r'\u064B-\u065F'
+            r'\u0670'
+            r'\u06D6-\u06ED'
+            r'\u08D3-\u08FF]',
+          ),
+          '',
+        )
+        .replaceAll('\u0640', '')
+        .replaceAll(RegExp(r'[أإآٱ]'), 'ا')
+        .replaceAll('ى', 'ي')
+        .replaceAll('ی', 'ي')
+        .replaceAll('ک', 'ك')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
+
+  /// Normalizes references by converting Bengali digits to English digits
+  /// and standardizing whitespace.
+  static String normalizeReference(String? text) {
+    if (text == null) return '';
+    const map = {
+      '০': '0',
+      '১': '1',
+      '২': '2',
+      '৩': '3',
+      '৪': '4',
+      '৫': '5',
+      '৬': '6',
+      '৭': '7',
+      '৮': '8',
+      '৯': '9',
+    };
+    String mapped = text;
+    map.forEach((bn, en) {
+      mapped = mapped.replaceAll(bn, en);
+    });
+    return normalize(mapped);
+  }
+
   /// Returns the expanded set of search terms for a given query, including normalized terms and aliases.
   static Set<String> getSearchTermsForQuery(String query) {
     final normalizedQuery = normalize(query);
@@ -284,7 +335,14 @@ class DuaSearchHelper {
 
     // Expand search terms based on any alias keys found in the normalized query
     for (final aliasEntry in _aliasMap.entries) {
-      if (normalizedQuery.contains(aliasEntry.key)) {
+      final aliasKey = aliasEntry.key;
+      // Word boundary match to prevent false positives (e.g., 'rin' matching inside 'string')
+      if (normalizedQuery == aliasKey ||
+          RegExp(
+            '(^|[\\s,.;:!?()\\[\\]{}])'
+            '${RegExp.escape(aliasKey)}'
+            '(?=\$|[\\s,.;:!?()\\[\\]{}])',
+          ).hasMatch(normalizedQuery)) {
         for (final val in aliasEntry.value) {
           searchTerms.add(normalize(val));
         }
@@ -293,28 +351,24 @@ class DuaSearchHelper {
     return searchTerms;
   }
 
-  /// Evaluates whether a [DuaEntry] and its [categoryName] matches the user's [query],
-  /// taking into account normalized fields, Romanized Bangladeshi/English aliases,
-  /// and the provided [DuaSearchScope].
-  static bool matchesDua({
-    required DuaEntry entry,
-    required String categoryName,
+  /// Evaluates whether a [DuaSearchDocument] matches the user's [query],
+  /// returning a [DuaSearchMatch] with detailed match fields and ranking score.
+  static DuaSearchMatch searchDua({
+    required DuaSearchDocument document,
     required String query,
     DuaSearchScope scope = DuaSearchScope.smart,
   }) {
     final normalizedQuery = normalize(query);
-    if (normalizedQuery.isEmpty) return true;
+    if (normalizedQuery.isEmpty) return DuaSearchMatch.noMatch();
 
-    // Build the set of search terms we are looking for (starting with the normalized query itself)
     final searchTerms = getSearchTermsForQuery(query);
+    final primaryTerms = {normalizedQuery};
+    final aliasTerms = searchTerms.difference(primaryTerms);
 
-    // Prepare fields to search within based on scope
-    final List<String> fieldsToSearch = [];
-    
-    // Check if query is in Arabic (contains Arabic characters)
-    final bool hasArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(query);
-    // Check if query looks like a reference (digits and colons)
-    final bool isReferenceFormat = RegExp(r'^\s*\d+[:\-]\d+').hasMatch(query);
+    final isReferenceFormat = RegExp(
+      r'^\s*\d+[:\-]\d+',
+    ).hasMatch(normalizeReference(query));
+    final hasArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(query);
 
     DuaSearchScope effectiveScope = scope;
     if (scope == DuaSearchScope.smart) {
@@ -322,77 +376,184 @@ class DuaSearchHelper {
         effectiveScope = DuaSearchScope.arabic;
       } else if (isReferenceFormat) {
         effectiveScope = DuaSearchScope.reference;
-      } else {
-        effectiveScope = DuaSearchScope.meaning;
       }
     }
 
-    switch (effectiveScope) {
-      case DuaSearchScope.meaning:
-        fieldsToSearch.addAll([
-          normalize(entry.title),
-          normalize(entry.englishMeaning),
-          normalize(entry.banglaMeaning),
-          normalize(entry.benefitNote),
-          normalize(entry.metadataJson),
-          normalize(categoryName),
-        ]);
-        break;
-      case DuaSearchScope.arabic:
-        fieldsToSearch.addAll([
-          normalize(entry.arabicText),
-        ]);
-        break;
-      case DuaSearchScope.transliteration:
-        fieldsToSearch.addAll([
-          normalize(entry.transliteration),
-        ]);
-        break;
-      case DuaSearchScope.reference:
-        fieldsToSearch.addAll([
-          normalize(entry.sourceReference),
-        ]);
-        break;
-      case DuaSearchScope.smart:
-        // Fallback, should be handled by logic above, but for completeness
-        fieldsToSearch.addAll([
-          normalize(entry.title),
-          normalize(entry.englishMeaning),
-          normalize(entry.banglaMeaning),
-          normalize(entry.benefitNote),
-          normalize(entry.metadataJson),
-          normalize(categoryName),
-        ]);
-        break;
+    final matchedFields = <DuaMatchField>{};
+    final matchedTexts = <DuaMatchField, String>{};
+    double maxScore = 0.0;
+    DuaMatchField? primaryField;
+
+    void addMatch(DuaMatchField field, double score, {String? matchedString}) {
+      matchedFields.add(field);
+      if (matchedString != null) {
+        matchedTexts[field] = matchedString;
+      }
+      if (score > maxScore) {
+        maxScore = score;
+        primaryField = field;
+      }
     }
 
-    // Check if any field contains any of the expanded search terms
-    for (final term in searchTerms) {
-      if (term.isEmpty) continue;
-      for (final field in fieldsToSearch) {
-        if (field.contains(term)) {
-          return true;
+    DuaFieldMatch? bestMatch(
+      String? textBn,
+      String? textEn, {
+      bool isArabic = false,
+    }) {
+      final bnPrimary = checkMatches(textBn, primaryTerms, isArabic: isArabic);
+      if (bnPrimary != null)
+        return DuaFieldMatch(text: bnPrimary, type: DuaTermMatchType.primary);
+
+      final enPrimary = checkMatches(textEn, primaryTerms, isArabic: isArabic);
+      if (enPrimary != null)
+        return DuaFieldMatch(text: enPrimary, type: DuaTermMatchType.primary);
+
+      if (aliasTerms.isNotEmpty) {
+        final bnAlias = checkMatches(textBn, aliasTerms, isArabic: isArabic);
+        if (bnAlias != null)
+          return DuaFieldMatch(text: bnAlias, type: DuaTermMatchType.alias);
+
+        final enAlias = checkMatches(textEn, aliasTerms, isArabic: isArabic);
+        if (enAlias != null)
+          return DuaFieldMatch(text: enAlias, type: DuaTermMatchType.alias);
+      }
+      return null;
+    }
+
+    bool hasPrimaryMatch = false;
+
+    void addFieldMatch(
+      DuaMatchField field,
+      double baseScore,
+      DuaFieldMatch? match,
+    ) {
+      if (match == null) return;
+
+      if (match.type == DuaTermMatchType.primary) {
+        hasPrimaryMatch = true;
+      }
+
+      final finalScore =
+          baseScore + (match.type == DuaTermMatchType.primary ? 0.05 : 0.0);
+
+      addMatch(field, finalScore, matchedString: match.text);
+    }
+
+    // Meaning check
+    if (effectiveScope == DuaSearchScope.meaning ||
+        effectiveScope == DuaSearchScope.smart) {
+      addFieldMatch(
+        DuaMatchField.title,
+        1.0,
+        bestMatch(document.titleBn, document.titleEn),
+      );
+      addFieldMatch(
+        DuaMatchField.meaning,
+        0.9,
+        bestMatch(document.meaningBn, document.meaningEn),
+      );
+      addFieldMatch(
+        DuaMatchField.note,
+        0.7,
+        bestMatch(document.noteBn, document.noteEn),
+      );
+      addFieldMatch(
+        DuaMatchField.category,
+        0.6,
+        bestMatch(document.categoryNameBn, document.categoryNameEn),
+      );
+    }
+
+    // Transliteration check
+    if (effectiveScope == DuaSearchScope.transliteration ||
+        effectiveScope == DuaSearchScope.smart) {
+      addFieldMatch(
+        DuaMatchField.transliteration,
+        0.8,
+        bestMatch(document.transliterationBn, document.transliterationEn),
+      );
+    }
+
+    // Arabic check
+    if (effectiveScope == DuaSearchScope.arabic ||
+        effectiveScope == DuaSearchScope.smart) {
+      addFieldMatch(
+        DuaMatchField.arabic,
+        0.85,
+        bestMatch(
+          document.arabicIndopak,
+          document.arabicUthmani,
+          isArabic: true,
+        ),
+      );
+    }
+
+    // Reference check
+    if (effectiveScope == DuaSearchScope.reference ||
+        effectiveScope == DuaSearchScope.smart) {
+      final primaryRefTerms = primaryTerms
+          .map((t) => normalizeReference(t))
+          .toSet();
+      final aliasRefTerms = aliasTerms
+          .map((t) => normalizeReference(t))
+          .toSet();
+
+      DuaFieldMatch? bestRefMatch(String? textBn, String? textEn) {
+        final normBn = normalizeReference(textBn);
+        if (checkMatches(normBn, primaryRefTerms) != null)
+          return DuaFieldMatch(text: textBn!, type: DuaTermMatchType.primary);
+
+        final normEn = normalizeReference(textEn);
+        if (checkMatches(normEn, primaryRefTerms) != null)
+          return DuaFieldMatch(text: textEn!, type: DuaTermMatchType.primary);
+
+        if (aliasRefTerms.isNotEmpty) {
+          if (checkMatches(normBn, aliasRefTerms) != null)
+            return DuaFieldMatch(text: textBn!, type: DuaTermMatchType.alias);
+          if (checkMatches(normEn, aliasRefTerms) != null)
+            return DuaFieldMatch(text: textEn!, type: DuaTermMatchType.alias);
         }
+        return null;
       }
+
+      addFieldMatch(
+        DuaMatchField.reference,
+        0.65,
+        bestRefMatch(document.referenceBn, document.referenceEn),
+      );
     }
 
-    return false;
+    if (matchedFields.isNotEmpty) {
+      return DuaSearchMatch(
+        isMatch: true,
+        matchedFields: matchedFields,
+        matchedTexts: matchedTexts,
+        score: maxScore,
+        primaryField: primaryField,
+        hasPrimaryMatch: hasPrimaryMatch,
+      );
+    }
+
+    return DuaSearchMatch.noMatch();
   }
 
   static bool _isQuranicDua(String? metadataJson) {
-    if (metadataJson == null || metadataJson.isEmpty) return true; // Default to dua if no metadata
-    final typeMatch = RegExp(r'"dua_type"\s*:\s*"([^"]+)"').firstMatch(metadataJson);
-    if (typeMatch != null) {
-      final type = typeMatch.group(1)!;
-      // List of dua types that are considered direct supplications
-      return type.contains('direct_dua') || 
-             type.contains('prophetic_quranic_dua') ||
-             type.contains('direct_quranic_supplication') ||
-             type == 'dua' ||
-             type.contains('seeking_help') ||
-             type.contains('seeking_refuge') ||
-             type.contains('invocation');
-    }
+    if (metadataJson == null || metadataJson.isEmpty)
+      return true; // Default to dua if no metadata
+    try {
+      final metadata = jsonDecode(metadataJson);
+      final type = metadata['dua_type'];
+      if (type is String) {
+        // List of dua types that are considered direct supplications
+        return type.contains('direct_dua') ||
+            type.contains('prophetic_quranic_dua') ||
+            type.contains('direct_quranic_supplication') ||
+            type == 'dua' ||
+            type.contains('seeking_help') ||
+            type.contains('seeking_refuge') ||
+            type.contains('invocation');
+      }
+    } catch (_) {}
     return true; // Default to true if type is not found
   }
 
@@ -531,5 +692,62 @@ class DuaSearchHelper {
     }
 
     return hasMatch(src) || hasMatch(cat);
+  }
+
+  /// Checks if the given set of terms matches the text (useful for UI fallback logic).
+  static String? checkMatches(
+    String? text,
+    Set<String> terms, {
+    bool isArabic = false,
+  }) {
+    if (text == null || text.isEmpty) return null;
+    final norm = isArabic ? normalizeArabic(text) : normalize(text);
+    if (norm.isEmpty) return null;
+    for (final term in terms) {
+      if (term.isEmpty) continue;
+      final normTerm = isArabic ? normalizeArabic(term) : term;
+      if (norm.contains(normTerm)) return text;
+    }
+    return null;
+  }
+
+  /// Returns a comparison result based strictly on match quality:
+  /// 1. hasPrimaryMatch == true
+  /// 2. score descending
+  /// Returns 0 if there's a tie in match quality or if both matches are null.
+  static int compareMatchQuality(
+    DuaSearchMatch? matchA,
+    DuaSearchMatch? matchB,
+  ) {
+    final primaryCompare = (matchB?.hasPrimaryMatch == true ? 1 : 0).compareTo(
+      matchA?.hasPrimaryMatch == true ? 1 : 0,
+    );
+    if (primaryCompare != 0) return primaryCompare;
+
+    final scoreA = matchA?.score ?? 0;
+    final scoreB = matchB?.score ?? 0;
+    return scoreB.compareTo(scoreA);
+  }
+
+  /// Shared comparator for sorting search results.
+  ///
+  /// Sorting priority:
+  /// 1. hasPrimaryMatch == true (exact matches above alias matches)
+  /// 2. score descending (higher score first)
+  /// 3. entry.sortOrder ascending
+  /// 4. entry.id ascending
+  static int compareSearchMatches({
+    required DuaEntry a,
+    required DuaSearchMatch? matchA,
+    required DuaEntry b,
+    required DuaSearchMatch? matchB,
+  }) {
+    final matchCompare = compareMatchQuality(matchA, matchB);
+    if (matchCompare != 0) return matchCompare;
+
+    final sortCompare = a.sortOrder.compareTo(b.sortOrder);
+    if (sortCompare != 0) return sortCompare;
+
+    return a.id.compareTo(b.id);
   }
 }
