@@ -121,8 +121,8 @@ void main() {
           'quranic_dua_alaraf_007_003_follow_revelation_avoid_shaytan',
     );
 
-    expect(categories, hasLength(3));
-    expect(entries, hasLength(784));
+    expect(categories, hasLength(17));
+    expect(entries, hasLength(829));
     expect(rabbanaAtina.sourceReference, 'Quran 2:201');
     expect(acceptanceOfDeeds.sourceReference, 'Surah Al-Baqarah 2:127');
     expect(acceptanceOfDeeds.metadataJson, contains('"juz_no": 1'));
@@ -318,7 +318,7 @@ void main() {
     final newTables = await _intelligenceTables(database);
 
     expect(sentinel.read<String>('id'), 'keep_me');
-    expect(version.read<int>('user_version'), 19);
+    expect(version.read<int>('user_version'), 26);
     expect(newTables, hasLength(4));
   });
 
@@ -385,7 +385,7 @@ void main() {
 
     expect(existingAction.id, 'existing_action');
     expect(existingAction.itemType, 'amal');
-    expect(version.read<int>('user_version'), 19);
+    expect(version.read<int>('user_version'), 26);
     expect(smartTables, hasLength(4));
     expect(indexes, hasLength(34));
   });
@@ -524,6 +524,269 @@ void main() {
       33,
     );
   });
+
+  test('Test A: migrates full schema 25 database safely', () async {
+    await database.close();
+    database = AppDatabase.forTesting(
+      NativeDatabase.memory(
+        setup: (sqliteDatabase) {
+          sqliteDatabase.execute('PRAGMA foreign_keys = ON');
+          sqliteDatabase.execute('PRAGMA user_version = 25');
+          sqliteDatabase.execute('''
+            CREATE TABLE dua_categories (
+              id TEXT NOT NULL PRIMARY KEY,
+              name_en TEXT NOT NULL,
+              name_bn TEXT,
+              description_en TEXT,
+              description_bn TEXT,
+              icon_key TEXT NOT NULL,
+              color_token TEXT NOT NULL,
+              sort_order INTEGER NOT NULL,
+              is_default INTEGER NOT NULL DEFAULT 1,
+              created_at INTEGER NOT NULL,
+              updated_at INTEGER NOT NULL
+            )
+          ''');
+          sqliteDatabase.execute('''
+            CREATE TABLE dua_entries (
+              id TEXT NOT NULL PRIMARY KEY,
+              category_id TEXT NOT NULL,
+              title TEXT NOT NULL,
+              arabic_text TEXT NOT NULL,
+              transliteration TEXT NOT NULL,
+              english_meaning TEXT NOT NULL,
+              bangla_meaning TEXT NOT NULL,
+              source_reference TEXT NOT NULL,
+              benefit_note TEXT,
+              sort_order INTEGER NOT NULL,
+              is_default INTEGER NOT NULL DEFAULT 1,
+              metadata_json TEXT,
+              created_at INTEGER NOT NULL,
+              updated_at INTEGER NOT NULL,
+              FOREIGN KEY (category_id) REFERENCES dua_categories (id) ON DELETE CASCADE
+            )
+          ''');
+          sqliteDatabase.execute('''
+            INSERT INTO dua_categories (id, name_en, icon_key, color_token, sort_order, created_at, updated_at) 
+            VALUES ('dua_category_masnun_প্রতিদিনের', 'Old Daily Duas', 'today', 'dua', 1, 100, 100)
+          ''');
+          sqliteDatabase.execute('''
+            INSERT INTO dua_entries (id, category_id, title, arabic_text, transliteration, english_meaning, bangla_meaning, source_reference, sort_order, is_default, created_at, updated_at)
+            VALUES ('test_dua_1', 'dua_category_masnun_প্রতিদিনের', 'Title', 'Ar', 'Tr', 'En', 'Bn', 'Ref', 1, 1, 100, 100)
+          ''');
+        },
+      ),
+    );
+
+    final categories = await database.select(database.duaCategories).get();
+    final entries = await database.select(database.duaEntries).get();
+
+    expect(categories.any((c) => c.id == 'dua_category_masnun_daily'), isTrue);
+    expect(
+      categories.any((c) => c.id == 'dua_category_masnun_প্রতিদিনের'),
+      isFalse,
+    );
+    expect(entries.first.categoryId, 'dua_category_masnun_daily');
+    expect(entries.length, 1);
+  });
+
+  test(
+    'Test B: migration completes successfully on categories-only schema',
+    () async {
+      await database.close();
+      database = AppDatabase.forTesting(
+        NativeDatabase.memory(
+          setup: (sqliteDatabase) {
+            sqliteDatabase.execute('PRAGMA user_version = 25');
+            sqliteDatabase.execute('''
+            CREATE TABLE dua_categories (
+              id TEXT NOT NULL PRIMARY KEY,
+              name_en TEXT NOT NULL,
+              name_bn TEXT,
+              description_en TEXT,
+              description_bn TEXT,
+              icon_key TEXT NOT NULL,
+              color_token TEXT NOT NULL,
+              sort_order INTEGER NOT NULL,
+              is_default INTEGER NOT NULL DEFAULT 1,
+              created_at INTEGER NOT NULL,
+              updated_at INTEGER NOT NULL
+            )
+          ''');
+            sqliteDatabase.execute('''
+            INSERT INTO dua_categories (id, name_en, icon_key, color_token, sort_order, created_at, updated_at) 
+            VALUES ('dua_category_masnun_প্রতিদিনের', 'Old Daily Duas', 'today', 'dua', 1, 100, 100)
+          ''');
+          },
+        ),
+      );
+
+      // This should not throw.
+      final categories = await database.select(database.duaCategories).get();
+      expect(
+        categories.any((c) => c.id == 'dua_category_masnun_daily'),
+        isTrue,
+        reason: 'Canonical category is safely inserted',
+      );
+      expect(
+        categories.any((c) => c.id == 'dua_category_masnun_প্রতিদিনের'),
+        isFalse,
+        reason: 'Legacy category is safely removed',
+      );
+    },
+  );
+
+  test(
+    'Test C: migration completes successfully on entries-only schema',
+    () async {
+      await database.close();
+      database = AppDatabase.forTesting(
+        NativeDatabase.memory(
+          setup: (sqliteDatabase) {
+            sqliteDatabase.execute('PRAGMA user_version = 25');
+            sqliteDatabase.execute('''
+            CREATE TABLE dua_entries (
+              id TEXT NOT NULL PRIMARY KEY,
+              category_id TEXT NOT NULL,
+              title TEXT NOT NULL,
+              arabic_text TEXT NOT NULL,
+              transliteration TEXT NOT NULL,
+              english_meaning TEXT NOT NULL,
+              bangla_meaning TEXT NOT NULL,
+              source_reference TEXT NOT NULL,
+              benefit_note TEXT,
+              sort_order INTEGER NOT NULL,
+              is_default INTEGER NOT NULL DEFAULT 1,
+              metadata_json TEXT,
+              created_at INTEGER NOT NULL,
+              updated_at INTEGER NOT NULL
+            )
+          ''');
+            sqliteDatabase.execute('''
+            INSERT INTO dua_entries (id, category_id, title, arabic_text, transliteration, english_meaning, bangla_meaning, source_reference, sort_order, is_default, created_at, updated_at)
+            VALUES ('test_dua_1', 'dua_category_masnun_প্রতিদিনের', 'Title', 'Ar', 'Tr', 'En', 'Bn', 'Ref', 1, 1, 100, 100)
+          ''');
+          },
+        ),
+      );
+
+      // This should not throw.
+      final entries = await database.select(database.duaEntries).get();
+      expect(
+        entries.first.categoryId,
+        'dua_category_masnun_প্রতিদিনের',
+        reason:
+            'Category ID remains unchanged because categories table is absent',
+      );
+    },
+  );
+
+  test(
+    'Test D: migration completes without throwing when neither table exists',
+    () async {
+      await database.close();
+      database = AppDatabase.forTesting(
+        NativeDatabase.memory(
+          setup: (sqliteDatabase) {
+            sqliteDatabase.execute('PRAGMA user_version = 25');
+            // No tables created
+          },
+        ),
+      );
+
+      // This should not throw.
+      final version = await database
+          .customSelect('PRAGMA user_version')
+          .getSingle();
+      expect(version.read<int>('user_version'), 26);
+    },
+  );
+
+  test(
+    'Test E: migration completes correctly on a partially completed migration',
+    () async {
+      await database.close();
+      database = AppDatabase.forTesting(
+        NativeDatabase.memory(
+          setup: (sqliteDatabase) {
+            sqliteDatabase.execute('PRAGMA foreign_keys = ON');
+            sqliteDatabase.execute('PRAGMA user_version = 25');
+            sqliteDatabase.execute('''
+            CREATE TABLE dua_categories (
+              id TEXT NOT NULL PRIMARY KEY,
+              name_en TEXT NOT NULL,
+              name_bn TEXT,
+              description_en TEXT,
+              description_bn TEXT,
+              icon_key TEXT NOT NULL,
+              color_token TEXT NOT NULL,
+              sort_order INTEGER NOT NULL,
+              is_default INTEGER NOT NULL DEFAULT 1,
+              created_at INTEGER NOT NULL,
+              updated_at INTEGER NOT NULL
+            )
+          ''');
+            sqliteDatabase.execute('''
+            CREATE TABLE dua_entries (
+              id TEXT NOT NULL PRIMARY KEY,
+              category_id TEXT NOT NULL,
+              title TEXT NOT NULL,
+              arabic_text TEXT NOT NULL,
+              transliteration TEXT NOT NULL,
+              english_meaning TEXT NOT NULL,
+              bangla_meaning TEXT NOT NULL,
+              source_reference TEXT NOT NULL,
+              benefit_note TEXT,
+              sort_order INTEGER NOT NULL,
+              is_default INTEGER NOT NULL DEFAULT 1,
+              metadata_json TEXT,
+              created_at INTEGER NOT NULL,
+              updated_at INTEGER NOT NULL,
+              FOREIGN KEY (category_id) REFERENCES dua_categories (id) ON DELETE CASCADE
+            )
+          ''');
+
+            // Legacy and canonical categories both exist
+            sqliteDatabase.execute('''
+            INSERT INTO dua_categories (id, name_en, icon_key, color_token, sort_order, created_at, updated_at) 
+            VALUES ('dua_category_masnun_প্রতিদিনের', 'Old Daily Duas', 'today', 'dua', 1, 100, 100)
+          ''');
+            sqliteDatabase.execute('''
+            INSERT INTO dua_categories (id, name_en, icon_key, color_token, sort_order, created_at, updated_at) 
+            VALUES ('dua_category_masnun_daily', 'Daily Duas', 'today', 'dua', 1, 100, 100)
+          ''');
+
+            // Some entries already use canonical, some still use legacy
+            sqliteDatabase.execute('''
+            INSERT INTO dua_entries (id, category_id, title, arabic_text, transliteration, english_meaning, bangla_meaning, source_reference, sort_order, is_default, created_at, updated_at)
+            VALUES ('test_dua_1', 'dua_category_masnun_প্রতিদিনের', 'Title', 'Ar', 'Tr', 'En', 'Bn', 'Ref', 1, 1, 100, 100)
+          ''');
+            sqliteDatabase.execute('''
+            INSERT INTO dua_entries (id, category_id, title, arabic_text, transliteration, english_meaning, bangla_meaning, source_reference, sort_order, is_default, created_at, updated_at)
+            VALUES ('test_dua_2', 'dua_category_masnun_daily', 'Title2', 'Ar', 'Tr', 'En', 'Bn', 'Ref', 2, 1, 100, 100)
+          ''');
+          },
+        ),
+      );
+
+      final categories = await database.select(database.duaCategories).get();
+      final entries = await database.select(database.duaEntries).get();
+
+      expect(
+        categories.any((c) => c.id == 'dua_category_masnun_daily'),
+        isTrue,
+      );
+      expect(
+        categories.any((c) => c.id == 'dua_category_masnun_প্রতিদিনের'),
+        isFalse,
+      );
+      expect(
+        entries.every((e) => e.categoryId == 'dua_category_masnun_daily'),
+        isTrue,
+      );
+      expect(entries.length, 2);
+    },
+  );
 }
 
 Future<List<QueryRow>> _intelligenceTables(AppDatabase database) {

@@ -53,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 24;
+  int get schemaVersion => 26;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -63,13 +63,6 @@ class AppDatabase extends _$AppDatabase {
       await _createIntelligenceIndexes();
     },
     onUpgrade: (migrator, from, to) async {
-      if (from < 21) {
-        if (!await _columnExists('reminder_rules', 'mission_type')) {
-          await migrator.addColumn(reminderRules, reminderRules.missionType);
-          await migrator.addColumn(reminderRules, reminderRules.missionTarget);
-          await migrator.addColumn(reminderRules, reminderRules.missionDhikrText);
-        }
-      }
       if (from < 2) {
         await migrator.createTable(duaCategories);
         await migrator.createTable(duaEntries);
@@ -193,6 +186,17 @@ class AppDatabase extends _$AppDatabase {
           await migrator.addColumn(duaEntries, duaEntries.metadataJson);
         }
       }
+      if (from < 21) {
+        if (await _tableExists('reminder_rules') &&
+            !await _columnExists('reminder_rules', 'mission_type')) {
+          await migrator.addColumn(reminderRules, reminderRules.missionType);
+          await migrator.addColumn(reminderRules, reminderRules.missionTarget);
+          await migrator.addColumn(
+            reminderRules,
+            reminderRules.missionDhikrText,
+          );
+        }
+      }
       if (from < 22) {
         if (await _tableExists('tracker_items') &&
             !await _columnExists('tracker_items', 'session_target')) {
@@ -209,6 +213,107 @@ class AppDatabase extends _$AppDatabase {
         if (await _tableExists('reading_logs') &&
             !await _columnExists('reading_logs', 'session_values_json')) {
           await migrator.addColumn(readingLogs, readingLogs.sessionValuesJson);
+        }
+      }
+      if (from < 25) {
+        if (await _tableExists('dua_categories')) {
+          if (await _columnExists('dua_categories', 'name') &&
+              !await _columnExists('dua_categories', 'name_en')) {
+            await customStatement(
+              'ALTER TABLE dua_categories RENAME COLUMN name TO name_en',
+            );
+          }
+          if (await _columnExists('dua_categories', 'description') &&
+              !await _columnExists('dua_categories', 'description_en')) {
+            await customStatement(
+              'ALTER TABLE dua_categories RENAME COLUMN description TO description_en',
+            );
+          }
+          if (!await _columnExists('dua_categories', 'name_bn')) {
+            await customStatement(
+              'ALTER TABLE dua_categories ADD COLUMN name_bn TEXT',
+            );
+          }
+          if (!await _columnExists('dua_categories', 'description_bn')) {
+            await customStatement(
+              'ALTER TABLE dua_categories ADD COLUMN description_bn TEXT',
+            );
+          }
+          await _backfillDuaCategoryBanglaFields();
+        }
+      }
+      if (from < 26) {
+        final hasCategories = await _tableExists('dua_categories');
+        final hasEntries = await _tableExists('dua_entries');
+
+        if (hasCategories && hasEntries) {
+          await transaction(() async {
+            // 1. Ensure canonical destination category exists.
+            await customStatement('''
+              INSERT INTO dua_categories (
+                id, name_en, name_bn, description_en, description_bn, 
+                icon_key, color_token, sort_order, created_at, updated_at
+              ) VALUES (
+                'dua_category_masnun_daily',
+                'Daily Duas',
+                'দৈনন্দিন দোয়া',
+                'General daily supplications.',
+                'প্রাত্যহিক জীবনের বিভিন্ন সাধারণ দোয়াসমূহ।',
+                'today',
+                'dua',
+                17,
+                strftime('%s', 'now'),
+                strftime('%s', 'now')
+              )
+              ON CONFLICT(id) DO UPDATE SET
+                name_bn = excluded.name_bn,
+                description_bn = excluded.description_bn;
+            ''');
+
+            // 2. Update affected dua_entries.category_id values
+            await customStatement('''
+              UPDATE dua_entries
+              SET category_id = 'dua_category_masnun_daily'
+              WHERE category_id = 'dua_category_masnun_প্রতিদিনের';
+            ''');
+
+            // 3. Delete the obsolete category row safely.
+            await customStatement('''
+              DELETE FROM dua_categories
+              WHERE id = 'dua_category_masnun_প্রতিদিনের';
+            ''');
+          });
+        } else if (hasCategories) {
+          // Safe to ensure or clean category rows only.
+          await transaction(() async {
+            await customStatement('''
+              INSERT INTO dua_categories (
+                id, name_en, name_bn, description_en, description_bn, 
+                icon_key, color_token, sort_order, created_at, updated_at
+              ) VALUES (
+                'dua_category_masnun_daily',
+                'Daily Duas',
+                'দৈনন্দিন দোয়া',
+                'General daily supplications.',
+                'প্রাত্যহিক জীবনের বিভিন্ন সাধারণ দোয়াসমূহ।',
+                'today',
+                'dua',
+                17,
+                strftime('%s', 'now'),
+                strftime('%s', 'now')
+              )
+              ON CONFLICT(id) DO UPDATE SET
+                name_bn = excluded.name_bn,
+                description_bn = excluded.description_bn;
+            ''');
+
+            await customStatement('''
+              DELETE FROM dua_categories
+              WHERE id = 'dua_category_masnun_প্রতিদিনের';
+            ''');
+          });
+        } else {
+          // Do not mutate entry category IDs since there's no dua_categories table.
         }
       }
     },
@@ -892,6 +997,27 @@ class AppDatabase extends _$AppDatabase {
   Future<bool> _columnExists(String tableName, String columnName) async {
     final rows = await customSelect('PRAGMA table_info($tableName)').get();
     return rows.any((row) => row.read<String>('name') == columnName);
+  }
+
+  Future<void> _backfillDuaCategoryBanglaFields() async {
+    final statements = [
+      "UPDATE dua_categories SET name_bn = 'কুরআনিক দোয়া', description_bn = 'কুরআন থেকে সরাসরি সংগৃহীত দোয়াসমূহ।' WHERE id = 'dua_category_quranic';",
+      "UPDATE dua_categories SET name_bn = 'কুরআনিক মেসেজ', description_bn = 'কুরআন থেকে বিভিন্ন মেসেজ ও নির্দেশনা।' WHERE id = 'dua_category_quranic_message';",
+      "UPDATE dua_categories SET name_bn = 'শায়খ আহমাদুল্লাহর দোয়া', description_bn = 'শায়খ আহমাদুল্লাহর সংকলিত দোয়াসমূহ।' WHERE id = 'dua_category_ahmadullah';",
+      "UPDATE dua_categories SET name_bn = 'ঘুম ও জাগরণ', description_bn = 'ঘুমানোর এবং ঘুম থেকে ওঠার দোয়াসমূহ।' WHERE id = 'dua_category_masnun_sleep';",
+      "UPDATE dua_categories SET name_bn = 'সকাল ও সন্ধ্যা', description_bn = 'সকাল ও সন্ধ্যার দোয়াসমূহ।' WHERE id = 'dua_category_masnun_morning_evening';",
+      "UPDATE dua_categories SET name_bn = 'সালাত ও আযান', description_bn = 'নামাজ ও আযানের সাথে সম্পর্কিত দোয়াসমূহ।' WHERE id = 'dua_category_masnun_salah';",
+      "UPDATE dua_categories SET name_bn = 'শৌচাগার', description_bn = 'শৌচাগারে প্রবেশ ও বের হওয়ার দোয়াসমূহ।' WHERE id = 'dua_category_masnun_toilet';",
+      "UPDATE dua_categories SET name_bn = 'মসজিদ ও বাসা', description_bn = 'মসজিদ এবং বাসায় প্রবেশ ও বের হওয়ার দোয়াসমূহ।' WHERE id = 'dua_category_masnun_mosque_home';",
+      "UPDATE dua_categories SET name_bn = 'খাদ্য ও পানীয়', description_bn = 'খাবার খাওয়া ও পানি পানের দোয়াসমূহ।' WHERE id = 'dua_category_masnun_food';",
+      "UPDATE dua_categories SET name_bn = 'সফর ও ভ্রমণ', description_bn = 'সফর ও ভ্রমণের দোয়াসমূহ।' WHERE id = 'dua_category_masnun_travel';",
+      "UPDATE dua_categories SET name_bn = 'সামাজিক ও অন্যান্য', description_bn = 'সামাজিক মেলামেশা ও অন্যান্য দোয়াসমূহ।' WHERE id = 'dua_category_masnun_social';",
+      "UPDATE dua_categories SET name_bn = 'প্রকৃতি ও নিরাপত্তা', description_bn = 'আবহাওয়া, প্রকৃতি ও আশ্রয় প্রার্থনার দোয়াসমূহ।' WHERE id = 'dua_category_masnun_nature_protection';",
+      "UPDATE dua_categories SET name_bn = 'অসুস্থতা ও বিপদ', description_bn = 'অসুস্থতা, ব্যথা ও বিপদের দোয়াসমূহ।' WHERE id = 'dua_category_masnun_sickness';",
+    ];
+    for (final statement in statements) {
+      await customStatement(statement);
+    }
   }
 
   static const _syncFoundationTableNames = [
