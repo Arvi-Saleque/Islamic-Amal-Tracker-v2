@@ -68,7 +68,9 @@ class DuaCard extends ConsumerWidget {
     final sourceReference =
         searchMatch?.matchedTexts[DuaMatchField.reference] ??
         DuaL10nHelper.entrySourceReference(context, entry);
-    final bool isQuranic = entry.bookId == 'quranic_dua' || entry.bookId == 'quranic_msg';
+    final metadata = DuaL10nHelper.metadataOf(entry);
+    final bookId = metadata['book_id'] as String?;
+    final bool isQuranic = bookId == 'quranic_dua' || bookId == 'quranic_msg';
     final transliteration = isQuranic 
         ? '' 
         : (searchMatch?.matchedTexts[DuaMatchField.transliteration] ??
