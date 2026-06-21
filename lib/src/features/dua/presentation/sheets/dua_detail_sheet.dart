@@ -7,7 +7,7 @@ import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
-import '../../../settings/data/arabic_font_settings_repository.dart';
+import '../../../settings/data/text_reading_settings_repository.dart';
 import '../../../reminders/presentation/reminder_sheet.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import '../../data/dua_repository.dart';

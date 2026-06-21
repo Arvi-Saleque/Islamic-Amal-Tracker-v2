@@ -14,7 +14,7 @@ import '../../utils/dua_search_helper.dart';
 import '../../models/dua_search_models.dart';
 import '../widgets/dua_highlight_text.dart';
 import '../widgets/quran_arabic_text.dart';
-import '../../../settings/data/arabic_font_settings_repository.dart';
+import '../../../settings/data/text_reading_settings_repository.dart';
 
 /// A premium, highly customizable, and reusable Dua Card.
 /// Can be easily instantiated from direct code or backend payloads.

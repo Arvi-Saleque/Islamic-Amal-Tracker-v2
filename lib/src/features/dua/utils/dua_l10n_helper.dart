@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/app_time_formatter.dart';
-import '../../settings/data/arabic_font_settings_repository.dart';
+import '../../settings/data/text_reading_settings_repository.dart';
 import 'quranic_dua_filter_helper.dart';
 
 /// Localized strings and metadata-backed text selection for the Dua feature.

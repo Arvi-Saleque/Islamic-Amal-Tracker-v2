@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../utils/dua_l10n_helper.dart';
-import '../../../settings/data/arabic_font_settings_repository.dart';
+import '../../../settings/data/text_reading_settings_repository.dart';
 import '../widgets/quran_arabic_text.dart';
 
 /// An immersive card displaying the Arabic scripture.

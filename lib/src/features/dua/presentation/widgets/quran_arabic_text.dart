@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../settings/data/arabic_font_settings_repository.dart';
+import '../../../settings/data/text_reading_settings_repository.dart';
 import 'dua_highlight_text.dart';
 
 class QuranArabicText extends StatelessWidget {

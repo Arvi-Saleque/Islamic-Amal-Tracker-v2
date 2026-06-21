@@ -5,7 +5,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../dua/utils/dua_l10n_helper.dart';
 import '../../../dua/presentation/widgets/quran_arabic_text.dart';
-import '../../data/arabic_font_settings_repository.dart';
+import '../../data/text_reading_settings_repository.dart';
 import 'settings_section_card.dart';
 
 class ArabicFontSettingsCard extends ConsumerWidget {
