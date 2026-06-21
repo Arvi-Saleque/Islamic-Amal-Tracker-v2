@@ -149,7 +149,7 @@ class DuaCard extends ConsumerWidget {
               Expanded(
                 child: DuaHighlightText(
                   text: title,
-                  searchQuery: searchQuery,
+                  searchQuery: searchMatch == null || searchMatch!.matchedFields.contains(DuaMatchField.title) ? searchQuery : '',
                   style: textTheme.titleMedium!.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w700,
@@ -192,7 +192,7 @@ class DuaCard extends ConsumerWidget {
                 child: category != null
                     ? DuaHighlightText(
                         text: effectiveCategoryName,
-                        searchQuery: searchQuery,
+                        searchQuery: searchMatch == null || searchMatch!.matchedFields.contains(DuaMatchField.category) ? searchQuery : '',
                         style: textTheme.bodySmall!.copyWith(
                           color: tokens.dua,
                           fontWeight: FontWeight.w700,
@@ -209,7 +209,7 @@ class DuaCard extends ConsumerWidget {
               Text('•', style: TextStyle(color: colorScheme.onSurfaceVariant)),
               DuaHighlightText(
                 text: sourceReference,
-                searchQuery: searchQuery,
+                searchQuery: searchMatch == null || searchMatch!.matchedFields.contains(DuaMatchField.reference) ? searchQuery : '',
                 style: textTheme.bodySmall!.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -291,7 +291,7 @@ class DuaCard extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           DuaHighlightText(
             text: meaning,
-            searchQuery: searchQuery,
+            searchQuery: searchMatch == null || searchMatch!.matchedFields.contains(DuaMatchField.meaning) ? searchQuery : '',
             style: textTheme.bodyMedium!.copyWith(
               color: colorScheme.onSurfaceVariant,
               height: AppLineHeights.normal,

@@ -93,7 +93,7 @@ class DuaIndexDuaRow extends StatelessWidget {
           Expanded(
             child: DuaHighlightText(
               text: title,
-              searchQuery: searchQuery,
+              searchQuery: searchMatch == null || matchedFields.contains(DuaMatchField.title) ? searchQuery : '',
               style: bodyLargeStyle.copyWith(
                 color: tokens.textPrimary,
                 fontWeight: FontWeight.w700,
@@ -138,7 +138,7 @@ class DuaIndexDuaRow extends StatelessWidget {
                   Expanded(
                     child: DuaHighlightText(
                       text: sourceReference,
-                      searchQuery: searchQuery,
+                      searchQuery: searchMatch == null || matchedFields.contains(DuaMatchField.reference) ? searchQuery : '',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: bodySmallStyle.copyWith(
