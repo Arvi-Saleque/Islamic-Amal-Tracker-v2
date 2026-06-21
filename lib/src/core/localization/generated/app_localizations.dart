@@ -12233,6 +12233,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reflection & Kaffarah'**
   String get statsSectionReflectionAndKaffarah;
+
+  /// No description provided for @settingsGroupGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsGroupGeneral;
+
+  /// No description provided for @settingsGroupIbadahTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Ibadah & Time'**
+  String get settingsGroupIbadahTime;
+
+  /// No description provided for @settingsGroupDeviceData.
+  ///
+  /// In en, this message translates to:
+  /// **'Device & Data'**
+  String get settingsGroupDeviceData;
+
+  /// No description provided for @settingsTileAppearanceLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & Language'**
+  String get settingsTileAppearanceLanguage;
+
+  /// No description provided for @settingsTileAppearanceLanguageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, language, numbers & time format'**
+  String get settingsTileAppearanceLanguageSubtitle;
+
+  /// No description provided for @settingsTileTextReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Text & Reading'**
+  String get settingsTileTextReading;
+
+  /// No description provided for @settingsTileTextReadingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts, text size & Arabic text'**
+  String get settingsTileTextReadingSubtitle;
+
+  /// No description provided for @settingsTilePrayerCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer & Islamic Calendar'**
+  String get settingsTilePrayerCalendar;
+
+  /// No description provided for @settingsTilePrayerCalendarSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location, calculation & Hijri date'**
+  String get settingsTilePrayerCalendarSubtitle;
+
+  /// No description provided for @settingsTileRemindersAlarms.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders & Alarms'**
+  String get settingsTileRemindersAlarms;
+
+  /// No description provided for @settingsTileRemindersAlarmsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds, snooze & alarm behavior'**
+  String get settingsTileRemindersAlarmsSubtitle;
+
+  /// No description provided for @settingsTileDevicePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Device Permissions'**
+  String get settingsTileDevicePermissions;
+
+  /// No description provided for @settingsTileDevicePermissionsSubtitleDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} completed'**
+  String settingsTileDevicePermissionsSubtitleDone(int done, int total);
+
+  /// No description provided for @settingsTileDataBackupSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Data, Backup & Sync'**
+  String get settingsTileDataBackupSync;
+
+  /// No description provided for @settingsTileDataBackupSyncSubtitleSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync: Today {time}'**
+  String settingsTileDataBackupSyncSubtitleSynced(String time);
+
+  /// No description provided for @settingsTilePrivacySecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & Security'**
+  String get settingsTilePrivacySecurity;
+
+  /// No description provided for @settingsTilePrivacySecuritySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing, app lock & personal data'**
+  String get settingsTilePrivacySecuritySubtitle;
 }
 
 class _AppLocalizationsDelegate

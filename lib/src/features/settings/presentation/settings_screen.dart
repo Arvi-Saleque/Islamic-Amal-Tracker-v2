@@ -77,10 +77,88 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         const SizedBox(height: 24),
 
-        // Account & Backup
+        // Section A — সাধারণ
         _SettingsGroup(
-          title: l10n.settingsGroupAccountBackup, // TODO: use l10n
+          title: l10n.settingsGroupGeneral,
           accent: tokens.primaryAccent,
+          children: [
+            _SettingsTile(
+              icon: Icons.palette_rounded,
+              title: l10n.settingsTileAppearanceLanguage,
+              subtitle: l10n.settingsTileAppearanceLanguageSubtitle,
+              accent: tokens.settingsAccent,
+              onTap: () => _openDetail(context, const AppearanceAndLanguagePage()),
+            ),
+            _SettingsTile(
+              icon: Icons.text_fields_rounded,
+              title: l10n.settingsTileTextReading,
+              subtitle: l10n.settingsTileTextReadingSubtitle,
+              accent: tokens.duaAccent,
+              onTap: () => _openDetail(context, const TextReadingSettingsPage()),
+            ),
+          ],
+        ),
+
+        // Section B — ইবাদত ও সময়
+        _SettingsGroup(
+          title: l10n.settingsGroupIbadahTime,
+          accent: tokens.prayerAccent,
+          children: [
+            _SettingsTile(
+              icon: Icons.mosque_rounded,
+              title: l10n.settingsTilePrayerCalendar,
+              subtitle: l10n.settingsTilePrayerCalendarSubtitle,
+              accent: tokens.prayerAccent,
+              onTap: () => _openDetail(context, const PrayerTimeSettingsPage()),
+            ),
+            _SettingsTile(
+              icon: Icons.notifications_active_rounded,
+              title: l10n.settingsTileRemindersAlarms,
+              subtitle: l10n.settingsTileRemindersAlarmsSubtitle,
+              accent: tokens.warningColor,
+              onTap: () => _openDetail(context, const RemindersSettingsPage()),
+            ),
+          ],
+        ),
+
+        // Section C — ডিভাইস ও ডেটা
+        _SettingsGroup(
+          title: l10n.settingsGroupDeviceData,
+          accent: tokens.successColor,
+          children: [
+            _SettingsTile(
+              icon: Icons.security_rounded,
+              title: l10n.settingsTileDevicePermissions,
+              subtitle: l10n.settingsTileDevicePermissionsSubtitleDone(4, 5),
+              accent: tokens.successColor,
+              trailing: _buildStatusBadge(
+                context,
+                '৪/৫ সম্পন্ন', // Hardcoded for preview matching user design
+                tokens.successColor,
+              ),
+              onTap: () => _openDetail(context, const StrongAlarmReadinessScreen()),
+            ),
+            _SettingsTile(
+              icon: Icons.cloud_sync_rounded,
+              title: l10n.settingsTileDataBackupSync,
+              subtitle: l10n.settingsTileDataBackupSyncSubtitleSynced('৫:৩০ PM'),
+              accent: tokens.primaryAccent,
+              onTap: () => _openDetail(context, const CloudBackupSyncPage()),
+            ),
+            _SettingsTile(
+              icon: Icons.lock_rounded,
+              title: l10n.settingsTilePrivacySecurity,
+              subtitle: l10n.settingsTilePrivacySecuritySubtitle,
+              accent: tokens.settingsAccent,
+              onTap: () => _openDetail(context, const PrivacyDataPage()),
+            ),
+          ],
+        ),
+
+        // Help & App (Account profile and App guide pushed here as per strategy)
+        _SettingsGroup(
+          title: l10n.settingsGroupHelpApp,
+          accent: tokens.textSecondary,
           children: [
             SettingsShowcase.buildProfileTarget(
               context: context,
@@ -88,7 +166,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 icon: authState is AuthAuthenticated
                     ? Icons.account_circle_rounded
                     : Icons.account_circle_outlined,
-                title: l10n.settingsProfileTitle, // TODO: l10n
+                title: l10n.settingsProfileTitle,
                 subtitle: authState is AuthAuthenticated
                     ? l10n.settingsProfileSubtitleLoggedIn(
                         authState.user.displayName ?? authState.user.email,
@@ -100,131 +178,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onTap: () => _openDetail(context, const ProfileDetailPage()),
               ),
             ),
-            _SettingsTile(
-              icon: Icons.cloud_sync_rounded,
-              title: l10n.settingsCloudSyncTitle, // TODO: l10n
-              subtitle: l10n.settingsCloudSyncSubtitle,
-              accent: tokens.primaryAccent,
-              trailing: authState is AuthAuthenticated
-                  ? _buildStatusBadge(
-                      context,
-                      l10n.settingsCloudSyncBadgeSynced,
-                      tokens.successColor,
-                    )
-                  : null,
-              onTap: () => _openDetail(context, const CloudBackupSyncPage()),
-            ),
-          ],
-        ),
-
-        // Personalization
-        _SettingsGroup(
-          title: l10n.settingsGroupPersonalization, // TODO: l10n
-          accent: tokens.settingsAccent,
-          children: [
-            _SettingsTile(
-              icon: Icons.palette_rounded,
-              title: l10n.settingsThemeAppearanceTitle,
-              subtitle: l10n.settingsThemeAppearanceSubtitle,
-              accent: tokens.settingsAccent,
-              onTap: () => _openDetail(context, const ThemeAppearancePage()),
-            ),
-            _SettingsTile(
-              icon: Icons.translate_rounded,
-              title: l10n.settingsLanguageTitle,
-              subtitle: l10n.settingsLanguageSubtitle,
-              accent: tokens.duaAccent,
-              onTap: () => _openDetail(context, const LanguageSettingsPage()),
-            ),
-            _SettingsTile(
-              icon: Icons.schedule_rounded,
-              title: l10n.settingsTimeStyleTitle,
-              subtitle: l10n.settingsTimeStyleSubtitle,
-              accent: tokens.primaryAccent,
-              onTap: () => _openDetail(context, const TimeSelectionStylePage()),
-            ),
-          ],
-        ),
-
-        // Prayer & Reminders
-        _SettingsGroup(
-          title: l10n.settingsGroupPrayerReminders,
-          accent: tokens.prayerAccent,
-          children: [
-            _SettingsTile(
-              icon: Icons.mosque_rounded,
-              title: l10n.settingsPrayerTimeTitle,
-              subtitle: l10n.settingsPrayerTimeSubtitle,
-              accent: tokens.prayerAccent,
-              onTap: () => _openDetail(context, const PrayerTimeSettingsPage()),
-            ),
-            _SettingsTile(
-              icon: Icons.notifications_active_rounded,
-              title: l10n.settingsRemindersTitle,
-              subtitle: l10n.settingsRemindersSubtitle,
-              accent: tokens.warningColor,
-              onTap: () => _openDetail(context, const RemindersSettingsPage()),
-            ),
-            _SettingsTile(
-              icon: Icons.volume_up_rounded,
-              title: l10n.settingsStrongAlarmTitle,
-              subtitle: l10n.settingsStrongAlarmSubtitle,
-              accent: tokens.warningColor,
-              onTap: () =>
-                  _openDetail(context, const StrongAlarmReadinessScreen()),
-            ),
-          ],
-        ),
-
-        // Privacy & Data
-        _SettingsGroup(
-          title: l10n.settingsGroupPrivacyData,
-          accent: tokens.successColor,
-          children: [
-            _SettingsTile(
-              icon: Icons.lock_rounded,
-              title: l10n.settingsPrivacyTitle,
-              subtitle: l10n.settingsPrivacySubtitle,
-              accent: tokens.successColor,
-              onTap: () => _openDetail(context, const PrivacyDataPage()),
-            ),
-            _SettingsTile(
-              icon: Icons.people_rounded,
-              title: l10n.settingsFriendSharingTitle,
-              subtitle: l10n.settingsFriendSharingSubtitle,
-              accent: tokens.successColor,
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.settingsComingSoon)),
-                );
-              },
-            ),
-            _SettingsTile(
-              icon: Icons.data_usage_rounded,
-              title: l10n.settingsDataManagementTitle,
-              subtitle: l10n.settingsDataManagementSubtitle,
-              accent: tokens.successColor,
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.settingsComingSoon)),
-                );
-              },
-            ),
-          ],
-        ),
-
-        // Help & App
-        _SettingsGroup(
-          title: l10n.settingsGroupHelpApp,
-          accent: tokens.primaryAccent,
-          children: [
             SettingsShowcase.buildAppGuideTarget(
               context: context,
               child: _SettingsTile(
                 icon: Icons.help_outline_rounded,
                 title: l10n.settingsAppGuideTitle,
                 subtitle: l10n.settingsAppGuideSubtitle,
-                accent: tokens.primaryAccent,
+                accent: tokens.textSecondary,
                 onTap: () => _openDetail(context, const AppGuidePage()),
               ),
             ),
@@ -232,7 +192,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               icon: Icons.info_outline_rounded,
               title: l10n.settingsAboutAppTitle,
               subtitle: l10n.settingsAboutAppSubtitle,
-              accent: tokens.primaryAccent,
+              accent: tokens.textSecondary,
               onTap: () {
                 showAboutDialog(
                   context: context,

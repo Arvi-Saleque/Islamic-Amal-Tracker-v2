@@ -309,8 +309,8 @@
   "presetAyatulKursiAsr": "Ayatul Kursi (Asr)",
   "presetAyatulKursiMaghrib": "Ayatul Kursi (Maghrib)",
   "presetAyatulKursiIsha": "Ayatul Kursi (Isha)",
-  "presetSurahYasin": "Surah Yasin",
-  "presetSurahWaqiah": "Surah Waqiah",
+  "presetSurahYasin": "Surah Yasin Reminder",
+  "presetSurahWaqiah": "Surah Waqiah Reminder",
   "presetGiveCharity": "Give Charity",
   "presetHelpSomeone": "Help Someone",
   "presetUseMiswak": "Use miswak",
@@ -2914,8 +2914,6 @@
   "recommendedPresets": "Recommended Presets",
   "recommendedPresetsDesc": "One-tap presets for common islamic habits.",
   "presetTahajjud": "Tahajjud Reminder",
-  "presetSurahWaqiah": "Surah Waqiah Reminder",
-  "presetSurahYasin": "Surah Yasin Reminder",
   "presetSurahMulk": "Surah Mulk Reminder",
   "presetEndDayIstighfar": "End Day Istighfar",
   "presetDailySadaqah": "Daily Sadaqah Reminder",
@@ -3063,20 +3061,26 @@
   "kazaNewKazaInMonth": "New kaza in {month}",
   "@kazaNewKazaInMonth": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "kazaMadeUpThisMonth": "Made up this month",
   "kazaCompletedInMonth": "Completed in {month}",
   "@kazaCompletedInMonth": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "kazaPendingFromMonth": "Still pending from {month}",
   "@kazaPendingFromMonth": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "kazaFromThisMonth": "From this month",
@@ -3088,15 +3092,21 @@
   "kazaGreatProgressSubtitle": "You completed {count} prayers this month.\nKeep it up and stay consistent.",
   "@kazaGreatProgressSubtitle": {
     "placeholders": {
-      "count": { "type": "String" }
+      "count": {
+        "type": "String"
+      }
     }
   },
   "kazaNeedsAttentionTitle": "Needs attention",
   "kazaNeedsAttentionSubtitle": "You missed more prayers ({missed}) than you made up ({madeUp}).\nTry to cover your pending kazas.",
   "@kazaNeedsAttentionSubtitle": {
     "placeholders": {
-      "missed": { "type": "String" },
-      "madeUp": { "type": "String" }
+      "missed": {
+        "type": "String"
+      },
+      "madeUp": {
+        "type": "String"
+      }
     }
   },
   "kazaPrayerBreakdown": "Prayer-wise breakdown",
@@ -3108,19 +3118,25 @@
   "kazaInsightsCompleted": "You completed {count} prayers this month.",
   "@kazaInsightsCompleted": {
     "placeholders": {
-      "count": { "type": "String" }
+      "count": {
+        "type": "String"
+      }
     }
   },
   "kazaInsightsOlderBacklog": "{count} of them were from older backlog.",
   "@kazaInsightsOlderBacklog": {
     "placeholders": {
-      "count": { "type": "String" }
+      "count": {
+        "type": "String"
+      }
     }
   },
   "kazaInsightsPending": "{count} prayers from this month are still pending.",
   "@kazaInsightsPending": {
     "placeholders": {
-      "count": { "type": "String" }
+      "count": {
+        "type": "String"
+      }
     }
   },
   "kazaChartFromThisMonth": "From this month",
@@ -3201,5 +3217,39 @@
   "statsTimesRead": "times read",
   "@statsTimesRead": {},
   "statsSectionReflectionAndKaffarah": "Reflection & Kaffarah",
-  "@statsSectionReflectionAndKaffarah": {}
+  "@statsSectionReflectionAndKaffarah": {},
+  "settingsGroupGeneral": "General",
+  "settingsGroupIbadahTime": "Ibadah & Time",
+  "settingsGroupDeviceData": "Device & Data",
+  "settingsTileAppearanceLanguage": "Appearance & Language",
+  "settingsTileAppearanceLanguageSubtitle": "Theme, language, numbers & time format",
+  "settingsTileTextReading": "Text & Reading",
+  "settingsTileTextReadingSubtitle": "Fonts, text size & Arabic text",
+  "settingsTilePrayerCalendar": "Prayer & Islamic Calendar",
+  "settingsTilePrayerCalendarSubtitle": "Location, calculation & Hijri date",
+  "settingsTileRemindersAlarms": "Reminders & Alarms",
+  "settingsTileRemindersAlarmsSubtitle": "Sounds, snooze & alarm behavior",
+  "settingsTileDevicePermissions": "Device Permissions",
+  "settingsTileDevicePermissionsSubtitleDone": "{done} of {total} completed",
+  "@settingsTileDevicePermissionsSubtitleDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTileDataBackupSync": "Data, Backup & Sync",
+  "settingsTileDataBackupSyncSubtitleSynced": "Last sync: Today {time}",
+  "@settingsTileDataBackupSyncSubtitleSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTilePrivacySecurity": "Privacy & Security",
+  "settingsTilePrivacySecuritySubtitle": "Sharing, app lock & personal data"
 }

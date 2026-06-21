@@ -316,8 +316,8 @@
   "presetAyatulKursiAsr": "আয়াতুল কুরসি (আসর)",
   "presetAyatulKursiMaghrib": "আয়াতুল কুরসি (মাগরিব)",
   "presetAyatulKursiIsha": "আয়াতুল কুরসি (এশা)",
-  "presetSurahYasin": "সূরা ইয়াসিন",
-  "presetSurahWaqiah": "সূরা ওয়াকিয়াহ",
+  "presetSurahYasin": "সূরা ইয়াসিন রিমাইন্ডার",
+  "presetSurahWaqiah": "সূরা ওয়াকিয়াহ রিমাইন্ডার",
   "presetGiveCharity": "দান-সদকা করা",
   "presetHelpSomeone": "কাউকে সাহায্য করা",
   "presetUseMiswak": "মিসওয়াক ব্যবহার",
@@ -2459,9 +2459,6 @@
   "forgotPassword": "পাসওয়ার্ড ভুলে গেছেন?",
   "resetPasswordTitle": "পাসওয়ার্ড রিসেট",
   "resetPasswordSubtitle": "আপনার ইমেইল ঠিকানা লিখুন এবং আমরা আপনাকে পাসওয়ার্ড রিসেট করার জন্য একটি লিংক পাঠাবো।",
-  "sendResetLink": "রিসেট লিংক পাঠান",
-  "resetLinkSentTitle": "আপনার ইনবক্স চেক করুন",
-  "resetLinkSentSubtitle": "আমরা আপনার ইমেইল ঠিকানায় একটি পাসওয়ার্ড রিসেট লিংক পাঠিয়েছি। অনুগ্রহ করে আপনার ইনবক্স এবং স্প্যাম ফোল্ডার চেক করুন।",
   "reminderAlarmFallbackTitle": "রিমাইন্ডার",
   "reminderAlarmFallbackMessage": "এই অ্যালার্মটি বাজছে, কিন্তু এর রিমাইন্ডার বিশদ উপলব্ধ নেই।",
   "reminderAlarmDismiss": "অ্যালার্ম বন্ধ করুন",
@@ -2717,7 +2714,7 @@
       }
     }
   },
-  "statsRefreshPartnerStats": "রিফ্রেশ করুন",
+  "statsRefreshPartnerStats": "বন্ধুর পরিসংখ্যান রিফ্রেশ করুন",
   "statsLateKazaMiss": "দেরি / কাযা / মিস",
   "statsWeeklyInfoTooltip": "এই বিভাগটি আপনার সাপ্তাহিক ধারাবাহিকতা বিশ্লেষণ করে, যার মধ্যে জামাত বনাম একা নামাজের অনুপাত, নামাজে দেরির পরিসংখ্যান এবং সামগ্রিক আমলসমূহ সম্পন্ন করার তথ্য অন্তর্ভুক্ত রয়েছে।",
   "statsLegendBad": "দুর্বল (<৩৪%)",
@@ -2807,8 +2804,6 @@
   "recommendedPresets": "প্রস্তাবিত প্রিসেট",
   "recommendedPresetsDesc": "সাধারণ ইসলামিক অভ্যাসের জন্য এক-ক্লিক প্রিসেট।",
   "presetTahajjud": "তাহাজ্জুদ রিমাইন্ডার",
-  "presetSurahWaqiah": "সূরা ওয়াকিয়াহ রিমাইন্ডার",
-  "presetSurahYasin": "সূরা ইয়াসিন রিমাইন্ডার",
   "presetSurahMulk": "সূরা মুলক রিমাইন্ডার",
   "presetEndDayIstighfar": "দিন শেষে ইস্তিগফার",
   "presetDailySadaqah": "দৈনিক সাদাকাহ রিমাইন্ডার",
@@ -2867,8 +2862,8 @@
   "settingsGroupPrivacyData": "প্রাইভেসি ও ডেটা",
   "settingsPrivacyTitle": "প্রাইভেসি সেটিংস",
   "settingsPrivacySubtitle": "লোকাল-ফার্স্ট স্টোরেজ এবং প্রাইভেসির তথ্য পর্যালোচনা করুন।",
-  "settingsFriendSharingTitle": "ফ্রেন্ড শেয়ারিং",
-  "settingsFriendSharingSubtitle": "আপনার সংযুক্ত বন্ধু এবং শেয়ার করা ডেটা পরিচালনা করুন।",
+  "settingsFriendSharingTitle": "ফ্রেন্ড শেয়ারিং",
+  "settingsFriendSharingSubtitle": "আপনার যুক্ত করা বন্ধু এবং শেয়ার করা ডেটা পরিচালনা করুন।",
   "settingsComingSoon": "শীঘ্রই আসছে!",
   "settingsDataManagementTitle": "ডেটা ম্যানেজমেন্ট",
   "settingsDataManagementSubtitle": "আপনার লোকাল ডেটা এক্সপোর্ট, ইমপোর্ট এবং পরিচালনা করুন।",
@@ -2890,38 +2885,38 @@
   "settingsSyncPendingOffline": "অফলাইন রিস্টোর অপেক্ষমাণ",
   "settingsSyncFailed": "রিস্টোর ব্যর্থ হয়েছে",
   "settingsSyncBlocked": "রিস্টোর অবরুদ্ধ",
-  "partnerTrustedCircleTitle": "বিশ্বস্ত সার্কেল",
-  "partnerTrustedCircleSubtitle": "শুধুমাত্র অনুমোদিত বন্ধুদের সাথে আপনার অগ্রগতির সারাংশ শেয়ার করুন।",
+  "partnerTrustedCircleTitle": "বিশ্বস্ত বৃত্ত",
+  "partnerTrustedCircleSubtitle": "আপনার অগ্রগতির সারাংশ শুধুমাত্র আপনার অনুমোদিত মানুষের সাথে শেয়ার করুন।",
   "partnerPrivateByDefault": "ডিফল্টরূপে ব্যক্তিগত",
-  "partnerConnectedFriends": "সংযুক্ত\nবন্ধু",
+  "partnerConnectedFriends": "যুক্ত\nবন্ধু",
   "partnerPendingRequests": "অপেক্ষমাণ\nঅনুরোধ",
   "partnerSummaryOnly": "শুধুমাত্র\nসারাংশ",
   "partnerSharingMode": "শেয়ারিং মোড",
-  "partnerSecurityBanner": "শুধুমাত্র অনুমোদিত বন্ধুরা সারাংশ পরিসংখ্যান দেখতে পাবে। ব্যক্তিগত নোট, চিন্তাভাবনা, এবং ব্যক্তিগত লগ কখনোই শেয়ার করা হয় না।",
-  "partnerTabConnected": "সংযুক্ত",
+  "partnerSecurityBanner": "শুধুমাত্র অনুমোদিত বন্ধুরা অগ্রগতির সারাংশ দেখতে পারেন। ব্যক্তিগত নোট এবং প্রতিফলন শেয়ার করা হয় না।",
+  "partnerTabConnected": "যুক্ত আছে",
   "partnerTabRequests": "অনুরোধ",
-  "partnerTabAddFriend": "বন্ধু যোগ করুন",
-  "partnerNoConnectedFriends": "এখনও কোন সংযুক্ত বন্ধু নেই।",
-  "partnerStatusConnected": "সংযুক্ত",
+  "partnerTabAddFriend": "বন্ধু যুক্ত করুন",
+  "partnerNoConnectedFriends": "এখনো কোনো বন্ধু যুক্ত নেই।",
+  "partnerStatusConnected": "যুক্ত আছে",
   "partnerDisconnect": "বিচ্ছিন্ন করুন",
-  "partnerNoPendingRequests": "কোন অপেক্ষমাণ অনুরোধ নেই।",
+  "partnerNoPendingRequests": "কোনো অপেক্ষমাণ অনুরোধ নেই।",
   "partnerRequestsToYou": "আপনার কাছে আসা অনুরোধ",
   "partnerYourRequests": "আপনার পাঠানো অনুরোধ",
-  "partnerDecline": "প্রত্যাখ্যান",
+  "partnerDecline": "প্রত্যাখ্যান করুন",
   "partnerAcceptTrust": "গ্রহণ করুন",
   "partnerRequestPending": "অনুরোধ অপেক্ষমাণ",
-  "partnerAddTrustedFriend": "বিশ্বস্ত বন্ধু যোগ করুন",
-  "partnerAddFriendSubtitle": "একটি ব্যক্তিগত বিশ্বস্ত অনুরোধ পাঠাতে অ্যাকাউন্টের ইমেইল লিখুন।",
+  "partnerAddTrustedFriend": "বিশ্বস্ত বন্ধু যুক্ত করুন",
+  "partnerAddFriendSubtitle": "একটি ব্যক্তিগত অনুরোধ পাঠাতে ইমেইল লিখুন।",
   "partnerEmailHint": "friend@example.com",
   "partnerFindFriendBtn": "বন্ধু খুঁজুন",
-  "partnerSearchResult": "অনুসন্ধান ফলাফল",
+  "partnerSearchResult": "অনুসন্ধানের ফলাফল",
   "partnerSendRequestBtn": "অনুরোধ পাঠান",
   "statsDialogInfoTitle": "তথ্য",
   "statsDialogOkBtn": "ঠিক আছে",
   "partnerStatsNoInternet": "বন্ধুর পরিসংখ্যান দেখতে ইন্টারনেট সংযোগ প্রয়োজন।",
-  "partnerStatsNotAvailable": "বন্ধুর পরিসংখ্যান এখনও উপলব্ধ নয়। আপনার বন্ধুকে তাদের পরিসংখ্যান পেজ খুলতে/সিঙ্ক করতে বলুন।",
-  "partnerStatsNoFriend": "এখনও কোন বন্ধু সংযুক্ত নেই।",
-  "partnerStatsGenericError": "বন্ধুর শেয়ারিং অনুরোধ ব্যর্থ হয়েছে।",
+  "partnerStatsNotAvailable": "এখনো কোনো পরিসংখ্যান পাওয়া যায়নি। আপনার বন্ধুকে অ্যাপ সিঙ্ক করতে বলুন।",
+  "partnerStatsNoFriend": "এখনো কোনো বন্ধু যুক্ত নেই।",
+  "partnerStatsGenericError": "বন্ধুর সাথে শেয়ার করার অনুরোধ ব্যর্থ হয়েছে।",
   "statsOwnerMyStats": "আমার পরিসংখ্যান",
   "statsOwnerPartnerStats": "বন্ধুর পরিসংখ্যান",
   "statsActivityNone": "কোনোটি নয়",
@@ -2957,41 +2952,7 @@
   "friendSharingOutgoingTitle": "পাঠানো অনুরোধ",
   "friendSharingPending": "অপেক্ষমাণ",
   "friendSharingRefreshBtn": "রিফ্রেশ করুন",
-  "settingsFriendSharingTitle": "ফ্রেন্ড শেয়ারিং",
-  "settingsFriendSharingSubtitle": "আপনার যুক্ত করা বন্ধু এবং শেয়ার করা ডেটা পরিচালনা করুন।",
   "statsViewingPartnerStats": "বন্ধুর পরিসংখ্যান দেখছেন",
-  "statsRefreshPartnerStats": "বন্ধুর পরিসংখ্যান রিফ্রেশ করুন",
-  "statsOwnerPartnerStats": "বন্ধুর পরিসংখ্যান",
-  "partnerTrustedCircleTitle": "বিশ্বস্ত বৃত্ত",
-  "partnerTrustedCircleSubtitle": "আপনার অগ্রগতির সারাংশ শুধুমাত্র আপনার অনুমোদিত মানুষের সাথে শেয়ার করুন।",
-  "partnerPrivateByDefault": "ডিফল্টরূপে ব্যক্তিগত",
-  "partnerConnectedFriends": "যুক্ত\nবন্ধু",
-  "partnerPendingRequests": "অপেক্ষমাণ\nঅনুরোধ",
-  "partnerSummaryOnly": "শুধুমাত্র\nসারাংশ",
-  "partnerSharingMode": "শেয়ারিং মোড",
-  "partnerSecurityBanner": "শুধুমাত্র অনুমোদিত বন্ধুরা অগ্রগতির সারাংশ দেখতে পারেন। ব্যক্তিগত নোট এবং প্রতিফলন শেয়ার করা হয় না।",
-  "partnerTabConnected": "যুক্ত আছে",
-  "partnerTabRequests": "অনুরোধ",
-  "partnerTabAddFriend": "বন্ধু যুক্ত করুন",
-  "partnerNoConnectedFriends": "এখনো কোনো বন্ধু যুক্ত নেই।",
-  "partnerStatusConnected": "যুক্ত আছে",
-  "partnerDisconnect": "বিচ্ছিন্ন করুন",
-  "partnerNoPendingRequests": "কোনো অপেক্ষমাণ অনুরোধ নেই।",
-  "partnerRequestsToYou": "আপনার কাছে আসা অনুরোধ",
-  "partnerYourRequests": "আপনার পাঠানো অনুরোধ",
-  "partnerDecline": "প্রত্যাখ্যান করুন",
-  "partnerAcceptTrust": "গ্রহণ করুন",
-  "partnerRequestPending": "অনুরোধ অপেক্ষমাণ",
-  "partnerAddTrustedFriend": "বিশ্বস্ত বন্ধু যুক্ত করুন",
-  "partnerAddFriendSubtitle": "একটি ব্যক্তিগত অনুরোধ পাঠাতে ইমেইল লিখুন।",
-  "partnerEmailHint": "friend@example.com",
-  "partnerFindFriendBtn": "বন্ধু খুঁজুন",
-  "partnerSearchResult": "অনুসন্ধানের ফলাফল",
-  "partnerSendRequestBtn": "অনুরোধ পাঠান",
-  "partnerStatsNoInternet": "বন্ধুর পরিসংখ্যান দেখতে ইন্টারনেট সংযোগ প্রয়োজন।",
-  "partnerStatsNotAvailable": "এখনো কোনো পরিসংখ্যান পাওয়া যায়নি। আপনার বন্ধুকে অ্যাপ সিঙ্ক করতে বলুন।",
-  "partnerStatsNoFriend": "এখনো কোনো বন্ধু যুক্ত নেই।",
-  "partnerStatsGenericError": "বন্ধুর সাথে শেয়ার করার অনুরোধ ব্যর্থ হয়েছে।",
   "kazaMonthlySummaryTitle": "মাসিক কাযা সামারি",
   "kazaMonthlySummarySubtitle": "সিলেক্ট করা মাসের কাযা নামাজের একটি সংক্ষিপ্ত ধারণা",
   "kazaMonthlySummaryDesc": "সিলেক্ট করা মাসের কাযা নামাজের সম্পূর্ণ বিবরণ",
@@ -2999,20 +2960,26 @@
   "kazaNewKazaInMonth": "{month}-এ নতুন কাযা",
   "@kazaNewKazaInMonth": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "kazaMadeUpThisMonth": "এই মাসে আদায় হয়েছে",
   "kazaCompletedInMonth": "{month}-এ সম্পন্ন হয়েছে",
   "@kazaCompletedInMonth": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "kazaPendingFromMonth": "{month} থেকে এখনো বাকি",
   "@kazaPendingFromMonth": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "kazaFromThisMonth": "এই মাস থেকে",
@@ -3024,15 +2991,21 @@
   "kazaGreatProgressSubtitle": "আপনি এই মাসে {count} ওয়াক্ত কাযা আদায় করেছেন।\nএভাবে চালিয়ে যান।",
   "@kazaGreatProgressSubtitle": {
     "placeholders": {
-      "count": { "type": "String" }
+      "count": {
+        "type": "String"
+      }
     }
   },
   "kazaNeedsAttentionTitle": "নজর দেওয়া প্রয়োজন",
   "kazaNeedsAttentionSubtitle": "আদায়ের ({madeUp}) চেয়ে মিস হওয়ার পরিমাণ ({missed}) বেশি।\nবাকি থাকা কাযাগুলো পড়ে ফেলার চেষ্টা করুন।",
   "@kazaNeedsAttentionSubtitle": {
     "placeholders": {
-      "missed": { "type": "String" },
-      "madeUp": { "type": "String" }
+      "missed": {
+        "type": "String"
+      },
+      "madeUp": {
+        "type": "String"
+      }
     }
   },
   "kazaPrayerBreakdown": "নামাজ অনুযায়ী বিবরণ",
@@ -3044,19 +3017,25 @@
   "kazaInsightsCompleted": "এই মাসে আপনি মোট {count} ওয়াক্ত আদায় করেছেন।",
   "@kazaInsightsCompleted": {
     "placeholders": {
-      "count": { "type": "String" }
+      "count": {
+        "type": "String"
+      }
     }
   },
   "kazaInsightsOlderBacklog": "যার মধ্যে {count} ওয়াক্ত পুরনো কাযা থেকে ক্লিয়ার করেছেন।",
   "@kazaInsightsOlderBacklog": {
     "placeholders": {
-      "count": { "type": "String" }
+      "count": {
+        "type": "String"
+      }
     }
   },
   "kazaInsightsPending": "এই মাসের মিস হওয়া নামাজের {count} ওয়াক্ত এখনো বাকি।",
   "@kazaInsightsPending": {
     "placeholders": {
-      "count": { "type": "String" }
+      "count": {
+        "type": "String"
+      }
     }
   },
   "kazaChartFromThisMonth": "এই মাস থেকে",
@@ -3134,5 +3113,39 @@
   "statsTimesRead": "বার পঠিত",
   "@statsTimesRead": {},
   "statsSectionReflectionAndKaffarah": "প্রতিফলন ও কাফফারা",
-  "@statsSectionReflectionAndKaffarah": {}
+  "@statsSectionReflectionAndKaffarah": {},
+  "settingsGroupGeneral": "সাধারণ",
+  "settingsGroupIbadahTime": "ইবাদত ও সময়",
+  "settingsGroupDeviceData": "ডিভাইস ও ডেটা",
+  "settingsTileAppearanceLanguage": "অ্যাপিয়ারেন্স ও ভাষা",
+  "settingsTileAppearanceLanguageSubtitle": "থিম, ভাষা, সংখ্যা ও সময় ফরম্যাট",
+  "settingsTileTextReading": "লেখা ও পাঠ",
+  "settingsTileTextReadingSubtitle": "ফন্ট, লেখার আকার ও আরবি পাঠ",
+  "settingsTilePrayerCalendar": "নামাজ ও ইসলামিক ক্যালেন্ডার",
+  "settingsTilePrayerCalendarSubtitle": "লোকেশন, সময় হিসাব ও হিজরি তারিখ",
+  "settingsTileRemindersAlarms": "রিমাইন্ডার ও অ্যালার্ম",
+  "settingsTileRemindersAlarmsSubtitle": "সাউন্ড, স্নুজ ও অ্যালার্ম আচরণ",
+  "settingsTileDevicePermissions": "ডিভাইস পারমিশন",
+  "settingsTileDevicePermissionsSubtitleDone": "{total}টির মধ্যে {done}টি সম্পন্ন",
+  "@settingsTileDevicePermissionsSubtitleDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTileDataBackupSync": "ডেটা, ব্যাকআপ ও সিঙ্ক",
+  "settingsTileDataBackupSyncSubtitleSynced": "সর্বশেষ সিঙ্ক: আজ {time}",
+  "@settingsTileDataBackupSyncSubtitleSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTilePrivacySecurity": "প্রাইভেসি ও নিরাপত্তা",
+  "settingsTilePrivacySecuritySubtitle": "শেয়ারিং, অ্যাপ লক ও ব্যক্তিগত ডেটা"
 }

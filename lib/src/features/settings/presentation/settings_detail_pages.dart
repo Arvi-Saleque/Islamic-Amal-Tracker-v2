@@ -71,8 +71,8 @@ class CloudBackupSyncPage extends ConsumerWidget {
   }
 }
 
-class ThemeAppearancePage extends StatelessWidget {
-  const ThemeAppearancePage({super.key});
+class AppearanceAndLanguagePage extends StatelessWidget {
+  const AppearanceAndLanguagePage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -80,21 +80,23 @@ class ThemeAppearancePage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return SettingsDetailScaffold(
-      title: l10n.settingsThemeAppearanceTitle,
-      subtitle: l10n.settingsThemeAppearanceSubtitle,
+      title: l10n.settingsTileAppearanceLanguage,
+      subtitle: l10n.settingsTileAppearanceLanguageSubtitle,
       icon: Icons.palette_rounded,
       accent: tokens.settingsAccent,
       children: const [
         AppearanceSettingsCard(),
         SizedBox(height: AppSpacing.md),
-        ArabicFontSettingsCard(),
+        LanguageSettingsCard(),
+        SizedBox(height: AppSpacing.md),
+        TimePickerStyleSettingsCard(),
       ],
     );
   }
 }
 
-class TimeSelectionStylePage extends StatelessWidget {
-  const TimeSelectionStylePage({super.key});
+class TextReadingSettingsPage extends StatelessWidget {
+  const TextReadingSettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -102,29 +104,13 @@ class TimeSelectionStylePage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return SettingsDetailScaffold(
-      title: l10n.settingsTimeStyleTitle,
-      subtitle: l10n.settingsTimeStyleSubtitle,
-      icon: Icons.schedule_rounded,
-      accent: tokens.primaryAccent,
-      children: const [TimePickerStyleSettingsCard()],
-    );
-  }
-}
-
-class LanguageSettingsPage extends StatelessWidget {
-  const LanguageSettingsPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = AppLocalizations.of(context);
-
-    return SettingsDetailScaffold(
-      title: l10n.settingsLanguageTitle,
-      subtitle: l10n.settingsLanguageSubtitle,
-      icon: Icons.translate_rounded,
+      title: l10n.settingsTileTextReading,
+      subtitle: l10n.settingsTileTextReadingSubtitle,
+      icon: Icons.text_fields_rounded,
       accent: tokens.duaAccent,
-      children: const [LanguageSettingsCard()],
+      children: const [
+        ArabicFontSettingsCard(),
+      ],
     );
   }
 }
@@ -138,8 +124,8 @@ class PrayerTimeSettingsPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return SettingsDetailScaffold(
-      title: l10n.settingsPrayerTimeTitle,
-      subtitle: l10n.settingsPrayerTimeSubtitle,
+      title: l10n.settingsTilePrayerCalendar,
+      subtitle: l10n.settingsTilePrayerCalendarSubtitle,
       icon: Icons.mosque_rounded,
       accent: tokens.prayerAccent,
       children: const [PrayerSettingsSummaryCard()],

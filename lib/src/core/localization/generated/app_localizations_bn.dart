@@ -6834,4 +6834,63 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get statsSectionReflectionAndKaffarah => 'প্রতিফলন ও কাফফারা';
+
+  @override
+  String get settingsGroupGeneral => 'সাধারণ';
+
+  @override
+  String get settingsGroupIbadahTime => 'ইবাদত ও সময়';
+
+  @override
+  String get settingsGroupDeviceData => 'ডিভাইস ও ডেটা';
+
+  @override
+  String get settingsTileAppearanceLanguage => 'অ্যাপিয়ারেন্স ও ভাষা';
+
+  @override
+  String get settingsTileAppearanceLanguageSubtitle =>
+      'থিম, ভাষা, সংখ্যা ও সময় ফরম্যাট';
+
+  @override
+  String get settingsTileTextReading => 'লেখা ও পাঠ';
+
+  @override
+  String get settingsTileTextReadingSubtitle => 'ফন্ট, লেখার আকার ও আরবি পাঠ';
+
+  @override
+  String get settingsTilePrayerCalendar => 'নামাজ ও ইসলামিক ক্যালেন্ডার';
+
+  @override
+  String get settingsTilePrayerCalendarSubtitle =>
+      'লোকেশন, সময় হিসাব ও হিজরি তারিখ';
+
+  @override
+  String get settingsTileRemindersAlarms => 'রিমাইন্ডার ও অ্যালার্ম';
+
+  @override
+  String get settingsTileRemindersAlarmsSubtitle =>
+      'সাউন্ড, স্নুজ ও অ্যালার্ম আচরণ';
+
+  @override
+  String get settingsTileDevicePermissions => 'ডিভাইস পারমিশন';
+
+  @override
+  String settingsTileDevicePermissionsSubtitleDone(int done, int total) {
+    return '$totalটির মধ্যে $doneটি সম্পন্ন';
+  }
+
+  @override
+  String get settingsTileDataBackupSync => 'ডেটা, ব্যাকআপ ও সিঙ্ক';
+
+  @override
+  String settingsTileDataBackupSyncSubtitleSynced(String time) {
+    return 'সর্বশেষ সিঙ্ক: আজ $time';
+  }
+
+  @override
+  String get settingsTilePrivacySecurity => 'প্রাইভেসি ও নিরাপত্তা';
+
+  @override
+  String get settingsTilePrivacySecuritySubtitle =>
+      'শেয়ারিং, অ্যাপ লক ও ব্যক্তিগত ডেটা';
 }

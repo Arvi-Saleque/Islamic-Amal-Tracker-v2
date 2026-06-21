@@ -6849,4 +6849,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsSectionReflectionAndKaffarah => 'Reflection & Kaffarah';
+
+  @override
+  String get settingsGroupGeneral => 'General';
+
+  @override
+  String get settingsGroupIbadahTime => 'Ibadah & Time';
+
+  @override
+  String get settingsGroupDeviceData => 'Device & Data';
+
+  @override
+  String get settingsTileAppearanceLanguage => 'Appearance & Language';
+
+  @override
+  String get settingsTileAppearanceLanguageSubtitle =>
+      'Theme, language, numbers & time format';
+
+  @override
+  String get settingsTileTextReading => 'Text & Reading';
+
+  @override
+  String get settingsTileTextReadingSubtitle =>
+      'Fonts, text size & Arabic text';
+
+  @override
+  String get settingsTilePrayerCalendar => 'Prayer & Islamic Calendar';
+
+  @override
+  String get settingsTilePrayerCalendarSubtitle =>
+      'Location, calculation & Hijri date';
+
+  @override
+  String get settingsTileRemindersAlarms => 'Reminders & Alarms';
+
+  @override
+  String get settingsTileRemindersAlarmsSubtitle =>
+      'Sounds, snooze & alarm behavior';
+
+  @override
+  String get settingsTileDevicePermissions => 'Device Permissions';
+
+  @override
+  String settingsTileDevicePermissionsSubtitleDone(int done, int total) {
+    return '$done of $total completed';
+  }
+
+  @override
+  String get settingsTileDataBackupSync => 'Data, Backup & Sync';
+
+  @override
+  String settingsTileDataBackupSyncSubtitleSynced(String time) {
+    return 'Last sync: Today $time';
+  }
+
+  @override
+  String get settingsTilePrivacySecurity => 'Privacy & Security';
+
+  @override
+  String get settingsTilePrivacySecuritySubtitle =>
+      'Sharing, app lock & personal data';
 }
