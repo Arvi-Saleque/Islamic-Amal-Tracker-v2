@@ -464,9 +464,12 @@ class DuaSearchHelper {
       );
     }
 
+    final bookId = document.bookId;
+    final bool isQuranic = bookId == 'quranic_dua' || bookId == 'quranic_msg';
+
     // Transliteration check
-    if (effectiveScope == DuaSearchScope.transliteration ||
-        effectiveScope == DuaSearchScope.smart) {
+    if (!isQuranic && (effectiveScope == DuaSearchScope.transliteration ||
+        effectiveScope == DuaSearchScope.smart)) {
       addFieldMatch(
         DuaMatchField.transliteration,
         0.8,

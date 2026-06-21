@@ -17,6 +17,7 @@ enum DuaMatchField {
 /// exactly the same content that the UI renders.
 class DuaSearchDocument {
   final DuaEntry entry;
+  final String? bookId;
   final String titleBn;
   final String titleEn;
   final String meaningBn;
@@ -34,6 +35,7 @@ class DuaSearchDocument {
 
   DuaSearchDocument({
     required this.entry,
+    this.bookId,
     required this.titleBn,
     required this.titleEn,
     required this.meaningBn,
@@ -57,6 +59,7 @@ class DuaSearchDocument {
     String? categoryNameBn,
   }) {
     final metadata = DuaL10nHelper.metadataOf(entry);
+    final bookId = metadata['book_id'] as String?;
 
     String fallbackString(String? metadataVal, String? dbVal) {
       if (metadataVal != null && metadataVal.isNotEmpty) return metadataVal;
@@ -75,6 +78,7 @@ class DuaSearchDocument {
 
     return DuaSearchDocument(
       entry: entry,
+      bookId: bookId,
       titleBn: fallbackString(metadata['heading_bn']?.toString(), entry.title),
       titleEn: fallbackString(metadata['heading_en']?.toString(), entry.title),
       meaningBn: fallbackString(
