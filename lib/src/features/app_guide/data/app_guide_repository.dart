@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/onboarding/domain/showcase_tour_id.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../settings/data/settings_repository.dart';
 import '../domain/feature_guide.dart';
 

@@ -27,6 +27,6 @@ final featureProgressProvider = Provider<double>((ref) {
   final total = ref.watch(featureCategoriesProvider).length;
   if (total == 0) return 0;
   
-  final viewed = ref.watch(viewedFeaturesProvider).valueOrNull?.length ?? 0;
+  final viewed = ref.watch(viewedFeaturesProvider).value?.length ?? 0;
   return viewed / total;
 });

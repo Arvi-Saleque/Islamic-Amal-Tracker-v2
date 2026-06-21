@@ -6,7 +6,7 @@ import '../../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../application/app_guide_providers.dart';
-import '../domain/feature_guide.dart';
+import '../../domain/feature_guide.dart';
 
 class TutorialsTab extends ConsumerStatefulWidget {
   const TutorialsTab({super.key});

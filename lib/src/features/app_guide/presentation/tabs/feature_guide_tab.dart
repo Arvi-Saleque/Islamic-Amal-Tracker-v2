@@ -24,7 +24,7 @@ class FeatureGuideTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final categories = ref.watch(featureCategoriesProvider);
-    final viewedFeatures = ref.watch(viewedFeaturesProvider).valueOrNull ?? {};
+    final viewedFeatures = ref.watch(viewedFeaturesProvider).value ?? {};
 
     // Basic filtering based on search (in real app, this should be a provider)
     // For simplicity we just use a ValueListenableBuilder or we let riverpod handle it.

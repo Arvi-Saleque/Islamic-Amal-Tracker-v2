@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../application/app_guide_providers.dart';
+import '../../data/app_guide_repository.dart';
 import '../../domain/feature_guide.dart';
 
 class FeatureDetailPage extends ConsumerStatefulWidget {
@@ -61,7 +62,7 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
       );
     }
 
-    final isViewed = ref.watch(viewedFeaturesProvider).valueOrNull?.contains(category.id) ?? false;
+    final isViewed = ref.watch(viewedFeaturesProvider).value?.contains(category.id) ?? false;
 
     return Scaffold(
       backgroundColor: tokens.pageBackground,

@@ -36,15 +36,15 @@ class _AppGuideScreenState extends ConsumerState<AppGuideScreen>
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final progress = ref.watch(featureProgressProvider);
-    final viewedCount = ref.watch(viewedFeaturesProvider).valueOrNull?.length ?? 0;
+    final viewedCount = ref.watch(viewedFeaturesProvider).value?.length ?? 0;
     final totalCount = ref.watch(featureCategoriesProvider).length;
 
     return PremiumPageScaffold(
-      title: 'অ্যাপ গাইড',
-      appBarTrailing: IconButton(
-        icon: const Icon(Icons.help_outline_rounded),
-        onPressed: () {},
-        color: tokens.primaryAccent,
+      header: PremiumScreenHeader(
+        title: 'অ্যাপ গাইড',
+        subtitle: 'অ্যাপের ব্যবহার শিখুন',
+        icon: Icons.help_outline_rounded,
+        accent: tokens.primaryAccent,
       ),
       children: [
         _buildTabBar(tokens),
