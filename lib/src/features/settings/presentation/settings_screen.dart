@@ -111,13 +111,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               accent: tokens.prayerAccent,
               onTap: () => _openDetail(context, const PrayerTimeSettingsPage()),
             ),
-            _SettingsTile(
-              icon: Icons.notifications_active_rounded,
-              title: l10n.settingsTileRemindersAlarms,
-              subtitle: l10n.settingsTileRemindersAlarmsSubtitle,
-              accent: tokens.warningColor,
-              onTap: () => _openDetail(context, const RemindersSettingsPage()),
-            ),
           ],
         ),
 
