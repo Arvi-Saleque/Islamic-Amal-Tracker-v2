@@ -137,15 +137,32 @@ class DuaHighlightText extends StatelessWidget {
         DuaSearchHelper.normalizeArabic(rawTerm),
       ).toLowerCase();
       if (term.isEmpty) continue;
-      int index = normalizedText.indexOf(term);
-      while (index != -1) {
-        int startOriginal = originalIndices[index];
-        int endOriginal = index + term.length < originalIndices.length
-            ? originalIndices[index + term.length]
-            : text.length;
 
-        ranges.add(HighlightRange(startOriginal, endOriginal));
-        index = normalizedText.indexOf(term, index + 1);
+      final isAscii = RegExp(r'^[\x00-\x7F]+$').hasMatch(term);
+      if (isAscii) {
+        final regexStr = term.length <= 5
+            ? '(^|\\b|\\s)(${RegExp.escape(term)})(?=\\b|\\s|\$)'
+            : '(^|\\b|\\s)(${RegExp.escape(term)})';
+        final matches = RegExp(regexStr).allMatches(normalizedText);
+        for (final match in matches) {
+          int index = match.start + match.group(1)!.length;
+          int startOriginal = originalIndices[index];
+          int endOriginal = index + term.length < originalIndices.length
+              ? originalIndices[index + term.length]
+              : text.length;
+          ranges.add(HighlightRange(startOriginal, endOriginal));
+        }
+      } else {
+        int index = normalizedText.indexOf(term);
+        while (index != -1) {
+          int startOriginal = originalIndices[index];
+          int endOriginal = index + term.length < originalIndices.length
+              ? originalIndices[index + term.length]
+              : text.length;
+
+          ranges.add(HighlightRange(startOriginal, endOriginal));
+          index = normalizedText.indexOf(term, index + 1);
+        }
       }
     }
 

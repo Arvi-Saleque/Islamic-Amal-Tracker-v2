@@ -706,7 +706,20 @@ class DuaSearchHelper {
     for (final term in terms) {
       if (term.isEmpty) continue;
       final normTerm = isArabic ? normalizeArabic(term) : term;
-      if (norm.contains(normTerm)) return text;
+      
+      final isAscii = RegExp(r'^[\x00-\x7F]+$').hasMatch(normTerm);
+      if (!isArabic && isAscii) {
+        // Enforce word boundaries for ASCII terms to prevent false positives
+        // like "reen" matching "kafireen" or "ma" matching "mashaAllah".
+        // For short terms (<= 5 chars), require full word boundary.
+        // For longer terms, require at least a boundary at the start.
+        final regexStr = normTerm.length <= 5
+            ? '(^|\\b|\\s)${RegExp.escape(normTerm)}(\\b|\\s|\$)'
+            : '(^|\\b|\\s)${RegExp.escape(normTerm)}';
+        if (RegExp(regexStr).hasMatch(norm)) return text;
+      } else {
+        if (norm.contains(normTerm)) return text;
+      }
     }
     return null;
   }
