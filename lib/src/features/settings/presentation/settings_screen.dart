@@ -13,7 +13,7 @@ import 'settings_detail_pages.dart';
 import 'widgets/settings_action_tile.dart';
 import 'widgets/settings_section_card.dart';
 import 'widgets/settings_showcase.dart';
-import '../app_guide/presentation/app_guide_screen.dart';
+import '../../app_guide/presentation/app_guide_screen.dart';
 
 
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
