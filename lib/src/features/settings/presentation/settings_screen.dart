@@ -114,40 +114,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
         ),
 
-        // Section C — ডিভাইস ও ডেটা
-        _SettingsGroup(
-          title: l10n.settingsGroupDeviceData,
-          accent: tokens.successColor,
-          children: [
-            _SettingsTile(
-              icon: Icons.security_rounded,
-              title: l10n.settingsTileDevicePermissions,
-              subtitle: l10n.settingsTileDevicePermissionsSubtitleDone(4, 5),
-              accent: tokens.successColor,
-              trailing: _buildStatusBadge(
-                context,
-                '৪/৫ সম্পন্ন', // Hardcoded for preview matching user design
-                tokens.successColor,
-              ),
-              onTap: () => _openDetail(context, const StrongAlarmReadinessScreen()),
-            ),
-            _SettingsTile(
-              icon: Icons.cloud_sync_rounded,
-              title: l10n.settingsTileDataBackupSync,
-              subtitle: l10n.settingsTileDataBackupSyncSubtitleSynced('৫:৩০ PM'),
-              accent: tokens.primaryAccent,
-              onTap: () => _openDetail(context, const CloudBackupSyncPage()),
-            ),
-            _SettingsTile(
-              icon: Icons.lock_rounded,
-              title: l10n.settingsTilePrivacySecurity,
-              subtitle: l10n.settingsTilePrivacySecuritySubtitle,
-              accent: tokens.settingsAccent,
-              onTap: () => _openDetail(context, const PrivacyDataPage()),
-            ),
-          ],
-        ),
-
         // Help & App (Account profile and App guide pushed here as per strategy)
         _SettingsGroup(
           title: l10n.settingsGroupHelpApp,
