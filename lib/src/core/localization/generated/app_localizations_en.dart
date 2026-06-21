@@ -3587,7 +3587,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeDefaultDisplayName => 'Believer';
+  String get homeDefaultDisplayName => 'O Servant of Allah';
 
   @override
   String get homeQuickActionDuaSubtitle => 'Daily supplications';

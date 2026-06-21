@@ -21,26 +21,6 @@ import 'widgets/prayer_settings_summary_card.dart';
 import 'widgets/privacy_data_card.dart';
 import 'widgets/settings_detail_scaffold.dart';
 import 'widgets/time_picker_style_settings_card.dart';
-import 'widgets/app_guide_settings_card.dart';
-
-class AppGuidePage extends StatelessWidget {
-  const AppGuidePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = AppLocalizations.of(context);
-
-    return SettingsDetailScaffold(
-      title: l10n.settingsAppGuideTitle,
-      subtitle: l10n.settingsAppGuideSubtitle,
-      icon: Icons.help_outline_rounded,
-      accent: tokens.primaryAccent,
-      children: const [AppGuideSettingsCard()],
-    );
-  }
-}
-
 class CloudBackupSyncPage extends ConsumerWidget {
   const CloudBackupSyncPage({super.key});
 

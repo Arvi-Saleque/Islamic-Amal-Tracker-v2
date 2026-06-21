@@ -3559,7 +3559,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get homeDefaultDisplayName => 'মুমিন';
+  String get homeDefaultDisplayName => 'হে আল্লাহর বান্দা';
 
   @override
   String get homeQuickActionDuaSubtitle => 'দৈনিক দোয়া';

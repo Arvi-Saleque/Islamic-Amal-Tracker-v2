@@ -6429,7 +6429,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeDefaultDisplayName.
   ///
   /// In en, this message translates to:
-  /// **'Believer'**
+  /// **'O Servant of Allah'**
   String get homeDefaultDisplayName;
 
   /// No description provided for @homeQuickActionDuaSubtitle.
