@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../application/app_guide_providers.dart';
+import '../../data/app_guide_repository.dart';
 import '../pages/feature_detail_page.dart';
 
 class FeatureGuideTab extends ConsumerWidget {
@@ -22,28 +24,25 @@ class FeatureGuideTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final tokens = context.tokens;
-    final categories = ref.watch(featureCategoriesProvider);
+    final categories = ref.watch(appGuideRepositoryProvider).getFeatureCategories(l10n);
     final viewedFeatures = ref.watch(viewedFeaturesProvider).value ?? {};
-
-    // Basic filtering based on search (in real app, this should be a provider)
-    // For simplicity we just use a ValueListenableBuilder or we let riverpod handle it.
-    // Since we don't have a dedicated search provider yet, we'll build the list directly.
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildWelcomeCard(tokens),
+          _buildWelcomeCard(tokens, l10n),
           const SizedBox(height: AppSpacing.lg),
-          _buildSearchSection(tokens),
+          _buildSearchSection(tokens, l10n),
           const SizedBox(height: AppSpacing.lg),
           ...categories.map((category) {
             final isViewed = viewedFeatures.contains(category.id);
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: _buildFeatureCard(context, category, tokens, isViewed),
+              child: _buildFeatureCard(context, category, tokens, isViewed, l10n),
             );
           }),
         ],
@@ -51,20 +50,19 @@ class FeatureGuideTab extends ConsumerWidget {
     );
   }
 
-  Widget _buildWelcomeCard(AppThemeTokens tokens) {
+  Widget _buildWelcomeCard(AppThemeTokens tokens, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: tokens.primaryAccent.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(tokens.cardRadius),
         border: Border.all(color: tokens.primaryAccent.withValues(alpha: 0.2)),
-        // Optional: Add a subtle background image or illustration here
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'অ্যাপ ব্যবহার শিখুন',
+            l10n.appGuideLearnAppUsage,
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -74,7 +72,7 @@ class FeatureGuideTab extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'অ্যাপের প্রতিটি ফিচার কীভাবে কাজ করে এবং কোথায় কী পাবেন, সহজে জেনে নিন।',
+            l10n.appGuideLearnAppUsageDesc,
             style: TextStyle(
               fontSize: 14,
               color: tokens.textSecondary,
@@ -86,7 +84,7 @@ class FeatureGuideTab extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '$totalCountটির মধ্যে $viewedCountটি গাইড দেখা হয়েছে',
+                l10n.appGuideProgressText(viewedCount, totalCount),
                 style: TextStyle(
                   fontSize: 12,
                   color: tokens.textSecondary,
@@ -116,7 +114,7 @@ class FeatureGuideTab extends ConsumerWidget {
     );
   }
 
-  Widget _buildSearchSection(AppThemeTokens tokens) {
+  Widget _buildSearchSection(AppThemeTokens tokens, AppLocalizations l10n) {
     return Row(
       children: [
         Expanded(
@@ -136,7 +134,7 @@ class FeatureGuideTab extends ConsumerWidget {
                   child: TextField(
                     controller: searchController,
                     decoration: InputDecoration(
-                      hintText: 'কোন ফিচার সম্পর্কে জানতে চান?',
+                      hintText: l10n.appGuideSearchHint,
                       hintStyle: TextStyle(
                         color: tokens.textSecondary,
                         fontSize: 14,
@@ -163,7 +161,7 @@ class FeatureGuideTab extends ConsumerWidget {
               Icon(Icons.filter_list_rounded, color: tokens.textPrimary, size: 20),
               const SizedBox(width: 8),
               Text(
-                'ফিল্টার',
+                l10n.appGuideFilter,
                 style: TextStyle(
                   color: tokens.textPrimary,
                   fontWeight: FontWeight.bold,
@@ -181,6 +179,7 @@ class FeatureGuideTab extends ConsumerWidget {
     dynamic category,
     AppThemeTokens tokens,
     bool isViewed,
+    AppLocalizations l10n,
   ) {
     return Material(
       color: tokens.cardBackground,
@@ -265,7 +264,7 @@ class FeatureGuideTab extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'বিস্তারিত',
+                      l10n.appGuideDetails,
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,

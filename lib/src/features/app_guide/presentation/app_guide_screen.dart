@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../application/app_guide_providers.dart';
+import '../data/app_guide_repository.dart';
 import 'tabs/feature_guide_tab.dart';
 import 'tabs/tutorials_tab.dart';
 
@@ -34,29 +36,25 @@ class _AppGuideScreenState extends ConsumerState<AppGuideScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final tokens = context.tokens;
     final progress = ref.watch(featureProgressProvider);
     final viewedCount = ref.watch(viewedFeaturesProvider).value?.length ?? 0;
-    final totalCount = ref.watch(featureCategoriesProvider).length;
+    
+    // Pass l10n to repository to get count
+    final totalCount = ref.watch(appGuideRepositoryProvider).getFeatureCategories(l10n).length;
 
     return PremiumPageScaffold(
       header: PremiumScreenHeader(
-        title: 'অ্যাপ গাইড',
-        subtitle: 'অ্যাপের ব্যবহার শিখুন',
+        title: l10n.settingsAppGuideTitle,
+        subtitle: l10n.settingsAppGuideSubtitle,
         icon: Icons.help_outline_rounded,
         accent: tokens.primaryAccent,
       ),
       children: [
-        _buildTabBar(tokens),
+        _buildTabBar(tokens, l10n),
         const SizedBox(height: AppSpacing.md),
         
-        // This takes up the remaining space. We need a constrained box or expand.
-        // Since PremiumPageScaffold expects a list of slivers/widgets inside a SingleChildScrollView,
-        // we might need to be careful with TabBarView.
-        // Usually, PremiumPageScaffold is a scroll view. Putting a TabBarView inside a scroll view 
-        // without a fixed height causes unbounded height errors.
-        // We will manage it by rendering the selected tab's content directly instead of using TabBarView,
-        // OR we can make it a specific height. Let's use an AnimatedSwitcher for the tab content.
         AnimatedBuilder(
           animation: _tabController,
           builder: (context, _) {
@@ -76,7 +74,7 @@ class _AppGuideScreenState extends ConsumerState<AppGuideScreen>
     );
   }
 
-  Widget _buildTabBar(AppThemeTokens tokens) {
+  Widget _buildTabBar(AppThemeTokens tokens, AppLocalizations l10n) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       decoration: BoxDecoration(
@@ -87,7 +85,7 @@ class _AppGuideScreenState extends ConsumerState<AppGuideScreen>
       child: TabBar(
         controller: _tabController,
         indicator: BoxDecoration(
-          borderRadius: BorderRadius.circular(tokens.cardRadius - 1), // slightly smaller to fit inside border
+          borderRadius: BorderRadius.circular(tokens.cardRadius - 1),
           color: tokens.primaryAccent.withValues(alpha: 0.1),
           border: Border.all(color: tokens.primaryAccent, width: 1.5),
         ),
@@ -97,14 +95,14 @@ class _AppGuideScreenState extends ConsumerState<AppGuideScreen>
         unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.normal, fontFamily: 'Kalpurush'),
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
-        tabs: const [
+        tabs: [
           Tab(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.menu_book_rounded, size: 18),
-                SizedBox(width: 8),
-                Text('ফিচার গাইড'),
+                const Icon(Icons.menu_book_rounded, size: 18),
+                const SizedBox(width: 8),
+                Text(l10n.appGuideTabFeatureGuide),
               ],
             ),
           ),
@@ -112,9 +110,9 @@ class _AppGuideScreenState extends ConsumerState<AppGuideScreen>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.play_circle_outline_rounded, size: 18),
-                SizedBox(width: 8),
-                Text('টিউটোরিয়াল'),
+                const Icon(Icons.play_circle_outline_rounded, size: 18),
+                const SizedBox(width: 8),
+                Text(l10n.appGuideTabTutorials),
               ],
             ),
           ),

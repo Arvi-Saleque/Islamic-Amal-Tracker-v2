@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../application/app_guide_providers.dart';
+import '../../data/app_guide_repository.dart';
 import '../../domain/feature_guide.dart';
 
 class TutorialsTab extends ConsumerStatefulWidget {
@@ -16,22 +18,32 @@ class TutorialsTab extends ConsumerStatefulWidget {
 }
 
 class _TutorialsTabState extends ConsumerState<TutorialsTab> {
-  String _selectedFilter = 'সব';
+  String? _selectedFilterId;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final tokens = context.tokens;
-    final tutorials = ref.watch(tutorialVideosProvider);
+    final tutorials = ref.watch(appGuideRepositoryProvider).getTutorials(l10n);
 
-    final filters = ['সব', 'শুরু করুন', 'নামাজ', 'আমল', 'রিমাইন্ডার', 'আরও'];
+    final filters = [
+      {'id': 'all', 'label': l10n.appGuideFilterAll},
+      {'id': 'home', 'label': l10n.appGuideFilterStart},
+      {'id': 'prayer', 'label': l10n.appGuideFilterPrayer},
+      {'id': 'amal', 'label': l10n.appGuideFilterAmal},
+      {'id': 'reminders', 'label': l10n.appGuideFilterReminders},
+      {'id': 'more', 'label': l10n.appGuideFilterMore},
+    ];
+
+    _selectedFilterId ??= 'all';
 
     final filteredTutorials = tutorials.where((t) {
-      if (_selectedFilter == 'সব') return true;
-      if (_selectedFilter == 'শুরু করুন' && t.categoryId == 'home') return true;
-      if (_selectedFilter == 'নামাজ' && t.categoryId == 'prayer') return true;
-      if (_selectedFilter == 'আমল' && t.categoryId == 'amal') return true;
-      if (_selectedFilter == 'রিমাইন্ডার' && t.categoryId == 'reminders') return true;
-      if (_selectedFilter == 'আরও' &&
+      if (_selectedFilterId == 'all') return true;
+      if (_selectedFilterId == 'home' && t.categoryId == 'home') return true;
+      if (_selectedFilterId == 'prayer' && t.categoryId == 'prayer') return true;
+      if (_selectedFilterId == 'amal' && t.categoryId == 'amal') return true;
+      if (_selectedFilterId == 'reminders' && t.categoryId == 'reminders') return true;
+      if (_selectedFilterId == 'more' &&
           !['home', 'prayer', 'amal', 'reminders'].contains(t.categoryId)) return true;
       return false;
     }).toList();
@@ -45,16 +57,18 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: filters.map((f) {
-                final isSelected = _selectedFilter == f;
+                final id = f['id']!;
+                final label = f['label']!;
+                final isSelected = _selectedFilterId == id;
                 return Padding(
                   padding: const EdgeInsets.only(right: 8.0),
                   child: ChoiceChip(
-                    label: Text(f),
+                    label: Text(label),
                     selected: isSelected,
                     onSelected: (selected) {
                       if (selected) {
                         setState(() {
-                          _selectedFilter = f;
+                          _selectedFilterId = id;
                         });
                       }
                     },
@@ -76,7 +90,7 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
           ...filteredTutorials.map((t) {
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: _buildTutorialCard(context, ref, t, tokens),
+              child: _buildTutorialCard(context, ref, t, tokens, l10n),
             );
           }),
         ],
@@ -89,6 +103,7 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
     WidgetRef ref,
     TutorialVideo tutorial,
     AppThemeTokens tokens,
+    AppLocalizations l10n,
   ) {
     return Container(
       decoration: BoxDecoration(
@@ -100,7 +115,6 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Thumbnail placeholder
           Container(
             width: 120,
             height: 120,
@@ -140,7 +154,7 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            'নতুন',
+                            l10n.appGuideBadgeNew,
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
@@ -153,7 +167,7 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'সময়: ${tutorial.durationStr}',
+                    l10n.appGuideDurationStr(tutorial.durationStr),
                     style: TextStyle(
                       fontSize: 11,
                       color: tokens.textSecondary,
@@ -165,9 +179,9 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                       if (tutorial.showcaseTourId != null)
                         Expanded(
                           child: OutlinedButton.icon(
-                            onPressed: () => _triggerShowcase(context, ref, tutorial.showcaseTourId!),
+                            onPressed: () => _triggerShowcase(context, ref, tutorial.showcaseTourId!, l10n),
                             icon: const Icon(Icons.phone_android_rounded, size: 14),
-                            label: const Text('অ্যাপে দেখুন', style: TextStyle(fontSize: 11)),
+                            label: Text(l10n.appGuideViewInApp, style: const TextStyle(fontSize: 11)),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: tokens.primaryAccent,
                               side: BorderSide(color: tokens.primaryAccent.withValues(alpha: 0.5)),
@@ -181,11 +195,11 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                         child: FilledButton.icon(
                           onPressed: () {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('শীঘ্রই আসছে!')),
+                              SnackBar(content: Text(l10n.appGuideComingSoon)),
                             );
                           },
                           icon: const Icon(Icons.play_arrow_rounded, size: 14),
-                          label: const Text('ভিডিও দেখুন', style: TextStyle(fontSize: 11)),
+                          label: Text(l10n.appGuideWatchVideo, style: const TextStyle(fontSize: 11)),
                           style: FilledButton.styleFrom(
                             backgroundColor: tokens.primaryAccent,
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
@@ -204,20 +218,19 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
     );
   }
 
-  Future<void> _triggerShowcase(BuildContext context, WidgetRef ref, ShowcaseTourId tourId) async {
+  Future<void> _triggerShowcase(BuildContext context, WidgetRef ref, ShowcaseTourId tourId, AppLocalizations l10n) async {
     await ref.read(showcaseTourControllerProvider).resetTour(tourId);
     ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(tourId);
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('গাইড শুরু করা হচ্ছে...'),
+        SnackBar(
+          content: Text(l10n.appGuideStartingGuide),
           behavior: SnackBarBehavior.floating,
         ),
       );
 
-      // Navigate to the appropriate route based on tourId
       switch (tourId) {
         case ShowcaseTourId.home:
           context.go('/');

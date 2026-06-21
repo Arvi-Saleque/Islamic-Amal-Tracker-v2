@@ -3251,5 +3251,89 @@
     }
   },
   "settingsTilePrivacySecurity": "Privacy & Security",
-  "settingsTilePrivacySecuritySubtitle": "Sharing, app lock & personal data"
+  "settingsTilePrivacySecuritySubtitle": "Sharing, app lock & personal data",
+  "appGuideFeatureCategoryHomeTitle": "Today & Daily Progress",
+  "appGuideFeatureCategoryHomeDesc": "Learn about today's dashboard, daily progress, and Next Best Action.",
+  "appGuideFeatureCategoryPrayerTitle": "Prayer",
+  "appGuideFeatureCategoryPrayerDesc": "Learn about prayer tracking, kaza, times, and statistics.",
+  "appGuideFeatureCategoryAmalTitle": "Amal & Routine",
+  "appGuideFeatureCategoryAmalDesc": "Track daily amal, smart routines, custom routines, and progress.",
+  "appGuideFeatureCategoryStatsTitle": "Statistics",
+  "appGuideFeatureCategoryStatsDesc": "View daily, weekly, and monthly reports and calendar history.",
+  "appGuideFeatureCategoryRemindersTitle": "Reminders & Alarms",
+  "appGuideFeatureCategoryRemindersDesc": "Learn to create reminders, use strong alarms, and device settings.",
+  "appGuideFeatureCategorySettingsTitle": "Backup & Sync",
+  "appGuideFeatureCategorySettingsDesc": "Learn about cloud sync, backup, restore, and data management.",
+  "appGuideFeatureDetailDesc": "Through this feature, you can track your daily amal more easily.",
+  "appGuideFeatureDetailCap1": "Use the main dashboard of the feature",
+  "appGuideFeatureDetailCap2": "Add new entries",
+  "appGuideFeatureDetailCap3": "View previous records",
+  "appGuideFeatureDetailCap4": "Progress tracking and reports",
+  "appGuideFeatureDetailNav1": "Bottom Menu",
+  "appGuideFeatureDetailNav3": "Dashboard",
+  "appGuideFeatureDetailStep1": "Open Page",
+  "appGuideFeatureDetailStep2": "Select Option",
+  "appGuideFeatureDetailStep3": "Provide Info",
+  "appGuideFeatureDetailStep4": "Save It",
+  "appGuideFeatureDetailFaqQ1": "Why is data not saving?",
+  "appGuideFeatureDetailFaqA1": "Please check your internet connection or restart the app.",
+  "appGuideFeatureDetailFaqQ2": "How to change wrong info?",
+  "appGuideFeatureDetailFaqA2": "Tap on the record and use the edit option to change it.",
+  "appGuideTutorialHomeTitle": "App Overview & Usage",
+  "appGuideTutorialPrayerTitle": "Prayer Tracking & Kaza Record",
+  "appGuideTutorialAmalTitle": "Daily Amal & Routine Setup",
+  "appGuideTutorialRemindersTitle": "Reminders & Alarm Setup",
+  "appGuideTutorialStatsTitle": "Statistics & Reports",
+  "appGuideTutorialSettingsTitle": "How to Backup & Sync",
+  "appGuideLearnAppUsage": "Learn to Use the App",
+  "appGuideLearnAppUsageDesc": "Easily learn how every feature of the app works and where to find them.",
+  "appGuideProgressText": "{viewed} out of {total} guides viewed",
+  "@appGuideProgressText": {
+    "placeholders": {
+      "viewed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "appGuideSearchHint": "Which feature do you want to learn about?",
+  "appGuideFilter": "Filter",
+  "appGuideDetails": "Details",
+  "appGuideTabFeatureGuide": "Feature Guide",
+  "appGuideTabTutorials": "Tutorials",
+  "appGuideFilterAll": "All",
+  "appGuideFilterStart": "Start Here",
+  "appGuideFilterPrayer": "Prayer",
+  "appGuideFilterAmal": "Amal",
+  "appGuideFilterReminders": "Reminders",
+  "appGuideFilterMore": "More",
+  "appGuideBadgeNew": "NEW",
+  "appGuideDurationStr": "Time: {time}",
+  "@appGuideDurationStr": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "appGuideViewInApp": "View in App",
+  "appGuideComingSoon": "Coming Soon!",
+  "appGuideWatchVideo": "Watch Video",
+  "appGuideStartingGuide": "Starting guide...",
+  "appGuideUnknown": "Unknown",
+  "appGuideDetailsNotFound": "Detailed info not found",
+  "appGuideViewed": "Guide Viewed",
+  "appGuideTabDescription": "Description",
+  "appGuideTabWhatToDo": "What to do",
+  "appGuideTabIfProblem": "If there is a problem",
+  "appGuideWhatYouCanDo": "Here is what you can do",
+  "appGuideWhereToFind": "Where to find it",
+  "appGuideBriefSteps": "Brief steps",
+  "appGuideWatchTutorial": "Watch Tutorial",
+  "appGuideWatchTutorialDesc": "Learn this feature through a Walkthrough or video.",
+  "appGuideFeatureCategoryDuaTitle": "Dua & Dhikr",
+  "appGuideFeatureCategoryDuaDesc": "Learn about Quranic duas, dhikr counter, targets, and history.",
+  "appGuideTutorialDuaTitle": "Dua & Dhikr Usage"
 }

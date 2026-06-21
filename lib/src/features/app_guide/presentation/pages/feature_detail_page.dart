@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../application/app_guide_providers.dart';
@@ -28,7 +29,6 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     
-    // Mark as viewed when opened
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(appGuideRepositoryProvider).markFeatureViewed(widget.categoryId);
     });
@@ -42,14 +42,15 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final tokens = context.tokens;
-    final detail = ref.watch(featureDetailProvider(widget.categoryId));
-    final category = ref.watch(featureCategoriesProvider).firstWhere(
+    final detail = ref.watch(appGuideRepositoryProvider).getFeatureDetail(widget.categoryId, l10n);
+    final category = ref.watch(appGuideRepositoryProvider).getFeatureCategories(l10n).firstWhere(
           (c) => c.id == widget.categoryId,
-          orElse: () => const FeatureCategory(
+          orElse: () => FeatureCategory(
             id: '',
             icon: Icons.help_outline,
-            title: 'অজানা',
+            title: l10n.appGuideUnknown,
             description: '',
             colorAccent: Colors.grey,
           ),
@@ -58,7 +59,7 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
     if (detail == null) {
       return Scaffold(
         appBar: AppBar(title: Text(category.title)),
-        body: const Center(child: Text('বিস্তারিত তথ্য পাওয়া যায়নি')),
+        body: Center(child: Text(l10n.appGuideDetailsNotFound)),
       );
     }
 
@@ -142,7 +143,7 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
                               Icon(Icons.check_rounded, size: 14, color: tokens.successColor),
                               const SizedBox(width: 4),
                               Text(
-                                'গাইড দেখা হয়েছে',
+                                l10n.appGuideViewed,
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
@@ -166,10 +167,10 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
               labelColor: tokens.primaryAccent,
               unselectedLabelColor: tokens.textSecondary,
               labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontFamily: 'Kalpurush'),
-              tabs: const [
-                Tab(text: 'বিবরণ'),
-                Tab(text: 'কী করবেন'),
-                Tab(text: 'সমস্যা হলে'),
+              tabs: [
+                Tab(text: l10n.appGuideTabDescription),
+                Tab(text: l10n.appGuideTabWhatToDo),
+                Tab(text: l10n.appGuideTabIfProblem),
               ],
             ),
           ),
@@ -178,7 +179,7 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
               controller: _tabController,
               children: [
                 _buildDetailsTab(detail, tokens),
-                _buildHowToTab(detail, tokens),
+                _buildHowToTab(detail, tokens, l10n),
                 _buildFaqTab(detail, tokens),
               ],
             ),
@@ -204,12 +205,12 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
     );
   }
 
-  Widget _buildHowToTab(FeatureCategoryDetail detail, AppThemeTokens tokens) {
+  Widget _buildHowToTab(FeatureCategoryDetail detail, AppThemeTokens tokens, AppLocalizations l10n) {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
         Text(
-          'এখানে আপনি যা করতে পারবেন',
+          l10n.appGuideWhatYouCanDo,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -236,7 +237,7 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
             )),
         const SizedBox(height: AppSpacing.lg),
         Text(
-          'কোথায় পাবেন',
+          l10n.appGuideWhereToFind,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -280,7 +281,7 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
         ),
         const SizedBox(height: AppSpacing.lg),
         Text(
-          'সংক্ষিপ্ত ধাপ',
+          l10n.appGuideBriefSteps,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -354,7 +355,7 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'টিউটোরিয়াল দেখুন',
+                      l10n.appGuideWatchTutorial,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -362,7 +363,7 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
                       ),
                     ),
                     Text(
-                      'এই ফিচারটি Walkthrough অথবা ভিডিও দেখে শিখুন।',
+                      l10n.appGuideWatchTutorialDesc,
                       style: TextStyle(
                         fontSize: 12,
                         color: tokens.textSecondary,

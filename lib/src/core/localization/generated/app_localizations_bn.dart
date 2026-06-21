@@ -6893,4 +6893,221 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get settingsTilePrivacySecuritySubtitle =>
       'শেয়ারিং, অ্যাপ লক ও ব্যক্তিগত ডেটা';
+
+  @override
+  String get appGuideFeatureCategoryHomeTitle => 'আজ ও দৈনিক অগ্রগতি';
+
+  @override
+  String get appGuideFeatureCategoryHomeDesc =>
+      'আজকের ড্যাশবোর্ড, দৈনিক অগ্রগতি এবং Next Best Action সম্পর্কে জানুন।';
+
+  @override
+  String get appGuideFeatureCategoryPrayerTitle => 'নামাজ';
+
+  @override
+  String get appGuideFeatureCategoryPrayerDesc =>
+      'নামাজ ট্র্যাকিং, কাযা, সময় এবং পরিসংখ্যান সম্পর্কে জানুন।';
+
+  @override
+  String get appGuideFeatureCategoryAmalTitle => 'আমল ও রুটিন';
+
+  @override
+  String get appGuideFeatureCategoryAmalDesc =>
+      'দৈনিক আমল, স্মার্ট রুটিন, কাস্টম রুটিন এবং অগ্রগতি ট্র্যাক করুন।';
+
+  @override
+  String get appGuideFeatureCategoryStatsTitle => 'পরিসংখ্যান';
+
+  @override
+  String get appGuideFeatureCategoryStatsDesc =>
+      'দৈনিক, সাপ্তাহিক ও মাসিক রিপোর্ট এবং ক্যালেন্ডার হিস্ট্রি দেখুন।';
+
+  @override
+  String get appGuideFeatureCategoryRemindersTitle => 'রিমাইন্ডার ও অ্যালার্ম';
+
+  @override
+  String get appGuideFeatureCategoryRemindersDesc =>
+      'রিমাইন্ডার তৈরি, শক্তিশালী অ্যালার্ম এবং ডিভাইস সেটিংস শিখুন।';
+
+  @override
+  String get appGuideFeatureCategorySettingsTitle => 'ব্যাকআপ ও সিঙ্ক';
+
+  @override
+  String get appGuideFeatureCategorySettingsDesc =>
+      'ক্লাউড সিঙ্ক, ব্যাকআপ, রিস্টোর এবং ডেটা ম্যানেজমেন্ট শিখুন।';
+
+  @override
+  String get appGuideFeatureDetailDesc =>
+      'এই ফিচারের মাধ্যমে আপনি আপনার প্রাত্যহিক আমলগুলো আরও সহজভাবে ট্র্যাক করতে পারবেন।';
+
+  @override
+  String get appGuideFeatureDetailCap1 => 'ফিচারটির মূল ড্যাশবোর্ড ব্যবহার';
+
+  @override
+  String get appGuideFeatureDetailCap2 => 'নতুন এন্ট্রি যোগ করা';
+
+  @override
+  String get appGuideFeatureDetailCap3 => 'পূর্বের রেকর্ড দেখা';
+
+  @override
+  String get appGuideFeatureDetailCap4 => 'প্রগ্রেস ট্র্যাকিং এবং রিপোর্ট';
+
+  @override
+  String get appGuideFeatureDetailNav1 => 'নিচের মেনু';
+
+  @override
+  String get appGuideFeatureDetailNav3 => 'ড্যাশবোর্ড';
+
+  @override
+  String get appGuideFeatureDetailStep1 => 'পেজ খুলুন';
+
+  @override
+  String get appGuideFeatureDetailStep2 => 'অপশন নির্বাচন করুন';
+
+  @override
+  String get appGuideFeatureDetailStep3 => 'তথ্য দিন';
+
+  @override
+  String get appGuideFeatureDetailStep4 => 'Save করে দিন';
+
+  @override
+  String get appGuideFeatureDetailFaqQ1 => 'তথ্য সেভ হচ্ছে না কেন?';
+
+  @override
+  String get appGuideFeatureDetailFaqA1 =>
+      'দয়া করে ইন্টারনেট সংযোগ চেক করুন অথবা অ্যাপটি রিস্টার্ট দিন।';
+
+  @override
+  String get appGuideFeatureDetailFaqQ2 => 'ভুল তথ্য দিলে কীভাবে পরিবর্তন করব?';
+
+  @override
+  String get appGuideFeatureDetailFaqA2 =>
+      'রেকর্ডের ওপর ট্যাপ করে এডিট অপশন থেকে পরিবর্তন করতে পারবেন।';
+
+  @override
+  String get appGuideTutorialHomeTitle => 'অ্যাপ ওভারভিউ ও ব্যবহার শিখুন';
+
+  @override
+  String get appGuideTutorialPrayerTitle => 'নামাজ ট্র্যাকিং ও কাযা রেকর্ড';
+
+  @override
+  String get appGuideTutorialAmalTitle => 'দৈনিক আমল ও রুটিন সেটআপ';
+
+  @override
+  String get appGuideTutorialRemindersTitle => 'রিমাইন্ডার ও অ্যালার্ম সেটআপ';
+
+  @override
+  String get appGuideTutorialStatsTitle => 'পরিসংখ্যান ও রিপোর্ট দেখা';
+
+  @override
+  String get appGuideTutorialSettingsTitle => 'ব্যাকআপ ও সিঙ্ক কীভাবে করবেন';
+
+  @override
+  String get appGuideLearnAppUsage => 'অ্যাপ ব্যবহার শিখুন';
+
+  @override
+  String get appGuideLearnAppUsageDesc =>
+      'অ্যাপের প্রতিটি ফিচার কীভাবে কাজ করে এবং কোথায় কী পাবেন, সহজে জেনে নিন।';
+
+  @override
+  String appGuideProgressText(int viewed, int total) {
+    return '$totalটির মধ্যে $viewedটি গাইড দেখা হয়েছে';
+  }
+
+  @override
+  String get appGuideSearchHint => 'কোন ফিচার সম্পর্কে জানতে চান?';
+
+  @override
+  String get appGuideFilter => 'ফিল্টার';
+
+  @override
+  String get appGuideDetails => 'বিস্তারিত';
+
+  @override
+  String get appGuideTabFeatureGuide => 'ফিচার গাইড';
+
+  @override
+  String get appGuideTabTutorials => 'টিউটোরিয়াল';
+
+  @override
+  String get appGuideFilterAll => 'সব';
+
+  @override
+  String get appGuideFilterStart => 'শুরু করুন';
+
+  @override
+  String get appGuideFilterPrayer => 'নামাজ';
+
+  @override
+  String get appGuideFilterAmal => 'আমল';
+
+  @override
+  String get appGuideFilterReminders => 'রিমাইন্ডার';
+
+  @override
+  String get appGuideFilterMore => 'আরও';
+
+  @override
+  String get appGuideBadgeNew => 'নতুন';
+
+  @override
+  String appGuideDurationStr(String time) {
+    return 'সময়: $time';
+  }
+
+  @override
+  String get appGuideViewInApp => 'অ্যাপে দেখুন';
+
+  @override
+  String get appGuideComingSoon => 'শীঘ্রই আসছে!';
+
+  @override
+  String get appGuideWatchVideo => 'ভিডিও দেখুন';
+
+  @override
+  String get appGuideStartingGuide => 'গাইড শুরু করা হচ্ছে...';
+
+  @override
+  String get appGuideUnknown => 'অজানা';
+
+  @override
+  String get appGuideDetailsNotFound => 'বিস্তারিত তথ্য পাওয়া যায়নি';
+
+  @override
+  String get appGuideViewed => 'গাইড দেখা হয়েছে';
+
+  @override
+  String get appGuideTabDescription => 'বিবরণ';
+
+  @override
+  String get appGuideTabWhatToDo => 'কী করবেন';
+
+  @override
+  String get appGuideTabIfProblem => 'সমস্যা হলে';
+
+  @override
+  String get appGuideWhatYouCanDo => 'এখানে আপনি যা করতে পারবেন';
+
+  @override
+  String get appGuideWhereToFind => 'কোথায় পাবেন';
+
+  @override
+  String get appGuideBriefSteps => 'সংক্ষিপ্ত ধাপ';
+
+  @override
+  String get appGuideWatchTutorial => 'টিউটোরিয়াল দেখুন';
+
+  @override
+  String get appGuideWatchTutorialDesc =>
+      'এই ফিচারটি Walkthrough অথবা ভিডিও দেখে শিখুন।';
+
+  @override
+  String get appGuideFeatureCategoryDuaTitle => 'দোয়া ও যিকির';
+
+  @override
+  String get appGuideFeatureCategoryDuaDesc =>
+      'কুরআনের দোয়া, যিকির কাউন্টার, টার্গেট এবং ইতিহাস দেখুন ও জানুন।';
+
+  @override
+  String get appGuideTutorialDuaTitle => 'দোয়া ও যিকির কাউন্টার ব্যবহার';
 }

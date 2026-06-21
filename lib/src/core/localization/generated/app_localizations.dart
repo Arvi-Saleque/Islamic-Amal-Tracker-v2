@@ -12335,6 +12335,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sharing, app lock & personal data'**
   String get settingsTilePrivacySecuritySubtitle;
+
+  /// No description provided for @appGuideFeatureCategoryHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today & Daily Progress'**
+  String get appGuideFeatureCategoryHomeTitle;
+
+  /// No description provided for @appGuideFeatureCategoryHomeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn about today\'s dashboard, daily progress, and Next Best Action.'**
+  String get appGuideFeatureCategoryHomeDesc;
+
+  /// No description provided for @appGuideFeatureCategoryPrayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get appGuideFeatureCategoryPrayerTitle;
+
+  /// No description provided for @appGuideFeatureCategoryPrayerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn about prayer tracking, kaza, times, and statistics.'**
+  String get appGuideFeatureCategoryPrayerDesc;
+
+  /// No description provided for @appGuideFeatureCategoryAmalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal & Routine'**
+  String get appGuideFeatureCategoryAmalTitle;
+
+  /// No description provided for @appGuideFeatureCategoryAmalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Track daily amal, smart routines, custom routines, and progress.'**
+  String get appGuideFeatureCategoryAmalDesc;
+
+  /// No description provided for @appGuideFeatureCategoryStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get appGuideFeatureCategoryStatsTitle;
+
+  /// No description provided for @appGuideFeatureCategoryStatsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'View daily, weekly, and monthly reports and calendar history.'**
+  String get appGuideFeatureCategoryStatsDesc;
+
+  /// No description provided for @appGuideFeatureCategoryRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders & Alarms'**
+  String get appGuideFeatureCategoryRemindersTitle;
+
+  /// No description provided for @appGuideFeatureCategoryRemindersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn to create reminders, use strong alarms, and device settings.'**
+  String get appGuideFeatureCategoryRemindersDesc;
+
+  /// No description provided for @appGuideFeatureCategorySettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & Sync'**
+  String get appGuideFeatureCategorySettingsTitle;
+
+  /// No description provided for @appGuideFeatureCategorySettingsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn about cloud sync, backup, restore, and data management.'**
+  String get appGuideFeatureCategorySettingsDesc;
+
+  /// No description provided for @appGuideFeatureDetailDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Through this feature, you can track your daily amal more easily.'**
+  String get appGuideFeatureDetailDesc;
+
+  /// No description provided for @appGuideFeatureDetailCap1.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the main dashboard of the feature'**
+  String get appGuideFeatureDetailCap1;
+
+  /// No description provided for @appGuideFeatureDetailCap2.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new entries'**
+  String get appGuideFeatureDetailCap2;
+
+  /// No description provided for @appGuideFeatureDetailCap3.
+  ///
+  /// In en, this message translates to:
+  /// **'View previous records'**
+  String get appGuideFeatureDetailCap3;
+
+  /// No description provided for @appGuideFeatureDetailCap4.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress tracking and reports'**
+  String get appGuideFeatureDetailCap4;
+
+  /// No description provided for @appGuideFeatureDetailNav1.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom Menu'**
+  String get appGuideFeatureDetailNav1;
+
+  /// No description provided for @appGuideFeatureDetailNav3.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get appGuideFeatureDetailNav3;
+
+  /// No description provided for @appGuideFeatureDetailStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Page'**
+  String get appGuideFeatureDetailStep1;
+
+  /// No description provided for @appGuideFeatureDetailStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Option'**
+  String get appGuideFeatureDetailStep2;
+
+  /// No description provided for @appGuideFeatureDetailStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Provide Info'**
+  String get appGuideFeatureDetailStep3;
+
+  /// No description provided for @appGuideFeatureDetailStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'Save It'**
+  String get appGuideFeatureDetailStep4;
+
+  /// No description provided for @appGuideFeatureDetailFaqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'Why is data not saving?'**
+  String get appGuideFeatureDetailFaqQ1;
+
+  /// No description provided for @appGuideFeatureDetailFaqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your internet connection or restart the app.'**
+  String get appGuideFeatureDetailFaqA1;
+
+  /// No description provided for @appGuideFeatureDetailFaqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'How to change wrong info?'**
+  String get appGuideFeatureDetailFaqQ2;
+
+  /// No description provided for @appGuideFeatureDetailFaqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap on the record and use the edit option to change it.'**
+  String get appGuideFeatureDetailFaqA2;
+
+  /// No description provided for @appGuideTutorialHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Overview & Usage'**
+  String get appGuideTutorialHomeTitle;
+
+  /// No description provided for @appGuideTutorialPrayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Tracking & Kaza Record'**
+  String get appGuideTutorialPrayerTitle;
+
+  /// No description provided for @appGuideTutorialAmalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Amal & Routine Setup'**
+  String get appGuideTutorialAmalTitle;
+
+  /// No description provided for @appGuideTutorialRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders & Alarm Setup'**
+  String get appGuideTutorialRemindersTitle;
+
+  /// No description provided for @appGuideTutorialStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics & Reports'**
+  String get appGuideTutorialStatsTitle;
+
+  /// No description provided for @appGuideTutorialSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to Backup & Sync'**
+  String get appGuideTutorialSettingsTitle;
+
+  /// No description provided for @appGuideLearnAppUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn to Use the App'**
+  String get appGuideLearnAppUsage;
+
+  /// No description provided for @appGuideLearnAppUsageDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Easily learn how every feature of the app works and where to find them.'**
+  String get appGuideLearnAppUsageDesc;
+
+  /// No description provided for @appGuideProgressText.
+  ///
+  /// In en, this message translates to:
+  /// **'{viewed} out of {total} guides viewed'**
+  String appGuideProgressText(int viewed, int total);
+
+  /// No description provided for @appGuideSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Which feature do you want to learn about?'**
+  String get appGuideSearchHint;
+
+  /// No description provided for @appGuideFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get appGuideFilter;
+
+  /// No description provided for @appGuideDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get appGuideDetails;
+
+  /// No description provided for @appGuideTabFeatureGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature Guide'**
+  String get appGuideTabFeatureGuide;
+
+  /// No description provided for @appGuideTabTutorials.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutorials'**
+  String get appGuideTabTutorials;
+
+  /// No description provided for @appGuideFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get appGuideFilterAll;
+
+  /// No description provided for @appGuideFilterStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Here'**
+  String get appGuideFilterStart;
+
+  /// No description provided for @appGuideFilterPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get appGuideFilterPrayer;
+
+  /// No description provided for @appGuideFilterAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal'**
+  String get appGuideFilterAmal;
+
+  /// No description provided for @appGuideFilterReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get appGuideFilterReminders;
+
+  /// No description provided for @appGuideFilterMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get appGuideFilterMore;
+
+  /// No description provided for @appGuideBadgeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get appGuideBadgeNew;
+
+  /// No description provided for @appGuideDurationStr.
+  ///
+  /// In en, this message translates to:
+  /// **'Time: {time}'**
+  String appGuideDurationStr(String time);
+
+  /// No description provided for @appGuideViewInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'View in App'**
+  String get appGuideViewInApp;
+
+  /// No description provided for @appGuideComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming Soon!'**
+  String get appGuideComingSoon;
+
+  /// No description provided for @appGuideWatchVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch Video'**
+  String get appGuideWatchVideo;
+
+  /// No description provided for @appGuideStartingGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting guide...'**
+  String get appGuideStartingGuide;
+
+  /// No description provided for @appGuideUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get appGuideUnknown;
+
+  /// No description provided for @appGuideDetailsNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed info not found'**
+  String get appGuideDetailsNotFound;
+
+  /// No description provided for @appGuideViewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide Viewed'**
+  String get appGuideViewed;
+
+  /// No description provided for @appGuideTabDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get appGuideTabDescription;
+
+  /// No description provided for @appGuideTabWhatToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What to do'**
+  String get appGuideTabWhatToDo;
+
+  /// No description provided for @appGuideTabIfProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'If there is a problem'**
+  String get appGuideTabIfProblem;
+
+  /// No description provided for @appGuideWhatYouCanDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is what you can do'**
+  String get appGuideWhatYouCanDo;
+
+  /// No description provided for @appGuideWhereToFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to find it'**
+  String get appGuideWhereToFind;
+
+  /// No description provided for @appGuideBriefSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Brief steps'**
+  String get appGuideBriefSteps;
+
+  /// No description provided for @appGuideWatchTutorial.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch Tutorial'**
+  String get appGuideWatchTutorial;
+
+  /// No description provided for @appGuideWatchTutorialDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn this feature through a Walkthrough or video.'**
+  String get appGuideWatchTutorialDesc;
+
+  /// No description provided for @appGuideFeatureCategoryDuaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua & Dhikr'**
+  String get appGuideFeatureCategoryDuaTitle;
+
+  /// No description provided for @appGuideFeatureCategoryDuaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn about Quranic duas, dhikr counter, targets, and history.'**
+  String get appGuideFeatureCategoryDuaDesc;
+
+  /// No description provided for @appGuideTutorialDuaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua & Dhikr Usage'**
+  String get appGuideTutorialDuaTitle;
 }
 
 class _AppLocalizationsDelegate

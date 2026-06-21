@@ -3147,5 +3147,89 @@
     }
   },
   "settingsTilePrivacySecurity": "প্রাইভেসি ও নিরাপত্তা",
-  "settingsTilePrivacySecuritySubtitle": "শেয়ারিং, অ্যাপ লক ও ব্যক্তিগত ডেটা"
+  "settingsTilePrivacySecuritySubtitle": "শেয়ারিং, অ্যাপ লক ও ব্যক্তিগত ডেটা",
+  "appGuideFeatureCategoryHomeTitle": "আজ ও দৈনিক অগ্রগতি",
+  "appGuideFeatureCategoryHomeDesc": "আজকের ড্যাশবোর্ড, দৈনিক অগ্রগতি এবং Next Best Action সম্পর্কে জানুন।",
+  "appGuideFeatureCategoryPrayerTitle": "নামাজ",
+  "appGuideFeatureCategoryPrayerDesc": "নামাজ ট্র্যাকিং, কাযা, সময় এবং পরিসংখ্যান সম্পর্কে জানুন।",
+  "appGuideFeatureCategoryAmalTitle": "আমল ও রুটিন",
+  "appGuideFeatureCategoryAmalDesc": "দৈনিক আমল, স্মার্ট রুটিন, কাস্টম রুটিন এবং অগ্রগতি ট্র্যাক করুন।",
+  "appGuideFeatureCategoryStatsTitle": "পরিসংখ্যান",
+  "appGuideFeatureCategoryStatsDesc": "দৈনিক, সাপ্তাহিক ও মাসিক রিপোর্ট এবং ক্যালেন্ডার হিস্ট্রি দেখুন।",
+  "appGuideFeatureCategoryRemindersTitle": "রিমাইন্ডার ও অ্যালার্ম",
+  "appGuideFeatureCategoryRemindersDesc": "রিমাইন্ডার তৈরি, শক্তিশালী অ্যালার্ম এবং ডিভাইস সেটিংস শিখুন।",
+  "appGuideFeatureCategorySettingsTitle": "ব্যাকআপ ও সিঙ্ক",
+  "appGuideFeatureCategorySettingsDesc": "ক্লাউড সিঙ্ক, ব্যাকআপ, রিস্টোর এবং ডেটা ম্যানেজমেন্ট শিখুন।",
+  "appGuideFeatureDetailDesc": "এই ফিচারের মাধ্যমে আপনি আপনার প্রাত্যহিক আমলগুলো আরও সহজভাবে ট্র্যাক করতে পারবেন।",
+  "appGuideFeatureDetailCap1": "ফিচারটির মূল ড্যাশবোর্ড ব্যবহার",
+  "appGuideFeatureDetailCap2": "নতুন এন্ট্রি যোগ করা",
+  "appGuideFeatureDetailCap3": "পূর্বের রেকর্ড দেখা",
+  "appGuideFeatureDetailCap4": "প্রগ্রেস ট্র্যাকিং এবং রিপোর্ট",
+  "appGuideFeatureDetailNav1": "নিচের মেনু",
+  "appGuideFeatureDetailNav3": "ড্যাশবোর্ড",
+  "appGuideFeatureDetailStep1": "পেজ খুলুন",
+  "appGuideFeatureDetailStep2": "অপশন নির্বাচন করুন",
+  "appGuideFeatureDetailStep3": "তথ্য দিন",
+  "appGuideFeatureDetailStep4": "Save করে দিন",
+  "appGuideFeatureDetailFaqQ1": "তথ্য সেভ হচ্ছে না কেন?",
+  "appGuideFeatureDetailFaqA1": "দয়া করে ইন্টারনেট সংযোগ চেক করুন অথবা অ্যাপটি রিস্টার্ট দিন।",
+  "appGuideFeatureDetailFaqQ2": "ভুল তথ্য দিলে কীভাবে পরিবর্তন করব?",
+  "appGuideFeatureDetailFaqA2": "রেকর্ডের ওপর ট্যাপ করে এডিট অপশন থেকে পরিবর্তন করতে পারবেন।",
+  "appGuideTutorialHomeTitle": "অ্যাপ ওভারভিউ ও ব্যবহার শিখুন",
+  "appGuideTutorialPrayerTitle": "নামাজ ট্র্যাকিং ও কাযা রেকর্ড",
+  "appGuideTutorialAmalTitle": "দৈনিক আমল ও রুটিন সেটআপ",
+  "appGuideTutorialRemindersTitle": "রিমাইন্ডার ও অ্যালার্ম সেটআপ",
+  "appGuideTutorialStatsTitle": "পরিসংখ্যান ও রিপোর্ট দেখা",
+  "appGuideTutorialSettingsTitle": "ব্যাকআপ ও সিঙ্ক কীভাবে করবেন",
+  "appGuideLearnAppUsage": "অ্যাপ ব্যবহার শিখুন",
+  "appGuideLearnAppUsageDesc": "অ্যাপের প্রতিটি ফিচার কীভাবে কাজ করে এবং কোথায় কী পাবেন, সহজে জেনে নিন।",
+  "appGuideProgressText": "{total}টির মধ্যে {viewed}টি গাইড দেখা হয়েছে",
+  "@appGuideProgressText": {
+    "placeholders": {
+      "viewed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "appGuideSearchHint": "কোন ফিচার সম্পর্কে জানতে চান?",
+  "appGuideFilter": "ফিল্টার",
+  "appGuideDetails": "বিস্তারিত",
+  "appGuideTabFeatureGuide": "ফিচার গাইড",
+  "appGuideTabTutorials": "টিউটোরিয়াল",
+  "appGuideFilterAll": "সব",
+  "appGuideFilterStart": "শুরু করুন",
+  "appGuideFilterPrayer": "নামাজ",
+  "appGuideFilterAmal": "আমল",
+  "appGuideFilterReminders": "রিমাইন্ডার",
+  "appGuideFilterMore": "আরও",
+  "appGuideBadgeNew": "নতুন",
+  "appGuideDurationStr": "সময়: {time}",
+  "@appGuideDurationStr": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "appGuideViewInApp": "অ্যাপে দেখুন",
+  "appGuideComingSoon": "শীঘ্রই আসছে!",
+  "appGuideWatchVideo": "ভিডিও দেখুন",
+  "appGuideStartingGuide": "গাইড শুরু করা হচ্ছে...",
+  "appGuideUnknown": "অজানা",
+  "appGuideDetailsNotFound": "বিস্তারিত তথ্য পাওয়া যায়নি",
+  "appGuideViewed": "গাইড দেখা হয়েছে",
+  "appGuideTabDescription": "বিবরণ",
+  "appGuideTabWhatToDo": "কী করবেন",
+  "appGuideTabIfProblem": "সমস্যা হলে",
+  "appGuideWhatYouCanDo": "এখানে আপনি যা করতে পারবেন",
+  "appGuideWhereToFind": "কোথায় পাবেন",
+  "appGuideBriefSteps": "সংক্ষিপ্ত ধাপ",
+  "appGuideWatchTutorial": "টিউটোরিয়াল দেখুন",
+  "appGuideWatchTutorialDesc": "এই ফিচারটি Walkthrough অথবা ভিডিও দেখে শিখুন।",
+  "appGuideFeatureCategoryDuaTitle": "দোয়া ও যিকির",
+  "appGuideFeatureCategoryDuaDesc": "কুরআনের দোয়া, যিকির কাউন্টার, টার্গেট এবং ইতিহাস দেখুন ও জানুন।",
+  "appGuideTutorialDuaTitle": "দোয়া ও যিকির কাউন্টার ব্যবহার"
 }

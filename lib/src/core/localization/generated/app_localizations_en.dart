@@ -6909,4 +6909,222 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsTilePrivacySecuritySubtitle =>
       'Sharing, app lock & personal data';
+
+  @override
+  String get appGuideFeatureCategoryHomeTitle => 'Today & Daily Progress';
+
+  @override
+  String get appGuideFeatureCategoryHomeDesc =>
+      'Learn about today\'s dashboard, daily progress, and Next Best Action.';
+
+  @override
+  String get appGuideFeatureCategoryPrayerTitle => 'Prayer';
+
+  @override
+  String get appGuideFeatureCategoryPrayerDesc =>
+      'Learn about prayer tracking, kaza, times, and statistics.';
+
+  @override
+  String get appGuideFeatureCategoryAmalTitle => 'Amal & Routine';
+
+  @override
+  String get appGuideFeatureCategoryAmalDesc =>
+      'Track daily amal, smart routines, custom routines, and progress.';
+
+  @override
+  String get appGuideFeatureCategoryStatsTitle => 'Statistics';
+
+  @override
+  String get appGuideFeatureCategoryStatsDesc =>
+      'View daily, weekly, and monthly reports and calendar history.';
+
+  @override
+  String get appGuideFeatureCategoryRemindersTitle => 'Reminders & Alarms';
+
+  @override
+  String get appGuideFeatureCategoryRemindersDesc =>
+      'Learn to create reminders, use strong alarms, and device settings.';
+
+  @override
+  String get appGuideFeatureCategorySettingsTitle => 'Backup & Sync';
+
+  @override
+  String get appGuideFeatureCategorySettingsDesc =>
+      'Learn about cloud sync, backup, restore, and data management.';
+
+  @override
+  String get appGuideFeatureDetailDesc =>
+      'Through this feature, you can track your daily amal more easily.';
+
+  @override
+  String get appGuideFeatureDetailCap1 =>
+      'Use the main dashboard of the feature';
+
+  @override
+  String get appGuideFeatureDetailCap2 => 'Add new entries';
+
+  @override
+  String get appGuideFeatureDetailCap3 => 'View previous records';
+
+  @override
+  String get appGuideFeatureDetailCap4 => 'Progress tracking and reports';
+
+  @override
+  String get appGuideFeatureDetailNav1 => 'Bottom Menu';
+
+  @override
+  String get appGuideFeatureDetailNav3 => 'Dashboard';
+
+  @override
+  String get appGuideFeatureDetailStep1 => 'Open Page';
+
+  @override
+  String get appGuideFeatureDetailStep2 => 'Select Option';
+
+  @override
+  String get appGuideFeatureDetailStep3 => 'Provide Info';
+
+  @override
+  String get appGuideFeatureDetailStep4 => 'Save It';
+
+  @override
+  String get appGuideFeatureDetailFaqQ1 => 'Why is data not saving?';
+
+  @override
+  String get appGuideFeatureDetailFaqA1 =>
+      'Please check your internet connection or restart the app.';
+
+  @override
+  String get appGuideFeatureDetailFaqQ2 => 'How to change wrong info?';
+
+  @override
+  String get appGuideFeatureDetailFaqA2 =>
+      'Tap on the record and use the edit option to change it.';
+
+  @override
+  String get appGuideTutorialHomeTitle => 'App Overview & Usage';
+
+  @override
+  String get appGuideTutorialPrayerTitle => 'Prayer Tracking & Kaza Record';
+
+  @override
+  String get appGuideTutorialAmalTitle => 'Daily Amal & Routine Setup';
+
+  @override
+  String get appGuideTutorialRemindersTitle => 'Reminders & Alarm Setup';
+
+  @override
+  String get appGuideTutorialStatsTitle => 'Statistics & Reports';
+
+  @override
+  String get appGuideTutorialSettingsTitle => 'How to Backup & Sync';
+
+  @override
+  String get appGuideLearnAppUsage => 'Learn to Use the App';
+
+  @override
+  String get appGuideLearnAppUsageDesc =>
+      'Easily learn how every feature of the app works and where to find them.';
+
+  @override
+  String appGuideProgressText(int viewed, int total) {
+    return '$viewed out of $total guides viewed';
+  }
+
+  @override
+  String get appGuideSearchHint => 'Which feature do you want to learn about?';
+
+  @override
+  String get appGuideFilter => 'Filter';
+
+  @override
+  String get appGuideDetails => 'Details';
+
+  @override
+  String get appGuideTabFeatureGuide => 'Feature Guide';
+
+  @override
+  String get appGuideTabTutorials => 'Tutorials';
+
+  @override
+  String get appGuideFilterAll => 'All';
+
+  @override
+  String get appGuideFilterStart => 'Start Here';
+
+  @override
+  String get appGuideFilterPrayer => 'Prayer';
+
+  @override
+  String get appGuideFilterAmal => 'Amal';
+
+  @override
+  String get appGuideFilterReminders => 'Reminders';
+
+  @override
+  String get appGuideFilterMore => 'More';
+
+  @override
+  String get appGuideBadgeNew => 'NEW';
+
+  @override
+  String appGuideDurationStr(String time) {
+    return 'Time: $time';
+  }
+
+  @override
+  String get appGuideViewInApp => 'View in App';
+
+  @override
+  String get appGuideComingSoon => 'Coming Soon!';
+
+  @override
+  String get appGuideWatchVideo => 'Watch Video';
+
+  @override
+  String get appGuideStartingGuide => 'Starting guide...';
+
+  @override
+  String get appGuideUnknown => 'Unknown';
+
+  @override
+  String get appGuideDetailsNotFound => 'Detailed info not found';
+
+  @override
+  String get appGuideViewed => 'Guide Viewed';
+
+  @override
+  String get appGuideTabDescription => 'Description';
+
+  @override
+  String get appGuideTabWhatToDo => 'What to do';
+
+  @override
+  String get appGuideTabIfProblem => 'If there is a problem';
+
+  @override
+  String get appGuideWhatYouCanDo => 'Here is what you can do';
+
+  @override
+  String get appGuideWhereToFind => 'Where to find it';
+
+  @override
+  String get appGuideBriefSteps => 'Brief steps';
+
+  @override
+  String get appGuideWatchTutorial => 'Watch Tutorial';
+
+  @override
+  String get appGuideWatchTutorialDesc =>
+      'Learn this feature through a Walkthrough or video.';
+
+  @override
+  String get appGuideFeatureCategoryDuaTitle => 'Dua & Dhikr';
+
+  @override
+  String get appGuideFeatureCategoryDuaDesc =>
+      'Learn about Quranic duas, dhikr counter, targets, and history.';
+
+  @override
+  String get appGuideTutorialDuaTitle => 'Dua & Dhikr Usage';
 }
