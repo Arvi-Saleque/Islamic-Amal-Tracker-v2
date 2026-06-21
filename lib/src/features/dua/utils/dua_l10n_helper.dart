@@ -80,6 +80,9 @@ class DuaL10nHelper {
   }
 
   static String entryTransliteration(BuildContext context, DuaEntry entry) {
+    if (entry.bookId == 'quranic_dua' || entry.bookId == 'quranic_msg') {
+      return '';
+    }
     final metadata = metadataOf(entry);
     return isBangla(context)
         ? _firstText(metadata['transliteration_bn'], entry.transliteration)

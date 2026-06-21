@@ -46,9 +46,11 @@ class DuaIndexDuaRow extends StatelessWidget {
     final meaning =
         searchMatch?.matchedTexts[DuaMatchField.meaning] ??
         DuaL10nHelper.entryMeaning(context, entry);
-    final transliteration =
-        searchMatch?.matchedTexts[DuaMatchField.transliteration] ??
-        DuaL10nHelper.entryTransliteration(context, entry);
+    final bool isQuranic = entry.bookId == 'quranic_dua' || entry.bookId == 'quranic_msg';
+    final transliteration = isQuranic
+        ? ''
+        : (searchMatch?.matchedTexts[DuaMatchField.transliteration] ??
+          DuaL10nHelper.entryTransliteration(context, entry));
     final arabic =
         searchMatch?.matchedTexts[DuaMatchField.arabic] ?? entry.arabicText;
     final note =
