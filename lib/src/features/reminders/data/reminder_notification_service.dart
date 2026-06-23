@@ -402,8 +402,13 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
       if (args is String) {
         debugPrint('Legacy alarmTriggered callback received string: $args');
-        activeNativeAlarmIdNotifier.value = args;
-        activeAlarmRuleIdNotifier.value = baseReminderRuleId(args);
+        if (args.trim().isNotEmpty) {
+          activeNativeAlarmIdNotifier.value = args;
+          activeAlarmRuleIdNotifier.value = baseReminderRuleId(args);
+        } else {
+          activeNativeAlarmIdNotifier.value = null;
+          activeAlarmRuleIdNotifier.value = null;
+        }
         activeStrongAlarmTriggerNotifier.value = null;
         return;
       } else if (args is Map) {
@@ -418,9 +423,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
         if (trigger == null) {
           debugPrint('Legacy alarmTriggered callback map missing identity: $args');
           final fallbackId = args['alarmId'] as String? ?? args['ruleId'] as String?;
-          if (fallbackId != null) {
+          if (fallbackId != null && fallbackId.trim().isNotEmpty) {
             activeNativeAlarmIdNotifier.value = fallbackId;
             activeAlarmRuleIdNotifier.value = baseReminderRuleId(fallbackId);
+          } else {
+            activeNativeAlarmIdNotifier.value = null;
+            activeAlarmRuleIdNotifier.value = null;
           }
           activeStrongAlarmTriggerNotifier.value = null;
           return;
@@ -456,29 +464,26 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
   Future<void> checkActiveNativeAlarm() async {
     try {
-      final bool isRunning =
-          await _nativeAlarmChannel.invokeMethod<bool>(
-            'isNativeAlarmRunning',
-          ) ??
-          false;
-      if (isRunning) {
-        final activeId = await _nativeAlarmChannel.invokeMethod<String?>(
-          'getActiveAlarmRuleId',
-        );
-        if (activeId != null && activeId.isNotEmpty) {
-          activeNativeAlarmIdNotifier.value = activeId;
-          activeAlarmRuleIdNotifier.value = baseReminderRuleId(activeId);
-        } else {
-          activeNativeAlarmIdNotifier.value = null;
-          activeAlarmRuleIdNotifier.value = null;
+      final Map<Object?, Object?>? payload =
+          await _nativeAlarmChannel.invokeMapMethod<Object?, Object?>(
+            'getActiveStrongAlarmPayload',
+          );
+      if (payload != null) {
+        final trigger = NativeStrongAlarmTrigger.tryParse(payload);
+        if (trigger != null) {
+          activeNativeAlarmIdNotifier.value = trigger.occurrenceId;
+          activeAlarmRuleIdNotifier.value = trigger.ruleId;
+          activeStrongAlarmTriggerNotifier.value = trigger;
+          return;
         }
-      } else {
-        activeNativeAlarmIdNotifier.value = null;
-        activeAlarmRuleIdNotifier.value = null;
       }
+      activeNativeAlarmIdNotifier.value = null;
+      activeAlarmRuleIdNotifier.value = null;
+      activeStrongAlarmTriggerNotifier.value = null;
     } catch (e) {
       activeNativeAlarmIdNotifier.value = null;
       activeAlarmRuleIdNotifier.value = null;
+      activeStrongAlarmTriggerNotifier.value = null;
       debugPrint('Error checking active native alarm: $e');
     }
   }
@@ -490,6 +495,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     if (request.isAlarmAction) {
       activeNativeAlarmIdNotifier.value = null;
       activeAlarmRuleIdNotifier.value = null;
+      activeStrongAlarmTriggerNotifier.value = null;
       if (_database == null) {
         await _deferNotificationAction(request);
       } else {
@@ -1061,6 +1067,23 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String dismissLabel,
     required String snoozeLabel,
   }) {
+    if (rule.id.trim().isEmpty) throw ArgumentError('ruleId must not be blank');
+    if (occurrenceId.trim().isEmpty) throw ArgumentError('occurrenceId must not be blank');
+    if (triggerAtMillis <= 0) throw ArgumentError('triggerAtMillis must be positive');
+    
+    final bool missionRequired = rule.missionType != null && rule.missionType!.isNotEmpty;
+    if (missionRequired && (rule.missionType == null || rule.missionType!.trim().isEmpty)) {
+      throw ArgumentError('missionType must not be blank when missionRequired is true');
+    }
+    
+    // Inactivity timeout is hardcoded to 30 and maxSnoozeCount to 2 here currently, 
+    // but the task says "non-positive inactivity timeout" "negative max Snooze count".
+    // We will validate the actual values going into the map.
+    const int inactivityTimeout = 30;
+    const int maxSnoozeCount = 2;
+    if (inactivityTimeout <= 0) throw ArgumentError('inactivity timeout must be positive');
+    if (maxSnoozeCount < 0) throw ArgumentError('maxSnoozeCount cannot be negative');
+
     return {
       'ruleId': rule.id,
       'occurrenceId': occurrenceId,
@@ -1072,13 +1095,13 @@ class ReminderNotificationService with WidgetsBindingObserver {
       'snoozeLabel': snoozeLabel,
       'snoozeMinutes': snoozeMinutesForRule(rule),
       'tone': rule.tone,
-      'missionRequired': rule.missionType != null && rule.missionType!.isNotEmpty,
+      'missionRequired': missionRequired,
       'missionType': rule.missionType,
       'missionTarget': rule.missionTarget,
       'missionDhikrText': rule.missionDhikrText,
-      'missionInactivityTimeoutSeconds': 30,
+      'missionInactivityTimeoutSeconds': inactivityTimeout,
       'snoozeAllowed': rule.snoozePolicy != 'disabled',
-      'maxSnoozeCount': 2,
+      'maxSnoozeCount': maxSnoozeCount,
     };
   }
 

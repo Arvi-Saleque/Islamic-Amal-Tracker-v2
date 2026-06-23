@@ -231,6 +231,13 @@ class MainActivity : FlutterActivity() {
                 "getActiveAlarmRuleId" -> {
                     result.success(AlarmForegroundService.activeRuleId)
                 }
+                "getActiveStrongAlarmPayload" -> {
+                    if (AlarmForegroundService.isRinging && AlarmForegroundService.activePayload != null) {
+                        result.success(AlarmForegroundService.activePayload!!.toFlutterTriggerMap())
+                    } else {
+                        result.success(null)
+                    }
+                }
                 "getPendingActions" -> {
                     val prefs = getSharedPreferences("iam_native_alarms_prefs", Context.MODE_PRIVATE)
                     result.success(prefs.getString("pending_actions", "") ?: "")
@@ -867,28 +874,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun notifyAlarmTriggered(payloadObj: StrongAlarmPayload) {
-        val map = mapOf(
-            "ruleId" to payloadObj.ruleId,
-            "occurrenceId" to payloadObj.occurrenceId,
-            "alarmId" to payloadObj.occurrenceId, // occurrenceId is canonical identity
-            "title" to payloadObj.title,
-            "body" to payloadObj.body,
-            "triggerAtMillis" to payloadObj.triggerAtMillis,
-            "payload" to payloadObj.payload,
-            "tone" to payloadObj.tone,
-            "snoozeMinutes" to payloadObj.snoozeMinutes,
-            "missionRequired" to payloadObj.missionRequired,
-            "missionType" to payloadObj.missionType,
-            "missionTarget" to payloadObj.missionTarget,
-            "missionDhikrText" to payloadObj.missionDhikrText,
-            "missionInactivityTimeoutSeconds" to payloadObj.missionInactivityTimeoutSeconds,
-            "snoozeAllowed" to payloadObj.snoozeAllowed,
-            "maxSnoozeCount" to payloadObj.maxSnoozeCount,
-            "deliveryMode" to "strong_alarm",
-            "isStrongAlarm" to true
-        ).filterValues { it != null }
-
-        channel?.invokeMethod("alarmTriggered", map)
+        channel?.invokeMethod("alarmTriggered", payloadObj.toFlutterTriggerMap())
     }
 
     private fun notifyAlarmTriggeredLegacy(ruleId: String, triggerAtMillis: Long = 0L) {

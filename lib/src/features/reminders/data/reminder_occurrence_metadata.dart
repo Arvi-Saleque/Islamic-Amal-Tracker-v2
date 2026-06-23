@@ -171,28 +171,54 @@ class NativeStrongAlarmTrigger {
   static NativeStrongAlarmTrigger? tryParse(Object? arguments) {
     if (arguments is! Map) return null;
     
-    final ruleId = arguments['ruleId'] as String?;
-    final occurrenceId = arguments['occurrenceId'] as String? ?? arguments['alarmId'] as String?;
+    final ruleIdRaw = arguments['ruleId'];
+    if (ruleIdRaw is! String || ruleIdRaw.trim().isEmpty) return null;
+    final ruleId = ruleIdRaw;
+
+    final occurrenceIdRaw = arguments['occurrenceId'] ?? arguments['alarmId'];
+    if (occurrenceIdRaw is! String || occurrenceIdRaw.trim().isEmpty) return null;
+    final occurrenceId = occurrenceIdRaw;
+
+    int timeout = 30;
+    if (arguments['missionInactivityTimeoutSeconds'] is num) {
+      timeout = (arguments['missionInactivityTimeoutSeconds'] as num).toInt();
+    }
+    if (timeout <= 0) timeout = 30;
     
-    if (ruleId == null || ruleId.trim().isEmpty) return null;
-    if (occurrenceId == null || occurrenceId.trim().isEmpty) return null;
+    int maxSnooze = 2;
+    if (arguments['maxSnoozeCount'] is num) {
+      maxSnooze = (arguments['maxSnoozeCount'] as num).toInt();
+    }
+    if (maxSnooze < 0) maxSnooze = 2;
+
+    int? getInt(String key) {
+      final val = arguments[key];
+      if (val is num) return val.toInt();
+      return null;
+    }
+
+    String? getString(String key) {
+      final val = arguments[key];
+      if (val is String) return val;
+      return null;
+    }
 
     return NativeStrongAlarmTrigger(
       ruleId: ruleId,
       occurrenceId: occurrenceId,
-      triggerAtMillis: (arguments['triggerAtMillis'] as num?)?.toInt() ?? 0,
-      payload: arguments['payload'] as String?,
-      title: arguments['title'] as String?,
-      body: arguments['body'] as String?,
-      tone: arguments['tone'] as String?,
-      snoozeMinutes: (arguments['snoozeMinutes'] as num?)?.toInt(),
+      triggerAtMillis: getInt('triggerAtMillis') ?? 0,
+      payload: getString('payload'),
+      title: getString('title'),
+      body: getString('body'),
+      tone: getString('tone'),
+      snoozeMinutes: getInt('snoozeMinutes'),
       missionRequired: arguments['missionRequired'] == true,
-      missionType: arguments['missionType'] as String?,
-      missionTarget: (arguments['missionTarget'] as num?)?.toInt(),
-      missionDhikrText: arguments['missionDhikrText'] as String?,
-      missionInactivityTimeoutSeconds: (arguments['missionInactivityTimeoutSeconds'] as num?)?.toInt() ?? 30,
+      missionType: getString('missionType'),
+      missionTarget: getInt('missionTarget'),
+      missionDhikrText: getString('missionDhikrText'),
+      missionInactivityTimeoutSeconds: timeout,
       snoozeAllowed: arguments['snoozeAllowed'] != false,
-      maxSnoozeCount: (arguments['maxSnoozeCount'] as num?)?.toInt() ?? 2,
+      maxSnoozeCount: maxSnooze,
     );
   }
 }

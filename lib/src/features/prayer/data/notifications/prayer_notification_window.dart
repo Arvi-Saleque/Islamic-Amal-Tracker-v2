@@ -1,5 +1,33 @@
 part of 'prayer_notification_scheduler.dart';
 
+Map<String, Object?> buildPrayerStrongAlarmArguments({
+  required ReminderRule rule,
+  required DateTime date,
+  required DateTime notifyTime,
+  required String titleText,
+  required String bodyText,
+  required String dismissLabel,
+  required String snoozeLabel,
+}) {
+  final dateStr = prayerNotifDateStr(date);
+  final occurrenceId = '${rule.id}_$dateStr';
+  return ReminderNotificationService.buildStrongAlarmScheduleArguments(
+    rule: rule,
+    occurrenceId: occurrenceId,
+    title: titleText,
+    body: bodyText,
+    triggerAtMillis: notifyTime.millisecondsSinceEpoch,
+    payload: ReminderNotificationService.payloadFor(
+      rule,
+      triggerAt: notifyTime,
+      nativeAlarmId: occurrenceId,
+      occurrenceId: occurrenceId,
+    ),
+    dismissLabel: dismissLabel,
+    snoozeLabel: snoozeLabel,
+  );
+}
+
 const int prayerRelativeScheduleWindowDays = 7;
 
 class PrayerWindowScheduleResult {
@@ -235,25 +263,19 @@ Future<void> _scheduleDayRule(
     var success = false;
     try {
       const channel = MethodChannel('iam/native_alarm');
-      final dateStr = prayerNotifDateStr(date);
       debugPrint(
         'Scheduling native alarm labels: dismiss=${l10n.dismissAction}, snooze=${l10n.snoozeAction}',
       );
-      final res = await channel.invokeMethod<bool>('scheduleStrongAlarm', ReminderNotificationService.buildStrongAlarmScheduleArguments(
+      final args = buildPrayerStrongAlarmArguments(
         rule: rule,
-        occurrenceId: '${rule.id}_$dateStr',
-        title: titleText,
-        body: bodyText,
-        triggerAtMillis: notifyTime.millisecondsSinceEpoch,
-        payload: ReminderNotificationService.payloadFor(
-          rule,
-          triggerAt: notifyTime,
-          nativeAlarmId: '${rule.id}_$dateStr',
-          occurrenceId: '${rule.id}_$dateStr',
-        ),
+        date: date,
+        notifyTime: notifyTime,
+        titleText: titleText,
+        bodyText: bodyText,
         dismissLabel: l10n.dismissAction,
         snoozeLabel: l10n.snoozeAction,
-      ));
+      );
+      final res = await channel.invokeMethod<bool>('scheduleStrongAlarm', args);
       success = res ?? false;
     } catch (e) {
       debugPrint('Error scheduling native strong alarm: $e');

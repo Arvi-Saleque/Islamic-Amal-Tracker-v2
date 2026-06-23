@@ -93,4 +93,28 @@ data class StrongAlarmPayload(
         intent.putExtra("snoozeAllowed", snoozeAllowed)
         intent.putExtra("maxSnoozeCount", maxSnoozeCount)
     }
+
+    fun toFlutterTriggerMap(): Map<String, Any> {
+        val map = mutableMapOf<String, Any>(
+            "ruleId" to ruleId,
+            "occurrenceId" to occurrenceId,
+            "alarmId" to occurrenceId,
+            "title" to title,
+            "body" to body,
+            "triggerAtMillis" to triggerAtMillis,
+            "payload" to payload,
+            "tone" to tone,
+            "snoozeMinutes" to snoozeMinutes,
+            "missionRequired" to missionRequired,
+            "missionInactivityTimeoutSeconds" to missionInactivityTimeoutSeconds,
+            "snoozeAllowed" to snoozeAllowed,
+            "maxSnoozeCount" to maxSnoozeCount,
+            "deliveryMode" to "strong_alarm",
+            "isStrongAlarm" to true
+        )
+        missionType?.let { map["missionType"] = it }
+        missionTarget?.let { map["missionTarget"] = it }
+        missionDhikrText?.let { map["missionDhikrText"] = it }
+        return map
+    }
 }
