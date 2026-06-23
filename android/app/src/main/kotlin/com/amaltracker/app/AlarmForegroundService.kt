@@ -171,8 +171,15 @@ class AlarmForegroundService : Service() {
         )
         Log.i("IAM_ALARM", "Posting full-screen notification")
 
-        val snapshot = AlarmMissionSessionCoordinator.getProtectionSnapshot(this)
-        val actionPolicy = AlarmNotificationActionPolicy.evaluate(payloadObj, snapshot)
+        val rawSnapshot = AlarmMissionSessionCoordinator.getProtectionSnapshot(this)
+        val actualSnapshot = if (rawSnapshot != null && rawSnapshot.ruleId == payloadObj.ruleId && rawSnapshot.occurrenceId == payloadObj.occurrenceId) {
+            rawSnapshot
+        } else {
+            null
+        }
+        val actionPolicy = AlarmNotificationActionPolicy.evaluate(payloadObj, actualSnapshot)
+        
+        fullScreenIntent.putExtra("notificationContentAction", actionPolicy.contentAction.name)
 
         // 4. Build Notification
         val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
