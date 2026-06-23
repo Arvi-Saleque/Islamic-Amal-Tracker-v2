@@ -172,6 +172,13 @@ class MainActivity : FlutterActivity() {
                         .firstOrNull { it["ruleId"] == ruleId && it["occurrenceId"] == occurrenceId }
                         ?.get("payload") as? String
                         ?: ""
+                    
+                    val terminalResult = AlarmMissionSessionCoordinator.markSessionDismissed(this, ruleId, occurrenceId)
+                    Log.i("MainActivity", "Dismiss transition result for [$ruleId/$occurrenceId]: $terminalResult")
+                    if (terminalResult == SessionTerminalResult.PERSISTENCE_FAILED) {
+                        Log.e("MainActivity", "Persistence failed during Dismiss. Continuing legacy Dismiss flow.")
+                    }
+                    
                     val serviceIntent = Intent(this, AlarmForegroundService::class.java)
                     stopService(serviceIntent)
                     if (!keepWindowFlags) {
@@ -201,15 +208,18 @@ class MainActivity : FlutterActivity() {
                     val dismissLabel = call.argument<String>("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
                     val snoozeLabel = call.argument<String>("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
                     
-                    val serviceIntent = Intent(this, AlarmForegroundService::class.java)
-                    stopService(serviceIntent)
-                    clearStrongAlarmWindowFlags()
-                    channel?.invokeMethod("alarmStopped", null)
-                    
                     if (ruleId.isNotEmpty()) {
+                        // Scheduler is authoritative for Snooze transitions and creating the new ID
                         val success = NativeAlarmScheduler.snoozeStrongAlarm(
                             this, ruleId, occurrenceId, title, body, snoozeMinutes, payload, dismissLabel, snoozeLabel
                         )
+                        
+                        // Stop service after scheduler completes transition
+                        val serviceIntent = Intent(this, AlarmForegroundService::class.java)
+                        stopService(serviceIntent)
+                        clearStrongAlarmWindowFlags()
+                        channel?.invokeMethod("alarmStopped", null)
+
                         if (success && payload.isNotEmpty()) {
                             NativeReminderEventStore.append(
                                 this,
@@ -238,6 +248,9 @@ class MainActivity : FlutterActivity() {
                     } else {
                         result.success(null)
                     }
+                }
+                "getActiveStrongAlarmSession" -> {
+                    result.success(AlarmMissionSessionCoordinator.getActiveSessionMap(this))
                 }
                 "getPendingActions" -> {
                     val prefs = getSharedPreferences("iam_native_alarms_prefs", Context.MODE_PRIVATE)

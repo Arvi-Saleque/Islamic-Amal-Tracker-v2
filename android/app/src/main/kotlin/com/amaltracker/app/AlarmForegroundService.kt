@@ -58,10 +58,33 @@ class AlarmForegroundService : Service() {
         val snoozeMinutes = payloadObj.snoozeMinutes
         Log.d(TAG, "Notification labels: dismiss=$dismissLabel, snooze=$snoozeLabel")
 
-        currentRuleId = ruleId
-        activeRuleId = ruleId
-        isRinging = true
-        activePayload = payloadObj
+        val sessionResult = AlarmMissionSessionCoordinator.onAlarmFired(this, payloadObj)
+        Log.i(TAG, "AlarmMissionSessionCoordinator result: $sessionResult")
+
+        val disposition = ServiceDispositionHelper.evaluate(sessionResult, isRinging)
+        when (disposition) {
+            ServiceDisposition.ABORT_STALE_DELIVERY,
+            ServiceDisposition.ABORT_CONFLICTING_DELIVERY -> {
+                Log.w(TAG, "Disposition: $disposition. Aborting service start safely.")
+                stopSelf(startId)
+                return START_NOT_STICKY
+            }
+            ServiceDisposition.IGNORE_STALE_DELIVERY,
+            ServiceDisposition.IGNORE_CONFLICTING_DELIVERY -> {
+                Log.w(TAG, "Disposition: $disposition. Ignoring new delivery, existing payload continues ringing.")
+                return START_NOT_STICKY
+            }
+            ServiceDisposition.CONTINUE_RINGING -> {
+                if (sessionResult == SessionFiredResult.PERSISTENCE_FAILED) {
+                    Log.e(TAG, "Mission session persistence failed, but alarm will still ring normally.")
+                }
+                currentRuleId = ruleId
+                activeRuleId = ruleId
+                isRinging = true
+                activePayload = payloadObj
+            }
+        }
+        
         if (ruleId.isNotEmpty() && payload.isNotEmpty()) {
             NativeReminderEventStore.append(this, ruleId, "FIRED", payload)
         }
@@ -123,7 +146,6 @@ class AlarmForegroundService : Service() {
                 Intent.FLAG_ACTIVITY_SINGLE_TOP
             )
             payloadObj.toIntentExtras(this)
-            putExtra("deliveryMode", "strong_alarm")
             putExtra("isStrongAlarm", true)
         }
         val fullScreenPendingIntent = PendingIntent.getActivity(

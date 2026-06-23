@@ -156,7 +156,7 @@ object NativeAlarmScheduler {
         payload: String,
         triggerAtMillis: Long
     ): Pair<String, String> {
-        val snoozeOccurrenceId = if (occurrenceId.endsWith("_snooze")) occurrenceId else "${occurrenceId}_snooze"
+        val snoozeOccurrenceId = "${occurrenceId}_snooze_$triggerAtMillis"
         val snoozePayload = NativeReminderEventStore.payloadForTrigger(payload, triggerAtMillis, snoozeOccurrenceId)
         return Pair(snoozeOccurrenceId, snoozePayload)
     }
@@ -177,6 +177,12 @@ object NativeAlarmScheduler {
         val triggerAtMillis = System.currentTimeMillis() + (safeSnoozeMinutes.toLong() * 60L * 1000L)
         val (snoozeOccurrenceId, snoozePayload) = generateSnoozeIdentityAndPayload(occurrenceId, payload, triggerAtMillis)
         Log.d("NativeAlarmScheduler", "Snoozing alarm for rule $ruleId occurrence $occurrenceId for $safeSnoozeMinutes mins")
+        
+        val terminalResult = AlarmMissionSessionCoordinator.markSessionSnoozed(context, ruleId, occurrenceId)
+        if (terminalResult == SessionTerminalResult.PERSISTENCE_FAILED) {
+            Log.e("NativeAlarmScheduler", "Persistence failed while marking session SNOOZED for [$ruleId/$occurrenceId]. Proceeding with snooze scheduling.")
+        }
+        
         // Recover mission metadata from SharedPreferences
         val prefs = getPrefs(context)
         val missionRequired = prefs.getBoolean("strong_alarm_${ruleId}_${occurrenceId}_missionRequired", false)

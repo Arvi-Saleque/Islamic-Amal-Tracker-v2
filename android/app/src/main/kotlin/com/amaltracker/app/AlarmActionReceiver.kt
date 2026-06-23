@@ -19,11 +19,11 @@ class AlarmActionReceiver : BroadcastReceiver() {
 
         Log.d("AlarmActionReceiver", "Received action $action for rule $ruleId")
 
-        // 1. Stop Foreground Service
+        // Do NOT stop the service upfront here. We need to handle transitions first.
         val serviceIntent = Intent(context, AlarmForegroundService::class.java)
-        context.stopService(serviceIntent)
 
         if (ruleId == "reminder_reliability_test_alarm") {
+            context.stopService(serviceIntent)
             NativeAlarmScheduler.removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
             NativeAlarmScheduler.removeAlarmMetadata(context, ruleId)
             NativeReminderEventStore.append(
@@ -39,6 +39,8 @@ class AlarmActionReceiver : BroadcastReceiver() {
         if (action == "SNOOZE") {
             val snoozeMinutes = NativeAlarmScheduler.getSnoozeMinutes(context, ruleId, occurrenceId)
                 ?: fallbackSnoozeMinutes
+            
+            // Scheduler is authoritative for Snooze transitions and creating the new ID
             NativeAlarmScheduler.snoozeStrongAlarm(
                 context,
                 ruleId,
@@ -50,6 +52,10 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 dismissLabel,
                 snoozeLabel
             )
+            
+            // Stop service after scheduler returns
+            context.stopService(serviceIntent)
+            
             NativeReminderEventStore.append(
                 context,
                 ruleId,
@@ -59,7 +65,22 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 snoozedUntilMillis = System.currentTimeMillis() + snoozeMinutes.toLong() * 60L * 1000L
             )
         } else if (action == "DISMISS") {
+            // 1. Mark session DISMISSED
+            val terminalResult = AlarmMissionSessionCoordinator.markSessionDismissed(context, ruleId, occurrenceId)
+            
+            // 2. Log transition result
+            Log.i("AlarmActionReceiver", "Dismiss transition result for [$ruleId/$occurrenceId]: $terminalResult")
+            if (terminalResult == SessionTerminalResult.PERSISTENCE_FAILED) {
+                Log.e("AlarmActionReceiver", "Persistence failed during Dismiss. Continuing legacy Dismiss flow.")
+            }
+            
+            // 3. Stop service
+            context.stopService(serviceIntent)
+            
+            // 4. Remove metadata
             NativeAlarmScheduler.removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
+            
+            // 5. Append event
             NativeReminderEventStore.append(
                 context,
                 ruleId,
