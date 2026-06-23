@@ -208,4 +208,19 @@ object AlarmMissionSessionCoordinator {
             )
         }
     }
+
+    fun getProtectionSnapshot(context: Context?): SessionProtectionSnapshot? {
+        synchronized(COORDINATOR_LOCK) {
+            val store = storeFactory(context)
+            val session = store.readSession() ?: return null
+
+            return SessionProtectionSnapshot(
+                ruleId = session.ruleId,
+                occurrenceId = session.occurrenceId,
+                missionRequired = session.missionRequired,
+                state = session.state,
+                snoozeAllowed = session.snoozeAllowed
+            )
+        }
+    }
 }
