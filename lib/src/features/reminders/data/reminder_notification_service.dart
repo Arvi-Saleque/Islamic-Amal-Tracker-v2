@@ -21,8 +21,9 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/sync/sync_metadata_dao.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../smart/data/smart_event_types.dart';
-import 'reminder_repository.dart';
+import 'models/native_strong_alarm_session.dart';
 import 'reminder_occurrence_metadata.dart';
+import 'reminder_repository.dart';
 import 'reminder_rule_id_utils.dart';
 import 'reminder_snooze_utils.dart';
 import 'smart_reminder_event_repository.dart';
@@ -399,6 +400,76 @@ class ReminderNotificationService with WidgetsBindingObserver {
     if (value is! String) return null;
     final trimmed = value.trim();
     return trimmed.isEmpty ? null : trimmed;
+  }
+
+  Future<NativeStrongAlarmSession?> getActiveStrongAlarmSession() async {
+    try {
+      final Map<Object?, Object?>? map = await _nativeAlarmChannel.invokeMapMethod<Object?, Object?>(
+        'getActiveStrongAlarmSession',
+      );
+      return NativeStrongAlarmSession.tryParse(map);
+    } catch (e) {
+      debugPrint('Error getting active strong alarm session: $e');
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>> beginStrongAlarmMission({
+    required String ruleId,
+    required String occurrenceId,
+    required String sessionToken,
+  }) async {
+    try {
+      final result = await _nativeAlarmChannel.invokeMapMethod<String, dynamic>('beginStrongAlarmMission', {
+        'ruleId': ruleId,
+        'occurrenceId': occurrenceId,
+        'sessionToken': sessionToken,
+      });
+      return result != null ? Map<String, dynamic>.from(result) : {'success': false, 'result': 'UNKNOWN'};
+    } catch (e) {
+      debugPrint('Error beginning strong alarm mission: $e');
+      return {'success': false, 'result': 'ERROR'};
+    }
+  }
+
+  Future<Map<String, dynamic>> enterStrongAlarmWakeDua({
+    required String ruleId,
+    required String occurrenceId,
+    required String sessionToken,
+    required int missionProgress,
+    String? missionSnapshot,
+  }) async {
+    try {
+      final result = await _nativeAlarmChannel.invokeMapMethod<String, dynamic>('enterStrongAlarmWakeDua', {
+        'ruleId': ruleId,
+        'occurrenceId': occurrenceId,
+        'sessionToken': sessionToken,
+        'missionProgress': missionProgress,
+        'missionSnapshot': missionSnapshot,
+      });
+      return result != null ? Map<String, dynamic>.from(result) : {'success': false, 'result': 'UNKNOWN'};
+    } catch (e) {
+      debugPrint('Error entering strong alarm wake dua: $e');
+      return {'success': false, 'result': 'ERROR'};
+    }
+  }
+
+  Future<Map<String, dynamic>> completeStrongAlarmMissionAndDismiss({
+    required String ruleId,
+    required String occurrenceId,
+    required String sessionToken,
+  }) async {
+    try {
+      final result = await _nativeAlarmChannel.invokeMapMethod<String, dynamic>('completeStrongAlarmMissionAndDismiss', {
+        'ruleId': ruleId,
+        'occurrenceId': occurrenceId,
+        'sessionToken': sessionToken,
+      });
+      return result != null ? Map<String, dynamic>.from(result) : {'success': false, 'result': 'UNKNOWN'};
+    } catch (e) {
+      debugPrint('Error completing strong alarm mission: $e');
+      return {'success': false, 'result': 'ERROR'};
+    }
   }
 
   static Future<dynamic> handleNativeAlarmMethodCall(MethodCall call) async {

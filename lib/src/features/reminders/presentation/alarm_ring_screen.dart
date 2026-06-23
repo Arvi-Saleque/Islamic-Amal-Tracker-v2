@@ -279,6 +279,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     final isTestAlarm =
         widget.ruleId == ReminderReliabilityService.testAlarmRuleId;
 
+    final service = ref.read(reminderNotificationServiceProvider);
+
     if (!force &&
         (rule?.missionType == 'dhikr' ||
             rule?.missionType == 'typing' ||
@@ -286,19 +288,31 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
         !isTestAlarm) {
       await _stopAlarmEffects();
 
-      // Stop the native alarm as well so it's quiet during Dhikr
       if (widget.demoRule == null) {
-        final nativeId =
-            ReminderNotificationService.activeNativeAlarmIdNotifier.value ??
-            widget.ruleId;
-        final service = ref.read(reminderNotificationServiceProvider);
-        await service.dismissNativeAlarmById(nativeId, keepWindowFlags: true);
+        final session = await service.getActiveStrongAlarmSession();
+        if (session != null && session.ruleId == widget.ruleId) {
+          final result = await service.beginStrongAlarmMission(
+            ruleId: session.ruleId,
+            occurrenceId: session.occurrenceId,
+            sessionToken: session.sessionToken,
+          );
+          if (result['success'] == true) {
+            setState(() {
+              _showMission = true;
+            });
+            _alarmEffectsStarted = false; // allow fallback to restart if needed
+            _startInactivityTimer();
+          } else {
+            debugPrint("Failed to begin mission: ${result['result']}");
+          }
+        }
+      } else {
+        setState(() {
+          _showMission = true;
+        });
+        _alarmEffectsStarted = false;
+        _startInactivityTimer();
       }
-
-      setState(() {
-        _showMission = true;
-      });
-      _startInactivityTimer();
       return;
     }
 
@@ -322,17 +336,26 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     }
 
     if (isTestAlarm) {
-      final service = ref.read(reminderReliabilityServiceProvider);
-      await service.dismissReliabilityTestAlarm();
-    } else if (rule != null) {
-      final service = ref.read(reminderNotificationServiceProvider);
-      await service.dismissReminder(rule);
+      final reliabilityService = ref.read(reminderReliabilityServiceProvider);
+      await reliabilityService.dismissReliabilityTestAlarm();
     } else {
-      final nativeId =
-          ReminderNotificationService.activeNativeAlarmIdNotifier.value ??
-          widget.ruleId;
-      final service = ref.read(reminderNotificationServiceProvider);
-      await service.dismissNativeAlarmById(nativeId);
+      if (force && (rule?.missionType == 'dhikr' || rule?.missionType == 'typing' || rule?.missionType == 'husna')) {
+        final session = await service.getActiveStrongAlarmSession();
+        if (session != null && session.ruleId == widget.ruleId) {
+          await service.completeStrongAlarmMissionAndDismiss(
+            ruleId: session.ruleId,
+            occurrenceId: session.occurrenceId,
+            sessionToken: session.sessionToken,
+          );
+        }
+      } else if (rule != null) {
+        await service.dismissReminder(rule);
+      } else {
+        final nativeId =
+            ReminderNotificationService.activeNativeAlarmIdNotifier.value ??
+            widget.ruleId;
+        await service.dismissNativeAlarmById(nativeId);
+      }
     }
     ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
     ReminderNotificationService.activeAlarmRuleIdNotifier.value = null;
@@ -506,7 +529,23 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                           child: rule?.missionType == 'husna'
                               ? HusnaMissionWidget(
                                   targetCount: rule?.missionTarget ?? 10,
-                                  onComplete: () {
+                                  onComplete: () async {
+                                    final service = ref.read(reminderNotificationServiceProvider);
+                                    if (widget.demoRule == null) {
+                                      final session = await service.getActiveStrongAlarmSession();
+                                      if (session != null && session.ruleId == widget.ruleId) {
+                                        final res = await service.enterStrongAlarmWakeDua(
+                                          ruleId: session.ruleId,
+                                          occurrenceId: session.occurrenceId,
+                                          sessionToken: session.sessionToken,
+                                          missionProgress: rule?.missionTarget ?? 10,
+                                        );
+                                        if (res['success'] != true) {
+                                          debugPrint("Failed to enter wake dua: ${res['result']}");
+                                          return;
+                                        }
+                                      }
+                                    }
                                     setState(() {
                                       _showMission = false;
                                       _showWakeUpDua = true;
@@ -516,7 +555,23 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                 )
                               : rule?.missionType == 'typing'
                               ? TypingMissionWidget(
-                                  onComplete: () {
+                                  onComplete: () async {
+                                    final service = ref.read(reminderNotificationServiceProvider);
+                                    if (widget.demoRule == null) {
+                                      final session = await service.getActiveStrongAlarmSession();
+                                      if (session != null && session.ruleId == widget.ruleId) {
+                                        final res = await service.enterStrongAlarmWakeDua(
+                                          ruleId: session.ruleId,
+                                          occurrenceId: session.occurrenceId,
+                                          sessionToken: session.sessionToken,
+                                          missionProgress: 100,
+                                        );
+                                        if (res['success'] != true) {
+                                          debugPrint("Failed to enter wake dua: ${res['result']}");
+                                          return;
+                                        }
+                                      }
+                                    }
                                     setState(() {
                                       _showMission = false;
                                       _showWakeUpDua = true;
@@ -529,12 +584,28 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                   subtitle: rule?.missionDhikrText ?? 'Dhikr',
                                   completed: _missionProgress,
                                   target: rule?.missionTarget ?? 10,
-                                  onAdd: () {
+                                  onAdd: () async {
                                     setState(() {
                                       _missionProgress++;
                                     });
                                     if (_missionProgress >=
                                         (rule?.missionTarget ?? 10)) {
+                                      final service = ref.read(reminderNotificationServiceProvider);
+                                      if (widget.demoRule == null) {
+                                        final session = await service.getActiveStrongAlarmSession();
+                                        if (session != null && session.ruleId == widget.ruleId) {
+                                          final res = await service.enterStrongAlarmWakeDua(
+                                            ruleId: session.ruleId,
+                                            occurrenceId: session.occurrenceId,
+                                            sessionToken: session.sessionToken,
+                                            missionProgress: _missionProgress,
+                                          );
+                                          if (res['success'] != true) {
+                                            debugPrint("Failed to enter wake dua: ${res['result']}");
+                                            return;
+                                          }
+                                        }
+                                      }
                                       setState(() {
                                         _showMission = false;
                                         _showWakeUpDua = true;
