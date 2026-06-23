@@ -63,20 +63,22 @@ Future<void> handleLocationSetupFlow(
   // 3. Check Location Service
   final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
-  if (hasInternet) {
-    if (!serviceEnabled) {
-      // Internet is ON, but GPS is OFF.
-      if (context.mounted) {
-        _openLocationSelector(
-          context,
-          ref,
-          scaffoldMessenger,
-          l10n,
-          isOffline: false,
-        );
-      }
-      return;
+  if (!serviceEnabled) {
+    if (context.mounted) {
+      scaffoldMessenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.locationServicesDisabled ?? 'Location services disabled'),
+          action: SnackBarAction(
+            label: 'Settings',
+            onPressed: () => Geolocator.openLocationSettings(),
+          ),
+        ),
+      );
     }
+    return;
+  }
+
+  if (hasInternet) {
 
     try {
       scaffoldMessenger.showSnackBar(
