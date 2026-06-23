@@ -53,17 +53,16 @@ class AlarmFullScreenActivity : Activity() {
     }
 
     private fun handleAlarmIntent(intent: Intent) {
-        val ruleId = intent.getStringExtra("ruleId")
-            ?: intent.getStringExtra("alarmId")
-            ?: ""
+        val payloadObj = StrongAlarmPayload.fromIntent(
+            intent,
+            getString(R.string.alarm_fallback_title),
+            getString(R.string.alarm_action_dismiss),
+            getString(R.string.alarm_action_snooze)
+        )
+        val ruleId = payloadObj.ruleId
+        val occurrenceId = payloadObj.occurrenceId
         val alarmId = intent.getStringExtra("alarmId") ?: ruleId
-        val triggerAtMillis = intent.getLongExtra("triggerAtMillis", 0L)
-        val title = intent.getStringExtra("title") ?: ""
-        val body = intent.getStringExtra("body") ?: ""
-        val payload = intent.getStringExtra("payload") ?: ""
-        val dismissLabel = intent.getStringExtra("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
-        val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
-        val snoozeMinutes = intent.getIntExtra("snoozeMinutes", 5)
+        val triggerAtMillis = payloadObj.triggerAtMillis
 
         Log.d(
             TAG,
@@ -71,7 +70,6 @@ class AlarmFullScreenActivity : Activity() {
                 "triggerAtMillis=$triggerAtMillis"
         )
 
-        // Launch MainActivity and bring it to front
         val mainIntent = Intent(this, MainActivity::class.java).apply {
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -79,14 +77,7 @@ class AlarmFullScreenActivity : Activity() {
                     Intent.FLAG_ACTIVITY_SINGLE_TOP
             )
             putExtra("alarmId", alarmId)
-            putExtra("ruleId", ruleId)
-            putExtra("triggerAtMillis", triggerAtMillis)
-            putExtra("title", title)
-            putExtra("body", body)
-            putExtra("payload", payload)
-            putExtra("dismissLabel", dismissLabel)
-            putExtra("snoozeLabel", snoozeLabel)
-            putExtra("snoozeMinutes", snoozeMinutes)
+            payloadObj.toIntentExtras(this)
             putExtra("deliveryMode", "strong_alarm")
             putExtra("isStrongAlarm", true)
         }

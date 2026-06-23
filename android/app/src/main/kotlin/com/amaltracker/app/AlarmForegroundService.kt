@@ -30,22 +30,29 @@ class AlarmForegroundService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val occurrenceId = intent?.getStringExtra("occurrenceId") ?: ""
+        if (intent == null) return START_NOT_STICKY
+        val payloadObj = StrongAlarmPayload.fromIntent(
+            intent,
+            getString(R.string.alarm_fallback_title),
+            getString(R.string.alarm_action_dismiss),
+            getString(R.string.alarm_action_snooze)
+        )
+        val occurrenceId = payloadObj.occurrenceId
         Log.i("IAM_ALARM", "Service started: id=$occurrenceId")
         Log.d(TAG, "AlarmForegroundService onStartCommand")
-        val ruleId = intent?.getStringExtra("ruleId") ?: ""
-        val title = intent?.getStringExtra("title") ?: getString(R.string.alarm_fallback_title)
-        val body = intent?.getStringExtra("body") ?: ""
-        val scheduledTriggerAtMillis = intent?.getLongExtra("triggerAtMillis", 0L) ?: 0L
+        val ruleId = payloadObj.ruleId
+        val title = payloadObj.title
+        val body = payloadObj.body
+        val scheduledTriggerAtMillis = intent.getLongExtra("triggerAtMillis", 0L)
         val triggerAtMillis = if (scheduledTriggerAtMillis > 0L) {
             scheduledTriggerAtMillis
         } else {
             System.currentTimeMillis()
         }
-        val payload = intent?.getStringExtra("payload") ?: ""
-        val dismissLabel = intent?.getStringExtra("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
-        val snoozeLabel = intent?.getStringExtra("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
-        val snoozeMinutes = intent?.getIntExtra("snoozeMinutes", 5)?.takeIf { it > 0 } ?: 5
+        val payload = payloadObj.payload
+        val dismissLabel = payloadObj.dismissLabel
+        val snoozeLabel = payloadObj.snoozeLabel
+        val snoozeMinutes = payloadObj.snoozeMinutes
         Log.d(TAG, "Notification labels: dismiss=$dismissLabel, snooze=$snoozeLabel")
 
         currentRuleId = ruleId
@@ -81,9 +88,7 @@ class AlarmForegroundService : Service() {
         val dismissIntent = Intent(this, AlarmActionReceiver::class.java).apply {
             action = "DISMISS"
             setData(alarmUri.buildUpon().appendPath("dismiss").build())
-            putExtra("ruleId", ruleId)
-            putExtra("occurrenceId", occurrenceId)
-            putExtra("payload", payload)
+            payloadObj.toIntentExtras(this)
         }
         val dismissPendingIntent = PendingIntent.getBroadcast(
             this,
@@ -95,14 +100,7 @@ class AlarmForegroundService : Service() {
         val snoozeIntent = Intent(this, AlarmActionReceiver::class.java).apply {
             action = "SNOOZE"
             setData(alarmUri.buildUpon().appendPath("snooze").build())
-            putExtra("ruleId", ruleId)
-            putExtra("occurrenceId", occurrenceId)
-            putExtra("payload", payload)
-            putExtra("title", title)
-            putExtra("body", body)
-            putExtra("dismissLabel", dismissLabel)
-            putExtra("snoozeLabel", snoozeLabel)
-            putExtra("snoozeMinutes", snoozeMinutes)
+            payloadObj.toIntentExtras(this)
         }
         val snoozePendingIntent = PendingIntent.getBroadcast(
             this,
@@ -120,14 +118,7 @@ class AlarmForegroundService : Service() {
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or
                 Intent.FLAG_ACTIVITY_SINGLE_TOP
             )
-            putExtra("ruleId", ruleId)
-            putExtra("title", title)
-            putExtra("body", body)
-            putExtra("triggerAtMillis", triggerAtMillis)
-            putExtra("payload", payload)
-            putExtra("dismissLabel", dismissLabel)
-            putExtra("snoozeLabel", snoozeLabel)
-            putExtra("snoozeMinutes", snoozeMinutes)
+            payloadObj.toIntentExtras(this)
             putExtra("deliveryMode", "strong_alarm")
             putExtra("isStrongAlarm", true)
         }
@@ -184,8 +175,7 @@ class AlarmForegroundService : Service() {
         // 6. Play Audio in loop
         stopAudio()
         try {
-            val tone = intent?.getStringExtra("tone") ?: "default"
-            val audioResId = when (tone) {
+            val audioResId = when (payloadObj.tone) {
                 "beep" -> R.raw.beep
                 "azan" -> R.raw.azan
                 else -> R.raw.alarm

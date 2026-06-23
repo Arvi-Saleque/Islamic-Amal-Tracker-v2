@@ -17,7 +17,7 @@ class AlarmMissionSessionStore(
         private const val PREFS_NAME = "iam_alarm_mission_prefs"
         private const val SESSION_KEY = "active_session"
         private const val TAG = "AlarmMissionSessionStore"
-        val STORE_LOCK = Any()
+        private val STORE_LOCK = Any()
 
         fun create(context: Context): AlarmMissionSessionStore {
             return AlarmMissionSessionStore(context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE))

@@ -45,23 +45,36 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "scheduleStrongAlarm" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
-                    val occurrenceId = call.argument<String>("occurrenceId") ?: ruleId
-                    val title = call.argument<String>("title") ?: ""
-                    val body = call.argument<String>("body") ?: ""
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ""
                     val triggerAtMillis = call.argument<Number>("triggerAtMillis")?.toLong() ?: 0L
-                    val payload = call.argument<String>("payload") ?: ""
-                    val dismissLabel = call.argument<String>("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
-                    val snoozeLabel = call.argument<String>("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
-                    val snoozeMinutes = call.argument<Number>("snoozeMinutes")?.toInt() ?: 5
-                    val tone = call.argument<String>("tone") ?: "default"
-                    if (ruleId.isNotEmpty() && occurrenceId.isNotEmpty() && triggerAtMillis > 0L) {
-                        val success = NativeAlarmScheduler.scheduleStrongAlarm(
-                            this, ruleId, occurrenceId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel, snoozeMinutes, tone
-                        )
-                        result.success(success)
-                    } else {
-                        result.error("INVALID_ARGUMENTS", "ruleId, occurrenceId, or triggerAtMillis is invalid", null)
+
+                    if (ruleId.isEmpty() || occurrenceId.isEmpty() || triggerAtMillis <= 0L) {
+                        result.error("INVALID_ARGUMENTS", "ruleId, occurrenceId, or triggerAtMillis is invalid or blank", null)
+                        return@setMethodCallHandler
                     }
+
+                    val payloadObj = StrongAlarmPayload(
+                        ruleId = ruleId,
+                        occurrenceId = occurrenceId,
+                        title = call.argument<String>("title") ?: "",
+                        body = call.argument<String>("body") ?: "",
+                        triggerAtMillis = triggerAtMillis,
+                        payload = call.argument<String>("payload") ?: "",
+                        dismissLabel = call.argument<String>("dismissLabel") ?: getString(R.string.alarm_action_dismiss),
+                        snoozeLabel = call.argument<String>("snoozeLabel") ?: getString(R.string.alarm_action_snooze),
+                        snoozeMinutes = call.argument<Number>("snoozeMinutes")?.toInt() ?: 5,
+                        tone = call.argument<String>("tone") ?: "default",
+                        missionRequired = call.argument<Boolean>("missionRequired") ?: false,
+                        missionType = call.argument<String>("missionType"),
+                        missionTarget = call.argument<Number>("missionTarget")?.toInt(),
+                        missionDhikrText = call.argument<String>("missionDhikrText"),
+                        missionInactivityTimeoutSeconds = call.argument<Number>("missionInactivityTimeoutSeconds")?.toInt() ?: 30,
+                        snoozeAllowed = call.argument<Boolean>("snoozeAllowed") ?: true,
+                        maxSnoozeCount = call.argument<Number>("maxSnoozeCount")?.toInt() ?: 2
+                    )
+
+                    val success = NativeAlarmScheduler.scheduleStrongAlarm(this, payloadObj)
+                    result.success(success)
                 }
                 "scheduleStandardWake" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
@@ -275,19 +288,26 @@ class MainActivity : FlutterActivity() {
                     val snoozeLabel = call.argument<String>("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
                     val occurrenceId = call.argument<String>("occurrenceId") ?: RELIABILITY_TEST_ALARM_ID
                     val triggerAtMillis = System.currentTimeMillis() + 30_000L
-                    val success = NativeAlarmScheduler.scheduleStrongAlarm(
-                        this,
-                        RELIABILITY_TEST_ALARM_ID,
-                        occurrenceId,
-                        title,
-                        body,
-                        triggerAtMillis,
-                        "reminder_reliability_test",
-                        dismissLabel,
-                        snoozeLabel,
-                        5,
-                        "default"
+                    val payloadObj = StrongAlarmPayload(
+                        ruleId = RELIABILITY_TEST_ALARM_ID,
+                        occurrenceId = occurrenceId,
+                        title = title,
+                        body = body,
+                        triggerAtMillis = triggerAtMillis,
+                        payload = "reminder_reliability_test",
+                        dismissLabel = dismissLabel,
+                        snoozeLabel = snoozeLabel,
+                        snoozeMinutes = 5,
+                        tone = "default",
+                        missionRequired = false,
+                        missionType = null,
+                        missionTarget = null,
+                        missionDhikrText = null,
+                        missionInactivityTimeoutSeconds = 30,
+                        snoozeAllowed = true,
+                        maxSnoozeCount = 2
                     )
+                    val success = NativeAlarmScheduler.scheduleStrongAlarm(this, payloadObj)
                     result.success(success)
                 }
                 "cancelReliabilityTestAlarm" -> {

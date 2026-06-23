@@ -254,6 +254,13 @@ Future<void> _scheduleDayRule(
         'snoozeLabel': l10n.snoozeAction,
         'snoozeMinutes': snoozeMinutesForRule(rule),
         'tone': rule.tone,
+        'missionRequired': rule.missionType != null && rule.missionType!.isNotEmpty,
+        'missionType': rule.missionType,
+        'missionTarget': rule.missionTarget,
+        'missionDhikrText': rule.missionDhikrText,
+        'missionInactivityTimeoutSeconds': 30,
+        'snoozeAllowed': rule.snoozePolicy != 'disabled',
+        'maxSnoozeCount': 2,
       });
       success = res ?? false;
     } catch (e) {

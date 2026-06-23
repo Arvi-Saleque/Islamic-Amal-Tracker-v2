@@ -18,6 +18,13 @@ class ReminderOccurrenceMetadata {
     this.notificationId,
     this.nativeAlarmId,
     this.diagnostic = false,
+    this.missionRequired = false,
+    this.missionType,
+    this.missionTarget,
+    this.missionDhikrText,
+    this.missionInactivityTimeoutSeconds = 30,
+    this.snoozeAllowed = true,
+    this.maxSnoozeCount = 2,
   });
 
   factory ReminderOccurrenceMetadata.forRule({
@@ -36,6 +43,13 @@ class ReminderOccurrenceMetadata {
       targetId: rule.targetId,
       notificationId: notificationId,
       nativeAlarmId: nativeAlarmId,
+      missionRequired: rule.missionType != null && rule.missionType!.isNotEmpty,
+      missionType: rule.missionType,
+      missionTarget: rule.missionTarget,
+      missionDhikrText: rule.missionDhikrText,
+      missionInactivityTimeoutSeconds: 30,
+      snoozeAllowed: rule.snoozePolicy != 'disabled',
+      maxSnoozeCount: 2,
     );
   }
 
@@ -51,6 +65,13 @@ class ReminderOccurrenceMetadata {
       notificationId: (json['notificationId'] as num?)?.toInt(),
       nativeAlarmId: json['nativeAlarmId'] as String?,
       diagnostic: json['diagnostic'] == true,
+      missionRequired: json['missionRequired'] == true,
+      missionType: json['missionType'] as String?,
+      missionTarget: (json['missionTarget'] as num?)?.toInt(),
+      missionDhikrText: json['missionDhikrText'] as String?,
+      missionInactivityTimeoutSeconds: (json['missionInactivityTimeoutSeconds'] as num?)?.toInt() ?? 30,
+      snoozeAllowed: json['snoozeAllowed'] as bool? ?? true,
+      maxSnoozeCount: (json['maxSnoozeCount'] as num?)?.toInt() ?? 2,
     );
   }
 
@@ -64,6 +85,13 @@ class ReminderOccurrenceMetadata {
   final int? notificationId;
   final String? nativeAlarmId;
   final bool diagnostic;
+  final bool missionRequired;
+  final String? missionType;
+  final int? missionTarget;
+  final String? missionDhikrText;
+  final int missionInactivityTimeoutSeconds;
+  final bool snoozeAllowed;
+  final int maxSnoozeCount;
 
   DateTime get scheduledTrigger =>
       DateTime.fromMillisecondsSinceEpoch(scheduledTriggerMillis);
@@ -79,6 +107,13 @@ class ReminderOccurrenceMetadata {
     if (notificationId != null) 'notificationId': notificationId,
     if (nativeAlarmId != null) 'nativeAlarmId': nativeAlarmId,
     if (diagnostic) 'diagnostic': true,
+    if (missionRequired) 'missionRequired': true,
+    if (missionType != null) 'missionType': missionType,
+    if (missionTarget != null) 'missionTarget': missionTarget,
+    if (missionDhikrText != null) 'missionDhikrText': missionDhikrText,
+    'missionInactivityTimeoutSeconds': missionInactivityTimeoutSeconds,
+    'snoozeAllowed': snoozeAllowed,
+    'maxSnoozeCount': maxSnoozeCount,
   };
 
   String encodePayload() => jsonEncode({'kind': 'reminder', ...toJson()});
