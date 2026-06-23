@@ -1,0 +1,211 @@
+package com.amaltracker.app
+
+import android.content.Context
+import android.util.Log
+import androidx.annotation.VisibleForTesting
+
+enum class SessionFiredResult {
+    CREATED_NEW,
+    RESTORED_SAME_OCCURRENCE,
+    TERMINAL_SAME_OCCURRENCE_IGNORED,
+    CONFLICT_DIFFERENT_INCOMPLETE_OCCURRENCE,
+    NON_MISSION_IGNORED,
+    PERSISTENCE_FAILED
+}
+
+enum class SessionTerminalResult {
+    TRANSITIONED,
+    ALREADY_TERMINAL,
+    NO_SESSION,
+    IDENTITY_MISMATCH,
+    PERSISTENCE_FAILED
+}
+
+object AlarmMissionSessionCoordinator {
+    private const val TAG = "AlarmMissionSessionCoordinator"
+    private val COORDINATOR_LOCK = Any()
+
+    @VisibleForTesting
+    internal var storeFactory: (Context?) -> AlarmMissionSessionStore = { AlarmMissionSessionStore.create(it!!) }
+    
+    @VisibleForTesting
+    internal var timeProvider: () -> Long = { System.currentTimeMillis() }
+    
+    @VisibleForTesting
+    internal var logInfo: (String, String) -> Unit = { tag, msg -> Log.i(tag, msg) }
+    
+    @VisibleForTesting
+    internal var logWarn: (String, String) -> Unit = { tag, msg -> Log.w(tag, msg) }
+    
+    @VisibleForTesting
+    internal var logError: (String, String) -> Unit = { tag, msg -> Log.e(tag, msg) }
+
+    @VisibleForTesting
+    fun resetTestOverrides() {
+        storeFactory = { AlarmMissionSessionStore.create(it!!) }
+        timeProvider = { System.currentTimeMillis() }
+        logInfo = { tag, msg -> Log.i(tag, msg) }
+        logWarn = { tag, msg -> Log.w(tag, msg) }
+        logError = { tag, msg -> Log.e(tag, msg) }
+    }
+
+    fun onAlarmFired(context: Context?, payload: StrongAlarmPayload): SessionFiredResult {
+        if (!payload.missionRequired) {
+            return SessionFiredResult.NON_MISSION_IGNORED
+        }
+
+        synchronized(COORDINATOR_LOCK) {
+            val store = storeFactory(context)
+            val currentSession = store.readSession()
+            val now = timeProvider()
+
+            if (currentSession != null) {
+                val isSameOccurrence = currentSession.ruleId == payload.ruleId && currentSession.occurrenceId == payload.occurrenceId
+                if (isSameOccurrence) {
+                    if (currentSession.state == AlarmMissionState.DISMISSED || currentSession.state == AlarmMissionState.SNOOZED) {
+                        logInfo(TAG, "Same terminal occurrence [${payload.ruleId}/${payload.occurrenceId}] ignored.")
+                        return SessionFiredResult.TERMINAL_SAME_OCCURRENCE_IGNORED
+                    }
+
+                    // Restore same occurrence
+                    var didChange = false
+                    val updatedSession = currentSession.copy(
+                        missionType = payload.missionType ?: currentSession.missionType,
+                        missionTarget = payload.missionTarget ?: currentSession.missionTarget,
+                        missionDhikrText = payload.missionDhikrText ?: currentSession.missionDhikrText,
+                        snoozeAllowed = payload.snoozeAllowed,
+                        maxSnoozeCount = payload.maxSnoozeCount
+                    )
+
+                    if (updatedSession != currentSession) {
+                        didChange = true
+                    }
+
+                    val finalSession = if (didChange) updatedSession.copy(updatedAtMillis = now) else updatedSession
+                    if (didChange) {
+                        if (!store.saveSession(finalSession)) {
+                            logError(TAG, "Failed to persist restored session [${payload.ruleId}/${payload.occurrenceId}].")
+                            return SessionFiredResult.PERSISTENCE_FAILED
+                        }
+                        logInfo(TAG, "Restored and updated session [${payload.ruleId}/${payload.occurrenceId}], tokenSuffix=${finalSession.sessionToken.takeLast(4)}.")
+                    } else {
+                        logInfo(TAG, "Restored unchanged session [${payload.ruleId}/${payload.occurrenceId}], tokenSuffix=${finalSession.sessionToken.takeLast(4)}.")
+                    }
+                    return SessionFiredResult.RESTORED_SAME_OCCURRENCE
+                } else {
+                    if (currentSession.hasIncompleteMission()) {
+                        logWarn(TAG, "Conflict: Cannot overwrite different incomplete occurrence [${currentSession.ruleId}/${currentSession.occurrenceId}] with [${payload.ruleId}/${payload.occurrenceId}].")
+                        return SessionFiredResult.CONFLICT_DIFFERENT_INCOMPLETE_OCCURRENCE
+                    }
+                    // Different terminal occurrence - fall through to create a new one, replacing the old terminal one.
+                }
+            }
+
+            // Create new session
+            val newSession = AlarmMissionSession(
+                ruleId = payload.ruleId,
+                occurrenceId = payload.occurrenceId,
+                sessionToken = AlarmMissionSession.generateSessionToken(),
+                missionRequired = true,
+                missionType = payload.missionType,
+                missionTarget = payload.missionTarget,
+                missionDhikrText = payload.missionDhikrText,
+                missionProgress = 0,
+                missionSnapshot = null,
+                missionPhase = MissionPhase.NONE,
+                state = AlarmMissionState.RINGING,
+                lastMissionActivityAtMillis = 0L,
+                muteDeadlineAtMillis = null,
+                snoozeAllowed = payload.snoozeAllowed,
+                snoozeCount = 0,
+                maxSnoozeCount = payload.maxSnoozeCount,
+                createdAtMillis = now,
+                updatedAtMillis = now
+            )
+
+            if (store.saveSession(newSession)) {
+                logInfo(TAG, "Created new RINGING session [${payload.ruleId}/${payload.occurrenceId}], tokenSuffix=${newSession.sessionToken.takeLast(4)}.")
+                return SessionFiredResult.CREATED_NEW
+            }
+
+            logError(TAG, "Failed to persist new session [${payload.ruleId}/${payload.occurrenceId}].")
+            return SessionFiredResult.PERSISTENCE_FAILED
+        }
+    }
+
+    fun markSessionDismissed(context: Context?, ruleId: String, occurrenceId: String): SessionTerminalResult {
+        return markTerminalState(context, ruleId, occurrenceId, AlarmMissionState.DISMISSED)
+    }
+
+    fun markSessionSnoozed(context: Context?, ruleId: String, occurrenceId: String): SessionTerminalResult {
+        return markTerminalState(context, ruleId, occurrenceId, AlarmMissionState.SNOOZED)
+    }
+
+    private fun markTerminalState(context: Context?, ruleId: String, occurrenceId: String, terminalState: AlarmMissionState): SessionTerminalResult {
+        synchronized(COORDINATOR_LOCK) {
+            val store = storeFactory(context)
+            val now = timeProvider()
+            val currentSession = store.readSession()
+            
+            if (currentSession == null) {
+                logInfo(TAG, "Mismatched terminal request $terminalState for [${ruleId}/${occurrenceId}]. No session exists.")
+                return SessionTerminalResult.NO_SESSION
+            }
+
+            if (currentSession.ruleId == ruleId && currentSession.occurrenceId == occurrenceId) {
+                if (currentSession.state != AlarmMissionState.DISMISSED && currentSession.state != AlarmMissionState.SNOOZED) {
+                    val updated = currentSession.copy(
+                        state = terminalState,
+                        updatedAtMillis = now,
+                        muteDeadlineAtMillis = null
+                    )
+                    if (store.saveSession(updated)) {
+                        logInfo(TAG, "Transitioned [${ruleId}/${occurrenceId}] to $terminalState, tokenSuffix=${currentSession.sessionToken.takeLast(4)}.")
+                        return SessionTerminalResult.TRANSITIONED
+                    } else {
+                        logError(TAG, "Failed to persist transition of [${ruleId}/${occurrenceId}] to $terminalState.")
+                        return SessionTerminalResult.PERSISTENCE_FAILED
+                    }
+                } else {
+                    logInfo(TAG, "Session [${ruleId}/${occurrenceId}] is already terminal (${currentSession.state}).")
+                    return SessionTerminalResult.ALREADY_TERMINAL
+                }
+            } else {
+                logInfo(TAG, "Mismatched terminal request $terminalState for [${ruleId}/${occurrenceId}]. Current is [${currentSession.ruleId}/${currentSession.occurrenceId}].")
+                return SessionTerminalResult.IDENTITY_MISMATCH
+            }
+        }
+    }
+
+    fun getActiveSessionMap(context: Context?): Map<String, Any?>? {
+        synchronized(COORDINATOR_LOCK) {
+            val store = storeFactory(context)
+            val session = store.readSession() ?: return null
+
+            if (!session.hasIncompleteMission()) {
+                return null
+            }
+
+            return mapOf(
+                "ruleId" to session.ruleId,
+                "occurrenceId" to session.occurrenceId,
+                "sessionToken" to session.sessionToken,
+                "missionRequired" to session.missionRequired,
+                "missionType" to session.missionType,
+                "missionTarget" to session.missionTarget,
+                "missionDhikrText" to session.missionDhikrText,
+                "missionProgress" to session.missionProgress,
+                "missionSnapshot" to session.missionSnapshot,
+                "missionPhase" to session.missionPhase.name,
+                "state" to session.state.name,
+                "lastMissionActivityAtMillis" to session.lastMissionActivityAtMillis,
+                "muteDeadlineAtMillis" to session.muteDeadlineAtMillis,
+                "snoozeAllowed" to session.snoozeAllowed,
+                "snoozeCount" to session.snoozeCount,
+                "maxSnoozeCount" to session.maxSnoozeCount,
+                "createdAtMillis" to session.createdAtMillis,
+                "updatedAtMillis" to session.updatedAtMillis
+            )
+        }
+    }
+}
