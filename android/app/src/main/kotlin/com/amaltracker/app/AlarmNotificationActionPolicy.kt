@@ -17,7 +17,7 @@ object AlarmNotificationActionPolicy {
         payload: StrongAlarmPayload,
         sessionSnapshot: SessionProtectionSnapshot?
     ): AlarmNotificationActions {
-        val isReliabilityTest = payload.missionType == "test" || payload.ruleId == "reliability_test_alarm"
+        val isReliabilityTest = payload.missionType == "test" || payload.ruleId == "reminder_reliability_test_alarm"
 
         if (!payload.missionRequired) {
             return AlarmNotificationActions(
@@ -28,12 +28,26 @@ object AlarmNotificationActionPolicy {
         }
 
         // It is a mission-required alarm.
-        // Terminal or missing session falls back to default mission handling (should not happen if firing).
-        val state = sessionSnapshot?.state ?: AlarmMissionState.RINGING
+        
+        // If snapshot identity mismatches, ignore it.
+        val activeSnapshot = if (sessionSnapshot != null && sessionSnapshot.ruleId == payload.ruleId && sessionSnapshot.occurrenceId == payload.occurrenceId) {
+            sessionSnapshot
+        } else {
+            null
+        }
 
-        return when (state) {
+        if (activeSnapshot == null) {
+            // Missing matching session -> Fail closed
+            return AlarmNotificationActions(
+                showDismiss = false,
+                showSnooze = false,
+                contentAction = AlarmNotificationContentAction.OPEN_ALARM
+            )
+        }
+
+        return when (activeSnapshot.state) {
             AlarmMissionState.RINGING -> {
-                val showSnooze = payload.snoozeAllowed && !isReliabilityTest && (sessionSnapshot?.snoozeAllowed != false)
+                val showSnooze = payload.snoozeAllowed && !isReliabilityTest && activeSnapshot.snoozeAllowed
                 AlarmNotificationActions(
                     showDismiss = false,
                     showSnooze = showSnooze,
@@ -52,7 +66,6 @@ object AlarmNotificationActionPolicy {
             }
             AlarmMissionState.DISMISSED,
             AlarmMissionState.SNOOZED -> {
-                // If it's already terminal, this shouldn't be active, but if it is:
                 AlarmNotificationActions(
                     showDismiss = false,
                     showSnooze = false,
