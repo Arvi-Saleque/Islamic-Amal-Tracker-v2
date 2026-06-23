@@ -2,6 +2,33 @@
 
 This file must be updated after every implementation session.
 
+## Custom Agent Instructions
+
+**Git Commit & Push Workflow:**
+After completing each instruction or even small logical portions of work, all changes MUST be:
+1. Staged (`git add .`)
+2. Committed with a proper, descriptive commit message.
+3. Pushed to the remote repository.
+
+**File Zipping Workflow for Code Review:**
+After completing *any* code edit (even if it's just a 1-line change), the following workflow must be executed automatically:
+1. Navigate to the base directory: `D:\work\app development\`
+2. If a folder named `gpt` exists, forcefully delete it.
+3. Create a new `gpt` folder in that directory.
+4. Copy all the files that were edited or created during the task into the `gpt` folder.
+5. Create a compressed zip archive of the `gpt` folder named `gpt.zip` in `D:\work\app development\`.
+
+This ensures the user can easily send the `gpt.zip` file to their partner for code review after every change.
+
+Example PowerShell script to execute:
+```powershell
+Remove-Item -Recurse -Force "D:\work\app development\gpt" -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force -Path "D:\work\app development\gpt"
+# Copy all modified files here:
+# Copy-Item "D:\work\app development\IAM v2\..." -Destination "D:\work\app development\gpt\"
+Compress-Archive -Path "D:\work\app development\gpt" -DestinationPath "D:\work\app development\gpt.zip" -Force
+```
+
 ## Current Status
 
 - Repository initialized and pushed to GitHub.

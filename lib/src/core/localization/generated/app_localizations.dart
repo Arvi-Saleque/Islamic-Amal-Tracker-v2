@@ -9882,6 +9882,66 @@ abstract class AppLocalizations {
   /// **'Update location, calculation method, madhhab, and prayer time preferences.'**
   String get prayerShowcasePrayerSettingsDesc;
 
+  /// No description provided for @showcaseKazaWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Kaza Manager'**
+  String get showcaseKazaWelcomeTitle;
+
+  /// No description provided for @showcaseKazaWelcomeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your missed prayers and lifetime backlog here.'**
+  String get showcaseKazaWelcomeDesc;
+
+  /// No description provided for @showcaseKazaTabsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent vs Lifetime'**
+  String get showcaseKazaTabsTitle;
+
+  /// No description provided for @showcaseKazaTabsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between recent missed prayers and your lifetime backlog.'**
+  String get showcaseKazaTabsDesc;
+
+  /// No description provided for @showcaseKazaSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza Summary'**
+  String get showcaseKazaSummaryTitle;
+
+  /// No description provided for @showcaseKazaSummaryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'View your overall progress and remaining Kazas.'**
+  String get showcaseKazaSummaryDesc;
+
+  /// No description provided for @showcaseKazaCalendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Kaza Calendar'**
+  String get showcaseKazaCalendarTitle;
+
+  /// No description provided for @showcaseKazaCalendarDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap on any past date to mark prayers as Kaza or completed.'**
+  String get showcaseKazaCalendarDesc;
+
+  /// No description provided for @showcaseKazaLifetimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime Backlog'**
+  String get showcaseKazaLifetimeTitle;
+
+  /// No description provided for @showcaseKazaLifetimeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to this tab to manage older Kazas that you missed years ago.'**
+  String get showcaseKazaLifetimeDesc;
+
   /// No description provided for @prayerShowcaseScoringInfoTitle.
   ///
   /// In en, this message translates to:

@@ -5570,6 +5570,41 @@ class AppLocalizationsEn extends AppLocalizations {
       'Update location, calculation method, madhhab, and prayer time preferences.';
 
   @override
+  String get showcaseKazaWelcomeTitle => 'Welcome to Kaza Manager';
+
+  @override
+  String get showcaseKazaWelcomeDesc =>
+      'Track your missed prayers and lifetime backlog here.';
+
+  @override
+  String get showcaseKazaTabsTitle => 'Recent vs Lifetime';
+
+  @override
+  String get showcaseKazaTabsDesc =>
+      'Switch between recent missed prayers and your lifetime backlog.';
+
+  @override
+  String get showcaseKazaSummaryTitle => 'Kaza Summary';
+
+  @override
+  String get showcaseKazaSummaryDesc =>
+      'View your overall progress and remaining Kazas.';
+
+  @override
+  String get showcaseKazaCalendarTitle => 'Monthly Kaza Calendar';
+
+  @override
+  String get showcaseKazaCalendarDesc =>
+      'Tap on any past date to mark prayers as Kaza or completed.';
+
+  @override
+  String get showcaseKazaLifetimeTitle => 'Lifetime Backlog';
+
+  @override
+  String get showcaseKazaLifetimeDesc =>
+      'Switch to this tab to manage older Kazas that you missed years ago.';
+
+  @override
   String get prayerShowcaseScoringInfoTitle => 'Scoring System';
 
   @override

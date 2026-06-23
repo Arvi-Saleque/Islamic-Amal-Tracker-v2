@@ -5552,6 +5552,41 @@ class AppLocalizationsBn extends AppLocalizations {
       'লোকেশন, ক্যালকুলেশন পদ্ধতি, মাজহাব এবং নামাজের সময়ের পছন্দ আপডেট করুন।';
 
   @override
+  String get showcaseKazaWelcomeTitle => 'ক্বাজা ম্যানেজারে স্বাগতম';
+
+  @override
+  String get showcaseKazaWelcomeDesc =>
+      'এখানে আপনার ছুটে যাওয়া নামাজ এবং জীবনের পেছনের ক্বাজাগুলোর হিসাব রাখুন।';
+
+  @override
+  String get showcaseKazaTabsTitle => 'রিসেন্ট এবং লাইফটাইম';
+
+  @override
+  String get showcaseKazaTabsDesc =>
+      'সাম্প্রতিক ছুটে যাওয়া নামাজ এবং জীবনের অতীতের ক্বাজার হিসাবের মাঝে পরিবর্তন করতে এখানে ট্যাপ করুন।';
+
+  @override
+  String get showcaseKazaSummaryTitle => 'ক্বাজার সারাংশ';
+
+  @override
+  String get showcaseKazaSummaryDesc =>
+      'আপনার ক্বাজা আদায়ের অগ্রগতি এবং বাকি থাকা ক্বাজাগুলো একনজরে দেখুন।';
+
+  @override
+  String get showcaseKazaCalendarTitle => 'মাসিক ক্বাজা ক্যালেন্ডার';
+
+  @override
+  String get showcaseKazaCalendarDesc =>
+      'অতীতের যেকোনো দিনে ট্যাপ করে নামাজ ক্বাজা বা আদায় হয়েছে হিসেবে মার্ক করুন।';
+
+  @override
+  String get showcaseKazaLifetimeTitle => 'লাইফটাইম ক্বাজা ব্যাকলগ';
+
+  @override
+  String get showcaseKazaLifetimeDesc =>
+      'বছর বছর আগের পুরোনো ক্বাজাগুলো ম্যানেজ করতে এই ট্যাবে আসুন।';
+
+  @override
   String get prayerShowcaseScoringInfoTitle => 'Scoring System';
 
   @override
