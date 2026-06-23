@@ -171,6 +171,9 @@ class AlarmForegroundService : Service() {
         )
         Log.i("IAM_ALARM", "Posting full-screen notification")
 
+        val snapshot = AlarmMissionSessionCoordinator.getProtectionSnapshot(this)
+        val actionPolicy = AlarmNotificationActionPolicy.evaluate(payloadObj, snapshot)
+
         // 4. Build Notification
         val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_notification)
@@ -183,9 +186,12 @@ class AlarmForegroundService : Service() {
             .setContentIntent(fullScreenPendingIntent)
             .setOngoing(true)
             .setAutoCancel(false)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, dismissLabel, dismissPendingIntent)
 
-        if (ruleId != "reminder_reliability_test_alarm") {
+        if (actionPolicy.showDismiss) {
+            notificationBuilder.addAction(android.R.drawable.ic_menu_close_clear_cancel, dismissLabel, dismissPendingIntent)
+        }
+
+        if (actionPolicy.showSnooze) {
             notificationBuilder.addAction(android.R.drawable.ic_popup_sync, snoozeLabel, snoozePendingIntent)
         }
         val notification = notificationBuilder.build()

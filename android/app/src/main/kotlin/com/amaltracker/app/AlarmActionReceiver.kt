@@ -37,6 +37,15 @@ class AlarmActionReceiver : BroadcastReceiver() {
         }
 
         if (action == "SNOOZE") {
+            val payloadObj = StrongAlarmPayload.fromIntent(intent, title, dismissLabel, snoozeLabel)
+            val snapshot = AlarmMissionSessionCoordinator.getProtectionSnapshot(context)
+            val decision = AlarmActionDecisionHelper.evaluateSnooze(ruleId, occurrenceId, payloadObj.missionRequired, snapshot, isReliabilityTest = false)
+            
+            if (decision != NotificationActionDecision.ALLOW) {
+                Log.w("AlarmActionReceiver", "Snooze rejected by policy for [$ruleId/$occurrenceId]. Decision: $decision")
+                return
+            }
+
             val snoozeMinutes = NativeAlarmScheduler.getSnoozeMinutes(context, ruleId, occurrenceId)
                 ?: fallbackSnoozeMinutes
             
@@ -65,6 +74,15 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 snoozedUntilMillis = System.currentTimeMillis() + snoozeMinutes.toLong() * 60L * 1000L
             )
         } else if (action == "DISMISS") {
+            val payloadObj = StrongAlarmPayload.fromIntent(intent, title, dismissLabel, snoozeLabel)
+            val snapshot = AlarmMissionSessionCoordinator.getProtectionSnapshot(context)
+            val decision = AlarmActionDecisionHelper.evaluateDismiss(ruleId, occurrenceId, payloadObj.missionRequired, snapshot)
+            
+            if (decision != NotificationActionDecision.ALLOW) {
+                Log.w("AlarmActionReceiver", "Dismiss rejected by policy for [$ruleId/$occurrenceId]. Decision: $decision")
+                return
+            }
+
             // 1. Mark session DISMISSED
             val terminalResult = AlarmMissionSessionCoordinator.markSessionDismissed(context, ruleId, occurrenceId)
             
