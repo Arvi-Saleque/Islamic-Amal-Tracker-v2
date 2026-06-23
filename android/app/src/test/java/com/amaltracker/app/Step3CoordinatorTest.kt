@@ -130,14 +130,25 @@ class Step3CoordinatorTest {
     @Test
     fun `two concurrent same-occurrence fire calls persist one token only`() {
         val pool = Executors.newFixedThreadPool(2)
+        val latch = java.util.concurrent.CountDownLatch(1)
         val payload = dummyPayload()
-        val future1 = pool.submit(Callable { AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload) })
-        val future2 = pool.submit(Callable { AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload) })
+        val future1 = pool.submit(Callable { 
+            latch.await()
+            AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload) 
+        })
+        val future2 = pool.submit(Callable { 
+            latch.await()
+            AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload) 
+        })
+        latch.countDown() // Release both threads simultaneously
+        
         future1.get(5, TimeUnit.SECONDS)
         future2.get(5, TimeUnit.SECONDS)
         pool.shutdown()
         
-        assertNotNull(store.readSession()?.sessionToken)
+        val token = store.readSession()?.sessionToken
+        assertNotNull(token)
+        assertEquals(token, store.readSession()?.sessionToken)
     }
 
     // 2. Concurrent same-occurrence results consist of one create and remaining restores.
@@ -157,17 +168,34 @@ class Step3CoordinatorTest {
     @Test
     fun `concurrent different occurrence cannot overwrite an incomplete session`() {
         val pool = Executors.newFixedThreadPool(2)
+        val latch = java.util.concurrent.CountDownLatch(1)
         val payload1 = dummyPayload(occ = "occ_1")
         val payload2 = dummyPayload(occ = "occ_2")
         
-        AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload1)
+        val future1 = pool.submit(Callable { 
+            latch.await()
+            AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload1) 
+        })
+        val future2 = pool.submit(Callable { 
+            latch.await()
+            AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload2) 
+        })
+        latch.countDown() // Release both simultaneously
         
-        val future2 = pool.submit(Callable { AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload2) })
+        val result1 = future1.get(5, TimeUnit.SECONDS)
         val result2 = future2.get(5, TimeUnit.SECONDS)
         pool.shutdown()
         
-        assertEquals(SessionFiredResult.CONFLICT_DIFFERENT_INCOMPLETE_OCCURRENCE, result2)
-        assertEquals("occ_1", store.readSession()?.occurrenceId)
+        // One must be CREATED_NEW and the other CONFLICT_DIFFERENT_INCOMPLETE_OCCURRENCE
+        val results = listOf(result1, result2)
+        assertTrue(results.contains(SessionFiredResult.CREATED_NEW))
+        assertTrue(results.contains(SessionFiredResult.CONFLICT_DIFFERENT_INCOMPLETE_OCCURRENCE))
+        
+        // The one that was created should be the one stored
+        val storedSession = store.readSession()
+        assertNotNull(storedSession)
+        val createdPayload = if (result1 == SessionFiredResult.CREATED_NEW) payload1 else payload2
+        assertEquals(createdPayload.occurrenceId, storedSession?.occurrenceId)
     }
 
     // 4. Fire and Dismiss race leaves a valid deterministic terminal or active state, never mismatched identity or token.
