@@ -58,7 +58,8 @@ class Recent30DaysDemoSeed {
     await _ensureTrackerItems();
     await _ensureKazaTrackers();
 
-    final today = DateTime.now();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     for (var i = 0; i < 30; i++) {
       final date = today.subtract(Duration(days: 30 - i - 1));
       await _seedDay(date, i);
