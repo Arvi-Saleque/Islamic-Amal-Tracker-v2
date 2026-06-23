@@ -9,12 +9,69 @@ import 'providers/selected_kaza_date_controller.dart';
 import 'widgets/kaza_body.dart';
 import 'widgets/prayer_helpers.dart';
 
-class KazaScreen extends ConsumerWidget {
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import 'kaza_showcase.dart';
+
+class KazaScreen extends ConsumerStatefulWidget {
   const KazaScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<KazaScreen> createState() => _KazaScreenState();
+}
+
+class _KazaScreenState extends ConsumerState<KazaScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _handleKazaShowcaseStart();
+    });
+  }
+
+  void _handleKazaShowcaseStart() {
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final config = KazaShowcase.config(context);
+
+    if (pendingReplay == ShowcaseTourId.kaza) {
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+      tourController.startTour(context, config, force: true);
+    } else {
+      tourController.startTourIfNeeded(context, config);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final selectedDate = ref.watch(selectedKazaDateProvider);
+    
+    // If data just finished loading, we might need to start the showcase
+    ref.listen<AsyncValue<KazaDashboardData>>(
+      kazaDashboardProvider(selectedDate),
+      (previous, next) {
+        if (previous is AsyncLoading && next is AsyncData) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            _handleKazaShowcaseStart();
+          });
+        }
+      },
+    );
+
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (
+      previous,
+      next,
+    ) {
+      if (next == ShowcaseTourId.kaza) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _handleKazaShowcaseStart();
+        });
+      }
+    });
+
     final dashboard = ref.watch(kazaDashboardProvider(selectedDate));
 
     return PremiumPageScaffold(

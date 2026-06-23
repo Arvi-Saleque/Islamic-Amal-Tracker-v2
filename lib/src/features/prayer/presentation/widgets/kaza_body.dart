@@ -5,6 +5,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/kaza_repository.dart';
+import '../kaza_showcase.dart';
 import 'kaza_calendar.dart';
 import 'kaza_daily_details_card.dart';
 import 'kaza_older_balance_card.dart';
@@ -32,47 +33,63 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PremiumScreenHeader(
-          title: l10n.kazaManager,
-          subtitle: l10n.kazaManagerSubtitle,
-          accent: tokens.prayerAccent,
-          leading: PremiumSquareIconButton(
-            icon: Icons.arrow_back_ios_new_rounded,
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            onPressed: () => Navigator.of(context).pop(),
-            color: tokens.prayerAccent,
+        KazaShowcase.buildTarget(
+          context,
+          stepIndex: 0,
+          child: PremiumScreenHeader(
+            title: l10n.kazaManager,
+            subtitle: l10n.kazaManagerSubtitle,
+            accent: tokens.prayerAccent,
+            leading: PremiumSquareIconButton(
+              icon: Icons.arrow_back_ios_new_rounded,
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.of(context).pop(),
+              color: tokens.prayerAccent,
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
 
         // Segmented Tabs
-        Container(
-          decoration: BoxDecoration(
-            color: tokens.cardBackgroundSoft,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-          ),
-          padding: const EdgeInsets.all(4),
-          child: Row(
-            children: [
-              _buildTab(
-                title: l10n.kazaRecentKazas,
-                isSelected: _selectedTabIndex == 0,
-                onTap: () => setState(() => _selectedTabIndex = 0),
-              ),
-              _buildTab(
-                title: l10n.kazaLifetimeBacklogTab,
-                isSelected: _selectedTabIndex == 1,
-                onTap: () => setState(() => _selectedTabIndex = 1),
-              ),
-            ],
+        KazaShowcase.buildTarget(
+          context,
+          stepIndex: 1,
+          child: Container(
+            decoration: BoxDecoration(
+              color: tokens.cardBackgroundSoft,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+            ),
+            padding: const EdgeInsets.all(4),
+            child: Row(
+              children: [
+                _buildTab(
+                  title: l10n.kazaRecentKazas,
+                  isSelected: _selectedTabIndex == 0,
+                  onTap: () => setState(() => _selectedTabIndex = 0),
+                ),
+                _buildTab(
+                  title: l10n.kazaLifetimeBacklogTab,
+                  isSelected: _selectedTabIndex == 1,
+                  onTap: () => setState(() => _selectedTabIndex = 1),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
 
         if (_selectedTabIndex == 0) ...[
-          KazaTopSummary(data: widget.data, selectedDate: widget.selectedDate),
+          KazaShowcase.buildTarget(
+            context,
+            stepIndex: 2,
+            child: KazaTopSummary(data: widget.data, selectedDate: widget.selectedDate),
+          ),
           const SizedBox(height: AppSpacing.lg),
-          KazaCalendar(data: widget.data, selectedDate: widget.selectedDate),
+          KazaShowcase.buildTarget(
+            context,
+            stepIndex: 3,
+            child: KazaCalendar(data: widget.data, selectedDate: widget.selectedDate),
+          ),
           const SizedBox(height: AppSpacing.lg),
           KazaDailyDetailsCard(
             selectedDate: widget.selectedDate,
