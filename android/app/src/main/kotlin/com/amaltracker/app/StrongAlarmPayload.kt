@@ -22,11 +22,10 @@ data class StrongAlarmPayload(
     val maxSnoozeCount: Int
 ) {
     companion object {
-        fun fromIntent(intent: Intent, defaultTitle: String, defaultDismiss: String, defaultSnooze: String): StrongAlarmPayload {
-            val ruleId = intent.getStringExtra("ruleId") ?: ""
+        fun fromMap(map: Map<String, Any?>, defaultTitle: String, defaultDismiss: String, defaultSnooze: String): StrongAlarmPayload {
+            val ruleId = map["ruleId"]?.toString() ?: ""
             
-            // Compatibility fallback: if occurrenceId is missing or blank, assume it's the ruleId (legacy alarms)
-            val intentOccurrenceId = intent.getStringExtra("occurrenceId")
+            val intentOccurrenceId = map["occurrenceId"]?.toString()
             val occurrenceId = if (intentOccurrenceId.isNullOrBlank()) {
                 android.util.Log.w("StrongAlarmPayload", "Legacy fallback: Missing or blank occurrenceId for ruleId=$ruleId. Falling back to ruleId.")
                 ruleId
@@ -34,23 +33,23 @@ data class StrongAlarmPayload(
                 intentOccurrenceId
             }
             
-            val title = intent.getStringExtra("title") ?: defaultTitle
-            val body = intent.getStringExtra("body") ?: ""
-            val triggerAtMillis = intent.getLongExtra("triggerAtMillis", 0L)
-            val payload = intent.getStringExtra("payload") ?: ""
-            val dismissLabel = intent.getStringExtra("dismissLabel") ?: defaultDismiss
-            val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: defaultSnooze
-            val snoozeMinutes = intent.getIntExtra("snoozeMinutes", 5).takeIf { it > 0 } ?: 5
-            val tone = intent.getStringExtra("tone") ?: "default"
+            val title = map["title"]?.toString() ?: defaultTitle
+            val body = map["body"]?.toString() ?: ""
+            val triggerAtMillis = (map["triggerAtMillis"] as? Number)?.toLong() ?: 0L
+            val payload = map["payload"]?.toString() ?: ""
+            val dismissLabel = map["dismissLabel"]?.toString() ?: defaultDismiss
+            val snoozeLabel = map["snoozeLabel"]?.toString() ?: defaultSnooze
+            val rawSnooze = (map["snoozeMinutes"] as? Number)?.toInt() ?: 5
+            val snoozeMinutes = if (rawSnooze > 0) rawSnooze else 5
+            val tone = map["tone"]?.toString() ?: "default"
             
-            // Mission fields with safe defaults for legacy intents
-            val missionRequired = intent.getBooleanExtra("missionRequired", false)
-            val missionType = intent.getStringExtra("missionType")
-            val missionTarget = if (intent.hasExtra("missionTarget")) intent.getIntExtra("missionTarget", 0) else null
-            val missionDhikrText = intent.getStringExtra("missionDhikrText")
-            val missionInactivityTimeoutSeconds = intent.getIntExtra("missionInactivityTimeoutSeconds", 30)
-            val snoozeAllowed = intent.getBooleanExtra("snoozeAllowed", true)
-            val maxSnoozeCount = intent.getIntExtra("maxSnoozeCount", 2)
+            val missionRequired = map["missionRequired"] as? Boolean ?: false
+            val missionType = map["missionType"]?.toString()
+            val missionTarget = if (map.containsKey("missionTarget")) (map["missionTarget"] as? Number)?.toInt() else null
+            val missionDhikrText = map["missionDhikrText"]?.toString()
+            val missionInactivityTimeoutSeconds = (map["missionInactivityTimeoutSeconds"] as? Number)?.toInt() ?: 30
+            val snoozeAllowed = map["snoozeAllowed"] as? Boolean ?: true
+            val maxSnoozeCount = (map["maxSnoozeCount"] as? Number)?.toInt() ?: 2
 
             return StrongAlarmPayload(
                 ruleId = ruleId,
@@ -71,6 +70,17 @@ data class StrongAlarmPayload(
                 snoozeAllowed = snoozeAllowed,
                 maxSnoozeCount = maxSnoozeCount
             )
+        }
+
+        fun fromIntent(intent: Intent, defaultTitle: String, defaultDismiss: String, defaultSnooze: String): StrongAlarmPayload {
+            val map = mutableMapOf<String, Any?>()
+            val extras = intent.extras
+            if (extras != null) {
+                for (key in extras.keySet()) {
+                    map[key] = extras.get(key)
+                }
+            }
+            return fromMap(map, defaultTitle, defaultDismiss, defaultSnooze)
         }
     }
 

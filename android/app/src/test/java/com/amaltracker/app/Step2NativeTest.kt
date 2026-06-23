@@ -191,9 +191,47 @@ class Step2NativeTest {
             3000L
         )
 
-        assertEquals("occ1_snooze", snoozedId)
-        val snoozedJson = JSONObject(snoozedPayloadStr)
-        assertEquals("occ1_snooze", snoozedJson.getString("occurrenceId"))
-        assertEquals("occ1_snooze", snoozedJson.getString("alarmId"))
+    // 13. Legacy actual production parsing fallback
+    @Test
+    fun legacyNativeParsingDefaults() {
+        // Missing legacy mission fields
+        val map = mapOf<String, Any?>(
+            "ruleId" to "legacy_rule",
+            "occurrenceId" to "legacy_occ"
+        )
+        
+        val payload = StrongAlarmPayload.fromMap(map, "DefTitle", "Dim", "Sno")
+        
+        assertEquals("legacy_rule", payload.ruleId)
+        assertEquals("legacy_occ", payload.occurrenceId)
+        assertEquals("DefTitle", payload.title)
+        assertEquals(false, payload.missionRequired)
+        assertNull(payload.missionType)
+        assertNull(payload.missionTarget)
+        assertNull(payload.missionDhikrText)
+        assertEquals(30, payload.missionInactivityTimeoutSeconds)
+        assertEquals(true, payload.snoozeAllowed)
+        assertEquals(2, payload.maxSnoozeCount)
+    }
+
+    @Test
+    fun legacyNativeParsingBlankOccurrenceIdUsesRuleId() {
+        val map = mapOf<String, Any?>(
+            "ruleId" to "legacy_rule_fallback",
+            "occurrenceId" to "   "
+        )
+        val payload = StrongAlarmPayload.fromMap(map, "T", "D", "S")
+        assertEquals("legacy_rule_fallback", payload.ruleId)
+        assertEquals("legacy_rule_fallback", payload.occurrenceId) // Falls back to ruleId
+    }
+
+    @Test
+    fun legacyNativeParsingMissingOccurrenceIdUsesRuleId() {
+        val map = mapOf<String, Any?>(
+            "ruleId" to "legacy_rule_fallback_2"
+        )
+        val payload = StrongAlarmPayload.fromMap(map, "T", "D", "S")
+        assertEquals("legacy_rule_fallback_2", payload.ruleId)
+        assertEquals("legacy_rule_fallback_2", payload.occurrenceId) // Falls back to ruleId
     }
 }

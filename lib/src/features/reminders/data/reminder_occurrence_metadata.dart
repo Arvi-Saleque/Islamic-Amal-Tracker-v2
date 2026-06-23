@@ -168,16 +168,23 @@ class NativeStrongAlarmTrigger {
   final bool snoozeAllowed;
   final int maxSnoozeCount;
 
+  static String? _nonBlankString(Object? value) {
+    if (value is! String) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
   static NativeStrongAlarmTrigger? tryParse(Object? arguments) {
     if (arguments is! Map) return null;
     
-    final ruleIdRaw = arguments['ruleId'];
-    if (ruleIdRaw is! String || ruleIdRaw.trim().isEmpty) return null;
-    final ruleId = ruleIdRaw;
+    final ruleId = _nonBlankString(arguments['ruleId']);
+    if (ruleId == null) return null;
 
-    final occurrenceIdRaw = arguments['occurrenceId'] ?? arguments['alarmId'];
-    if (occurrenceIdRaw is! String || occurrenceIdRaw.trim().isEmpty) return null;
-    final occurrenceId = occurrenceIdRaw;
+    final occurrenceId =
+        _nonBlankString(arguments['occurrenceId']) ??
+        _nonBlankString(arguments['alarmId']);
+    
+    if (occurrenceId == null) return null;
 
     int timeout = 30;
     if (arguments['missionInactivityTimeoutSeconds'] is num) {

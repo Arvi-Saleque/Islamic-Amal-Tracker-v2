@@ -158,5 +158,112 @@ void main() {
       expect(decoded.occurrenceId, decoded.nativeAlarmId);
       expect(args['occurrenceId'], '${rule.id}_2026-01-01');
     });
+
+    group('9. handleNativeAlarmMethodCall tests', () {
+      setUp(() {
+        ReminderNotificationService.activeNativeAlarmIdNotifier.value = 'stale_id';
+        ReminderNotificationService.activeAlarmRuleIdNotifier.value = 'stale_rule';
+        ReminderNotificationService.activeStrongAlarmTriggerNotifier.value = 
+            NativeStrongAlarmTrigger(
+              ruleId: 'stale_rule', 
+              occurrenceId: 'stale_occ', 
+              triggerAtMillis: 0, 
+              snoozeAllowed: true, 
+              maxSnoozeCount: 2,
+              missionRequired: false,
+              missionInactivityTimeoutSeconds: 30,
+              payload: null,
+            );
+      });
+
+      test('9.1 Wrong-type alarmId with valid String ruleId does not throw', () async {
+        await ReminderNotificationService.handleNativeAlarmMethodCall(
+          const MethodCall('alarmTriggered', {
+            'isStrongAlarm': true,
+            'alarmId': 123,
+            'ruleId': 'valid_rule'
+          })
+        );
+        expect(ReminderNotificationService.activeNativeAlarmIdNotifier.value, 'valid_rule');
+        expect(ReminderNotificationService.activeAlarmRuleIdNotifier.value, 'valid_rule');
+        expect(ReminderNotificationService.activeStrongAlarmTriggerNotifier.value, isNull);
+      });
+
+      test('9.2 Wrong-type alarmId and wrong-type ruleId do not throw and clear all notifiers', () async {
+        await ReminderNotificationService.handleNativeAlarmMethodCall(
+          const MethodCall('alarmTriggered', {
+            'isStrongAlarm': true,
+            'alarmId': 123,
+            'ruleId': 456
+          })
+        );
+        expect(ReminderNotificationService.activeNativeAlarmIdNotifier.value, isNull);
+        expect(ReminderNotificationService.activeAlarmRuleIdNotifier.value, isNull);
+        expect(ReminderNotificationService.activeStrongAlarmTriggerNotifier.value, isNull);
+      });
+
+      test('9.3 Blank occurrenceId with valid alarmId uses alarmId', () async {
+        await ReminderNotificationService.handleNativeAlarmMethodCall(
+          const MethodCall('alarmTriggered', {
+            'isStrongAlarm': true,
+            'occurrenceId': '  ',
+            'alarmId': 'valid_alarm',
+            'ruleId': 'valid_rule'
+          })
+        );
+        expect(ReminderNotificationService.activeNativeAlarmIdNotifier.value, 'valid_alarm');
+        expect(ReminderNotificationService.activeStrongAlarmTriggerNotifier.value?.occurrenceId, 'valid_alarm');
+      });
+
+      test('9.4 Blank occurrenceId and blank alarmId are rejected', () async {
+        await ReminderNotificationService.handleNativeAlarmMethodCall(
+          const MethodCall('alarmTriggered', {
+            'isStrongAlarm': true,
+            'occurrenceId': '  ',
+            'alarmId': '  ',
+            'ruleId': 'valid_rule'
+          })
+        );
+        // It falls back to legacy handler, which uses ruleId
+        expect(ReminderNotificationService.activeNativeAlarmIdNotifier.value, 'valid_rule');
+        expect(ReminderNotificationService.activeStrongAlarmTriggerNotifier.value, isNull);
+      });
+
+      test('9.5 Stored ruleId and occurrenceId are trimmed', () async {
+        await ReminderNotificationService.handleNativeAlarmMethodCall(
+          const MethodCall('alarmTriggered', {
+            'isStrongAlarm': true,
+            'occurrenceId': ' occ_spaced ',
+            'ruleId': ' rule_spaced '
+          })
+        );
+        expect(ReminderNotificationService.activeNativeAlarmIdNotifier.value, 'occ_spaced');
+        expect(ReminderNotificationService.activeAlarmRuleIdNotifier.value, 'rule_spaced');
+        expect(ReminderNotificationService.activeStrongAlarmTriggerNotifier.value?.occurrenceId, 'occ_spaced');
+        expect(ReminderNotificationService.activeStrongAlarmTriggerNotifier.value?.ruleId, 'rule_spaced');
+      });
+
+      test('9.6 Legacy fallback clears stale typed trigger state', () async {
+        await ReminderNotificationService.handleNativeAlarmMethodCall(
+          const MethodCall('alarmTriggered', {
+            'isStrongAlarm': true,
+            'alarmId': 'legacy_alarm',
+            'ruleId': 'legacy_rule' // missing triggerAtMillis etc causes tryParse to fail? No, tryParse has defaults. Let's send invalid ruleId type?
+            // Actually tryParse only fails if ruleId/occurrenceId are missing/invalid.
+          })
+        );
+        // Since triggerAtMillis defaults to 0, tryParse WILL succeed for this!
+        // To make tryParse fail and trigger legacy fallback, we can omit ruleId entirely.
+        await ReminderNotificationService.handleNativeAlarmMethodCall(
+          const MethodCall('alarmTriggered', {
+            'isStrongAlarm': true,
+            'alarmId': 'legacy_alarm',
+          })
+        );
+        expect(ReminderNotificationService.activeNativeAlarmIdNotifier.value, 'legacy_alarm');
+        expect(ReminderNotificationService.activeAlarmRuleIdNotifier.value, 'legacy_alarm');
+        expect(ReminderNotificationService.activeStrongAlarmTriggerNotifier.value, isNull);
+      });
+    });
   });
 }

@@ -395,6 +395,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
     _initialized = true;
   }
 
+  static String? _nonBlankString(Object? value) {
+    if (value is! String) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
   static Future<dynamic> handleNativeAlarmMethodCall(MethodCall call) async {
     if (call.method == 'alarmTriggered') {
       final args = call.arguments;
@@ -422,8 +428,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
         if (trigger == null) {
           debugPrint('Legacy alarmTriggered callback map missing identity: $args');
-          final fallbackId = args['alarmId'] as String? ?? args['ruleId'] as String?;
-          if (fallbackId != null && fallbackId.trim().isNotEmpty) {
+          final fallbackId = _nonBlankString(args['alarmId']) ?? _nonBlankString(args['ruleId']);
+          if (fallbackId != null) {
             activeNativeAlarmIdNotifier.value = fallbackId;
             activeAlarmRuleIdNotifier.value = baseReminderRuleId(fallbackId);
           } else {

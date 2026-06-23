@@ -232,8 +232,9 @@ class MainActivity : FlutterActivity() {
                     result.success(AlarmForegroundService.activeRuleId)
                 }
                 "getActiveStrongAlarmPayload" -> {
-                    if (AlarmForegroundService.isRinging && AlarmForegroundService.activePayload != null) {
-                        result.success(AlarmForegroundService.activePayload!!.toFlutterTriggerMap())
+                    val activePayload = AlarmForegroundService.activePayload
+                    if (AlarmForegroundService.isRinging && activePayload != null) {
+                        result.success(activePayload.toFlutterTriggerMap())
                     } else {
                         result.success(null)
                     }
