@@ -42,11 +42,11 @@ class NativeStrongAlarmSession {
     final occurrenceId = (map['occurrenceId'] as String).trim();
     final sessionToken = (map['sessionToken'] as String).trim();
 
-    final state = map['state'] is String ? map['state'] as String : 'RINGING';
-    if (!const ['RINGING', 'MISSION_MUTED', 'DUA_MUTED', 'DISMISSED'].contains(state)) return null;
+    final stateStr = map['state'];
+    if (stateStr is! String || !const ['RINGING', 'MISSION_MUTED', 'DUA_MUTED', 'DISMISSED'].contains(stateStr)) return null;
 
-    final phase = map['missionPhase'] is String ? map['missionPhase'] as String : 'NONE';
-    if (!const ['NONE', 'CHALLENGE', 'WAKE_UP_DUA'].contains(phase)) return null;
+    final phaseStr = map['missionPhase'];
+    if (phaseStr is! String || !const ['NONE', 'CHALLENGE', 'WAKE_UP_DUA'].contains(phaseStr)) return null;
 
     final progress = map['missionProgress'] is num ? (map['missionProgress'] as num).toInt() : 0;
     if (progress < 0) return null;
@@ -55,8 +55,8 @@ class NativeStrongAlarmSession {
       ruleId: ruleId,
       occurrenceId: occurrenceId,
       sessionToken: sessionToken,
-      state: state,
-      missionPhase: phase,
+      state: stateStr,
+      missionPhase: phaseStr,
       missionProgress: progress,
       missionSnapshot: map['missionSnapshot'] is String ? map['missionSnapshot'] as String : null,
       missionRequired: map['missionRequired'] is bool ? map['missionRequired'] as bool : false,

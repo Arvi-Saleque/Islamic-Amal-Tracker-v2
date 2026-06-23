@@ -167,20 +167,21 @@ class Step5CoordinatorTest {
         return StrongAlarmPayload(
             ruleId = rule,
             occurrenceId = occ,
-            triggerAtMillis = 1000L,
-            deliveryMode = 2,
-            titleKey = "test",
             title = "Test",
-            descriptionKey = null,
-            note = null,
+            body = "Body",
+            triggerAtMillis = 1000L,
+            payload = "{}",
+            dismissLabel = "Dismiss",
+            snoozeLabel = "Snooze",
+            snoozeMinutes = 5,
+            tone = "default",
             missionRequired = missionRequired,
             missionType = "dhikr",
             missionTarget = 10,
             missionDhikrText = null,
+            missionInactivityTimeoutSeconds = 30,
             snoozeAllowed = true,
-            maxSnoozeCount = 2,
-            tone = "default",
-            vibrationEnabled = true
+            maxSnoozeCount = 2
         )
     }
 

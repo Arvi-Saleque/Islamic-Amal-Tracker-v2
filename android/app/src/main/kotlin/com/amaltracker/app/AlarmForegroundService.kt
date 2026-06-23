@@ -56,8 +56,8 @@ class AlarmForegroundService : Service() {
             
             val store = AlarmMissionSessionStore.create(this)
             val session = store.readSession()
-            if (session == null || session.sessionToken != cmdSessionToken) {
-                Log.w(TAG, "Session token mismatch or missing for command. Ignoring.")
+            if (session == null || session.sessionToken != cmdSessionToken || session.ruleId != cmdRuleId || session.occurrenceId != cmdOccurrenceId) {
+                Log.w(TAG, "Session identity/token mismatch or missing for command. Ignoring.")
                 return START_NOT_STICKY
             }
             

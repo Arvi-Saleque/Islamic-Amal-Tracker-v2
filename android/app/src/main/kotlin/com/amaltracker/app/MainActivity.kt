@@ -254,6 +254,13 @@ class MainActivity : FlutterActivity() {
                     val occurrenceId = call.argument<String>("occurrenceId") ?: ""
                     val sessionToken = call.argument<String>("sessionToken") ?: ""
                     
+                    val activePayload = AlarmForegroundService.activePayload
+                    if (activePayload == null || activePayload.ruleId != ruleId || activePayload.occurrenceId != occurrenceId) {
+                        Log.w("MainActivity", "beginStrongAlarmMission rejected: identity mismatch. Active is [${activePayload?.ruleId}/${activePayload?.occurrenceId}], request is [$ruleId/$occurrenceId].")
+                        result.success(mapOf("success" to false, "result" to "IDENTITY_MISMATCH"))
+                        return@setMethodCallHandler
+                    }
+
                     val res = AlarmMissionSessionCoordinator.beginMission(this, ruleId, occurrenceId, sessionToken)
                     if (res == MissionCommandResult.TRANSITIONED || res == MissionCommandResult.ALREADY_IN_STATE) {
                         val serviceIntent = Intent(this, AlarmForegroundService::class.java).apply {
@@ -275,6 +282,13 @@ class MainActivity : FlutterActivity() {
                     val missionProgress = call.argument<Int>("missionProgress") ?: 0
                     val missionSnapshot = call.argument<String>("missionSnapshot")
                     
+                    val activePayload = AlarmForegroundService.activePayload
+                    if (activePayload == null || activePayload.ruleId != ruleId || activePayload.occurrenceId != occurrenceId) {
+                        Log.w("MainActivity", "enterStrongAlarmWakeDua rejected: identity mismatch. Active is [${activePayload?.ruleId}/${activePayload?.occurrenceId}], request is [$ruleId/$occurrenceId].")
+                        result.success(mapOf("success" to false, "result" to "IDENTITY_MISMATCH"))
+                        return@setMethodCallHandler
+                    }
+
                     val res = AlarmMissionSessionCoordinator.enterWakeUpDua(this, ruleId, occurrenceId, sessionToken, missionProgress, missionSnapshot)
                     if (res == MissionCommandResult.TRANSITIONED || res == MissionCommandResult.ALREADY_IN_STATE) {
                         val serviceIntent = Intent(this, AlarmForegroundService::class.java).apply {

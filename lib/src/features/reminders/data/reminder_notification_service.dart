@@ -20,7 +20,9 @@ import '../../../core/localization/background_l10n_loader.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/sync/sync_metadata_dao.dart';
 import '../../../core/utils/id_generator.dart';
+
 import '../../smart/data/smart_event_types.dart';
+import 'models/active_strong_alarm_ui_state.dart';
 import 'models/native_strong_alarm_session.dart';
 import 'reminder_occurrence_metadata.dart';
 import 'reminder_repository.dart';
@@ -233,6 +235,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
   static const MethodChannel _nativeAlarmChannel = MethodChannel(
     'iam/native_alarm',
   );
+
+  static final ValueNotifier<ActiveStrongAlarmUiState?> activeStrongAlarmUiStateNotifier =
+      ValueNotifier<ActiveStrongAlarmUiState?>(null);
 
   static final ValueNotifier<NativeStrongAlarmSession?> activeStrongAlarmSessionNotifier =
       ValueNotifier<NativeStrongAlarmSession?>(null);
@@ -496,6 +501,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
             activeStrongAlarmSessionNotifier.value = null;
           }
           activeStrongAlarmTriggerNotifier.value = null;
+          activeStrongAlarmUiStateNotifier.value = null;
           return;
         }
 
@@ -507,6 +513,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       activeNativeAlarmIdNotifier.value = null;
       activeStrongAlarmSessionNotifier.value = null;
       activeStrongAlarmTriggerNotifier.value = null;
+      activeStrongAlarmUiStateNotifier.value = null;
     }
   }
 
@@ -540,20 +547,49 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
+  static Future<NativeStrongAlarmTrigger?> getActiveStrongAlarmTrigger() async {
+    try {
+      final Map<Object?, Object?>? payloadMap =
+          await _nativeAlarmChannel.invokeMapMethod<Object?, Object?>(
+            'getActiveStrongAlarmPayload',
+          );
+      return NativeStrongAlarmTrigger.tryParse(payloadMap);
+    } catch (e) {
+      debugPrint('Error getting active strong alarm payload: $e');
+      return null;
+    }
+  }
+
   static Future<void> checkActiveNativeAlarm() async {
     try {
-      final session = await getActiveStrongAlarmSession();
-      if (session != null) {
-        activeNativeAlarmIdNotifier.value = session.occurrenceId;
-        activeStrongAlarmSessionNotifier.value = session;
-      } else {
+      final trigger = await getActiveStrongAlarmTrigger();
+      if (trigger == null) {
         activeNativeAlarmIdNotifier.value = null;
         activeStrongAlarmSessionNotifier.value = null;
+        activeStrongAlarmTriggerNotifier.value = null;
+        activeStrongAlarmUiStateNotifier.value = null;
+        return;
       }
+
+      final session = await getActiveStrongAlarmSession();
+      
+      NativeStrongAlarmSession? validSession;
+      if (session != null && session.ruleId == trigger.ruleId && session.occurrenceId == trigger.occurrenceId) {
+        validSession = session;
+      }
+
+      activeNativeAlarmIdNotifier.value = trigger.occurrenceId;
+      activeStrongAlarmTriggerNotifier.value = trigger;
+      activeStrongAlarmSessionNotifier.value = validSession;
+      activeStrongAlarmUiStateNotifier.value = ActiveStrongAlarmUiState(
+        trigger: trigger,
+        missionSession: validSession,
+      );
     } catch (e) {
       activeNativeAlarmIdNotifier.value = null;
       activeStrongAlarmSessionNotifier.value = null;
       activeStrongAlarmTriggerNotifier.value = null;
+      activeStrongAlarmUiStateNotifier.value = null;
       debugPrint('Error checking active native alarm: $e');
     }
   }
@@ -566,6 +602,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       activeNativeAlarmIdNotifier.value = null;
       activeStrongAlarmSessionNotifier.value = null;
       activeStrongAlarmTriggerNotifier.value = null;
+      activeStrongAlarmUiStateNotifier.value = null;
       if (_database == null) {
         await _deferNotificationAction(request);
       } else {
@@ -588,6 +625,18 @@ class ReminderNotificationService with WidgetsBindingObserver {
   Future<bool> _handlePendingAction(_NotificationActionRequest request) async {
     final rule = await _ruleForId(request.ruleId);
     if (rule == null || rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+      return false;
+    }
+
+    final metadata = ReminderOccurrenceMetadata.tryDecodePayload(request.payload);
+    final requestOccurrenceId = metadata?.occurrenceId;
+    final activeUiState = activeStrongAlarmUiStateNotifier.value;
+    final activeTrigger = activeUiState?.trigger;
+
+    if (activeTrigger != null &&
+        activeTrigger.ruleId == request.ruleId &&
+        activeTrigger.occurrenceId != requestOccurrenceId) {
+      debugPrint('Ignoring stale pending action for ${request.ruleId}. Expected ${activeTrigger.occurrenceId}, got $requestOccurrenceId');
       return false;
     }
 
