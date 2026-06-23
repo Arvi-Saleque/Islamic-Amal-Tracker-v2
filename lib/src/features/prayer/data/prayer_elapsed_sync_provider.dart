@@ -37,11 +37,8 @@ final prayerElapsedPendingSyncProvider = FutureProvider.family<void, DateTime>((
   if (timesResult == null) return;
 
   final tomorrow = prayerDate.add(const Duration(days: 1));
-  final tomorrowTimes = ref
-      .watch(prayerTimesProvider(tomorrow))
-      .asData
-      ?.value
-      ?.times;
+  final tomorrowResult = await ref.watch(prayerTimesProvider(tomorrow).future);
+  final tomorrowTimes = tomorrowResult?.times;
 
   await ref
       .watch(prayerRepositoryProvider)
