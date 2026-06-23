@@ -85,7 +85,7 @@ class ReminderDiagnosticsService {
       activeNativeAlarmId:
           ReminderNotificationService.activeNativeAlarmIdNotifier.value,
       activeBaseRuleId:
-          ReminderNotificationService.activeAlarmRuleIdNotifier.value,
+          ReminderNotificationService.activeStrongAlarmSessionNotifier.value?.ruleId,
       warnings: warnings,
       exactAlarmAllowed: exactAlarmAllowed,
     );

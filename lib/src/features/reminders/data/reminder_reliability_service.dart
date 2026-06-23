@@ -329,7 +329,7 @@ class ReminderReliabilityService {
     } catch (_) {}
 
     if (testType == ReminderTestType.strong && actualAt == null) {
-      if (ReminderNotificationService.activeAlarmRuleIdNotifier.value ==
+      if (ReminderNotificationService.activeStrongAlarmSessionNotifier.value?.ruleId ==
           testAlarmRuleId) {
         actualAt = DateTime.now();
       } else {

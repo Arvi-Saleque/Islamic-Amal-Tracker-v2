@@ -1575,6 +1575,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       MaterialPageRoute(
         builder: (_) => AlarmRingScreen(
           ruleId: 'demo',
+          occurrenceId: 'demo',
           accentColor: widget.accentColor,
           demoRule: demoRule,
         ),

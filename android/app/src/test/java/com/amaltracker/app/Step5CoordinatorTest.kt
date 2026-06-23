@@ -162,4 +162,166 @@ class Step5CoordinatorTest {
         val res = AlarmMissionSessionCoordinator.beginMission(null, ruleId, occurrenceId, sessionToken)
         assertEquals(MissionCommandResult.NO_SESSION, res)
     }
+
+    private fun mockPayload(missionRequired: Boolean = true, rule: String = ruleId, occ: String = occurrenceId): StrongAlarmPayload {
+        return StrongAlarmPayload(
+            ruleId = rule,
+            occurrenceId = occ,
+            triggerAtMillis = 1000L,
+            deliveryMode = 2,
+            titleKey = "test",
+            title = "Test",
+            descriptionKey = null,
+            note = null,
+            missionRequired = missionRequired,
+            missionType = "dhikr",
+            missionTarget = 10,
+            missionDhikrText = null,
+            snoozeAllowed = true,
+            maxSnoozeCount = 2,
+            tone = "default",
+            vibrationEnabled = true
+        )
+    }
+
+    // 12. onAlarmFired: non-mission
+    @Test
+    fun testOnAlarmFiredNonMissionIgnored() {
+        val payload = mockPayload(missionRequired = false)
+        val res = AlarmMissionSessionCoordinator.onAlarmFired(null, payload)
+        assertEquals(SessionFiredResult.NON_MISSION_IGNORED, res)
+    }
+
+    // 13. onAlarmFired: created new (no session)
+    @Test
+    fun testOnAlarmFiredCreatedNewNoSession() {
+        store.clearSession()
+        val payload = mockPayload()
+        val res = AlarmMissionSessionCoordinator.onAlarmFired(null, payload)
+        assertEquals(SessionFiredResult.CREATED_NEW, res)
+    }
+
+    // 14. onAlarmFired: terminal same occurrence
+    @Test
+    fun testOnAlarmFiredTerminalSameOccurrence() {
+        mockSession(AlarmMissionState.DISMISSED, MissionPhase.WAKE_UP_DUA)
+        val payload = mockPayload()
+        val res = AlarmMissionSessionCoordinator.onAlarmFired(null, payload)
+        assertEquals(SessionFiredResult.TERMINAL_SAME_OCCURRENCE_IGNORED, res)
+    }
+
+    // 15. onAlarmFired: restored same occurrence (unchanged)
+    @Test
+    fun testOnAlarmFiredRestoredSameOccurrenceUnchanged() {
+        mockSession(AlarmMissionState.RINGING, MissionPhase.NONE)
+        val payload = mockPayload()
+        val res = AlarmMissionSessionCoordinator.onAlarmFired(null, payload)
+        assertEquals(SessionFiredResult.RESTORED_SAME_OCCURRENCE, res)
+    }
+
+    // 16. onAlarmFired: restored same occurrence (changed)
+    @Test
+    fun testOnAlarmFiredRestoredSameOccurrenceChanged() {
+        mockSession(AlarmMissionState.RINGING, MissionPhase.NONE)
+        val payload = mockPayload().copy(maxSnoozeCount = 5) // change a property
+        val res = AlarmMissionSessionCoordinator.onAlarmFired(null, payload)
+        assertEquals(SessionFiredResult.RESTORED_SAME_OCCURRENCE, res)
+        assertEquals(5, store.currentSession?.maxSnoozeCount)
+    }
+
+    // 17. onAlarmFired: conflict different incomplete occurrence
+    @Test
+    fun testOnAlarmFiredConflictDifferentIncomplete() {
+        mockSession(AlarmMissionState.RINGING, MissionPhase.NONE)
+        val payload = mockPayload(rule = "other_rule")
+        val res = AlarmMissionSessionCoordinator.onAlarmFired(null, payload)
+        assertEquals(SessionFiredResult.CONFLICT_DIFFERENT_INCOMPLETE_OCCURRENCE, res)
+    }
+
+    // 18. onAlarmFired: created new replacing terminal
+    @Test
+    fun testOnAlarmFiredCreatedNewReplacingTerminal() {
+        mockSession(AlarmMissionState.DISMISSED, MissionPhase.WAKE_UP_DUA)
+        val payload = mockPayload(rule = "other_rule")
+        val res = AlarmMissionSessionCoordinator.onAlarmFired(null, payload)
+        assertEquals(SessionFiredResult.CREATED_NEW, res)
+    }
+
+    // 19. markSessionDismissed: no session
+    @Test
+    fun testMarkSessionDismissedNoSession() {
+        store.clearSession()
+        val res = AlarmMissionSessionCoordinator.markSessionDismissed(null, ruleId, occurrenceId)
+        assertEquals(SessionTerminalResult.NO_SESSION, res)
+    }
+
+    // 20. markSessionDismissed: transitioned
+    @Test
+    fun testMarkSessionDismissedTransitioned() {
+        mockSession(AlarmMissionState.RINGING, MissionPhase.NONE)
+        val res = AlarmMissionSessionCoordinator.markSessionDismissed(null, ruleId, occurrenceId)
+        assertEquals(SessionTerminalResult.TRANSITIONED, res)
+        assertEquals(AlarmMissionState.DISMISSED, store.currentSession?.state)
+    }
+
+    // 21. markSessionDismissed: already terminal
+    @Test
+    fun testMarkSessionDismissedAlreadyTerminal() {
+        mockSession(AlarmMissionState.DISMISSED, MissionPhase.WAKE_UP_DUA)
+        val res = AlarmMissionSessionCoordinator.markSessionDismissed(null, ruleId, occurrenceId)
+        assertEquals(SessionTerminalResult.ALREADY_TERMINAL, res)
+    }
+
+    // 22. markSessionDismissed: identity mismatch
+    @Test
+    fun testMarkSessionDismissedIdentityMismatch() {
+        mockSession(AlarmMissionState.RINGING, MissionPhase.NONE)
+        val res = AlarmMissionSessionCoordinator.markSessionDismissed(null, "wrong_rule", occurrenceId)
+        assertEquals(SessionTerminalResult.IDENTITY_MISMATCH, res)
+    }
+
+    // 23. markSessionSnoozed: transitioned
+    @Test
+    fun testMarkSessionSnoozedTransitioned() {
+        mockSession(AlarmMissionState.RINGING, MissionPhase.NONE)
+        val res = AlarmMissionSessionCoordinator.markSessionSnoozed(null, ruleId, occurrenceId)
+        assertEquals(SessionTerminalResult.TRANSITIONED, res)
+        assertEquals(AlarmMissionState.SNOOZED, store.currentSession?.state)
+    }
+
+    // 24. getActiveSessionMap: no session
+    @Test
+    fun testGetActiveSessionMapNoSession() {
+        store.clearSession()
+        val res = AlarmMissionSessionCoordinator.getActiveSessionMap(null)
+        assertNull(res)
+    }
+
+    // 25. getActiveSessionMap: terminal session
+    @Test
+    fun testGetActiveSessionMapTerminal() {
+        mockSession(AlarmMissionState.DISMISSED, MissionPhase.WAKE_UP_DUA)
+        val res = AlarmMissionSessionCoordinator.getActiveSessionMap(null)
+        assertNull(res)
+    }
+
+    // 26. getActiveSessionMap: incomplete session
+    @Test
+    fun testGetActiveSessionMapIncomplete() {
+        mockSession(AlarmMissionState.RINGING, MissionPhase.NONE)
+        val res = AlarmMissionSessionCoordinator.getActiveSessionMap(null)
+        assertNotNull(res)
+        assertEquals(ruleId, res?.get("ruleId"))
+        assertEquals(occurrenceId, res?.get("occurrenceId"))
+    }
+
+    // 27. getProtectionSnapshot
+    @Test
+    fun testGetProtectionSnapshot() {
+        mockSession(AlarmMissionState.RINGING, MissionPhase.NONE)
+        val res = AlarmMissionSessionCoordinator.getProtectionSnapshot(null)
+        assertNotNull(res)
+        assertEquals(ruleId, res?.ruleId)
+        assertEquals(occurrenceId, res?.occurrenceId)
+    }
 }

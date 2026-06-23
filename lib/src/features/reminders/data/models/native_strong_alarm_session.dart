@@ -34,29 +34,38 @@ class NativeStrongAlarmSession {
   static NativeStrongAlarmSession? tryParse(Map<Object?, Object?>? map) {
     if (map == null) return null;
     
-    final ruleId = map['ruleId'] as String?;
-    final occurrenceId = map['occurrenceId'] as String?;
-    final sessionToken = map['sessionToken'] as String?;
+    if (map['ruleId'] is! String || (map['ruleId'] as String).trim().isEmpty) return null;
+    if (map['occurrenceId'] is! String || (map['occurrenceId'] as String).trim().isEmpty) return null;
+    if (map['sessionToken'] is! String || (map['sessionToken'] as String).trim().isEmpty) return null;
     
-    if (ruleId == null || ruleId.trim().isEmpty) return null;
-    if (occurrenceId == null || occurrenceId.trim().isEmpty) return null;
-    if (sessionToken == null || sessionToken.trim().isEmpty) return null;
+    final ruleId = (map['ruleId'] as String).trim();
+    final occurrenceId = (map['occurrenceId'] as String).trim();
+    final sessionToken = (map['sessionToken'] as String).trim();
+
+    final state = map['state'] is String ? map['state'] as String : 'RINGING';
+    if (!const ['RINGING', 'MISSION_MUTED', 'DUA_MUTED', 'DISMISSED'].contains(state)) return null;
+
+    final phase = map['missionPhase'] is String ? map['missionPhase'] as String : 'NONE';
+    if (!const ['NONE', 'CHALLENGE', 'WAKE_UP_DUA'].contains(phase)) return null;
+
+    final progress = map['missionProgress'] is num ? (map['missionProgress'] as num).toInt() : 0;
+    if (progress < 0) return null;
 
     return NativeStrongAlarmSession(
-      ruleId: ruleId.trim(),
-      occurrenceId: occurrenceId.trim(),
-      sessionToken: sessionToken.trim(),
-      state: map['state'] as String? ?? 'RINGING',
-      missionPhase: map['missionPhase'] as String? ?? 'NONE',
-      missionProgress: (map['missionProgress'] as num?)?.toInt() ?? 0,
-      missionSnapshot: map['missionSnapshot'] as String?,
-      missionRequired: map['missionRequired'] as bool? ?? false,
-      missionType: map['missionType'] as String?,
-      missionTarget: (map['missionTarget'] as num?)?.toInt(),
-      missionDhikrText: map['missionDhikrText'] as String?,
-      snoozeAllowed: map['snoozeAllowed'] as bool? ?? true,
-      snoozeCount: (map['snoozeCount'] as num?)?.toInt() ?? 0,
-      maxSnoozeCount: (map['maxSnoozeCount'] as num?)?.toInt() ?? 2,
+      ruleId: ruleId,
+      occurrenceId: occurrenceId,
+      sessionToken: sessionToken,
+      state: state,
+      missionPhase: phase,
+      missionProgress: progress,
+      missionSnapshot: map['missionSnapshot'] is String ? map['missionSnapshot'] as String : null,
+      missionRequired: map['missionRequired'] is bool ? map['missionRequired'] as bool : false,
+      missionType: map['missionType'] is String ? map['missionType'] as String : null,
+      missionTarget: map['missionTarget'] is num ? (map['missionTarget'] as num).toInt() : null,
+      missionDhikrText: map['missionDhikrText'] is String ? map['missionDhikrText'] as String : null,
+      snoozeAllowed: map['snoozeAllowed'] is bool ? map['snoozeAllowed'] as bool : true,
+      snoozeCount: map['snoozeCount'] is num ? (map['snoozeCount'] as num).toInt() : 0,
+      maxSnoozeCount: map['maxSnoozeCount'] is num ? (map['maxSnoozeCount'] as num).toInt() : 2,
     );
   }
 }

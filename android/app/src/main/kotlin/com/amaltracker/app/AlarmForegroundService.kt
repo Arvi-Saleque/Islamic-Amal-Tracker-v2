@@ -21,6 +21,7 @@ class AlarmForegroundService : Service() {
         const val CHANNEL_ID = "iam_strong_alarm_service_v5"
         const val NOTIFICATION_ID = 20260524
         const val ACTION_BEGIN_MISSION = "com.amaltracker.app.ACTION_BEGIN_MISSION"
+        const val ACTION_ENTER_WAKE_UP_DUA = "com.amaltracker.app.ACTION_ENTER_WAKE_UP_DUA"
 
         var activeRuleId: String? = null
         var isRinging: Boolean = false
@@ -36,71 +37,101 @@ class AlarmForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent == null) return START_NOT_STICKY
 
-        if (intent.action == ACTION_BEGIN_MISSION) {
-            Log.d(TAG, "AlarmForegroundService received ACTION_BEGIN_MISSION")
+        if (intent.action == ACTION_BEGIN_MISSION || intent.action == ACTION_ENTER_WAKE_UP_DUA) {
+            Log.d(TAG, "AlarmForegroundService received ${intent.action}")
+            
+            val cmdRuleId = intent.getStringExtra("ruleId")
+            val cmdOccurrenceId = intent.getStringExtra("occurrenceId")
+            val cmdSessionToken = intent.getStringExtra("sessionToken")
+            
+            val payloadObj = activePayload
+            if (payloadObj == null) {
+                Log.w(TAG, "No active payload for command. Ignoring.")
+                return START_NOT_STICKY
+            }
+            if (payloadObj.ruleId != cmdRuleId || payloadObj.occurrenceId != cmdOccurrenceId) {
+                Log.w(TAG, "Stale payload for command. Expected [$cmdRuleId/$cmdOccurrenceId], got [${payloadObj.ruleId}/${payloadObj.occurrenceId}]. Ignoring.")
+                return START_NOT_STICKY
+            }
+            
+            val store = AlarmMissionSessionStore.create(this)
+            val session = store.readSession()
+            if (session == null || session.sessionToken != cmdSessionToken) {
+                Log.w(TAG, "Session token mismatch or missing for command. Ignoring.")
+                return START_NOT_STICKY
+            }
+            
+            val validState = if (intent.action == ACTION_BEGIN_MISSION) {
+                session.state == AlarmMissionState.MISSION_MUTED && session.missionPhase == MissionPhase.CHALLENGE
+            } else {
+                session.state == AlarmMissionState.DUA_MUTED && session.missionPhase == MissionPhase.WAKE_UP_DUA
+            }
+            if (!validState) {
+                Log.w(TAG, "Session state mismatch for command. Expected valid muted state. Ignoring.")
+                return START_NOT_STICKY
+            }
+            
             stopAudio()
             stopVibration()
             
-            val payloadObj = activePayload
-            if (payloadObj != null) {
-                val rawSnapshot = AlarmMissionSessionCoordinator.getProtectionSnapshot(this)
-                val actualSnapshot = if (rawSnapshot != null && rawSnapshot.ruleId == payloadObj.ruleId && rawSnapshot.occurrenceId == payloadObj.occurrenceId) {
-                    rawSnapshot
-                } else {
-                    null
-                }
-                val actionPolicy = AlarmNotificationActionPolicy.evaluate(payloadObj, actualSnapshot)
-                
-                val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                val triggerRequestCode = payloadObj.ruleId.hashCode() * 31 + payloadObj.triggerAtMillis.hashCode()
-                val alarmUri = Uri.parse("iam://alarm/${Uri.encode(payloadObj.ruleId)}/${payloadObj.triggerAtMillis}")
-
-                val dismissIntent = Intent(this, AlarmActionReceiver::class.java).apply {
-                    action = "DISMISS"
-                    setData(alarmUri.buildUpon().appendPath("dismiss").build())
-                    payloadObj.toIntentExtras(this)
-                }
-                val dismissPendingIntent = PendingIntent.getBroadcast(this, triggerRequestCode + 1, dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-
-                val snoozeIntent = Intent(this, AlarmActionReceiver::class.java).apply {
-                    action = "SNOOZE"
-                    setData(alarmUri.buildUpon().appendPath("snooze").build())
-                    payloadObj.toIntentExtras(this)
-                }
-                val snoozePendingIntent = PendingIntent.getBroadcast(this, triggerRequestCode + 2, snoozeIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-                
-                val fullScreenIntent = Intent(this, AlarmFullScreenActivity::class.java).apply {
-                    action = "com.amaltracker.app.ALARM_FULLSCREEN_${payloadObj.ruleId}_${payloadObj.triggerAtMillis}"
-                    setData(alarmUri.buildUpon().appendPath("fullscreen").build())
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                    payloadObj.toIntentExtras(this)
-                    putExtra("isStrongAlarm", true)
-                    putExtra("notificationContentAction", actionPolicy.contentAction.name)
-                }
-                val fullScreenPendingIntent = PendingIntent.getActivity(this, triggerRequestCode, fullScreenIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-
-                val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_stat_notification)
-                    .setContentTitle(payloadObj.title)
-                    .setContentText(payloadObj.body)
-                    .setPriority(NotificationCompat.PRIORITY_MAX)
-                    .setCategory(NotificationCompat.CATEGORY_ALARM)
-                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                    .setFullScreenIntent(fullScreenPendingIntent, true)
-                    .setContentIntent(fullScreenPendingIntent)
-                    .setOngoing(true)
-                    .setAutoCancel(false)
-
-                if (actionPolicy.showDismiss) {
-                    notificationBuilder.addAction(android.R.drawable.ic_menu_close_clear_cancel, payloadObj.dismissLabel, dismissPendingIntent)
-                }
-
-                if (actionPolicy.showSnooze) {
-                    notificationBuilder.addAction(android.R.drawable.ic_popup_sync, payloadObj.snoozeLabel, snoozePendingIntent)
-                }
-                
-                notificationManager.notify(NOTIFICATION_ID, notificationBuilder.build())
+            val rawSnapshot = AlarmMissionSessionCoordinator.getProtectionSnapshot(this)
+            val actualSnapshot = if (rawSnapshot != null && rawSnapshot.ruleId == payloadObj.ruleId && rawSnapshot.occurrenceId == payloadObj.occurrenceId) {
+                rawSnapshot
+            } else {
+                null
             }
+            val actionPolicy = AlarmNotificationActionPolicy.evaluate(payloadObj, actualSnapshot)
+            
+            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val triggerRequestCode = payloadObj.ruleId.hashCode() * 31 + payloadObj.triggerAtMillis.hashCode()
+            val alarmUri = Uri.parse("iam://alarm/${Uri.encode(payloadObj.ruleId)}/${payloadObj.triggerAtMillis}")
+
+            val dismissIntent = Intent(this, AlarmActionReceiver::class.java).apply {
+                action = "DISMISS"
+                setData(alarmUri.buildUpon().appendPath("dismiss").build())
+                payloadObj.toIntentExtras(this)
+            }
+            val dismissPendingIntent = PendingIntent.getBroadcast(this, triggerRequestCode + 1, dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+            val snoozeIntent = Intent(this, AlarmActionReceiver::class.java).apply {
+                action = "SNOOZE"
+                setData(alarmUri.buildUpon().appendPath("snooze").build())
+                payloadObj.toIntentExtras(this)
+            }
+            val snoozePendingIntent = PendingIntent.getBroadcast(this, triggerRequestCode + 2, snoozeIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            
+            val fullScreenIntent = Intent(this, AlarmFullScreenActivity::class.java).apply {
+                action = "com.amaltracker.app.ALARM_FULLSCREEN_${payloadObj.ruleId}_${payloadObj.triggerAtMillis}"
+                setData(alarmUri.buildUpon().appendPath("fullscreen").build())
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                payloadObj.toIntentExtras(this)
+                putExtra("isStrongAlarm", true)
+                putExtra("notificationContentAction", actionPolicy.contentAction.name)
+            }
+            val fullScreenPendingIntent = PendingIntent.getActivity(this, triggerRequestCode, fullScreenIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+            val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_notification)
+                .setContentTitle(payloadObj.title)
+                .setContentText(payloadObj.body)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setFullScreenIntent(fullScreenPendingIntent, true)
+                .setContentIntent(fullScreenPendingIntent)
+                .setOngoing(true)
+                .setAutoCancel(false)
+
+            if (actionPolicy.showDismiss) {
+                notificationBuilder.addAction(android.R.drawable.ic_menu_close_clear_cancel, payloadObj.dismissLabel, dismissPendingIntent)
+            }
+
+            if (actionPolicy.showSnooze) {
+                notificationBuilder.addAction(android.R.drawable.ic_popup_sync, payloadObj.snoozeLabel, snoozePendingIntent)
+            }
+            
+            notificationManager.notify(NOTIFICATION_ID, notificationBuilder.build())
+            
             return START_STICKY
         }
 

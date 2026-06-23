@@ -234,8 +234,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
     'iam/native_alarm',
   );
 
-  static final ValueNotifier<String?> activeAlarmRuleIdNotifier =
-      ValueNotifier<String?>(null);
+  static final ValueNotifier<NativeStrongAlarmSession?> activeStrongAlarmSessionNotifier =
+      ValueNotifier<NativeStrongAlarmSession?>(null);
   static final ValueNotifier<String?> activeNativeAlarmIdNotifier =
       ValueNotifier<String?>(null);
 
@@ -402,18 +402,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
     return trimmed.isEmpty ? null : trimmed;
   }
 
-  Future<NativeStrongAlarmSession?> getActiveStrongAlarmSession() async {
-    try {
-      final Map<Object?, Object?>? map = await _nativeAlarmChannel.invokeMapMethod<Object?, Object?>(
-        'getActiveStrongAlarmSession',
-      );
-      return NativeStrongAlarmSession.tryParse(map);
-    } catch (e) {
-      debugPrint('Error getting active strong alarm session: $e');
-      return null;
-    }
-  }
-
   Future<Map<String, dynamic>> beginStrongAlarmMission({
     required String ruleId,
     required String occurrenceId,
@@ -481,10 +469,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
         debugPrint('Legacy alarmTriggered callback received string: $args');
         if (args.trim().isNotEmpty) {
           activeNativeAlarmIdNotifier.value = args;
-          activeAlarmRuleIdNotifier.value = baseReminderRuleId(args);
+          // Legacy doesn't have session
         } else {
           activeNativeAlarmIdNotifier.value = null;
-          activeAlarmRuleIdNotifier.value = null;
+          activeStrongAlarmSessionNotifier.value = null;
         }
         activeStrongAlarmTriggerNotifier.value = null;
         return;
@@ -502,22 +490,22 @@ class ReminderNotificationService with WidgetsBindingObserver {
           final fallbackId = _nonBlankString(args['alarmId']) ?? _nonBlankString(args['ruleId']);
           if (fallbackId != null) {
             activeNativeAlarmIdNotifier.value = fallbackId;
-            activeAlarmRuleIdNotifier.value = baseReminderRuleId(fallbackId);
+            // Legacy doesn't have session
           } else {
             activeNativeAlarmIdNotifier.value = null;
-            activeAlarmRuleIdNotifier.value = null;
+            activeStrongAlarmSessionNotifier.value = null;
           }
           activeStrongAlarmTriggerNotifier.value = null;
           return;
         }
 
         activeNativeAlarmIdNotifier.value = trigger.occurrenceId;
-        activeAlarmRuleIdNotifier.value = trigger.ruleId;
         activeStrongAlarmTriggerNotifier.value = trigger;
+        checkActiveNativeAlarm(); // Load exact session
       }
     } else if (call.method == 'alarmStopped') {
       activeNativeAlarmIdNotifier.value = null;
-      activeAlarmRuleIdNotifier.value = null;
+      activeStrongAlarmSessionNotifier.value = null;
       activeStrongAlarmTriggerNotifier.value = null;
     }
   }
@@ -539,27 +527,32 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
-  Future<void> checkActiveNativeAlarm() async {
+  static Future<NativeStrongAlarmSession?> getActiveStrongAlarmSession() async {
     try {
-      final Map<Object?, Object?>? payload =
+      final Map<Object?, Object?>? sessionMap =
           await _nativeAlarmChannel.invokeMapMethod<Object?, Object?>(
-            'getActiveStrongAlarmPayload',
+            'getActiveStrongAlarmSession',
           );
-      if (payload != null) {
-        final trigger = NativeStrongAlarmTrigger.tryParse(payload);
-        if (trigger != null) {
-          activeNativeAlarmIdNotifier.value = trigger.occurrenceId;
-          activeAlarmRuleIdNotifier.value = trigger.ruleId;
-          activeStrongAlarmTriggerNotifier.value = trigger;
-          return;
-        }
+      return NativeStrongAlarmSession.tryParse(sessionMap);
+    } catch (e) {
+      debugPrint('Error getting active strong alarm session: $e');
+      return null;
+    }
+  }
+
+  static Future<void> checkActiveNativeAlarm() async {
+    try {
+      final session = await getActiveStrongAlarmSession();
+      if (session != null) {
+        activeNativeAlarmIdNotifier.value = session.occurrenceId;
+        activeStrongAlarmSessionNotifier.value = session;
+      } else {
+        activeNativeAlarmIdNotifier.value = null;
+        activeStrongAlarmSessionNotifier.value = null;
       }
-      activeNativeAlarmIdNotifier.value = null;
-      activeAlarmRuleIdNotifier.value = null;
-      activeStrongAlarmTriggerNotifier.value = null;
     } catch (e) {
       activeNativeAlarmIdNotifier.value = null;
-      activeAlarmRuleIdNotifier.value = null;
+      activeStrongAlarmSessionNotifier.value = null;
       activeStrongAlarmTriggerNotifier.value = null;
       debugPrint('Error checking active native alarm: $e');
     }
@@ -571,7 +564,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
     if (request.isAlarmAction) {
       activeNativeAlarmIdNotifier.value = null;
-      activeAlarmRuleIdNotifier.value = null;
+      activeStrongAlarmSessionNotifier.value = null;
       activeStrongAlarmTriggerNotifier.value = null;
       if (_database == null) {
         await _deferNotificationAction(request);
@@ -588,7 +581,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     );
     final rule = await _ruleForId(request.ruleId);
     if (rule != null && rule.deliveryMode == DeliveryMode.strongAlarm.value) {
-      activeAlarmRuleIdNotifier.value = baseReminderRuleId(request.ruleId);
+      checkActiveNativeAlarm();
     }
   }
 
@@ -1814,14 +1807,19 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
       if (action.ruleId == 'reminder_reliability_test_alarm' ||
           action.isReliabilityTest) {
-        if (activeNativeAlarmIdNotifier.value == action.ruleId ||
-            activeAlarmRuleIdNotifier.value == action.ruleId ||
-            activeNativeAlarmIdNotifier.value ==
-                'reminder_reliability_test_alarm' ||
-            activeAlarmRuleIdNotifier.value ==
-                'reminder_reliability_test_alarm') {
-          activeNativeAlarmIdNotifier.value = null;
-          activeAlarmRuleIdNotifier.value = null;
+        final session = activeStrongAlarmSessionNotifier.value;
+        if (session != null) {
+          final isExactMatch =
+              session.occurrenceId == action.idempotencyKey && // Assuming we use idempotencyKey or base rule match
+              session.ruleId == action.ruleId;
+          final isBaseMatch =
+              session.ruleId == baseReminderRuleId(action.ruleId);
+
+          if (isExactMatch || isBaseMatch) {
+            activeNativeAlarmIdNotifier.value = null;
+            activeStrongAlarmSessionNotifier.value = null;
+            activeStrongAlarmTriggerNotifier.value = null;
+          }
         }
         continue;
       }
@@ -1901,14 +1899,14 @@ class ReminderNotificationService with WidgetsBindingObserver {
   void _clearActiveAlarmIfMatches(String nativeRuleId) {
     final baseRuleId = baseReminderRuleId(nativeRuleId);
     final activeNativeRuleId = activeNativeAlarmIdNotifier.value;
-    final activeBaseRuleId = activeAlarmRuleIdNotifier.value;
+    final activeSession = activeStrongAlarmSessionNotifier.value;
 
     if (activeNativeRuleId == nativeRuleId ||
-        activeBaseRuleId == baseRuleId ||
+        (activeSession != null && activeSession.ruleId == baseRuleId) ||
         (activeNativeRuleId != null &&
             baseReminderRuleId(activeNativeRuleId) == baseRuleId)) {
       activeNativeAlarmIdNotifier.value = null;
-      activeAlarmRuleIdNotifier.value = null;
+      activeStrongAlarmSessionNotifier.value = null;
     }
   }
 
