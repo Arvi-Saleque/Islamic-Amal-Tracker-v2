@@ -7110,4 +7110,710 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get appGuideTutorialDuaTitle => 'দোয়া ও যিকির কাউন্টার ব্যবহার';
+
+  @override
+  String get appGuideFeatureCategoryKazaTitle => 'কাযা';
+
+  @override
+  String get appGuideFeatureCategoryKazaDesc =>
+      'কাযা নামাজ ম্যানেজমেন্ট সম্পর্কে জানুন।';
+
+  @override
+  String get appGuideTutorialKazaTitle => 'কাযা ম্যানেজমেন্ট এর ব্যবহার';
+
+  @override
+  String get appGuideFeatureCategoryRoutineTitle => 'রুটিন';
+
+  @override
+  String get appGuideFeatureCategoryRoutineDesc =>
+      'স্মার্ট রুটিন সম্পর্কে জানুন।';
+
+  @override
+  String get appGuideTutorialRoutineTitle => 'রুটিন সেটআপ এর ব্যবহার';
+
+  @override
+  String get appGuideFeatureCategoryDhikrTitle => 'যিকির';
+
+  @override
+  String get appGuideFeatureCategoryDhikrDesc =>
+      'যিকির ট্র্যাকিং সম্পর্কে জানুন।';
+
+  @override
+  String get appGuideTutorialDhikrTitle => 'যিকির এর ব্যবহার';
+
+  @override
+  String get appGuideFeatureCategoryReadingTitle => 'পড়া';
+
+  @override
+  String get appGuideFeatureCategoryReadingDesc =>
+      'কুরআন ও বই পড়া সম্পর্কে জানুন।';
+
+  @override
+  String get appGuideTutorialReadingTitle => 'পড়া এর ব্যবহার';
+
+  @override
+  String get appGuideFeatureCategoryReflectionTitle => 'রিফ্লেকশন';
+
+  @override
+  String get appGuideFeatureCategoryReflectionDesc =>
+      'পার্সোনাল রিফ্লেকশন সম্পর্কে জানুন।';
+
+  @override
+  String get appGuideTutorialReflectionTitle => 'রিফ্লেকশন এর ব্যবহার';
+
+  @override
+  String get appGuideFeatureCategorySharingTitle => 'ফ্রেন্ড শেয়ারিং';
+
+  @override
+  String get appGuideFeatureCategorySharingDesc =>
+      'ফ্রেন্ড শেয়ারিং সম্পর্কে জানুন।';
+
+  @override
+  String get appGuideTutorialSharingTitle => 'শেয়ারিং এর ব্যবহার';
+
+  @override
+  String get appGuideDetail_home_desc =>
+      'হোম ড্যাশবোর্ড থেকে আপনি আপনার দৈনিক অগ্রগতি, পরবর্তী করণীয় এবং অ্যাক্টিভ রিমাইন্ডারগুলোর ওভারভিউ পাবেন।';
+
+  @override
+  String get appGuideDetail_home_cap1 => 'আজকের অগ্রগতি দেখুন';
+
+  @override
+  String get appGuideDetail_home_cap2 => 'পরবর্তী করণীয় চেক করুন';
+
+  @override
+  String get appGuideDetail_home_cap3 => 'প্রয়োজনীয় টুলের কুইক অ্যাক্সেস';
+
+  @override
+  String get appGuideDetail_home_cap4 => 'দৈনিক অনুপ্রেরণা';
+
+  @override
+  String get appGuideDetail_home_nav1 => 'অ্যাপ ওপেন';
+
+  @override
+  String get appGuideDetail_home_nav2 => 'হোম ট্যাব';
+
+  @override
+  String get appGuideDetail_home_nav3 => 'ড্যাশবোর্ড';
+
+  @override
+  String get appGuideDetail_home_step1 => 'অ্যাপ ওপেন করুন';
+
+  @override
+  String get appGuideDetail_home_step2 => 'উপরের প্রগ্রেস কার্ডটি দেখুন';
+
+  @override
+  String get appGuideDetail_home_step3 => 'পরবর্তী নামাজ বা আমল চেক করুন';
+
+  @override
+  String get appGuideDetail_home_step4 => 'পরামর্শকৃত কাজটি সম্পন্ন করুন';
+
+  @override
+  String get appGuideDetail_home_faqQ1 => 'নেক্সট বেস্ট অ্যাকশন কী?';
+
+  @override
+  String get appGuideDetail_home_faqA1 =>
+      'এটি আপনাকে এই মুহূর্তে সবচেয়ে গুরুত্বপূর্ণ কাজটি করার পরামর্শ দেয়।';
+
+  @override
+  String get appGuideDetail_home_faqQ2 => 'অগ্রগতি কীভাবে হিসাব করা হয়?';
+
+  @override
+  String get appGuideDetail_home_faqA2 =>
+      'আপনার আজকের সম্পন্ন করা নামাজ, আমল এবং রুটিনের ওপর ভিত্তি করে।';
+
+  @override
+  String get appGuideDetail_prayer_desc =>
+      'আপনার ৫ ওয়াক্ত নামাজ ট্র্যাক করুন, নামাজের সঠিক সময় দেখুন এবং নিয়মিত নামাজ পড়ার অভ্যাস গড়ে তুলুন।';
+
+  @override
+  String get appGuideDetail_prayer_cap1 => 'দৈনিক নামাজ লগ করুন';
+
+  @override
+  String get appGuideDetail_prayer_cap2 => 'নামাজের সময়সূচি দেখুন';
+
+  @override
+  String get appGuideDetail_prayer_cap3 =>
+      'জামাত নাকি একা পড়েছেন তা ট্র্যাক করুন';
+
+  @override
+  String get appGuideDetail_prayer_cap4 => 'নামাজের পরিসংখ্যান';
+
+  @override
+  String get appGuideDetail_prayer_nav1 => 'হোম';
+
+  @override
+  String get appGuideDetail_prayer_nav2 => 'নামাজ ট্যাব';
+
+  @override
+  String get appGuideDetail_prayer_nav3 => 'ট্র্যাকার';
+
+  @override
+  String get appGuideDetail_prayer_step1 => 'নামাজ ট্যাবে যান';
+
+  @override
+  String get appGuideDetail_prayer_step2 => 'বর্তমান নামাজ সিলেক্ট করুন';
+
+  @override
+  String get appGuideDetail_prayer_step3 =>
+      'কীভাবে পড়েছেন তা বেছে নিন (জামাত/একা)';
+
+  @override
+  String get appGuideDetail_prayer_step4 => 'আপনার অগ্রগতি আপডেট করতে সেভ করুন';
+
+  @override
+  String get appGuideDetail_prayer_faqQ1 => 'লগ করা নামাজ কীভাবে এডিট করব?';
+
+  @override
+  String get appGuideDetail_prayer_faqA1 =>
+      'লগ করা নামাজের ওপর আবার ট্যাপ করে স্ট্যাটাস পরিবর্তন করুন।';
+
+  @override
+  String get appGuideDetail_prayer_faqQ2 => 'নামাজের সময়গুলো কি সঠিক?';
+
+  @override
+  String get appGuideDetail_prayer_faqA2 =>
+      'হ্যাঁ, আপনার ডিভাইসের লোকেশনের ওপর ভিত্তি করে এগুলো হিসাব করা হয়।';
+
+  @override
+  String get appGuideDetail_kaza_desc =>
+      'আপনার ছুটে যাওয়া নামাজ (কাযা) সুন্দরভাবে ম্যানেজ করুন এবং সেগুলো আদায় করার অগ্রগতি ট্র্যাক করুন।';
+
+  @override
+  String get appGuideDetail_kaza_cap1 => 'ছুটে যাওয়া নামাজ লগ করুন';
+
+  @override
+  String get appGuideDetail_kaza_cap2 => 'কাযা আদায়ের অগ্রগতি ট্র্যাক করুন';
+
+  @override
+  String get appGuideDetail_kaza_cap3 => 'বাকি থাকা কাযা দেখুন';
+
+  @override
+  String get appGuideDetail_kaza_cap4 => 'কাযার হিস্ট্রি';
+
+  @override
+  String get appGuideDetail_kaza_nav1 => 'নামাজ ট্যাব';
+
+  @override
+  String get appGuideDetail_kaza_nav2 => 'কাযা সেকশন';
+
+  @override
+  String get appGuideDetail_kaza_nav3 => 'কাযা ম্যানেজ করুন';
+
+  @override
+  String get appGuideDetail_kaza_step1 => 'কাযা সেকশনে যান';
+
+  @override
+  String get appGuideDetail_kaza_step2 =>
+      'মোট ছুটে যাওয়া নামাজের সংখ্যা যোগ করুন';
+
+  @override
+  String get appGuideDetail_kaza_step3 => 'একটি কাযা নামাজ আদায় করুন';
+
+  @override
+  String get appGuideDetail_kaza_step4 => 'কাউন্টার কমাতে লগ করুন';
+
+  @override
+  String get appGuideDetail_kaza_faqQ1 => 'পুরোনো কাযা কীভাবে যোগ করব?';
+
+  @override
+  String get appGuideDetail_kaza_faqA1 =>
+      '\'কাযা যোগ করুন\' বাটনে ক্লিক করে আপনার আনুমানিক ছুটে যাওয়া নামাজের সংখ্যা দিন।';
+
+  @override
+  String get appGuideDetail_kaza_faqQ2 =>
+      'আমি কি ওয়াক্ত অনুযায়ী কাযা ট্র্যাক করতে পারি?';
+
+  @override
+  String get appGuideDetail_kaza_faqA2 =>
+      'হ্যাঁ, আপনি ৫ ওয়াক্ত নামাজের কাযা আলাদাভাবে ম্যানেজ করতে পারবেন।';
+
+  @override
+  String get appGuideDetail_amal_desc =>
+      'আমল ট্র্যাকারের সাহায্যে আপনার দৈনন্দিন ইসলামিক অভ্যাস এবং কাজগুলোর হিসাব রাখুন।';
+
+  @override
+  String get appGuideDetail_amal_cap1 => 'দৈনিক অভ্যাস ট্র্যাক করুন';
+
+  @override
+  String get appGuideDetail_amal_cap2 => 'কাস্টম আমল লিস্ট';
+
+  @override
+  String get appGuideDetail_amal_cap3 => 'ডেইলি স্ট্রিক';
+
+  @override
+  String get appGuideDetail_amal_cap4 => 'আমলের হিস্ট্রি';
+
+  @override
+  String get appGuideDetail_amal_nav1 => 'হোম';
+
+  @override
+  String get appGuideDetail_amal_nav2 => 'আমল ট্যাব';
+
+  @override
+  String get appGuideDetail_amal_nav3 => 'দৈনিক কাজ';
+
+  @override
+  String get appGuideDetail_amal_step1 => 'আমল ট্যাব ওপেন করুন';
+
+  @override
+  String get appGuideDetail_amal_step2 => 'আপনার দৈনিক কাজগুলো দেখুন';
+
+  @override
+  String get appGuideDetail_amal_step3 => 'সম্পন্ন করা কাজে ট্যাপ করে টিক দিন';
+
+  @override
+  String get appGuideDetail_amal_step4 => 'একটি ডেইলি স্ট্রিক তৈরি করুন';
+
+  @override
+  String get appGuideDetail_amal_faqQ1 => 'আমি কি কাস্টম আমল যোগ করতে পারব?';
+
+  @override
+  String get appGuideDetail_amal_faqA1 =>
+      'হ্যাঁ, আপনি নিজের মতো কাস্টম কাজ তৈরি ও যোগ করতে পারবেন।';
+
+  @override
+  String get appGuideDetail_amal_faqQ2 => 'একদিন মিস করলে কী হবে?';
+
+  @override
+  String get appGuideDetail_amal_faqA2 =>
+      'আপনার স্ট্রিক রিসেট হয়ে যাবে, তবে আপনার হিস্ট্রি নিরাপদে থাকবে।';
+
+  @override
+  String get appGuideDetail_dhikr_desc =>
+      'একটি ডিজিটাল তাসবিহ কাউন্টার যা আপনাকে যিকির করতে এবং দৈনিক টার্গেট ট্র্যাক করতে সাহায্য করবে।';
+
+  @override
+  String get appGuideDetail_dhikr_cap1 => 'ডিজিটাল কাউন্টার';
+
+  @override
+  String get appGuideDetail_dhikr_cap2 => 'দৈনিক টার্গেট সেট করুন';
+
+  @override
+  String get appGuideDetail_dhikr_cap3 => 'বিভিন্ন ধরনের যিকির';
+
+  @override
+  String get appGuideDetail_dhikr_cap4 => 'ভাইব্রেশন ফিডব্যাক';
+
+  @override
+  String get appGuideDetail_dhikr_nav1 => 'টুলস';
+
+  @override
+  String get appGuideDetail_dhikr_nav2 => 'যিকির';
+
+  @override
+  String get appGuideDetail_dhikr_nav3 => 'তাসবিহ';
+
+  @override
+  String get appGuideDetail_dhikr_step1 => 'লিস্ট থেকে একটি যিকির সিলেক্ট করুন';
+
+  @override
+  String get appGuideDetail_dhikr_step2 => 'একটি টার্গেট নির্ধারণ করুন';
+
+  @override
+  String get appGuideDetail_dhikr_step3 => 'স্ক্রিনে ট্যাপ করে গণনা করুন';
+
+  @override
+  String get appGuideDetail_dhikr_step4 => 'টার্গেট পূরণ করুন';
+
+  @override
+  String get appGuideDetail_dhikr_faqQ1 => 'আমি কীভাবে কাউন্টার রিসেট করব?';
+
+  @override
+  String get appGuideDetail_dhikr_faqA1 =>
+      'কাউন্টারের পাশে থাকা রিসেট আইকনে ট্যাপ করুন।';
+
+  @override
+  String get appGuideDetail_dhikr_faqQ2 => 'স্ক্রিন অফ থাকলেও কি এটি কাজ করে?';
+
+  @override
+  String get appGuideDetail_dhikr_faqA2 =>
+      'হ্যাঁ, আপনি স্ক্রিনের দিকে না তাকিয়ে ভলিউম বাটন দিয়েও গুনতে পারবেন।';
+
+  @override
+  String get appGuideDetail_reading_desc =>
+      'কুরআন এবং ইসলামিক বই পড়ুন এবং আপনার দৈনিক পড়ার লক্ষ্য ট্র্যাক করুন।';
+
+  @override
+  String get appGuideDetail_reading_cap1 => 'কুরআন পাঠ';
+
+  @override
+  String get appGuideDetail_reading_cap2 => 'বুকমার্ক পেজ';
+
+  @override
+  String get appGuideDetail_reading_cap3 => 'পড়ার সময় ট্র্যাক করুন';
+
+  @override
+  String get appGuideDetail_reading_cap4 => 'পড়ার লক্ষ্য নির্ধারণ করুন';
+
+  @override
+  String get appGuideDetail_reading_nav1 => 'হোম';
+
+  @override
+  String get appGuideDetail_reading_nav2 => 'পড়া';
+
+  @override
+  String get appGuideDetail_reading_nav3 => 'লাইব্রেরি';
+
+  @override
+  String get appGuideDetail_reading_step1 => 'পড়া সেকশন ওপেন করুন';
+
+  @override
+  String get appGuideDetail_reading_step2 => 'একটি সূরা বা বই সিলেক্ট করুন';
+
+  @override
+  String get appGuideDetail_reading_step3 => 'পড়ুন এবং বুকমার্ক যোগ করুন';
+
+  @override
+  String get appGuideDetail_reading_step4 => 'আপনার দৈনিক পড়া লগ করুন';
+
+  @override
+  String get appGuideDetail_reading_faqQ1 =>
+      'আমি কি আমার পড়ার পজিশন সেভ করতে পারব?';
+
+  @override
+  String get appGuideDetail_reading_faqA1 =>
+      'হ্যাঁ, অ্যাপটি স্বয়ংক্রিয়ভাবে আপনার সর্বশেষ পড়া পজিশন সেভ করে রাখে।';
+
+  @override
+  String get appGuideDetail_reading_faqQ2 => 'অনুবাদ কি পাওয়া যাবে?';
+
+  @override
+  String get appGuideDetail_reading_faqA2 =>
+      'হ্যাঁ, সেটিংস থেকে একাধিক অনুবাদ নির্বাচন করা যায়।';
+
+  @override
+  String get appGuideDetail_reminders_desc =>
+      'নামাজ এবং দৈনন্দিন ইসলামিক অভ্যাসের জন্য কাস্টম রিমাইন্ডার এবং শক্তিশালী অ্যালার্ম সেট করুন।';
+
+  @override
+  String get appGuideDetail_reminders_cap1 => 'নামাজের অ্যালার্ম';
+
+  @override
+  String get appGuideDetail_reminders_cap2 => 'কাস্টম রিমাইন্ডার';
+
+  @override
+  String get appGuideDetail_reminders_cap3 => 'স্ট্রং অ্যালার্ম মোড';
+
+  @override
+  String get appGuideDetail_reminders_cap4 => 'স্নুজ অপশন';
+
+  @override
+  String get appGuideDetail_reminders_nav1 => 'সেটিংস';
+
+  @override
+  String get appGuideDetail_reminders_nav2 => 'রিমাইন্ডার';
+
+  @override
+  String get appGuideDetail_reminders_nav3 => 'অ্যালার্ম ম্যানেজ করুন';
+
+  @override
+  String get appGuideDetail_reminders_step1 => 'রিমাইন্ডারে যান';
+
+  @override
+  String get appGuideDetail_reminders_step2 => 'অ্যাড রিমাইন্ডার এ ট্যাপ করুন';
+
+  @override
+  String get appGuideDetail_reminders_step3 =>
+      'সময় এবং ফ্রিকোয়েন্সি সেট করুন';
+
+  @override
+  String get appGuideDetail_reminders_step4 => 'অ্যালার্ম সেভ করুন';
+
+  @override
+  String get appGuideDetail_reminders_faqQ1 => 'আমার অ্যালার্ম কেন বাজেনি?';
+
+  @override
+  String get appGuideDetail_reminders_faqA1 =>
+      'অনুগ্রহ করে নিশ্চিত করুন যে অ্যাপটির নোটিফিকেশন এবং অ্যালার্ম পারমিশন আছে।';
+
+  @override
+  String get appGuideDetail_reminders_faqQ2 => 'স্ট্রং অ্যালার্ম কী?';
+
+  @override
+  String get appGuideDetail_reminders_faqA2 =>
+      'এটি বন্ধ করার জন্য আপনাকে একটি টাস্ক সমাধান বা কনফার্ম করতে হবে।';
+
+  @override
+  String get appGuideDetail_routine_desc =>
+      'দিনের নির্দিষ্ট সময়ের জন্য একাধিক কাজ এবং আমল একসাথে গ্রুপ করে স্মার্ট রুটিন তৈরি করুন।';
+
+  @override
+  String get appGuideDetail_routine_cap1 => 'সকাল/সন্ধ্যার রুটিন';
+
+  @override
+  String get appGuideDetail_routine_cap2 => 'গ্রুপ করা কাজ';
+
+  @override
+  String get appGuideDetail_routine_cap3 => 'রুটিন রিমাইন্ডার';
+
+  @override
+  String get appGuideDetail_routine_cap4 => 'অগ্রগতি ট্র্যাকিং';
+
+  @override
+  String get appGuideDetail_routine_nav1 => 'আমল ট্যাব';
+
+  @override
+  String get appGuideDetail_routine_nav2 => 'রুটিন';
+
+  @override
+  String get appGuideDetail_routine_nav3 => 'আমার রুটিন';
+
+  @override
+  String get appGuideDetail_routine_step1 => 'নতুন একটি রুটিন তৈরি করুন';
+
+  @override
+  String get appGuideDetail_routine_step2 => 'রুটিনে কাজ যোগ করুন';
+
+  @override
+  String get appGuideDetail_routine_step3 =>
+      'একটি নির্দিষ্ট সময় নির্ধারণ করুন';
+
+  @override
+  String get appGuideDetail_routine_step4 => 'কাজগুলো একসাথে সম্পন্ন করুন';
+
+  @override
+  String get appGuideDetail_routine_faqQ1 =>
+      'আমি কি আমার রুটিন শেয়ার করতে পারব?';
+
+  @override
+  String get appGuideDetail_routine_faqA1 =>
+      'বর্তমানে রুটিনগুলো শুধুমাত্র আপনার ডিভাইসেই থাকে।';
+
+  @override
+  String get appGuideDetail_routine_faqQ2 =>
+      'রুটিনের অগ্রগতি কীভাবে ট্র্যাক করা হয়?';
+
+  @override
+  String get appGuideDetail_routine_faqA2 =>
+      'ভিতরের সব কাজ চেক করা হলে রুটিনটি সম্পন্ন হয়।';
+
+  @override
+  String get appGuideDetail_dua_desc =>
+      'যেকোনো পরিস্থিতির জন্য কুরআনিক এবং মাসনুন দোয়ার বিশাল সংগ্রহ অ্যাক্সেস করুন।';
+
+  @override
+  String get appGuideDetail_dua_cap1 => 'ক্যাটাগরি অনুযায়ী দোয়া';
+
+  @override
+  String get appGuideDetail_dua_cap2 => 'আরবি, অনুবাদ ও উচ্চারণ';
+
+  @override
+  String get appGuideDetail_dua_cap3 => 'প্রিয় দোয়াগুলো';
+
+  @override
+  String get appGuideDetail_dua_cap4 => 'সার্চ সুবিধা';
+
+  @override
+  String get appGuideDetail_dua_nav1 => 'টুলস';
+
+  @override
+  String get appGuideDetail_dua_nav2 => 'দোয়া';
+
+  @override
+  String get appGuideDetail_dua_nav3 => 'সংগ্রহ';
+
+  @override
+  String get appGuideDetail_dua_step1 => 'দোয়া সেকশন ওপেন করুন';
+
+  @override
+  String get appGuideDetail_dua_step2 => 'ক্যাটাগরি অনুযায়ী ব্রাউজ করুন';
+
+  @override
+  String get appGuideDetail_dua_step3 => 'দোয়াটি পড়ুন';
+
+  @override
+  String get appGuideDetail_dua_step4 => 'ফেভারিট করতে হার্ট আইকনে ট্যাপ করুন';
+
+  @override
+  String get appGuideDetail_dua_faqQ1 => 'অডিও তিলাওয়াত কি আছে?';
+
+  @override
+  String get appGuideDetail_dua_faqA1 =>
+      'হ্যাঁ, অনেক দোয়ার অডিও তিলাওয়াত আছে যা আপনি প্লে করতে পারবেন।';
+
+  @override
+  String get appGuideDetail_dua_faqQ2 => 'আমি কি টেক্সট কপি করতে পারব?';
+
+  @override
+  String get appGuideDetail_dua_faqA2 =>
+      'হ্যাঁ, টেক্সট কপি করতে দোয়ার ওপর লং প্রেস করুন।';
+
+  @override
+  String get appGuideDetail_stats_desc =>
+      'বিস্তারিত চার্ট এবং পরিসংখ্যানের মাধ্যমে সময়ের সাথে আপনার ধর্মীয় অগ্রগতি ভিজ্যুয়ালাইজ করুন।';
+
+  @override
+  String get appGuideDetail_stats_cap1 => 'সাপ্তাহিক/মাসিক চার্ট';
+
+  @override
+  String get appGuideDetail_stats_cap2 => 'নামাজের ধারাবাহিকতা';
+
+  @override
+  String get appGuideDetail_stats_cap3 => 'আমল সম্পন্ন করার হার';
+
+  @override
+  String get appGuideDetail_stats_cap4 => 'ডেটা এক্সপোর্ট';
+
+  @override
+  String get appGuideDetail_stats_nav1 => 'হোম';
+
+  @override
+  String get appGuideDetail_stats_nav2 => 'পরিসংখ্যান';
+
+  @override
+  String get appGuideDetail_stats_nav3 => 'রিপোর্ট';
+
+  @override
+  String get appGuideDetail_stats_step1 => 'পরিসংখ্যান ট্যাবে যান';
+
+  @override
+  String get appGuideDetail_stats_step2 => 'সময়ের পিরিয়ড সিলেক্ট করুন';
+
+  @override
+  String get appGuideDetail_stats_step3 => 'আপনার অগ্রগতির চার্ট দেখুন';
+
+  @override
+  String get appGuideDetail_stats_step4 => 'আপনার অভ্যাসগুলো বিশ্লেষণ করুন';
+
+  @override
+  String get appGuideDetail_stats_faqQ1 => 'আমি কত পুরোনো স্ট্যাটস দেখতে পারব?';
+
+  @override
+  String get appGuideDetail_stats_faqA1 =>
+      'আপনি অ্যাপ ব্যবহার শুরু করার দিন থেকে সব ডেটা দেখতে পারবেন।';
+
+  @override
+  String get appGuideDetail_stats_faqQ2 =>
+      'আমি কি আমার রিপোর্ট এক্সপোর্ট করতে পারব?';
+
+  @override
+  String get appGuideDetail_stats_faqA2 =>
+      'হ্যাঁ, আপনি সেটিংস থেকে আপনার মাসিক সামারি এক্সপোর্ট করতে পারবেন।';
+
+  @override
+  String get appGuideDetail_reflection_desc =>
+      'আপনার চিন্তাভাবনা, কৃতজ্ঞতা এবং দৈনন্দিন ইসলামিক রিফ্লেকশন লিখে রাখার জন্য একটি পার্সোনাল জার্নাল।';
+
+  @override
+  String get appGuideDetail_reflection_cap1 => 'দৈনিক জার্নালিং';
+
+  @override
+  String get appGuideDetail_reflection_cap2 => 'কৃতজ্ঞতা প্রকাশ';
+
+  @override
+  String get appGuideDetail_reflection_cap3 => 'প্রাইভেট এবং সুরক্ষিত';
+
+  @override
+  String get appGuideDetail_reflection_cap4 => 'রিফ্লেকশন হিস্ট্রি';
+
+  @override
+  String get appGuideDetail_reflection_nav1 => 'টুলস';
+
+  @override
+  String get appGuideDetail_reflection_nav2 => 'রিফ্লেকশন';
+
+  @override
+  String get appGuideDetail_reflection_nav3 => 'জার্নাল';
+
+  @override
+  String get appGuideDetail_reflection_step1 => 'রিফ্লেকশন ওপেন করুন';
+
+  @override
+  String get appGuideDetail_reflection_step2 => '\'New Entry\' তে ট্যাপ করুন';
+
+  @override
+  String get appGuideDetail_reflection_step3 => 'আপনার ভাবনাগুলো লিখুন';
+
+  @override
+  String get appGuideDetail_reflection_step4 => 'রিফ্লেকশন সেভ করুন';
+
+  @override
+  String get appGuideDetail_reflection_faqQ1 => 'আমার জার্নাল কি প্রাইভেট?';
+
+  @override
+  String get appGuideDetail_reflection_faqA1 =>
+      'হ্যাঁ, আপনার রিফ্লেকশনগুলো শুধুমাত্র আপনার ডিভাইসেই নিরাপদে স্টোর থাকে।';
+
+  @override
+  String get appGuideDetail_reflection_faqQ2 =>
+      'আমি কি রিফ্লেকশন সেকশনটি লক করে রাখতে পারব?';
+
+  @override
+  String get appGuideDetail_reflection_faqA2 =>
+      'আপনি সিকিউরিটি সেটিংস থেকে অ্যাপ-লক অন করতে পারবেন।';
+
+  @override
+  String get appGuideDetail_sharing_desc =>
+      'বন্ধুদের সাথে যুক্ত হোন এবং একে অপরকে অনুপ্রাণিত করতে নিজেদের অগ্রগতি শেয়ার করুন।';
+
+  @override
+  String get appGuideDetail_sharing_cap1 => 'বন্ধু যোগ করুন';
+
+  @override
+  String get appGuideDetail_sharing_cap2 => 'মাইলফলক শেয়ার করুন';
+
+  @override
+  String get appGuideDetail_sharing_cap3 => 'মোটিভেশন বোর্ড';
+
+  @override
+  String get appGuideDetail_sharing_cap4 => 'প্রাইভেসি কন্ট্রোল';
+
+  @override
+  String get appGuideDetail_sharing_nav1 => 'প্রোফাইল';
+
+  @override
+  String get appGuideDetail_sharing_nav2 => 'বন্ধুরা';
+
+  @override
+  String get appGuideDetail_sharing_nav3 => 'কমিউনিটি';
+
+  @override
+  String get appGuideDetail_sharing_step1 => 'বন্ধুদের সেকশনে যান';
+
+  @override
+  String get appGuideDetail_sharing_step2 => 'ফ্রেন্ড রিকোয়েস্ট পাঠান';
+
+  @override
+  String get appGuideDetail_sharing_step3 => 'আপনার দৈনিক অগ্রগতি শেয়ার করুন';
+
+  @override
+  String get appGuideDetail_sharing_step4 => 'বন্ধুদের অনুপ্রাণিত করুন';
+
+  @override
+  String get appGuideDetail_sharing_faqQ1 => 'কোন ডেটা শেয়ার করা হয়?';
+
+  @override
+  String get appGuideDetail_sharing_faqA1 =>
+      'শুধুমাত্র সেই মাইলফলকগুলো যেগুলো আপনি নিজে শেয়ার করতে চান।';
+
+  @override
+  String get appGuideDetail_sharing_faqQ2 =>
+      'আমি কি কোনো বন্ধুকে রিমুভ করতে পারব?';
+
+  @override
+  String get appGuideDetail_sharing_faqA2 =>
+      'হ্যাঁ, আপনি যেকোনো সময় আপনার ফ্রেন্ডলিস্ট ম্যানেজ করতে পারবেন।';
+
+  @override
+  String get appGuideNew => 'নতুন';
+
+  @override
+  String get locationMethodTitle => 'আপনি কীভাবে আপনার লোকেশন সেট করতে চান?';
+
+  @override
+  String get locationMethodGps => 'GPS এর মাধ্যমে (অটোমেটিক)';
+
+  @override
+  String get locationMethodGpsSubtitle =>
+      'স্বয়ংক্রিয়ভাবে আপনার বর্তমান শহর খুঁজে বের করুন';
+
+  @override
+  String get locationMethodManual => 'ম্যানুয়ালি সিলেক্ট করুন';
+
+  @override
+  String get locationMethodManualSubtitle => 'তালিকা থেকে আপনার জেলা বেছে নিন';
+
+  @override
+  String get locationSettingsUpdateBtn => 'লোকেশন পরিবর্তন করুন';
 }

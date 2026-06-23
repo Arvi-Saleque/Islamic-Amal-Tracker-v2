@@ -7127,4 +7127,701 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appGuideTutorialDuaTitle => 'Dua & Dhikr Usage';
+
+  @override
+  String get appGuideFeatureCategoryKazaTitle => 'Kaza';
+
+  @override
+  String get appGuideFeatureCategoryKazaDesc =>
+      'Learn about missed prayers management.';
+
+  @override
+  String get appGuideTutorialKazaTitle => 'Kaza Management Usage';
+
+  @override
+  String get appGuideFeatureCategoryRoutineTitle => 'Routine';
+
+  @override
+  String get appGuideFeatureCategoryRoutineDesc =>
+      'Learn about smart routines.';
+
+  @override
+  String get appGuideTutorialRoutineTitle => 'Routine Setup Usage';
+
+  @override
+  String get appGuideFeatureCategoryDhikrTitle => 'Dhikir';
+
+  @override
+  String get appGuideFeatureCategoryDhikrDesc => 'Learn about dhikr tracking.';
+
+  @override
+  String get appGuideTutorialDhikrTitle => 'Dhikr Usage';
+
+  @override
+  String get appGuideFeatureCategoryReadingTitle => 'Reading';
+
+  @override
+  String get appGuideFeatureCategoryReadingDesc =>
+      'Learn about reading quran and books.';
+
+  @override
+  String get appGuideTutorialReadingTitle => 'Reading Usage';
+
+  @override
+  String get appGuideFeatureCategoryReflectionTitle => 'Reflection';
+
+  @override
+  String get appGuideFeatureCategoryReflectionDesc =>
+      'Learn about personal reflection.';
+
+  @override
+  String get appGuideTutorialReflectionTitle => 'Reflection Usage';
+
+  @override
+  String get appGuideFeatureCategorySharingTitle => 'Friend Sharing';
+
+  @override
+  String get appGuideFeatureCategorySharingDesc =>
+      'Learn about friend sharing.';
+
+  @override
+  String get appGuideTutorialSharingTitle => 'Sharing Usage';
+
+  @override
+  String get appGuideDetail_home_desc =>
+      'The Home Dashboard gives you an overview of your daily progress, next best action, and active reminders.';
+
+  @override
+  String get appGuideDetail_home_cap1 => 'View Today\'s Progress';
+
+  @override
+  String get appGuideDetail_home_cap2 => 'Check Next Best Action';
+
+  @override
+  String get appGuideDetail_home_cap3 => 'Quick Access to Tools';
+
+  @override
+  String get appGuideDetail_home_cap4 => 'Daily Inspiration';
+
+  @override
+  String get appGuideDetail_home_nav1 => 'App Open';
+
+  @override
+  String get appGuideDetail_home_nav2 => 'Home Tab';
+
+  @override
+  String get appGuideDetail_home_nav3 => 'Dashboard';
+
+  @override
+  String get appGuideDetail_home_step1 => 'Open the app';
+
+  @override
+  String get appGuideDetail_home_step2 => 'View the top progress card';
+
+  @override
+  String get appGuideDetail_home_step3 => 'Check the next prayer/amal';
+
+  @override
+  String get appGuideDetail_home_step4 => 'Complete the suggested action';
+
+  @override
+  String get appGuideDetail_home_faqQ1 => 'What is Next Best Action?';
+
+  @override
+  String get appGuideDetail_home_faqA1 =>
+      'It suggests the most important task you should do right now.';
+
+  @override
+  String get appGuideDetail_home_faqQ2 => 'How is progress calculated?';
+
+  @override
+  String get appGuideDetail_home_faqA2 =>
+      'Based on your completed prayers, amals, and routines for today.';
+
+  @override
+  String get appGuideDetail_prayer_desc =>
+      'Track your 5 daily prayers, view accurate prayer times, and build a consistent prayer habit.';
+
+  @override
+  String get appGuideDetail_prayer_cap1 => 'Log Daily Prayers';
+
+  @override
+  String get appGuideDetail_prayer_cap2 => 'View Prayer Times';
+
+  @override
+  String get appGuideDetail_prayer_cap3 => 'Track Jamaat vs Alone';
+
+  @override
+  String get appGuideDetail_prayer_cap4 => 'Prayer Statistics';
+
+  @override
+  String get appGuideDetail_prayer_nav1 => 'Home';
+
+  @override
+  String get appGuideDetail_prayer_nav2 => 'Prayer Tab';
+
+  @override
+  String get appGuideDetail_prayer_nav3 => 'Tracker';
+
+  @override
+  String get appGuideDetail_prayer_step1 => 'Go to Prayer Tab';
+
+  @override
+  String get appGuideDetail_prayer_step2 => 'Select the current prayer';
+
+  @override
+  String get appGuideDetail_prayer_step3 =>
+      'Choose how you prayed (Jamaat/Alone)';
+
+  @override
+  String get appGuideDetail_prayer_step4 => 'Save to update your progress';
+
+  @override
+  String get appGuideDetail_prayer_faqQ1 => 'How to edit a logged prayer?';
+
+  @override
+  String get appGuideDetail_prayer_faqA1 =>
+      'Tap on the logged prayer again to change its status.';
+
+  @override
+  String get appGuideDetail_prayer_faqQ2 => 'Are the prayer times accurate?';
+
+  @override
+  String get appGuideDetail_prayer_faqA2 =>
+      'Yes, they are calculated based on your device location.';
+
+  @override
+  String get appGuideDetail_kaza_desc =>
+      'Manage your missed prayers (Kaza) efficiently and track your journey to complete them.';
+
+  @override
+  String get appGuideDetail_kaza_cap1 => 'Log Missed Prayers';
+
+  @override
+  String get appGuideDetail_kaza_cap2 => 'Track Kaza Completion';
+
+  @override
+  String get appGuideDetail_kaza_cap3 => 'View Remaining Kaza';
+
+  @override
+  String get appGuideDetail_kaza_cap4 => 'Kaza History';
+
+  @override
+  String get appGuideDetail_kaza_nav1 => 'Prayer Tab';
+
+  @override
+  String get appGuideDetail_kaza_nav2 => 'Kaza Section';
+
+  @override
+  String get appGuideDetail_kaza_nav3 => 'Manage Kaza';
+
+  @override
+  String get appGuideDetail_kaza_step1 => 'Navigate to Kaza section';
+
+  @override
+  String get appGuideDetail_kaza_step2 => 'Add total missed prayers';
+
+  @override
+  String get appGuideDetail_kaza_step3 => 'Perform a Kaza prayer';
+
+  @override
+  String get appGuideDetail_kaza_step4 => 'Log it to decrease the count';
+
+  @override
+  String get appGuideDetail_kaza_faqQ1 => 'How do I add old Kaza?';
+
+  @override
+  String get appGuideDetail_kaza_faqA1 =>
+      'Use the \'Add Kaza\' button to input your estimated missed prayers.';
+
+  @override
+  String get appGuideDetail_kaza_faqQ2 =>
+      'Can I track Kaza for specific prayers?';
+
+  @override
+  String get appGuideDetail_kaza_faqA2 =>
+      'Yes, you can manage Kaza for each of the 5 daily prayers separately.';
+
+  @override
+  String get appGuideDetail_amal_desc =>
+      'Keep track of your daily Islamic habits and tasks with the Amal tracker.';
+
+  @override
+  String get appGuideDetail_amal_cap1 => 'Track Daily Habits';
+
+  @override
+  String get appGuideDetail_amal_cap2 => 'Custom Amal List';
+
+  @override
+  String get appGuideDetail_amal_cap3 => 'Daily Streaks';
+
+  @override
+  String get appGuideDetail_amal_cap4 => 'Amal History';
+
+  @override
+  String get appGuideDetail_amal_nav1 => 'Home';
+
+  @override
+  String get appGuideDetail_amal_nav2 => 'Amal Tab';
+
+  @override
+  String get appGuideDetail_amal_nav3 => 'Daily Tasks';
+
+  @override
+  String get appGuideDetail_amal_step1 => 'Open the Amal Tab';
+
+  @override
+  String get appGuideDetail_amal_step2 => 'View your daily tasks';
+
+  @override
+  String get appGuideDetail_amal_step3 => 'Tap to mark a task as done';
+
+  @override
+  String get appGuideDetail_amal_step4 => 'Build a daily streak';
+
+  @override
+  String get appGuideDetail_amal_faqQ1 => 'Can I add custom Amal?';
+
+  @override
+  String get appGuideDetail_amal_faqA1 =>
+      'Yes, you can create and add your own custom tasks.';
+
+  @override
+  String get appGuideDetail_amal_faqQ2 => 'What happens if I miss a day?';
+
+  @override
+  String get appGuideDetail_amal_faqA2 =>
+      'Your streak will reset, but your history is safely kept.';
+
+  @override
+  String get appGuideDetail_dhikr_desc =>
+      'A digital Tasbih counter to help you perform Dhikr and track your daily targets.';
+
+  @override
+  String get appGuideDetail_dhikr_cap1 => 'Digital Counter';
+
+  @override
+  String get appGuideDetail_dhikr_cap2 => 'Set Daily Targets';
+
+  @override
+  String get appGuideDetail_dhikr_cap3 => 'Multiple Dhikr Types';
+
+  @override
+  String get appGuideDetail_dhikr_cap4 => 'Vibration Feedback';
+
+  @override
+  String get appGuideDetail_dhikr_nav1 => 'Tools';
+
+  @override
+  String get appGuideDetail_dhikr_nav2 => 'Dhikr';
+
+  @override
+  String get appGuideDetail_dhikr_nav3 => 'Tasbih';
+
+  @override
+  String get appGuideDetail_dhikr_step1 => 'Select a Dhikr from the list';
+
+  @override
+  String get appGuideDetail_dhikr_step2 => 'Set a target count';
+
+  @override
+  String get appGuideDetail_dhikr_step3 => 'Tap the screen to count';
+
+  @override
+  String get appGuideDetail_dhikr_step4 => 'Complete the target';
+
+  @override
+  String get appGuideDetail_dhikr_faqQ1 => 'How do I reset the counter?';
+
+  @override
+  String get appGuideDetail_dhikr_faqA1 =>
+      'Tap the reset icon located near the counter.';
+
+  @override
+  String get appGuideDetail_dhikr_faqQ2 => 'Does it work with screen off?';
+
+  @override
+  String get appGuideDetail_dhikr_faqA2 =>
+      'Yes, you can use the volume buttons to count without looking.';
+
+  @override
+  String get appGuideDetail_reading_desc =>
+      'Read the Quran and Islamic books with tracking for your daily reading goals.';
+
+  @override
+  String get appGuideDetail_reading_cap1 => 'Quran Reading';
+
+  @override
+  String get appGuideDetail_reading_cap2 => 'Bookmark Pages';
+
+  @override
+  String get appGuideDetail_reading_cap3 => 'Track Reading Time';
+
+  @override
+  String get appGuideDetail_reading_cap4 => 'Set Reading Goals';
+
+  @override
+  String get appGuideDetail_reading_nav1 => 'Home';
+
+  @override
+  String get appGuideDetail_reading_nav2 => 'Reading';
+
+  @override
+  String get appGuideDetail_reading_nav3 => 'Library';
+
+  @override
+  String get appGuideDetail_reading_step1 => 'Open the Reading section';
+
+  @override
+  String get appGuideDetail_reading_step2 => 'Select a Surah or Book';
+
+  @override
+  String get appGuideDetail_reading_step3 => 'Read and add bookmarks';
+
+  @override
+  String get appGuideDetail_reading_step4 => 'Log your daily reading';
+
+  @override
+  String get appGuideDetail_reading_faqQ1 => 'Can I save my reading position?';
+
+  @override
+  String get appGuideDetail_reading_faqA1 =>
+      'Yes, the app automatically saves your last read position.';
+
+  @override
+  String get appGuideDetail_reading_faqQ2 =>
+      'Are there translations available?';
+
+  @override
+  String get appGuideDetail_reading_faqA2 =>
+      'Yes, multiple translations are available in the settings.';
+
+  @override
+  String get appGuideDetail_reminders_desc =>
+      'Set custom reminders and strong alarms for prayers and daily Islamic habits.';
+
+  @override
+  String get appGuideDetail_reminders_cap1 => 'Prayer Alarms';
+
+  @override
+  String get appGuideDetail_reminders_cap2 => 'Custom Reminders';
+
+  @override
+  String get appGuideDetail_reminders_cap3 => 'Strong Alarm Mode';
+
+  @override
+  String get appGuideDetail_reminders_cap4 => 'Snooze Options';
+
+  @override
+  String get appGuideDetail_reminders_nav1 => 'Settings';
+
+  @override
+  String get appGuideDetail_reminders_nav2 => 'Reminders';
+
+  @override
+  String get appGuideDetail_reminders_nav3 => 'Manage Alarms';
+
+  @override
+  String get appGuideDetail_reminders_step1 => 'Go to Reminders';
+
+  @override
+  String get appGuideDetail_reminders_step2 => 'Tap Add Reminder';
+
+  @override
+  String get appGuideDetail_reminders_step3 => 'Set time and frequency';
+
+  @override
+  String get appGuideDetail_reminders_step4 => 'Save the alarm';
+
+  @override
+  String get appGuideDetail_reminders_faqQ1 => 'Why didn\'t my alarm ring?';
+
+  @override
+  String get appGuideDetail_reminders_faqA1 =>
+      'Please ensure the app has notification and alarm permissions.';
+
+  @override
+  String get appGuideDetail_reminders_faqQ2 => 'What is Strong Alarm?';
+
+  @override
+  String get appGuideDetail_reminders_faqA2 =>
+      'It requires you to solve a task or confirm to turn it off.';
+
+  @override
+  String get appGuideDetail_routine_desc =>
+      'Create smart routines to group multiple tasks and amals for specific times of the day.';
+
+  @override
+  String get appGuideDetail_routine_cap1 => 'Morning/Evening Routines';
+
+  @override
+  String get appGuideDetail_routine_cap2 => 'Grouped Tasks';
+
+  @override
+  String get appGuideDetail_routine_cap3 => 'Routine Reminders';
+
+  @override
+  String get appGuideDetail_routine_cap4 => 'Progress Tracking';
+
+  @override
+  String get appGuideDetail_routine_nav1 => 'Amal Tab';
+
+  @override
+  String get appGuideDetail_routine_nav2 => 'Routines';
+
+  @override
+  String get appGuideDetail_routine_nav3 => 'My Routines';
+
+  @override
+  String get appGuideDetail_routine_step1 => 'Create a new Routine';
+
+  @override
+  String get appGuideDetail_routine_step2 => 'Add tasks to the routine';
+
+  @override
+  String get appGuideDetail_routine_step3 => 'Set a specific time';
+
+  @override
+  String get appGuideDetail_routine_step4 => 'Complete tasks together';
+
+  @override
+  String get appGuideDetail_routine_faqQ1 => 'Can I share my routine?';
+
+  @override
+  String get appGuideDetail_routine_faqA1 =>
+      'Currently, routines are private to your device.';
+
+  @override
+  String get appGuideDetail_routine_faqQ2 => 'How is routine progress tracked?';
+
+  @override
+  String get appGuideDetail_routine_faqA2 =>
+      'It completes when all tasks inside it are checked.';
+
+  @override
+  String get appGuideDetail_dua_desc =>
+      'Access a vast collection of Quranic and Masnoon Duas for every occasion.';
+
+  @override
+  String get appGuideDetail_dua_cap1 => 'Categorized Duas';
+
+  @override
+  String get appGuideDetail_dua_cap2 => 'Arabic, Translation & Transliteration';
+
+  @override
+  String get appGuideDetail_dua_cap3 => 'Favorite Duas';
+
+  @override
+  String get appGuideDetail_dua_cap4 => 'Search Functionality';
+
+  @override
+  String get appGuideDetail_dua_nav1 => 'Tools';
+
+  @override
+  String get appGuideDetail_dua_nav2 => 'Dua';
+
+  @override
+  String get appGuideDetail_dua_nav3 => 'Collection';
+
+  @override
+  String get appGuideDetail_dua_step1 => 'Open Dua section';
+
+  @override
+  String get appGuideDetail_dua_step2 => 'Browse by category';
+
+  @override
+  String get appGuideDetail_dua_step3 => 'Read the Dua';
+
+  @override
+  String get appGuideDetail_dua_step4 => 'Tap heart to favorite';
+
+  @override
+  String get appGuideDetail_dua_faqQ1 => 'Are audio recitations available?';
+
+  @override
+  String get appGuideDetail_dua_faqA1 =>
+      'Yes, many Duas have audio recitations you can play.';
+
+  @override
+  String get appGuideDetail_dua_faqQ2 => 'Can I copy the text?';
+
+  @override
+  String get appGuideDetail_dua_faqA2 =>
+      'Yes, long press on the Dua to copy its text.';
+
+  @override
+  String get appGuideDetail_stats_desc =>
+      'Visualize your religious progress over time with detailed charts and statistics.';
+
+  @override
+  String get appGuideDetail_stats_cap1 => 'Weekly/Monthly Charts';
+
+  @override
+  String get appGuideDetail_stats_cap2 => 'Prayer Consistency';
+
+  @override
+  String get appGuideDetail_stats_cap3 => 'Amal Completion Rate';
+
+  @override
+  String get appGuideDetail_stats_cap4 => 'Export Data';
+
+  @override
+  String get appGuideDetail_stats_nav1 => 'Home';
+
+  @override
+  String get appGuideDetail_stats_nav2 => 'Stats';
+
+  @override
+  String get appGuideDetail_stats_nav3 => 'Reports';
+
+  @override
+  String get appGuideDetail_stats_step1 => 'Navigate to Stats tab';
+
+  @override
+  String get appGuideDetail_stats_step2 => 'Select time period';
+
+  @override
+  String get appGuideDetail_stats_step3 => 'View your progress charts';
+
+  @override
+  String get appGuideDetail_stats_step4 => 'Analyze your habits';
+
+  @override
+  String get appGuideDetail_stats_faqQ1 => 'How far back can I see my stats?';
+
+  @override
+  String get appGuideDetail_stats_faqA1 =>
+      'You can view your data since the day you started using the app.';
+
+  @override
+  String get appGuideDetail_stats_faqQ2 => 'Can I export my report?';
+
+  @override
+  String get appGuideDetail_stats_faqA2 =>
+      'Yes, you can export your monthly summary from the settings.';
+
+  @override
+  String get appGuideDetail_reflection_desc =>
+      'A personal journal to write down your thoughts, gratitude, and daily Islamic reflections.';
+
+  @override
+  String get appGuideDetail_reflection_cap1 => 'Daily Journaling';
+
+  @override
+  String get appGuideDetail_reflection_cap2 => 'Gratitude Prompts';
+
+  @override
+  String get appGuideDetail_reflection_cap3 => 'Private & Secure';
+
+  @override
+  String get appGuideDetail_reflection_cap4 => 'Reflection History';
+
+  @override
+  String get appGuideDetail_reflection_nav1 => 'Tools';
+
+  @override
+  String get appGuideDetail_reflection_nav2 => 'Reflection';
+
+  @override
+  String get appGuideDetail_reflection_nav3 => 'Journal';
+
+  @override
+  String get appGuideDetail_reflection_step1 => 'Open Reflection';
+
+  @override
+  String get appGuideDetail_reflection_step2 => 'Tap \'New Entry\'';
+
+  @override
+  String get appGuideDetail_reflection_step3 => 'Write your thoughts';
+
+  @override
+  String get appGuideDetail_reflection_step4 => 'Save your reflection';
+
+  @override
+  String get appGuideDetail_reflection_faqQ1 => 'Is my journal private?';
+
+  @override
+  String get appGuideDetail_reflection_faqA1 =>
+      'Yes, your reflections are stored securely on your device.';
+
+  @override
+  String get appGuideDetail_reflection_faqQ2 =>
+      'Can I lock the reflection section?';
+
+  @override
+  String get appGuideDetail_reflection_faqA2 =>
+      'You can enable app-lock from the security settings.';
+
+  @override
+  String get appGuideDetail_sharing_desc =>
+      'Connect with friends to share your progress and motivate each other.';
+
+  @override
+  String get appGuideDetail_sharing_cap1 => 'Add Friends';
+
+  @override
+  String get appGuideDetail_sharing_cap2 => 'Share Milestones';
+
+  @override
+  String get appGuideDetail_sharing_cap3 => 'Motivation Board';
+
+  @override
+  String get appGuideDetail_sharing_cap4 => 'Privacy Controls';
+
+  @override
+  String get appGuideDetail_sharing_nav1 => 'Profile';
+
+  @override
+  String get appGuideDetail_sharing_nav2 => 'Friends';
+
+  @override
+  String get appGuideDetail_sharing_nav3 => 'Community';
+
+  @override
+  String get appGuideDetail_sharing_step1 => 'Go to Friends section';
+
+  @override
+  String get appGuideDetail_sharing_step2 => 'Send a friend request';
+
+  @override
+  String get appGuideDetail_sharing_step3 => 'Share your daily progress';
+
+  @override
+  String get appGuideDetail_sharing_step4 => 'Motivate your friends';
+
+  @override
+  String get appGuideDetail_sharing_faqQ1 => 'What data is shared?';
+
+  @override
+  String get appGuideDetail_sharing_faqA1 =>
+      'Only the milestones you explicitly choose to share.';
+
+  @override
+  String get appGuideDetail_sharing_faqQ2 => 'Can I remove a friend?';
+
+  @override
+  String get appGuideDetail_sharing_faqA2 =>
+      'Yes, you can manage your friends list at any time.';
+
+  @override
+  String get appGuideNew => 'NEW';
+
+  @override
+  String get locationMethodTitle => 'How do you want to set your location?';
+
+  @override
+  String get locationMethodGps => 'Detect via GPS (Auto)';
+
+  @override
+  String get locationMethodGpsSubtitle =>
+      'Automatically find your current city';
+
+  @override
+  String get locationMethodManual => 'Select Manually';
+
+  @override
+  String get locationMethodManualSubtitle => 'Choose your district from a list';
+
+  @override
+  String get locationSettingsUpdateBtn => 'Update Location';
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/prayer_settings_localizer.dart';
+import 'helpers/location_setup_handler.dart';
 import 'widgets/prayer_helpers.dart';
 import '../data/prayer_notification_scheduler.dart';
 import '../data/prayer_settings_repository.dart';
@@ -56,6 +57,27 @@ class _PrayerTimeSettingsPanelState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const PrayerTimeSettingsHeader(),
+                  const SizedBox(height: AppSpacing.md),
+                  
+                  // Location Action Button
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () => handleLocationSetupFlow(context, ref),
+                      icon: const Icon(Icons.my_location_rounded, size: 20),
+                      label: Text(AppLocalizations.of(context).locationSettingsUpdateBtn),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppThemeTokens.of(context).cardRadius),
+                        ),
+                        side: BorderSide(
+                          color: AppThemeTokens.of(context).primaryAccent.withValues(alpha: 0.5),
+                        ),
+                      ),
+                    ),
+                  ),
+                  
                   const SizedBox(height: AppSpacing.md),
                   PrayerCalculationMethodSection(
                     method: _formController.method,

@@ -13,6 +13,7 @@ import '../../data/prayer_time_models.dart';
 import '../../data/prayer_time_service.dart';
 import '../../../reminders/data/reminder_repository.dart';
 import '../sheets/bd_location_selector_sheet.dart';
+import '../sheets/location_method_selector_sheet.dart';
 
 Future<void> handleLocationSetupFlow(
   BuildContext context,
@@ -21,7 +22,29 @@ Future<void> handleLocationSetupFlow(
   final l10n = AppLocalizations.of(context);
   final scaffoldMessenger = ScaffoldMessenger.of(context);
 
-  // 1. Check and request location permission
+  final method = await showLocationMethodSelector(context);
+  if (method == null) return;
+
+  // Check connectivity
+  final connectivityResults = await Connectivity().checkConnectivity();
+  final hasInternet = connectivityResults.any(
+    (result) => result != ConnectivityResult.none,
+  );
+
+  if (method == LocationSetupMethod.manual) {
+    if (context.mounted) {
+      _openLocationSelector(
+        context,
+        ref,
+        scaffoldMessenger,
+        l10n,
+        isOffline: !hasInternet,
+      );
+    }
+    return;
+  }
+
+  // 1. Check and request location permission for GPS
   var permission = await Geolocator.checkPermission();
   if (permission == LocationPermission.denied) {
     permission = await Geolocator.requestPermission();
@@ -29,15 +52,13 @@ Future<void> handleLocationSetupFlow(
 
   if (permission == LocationPermission.denied ||
       permission == LocationPermission.deniedForever) {
-    // If permission denied, continue with same face (do nothing/return)
+    if (context.mounted) {
+      scaffoldMessenger.showSnackBar(
+        SnackBar(content: Text(l10n.locationServicesDisabled ?? 'Location permission denied')),
+      );
+    }
     return;
   }
-
-  // 2. Check connectivity
-  final connectivityResults = await Connectivity().checkConnectivity();
-  final hasInternet = connectivityResults.any(
-    (result) => result != ConnectivityResult.none,
-  );
 
   // 3. Check Location Service
   final serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -45,8 +66,6 @@ Future<void> handleLocationSetupFlow(
   if (hasInternet) {
     if (!serviceEnabled) {
       // Internet is ON, but GPS is OFF.
-      // We cannot fetch GPS coordinates. So we ask user to select city manually,
-      // BUT we use Al Adhan API to fetch prayer times.
       if (context.mounted) {
         _openLocationSelector(
           context,

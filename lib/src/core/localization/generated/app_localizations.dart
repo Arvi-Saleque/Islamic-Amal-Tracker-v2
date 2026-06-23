@@ -12737,6 +12737,1308 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dua & Dhikr Usage'**
   String get appGuideTutorialDuaTitle;
+
+  /// No description provided for @appGuideFeatureCategoryKazaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza'**
+  String get appGuideFeatureCategoryKazaTitle;
+
+  /// No description provided for @appGuideFeatureCategoryKazaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn about missed prayers management.'**
+  String get appGuideFeatureCategoryKazaDesc;
+
+  /// No description provided for @appGuideTutorialKazaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza Management Usage'**
+  String get appGuideTutorialKazaTitle;
+
+  /// No description provided for @appGuideFeatureCategoryRoutineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get appGuideFeatureCategoryRoutineTitle;
+
+  /// No description provided for @appGuideFeatureCategoryRoutineDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn about smart routines.'**
+  String get appGuideFeatureCategoryRoutineDesc;
+
+  /// No description provided for @appGuideTutorialRoutineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine Setup Usage'**
+  String get appGuideTutorialRoutineTitle;
+
+  /// No description provided for @appGuideFeatureCategoryDhikrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikir'**
+  String get appGuideFeatureCategoryDhikrTitle;
+
+  /// No description provided for @appGuideFeatureCategoryDhikrDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn about dhikr tracking.'**
+  String get appGuideFeatureCategoryDhikrDesc;
+
+  /// No description provided for @appGuideTutorialDhikrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr Usage'**
+  String get appGuideTutorialDhikrTitle;
+
+  /// No description provided for @appGuideFeatureCategoryReadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get appGuideFeatureCategoryReadingTitle;
+
+  /// No description provided for @appGuideFeatureCategoryReadingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn about reading quran and books.'**
+  String get appGuideFeatureCategoryReadingDesc;
+
+  /// No description provided for @appGuideTutorialReadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Usage'**
+  String get appGuideTutorialReadingTitle;
+
+  /// No description provided for @appGuideFeatureCategoryReflectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection'**
+  String get appGuideFeatureCategoryReflectionTitle;
+
+  /// No description provided for @appGuideFeatureCategoryReflectionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn about personal reflection.'**
+  String get appGuideFeatureCategoryReflectionDesc;
+
+  /// No description provided for @appGuideTutorialReflectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection Usage'**
+  String get appGuideTutorialReflectionTitle;
+
+  /// No description provided for @appGuideFeatureCategorySharingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend Sharing'**
+  String get appGuideFeatureCategorySharingTitle;
+
+  /// No description provided for @appGuideFeatureCategorySharingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn about friend sharing.'**
+  String get appGuideFeatureCategorySharingDesc;
+
+  /// No description provided for @appGuideTutorialSharingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing Usage'**
+  String get appGuideTutorialSharingTitle;
+
+  /// No description provided for @appGuideDetail_home_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'The Home Dashboard gives you an overview of your daily progress, next best action, and active reminders.'**
+  String get appGuideDetail_home_desc;
+
+  /// No description provided for @appGuideDetail_home_cap1.
+  ///
+  /// In en, this message translates to:
+  /// **'View Today\'s Progress'**
+  String get appGuideDetail_home_cap1;
+
+  /// No description provided for @appGuideDetail_home_cap2.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Next Best Action'**
+  String get appGuideDetail_home_cap2;
+
+  /// No description provided for @appGuideDetail_home_cap3.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Access to Tools'**
+  String get appGuideDetail_home_cap3;
+
+  /// No description provided for @appGuideDetail_home_cap4.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Inspiration'**
+  String get appGuideDetail_home_cap4;
+
+  /// No description provided for @appGuideDetail_home_nav1.
+  ///
+  /// In en, this message translates to:
+  /// **'App Open'**
+  String get appGuideDetail_home_nav1;
+
+  /// No description provided for @appGuideDetail_home_nav2.
+  ///
+  /// In en, this message translates to:
+  /// **'Home Tab'**
+  String get appGuideDetail_home_nav2;
+
+  /// No description provided for @appGuideDetail_home_nav3.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get appGuideDetail_home_nav3;
+
+  /// No description provided for @appGuideDetail_home_step1.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app'**
+  String get appGuideDetail_home_step1;
+
+  /// No description provided for @appGuideDetail_home_step2.
+  ///
+  /// In en, this message translates to:
+  /// **'View the top progress card'**
+  String get appGuideDetail_home_step2;
+
+  /// No description provided for @appGuideDetail_home_step3.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the next prayer/amal'**
+  String get appGuideDetail_home_step3;
+
+  /// No description provided for @appGuideDetail_home_step4.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the suggested action'**
+  String get appGuideDetail_home_step4;
+
+  /// No description provided for @appGuideDetail_home_faqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'What is Next Best Action?'**
+  String get appGuideDetail_home_faqQ1;
+
+  /// No description provided for @appGuideDetail_home_faqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'It suggests the most important task you should do right now.'**
+  String get appGuideDetail_home_faqA1;
+
+  /// No description provided for @appGuideDetail_home_faqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'How is progress calculated?'**
+  String get appGuideDetail_home_faqQ2;
+
+  /// No description provided for @appGuideDetail_home_faqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on your completed prayers, amals, and routines for today.'**
+  String get appGuideDetail_home_faqA2;
+
+  /// No description provided for @appGuideDetail_prayer_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your 5 daily prayers, view accurate prayer times, and build a consistent prayer habit.'**
+  String get appGuideDetail_prayer_desc;
+
+  /// No description provided for @appGuideDetail_prayer_cap1.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Daily Prayers'**
+  String get appGuideDetail_prayer_cap1;
+
+  /// No description provided for @appGuideDetail_prayer_cap2.
+  ///
+  /// In en, this message translates to:
+  /// **'View Prayer Times'**
+  String get appGuideDetail_prayer_cap2;
+
+  /// No description provided for @appGuideDetail_prayer_cap3.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Jamaat vs Alone'**
+  String get appGuideDetail_prayer_cap3;
+
+  /// No description provided for @appGuideDetail_prayer_cap4.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Statistics'**
+  String get appGuideDetail_prayer_cap4;
+
+  /// No description provided for @appGuideDetail_prayer_nav1.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get appGuideDetail_prayer_nav1;
+
+  /// No description provided for @appGuideDetail_prayer_nav2.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Tab'**
+  String get appGuideDetail_prayer_nav2;
+
+  /// No description provided for @appGuideDetail_prayer_nav3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker'**
+  String get appGuideDetail_prayer_nav3;
+
+  /// No description provided for @appGuideDetail_prayer_step1.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Prayer Tab'**
+  String get appGuideDetail_prayer_step1;
+
+  /// No description provided for @appGuideDetail_prayer_step2.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the current prayer'**
+  String get appGuideDetail_prayer_step2;
+
+  /// No description provided for @appGuideDetail_prayer_step3.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you prayed (Jamaat/Alone)'**
+  String get appGuideDetail_prayer_step3;
+
+  /// No description provided for @appGuideDetail_prayer_step4.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to update your progress'**
+  String get appGuideDetail_prayer_step4;
+
+  /// No description provided for @appGuideDetail_prayer_faqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'How to edit a logged prayer?'**
+  String get appGuideDetail_prayer_faqQ1;
+
+  /// No description provided for @appGuideDetail_prayer_faqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap on the logged prayer again to change its status.'**
+  String get appGuideDetail_prayer_faqA1;
+
+  /// No description provided for @appGuideDetail_prayer_faqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'Are the prayer times accurate?'**
+  String get appGuideDetail_prayer_faqQ2;
+
+  /// No description provided for @appGuideDetail_prayer_faqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, they are calculated based on your device location.'**
+  String get appGuideDetail_prayer_faqA2;
+
+  /// No description provided for @appGuideDetail_kaza_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your missed prayers (Kaza) efficiently and track your journey to complete them.'**
+  String get appGuideDetail_kaza_desc;
+
+  /// No description provided for @appGuideDetail_kaza_cap1.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Missed Prayers'**
+  String get appGuideDetail_kaza_cap1;
+
+  /// No description provided for @appGuideDetail_kaza_cap2.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Kaza Completion'**
+  String get appGuideDetail_kaza_cap2;
+
+  /// No description provided for @appGuideDetail_kaza_cap3.
+  ///
+  /// In en, this message translates to:
+  /// **'View Remaining Kaza'**
+  String get appGuideDetail_kaza_cap3;
+
+  /// No description provided for @appGuideDetail_kaza_cap4.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza History'**
+  String get appGuideDetail_kaza_cap4;
+
+  /// No description provided for @appGuideDetail_kaza_nav1.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Tab'**
+  String get appGuideDetail_kaza_nav1;
+
+  /// No description provided for @appGuideDetail_kaza_nav2.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza Section'**
+  String get appGuideDetail_kaza_nav2;
+
+  /// No description provided for @appGuideDetail_kaza_nav3.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Kaza'**
+  String get appGuideDetail_kaza_nav3;
+
+  /// No description provided for @appGuideDetail_kaza_step1.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate to Kaza section'**
+  String get appGuideDetail_kaza_step1;
+
+  /// No description provided for @appGuideDetail_kaza_step2.
+  ///
+  /// In en, this message translates to:
+  /// **'Add total missed prayers'**
+  String get appGuideDetail_kaza_step2;
+
+  /// No description provided for @appGuideDetail_kaza_step3.
+  ///
+  /// In en, this message translates to:
+  /// **'Perform a Kaza prayer'**
+  String get appGuideDetail_kaza_step3;
+
+  /// No description provided for @appGuideDetail_kaza_step4.
+  ///
+  /// In en, this message translates to:
+  /// **'Log it to decrease the count'**
+  String get appGuideDetail_kaza_step4;
+
+  /// No description provided for @appGuideDetail_kaza_faqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I add old Kaza?'**
+  String get appGuideDetail_kaza_faqQ1;
+
+  /// No description provided for @appGuideDetail_kaza_faqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the \'Add Kaza\' button to input your estimated missed prayers.'**
+  String get appGuideDetail_kaza_faqA1;
+
+  /// No description provided for @appGuideDetail_kaza_faqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I track Kaza for specific prayers?'**
+  String get appGuideDetail_kaza_faqQ2;
+
+  /// No description provided for @appGuideDetail_kaza_faqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, you can manage Kaza for each of the 5 daily prayers separately.'**
+  String get appGuideDetail_kaza_faqA2;
+
+  /// No description provided for @appGuideDetail_amal_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep track of your daily Islamic habits and tasks with the Amal tracker.'**
+  String get appGuideDetail_amal_desc;
+
+  /// No description provided for @appGuideDetail_amal_cap1.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Daily Habits'**
+  String get appGuideDetail_amal_cap1;
+
+  /// No description provided for @appGuideDetail_amal_cap2.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Amal List'**
+  String get appGuideDetail_amal_cap2;
+
+  /// No description provided for @appGuideDetail_amal_cap3.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Streaks'**
+  String get appGuideDetail_amal_cap3;
+
+  /// No description provided for @appGuideDetail_amal_cap4.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal History'**
+  String get appGuideDetail_amal_cap4;
+
+  /// No description provided for @appGuideDetail_amal_nav1.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get appGuideDetail_amal_nav1;
+
+  /// No description provided for @appGuideDetail_amal_nav2.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal Tab'**
+  String get appGuideDetail_amal_nav2;
+
+  /// No description provided for @appGuideDetail_amal_nav3.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Tasks'**
+  String get appGuideDetail_amal_nav3;
+
+  /// No description provided for @appGuideDetail_amal_step1.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Amal Tab'**
+  String get appGuideDetail_amal_step1;
+
+  /// No description provided for @appGuideDetail_amal_step2.
+  ///
+  /// In en, this message translates to:
+  /// **'View your daily tasks'**
+  String get appGuideDetail_amal_step2;
+
+  /// No description provided for @appGuideDetail_amal_step3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to mark a task as done'**
+  String get appGuideDetail_amal_step3;
+
+  /// No description provided for @appGuideDetail_amal_step4.
+  ///
+  /// In en, this message translates to:
+  /// **'Build a daily streak'**
+  String get appGuideDetail_amal_step4;
+
+  /// No description provided for @appGuideDetail_amal_faqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I add custom Amal?'**
+  String get appGuideDetail_amal_faqQ1;
+
+  /// No description provided for @appGuideDetail_amal_faqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, you can create and add your own custom tasks.'**
+  String get appGuideDetail_amal_faqA1;
+
+  /// No description provided for @appGuideDetail_amal_faqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens if I miss a day?'**
+  String get appGuideDetail_amal_faqQ2;
+
+  /// No description provided for @appGuideDetail_amal_faqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your streak will reset, but your history is safely kept.'**
+  String get appGuideDetail_amal_faqA2;
+
+  /// No description provided for @appGuideDetail_dhikr_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'A digital Tasbih counter to help you perform Dhikr and track your daily targets.'**
+  String get appGuideDetail_dhikr_desc;
+
+  /// No description provided for @appGuideDetail_dhikr_cap1.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Counter'**
+  String get appGuideDetail_dhikr_cap1;
+
+  /// No description provided for @appGuideDetail_dhikr_cap2.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Daily Targets'**
+  String get appGuideDetail_dhikr_cap2;
+
+  /// No description provided for @appGuideDetail_dhikr_cap3.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple Dhikr Types'**
+  String get appGuideDetail_dhikr_cap3;
+
+  /// No description provided for @appGuideDetail_dhikr_cap4.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration Feedback'**
+  String get appGuideDetail_dhikr_cap4;
+
+  /// No description provided for @appGuideDetail_dhikr_nav1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get appGuideDetail_dhikr_nav1;
+
+  /// No description provided for @appGuideDetail_dhikr_nav2.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr'**
+  String get appGuideDetail_dhikr_nav2;
+
+  /// No description provided for @appGuideDetail_dhikr_nav3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasbih'**
+  String get appGuideDetail_dhikr_nav3;
+
+  /// No description provided for @appGuideDetail_dhikr_step1.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a Dhikr from the list'**
+  String get appGuideDetail_dhikr_step1;
+
+  /// No description provided for @appGuideDetail_dhikr_step2.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a target count'**
+  String get appGuideDetail_dhikr_step2;
+
+  /// No description provided for @appGuideDetail_dhikr_step3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the screen to count'**
+  String get appGuideDetail_dhikr_step3;
+
+  /// No description provided for @appGuideDetail_dhikr_step4.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the target'**
+  String get appGuideDetail_dhikr_step4;
+
+  /// No description provided for @appGuideDetail_dhikr_faqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I reset the counter?'**
+  String get appGuideDetail_dhikr_faqQ1;
+
+  /// No description provided for @appGuideDetail_dhikr_faqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the reset icon located near the counter.'**
+  String get appGuideDetail_dhikr_faqA1;
+
+  /// No description provided for @appGuideDetail_dhikr_faqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'Does it work with screen off?'**
+  String get appGuideDetail_dhikr_faqQ2;
+
+  /// No description provided for @appGuideDetail_dhikr_faqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, you can use the volume buttons to count without looking.'**
+  String get appGuideDetail_dhikr_faqA2;
+
+  /// No description provided for @appGuideDetail_reading_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the Quran and Islamic books with tracking for your daily reading goals.'**
+  String get appGuideDetail_reading_desc;
+
+  /// No description provided for @appGuideDetail_reading_cap1.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran Reading'**
+  String get appGuideDetail_reading_cap1;
+
+  /// No description provided for @appGuideDetail_reading_cap2.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark Pages'**
+  String get appGuideDetail_reading_cap2;
+
+  /// No description provided for @appGuideDetail_reading_cap3.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Reading Time'**
+  String get appGuideDetail_reading_cap3;
+
+  /// No description provided for @appGuideDetail_reading_cap4.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Reading Goals'**
+  String get appGuideDetail_reading_cap4;
+
+  /// No description provided for @appGuideDetail_reading_nav1.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get appGuideDetail_reading_nav1;
+
+  /// No description provided for @appGuideDetail_reading_nav2.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get appGuideDetail_reading_nav2;
+
+  /// No description provided for @appGuideDetail_reading_nav3.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get appGuideDetail_reading_nav3;
+
+  /// No description provided for @appGuideDetail_reading_step1.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Reading section'**
+  String get appGuideDetail_reading_step1;
+
+  /// No description provided for @appGuideDetail_reading_step2.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a Surah or Book'**
+  String get appGuideDetail_reading_step2;
+
+  /// No description provided for @appGuideDetail_reading_step3.
+  ///
+  /// In en, this message translates to:
+  /// **'Read and add bookmarks'**
+  String get appGuideDetail_reading_step3;
+
+  /// No description provided for @appGuideDetail_reading_step4.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your daily reading'**
+  String get appGuideDetail_reading_step4;
+
+  /// No description provided for @appGuideDetail_reading_faqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I save my reading position?'**
+  String get appGuideDetail_reading_faqQ1;
+
+  /// No description provided for @appGuideDetail_reading_faqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, the app automatically saves your last read position.'**
+  String get appGuideDetail_reading_faqA1;
+
+  /// No description provided for @appGuideDetail_reading_faqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'Are there translations available?'**
+  String get appGuideDetail_reading_faqQ2;
+
+  /// No description provided for @appGuideDetail_reading_faqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, multiple translations are available in the settings.'**
+  String get appGuideDetail_reading_faqA2;
+
+  /// No description provided for @appGuideDetail_reminders_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Set custom reminders and strong alarms for prayers and daily Islamic habits.'**
+  String get appGuideDetail_reminders_desc;
+
+  /// No description provided for @appGuideDetail_reminders_cap1.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Alarms'**
+  String get appGuideDetail_reminders_cap1;
+
+  /// No description provided for @appGuideDetail_reminders_cap2.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Reminders'**
+  String get appGuideDetail_reminders_cap2;
+
+  /// No description provided for @appGuideDetail_reminders_cap3.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong Alarm Mode'**
+  String get appGuideDetail_reminders_cap3;
+
+  /// No description provided for @appGuideDetail_reminders_cap4.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze Options'**
+  String get appGuideDetail_reminders_cap4;
+
+  /// No description provided for @appGuideDetail_reminders_nav1.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get appGuideDetail_reminders_nav1;
+
+  /// No description provided for @appGuideDetail_reminders_nav2.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get appGuideDetail_reminders_nav2;
+
+  /// No description provided for @appGuideDetail_reminders_nav3.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Alarms'**
+  String get appGuideDetail_reminders_nav3;
+
+  /// No description provided for @appGuideDetail_reminders_step1.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Reminders'**
+  String get appGuideDetail_reminders_step1;
+
+  /// No description provided for @appGuideDetail_reminders_step2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Add Reminder'**
+  String get appGuideDetail_reminders_step2;
+
+  /// No description provided for @appGuideDetail_reminders_step3.
+  ///
+  /// In en, this message translates to:
+  /// **'Set time and frequency'**
+  String get appGuideDetail_reminders_step3;
+
+  /// No description provided for @appGuideDetail_reminders_step4.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the alarm'**
+  String get appGuideDetail_reminders_step4;
+
+  /// No description provided for @appGuideDetail_reminders_faqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'Why didn\'t my alarm ring?'**
+  String get appGuideDetail_reminders_faqQ1;
+
+  /// No description provided for @appGuideDetail_reminders_faqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'Please ensure the app has notification and alarm permissions.'**
+  String get appGuideDetail_reminders_faqA1;
+
+  /// No description provided for @appGuideDetail_reminders_faqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'What is Strong Alarm?'**
+  String get appGuideDetail_reminders_faqQ2;
+
+  /// No description provided for @appGuideDetail_reminders_faqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'It requires you to solve a task or confirm to turn it off.'**
+  String get appGuideDetail_reminders_faqA2;
+
+  /// No description provided for @appGuideDetail_routine_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Create smart routines to group multiple tasks and amals for specific times of the day.'**
+  String get appGuideDetail_routine_desc;
+
+  /// No description provided for @appGuideDetail_routine_cap1.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning/Evening Routines'**
+  String get appGuideDetail_routine_cap1;
+
+  /// No description provided for @appGuideDetail_routine_cap2.
+  ///
+  /// In en, this message translates to:
+  /// **'Grouped Tasks'**
+  String get appGuideDetail_routine_cap2;
+
+  /// No description provided for @appGuideDetail_routine_cap3.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine Reminders'**
+  String get appGuideDetail_routine_cap3;
+
+  /// No description provided for @appGuideDetail_routine_cap4.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress Tracking'**
+  String get appGuideDetail_routine_cap4;
+
+  /// No description provided for @appGuideDetail_routine_nav1.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal Tab'**
+  String get appGuideDetail_routine_nav1;
+
+  /// No description provided for @appGuideDetail_routine_nav2.
+  ///
+  /// In en, this message translates to:
+  /// **'Routines'**
+  String get appGuideDetail_routine_nav2;
+
+  /// No description provided for @appGuideDetail_routine_nav3.
+  ///
+  /// In en, this message translates to:
+  /// **'My Routines'**
+  String get appGuideDetail_routine_nav3;
+
+  /// No description provided for @appGuideDetail_routine_step1.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new Routine'**
+  String get appGuideDetail_routine_step1;
+
+  /// No description provided for @appGuideDetail_routine_step2.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tasks to the routine'**
+  String get appGuideDetail_routine_step2;
+
+  /// No description provided for @appGuideDetail_routine_step3.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a specific time'**
+  String get appGuideDetail_routine_step3;
+
+  /// No description provided for @appGuideDetail_routine_step4.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete tasks together'**
+  String get appGuideDetail_routine_step4;
+
+  /// No description provided for @appGuideDetail_routine_faqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I share my routine?'**
+  String get appGuideDetail_routine_faqQ1;
+
+  /// No description provided for @appGuideDetail_routine_faqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently, routines are private to your device.'**
+  String get appGuideDetail_routine_faqA1;
+
+  /// No description provided for @appGuideDetail_routine_faqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'How is routine progress tracked?'**
+  String get appGuideDetail_routine_faqQ2;
+
+  /// No description provided for @appGuideDetail_routine_faqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'It completes when all tasks inside it are checked.'**
+  String get appGuideDetail_routine_faqA2;
+
+  /// No description provided for @appGuideDetail_dua_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Access a vast collection of Quranic and Masnoon Duas for every occasion.'**
+  String get appGuideDetail_dua_desc;
+
+  /// No description provided for @appGuideDetail_dua_cap1.
+  ///
+  /// In en, this message translates to:
+  /// **'Categorized Duas'**
+  String get appGuideDetail_dua_cap1;
+
+  /// No description provided for @appGuideDetail_dua_cap2.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic, Translation & Transliteration'**
+  String get appGuideDetail_dua_cap2;
+
+  /// No description provided for @appGuideDetail_dua_cap3.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Duas'**
+  String get appGuideDetail_dua_cap3;
+
+  /// No description provided for @appGuideDetail_dua_cap4.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Functionality'**
+  String get appGuideDetail_dua_cap4;
+
+  /// No description provided for @appGuideDetail_dua_nav1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get appGuideDetail_dua_nav1;
+
+  /// No description provided for @appGuideDetail_dua_nav2.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua'**
+  String get appGuideDetail_dua_nav2;
+
+  /// No description provided for @appGuideDetail_dua_nav3.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get appGuideDetail_dua_nav3;
+
+  /// No description provided for @appGuideDetail_dua_step1.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Dua section'**
+  String get appGuideDetail_dua_step1;
+
+  /// No description provided for @appGuideDetail_dua_step2.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse by category'**
+  String get appGuideDetail_dua_step2;
+
+  /// No description provided for @appGuideDetail_dua_step3.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the Dua'**
+  String get appGuideDetail_dua_step3;
+
+  /// No description provided for @appGuideDetail_dua_step4.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap heart to favorite'**
+  String get appGuideDetail_dua_step4;
+
+  /// No description provided for @appGuideDetail_dua_faqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'Are audio recitations available?'**
+  String get appGuideDetail_dua_faqQ1;
+
+  /// No description provided for @appGuideDetail_dua_faqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, many Duas have audio recitations you can play.'**
+  String get appGuideDetail_dua_faqA1;
+
+  /// No description provided for @appGuideDetail_dua_faqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I copy the text?'**
+  String get appGuideDetail_dua_faqQ2;
+
+  /// No description provided for @appGuideDetail_dua_faqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, long press on the Dua to copy its text.'**
+  String get appGuideDetail_dua_faqA2;
+
+  /// No description provided for @appGuideDetail_stats_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Visualize your religious progress over time with detailed charts and statistics.'**
+  String get appGuideDetail_stats_desc;
+
+  /// No description provided for @appGuideDetail_stats_cap1.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly/Monthly Charts'**
+  String get appGuideDetail_stats_cap1;
+
+  /// No description provided for @appGuideDetail_stats_cap2.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Consistency'**
+  String get appGuideDetail_stats_cap2;
+
+  /// No description provided for @appGuideDetail_stats_cap3.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal Completion Rate'**
+  String get appGuideDetail_stats_cap3;
+
+  /// No description provided for @appGuideDetail_stats_cap4.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Data'**
+  String get appGuideDetail_stats_cap4;
+
+  /// No description provided for @appGuideDetail_stats_nav1.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get appGuideDetail_stats_nav1;
+
+  /// No description provided for @appGuideDetail_stats_nav2.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get appGuideDetail_stats_nav2;
+
+  /// No description provided for @appGuideDetail_stats_nav3.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get appGuideDetail_stats_nav3;
+
+  /// No description provided for @appGuideDetail_stats_step1.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate to Stats tab'**
+  String get appGuideDetail_stats_step1;
+
+  /// No description provided for @appGuideDetail_stats_step2.
+  ///
+  /// In en, this message translates to:
+  /// **'Select time period'**
+  String get appGuideDetail_stats_step2;
+
+  /// No description provided for @appGuideDetail_stats_step3.
+  ///
+  /// In en, this message translates to:
+  /// **'View your progress charts'**
+  String get appGuideDetail_stats_step3;
+
+  /// No description provided for @appGuideDetail_stats_step4.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze your habits'**
+  String get appGuideDetail_stats_step4;
+
+  /// No description provided for @appGuideDetail_stats_faqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'How far back can I see my stats?'**
+  String get appGuideDetail_stats_faqQ1;
+
+  /// No description provided for @appGuideDetail_stats_faqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'You can view your data since the day you started using the app.'**
+  String get appGuideDetail_stats_faqA1;
+
+  /// No description provided for @appGuideDetail_stats_faqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I export my report?'**
+  String get appGuideDetail_stats_faqQ2;
+
+  /// No description provided for @appGuideDetail_stats_faqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, you can export your monthly summary from the settings.'**
+  String get appGuideDetail_stats_faqA2;
+
+  /// No description provided for @appGuideDetail_reflection_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'A personal journal to write down your thoughts, gratitude, and daily Islamic reflections.'**
+  String get appGuideDetail_reflection_desc;
+
+  /// No description provided for @appGuideDetail_reflection_cap1.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Journaling'**
+  String get appGuideDetail_reflection_cap1;
+
+  /// No description provided for @appGuideDetail_reflection_cap2.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude Prompts'**
+  String get appGuideDetail_reflection_cap2;
+
+  /// No description provided for @appGuideDetail_reflection_cap3.
+  ///
+  /// In en, this message translates to:
+  /// **'Private & Secure'**
+  String get appGuideDetail_reflection_cap3;
+
+  /// No description provided for @appGuideDetail_reflection_cap4.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection History'**
+  String get appGuideDetail_reflection_cap4;
+
+  /// No description provided for @appGuideDetail_reflection_nav1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get appGuideDetail_reflection_nav1;
+
+  /// No description provided for @appGuideDetail_reflection_nav2.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection'**
+  String get appGuideDetail_reflection_nav2;
+
+  /// No description provided for @appGuideDetail_reflection_nav3.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal'**
+  String get appGuideDetail_reflection_nav3;
+
+  /// No description provided for @appGuideDetail_reflection_step1.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Reflection'**
+  String get appGuideDetail_reflection_step1;
+
+  /// No description provided for @appGuideDetail_reflection_step2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \'New Entry\''**
+  String get appGuideDetail_reflection_step2;
+
+  /// No description provided for @appGuideDetail_reflection_step3.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your thoughts'**
+  String get appGuideDetail_reflection_step3;
+
+  /// No description provided for @appGuideDetail_reflection_step4.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your reflection'**
+  String get appGuideDetail_reflection_step4;
+
+  /// No description provided for @appGuideDetail_reflection_faqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'Is my journal private?'**
+  String get appGuideDetail_reflection_faqQ1;
+
+  /// No description provided for @appGuideDetail_reflection_faqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, your reflections are stored securely on your device.'**
+  String get appGuideDetail_reflection_faqA1;
+
+  /// No description provided for @appGuideDetail_reflection_faqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I lock the reflection section?'**
+  String get appGuideDetail_reflection_faqQ2;
+
+  /// No description provided for @appGuideDetail_reflection_faqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'You can enable app-lock from the security settings.'**
+  String get appGuideDetail_reflection_faqA2;
+
+  /// No description provided for @appGuideDetail_sharing_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with friends to share your progress and motivate each other.'**
+  String get appGuideDetail_sharing_desc;
+
+  /// No description provided for @appGuideDetail_sharing_cap1.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Friends'**
+  String get appGuideDetail_sharing_cap1;
+
+  /// No description provided for @appGuideDetail_sharing_cap2.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Milestones'**
+  String get appGuideDetail_sharing_cap2;
+
+  /// No description provided for @appGuideDetail_sharing_cap3.
+  ///
+  /// In en, this message translates to:
+  /// **'Motivation Board'**
+  String get appGuideDetail_sharing_cap3;
+
+  /// No description provided for @appGuideDetail_sharing_cap4.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Controls'**
+  String get appGuideDetail_sharing_cap4;
+
+  /// No description provided for @appGuideDetail_sharing_nav1.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get appGuideDetail_sharing_nav1;
+
+  /// No description provided for @appGuideDetail_sharing_nav2.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get appGuideDetail_sharing_nav2;
+
+  /// No description provided for @appGuideDetail_sharing_nav3.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get appGuideDetail_sharing_nav3;
+
+  /// No description provided for @appGuideDetail_sharing_step1.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Friends section'**
+  String get appGuideDetail_sharing_step1;
+
+  /// No description provided for @appGuideDetail_sharing_step2.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a friend request'**
+  String get appGuideDetail_sharing_step2;
+
+  /// No description provided for @appGuideDetail_sharing_step3.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your daily progress'**
+  String get appGuideDetail_sharing_step3;
+
+  /// No description provided for @appGuideDetail_sharing_step4.
+  ///
+  /// In en, this message translates to:
+  /// **'Motivate your friends'**
+  String get appGuideDetail_sharing_step4;
+
+  /// No description provided for @appGuideDetail_sharing_faqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'What data is shared?'**
+  String get appGuideDetail_sharing_faqQ1;
+
+  /// No description provided for @appGuideDetail_sharing_faqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the milestones you explicitly choose to share.'**
+  String get appGuideDetail_sharing_faqA1;
+
+  /// No description provided for @appGuideDetail_sharing_faqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I remove a friend?'**
+  String get appGuideDetail_sharing_faqQ2;
+
+  /// No description provided for @appGuideDetail_sharing_faqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, you can manage your friends list at any time.'**
+  String get appGuideDetail_sharing_faqA2;
+
+  /// No description provided for @appGuideNew.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get appGuideNew;
+
+  /// No description provided for @locationMethodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to set your location?'**
+  String get locationMethodTitle;
+
+  /// No description provided for @locationMethodGps.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect via GPS (Auto)'**
+  String get locationMethodGps;
+
+  /// No description provided for @locationMethodGpsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically find your current city'**
+  String get locationMethodGpsSubtitle;
+
+  /// No description provided for @locationMethodManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Manually'**
+  String get locationMethodManual;
+
+  /// No description provided for @locationMethodManualSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your district from a list'**
+  String get locationMethodManualSubtitle;
+
+  /// No description provided for @locationSettingsUpdateBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Location'**
+  String get locationSettingsUpdateBtn;
 }
 
 class _AppLocalizationsDelegate
