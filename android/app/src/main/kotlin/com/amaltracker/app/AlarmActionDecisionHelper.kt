@@ -55,8 +55,7 @@ object AlarmActionDecisionHelper {
         actionRuleId: String,
         actionOccurrenceId: String,
         activeIdentity: ActiveAlarmIdentity?,
-        sessionSnapshot: SessionProtectionSnapshot?,
-        isReliabilityTest: Boolean
+        sessionSnapshot: SessionProtectionSnapshot?
     ): NotificationActionDecision {
         val rId = actionRuleId.trim()
         val oId = actionOccurrenceId.trim()
@@ -70,9 +69,6 @@ object AlarmActionDecisionHelper {
         }
         
         if (activeIdentity != null) {
-            if (isReliabilityTest) {
-                return NotificationActionDecision.ALLOW
-            }
             
             if (!activeIdentity.missionRequired) {
                 return if (activeIdentity.snoozeAllowed) {
@@ -139,7 +135,7 @@ object AlarmActionDecisionHelper {
                 return AlarmReceiverDisposition.EXECUTE_DISMISS
             }
         } else if (action == "SNOOZE") {
-            val decision = evaluateSnooze(rId, oId, activeIdentity, sessionSnapshot, false)
+            val decision = evaluateSnooze(rId, oId, activeIdentity, sessionSnapshot)
             if (decision == NotificationActionDecision.ALLOW) {
                 return AlarmReceiverDisposition.EXECUTE_SNOOZE
             }

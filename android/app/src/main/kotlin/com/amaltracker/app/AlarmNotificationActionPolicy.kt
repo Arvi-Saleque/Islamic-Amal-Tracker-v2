@@ -21,6 +21,14 @@ object AlarmNotificationActionPolicy {
     ): AlarmNotificationActions {
         val isReliabilityTest = payload.ruleId == RELIABILITY_TEST_RULE_ID
 
+        if (isReliabilityTest) {
+            return AlarmNotificationActions(
+                showDismiss = true,
+                showSnooze = false,
+                contentAction = AlarmNotificationContentAction.OPEN_ALARM
+            )
+        }
+
         if (!payload.missionRequired) {
             return AlarmNotificationActions(
                 showDismiss = true,
