@@ -5479,7 +5479,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeShowcaseTodayPrayerDescription =>
-      'See the current prayer, next prayer time, and your prayer progress for today.';
+      'See the current prayer and next prayer time.';
 
   @override
   String get homeShowcaseNextBestActionTitle => 'Next Best Action';
@@ -5493,7 +5493,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeShowcaseTodayProgressDescription =>
-      'Track your daily amal, dhikr, reading, and prayer completion at a glance.';
+      'Track your daily amal, dhikr, and prayer completion at a glance.';
 
   @override
   String get homeShowcaseQuickActionsTitle => 'Quick Actions';

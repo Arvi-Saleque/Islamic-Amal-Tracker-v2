@@ -9723,7 +9723,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeShowcaseTodayPrayerDescription.
   ///
   /// In en, this message translates to:
-  /// **'See the current prayer, next prayer time, and your prayer progress for today.'**
+  /// **'See the current prayer and next prayer time.'**
   String get homeShowcaseTodayPrayerDescription;
 
   /// No description provided for @homeShowcaseNextBestActionTitle.
@@ -9747,7 +9747,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeShowcaseTodayProgressDescription.
   ///
   /// In en, this message translates to:
-  /// **'Track your daily amal, dhikr, reading, and prayer completion at a glance.'**
+  /// **'Track your daily amal, dhikr, and prayer completion at a glance.'**
   String get homeShowcaseTodayProgressDescription;
 
   /// No description provided for @homeShowcaseQuickActionsTitle.

@@ -5461,7 +5461,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeShowcaseTodayPrayerDescription =>
-      'আজকের নামাজের অবস্থা, পরবর্তী নামাজের সময় এবং আজকের প্রগ্রেস এখানে দেখুন।';
+      'আজকের নামাজের অবস্থা এবং পরবর্তী নামাজের সময় এখানে দেখুন।';
 
   @override
   String get homeShowcaseNextBestActionTitle => 'পরবর্তী করণীয়';
@@ -5475,7 +5475,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeShowcaseTodayProgressDescription =>
-      'নামাজ, আমল, যিকির এবং পড়ার অগ্রগতি এক নজরে দেখুন।';
+      'নামাজ, আমল এবং যিকিরের অগ্রগতি এক নজরে দেখুন।';
 
   @override
   String get homeShowcaseQuickActionsTitle => 'দ্রুত অ্যাকশন';
