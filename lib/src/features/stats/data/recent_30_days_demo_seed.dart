@@ -5,21 +5,21 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
 
-/// April 2026 demo data seed.
+/// Recent 30 days demo data seed.
 ///
-/// Call [seedApril2026DemoData] once from a debug button or
+/// Call [seedRecent30DaysDemoData] once from a debug button or
 /// DevSettings screen to populate rich test data so you can browse
 /// the Stats & Progress UI with realistic, varied records.
 ///
 /// The seed is SAFE to call multiple times — it skips days that
 /// already have prayer logs.
 
-final april2026DemoSeedProvider = Provider<April2026DemoSeed>((ref) {
-  return April2026DemoSeed(ref.watch(appDatabaseProvider));
+final recent30DaysDemoSeedProvider = Provider<Recent30DaysDemoSeed>((ref) {
+  return Recent30DaysDemoSeed(ref.watch(appDatabaseProvider));
 });
 
-class April2026DemoSeed {
-  April2026DemoSeed(this._db);
+class Recent30DaysDemoSeed {
+  Recent30DaysDemoSeed(this._db);
 
   final AppDatabase _db;
 
@@ -54,13 +54,14 @@ class April2026DemoSeed {
   // PUBLIC entry point
   // --------------------------------------------------------------------------
 
-  Future<void> seedApril2026DemoData() async {
+  Future<void> seedRecent30DaysDemoData() async {
     await _ensureTrackerItems();
     await _ensureKazaTrackers();
 
-    for (var day = 1; day <= 30; day++) {
-      final date = DateTime(2026, 4, day);
-      await _seedDay(date);
+    final today = DateTime.now();
+    for (var i = 0; i < 30; i++) {
+      final date = today.subtract(Duration(days: 30 - i - 1));
+      await _seedDay(date, i);
     }
   }
 
@@ -227,7 +228,7 @@ class April2026DemoSeed {
   // Per-day seeding
   // --------------------------------------------------------------------------
 
-  Future<void> _seedDay(DateTime date) async {
+  Future<void> _seedDay(DateTime date, int index) async {
     // Skip if already seeded (check prayer log existence)
     final existing =
         await (_db.select(_db.prayerLogs)..where(
@@ -281,7 +282,7 @@ class April2026DemoSeed {
       3, // 29
       4, // 30
     ];
-    final quality = qualities[day - 1];
+    final quality = qualities[index];
 
     await _seedPrayerLogs(date, quality, isFriday);
     await _seedAmalLogs(date, quality);

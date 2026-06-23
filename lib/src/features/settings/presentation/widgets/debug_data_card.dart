@@ -10,7 +10,7 @@ import '../../../../core/utils/app_date_utils.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../reminders/presentation/reminder_diagnostics_screen.dart';
-import '../../../stats/data/april_2026_demo_seed.dart';
+import '../../../stats/data/recent_30_days_demo_seed.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import '../../data/settings_repository.dart';
 import 'settings_action_tile.dart';
@@ -45,10 +45,10 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
             icon: _done
                 ? Icons.check_circle_outline_rounded
                 : Icons.data_array_rounded,
-            title: 'Seed April 2026 Demo Data',
+            title: 'Seed Last 30 Days Demo Data',
             subtitle: _done
                 ? 'Data seeded successfully - check Stats & Progress.'
-                : 'Insert 30 days of realistic test data for April 2026.',
+                : 'Insert 30 days of realistic test data ending today.',
             accent: _done ? tokens.successColor : tokens.primaryAccent,
             trailing: _isLoading
                 ? SizedBox(
@@ -184,7 +184,7 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
     if (_isLoading || _done) return;
     setState(() => _isLoading = true);
     try {
-      await ref.read(april2026DemoSeedProvider).seedApril2026DemoData();
+      await ref.read(recent30DaysDemoSeedProvider).seedRecent30DaysDemoData();
       if (mounted) {
         setState(() {
           _done = true;
