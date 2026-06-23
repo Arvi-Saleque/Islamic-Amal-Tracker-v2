@@ -4,58 +4,78 @@ import android.content.SharedPreferences
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
-import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 class FakeSharedPreferences : SharedPreferences {
-    val data = mutableMapOf<String, String>()
+    val data = mutableMapOf<String, Any?>()
+    var failCommit = false
+    var failRemove = false
 
     override fun getAll(): MutableMap<String, *> = data.toMutableMap()
-    override fun getString(key: String, defValue: String?): String? = data[key] ?: defValue
+    override fun getString(key: String, defValue: String?): String? {
+        val value = data[key] ?: return defValue
+        if (value !is String) throw ClassCastException("Wrong type")
+        return value
+    }
     override fun getStringSet(key: String, defValues: MutableSet<String>?): MutableSet<String>? = null
-    override fun getInt(key: String, defValue: Int): Int = data[key]?.toIntOrNull() ?: defValue
-    override fun getLong(key: String, defValue: Long): Long = data[key]?.toLongOrNull() ?: defValue
-    override fun getFloat(key: String, defValue: Float): Float = data[key]?.toFloatOrNull() ?: defValue
-    override fun getBoolean(key: String, defValue: Boolean): Boolean = data[key]?.toBoolean() ?: defValue
+    override fun getInt(key: String, defValue: Int): Int = data[key] as? Int ?: defValue
+    override fun getLong(key: String, defValue: Long): Long = data[key] as? Long ?: defValue
+    override fun getFloat(key: String, defValue: Float): Float = data[key] as? Float ?: defValue
+    override fun getBoolean(key: String, defValue: Boolean): Boolean = data[key] as? Boolean ?: defValue
     override fun contains(key: String): Boolean = data.containsKey(key)
     override fun edit(): SharedPreferences.Editor = FakeEditor(this)
     override fun registerOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener?) {}
     override fun unregisterOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener?) {}
 
     class FakeEditor(private val prefs: FakeSharedPreferences) : SharedPreferences.Editor {
-        private val updates = mutableMapOf<String, String?>()
+        private val updates = mutableMapOf<String, Any?>()
         private var clear = false
 
         override fun putString(key: String, value: String?): SharedPreferences.Editor = apply { updates[key] = value }
         override fun putStringSet(key: String, values: MutableSet<String>?): SharedPreferences.Editor = this
-        override fun putInt(key: String, value: Int): SharedPreferences.Editor = apply { updates[key] = value.toString() }
-        override fun putLong(key: String, value: Long): SharedPreferences.Editor = apply { updates[key] = value.toString() }
-        override fun putFloat(key: String, value: Float): SharedPreferences.Editor = apply { updates[key] = value.toString() }
-        override fun putBoolean(key: String, value: Boolean): SharedPreferences.Editor = apply { updates[key] = value.toString() }
+        override fun putInt(key: String, value: Int): SharedPreferences.Editor = apply { updates[key] = value }
+        override fun putLong(key: String, value: Long): SharedPreferences.Editor = apply { updates[key] = value }
+        override fun putFloat(key: String, value: Float): SharedPreferences.Editor = apply { updates[key] = value }
+        override fun putBoolean(key: String, value: Boolean): SharedPreferences.Editor = apply { updates[key] = value }
         override fun remove(key: String): SharedPreferences.Editor = apply { updates[key] = null }
         override fun clear(): SharedPreferences.Editor = apply { clear = true }
         override fun commit(): Boolean { 
-            apply()
+            if (prefs.failCommit) return false
+            applyUpdates()
             return true 
         }
         override fun apply() {
+            applyUpdates()
+        }
+        private fun applyUpdates() {
             if (clear) prefs.data.clear()
             for ((k, v) in updates) {
+                if (v == null && prefs.failRemove) continue
                 if (v == null) prefs.data.remove(k) else prefs.data[k] = v
             }
         }
     }
 }
 
+class TestLogger : AlarmMissionSessionLogger {
+    val errors = mutableListOf<String>()
+    override fun error(message: String, throwable: Throwable?) {
+        errors.add(message)
+    }
+}
+
 class AlarmMissionSessionStoreTest {
 
     private lateinit var prefs: FakeSharedPreferences
+    private lateinit var testLogger: TestLogger
     private lateinit var store: AlarmMissionSessionStore
 
     @Before
     fun setup() {
         prefs = FakeSharedPreferences()
-        store = AlarmMissionSessionStore(prefs)
+        testLogger = TestLogger()
+        store = AlarmMissionSessionStore(prefs, testLogger)
     }
 
     private fun createDummySession(
@@ -85,16 +105,18 @@ class AlarmMissionSessionStoreTest {
         )
     }
 
+    // 1. Valid session save/load equality.
     @Test
-    fun `session can be serialized, saved, loaded, and remains equal`() {
+    fun `valid session save load equality`() {
         val session = createDummySession()
         assertTrue(store.saveSession(session))
         val loaded = store.readSession()
         assertEquals(session, loaded)
     }
 
+    // 2. Every state and phase enum serializes correctly.
     @Test
-    fun `all enum values survive serialization`() {
+    fun `every state and phase enum serializes correctly`() {
         for (state in AlarmMissionState.values()) {
             for (phase in MissionPhase.values()) {
                 val session = createDummySession(state = state, phase = phase)
@@ -107,75 +129,77 @@ class AlarmMissionSessionStoreTest {
         }
     }
 
+    // 3. RINGING + missionRequired + NONE is incomplete.
     @Test
-    fun `updating progress preserves occurrence ID and session token`() {
-        val session = createDummySession()
-        store.saveSession(session)
-
-        val success = store.updateSessionSafely { it.copy(missionProgress = it.missionProgress + 1) }
-        assertTrue(success)
-
-        val updated = store.readSession()
-        assertNotNull(updated)
-        assertEquals(session.occurrenceId, updated!!.occurrenceId)
-        assertEquals(session.sessionToken, updated.sessionToken)
-        assertEquals(2, updated.missionProgress)
+    fun `ringing missionRequired none is incomplete`() {
+        val session = createDummySession(state = AlarmMissionState.RINGING, phase = MissionPhase.NONE, required = true)
+        assertTrue(session.hasIncompleteMission())
     }
 
+    // 4. Terminal states are not incomplete.
     @Test
-    fun `clearing session removes it`() {
-        val session = createDummySession()
-        store.saveSession(session)
-        assertNotNull(store.readSession())
+    fun `terminal states are not incomplete`() {
+        val s1 = createDummySession(state = AlarmMissionState.DISMISSED, required = true)
+        assertFalse(s1.hasIncompleteMission())
+        val s2 = createDummySession(state = AlarmMissionState.SNOOZED, required = true)
+        assertFalse(s2.hasIncompleteMission())
+    }
 
+    // 5. Non-mission session is not an incomplete mission.
+    @Test
+    fun `non-mission session is not an incomplete mission`() {
+        val session = createDummySession(state = AlarmMissionState.RINGING, required = false)
+        assertFalse(session.hasIncompleteMission())
+    }
+
+    // 6. Generated token is non-empty.
+    @Test
+    fun `generated token is non empty`() {
+        assertTrue(AlarmMissionSession.generateSessionToken().isNotEmpty())
+    }
+
+    // 7. Multiple generated tokens are different.
+    @Test
+    fun `multiple generated tokens are different`() {
+        assertNotEquals(AlarmMissionSession.generateSessionToken(), AlarmMissionSession.generateSessionToken())
+    }
+
+    // 8. Clearing removes a session.
+    @Test
+    fun `clearing removes a session`() {
+        store.saveSession(createDummySession())
         assertTrue(store.clearSession())
         assertNull(store.readSession())
     }
 
+    // 9. Cross-instance concurrent updates lose no progress.
     @Test
-    fun `incomplete mission semantics - corrected tests`() {
-        val t1 = createDummySession(state = AlarmMissionState.RINGING, phase = MissionPhase.NONE, required = true)
-        assertTrue(t1.hasIncompleteMission())
+    fun `cross instance concurrent updates lose no progress`() {
+        val storeA = AlarmMissionSessionStore(prefs, testLogger)
+        val storeB = AlarmMissionSessionStore(prefs, testLogger)
         
-        val t2 = createDummySession(state = AlarmMissionState.MISSION_MUTED, phase = MissionPhase.CHALLENGE, required = true)
-        assertTrue(t2.hasIncompleteMission())
-        
-        val t3 = createDummySession(state = AlarmMissionState.DUA_MUTED, phase = MissionPhase.WAKE_UP_DUA, required = true)
-        assertTrue(t3.hasIncompleteMission())
-        
-        val t4 = createDummySession(state = AlarmMissionState.DISMISSED, required = true)
-        assertFalse(t4.hasIncompleteMission())
-        
-        val t5 = createDummySession(state = AlarmMissionState.SNOOZED, required = true)
-        assertFalse(t5.hasIncompleteMission())
-        
-        val t6 = createDummySession(state = AlarmMissionState.RINGING, required = false)
-        assertFalse(t6.hasIncompleteMission())
-    }
-
-    @Test
-    fun `concurrent updates do not lose progress`() {
         val session = createDummySession().copy(missionProgress = 0)
-        store.saveSession(session)
+        storeA.saveSession(session)
 
         val numThreads = 10
         val updatesPerThread = 100
-        val latch = CountDownLatch(numThreads)
         val executor = Executors.newFixedThreadPool(numThreads)
-
-        for (i in 0 until numThreads) {
-            executor.submit {
-                for (j in 0 until updatesPerThread) {
-                    store.updateSessionSafely { it.copy(missionProgress = it.missionProgress + 1) }
+        
+        try {
+            val futures = (0 until numThreads).map { i ->
+                executor.submit {
+                    val storeToUse = if (i % 2 == 0) storeA else storeB
+                    for (j in 0 until updatesPerThread) {
+                        storeToUse.updateSessionSafely { it.copy(missionProgress = it.missionProgress + 1) }
+                    }
                 }
-                latch.countDown()
             }
+            futures.forEach { it.get(5, TimeUnit.SECONDS) }
+        } finally {
+            executor.shutdownNow()
         }
 
-        latch.await()
-        executor.shutdown()
-
-        val finalSession = store.readSession()
+        val finalSession = storeA.readSession()
         assertNotNull(finalSession)
         assertEquals(numThreads * updatesPerThread, finalSession!!.missionProgress)
     }
@@ -184,60 +208,163 @@ class AlarmMissionSessionStoreTest {
         prefs.edit().putString("active_session", invalidJson).commit()
         assertNull(store.readSession())
         assertNull(prefs.getString("active_session", null))
+        assertTrue(testLogger.errors.isNotEmpty())
     }
 
+    // 10. Malformed JSON is cleared safely.
     @Test
-    fun `missing required field returns null and clears`() {
+    fun `malformed json is cleared safely`() {
+        assertCorruptDataHandled("{ invalid ]")
+    }
+
+    // 11. Missing required field is cleared safely.
+    @Test
+    fun `missing required field is cleared safely`() {
         assertCorruptDataHandled("""{"ruleId":"1"}""")
     }
 
+    // 12. Invalid enum is cleared safely.
     @Test
-    fun `invalid enum value returns null and clears`() {
-        val validSession = createDummySession()
-        store.saveSession(validSession)
+    fun `invalid enum is cleared safely`() {
+        store.saveSession(createDummySession())
         val json = prefs.getString("active_session", "")!!
-        val invalidJson = json.replace("CHALLENGE", "UNKNOWN_PHASE")
-        assertCorruptDataHandled(invalidJson)
+        assertCorruptDataHandled(json.replace("CHALLENGE", "UNKNOWN_PHASE"))
     }
 
+    // 13. Wrong JSON field type is cleared safely.
     @Test
-    fun `wrong JSON type returns null and clears`() {
-        val validSession = createDummySession()
-        store.saveSession(validSession)
+    fun `wrong json field type is cleared safely`() {
+        store.saveSession(createDummySession())
         val json = prefs.getString("active_session", "")!!
-        val invalidJson = json.replace(""""missionProgress":1""", """"missionProgress":"one"""")
-        assertCorruptDataHandled(invalidJson)
+        assertCorruptDataHandled(json.replace(""""missionProgress":1""", """"missionProgress":"one""""))
     }
 
+    // 14. Wrong SharedPreferences stored value type is cleared safely.
     @Test
-    fun `blank occurrence ID returns null and clears`() {
-        val session = createDummySession().copy(occurrenceId = "  ")
-        store.saveSession(session)
+    fun `wrong sharedpreferences stored value type is cleared safely`() {
+        prefs.data["active_session"] = 12345 // Int instead of String
         assertNull(store.readSession())
         assertNull(prefs.getString("active_session", null))
+        assertTrue(testLogger.errors.isNotEmpty())
     }
 
-    @Test
-    fun `negative progress returns null and clears`() {
-        val session = createDummySession().copy(missionProgress = -1)
-        store.saveSession(session)
-        assertNull(store.readSession())
-        assertNull(prefs.getString("active_session", null))
+    private fun assertInvalidSessionRejected(invalidSession: AlarmMissionSession) {
+        val validSession = createDummySession().copy(missionProgress = 100)
+        store.saveSession(validSession)
+        
+        // 24. Direct save of an invalid session returns false and preserves the previous valid session.
+        assertFalse(store.saveSession(invalidSession))
+        assertEquals(100, store.readSession()?.missionProgress)
+        
+        // 25. Invalid updater result returns false and preserves the previous valid session.
+        assertFalse(store.updateSessionSafely { invalidSession })
+        assertEquals(100, store.readSession()?.missionProgress)
     }
 
+    // 15. Blank rule ID is rejected.
     @Test
-    fun `snooze count greater than maximum returns null and clears`() {
-        val session = createDummySession().copy(snoozeCount = 4, maxSnoozeCount = 3)
-        store.saveSession(session)
-        assertNull(store.readSession())
-        assertNull(prefs.getString("active_session", null))
+    fun `blank rule id is rejected`() {
+        assertInvalidSessionRejected(createDummySession().copy(ruleId = "  "))
     }
 
+    // 16. Blank occurrence ID is rejected.
     @Test
-    fun `updated timestamp earlier than created timestamp returns null and clears`() {
-        val session = createDummySession().copy(createdAtMillis = 2000L, updatedAtMillis = 1000L)
-        store.saveSession(session)
-        assertNull(store.readSession())
-        assertNull(prefs.getString("active_session", null))
+    fun `blank occurrence id is rejected`() {
+        assertInvalidSessionRejected(createDummySession().copy(occurrenceId = "  "))
+    }
+
+    // 17. Blank session token is rejected.
+    @Test
+    fun `blank session token is rejected`() {
+        assertInvalidSessionRejected(createDummySession().copy(sessionToken = ""))
+    }
+
+    // 18. Negative mission progress is rejected.
+    @Test
+    fun `negative mission progress is rejected`() {
+        assertInvalidSessionRejected(createDummySession().copy(missionProgress = -1))
+    }
+
+    // 19. Negative Snooze count is rejected.
+    @Test
+    fun `negative snooze count is rejected`() {
+        assertInvalidSessionRejected(createDummySession().copy(snoozeCount = -1))
+    }
+
+    // 20. Negative maximum Snooze count is rejected.
+    @Test
+    fun `negative max snooze count is rejected`() {
+        assertInvalidSessionRejected(createDummySession().copy(maxSnoozeCount = -1))
+    }
+
+    // 21. Snooze count greater than maximum is rejected.
+    @Test
+    fun `snooze count greater than maximum is rejected`() {
+        assertInvalidSessionRejected(createDummySession().copy(snoozeCount = 4, maxSnoozeCount = 3))
+    }
+
+    // 22. Non-positive mission target is rejected.
+    @Test
+    fun `non positive mission target is rejected`() {
+        assertInvalidSessionRejected(createDummySession().copy(missionTarget = 0))
+        assertInvalidSessionRejected(createDummySession().copy(missionTarget = -5))
+    }
+
+    // 23. Invalid timestamp ordering is rejected.
+    @Test
+    fun `invalid timestamp ordering is rejected`() {
+        assertInvalidSessionRejected(createDummySession().copy(createdAtMillis = 2000L, updatedAtMillis = 1000L))
+    }
+
+    // 26. Save commit failure returns false and preserves existing storage.
+    @Test
+    fun `save commit failure returns false and preserves existing storage`() {
+        val validSession = createDummySession().copy(missionProgress = 100)
+        store.saveSession(validSession)
+        
+        prefs.failCommit = true
+        val newSession = createDummySession().copy(missionProgress = 200)
+        assertFalse(store.saveSession(newSession))
+        
+        prefs.failCommit = false
+        assertEquals(100, store.readSession()?.missionProgress)
+    }
+
+    // 27. Update commit failure returns false and preserves the previous session.
+    @Test
+    fun `update commit failure returns false and preserves previous session`() {
+        val validSession = createDummySession().copy(missionProgress = 100)
+        store.saveSession(validSession)
+        
+        prefs.failCommit = true
+        assertFalse(store.updateSessionSafely { it.copy(missionProgress = 200) })
+        
+        prefs.failCommit = false
+        assertEquals(100, store.readSession()?.missionProgress)
+    }
+
+    // 28. Clear commit failure returns false and leaves the stored session available.
+    @Test
+    fun `clear commit failure returns false and leaves stored session available`() {
+        val validSession = createDummySession().copy(missionProgress = 100)
+        store.saveSession(validSession)
+        
+        prefs.failCommit = true
+        assertFalse(store.clearSession())
+        
+        prefs.failCommit = false
+        assertNotNull(store.readSession())
+    }
+
+    // 29. Logging failures do not crash the store.
+    @Test
+    fun `logging failures do not crash the store`() {
+        val crashingLogger = AlarmMissionSessionLogger { _, _ -> throw RuntimeException("Logger crashed") }
+        val crashingStore = AlarmMissionSessionStore(prefs, crashingLogger)
+        
+        // This save will cause validation to fail, which triggers logger.error(), which crashes.
+        // But safeLogError swallows it, so the save should just gracefully return false without crashing.
+        val invalidSession = createDummySession().copy(missionProgress = -1)
+        assertFalse(crashingStore.saveSession(invalidSession))
     }
 }

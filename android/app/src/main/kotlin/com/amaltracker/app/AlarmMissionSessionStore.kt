@@ -5,19 +5,55 @@ import android.content.SharedPreferences
 import android.util.Log
 import org.json.JSONObject
 
-class AlarmMissionSessionStore(private val prefs: SharedPreferences) {
+fun interface AlarmMissionSessionLogger {
+    fun error(message: String, throwable: Throwable?)
+}
+
+class AlarmMissionSessionStore(
+    private val prefs: SharedPreferences,
+    private val logger: AlarmMissionSessionLogger = AlarmMissionSessionLogger { msg, err -> Log.e(TAG, msg, err) }
+) {
     companion object {
         private const val PREFS_NAME = "iam_alarm_mission_prefs"
         private const val SESSION_KEY = "active_session"
         private const val TAG = "AlarmMissionSessionStore"
-        private val STORE_LOCK = Any()
+        val STORE_LOCK = Any()
 
         fun create(context: Context): AlarmMissionSessionStore {
             return AlarmMissionSessionStore(context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE))
         }
     }
 
+    private fun safeLogError(message: String, throwable: Throwable? = null) {
+        try {
+            logger.error(message, throwable)
+        } catch (e: Exception) {
+            // Ignore logger failure
+        }
+    }
+
+    private fun validateSession(session: AlarmMissionSession) {
+        if (session.ruleId.isBlank() || 
+            session.occurrenceId.isBlank() || 
+            session.sessionToken.isBlank()) {
+            throw IllegalArgumentException("Rule, occurrence, or session token cannot be blank")
+        }
+        if (session.missionProgress < 0) throw IllegalArgumentException("missionProgress cannot be negative")
+        if (session.snoozeCount < 0) throw IllegalArgumentException("snoozeCount cannot be negative")
+        if (session.maxSnoozeCount < 0) throw IllegalArgumentException("maxSnoozeCount cannot be negative")
+        if (session.snoozeCount > session.maxSnoozeCount) throw IllegalArgumentException("snoozeCount > maxSnoozeCount")
+        if (session.missionTarget != null && session.missionTarget <= 0) throw IllegalArgumentException("missionTarget must be positive")
+        if (session.updatedAtMillis < session.createdAtMillis) throw IllegalArgumentException("updatedAtMillis < createdAtMillis")
+    }
+
     fun saveSession(session: AlarmMissionSession): Boolean = synchronized(STORE_LOCK) {
+        try {
+            validateSession(session)
+        } catch (e: Exception) {
+            safeLogError("Session validation failed before save", e)
+            return false
+        }
+
         return try {
             val json = JSONObject().apply {
                 put("ruleId", session.ruleId)
@@ -41,19 +77,18 @@ class AlarmMissionSessionStore(private val prefs: SharedPreferences) {
             }
             val success = prefs.edit().putString(SESSION_KEY, json.toString()).commit()
             if (!success) {
-                Log.e(TAG, "Synchronous write of session failed (commit returned false).")
+                safeLogError("Synchronous write of session failed (commit returned false).", null)
             }
             success
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to serialize and save session", e)
+            safeLogError("Failed to serialize and save session", e)
             false
         }
     }
 
     fun readSession(): AlarmMissionSession? = synchronized(STORE_LOCK) {
-        val jsonString = prefs.getString(SESSION_KEY, null) ?: return null
-
         try {
+            val jsonString = prefs.getString(SESSION_KEY, null) ?: return null
             val json = JSONObject(jsonString)
             val session = AlarmMissionSession(
                 ruleId = json.getString("ruleId"),
@@ -76,21 +111,10 @@ class AlarmMissionSessionStore(private val prefs: SharedPreferences) {
                 updatedAtMillis = json.getLong("updatedAtMillis")
             )
 
-            if (session.ruleId.isBlank() || 
-                session.occurrenceId.isBlank() || 
-                session.sessionToken.isBlank()) {
-                throw IllegalArgumentException("Rule, occurrence or session token cannot be blank")
-            }
-            if (session.missionProgress < 0) throw IllegalArgumentException("missionProgress cannot be negative")
-            if (session.snoozeCount < 0) throw IllegalArgumentException("snoozeCount cannot be negative")
-            if (session.maxSnoozeCount < 0) throw IllegalArgumentException("maxSnoozeCount cannot be negative")
-            if (session.snoozeCount > session.maxSnoozeCount) throw IllegalArgumentException("snoozeCount > maxSnoozeCount")
-            if (session.missionTarget != null && session.missionTarget <= 0) throw IllegalArgumentException("missionTarget must be positive")
-            if (session.updatedAtMillis < session.createdAtMillis) throw IllegalArgumentException("updatedAtMillis < createdAtMillis")
-
+            validateSession(session)
             return session
         } catch (e: Exception) {
-            Log.e(TAG, "Corrupt session data encountered, clearing it safely.", e)
+            safeLogError("Corrupt session data encountered, clearing it safely.", e)
             clearSessionInternal()
             return null
         }
@@ -98,11 +122,16 @@ class AlarmMissionSessionStore(private val prefs: SharedPreferences) {
 
     fun updateSessionSafely(updater: (AlarmMissionSession) -> AlarmMissionSession?): Boolean = synchronized(STORE_LOCK) {
         val current = readSession() ?: return false
-        val next = updater(current)
-        if (next != null) {
-            return saveSession(next)
+        val next = updater(current) ?: return false
+        
+        try {
+            validateSession(next)
+        } catch (e: Exception) {
+            safeLogError("Updater returned invalid session", e)
+            return false
         }
-        return false
+        
+        return saveSession(next)
     }
 
     fun clearSession(): Boolean = synchronized(STORE_LOCK) {
@@ -110,11 +139,16 @@ class AlarmMissionSessionStore(private val prefs: SharedPreferences) {
     }
 
     private fun clearSessionInternal(): Boolean {
-        val success = prefs.edit().remove(SESSION_KEY).commit()
-        if (!success) {
-            Log.e(TAG, "Synchronous clear of session failed (commit returned false).")
+        return try {
+            val success = prefs.edit().remove(SESSION_KEY).commit()
+            if (!success) {
+                safeLogError("Synchronous clear of session failed (commit returned false).", null)
+            }
+            success
+        } catch (e: Exception) {
+            safeLogError("Exception during clearSessionInternal", e)
+            false
         }
-        return success
     }
 
     fun hasIncompleteMission(): Boolean = synchronized(STORE_LOCK) {
