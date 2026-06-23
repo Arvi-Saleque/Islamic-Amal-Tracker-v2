@@ -24,8 +24,16 @@ data class StrongAlarmPayload(
     companion object {
         fun fromIntent(intent: Intent, defaultTitle: String, defaultDismiss: String, defaultSnooze: String): StrongAlarmPayload {
             val ruleId = intent.getStringExtra("ruleId") ?: ""
-            // Compatibility fallback: if occurrenceId is missing, assume it's the ruleId
-            val occurrenceId = intent.getStringExtra("occurrenceId") ?: ruleId
+            
+            // Compatibility fallback: if occurrenceId is missing or blank, assume it's the ruleId (legacy alarms)
+            val intentOccurrenceId = intent.getStringExtra("occurrenceId")
+            val occurrenceId = if (intentOccurrenceId.isNullOrBlank()) {
+                android.util.Log.w("StrongAlarmPayload", "Legacy fallback: Missing or blank occurrenceId for ruleId=$ruleId. Falling back to ruleId.")
+                ruleId
+            } else {
+                intentOccurrenceId
+            }
+            
             val title = intent.getStringExtra("title") ?: defaultTitle
             val body = intent.getStringExtra("body") ?: ""
             val triggerAtMillis = intent.getLongExtra("triggerAtMillis", 0L)

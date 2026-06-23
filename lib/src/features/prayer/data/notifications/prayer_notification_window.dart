@@ -249,6 +249,7 @@ Future<void> _scheduleDayRule(
           rule,
           triggerAt: notifyTime,
           nativeAlarmId: '${rule.id}_$dateStr',
+          occurrenceId: '${rule.id}_$dateStr',
         ),
         'dismissLabel': l10n.dismissAction,
         'snoozeLabel': l10n.snoozeAction,

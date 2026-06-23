@@ -61,7 +61,9 @@ class AlarmFullScreenActivity : Activity() {
         )
         val ruleId = payloadObj.ruleId
         val occurrenceId = payloadObj.occurrenceId
-        val alarmId = intent.getStringExtra("alarmId") ?: ruleId
+        val alarmId = intent.getStringExtra("alarmId")
+            ?.takeIf { it.isNotBlank() }
+            ?: payloadObj.occurrenceId
         val triggerAtMillis = payloadObj.triggerAtMillis
 
         Log.d(

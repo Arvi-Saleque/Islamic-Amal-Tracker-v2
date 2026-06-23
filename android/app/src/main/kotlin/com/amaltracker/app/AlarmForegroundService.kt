@@ -20,8 +20,11 @@ class AlarmForegroundService : Service() {
         private const val TAG = "AlarmForegroundService"
         const val CHANNEL_ID = "iam_strong_alarm_service_v5"
         const val NOTIFICATION_ID = 20260524
-        var isRinging = false
+
         var activeRuleId: String? = null
+        var isRinging: Boolean = false
+        var activePayload: StrongAlarmPayload? = null
+            private set
     }
 
     override fun onCreate() {
@@ -58,6 +61,7 @@ class AlarmForegroundService : Service() {
         currentRuleId = ruleId
         activeRuleId = ruleId
         isRinging = true
+        activePayload = payloadObj
         if (ruleId.isNotEmpty() && payload.isNotEmpty()) {
             NativeReminderEventStore.append(this, ruleId, "FIRED", payload)
         }
@@ -205,7 +209,7 @@ class AlarmForegroundService : Service() {
 
         // Broadcast active alarm to flutter (if foreground watcher is listening)
         val broadcastIntent = Intent("IAM_ALARM_TRIGGERED").apply {
-            putExtra("ruleId", ruleId)
+            payloadObj.toIntentExtras(this)
         }
         sendBroadcast(broadcastIntent)
 

@@ -47,9 +47,25 @@ class MainActivity : FlutterActivity() {
                     val ruleId = call.argument<String>("ruleId") ?: ""
                     val occurrenceId = call.argument<String>("occurrenceId") ?: ""
                     val triggerAtMillis = call.argument<Number>("triggerAtMillis")?.toLong() ?: 0L
+                    val missionRequired = call.argument<Boolean>("missionRequired") ?: false
+                    val missionType = call.argument<String>("missionType")
+                    val missionInactivityTimeoutSeconds = call.argument<Number>("missionInactivityTimeoutSeconds")?.toInt() ?: 30
+                    val maxSnoozeCount = call.argument<Number>("maxSnoozeCount")?.toInt() ?: 2
 
-                    if (ruleId.isEmpty() || occurrenceId.isEmpty() || triggerAtMillis <= 0L) {
+                    if (ruleId.isBlank() || occurrenceId.isBlank() || triggerAtMillis <= 0L) {
                         result.error("INVALID_ARGUMENTS", "ruleId, occurrenceId, or triggerAtMillis is invalid or blank", null)
+                        return@setMethodCallHandler
+                    }
+                    if (missionInactivityTimeoutSeconds <= 0) {
+                        result.error("INVALID_ARGUMENTS", "missionInactivityTimeoutSeconds must be positive", null)
+                        return@setMethodCallHandler
+                    }
+                    if (maxSnoozeCount < 0) {
+                        result.error("INVALID_ARGUMENTS", "maxSnoozeCount cannot be negative", null)
+                        return@setMethodCallHandler
+                    }
+                    if (missionRequired && missionType.isNullOrBlank()) {
+                        result.error("INVALID_ARGUMENTS", "missionType is required when missionRequired is true", null)
                         return@setMethodCallHandler
                     }
 
@@ -64,13 +80,13 @@ class MainActivity : FlutterActivity() {
                         snoozeLabel = call.argument<String>("snoozeLabel") ?: getString(R.string.alarm_action_snooze),
                         snoozeMinutes = call.argument<Number>("snoozeMinutes")?.toInt() ?: 5,
                         tone = call.argument<String>("tone") ?: "default",
-                        missionRequired = call.argument<Boolean>("missionRequired") ?: false,
-                        missionType = call.argument<String>("missionType"),
+                        missionRequired = missionRequired,
+                        missionType = missionType,
                         missionTarget = call.argument<Number>("missionTarget")?.toInt(),
                         missionDhikrText = call.argument<String>("missionDhikrText"),
-                        missionInactivityTimeoutSeconds = call.argument<Number>("missionInactivityTimeoutSeconds")?.toInt() ?: 30,
+                        missionInactivityTimeoutSeconds = missionInactivityTimeoutSeconds,
                         snoozeAllowed = call.argument<Boolean>("snoozeAllowed") ?: true,
-                        maxSnoozeCount = call.argument<Number>("maxSnoozeCount")?.toInt() ?: 2
+                        maxSnoozeCount = maxSnoozeCount
                     )
 
                     val success = NativeAlarmScheduler.scheduleStrongAlarm(this, payloadObj)
@@ -391,7 +407,12 @@ class MainActivity : FlutterActivity() {
         // If an alarm is already running, notify Flutter immediately
         val activeRuleId = AlarmForegroundService.activeRuleId ?: ""
         if (activeRuleId.isNotEmpty() && AlarmForegroundService.isRinging) {
-            notifyAlarmTriggered(activeRuleId)
+            val payload = AlarmForegroundService.activePayload
+            if (payload != null) {
+                notifyAlarmTriggered(payload)
+            } else {
+                notifyAlarmTriggeredLegacy(activeRuleId, 0L)
+            }
         }
     }
 
@@ -810,10 +831,13 @@ class MainActivity : FlutterActivity() {
         val ruleId = intent.getStringExtra("ruleId") ?: ""
         if (ruleId.isNotEmpty() && isStrongAlarmIntent(intent)) {
             applyStrongAlarmWindowFlags()
-            val triggerAtMillis = intent.getLongExtra("triggerAtMillis", 0L)
-            AlarmForegroundService.activeRuleId = ruleId
-            AlarmForegroundService.isRinging = true
-            notifyAlarmTriggered(ruleId, triggerAtMillis)
+            val payloadObj = StrongAlarmPayload.fromIntent(
+                intent,
+                getString(R.string.alarm_fallback_title),
+                getString(R.string.alarm_action_dismiss),
+                getString(R.string.alarm_action_snooze)
+            )
+            notifyAlarmTriggered(payloadObj)
         }
     }
 
@@ -853,7 +877,32 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun notifyAlarmTriggered(ruleId: String, triggerAtMillis: Long = 0L) {
+    private fun notifyAlarmTriggered(payloadObj: StrongAlarmPayload) {
+        val map = mapOf(
+            "ruleId" to payloadObj.ruleId,
+            "occurrenceId" to payloadObj.occurrenceId,
+            "alarmId" to payloadObj.occurrenceId, // occurrenceId is canonical identity
+            "title" to payloadObj.title,
+            "body" to payloadObj.body,
+            "triggerAtMillis" to payloadObj.triggerAtMillis,
+            "payload" to payloadObj.payload,
+            "tone" to payloadObj.tone,
+            "snoozeMinutes" to payloadObj.snoozeMinutes,
+            "missionRequired" to payloadObj.missionRequired,
+            "missionType" to payloadObj.missionType,
+            "missionTarget" to payloadObj.missionTarget,
+            "missionDhikrText" to payloadObj.missionDhikrText,
+            "missionInactivityTimeoutSeconds" to payloadObj.missionInactivityTimeoutSeconds,
+            "snoozeAllowed" to payloadObj.snoozeAllowed,
+            "maxSnoozeCount" to payloadObj.maxSnoozeCount,
+            "deliveryMode" to "strong_alarm",
+            "isStrongAlarm" to true
+        ).filterValues { it != null }
+
+        channel?.invokeMethod("alarmTriggered", map)
+    }
+
+    private fun notifyAlarmTriggeredLegacy(ruleId: String, triggerAtMillis: Long = 0L) {
         channel?.invokeMethod(
             "alarmTriggered",
             mapOf(

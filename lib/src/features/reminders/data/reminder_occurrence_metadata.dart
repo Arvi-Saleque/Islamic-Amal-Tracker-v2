@@ -32,10 +32,11 @@ class ReminderOccurrenceMetadata {
     required DateTime triggerAt,
     int? notificationId,
     String? nativeAlarmId,
+    String? occurrenceId,
   }) {
     return ReminderOccurrenceMetadata(
       ruleId: rule.id,
-      occurrenceId: reminderOccurrenceId(rule.id, triggerAt),
+      occurrenceId: occurrenceId ?? reminderOccurrenceId(rule.id, triggerAt),
       scheduledTriggerMillis: triggerAt.millisecondsSinceEpoch,
       deliveryMode: rule.deliveryMode,
       scheduleType: rule.scheduleType,
@@ -130,4 +131,40 @@ class ReminderOccurrenceMetadata {
       return null;
     }
   }
+}
+
+class NativeStrongAlarmTrigger {
+  const NativeStrongAlarmTrigger({
+    required this.ruleId,
+    required this.occurrenceId,
+    required this.triggerAtMillis,
+    required this.payload,
+    this.title,
+    this.body,
+    this.tone,
+    this.snoozeMinutes,
+    this.missionRequired = false,
+    this.missionType,
+    this.missionTarget,
+    this.missionDhikrText,
+    this.missionInactivityTimeoutSeconds = 30,
+    this.snoozeAllowed = true,
+    this.maxSnoozeCount = 2,
+  });
+
+  final String ruleId;
+  final String occurrenceId;
+  final int triggerAtMillis;
+  final String? payload;
+  final String? title;
+  final String? body;
+  final String? tone;
+  final int? snoozeMinutes;
+  final bool missionRequired;
+  final String? missionType;
+  final int? missionTarget;
+  final String? missionDhikrText;
+  final int missionInactivityTimeoutSeconds;
+  final bool snoozeAllowed;
+  final int maxSnoozeCount;
 }
