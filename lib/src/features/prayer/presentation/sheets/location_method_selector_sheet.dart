@@ -26,27 +26,23 @@ class _LocationMethodSelectorSheet extends StatelessWidget {
 
     return PremiumBottomSheet(
       title: l10n.locationMethodTitle,
-      icon: Icons.my_location_rounded,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: AppSpacing.md),
-          _MethodCard(
-            icon: Icons.gps_fixed_rounded,
-            title: l10n.locationMethodGps,
-            subtitle: l10n.locationMethodGpsSubtitle,
-            onTap: () => Navigator.of(context).pop(LocationSetupMethod.gps),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          _MethodCard(
-            icon: Icons.map_rounded,
-            title: l10n.locationMethodManual,
-            subtitle: l10n.locationMethodManualSubtitle,
-            onTap: () => Navigator.of(context).pop(LocationSetupMethod.manual),
-          ),
-          SizedBox(height: MediaQuery.of(context).padding.bottom + AppSpacing.xl),
-        ],
-      ),
+      children: [
+        const SizedBox(height: AppSpacing.md),
+        _MethodCard(
+          icon: Icons.gps_fixed_rounded,
+          title: l10n.locationMethodGps,
+          subtitle: l10n.locationMethodGpsSubtitle,
+          onTap: () => Navigator.of(context).pop(LocationSetupMethod.gps),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _MethodCard(
+          icon: Icons.map_rounded,
+          title: l10n.locationMethodManual,
+          subtitle: l10n.locationMethodManualSubtitle,
+          onTap: () => Navigator.of(context).pop(LocationSetupMethod.manual),
+        ),
+        SizedBox(height: MediaQuery.of(context).padding.bottom + AppSpacing.xl),
+      ],
     );
   }
 }
