@@ -5,6 +5,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/prayer_settings_localizer.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
+import '../../../prayer/presentation/helpers/location_setup_handler.dart';
 import '../../../prayer/presentation/prayer_time_settings_panel.dart';
 import 'settings_section_card.dart';
 
@@ -74,18 +75,40 @@ class PrayerSettingsSummaryCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.tune_rounded, size: 16),
-                label: Text(l10n.settingsPrayerManage),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(tokens.pillRadius),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.my_location_rounded, size: 16),
+                      label: Text(l10n.locationSettingsUpdateBtn),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(tokens.pillRadius),
+                        ),
+                        side: BorderSide(color: tokens.primaryAccent.withValues(alpha: 0.5)),
+                        foregroundColor: tokens.textPrimary,
+                      ),
+                      onPressed: () => handleLocationSetupFlow(context, ref),
+                    ),
                   ),
-                  side: BorderSide(color: tokens.primaryAccent),
-                  foregroundColor: tokens.primaryAccent,
-                ),
-                onPressed: () => _showManagePanel(context),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.tune_rounded, size: 16),
+                      label: Text(l10n.settingsPrayerManage),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(tokens.pillRadius),
+                        ),
+                        side: BorderSide(color: tokens.primaryAccent),
+                        foregroundColor: tokens.primaryAccent,
+                      ),
+                      onPressed: () => _showManagePanel(context),
+                    ),
+                  ),
+                ],
               ),
             ],
           );

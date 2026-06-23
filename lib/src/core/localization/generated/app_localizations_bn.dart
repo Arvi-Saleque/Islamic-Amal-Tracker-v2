@@ -6858,11 +6858,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get settingsTileTextReadingSubtitle => 'ফন্ট, লেখার আকার ও আরবি পাঠ';
 
   @override
-  String get settingsTilePrayerCalendar => 'নামাজ ও ইসলামিক ক্যালেন্ডার';
+  String get settingsTilePrayerCalendar => 'নামাজ ও লোকেশন';
 
   @override
-  String get settingsTilePrayerCalendarSubtitle =>
-      'লোকেশন, সময় হিসাব ও হিজরি তারিখ';
+  String get settingsTilePrayerCalendarSubtitle => 'লোকেশন এবং হিসাব পদ্ধতি';
 
   @override
   String get settingsTileRemindersAlarms => 'রিমাইন্ডার ও অ্যালার্ম';

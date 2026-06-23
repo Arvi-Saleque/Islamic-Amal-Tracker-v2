@@ -6874,11 +6874,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Fonts, text size & Arabic text';
 
   @override
-  String get settingsTilePrayerCalendar => 'Prayer & Islamic Calendar';
+  String get settingsTilePrayerCalendar => 'Prayer & Location';
 
   @override
   String get settingsTilePrayerCalendarSubtitle =>
-      'Location, calculation & Hijri date';
+      'Location and calculation methods';
 
   @override
   String get settingsTileRemindersAlarms => 'Reminders & Alarms';

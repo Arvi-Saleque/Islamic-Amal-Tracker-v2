@@ -12279,13 +12279,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTilePrayerCalendar.
   ///
   /// In en, this message translates to:
-  /// **'Prayer & Islamic Calendar'**
+  /// **'Prayer & Location'**
   String get settingsTilePrayerCalendar;
 
   /// No description provided for @settingsTilePrayerCalendarSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Location, calculation & Hijri date'**
+  /// **'Location and calculation methods'**
   String get settingsTilePrayerCalendarSubtitle;
 
   /// No description provided for @settingsTileRemindersAlarms.
