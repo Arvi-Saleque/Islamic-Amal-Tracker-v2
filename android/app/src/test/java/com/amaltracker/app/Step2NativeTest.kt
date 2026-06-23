@@ -1,6 +1,5 @@
 package com.amaltracker.app
 
-import android.content.Intent
 import io.flutter.plugin.common.MethodCall
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

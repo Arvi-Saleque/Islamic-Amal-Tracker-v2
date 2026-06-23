@@ -105,8 +105,8 @@ void main() {
       expect(NativeStrongAlarmTrigger.tryParse({'ruleId': 123, 'triggerAtMillis': 'abc'}), isNull);
     });
 
-    test('5. Blank fallback ID is not stored', () {
-      ReminderNotificationService.handleNativeAlarmMethodCall(
+    test('5. Blank fallback ID is not stored', () async {
+      await ReminderNotificationService.handleNativeAlarmMethodCall(
         const MethodCall('alarmTriggered', {'isStrongAlarm': true, 'alarmId': '   ', 'ruleId': '  '})
       );
       expect(ReminderNotificationService.activeNativeAlarmIdNotifier.value, isNull);
