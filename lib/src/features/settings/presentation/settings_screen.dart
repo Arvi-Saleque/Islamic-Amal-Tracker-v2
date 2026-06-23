@@ -13,6 +13,7 @@ import 'settings_detail_pages.dart';
 import 'widgets/settings_action_tile.dart';
 import 'widgets/settings_section_card.dart';
 import 'widgets/settings_showcase.dart';
+import 'widgets/debug_data_card.dart';
 import '../../app_guide/presentation/app_guide_screen.dart';
 
 
@@ -177,6 +178,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
           ),
         ),
+
+        const SizedBox(height: AppSpacing.lg),
+        const DebugDataCard(),
 
         const SizedBox(height: AppSpacing.xxl),
       ],
