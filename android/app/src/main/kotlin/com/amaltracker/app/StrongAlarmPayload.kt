@@ -21,17 +21,18 @@ data class StrongAlarmPayload(
     val snoozeAllowed: Boolean,
     val maxSnoozeCount: Int
 ) {
+    data class StrongAlarmParseResult(
+        val payload: StrongAlarmPayload,
+        val usedLegacyOccurrenceFallback: Boolean
+    )
+
     companion object {
-        fun fromMap(map: Map<String, Any?>, defaultTitle: String, defaultDismiss: String, defaultSnooze: String): StrongAlarmPayload {
-            val ruleId = map["ruleId"]?.toString() ?: ""
+        fun fromMap(map: Map<String, Any?>, defaultTitle: String, defaultDismiss: String, defaultSnooze: String): StrongAlarmParseResult {
+            val ruleId = (map["ruleId"] as? String)?.trim().orEmpty()
             
-            val intentOccurrenceId = map["occurrenceId"]?.toString()
-            val occurrenceId = if (intentOccurrenceId.isNullOrBlank()) {
-                android.util.Log.w("StrongAlarmPayload", "Legacy fallback: Missing or blank occurrenceId for ruleId=$ruleId. Falling back to ruleId.")
-                ruleId
-            } else {
-                intentOccurrenceId
-            }
+            val suppliedOccurrenceId = (map["occurrenceId"] as? String)?.trim()?.takeIf { it.isNotEmpty() }
+            val usedLegacyOccurrenceFallback = suppliedOccurrenceId == null
+            val occurrenceId = suppliedOccurrenceId ?: ruleId
             
             val title = map["title"]?.toString() ?: defaultTitle
             val body = map["body"]?.toString() ?: ""
@@ -51,7 +52,7 @@ data class StrongAlarmPayload(
             val snoozeAllowed = map["snoozeAllowed"] as? Boolean ?: true
             val maxSnoozeCount = (map["maxSnoozeCount"] as? Number)?.toInt() ?: 2
 
-            return StrongAlarmPayload(
+            val payloadObj = StrongAlarmPayload(
                 ruleId = ruleId,
                 occurrenceId = occurrenceId,
                 title = title,
@@ -70,6 +71,7 @@ data class StrongAlarmPayload(
                 snoozeAllowed = snoozeAllowed,
                 maxSnoozeCount = maxSnoozeCount
             )
+            return StrongAlarmParseResult(payloadObj, usedLegacyOccurrenceFallback)
         }
 
         fun fromIntent(intent: Intent, defaultTitle: String, defaultDismiss: String, defaultSnooze: String): StrongAlarmPayload {
@@ -80,7 +82,11 @@ data class StrongAlarmPayload(
                     map[key] = extras.get(key)
                 }
             }
-            return fromMap(map, defaultTitle, defaultDismiss, defaultSnooze)
+            val result = fromMap(map, defaultTitle, defaultDismiss, defaultSnooze)
+            if (result.usedLegacyOccurrenceFallback) {
+                android.util.Log.w("StrongAlarmPayload", "Legacy fallback: Missing or blank occurrenceId for ruleId=${result.payload.ruleId}. Falling back to ruleId.")
+            }
+            return result.payload
         }
     }
 

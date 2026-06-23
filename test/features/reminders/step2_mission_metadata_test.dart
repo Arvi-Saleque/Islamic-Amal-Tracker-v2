@@ -215,7 +215,7 @@ void main() {
         expect(ReminderNotificationService.activeStrongAlarmTriggerNotifier.value?.occurrenceId, 'valid_alarm');
       });
 
-      test('9.4 Blank occurrenceId and blank alarmId are rejected', () async {
+      test('9.4 Blank occurrenceId and alarmId use legacy ruleId fallback', () async {
         await ReminderNotificationService.handleNativeAlarmMethodCall(
           const MethodCall('alarmTriggered', {
             'isStrongAlarm': true,
@@ -224,7 +224,6 @@ void main() {
             'ruleId': 'valid_rule'
           })
         );
-        // It falls back to legacy handler, which uses ruleId
         expect(ReminderNotificationService.activeNativeAlarmIdNotifier.value, 'valid_rule');
         expect(ReminderNotificationService.activeStrongAlarmTriggerNotifier.value, isNull);
       });
@@ -244,16 +243,6 @@ void main() {
       });
 
       test('9.6 Legacy fallback clears stale typed trigger state', () async {
-        await ReminderNotificationService.handleNativeAlarmMethodCall(
-          const MethodCall('alarmTriggered', {
-            'isStrongAlarm': true,
-            'alarmId': 'legacy_alarm',
-            'ruleId': 'legacy_rule' // missing triggerAtMillis etc causes tryParse to fail? No, tryParse has defaults. Let's send invalid ruleId type?
-            // Actually tryParse only fails if ruleId/occurrenceId are missing/invalid.
-          })
-        );
-        // Since triggerAtMillis defaults to 0, tryParse WILL succeed for this!
-        // To make tryParse fail and trigger legacy fallback, we can omit ruleId entirely.
         await ReminderNotificationService.handleNativeAlarmMethodCall(
           const MethodCall('alarmTriggered', {
             'isStrongAlarm': true,

@@ -191,6 +191,15 @@ class Step2NativeTest {
             3000L
         )
 
+        val snoozedJson = JSONObject(snoozedPayloadStr)
+        val decodedOccurrenceId = snoozedJson.getString("occurrenceId")
+        val decodedNativeAlarmId = snoozedJson.getString("nativeAlarmId")
+
+        assertEquals(snoozedId, decodedOccurrenceId)
+        assertEquals(snoozedId, decodedNativeAlarmId)
+        assertTrue(snoozedId != "occ1")
+    }
+
     // 13. Legacy actual production parsing fallback
     @Test
     fun legacyNativeParsingDefaults() {
@@ -200,7 +209,8 @@ class Step2NativeTest {
             "occurrenceId" to "legacy_occ"
         )
         
-        val payload = StrongAlarmPayload.fromMap(map, "DefTitle", "Dim", "Sno")
+        val result = StrongAlarmPayload.fromMap(map, "DefTitle", "Dim", "Sno")
+        val payload = result.payload
         
         assertEquals("legacy_rule", payload.ruleId)
         assertEquals("legacy_occ", payload.occurrenceId)
@@ -212,6 +222,7 @@ class Step2NativeTest {
         assertEquals(30, payload.missionInactivityTimeoutSeconds)
         assertEquals(true, payload.snoozeAllowed)
         assertEquals(2, payload.maxSnoozeCount)
+        assertFalse(result.usedLegacyOccurrenceFallback)
     }
 
     @Test
@@ -220,9 +231,10 @@ class Step2NativeTest {
             "ruleId" to "legacy_rule_fallback",
             "occurrenceId" to "   "
         )
-        val payload = StrongAlarmPayload.fromMap(map, "T", "D", "S")
-        assertEquals("legacy_rule_fallback", payload.ruleId)
-        assertEquals("legacy_rule_fallback", payload.occurrenceId) // Falls back to ruleId
+        val result = StrongAlarmPayload.fromMap(map, "T", "D", "S")
+        assertEquals("legacy_rule_fallback", result.payload.ruleId)
+        assertEquals("legacy_rule_fallback", result.payload.occurrenceId) // Falls back to ruleId
+        assertTrue(result.usedLegacyOccurrenceFallback)
     }
 
     @Test
@@ -230,8 +242,21 @@ class Step2NativeTest {
         val map = mapOf<String, Any?>(
             "ruleId" to "legacy_rule_fallback_2"
         )
-        val payload = StrongAlarmPayload.fromMap(map, "T", "D", "S")
-        assertEquals("legacy_rule_fallback_2", payload.ruleId)
-        assertEquals("legacy_rule_fallback_2", payload.occurrenceId) // Falls back to ruleId
+        val result = StrongAlarmPayload.fromMap(map, "T", "D", "S")
+        assertEquals("legacy_rule_fallback_2", result.payload.ruleId)
+        assertEquals("legacy_rule_fallback_2", result.payload.occurrenceId) // Falls back to ruleId
+        assertTrue(result.usedLegacyOccurrenceFallback)
+    }
+
+    @Test
+    fun legacyNativeParsingWrongTypeRuleIdAndOccurrenceId() {
+        val map = mapOf<String, Any?>(
+            "ruleId" to 123,
+            "occurrenceId" to true
+        )
+        val result = StrongAlarmPayload.fromMap(map, "T", "D", "S")
+        assertEquals("", result.payload.ruleId)
+        assertEquals("", result.payload.occurrenceId) // Falls back to empty ruleId since supplied is wrong type
+        assertTrue(result.usedLegacyOccurrenceFallback)
     }
 }
