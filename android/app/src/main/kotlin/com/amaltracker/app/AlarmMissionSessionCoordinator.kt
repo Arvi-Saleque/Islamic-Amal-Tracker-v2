@@ -177,6 +177,185 @@ object AlarmMissionSessionCoordinator {
         }
     }
 
+    fun beginMission(
+        context: Context?,
+        ruleId: String,
+        occurrenceId: String,
+        sessionToken: String
+    ): MissionCommandResult {
+        synchronized(COORDINATOR_LOCK) {
+            val store = storeFactory(context)
+            val currentSession = store.readSession()
+            val now = timeProvider()
+
+            if (currentSession == null) {
+                logWarn(TAG, "beginMission: No session exists.")
+                return MissionCommandResult.NO_SESSION
+            }
+
+            if (currentSession.ruleId != ruleId || currentSession.occurrenceId != occurrenceId) {
+                logWarn(TAG, "beginMission: Identity mismatch. Expected [${currentSession.ruleId}/${currentSession.occurrenceId}], got [$ruleId/$occurrenceId].")
+                return MissionCommandResult.IDENTITY_MISMATCH
+            }
+
+            if (currentSession.sessionToken != sessionToken) {
+                logWarn(TAG, "beginMission: Token mismatch.")
+                return MissionCommandResult.TOKEN_MISMATCH
+            }
+
+            if (currentSession.state == AlarmMissionState.MISSION_MUTED && currentSession.missionPhase == MissionPhase.CHALLENGE) {
+                logInfo(TAG, "beginMission: Already in state.")
+                return MissionCommandResult.ALREADY_IN_STATE
+            }
+
+            if (currentSession.state.isTerminal()) {
+                logWarn(TAG, "beginMission: Invalid state (already terminal).")
+                return MissionCommandResult.INVALID_STATE
+            }
+
+            if (currentSession.state != AlarmMissionState.RINGING) {
+                logWarn(TAG, "beginMission: Invalid state ${currentSession.state}. Only valid from RINGING.")
+                return MissionCommandResult.INVALID_STATE
+            }
+
+            val updated = currentSession.copy(
+                state = AlarmMissionState.MISSION_MUTED,
+                missionPhase = MissionPhase.CHALLENGE,
+                updatedAtMillis = now,
+                lastMissionActivityAtMillis = now,
+                muteDeadlineAtMillis = null
+            )
+
+            if (store.saveSession(updated)) {
+                logInfo(TAG, "beginMission: Transitioned [$ruleId/$occurrenceId] to MISSION_MUTED/CHALLENGE.")
+                return MissionCommandResult.TRANSITIONED
+            }
+
+            logError(TAG, "beginMission: Persistence failed.")
+            return MissionCommandResult.PERSISTENCE_FAILED
+        }
+    }
+
+    fun enterWakeUpDua(
+        context: Context?,
+        ruleId: String,
+        occurrenceId: String,
+        sessionToken: String,
+        missionProgress: Int,
+        missionSnapshot: String?
+    ): MissionCommandResult {
+        synchronized(COORDINATOR_LOCK) {
+            val store = storeFactory(context)
+            val currentSession = store.readSession()
+            val now = timeProvider()
+
+            if (currentSession == null) {
+                logWarn(TAG, "enterWakeUpDua: No session exists.")
+                return MissionCommandResult.NO_SESSION
+            }
+
+            if (currentSession.ruleId != ruleId || currentSession.occurrenceId != occurrenceId) {
+                logWarn(TAG, "enterWakeUpDua: Identity mismatch. Expected [${currentSession.ruleId}/${currentSession.occurrenceId}], got [$ruleId/$occurrenceId].")
+                return MissionCommandResult.IDENTITY_MISMATCH
+            }
+
+            if (currentSession.sessionToken != sessionToken) {
+                logWarn(TAG, "enterWakeUpDua: Token mismatch.")
+                return MissionCommandResult.TOKEN_MISMATCH
+            }
+
+            if (currentSession.state == AlarmMissionState.DUA_MUTED && currentSession.missionPhase == MissionPhase.WAKE_UP_DUA) {
+                logInfo(TAG, "enterWakeUpDua: Already in state.")
+                return MissionCommandResult.ALREADY_IN_STATE
+            }
+            
+            if (currentSession.state.isTerminal()) {
+                logWarn(TAG, "enterWakeUpDua: Invalid state (already terminal).")
+                return MissionCommandResult.INVALID_STATE
+            }
+
+            if ((currentSession.state != AlarmMissionState.MISSION_MUTED && currentSession.state != AlarmMissionState.MISSION_RINGING) || currentSession.missionPhase != MissionPhase.CHALLENGE) {
+                logWarn(TAG, "enterWakeUpDua: Invalid state/phase combination (${currentSession.state}/${currentSession.missionPhase}).")
+                return MissionCommandResult.INVALID_STATE
+            }
+
+            val updated = currentSession.copy(
+                state = AlarmMissionState.DUA_MUTED,
+                missionPhase = MissionPhase.WAKE_UP_DUA,
+                missionProgress = missionProgress,
+                missionSnapshot = missionSnapshot,
+                updatedAtMillis = now,
+                lastMissionActivityAtMillis = now
+            )
+
+            if (store.saveSession(updated)) {
+                logInfo(TAG, "enterWakeUpDua: Transitioned [$ruleId/$occurrenceId] to DUA_MUTED/WAKE_UP_DUA.")
+                return MissionCommandResult.TRANSITIONED
+            }
+
+            logError(TAG, "enterWakeUpDua: Persistence failed.")
+            return MissionCommandResult.PERSISTENCE_FAILED
+        }
+    }
+
+    fun completeMissionAndDismiss(
+        context: Context?,
+        ruleId: String,
+        occurrenceId: String,
+        sessionToken: String
+    ): MissionCommandResult {
+        synchronized(COORDINATOR_LOCK) {
+            val store = storeFactory(context)
+            val currentSession = store.readSession()
+            val now = timeProvider()
+
+            if (currentSession == null) {
+                logWarn(TAG, "completeMissionAndDismiss: No session exists.")
+                return MissionCommandResult.NO_SESSION
+            }
+
+            if (currentSession.ruleId != ruleId || currentSession.occurrenceId != occurrenceId) {
+                logWarn(TAG, "completeMissionAndDismiss: Identity mismatch. Expected [${currentSession.ruleId}/${currentSession.occurrenceId}], got [$ruleId/$occurrenceId].")
+                return MissionCommandResult.IDENTITY_MISMATCH
+            }
+
+            if (currentSession.sessionToken != sessionToken) {
+                logWarn(TAG, "completeMissionAndDismiss: Token mismatch.")
+                return MissionCommandResult.TOKEN_MISMATCH
+            }
+            
+            if (currentSession.state == AlarmMissionState.DISMISSED) {
+                logInfo(TAG, "completeMissionAndDismiss: Already dismissed.")
+                return MissionCommandResult.ALREADY_IN_STATE
+            }
+            
+            if (currentSession.state.isTerminal()) {
+                logWarn(TAG, "completeMissionAndDismiss: Invalid state (already terminal as ${currentSession.state}).")
+                return MissionCommandResult.INVALID_STATE
+            }
+
+            if ((currentSession.state != AlarmMissionState.DUA_MUTED && currentSession.state != AlarmMissionState.DUA_RINGING) || currentSession.missionPhase != MissionPhase.WAKE_UP_DUA) {
+                logWarn(TAG, "completeMissionAndDismiss: Invalid state/phase combination (${currentSession.state}/${currentSession.missionPhase}).")
+                return MissionCommandResult.INVALID_STATE
+            }
+
+            val updated = currentSession.copy(
+                state = AlarmMissionState.DISMISSED,
+                muteDeadlineAtMillis = null,
+                updatedAtMillis = now,
+                lastMissionActivityAtMillis = now
+            )
+
+            if (store.saveSession(updated)) {
+                logInfo(TAG, "completeMissionAndDismiss: Transitioned [$ruleId/$occurrenceId] to DISMISSED.")
+                return MissionCommandResult.TRANSITIONED
+            }
+
+            logError(TAG, "completeMissionAndDismiss: Persistence failed.")
+            return MissionCommandResult.PERSISTENCE_FAILED
+        }
+    }
+
     fun getActiveSessionMap(context: Context?): Map<String, Any?>? {
         synchronized(COORDINATOR_LOCK) {
             val store = storeFactory(context)

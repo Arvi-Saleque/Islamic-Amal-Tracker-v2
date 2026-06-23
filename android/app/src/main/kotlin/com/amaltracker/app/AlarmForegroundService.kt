@@ -20,6 +20,7 @@ class AlarmForegroundService : Service() {
         private const val TAG = "AlarmForegroundService"
         const val CHANNEL_ID = "iam_strong_alarm_service_v5"
         const val NOTIFICATION_ID = 20260524
+        const val ACTION_BEGIN_MISSION = "com.amaltracker.app.ACTION_BEGIN_MISSION"
 
         var activeRuleId: String? = null
         var isRinging: Boolean = false
@@ -34,6 +35,75 @@ class AlarmForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent == null) return START_NOT_STICKY
+
+        if (intent.action == ACTION_BEGIN_MISSION) {
+            Log.d(TAG, "AlarmForegroundService received ACTION_BEGIN_MISSION")
+            stopAudio()
+            stopVibration()
+            
+            val payloadObj = activePayload
+            if (payloadObj != null) {
+                val rawSnapshot = AlarmMissionSessionCoordinator.getProtectionSnapshot(this)
+                val actualSnapshot = if (rawSnapshot != null && rawSnapshot.ruleId == payloadObj.ruleId && rawSnapshot.occurrenceId == payloadObj.occurrenceId) {
+                    rawSnapshot
+                } else {
+                    null
+                }
+                val actionPolicy = AlarmNotificationActionPolicy.evaluate(payloadObj, actualSnapshot)
+                
+                val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                val triggerRequestCode = payloadObj.ruleId.hashCode() * 31 + payloadObj.triggerAtMillis.hashCode()
+                val alarmUri = Uri.parse("iam://alarm/${Uri.encode(payloadObj.ruleId)}/${payloadObj.triggerAtMillis}")
+
+                val dismissIntent = Intent(this, AlarmActionReceiver::class.java).apply {
+                    action = "DISMISS"
+                    setData(alarmUri.buildUpon().appendPath("dismiss").build())
+                    payloadObj.toIntentExtras(this)
+                }
+                val dismissPendingIntent = PendingIntent.getBroadcast(this, triggerRequestCode + 1, dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+                val snoozeIntent = Intent(this, AlarmActionReceiver::class.java).apply {
+                    action = "SNOOZE"
+                    setData(alarmUri.buildUpon().appendPath("snooze").build())
+                    payloadObj.toIntentExtras(this)
+                }
+                val snoozePendingIntent = PendingIntent.getBroadcast(this, triggerRequestCode + 2, snoozeIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                
+                val fullScreenIntent = Intent(this, AlarmFullScreenActivity::class.java).apply {
+                    action = "com.amaltracker.app.ALARM_FULLSCREEN_${payloadObj.ruleId}_${payloadObj.triggerAtMillis}"
+                    setData(alarmUri.buildUpon().appendPath("fullscreen").build())
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    payloadObj.toIntentExtras(this)
+                    putExtra("isStrongAlarm", true)
+                    putExtra("notificationContentAction", actionPolicy.contentAction.name)
+                }
+                val fullScreenPendingIntent = PendingIntent.getActivity(this, triggerRequestCode, fullScreenIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+                val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_stat_notification)
+                    .setContentTitle(payloadObj.title)
+                    .setContentText(payloadObj.body)
+                    .setPriority(NotificationCompat.PRIORITY_MAX)
+                    .setCategory(NotificationCompat.CATEGORY_ALARM)
+                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                    .setFullScreenIntent(fullScreenPendingIntent, true)
+                    .setContentIntent(fullScreenPendingIntent)
+                    .setOngoing(true)
+                    .setAutoCancel(false)
+
+                if (actionPolicy.showDismiss) {
+                    notificationBuilder.addAction(android.R.drawable.ic_menu_close_clear_cancel, payloadObj.dismissLabel, dismissPendingIntent)
+                }
+
+                if (actionPolicy.showSnooze) {
+                    notificationBuilder.addAction(android.R.drawable.ic_popup_sync, payloadObj.snoozeLabel, snoozePendingIntent)
+                }
+                
+                notificationManager.notify(NOTIFICATION_ID, notificationBuilder.build())
+            }
+            return START_STICKY
+        }
+
         val payloadObj = StrongAlarmPayload.fromIntent(
             intent,
             getString(R.string.alarm_fallback_title),

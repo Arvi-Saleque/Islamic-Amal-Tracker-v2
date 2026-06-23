@@ -173,6 +173,14 @@ class MainActivity : FlutterActivity() {
                         ?.get("payload") as? String
                         ?: ""
                     
+                    val sessionStore = AlarmMissionSessionStore.create(this)
+                    val activeSession = sessionStore.readSession()
+                    if (activeSession != null && activeSession.ruleId == ruleId && activeSession.occurrenceId == occurrenceId && activeSession.hasIncompleteMission()) {
+                        Log.w("MainActivity", "Legacy dismissStrongAlarm rejected for incomplete mission [$ruleId/$occurrenceId].")
+                        result.error("MISSION_INCOMPLETE", "Cannot dismiss a mission-required alarm without completing the mission", null)
+                        return@setMethodCallHandler
+                    }
+                    
                     val terminalResult = AlarmMissionSessionCoordinator.markSessionDismissed(this, ruleId, occurrenceId)
                     Log.i("MainActivity", "Dismiss transition result for [$ruleId/$occurrenceId]: $terminalResult")
                     if (terminalResult == SessionTerminalResult.PERSISTENCE_FAILED) {
@@ -233,6 +241,73 @@ class MainActivity : FlutterActivity() {
                         result.success(success)
                     } else {
                         result.error("INVALID_ARGUMENTS", "ruleId is invalid", null)
+                    }
+                }
+                "beginStrongAlarmMission" -> {
+                    val ruleId = call.argument<String>("ruleId") ?: ""
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ""
+                    val sessionToken = call.argument<String>("sessionToken") ?: ""
+                    
+                    val res = AlarmMissionSessionCoordinator.beginMission(this, ruleId, occurrenceId, sessionToken)
+                    if (res == MissionCommandResult.TRANSITIONED || res == MissionCommandResult.ALREADY_IN_STATE) {
+                        val serviceIntent = Intent(this, AlarmForegroundService::class.java).apply {
+                            action = AlarmForegroundService.ACTION_BEGIN_MISSION
+                        }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            startForegroundService(serviceIntent)
+                        } else {
+                            startService(serviceIntent)
+                        }
+                        result.success(mapOf("success" to true, "result" to res.name))
+                    } else {
+                        result.success(mapOf("success" to false, "result" to res.name))
+                    }
+                }
+                "enterStrongAlarmWakeDua" -> {
+                    val ruleId = call.argument<String>("ruleId") ?: ""
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ""
+                    val sessionToken = call.argument<String>("sessionToken") ?: ""
+                    val missionProgress = call.argument<Int>("missionProgress") ?: 0
+                    val missionSnapshot = call.argument<String>("missionSnapshot")
+                    
+                    val res = AlarmMissionSessionCoordinator.enterWakeUpDua(this, ruleId, occurrenceId, sessionToken, missionProgress, missionSnapshot)
+                    if (res == MissionCommandResult.TRANSITIONED || res == MissionCommandResult.ALREADY_IN_STATE) {
+                        val serviceIntent = Intent(this, AlarmForegroundService::class.java).apply {
+                            action = AlarmForegroundService.ACTION_BEGIN_MISSION
+                        }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            startForegroundService(serviceIntent)
+                        } else {
+                            startService(serviceIntent)
+                        }
+                        result.success(mapOf("success" to true, "result" to res.name))
+                    } else {
+                        result.success(mapOf("success" to false, "result" to res.name))
+                    }
+                }
+                "completeStrongAlarmMissionAndDismiss" -> {
+                    val ruleId = call.argument<String>("ruleId") ?: ""
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ""
+                    val sessionToken = call.argument<String>("sessionToken") ?: ""
+                    
+                    val res = AlarmMissionSessionCoordinator.completeMissionAndDismiss(this, ruleId, occurrenceId, sessionToken)
+                    if (res == MissionCommandResult.TRANSITIONED || res == MissionCommandResult.ALREADY_IN_STATE) {
+                        val payload = NativeAlarmScheduler.getAlarmDiagnostics(this)
+                            .firstOrNull { it["ruleId"] == ruleId && it["occurrenceId"] == occurrenceId }
+                            ?.get("payload") as? String
+                            ?: ""
+                        val serviceIntent = Intent(this, AlarmForegroundService::class.java)
+                        stopService(serviceIntent)
+                        clearStrongAlarmWindowFlags()
+                        channel?.invokeMethod("alarmStopped", null)
+                        
+                        NativeAlarmScheduler.removeAlarmOccurrenceMetadata(this, ruleId, occurrenceId)
+                        if (payload.isNotEmpty()) {
+                            NativeReminderEventStore.append(this, ruleId, "DISMISS", payload)
+                        }
+                        result.success(mapOf("success" to true, "result" to res.name))
+                    } else {
+                        result.success(mapOf("success" to false, "result" to res.name))
                     }
                 }
                 "isNativeAlarmRunning" -> {

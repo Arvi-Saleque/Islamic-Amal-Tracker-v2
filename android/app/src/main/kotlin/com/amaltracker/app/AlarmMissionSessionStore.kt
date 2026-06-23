@@ -9,7 +9,7 @@ fun interface AlarmMissionSessionLogger {
     fun error(message: String, throwable: Throwable?)
 }
 
-class AlarmMissionSessionStore(
+open class AlarmMissionSessionStore(
     private val prefs: SharedPreferences,
     private val logger: AlarmMissionSessionLogger = AlarmMissionSessionLogger { msg, err -> Log.e(TAG, msg, err) }
 ) {
@@ -46,7 +46,7 @@ class AlarmMissionSessionStore(
         if (session.updatedAtMillis < session.createdAtMillis) throw IllegalArgumentException("updatedAtMillis < createdAtMillis")
     }
 
-    fun saveSession(session: AlarmMissionSession): Boolean = synchronized(STORE_LOCK) {
+    open fun saveSession(session: AlarmMissionSession): Boolean = synchronized(STORE_LOCK) {
         try {
             validateSession(session)
         } catch (e: Exception) {
@@ -86,7 +86,7 @@ class AlarmMissionSessionStore(
         }
     }
 
-    fun readSession(): AlarmMissionSession? = synchronized(STORE_LOCK) {
+    open fun readSession(): AlarmMissionSession? = synchronized(STORE_LOCK) {
         try {
             val jsonString = prefs.getString(SESSION_KEY, null) ?: return null
             val json = JSONObject(jsonString)
@@ -120,7 +120,7 @@ class AlarmMissionSessionStore(
         }
     }
 
-    fun updateSessionSafely(updater: (AlarmMissionSession) -> AlarmMissionSession?): Boolean = synchronized(STORE_LOCK) {
+    open fun updateSessionSafely(updater: (AlarmMissionSession) -> AlarmMissionSession?): Boolean = synchronized(STORE_LOCK) {
         val current = readSession() ?: return false
         val next = updater(current) ?: return false
         
@@ -134,7 +134,7 @@ class AlarmMissionSessionStore(
         return saveSession(next)
     }
 
-    fun clearSession(): Boolean = synchronized(STORE_LOCK) {
+    open fun clearSession(): Boolean = synchronized(STORE_LOCK) {
         return clearSessionInternal()
     }
 
