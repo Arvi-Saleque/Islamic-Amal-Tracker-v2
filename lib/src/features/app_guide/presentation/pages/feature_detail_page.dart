@@ -21,23 +21,13 @@ class FeatureDetailPage extends ConsumerStatefulWidget {
 }
 
 class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-
+{
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(appGuideRepositoryProvider).markFeatureViewed(widget.categoryId);
     });
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
   }
 
   @override
@@ -159,28 +149,15 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
               ],
             ),
           ),
-          Container(
-            color: tokens.cardBackground,
-            child: TabBar(
-              controller: _tabController,
-              indicatorColor: tokens.primaryAccent,
-              labelColor: tokens.primaryAccent,
-              unselectedLabelColor: tokens.textSecondary,
-              labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontFamily: 'Kalpurush'),
-              tabs: [
-                Tab(text: l10n.appGuideTabDescription),
-                Tab(text: l10n.appGuideTabWhatToDo),
-                Tab(text: l10n.appGuideTabIfProblem),
-              ],
-            ),
-          ),
           Expanded(
-            child: TabBarView(
-              controller: _tabController,
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                _buildDetailsTab(detail, tokens),
-                _buildHowToTab(detail, tokens, l10n),
-                _buildFaqTab(detail, tokens),
+                _buildDetailsSection(detail, tokens, l10n),
+                const SizedBox(height: AppSpacing.xl),
+                _buildHowToSection(detail, tokens, l10n),
+                const SizedBox(height: AppSpacing.xl),
+                _buildFaqSection(detail, tokens, l10n),
               ],
             ),
           ),
@@ -189,10 +166,19 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
     );
   }
 
-  Widget _buildDetailsTab(FeatureCategoryDetail detail, AppThemeTokens tokens) {
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+  Widget _buildDetailsSection(FeatureCategoryDetail detail, AppThemeTokens tokens, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text(
+          l10n.appGuideTabDescription,
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: tokens.textPrimary,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           detail.description,
           style: TextStyle(
@@ -205,10 +191,19 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
     );
   }
 
-  Widget _buildHowToTab(FeatureCategoryDetail detail, AppThemeTokens tokens, AppLocalizations l10n) {
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+  Widget _buildHowToSection(FeatureCategoryDetail detail, AppThemeTokens tokens, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text(
+          l10n.appGuideTabDescription,
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: tokens.textPrimary,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           l10n.appGuideWhatYouCanDo,
           style: TextStyle(
@@ -302,7 +297,6 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
                   ),
                 Container(
                   width: 80,
-                  height: 100,
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: tokens.cardBackground,
@@ -380,14 +374,22 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
     );
   }
 
-  Widget _buildFaqTab(FeatureCategoryDetail detail, AppThemeTokens tokens) {
-    return ListView.separated(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      itemCount: detail.faqs.length,
-      separatorBuilder: (context, index) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) {
-        final faq = detail.faqs[index];
-        return Theme(
+  Widget _buildFaqSection(FeatureCategoryDetail detail, AppThemeTokens tokens, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.appGuideTabIfProblem,
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: tokens.textPrimary,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        ...detail.faqs.map((faq) => Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
             title: Text(
@@ -415,8 +417,8 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
               ),
             ],
           ),
-        );
-      },
+        ),)).toList(),
+      ],
     );
   }
 }

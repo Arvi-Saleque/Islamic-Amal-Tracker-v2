@@ -69,19 +69,15 @@ class TutorialVideo {
     required this.id,
     required this.categoryId,
     required this.title,
-    required this.durationStr,
     required this.level,
     this.videoUrl,
     this.showcaseTourId,
-    this.isNew = false,
   });
 
   final String id;
   final String categoryId;
   final String title;
-  final String durationStr;
   final TutorialLevel level;
   final String? videoUrl;
   final ShowcaseTourId? showcaseTourId;
-  final bool isNew;
 }

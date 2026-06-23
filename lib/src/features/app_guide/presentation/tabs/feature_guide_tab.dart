@@ -34,10 +34,7 @@ class FeatureGuideTab extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildWelcomeCard(tokens, l10n),
-          const SizedBox(height: AppSpacing.lg),
-          _buildSearchSection(tokens, l10n),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           ...categories.map((category) {
             final isViewed = viewedFeatures.contains(category.id);
             return Padding(
@@ -47,130 +44,6 @@ class FeatureGuideTab extends ConsumerWidget {
           }),
         ],
       ),
-    );
-  }
-
-  Widget _buildWelcomeCard(AppThemeTokens tokens, AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: tokens.primaryAccent.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(tokens.cardRadius),
-        border: Border.all(color: tokens.primaryAccent.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.appGuideLearnAppUsage,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: tokens.textPrimary,
-              fontFamily: 'Kalpurush',
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            l10n.appGuideLearnAppUsageDesc,
-            style: TextStyle(
-              fontSize: 14,
-              color: tokens.textSecondary,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                l10n.appGuideProgressText(viewedCount, totalCount),
-                style: TextStyle(
-                  fontSize: 12,
-                  color: tokens.textSecondary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Text(
-                '$viewedCount/$totalCount',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: tokens.primaryAccent,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          LinearProgressIndicator(
-            value: progress,
-            backgroundColor: tokens.primaryAccent.withValues(alpha: 0.2),
-            valueColor: AlwaysStoppedAnimation<Color>(tokens.primaryAccent),
-            borderRadius: BorderRadius.circular(4),
-            minHeight: 8,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSearchSection(AppThemeTokens tokens, AppLocalizations l10n) {
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            height: 48,
-            decoration: BoxDecoration(
-              color: tokens.cardBackground,
-              borderRadius: BorderRadius.circular(tokens.cardRadius),
-              border: Border.all(color: tokens.borderColor),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Row(
-              children: [
-                Icon(Icons.search_rounded, color: tokens.textSecondary, size: 20),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: TextField(
-                    controller: searchController,
-                    decoration: InputDecoration(
-                      hintText: l10n.appGuideSearchHint,
-                      hintStyle: TextStyle(
-                        color: tokens.textSecondary,
-                        fontSize: 14,
-                      ),
-                      border: InputBorder.none,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Container(
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          decoration: BoxDecoration(
-            color: tokens.cardBackground,
-            borderRadius: BorderRadius.circular(tokens.cardRadius),
-            border: Border.all(color: tokens.borderColor),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.filter_list_rounded, color: tokens.textPrimary, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                l10n.appGuideFilter,
-                style: TextStyle(
-                  color: tokens.textPrimary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 
@@ -221,12 +94,16 @@ class FeatureGuideTab extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          category.title,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: tokens.textPrimary,
+                        Flexible(
+                          child: Text(
+                            category.title,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: tokens.textPrimary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         if (isViewed) ...[
