@@ -78,73 +78,83 @@ Future<void> handleLocationSetupFlow(
     return;
   }
 
-  if (hasInternet) {
+  try {
+    scaffoldMessenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.settingUpLocationFeedback),
+        duration: const Duration(seconds: 3),
+      ),
+    );
 
-    try {
-      scaffoldMessenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.settingUpLocationFeedback),
-          duration: const Duration(seconds: 3),
-        ),
-      );
+    final locationService = PrayerLocationService();
+    final result = await locationService.getCurrentPosition();
 
-      final locationService = PrayerLocationService();
-      final result = await locationService.getCurrentPosition();
+    final currentSettings = await ref
+        .read(prayerSettingsRepositoryProvider)
+        .getPrayerTimeSettings();
+    final newSettings = currentSettings.copyWith(
+      latitude: result.position.latitude,
+      longitude: result.position.longitude,
+      locationLabel: result.locationName ?? 'Current Location',
+    );
 
-      final currentSettings = await ref
-          .read(prayerSettingsRepositoryProvider)
-          .getPrayerTimeSettings();
-      final newSettings = currentSettings.copyWith(
-        latitude: result.position.latitude,
-        longitude: result.position.longitude,
-        locationLabel: result.locationName ?? 'Current Location',
-      );
+    final saver = ref.read(prayerSettingsSaverProvider);
 
-      final saver = ref.read(prayerSettingsSaverProvider);
+    if (hasInternet) {
       // Fetch and save 6 months of prayer times from AlAdhan API
       await saver.saveSettings(newSettings);
-
-      // Reschedule notifications
-      try {
-        final rules = await ref
-            .read(reminderRepositoryProvider)
-            .getPrayerRelativeRules();
-        await ref
-            .read(prayerNotificationSchedulerProvider)
-            .scheduleIfNeeded(
-              settings: newSettings,
-              prayerRelativeRules: rules,
-              force: true,
-            );
-      } catch (_) {}
-
-      // Invalidate providers
-      ref.invalidate(prayerTimeSettingsProvider);
-      ref.invalidate(prayerTimesProvider);
-
-      scaffoldMessenger.showSnackBar(
-        SnackBar(content: Text(l10n.prayerTimeSettingsSaved)),
+    } else {
+      // Generate 6 months of prayer times locally offline
+      final calculatedTimes = OfflinePrayerCalculator.calculateSixMonthsTimes(
+        latitude: result.position.latitude,
+        longitude: result.position.longitude,
+        method: newSettings.calculationMethod,
+        madhab: newSettings.madhab,
+        highLatitudeRule: newSettings.highLatitudeRule,
       );
-    } catch (e) {
-      if (context.mounted) {
-        _openLocationSelector(
-          context,
-          ref,
-          scaffoldMessenger,
-          l10n,
-          isOffline: false,
+
+      final markedTimes = calculatedTimes.map((t) {
+        return DailyPrayerTimes(
+          date: t.date,
+          fajr: t.fajr,
+          sunrise: t.sunrise,
+          dhuhr: t.dhuhr,
+          asr: t.asr,
+          maghrib: t.maghrib,
+          isha: t.isha,
+          timezone: t.timezone,
+          methodName: 'Offline: ${t.methodName}',
         );
-      }
+      }).toList();
+
+      await saver.saveSettingsOffline(newSettings, markedTimes);
     }
-  } else {
-    // No Internet. Show offline manual selector.
+
+    // Reschedule notifications
+    try {
+      final rules = await ref
+          .read(reminderRepositoryProvider)
+          .getPrayerRelativeRules();
+      await ref
+          .read(prayerNotificationSchedulerProvider)
+          .scheduleIfNeeded(
+            settings: newSettings,
+            prayerRelativeRules: rules,
+            force: true,
+          );
+    } catch (_) {}
+
+    // Invalidate providers
+    ref.invalidate(prayerTimeSettingsProvider);
+    ref.invalidate(prayerTimesProvider);
+
+    scaffoldMessenger.showSnackBar(
+      SnackBar(content: Text(l10n.prayerTimeSettingsSaved)),
+    );
+  } catch (e) {
     if (context.mounted) {
-      _openLocationSelector(
-        context,
-        ref,
-        scaffoldMessenger,
-        l10n,
-        isOffline: true,
+      scaffoldMessenger.showSnackBar(
+        SnackBar(content: Text('Failed to get GPS location. Please try again or select manually.')),
       );
     }
   }
