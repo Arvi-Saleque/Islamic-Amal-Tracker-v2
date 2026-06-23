@@ -2,6 +2,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:location/location.dart' as loc;
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../data/offline_prayer_calculator.dart';
@@ -64,18 +65,22 @@ Future<void> handleLocationSetupFlow(
   final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
   if (!serviceEnabled) {
-    if (context.mounted) {
-      scaffoldMessenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.locationServicesDisabled ?? 'Location services disabled'),
-          action: SnackBarAction(
-            label: 'Settings',
-            onPressed: () => Geolocator.openLocationSettings(),
+    final location = loc.Location();
+    final requested = await location.requestService();
+    if (!requested) {
+      if (context.mounted) {
+        scaffoldMessenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.locationServicesDisabled ?? 'Location services disabled'),
+            action: SnackBarAction(
+              label: 'Settings',
+              onPressed: () => Geolocator.openLocationSettings(),
+            ),
           ),
-        ),
-      );
+        );
+      }
+      return;
     }
-    return;
   }
 
   try {
