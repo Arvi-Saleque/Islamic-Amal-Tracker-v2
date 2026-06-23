@@ -86,8 +86,8 @@ class PrayerSettingsSummaryCard extends ConsumerWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(tokens.pillRadius),
                         ),
-                        side: BorderSide(color: tokens.primaryAccent.withValues(alpha: 0.5)),
-                        foregroundColor: tokens.textPrimary,
+                        side: BorderSide(color: tokens.primaryAccent),
+                        foregroundColor: tokens.primaryAccent,
                       ),
                       onPressed: () => handleLocationSetupFlow(context, ref),
                     ),

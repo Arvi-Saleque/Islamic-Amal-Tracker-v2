@@ -58,27 +58,7 @@ class _PrayerTimeSettingsPanelState
                 children: [
                   const PrayerTimeSettingsHeader(),
                   const SizedBox(height: AppSpacing.md),
-                  
-                  // Location Action Button
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () => handleLocationSetupFlow(context, ref),
-                      icon: const Icon(Icons.my_location_rounded, size: 20),
-                      label: Text(AppLocalizations.of(context).locationSettingsUpdateBtn),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(context.tokens.cardRadius),
-                        ),
-                        side: BorderSide(
-                          color: context.tokens.primaryAccent.withValues(alpha: 0.5),
-                        ),
-                      ),
-                    ),
-                  ),
-                  
-                  const SizedBox(height: AppSpacing.md),
+
                   PrayerCalculationMethodSection(
                     method: _formController.method,
                     madhab: _formController.madhab,
