@@ -8,6 +8,13 @@ enum class NotificationActionDecision {
     REJECT_SNOOZE_DISABLED
 }
 
+enum class AlarmReceiverDisposition {
+    EXECUTE_DISMISS,
+    EXECUTE_SNOOZE,
+    EXECUTE_RELIABILITY_DISMISS,
+    REJECT_NO_SIDE_EFFECTS
+}
+
 object AlarmActionDecisionHelper {
 
     fun evaluateDismiss(
@@ -93,5 +100,51 @@ object AlarmActionDecisionHelper {
         }
         
         return NotificationActionDecision.REJECT_STALE_IDENTITY
+    }
+
+    fun evaluateDisposition(
+        action: String,
+        actionRuleId: String,
+        actionOccurrenceId: String,
+        activeIdentity: ActiveAlarmIdentity?,
+        sessionSnapshot: SessionProtectionSnapshot?
+    ): AlarmReceiverDisposition {
+        val rId = actionRuleId.trim()
+        val oId = actionOccurrenceId.trim()
+
+        if (rId.isBlank() || oId.isBlank()) {
+            return AlarmReceiverDisposition.REJECT_NO_SIDE_EFFECTS
+        }
+
+        val isMatchingActiveReliabilityAlarm =
+            activeIdentity != null &&
+            activeIdentity.ruleId == RELIABILITY_TEST_RULE_ID &&
+            activeIdentity.ruleId == rId &&
+            activeIdentity.occurrenceId == oId
+
+        if (rId == RELIABILITY_TEST_RULE_ID) {
+            if (!isMatchingActiveReliabilityAlarm) {
+                return AlarmReceiverDisposition.REJECT_NO_SIDE_EFFECTS
+            }
+            return if (action == "DISMISS") {
+                AlarmReceiverDisposition.EXECUTE_RELIABILITY_DISMISS
+            } else {
+                AlarmReceiverDisposition.REJECT_NO_SIDE_EFFECTS
+            }
+        }
+
+        if (action == "DISMISS") {
+            val decision = evaluateDismiss(rId, oId, activeIdentity, sessionSnapshot)
+            if (decision == NotificationActionDecision.ALLOW) {
+                return AlarmReceiverDisposition.EXECUTE_DISMISS
+            }
+        } else if (action == "SNOOZE") {
+            val decision = evaluateSnooze(rId, oId, activeIdentity, sessionSnapshot, false)
+            if (decision == NotificationActionDecision.ALLOW) {
+                return AlarmReceiverDisposition.EXECUTE_SNOOZE
+            }
+        }
+
+        return AlarmReceiverDisposition.REJECT_NO_SIDE_EFFECTS
     }
 }

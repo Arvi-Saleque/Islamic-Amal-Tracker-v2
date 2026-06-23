@@ -1,5 +1,7 @@
 package com.amaltracker.app
 
+const val RELIABILITY_TEST_RULE_ID = "reminder_reliability_test_alarm"
+
 enum class AlarmNotificationContentAction {
     OPEN_ALARM,
     CONTINUE_MISSION
@@ -17,7 +19,7 @@ object AlarmNotificationActionPolicy {
         payload: StrongAlarmPayload,
         sessionSnapshot: SessionProtectionSnapshot?
     ): AlarmNotificationActions {
-        val isReliabilityTest = payload.missionType == "test" || payload.ruleId == "reminder_reliability_test_alarm"
+        val isReliabilityTest = payload.ruleId == RELIABILITY_TEST_RULE_ID
 
         if (!payload.missionRequired) {
             return AlarmNotificationActions(

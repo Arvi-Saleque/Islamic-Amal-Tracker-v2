@@ -38,24 +38,6 @@ class AlarmActionReceiver : BroadcastReceiver() {
             return
         }
 
-        val serviceIntent = Intent(context, AlarmForegroundService::class.java)
-
-        // 5. Only after identity matching, evaluate reliability-test handling.
-        if (rId == "reminder_reliability_test_alarm") {
-            context.stopService(serviceIntent)
-            NativeAlarmScheduler.removeAlarmOccurrenceMetadata(context, rId, oId)
-            NativeAlarmScheduler.removeAlarmMetadata(context, rId)
-            NativeReminderEventStore.append(
-                context,
-                rId,
-                "DISMISS",
-                payload,
-                isReliabilityTest = true
-            )
-            return
-        }
-
-        // 6. Then evaluate mission protection snapshot and action policy.
         val rawSnapshot = AlarmMissionSessionCoordinator.getProtectionSnapshot(context)
         val snapshot = if (rawSnapshot != null && activeIdentity != null && rawSnapshot.ruleId == activeIdentity.ruleId && rawSnapshot.occurrenceId == activeIdentity.occurrenceId) {
             rawSnapshot
@@ -63,73 +45,73 @@ class AlarmActionReceiver : BroadcastReceiver() {
             null
         }
 
-        if (action == "SNOOZE") {
-            val payloadObj = StrongAlarmPayload.fromIntent(intent, title, dismissLabel, snoozeLabel)
-            val decision = AlarmActionDecisionHelper.evaluateSnooze(rId, oId, activeIdentity, snapshot, isReliabilityTest = false)
-            
-            if (decision != NotificationActionDecision.ALLOW) {
-                Log.w("AlarmActionReceiver", "Snooze rejected by policy for [$rId/$oId]. activeId=${activeIdentity?.occurrenceId}. Decision: $decision")
-                return
-            }
+        val disposition = AlarmActionDecisionHelper.evaluateDisposition(
+            action, rId, oId, activeIdentity, snapshot
+        )
 
-            val snoozeMinutes = NativeAlarmScheduler.getSnoozeMinutes(context, rId, oId)
-                ?: fallbackSnoozeMinutes
-            
-            // 7. Only an allowed decision may trigger side effects.
-            // Scheduler is authoritative for Snooze transitions and creating the new ID
-            NativeAlarmScheduler.snoozeStrongAlarm(
-                context,
-                rId,
-                oId,
-                title,
-                body,
-                snoozeMinutes,
-                payload,
-                dismissLabel,
-                snoozeLabel
-            )
-            
-            // Stop service after scheduler returns
-            context.stopService(serviceIntent)
-            
-            NativeReminderEventStore.append(
-                context,
-                rId,
-                action,
-                payload,
-                snoozeMinutes = snoozeMinutes,
-                snoozedUntilMillis = System.currentTimeMillis() + snoozeMinutes.toLong() * 60L * 1000L
-            )
-        } else if (action == "DISMISS") {
-            val decision = AlarmActionDecisionHelper.evaluateDismiss(rId, oId, activeIdentity, snapshot)
-            
-            if (decision != NotificationActionDecision.ALLOW) {
-                Log.w("AlarmActionReceiver", "Dismiss rejected by policy for [$rId/$oId]. activeId=${activeIdentity?.occurrenceId}. Decision: $decision")
-                return
+        when (disposition) {
+            AlarmReceiverDisposition.REJECT_NO_SIDE_EFFECTS -> {
+                Log.w("AlarmActionReceiver", "Action $action rejected with NO_SIDE_EFFECTS for [$rId/$oId]. activeId=${activeIdentity?.occurrenceId}.")
             }
+            AlarmReceiverDisposition.EXECUTE_RELIABILITY_DISMISS -> {
+                val serviceIntent = Intent(context, AlarmForegroundService::class.java)
+                context.stopService(serviceIntent)
+                NativeAlarmScheduler.removeAlarmOccurrenceMetadata(context, rId, oId)
+                NativeAlarmScheduler.removeAlarmMetadata(context, rId)
+                NativeReminderEventStore.append(
+                    context,
+                    rId,
+                    "DISMISS",
+                    payload,
+                    isReliabilityTest = true
+                )
+            }
+            AlarmReceiverDisposition.EXECUTE_SNOOZE -> {
+                val serviceIntent = Intent(context, AlarmForegroundService::class.java)
+                val snoozeMinutes = NativeAlarmScheduler.getSnoozeMinutes(context, rId, oId)
+                    ?: fallbackSnoozeMinutes
 
-            // 1. Mark session DISMISSED
-            val terminalResult = AlarmMissionSessionCoordinator.markSessionDismissed(context, rId, oId)
-            
-            // 2. Log transition result
-            Log.i("AlarmActionReceiver", "Dismiss transition result for [$rId/$oId]: $terminalResult")
-            if (terminalResult == SessionTerminalResult.PERSISTENCE_FAILED) {
-                Log.e("AlarmActionReceiver", "Persistence failed during Dismiss. Continuing legacy Dismiss flow.")
+                NativeAlarmScheduler.snoozeStrongAlarm(
+                    context,
+                    rId,
+                    oId,
+                    title,
+                    body,
+                    snoozeMinutes,
+                    payload,
+                    dismissLabel,
+                    snoozeLabel
+                )
+
+                context.stopService(serviceIntent)
+
+                NativeReminderEventStore.append(
+                    context,
+                    rId,
+                    action,
+                    payload,
+                    snoozeMinutes = snoozeMinutes,
+                    snoozedUntilMillis = System.currentTimeMillis() + snoozeMinutes.toLong() * 60L * 1000L
+                )
             }
-            
-            // 3. Stop service
-            context.stopService(serviceIntent)
-            
-            // 4. Remove metadata
-            NativeAlarmScheduler.removeAlarmOccurrenceMetadata(context, rId, oId)
-            
-            // 5. Append event
-            NativeReminderEventStore.append(
-                context,
-                rId,
-                action,
-                payload
-            )
+            AlarmReceiverDisposition.EXECUTE_DISMISS -> {
+                val serviceIntent = Intent(context, AlarmForegroundService::class.java)
+                val terminalResult = AlarmMissionSessionCoordinator.markSessionDismissed(context, rId, oId)
+                Log.i("AlarmActionReceiver", "Dismiss transition result for [$rId/$oId]: $terminalResult")
+                if (terminalResult == SessionTerminalResult.PERSISTENCE_FAILED) {
+                    Log.e("AlarmActionReceiver", "Persistence failed during Dismiss. Continuing legacy Dismiss flow.")
+                }
+
+                context.stopService(serviceIntent)
+                NativeAlarmScheduler.removeAlarmOccurrenceMetadata(context, rId, oId)
+
+                NativeReminderEventStore.append(
+                    context,
+                    rId,
+                    action,
+                    payload
+                )
+            }
         }
     }
 }

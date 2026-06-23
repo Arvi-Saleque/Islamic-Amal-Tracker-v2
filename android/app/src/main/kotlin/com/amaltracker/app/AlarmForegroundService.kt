@@ -136,6 +136,14 @@ class AlarmForegroundService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val rawSnapshot = AlarmMissionSessionCoordinator.getProtectionSnapshot(this)
+        val actualSnapshot = if (rawSnapshot != null && rawSnapshot.ruleId == payloadObj.ruleId && rawSnapshot.occurrenceId == payloadObj.occurrenceId) {
+            rawSnapshot
+        } else {
+            null
+        }
+        val actionPolicy = AlarmNotificationActionPolicy.evaluate(payloadObj, actualSnapshot)
+
         // 3. Fullscreen Intent
         val fullScreenIntent = Intent(this, AlarmFullScreenActivity::class.java).apply {
             action = "com.amaltracker.app.ALARM_FULLSCREEN_${ruleId}_${triggerAtMillis}"
@@ -147,6 +155,7 @@ class AlarmForegroundService : Service() {
             )
             payloadObj.toIntentExtras(this)
             putExtra("isStrongAlarm", true)
+            putExtra("notificationContentAction", actionPolicy.contentAction.name)
         }
         val fullScreenPendingIntent = PendingIntent.getActivity(
             this,
@@ -171,15 +180,7 @@ class AlarmForegroundService : Service() {
         )
         Log.i("IAM_ALARM", "Posting full-screen notification")
 
-        val rawSnapshot = AlarmMissionSessionCoordinator.getProtectionSnapshot(this)
-        val actualSnapshot = if (rawSnapshot != null && rawSnapshot.ruleId == payloadObj.ruleId && rawSnapshot.occurrenceId == payloadObj.occurrenceId) {
-            rawSnapshot
-        } else {
-            null
-        }
-        val actionPolicy = AlarmNotificationActionPolicy.evaluate(payloadObj, actualSnapshot)
-        
-        fullScreenIntent.putExtra("notificationContentAction", actionPolicy.contentAction.name)
+        // Already captured actionPolicy above
 
         // 4. Build Notification
         val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
