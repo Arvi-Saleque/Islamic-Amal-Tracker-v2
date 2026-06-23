@@ -165,7 +165,8 @@ object NativeAlarmScheduler {
     ): Boolean {
         val safeSnoozeMinutes = sanitizeSnoozeMinutes(snoozeMinutes)
         val triggerAtMillis = System.currentTimeMillis() + (safeSnoozeMinutes.toLong() * 60L * 1000L)
-        val snoozePayload = NativeReminderEventStore.payloadForTrigger(payload, triggerAtMillis, ruleId)
+        val snoozeOccurrenceId = if (occurrenceId.endsWith("_snooze")) occurrenceId else "${occurrenceId}_snooze"
+        val snoozePayload = NativeReminderEventStore.payloadForTrigger(payload, triggerAtMillis, snoozeOccurrenceId)
         Log.d("NativeAlarmScheduler", "Snoozing alarm for rule $ruleId occurrence $occurrenceId for $safeSnoozeMinutes mins")
         // Recover mission metadata from SharedPreferences
         val prefs = getPrefs(context)
@@ -180,7 +181,6 @@ object NativeAlarmScheduler {
         // Remove the fired occurrence
         removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
         // Schedule new snooze occurrence (append _snooze to occurrenceId so it can be repeatedly snoozed and overwritten if needed)
-        val snoozeOccurrenceId = if (occurrenceId.endsWith("_snooze")) occurrenceId else "${occurrenceId}_snooze"
         
         val payloadObj = StrongAlarmPayload(
             ruleId = ruleId,

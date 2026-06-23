@@ -167,4 +167,32 @@ class NativeStrongAlarmTrigger {
   final int missionInactivityTimeoutSeconds;
   final bool snoozeAllowed;
   final int maxSnoozeCount;
+
+  static NativeStrongAlarmTrigger? tryParse(Object? arguments) {
+    if (arguments is! Map) return null;
+    
+    final ruleId = arguments['ruleId'] as String?;
+    final occurrenceId = arguments['occurrenceId'] as String? ?? arguments['alarmId'] as String?;
+    
+    if (ruleId == null || ruleId.trim().isEmpty) return null;
+    if (occurrenceId == null || occurrenceId.trim().isEmpty) return null;
+
+    return NativeStrongAlarmTrigger(
+      ruleId: ruleId,
+      occurrenceId: occurrenceId,
+      triggerAtMillis: (arguments['triggerAtMillis'] as num?)?.toInt() ?? 0,
+      payload: arguments['payload'] as String?,
+      title: arguments['title'] as String?,
+      body: arguments['body'] as String?,
+      tone: arguments['tone'] as String?,
+      snoozeMinutes: (arguments['snoozeMinutes'] as num?)?.toInt(),
+      missionRequired: arguments['missionRequired'] == true,
+      missionType: arguments['missionType'] as String?,
+      missionTarget: (arguments['missionTarget'] as num?)?.toInt(),
+      missionDhikrText: arguments['missionDhikrText'] as String?,
+      missionInactivityTimeoutSeconds: (arguments['missionInactivityTimeoutSeconds'] as num?)?.toInt() ?? 30,
+      snoozeAllowed: arguments['snoozeAllowed'] != false,
+      maxSnoozeCount: (arguments['maxSnoozeCount'] as num?)?.toInt() ?? 2,
+    );
+  }
 }

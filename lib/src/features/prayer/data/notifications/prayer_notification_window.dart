@@ -239,30 +239,21 @@ Future<void> _scheduleDayRule(
       debugPrint(
         'Scheduling native alarm labels: dismiss=${l10n.dismissAction}, snooze=${l10n.snoozeAction}',
       );
-      final res = await channel.invokeMethod<bool>('scheduleStrongAlarm', {
-        'ruleId': rule.id,
-        'occurrenceId': '${rule.id}_$dateStr',
-        'title': titleText,
-        'body': bodyText,
-        'triggerAtMillis': notifyTime.millisecondsSinceEpoch,
-        'payload': ReminderNotificationService.payloadFor(
+      final res = await channel.invokeMethod<bool>('scheduleStrongAlarm', ReminderNotificationService.buildStrongAlarmScheduleArguments(
+        rule: rule,
+        occurrenceId: '${rule.id}_$dateStr',
+        title: titleText,
+        body: bodyText,
+        triggerAtMillis: notifyTime.millisecondsSinceEpoch,
+        payload: ReminderNotificationService.payloadFor(
           rule,
           triggerAt: notifyTime,
           nativeAlarmId: '${rule.id}_$dateStr',
           occurrenceId: '${rule.id}_$dateStr',
         ),
-        'dismissLabel': l10n.dismissAction,
-        'snoozeLabel': l10n.snoozeAction,
-        'snoozeMinutes': snoozeMinutesForRule(rule),
-        'tone': rule.tone,
-        'missionRequired': rule.missionType != null && rule.missionType!.isNotEmpty,
-        'missionType': rule.missionType,
-        'missionTarget': rule.missionTarget,
-        'missionDhikrText': rule.missionDhikrText,
-        'missionInactivityTimeoutSeconds': 30,
-        'snoozeAllowed': rule.snoozePolicy != 'disabled',
-        'maxSnoozeCount': 2,
-      });
+        dismissLabel: l10n.dismissAction,
+        snoozeLabel: l10n.snoozeAction,
+      ));
       success = res ?? false;
     } catch (e) {
       debugPrint('Error scheduling native strong alarm: $e');

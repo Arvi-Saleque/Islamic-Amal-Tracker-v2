@@ -52,20 +52,9 @@ class MainActivity : FlutterActivity() {
                     val missionInactivityTimeoutSeconds = call.argument<Number>("missionInactivityTimeoutSeconds")?.toInt() ?: 30
                     val maxSnoozeCount = call.argument<Number>("maxSnoozeCount")?.toInt() ?: 2
 
-                    if (ruleId.isBlank() || occurrenceId.isBlank() || triggerAtMillis <= 0L) {
-                        result.error("INVALID_ARGUMENTS", "ruleId, occurrenceId, or triggerAtMillis is invalid or blank", null)
-                        return@setMethodCallHandler
-                    }
-                    if (missionInactivityTimeoutSeconds <= 0) {
-                        result.error("INVALID_ARGUMENTS", "missionInactivityTimeoutSeconds must be positive", null)
-                        return@setMethodCallHandler
-                    }
-                    if (maxSnoozeCount < 0) {
-                        result.error("INVALID_ARGUMENTS", "maxSnoozeCount cannot be negative", null)
-                        return@setMethodCallHandler
-                    }
-                    if (missionRequired && missionType.isNullOrBlank()) {
-                        result.error("INVALID_ARGUMENTS", "missionType is required when missionRequired is true", null)
+                    val errorMsg = StrongAlarmScheduleValidator.validate(call)
+                    if (errorMsg != null) {
+                        result.error("INVALID_ARGUMENTS", errorMsg, null)
                         return@setMethodCallHandler
                     }
 

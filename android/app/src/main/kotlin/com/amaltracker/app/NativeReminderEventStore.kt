@@ -34,14 +34,14 @@ object NativeReminderEventStore {
             .apply()
     }
 
-    fun payloadForTrigger(payload: String, triggerAtMillis: Long, nativeAlarmId: String): String {
+    fun payloadForTrigger(payload: String, triggerAtMillis: Long, occurrenceId: String): String {
         return try {
             val json = JSONObject(payload)
             val ruleId = json.optString("ruleId")
             if (ruleId.isEmpty()) return payload
             json.put("scheduledTriggerMillis", triggerAtMillis)
-            json.put("occurrenceId", "$ruleId:$triggerAtMillis")
-            json.put("nativeAlarmId", nativeAlarmId)
+            json.put("occurrenceId", occurrenceId)
+            json.put("nativeAlarmId", occurrenceId)
             json.toString()
         } catch (_: Exception) {
             payload

@@ -260,64 +260,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     if (_initialized) return;
     WidgetsBinding.instance.addObserver(this);
 
-    _nativeAlarmChannel.setMethodCallHandler((call) async {
-      if (call.method == 'alarmTriggered') {
-        final args = call.arguments;
-        var isStrongAlarm = true;
-
-        if (args is String) {
-          debugPrint('Legacy alarmTriggered callback received string: $args');
-          activeNativeAlarmIdNotifier.value = args;
-          activeAlarmRuleIdNotifier.value = baseReminderRuleId(args);
-          return;
-        } else if (args is Map) {
-          isStrongAlarm =
-              args['isStrongAlarm'] == true ||
-              args['deliveryMode'] == DeliveryMode.strongAlarm.value;
-          
-          if (!isStrongAlarm) return;
-
-          final ruleId = args['ruleId'] as String?;
-          final occurrenceId = args['occurrenceId'] as String? ?? args['alarmId'] as String?;
-
-          if (ruleId == null || occurrenceId == null) {
-            debugPrint('Legacy alarmTriggered callback map missing identity: $args');
-            final fallbackId = args['alarmId'] as String? ?? args['ruleId'] as String?;
-            if (fallbackId != null) {
-              ReminderNotificationService.activeNativeAlarmIdNotifier.value = fallbackId;
-              ReminderNotificationService.activeAlarmRuleIdNotifier.value = baseReminderRuleId(fallbackId);
-            }
-            return;
-          }
-
-          final trigger = NativeStrongAlarmTrigger(
-            ruleId: ruleId,
-            occurrenceId: occurrenceId,
-            triggerAtMillis: (args['triggerAtMillis'] as num?)?.toInt() ?? 0,
-            payload: args['payload'] as String?,
-            title: args['title'] as String?,
-            body: args['body'] as String?,
-            tone: args['tone'] as String?,
-            snoozeMinutes: (args['snoozeMinutes'] as num?)?.toInt(),
-            missionRequired: args['missionRequired'] == true,
-            missionType: args['missionType'] as String?,
-            missionTarget: (args['missionTarget'] as num?)?.toInt(),
-            missionDhikrText: args['missionDhikrText'] as String?,
-            missionInactivityTimeoutSeconds: (args['missionInactivityTimeoutSeconds'] as num?)?.toInt() ?? 30,
-            snoozeAllowed: args['snoozeAllowed'] != false,
-            maxSnoozeCount: (args['maxSnoozeCount'] as num?)?.toInt() ?? 2,
-          );
-
-          ReminderNotificationService.activeNativeAlarmIdNotifier.value = trigger.occurrenceId;
-          ReminderNotificationService.activeAlarmRuleIdNotifier.value = trigger.ruleId;
-          ReminderNotificationService.activeStrongAlarmTriggerNotifier.value = trigger;
-        }
-      } else if (call.method == 'alarmStopped') {
-        ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
-        ReminderNotificationService.activeAlarmRuleIdNotifier.value = null;
-        ReminderNotificationService.activeStrongAlarmTriggerNotifier.value = null;
-      }
-    });
+    _nativeAlarmChannel.setMethodCallHandler(handleNativeAlarmMethodCall);
 
     tz_data.initializeTimeZones();
     try {
@@ -450,6 +393,48 @@ class ReminderNotificationService with WidgetsBindingObserver {
     } catch (_) {}
 
     _initialized = true;
+  }
+
+  static Future<dynamic> handleNativeAlarmMethodCall(MethodCall call) async {
+    if (call.method == 'alarmTriggered') {
+      final args = call.arguments;
+      var isStrongAlarm = true;
+
+      if (args is String) {
+        debugPrint('Legacy alarmTriggered callback received string: $args');
+        activeNativeAlarmIdNotifier.value = args;
+        activeAlarmRuleIdNotifier.value = baseReminderRuleId(args);
+        activeStrongAlarmTriggerNotifier.value = null;
+        return;
+      } else if (args is Map) {
+        isStrongAlarm =
+            args['isStrongAlarm'] == true ||
+            args['deliveryMode'] == DeliveryMode.strongAlarm.value;
+        
+        if (!isStrongAlarm) return;
+
+        final trigger = NativeStrongAlarmTrigger.tryParse(args);
+
+        if (trigger == null) {
+          debugPrint('Legacy alarmTriggered callback map missing identity: $args');
+          final fallbackId = args['alarmId'] as String? ?? args['ruleId'] as String?;
+          if (fallbackId != null) {
+            activeNativeAlarmIdNotifier.value = fallbackId;
+            activeAlarmRuleIdNotifier.value = baseReminderRuleId(fallbackId);
+          }
+          activeStrongAlarmTriggerNotifier.value = null;
+          return;
+        }
+
+        activeNativeAlarmIdNotifier.value = trigger.occurrenceId;
+        activeAlarmRuleIdNotifier.value = trigger.ruleId;
+        activeStrongAlarmTriggerNotifier.value = trigger;
+      }
+    } else if (call.method == 'alarmStopped') {
+      activeNativeAlarmIdNotifier.value = null;
+      activeAlarmRuleIdNotifier.value = null;
+      activeStrongAlarmTriggerNotifier.value = null;
+    }
   }
 
   Future<ReminderNotificationChannelLabels> _loadChannelLabels() async {
@@ -1066,6 +1051,37 @@ class ReminderNotificationService with WidgetsBindingObserver {
     );
   }
 
+  static Map<String, Object?> buildStrongAlarmScheduleArguments({
+    required ReminderRule rule,
+    required String occurrenceId,
+    required String title,
+    required String body,
+    required int triggerAtMillis,
+    required String payload,
+    required String dismissLabel,
+    required String snoozeLabel,
+  }) {
+    return {
+      'ruleId': rule.id,
+      'occurrenceId': occurrenceId,
+      'title': title,
+      'body': body,
+      'triggerAtMillis': triggerAtMillis,
+      'payload': payload,
+      'dismissLabel': dismissLabel,
+      'snoozeLabel': snoozeLabel,
+      'snoozeMinutes': snoozeMinutesForRule(rule),
+      'tone': rule.tone,
+      'missionRequired': rule.missionType != null && rule.missionType!.isNotEmpty,
+      'missionType': rule.missionType,
+      'missionTarget': rule.missionTarget,
+      'missionDhikrText': rule.missionDhikrText,
+      'missionInactivityTimeoutSeconds': 30,
+      'snoozeAllowed': rule.snoozePolicy != 'disabled',
+      'maxSnoozeCount': 2,
+    };
+  }
+
   Future<void> scheduleReminder(ReminderRule rule) async {
     await initialize();
     await cancelReminder(rule);
@@ -1091,30 +1107,21 @@ class ReminderNotificationService with WidgetsBindingObserver {
               'Scheduling native alarm labels: dismiss=${l10n.dismissAction}, snooze=${l10n.snoozeAction}',
             );
             final res = await _nativeAlarmChannel
-                .invokeMethod<bool>('scheduleStrongAlarm', {
-                  'ruleId': rule.id,
-                  'occurrenceId': nativeRuleId,
-                  'title': resolved.$1,
-                  'body': resolved.$2,
-                  'triggerAtMillis': date.millisecondsSinceEpoch,
-                  'payload': payloadFor(
+                .invokeMethod<bool>('scheduleStrongAlarm', buildStrongAlarmScheduleArguments(
+                  rule: rule,
+                  occurrenceId: nativeRuleId,
+                  title: resolved.$1,
+                  body: resolved.$2,
+                  triggerAtMillis: date.millisecondsSinceEpoch,
+                  payload: payloadFor(
                     rule,
                     triggerAt: date,
                     nativeAlarmId: nativeRuleId,
                     occurrenceId: nativeRuleId,
                   ),
-                  'dismissLabel': l10n.dismissAction,
-                  'snoozeLabel': l10n.snoozeAction,
-                  'snoozeMinutes': snoozeMinutesForRule(rule),
-                  'tone': rule.tone,
-                  'missionRequired': rule.missionType != null && rule.missionType!.isNotEmpty,
-                  'missionType': rule.missionType,
-                  'missionTarget': rule.missionTarget,
-                  'missionDhikrText': rule.missionDhikrText,
-                  'missionInactivityTimeoutSeconds': 30,
-                  'snoozeAllowed': rule.snoozePolicy != 'disabled',
-                  'maxSnoozeCount': 2,
-                });
+                  dismissLabel: l10n.dismissAction,
+                  snoozeLabel: l10n.snoozeAction,
+                ));
             if (res != true) {
               allSuccess = false;
             } else {
@@ -1604,7 +1611,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
         'title': resolved.$1,
         'body': resolved.$2,
         'snoozeMinutes': minutes,
-        'payload': payloadFor(rule, triggerAt: DateTime.now()),
+        'payload': payloadFor(
+          rule,
+          triggerAt: DateTime.now(),
+          nativeAlarmId: nativeRuleId,
+          occurrenceId: nativeRuleId,
+        ),
         'dismissLabel': l10n.dismissAction,
         'snoozeLabel': l10n.snoozeAction,
       });

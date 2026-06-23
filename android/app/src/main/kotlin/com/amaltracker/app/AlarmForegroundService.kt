@@ -283,6 +283,7 @@ class AlarmForegroundService : Service() {
         stopVibration()
         isRinging = false
         activeRuleId = null
+        activePayload = null
         super.onDestroy()
     }
 
