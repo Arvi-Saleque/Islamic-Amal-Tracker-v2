@@ -1868,18 +1868,15 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
       if (action.ruleId == 'reminder_reliability_test_alarm' ||
           action.isReliabilityTest) {
-        final session = activeStrongAlarmSessionNotifier.value;
-        if (session != null) {
-          final isExactMatch =
-              session.occurrenceId == action.idempotencyKey && // Assuming we use idempotencyKey or base rule match
-              session.ruleId == action.ruleId;
-          final isBaseMatch =
-              session.ruleId == baseReminderRuleId(action.ruleId);
-
-          if (isExactMatch || isBaseMatch) {
+        final activeUiState = activeStrongAlarmUiStateNotifier.value;
+        final trigger = activeUiState?.trigger;
+        if (trigger != null) {
+          final isExactMatch = trigger.ruleId == action.ruleId && trigger.occurrenceId == action.occurrenceId;
+          if (isExactMatch) {
             activeNativeAlarmIdNotifier.value = null;
             activeStrongAlarmSessionNotifier.value = null;
             activeStrongAlarmTriggerNotifier.value = null;
+            activeStrongAlarmUiStateNotifier.value = null;
           }
         }
         continue;
@@ -1963,31 +1960,18 @@ class ReminderNotificationService with WidgetsBindingObserver {
       return;
     }
 
-    final baseRuleId = baseReminderRuleId(nativeRuleId);
-    final activeNativeRuleId = activeNativeAlarmIdNotifier.value;
-    final activeSession = activeStrongAlarmSessionNotifier.value;
     final activeUiState = activeStrongAlarmUiStateNotifier.value;
     final activeTrigger = activeUiState?.trigger;
-
-    bool matchesRule = activeNativeRuleId == nativeRuleId ||
-        (activeSession != null && activeSession.ruleId == baseRuleId) ||
-        (activeNativeRuleId != null &&
-            baseReminderRuleId(activeNativeRuleId) == baseRuleId);
-
-    if (matchesRule) {
-      if (activeTrigger != null && activeTrigger.occurrenceId != occurrenceId) {
-        debugPrint('Skipping clear: stale occurrence ($occurrenceId != ${activeTrigger.occurrenceId})');
-        return;
+    
+    if (activeTrigger != null) {
+      if (activeTrigger.ruleId == nativeRuleId && activeTrigger.occurrenceId == occurrenceId) {
+        activeNativeAlarmIdNotifier.value = null;
+        activeStrongAlarmSessionNotifier.value = null;
+        activeStrongAlarmTriggerNotifier.value = null;
+        activeStrongAlarmUiStateNotifier.value = null;
+      } else {
+        debugPrint('Skipping clear: stale occurrence ($occurrenceId != ${activeTrigger.occurrenceId}) or rule mismatch');
       }
-      if (activeSession != null && activeSession.occurrenceId != occurrenceId) {
-        debugPrint('Skipping clear: stale occurrence ($occurrenceId != ${activeSession.occurrenceId})');
-        return;
-      }
-
-      activeNativeAlarmIdNotifier.value = null;
-      activeStrongAlarmSessionNotifier.value = null;
-      activeStrongAlarmTriggerNotifier.value = null;
-      activeStrongAlarmUiStateNotifier.value = null;
     }
   }
 

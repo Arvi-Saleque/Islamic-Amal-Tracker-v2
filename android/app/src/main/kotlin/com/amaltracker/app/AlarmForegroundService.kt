@@ -299,7 +299,25 @@ class AlarmForegroundService : Service() {
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to rebuild notification during transition", e)
                     if (previousSession != null) {
-                        AlarmMissionSessionCoordinator.rollbackSession(context, previousSession)
+                        val expectedFailedState = when (commandType) {
+                            "BEGIN_MISSION" -> AlarmMissionState.MISSION_RINGING
+                            "ENTER_WAKE_UP_DUA" -> AlarmMissionState.DUA_RINGING
+                            else -> null
+                        }
+                        val expectedFailedPhase = when (commandType) {
+                            "BEGIN_MISSION" -> MissionPhase.STARTED
+                            "ENTER_WAKE_UP_DUA" -> MissionPhase.DUA_ACTIVE
+                            else -> null
+                        }
+                        if (expectedFailedState != null && expectedFailedPhase != null) {
+                            val rollbackResult = AlarmMissionSessionCoordinator.rollbackTransition(
+                                context, ruleId, occurrenceId, sessionToken, expectedFailedState, expectedFailedPhase, previousSession
+                            )
+                            if (rollbackResult != LiveMissionCommandResult.TRANSITIONED) {
+                                return LiveMissionCommandResult.CONSISTENCY_FAILURE
+                            }
+                        }
+                        
                         if (previousSession.state == AlarmMissionState.RINGING || 
                             previousSession.state == AlarmMissionState.MISSION_RINGING || 
                             previousSession.state == AlarmMissionState.DUA_RINGING) {

@@ -177,13 +177,43 @@ object AlarmMissionSessionCoordinator {
         }
     }
 
-    fun rollbackSession(context: Context?, previousSession: AlarmMissionSession) {
+    fun rollbackTransition(
+        context: Context?,
+        ruleId: String,
+        occurrenceId: String,
+        sessionToken: String,
+        expectedFailedState: AlarmMissionState,
+        expectedFailedPhase: MissionPhase,
+        previousSession: AlarmMissionSession
+    ): LiveMissionCommandResult {
         synchronized(COORDINATOR_LOCK) {
             val store = storeFactory(context)
+            val currentSession = store.readSession()
+            
+            if (currentSession == null) {
+                logError(TAG, "Rollback aborted: No session exists for [$ruleId/$occurrenceId].")
+                return LiveMissionCommandResult.NO_SESSION
+            }
+            if (currentSession.ruleId != ruleId || currentSession.occurrenceId != occurrenceId) {
+                logError(TAG, "Rollback aborted: Session mismatch for [$ruleId/$occurrenceId].")
+                return LiveMissionCommandResult.IDENTITY_MISMATCH
+            }
+            if (currentSession.sessionToken != sessionToken) {
+                logError(TAG, "Rollback aborted: Token mismatch for [$ruleId/$occurrenceId].")
+                return LiveMissionCommandResult.TOKEN_MISMATCH
+            }
+            
+            if (currentSession.state != expectedFailedState || currentSession.phase != expectedFailedPhase) {
+                logError(TAG, "Rollback aborted: Current state/phase (${currentSession.state}/${currentSession.phase}) does not match expected failed transition ($expectedFailedState/$expectedFailedPhase).")
+                return LiveMissionCommandResult.CONSISTENCY_FAILURE
+            }
+            
             if (store.saveSession(previousSession)) {
-                logInfo(TAG, "Successfully rolled back session to ${previousSession.state} for [${previousSession.ruleId}/${previousSession.occurrenceId}].")
+                logInfo(TAG, "Successfully rolled back session to ${previousSession.state} for [$ruleId/$occurrenceId].")
+                return LiveMissionCommandResult.TRANSITIONED
             } else {
-                logError(TAG, "Failed to rollback session to ${previousSession.state} for [${previousSession.ruleId}/${previousSession.occurrenceId}].")
+                logError(TAG, "Persistence failed during rollback. Persisted/runtime state may require manual recovery.")
+                return LiveMissionCommandResult.CONSISTENCY_FAILURE
             }
         }
     }

@@ -182,12 +182,17 @@ class MainActivity : FlutterActivity() {
                     val sessionStore = AlarmMissionSessionStore.create(this)
                     val activeSession = sessionStore.readSession()
                     val activePayload = AlarmForegroundService.activePayload
-                    if (activePayload != null && (activePayload.ruleId != ruleId || activePayload.occurrenceId != occurrenceId)) {
-                        Log.w("MainActivity", "Legacy dismissStrongAlarm rejected: stale identity. Active is [${activePayload.ruleId}/${activePayload.occurrenceId}], request is [$ruleId/$occurrenceId].")
-                        result.success(true)
+                    if (activePayload == null || activePayload.ruleId != ruleId || activePayload.occurrenceId != occurrenceId) {
+                        Log.w("MainActivity", "Legacy dismissStrongAlarm rejected: stale identity. Active is [${activePayload?.ruleId}/${activePayload?.occurrenceId}], request is [$ruleId/$occurrenceId].")
+                        result.error("IDENTITY_MISMATCH", "Active payload does not match the request", null)
                         return@setMethodCallHandler
                     }
-                    if (activeSession != null) {
+                    if (activePayload.missionRequired) {
+                        if (activeSession == null) {
+                            Log.w("MainActivity", "Legacy dismissStrongAlarm rejected: missing session for mission-required alarm [$ruleId/$occurrenceId].")
+                            result.error("NO_SESSION", "Mission-required alarm lacks a persisted session", null)
+                            return@setMethodCallHandler
+                        }
                         if (activeSession.ruleId != ruleId || activeSession.occurrenceId != occurrenceId) {
                             Log.w("MainActivity", "Legacy dismissStrongAlarm rejected for mismatched session [$ruleId/$occurrenceId].")
                             result.error("SESSION_MISMATCH", "Active session does not match request", null)
