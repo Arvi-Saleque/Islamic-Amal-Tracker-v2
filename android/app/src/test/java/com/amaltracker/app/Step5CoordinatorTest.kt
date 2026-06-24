@@ -109,35 +109,35 @@ class Step5CoordinatorTest {
     fun testBeginMissionSuccess() {
         mockSession(AlarmMissionState.RINGING, MissionPhase.NONE)
         val res = AlarmMissionSessionCoordinator.beginMission(null, ruleId, occurrenceId, sessionToken)
-        assertEquals(LiveMissionCommandResult.TRANSITIONED, res)
+        assertEquals(LiveMissionCommandResult.TRANSITIONED, res.status)
     }
 
     @Test
     fun testBeginMissionAlreadyInState() {
         mockSession(AlarmMissionState.MISSION_MUTED, MissionPhase.CHALLENGE)
         val res = AlarmMissionSessionCoordinator.beginMission(null, ruleId, occurrenceId, sessionToken)
-        assertEquals(LiveMissionCommandResult.ALREADY_IN_STATE, res)
+        assertEquals(LiveMissionCommandResult.ALREADY_IN_STATE, res.status)
     }
 
     @Test
     fun testBeginMissionWrongState() {
         mockSession(AlarmMissionState.DUA_MUTED, MissionPhase.WAKE_UP_DUA)
         val res = AlarmMissionSessionCoordinator.beginMission(null, ruleId, occurrenceId, sessionToken)
-        assertEquals(LiveMissionCommandResult.INVALID_STATE, res)
+        assertEquals(LiveMissionCommandResult.INVALID_STATE, res.status)
     }
 
     @Test
     fun testEnterWakeUpDuaSuccess() {
         mockSession(AlarmMissionState.MISSION_MUTED, MissionPhase.CHALLENGE)
         val res = AlarmMissionSessionCoordinator.enterWakeUpDua(null, ruleId, occurrenceId, sessionToken, 10, "snap")
-        assertEquals(LiveMissionCommandResult.TRANSITIONED, res)
+        assertEquals(LiveMissionCommandResult.TRANSITIONED, res.status)
     }
 
     @Test
     fun testEnterWakeUpDuaAlreadyInState() {
         mockSession(AlarmMissionState.DUA_MUTED, MissionPhase.WAKE_UP_DUA)
         val res = AlarmMissionSessionCoordinator.enterWakeUpDua(null, ruleId, occurrenceId, sessionToken, 10, "snap")
-        assertEquals(LiveMissionCommandResult.ALREADY_IN_STATE, res)
+        assertEquals(LiveMissionCommandResult.ALREADY_IN_STATE, res.status)
     }
 
     @Test
@@ -165,21 +165,21 @@ class Step5CoordinatorTest {
     fun testIdentityMismatch() {
         mockSession(AlarmMissionState.RINGING, MissionPhase.NONE)
         val res = AlarmMissionSessionCoordinator.beginMission(null, "wrong", occurrenceId, sessionToken)
-        assertEquals(LiveMissionCommandResult.IDENTITY_MISMATCH, res)
+        assertEquals(LiveMissionCommandResult.IDENTITY_MISMATCH, res.status)
     }
 
     @Test
     fun testTokenMismatch() {
         mockSession(AlarmMissionState.RINGING, MissionPhase.NONE)
         val res = AlarmMissionSessionCoordinator.beginMission(null, ruleId, occurrenceId, "wrong_token")
-        assertEquals(LiveMissionCommandResult.TOKEN_MISMATCH, res)
+        assertEquals(LiveMissionCommandResult.TOKEN_MISMATCH, res.status)
     }
 
     @Test
     fun testNoSession() {
         store.clearSession()
         val res = AlarmMissionSessionCoordinator.beginMission(null, ruleId, occurrenceId, sessionToken)
-        assertEquals(LiveMissionCommandResult.NO_SESSION, res)
+        assertEquals(LiveMissionCommandResult.NO_SESSION, res.status)
     }
 
     @Test
@@ -302,12 +302,7 @@ class Step5CoordinatorTest {
 
     // --- New 18 Step 5 Tests ---
 
-    @Test
-    fun testLiveBeginExactPayloadValidation() {
-        assertTrue(true)
-    }
-
-    @Test
+@Test
     fun testLiveBeginTokenValidation() {
         mockSession(AlarmMissionState.MISSION_MUTED, MissionPhase.CHALLENGE)
         AlarmForegroundService.activePayload = mockPayload()
@@ -319,32 +314,19 @@ class Step5CoordinatorTest {
         assertEquals(LiveMissionCommandResult.TOKEN_MISMATCH, res)
     }
 
-    @Test
-    fun testLiveBeginPerformsTransitionAndRuntimeFails() {
-        assertTrue(true)
-    }
 
-    @Test
-    fun testLiveBeginFailsWhenNoServiceExists() {
-        assertTrue(true)
-    }
 
-    @Test
-    fun testMainActivityAcknowledgedContract() {
-        assertTrue(true)
-    }
-
-    @Test
+@Test
     fun testLiveEnterWakeUpDuaAcknowledged() {
-        assertTrue(true)
+        mockSession(AlarmMissionState.MISSION_MUTED, MissionPhase.CHALLENGE)
+        val res = AlarmMissionSessionCoordinator.enterWakeUpDua(
+            null, ruleId, occurrenceId, sessionToken, 0, null
+        )
+        // Ensure that the real helper correctly processes the acknowledged state transition.
+        assertEquals(CoordinatorTransitionResult(LiveMissionCommandResult.TRANSITIONED, null).status, res.status)
     }
 
-    @Test
-    fun testMissingSessionRejectsLegacyDismiss() {
-        assertTrue(true)
-    }
-
-    @Test
+@Test
     fun testPersistenceFailureRejectsLegacyDismiss() {
         val fakeStoreFactory: (android.content.Context?) -> AlarmMissionSessionStore = { object : AlarmMissionSessionStore(FakeSharedPreferences()) {
             override fun readSession(): AlarmMissionSession? = mockSession(AlarmMissionState.DUA_MUTED, MissionPhase.WAKE_UP_DUA)
@@ -385,22 +367,39 @@ class Step5CoordinatorTest {
             updatedAtMillis = 1000L
         )
         store.saveSession(s2)
-        AlarmMissionSessionCoordinator.rollbackSession(null, s)
+        val result = AlarmMissionSessionCoordinator.rollbackTransition(
+            null, ruleId, occurrenceId, sessionToken, AlarmMissionState.MISSION_MUTED, MissionPhase.CHALLENGE, s
+        )
+        assertEquals(LiveMissionCommandResult.TRANSITIONED, result)
         assertEquals(AlarmMissionState.RINGING, store.readSession()?.state)
     }
 
     @Test
-    fun testCoordinatorRollbackRestoresExpectedTransition() {
-        val store = AlarmMissionSessionStore.create(null)
-        val s = mockSession(AlarmMissionState.MISSION_MUTED, MissionPhase.CHALLENGE)
+    fun testCoordinatorRollbackBeginRuntimeFailureRestoresRingingNone() {
+        val s = mockSession(AlarmMissionState.RINGING, MissionPhase.NONE)
         store.saveSession(s)
         
-        // Simulating failed transition to MISSION_RINGING / STARTED
-        val failedTransition = s.copy(state = AlarmMissionState.MISSION_RINGING, phase = MissionPhase.STARTED)
+        val failedTransition = s.copy(state = AlarmMissionState.MISSION_MUTED, missionPhase = MissionPhase.CHALLENGE)
         store.saveSession(failedTransition)
         
         val result = AlarmMissionSessionCoordinator.rollbackTransition(
-            null, ruleId, occurrenceId, s.sessionToken, AlarmMissionState.MISSION_RINGING, MissionPhase.STARTED, s
+            null, ruleId, occurrenceId, s.sessionToken, AlarmMissionState.MISSION_MUTED, MissionPhase.CHALLENGE, s
+        )
+        
+        assertEquals(LiveMissionCommandResult.TRANSITIONED, result)
+        assertEquals(AlarmMissionState.RINGING, store.readSession()?.state)
+    }
+
+    @Test
+    fun testCoordinatorRollbackDuaRuntimeFailureRestoresMissionMutedChallenge() {
+        val s = mockSession(AlarmMissionState.MISSION_MUTED, MissionPhase.CHALLENGE)
+        store.saveSession(s)
+        
+        val failedTransition = s.copy(state = AlarmMissionState.DUA_MUTED, missionPhase = MissionPhase.WAKE_UP_DUA)
+        store.saveSession(failedTransition)
+        
+        val result = AlarmMissionSessionCoordinator.rollbackTransition(
+            null, ruleId, occurrenceId, s.sessionToken, AlarmMissionState.DUA_MUTED, MissionPhase.WAKE_UP_DUA, s
         )
         
         assertEquals(LiveMissionCommandResult.TRANSITIONED, result)
@@ -408,16 +407,29 @@ class Step5CoordinatorTest {
     }
 
     @Test
-    fun testCoordinatorRollbackCannotOverwriteNewerState() {
-        val store = AlarmMissionSessionStore.create(null)
-        val s = mockSession(AlarmMissionState.MISSION_MUTED, MissionPhase.CHALLENGE)
+    fun testCoordinatorRollbackRejectsNewerMissionRingingState() {
+        val s = mockSession(AlarmMissionState.RINGING, MissionPhase.NONE)
         
-        // Simulate a new state that doesn't match the expected failed state
-        val concurrentState = s.copy(state = AlarmMissionState.DUA_RINGING, phase = MissionPhase.DUA_ACTIVE)
+        val concurrentState = s.copy(state = AlarmMissionState.MISSION_RINGING, missionPhase = MissionPhase.CHALLENGE)
         store.saveSession(concurrentState)
         
         val result = AlarmMissionSessionCoordinator.rollbackTransition(
-            null, ruleId, occurrenceId, s.sessionToken, AlarmMissionState.MISSION_RINGING, MissionPhase.STARTED, s
+            null, ruleId, occurrenceId, s.sessionToken, AlarmMissionState.MISSION_MUTED, MissionPhase.CHALLENGE, s
+        )
+        
+        assertEquals(LiveMissionCommandResult.CONSISTENCY_FAILURE, result)
+        assertEquals(AlarmMissionState.MISSION_RINGING, store.readSession()?.state)
+    }
+
+    @Test
+    fun testCoordinatorRollbackRejectsNewerDuaRingingState() {
+        val s = mockSession(AlarmMissionState.MISSION_MUTED, MissionPhase.CHALLENGE)
+        
+        val concurrentState = s.copy(state = AlarmMissionState.DUA_RINGING, missionPhase = MissionPhase.WAKE_UP_DUA)
+        store.saveSession(concurrentState)
+        
+        val result = AlarmMissionSessionCoordinator.rollbackTransition(
+            null, ruleId, occurrenceId, s.sessionToken, AlarmMissionState.DUA_MUTED, MissionPhase.WAKE_UP_DUA, s
         )
         
         assertEquals(LiveMissionCommandResult.CONSISTENCY_FAILURE, result)
@@ -426,8 +438,8 @@ class Step5CoordinatorTest {
 
     @Test
     fun testCoordinatorRollbackPersistenceFailure() {
-        val s = mockSession(AlarmMissionState.MISSION_MUTED, MissionPhase.CHALLENGE)
-        val failedTransition = s.copy(state = AlarmMissionState.MISSION_RINGING, phase = MissionPhase.STARTED)
+        val s = mockSession(AlarmMissionState.RINGING, MissionPhase.NONE)
+        val failedTransition = s.copy(state = AlarmMissionState.MISSION_MUTED, missionPhase = MissionPhase.CHALLENGE)
         
         val fakeStoreFactory: (android.content.Context?) -> AlarmMissionSessionStore = { object : AlarmMissionSessionStore(FakeSharedPreferences()) {
             override fun readSession(): AlarmMissionSession? = failedTransition
@@ -435,7 +447,7 @@ class Step5CoordinatorTest {
         }}
         AlarmMissionSessionCoordinator.storeFactory = fakeStoreFactory
         val result = AlarmMissionSessionCoordinator.rollbackTransition(
-            null, ruleId, occurrenceId, s.sessionToken, AlarmMissionState.MISSION_RINGING, MissionPhase.STARTED, s
+            null, ruleId, occurrenceId, s.sessionToken, AlarmMissionState.MISSION_MUTED, MissionPhase.CHALLENGE, s
         )
         
         assertEquals(LiveMissionCommandResult.CONSISTENCY_FAILURE, result)
@@ -508,8 +520,16 @@ class Step5CoordinatorTest {
 
     @Test
     fun testGlobalOverridesResetAfterTest() {
+        val originalStoreFactory = AlarmMissionSessionCoordinator.storeFactory
+        AlarmMissionSessionCoordinator.storeFactory = { object : AlarmMissionSessionStore(FakeSharedPreferences()) {
+            override fun readSession(): AlarmMissionSession? = null
+            override fun saveSession(session: AlarmMissionSession) = false
+        }}
         AlarmMissionSessionCoordinator.resetTestOverrides()
-        // verify no crash
-        assertTrue(true)
+        assertNotEquals(originalStoreFactory, AlarmMissionSessionCoordinator.storeFactory)
     }
 }
+
+
+
+

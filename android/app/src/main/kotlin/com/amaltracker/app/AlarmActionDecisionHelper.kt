@@ -15,6 +15,11 @@ enum class AlarmReceiverDisposition {
     REJECT_NO_SIDE_EFFECTS
 }
 
+enum class SnoozeExecutionDisposition {
+    STOP_SERVICE_AND_APPEND_EVENT,
+    KEEP_ALARM_ACTIVE_NO_SIDE_EFFECTS
+}
+
 object AlarmActionDecisionHelper {
 
     fun evaluateDismiss(
@@ -142,5 +147,13 @@ object AlarmActionDecisionHelper {
         }
 
         return AlarmReceiverDisposition.REJECT_NO_SIDE_EFFECTS
+    }
+
+    fun evaluateSnoozeExecution(schedulerSuccess: Boolean): SnoozeExecutionDisposition {
+        return if (schedulerSuccess) {
+            SnoozeExecutionDisposition.STOP_SERVICE_AND_APPEND_EVENT
+        } else {
+            SnoozeExecutionDisposition.KEEP_ALARM_ACTIVE_NO_SIDE_EFFECTS
+        }
     }
 }

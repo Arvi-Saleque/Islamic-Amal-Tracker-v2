@@ -188,21 +188,9 @@ class MainActivity : FlutterActivity() {
                         return@setMethodCallHandler
                     }
                     if (activePayload.missionRequired) {
-                        if (activeSession == null) {
-                            Log.w("MainActivity", "Legacy dismissStrongAlarm rejected: missing session for mission-required alarm [$ruleId/$occurrenceId].")
-                            result.error("NO_SESSION", "Mission-required alarm lacks a persisted session", null)
-                            return@setMethodCallHandler
-                        }
-                        if (activeSession.ruleId != ruleId || activeSession.occurrenceId != occurrenceId) {
-                            Log.w("MainActivity", "Legacy dismissStrongAlarm rejected for mismatched session [$ruleId/$occurrenceId].")
-                            result.error("SESSION_MISMATCH", "Active session does not match request", null)
-                            return@setMethodCallHandler
-                        }
-                        if (activeSession.hasIncompleteMission()) {
-                            Log.w("MainActivity", "Legacy dismissStrongAlarm rejected for incomplete mission [$ruleId/$occurrenceId].")
-                            result.error("MISSION_INCOMPLETE", "Cannot dismiss a mission-required alarm without completing the mission", null)
-                            return@setMethodCallHandler
-                        }
+                        Log.w("MainActivity", "Legacy dismissStrongAlarm rejected: mission-required alarms must use completeMissionAndDismiss.")
+                        result.error("INVALID_OPERATION", "Mission-required alarms cannot use legacy dismiss.", null)
+                        return@setMethodCallHandler
                     }
                     
                     val terminalResult = AlarmMissionSessionCoordinator.markSessionDismissed(this, ruleId, occurrenceId)
@@ -234,44 +222,62 @@ class MainActivity : FlutterActivity() {
                         result.error("INVALID_ARGUMENTS", "ruleId and occurrenceId must be provided", null)
                         return@setMethodCallHandler
                     }
+
+                    val activePayload = AlarmForegroundService.activePayload
+                    val activeIdentity = ActiveAlarmIdentity.fromPayload(activePayload)
+                    val sessionSnapshot = AlarmMissionSessionCoordinator.getProtectionSnapshot(this)
+
+                    val decision = AlarmActionDecisionHelper.evaluateSnooze(ruleId, occurrenceId, activeIdentity, sessionSnapshot)
+                    if (decision != NotificationActionDecision.ALLOW) {
+                        Log.w("MainActivity", "Legacy snoozeStrongAlarm rejected: decision was $decision. Active is [${activePayload?.ruleId}/${activePayload?.occurrenceId}], request is [$ruleId/$occurrenceId].")
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
+
                     val title = call.argument<String>("title") ?: ""
                     val body = call.argument<String>("body") ?: ""
                     val snoozeMinutes = call.argument<Number>("snoozeMinutes")?.toInt() ?: 5
-                    val requestedPayload = call.argument<String>("payload") ?: ""
-                    val payload = NativeAlarmScheduler.getAlarmDiagnostics(this)
-                        .firstOrNull { it["ruleId"] == ruleId && it["occurrenceId"] == occurrenceId }
-                        ?.get("payload") as? String
-                        ?: requestedPayload
-                    val dismissLabel = call.argument<String>("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
-                    val snoozeLabel = call.argument<String>("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
                     
-                    if (ruleId.isNotEmpty()) {
-                        // Scheduler is authoritative for Snooze transitions and creating the new ID
-                        val success = NativeAlarmScheduler.snoozeStrongAlarm(
-                            this, ruleId, occurrenceId, title, body, snoozeMinutes, payload, dismissLabel, snoozeLabel
-                        )
-                        
+                    if (activePayload == null) {
+                        Log.e("MainActivity", "Cannot snooze: activePayload is null.")
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
+
+                    val input = NativeAlarmScheduler.SnoozeTransactionInput(
+                        currentPayload = activePayload,
+                        sessionToken = null,
+                        snoozeMinutes = snoozeMinutes
+                    )
+                    
+                    // Scheduler is authoritative for Snooze transitions and creating the new ID
+                    val resultObj = NativeAlarmScheduler.snoozeStrongAlarm(
+                        this, input
+                    )
+                    
+                    val success = resultObj == SnoozeScheduleResult.SCHEDULED
+                    
+                    if (success) {
                         // Stop service after scheduler completes transition
                         val serviceIntent = Intent(this, AlarmForegroundService::class.java)
                         stopService(serviceIntent)
                         clearStrongAlarmWindowFlags()
                         channel?.invokeMethod("alarmStopped", null)
 
-                        if (success && payload.isNotEmpty()) {
+                        val eventPayload = activePayload.payload
+                        if (eventPayload.isNotEmpty()) {
                             NativeReminderEventStore.append(
                                 this,
                                 ruleId,
                                 occurrenceId,
                                 "SNOOZE",
-                                payload,
+                                eventPayload,
                                 snoozeMinutes = snoozeMinutes,
                                 snoozedUntilMillis = System.currentTimeMillis() + snoozeMinutes.toLong() * 60L * 1000L
                             )
                         }
-                        result.success(success)
-                    } else {
-                        result.error("INVALID_ARGUMENTS", "ruleId is invalid", null)
                     }
+                    result.success(success)
                 }
                 "beginStrongAlarmMission" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""

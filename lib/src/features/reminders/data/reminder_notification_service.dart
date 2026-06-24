@@ -171,7 +171,7 @@ void reminderNotificationBackgroundResponse(NotificationResponse response) {
 Future<void> _handleBackgroundNotificationResponse(
   NotificationResponse response,
 ) async {
-  final request = _NotificationActionRequest.fromResponse(response);
+  final request = NotificationActionRequest.fromResponse(response);
   if (request == null || !request.isAlarmAction) return;
 
   try {
@@ -199,7 +199,7 @@ Future<File> _pendingNotificationActionStore() async {
 }
 
 Future<void> _deferNotificationAction(
-  _NotificationActionRequest request,
+  NotificationActionRequest request,
 ) async {
   try {
     final file = await _pendingNotificationActionStore();
@@ -595,7 +595,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
   }
 
   Future<void> handleNotificationResponse(NotificationResponse response) async {
-    final request = _NotificationActionRequest.fromResponse(response);
+    final request = NotificationActionRequest.fromResponse(response);
     if (request == null) return;
 
     if (request.isAlarmAction) {
@@ -618,7 +618,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
-  Future<bool> _handlePendingAction(_NotificationActionRequest request) async {
+  @visibleForTesting
+  Future<bool> handlePendingActionForTesting(NotificationActionRequest request) => _handlePendingAction(request);
+
+  Future<bool> _handlePendingAction(NotificationActionRequest request) async {
     final rule = await _ruleForId(request.ruleId);
     if (rule == null || rule.deliveryMode != DeliveryMode.strongAlarm.value) {
       return false;
@@ -635,38 +638,41 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final activeTrigger = activeUiState?.trigger;
 
     if (activeTrigger != null &&
-        activeTrigger.ruleId == request.ruleId &&
-        activeTrigger.occurrenceId != requestOccurrenceId) {
-      debugPrint('Ignoring stale pending action for ${request.ruleId}. Expected ${activeTrigger.occurrenceId}, got $requestOccurrenceId');
+        (activeTrigger.ruleId != request.ruleId || activeTrigger.occurrenceId != requestOccurrenceId)) {
+      debugPrint('Ignoring stale pending action for request [${request.ruleId}/$requestOccurrenceId]. Active is [${activeTrigger.ruleId}/${activeTrigger.occurrenceId}]');
       return false;
     }
 
     bool handled = false;
     switch (request.actionId) {
       case _dismissActionId:
-        await _recordPayloadLifecycle(
-          payload: request.payload,
-          lifecycleType: ReminderLifecycleType.dismissed,
-          eventAt: request.createdAt,
-        );
-        await dismissReminder(rule);
-        handled = true;
+        final success = await dismissStrongAlarmAction(rule, requestOccurrenceId);
+        if (success) {
+          await _recordPayloadLifecycle(
+            payload: request.payload,
+            lifecycleType: ReminderLifecycleType.dismissed,
+            eventAt: request.createdAt,
+          );
+          handled = true;
+        }
         break;
       case _snoozeActionId:
-        await _recordPayloadLifecycle(
-          payload: request.payload,
-          lifecycleType: ReminderLifecycleType.snoozed,
-          eventAt: request.createdAt,
-        );
-        await snoozeReminder(rule);
-        handled = true;
+        final success = await snoozeStrongAlarmAction(rule, requestOccurrenceId, request.payload);
+        if (success) {
+          await _recordPayloadLifecycle(
+            payload: request.payload,
+            lifecycleType: ReminderLifecycleType.snoozed,
+            eventAt: request.createdAt,
+          );
+          handled = true;
+        }
         break;
     }
 
     if (handled) {
-      _clearActiveAlarmIfMatches(request.ruleId, occurrenceId: requestOccurrenceId);
+      clearActiveAlarmIfMatches(request.ruleId, occurrenceId: requestOccurrenceId);
       if (request.actionId == _dismissActionId) {
-        scheduleNextOccurrenceAfterNativeCompletion(rule);
+        await scheduleNextOccurrenceAfterNativeCompletion(rule);
       }
       return true;
     }
@@ -687,7 +693,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       try {
         final decoded = jsonDecode(line);
         if (decoded is! Map<String, Object?>) continue;
-        final request = _NotificationActionRequest.fromJson(decoded);
+        final request = NotificationActionRequest.fromJson(decoded);
         if (request != null) {
           await _handlePendingAction(request);
         }
@@ -1752,34 +1758,91 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
-  Future<void> snoozeReminder(ReminderRule rule) async {
+  Future<bool> snoozeReminder(ReminderRule rule) async {
     await initialize();
     if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
       final minutes = snoozeMinutesForRule(rule);
       final resolved = await resolveTitleAndBody(rule);
       final l10n = await loadL10n();
-      final nativeRuleId = _activeNativeRuleIdFor(rule);
-      await _nativeAlarmChannel.invokeMethod('snoozeStrongAlarm', {
-        'ruleId': rule.id,
-        'occurrenceId': nativeRuleId,
-        'title': resolved.$1,
-        'body': resolved.$2,
-        'snoozeMinutes': minutes,
-        'payload': payloadFor(
-          rule,
-          triggerAt: DateTime.now(),
-          nativeAlarmId: nativeRuleId,
-          occurrenceId: nativeRuleId,
-        ),
-        'dismissLabel': l10n.dismissAction,
-        'snoozeLabel': l10n.snoozeAction,
-      });
-      await syncPendingNativeActions();
-      return;
+      final activeTrigger = activeStrongAlarmTriggerNotifier.value;
+
+      if (activeTrigger == null || activeTrigger.ruleId != rule.id) {
+        return false;
+      }
+
+      final occurrenceId = activeTrigger.occurrenceId;
+      try {
+        final result = await _nativeAlarmChannel.invokeMethod<bool>('snoozeStrongAlarm', {
+          'ruleId': rule.id,
+          'occurrenceId': occurrenceId,
+          'title': resolved.$1,
+          'body': resolved.$2,
+          'snoozeMinutes': minutes,
+          'payload': payloadFor(
+            rule,
+            triggerAt: DateTime.now(),
+            nativeAlarmId: occurrenceId,
+            occurrenceId: occurrenceId,
+          ),
+          'dismissLabel': l10n.dismissAction,
+          'snoozeLabel': l10n.snoozeAction,
+        });
+        if (result == true) {
+          await syncPendingNativeActions();
+        }
+        return result == true;
+      } catch (e) {
+        debugPrint('Error in snoozeReminder native call: $e');
+        return false;
+      }
     }
     final minutes = snoozeMinutesForRule(rule);
     final snoozeTime = DateTime.now().add(Duration(minutes: minutes));
     await scheduleSnooze(rule, snoozeTime);
+    return true;
+  }
+
+  Future<bool> dismissStrongAlarmAction(ReminderRule rule, String occurrenceId) async {
+    await initialize();
+    try {
+      final result = await _nativeAlarmChannel.invokeMethod<bool>('dismissStrongAlarm', {
+        'ruleId': rule.id,
+        'occurrenceId': occurrenceId,
+      });
+      if (result == true) {
+        await syncPendingNativeActions();
+      }
+      return result == true;
+    } catch (e) {
+      debugPrint('Error in dismissStrongAlarmAction: $e');
+      return false;
+    }
+  }
+
+  Future<bool> snoozeStrongAlarmAction(ReminderRule rule, String occurrenceId, String payload) async {
+    await initialize();
+    try {
+      final minutes = snoozeMinutesForRule(rule);
+      final resolved = await resolveTitleAndBody(rule);
+      final l10n = await loadL10n();
+      final result = await _nativeAlarmChannel.invokeMethod<bool>('snoozeStrongAlarm', {
+        'ruleId': rule.id,
+        'occurrenceId': occurrenceId,
+        'title': resolved.$1,
+        'body': resolved.$2,
+        'snoozeMinutes': minutes,
+        'payload': payload,
+        'dismissLabel': l10n.dismissAction,
+        'snoozeLabel': l10n.snoozeAction,
+      });
+      if (result == true) {
+        await syncPendingNativeActions();
+      }
+      return result == true;
+    } catch (e) {
+      debugPrint('Error in snoozeStrongAlarmAction: $e');
+      return false;
+    }
   }
 
   String _activeNativeRuleIdFor(ReminderRule rule) {
@@ -1868,15 +1931,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
       if (action.ruleId == 'reminder_reliability_test_alarm' ||
           action.isReliabilityTest) {
-        final activeUiState = activeStrongAlarmUiStateNotifier.value;
-        final trigger = activeUiState?.trigger;
-        if (trigger != null) {
-          final isExactMatch = trigger.ruleId == action.ruleId && trigger.occurrenceId == action.occurrenceId;
-          if (isExactMatch) {
-            activeNativeAlarmIdNotifier.value = null;
-            activeStrongAlarmSessionNotifier.value = null;
-            activeStrongAlarmTriggerNotifier.value = null;
-            activeStrongAlarmUiStateNotifier.value = null;
+        if (action.executedByNative) {
+          await _recordNativeLifecycle(action);
+          if (action.action == _NativePendingActionType.dismiss || action.action == _NativePendingActionType.snooze) {
+            clearActiveAlarmIfMatches(action.ruleId, occurrenceId: action.occurrenceId);
           }
         }
         continue;
@@ -1885,7 +1943,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       if (action.executedByNative) {
         await _recordNativeLifecycle(action);
         if (action.action != _NativePendingActionType.fired) {
-          _clearActiveAlarmIfMatches(action.ruleId, occurrenceId: action.occurrenceId);
+          clearActiveAlarmIfMatches(action.ruleId, occurrenceId: action.occurrenceId);
         }
         continue;
       }
@@ -1954,7 +2012,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
     );
   }
 
-  void _clearActiveAlarmIfMatches(String nativeRuleId, {required String? occurrenceId}) {
+  @visibleForTesting
+  void clearActiveAlarmIfMatches(String nativeRuleId, {required String? occurrenceId}) {
     if (occurrenceId == null || occurrenceId.isEmpty) {
       debugPrint('Skipping clear: missing occurrenceId for rule $nativeRuleId');
       return;
@@ -2528,8 +2587,8 @@ class _NativePendingAction {
   }
 }
 
-class _NotificationActionRequest {
-  const _NotificationActionRequest({
+class NotificationActionRequest {
+  const NotificationActionRequest({
     required this.ruleId,
     required this.occurrenceId,
     required this.actionId,
@@ -2546,13 +2605,13 @@ class _NotificationActionRequest {
   bool get isAlarmAction =>
       actionId == _dismissActionId || actionId == _snoozeActionId;
 
-  static _NotificationActionRequest? fromResponse(
+  static NotificationActionRequest? fromResponse(
     NotificationResponse response,
   ) {
     final payload = response.payload;
     final metadata = ReminderOccurrenceMetadata.tryDecodePayload(payload);
     if (metadata != null) {
-      return _NotificationActionRequest(
+      return NotificationActionRequest(
         ruleId: metadata.ruleId,
         occurrenceId: metadata.occurrenceId,
         actionId: response.actionId ?? '',
@@ -2563,7 +2622,7 @@ class _NotificationActionRequest {
     if (payload == null || !payload.startsWith('reminder:')) return null;
     final parts = payload.split(':');
     if (parts.length < 2 || parts[1].isEmpty) return null;
-    return _NotificationActionRequest(
+    return NotificationActionRequest(
       ruleId: baseReminderRuleId(parts[1]),
       occurrenceId: null,
       actionId: response.actionId ?? '',
@@ -2572,7 +2631,7 @@ class _NotificationActionRequest {
     );
   }
 
-  static _NotificationActionRequest? fromJson(Map<String, Object?> json) {
+  static NotificationActionRequest? fromJson(Map<String, Object?> json) {
     final ruleId = json['ruleId'];
     final occurrenceId = json['occurrenceId'] as String?;
     final actionId = json['actionId'];
@@ -2585,7 +2644,7 @@ class _NotificationActionRequest {
         createdAt == null) {
       return null;
     }
-    return _NotificationActionRequest(
+    return NotificationActionRequest(
       ruleId: baseReminderRuleId(ruleId),
       occurrenceId: occurrenceId,
       actionId: actionId,

@@ -281,14 +281,15 @@ class AlarmForegroundService : Service() {
             return LiveMissionCommandResult.IDENTITY_MISMATCH
         }
 
-        val previousSession = if (context != null) AlarmMissionSessionStore.create(context).readSession() else null
-
-        val result = when (commandType) {
+        val transitionResult = when (commandType) {
             "BEGIN_MISSION" -> AlarmMissionSessionCoordinator.beginMission(context, ruleId, occurrenceId, sessionToken)
             "ENTER_WAKE_UP_DUA" -> AlarmMissionSessionCoordinator.enterWakeUpDua(context, ruleId, occurrenceId, sessionToken, missionProgress ?: 0, missionSnapshot)
-            "COMPLETE_MISSION" -> AlarmMissionSessionCoordinator.completeMissionAndDismiss(context, ruleId, occurrenceId, sessionToken)
-            else -> LiveMissionCommandResult.INVALID_STATE
+            "COMPLETE_MISSION" -> CoordinatorTransitionResult(AlarmMissionSessionCoordinator.completeMissionAndDismiss(context, ruleId, occurrenceId, sessionToken))
+            else -> CoordinatorTransitionResult(LiveMissionCommandResult.INVALID_STATE)
         }
+
+        val result = transitionResult.status
+        val previousSession = transitionResult.previousSession
 
         if (result == LiveMissionCommandResult.TRANSITIONED || result == LiveMissionCommandResult.ALREADY_IN_STATE) {
             if (commandType != "COMPLETE_MISSION") {
@@ -300,13 +301,13 @@ class AlarmForegroundService : Service() {
                     Log.e(TAG, "Failed to rebuild notification during transition", e)
                     if (previousSession != null) {
                         val expectedFailedState = when (commandType) {
-                            "BEGIN_MISSION" -> AlarmMissionState.MISSION_RINGING
-                            "ENTER_WAKE_UP_DUA" -> AlarmMissionState.DUA_RINGING
+                            "BEGIN_MISSION" -> AlarmMissionState.MISSION_MUTED
+                            "ENTER_WAKE_UP_DUA" -> AlarmMissionState.DUA_MUTED
                             else -> null
                         }
                         val expectedFailedPhase = when (commandType) {
-                            "BEGIN_MISSION" -> MissionPhase.STARTED
-                            "ENTER_WAKE_UP_DUA" -> MissionPhase.DUA_ACTIVE
+                            "BEGIN_MISSION" -> MissionPhase.CHALLENGE
+                            "ENTER_WAKE_UP_DUA" -> MissionPhase.WAKE_UP_DUA
                             else -> null
                         }
                         if (expectedFailedState != null && expectedFailedPhase != null) {
@@ -335,6 +336,7 @@ class AlarmForegroundService : Service() {
                                 }
                             } catch (e: Exception) {
                                 Log.e(TAG, "Error starting media player on rollback", e)
+                                return LiveMissionCommandResult.CONSISTENCY_FAILURE
                             }
                             
                             stopVibration()
@@ -349,7 +351,16 @@ class AlarmForegroundService : Service() {
                                 }
                             } catch (e: Exception) {
                                 Log.e(TAG, "Error starting vibrator on rollback", e)
+                                return LiveMissionCommandResult.CONSISTENCY_FAILURE
                             }
+                        }
+                        
+                        // Try rebuilding notification one last time to match the rolled-back state
+                        try {
+                            rebuildNotification(payloadObj)
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Failed to rebuild notification on rollback compensation", e)
+                            return LiveMissionCommandResult.CONSISTENCY_FAILURE
                         }
                     }
                     return LiveMissionCommandResult.RUNTIME_UPDATE_FAILED

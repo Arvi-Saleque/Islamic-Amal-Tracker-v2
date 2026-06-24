@@ -12,3 +12,8 @@ enum class LiveMissionCommandResult {
     RUNTIME_UPDATE_FAILED,
     CONSISTENCY_FAILURE
 }
+
+data class CoordinatorTransitionResult(
+    val status: LiveMissionCommandResult,
+    val previousSession: AlarmMissionSession? = null
+)

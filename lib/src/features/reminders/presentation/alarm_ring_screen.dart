@@ -501,9 +501,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   }
 
   Future<void> _snooze(ReminderRule? rule) async {
-    await _stopAlarmEffects();
-
     if (widget.demoRule != null) {
+      await _stopAlarmEffects();
       if (mounted && Navigator.canPop(context)) {
         setState(() {
           _allowPop = true;
@@ -518,17 +517,38 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     if (widget.ruleId == ReminderReliabilityService.testAlarmRuleId) {
       final service = ref.read(reminderReliabilityServiceProvider);
       await service.dismissReliabilityTestAlarm();
+      await _stopAlarmEffects();
+      ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
+      ReminderNotificationService.activeStrongAlarmSessionNotifier.value = null;
+      ReminderNotificationService.activeStrongAlarmTriggerNotifier.value = null;
+      ReminderNotificationService.activeStrongAlarmUiStateNotifier.value = null;
     } else if (rule != null) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt(
-        'snooze_count_${baseReminderRuleId(widget.ruleId)}',
-        _snoozeCount + 1,
-      );
+      final activeUiState = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
+      final activeTrigger = activeUiState?.trigger;
+      
+      if (activeTrigger == null || activeTrigger.ruleId != widget.ruleId || activeTrigger.occurrenceId != widget.occurrenceId) {
+        debugPrint('Ignoring _snooze: stale occurrence.');
+        return;
+      }
+
       final service = ref.read(reminderNotificationServiceProvider);
-      await service.snoozeReminder(rule);
+      final success = await service.snoozeReminder(rule);
+
+      if (success) {
+        await _stopAlarmEffects();
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setInt(
+          'snooze_count_${baseReminderRuleId(widget.ruleId)}',
+          _snoozeCount + 1,
+        );
+        ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
+        ReminderNotificationService.activeStrongAlarmSessionNotifier.value = null;
+        ReminderNotificationService.activeStrongAlarmTriggerNotifier.value = null;
+        ReminderNotificationService.activeStrongAlarmUiStateNotifier.value = null;
+      } else {
+        debugPrint('Native snooze rejected or failed. Keeping UI state intact.');
+      }
     }
-    ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
-    ReminderNotificationService.activeStrongAlarmSessionNotifier.value = null;
   }
 
   @override

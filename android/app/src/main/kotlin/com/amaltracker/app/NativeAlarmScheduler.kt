@@ -7,7 +7,18 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
 import android.util.Log
+import java.text.SimpleDateFormat
 import java.util.HashSet
+import java.util.Locale
+
+enum class SnoozeScheduleResult {
+    SCHEDULED,
+    REJECTED_IDENTITY,
+    REJECTED_STATE,
+    SESSION_PERSISTENCE_FAILED,
+    NEW_SCHEDULE_FAILED,
+    COMPENSATION_FAILED,
+}
 
 object NativeAlarmScheduler {
     private const val PREFS_NAME = "iam_native_alarms_prefs"
@@ -161,62 +172,170 @@ object NativeAlarmScheduler {
         return Pair(snoozeOccurrenceId, snoozePayload)
     }
 
+    data class SnoozeTransactionInput(
+        val currentPayload: StrongAlarmPayload,
+        val sessionToken: String?,
+        val snoozeMinutes: Int
+    )
+
     fun snoozeStrongAlarm(
         context: Context,
-        ruleId: String,
-        occurrenceId: String,
-        title: String,
-        body: String,
-        snoozeMinutes: Int,
-        payload: String,
-        dismissLabel: String? = null,
-        snoozeLabel: String? = null,
-        tone: String = "default"
-    ): Boolean {
-        val safeSnoozeMinutes = sanitizeSnoozeMinutes(snoozeMinutes)
+        input: SnoozeTransactionInput,
+        // Injectables for testing
+        scheduleOp: (Context, StrongAlarmPayload) -> Boolean = NativeAlarmScheduler::scheduleStrongAlarm,
+        cancelOp: (Context, StrongAlarmPayload) -> Boolean = NativeAlarmScheduler::cancelStrongAlarmForSnoozeCompensation,
+        markSnoozedOp: (Context?, String, String, String?) -> SessionTerminalResult = AlarmMissionSessionCoordinator::snoozeInitialRingingSession,
+        saveMetadataOp: (Context, StrongAlarmPayload) -> Boolean = NativeAlarmScheduler::saveAlarmMetadataSync,
+        removeMetadataOp: (Context, String, String) -> Boolean = NativeAlarmScheduler::removeAlarmOccurrenceMetadataSync
+    ): SnoozeScheduleResult {
+        val currentPayload = input.currentPayload
+        val safeSnoozeMinutes = sanitizeSnoozeMinutes(input.snoozeMinutes)
         val triggerAtMillis = System.currentTimeMillis() + (safeSnoozeMinutes.toLong() * 60L * 1000L)
-        val (snoozeOccurrenceId, snoozePayload) = generateSnoozeIdentityAndPayload(occurrenceId, payload, triggerAtMillis)
-        Log.d("NativeAlarmScheduler", "Snoozing alarm for rule $ruleId occurrence $occurrenceId for $safeSnoozeMinutes mins")
-        
-        val terminalResult = AlarmMissionSessionCoordinator.markSessionSnoozed(context, ruleId, occurrenceId)
-        if (terminalResult == SessionTerminalResult.PERSISTENCE_FAILED) {
-            Log.e("NativeAlarmScheduler", "Persistence failed while marking session SNOOZED for [$ruleId/$occurrenceId]. Proceeding with snooze scheduling.")
-        }
-        
-        // Recover mission metadata from SharedPreferences
-        val prefs = getPrefs(context)
-        val missionRequired = prefs.getBoolean("strong_alarm_${ruleId}_${occurrenceId}_missionRequired", false)
-        val missionType = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_missionType", null)
-        val missionTarget = if (prefs.contains("strong_alarm_${ruleId}_${occurrenceId}_missionTarget")) prefs.getInt("strong_alarm_${ruleId}_${occurrenceId}_missionTarget", 0) else null
-        val missionDhikrText = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_missionDhikrText", null)
-        val missionInactivityTimeoutSeconds = prefs.getInt("strong_alarm_${ruleId}_${occurrenceId}_missionInactivityTimeoutSeconds", 30)
-        val snoozeAllowed = prefs.getBoolean("strong_alarm_${ruleId}_${occurrenceId}_snoozeAllowed", true)
-        val maxSnoozeCount = prefs.getInt("strong_alarm_${ruleId}_${occurrenceId}_maxSnoozeCount", 2)
+        val (snoozeOccurrenceId, snoozePayloadStr) = generateSnoozeIdentityAndPayload(currentPayload.occurrenceId, currentPayload.payload, triggerAtMillis)
+        Log.d("NativeAlarmScheduler", "Snoozing alarm for rule ${currentPayload.ruleId} occurrence ${currentPayload.occurrenceId} for $safeSnoozeMinutes mins")
 
-        // Remove the fired occurrence
-        removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
-        // Schedule new snooze occurrence (append _snooze to occurrenceId so it can be repeatedly snoozed and overwritten if needed)
-        
-        val payloadObj = StrongAlarmPayload(
-            ruleId = ruleId,
+        val newPayloadObj = currentPayload.copy(
             occurrenceId = snoozeOccurrenceId,
-            title = title,
-            body = body,
             triggerAtMillis = triggerAtMillis,
-            payload = snoozePayload,
-            dismissLabel = dismissLabel ?: context.getString(R.string.alarm_action_dismiss),
-            snoozeLabel = snoozeLabel ?: context.getString(R.string.alarm_action_snooze),
-            snoozeMinutes = safeSnoozeMinutes,
-            tone = tone,
-            missionRequired = missionRequired,
-            missionType = missionType,
-            missionTarget = missionTarget,
-            missionDhikrText = missionDhikrText,
-            missionInactivityTimeoutSeconds = missionInactivityTimeoutSeconds,
-            snoozeAllowed = snoozeAllowed,
-            maxSnoozeCount = maxSnoozeCount
+            payload = snoozePayloadStr,
+            snoozeMinutes = safeSnoozeMinutes
         )
-        return scheduleStrongAlarm(context, payloadObj)
+
+        val metadataSaved = saveMetadataOp(context, newPayloadObj)
+        if (!metadataSaved) {
+            return SnoozeScheduleResult.NEW_SCHEDULE_FAILED // Or NEW_METADATA_PERSISTENCE_FAILED if we had one
+        }
+
+        if (!currentPayload.missionRequired) {
+            val scheduled = scheduleOp(context, newPayloadObj)
+            if (scheduled) {
+                removeMetadataOp(context, currentPayload.ruleId, currentPayload.occurrenceId)
+                return SnoozeScheduleResult.SCHEDULED
+            } else {
+                removeMetadataOp(context, newPayloadObj.ruleId, newPayloadObj.occurrenceId)
+                return SnoozeScheduleResult.NEW_SCHEDULE_FAILED
+            }
+        } else {
+            // Mission-required: transactional
+            val scheduled = scheduleOp(context, newPayloadObj)
+            if (!scheduled) {
+                removeMetadataOp(context, newPayloadObj.ruleId, newPayloadObj.occurrenceId)
+                return SnoozeScheduleResult.NEW_SCHEDULE_FAILED
+            }
+
+            val terminalResult = markSnoozedOp(context, currentPayload.ruleId, currentPayload.occurrenceId, input.sessionToken)
+            when (terminalResult) {
+                SessionTerminalResult.IDENTITY_MISMATCH -> {
+                    val compensated = cancelOp(context, newPayloadObj)
+                    return if (compensated) SnoozeScheduleResult.REJECTED_IDENTITY else SnoozeScheduleResult.COMPENSATION_FAILED
+                }
+                SessionTerminalResult.ALREADY_TERMINAL, SessionTerminalResult.NO_SESSION -> {
+                    val compensated = cancelOp(context, newPayloadObj)
+                    return if (compensated) SnoozeScheduleResult.REJECTED_STATE else SnoozeScheduleResult.COMPENSATION_FAILED
+                }
+                SessionTerminalResult.PERSISTENCE_FAILED -> {
+                    Log.e("NativeAlarmScheduler", "Persistence failed while marking session SNOOZED for [${currentPayload.ruleId}/${currentPayload.occurrenceId}].")
+                    val compensated = cancelOp(context, newPayloadObj)
+                    if (!compensated) {
+                        Log.e("NativeAlarmScheduler", "COMPENSATION FAILED: failed to cancel new snooze occurrence [${newPayloadObj.ruleId}/${newPayloadObj.occurrenceId}].")
+                        return SnoozeScheduleResult.COMPENSATION_FAILED
+                    }
+                    return SnoozeScheduleResult.SESSION_PERSISTENCE_FAILED
+                }
+                SessionTerminalResult.TRANSITIONED -> {
+                    removeMetadataOp(context, currentPayload.ruleId, currentPayload.occurrenceId)
+                    return SnoozeScheduleResult.SCHEDULED
+                }
+            }
+        }
+    }
+
+    private fun verifyOrSynchronouslyRemoveNewOccurrenceMetadata(
+        context: Context,
+        ruleId: String,
+        occurrenceId: String
+    ): Boolean {
+        return removeAlarmOccurrenceMetadataSync(context, ruleId, occurrenceId)
+    }
+
+    private fun cancelStrongAlarmForSnoozeCompensation(context: Context, payloadObj: StrongAlarmPayload): Boolean {
+        val cancelled = cancelStrongAlarmOccurrence(context, payloadObj.ruleId, payloadObj.occurrenceId)
+        if (!cancelled) {
+            return false
+        }
+        return verifyOrSynchronouslyRemoveNewOccurrenceMetadata(context, payloadObj.ruleId, payloadObj.occurrenceId)
+    }
+
+    fun saveAlarmMetadataSync(context: Context, payloadObj: StrongAlarmPayload): Boolean {
+        val ruleId = payloadObj.ruleId
+        val occurrenceId = payloadObj.occurrenceId
+        val prefs = getPrefs(context)
+        val activeRules = prefs.getStringSet("active_strong_rule_ids", HashSet<String>()) ?: HashSet<String>()
+        val updatedRules = HashSet(activeRules)
+        updatedRules.add(ruleId)
+
+        val occurrences = prefs.getStringSet("strong_occurrences_$ruleId", HashSet<String>()) ?: HashSet<String>()
+        val updatedOccurrences = HashSet(occurrences)
+        updatedOccurrences.add(occurrenceId)
+
+        return prefs.edit().apply {
+            putStringSet("active_strong_rule_ids", updatedRules)
+            putStringSet("strong_occurrences_$ruleId", updatedOccurrences)
+            putString("strong_alarm_${ruleId}_${occurrenceId}_title", payloadObj.title)
+            putString("strong_alarm_${ruleId}_${occurrenceId}_body", payloadObj.body)
+            putLong("strong_alarm_${ruleId}_${occurrenceId}_time", payloadObj.triggerAtMillis)
+            putString("strong_alarm_${ruleId}_${occurrenceId}_payload", payloadObj.payload)
+            putString("strong_alarm_${ruleId}_${occurrenceId}_dismiss_label", payloadObj.dismissLabel)
+            putString("strong_alarm_${ruleId}_${occurrenceId}_snooze_label", payloadObj.snoozeLabel)
+            putInt("strong_alarm_${ruleId}_${occurrenceId}_snooze_minutes", sanitizeSnoozeMinutes(payloadObj.snoozeMinutes))
+            putString("strong_alarm_${ruleId}_${occurrenceId}_tone", payloadObj.tone)
+            putBoolean("strong_alarm_${ruleId}_${occurrenceId}_missionRequired", payloadObj.missionRequired)
+            if (payloadObj.missionType != null) putString("strong_alarm_${ruleId}_${occurrenceId}_missionType", payloadObj.missionType) else remove("strong_alarm_${ruleId}_${occurrenceId}_missionType")
+            if (payloadObj.missionTarget != null) putInt("strong_alarm_${ruleId}_${occurrenceId}_missionTarget", payloadObj.missionTarget) else remove("strong_alarm_${ruleId}_${occurrenceId}_missionTarget")
+            if (payloadObj.missionDhikrText != null) putString("strong_alarm_${ruleId}_${occurrenceId}_missionDhikrText", payloadObj.missionDhikrText) else remove("strong_alarm_${ruleId}_${occurrenceId}_missionDhikrText")
+            putInt("strong_alarm_${ruleId}_${occurrenceId}_missionInactivityTimeoutSeconds", payloadObj.missionInactivityTimeoutSeconds)
+            putBoolean("strong_alarm_${ruleId}_${occurrenceId}_snoozeAllowed", payloadObj.snoozeAllowed)
+            putInt("strong_alarm_${ruleId}_${occurrenceId}_maxSnoozeCount", payloadObj.maxSnoozeCount)
+        }.commit()
+    }
+
+    fun removeAlarmOccurrenceMetadataSync(context: Context, ruleId: String, occurrenceId: String): Boolean {
+        val prefs = getPrefs(context)
+        val occurrences = prefs.getStringSet("strong_occurrences_$ruleId", HashSet<String>()) ?: HashSet<String>()
+        if (!occurrences.contains(occurrenceId)) {
+            // Already removed or doesn't exist
+            return true
+        }
+        val updatedOccurrences = HashSet(occurrences)
+        updatedOccurrences.remove(occurrenceId)
+
+        val editor = prefs.edit().apply {
+            remove("strong_alarm_${ruleId}_${occurrenceId}_title")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_body")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_time")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_payload")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_dismiss_label")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_snooze_label")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_snooze_minutes")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_missionRequired")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_missionType")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_missionTarget")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_missionDhikrText")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_missionInactivityTimeoutSeconds")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_snoozeAllowed")
+            remove("strong_alarm_${ruleId}_${occurrenceId}_maxSnoozeCount")
+        }
+
+        if (updatedOccurrences.isEmpty()) {
+            val activeRules = prefs.getStringSet("active_strong_rule_ids", HashSet<String>()) ?: HashSet<String>()
+            val updatedRules = HashSet(activeRules)
+            updatedRules.remove(ruleId)
+            editor.remove("strong_occurrences_$ruleId")
+            editor.putStringSet("active_strong_rule_ids", updatedRules)
+        } else {
+            editor.putStringSet("strong_occurrences_$ruleId", updatedOccurrences)
+        }
+        return editor.commit()
     }
 
     private fun sanitizeSnoozeMinutes(snoozeMinutes: Int): Int {

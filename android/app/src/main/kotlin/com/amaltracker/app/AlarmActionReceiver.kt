@@ -68,33 +68,46 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 )
             }
             AlarmReceiverDisposition.EXECUTE_SNOOZE -> {
-                val serviceIntent = Intent(context, AlarmForegroundService::class.java)
+                val activePayload = AlarmForegroundService.activePayload
+                if (activePayload == null) {
+                    Log.e("AlarmActionReceiver", "Cannot snooze: activePayload is null.")
+                    return
+                }
+
                 val snoozeMinutes = NativeAlarmScheduler.getSnoozeMinutes(context, rId, oId)
                     ?: fallbackSnoozeMinutes
 
-                NativeAlarmScheduler.snoozeStrongAlarm(
-                    context,
-                    rId,
-                    oId,
-                    title,
-                    body,
-                    snoozeMinutes,
-                    payload,
-                    dismissLabel,
-                    snoozeLabel
+                val input = NativeAlarmScheduler.SnoozeTransactionInput(
+                    currentPayload = activePayload,
+                    sessionToken = null, // Or extract from payload if available
+                    snoozeMinutes = snoozeMinutes
                 )
 
-                context.stopService(serviceIntent)
-
-                NativeReminderEventStore.append(
+                val result = NativeAlarmScheduler.snoozeStrongAlarm(
                     context,
-                    rId,
-                    oId,
-                    action,
-                    payload,
-                    snoozeMinutes = snoozeMinutes,
-                    snoozedUntilMillis = System.currentTimeMillis() + snoozeMinutes.toLong() * 60L * 1000L
+                    input
                 )
+
+                val success = result == SnoozeScheduleResult.SCHEDULED
+                val executionDisposition = AlarmActionDecisionHelper.evaluateSnoozeExecution(success)
+
+                if (executionDisposition == SnoozeExecutionDisposition.STOP_SERVICE_AND_APPEND_EVENT) {
+                    val serviceIntent = Intent(context, AlarmForegroundService::class.java)
+                    context.stopService(serviceIntent)
+
+                    NativeReminderEventStore.append(
+                        context,
+                        rId,
+                        oId,
+                        action,
+                        payload,
+                        snoozeMinutes = snoozeMinutes,
+                        snoozedUntilMillis = System.currentTimeMillis() + snoozeMinutes.toLong() * 60L * 1000L
+                    )
+                    Log.i("AlarmActionReceiver", "Snoozed successfully for [$rId/$oId]")
+                } else {
+                    Log.w("AlarmActionReceiver", "Snooze failed for [$rId/$oId]. Alarm left ringing.")
+                }
             }
             AlarmReceiverDisposition.EXECUTE_DISMISS -> {
                 val serviceIntent = Intent(context, AlarmForegroundService::class.java)

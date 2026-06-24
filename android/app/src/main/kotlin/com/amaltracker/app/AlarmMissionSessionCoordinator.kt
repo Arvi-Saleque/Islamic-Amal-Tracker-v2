@@ -133,6 +133,63 @@ object AlarmMissionSessionCoordinator {
         }
     }
 
+    fun snoozeInitialRingingSession(
+        context: Context?,
+        ruleId: String,
+        occurrenceId: String,
+        sessionToken: String?
+    ): SessionTerminalResult {
+        synchronized(COORDINATOR_LOCK) {
+            val store = storeFactory(context)
+            val now = timeProvider()
+            val currentSession = store.readSession()
+
+            if (currentSession == null) {
+                logInfo(TAG, "snoozeInitialRingingSession: No session exists for [$ruleId/$occurrenceId].")
+                return SessionTerminalResult.NO_SESSION
+            }
+
+            if (currentSession.ruleId != ruleId || currentSession.occurrenceId != occurrenceId) {
+                logInfo(TAG, "snoozeInitialRingingSession: Identity mismatch. Expected [${currentSession.ruleId}/${currentSession.occurrenceId}], got [$ruleId/$occurrenceId].")
+                return SessionTerminalResult.IDENTITY_MISMATCH
+            }
+
+            if (sessionToken != null && currentSession.sessionToken != sessionToken) {
+                logWarn(TAG, "snoozeInitialRingingSession: Token mismatch for [$ruleId/$occurrenceId].")
+                return SessionTerminalResult.IDENTITY_MISMATCH // Token mismatch counts as identity mismatch for Snooze
+            }
+
+            if (currentSession.state.isTerminal()) {
+                logInfo(TAG, "snoozeInitialRingingSession: Session [$ruleId/$occurrenceId] is already terminal (${currentSession.state}).")
+                return SessionTerminalResult.ALREADY_TERMINAL
+            }
+
+            if (currentSession.state != AlarmMissionState.RINGING || currentSession.missionPhase != MissionPhase.NONE) {
+                logInfo(TAG, "snoozeInitialRingingSession: Rejected state. Only valid from RINGING/NONE, but was ${currentSession.state}/${currentSession.missionPhase}.")
+                return SessionTerminalResult.IDENTITY_MISMATCH // Rejected state acts like an identity/state mismatch for Snooze
+            }
+
+            if (!currentSession.missionRequired || !currentSession.snoozeAllowed) {
+                logWarn(TAG, "snoozeInitialRingingSession: Invalid configuration. missionRequired=${currentSession.missionRequired}, snoozeAllowed=${currentSession.snoozeAllowed}.")
+                return SessionTerminalResult.IDENTITY_MISMATCH
+            }
+
+            val updated = currentSession.copy(
+                state = AlarmMissionState.SNOOZED,
+                updatedAtMillis = now,
+                muteDeadlineAtMillis = null
+            )
+
+            if (store.saveSession(updated)) {
+                logInfo(TAG, "snoozeInitialRingingSession: Transitioned [$ruleId/$occurrenceId] to SNOOZED, tokenSuffix=${currentSession.sessionToken.takeLast(4)}.")
+                return SessionTerminalResult.TRANSITIONED
+            } else {
+                logError(TAG, "snoozeInitialRingingSession: Failed to persist transition of [$ruleId/$occurrenceId] to SNOOZED.")
+                return SessionTerminalResult.PERSISTENCE_FAILED
+            }
+        }
+    }
+
     fun markSessionDismissed(context: Context?, ruleId: String, occurrenceId: String): SessionTerminalResult {
         return markTerminalState(context, ruleId, occurrenceId, AlarmMissionState.DISMISSED)
     }
@@ -203,8 +260,8 @@ object AlarmMissionSessionCoordinator {
                 return LiveMissionCommandResult.TOKEN_MISMATCH
             }
             
-            if (currentSession.state != expectedFailedState || currentSession.phase != expectedFailedPhase) {
-                logError(TAG, "Rollback aborted: Current state/phase (${currentSession.state}/${currentSession.phase}) does not match expected failed transition ($expectedFailedState/$expectedFailedPhase).")
+            if (currentSession.state != expectedFailedState || currentSession.missionPhase != expectedFailedPhase) {
+                logError(TAG, "Rollback aborted: Current state/phase (${currentSession.state}/${currentSession.missionPhase}) does not match expected failed transition ($expectedFailedState/$expectedFailedPhase).")
                 return LiveMissionCommandResult.CONSISTENCY_FAILURE
             }
             
@@ -223,7 +280,7 @@ object AlarmMissionSessionCoordinator {
         ruleId: String,
         occurrenceId: String,
         sessionToken: String
-    ): LiveMissionCommandResult {
+    ): CoordinatorTransitionResult {
         synchronized(COORDINATOR_LOCK) {
             val store = storeFactory(context)
             val currentSession = store.readSession()
@@ -231,32 +288,32 @@ object AlarmMissionSessionCoordinator {
 
             if (currentSession == null) {
                 logWarn(TAG, "beginMission: No session exists.")
-                return LiveMissionCommandResult.NO_SESSION
+                return CoordinatorTransitionResult(LiveMissionCommandResult.NO_SESSION)
             }
 
             if (currentSession.ruleId != ruleId || currentSession.occurrenceId != occurrenceId) {
                 logWarn(TAG, "beginMission: Identity mismatch. Expected [${currentSession.ruleId}/${currentSession.occurrenceId}], got [$ruleId/$occurrenceId].")
-                return LiveMissionCommandResult.IDENTITY_MISMATCH
+                return CoordinatorTransitionResult(LiveMissionCommandResult.IDENTITY_MISMATCH, currentSession)
             }
 
             if (currentSession.sessionToken != sessionToken) {
                 logWarn(TAG, "beginMission: Token mismatch.")
-                return LiveMissionCommandResult.TOKEN_MISMATCH
+                return CoordinatorTransitionResult(LiveMissionCommandResult.TOKEN_MISMATCH, currentSession)
             }
 
             if (currentSession.state == AlarmMissionState.MISSION_MUTED && currentSession.missionPhase == MissionPhase.CHALLENGE) {
                 logInfo(TAG, "beginMission: Already in state.")
-                return LiveMissionCommandResult.ALREADY_IN_STATE
+                return CoordinatorTransitionResult(LiveMissionCommandResult.ALREADY_IN_STATE, currentSession)
             }
 
             if (currentSession.state.isTerminal()) {
                 logWarn(TAG, "beginMission: Invalid state (already terminal).")
-                return LiveMissionCommandResult.INVALID_STATE
+                return CoordinatorTransitionResult(LiveMissionCommandResult.INVALID_STATE, currentSession)
             }
 
             if (currentSession.state != AlarmMissionState.RINGING) {
                 logWarn(TAG, "beginMission: Invalid state ${currentSession.state}. Only valid from RINGING.")
-                return LiveMissionCommandResult.INVALID_STATE
+                return CoordinatorTransitionResult(LiveMissionCommandResult.INVALID_STATE, currentSession)
             }
 
             val updated = currentSession.copy(
@@ -269,11 +326,11 @@ object AlarmMissionSessionCoordinator {
 
             if (store.saveSession(updated)) {
                 logInfo(TAG, "beginMission: Transitioned [$ruleId/$occurrenceId] to MISSION_MUTED/CHALLENGE.")
-                return LiveMissionCommandResult.TRANSITIONED
+                return CoordinatorTransitionResult(LiveMissionCommandResult.TRANSITIONED, currentSession)
             }
 
             logError(TAG, "beginMission: Persistence failed.")
-            return LiveMissionCommandResult.PERSISTENCE_FAILED
+            return CoordinatorTransitionResult(LiveMissionCommandResult.PERSISTENCE_FAILED, currentSession)
         }
     }
 
@@ -284,7 +341,7 @@ object AlarmMissionSessionCoordinator {
         sessionToken: String,
         missionProgress: Int,
         missionSnapshot: String?
-    ): LiveMissionCommandResult {
+    ): CoordinatorTransitionResult {
         synchronized(COORDINATOR_LOCK) {
             val store = storeFactory(context)
             val currentSession = store.readSession()
@@ -292,32 +349,32 @@ object AlarmMissionSessionCoordinator {
 
             if (currentSession == null) {
                 logWarn(TAG, "enterWakeUpDua: No session exists.")
-                return LiveMissionCommandResult.NO_SESSION
+                return CoordinatorTransitionResult(LiveMissionCommandResult.NO_SESSION)
             }
 
             if (currentSession.ruleId != ruleId || currentSession.occurrenceId != occurrenceId) {
                 logWarn(TAG, "enterWakeUpDua: Identity mismatch. Expected [${currentSession.ruleId}/${currentSession.occurrenceId}], got [$ruleId/$occurrenceId].")
-                return LiveMissionCommandResult.IDENTITY_MISMATCH
+                return CoordinatorTransitionResult(LiveMissionCommandResult.IDENTITY_MISMATCH, currentSession)
             }
 
             if (currentSession.sessionToken != sessionToken) {
                 logWarn(TAG, "enterWakeUpDua: Token mismatch.")
-                return LiveMissionCommandResult.TOKEN_MISMATCH
+                return CoordinatorTransitionResult(LiveMissionCommandResult.TOKEN_MISMATCH, currentSession)
             }
 
             if (currentSession.state == AlarmMissionState.DUA_MUTED && currentSession.missionPhase == MissionPhase.WAKE_UP_DUA) {
                 logInfo(TAG, "enterWakeUpDua: Already in state.")
-                return LiveMissionCommandResult.ALREADY_IN_STATE
+                return CoordinatorTransitionResult(LiveMissionCommandResult.ALREADY_IN_STATE, currentSession)
             }
             
             if (currentSession.state.isTerminal()) {
                 logWarn(TAG, "enterWakeUpDua: Invalid state (already terminal).")
-                return LiveMissionCommandResult.INVALID_STATE
+                return CoordinatorTransitionResult(LiveMissionCommandResult.INVALID_STATE, currentSession)
             }
 
             if ((currentSession.state != AlarmMissionState.MISSION_MUTED && currentSession.state != AlarmMissionState.MISSION_RINGING) || currentSession.missionPhase != MissionPhase.CHALLENGE) {
                 logWarn(TAG, "enterWakeUpDua: Invalid state/phase combination (${currentSession.state}/${currentSession.missionPhase}).")
-                return LiveMissionCommandResult.INVALID_STATE
+                return CoordinatorTransitionResult(LiveMissionCommandResult.INVALID_STATE, currentSession)
             }
 
             val updated = currentSession.copy(
@@ -331,11 +388,11 @@ object AlarmMissionSessionCoordinator {
 
             if (store.saveSession(updated)) {
                 logInfo(TAG, "enterWakeUpDua: Transitioned [$ruleId/$occurrenceId] to DUA_MUTED/WAKE_UP_DUA.")
-                return LiveMissionCommandResult.TRANSITIONED
+                return CoordinatorTransitionResult(LiveMissionCommandResult.TRANSITIONED, currentSession)
             }
 
             logError(TAG, "enterWakeUpDua: Persistence failed.")
-            return LiveMissionCommandResult.PERSISTENCE_FAILED
+            return CoordinatorTransitionResult(LiveMissionCommandResult.PERSISTENCE_FAILED, currentSession)
         }
     }
 
