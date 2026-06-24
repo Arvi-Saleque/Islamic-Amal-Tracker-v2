@@ -42,8 +42,9 @@ class StandardReminderReceiver : BroadcastReceiver() {
         Log.d(TAG, "Standard reminder receiver triggered")
         val ruleId = intent.getStringExtra("ruleId") ?: ""
         val payload = intent.getStringExtra("payload") ?: ""
+        val occurrenceId = intent.getStringExtra("occurrenceId") ?: ""
         if (ruleId.isNotEmpty() && payload.isNotEmpty()) {
-            NativeReminderEventStore.append(context, ruleId, "FIRED", payload)
+            NativeReminderEventStore.append(context, ruleId, occurrenceId, "FIRED", payload)
         }
 
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager

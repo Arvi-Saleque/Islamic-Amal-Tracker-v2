@@ -1,11 +1,13 @@
 package com.amaltracker.app
 
-enum class MissionCommandResult {
+enum class LiveMissionCommandResult {
     TRANSITIONED,
     ALREADY_IN_STATE,
-    NO_SESSION,
+    SERVICE_NOT_ACTIVE,
     IDENTITY_MISMATCH,
     TOKEN_MISMATCH,
     INVALID_STATE,
-    PERSISTENCE_FAILED
+    NO_SESSION,
+    PERSISTENCE_FAILED,
+    RUNTIME_UPDATE_FAILED
 }

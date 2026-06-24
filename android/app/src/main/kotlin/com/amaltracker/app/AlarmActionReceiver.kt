@@ -61,6 +61,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 NativeReminderEventStore.append(
                     context,
                     rId,
+                    oId,
                     "DISMISS",
                     payload,
                     isReliabilityTest = true
@@ -88,6 +89,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 NativeReminderEventStore.append(
                     context,
                     rId,
+                    oId,
                     action,
                     payload,
                     snoozeMinutes = snoozeMinutes,
@@ -108,6 +110,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 NativeReminderEventStore.append(
                     context,
                     rId,
+                    oId,
                     action,
                     payload
                 )

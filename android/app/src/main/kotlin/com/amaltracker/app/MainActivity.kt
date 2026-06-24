@@ -165,8 +165,14 @@ class MainActivity : FlutterActivity() {
                 }
                 "dismissStrongAlarm" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
-                    // Legacy fallback: if occurrenceId is missing, assume single-occurrence alarm where occurrenceId == ruleId
-                    val occurrenceId = call.argument<String>("occurrenceId") ?: ruleId
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ""
+                    
+                    if (ruleId.isEmpty() || occurrenceId.isEmpty()) {
+                        Log.w("MainActivity", "Legacy dismissStrongAlarm rejected: missing ruleId or occurrenceId.")
+                        result.error("INVALID_ARGUMENTS", "ruleId and occurrenceId must be provided", null)
+                        return@setMethodCallHandler
+                    }
+                    
                     val keepWindowFlags = call.argument<Boolean>("keepWindowFlags") ?: false
                     val payload = NativeAlarmScheduler.getAlarmDiagnostics(this)
                         .firstOrNull { it["ruleId"] == ruleId && it["occurrenceId"] == occurrenceId }
@@ -178,19 +184,28 @@ class MainActivity : FlutterActivity() {
                     val activePayload = AlarmForegroundService.activePayload
                     if (activePayload != null && (activePayload.ruleId != ruleId || activePayload.occurrenceId != occurrenceId)) {
                         Log.w("MainActivity", "Legacy dismissStrongAlarm rejected: stale identity. Active is [${activePayload.ruleId}/${activePayload.occurrenceId}], request is [$ruleId/$occurrenceId].")
-                        result.error("STALE_IDENTITY", "Cannot dismiss a stale alarm identity", null)
+                        result.success(true)
                         return@setMethodCallHandler
                     }
-                    if (activeSession != null && activeSession.ruleId == ruleId && activeSession.occurrenceId == occurrenceId && activeSession.hasIncompleteMission()) {
-                        Log.w("MainActivity", "Legacy dismissStrongAlarm rejected for incomplete mission [$ruleId/$occurrenceId].")
-                        result.error("MISSION_INCOMPLETE", "Cannot dismiss a mission-required alarm without completing the mission", null)
-                        return@setMethodCallHandler
+                    if (activeSession != null) {
+                        if (activeSession.ruleId != ruleId || activeSession.occurrenceId != occurrenceId) {
+                            Log.w("MainActivity", "Legacy dismissStrongAlarm rejected for mismatched session [$ruleId/$occurrenceId].")
+                            result.error("SESSION_MISMATCH", "Active session does not match request", null)
+                            return@setMethodCallHandler
+                        }
+                        if (activeSession.hasIncompleteMission()) {
+                            Log.w("MainActivity", "Legacy dismissStrongAlarm rejected for incomplete mission [$ruleId/$occurrenceId].")
+                            result.error("MISSION_INCOMPLETE", "Cannot dismiss a mission-required alarm without completing the mission", null)
+                            return@setMethodCallHandler
+                        }
                     }
                     
                     val terminalResult = AlarmMissionSessionCoordinator.markSessionDismissed(this, ruleId, occurrenceId)
                     Log.i("MainActivity", "Dismiss transition result for [$ruleId/$occurrenceId]: $terminalResult")
                     if (terminalResult == SessionTerminalResult.PERSISTENCE_FAILED) {
-                        Log.e("MainActivity", "Persistence failed during Dismiss. Continuing legacy Dismiss flow.")
+                        Log.e("MainActivity", "Persistence failed during Dismiss. Aborting dismiss for safety.")
+                        result.error("PERSISTENCE_FAILED", "Could not persist terminal state.", null)
+                        return@setMethodCallHandler
                     }
                     
                     val serviceIntent = Intent(this, AlarmForegroundService::class.java)
@@ -202,15 +217,18 @@ class MainActivity : FlutterActivity() {
                     if (ruleId.isNotEmpty()) {
                         NativeAlarmScheduler.removeAlarmOccurrenceMetadata(this, ruleId, occurrenceId)
                         if (payload.isNotEmpty()) {
-                            NativeReminderEventStore.append(this, ruleId, "DISMISS", payload)
+                            NativeReminderEventStore.append(this, ruleId, occurrenceId, "DISMISS", payload)
                         }
                     }
                     result.success(true)
                 }
                 "snoozeStrongAlarm" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
-                    // Legacy fallback: if occurrenceId is missing, assume single-occurrence alarm where occurrenceId == ruleId
-                    val occurrenceId = call.argument<String>("occurrenceId") ?: ruleId
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ""
+                    if (ruleId.isEmpty() || occurrenceId.isEmpty()) {
+                        result.error("INVALID_ARGUMENTS", "ruleId and occurrenceId must be provided", null)
+                        return@setMethodCallHandler
+                    }
                     val title = call.argument<String>("title") ?: ""
                     val body = call.argument<String>("body") ?: ""
                     val snoozeMinutes = call.argument<Number>("snoozeMinutes")?.toInt() ?: 5
@@ -238,6 +256,7 @@ class MainActivity : FlutterActivity() {
                             NativeReminderEventStore.append(
                                 this,
                                 ruleId,
+                                occurrenceId,
                                 "SNOOZE",
                                 payload,
                                 snoozeMinutes = snoozeMinutes,
@@ -261,15 +280,8 @@ class MainActivity : FlutterActivity() {
                         return@setMethodCallHandler
                     }
 
-                    val res = AlarmMissionSessionCoordinator.beginMission(this, ruleId, occurrenceId, sessionToken)
-                    if (res == MissionCommandResult.TRANSITIONED || res == MissionCommandResult.ALREADY_IN_STATE) {
-                        val serviceIntent = Intent(this, AlarmForegroundService::class.java).apply {
-                            action = AlarmForegroundService.ACTION_BEGIN_MISSION
-                            putExtra("ruleId", ruleId)
-                            putExtra("occurrenceId", occurrenceId)
-                            putExtra("sessionToken", sessionToken)
-                        }
-                        startService(serviceIntent)
+                    val res = AlarmMissionCommandFacade.executeBeginMission(this, ruleId, occurrenceId, sessionToken)
+                    if (res == LiveMissionCommandResult.TRANSITIONED || res == LiveMissionCommandResult.ALREADY_IN_STATE) {
                         result.success(mapOf("success" to true, "result" to res.name))
                     } else {
                         result.success(mapOf("success" to false, "result" to res.name))
@@ -289,15 +301,8 @@ class MainActivity : FlutterActivity() {
                         return@setMethodCallHandler
                     }
 
-                    val res = AlarmMissionSessionCoordinator.enterWakeUpDua(this, ruleId, occurrenceId, sessionToken, missionProgress, missionSnapshot)
-                    if (res == MissionCommandResult.TRANSITIONED || res == MissionCommandResult.ALREADY_IN_STATE) {
-                        val serviceIntent = Intent(this, AlarmForegroundService::class.java).apply {
-                            action = AlarmForegroundService.ACTION_ENTER_WAKE_UP_DUA
-                            putExtra("ruleId", ruleId)
-                            putExtra("occurrenceId", occurrenceId)
-                            putExtra("sessionToken", sessionToken)
-                        }
-                        startService(serviceIntent)
+                    val res = AlarmMissionCommandFacade.executeEnterWakeUpDua(this, ruleId, occurrenceId, sessionToken, missionProgress, missionSnapshot)
+                    if (res == LiveMissionCommandResult.TRANSITIONED || res == LiveMissionCommandResult.ALREADY_IN_STATE) {
                         result.success(mapOf("success" to true, "result" to res.name))
                     } else {
                         result.success(mapOf("success" to false, "result" to res.name))
@@ -308,28 +313,44 @@ class MainActivity : FlutterActivity() {
                     val occurrenceId = call.argument<String>("occurrenceId") ?: ""
                     val sessionToken = call.argument<String>("sessionToken") ?: ""
                     
-                    val res = AlarmMissionSessionCoordinator.completeMissionAndDismiss(this, ruleId, occurrenceId, sessionToken)
-                    if (res == MissionCommandResult.TRANSITIONED) {
-                        val payload = NativeAlarmScheduler.getAlarmDiagnostics(this)
-                            .firstOrNull { it["ruleId"] == ruleId && it["occurrenceId"] == occurrenceId }
-                            ?.get("payload") as? String
-                            ?: ""
+                    val activePayload = AlarmForegroundService.activePayload
+                    if (activePayload == null || activePayload.ruleId != ruleId || activePayload.occurrenceId != occurrenceId) {
+                        Log.w("MainActivity", "completeStrongAlarmMissionAndDismiss rejected: identity mismatch. Active is [${activePayload?.ruleId}/${activePayload?.occurrenceId}], request is [$ruleId/$occurrenceId].")
+                        result.success(mapOf("success" to false, "result" to "IDENTITY_MISMATCH", "performedCleanup" to false))
+                        return@setMethodCallHandler
+                    }
+
+                    // 1. Capture exact active payload and encoded metadata
+                    val payload = NativeAlarmScheduler.getAlarmDiagnostics(this)
+                        .firstOrNull { it["ruleId"] == ruleId && it["occurrenceId"] == occurrenceId }
+                        ?.get("payload") as? String
+                        ?: ""
+
+                    // 2. Persist DISMISSED transition via facade
+                    val res = AlarmMissionCommandFacade.executeCompleteMission(this, ruleId, occurrenceId, sessionToken)
+                    
+                    if (res == LiveMissionCommandResult.TRANSITIONED) {
+                        // 3. Stop native effects/service
                         val serviceIntent = Intent(this, AlarmForegroundService::class.java)
                         stopService(serviceIntent)
+                        
+                        // 4. Append exactly one final event using the captured payload
+                        if (payload.isNotEmpty()) {
+                            NativeReminderEventStore.append(this, ruleId, occurrenceId, "DISMISS", payload)
+                        }
+                        
+                        // 5. Remove exact occurrence metadata
+                        NativeAlarmScheduler.removeAlarmOccurrenceMetadata(this, ruleId, occurrenceId)
+                        
+                        // 6. Clear window flags and notify Flutter
                         clearStrongAlarmWindowFlags()
                         channel?.invokeMethod("alarmStopped", null)
                         
-                        if (ruleId.isNotEmpty()) {
-                            NativeAlarmScheduler.removeAlarmOccurrenceMetadata(this, ruleId, occurrenceId)
-                            if (payload.isNotEmpty()) {
-                                NativeReminderEventStore.append(this, ruleId, "DISMISS", payload)
-                            }
-                        }
-                        result.success(mapOf("success" to true, "result" to res.name))
-                    } else if (res == MissionCommandResult.ALREADY_IN_STATE) {
-                        result.success(mapOf("success" to true, "result" to res.name))
+                        result.success(mapOf("success" to true, "result" to res.name, "performedCleanup" to true))
+                    } else if (res == LiveMissionCommandResult.ALREADY_IN_STATE) {
+                        result.success(mapOf("success" to true, "result" to res.name, "performedCleanup" to false))
                     } else {
-                        result.success(mapOf("success" to false, "result" to res.name))
+                        result.success(mapOf("success" to false, "result" to res.name, "performedCleanup" to false))
                     }
                 }
                 "isNativeAlarmRunning" -> {

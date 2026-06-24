@@ -103,12 +103,15 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     // No-op for Step 5
   }
 
+  bool _isInitialized = false;
+
   @override
   void initState() {
     super.initState();
+    _initializeAlarmScreen();
+  }
 
-    _loadSnoozeCount();
-
+  Future<void> _initializeAlarmScreen() async {
     _audioPlayer = AudioPlayer();
 
     _pulseController = AnimationController(
@@ -116,11 +119,10 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       duration: const Duration(seconds: 2),
     )..repeat();
 
-    // Real-time clock update
     _currentTimeStr = _formatTime(DateTime.now());
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       final formatted = _formatTime(DateTime.now());
-      if (formatted != _currentTimeStr) {
+      if (formatted != _currentTimeStr && mounted) {
         setState(() {
           _currentTimeStr = formatted;
         });
@@ -133,14 +135,25 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       _checkNativeStateSync();
     });
 
-    _restoreInitialMissionState();
+    await _loadSnoozeCount();
+    await _restoreInitialMissionState();
+
+    if (mounted) {
+      setState(() {
+        _isInitialized = true;
+      });
+    }
 
     if (widget.demoRule != null) {
       _startAlarmEffects();
     } else {
       _rulesSubscription = ref.listenManual<AsyncValue<List<ReminderRule>>>(
         allRemindersProvider,
-        (_, next) => _handleRulesChanged(next),
+        (_, next) {
+          if (_isInitialized) {
+            _handleRulesChanged(next);
+          }
+        },
         fireImmediately: true,
       );
     }
@@ -150,23 +163,32 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     if (widget.demoRule != null) return;
     final uiState = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
     final session = uiState?.missionSession;
+    
+    bool effectsAllowed = true;
+
     if (session != null && session.ruleId == widget.ruleId && session.occurrenceId == widget.occurrenceId) {
-      if (session.state == 'MISSION_MUTED' || session.state == 'DUA_MUTED') {
+      if (session.state == 'MISSION_MUTED' || session.state == 'MISSION_RINGING') {
         if (session.missionPhase == 'CHALLENGE') {
           setState(() {
             _showMission = true;
             _missionProgress = session.missionProgress;
           });
-          _stopAlarmEffects();
-          _startInactivityTimer();
-        } else if (session.missionPhase == 'WAKE_UP_DUA') {
+          effectsAllowed = false;
+        }
+      } else if (session.state == 'DUA_MUTED' || session.state == 'DUA_RINGING') {
+        if (session.missionPhase == 'WAKE_UP_DUA') {
           setState(() {
             _showWakeUpDua = true;
           });
-          _stopAlarmEffects();
-          _startInactivityTimer();
+          effectsAllowed = false;
         }
       }
+    }
+
+    if (effectsAllowed) {
+      _startAlarmEffects();
+    } else {
+      _startInactivityTimer();
     }
   }
 
@@ -205,6 +227,9 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
     if (rule?.deliveryMode == DeliveryMode.strongAlarm.value ||
         widget.ruleId == ReminderReliabilityService.testAlarmRuleId) {
+      if (_showMission || _showWakeUpDua) {
+        return; // Prevent alarm effects if already in a muted mission phase
+      }
       _startAlarmEffects();
     }
   }
@@ -398,12 +423,11 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
           ReminderNotificationService.activeStrongAlarmUiStateNotifier.value = null;
           
           if (rule != null) {
-             // Perform recurring reminder follow up? Wait, the native does its own thing for dismiss, but Flutter also has dismissReminder.
-             // But we don't want to double dismiss. Native `completeMissionAndDismiss` will mark it dismissed.
-             // For safety, wait, the prompt says "perform existing recurring reminder follow-up".
-             // Flutter legacy dismissed called `service.dismissReminder(rule)`. Does native do it too? Yes, native does `NativeAlarmScheduler.removeAlarmOccurrenceMetadata`.
-             // But wait, what does `service.dismissReminder(rule)` do? It handles scheduling the next occurrence in Flutter. So I should call it.
-             await service.dismissReminder(rule);
+             try {
+               await service.scheduleNextOccurrenceAfterNativeCompletion(rule);
+             } catch (e) {
+               debugPrint("Failed to schedule next occurrence: $e");
+             }
           }
           
           await service.syncPendingNativeActions();

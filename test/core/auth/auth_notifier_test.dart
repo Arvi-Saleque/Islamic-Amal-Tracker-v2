@@ -862,6 +862,12 @@ class MockAuthRepository implements AuthRepository {
   Future<AuthUser?> refreshSession() async {
     return refreshUser;
   }
+
+  @override
+  Future<void> resetPassword(String email) async {}
+
+  @override
+  Future<void> updatePassword(String newPassword) async {}
 }
 
 class MockLocalDataAdoptionService implements LocalDataAdoptionService {

@@ -43,13 +43,39 @@ class NativeStrongAlarmSession {
     final sessionToken = (map['sessionToken'] as String).trim();
 
     final stateStr = map['state'];
-    if (stateStr is! String || !const ['RINGING', 'MISSION_MUTED', 'DUA_MUTED', 'DISMISSED'].contains(stateStr)) return null;
+    if (stateStr is! String || !const ['RINGING', 'MISSION_MUTED', 'MISSION_RINGING', 'DUA_MUTED', 'DUA_RINGING', 'DISMISSED', 'SNOOZED'].contains(stateStr)) return null;
 
     final phaseStr = map['missionPhase'];
     if (phaseStr is! String || !const ['NONE', 'CHALLENGE', 'WAKE_UP_DUA'].contains(phaseStr)) return null;
 
+    // Validate state/phase combinations
+    if (stateStr == 'RINGING' && phaseStr != 'NONE') return null;
+    if ((stateStr == 'MISSION_MUTED' || stateStr == 'MISSION_RINGING') && phaseStr != 'CHALLENGE') return null;
+    if ((stateStr == 'DUA_MUTED' || stateStr == 'DUA_RINGING') && phaseStr != 'WAKE_UP_DUA') return null;
+    // Terminal states (DISMISSED, SNOOZED) can have any phase (whichever they ended at).
+
+    if (map['missionRequired'] is! bool) return null;
+    if (map['snoozeAllowed'] is! bool) return null;
+    if (map['snoozeCount'] is! num) return null;
+    if (map['maxSnoozeCount'] is! num) return null;
+
+    final missionRequired = map['missionRequired'] as bool;
+    final snoozeAllowed = map['snoozeAllowed'] as bool;
+    final snoozeCount = (map['snoozeCount'] as num).toInt();
+    final maxSnoozeCount = (map['maxSnoozeCount'] as num).toInt();
+
     final progress = map['missionProgress'] is num ? (map['missionProgress'] as num).toInt() : 0;
     if (progress < 0) return null;
+    if (snoozeCount < 0) return null;
+    if (maxSnoozeCount < 0) return null;
+
+    final missionType = map['missionType'] is String ? (map['missionType'] as String).trim() : null;
+    final missionTarget = map['missionTarget'] is num ? (map['missionTarget'] as num).toInt() : null;
+
+    if (missionRequired) {
+      if (missionType == null || missionType.isEmpty) return null;
+      if (missionTarget == null || missionTarget <= 0) return null;
+    }
 
     return NativeStrongAlarmSession(
       ruleId: ruleId,
@@ -59,13 +85,13 @@ class NativeStrongAlarmSession {
       missionPhase: phaseStr,
       missionProgress: progress,
       missionSnapshot: map['missionSnapshot'] is String ? map['missionSnapshot'] as String : null,
-      missionRequired: map['missionRequired'] is bool ? map['missionRequired'] as bool : false,
-      missionType: map['missionType'] is String ? map['missionType'] as String : null,
-      missionTarget: map['missionTarget'] is num ? (map['missionTarget'] as num).toInt() : null,
+      missionRequired: missionRequired,
+      missionType: missionType,
+      missionTarget: missionTarget,
       missionDhikrText: map['missionDhikrText'] is String ? map['missionDhikrText'] as String : null,
-      snoozeAllowed: map['snoozeAllowed'] is bool ? map['snoozeAllowed'] as bool : true,
-      snoozeCount: map['snoozeCount'] is num ? (map['snoozeCount'] as num).toInt() : 0,
-      maxSnoozeCount: map['maxSnoozeCount'] is num ? (map['maxSnoozeCount'] as num).toInt() : 2,
+      snoozeAllowed: snoozeAllowed,
+      snoozeCount: snoozeCount,
+      maxSnoozeCount: maxSnoozeCount,
     );
   }
 }

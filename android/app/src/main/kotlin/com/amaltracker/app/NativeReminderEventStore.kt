@@ -10,6 +10,7 @@ object NativeReminderEventStore {
     fun append(
         context: Context,
         ruleId: String,
+        occurrenceId: String,
         action: String,
         payload: String,
         snoozeMinutes: Int? = null,
@@ -20,6 +21,7 @@ object NativeReminderEventStore {
         val pending = prefs.getString(PENDING_EVENTS_KEY, "") ?: ""
         val entry = JSONObject().apply {
             put("ruleId", ruleId)
+            put("occurrenceId", occurrenceId)
             put("baseRuleId", baseRuleId(ruleId))
             put("action", action)
             put("executedByNative", true)

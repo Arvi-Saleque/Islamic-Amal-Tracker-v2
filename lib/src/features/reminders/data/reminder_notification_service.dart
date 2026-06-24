@@ -599,10 +599,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
     if (request == null) return;
 
     if (request.isAlarmAction) {
-      activeNativeAlarmIdNotifier.value = null;
-      activeStrongAlarmSessionNotifier.value = null;
-      activeStrongAlarmTriggerNotifier.value = null;
-      activeStrongAlarmUiStateNotifier.value = null;
       if (_database == null) {
         await _deferNotificationAction(request);
       } else {
@@ -630,6 +626,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
     final metadata = ReminderOccurrenceMetadata.tryDecodePayload(request.payload);
     final requestOccurrenceId = metadata?.occurrenceId;
+    if (requestOccurrenceId == null || requestOccurrenceId.isEmpty) {
+      debugPrint('Ignoring pending action: missing exact occurrenceId in payload.');
+      return false;
+    }
+
     final activeUiState = activeStrongAlarmUiStateNotifier.value;
     final activeTrigger = activeUiState?.trigger;
 
@@ -640,6 +641,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       return false;
     }
 
+    bool handled = false;
     switch (request.actionId) {
       case _dismissActionId:
         await _recordPayloadLifecycle(
@@ -648,7 +650,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
           eventAt: request.createdAt,
         );
         await dismissReminder(rule);
-        return true;
+        handled = true;
+        break;
       case _snoozeActionId:
         await _recordPayloadLifecycle(
           payload: request.payload,
@@ -656,7 +659,16 @@ class ReminderNotificationService with WidgetsBindingObserver {
           eventAt: request.createdAt,
         );
         await snoozeReminder(rule);
-        return true;
+        handled = true;
+        break;
+    }
+
+    if (handled) {
+      _clearActiveAlarmIfMatches(request.ruleId, occurrenceId: requestOccurrenceId);
+      if (request.actionId == _dismissActionId) {
+        scheduleNextOccurrenceAfterNativeCompletion(rule);
+      }
+      return true;
     }
     return false;
   }
@@ -1876,7 +1888,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       if (action.executedByNative) {
         await _recordNativeLifecycle(action);
         if (action.action != _NativePendingActionType.fired) {
-          _clearActiveAlarmIfMatches(action.ruleId);
+          _clearActiveAlarmIfMatches(action.ruleId, occurrenceId: action.occurrenceId);
         }
         continue;
       }
@@ -1945,17 +1957,44 @@ class ReminderNotificationService with WidgetsBindingObserver {
     );
   }
 
-  void _clearActiveAlarmIfMatches(String nativeRuleId) {
+  void _clearActiveAlarmIfMatches(String nativeRuleId, {required String? occurrenceId}) {
+    if (occurrenceId == null || occurrenceId.isEmpty) {
+      debugPrint('Skipping clear: missing occurrenceId for rule $nativeRuleId');
+      return;
+    }
+
     final baseRuleId = baseReminderRuleId(nativeRuleId);
     final activeNativeRuleId = activeNativeAlarmIdNotifier.value;
     final activeSession = activeStrongAlarmSessionNotifier.value;
+    final activeUiState = activeStrongAlarmUiStateNotifier.value;
+    final activeTrigger = activeUiState?.trigger;
 
-    if (activeNativeRuleId == nativeRuleId ||
+    bool matchesRule = activeNativeRuleId == nativeRuleId ||
         (activeSession != null && activeSession.ruleId == baseRuleId) ||
         (activeNativeRuleId != null &&
-            baseReminderRuleId(activeNativeRuleId) == baseRuleId)) {
+            baseReminderRuleId(activeNativeRuleId) == baseRuleId);
+
+    if (matchesRule) {
+      if (activeTrigger != null && activeTrigger.occurrenceId != occurrenceId) {
+        debugPrint('Skipping clear: stale occurrence ($occurrenceId != ${activeTrigger.occurrenceId})');
+        return;
+      }
+      if (activeSession != null && activeSession.occurrenceId != occurrenceId) {
+        debugPrint('Skipping clear: stale occurrence ($occurrenceId != ${activeSession.occurrenceId})');
+        return;
+      }
+
       activeNativeAlarmIdNotifier.value = null;
       activeStrongAlarmSessionNotifier.value = null;
+      activeStrongAlarmTriggerNotifier.value = null;
+      activeStrongAlarmUiStateNotifier.value = null;
+    }
+  }
+
+  Future<void> scheduleNextOccurrenceAfterNativeCompletion(ReminderRule rule) async {
+    final isPrayer = rule.scheduleType != ReminderScheduleType.fixedTime.value;
+    if (!isPrayer) {
+      await scheduleReminder(rule);
     }
   }
 
@@ -2390,6 +2429,7 @@ class _NativePendingAction {
   const _NativePendingAction({
     required this.ruleId,
     required this.baseRuleId,
+    this.occurrenceId,
     required this.action,
     required this.executedByNative,
     required this.timestampMillis,
@@ -2401,6 +2441,7 @@ class _NativePendingAction {
 
   final String ruleId;
   final String baseRuleId;
+  final String? occurrenceId;
   final _NativePendingActionType action;
   final bool executedByNative;
   final int timestampMillis;
@@ -2452,6 +2493,7 @@ class _NativePendingAction {
     return _NativePendingAction(
       ruleId: json['ruleId'] as String? ?? '',
       baseRuleId: json['baseRuleId'] as String? ?? '',
+      occurrenceId: json['occurrenceId'] as String?,
       action: action,
       executedByNative: json['executedByNative'] == true,
       timestampMillis: timestampMillis is num ? timestampMillis.toInt() : 0,
@@ -2479,6 +2521,7 @@ class _NativePendingAction {
     return _NativePendingAction(
       ruleId: parts[0],
       baseRuleId: baseReminderRuleId(parts[0]),
+      occurrenceId: null,
       action: action,
       // Legacy entries came from Android's native action receiver, which
       // already performed the action before handing it to Flutter.
@@ -2504,12 +2547,14 @@ class _NativePendingAction {
 class _NotificationActionRequest {
   const _NotificationActionRequest({
     required this.ruleId,
+    required this.occurrenceId,
     required this.actionId,
     required this.payload,
     required this.createdAt,
   });
 
   final String ruleId;
+  final String? occurrenceId;
   final String actionId;
   final String payload;
   final DateTime createdAt;
@@ -2525,6 +2570,7 @@ class _NotificationActionRequest {
     if (metadata != null) {
       return _NotificationActionRequest(
         ruleId: metadata.ruleId,
+        occurrenceId: metadata.occurrenceId,
         actionId: response.actionId ?? '',
         payload: payload!,
         createdAt: DateTime.now(),
@@ -2535,6 +2581,7 @@ class _NotificationActionRequest {
     if (parts.length < 2 || parts[1].isEmpty) return null;
     return _NotificationActionRequest(
       ruleId: baseReminderRuleId(parts[1]),
+      occurrenceId: null,
       actionId: response.actionId ?? '',
       payload: payload,
       createdAt: DateTime.now(),
@@ -2543,6 +2590,7 @@ class _NotificationActionRequest {
 
   static _NotificationActionRequest? fromJson(Map<String, Object?> json) {
     final ruleId = json['ruleId'];
+    final occurrenceId = json['occurrenceId'] as String?;
     final actionId = json['actionId'];
     final payload = json['payload'];
     final createdAt = DateTime.tryParse('${json['createdAt']}');
@@ -2555,6 +2603,7 @@ class _NotificationActionRequest {
     }
     return _NotificationActionRequest(
       ruleId: baseReminderRuleId(ruleId),
+      occurrenceId: occurrenceId,
       actionId: actionId,
       payload: payload,
       createdAt: createdAt,
@@ -2563,6 +2612,7 @@ class _NotificationActionRequest {
 
   Map<String, Object?> toJson() => {
     'ruleId': ruleId,
+    'occurrenceId': occurrenceId,
     'actionId': actionId,
     'payload': payload,
     'createdAt': createdAt.toIso8601String(),

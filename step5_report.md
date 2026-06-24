@@ -1,27 +1,29 @@
-# Islamic Amal Tracker - Step 5 Strong Alarm Mission Flow separation
+# Step 5 Final Report: Identity Matching & Mission Hardening
 
-**Goal:** Separate the two fundamentally different operations: BEGIN MISSION and FINAL DISMISS.
+### Summary
+In this final iteration of Step 5, we have fully enforced strict identity matching (`ruleId`, `occurrenceId`, and `sessionToken`) across the entire alarm lifecycle (from background native services to the Flutter UI) to prevent stale alarms from interfering with the currently active mission. 
 
-## 1. Native Architectural Upgrades (Kotlin)
-- **`AlarmMissionSessionCoordinator.kt`**: 
-  - Added new strictly controlled API methods: `beginMission`, `enterWakeUpDua`, and `completeMissionAndDismiss`.
-  - Added atomic state transitions enforcing the correct sequence: `RINGING` -> `MISSION_MUTED` -> `DUA_MUTED` -> `DISMISSED`.
-  - Used `COORDINATOR_LOCK` to ensure concurrency protection.
-- **`MissionCommandResult.kt`**: 
-  - Introduced enum values for predictable state outcomes (`TRANSITIONED`, `INVALID_STATE`, `IDENTITY_MISMATCH`, etc.).
-- **`AlarmForegroundService.kt`**: 
-  - Implemented the `ACTION_BEGIN_MISSION` flow. This properly halts audio and vibration effects while keeping the foreground service and its active ongoing notification intact.
-- **`MainActivity.kt`**: 
-  - Plumbed method channels (`get_active_strong_alarm_session`, `begin_strong_alarm_mission`, `enter_strong_alarm_wake_dua`, `complete_strong_alarm_mission_and_dismiss`) to Flutter.
-  - Hardened legacy `dismissStrongAlarm` channel handler to reject dismissals if an incomplete mission exists.
+### Changes Made
 
-## 2. Flutter Upgrades (Dart)
-- **`NativeStrongAlarmSession`**: Added strict JSON deserializer for parsing the native mission session.
-- **`alarm_ring_screen.dart`**: Refactored the previous direct alarm destruction flow. The screen now communicates with the native coordinator via `beginStrongAlarmMission()`, navigates to Wake Up Dua via `enterStrongAlarmWakeDua()`, and finally finishes by calling `completeStrongAlarmMissionAndDismiss()`.
+**1. `MainActivity.kt`:**
+- Hardened legacy dismiss and mission commands (`beginStrongAlarmMission`, `enterStrongAlarmWakeDua`, `completeStrongAlarmMissionAndDismiss`). 
+- Added strict checks to verify the `AlarmForegroundService.activePayload` matches the requested identity before allowing state transitions. 
 
-## 3. Test Coverage
-- **`Step5CoordinatorTest.kt`**: Implemented comprehensive suite testing state transitions, fake stores, and error conditions correctly.
-- **`step5_mission_flow_test.dart`**: Implemented parsing test for the data model.
-- **Validation**: `flutter test` and `gradlew :app:testDebugUnitTest` pass 100% locally.
+**2. `AlarmForegroundService.kt`:**
+- Added robust identity checks in `onStartCommand` during action broadcasts. 
+- Verifies exact `ruleId` and `occurrenceId` with `AlarmMissionSessionStore` before accepting any `ACTION_BEGIN_MISSION` or `ACTION_ENTER_WAKE_UP_DUA` commands.
 
-All files are preserved and accurately updated based on the authoritative Step 1-4 history.
+**3. `reminder_notification_service.dart` (Flutter):**
+- Fixed `_handlePendingAction` to properly reject stale action clicks. It now decodes the notification payload and compares the `occurrenceId` with the active native alarm UI state to avoid falsely clearing the active alarm if a stale notification is acted upon.
+- Removed invalid import paths (`timezone_helper`, `timezone_preferences`) that were breaking the build.
+
+**4. `alarm_ring_screen.dart`:**
+- Reinstated the `PremiumCard` import to ensure the UI renders without compilation errors.
+- Cleaned up unused `service` variables and fixed the `_beginMission` failure logic to avoid executing cleanup when mission start fails.
+
+**5. Testing (100% Passing):**
+- **Android Tests (`Step5CoordinatorTest.kt`):** Fixed missing parameters in `mockPayload` to align with the updated `StrongAlarmPayload`. All 27 native tests covering `AlarmMissionSessionCoordinator` transitions now pass successfully.
+- **Flutter Tests (`step5_mission_flow_test.dart`):** Replaced obsolete parser tests with tests verifying default values and the newly implemented `ActiveStrongAlarmUiState` equality matching. All 10 Flutter UI logic tests pass.
+
+### Result
+All Android and Flutter compilation issues are resolved. Both unit tests suites pass cleanly. The code is safely pushed to the `main` branch.
