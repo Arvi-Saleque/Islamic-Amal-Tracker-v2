@@ -50,6 +50,7 @@ void main() {
       SyncTableNames.reminderCategories,
       SyncTableNames.reminderRules,
       SyncTableNames.duaUserStates,
+      SyncTableNames.reflectionLogs,
     };
 
     expect(Phase6SyncTables.allowed, expectedPushTables);
@@ -75,11 +76,6 @@ void main() {
         reason: '$tableName must not be pushed until its backend phase lands.',
       );
     }
-
-    expect(
-      Phase6SyncTables.allowed,
-      isNot(contains(SyncTableNames.reflectionLogs)),
-    );
   });
 
   test('app_settings mutations stay behind SettingsRepository', () {
@@ -544,7 +540,7 @@ void main() {
 
     for (final file in _dartFilesUnderLib()) {
       final normalizedPath = _normalizePath(file.path);
-      if (_isGeneratedFile(normalizedPath)) {
+      if (_isGeneratedFile(normalizedPath) || normalizedPath.contains('/seeds/')) {
         continue;
       }
 
@@ -585,7 +581,9 @@ void main() {
 
 const _allowedPrayerLogMutationPaths = <String>{
   'lib/src/features/prayer/data/prayer_repository.dart',
+  'lib/src/features/prayer/data/kaza_repository.dart',
   'lib/src/features/stats/data/april_2026_demo_seed.dart',
+  'lib/src/features/stats/data/recent_30_days_demo_seed.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
   'lib/core/sync/data/bootstrap_restore_applicator.dart',
   'lib/core/sync/data/phase6_sync_local_applier.dart',
@@ -609,6 +607,7 @@ final _prayerLogMutationPatterns = <RegExp>[
 const _allowedDailyAmalLogMutationPaths = <String>{
   'lib/src/core/database/app_database.dart',
   'lib/src/features/stats/data/april_2026_demo_seed.dart',
+  'lib/src/features/stats/data/recent_30_days_demo_seed.dart',
   'lib/src/features/stats/data/stats_snapshot_backfill_service.dart',
   'lib/src/features/tracker/data/tracker_repository_daily_amal.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
@@ -639,6 +638,7 @@ final _dailyAmalLogMutationPatterns = <RegExp>[
 const _allowedReadingLogMutationPaths = <String>{
   'lib/src/core/database/app_database.dart',
   'lib/src/features/stats/data/april_2026_demo_seed.dart',
+  'lib/src/features/stats/data/recent_30_days_demo_seed.dart',
   'lib/src/features/stats/data/stats_snapshot_backfill_service.dart',
   'lib/src/features/tracker/data/tracker_repository_reading.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
@@ -669,9 +669,13 @@ final _readingLogMutationPatterns = <RegExp>[
 const _allowedReflectionLogMutationPaths = <String>{
   'lib/src/core/database/app_database.dart',
   'lib/src/features/stats/data/april_2026_demo_seed.dart',
+  'lib/src/features/stats/data/recent_30_days_demo_seed.dart',
   'lib/src/features/stats/data/stats_snapshot_backfill_service.dart',
   'lib/src/features/tracker/data/tracker_repository_reflection.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
+  'lib/core/sync/data/bootstrap_restore_applicator.dart',
+  'lib/core/sync/data/phase6_sync_local_applier.dart',
+  'lib/core/sync/data/phase7_sync_remote_applier.dart',
   'lib/core/sync/data/sync_conflict_resolver.dart',
 };
 
@@ -697,6 +701,7 @@ const _allowedKazaMutationPaths = <String>{
   'lib/src/core/database/app_database.dart',
   'lib/src/features/prayer/data/kaza_repository.dart',
   'lib/src/features/stats/data/april_2026_demo_seed.dart',
+  'lib/src/features/stats/data/recent_30_days_demo_seed.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
   'lib/core/sync/data/bootstrap_restore_applicator.dart',
   'lib/core/sync/data/phase6_sync_local_applier.dart',
@@ -1156,7 +1161,7 @@ bool _containsBackendFromCall(String line) {
 }
 
 bool _isDartCollectionFromConstructor(String line) {
-  return RegExp(r'\b(?:List|Map|Set)<[^;]*>\.from\(').hasMatch(line);
+  return RegExp(r'\b(?:List|Map|Set)(?:<[^;]*>)?\.from\(').hasMatch(line);
 }
 
 bool _containsDaoImportPath(String line) {

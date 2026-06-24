@@ -1284,6 +1284,16 @@ final class _FakeAuthRepository implements AuthRepository {
   }) async {
     throw UnimplementedError();
   }
+
+  @override
+  Future<void> resetPassword(String email) async {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> updatePassword(String newPassword) async {
+    throw UnimplementedError();
+  }
 }
 
 final class _FakeConnectivityChecker implements SyncConnectivityChecker {

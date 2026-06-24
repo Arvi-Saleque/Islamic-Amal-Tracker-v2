@@ -258,11 +258,12 @@ final _forbiddenSupabasePatterns = <_ForbiddenPattern>[
   _ForbiddenPattern(
     description: "Supabase .auth reference",
     matches: (line, _, filePath) =>
-        line.contains('.auth.') ||
-        (line.contains('.auth') &&
-            !filePath.contains('auth_screens.dart') &&
-            !filePath.contains('auth_notifier.dart') &&
-            !filePath.contains('cloud_sync_auth_card.dart')),
+        (line.contains('.auth.') ||
+            (line.contains('.auth') &&
+                !filePath.contains('auth_screens.dart') &&
+                !filePath.contains('auth_notifier.dart') &&
+                !filePath.contains('cloud_sync_auth_card.dart'))) &&
+        !line.contains('l10n.auth'),
     explanation:
         'UI must never call Supabase auth functions directly. Route through core/auth and AuthNotifier.',
   ),
