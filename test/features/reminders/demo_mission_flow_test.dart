@@ -39,7 +39,9 @@ void main() {
             return null;
           });
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(audioChannel, (MethodCall methodCall) async {
+          .setMockMethodCallHandler(audioChannel, (
+            MethodCall methodCall,
+          ) async {
             return 1; // Audioplayers usually expects an int (1 for success)
           });
     });
@@ -75,52 +77,63 @@ void main() {
       );
     }
 
-    testWidgets('Demo Dhikr tap increments progress and target opens Wake-Up Dua', (tester) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 3.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      final rule = createDemoRule('dhikr');
-      
-      await tester.pumpWidget(_buildTestApp(
-        AlarmRingScreen(
-          ruleId: 'demo',
-          occurrenceId: 'demo',
-          accentColor: Colors.blue,
-          demoRule: rule,
-        ),
-      ));
-      await tester.pump(); await tester.pump(const Duration(milliseconds: 500));
+    testWidgets(
+      'Demo Dhikr tap increments progress and target opens Wake-Up Dua',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 3.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final rule = createDemoRule('dhikr');
 
-      // Tap 'Dismiss' to start mission using icon since text is localized
-      await tester.tap(find.byIcon(Icons.alarm_off_rounded));
-      await tester.pump(); await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpWidget(
+          _buildTestApp(
+            AlarmRingScreen(
+              ruleId: 'demo',
+              occurrenceId: 'demo',
+              accentColor: Colors.blue,
+              demoRule: rule,
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
 
-      expect(find.byType(DhikrTasbihCounter), findsOneWidget);
-      expect(find.text('0'), findsOneWidget); // Initial progress
+        // Tap 'Dismiss' to start mission using icon since text is localized
+        await tester.tap(find.byIcon(Icons.alarm_off_rounded));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
 
-      // Tap 1
-      await tester.tap(find.byType(GestureDetector).first);
-      await tester.pump(); await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('1'), findsOneWidget);
+        expect(find.byType(DhikrTasbihCounter), findsOneWidget);
+        expect(find.text('0'), findsOneWidget); // Initial progress
 
-      // Tap 2 (target reached)
-      await tester.tap(find.byType(GestureDetector).first);
-      await tester.pump(); await tester.pump(const Duration(milliseconds: 500));
+        // Tap 1
+        await tester.tap(find.byType(GestureDetector).first);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text('1'), findsOneWidget);
 
-      // Wait for navigation delay
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pump(); await tester.pump(const Duration(milliseconds: 500));
+        // Tap 2 (target reached)
+        await tester.tap(find.byType(GestureDetector).first);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
 
-      // Should show Wake Up Dua
-      expect(find.text('Dua Upon Waking Up'), findsWidgets);
+        // Wait for navigation delay
+        await tester.pump(const Duration(milliseconds: 600));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
 
-      // Verify no native method channel calls for recording activity
-      final recordCalls = log.where((call) => call.method == 'recordStrongAlarmMissionActivity');
-      expect(recordCalls, isEmpty);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
-    });
+        // Should show Wake Up Dua
+        expect(find.text('Dua Upon Waking Up'), findsWidgets);
 
+        // Verify no native method channel calls for recording activity
+        final recordCalls = log.where(
+          (call) => call.method == 'recordStrongAlarmMissionActivity',
+        );
+        expect(recordCalls, isEmpty);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpAndSettle();
+      },
+    );
   });
 }

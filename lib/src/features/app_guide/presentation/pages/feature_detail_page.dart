@@ -9,10 +9,7 @@ import '../../data/app_guide_repository.dart';
 import '../../domain/feature_guide.dart';
 
 class FeatureDetailPage extends ConsumerStatefulWidget {
-  const FeatureDetailPage({
-    required this.categoryId,
-    super.key,
-  });
+  const FeatureDetailPage({required this.categoryId, super.key});
 
   final String categoryId;
 
@@ -20,8 +17,7 @@ class FeatureDetailPage extends ConsumerStatefulWidget {
   ConsumerState<FeatureDetailPage> createState() => _FeatureDetailPageState();
 }
 
-class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
-{
+class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage> {
   @override
   void initState() {
     super.initState();
@@ -34,8 +30,13 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final tokens = context.tokens;
-    final detail = ref.watch(appGuideRepositoryProvider).getFeatureDetail(widget.categoryId, l10n);
-    final category = ref.watch(appGuideRepositoryProvider).getFeatureCategories(l10n).firstWhere(
+    final detail = ref
+        .watch(appGuideRepositoryProvider)
+        .getFeatureDetail(widget.categoryId, l10n);
+    final category = ref
+        .watch(appGuideRepositoryProvider)
+        .getFeatureCategories(l10n)
+        .firstWhere(
           (c) => c.id == widget.categoryId,
           orElse: () => FeatureCategory(
             id: '',
@@ -53,7 +54,8 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
       );
     }
 
-    final isViewed = ref.watch(viewedFeaturesProvider).value?.contains(category.id) ?? false;
+    final isViewed =
+        ref.watch(viewedFeaturesProvider).value?.contains(category.id) ?? false;
 
     return Scaffold(
       backgroundColor: tokens.pageBackground,
@@ -122,7 +124,10 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
                       const SizedBox(height: 8),
                       if (isViewed)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: tokens.successColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(4),
@@ -130,7 +135,11 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.check_rounded, size: 14, color: tokens.successColor),
+                              Icon(
+                                Icons.check_rounded,
+                                size: 14,
+                                color: tokens.successColor,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 l10n.appGuideViewed,
@@ -166,7 +175,11 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
     );
   }
 
-  Widget _buildDetailsSection(FeatureCategoryDetail detail, AppThemeTokens tokens, AppLocalizations l10n) {
+  Widget _buildDetailsSection(
+    FeatureCategoryDetail detail,
+    AppThemeTokens tokens,
+    AppLocalizations l10n,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -191,7 +204,11 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
     );
   }
 
-  Widget _buildHowToSection(FeatureCategoryDetail detail, AppThemeTokens tokens, AppLocalizations l10n) {
+  Widget _buildHowToSection(
+    FeatureCategoryDetail detail,
+    AppThemeTokens tokens,
+    AppLocalizations l10n,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -213,23 +230,28 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        ...detail.capabilities.map((cap) => Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.check_circle_outline_rounded,
-                      color: tokens.successColor, size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      cap,
-                      style: TextStyle(color: tokens.textSecondary, fontSize: 14),
-                    ),
+        ...detail.capabilities.map(
+          (cap) => Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.check_circle_outline_rounded,
+                  color: tokens.successColor,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    cap,
+                    style: TextStyle(color: tokens.textSecondary, fontSize: 14),
                   ),
-                ],
-              ),
-            )),
+                ),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
         Text(
           l10n.appGuideWhereToFind,
@@ -253,10 +275,16 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
             children: [
               for (int i = 0; i < detail.navigationFlow.length; i++) ...[
                 if (i > 0)
-                  Icon(Icons.arrow_forward_rounded,
-                      size: 16, color: tokens.textSecondary),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 16,
+                    color: tokens.textSecondary,
+                  ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: tokens.textMuted.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(4),
@@ -292,8 +320,11 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
                 if (i > 0)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: Icon(Icons.arrow_forward_rounded,
-                        size: 20, color: tokens.textSecondary),
+                    child: Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 20,
+                      color: tokens.textSecondary,
+                    ),
                   ),
                 Container(
                   width: 80,
@@ -306,8 +337,10 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(detail.steps[i].icon ?? Icons.circle,
-                          color: tokens.primaryAccent),
+                      Icon(
+                        detail.steps[i].icon ?? Icons.circle,
+                        color: tokens.primaryAccent,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         detail.steps[i].title,
@@ -330,7 +363,9 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
           decoration: BoxDecoration(
             color: tokens.primaryAccent.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(tokens.cardRadius),
-            border: Border.all(color: tokens.primaryAccent.withValues(alpha: 0.2)),
+            border: Border.all(
+              color: tokens.primaryAccent.withValues(alpha: 0.2),
+            ),
           ),
           child: Row(
             children: [
@@ -340,8 +375,10 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
                   color: tokens.primaryAccent.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.play_circle_outline_rounded,
-                    color: tokens.primaryAccent),
+                child: Icon(
+                  Icons.play_circle_outline_rounded,
+                  color: tokens.primaryAccent,
+                ),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -374,7 +411,11 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
     );
   }
 
-  Widget _buildFaqSection(FeatureCategoryDetail detail, AppThemeTokens tokens, AppLocalizations l10n) {
+  Widget _buildFaqSection(
+    FeatureCategoryDetail detail,
+    AppThemeTokens tokens,
+    AppLocalizations l10n,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -387,37 +428,44 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage>
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        ...detail.faqs.map((faq) => Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: Theme(
-          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
-            title: Text(
-              faq.question,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: tokens.textPrimary,
-              ),
-            ),
-            iconColor: tokens.primaryAccent,
-            collapsedIconColor: tokens.textSecondary,
-            childrenPadding: const EdgeInsets.only(
-              left: AppSpacing.md,
-              right: AppSpacing.md,
-              bottom: AppSpacing.md,
-            ),
-            children: [
-              Text(
-                faq.answer,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: tokens.textSecondary,
+        ...detail.faqs
+            .map(
+              (faq) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Theme(
+                  data: Theme.of(
+                    context,
+                  ).copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    title: Text(
+                      faq.question,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: tokens.textPrimary,
+                      ),
+                    ),
+                    iconColor: tokens.primaryAccent,
+                    collapsedIconColor: tokens.textSecondary,
+                    childrenPadding: const EdgeInsets.only(
+                      left: AppSpacing.md,
+                      right: AppSpacing.md,
+                      bottom: AppSpacing.md,
+                    ),
+                    children: [
+                      Text(
+                        faq.answer,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: tokens.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ),
-        ),)).toList(),
+            )
+            .toList(),
       ],
     );
   }

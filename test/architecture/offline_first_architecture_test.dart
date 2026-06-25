@@ -540,7 +540,8 @@ void main() {
 
     for (final file in _dartFilesUnderLib()) {
       final normalizedPath = _normalizePath(file.path);
-      if (_isGeneratedFile(normalizedPath) || normalizedPath.contains('/seeds/')) {
+      if (_isGeneratedFile(normalizedPath) ||
+          normalizedPath.contains('/seeds/')) {
         continue;
       }
 

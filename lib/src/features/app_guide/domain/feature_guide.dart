@@ -39,30 +39,20 @@ class FeatureCategoryDetail {
 }
 
 class FeatureStep {
-  const FeatureStep({
-    required this.title,
-    this.icon,
-  });
+  const FeatureStep({required this.title, this.icon});
 
   final String title;
   final IconData? icon;
 }
 
 class FeatureFaq {
-  const FeatureFaq({
-    required this.question,
-    required this.answer,
-  });
+  const FeatureFaq({required this.question, required this.answer});
 
   final String question;
   final String answer;
 }
 
-enum TutorialLevel {
-  beginner,
-  intermediate,
-  advanced,
-}
+enum TutorialLevel { beginner, intermediate, advanced }
 
 class TutorialVideo {
   const TutorialVideo({

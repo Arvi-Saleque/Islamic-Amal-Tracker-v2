@@ -30,7 +30,6 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _inputScrollController = ScrollController();
 
-
   String? _lastAcceptedNormalizedValue;
   bool _isReporting = false;
   bool _verificationFailed = false;
@@ -38,7 +37,8 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
   @override
   void initState() {
     super.initState();
-    _targetText = widget.testTargetText ?? (List.from(_sentences)..shuffle()).first;
+    _targetText =
+        widget.testTargetText ?? (List.from(_sentences)..shuffle()).first;
     // Add listener to ensure UI rebuilds on every keystroke
     _controller.addListener(_onTextChanged);
   }
@@ -109,8 +109,12 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
       } else {
         final isPrefix = normalizedTarget.startsWith(normalizedValue);
 
-        if (isPrefix && normalizedValue.isNotEmpty && normalizedValue != _lastAcceptedNormalizedValue) {
-          final progress = ((normalizedValue.length / normalizedTarget.length) * 100).toInt();
+        if (isPrefix &&
+            normalizedValue.isNotEmpty &&
+            normalizedValue != _lastAcceptedNormalizedValue) {
+          final progress =
+              ((normalizedValue.length / normalizedTarget.length) * 100)
+                  .toInt();
           if (widget.onActivity != null) {
             final success = await widget.onActivity!(value, progress);
             if (!mounted) return;
@@ -140,7 +144,7 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    
+
     // Derive error state dynamically to guarantee UI consistency
     final normalizedTarget = _normalize(_targetText);
     final normalizedValue = _normalize(_controller.text);
@@ -270,7 +274,11 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
             const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
-                Icon(Icons.warning_amber_rounded, size: 14, color: Colors.orange),
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 14,
+                  color: Colors.orange,
+                ),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(

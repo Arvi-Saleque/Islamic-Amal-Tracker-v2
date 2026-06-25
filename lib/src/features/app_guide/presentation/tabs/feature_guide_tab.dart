@@ -26,7 +26,9 @@ class FeatureGuideTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final tokens = context.tokens;
-    final categories = ref.watch(appGuideRepositoryProvider).getFeatureCategories(l10n);
+    final categories = ref
+        .watch(appGuideRepositoryProvider)
+        .getFeatureCategories(l10n);
     final viewedFeatures = ref.watch(viewedFeaturesProvider).value ?? {};
 
     return Padding(
@@ -39,7 +41,13 @@ class FeatureGuideTab extends ConsumerWidget {
             final isViewed = viewedFeatures.contains(category.id);
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: _buildFeatureCard(context, category, tokens, isViewed, l10n),
+              child: _buildFeatureCard(
+                context,
+                category,
+                tokens,
+                isViewed,
+                l10n,
+              ),
             );
           }),
         ],

@@ -84,7 +84,9 @@ class PrayerSettingsSummaryCard extends ConsumerWidget {
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(tokens.pillRadius),
+                          borderRadius: BorderRadius.circular(
+                            tokens.pillRadius,
+                          ),
                         ),
                         side: BorderSide(color: tokens.primaryAccent),
                         foregroundColor: tokens.primaryAccent,
@@ -100,7 +102,9 @@ class PrayerSettingsSummaryCard extends ConsumerWidget {
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(tokens.pillRadius),
+                          borderRadius: BorderRadius.circular(
+                            tokens.pillRadius,
+                          ),
                         ),
                         side: BorderSide(color: tokens.primaryAccent),
                         foregroundColor: tokens.primaryAccent,

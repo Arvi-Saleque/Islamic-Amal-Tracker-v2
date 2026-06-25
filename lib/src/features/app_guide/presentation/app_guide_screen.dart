@@ -40,9 +40,12 @@ class _AppGuideScreenState extends ConsumerState<AppGuideScreen>
     final tokens = context.tokens;
     final progress = ref.watch(featureProgressProvider);
     final viewedCount = ref.watch(viewedFeaturesProvider).value?.length ?? 0;
-    
+
     // Pass l10n to repository to get count
-    final totalCount = ref.watch(appGuideRepositoryProvider).getFeatureCategories(l10n).length;
+    final totalCount = ref
+        .watch(appGuideRepositoryProvider)
+        .getFeatureCategories(l10n)
+        .length;
 
     return PremiumPageScaffold(
       header: PremiumScreenHeader(
@@ -54,7 +57,7 @@ class _AppGuideScreenState extends ConsumerState<AppGuideScreen>
       children: [
         _buildTabBar(tokens, l10n),
         const SizedBox(height: AppSpacing.md),
-        
+
         AnimatedBuilder(
           animation: _tabController,
           builder: (context, _) {
@@ -91,8 +94,14 @@ class _AppGuideScreenState extends ConsumerState<AppGuideScreen>
         ),
         labelColor: tokens.primaryAccent,
         unselectedLabelColor: tokens.textSecondary,
-        labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontFamily: 'Kalpurush'),
-        unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.normal, fontFamily: 'Kalpurush'),
+        labelStyle: const TextStyle(
+          fontWeight: FontWeight.bold,
+          fontFamily: 'Kalpurush',
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.normal,
+          fontFamily: 'Kalpurush',
+        ),
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
         tabs: [

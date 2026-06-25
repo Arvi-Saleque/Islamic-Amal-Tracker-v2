@@ -71,10 +71,10 @@ class DuaCard extends ConsumerWidget {
     final metadata = DuaL10nHelper.metadataOf(entry);
     final bookId = metadata['book_id'] as String?;
     final bool isQuranic = bookId == 'quranic_dua' || bookId == 'quranic_msg';
-    final transliteration = isQuranic 
-        ? '' 
+    final transliteration = isQuranic
+        ? ''
         : (searchMatch?.matchedTexts[DuaMatchField.transliteration] ??
-          DuaL10nHelper.entryTransliteration(context, entry));
+              DuaL10nHelper.entryTransliteration(context, entry));
     final note =
         searchMatch?.matchedTexts[DuaMatchField.note] ??
         DuaL10nHelper.entryNote(context, entry);
@@ -153,7 +153,13 @@ class DuaCard extends ConsumerWidget {
               Expanded(
                 child: DuaHighlightText(
                   text: title,
-                  searchQuery: searchMatch == null || searchMatch!.matchedFields.contains(DuaMatchField.title) ? searchQuery : '',
+                  searchQuery:
+                      searchMatch == null ||
+                          searchMatch!.matchedFields.contains(
+                            DuaMatchField.title,
+                          )
+                      ? searchQuery
+                      : '',
                   style: textTheme.titleMedium!.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w700,
@@ -196,7 +202,13 @@ class DuaCard extends ConsumerWidget {
                 child: category != null
                     ? DuaHighlightText(
                         text: effectiveCategoryName,
-                        searchQuery: searchMatch == null || searchMatch!.matchedFields.contains(DuaMatchField.category) ? searchQuery : '',
+                        searchQuery:
+                            searchMatch == null ||
+                                searchMatch!.matchedFields.contains(
+                                  DuaMatchField.category,
+                                )
+                            ? searchQuery
+                            : '',
                         style: textTheme.bodySmall!.copyWith(
                           color: tokens.dua,
                           fontWeight: FontWeight.w700,
@@ -213,7 +225,13 @@ class DuaCard extends ConsumerWidget {
               Text('•', style: TextStyle(color: colorScheme.onSurfaceVariant)),
               DuaHighlightText(
                 text: sourceReference,
-                searchQuery: searchMatch == null || searchMatch!.matchedFields.contains(DuaMatchField.reference) ? searchQuery : '',
+                searchQuery:
+                    searchMatch == null ||
+                        searchMatch!.matchedFields.contains(
+                          DuaMatchField.reference,
+                        )
+                    ? searchQuery
+                    : '',
                 style: textTheme.bodySmall!.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -295,7 +313,11 @@ class DuaCard extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           DuaHighlightText(
             text: meaning,
-            searchQuery: searchMatch == null || searchMatch!.matchedFields.contains(DuaMatchField.meaning) ? searchQuery : '',
+            searchQuery:
+                searchMatch == null ||
+                    searchMatch!.matchedFields.contains(DuaMatchField.meaning)
+                ? searchQuery
+                : '',
             style: textTheme.bodyMedium!.copyWith(
               color: colorScheme.onSurfaceVariant,
               height: AppLineHeights.normal,

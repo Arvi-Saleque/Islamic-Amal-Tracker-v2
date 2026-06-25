@@ -21,6 +21,7 @@ import 'widgets/prayer_settings_summary_card.dart';
 import 'widgets/privacy_data_card.dart';
 import 'widgets/settings_detail_scaffold.dart';
 import 'widgets/time_picker_style_settings_card.dart';
+
 class CloudBackupSyncPage extends ConsumerWidget {
   const CloudBackupSyncPage({super.key});
 
@@ -88,9 +89,7 @@ class TextReadingSettingsPage extends StatelessWidget {
       subtitle: l10n.settingsTileTextReadingSubtitle,
       icon: Icons.text_fields_rounded,
       accent: tokens.duaAccent,
-      children: const [
-        ArabicFontSettingsCard(),
-      ],
+      children: const [ArabicFontSettingsCard()],
     );
   }
 }

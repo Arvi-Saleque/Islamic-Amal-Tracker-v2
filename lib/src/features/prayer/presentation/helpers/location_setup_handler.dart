@@ -55,7 +55,11 @@ Future<void> handleLocationSetupFlow(
       permission == LocationPermission.deniedForever) {
     if (context.mounted) {
       scaffoldMessenger.showSnackBar(
-        SnackBar(content: Text(l10n.locationServicesDisabled ?? 'Location permission denied')),
+        SnackBar(
+          content: Text(
+            l10n.locationServicesDisabled ?? 'Location permission denied',
+          ),
+        ),
       );
     }
     return;
@@ -71,7 +75,9 @@ Future<void> handleLocationSetupFlow(
       if (context.mounted) {
         scaffoldMessenger.showSnackBar(
           SnackBar(
-            content: Text(l10n.locationServicesDisabled ?? 'Location services disabled'),
+            content: Text(
+              l10n.locationServicesDisabled ?? 'Location services disabled',
+            ),
             action: SnackBarAction(
               label: 'Settings',
               onPressed: () => Geolocator.openLocationSettings(),
@@ -159,7 +165,11 @@ Future<void> handleLocationSetupFlow(
   } catch (e) {
     if (context.mounted) {
       scaffoldMessenger.showSnackBar(
-        SnackBar(content: Text('Failed to get GPS location. Please try again or select manually.')),
+        SnackBar(
+          content: Text(
+            'Failed to get GPS location. Please try again or select manually.',
+          ),
+        ),
       );
     }
   }

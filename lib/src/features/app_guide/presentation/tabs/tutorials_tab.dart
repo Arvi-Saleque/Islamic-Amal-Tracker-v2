@@ -64,7 +64,9 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
           children: [
             InkWell(
               onTap: () {
-                launchUrl(Uri.parse('https://www.youtube.com/watch?v=jturW5IPKtg'));
+                launchUrl(
+                  Uri.parse('https://www.youtube.com/watch?v=jturW5IPKtg'),
+                );
               },
               child: SizedBox(
                 width: 120,
@@ -81,7 +83,9 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                             child: Icon(
                               Icons.play_circle_fill_rounded,
                               size: 48,
-                              color: tokens.textSecondary.withValues(alpha: 0.5),
+                              color: tokens.textSecondary.withValues(
+                                alpha: 0.5,
+                              ),
                             ),
                           ),
                         );
@@ -105,74 +109,110 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                 ),
               ),
             ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          tutorial.title,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: tokens.textPrimary,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      if (tutorial.showcaseTourId != null)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
                         Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () => _triggerShowcase(context, ref, tutorial.showcaseTourId!, l10n),
-                            icon: const Icon(Icons.phone_android_rounded, size: 14),
-                            label: Text(l10n.appGuideViewInApp, style: const TextStyle(fontSize: 11)),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: tokens.primaryAccent,
-                              side: BorderSide(color: tokens.primaryAccent.withValues(alpha: 0.5)),
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                          child: Text(
+                            tutorial.title,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: tokens.textPrimary,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        if (tutorial.showcaseTourId != null)
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () => _triggerShowcase(
+                                context,
+                                ref,
+                                tutorial.showcaseTourId!,
+                                l10n,
+                              ),
+                              icon: const Icon(
+                                Icons.phone_android_rounded,
+                                size: 14,
+                              ),
+                              label: Text(
+                                l10n.appGuideViewInApp,
+                                style: const TextStyle(fontSize: 11),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: tokens.primaryAccent,
+                                side: BorderSide(
+                                  color: tokens.primaryAccent.withValues(
+                                    alpha: 0.5,
+                                  ),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 0,
+                                ),
+                                minimumSize: const Size(0, 32),
+                              ),
+                            ),
+                          ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: () {
+                              launchUrl(
+                                Uri.parse(
+                                  'https://www.youtube.com/watch?v=jturW5IPKtg',
+                                ),
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.play_arrow_rounded,
+                              size: 14,
+                            ),
+                            label: Text(
+                              l10n.appGuideWatchVideo,
+                              style: const TextStyle(fontSize: 11),
+                            ),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: tokens.primaryAccent,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 0,
+                              ),
                               minimumSize: const Size(0, 32),
                             ),
                           ),
                         ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: FilledButton.icon(
-                          onPressed: () {
-                            launchUrl(Uri.parse('https://www.youtube.com/watch?v=jturW5IPKtg'));
-                          },
-                          icon: const Icon(Icons.play_arrow_rounded, size: 14),
-                          label: Text(l10n.appGuideWatchVideo, style: const TextStyle(fontSize: 11)),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: tokens.primaryAccent,
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-                            minimumSize: const Size(0, 32),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
   }
 
-  Future<void> _triggerShowcase(BuildContext context, WidgetRef ref, ShowcaseTourId tourId, AppLocalizations l10n) async {
+  Future<void> _triggerShowcase(
+    BuildContext context,
+    WidgetRef ref,
+    ShowcaseTourId tourId,
+    AppLocalizations l10n,
+  ) async {
     await ref.read(showcaseTourControllerProvider).resetTour(tourId);
     ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(tourId);
 

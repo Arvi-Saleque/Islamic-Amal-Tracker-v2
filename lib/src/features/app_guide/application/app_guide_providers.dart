@@ -10,7 +10,7 @@ final viewedFeaturesProvider = StreamProvider<Set<String>>((ref) {
 final featureProgressProvider = Provider<double>((ref) {
   final total = 10; // 10 categories
   if (total == 0) return 0;
-  
+
   final viewed = ref.watch(viewedFeaturesProvider).value?.length ?? 0;
   return viewed / total;
 });

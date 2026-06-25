@@ -85,11 +85,7 @@ class _MethodCard extends StatelessWidget {
                   color: tokens.primaryAccent.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  icon,
-                  color: tokens.primaryAccent,
-                  size: 24,
-                ),
+                child: Icon(icon, color: tokens.primaryAccent, size: 24),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -113,10 +109,7 @@ class _MethodCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: tokens.textSecondary,
-              ),
+              Icon(Icons.chevron_right_rounded, color: tokens.textSecondary),
             ],
           ),
         ),

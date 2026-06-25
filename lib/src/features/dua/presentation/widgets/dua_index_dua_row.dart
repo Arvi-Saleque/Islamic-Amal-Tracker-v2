@@ -52,7 +52,7 @@ class DuaIndexDuaRow extends StatelessWidget {
     final transliteration = isQuranic
         ? ''
         : (searchMatch?.matchedTexts[DuaMatchField.transliteration] ??
-          DuaL10nHelper.entryTransliteration(context, entry));
+              DuaL10nHelper.entryTransliteration(context, entry));
     final arabic =
         searchMatch?.matchedTexts[DuaMatchField.arabic] ?? entry.arabicText;
     final note =
@@ -97,7 +97,11 @@ class DuaIndexDuaRow extends StatelessWidget {
           Expanded(
             child: DuaHighlightText(
               text: title,
-              searchQuery: searchMatch == null || matchedFields.contains(DuaMatchField.title) ? searchQuery : '',
+              searchQuery:
+                  searchMatch == null ||
+                      matchedFields.contains(DuaMatchField.title)
+                  ? searchQuery
+                  : '',
               style: bodyLargeStyle.copyWith(
                 color: tokens.textPrimary,
                 fontWeight: FontWeight.w700,
@@ -142,7 +146,11 @@ class DuaIndexDuaRow extends StatelessWidget {
                   Expanded(
                     child: DuaHighlightText(
                       text: sourceReference,
-                      searchQuery: searchMatch == null || matchedFields.contains(DuaMatchField.reference) ? searchQuery : '',
+                      searchQuery:
+                          searchMatch == null ||
+                              matchedFields.contains(DuaMatchField.reference)
+                          ? searchQuery
+                          : '',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: bodySmallStyle.copyWith(

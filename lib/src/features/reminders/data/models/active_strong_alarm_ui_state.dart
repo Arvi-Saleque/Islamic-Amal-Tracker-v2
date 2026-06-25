@@ -5,10 +5,7 @@ class ActiveStrongAlarmUiState {
   final NativeStrongAlarmTrigger trigger;
   final NativeStrongAlarmSession? missionSession;
 
-  const ActiveStrongAlarmUiState({
-    required this.trigger,
-    this.missionSession,
-  });
+  const ActiveStrongAlarmUiState({required this.trigger, this.missionSession});
 
   @override
   bool operator ==(Object other) {

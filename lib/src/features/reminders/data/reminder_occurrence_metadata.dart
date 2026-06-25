@@ -70,7 +70,8 @@ class ReminderOccurrenceMetadata {
       missionType: json['missionType'] as String?,
       missionTarget: (json['missionTarget'] as num?)?.toInt(),
       missionDhikrText: json['missionDhikrText'] as String?,
-      missionInactivityTimeoutSeconds: (json['missionInactivityTimeoutSeconds'] as num?)?.toInt() ?? 10,
+      missionInactivityTimeoutSeconds:
+          (json['missionInactivityTimeoutSeconds'] as num?)?.toInt() ?? 10,
       snoozeAllowed: json['snoozeAllowed'] as bool? ?? true,
       maxSnoozeCount: (json['maxSnoozeCount'] as num?)?.toInt() ?? 2,
     );
@@ -176,14 +177,14 @@ class NativeStrongAlarmTrigger {
 
   static NativeStrongAlarmTrigger? tryParse(Object? arguments) {
     if (arguments is! Map) return null;
-    
+
     final ruleId = _nonBlankString(arguments['ruleId']);
     if (ruleId == null) return null;
 
     final occurrenceId =
         _nonBlankString(arguments['occurrenceId']) ??
         _nonBlankString(arguments['alarmId']);
-    
+
     if (occurrenceId == null) return null;
 
     int timeout = 30;
@@ -191,7 +192,7 @@ class NativeStrongAlarmTrigger {
       timeout = (arguments['missionInactivityTimeoutSeconds'] as num).toInt();
     }
     if (timeout <= 0) timeout = 10;
-    
+
     int maxSnooze = 2;
     if (arguments['maxSnoozeCount'] is num) {
       maxSnooze = (arguments['maxSnoozeCount'] as num).toInt();

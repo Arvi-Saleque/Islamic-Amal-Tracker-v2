@@ -16,7 +16,6 @@ import 'widgets/settings_showcase.dart';
 import 'widgets/debug_data_card.dart';
 import '../../app_guide/presentation/app_guide_screen.dart';
 
-
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
 
@@ -91,7 +90,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 title: l10n.settingsTileAppearanceLanguage,
                 subtitle: l10n.settingsTileAppearanceLanguageSubtitle,
                 accent: tokens.settingsAccent,
-                onTap: () => _openDetail(context, const AppearanceAndLanguagePage()),
+                onTap: () =>
+                    _openDetail(context, const AppearanceAndLanguagePage()),
               ),
               const SizedBox(height: AppSpacing.sm),
               SettingsActionTile(
@@ -99,7 +99,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 title: l10n.settingsTileTextReading,
                 subtitle: l10n.settingsTileTextReadingSubtitle,
                 accent: tokens.duaAccent,
-                onTap: () => _openDetail(context, const TextReadingSettingsPage()),
+                onTap: () =>
+                    _openDetail(context, const TextReadingSettingsPage()),
               ),
             ],
           ),
@@ -116,7 +117,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 title: l10n.settingsTilePrayerCalendar,
                 subtitle: l10n.settingsTilePrayerCalendarSubtitle,
                 accent: tokens.prayerAccent,
-                onTap: () => _openDetail(context, const PrayerTimeSettingsPage()),
+                onTap: () =>
+                    _openDetail(context, const PrayerTimeSettingsPage()),
               ),
             ],
           ),

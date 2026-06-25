@@ -31,7 +31,8 @@ class ActiveAlarmOverlayWatcher extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ValueListenableBuilder<ActiveStrongAlarmUiState?>(
-      valueListenable: ReminderNotificationService.activeStrongAlarmUiStateNotifier,
+      valueListenable:
+          ReminderNotificationService.activeStrongAlarmUiStateNotifier,
       builder: (context, uiState, _) {
         if (uiState == null) {
           return const SizedBox.shrink();
@@ -115,74 +116,97 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
   Future<NativeStrongAlarmSession?> _resolveExactActiveSession() async {
     NativeStrongAlarmSession? checkExact(NativeStrongAlarmSession? s) {
-      if (s != null && s.ruleId == widget.ruleId && s.occurrenceId == widget.occurrenceId && s.sessionToken.isNotEmpty) {
+      if (s != null &&
+          s.ruleId == widget.ruleId &&
+          s.occurrenceId == widget.occurrenceId &&
+          s.sessionToken.isNotEmpty) {
         return s;
       }
       return null;
     }
 
-    var session = checkExact(ReminderNotificationService.activeStrongAlarmUiStateNotifier.value?.missionSession);
+    var session = checkExact(
+      ReminderNotificationService
+          .activeStrongAlarmUiStateNotifier
+          .value
+          ?.missionSession,
+    );
     if (session != null) return session;
 
     await ReminderNotificationService.checkActiveNativeAlarm();
-    session = checkExact(ReminderNotificationService.activeStrongAlarmUiStateNotifier.value?.missionSession);
+    session = checkExact(
+      ReminderNotificationService
+          .activeStrongAlarmUiStateNotifier
+          .value
+          ?.missionSession,
+    );
     if (session != null) return session;
 
-    final nativeSession = await ReminderNotificationService.getActiveStrongAlarmSession();
+    final nativeSession =
+        await ReminderNotificationService.getActiveStrongAlarmSession();
     return checkExact(nativeSession);
   }
 
   Future<bool> _recordActivity({int? targetProgress, String? snapshot}) async {
     if (widget.demoRule != null) return true;
-    
+
     final session = await _resolveExactActiveSession();
-    
+
     if (session == null) {
-      debugPrint('_recordActivity failed: NO_LOCAL_SESSION or IDENTITY_MISMATCH');
+      debugPrint(
+        '_recordActivity failed: NO_LOCAL_SESSION or IDENTITY_MISMATCH',
+      );
       return false;
     }
 
     final requestedProgress = targetProgress ?? _missionProgress;
-    final res = await ref.read(reminderNotificationServiceProvider).recordStrongAlarmMissionActivity(
-      ruleId: session.ruleId,
-      occurrenceId: session.occurrenceId,
-      sessionToken: session.sessionToken,
-      missionPhase: session.missionPhase,
-      missionProgress: requestedProgress,
-      missionSnapshot: snapshot ?? session.missionSnapshot,
-    );
+    final res = await ref
+        .read(reminderNotificationServiceProvider)
+        .recordStrongAlarmMissionActivity(
+          ruleId: session.ruleId,
+          occurrenceId: session.occurrenceId,
+          sessionToken: session.sessionToken,
+          missionPhase: session.missionPhase,
+          missionProgress: requestedProgress,
+          missionSnapshot: snapshot ?? session.missionSnapshot,
+        );
 
     if (res['success'] != true) {
-      debugPrint('_recordActivity failed: NATIVE_ACTIVITY_FAILED (result: ${res['result']})');
+      debugPrint(
+        '_recordActivity failed: NATIVE_ACTIVITY_FAILED (result: ${res['result']})',
+      );
       return false;
     }
-    
+
     if (res['result'] != 'RECORDED' && res['result'] != 'SUCCESS') {
-      debugPrint('_recordActivity failed: MALFORMED_RESPONSE or UNEXPECTED_RESULT (result: ${res['result']})');
+      debugPrint(
+        '_recordActivity failed: MALFORMED_RESPONSE or UNEXPECTED_RESULT (result: ${res['result']})',
+      );
       return false;
     }
-    
-    if (res['ruleId'] != widget.ruleId || res['occurrenceId'] != widget.occurrenceId) {
+
+    if (res['ruleId'] != widget.ruleId ||
+        res['occurrenceId'] != widget.occurrenceId) {
       debugPrint('_recordActivity failed: IDENTITY_MISMATCH');
       return false;
     }
-    
+
     if (res['sessionToken'] != session.sessionToken) {
       debugPrint('_recordActivity failed: TOKEN_MISMATCH');
       return false;
     }
-    
+
     if (res['missionPhase'] != session.missionPhase) {
       debugPrint('_recordActivity failed: PHASE_MISMATCH');
       return false;
     }
-    
+
     final state = res['state'];
     if (state == null) {
       debugPrint('_recordActivity failed: MALFORMED_RESPONSE (missing state)');
       return false;
     }
-    
+
     final deadline = res['muteDeadlineAtMillis'] as int?;
     if (state == 'MISSION_MUTED' || state == 'DUA_MUTED') {
       if (deadline != null) {
@@ -196,7 +220,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       debugPrint('_recordActivity failed: STATE_MISMATCH ($state)');
       return false;
     }
-    
+
     final progress = res['missionProgress'];
     if (progress == null || progress != requestedProgress) {
       debugPrint('_recordActivity failed: PROGRESS_MISMATCH');
@@ -209,21 +233,25 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     return true;
   }
 
-
   bool _isInitialized = false;
 
   @override
   void initState() {
     super.initState();
     _initializeAlarmScreen();
-    ReminderNotificationService.activeStrongAlarmUiStateNotifier.addListener(_onUiStateChanged);
+    ReminderNotificationService.activeStrongAlarmUiStateNotifier.addListener(
+      _onUiStateChanged,
+    );
   }
 
   void _onUiStateChanged() {
     if (!mounted) return;
-    final uiState = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
+    final uiState =
+        ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
     final session = uiState?.missionSession;
-    if (session != null && session.ruleId == widget.ruleId && session.occurrenceId == widget.occurrenceId) {
+    if (session != null &&
+        session.ruleId == widget.ruleId &&
+        session.occurrenceId == widget.occurrenceId) {
       setState(() {
         if (_showMission && session.missionPhase == 'CHALLENGE') {
           _missionProgress = session.missionProgress;
@@ -234,7 +262,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
         if (session.muteDeadlineAtMillis != null) {
           _startVisualCountdown(session.muteDeadlineAtMillis!);
         }
-      } else if (session.state == 'MISSION_RINGING' || session.state == 'DUA_RINGING') {
+      } else if (session.state == 'MISSION_RINGING' ||
+          session.state == 'DUA_RINGING') {
         _stopVisualCountdown();
       }
     }
@@ -301,13 +330,17 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
   Future<void> _restoreInitialMissionState() async {
     if (widget.demoRule != null) return;
-    final uiState = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
+    final uiState =
+        ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
     final session = uiState?.missionSession;
-    
+
     bool effectsAllowed = true;
 
-    if (session != null && session.ruleId == widget.ruleId && session.occurrenceId == widget.occurrenceId) {
-      if (session.state == 'MISSION_MUTED' || session.state == 'MISSION_RINGING') {
+    if (session != null &&
+        session.ruleId == widget.ruleId &&
+        session.occurrenceId == widget.occurrenceId) {
+      if (session.state == 'MISSION_MUTED' ||
+          session.state == 'MISSION_RINGING') {
         if (session.missionPhase == 'CHALLENGE') {
           setState(() {
             _showMission = true;
@@ -315,7 +348,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
           });
           effectsAllowed = false;
         }
-      } else if (session.state == 'DUA_MUTED' || session.state == 'DUA_RINGING') {
+      } else if (session.state == 'DUA_MUTED' ||
+          session.state == 'DUA_RINGING') {
         if (session.missionPhase == 'WAKE_UP_DUA') {
           setState(() {
             _showWakeUpDua = true;
@@ -328,7 +362,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
         if (session.muteDeadlineAtMillis != null) {
           _startVisualCountdown(session.muteDeadlineAtMillis!);
         }
-      } else if (session.state == 'MISSION_RINGING' || session.state == 'DUA_RINGING') {
+      } else if (session.state == 'MISSION_RINGING' ||
+          session.state == 'DUA_RINGING') {
         _stopVisualCountdown();
       }
     }
@@ -351,7 +386,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     final service = ref.read(reminderNotificationServiceProvider);
     final isActive = await service.isNativeAlarmActive();
     if (!isActive && mounted) {
-      if (_showMission || _showWakeUpDua) return; // Keep screen open during mission and dua
+      if (_showMission || _showWakeUpDua)
+        return; // Keep screen open during mission and dua
       ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
       ReminderNotificationService.activeStrongAlarmSessionNotifier.value = null;
       ReminderNotificationService.activeStrongAlarmTriggerNotifier.value = null;
@@ -362,28 +398,38 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   void _onUiVisible() {
     _checkNativeStateSync();
     if (_showMission || _showWakeUpDua) {
-      final session = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value?.missionSession;
+      final session = ReminderNotificationService
+          .activeStrongAlarmUiStateNotifier
+          .value
+          ?.missionSession;
       if (session != null) {
-        ref.read(reminderNotificationServiceProvider).strongAlarmMissionUiVisible(
-          ruleId: session.ruleId,
-          occurrenceId: session.occurrenceId,
-          sessionToken: session.sessionToken,
-          missionPhase: session.missionPhase,
-        );
+        ref
+            .read(reminderNotificationServiceProvider)
+            .strongAlarmMissionUiVisible(
+              ruleId: session.ruleId,
+              occurrenceId: session.occurrenceId,
+              sessionToken: session.sessionToken,
+              missionPhase: session.missionPhase,
+            );
       }
     }
   }
 
   void _onUiHidden() {
     if (_showMission || _showWakeUpDua) {
-      final session = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value?.missionSession;
+      final session = ReminderNotificationService
+          .activeStrongAlarmUiStateNotifier
+          .value
+          ?.missionSession;
       if (session != null) {
-        ref.read(reminderNotificationServiceProvider).strongAlarmMissionUiHidden(
-          ruleId: session.ruleId,
-          occurrenceId: session.occurrenceId,
-          sessionToken: session.sessionToken,
-          missionPhase: session.missionPhase,
-        );
+        ref
+            .read(reminderNotificationServiceProvider)
+            .strongAlarmMissionUiHidden(
+              ruleId: session.ruleId,
+              occurrenceId: session.occurrenceId,
+              sessionToken: session.sessionToken,
+              missionPhase: session.missionPhase,
+            );
       }
     }
   }
@@ -499,7 +545,9 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
           return;
         }
       } else {
-        debugPrint("Failed to enter wake dua: NO_LOCAL_SESSION or IDENTITY_MISMATCH");
+        debugPrint(
+          "Failed to enter wake dua: NO_LOCAL_SESSION or IDENTITY_MISMATCH",
+        );
         return;
       }
     }
@@ -509,14 +557,15 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
         _showWakeUpDua = true;
         _missionProgress = targetProgress;
       });
-
     }
   }
 
   @override
   void dispose() {
     _onUiHidden();
-    ReminderNotificationService.activeStrongAlarmUiStateNotifier.removeListener(_onUiStateChanged);
+    ReminderNotificationService.activeStrongAlarmUiStateNotifier.removeListener(
+      _onUiStateChanged,
+    );
     _rulesSubscription?.close();
     _lifecycleListener?.dispose();
     _pulseController?.dispose();
@@ -541,14 +590,18 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
         // notifier may not yet have the session loaded when the user taps.
         await ReminderNotificationService.checkActiveNativeAlarm();
 
-        var uiState = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
+        var uiState =
+            ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
         var session = uiState?.missionSession;
 
         // If session is still null but the trigger matches this screen, try
         // fetching the session directly from native (bypasses the trigger check).
         if (session == null) {
-          debugPrint('_beginMission: session null after refresh, fetching session directly...');
-          final nativeSession = await ReminderNotificationService.getActiveStrongAlarmSession();
+          debugPrint(
+            '_beginMission: session null after refresh, fetching session directly...',
+          );
+          final nativeSession =
+              await ReminderNotificationService.getActiveStrongAlarmSession();
           if (nativeSession != null &&
               nativeSession.ruleId == widget.ruleId &&
               nativeSession.occurrenceId == widget.occurrenceId) {
@@ -556,19 +609,23 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
           }
         }
 
-        if (session != null && session.ruleId == widget.ruleId && session.occurrenceId == widget.occurrenceId) {
-          debugPrint('_beginMission: calling beginStrongAlarmMission for ${widget.ruleId}/${widget.occurrenceId}');
+        if (session != null &&
+            session.ruleId == widget.ruleId &&
+            session.occurrenceId == widget.occurrenceId) {
+          debugPrint(
+            '_beginMission: calling beginStrongAlarmMission for ${widget.ruleId}/${widget.occurrenceId}',
+          );
           final result = await service.beginStrongAlarmMission(
             ruleId: session.ruleId,
             occurrenceId: session.occurrenceId,
             sessionToken: session.sessionToken,
           );
           if (result['success'] == true) {
-            // Native session transitioned to MISSION_MUTED/CHALLENGE. 
+            // Native session transitioned to MISSION_MUTED/CHALLENGE.
             // We MUST refresh our local session state immediately so that
             // subsequent _recordActivity calls use the correct expected phase.
             await ReminderNotificationService.checkActiveNativeAlarm();
-            
+
             _stopAlarmEffects();
             if (mounted) {
               setState(() {
@@ -579,7 +636,9 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
             debugPrint("Failed to begin mission: ${result['result']}");
           }
         } else {
-          debugPrint('_beginMission: no valid session found for ${widget.ruleId}/${widget.occurrenceId}. uiState=$uiState session=$session');
+          debugPrint(
+            '_beginMission: no valid session found for ${widget.ruleId}/${widget.occurrenceId}. uiState=$uiState session=$session',
+          );
         }
       } else {
         _stopAlarmEffects();
@@ -624,27 +683,32 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
           _pulseController?.stop();
           _clockTimer?.cancel();
           _syncTimer?.cancel();
-          
+
           _stopAlarmEffects();
 
           if (rule != null) {
             final prefs = await SharedPreferences.getInstance();
-            await prefs.remove('snooze_count_${baseReminderRuleId(widget.ruleId)}');
+            await prefs.remove(
+              'snooze_count_${baseReminderRuleId(widget.ruleId)}',
+            );
           }
 
           ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
-          ReminderNotificationService.activeStrongAlarmSessionNotifier.value = null;
-          ReminderNotificationService.activeStrongAlarmTriggerNotifier.value = null;
-          ReminderNotificationService.activeStrongAlarmUiStateNotifier.value = null;
-          
+          ReminderNotificationService.activeStrongAlarmSessionNotifier.value =
+              null;
+          ReminderNotificationService.activeStrongAlarmTriggerNotifier.value =
+              null;
+          ReminderNotificationService.activeStrongAlarmUiStateNotifier.value =
+              null;
+
           if (rule != null) {
-             try {
-               await service.scheduleNextOccurrenceAfterNativeCompletion(rule);
-             } catch (e) {
-               debugPrint("Failed to schedule next occurrence: $e");
-             }
+            try {
+              await service.scheduleNextOccurrenceAfterNativeCompletion(rule);
+            } catch (e) {
+              debugPrint("Failed to schedule next occurrence: $e");
+            }
           }
-          
+
           await service.syncPendingNativeActions();
         } else {
           debugPrint("Failed to complete mission: ${result['result']}");
@@ -660,7 +724,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   }
 
   Future<void> _dismiss(ReminderRule? rule, {bool force = false}) async {
-    final isTestAlarm = widget.ruleId == ReminderReliabilityService.testAlarmRuleId;
+    final isTestAlarm =
+        widget.ruleId == ReminderReliabilityService.testAlarmRuleId;
     final service = ref.read(reminderNotificationServiceProvider);
 
     if (!force &&
@@ -672,7 +737,10 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       return;
     }
 
-    if (force && (rule?.missionType == 'dhikr' || rule?.missionType == 'typing' || rule?.missionType == 'husna')) {
+    if (force &&
+        (rule?.missionType == 'dhikr' ||
+            rule?.missionType == 'typing' ||
+            rule?.missionType == 'husna')) {
       await _completeMissionAndDismiss(rule);
       return;
     }
@@ -738,10 +806,13 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       ReminderNotificationService.activeStrongAlarmTriggerNotifier.value = null;
       ReminderNotificationService.activeStrongAlarmUiStateNotifier.value = null;
     } else if (rule != null) {
-      final activeUiState = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
+      final activeUiState =
+          ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
       final activeTrigger = activeUiState?.trigger;
-      
-      if (activeTrigger == null || activeTrigger.ruleId != widget.ruleId || activeTrigger.occurrenceId != widget.occurrenceId) {
+
+      if (activeTrigger == null ||
+          activeTrigger.ruleId != widget.ruleId ||
+          activeTrigger.occurrenceId != widget.occurrenceId) {
         debugPrint('Ignoring _snooze: stale occurrence.');
         return;
       }
@@ -757,11 +828,16 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
           _snoozeCount + 1,
         );
         ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
-        ReminderNotificationService.activeStrongAlarmSessionNotifier.value = null;
-        ReminderNotificationService.activeStrongAlarmTriggerNotifier.value = null;
-        ReminderNotificationService.activeStrongAlarmUiStateNotifier.value = null;
+        ReminderNotificationService.activeStrongAlarmSessionNotifier.value =
+            null;
+        ReminderNotificationService.activeStrongAlarmTriggerNotifier.value =
+            null;
+        ReminderNotificationService.activeStrongAlarmUiStateNotifier.value =
+            null;
       } else {
-        debugPrint('Native snooze rejected or failed. Keeping UI state intact.');
+        debugPrint(
+          'Native snooze rejected or failed. Keeping UI state intact.',
+        );
       }
     }
   }
@@ -901,13 +977,20 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                           child: rule?.missionType == 'husna'
                               ? HusnaMissionWidget(
                                   targetCount: rule?.missionTarget ?? 10,
-                                  onComplete: () => _enterWakeUpDua(rule?.missionTarget ?? 10),
-                                  onActivity: (progress) => _recordActivity(targetProgress: progress),
+                                  onComplete: () => _enterWakeUpDua(
+                                    rule?.missionTarget ?? 10,
+                                  ),
+                                  onActivity: (progress) =>
+                                      _recordActivity(targetProgress: progress),
                                 )
                               : rule?.missionType == 'typing'
                               ? TypingMissionWidget(
                                   onComplete: () => _enterWakeUpDua(100),
-                                  onActivity: (snapshot, overrideProgress) => _recordActivity(targetProgress: overrideProgress, snapshot: snapshot),
+                                  onActivity: (snapshot, overrideProgress) =>
+                                      _recordActivity(
+                                        targetProgress: overrideProgress,
+                                        snapshot: snapshot,
+                                      ),
                                 )
                               : DhikrTasbihCounter(
                                   title: 'Mission',
@@ -917,14 +1000,20 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                   onAdd: () async {
                                     if (_isReportingActivity) return;
                                     setState(() => _isReportingActivity = true);
-                                    
-                                    final proposed = _missionProgress + 1;
-                                    final isComplete = proposed >= (rule?.missionTarget ?? 10);
-                                    final reportValue = proposed;
-                                    final success = await _recordActivity(targetProgress: reportValue);
 
-                                    if (mounted) setState(() => _isReportingActivity = false);
-                                    
+                                    final proposed = _missionProgress + 1;
+                                    final isComplete =
+                                        proposed >= (rule?.missionTarget ?? 10);
+                                    final reportValue = proposed;
+                                    final success = await _recordActivity(
+                                      targetProgress: reportValue,
+                                    );
+
+                                    if (mounted)
+                                      setState(
+                                        () => _isReportingActivity = false,
+                                      );
+
                                     if (success && mounted) {
                                       setState(() {
                                         _missionProgress = proposed;
@@ -1201,26 +1290,26 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                     ], // Close the else ...[ block
 
                     if (_showMission || _showWakeUpDua)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.xl),
-                          child: AnimatedBuilder(
-                            animation: _countdownController!,
-                            builder: (context, _) {
-                              final value = _countdownController!.value;
-                              return LinearProgressIndicator(
-                                value: value,
-                                backgroundColor: tokens.borderColor.withValues(
-                                  alpha: 0.2,
-                                ),
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  value < 0.2 ? tokens.dangerColor : primaryColor,
-                                ),
-                                minHeight: 6,
-                                borderRadius: BorderRadius.circular(3),
-                              );
-                            },
-                          ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xl),
+                        child: AnimatedBuilder(
+                          animation: _countdownController!,
+                          builder: (context, _) {
+                            final value = _countdownController!.value;
+                            return LinearProgressIndicator(
+                              value: value,
+                              backgroundColor: tokens.borderColor.withValues(
+                                alpha: 0.2,
+                              ),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                value < 0.2 ? tokens.dangerColor : primaryColor,
+                              ),
+                              minHeight: 6,
+                              borderRadius: BorderRadius.circular(3),
+                            );
+                          },
                         ),
+                      ),
                   ],
                 ),
               ),

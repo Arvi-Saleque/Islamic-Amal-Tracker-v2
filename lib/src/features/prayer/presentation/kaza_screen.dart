@@ -46,7 +46,7 @@ class _KazaScreenState extends ConsumerState<KazaScreen> {
   @override
   Widget build(BuildContext context) {
     final selectedDate = ref.watch(selectedKazaDateProvider);
-    
+
     // If data just finished loading, we might need to start the showcase
     ref.listen<AsyncValue<KazaDashboardData>>(
       kazaDashboardProvider(selectedDate),

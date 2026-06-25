@@ -82,13 +82,19 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
           KazaShowcase.buildTarget(
             context,
             stepIndex: 2,
-            child: KazaTopSummary(data: widget.data, selectedDate: widget.selectedDate),
+            child: KazaTopSummary(
+              data: widget.data,
+              selectedDate: widget.selectedDate,
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           KazaShowcase.buildTarget(
             context,
             stepIndex: 3,
-            child: KazaCalendar(data: widget.data, selectedDate: widget.selectedDate),
+            child: KazaCalendar(
+              data: widget.data,
+              selectedDate: widget.selectedDate,
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           KazaDailyDetailsCard(

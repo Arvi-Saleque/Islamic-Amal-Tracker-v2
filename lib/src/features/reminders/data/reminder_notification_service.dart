@@ -198,9 +198,7 @@ Future<File> _pendingNotificationActionStore() async {
   return File(p.join(dir.path, _pendingNotificationActionFile));
 }
 
-Future<void> _deferNotificationAction(
-  NotificationActionRequest request,
-) async {
+Future<void> _deferNotificationAction(NotificationActionRequest request) async {
   try {
     final file = await _pendingNotificationActionStore();
     if (!await file.parent.exists()) {
@@ -236,11 +234,15 @@ class ReminderNotificationService with WidgetsBindingObserver {
     'iam/native_alarm',
   );
 
-  static final ValueNotifier<ActiveStrongAlarmUiState?> activeStrongAlarmUiStateNotifier =
-      ValueNotifier<ActiveStrongAlarmUiState?>(null);
+  static final ValueNotifier<ActiveStrongAlarmUiState?>
+  activeStrongAlarmUiStateNotifier = ValueNotifier<ActiveStrongAlarmUiState?>(
+    null,
+  );
 
-  static final ValueNotifier<NativeStrongAlarmSession?> activeStrongAlarmSessionNotifier =
-      ValueNotifier<NativeStrongAlarmSession?>(null);
+  static final ValueNotifier<NativeStrongAlarmSession?>
+  activeStrongAlarmSessionNotifier = ValueNotifier<NativeStrongAlarmSession?>(
+    null,
+  );
   static final ValueNotifier<String?> activeNativeAlarmIdNotifier =
       ValueNotifier<String?>(null);
 
@@ -257,8 +259,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
   static const String channelStrongAlarmFallback =
       'iam_strong_alarm_fallback_v5';
 
-  static final ValueNotifier<NativeStrongAlarmTrigger?> activeStrongAlarmTriggerNotifier =
-      ValueNotifier<NativeStrongAlarmTrigger?>(null);
+  static final ValueNotifier<NativeStrongAlarmTrigger?>
+  activeStrongAlarmTriggerNotifier = ValueNotifier<NativeStrongAlarmTrigger?>(
+    null,
+  );
 
   Future<void> initialize({
     ReminderNotificationChannelLabels? channelLabels,
@@ -413,12 +417,17 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String sessionToken,
   }) async {
     try {
-      final result = await _nativeAlarmChannel.invokeMapMethod<String, dynamic>('beginStrongAlarmMission', {
-        'ruleId': ruleId,
-        'occurrenceId': occurrenceId,
-        'sessionToken': sessionToken,
-      });
-      return result != null ? Map<String, dynamic>.from(result) : {'success': false, 'result': 'UNKNOWN'};
+      final result = await _nativeAlarmChannel.invokeMapMethod<String, dynamic>(
+        'beginStrongAlarmMission',
+        {
+          'ruleId': ruleId,
+          'occurrenceId': occurrenceId,
+          'sessionToken': sessionToken,
+        },
+      );
+      return result != null
+          ? Map<String, dynamic>.from(result)
+          : {'success': false, 'result': 'UNKNOWN'};
     } catch (e) {
       debugPrint('Error beginning strong alarm mission: $e');
       return {'success': false, 'result': 'ERROR'};
@@ -433,14 +442,17 @@ class ReminderNotificationService with WidgetsBindingObserver {
     String? missionSnapshot,
   }) async {
     try {
-      final result = await _nativeAlarmChannel.invokeMapMethod<String, dynamic>('enterStrongAlarmWakeDua', {
-        'ruleId': ruleId,
-        'occurrenceId': occurrenceId,
-        'sessionToken': sessionToken,
-        'missionProgress': missionProgress,
-        'missionSnapshot': missionSnapshot,
-      });
-      return result != null ? Map<String, dynamic>.from(result) : {'success': false, 'result': 'UNKNOWN'};
+      final result = await _nativeAlarmChannel
+          .invokeMapMethod<String, dynamic>('enterStrongAlarmWakeDua', {
+            'ruleId': ruleId,
+            'occurrenceId': occurrenceId,
+            'sessionToken': sessionToken,
+            'missionProgress': missionProgress,
+            'missionSnapshot': missionSnapshot,
+          });
+      return result != null
+          ? Map<String, dynamic>.from(result)
+          : {'success': false, 'result': 'UNKNOWN'};
     } catch (e) {
       debugPrint('Error entering strong alarm wake dua: $e');
       return {'success': false, 'result': 'ERROR'};
@@ -453,12 +465,17 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String sessionToken,
   }) async {
     try {
-      final result = await _nativeAlarmChannel.invokeMapMethod<String, dynamic>('completeStrongAlarmMissionAndDismiss', {
-        'ruleId': ruleId,
-        'occurrenceId': occurrenceId,
-        'sessionToken': sessionToken,
-      });
-      return result != null ? Map<String, dynamic>.from(result) : {'success': false, 'result': 'UNKNOWN'};
+      final result = await _nativeAlarmChannel.invokeMapMethod<String, dynamic>(
+        'completeStrongAlarmMissionAndDismiss',
+        {
+          'ruleId': ruleId,
+          'occurrenceId': occurrenceId,
+          'sessionToken': sessionToken,
+        },
+      );
+      return result != null
+          ? Map<String, dynamic>.from(result)
+          : {'success': false, 'result': 'UNKNOWN'};
     } catch (e) {
       debugPrint('Error completing strong alarm mission: $e');
       return {'success': false, 'result': 'ERROR'};
@@ -480,15 +497,20 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
     _isRecordingActivity = true;
     try {
-      final result = await _nativeAlarmChannel.invokeMapMethod<String, dynamic>('recordStrongAlarmMissionActivity', {
-        'ruleId': ruleId,
-        'occurrenceId': occurrenceId,
-        'sessionToken': sessionToken,
-        'missionPhase': missionPhase,
-        'missionProgress': missionProgress,
-        if (missionSnapshot != null) 'missionSnapshot': missionSnapshot,
-      });
-      return result != null ? Map<String, dynamic>.from(result) : {'success': false, 'result': 'UNKNOWN'};
+      final result = await _nativeAlarmChannel.invokeMapMethod<String, dynamic>(
+        'recordStrongAlarmMissionActivity',
+        {
+          'ruleId': ruleId,
+          'occurrenceId': occurrenceId,
+          'sessionToken': sessionToken,
+          'missionPhase': missionPhase,
+          'missionProgress': missionProgress,
+          if (missionSnapshot != null) 'missionSnapshot': missionSnapshot,
+        },
+      );
+      return result != null
+          ? Map<String, dynamic>.from(result)
+          : {'success': false, 'result': 'UNKNOWN'};
     } catch (e) {
       debugPrint('Error recording strong alarm mission activity: $e');
       return {'success': false, 'result': 'ERROR'};
@@ -504,12 +526,13 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String missionPhase,
   }) async {
     try {
-      await _nativeAlarmChannel.invokeMethod<bool>('strongAlarmMissionUiVisible', {
-        'ruleId': ruleId,
-        'occurrenceId': occurrenceId,
-        'sessionToken': sessionToken,
-        'missionPhase': missionPhase,
-      });
+      await _nativeAlarmChannel
+          .invokeMethod<bool>('strongAlarmMissionUiVisible', {
+            'ruleId': ruleId,
+            'occurrenceId': occurrenceId,
+            'sessionToken': sessionToken,
+            'missionPhase': missionPhase,
+          });
     } catch (e) {
       debugPrint('Error marking strong alarm ui visible: $e');
     }
@@ -522,12 +545,13 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String missionPhase,
   }) async {
     try {
-      await _nativeAlarmChannel.invokeMethod<bool>('strongAlarmMissionUiHidden', {
-        'ruleId': ruleId,
-        'occurrenceId': occurrenceId,
-        'sessionToken': sessionToken,
-        'missionPhase': missionPhase,
-      });
+      await _nativeAlarmChannel
+          .invokeMethod<bool>('strongAlarmMissionUiHidden', {
+            'ruleId': ruleId,
+            'occurrenceId': occurrenceId,
+            'sessionToken': sessionToken,
+            'missionPhase': missionPhase,
+          });
     } catch (e) {
       debugPrint('Error marking strong alarm ui hidden: $e');
     }
@@ -553,14 +577,18 @@ class ReminderNotificationService with WidgetsBindingObserver {
         isStrongAlarm =
             args['isStrongAlarm'] == true ||
             args['deliveryMode'] == DeliveryMode.strongAlarm.value;
-        
+
         if (!isStrongAlarm) return;
 
         final trigger = NativeStrongAlarmTrigger.tryParse(args);
 
         if (trigger == null) {
-          debugPrint('Legacy alarmTriggered callback map missing identity: $args');
-          final fallbackId = _nonBlankString(args['alarmId']) ?? _nonBlankString(args['ruleId']);
+          debugPrint(
+            'Legacy alarmTriggered callback map missing identity: $args',
+          );
+          final fallbackId =
+              _nonBlankString(args['alarmId']) ??
+              _nonBlankString(args['ruleId']);
           if (fallbackId != null) {
             activeNativeAlarmIdNotifier.value = fallbackId;
             // Legacy doesn't have session
@@ -589,8 +617,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
         final occurrenceId = args['occurrenceId'] as String?;
         if (ruleId != null && occurrenceId != null) {
           final trigger = activeStrongAlarmTriggerNotifier.value;
-          if (trigger != null && trigger.ruleId == ruleId && trigger.occurrenceId == occurrenceId) {
-            await checkActiveNativeAlarm(); 
+          if (trigger != null &&
+              trigger.ruleId == ruleId &&
+              trigger.occurrenceId == occurrenceId) {
+            await checkActiveNativeAlarm();
           }
         }
       }
@@ -616,10 +646,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
   static Future<NativeStrongAlarmSession?> getActiveStrongAlarmSession() async {
     try {
-      final Map<Object?, Object?>? sessionMap =
-          await _nativeAlarmChannel.invokeMapMethod<Object?, Object?>(
-            'getActiveStrongAlarmSession',
-          );
+      final Map<Object?, Object?>? sessionMap = await _nativeAlarmChannel
+          .invokeMapMethod<Object?, Object?>('getActiveStrongAlarmSession');
       return NativeStrongAlarmSession.tryParse(sessionMap);
     } catch (e) {
       debugPrint('Error getting active strong alarm session: $e');
@@ -629,10 +657,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
   static Future<NativeStrongAlarmTrigger?> getActiveStrongAlarmTrigger() async {
     try {
-      final Map<Object?, Object?>? payloadMap =
-          await _nativeAlarmChannel.invokeMapMethod<Object?, Object?>(
-            'getActiveStrongAlarmPayload',
-          );
+      final Map<Object?, Object?>? payloadMap = await _nativeAlarmChannel
+          .invokeMapMethod<Object?, Object?>('getActiveStrongAlarmPayload');
       return NativeStrongAlarmTrigger.tryParse(payloadMap);
     } catch (e) {
       debugPrint('Error getting active strong alarm payload: $e');
@@ -652,9 +678,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
       }
 
       final session = await getActiveStrongAlarmSession();
-      
+
       NativeStrongAlarmSession? validSession;
-      if (session != null && session.ruleId == trigger.ruleId && session.occurrenceId == trigger.occurrenceId) {
+      if (session != null &&
+          session.ruleId == trigger.ruleId &&
+          session.occurrenceId == trigger.occurrenceId) {
         validSession = session;
       }
 
@@ -699,7 +727,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
   }
 
   @visibleForTesting
-  Future<bool> handlePendingActionForTesting(NotificationActionRequest request) => _handlePendingAction(request);
+  Future<bool> handlePendingActionForTesting(
+    NotificationActionRequest request,
+  ) => _handlePendingAction(request);
 
   Future<bool> _handlePendingAction(NotificationActionRequest request) async {
     final rule = await _ruleForId(request.ruleId);
@@ -707,10 +737,14 @@ class ReminderNotificationService with WidgetsBindingObserver {
       return false;
     }
 
-    final metadata = ReminderOccurrenceMetadata.tryDecodePayload(request.payload);
+    final metadata = ReminderOccurrenceMetadata.tryDecodePayload(
+      request.payload,
+    );
     final requestOccurrenceId = metadata?.occurrenceId;
     if (requestOccurrenceId == null || requestOccurrenceId.isEmpty) {
-      debugPrint('Ignoring pending action: missing exact occurrenceId in payload.');
+      debugPrint(
+        'Ignoring pending action: missing exact occurrenceId in payload.',
+      );
       return false;
     }
 
@@ -718,15 +752,21 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final activeTrigger = activeUiState?.trigger;
 
     if (activeTrigger != null &&
-        (activeTrigger.ruleId != request.ruleId || activeTrigger.occurrenceId != requestOccurrenceId)) {
-      debugPrint('Ignoring stale pending action for request [${request.ruleId}/$requestOccurrenceId]. Active is [${activeTrigger.ruleId}/${activeTrigger.occurrenceId}]');
+        (activeTrigger.ruleId != request.ruleId ||
+            activeTrigger.occurrenceId != requestOccurrenceId)) {
+      debugPrint(
+        'Ignoring stale pending action for request [${request.ruleId}/$requestOccurrenceId]. Active is [${activeTrigger.ruleId}/${activeTrigger.occurrenceId}]',
+      );
       return false;
     }
 
     bool handled = false;
     switch (request.actionId) {
       case _dismissActionId:
-        final success = await dismissStrongAlarmAction(rule, requestOccurrenceId);
+        final success = await dismissStrongAlarmAction(
+          rule,
+          requestOccurrenceId,
+        );
         if (success) {
           await _recordPayloadLifecycle(
             payload: request.payload,
@@ -737,7 +777,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
         }
         break;
       case _snoozeActionId:
-        final success = await snoozeStrongAlarmAction(rule, requestOccurrenceId, request.payload);
+        final success = await snoozeStrongAlarmAction(
+          rule,
+          requestOccurrenceId,
+          request.payload,
+        );
         if (success) {
           await _recordPayloadLifecycle(
             payload: request.payload,
@@ -750,7 +794,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
 
     if (handled) {
-      clearActiveAlarmIfMatches(request.ruleId, occurrenceId: requestOccurrenceId);
+      clearActiveAlarmIfMatches(
+        request.ruleId,
+        occurrenceId: requestOccurrenceId,
+      );
       if (request.actionId == _dismissActionId) {
         await scheduleNextOccurrenceAfterNativeCompletion(rule);
       }
@@ -1285,21 +1332,29 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String snoozeLabel,
   }) {
     if (rule.id.trim().isEmpty) throw ArgumentError('ruleId must not be blank');
-    if (occurrenceId.trim().isEmpty) throw ArgumentError('occurrenceId must not be blank');
-    if (triggerAtMillis <= 0) throw ArgumentError('triggerAtMillis must be positive');
-    
-    final bool missionRequired = rule.missionType != null && rule.missionType!.isNotEmpty;
-    if (missionRequired && (rule.missionType == null || rule.missionType!.trim().isEmpty)) {
-      throw ArgumentError('missionType must not be blank when missionRequired is true');
+    if (occurrenceId.trim().isEmpty)
+      throw ArgumentError('occurrenceId must not be blank');
+    if (triggerAtMillis <= 0)
+      throw ArgumentError('triggerAtMillis must be positive');
+
+    final bool missionRequired =
+        rule.missionType != null && rule.missionType!.isNotEmpty;
+    if (missionRequired &&
+        (rule.missionType == null || rule.missionType!.trim().isEmpty)) {
+      throw ArgumentError(
+        'missionType must not be blank when missionRequired is true',
+      );
     }
-    
-    // Inactivity timeout is hardcoded to 30 and maxSnoozeCount to 2 here currently, 
+
+    // Inactivity timeout is hardcoded to 30 and maxSnoozeCount to 2 here currently,
     // but the task says "non-positive inactivity timeout" "negative max Snooze count".
     // We will validate the actual values going into the map.
     const int inactivityTimeout = 30;
     const int maxSnoozeCount = 2;
-    if (inactivityTimeout <= 0) throw ArgumentError('inactivity timeout must be positive');
-    if (maxSnoozeCount < 0) throw ArgumentError('maxSnoozeCount cannot be negative');
+    if (inactivityTimeout <= 0)
+      throw ArgumentError('inactivity timeout must be positive');
+    if (maxSnoozeCount < 0)
+      throw ArgumentError('maxSnoozeCount cannot be negative');
 
     return {
       'ruleId': rule.id,
@@ -1346,22 +1401,24 @@ class ReminderNotificationService with WidgetsBindingObserver {
             debugPrint(
               'Scheduling native alarm labels: dismiss=${l10n.dismissAction}, snooze=${l10n.snoozeAction}',
             );
-            final res = await _nativeAlarmChannel
-                .invokeMethod<bool>('scheduleStrongAlarm', buildStrongAlarmScheduleArguments(
-                  rule: rule,
+            final res = await _nativeAlarmChannel.invokeMethod<bool>(
+              'scheduleStrongAlarm',
+              buildStrongAlarmScheduleArguments(
+                rule: rule,
+                occurrenceId: nativeRuleId,
+                title: resolved.$1,
+                body: resolved.$2,
+                triggerAtMillis: date.millisecondsSinceEpoch,
+                payload: payloadFor(
+                  rule,
+                  triggerAt: date,
+                  nativeAlarmId: nativeRuleId,
                   occurrenceId: nativeRuleId,
-                  title: resolved.$1,
-                  body: resolved.$2,
-                  triggerAtMillis: date.millisecondsSinceEpoch,
-                  payload: payloadFor(
-                    rule,
-                    triggerAt: date,
-                    nativeAlarmId: nativeRuleId,
-                    occurrenceId: nativeRuleId,
-                  ),
-                  dismissLabel: l10n.dismissAction,
-                  snoozeLabel: l10n.snoozeAction,
-                ));
+                ),
+                dismissLabel: l10n.dismissAction,
+                snoozeLabel: l10n.snoozeAction,
+              ),
+            );
             if (res != true) {
               allSuccess = false;
             } else {
@@ -1852,21 +1909,22 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
       final occurrenceId = activeTrigger.occurrenceId;
       try {
-        final result = await _nativeAlarmChannel.invokeMethod<bool>('snoozeStrongAlarm', {
-          'ruleId': rule.id,
-          'occurrenceId': occurrenceId,
-          'title': resolved.$1,
-          'body': resolved.$2,
-          'snoozeMinutes': minutes,
-          'payload': payloadFor(
-            rule,
-            triggerAt: DateTime.now(),
-            nativeAlarmId: occurrenceId,
-            occurrenceId: occurrenceId,
-          ),
-          'dismissLabel': l10n.dismissAction,
-          'snoozeLabel': l10n.snoozeAction,
-        });
+        final result = await _nativeAlarmChannel
+            .invokeMethod<bool>('snoozeStrongAlarm', {
+              'ruleId': rule.id,
+              'occurrenceId': occurrenceId,
+              'title': resolved.$1,
+              'body': resolved.$2,
+              'snoozeMinutes': minutes,
+              'payload': payloadFor(
+                rule,
+                triggerAt: DateTime.now(),
+                nativeAlarmId: occurrenceId,
+                occurrenceId: occurrenceId,
+              ),
+              'dismissLabel': l10n.dismissAction,
+              'snoozeLabel': l10n.snoozeAction,
+            });
         if (result == true) {
           await syncPendingNativeActions();
         }
@@ -1882,13 +1940,16 @@ class ReminderNotificationService with WidgetsBindingObserver {
     return true;
   }
 
-  Future<bool> dismissStrongAlarmAction(ReminderRule rule, String occurrenceId) async {
+  Future<bool> dismissStrongAlarmAction(
+    ReminderRule rule,
+    String occurrenceId,
+  ) async {
     await initialize();
     try {
-      final result = await _nativeAlarmChannel.invokeMethod<bool>('dismissStrongAlarm', {
-        'ruleId': rule.id,
-        'occurrenceId': occurrenceId,
-      });
+      final result = await _nativeAlarmChannel.invokeMethod<bool>(
+        'dismissStrongAlarm',
+        {'ruleId': rule.id, 'occurrenceId': occurrenceId},
+      );
       if (result == true) {
         await syncPendingNativeActions();
       }
@@ -1899,22 +1960,27 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
-  Future<bool> snoozeStrongAlarmAction(ReminderRule rule, String occurrenceId, String payload) async {
+  Future<bool> snoozeStrongAlarmAction(
+    ReminderRule rule,
+    String occurrenceId,
+    String payload,
+  ) async {
     await initialize();
     try {
       final minutes = snoozeMinutesForRule(rule);
       final resolved = await resolveTitleAndBody(rule);
       final l10n = await loadL10n();
-      final result = await _nativeAlarmChannel.invokeMethod<bool>('snoozeStrongAlarm', {
-        'ruleId': rule.id,
-        'occurrenceId': occurrenceId,
-        'title': resolved.$1,
-        'body': resolved.$2,
-        'snoozeMinutes': minutes,
-        'payload': payload,
-        'dismissLabel': l10n.dismissAction,
-        'snoozeLabel': l10n.snoozeAction,
-      });
+      final result = await _nativeAlarmChannel
+          .invokeMethod<bool>('snoozeStrongAlarm', {
+            'ruleId': rule.id,
+            'occurrenceId': occurrenceId,
+            'title': resolved.$1,
+            'body': resolved.$2,
+            'snoozeMinutes': minutes,
+            'payload': payload,
+            'dismissLabel': l10n.dismissAction,
+            'snoozeLabel': l10n.snoozeAction,
+          });
       if (result == true) {
         await syncPendingNativeActions();
       }
@@ -2013,8 +2079,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
           action.isReliabilityTest) {
         if (action.executedByNative) {
           await _recordNativeLifecycle(action);
-          if (action.action == _NativePendingActionType.dismiss || action.action == _NativePendingActionType.snooze) {
-            clearActiveAlarmIfMatches(action.ruleId, occurrenceId: action.occurrenceId);
+          if (action.action == _NativePendingActionType.dismiss ||
+              action.action == _NativePendingActionType.snooze) {
+            clearActiveAlarmIfMatches(
+              action.ruleId,
+              occurrenceId: action.occurrenceId,
+            );
           }
         }
         continue;
@@ -2023,7 +2093,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
       if (action.executedByNative) {
         await _recordNativeLifecycle(action);
         if (action.action != _NativePendingActionType.fired) {
-          clearActiveAlarmIfMatches(action.ruleId, occurrenceId: action.occurrenceId);
+          clearActiveAlarmIfMatches(
+            action.ruleId,
+            occurrenceId: action.occurrenceId,
+          );
         }
         continue;
       }
@@ -2093,7 +2166,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
   }
 
   @visibleForTesting
-  void clearActiveAlarmIfMatches(String nativeRuleId, {required String? occurrenceId}) {
+  void clearActiveAlarmIfMatches(
+    String nativeRuleId, {
+    required String? occurrenceId,
+  }) {
     if (occurrenceId == null || occurrenceId.isEmpty) {
       debugPrint('Skipping clear: missing occurrenceId for rule $nativeRuleId');
       return;
@@ -2101,20 +2177,25 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
     final activeUiState = activeStrongAlarmUiStateNotifier.value;
     final activeTrigger = activeUiState?.trigger;
-    
+
     if (activeTrigger != null) {
-      if (activeTrigger.ruleId == nativeRuleId && activeTrigger.occurrenceId == occurrenceId) {
+      if (activeTrigger.ruleId == nativeRuleId &&
+          activeTrigger.occurrenceId == occurrenceId) {
         activeNativeAlarmIdNotifier.value = null;
         activeStrongAlarmSessionNotifier.value = null;
         activeStrongAlarmTriggerNotifier.value = null;
         activeStrongAlarmUiStateNotifier.value = null;
       } else {
-        debugPrint('Skipping clear: stale occurrence ($occurrenceId != ${activeTrigger.occurrenceId}) or rule mismatch');
+        debugPrint(
+          'Skipping clear: stale occurrence ($occurrenceId != ${activeTrigger.occurrenceId}) or rule mismatch',
+        );
       }
     }
   }
 
-  Future<void> scheduleNextOccurrenceAfterNativeCompletion(ReminderRule rule) async {
+  Future<void> scheduleNextOccurrenceAfterNativeCompletion(
+    ReminderRule rule,
+  ) async {
     final isPrayer = rule.scheduleType != ReminderScheduleType.fixedTime.value;
     if (!isPrayer) {
       await scheduleReminder(rule);

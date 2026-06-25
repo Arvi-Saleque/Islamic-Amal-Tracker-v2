@@ -468,8 +468,9 @@ class DuaSearchHelper {
     final bool isQuranic = bookId == 'quranic_dua' || bookId == 'quranic_msg';
 
     // Transliteration check
-    if (!isQuranic && (effectiveScope == DuaSearchScope.transliteration ||
-        effectiveScope == DuaSearchScope.smart)) {
+    if (!isQuranic &&
+        (effectiveScope == DuaSearchScope.transliteration ||
+            effectiveScope == DuaSearchScope.smart)) {
       addFieldMatch(
         DuaMatchField.transliteration,
         0.8,
@@ -709,7 +710,7 @@ class DuaSearchHelper {
     for (final term in terms) {
       if (term.isEmpty) continue;
       final normTerm = isArabic ? normalizeArabic(term) : term;
-      
+
       final isAscii = RegExp(r'^[\x00-\x7F]+$').hasMatch(normTerm);
       if (!isArabic && isAscii) {
         // Enforce word boundaries for ASCII terms to prevent false positives
