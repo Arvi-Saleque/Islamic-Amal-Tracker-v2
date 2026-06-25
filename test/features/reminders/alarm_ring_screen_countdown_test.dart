@@ -101,7 +101,7 @@ void main() {
               maxSnoozeCount: 0,
               missionType: 'dhikr',
               missionTarget: 10,
-              muteDeadlineAtMillis: now + 30000,
+              muteDeadlineAtMillis: now + 10000,
             ),
           );
 
@@ -151,7 +151,7 @@ void main() {
               maxSnoozeCount: 0,
               missionType: 'dhikr',
               missionTarget: 10,
-              muteDeadlineAtMillis: now + 30000,
+              muteDeadlineAtMillis: now + 10000,
             ),
           );
 
@@ -211,7 +211,7 @@ void main() {
           'missionPhase': 'CHALLENGE',
           'state': 'MISSION_MUTED',
           'missionProgress': 1,
-          'muteDeadlineAtMillis': now + 30000,
+          'muteDeadlineAtMillis': now + 10000,
         };
 
         ReminderNotificationService.activeStrongAlarmUiStateNotifier.value =
@@ -272,7 +272,7 @@ void main() {
           'missionPhase': 'CHALLENGE',
           'state': 'MISSION_MUTED',
           'missionProgress': 1,
-          'muteDeadlineAtMillis': now + 30000,
+          'muteDeadlineAtMillis': now + 10000,
         };
 
         ReminderNotificationService.activeStrongAlarmUiStateNotifier.value =

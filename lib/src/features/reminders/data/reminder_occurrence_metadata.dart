@@ -187,7 +187,7 @@ class NativeStrongAlarmTrigger {
 
     if (occurrenceId == null) return null;
 
-    int timeout = 30;
+    int timeout = 10;
     if (arguments['missionInactivityTimeoutSeconds'] is num) {
       timeout = (arguments['missionInactivityTimeoutSeconds'] as num).toInt();
     }

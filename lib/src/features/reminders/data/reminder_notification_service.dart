@@ -1346,10 +1346,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
       );
     }
 
-    // Inactivity timeout is hardcoded to 30 and maxSnoozeCount to 2 here currently,
+    // Inactivity timeout is hardcoded to 10 and maxSnoozeCount to 2 here currently,
     // but the task says "non-positive inactivity timeout" "negative max Snooze count".
     // We will validate the actual values going into the map.
-    const int inactivityTimeout = 30;
+    const int inactivityTimeout = 10;
     const int maxSnoozeCount = 2;
     if (inactivityTimeout <= 0)
       throw ArgumentError('inactivity timeout must be positive');
