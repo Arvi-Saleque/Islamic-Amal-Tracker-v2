@@ -11,7 +11,6 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 
-import '../data/models/native_strong_alarm_session.dart';
 import '../data/reminder_notification_service.dart';
 import '../data/reminder_reliability_service.dart';
 import '../data/reminder_rule_id_utils.dart';
@@ -71,6 +70,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     with SingleTickerProviderStateMixin {
   bool _allowPop = false;
   late AnimationController _pulseController;
+  late AnimationController _countdownController;
   Timer? _vibrationTimer;
   late String _currentTimeStr;
   late Timer _clockTimer;
@@ -86,14 +86,25 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   int _missionProgress = 0;
   bool _isCompletingMission = false;
 
-  Timer? _inactivityTimeout;
-  int _inactivityKey = 0;
   bool _isBeginningMission = false;
   bool _isReportingActivity = false;
 
-  void _startInactivityTimer() {
-    // For Step 5, inactivity timer is disabled to prevent premature state/audio resets.
-    // The native 30-second watchdog will be implemented in Step 6.
+  void _startVisualCountdown(int deadlineMillis) {
+    if (!mounted) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final remainingMillis = deadlineMillis - now;
+    if (remainingMillis > 0) {
+      final fraction = remainingMillis / 30000.0;
+      _countdownController.duration = const Duration(seconds: 30);
+      _countdownController.reverse(from: fraction.clamp(0.0, 1.0));
+    } else {
+      _countdownController.value = 0.0;
+      _countdownController.stop();
+    }
+  }
+
+  void _stopVisualCountdown() {
+    if (mounted) _countdownController.stop();
   }
 
   Future<bool> _recordActivity({int? targetProgress, String? snapshot}) async {
@@ -131,6 +142,16 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     
     final state = res['state'];
     if (state == null) return false;
+    
+    final deadline = res['muteDeadlineAtMillis'] as int?;
+    if (state == 'MISSION_MUTED' || state == 'DUA_MUTED') {
+      if (deadline != null) {
+        _startVisualCountdown(deadline);
+      }
+    } else if (state == 'MISSION_RINGING' || state == 'DUA_RINGING') {
+      _stopVisualCountdown();
+    }
+
     if (state != 'MISSION_MUTED' && state != 'DUA_MUTED') return false;
     
     final progress = res['missionProgress'];
@@ -140,9 +161,6 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     return true;
   }
 
-  void _onInactivityTimeout() {
-    // Legacy client-side timeout handled by native watchdog now
-  }
 
   bool _isInitialized = false;
 
@@ -163,6 +181,14 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
           _missionProgress = session.missionProgress;
         }
       });
+
+      if (session.state == 'MISSION_MUTED' || session.state == 'DUA_MUTED') {
+        if (session.muteDeadlineAtMillis != null) {
+          _startVisualCountdown(session.muteDeadlineAtMillis!);
+        }
+      } else if (session.state == 'MISSION_RINGING' || session.state == 'DUA_RINGING') {
+        _stopVisualCountdown();
+      }
     }
   }
 
@@ -173,6 +199,11 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       vsync: this,
       duration: const Duration(seconds: 2),
     )..repeat();
+
+    _countdownController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 30),
+    );
 
     _currentTimeStr = _formatTime(DateTime.now());
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -244,12 +275,18 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
           effectsAllowed = false;
         }
       }
+
+      if (session.state == 'MISSION_MUTED' || session.state == 'DUA_MUTED') {
+        if (session.muteDeadlineAtMillis != null) {
+          _startVisualCountdown(session.muteDeadlineAtMillis!);
+        }
+      } else if (session.state == 'MISSION_RINGING' || session.state == 'DUA_RINGING') {
+        _stopVisualCountdown();
+      }
     }
 
     if (effectsAllowed) {
       _startAlarmEffects();
-    } else {
-      _startInactivityTimer();
     }
   }
 
@@ -425,7 +462,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
         _showWakeUpDua = true;
         _missionProgress = targetProgress;
       });
-      _startInactivityTimer();
+
     }
   }
 
@@ -439,7 +476,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     _vibrationTimer?.cancel();
     _clockTimer.cancel();
     _syncTimer?.cancel();
-    _inactivityTimeout?.cancel();
+    _countdownController.dispose();
     _audioPlayer.stop();
     _audioPlayer.dispose();
     super.dispose();
@@ -451,15 +488,40 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     try {
       if (widget.demoRule == null) {
         final service = ref.read(reminderNotificationServiceProvider);
-        final uiState = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
-        final session = uiState?.missionSession;
+
+        // Always do a fresh native sync before attempting beginMission.
+        // This resolves the race condition on first alarm ring where the Dart
+        // notifier may not yet have the session loaded when the user taps.
+        await ReminderNotificationService.checkActiveNativeAlarm();
+
+        var uiState = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
+        var session = uiState?.missionSession;
+
+        // If session is still null but the trigger matches this screen, try
+        // fetching the session directly from native (bypasses the trigger check).
+        if (session == null) {
+          debugPrint('_beginMission: session null after refresh, fetching session directly...');
+          final nativeSession = await ReminderNotificationService.getActiveStrongAlarmSession();
+          if (nativeSession != null &&
+              nativeSession.ruleId == widget.ruleId &&
+              nativeSession.occurrenceId == widget.occurrenceId) {
+            session = nativeSession;
+          }
+        }
+
         if (session != null && session.ruleId == widget.ruleId && session.occurrenceId == widget.occurrenceId) {
+          debugPrint('_beginMission: calling beginStrongAlarmMission for ${widget.ruleId}/${widget.occurrenceId}');
           final result = await service.beginStrongAlarmMission(
             ruleId: session.ruleId,
             occurrenceId: session.occurrenceId,
             sessionToken: session.sessionToken,
           );
           if (result['success'] == true) {
+            // Native session transitioned to MISSION_MUTED/CHALLENGE. 
+            // We MUST refresh our local session state immediately so that
+            // subsequent _recordActivity calls use the correct expected phase.
+            await ReminderNotificationService.checkActiveNativeAlarm();
+            
             _stopAlarmEffects();
             if (mounted) {
               setState(() {
@@ -469,6 +531,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
           } else {
             debugPrint("Failed to begin mission: ${result['result']}");
           }
+        } else {
+          debugPrint('_beginMission: no valid session found for ${widget.ruleId}/${widget.occurrenceId}. uiState=$uiState session=$session');
         }
       } else {
         _stopAlarmEffects();
@@ -700,7 +764,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     final primaryColor = widget.accentColor;
 
     return PopScope(
-      canPop: _allowPop,
+      canPop: _allowPop || widget.demoRule != null,
       child: Scaffold(
         backgroundColor: tokens.alarmOverlayBackground,
         resizeToAvoidBottomInset: true,
@@ -760,7 +824,6 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                   width: double.infinity,
                                   child: FilledButton(
                                     onPressed: () {
-                                      _inactivityTimeout?.cancel();
                                       _dismiss(rule, force: true);
                                     },
                                     style: FilledButton.styleFrom(
@@ -1092,27 +1155,26 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                     ], // Close the else ...[ block
 
                     if (_showMission || _showWakeUpDua)
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.xl),
-                        child: TweenAnimationBuilder<double>(
-                          key: ValueKey(_inactivityKey),
-                          tween: Tween<double>(begin: 1.0, end: 0.0),
-                          duration: const Duration(seconds: 30),
-                          builder: (context, value, _) {
-                            return LinearProgressIndicator(
-                              value: value,
-                              backgroundColor: tokens.borderColor.withValues(
-                                alpha: 0.2,
-                              ),
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                value < 0.2 ? tokens.dangerColor : primaryColor,
-                              ),
-                              minHeight: 6,
-                              borderRadius: BorderRadius.circular(3),
-                            );
-                          },
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xl),
+                          child: AnimatedBuilder(
+                            animation: _countdownController,
+                            builder: (context, _) {
+                              final value = _countdownController.value;
+                              return LinearProgressIndicator(
+                                value: value,
+                                backgroundColor: tokens.borderColor.withValues(
+                                  alpha: 0.2,
+                                ),
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  value < 0.2 ? tokens.dangerColor : primaryColor,
+                                ),
+                                minHeight: 6,
+                                borderRadius: BorderRadius.circular(3),
+                              );
+                            },
+                          ),
                         ),
-                      ),
                   ],
                 ),
               ),

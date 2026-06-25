@@ -10,7 +10,7 @@ Map<String, Object?> buildPrayerStrongAlarmArguments({
   required String snoozeLabel,
 }) {
   final dateStr = prayerNotifDateStr(date);
-  final occurrenceId = '${rule.id}_$dateStr';
+  final occurrenceId = '${rule.id}_${dateStr}_${notifyTime.hour.toString().padLeft(2, '0')}-${notifyTime.minute.toString().padLeft(2, '0')}';
   return ReminderNotificationService.buildStrongAlarmScheduleArguments(
     rule: rule,
     occurrenceId: occurrenceId,

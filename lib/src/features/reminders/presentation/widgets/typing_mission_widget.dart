@@ -28,7 +28,7 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
 
   late final String _targetText;
   final TextEditingController _controller = TextEditingController();
-  bool _hasError = false;
+  final ScrollController _inputScrollController = ScrollController();
   String _lastSentValue = "";
   bool _isReporting = false;
 
@@ -36,11 +36,19 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
   void initState() {
     super.initState();
     _targetText = widget.testTargetText ?? (List.from(_sentences)..shuffle()).first;
+    // Add listener to ensure UI rebuilds on every keystroke
+    _controller.addListener(_onTextChanged);
+  }
+
+  void _onTextChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    _controller.removeListener(_onTextChanged);
     _controller.dispose();
+    _inputScrollController.dispose();
     super.dispose();
   }
 
@@ -64,24 +72,20 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
       final normalizedValue = _normalize(value);
 
       if (normalizedValue == normalizedTarget) {
-        if (mounted) setState(() => _hasError = false);
-        
         if (widget.onActivity != null) {
           final success = await widget.onActivity!(value, 100);
           if (!mounted) return;
           if (!success) {
-            // Keep retryable, do not call onComplete
             _pendingValue ??= value;
-            break; 
+            break;
           }
         }
-        
+
         if (!mounted) return;
         widget.onComplete();
-        break; // Stop after completion
+        break;
       } else {
         final isPrefix = normalizedTarget.startsWith(normalizedValue);
-        if (mounted) setState(() => _hasError = !isPrefix);
 
         if (isPrefix && normalizedValue.isNotEmpty && normalizedValue != _lastSentValue) {
           final progress = ((normalizedValue.length / normalizedTarget.length) * 100).toInt();
@@ -91,7 +95,6 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
             if (success) {
               _lastSentValue = normalizedValue;
             } else {
-              // Retryable, keep pending if no newer value was typed
               _pendingValue ??= value;
               break;
             }
@@ -112,6 +115,13 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    
+    // Derive error state dynamically to guarantee UI consistency
+    final normalizedTarget = _normalize(_targetText);
+    final normalizedValue = _normalize(_controller.text);
+    final isComplete = normalizedValue == normalizedTarget;
+    final isPrefix = normalizedTarget.startsWith(normalizedValue);
+    final hasError = normalizedValue.isNotEmpty && !isPrefix && !isComplete;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -146,62 +156,92 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
             style: TextStyle(fontSize: 14, color: tokens.textMuted),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: tokens.cardBackgroundSoft,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: tokens.primaryAccent.withValues(alpha: 0.3),
-              ),
-            ),
-            child: Text(
-              _targetText,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: tokens.textPrimary,
+          // Target text — scrollable so very long texts don't overflow
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 100),
+            child: Scrollbar(
+              child: SingleChildScrollView(
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: tokens.cardBackgroundSoft,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: tokens.primaryAccent.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Text(
+                    _targetText,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: tokens.textPrimary,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.lg),
+          // Input field — multi-line so typed text always stays visible
           TextField(
             controller: _controller,
+            scrollController: _inputScrollController,
             onChanged: _checkText,
             autofocus: true,
             autocorrect: false,
             enableSuggestions: false,
+            maxLines: 3,
+            minLines: 2,
             style: TextStyle(
               fontSize: 16,
-              color: _hasError ? tokens.dangerColor : tokens.textPrimary,
+              color: hasError ? tokens.dangerColor : tokens.textPrimary,
             ),
             decoration: InputDecoration(
               hintText: 'Type here...',
               filled: true,
-              fillColor: _hasError
+              fillColor: hasError
                   ? tokens.dangerColor.withValues(alpha: 0.1)
                   : tokens.pageBackground,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide(
-                  color: _hasError ? tokens.dangerColor : Colors.transparent,
+                  color: hasError ? tokens.dangerColor : Colors.transparent,
                 ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide(
-                  color: _hasError ? tokens.dangerColor : Colors.transparent,
+                  color: hasError ? tokens.dangerColor : Colors.transparent,
                 ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide(
-                  color: _hasError ? tokens.dangerColor : tokens.primaryAccent,
+                  color: hasError ? tokens.dangerColor : tokens.primaryAccent,
+                  width: 2,
                 ),
               ),
             ),
           ),
+          // Inline error hint
+          if (hasError) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Icon(Icons.error_outline, size: 14, color: tokens.dangerColor),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    'Incorrect — delete the mistake and try again',
+                    style: TextStyle(fontSize: 12, color: tokens.dangerColor),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

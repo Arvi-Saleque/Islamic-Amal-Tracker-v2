@@ -123,3 +123,8 @@ strcutgre from gpt.txt
 step3_check/
 step3_review.zip
 step4_v1.zip
+
+# Temporary Scripts and Zips
+*.zip
+*.py
+*.ps1

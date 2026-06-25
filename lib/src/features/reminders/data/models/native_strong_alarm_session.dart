@@ -13,6 +13,7 @@ class NativeStrongAlarmSession {
   final bool snoozeAllowed;
   final int snoozeCount;
   final int maxSnoozeCount;
+  final int? muteDeadlineAtMillis;
 
   const NativeStrongAlarmSession({
     required this.ruleId,
@@ -29,6 +30,7 @@ class NativeStrongAlarmSession {
     required this.snoozeAllowed,
     required this.snoozeCount,
     required this.maxSnoozeCount,
+    this.muteDeadlineAtMillis,
   });
 
   static NativeStrongAlarmSession? tryParse(Map<Object?, Object?>? map) {
@@ -92,6 +94,7 @@ class NativeStrongAlarmSession {
       snoozeAllowed: snoozeAllowed,
       snoozeCount: snoozeCount,
       maxSnoozeCount: maxSnoozeCount,
+      muteDeadlineAtMillis: map['muteDeadlineAtMillis'] is num ? (map['muteDeadlineAtMillis'] as num).toInt() : null,
     );
   }
 }

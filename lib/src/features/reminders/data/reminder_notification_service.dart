@@ -1937,7 +1937,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
   // _cancelFixedTimeStrongAlarmInstances removed as Kotlin handles bulk cancellation
 
   String _fixedStrongAlarmNativeRuleId(ReminderRule rule, DateTime date) {
-    return '${rule.id}_${_prayerNotifDateStr(date)}';
+    return '${rule.id}_${_prayerNotifDateStr(date)}_${date.hour.toString().padLeft(2, '0')}-${date.minute.toString().padLeft(2, '0')}';
   }
 
   (int, int) _fixedReminderTime(ReminderRule rule) {
