@@ -97,6 +97,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   }
 
   Future<bool> _recordActivity({int? targetProgress, String? snapshot}) async {
+    if (widget.demoRule != null) return true;
+    
     final uiState = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
     final trigger = uiState?.trigger;
     final session = uiState?.missionSession;
@@ -485,6 +487,19 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     if (_isCompletingMission) return;
     _isCompletingMission = true;
     try {
+      if (widget.demoRule != null) {
+        _stopAlarmEffects();
+        if (mounted) {
+          setState(() {
+            _allowPop = true;
+          });
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) Navigator.of(context).pop();
+          });
+        }
+        return;
+      }
+
       final service = ref.read(reminderNotificationServiceProvider);
       final uiState = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
       final session = uiState?.missionSession;
@@ -555,7 +570,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     _stopAlarmEffects();
 
     if (widget.demoRule != null) {
-      if (mounted && Navigator.canPop(context)) {
+      if (mounted) {
         setState(() {
           _allowPop = true;
         });
@@ -593,7 +608,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   Future<void> _snooze(ReminderRule? rule) async {
     if (widget.demoRule != null) {
       _stopAlarmEffects();
-      if (mounted && Navigator.canPop(context)) {
+      if (mounted) {
         setState(() {
           _allowPop = true;
         });
