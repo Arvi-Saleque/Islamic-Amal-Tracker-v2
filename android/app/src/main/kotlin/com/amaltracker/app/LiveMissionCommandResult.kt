@@ -10,7 +10,8 @@ enum class LiveMissionCommandResult {
     NO_SESSION,
     PERSISTENCE_FAILED,
     RUNTIME_UPDATE_FAILED,
-    CONSISTENCY_FAILURE
+    CONSISTENCY_FAILURE,
+    INVALID_CONFIGURATION
 }
 
 data class CoordinatorTransitionResult(

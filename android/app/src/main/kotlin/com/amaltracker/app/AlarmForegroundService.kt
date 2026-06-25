@@ -15,6 +15,18 @@ class AlarmForegroundService : Service() {
     private var mediaPlayer: MediaPlayer? = null
     private var vibrator: Vibrator? = null
     private var currentRuleId: String? = null
+    internal var watchdogController: MissionWatchdogController? = null
+    
+    private var uiVisibilityGeneration = 0
+    private val handler = Handler(Looper.getMainLooper())
+    private val screenOffReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_SCREEN_OFF) {
+                Log.i(TAG, "Screen off detected, forcing UI hidden transition if muted.")
+                executeMissionUiHidden(0L, "SCREEN_LOCKED")
+            }
+        }
+    }
 
     companion object {
         private const val TAG = "AlarmForegroundService"
@@ -36,6 +48,29 @@ class AlarmForegroundService : Service() {
         super.onCreate()
         Log.d(TAG, "AlarmForegroundService onCreate")
         activeInstance = this
+        watchdogController = MissionWatchdogController.createAndroidDefault(
+            recoverMissingDeadline = { rId, oId, tId -> AlarmMissionSessionCoordinator.recoverMissingDeadline(this, rId, oId, tId) },
+            expiryAction = { rId, oId, tId, deadline -> AlarmMissionSessionCoordinator.expireMissionInactivity(this, rId, oId, tId, deadline) },
+            resumeEffectsAction = { reason ->
+                val payloadObj = activePayload
+                if (payloadObj != null) {
+                    playAudio(payloadObj)
+                    startVibration()
+                }
+            },
+            rebuildNotificationAction = {
+                val payloadObj = activePayload
+                if (payloadObj != null) {
+                    rebuildNotification(payloadObj)
+                }
+            },
+            emitFailSafeEventAction = { ruleId, occurrenceId, state, phase, progress, persistenceFailed ->
+                emitMissionStateChanged(ruleId, occurrenceId, state, phase?.toString(), progress, null, true, persistenceFailed)
+            }
+        )
+        
+        val filter = android.content.IntentFilter(Intent.ACTION_SCREEN_OFF)
+        registerReceiver(screenOffReceiver, filter)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -226,35 +261,22 @@ class AlarmForegroundService : Service() {
         }
         Log.d(TAG, "Foreground alarm notification posted; notification fallback remains active")
 
-        // 6. Play Audio in loop
-        stopAudio()
-        try {
-            val audioResId = when (payloadObj.tone) {
-                "beep" -> R.raw.beep
-                "azan" -> R.raw.azan
-                else -> R.raw.alarm
+        val snapshot = AlarmMissionSessionCoordinator.getRestoreSnapshot(this)
+        var shouldPlayMedia = true
+        
+        if (snapshot != null && snapshot.ruleId == ruleId && snapshot.occurrenceId == occurrenceId) {
+            if (snapshot.state == AlarmMissionState.MISSION_MUTED || snapshot.state == AlarmMissionState.DUA_MUTED) {
+                val armResult = watchdogController?.arm(snapshot) ?: WatchdogArmResult.RUNTIME_FAILURE
+                shouldPlayMedia = when (armResult) {
+                    WatchdogArmResult.ARMED -> false
+                    else -> true
+                }
             }
-            mediaPlayer = MediaPlayer.create(this, audioResId).apply {
-                isLooping = true
-                start()
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error starting media player", e)
         }
 
-        // 7. Start Vibration
-        stopVibration()
-        try {
-            vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-            val pattern = longArrayOf(0, 800, 800)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
-            } else {
-                @Suppress("DEPRECATION")
-                vibrator?.vibrate(pattern, 0)
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error starting vibrator", e)
+        if (shouldPlayMedia) {
+            playAudio(payloadObj)
+            startVibration()
         }
 
         // Broadcast active alarm to flutter (if foreground watcher is listening)
@@ -264,6 +286,130 @@ class AlarmForegroundService : Service() {
         sendBroadcast(broadcastIntent)
 
         return START_STICKY
+    }
+
+
+
+    private fun cancelWatchdog() {
+        watchdogController?.cancel()
+        Log.i(TAG, "Watchdog cancelled.")
+    }
+
+    private fun emitMissionStateChanged(
+        ruleId: String, 
+        occurrenceId: String, 
+        state: String?, 
+        missionPhase: String? = null, 
+        missionProgress: Int? = null, 
+        muteDeadlineAtMillis: Long? = null,
+        runtimeEffectsActive: Boolean? = null,
+        persistenceFailed: Boolean? = null,
+        reason: String? = null
+    ) {
+        Handler(Looper.getMainLooper()).post {
+            val map = mutableMapOf<String, Any>(
+                "ruleId" to ruleId,
+                "occurrenceId" to occurrenceId
+            )
+            if (state != null) map["state"] = state
+            if (missionPhase != null) map["missionPhase"] = missionPhase
+            if (missionProgress != null) map["missionProgress"] = missionProgress
+            if (muteDeadlineAtMillis != null) map["muteDeadlineAtMillis"] = muteDeadlineAtMillis
+            if (runtimeEffectsActive != null) map["runtimeEffectsActive"] = runtimeEffectsActive
+            if (persistenceFailed != null) map["persistenceFailed"] = persistenceFailed
+            if (reason != null) map["reason"] = reason
+            
+            MainActivity.activeChannel?.invokeMethod("strongAlarmMissionStateChanged", map)
+        }
+    }
+    
+    fun executeRecordMissionActivity(
+        context: Context?,
+        ruleId: String,
+        occurrenceId: String,
+        sessionToken: String,
+        expectedPhase: MissionPhase,
+        missionProgress: Int,
+        missionSnapshot: String?
+    ): MissionActivityTransitionResult {
+        val payloadObj = activePayload
+        if (payloadObj == null || payloadObj.ruleId != ruleId || payloadObj.occurrenceId != occurrenceId) {
+            Log.w(TAG, "Record activity rejected: IDENTITY_MISMATCH.")
+            return MissionActivityTransitionResult(MissionActivityResult.IDENTITY_MISMATCH)
+        }
+
+        val result = AlarmMissionSessionCoordinator.recordMissionActivity(
+            context, ruleId, occurrenceId, sessionToken, expectedPhase, missionProgress, missionSnapshot
+        )
+
+        if (result.result == MissionActivityResult.RECORDED) {
+            try {
+                stopAudio()
+                stopVibration()
+                rebuildNotification(payloadObj)
+                
+                val newSession = result.updatedSession
+                if (newSession != null) {
+                    val snapshot = AlarmMissionSessionSnapshot(
+                        newSession.ruleId, newSession.occurrenceId, newSession.sessionToken,
+                        newSession.state, newSession.missionPhase, newSession.missionProgress,
+                        newSession.missionSnapshot, newSession.missionInactivityTimeoutSeconds,
+                        newSession.muteDeadlineAtMillis
+                    )
+                    val armResult = watchdogController?.arm(snapshot) ?: WatchdogArmResult.RUNTIME_FAILURE
+                    if (armResult != WatchdogArmResult.ARMED) {
+                        throw IllegalStateException("Watchdog failed to arm ($armResult)")
+                    }
+                } else {
+                    throw IllegalStateException("Failed to get updated session")
+                }
+                
+                val stateString = if (newSession.state == AlarmMissionState.MISSION_MUTED) "MISSION_MUTED" else "DUA_MUTED"
+                emitMissionStateChanged(ruleId, occurrenceId, stateString, newSession.missionPhase.name, newSession.missionProgress, newSession.muteDeadlineAtMillis)
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to apply runtime effects on record activity. Attempting rollback.", e)
+                val prev = result.previousSessionSnapshot
+                val updated = result.updatedSession
+                if (prev != null && updated != null) {
+                    val rollbackResult = AlarmMissionSessionCoordinator.rollbackActivityTransition(
+                        context, ruleId, occurrenceId, sessionToken, 
+                        updated.state, updated.missionPhase, updated.muteDeadlineAtMillis, prev
+                    )
+                    if (rollbackResult == LiveMissionCommandResult.TRANSITIONED) {
+                        Log.i(TAG, "Rollback successful.")
+                        if (prev.state == AlarmMissionState.MISSION_RINGING || prev.state == AlarmMissionState.DUA_RINGING || prev.state == AlarmMissionState.RINGING) {
+                            playAudio(payloadObj)
+                            startVibration()
+                            try { rebuildNotification(payloadObj) } catch (ignored: Exception) {}
+                            cancelWatchdog()
+                        } else if (prev.state == AlarmMissionState.MISSION_MUTED || prev.state == AlarmMissionState.DUA_MUTED) {
+                            stopAudio()
+                            stopVibration()
+                            try { rebuildNotification(payloadObj) } catch (ignored: Exception) {}
+                            val snapshot = AlarmMissionSessionSnapshot(
+                                prev.ruleId, prev.occurrenceId, prev.sessionToken,
+                                prev.state, prev.missionPhase, prev.missionProgress,
+                                prev.missionSnapshot, prev.missionInactivityTimeoutSeconds,
+                                prev.muteDeadlineAtMillis
+                            )
+                            val rollbackArmResult = watchdogController?.arm(snapshot) ?: WatchdogArmResult.RUNTIME_FAILURE
+                            if (rollbackArmResult != WatchdogArmResult.ARMED) {
+                                playAudio(payloadObj)
+                                startVibration()
+                                cancelWatchdog()
+                                return MissionActivityTransitionResult(MissionActivityResult.CONSISTENCY_FAILURE)
+                            }
+                        }
+                        return MissionActivityTransitionResult(MissionActivityResult.RUNTIME_UPDATE_FAILED)
+                    } else {
+                        Log.e(TAG, "Rollback persistence failed!")
+                        return MissionActivityTransitionResult(MissionActivityResult.CONSISTENCY_FAILURE)
+                    }
+                }
+                return MissionActivityTransitionResult(MissionActivityResult.RUNTIME_UPDATE_FAILED)
+            }
+        }
+        return result
     }
 
     internal fun executeLiveMissionTransition(
@@ -297,6 +443,17 @@ class AlarmForegroundService : Service() {
                 stopVibration()
                 try {
                     rebuildNotification(payloadObj)
+                    if (commandType == "BEGIN_MISSION" || commandType == "ENTER_WAKE_UP_DUA") {
+                        val snapshot = AlarmMissionSessionCoordinator.getRestoreSnapshot(this@AlarmForegroundService)
+                        if (snapshot != null) {
+                            val armResult = watchdogController?.arm(snapshot) ?: WatchdogArmResult.RUNTIME_FAILURE
+                            if (armResult != WatchdogArmResult.ARMED) {
+                                throw IllegalStateException("Watchdog failed to arm ($armResult)")
+                            }
+                        } else {
+                            throw IllegalStateException("Null snapshot after muted transition")
+                        }
+                    }
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to rebuild notification during transition", e)
                     if (previousSession != null) {
@@ -323,34 +480,25 @@ class AlarmForegroundService : Service() {
                             previousSession.state == AlarmMissionState.MISSION_RINGING || 
                             previousSession.state == AlarmMissionState.DUA_RINGING) {
                             
+                            playAudio(payloadObj)
+                            startVibration()
+                            try { rebuildNotification(payloadObj) } catch (ignored: Exception) {}
+                            cancelWatchdog()
+                        } else if (previousSession.state == AlarmMissionState.MISSION_MUTED || previousSession.state == AlarmMissionState.DUA_MUTED) {
                             stopAudio()
-                            try {
-                                val audioResId = when (payloadObj.tone) {
-                                    "beep" -> R.raw.beep
-                                    "azan" -> R.raw.azan
-                                    else -> R.raw.alarm
-                                }
-                                mediaPlayer = android.media.MediaPlayer.create(this@AlarmForegroundService, audioResId).apply {
-                                    isLooping = true
-                                    start()
-                                }
-                            } catch (e: Exception) {
-                                Log.e(TAG, "Error starting media player on rollback", e)
-                                return LiveMissionCommandResult.CONSISTENCY_FAILURE
-                            }
-                            
                             stopVibration()
-                            try {
-                                vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
-                                val pattern = longArrayOf(0, 800, 800)
-                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                                    vibrator?.vibrate(android.os.VibrationEffect.createWaveform(pattern, 0))
-                                } else {
-                                    @Suppress("DEPRECATION")
-                                    vibrator?.vibrate(pattern, 0)
-                                }
-                            } catch (e: Exception) {
-                                Log.e(TAG, "Error starting vibrator on rollback", e)
+                            try { rebuildNotification(payloadObj) } catch (ignored: Exception) {}
+                            val snapshot = AlarmMissionSessionSnapshot(
+                                previousSession.ruleId, previousSession.occurrenceId, previousSession.sessionToken,
+                                previousSession.state, previousSession.missionPhase, previousSession.missionProgress,
+                                previousSession.missionSnapshot, previousSession.missionInactivityTimeoutSeconds,
+                                previousSession.muteDeadlineAtMillis
+                            )
+                            val rollbackArmResult = watchdogController?.arm(snapshot) ?: WatchdogArmResult.RUNTIME_FAILURE
+                            if (rollbackArmResult != WatchdogArmResult.ARMED) {
+                                playAudio(payloadObj)
+                                startVibration()
+                                cancelWatchdog()
                                 return LiveMissionCommandResult.CONSISTENCY_FAILURE
                             }
                         }
@@ -365,17 +513,79 @@ class AlarmForegroundService : Service() {
                     }
                     return LiveMissionCommandResult.RUNTIME_UPDATE_FAILED
                 }
+                
             } else {
                 // For complete mission, MainActivity will handle service stop and UI tear down
                 stopAudio()
                 stopVibration()
+                cancelWatchdog()
             }
         }
         
         return result
     }
 
+    internal fun executeMissionUiHidden(delayMillis: Long = 750L, reason: String = "UI_HIDDEN") {
+        val currentGen = ++uiVisibilityGeneration
+        val payloadObj = activePayload
+        if (payloadObj == null) {
+            return
+        }
+        
+        handler.postDelayed({
+            if (currentGen != uiVisibilityGeneration) {
+                Log.i(TAG, "executeMissionUiHidden cancelled: generation mismatch.")
+                return@postDelayed
+            }
+            
+            val snapshot = AlarmMissionSessionCoordinator.getRestoreSnapshot(this)
+            if (snapshot == null) return@postDelayed
+            
+            val expectedPhase = snapshot.missionPhase
+            if (snapshot.state != AlarmMissionState.MISSION_MUTED && snapshot.state != AlarmMissionState.DUA_MUTED) {
+                return@postDelayed
+            }
+            
+            val result = AlarmMissionSessionCoordinator.handleMissionUiHidden(
+                this, payloadObj.ruleId, payloadObj.occurrenceId, snapshot.sessionToken, expectedPhase
+            )
+            
+            if (result == MissionUiVisibilityTransitionResult.TRANSITIONED_TO_MISSION_RINGING ||
+                result == MissionUiVisibilityTransitionResult.TRANSITIONED_TO_DUA_RINGING ||
+                result == MissionUiVisibilityTransitionResult.PERSISTENCE_FAILED) {
+                
+                cancelWatchdog()
+                playAudio(payloadObj)
+                startVibration()
+                try { rebuildNotification(payloadObj) } catch (ignored: Exception) {}
+                
+                val stateString = if (result == MissionUiVisibilityTransitionResult.TRANSITIONED_TO_MISSION_RINGING) "MISSION_RINGING" else "DUA_RINGING"
+                val failed = result == MissionUiVisibilityTransitionResult.PERSISTENCE_FAILED
+                
+                emitMissionStateChanged(
+                    payloadObj.ruleId, payloadObj.occurrenceId, 
+                    if (failed) null else stateString, 
+                    expectedPhase.name, 
+                    snapshot.missionProgress, 
+                    null, 
+                    true, 
+                    if (failed) true else null,
+                    reason
+                )
+            }
+        }, delayMillis)
+    }
+    
+    internal fun executeMissionUiVisible() {
+        uiVisibilityGeneration++
+        Log.i(TAG, "executeMissionUiVisible: pending background checks cancelled.")
+    }
+
+    @androidx.annotation.VisibleForTesting
+    internal var onRebuildNotificationAction: () -> Unit = {}
+
     private fun rebuildNotification(payloadObj: StrongAlarmPayload) {
+        onRebuildNotificationAction()
         val rawSnapshot = AlarmMissionSessionCoordinator.getProtectionSnapshot(this)
         val actualSnapshot = if (rawSnapshot != null && rawSnapshot.ruleId == payloadObj.ruleId && rawSnapshot.occurrenceId == payloadObj.occurrenceId) {
             rawSnapshot
@@ -467,6 +677,39 @@ class AlarmForegroundService : Service() {
         }
     }
 
+    private fun playAudio(payloadObj: StrongAlarmPayload) {
+        stopAudio()
+        try {
+            val audioResId = when (payloadObj.tone) {
+                "beep" -> R.raw.beep
+                "azan" -> R.raw.azan
+                else -> R.raw.alarm
+            }
+            mediaPlayer = MediaPlayer.create(this, audioResId).apply {
+                isLooping = true
+                start()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error starting media player", e)
+        }
+    }
+
+    private fun startVibration() {
+        stopVibration()
+        try {
+            vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            val pattern = longArrayOf(0, 800, 800)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator?.vibrate(pattern, 0)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error starting vibrator", e)
+        }
+    }
+
     private fun stopAudio() {
         try {
             mediaPlayer?.stop()
@@ -500,6 +743,10 @@ class AlarmForegroundService : Service() {
         manager?.cancel(NOTIFICATION_ID)
         stopAudio()
         stopVibration()
+        cancelWatchdog()
+        try {
+            unregisterReceiver(screenOffReceiver)
+        } catch (e: Exception) {}
         isRinging = false
         activeRuleId = null
         activePayload = null

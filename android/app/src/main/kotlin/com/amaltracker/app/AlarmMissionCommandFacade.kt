@@ -73,4 +73,69 @@ object AlarmMissionCommandFacade {
             missionSnapshot = null
         )
     }
+
+    fun executeRecordMissionActivity(
+        context: Context?,
+        ruleId: String,
+        occurrenceId: String,
+        sessionToken: String,
+        expectedPhase: MissionPhase,
+        missionProgress: Int,
+        missionSnapshot: String?
+    ): MissionActivityTransitionResult {
+        val service = AlarmForegroundService.activeInstance
+        if (service == null) {
+            Log.w(TAG, "executeRecordMissionActivity failed: SERVICE_NOT_ACTIVE")
+            return MissionActivityTransitionResult(MissionActivityResult.NO_SESSION)
+        }
+        return service.executeRecordMissionActivity(
+            context = context,
+            ruleId = ruleId,
+            occurrenceId = occurrenceId,
+            sessionToken = sessionToken,
+            expectedPhase = expectedPhase,
+            missionProgress = missionProgress,
+            missionSnapshot = missionSnapshot
+        )
+    }
+
+    fun executeMissionUiVisible(
+        context: Context?,
+        ruleId: String,
+        occurrenceId: String,
+        sessionToken: String,
+        missionPhase: MissionPhase
+    ) {
+        val service = AlarmForegroundService.activeInstance
+        if (service == null) {
+            Log.w(TAG, "executeMissionUiVisible failed: SERVICE_NOT_ACTIVE")
+            return
+        }
+        val payloadObj = AlarmForegroundService.activePayload
+        if (payloadObj == null || payloadObj.ruleId != ruleId || payloadObj.occurrenceId != occurrenceId) {
+            Log.w(TAG, "executeMissionUiVisible failed: IDENTITY_MISMATCH")
+            return
+        }
+        service.executeMissionUiVisible()
+    }
+
+    fun executeMissionUiHidden(
+        context: Context?,
+        ruleId: String,
+        occurrenceId: String,
+        sessionToken: String,
+        missionPhase: MissionPhase
+    ) {
+        val service = AlarmForegroundService.activeInstance
+        if (service == null) {
+            Log.w(TAG, "executeMissionUiHidden failed: SERVICE_NOT_ACTIVE")
+            return
+        }
+        val payloadObj = AlarmForegroundService.activePayload
+        if (payloadObj == null || payloadObj.ruleId != ruleId || payloadObj.occurrenceId != occurrenceId) {
+            Log.w(TAG, "executeMissionUiHidden failed: IDENTITY_MISMATCH")
+            return
+        }
+        service.executeMissionUiHidden()
+    }
 }

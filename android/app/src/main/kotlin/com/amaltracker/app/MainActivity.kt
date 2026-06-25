@@ -41,6 +41,7 @@ class MainActivity : FlutterActivity() {
 
         val binaryMessenger = flutterEngine.dartExecutor.binaryMessenger
         channel = MethodChannel(binaryMessenger, CHANNEL)
+        activeChannel = channel
         channel?.setMethodCallHandler { call, result ->
             when (call.method) {
                 "scheduleStrongAlarm" -> {
@@ -364,6 +365,61 @@ class MainActivity : FlutterActivity() {
                         result.success(mapOf("success" to false, "result" to res.name, "performedCleanup" to false))
                     }
                 }
+                "recordStrongAlarmMissionActivity" -> {
+                    val ruleId = call.argument<String>("ruleId") ?: ""
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ""
+                    val sessionToken = call.argument<String>("sessionToken") ?: ""
+                    val missionPhaseStr = call.argument<String>("missionPhase") ?: ""
+                    val missionProgress = call.argument<Int>("missionProgress") ?: 0
+                    val missionSnapshot = call.argument<String>("missionSnapshot")
+                    
+                    val missionPhase = try {
+                        MissionPhase.valueOf(missionPhaseStr)
+                    } catch (e: IllegalArgumentException) {
+                        result.success(mapOf("success" to false, "result" to "INVALID_STATE"))
+                        return@setMethodCallHandler
+                    }
+                    
+                    val res = AlarmMissionCommandFacade.executeRecordMissionActivity(
+                        this, ruleId, occurrenceId, sessionToken, missionPhase, missionProgress, missionSnapshot
+                    )
+                    
+                    if (res.result == MissionActivityResult.RECORDED && res.updatedSession != null) {
+                        result.success(StrongAlarmMissionActivityResponseMapper.success(res.result, res.updatedSession.toSnapshot()))
+                    } else if (res.result == MissionActivityResult.RECORDED) {
+                        result.success(mapOf("success" to false, "result" to "CONSISTENCY_FAILURE"))
+                    } else {
+                        result.success(mapOf("success" to false, "result" to res.result.name))
+                    }
+                }
+                "strongAlarmMissionUiVisible" -> {
+                    val ruleId = call.argument<String>("ruleId") ?: ""
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ""
+                    val sessionToken = call.argument<String>("sessionToken") ?: ""
+                    val missionPhaseStr = call.argument<String>("missionPhase") ?: ""
+                    val missionPhase = try { MissionPhase.valueOf(missionPhaseStr) } catch (e: Exception) { null }
+                    
+                    if (missionPhase != null) {
+                        AlarmMissionCommandFacade.executeMissionUiVisible(
+                            this, ruleId, occurrenceId, sessionToken, missionPhase
+                        )
+                    }
+                    result.success(true)
+                }
+                "strongAlarmMissionUiHidden" -> {
+                    val ruleId = call.argument<String>("ruleId") ?: ""
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ""
+                    val sessionToken = call.argument<String>("sessionToken") ?: ""
+                    val missionPhaseStr = call.argument<String>("missionPhase") ?: ""
+                    val missionPhase = try { MissionPhase.valueOf(missionPhaseStr) } catch (e: Exception) { null }
+                    
+                    if (missionPhase != null) {
+                        AlarmMissionCommandFacade.executeMissionUiHidden(
+                            this, ruleId, occurrenceId, sessionToken, missionPhase
+                        )
+                    }
+                    result.success(true)
+                }
                 "isNativeAlarmRunning" -> {
                     result.success(AlarmForegroundService.isRinging)
                 }
@@ -553,6 +609,11 @@ class MainActivity : FlutterActivity() {
                 notifyAlarmTriggeredLegacy(activeRuleId, 0L)
             }
         }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        super.cleanUpFlutterEngine(flutterEngine)
+        activeChannel = null
     }
 
     private fun isDebuggableBuild(): Boolean {
@@ -1031,6 +1092,10 @@ class MainActivity : FlutterActivity() {
             )
         )
     }
+
+    companion object {
+        var activeChannel: MethodChannel? = null
+    }
 }
 
 private data class NotificationChannelHealth(
@@ -1055,6 +1120,7 @@ private data class NotificationChannelHealth(
     }
 
     companion object {
+
         fun unhealthy() = NotificationChannelHealth(
             exists = false,
             importanceOk = false,
