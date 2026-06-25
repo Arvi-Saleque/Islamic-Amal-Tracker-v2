@@ -22,23 +22,37 @@ import 'home_date_provider.dart';
 
 import '../../../prayer/data/prayer_location_service.dart';
 import '../../../../core/database/database_enums.dart';
+import '../../../tracker/presentation/daily_amal/providers/amal_daily_progress_provider.dart';
+import '../../../tracker/presentation/dhikr/providers/dhikr_daily_progress_provider.dart';
+import '../../../prayer/data/prayer_repository.dart';
 
 // ─── Prayer summary ───────────────────────────────────────────────────────────
+
+final prayerSummaryForDateProvider =
+    Provider.family<AsyncValue<HomePrayerSummary>, DateTime>((ref, date) {
+      final syncAsync = ref.watch(prayerElapsedPendingSyncProvider(date));
+      if (syncAsync.isLoading) {
+        return const AsyncValue.loading();
+      }
+      if (syncAsync.hasError) {
+        return AsyncValue.error(syncAsync.error!, syncAsync.stackTrace!);
+      }
+
+      final logsAsync = ref.watch(
+        StreamProvider<List<PrayerLog>>((ref) {
+          return ref
+              .watch(prayerRepositoryProvider)
+              .watchPrayerLogsForDate(date);
+        }),
+      );
+      return logsAsync.whenData(_homePrayerSummaryFromLogs);
+    });
 
 final homePrayerSummaryProvider = Provider<AsyncValue<HomePrayerSummary>>((
   ref,
 ) {
   final today = ref.watch(todayDateProvider);
-  final syncAsync = ref.watch(prayerElapsedPendingSyncProvider(today));
-  if (syncAsync.isLoading) {
-    return const AsyncValue.loading();
-  }
-  if (syncAsync.hasError) {
-    return AsyncValue.error(syncAsync.error!, syncAsync.stackTrace!);
-  }
-
-  final logsAsync = ref.watch(todayPrayerLogsProvider);
-  return logsAsync.whenData(_homePrayerSummaryFromLogs);
+  return ref.watch(prayerSummaryForDateProvider(today));
 });
 
 final hasAnyCachedTimesProvider = FutureProvider<bool>((ref) {
@@ -133,11 +147,51 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
     }
 
     final tomorrow = today.add(const Duration(days: 1));
-    final tomorrowTimesResult = ref.watch(prayerTimesProvider(tomorrow)).value;
+    final tomorrowTimesAsync = ref.watch(prayerTimesProvider(tomorrow));
+
+    // Determine if we strictly need tomorrow's times (after Isha)
+    final ishaDateTime = DateTime(
+      today.year,
+      today.month,
+      today.day,
+      times.times.isha.hour,
+      times.times.isha.minute,
+    );
+    final needsTomorrow =
+        now.isAfter(ishaDateTime) || now.isAtSameMomentAs(ishaDateTime);
+
+    if (needsTomorrow) {
+      if (tomorrowTimesAsync.isLoading) {
+        return HomePrayerHeroState(
+          status: HomePrayerHeroStatus.loading,
+          summary: summary,
+        );
+      }
+      if (tomorrowTimesAsync.hasError) {
+        final error = tomorrowTimesAsync.error;
+        final status = _isNetworkError(error)
+            ? HomePrayerHeroStatus.noInternet
+            : HomePrayerHeroStatus.error;
+        return HomePrayerHeroState(
+          status: status,
+          summary: summary,
+          errorType: _isNetworkError(error)
+              ? HomePrayerHeroError.networkError
+              : HomePrayerHeroError.unknown,
+        );
+      }
+      if (!tomorrowTimesAsync.hasValue || tomorrowTimesAsync.value == null) {
+        return HomePrayerHeroState(
+          status: HomePrayerHeroStatus.error,
+          summary: summary,
+          errorType: HomePrayerHeroError.unknown,
+        );
+      }
+    }
 
     return _calculateDynamicState(
       times.times,
-      tomorrowTimesResult?.times,
+      tomorrowTimesAsync.value?.times,
       summary,
       now,
       localeCode,
@@ -151,6 +205,7 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
   void refreshPrayerTimesOnly() {
     final today = ref.read(todayDateProvider);
     ref.invalidate(prayerTimesProvider(today));
+    ref.invalidate(prayerTimesProvider(today.add(const Duration(days: 1))));
   }
 
   void _triggerBackgroundLocationFetch({bool force = false}) {
@@ -301,8 +356,9 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
 
     final monthsToFetch = <(int year, int month)>[];
     for (int i = 0; i < 6; i++) {
-      final day = baseDate.add(Duration(days: i * 30));
-      final pair = (day.year, day.month);
+      final targetYear = baseDate.year + (baseDate.month + i - 1) ~/ 12;
+      final targetMonth = (baseDate.month + i - 1) % 12 + 1;
+      final pair = (targetYear, targetMonth);
       if (!monthsToFetch.contains(pair)) {
         monthsToFetch.add(pair);
       }
@@ -439,14 +495,18 @@ HomePrayerSummary _homePrayerSummaryFromLogs(List<PrayerLog> logs) {
 // ─── Amal summary ─────────────────────────────────────────────────────────────
 
 final homeAmalSummaryProvider = Provider<AsyncValue<HomeAmalSummary>>((ref) {
-  final itemsAsync = ref.watch(todayAmalItemsProvider);
-  final logsAsync = ref.watch(todayAmalLogsProvider);
+  final today = ref.watch(todayDateProvider);
+  final progressAsync = ref.watch(amalDailyProgressProvider(today));
   final categoriesAsync = ref.watch(dailyAmalCategoriesProvider);
 
-  return itemsAsync.whenData((items) {
-    final logs = logsAsync.asData?.value ?? <DailyAmalLog>[];
+  if (progressAsync.isLoading) return const AsyncValue.loading();
+  if (progressAsync.hasError)
+    return AsyncValue.error(progressAsync.error!, progressAsync.stackTrace!);
+
+  return progressAsync.whenData((progress) {
+    final items = progress.items;
+    final logMap = progress.logsByItemId;
     final categories = categoriesAsync.asData?.value ?? <TrackerCategory>[];
-    final logMap = {for (final l in logs) l.trackerItemId: l};
     final categoryMap = {for (final c in categories) c.id: c.name};
 
     var completed = 0;
@@ -524,18 +584,19 @@ final homeAmalSummaryProvider = Provider<AsyncValue<HomeAmalSummary>>((ref) {
 // ─── Dhikr summary ────────────────────────────────────────────────────────────
 
 final homeDhikrSummaryProvider = Provider<AsyncValue<HomeDhikrSummary>>((ref) {
-  final itemsAsync = ref.watch(todayDhikrItemsProvider);
-  final logsAsync = ref.watch(todayDhikrLogsProvider);
+  final today = ref.watch(todayDateProvider);
+  final progressAsync = ref.watch(dhikrDailyProgressProvider(today));
 
-  return itemsAsync.whenData((items) {
-    final logs = logsAsync.asData?.value ?? <DhikrLog>[];
-    final logMap = {for (final l in logs) l.trackerItemId: l};
+  if (progressAsync.isLoading) return const AsyncValue.loading();
+  if (progressAsync.hasError)
+    return AsyncValue.error(progressAsync.error!, progressAsync.stackTrace!);
 
-    final totalCompleted = logs.fold<int>(0, (s, l) => s + l.completedCount);
-    final totalTarget = items.fold<int>(
-      0,
-      (s, item) => s + dhikrTargetFor(item, logMap[item.id]),
-    );
+  return progressAsync.whenData((progress) {
+    final items = progress.items;
+    final logMap = progress.logsByItemId;
+
+    final totalCompleted = progress.completedCount;
+    final totalTarget = progress.totalCount;
 
     // Build per-item UI model and tally completed items in one pass.
     var completedItems = 0;
@@ -596,36 +657,39 @@ final homeDhikrSummaryProvider = Provider<AsyncValue<HomeDhikrSummary>>((ref) {
 
 // ─── Overall progress ─────────────────────────────────────────────────────────
 
+final homeDailyProgressProvider =
+    Provider.family<AsyncValue<double?>, DateTime>((ref, date) {
+      final prayer = ref.watch(prayerSummaryForDateProvider(date));
+      final amal = ref.watch(amalDailyProgressProvider(date));
+      final dhikr = ref.watch(dhikrDailyProgressProvider(date));
+
+      if (prayer.isLoading || amal.isLoading || dhikr.isLoading) {
+        return const AsyncValue.loading();
+      }
+      if (prayer.hasError || amal.hasError || dhikr.hasError) {
+        return AsyncValue.error('Failed to load progress', StackTrace.current);
+      }
+
+      final progresses = <double>[];
+      if (prayer.hasValue && prayer.requireValue.total > 0) {
+        progresses.add(prayer.requireValue.progress);
+      }
+      if (amal.hasValue && amal.requireValue.total > 0) {
+        progresses.add(amal.requireValue.progress);
+      }
+      if (dhikr.hasValue && dhikr.requireValue.totalCount > 0) {
+        progresses.add(dhikr.requireValue.progress);
+      }
+
+      if (progresses.isEmpty) return const AsyncValue.data(null);
+      final avg = progresses.fold(0.0, (x, y) => x + y) / progresses.length;
+      return AsyncValue.data(avg);
+    });
+
 final homeOverallProgressProvider = Provider<AsyncValue<double>>((ref) {
-  final prayer = ref.watch(homePrayerSummaryProvider);
-  final amal = ref.watch(homeAmalSummaryProvider);
-  final dhikr = ref.watch(homeDhikrSummaryProvider);
-
-  if (prayer.isLoading || amal.isLoading || dhikr.isLoading) {
-    return const AsyncValue.loading();
-  }
-  if (prayer.hasError) {
-    return AsyncValue.error(prayer.error!, prayer.stackTrace!);
-  }
-  if (amal.hasError) {
-    return AsyncValue.error(amal.error!, amal.stackTrace!);
-  }
-  if (dhikr.hasError) {
-    return AsyncValue.error(dhikr.error!, dhikr.stackTrace!);
-  }
-
-  final p = prayer.requireValue;
-  final a = amal.requireValue;
-  final d = dhikr.requireValue;
-
-  final progresses = <double>[];
-  if (p.total > 0) progresses.add(p.progress);
-  if (a.total > 0) progresses.add(a.progress);
-  if (d.totalCount > 0) progresses.add(d.progress);
-
-  if (progresses.isEmpty) return const AsyncValue.data(0.0);
-  final avg = progresses.fold(0.0, (x, y) => x + y) / progresses.length;
-  return AsyncValue.data(avg);
+  final today = ref.watch(todayDateProvider);
+  final progress = ref.watch(homeDailyProgressProvider(today));
+  return progress.whenData((v) => v ?? 0.0);
 });
 
 // ─── Combined target count (prayer + amal) for progress display ───────────────
@@ -667,17 +731,10 @@ final homeStreakProvider = FutureProvider<int>((ref) async {
   return streak;
 });
 
-final yesterdayProgressProvider = FutureProvider<double>((ref) async {
-  await ref.watch(statsSnapshotBackfillProvider.future);
-  final repo = ref.watch(calendarStatsRepositoryProvider);
+final yesterdayProgressProvider = Provider<AsyncValue<double?>>((ref) {
   final today = ref.watch(todayDateProvider);
   final yesterday = AppDateUtils.dateOnly(
     today.subtract(const Duration(days: 1)),
   );
-  try {
-    final summary = await repo.loadDaySummary(yesterday);
-    return summary.overallProgress;
-  } catch (_) {
-    return 0.0;
-  }
+  return ref.watch(homeDailyProgressProvider(yesterday));
 });

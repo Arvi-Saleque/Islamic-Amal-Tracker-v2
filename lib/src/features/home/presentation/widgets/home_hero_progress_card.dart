@@ -25,7 +25,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
     final amalData = amalAsync.asData?.value;
     final dhikrData = dhikrAsync.asData?.value;
     final yesterdayProgressAsync = ref.watch(yesterdayProgressProvider);
-    final yesterdayProgress = yesterdayProgressAsync.asData?.value ?? 0.0;
+    final yesterdayProgress = yesterdayProgressAsync.asData?.value;
 
     final prayerCompleted = prayerData?.completed ?? 0;
     final prayerTotal = prayerData?.total ?? 0;
@@ -38,7 +38,9 @@ class HomeHeroProgressCard extends ConsumerWidget {
     // overall progress percent
     final int overallPercent = (overall * 100).round();
 
-    final double delta = overall - yesterdayProgress;
+    final double delta = yesterdayProgress != null
+        ? overall - yesterdayProgress
+        : 0.0;
     final isUp = delta >= 0;
     final int deltaPercent = (delta * 100).abs().round();
     final trendColor = isUp ? tokens.successColor : tokens.warningColor;
