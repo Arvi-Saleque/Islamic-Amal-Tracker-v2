@@ -1,3 +1,4 @@
+import 'package:islamic_amal_tracker_v2/src/features/reminders/data/models/native_strong_alarm_session.dart';
 import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -37,10 +38,15 @@ class ActiveAlarmOverlayWatcher extends ConsumerWidget {
         }
 
         return Positioned.fill(
-          child: AlarmRingScreen(
-            ruleId: uiState.trigger.ruleId,
-            occurrenceId: uiState.trigger.occurrenceId,
-            accentColor: accentColor,
+          child: Navigator(
+            key: ValueKey(uiState.trigger.occurrenceId),
+            onGenerateRoute: (_) => MaterialPageRoute(
+              builder: (context) => AlarmRingScreen(
+                ruleId: uiState.trigger.ruleId,
+                occurrenceId: uiState.trigger.occurrenceId,
+                accentColor: accentColor,
+              ),
+            ),
           ),
         );
       },
@@ -69,13 +75,13 @@ class AlarmRingScreen extends ConsumerStatefulWidget {
 class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     with SingleTickerProviderStateMixin {
   bool _allowPop = false;
-  late AnimationController _pulseController;
-  late AnimationController _countdownController;
+  AnimationController? _pulseController;
+  AnimationController? _countdownController;
   Timer? _vibrationTimer;
-  late String _currentTimeStr;
-  late Timer _clockTimer;
+  String _currentTimeStr = '';
+  Timer? _clockTimer;
   Timer? _syncTimer;
-  late AudioPlayer _audioPlayer;
+  AudioPlayer? _audioPlayer;
   ProviderSubscription<AsyncValue<List<ReminderRule>>>? _rulesSubscription;
   bool _alarmEffectsStarted = false;
   AppLifecycleListener? _lifecycleListener;
@@ -95,31 +101,44 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     final remainingMillis = deadlineMillis - now;
     if (remainingMillis > 0) {
       final fraction = remainingMillis / 30000.0;
-      _countdownController.duration = const Duration(seconds: 30);
-      _countdownController.reverse(from: fraction.clamp(0.0, 1.0));
+      _countdownController?.duration = const Duration(seconds: 30);
+      _countdownController?.reverse(from: fraction.clamp(0.0, 1.0));
     } else {
-      _countdownController.value = 0.0;
-      _countdownController.stop();
+      _countdownController!.value = 0.0;
+      _countdownController?.stop();
     }
   }
 
   void _stopVisualCountdown() {
-    if (mounted) _countdownController.stop();
+    if (mounted) _countdownController?.stop();
+  }
+
+  Future<NativeStrongAlarmSession?> _resolveExactActiveSession() async {
+    NativeStrongAlarmSession? checkExact(NativeStrongAlarmSession? s) {
+      if (s != null && s.ruleId == widget.ruleId && s.occurrenceId == widget.occurrenceId && s.sessionToken.isNotEmpty) {
+        return s;
+      }
+      return null;
+    }
+
+    var session = checkExact(ReminderNotificationService.activeStrongAlarmUiStateNotifier.value?.missionSession);
+    if (session != null) return session;
+
+    await ReminderNotificationService.checkActiveNativeAlarm();
+    session = checkExact(ReminderNotificationService.activeStrongAlarmUiStateNotifier.value?.missionSession);
+    if (session != null) return session;
+
+    final nativeSession = await ReminderNotificationService.getActiveStrongAlarmSession();
+    return checkExact(nativeSession);
   }
 
   Future<bool> _recordActivity({int? targetProgress, String? snapshot}) async {
     if (widget.demoRule != null) return true;
     
-    final uiState = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
-    final trigger = uiState?.trigger;
-    final session = uiState?.missionSession;
+    final session = await _resolveExactActiveSession();
     
-    if (trigger == null || session == null) return false;
-    
-    if (trigger.ruleId != widget.ruleId ||
-        trigger.occurrenceId != widget.occurrenceId ||
-        session.ruleId != widget.ruleId ||
-        session.occurrenceId != widget.occurrenceId) {
+    if (session == null) {
+      debugPrint('_recordActivity failed: NO_LOCAL_SESSION or IDENTITY_MISMATCH');
       return false;
     }
 
@@ -133,15 +152,36 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       missionSnapshot: snapshot ?? session.missionSnapshot,
     );
 
-    if (res['success'] != true) return false;
-    if (res['result'] != 'RECORDED' && res['result'] != 'SUCCESS') return false;
-    if (res['ruleId'] == null || res['ruleId'] != widget.ruleId) return false;
-    if (res['occurrenceId'] == null || res['occurrenceId'] != widget.occurrenceId) return false;
-    if (res['sessionToken'] == null || res['sessionToken'] != session.sessionToken) return false;
-    if (res['missionPhase'] == null || res['missionPhase'] != session.missionPhase) return false;
+    if (res['success'] != true) {
+      debugPrint('_recordActivity failed: NATIVE_ACTIVITY_FAILED (result: ${res['result']})');
+      return false;
+    }
+    
+    if (res['result'] != 'RECORDED' && res['result'] != 'SUCCESS') {
+      debugPrint('_recordActivity failed: MALFORMED_RESPONSE or UNEXPECTED_RESULT (result: ${res['result']})');
+      return false;
+    }
+    
+    if (res['ruleId'] != widget.ruleId || res['occurrenceId'] != widget.occurrenceId) {
+      debugPrint('_recordActivity failed: IDENTITY_MISMATCH');
+      return false;
+    }
+    
+    if (res['sessionToken'] != session.sessionToken) {
+      debugPrint('_recordActivity failed: TOKEN_MISMATCH');
+      return false;
+    }
+    
+    if (res['missionPhase'] != session.missionPhase) {
+      debugPrint('_recordActivity failed: PHASE_MISMATCH');
+      return false;
+    }
     
     final state = res['state'];
-    if (state == null) return false;
+    if (state == null) {
+      debugPrint('_recordActivity failed: MALFORMED_RESPONSE (missing state)');
+      return false;
+    }
     
     final deadline = res['muteDeadlineAtMillis'] as int?;
     if (state == 'MISSION_MUTED' || state == 'DUA_MUTED') {
@@ -152,12 +192,20 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       _stopVisualCountdown();
     }
 
-    if (state != 'MISSION_MUTED' && state != 'DUA_MUTED') return false;
+    if (state != 'MISSION_MUTED' && state != 'DUA_MUTED') {
+      debugPrint('_recordActivity failed: STATE_MISMATCH ($state)');
+      return false;
+    }
     
     final progress = res['missionProgress'];
-    if (progress == null || progress != requestedProgress) return false;
+    if (progress == null || progress != requestedProgress) {
+      debugPrint('_recordActivity failed: PROGRESS_MISMATCH');
+      return false;
+    }
 
     _stopAlarmEffects();
+    // Refresh the local session so subsequent actions use the updated state
+    await ReminderNotificationService.checkActiveNativeAlarm();
     return true;
   }
 
@@ -410,8 +458,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       debugPrint(
         'Native alarm not active, playing fallback audio player: $fileName',
       );
-      await _audioPlayer.setReleaseMode(ReleaseMode.loop);
-      await _audioPlayer.play(AssetSource('sounds/$fileName'));
+      await _audioPlayer?.setReleaseMode(ReleaseMode.loop);
+      await _audioPlayer?.play(AssetSource('sounds/$fileName'));
     } catch (e, stack) {
       debugPrint('Error playing fallback alarm: $e\n$stack');
     }
@@ -429,18 +477,17 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     _vibrationTimer?.cancel();
     _vibrationTimer = null;
     try {
-      await _audioPlayer.stop();
+      await _audioPlayer?.stop();
     } catch (e, stack) {
       debugPrint('Error stopping alarm audio: $e\n$stack');
     }
   }
 
   Future<void> _enterWakeUpDua(int targetProgress) async {
-    final service = ref.read(reminderNotificationServiceProvider);
     if (widget.demoRule == null) {
-      final uiState = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
-      final session = uiState?.missionSession;
-      if (session != null && session.ruleId == widget.ruleId && session.occurrenceId == widget.occurrenceId) {
+      final session = await _resolveExactActiveSession();
+      if (session != null) {
+        final service = ref.read(reminderNotificationServiceProvider);
         final res = await service.enterStrongAlarmWakeDua(
           ruleId: session.ruleId,
           occurrenceId: session.occurrenceId,
@@ -452,7 +499,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
           return;
         }
       } else {
-        debugPrint("Failed to enter wake dua: no matching session");
+        debugPrint("Failed to enter wake dua: NO_LOCAL_SESSION or IDENTITY_MISMATCH");
         return;
       }
     }
@@ -472,13 +519,13 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     ReminderNotificationService.activeStrongAlarmUiStateNotifier.removeListener(_onUiStateChanged);
     _rulesSubscription?.close();
     _lifecycleListener?.dispose();
-    _pulseController.dispose();
+    _pulseController?.dispose();
     _vibrationTimer?.cancel();
-    _clockTimer.cancel();
+    _clockTimer?.cancel();
     _syncTimer?.cancel();
-    _countdownController.dispose();
-    _audioPlayer.stop();
-    _audioPlayer.dispose();
+    _countdownController?.dispose();
+    _audioPlayer?.stop();
+    _audioPlayer?.dispose();
     super.dispose();
   }
 
@@ -564,10 +611,9 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
         return;
       }
 
-      final service = ref.read(reminderNotificationServiceProvider);
-      final uiState = ReminderNotificationService.activeStrongAlarmUiStateNotifier.value;
-      final session = uiState?.missionSession;
-      if (session != null && session.ruleId == widget.ruleId && session.occurrenceId == widget.occurrenceId) {
+      final session = await _resolveExactActiveSession();
+      if (session != null) {
+        final service = ref.read(reminderNotificationServiceProvider);
         final result = await service.completeStrongAlarmMissionAndDismiss(
           ruleId: session.ruleId,
           occurrenceId: session.occurrenceId,
@@ -575,8 +621,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
         );
         if (result['success'] == true) {
           // Success: clean up UI and state
-          _pulseController.stop();
-          _clockTimer.cancel();
+          _pulseController?.stop();
+          _clockTimer?.cancel();
           _syncTimer?.cancel();
           
           _stopAlarmEffects();
@@ -935,9 +981,9 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           AnimatedBuilder(
-                            animation: _pulseController,
+                            animation: _pulseController!,
                             builder: (context, child) {
-                              final progress = _pulseController.value;
+                              final progress = _pulseController!.value;
                               return Stack(
                                 alignment: Alignment.center,
                                 children: [
@@ -1158,9 +1204,9 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                         Padding(
                           padding: const EdgeInsets.only(top: AppSpacing.xl),
                           child: AnimatedBuilder(
-                            animation: _countdownController,
+                            animation: _countdownController!,
                             builder: (context, _) {
-                              final value = _countdownController.value;
+                              final value = _countdownController!.value;
                               return LinearProgressIndicator(
                                 value: value,
                                 backgroundColor: tokens.borderColor.withValues(

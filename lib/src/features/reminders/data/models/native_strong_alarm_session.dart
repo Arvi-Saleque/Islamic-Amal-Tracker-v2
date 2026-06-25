@@ -76,7 +76,8 @@ class NativeStrongAlarmSession {
 
     if (missionRequired) {
       if (missionType == null || missionType.isEmpty) return null;
-      if (missionTarget == null || missionTarget <= 0) return null;
+      // Typing missions do not have a missionTarget
+      if (missionType != 'typing' && (missionTarget == null || missionTarget <= 0)) return null;
     }
 
     return NativeStrongAlarmSession(

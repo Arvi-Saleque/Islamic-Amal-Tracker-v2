@@ -29,8 +29,11 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
   late final String _targetText;
   final TextEditingController _controller = TextEditingController();
   final ScrollController _inputScrollController = ScrollController();
-  String _lastSentValue = "";
+
+
+  String? _lastAcceptedNormalizedValue;
   bool _isReporting = false;
+  bool _verificationFailed = false;
 
   @override
   void initState() {
@@ -41,7 +44,13 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
   }
 
   void _onTextChanged() {
-    if (mounted) setState(() {});
+    if (mounted) {
+      if (_verificationFailed) {
+        setState(() => _verificationFailed = false);
+      } else {
+        setState(() {});
+      }
+    }
   }
 
   @override
@@ -52,21 +61,31 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
     super.dispose();
   }
 
-  String? _pendingValue;
+  String? _latestPendingValue;
 
   Future<void> _checkText(String value) async {
-    _pendingValue = value;
+    _latestPendingValue = value;
     if (_isReporting) return;
     _processQueue();
   }
 
-  Future<void> _processQueue() async {
-    if (!mounted) return;
-    setState(() => _isReporting = true);
+  void _retryVerification() {
+    setState(() => _verificationFailed = false);
+    _checkText(_controller.text);
+  }
 
-    while (_pendingValue != null) {
-      final value = _pendingValue!;
-      _pendingValue = null;
+  Future<void> _processQueue() async {
+    if (!mounted || _isReporting) return;
+
+    while (_latestPendingValue != null) {
+      if (!mounted) return;
+      setState(() {
+        _isReporting = true;
+        _verificationFailed = false;
+      });
+
+      final value = _latestPendingValue!;
+      _latestPendingValue = null;
 
       final normalizedTarget = _normalize(_targetText);
       final normalizedValue = _normalize(value);
@@ -76,30 +95,36 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
           final success = await widget.onActivity!(value, 100);
           if (!mounted) return;
           if (!success) {
-            _pendingValue ??= value;
-            break;
+            setState(() {
+              _verificationFailed = true;
+              _isReporting = false;
+            });
+            return;
           }
         }
 
         if (!mounted) return;
         widget.onComplete();
-        break;
+        return;
       } else {
         final isPrefix = normalizedTarget.startsWith(normalizedValue);
 
-        if (isPrefix && normalizedValue.isNotEmpty && normalizedValue != _lastSentValue) {
+        if (isPrefix && normalizedValue.isNotEmpty && normalizedValue != _lastAcceptedNormalizedValue) {
           final progress = ((normalizedValue.length / normalizedTarget.length) * 100).toInt();
           if (widget.onActivity != null) {
             final success = await widget.onActivity!(value, progress);
             if (!mounted) return;
             if (success) {
-              _lastSentValue = normalizedValue;
+              _lastAcceptedNormalizedValue = normalizedValue;
             } else {
-              _pendingValue ??= value;
-              break;
+              setState(() {
+                _verificationFailed = true;
+                _isReporting = false;
+              });
+              return;
             }
           } else {
-            _lastSentValue = normalizedValue;
+            _lastAcceptedNormalizedValue = normalizedValue;
           }
         }
       }
@@ -238,6 +263,24 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
                     'Incorrect — delete the mistake and try again',
                     style: TextStyle(fontSize: 12, color: tokens.dangerColor),
                   ),
+                ),
+              ],
+            ),
+          ] else if (_verificationFailed) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, size: 14, color: Colors.orange),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    'Verification failed.',
+                    style: TextStyle(fontSize: 12, color: Colors.orange),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _isReporting ? null : _retryVerification,
+                  child: const Text('Retry verification'),
                 ),
               ],
             ),

@@ -438,22 +438,31 @@ class AlarmForegroundService : Service() {
         val previousSession = transitionResult.previousSession
 
         if (result == LiveMissionCommandResult.TRANSITIONED || result == LiveMissionCommandResult.ALREADY_IN_STATE) {
-            if (commandType != "COMPLETE_MISSION") {
+        if (commandType != "COMPLETE_MISSION") {
                 stopAudio()
                 stopVibration()
                 try {
                     rebuildNotification(payloadObj)
-                    if (commandType == "BEGIN_MISSION" || commandType == "ENTER_WAKE_UP_DUA") {
-                        val snapshot = AlarmMissionSessionCoordinator.getRestoreSnapshot(this@AlarmForegroundService)
-                        if (snapshot != null) {
-                            val armResult = watchdogController?.arm(snapshot) ?: WatchdogArmResult.RUNTIME_FAILURE
-                            if (armResult != WatchdogArmResult.ARMED) {
-                                throw IllegalStateException("Watchdog failed to arm ($armResult)")
+                        if (commandType == "BEGIN_MISSION" || commandType == "ENTER_WAKE_UP_DUA") {
+                            val snapshot = AlarmMissionSessionCoordinator.getRestoreSnapshot(this@AlarmForegroundService)
+                            if (snapshot != null) {
+                                val armResult = watchdogController?.arm(snapshot) ?: WatchdogArmResult.RUNTIME_FAILURE
+                                if (armResult != WatchdogArmResult.ARMED) {
+                                    throw IllegalStateException("Watchdog failed to arm ($armResult)")
+                                }
+                                val stateString = if (snapshot.state == AlarmMissionState.MISSION_MUTED) "MISSION_MUTED" else "DUA_MUTED"
+                                emitMissionStateChanged(
+                                    ruleId = snapshot.ruleId,
+                                    occurrenceId = snapshot.occurrenceId,
+                                    state = stateString,
+                                    missionPhase = snapshot.missionPhase.name,
+                                    missionProgress = snapshot.missionProgress,
+                                    muteDeadlineAtMillis = snapshot.muteDeadlineAtMillis
+                                )
+                            } else {
+                                throw IllegalStateException("Null snapshot after muted transition")
                             }
-                        } else {
-                            throw IllegalStateException("Null snapshot after muted transition")
                         }
-                    }
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to rebuild notification during transition", e)
                     if (previousSession != null) {
