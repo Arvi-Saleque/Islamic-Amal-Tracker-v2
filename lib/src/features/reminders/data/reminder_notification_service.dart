@@ -465,6 +465,74 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
+  static bool _isRecordingActivity = false;
+
+  Future<Map<String, dynamic>> recordStrongAlarmMissionActivity({
+    required String ruleId,
+    required String occurrenceId,
+    required String sessionToken,
+    required String missionPhase,
+    required int missionProgress,
+    String? missionSnapshot,
+  }) async {
+    if (_isRecordingActivity) {
+      return {'success': false, 'result': 'THROTTLED'};
+    }
+    _isRecordingActivity = true;
+    try {
+      final result = await _nativeAlarmChannel.invokeMapMethod<String, dynamic>('recordStrongAlarmMissionActivity', {
+        'ruleId': ruleId,
+        'occurrenceId': occurrenceId,
+        'sessionToken': sessionToken,
+        'missionPhase': missionPhase,
+        'missionProgress': missionProgress,
+        if (missionSnapshot != null) 'missionSnapshot': missionSnapshot,
+      });
+      return result != null ? Map<String, dynamic>.from(result) : {'success': false, 'result': 'UNKNOWN'};
+    } catch (e) {
+      debugPrint('Error recording strong alarm mission activity: $e');
+      return {'success': false, 'result': 'ERROR'};
+    } finally {
+      _isRecordingActivity = false;
+    }
+  }
+
+  Future<void> strongAlarmMissionUiVisible({
+    required String ruleId,
+    required String occurrenceId,
+    required String sessionToken,
+    required String missionPhase,
+  }) async {
+    try {
+      await _nativeAlarmChannel.invokeMethod<bool>('strongAlarmMissionUiVisible', {
+        'ruleId': ruleId,
+        'occurrenceId': occurrenceId,
+        'sessionToken': sessionToken,
+        'missionPhase': missionPhase,
+      });
+    } catch (e) {
+      debugPrint('Error marking strong alarm ui visible: $e');
+    }
+  }
+
+  Future<void> strongAlarmMissionUiHidden({
+    required String ruleId,
+    required String occurrenceId,
+    required String sessionToken,
+    required String missionPhase,
+  }) async {
+    try {
+      await _nativeAlarmChannel.invokeMethod<bool>('strongAlarmMissionUiHidden', {
+        'ruleId': ruleId,
+        'occurrenceId': occurrenceId,
+        'sessionToken': sessionToken,
+        'missionPhase': missionPhase,
+      });
+    } catch (e) {
+      debugPrint('Error marking strong alarm ui hidden: $e');
+    }
+  }
+
   static Future<dynamic> handleNativeAlarmMethodCall(MethodCall call) async {
     if (call.method == 'alarmTriggered') {
       final args = call.arguments;
@@ -514,6 +582,18 @@ class ReminderNotificationService with WidgetsBindingObserver {
       activeStrongAlarmSessionNotifier.value = null;
       activeStrongAlarmTriggerNotifier.value = null;
       activeStrongAlarmUiStateNotifier.value = null;
+    } else if (call.method == 'strongAlarmMissionStateChanged') {
+      final args = call.arguments;
+      if (args is Map) {
+        final ruleId = args['ruleId'] as String?;
+        final occurrenceId = args['occurrenceId'] as String?;
+        if (ruleId != null && occurrenceId != null) {
+          final trigger = activeStrongAlarmTriggerNotifier.value;
+          if (trigger != null && trigger.ruleId == ruleId && trigger.occurrenceId == occurrenceId) {
+            await checkActiveNativeAlarm(); 
+          }
+        }
+      }
     }
   }
 
