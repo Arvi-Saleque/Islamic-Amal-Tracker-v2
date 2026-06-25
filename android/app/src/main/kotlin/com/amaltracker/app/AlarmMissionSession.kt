@@ -10,6 +10,7 @@ data class AlarmMissionSession(
     val missionType: String?,
     val missionTarget: Int?,
     val missionDhikrText: String?,
+    val missionInactivityTimeoutSeconds: Int,
     val missionProgress: Int,
     val missionSnapshot: String?,
     val missionPhase: MissionPhase,
@@ -26,6 +27,20 @@ data class AlarmMissionSession(
         fun generateSessionToken(): String {
             return UUID.randomUUID().toString()
         }
+    }
+
+    fun toSnapshot(): AlarmMissionSessionSnapshot {
+        return AlarmMissionSessionSnapshot(
+            ruleId = ruleId,
+            occurrenceId = occurrenceId,
+            sessionToken = sessionToken,
+            state = state,
+            missionPhase = missionPhase,
+            missionProgress = missionProgress,
+            missionSnapshot = missionSnapshot,
+            timeoutSeconds = missionInactivityTimeoutSeconds,
+            muteDeadlineAtMillis = muteDeadlineAtMillis
+        )
     }
 
     fun hasIncompleteMission(): Boolean {

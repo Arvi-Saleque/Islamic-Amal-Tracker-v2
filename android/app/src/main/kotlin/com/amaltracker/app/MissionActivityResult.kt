@@ -1,0 +1,13 @@
+package com.amaltracker.app
+
+enum class MissionActivityResult {
+    RECORDED,
+    ALREADY_TERMINAL,
+    IDENTITY_MISMATCH,
+    TOKEN_MISMATCH,
+    INVALID_STATE,
+    NO_SESSION,
+    PERSISTENCE_FAILED,
+    RUNTIME_UPDATE_FAILED,
+    CONSISTENCY_FAILURE
+}
