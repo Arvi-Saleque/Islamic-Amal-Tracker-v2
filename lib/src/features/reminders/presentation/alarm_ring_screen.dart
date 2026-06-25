@@ -100,8 +100,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     final now = DateTime.now().millisecondsSinceEpoch;
     final remainingMillis = deadlineMillis - now;
     if (remainingMillis > 0) {
-      final fraction = remainingMillis / 30000.0;
-      _countdownController?.duration = const Duration(seconds: 30);
+      final fraction = remainingMillis / 10000.0;
+      _countdownController?.duration = const Duration(seconds: 10);
       _countdownController?.reverse(from: fraction.clamp(0.0, 1.0));
     } else {
       _countdownController!.value = 0.0;
@@ -250,7 +250,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
     _countdownController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 30),
+      duration: const Duration(seconds: 10),
     );
 
     _currentTimeStr = _formatTime(DateTime.now());

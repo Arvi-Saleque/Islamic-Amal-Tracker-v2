@@ -48,7 +48,7 @@ data class StrongAlarmPayload(
             val missionType = map["missionType"]?.toString()
             val missionTarget = if (map.containsKey("missionTarget")) (map["missionTarget"] as? Number)?.toInt() else null
             val missionDhikrText = map["missionDhikrText"]?.toString()
-            val missionInactivityTimeoutSeconds = (map["missionInactivityTimeoutSeconds"] as? Number)?.toInt() ?: 30
+            val missionInactivityTimeoutSeconds = (map["missionInactivityTimeoutSeconds"] as? Number)?.toInt() ?: 10
             val snoozeAllowed = map["snoozeAllowed"] as? Boolean ?: true
             val maxSnoozeCount = (map["maxSnoozeCount"] as? Number)?.toInt() ?: 2
 

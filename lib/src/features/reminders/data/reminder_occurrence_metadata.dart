@@ -22,7 +22,7 @@ class ReminderOccurrenceMetadata {
     this.missionType,
     this.missionTarget,
     this.missionDhikrText,
-    this.missionInactivityTimeoutSeconds = 30,
+    this.missionInactivityTimeoutSeconds = 10,
     this.snoozeAllowed = true,
     this.maxSnoozeCount = 2,
   });
@@ -48,7 +48,7 @@ class ReminderOccurrenceMetadata {
       missionType: rule.missionType,
       missionTarget: rule.missionTarget,
       missionDhikrText: rule.missionDhikrText,
-      missionInactivityTimeoutSeconds: 30,
+      missionInactivityTimeoutSeconds: 10,
       snoozeAllowed: rule.snoozePolicy != 'disabled',
       maxSnoozeCount: 2,
     );
@@ -70,7 +70,7 @@ class ReminderOccurrenceMetadata {
       missionType: json['missionType'] as String?,
       missionTarget: (json['missionTarget'] as num?)?.toInt(),
       missionDhikrText: json['missionDhikrText'] as String?,
-      missionInactivityTimeoutSeconds: (json['missionInactivityTimeoutSeconds'] as num?)?.toInt() ?? 30,
+      missionInactivityTimeoutSeconds: (json['missionInactivityTimeoutSeconds'] as num?)?.toInt() ?? 10,
       snoozeAllowed: json['snoozeAllowed'] as bool? ?? true,
       maxSnoozeCount: (json['maxSnoozeCount'] as num?)?.toInt() ?? 2,
     );
@@ -147,7 +147,7 @@ class NativeStrongAlarmTrigger {
     this.missionType,
     this.missionTarget,
     this.missionDhikrText,
-    this.missionInactivityTimeoutSeconds = 30,
+    this.missionInactivityTimeoutSeconds = 10,
     this.snoozeAllowed = true,
     this.maxSnoozeCount = 2,
   });
@@ -190,7 +190,7 @@ class NativeStrongAlarmTrigger {
     if (arguments['missionInactivityTimeoutSeconds'] is num) {
       timeout = (arguments['missionInactivityTimeoutSeconds'] as num).toInt();
     }
-    if (timeout <= 0) timeout = 30;
+    if (timeout <= 0) timeout = 10;
     
     int maxSnooze = 2;
     if (arguments['maxSnoozeCount'] is num) {
