@@ -89,9 +89,10 @@ class AlarmMissionSessionStoreTest {
             sessionToken = "tok_1",
             missionRequired = required,
             missionType = "math",
-            missionTarget = 3,
-            missionDhikrText = null,
-            missionProgress = 1,
+            missionTarget = 10,
+            missionDhikrText = "Subhanallah",
+            missionInactivityTimeoutSeconds = 30,
+            missionProgress = 5,
             missionSnapshot = null,
             missionPhase = phase,
             state = state,
@@ -236,7 +237,7 @@ class AlarmMissionSessionStoreTest {
     fun `wrong json field type is cleared safely`() {
         store.saveSession(createDummySession())
         val json = prefs.getString("active_session", "")!!
-        assertCorruptDataHandled(json.replace(""""missionProgress":1""", """"missionProgress":"one""""))
+        assertCorruptDataHandled(json.replace(Regex("\"missionProgress\":\\d+"), "\"missionProgress\":\"five\""))
     }
 
     // 14. Wrong SharedPreferences stored value type is cleared safely.

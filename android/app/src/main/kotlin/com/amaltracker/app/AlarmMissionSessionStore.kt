@@ -39,6 +39,7 @@ open class AlarmMissionSessionStore(
             throw IllegalArgumentException("Rule, occurrence, or session token cannot be blank")
         }
         if (session.missionProgress < 0) throw IllegalArgumentException("missionProgress cannot be negative")
+        if (session.missionInactivityTimeoutSeconds <= 0) throw IllegalArgumentException("missionInactivityTimeoutSeconds must be > 0")
         if (session.snoozeCount < 0) throw IllegalArgumentException("snoozeCount cannot be negative")
         if (session.maxSnoozeCount < 0) throw IllegalArgumentException("maxSnoozeCount cannot be negative")
         if (session.snoozeCount > session.maxSnoozeCount) throw IllegalArgumentException("snoozeCount > maxSnoozeCount")
@@ -63,6 +64,7 @@ open class AlarmMissionSessionStore(
                 if (session.missionType != null) put("missionType", session.missionType)
                 if (session.missionTarget != null) put("missionTarget", session.missionTarget)
                 if (session.missionDhikrText != null) put("missionDhikrText", session.missionDhikrText)
+                put("missionInactivityTimeoutSeconds", session.missionInactivityTimeoutSeconds)
                 put("missionProgress", session.missionProgress)
                 if (session.missionSnapshot != null) put("missionSnapshot", session.missionSnapshot)
                 put("missionPhase", session.missionPhase.name)
@@ -98,6 +100,7 @@ open class AlarmMissionSessionStore(
                 missionType = if (json.has("missionType")) json.getString("missionType") else null,
                 missionTarget = if (json.has("missionTarget")) json.getInt("missionTarget") else null,
                 missionDhikrText = if (json.has("missionDhikrText")) json.getString("missionDhikrText") else null,
+                missionInactivityTimeoutSeconds = if (json.has("missionInactivityTimeoutSeconds")) json.getInt("missionInactivityTimeoutSeconds") else 30,
                 missionProgress = json.getInt("missionProgress"),
                 missionSnapshot = if (json.has("missionSnapshot")) json.getString("missionSnapshot") else null,
                 missionPhase = MissionPhase.valueOf(json.getString("missionPhase")),
