@@ -3,8 +3,15 @@ import '../../../../core/theme/app_theme_tokens.dart';
 
 class TypingMissionWidget extends StatefulWidget {
   final VoidCallback onComplete;
+  final Future<bool> Function(String?, int?)? onActivity;
+  final String? testTargetText; // For deterministic testing
 
-  const TypingMissionWidget({required this.onComplete, super.key});
+  const TypingMissionWidget({
+    required this.onComplete,
+    this.onActivity,
+    this.testTargetText,
+    super.key,
+  });
 
   @override
   State<TypingMissionWidget> createState() => _TypingMissionWidgetState();
@@ -22,11 +29,13 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
   late final String _targetText;
   final TextEditingController _controller = TextEditingController();
   bool _hasError = false;
+  String _lastSentValue = "";
+  bool _isReporting = false;
 
   @override
   void initState() {
     super.initState();
-    _targetText = (List.from(_sentences)..shuffle()).first;
+    _targetText = widget.testTargetText ?? (List.from(_sentences)..shuffle()).first;
   }
 
   @override
@@ -35,21 +44,65 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
     super.dispose();
   }
 
-  void _checkText(String value) {
-    // Normalize both strings: lowercase and trim extra spaces
-    final normalizedTarget = _normalize(_targetText);
-    final normalizedValue = _normalize(value);
+  String? _pendingValue;
 
-    if (normalizedValue == normalizedTarget) {
-      setState(() {
-        _hasError = false;
-      });
-      widget.onComplete();
-    } else {
-      setState(() {
-        _hasError = !normalizedTarget.startsWith(normalizedValue);
-      });
+  Future<void> _checkText(String value) async {
+    _pendingValue = value;
+    if (_isReporting) return;
+    _processQueue();
+  }
+
+  Future<void> _processQueue() async {
+    if (!mounted) return;
+    setState(() => _isReporting = true);
+
+    while (_pendingValue != null) {
+      final value = _pendingValue!;
+      _pendingValue = null;
+
+      final normalizedTarget = _normalize(_targetText);
+      final normalizedValue = _normalize(value);
+
+      if (normalizedValue == normalizedTarget) {
+        if (mounted) setState(() => _hasError = false);
+        
+        if (widget.onActivity != null) {
+          final success = await widget.onActivity!(value, 100);
+          if (!mounted) return;
+          if (!success) {
+            // Keep retryable, do not call onComplete
+            _pendingValue ??= value;
+            break; 
+          }
+        }
+        
+        if (!mounted) return;
+        widget.onComplete();
+        break; // Stop after completion
+      } else {
+        final isPrefix = normalizedTarget.startsWith(normalizedValue);
+        if (mounted) setState(() => _hasError = !isPrefix);
+
+        if (isPrefix && normalizedValue.isNotEmpty && normalizedValue != _lastSentValue) {
+          final progress = ((normalizedValue.length / normalizedTarget.length) * 100).toInt();
+          if (widget.onActivity != null) {
+            final success = await widget.onActivity!(value, progress);
+            if (!mounted) return;
+            if (success) {
+              _lastSentValue = normalizedValue;
+            } else {
+              // Retryable, keep pending if no newer value was typed
+              _pendingValue ??= value;
+              break;
+            }
+          } else {
+            _lastSentValue = normalizedValue;
+          }
+        }
+      }
     }
+
+    if (mounted) setState(() => _isReporting = false);
   }
 
   String _normalize(String input) {

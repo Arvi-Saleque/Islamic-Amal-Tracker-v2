@@ -6,10 +6,14 @@ import '../../data/asmaul_husna_data.dart';
 class HusnaMissionWidget extends StatefulWidget {
   final int targetCount;
   final VoidCallback onComplete;
+  final Future<bool> Function(int progress)? onActivity;
+  final int initialProgress;
 
   const HusnaMissionWidget({
     required this.targetCount,
     required this.onComplete,
+    this.onActivity,
+    this.initialProgress = 0,
     super.key,
   });
 
@@ -22,11 +26,13 @@ class _HusnaMissionWidgetState extends State<HusnaMissionWidget> {
   late List<String> _options;
   int? _selectedIndex;
   bool _showError = false;
-  int _progress = 0;
+  late int _progress;
+  bool _isReporting = false;
 
   @override
   void initState() {
     super.initState();
+    _progress = widget.initialProgress;
     _generateQuiz();
   }
 
@@ -42,18 +48,33 @@ class _HusnaMissionWidgetState extends State<HusnaMissionWidget> {
     _showError = false;
   }
 
-  void _handleSelection(int index) {
-    if (_selectedIndex != null) return;
+  Future<void> _handleSelection(int index) async {
+    if (_selectedIndex != null || _isReporting) return;
 
     setState(() {
       _selectedIndex = index;
     });
 
     if (_options[index] == _correctHusna.meaningBn) {
+      if (widget.onActivity != null) {
+        setState(() => _isReporting = true);
+        final proposedProgress = _progress + 1;
+        final success = await widget.onActivity!(proposedProgress);
+        if (!mounted) return;
+        setState(() => _isReporting = false);
+        if (!success) {
+          setState(() {
+            _selectedIndex = null;
+          });
+          return;
+        }
+      }
+
       setState(() {
         _showError = false;
         _progress++;
       });
+
       Future.delayed(const Duration(milliseconds: 500), () {
         if (mounted) {
           if (_progress >= widget.targetCount) {
