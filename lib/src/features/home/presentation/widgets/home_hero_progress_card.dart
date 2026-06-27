@@ -41,13 +41,22 @@ class HomeHeroProgressCard extends ConsumerWidget {
     final double delta = yesterdayProgress != null
         ? overall - yesterdayProgress
         : 0.0;
-    final isUp = delta >= 0;
+    final isUp = delta > 0;
+    final isDown = delta < 0;
+    final isNeutral = delta == 0;
     final int deltaPercent = (delta * 100).abs().round();
-    final trendColor = isUp ? tokens.successColor : tokens.warningColor;
+    final trendColor = isUp
+        ? tokens.successColor
+        : (isDown ? tokens.warningColor : tokens.textPrimary);
     final trendBgColor = trendColor.withValues(alpha: 0.1);
     final trendIcon = isUp
         ? Icons.arrow_upward_rounded
-        : Icons.arrow_downward_rounded;
+        : (isDown ? Icons.arrow_downward_rounded : Icons.trending_flat_rounded);
+    final trendIconKey = isUp
+        ? const Key('home-progress-trend-up')
+        : (isDown
+              ? const Key('home-progress-trend-down')
+              : const Key('home-progress-trend-neutral'));
 
     return Container(
       decoration: BoxDecoration(
@@ -126,10 +135,12 @@ class HomeHeroProgressCard extends ConsumerWidget {
                       ),
                     )
                   else if (overallAsync.hasError ||
-                      yesterdayProgressAsync.hasError)
+                      yesterdayProgressAsync.hasError ||
+                      yesterdayProgress == null)
                     const SizedBox.shrink()
                   else
                     Container(
+                      key: const Key('home-progress-trend-badge'),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 6,
                         vertical: 3,
@@ -143,6 +154,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
                         children: [
                           Icon(
                             trendIcon,
+                            key: trendIconKey,
                             color: trendColor, // Soft green or amber trend
                             size: 13,
                           ),

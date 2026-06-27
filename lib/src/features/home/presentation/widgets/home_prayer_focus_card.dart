@@ -49,7 +49,6 @@ class _PrayerFocusCardSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final summary = state.summary;
     final tokens = context.tokens;
-    final l10n = AppLocalizations.of(context);
 
     return Material(
       color: tokens.cardBackground.withValues(alpha: 0),
@@ -136,6 +135,9 @@ class _HeroMessagePanel extends StatelessWidget {
         onRetry: onRetry,
         onUpdateLocation: onUpdateLocation,
       ),
+      HomePrayerHeroStatus.unavailable => _PrayerTimesUnavailablePanel(
+        onUpdateLocation: onUpdateLocation,
+      ),
       HomePrayerHeroStatus.noMoreToday => const _NoMorePrayersPanel(),
       HomePrayerHeroStatus.locationDisabled => _LocationDisabledPanel(
         onRetry: onUpdateLocation,
@@ -152,6 +154,59 @@ class _HeroMessagePanel extends StatelessWidget {
   }
 }
 
+class _PrayerTimesUnavailablePanel extends StatelessWidget {
+  const _PrayerTimesUnavailablePanel({required this.onUpdateLocation});
+
+  final VoidCallback onUpdateLocation;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+
+    return Column(
+      key: const Key('home-prayer-unavailable-panel'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          Icons.access_time_outlined,
+          color: tokens.homePrayerCardMuted,
+          size: 24,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.homePrayerTimesUnableToLoad,
+          style: TextStyle(
+            color: tokens.homePrayerCardText,
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.homePrayerTimesCheckConnectionSettings,
+          style: TextStyle(color: tokens.homePrayerCardMuted, fontSize: 10.5),
+        ),
+        const SizedBox(height: 12),
+        ElevatedButton(
+          onPressed: onUpdateLocation,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: tokens.homePrayerCardText,
+            foregroundColor: tokens.homePrayerCardBackground,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: Text(
+            l10n.homePrayerTimesUpdateLocation,
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _PrayerTimesLoadingPanel extends StatelessWidget {
   const _PrayerTimesLoadingPanel();
 
@@ -160,6 +215,7 @@ class _PrayerTimesLoadingPanel extends StatelessWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     return Column(
+      key: const Key('home-prayer-loading-panel'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
@@ -193,19 +249,11 @@ class _NextPrayerPanel extends StatelessWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
 
-    final nextWindow = state.nextWindowType;
-    final currentWindow = state.currentWindowType;
-
-    if (nextWindow == null || currentWindow == null) {
-      return const SizedBox.shrink();
-    }
-
-    final scheduledTime = state.nextPrayerTime;
-    if (scheduledTime == null) return const SizedBox.shrink();
-
+    final currentWindow = state.currentWindowType!;
     final currentRange = state.currentPrayerRange ?? '';
 
     return Column(
+      key: const Key('home-prayer-ready-panel'),
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -256,12 +304,8 @@ class _CountdownPillSection extends StatelessWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
 
-    final nextWindow = state.nextWindowType;
-    final scheduledTime = state.nextPrayerTime;
-
-    if (nextWindow == null || scheduledTime == null) {
-      return const SizedBox.shrink();
-    }
+    final nextWindow = state.nextWindowType!;
+    final scheduledTime = state.nextPrayerTime!;
 
     final countdownStr = AppTimeFormatter.formatCountdown(l10n, scheduledTime);
 
@@ -350,6 +394,7 @@ class _PrayerTimesErrorPanel extends StatelessWidget {
         errorType == HomePrayerHeroError.settingsChangeRequired;
 
     return Column(
+      key: const Key('home-prayer-error-panel'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(
@@ -433,6 +478,7 @@ class _NoMorePrayersPanel extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Column(
+      key: const Key('home-prayer-no-more-today-panel'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -701,6 +747,7 @@ class _NoInternetPanel extends StatelessWidget {
         : l10n.homePrayerTimesNoInternetSubtitle;
 
     return Column(
+      key: const Key('home-prayer-no-internet-panel'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(

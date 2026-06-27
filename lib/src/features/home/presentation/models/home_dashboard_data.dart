@@ -82,6 +82,7 @@ enum HomePrayerHeroStatus {
   loading,
   ready,
   error,
+  unavailable,
   noMoreToday,
   locationDisabled,
   permissionDenied,

@@ -28,6 +28,12 @@ import '../../../prayer/data/prayer_repository.dart';
 
 // ─── Prayer summary ───────────────────────────────────────────────────────────
 
+final prayerLogsForDateProvider =
+    StreamProvider.family<List<PrayerLog>, DateTime>((ref, rawDate) {
+      final date = AppDateUtils.dateOnly(rawDate);
+      return ref.watch(prayerRepositoryProvider).watchPrayerLogsForDate(date);
+    });
+
 final prayerSummaryForDateProvider =
     Provider.family<AsyncValue<HomePrayerSummary>, DateTime>((ref, date) {
       final syncAsync = ref.watch(prayerElapsedPendingSyncProvider(date));
@@ -38,13 +44,7 @@ final prayerSummaryForDateProvider =
         return AsyncValue.error(syncAsync.error!, syncAsync.stackTrace!);
       }
 
-      final logsAsync = ref.watch(
-        StreamProvider<List<PrayerLog>>((ref) {
-          return ref
-              .watch(prayerRepositoryProvider)
-              .watchPrayerLogsForDate(date);
-        }),
-      );
+      final logsAsync = ref.watch(prayerLogsForDateProvider(date));
       return logsAsync.whenData(_homePrayerSummaryFromLogs);
     });
 
@@ -354,15 +354,7 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
     final service = ref.read(prayerTimeServiceProvider);
     final cache = ref.read(prayerTimeCacheRepositoryProvider);
 
-    final monthsToFetch = <(int year, int month)>[];
-    for (int i = 0; i < 6; i++) {
-      final targetYear = baseDate.year + (baseDate.month + i - 1) ~/ 12;
-      final targetMonth = (baseDate.month + i - 1) % 12 + 1;
-      final pair = (targetYear, targetMonth);
-      if (!monthsToFetch.contains(pair)) {
-        monthsToFetch.add(pair);
-      }
-    }
+    final monthsToFetch = AppDateUtils.consecutiveCalendarMonths(baseDate, 6);
 
     final allFetchedTimes = <DailyPrayerTimes>[];
     for (final (year, month) in monthsToFetch) {
@@ -420,21 +412,27 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
       }
     }
 
+    if (currentWindow == null || nextFardWindow == null) {
+      return HomePrayerHeroState(
+        status: HomePrayerHeroStatus.unavailable,
+        summary: summary,
+        errorType: HomePrayerHeroError.unknown,
+      );
+    }
+
     return HomePrayerHeroState(
       status: HomePrayerHeroStatus.ready,
       summary: summary,
-      nextWindowType: nextFardWindow?.type,
-      nextPrayerTime: nextFardWindow?.startTime,
-      currentWindowType: currentWindow?.type,
-      currentPrayerRange: currentWindow == null
-          ? null
-          : AppTimeFormatter.formatRange(
-              currentWindow.startTime,
-              currentWindow.endTime,
-              localeCode,
-            ),
-      currentWindowStart: currentWindow?.startTime,
-      currentWindowEnd: currentWindow?.endTime,
+      nextWindowType: nextFardWindow.type,
+      nextPrayerTime: nextFardWindow.startTime,
+      currentWindowType: currentWindow.type,
+      currentPrayerRange: AppTimeFormatter.formatRange(
+        currentWindow.startTime,
+        currentWindow.endTime,
+        localeCode,
+      ),
+      currentWindowStart: currentWindow.startTime,
+      currentWindowEnd: currentWindow.endTime,
       currentWindowProgress: currentWindowProgress,
       times: times,
       isOfflineCache: _isOffline,
@@ -509,21 +507,21 @@ final homeAmalSummaryProvider = Provider<AsyncValue<HomeAmalSummary>>((ref) {
     final categories = categoriesAsync.asData?.value ?? <TrackerCategory>[];
     final categoryMap = {for (final c in categories) c.id: c.name};
 
-    var completed = 0;
+    final completed = progress.completed;
     var partial = 0;
     final pendingItems = <HomeAmalItem>[];
     final partialItems = <HomeAmalItem>[];
 
     for (final item in items) {
       final log = logMap[item.id];
-      final categoryName = categoryMap[item.categoryId];
       final isCompleted = log?.isCompleted ?? false;
-      final completedValue = log?.completedValue ?? 0.0;
-      final isPartial = !isCompleted && completedValue > 0;
+      if (isCompleted) continue; // skip completed
 
-      if (isCompleted) {
-        completed++;
-      } else if (isPartial) {
+      final categoryName = categoryMap[item.categoryId];
+      final completedValue = log?.completedValue ?? 0.0;
+      final isPartial = completedValue > 0;
+
+      if (isPartial) {
         partial++;
         partialItems.add(
           HomeAmalItem(
@@ -573,7 +571,7 @@ final homeAmalSummaryProvider = Provider<AsyncValue<HomeAmalSummary>>((ref) {
     return HomeAmalSummary(
       completed: completed,
       partial: partial,
-      total: items.length,
+      total: progress.total,
       topItems: topItems,
       allPendingItems: allPendingItems,
       extraPendingCount: extraPendingCount,
@@ -595,18 +593,18 @@ final homeDhikrSummaryProvider = Provider<AsyncValue<HomeDhikrSummary>>((ref) {
     final items = progress.items;
     final logMap = progress.logsByItemId;
 
-    final totalCompleted = progress.completedCount;
-    final totalTarget = progress.totalCount;
+    final totalCompleted = progress.creditedCompletedCount;
+    final totalTarget = progress.totalTarget;
+    final completedItems = progress.completedItems;
 
-    // Build per-item UI model and tally completed items in one pass.
-    var completedItems = 0;
+    // Build per-item UI model
     final allDhikrItems = <HomeDhikrItem>[];
     for (final item in items) {
       final log = logMap[item.id];
       final target = dhikrTargetFor(item, log);
       final done = log?.completedCount ?? 0;
       final isCompleted = target > 0 && done >= target;
-      if (isCompleted) completedItems++;
+
       allDhikrItems.add(
         HomeDhikrItem(
           id: item.id,
@@ -648,7 +646,7 @@ final homeDhikrSummaryProvider = Provider<AsyncValue<HomeDhikrSummary>>((ref) {
       completedCount: totalCompleted,
       totalCount: totalTarget,
       completedItems: completedItems,
-      totalItems: items.length,
+      totalItems: progress.totalItems,
       topActiveItems: topActiveItems,
       allPendingItems: allPendingItems,
     );
@@ -677,7 +675,7 @@ final homeDailyProgressProvider =
       if (amal.hasValue && amal.requireValue.total > 0) {
         progresses.add(amal.requireValue.progress);
       }
-      if (dhikr.hasValue && dhikr.requireValue.totalCount > 0) {
+      if (dhikr.hasValue && dhikr.requireValue.totalTarget > 0) {
         progresses.add(dhikr.requireValue.progress);
       }
 
