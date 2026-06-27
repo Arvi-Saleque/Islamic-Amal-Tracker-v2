@@ -17,21 +17,20 @@ import '../no_items_in_category_card.dart';
 import '../timeline/timeline_amal_item.dart';
 import 'daily_amal_progress_summary.dart';
 import '../../../amal_showcase.dart';
+import '../../providers/amal_daily_progress_provider.dart';
 
 class DailyAmalDashboard extends ConsumerWidget {
   const DailyAmalDashboard({
     required this.selectedDate,
     required this.categories,
-    required this.items,
-    required this.logs,
+    required this.progress,
     required this.reminders,
     super.key,
   });
 
   final DateTime selectedDate;
   final List<TrackerCategory> categories;
-  final List<TrackerItem> items;
-  final List<DailyAmalLog> logs;
+  final AmalDailyProgress progress;
   final List<ReminderRule> reminders;
 
   @override
@@ -39,7 +38,8 @@ class DailyAmalDashboard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final selectedCategoryId = ref.watch(selectedDailyAmalCategoryProvider);
-    final logsByItemId = {for (final log in logs) log.trackerItemId: log};
+    final items = progress.items;
+    final logsByItemId = progress.logsByItemId;
     final remindersByItemId = {
       for (final reminder in reminders) reminder.targetId: reminder,
     };
@@ -57,7 +57,8 @@ class DailyAmalDashboard extends ConsumerWidget {
         : items
               .where((item) => item.categoryId == effectiveSelectedCategoryId)
               .toList(growable: false);
-    final totalCompleted = _completedCount(items, logsByItemId);
+    final totalCompleted = progress.completed;
+    final total = progress.total;
 
     String? nextItemTitle;
     for (final item in items) {
@@ -95,7 +96,7 @@ class DailyAmalDashboard extends ConsumerWidget {
           hasCategories: categoriesWithItems.isNotEmpty,
           child: DailyAmalProgressSummary(
             completed: totalCompleted,
-            total: items.length,
+            total: total,
             nextItemTitle: nextItemTitle,
           ),
         ),
@@ -213,15 +214,6 @@ class DailyAmalDashboard extends ConsumerWidget {
       await ref.read(trackerRepositoryProvider).archiveTrackerItem(item.id);
     }
   }
-}
-
-int _completedCount(
-  List<TrackerItem> items,
-  Map<String, DailyAmalLog> logsByItemId,
-) {
-  return items
-      .where((item) => logsByItemId[item.id]?.isCompleted ?? false)
-      .length;
 }
 
 TrackerCategory? _findCategory(List<TrackerCategory> categories, String id) {

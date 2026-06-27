@@ -164,10 +164,13 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     void shiftDate(int direction) {
       final shifted = switch (mode) {
         StatsViewMode.today => normalizedDate.add(Duration(days: direction)),
-        StatsViewMode.week => normalizedDate.add(
-          Duration(days: DateTime.daysPerWeek * direction),
+        StatsViewMode.week => AppDateUtils.dateOnly(
+          normalizedDate.add(Duration(days: 7 * direction)),
         ),
-        StatsViewMode.month => _shiftMonth(normalizedDate, direction),
+        StatsViewMode.month => AppDateUtils.shiftMonth(
+          normalizedDate,
+          direction,
+        ),
       };
       selectDate(shifted);
     }
@@ -920,16 +923,6 @@ String _nextTooltip(StatsViewMode mode, AppLocalizations l10n) {
     StatsViewMode.week => l10n.statsNextWeek,
     StatsViewMode.month => l10n.statsNextMonth,
   };
-}
-
-DateTime _shiftMonth(DateTime date, int direction) {
-  final targetMonth = DateTime(date.year, date.month + direction);
-  final lastDay = DateTime(targetMonth.year, targetMonth.month + 1, 0).day;
-  return DateTime(
-    targetMonth.year,
-    targetMonth.month,
-    date.day.clamp(1, lastDay).toInt(),
-  );
 }
 
 String _periodTitle(

@@ -6,14 +6,16 @@ import '../../../../../core/utils/app_time_formatter.dart';
 
 class DhikrTotalSummaryCard extends StatelessWidget {
   const DhikrTotalSummaryCard({
-    required this.completedCount,
+    required this.rawCompletedCount,
+    required this.creditedCompletedCount,
     required this.targetCount,
     required this.completedItems,
     required this.totalItems,
     super.key,
   });
 
-  final int completedCount;
+  final int rawCompletedCount;
+  final int creditedCompletedCount;
   final int targetCount;
   final int completedItems;
   final int totalItems;
@@ -25,7 +27,7 @@ class DhikrTotalSummaryCard extends StatelessWidget {
 
     final progress = targetCount == 0
         ? 0.0
-        : (completedCount / targetCount).clamp(0.0, 1.0);
+        : (creditedCompletedCount / targetCount).clamp(0.0, 1.0);
     final percent = (progress * 100).toInt();
 
     final cardColor = tokens.cardBackground;
@@ -141,7 +143,10 @@ class DhikrTotalSummaryCard extends StatelessWidget {
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
           child: Text(
-            AppTimeFormatter.localizeDigits('$completedCount', l10n.localeName),
+            AppTimeFormatter.localizeDigits(
+              '$rawCompletedCount',
+              l10n.localeName,
+            ),
             style: TextStyle(
               color: accentColor,
               fontSize: 48,

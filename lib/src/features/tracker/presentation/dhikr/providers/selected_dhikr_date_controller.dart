@@ -47,9 +47,10 @@ final dhikrCategoriesProvider = StreamProvider<List<TrackerCategory>>((ref) {
 
 final dhikrLogsProvider = StreamProvider.family<List<DhikrLog>, DateTime>((
   ref,
-  date,
+  rawDate,
 ) {
   ref.watch(dhikrBootstrapProvider);
+  final date = AppDateUtils.dateOnly(rawDate);
   return ref.watch(trackerRepositoryProvider).watchDhikrLogsForDate(date);
 });
 

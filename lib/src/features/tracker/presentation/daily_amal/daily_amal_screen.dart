@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_daily_amal_category_controller.dart';
+import 'providers/amal_daily_progress_provider.dart';
 import 'sheets/add_item/add_daily_amal_sheet.dart';
 import 'sheets/presets/daily_amal_preset_sheet.dart';
 import 'widgets/dashboard/daily_amal_dashboard.dart';
@@ -29,16 +30,17 @@ class DailyAmalScreen extends ConsumerStatefulWidget {
 
 class _DailyAmalScreenState extends ConsumerState<DailyAmalScreen> {
   void _handleAmalShowcaseStart() {
-    final items = ref.read(dailyAmalItemsProvider);
-    final logs = ref.read(dailyAmalLogsProvider);
+    final selectedDate = ref.read(selectedDailyAmalDateProvider);
+    final progressAsync = ref.read(amalDailyProgressProvider(selectedDate));
     final categories = ref.read(dailyAmalScreenCategoriesProvider);
 
-    if (items.isLoading || !items.hasValue) return;
-    if (logs.isLoading || !logs.hasValue) return;
+    if (progressAsync.isLoading || !progressAsync.hasValue) return;
     if (categories.isLoading || !categories.hasValue) return;
 
+    final items = progressAsync.value!.items;
+
     final categoriesWithItems = categories.value!.where((category) {
-      return items.value!.any((item) => item.categoryId == category.id);
+      return items.any((item) => item.categoryId == category.id);
     }).toList();
 
     final hasCategories = categoriesWithItems.isNotEmpty;
@@ -57,21 +59,16 @@ class _DailyAmalScreenState extends ConsumerState<DailyAmalScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(dailyAmalItemsProvider, (_, next) {
-      if (next.hasValue && !next.isLoading) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _handleAmalShowcaseStart();
-        });
-      }
-    });
-
-    ref.listen(dailyAmalLogsProvider, (_, next) {
-      if (next.hasValue && !next.isLoading) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _handleAmalShowcaseStart();
-        });
-      }
-    });
+    ref.listen(
+      amalDailyProgressProvider(ref.watch(selectedDailyAmalDateProvider)),
+      (_, next) {
+        if (next.hasValue && !next.isLoading) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _handleAmalShowcaseStart();
+          });
+        }
+      },
+    );
 
     ref.listen(dailyAmalScreenCategoriesProvider, (_, next) {
       if (next.hasValue && !next.isLoading) {
@@ -89,15 +86,15 @@ class _DailyAmalScreenState extends ConsumerState<DailyAmalScreen> {
       }
     });
 
-    final items = ref.watch(dailyAmalItemsProvider);
-    final logs = ref.watch(dailyAmalLogsProvider);
     final categories = ref.watch(dailyAmalScreenCategoriesProvider);
     final reminders = ref.watch(dailyAmalReminderRulesProvider);
     final selectedDate = ref.watch(selectedDailyAmalDateProvider);
+    final progressAsync = ref.watch(amalDailyProgressProvider(selectedDate));
 
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
-    final dailyItems = items.asData?.value ?? const <TrackerItem>[];
+    final dailyItems =
+        progressAsync.asData?.value.items ?? const <TrackerItem>[];
     final dailyCategories =
         categories.asData?.value ?? const <TrackerCategory>[];
 
@@ -105,8 +102,7 @@ class _DailyAmalScreenState extends ConsumerState<DailyAmalScreen> {
       onRefresh: () async {
         await ref.read(phase6ManualPushControllerProvider.notifier).forcePush();
         await ref.read(syncRunPullOnceProvider)();
-        ref.invalidate(dailyAmalItemsProvider);
-        ref.invalidate(dailyAmalLogsProvider);
+        ref.invalidate(amalDailyProgressProvider(selectedDate));
         ref.invalidate(dailyAmalScreenCategoriesProvider);
         ref.invalidate(dailyAmalReminderRulesProvider);
       },
@@ -143,27 +139,19 @@ class _DailyAmalScreenState extends ConsumerState<DailyAmalScreen> {
         const SizedBox(height: AppSpacing.lg),
         DailyAmalDateSwitcher(date: selectedDate),
         const SizedBox(height: AppSpacing.lg),
-        items.when(
-          data: (dailyItems) {
-            return logs.when(
-              data: (dailyLogs) => categories.when(
-                data: (dailyCategories) => DailyAmalDashboard(
-                  selectedDate: selectedDate,
-                  categories: dailyCategories,
-                  items: dailyItems,
-                  logs: dailyLogs,
-                  reminders:
-                      reminders.whenOrNull(data: (value) => value) ??
-                      const <ReminderRule>[],
-                ),
-                error: (error, _) =>
-                    PremiumErrorCard(message: error.toString()),
-                loading: () => PremiumLoadingCard(accentColor: tokens.amal),
-              ),
-              error: (error, _) => PremiumErrorCard(message: error.toString()),
-              loading: () => PremiumLoadingCard(accentColor: tokens.amal),
-            );
-          },
+        progressAsync.when(
+          data: (progress) => categories.when(
+            data: (dailyCategories) => DailyAmalDashboard(
+              selectedDate: selectedDate,
+              categories: dailyCategories,
+              progress: progress,
+              reminders:
+                  reminders.whenOrNull(data: (value) => value) ??
+                  const <ReminderRule>[],
+            ),
+            error: (error, _) => PremiumErrorCard(message: error.toString()),
+            loading: () => PremiumLoadingCard(accentColor: tokens.amal),
+          ),
           error: (error, _) => PremiumErrorCard(message: error.toString()),
           loading: () => PremiumLoadingCard(accentColor: tokens.amal),
         ),

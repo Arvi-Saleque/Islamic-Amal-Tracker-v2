@@ -6,22 +6,25 @@ import 'selected_dhikr_date_controller.dart';
 
 class DhikrDailyProgress {
   const DhikrDailyProgress({
-    required this.completedCount,
-    required this.totalCount,
+    required this.rawCompletedCount,
+    required this.creditedCompletedCount,
+    required this.totalTarget,
     required this.completedItems,
     required this.totalItems,
     required this.items,
     required this.logsByItemId,
   });
 
-  final int completedCount;
-  final int totalCount;
+  final int rawCompletedCount;
+  final int creditedCompletedCount;
+  final int totalTarget;
   final int completedItems;
   final int totalItems;
   final List<TrackerItem> items;
   final Map<String, DhikrLog> logsByItemId;
 
-  double get progress => totalCount == 0 ? 0.0 : completedCount / totalCount;
+  double get progress =>
+      totalTarget == 0 ? 0.0 : creditedCompletedCount / totalTarget;
 }
 
 final dhikrDailyProgressProvider =
@@ -29,40 +32,47 @@ final dhikrDailyProgressProvider =
       final itemsAsync = ref.watch(dhikrItemsProvider);
       final logsAsync = ref.watch(dhikrLogsProvider(date));
 
-      if (itemsAsync.isLoading || logsAsync.isLoading) {
-        return const AsyncValue.loading();
-      }
       if (itemsAsync.hasError) {
         return AsyncValue.error(itemsAsync.error!, itemsAsync.stackTrace!);
       }
       if (logsAsync.hasError) {
         return AsyncValue.error(logsAsync.error!, logsAsync.stackTrace!);
       }
+      if (itemsAsync.isLoading || logsAsync.isLoading) {
+        return const AsyncValue.loading();
+      }
 
       final items = itemsAsync.requireValue;
       final logs = logsAsync.requireValue;
       final logMap = {for (final l in logs) l.trackerItemId: l};
 
-      final totalCompleted = logs.fold<int>(0, (s, l) => s + l.completedCount);
-      final totalTarget = items.fold<int>(
-        0,
-        (s, item) => s + dhikrTargetFor(item, logMap[item.id]),
-      );
+      var rawCompletedCount = 0;
+      var creditedCompletedCount = 0;
+      var totalTarget = 0;
+      var completedItems = 0;
 
-      int completedItems = 0;
       for (final item in items) {
         final log = logMap[item.id];
         final target = dhikrTargetFor(item, log);
-        final done = log?.completedCount ?? 0;
-        if (target > 0 && done >= target) {
-          completedItems++;
+        final completed = log?.completedCount ?? 0;
+
+        rawCompletedCount += completed;
+
+        if (target > 0) {
+          totalTarget += target;
+          creditedCompletedCount += completed.clamp(0, target).toInt();
+
+          if (completed >= target) {
+            completedItems++;
+          }
         }
       }
 
       return AsyncValue.data(
         DhikrDailyProgress(
-          completedCount: totalCompleted,
-          totalCount: totalTarget,
+          rawCompletedCount: rawCompletedCount,
+          creditedCompletedCount: creditedCompletedCount,
+          totalTarget: totalTarget,
           completedItems: completedItems,
           totalItems: items.length,
           items: items,

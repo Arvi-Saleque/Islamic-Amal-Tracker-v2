@@ -9,6 +9,7 @@ import '../../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_dhikr_date_controller.dart';
 import 'providers/selected_dhikr_item_controller.dart';
 import 'providers/pending_dhikr_input_provider.dart';
+import 'providers/dhikr_daily_progress_provider.dart';
 import 'sheets/add_edit_dhikr_sheet.dart';
 import 'sheets/presets/dhikr_preset_sheet.dart';
 import '../../../home/presentation/models/app_section.dart';
@@ -30,15 +31,13 @@ class DhikrScreen extends ConsumerStatefulWidget {
 class _DhikrScreenState extends ConsumerState<DhikrScreen> {
   void _handleDhikrShowcaseStart() {
     final selectedDate = ref.read(selectedDhikrDateProvider);
-    final items = ref.read(dhikrItemsProvider);
-    final logs = ref.read(dhikrLogsProvider(selectedDate));
+    final progressAsync = ref.read(dhikrDailyProgressProvider(selectedDate));
     final categories = ref.read(dhikrCategoriesProvider);
 
-    if (items.isLoading || !items.hasValue) return;
-    if (logs.isLoading || !logs.hasValue) return;
+    if (progressAsync.isLoading || !progressAsync.hasValue) return;
     if (categories.isLoading || !categories.hasValue) return;
 
-    final hasItems = items.value!.isNotEmpty;
+    final hasItems = progressAsync.value!.items.isNotEmpty;
 
     final pendingReplay = ref.read(pendingShowcaseReplayProvider);
     final tourController = ref.read(showcaseTourControllerProvider);
@@ -56,15 +55,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen> {
   Widget build(BuildContext context) {
     final selectedDate = ref.watch(selectedDhikrDateProvider);
 
-    ref.listen(dhikrItemsProvider, (_, next) {
-      if (next.hasValue && !next.isLoading) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _handleDhikrShowcaseStart();
-        });
-      }
-    });
-
-    ref.listen(dhikrLogsProvider(selectedDate), (_, next) {
+    ref.listen(dhikrDailyProgressProvider(selectedDate), (_, next) {
       if (next.hasValue && !next.isLoading) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _handleDhikrShowcaseStart();
@@ -98,14 +89,14 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen> {
       });
     }
 
-    final items = ref.watch(dhikrItemsProvider);
-    final logs = ref.watch(dhikrLogsProvider(selectedDate));
     final categories = ref.watch(dhikrCategoriesProvider);
     final reminders = ref.watch(dhikrReminderRulesProvider);
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
 
-    final dhikrItems = items.asData?.value ?? const <TrackerItem>[];
+    final progressAsync = ref.watch(dhikrDailyProgressProvider(selectedDate));
+    final dhikrItems =
+        progressAsync.asData?.value.items ?? const <TrackerItem>[];
     final dhikrCategories =
         categories.asData?.value ?? const <TrackerCategory>[];
 
@@ -113,8 +104,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen> {
       onRefresh: () async {
         await ref.read(phase6ManualPushControllerProvider.notifier).forcePush();
         await ref.read(syncRunPullOnceProvider)();
-        ref.invalidate(dhikrItemsProvider);
-        ref.invalidate(dhikrLogsProvider);
+        ref.invalidate(dhikrDailyProgressProvider(selectedDate));
         ref.invalidate(dhikrCategoriesProvider);
         ref.invalidate(dhikrReminderRulesProvider);
       },
@@ -149,21 +139,15 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen> {
         const SizedBox(height: AppSpacing.lg),
         DhikrDateSwitcher(date: selectedDate),
         const SizedBox(height: AppSpacing.lg),
-        items.when(
-          data: (dhikrItems) => logs.when(
-            data: (dhikrLogs) => categories.when(
-              data: (dhikrCategories) => DhikrDashboard(
-                date: selectedDate,
-                items: dhikrItems,
-                logs: dhikrLogs,
-                categories: dhikrCategories,
-                reminders:
-                    reminders.whenOrNull(data: (value) => value) ??
-                    const <ReminderRule>[],
-              ),
-              error: (error, _) => PremiumErrorCard(message: error.toString()),
-              loading: () =>
-                  PremiumLoadingCard(accentColor: tokens.dhikrAccent),
+        progressAsync.when(
+          data: (progress) => categories.when(
+            data: (dhikrCategories) => DhikrDashboard(
+              date: selectedDate,
+              progress: progress,
+              categories: dhikrCategories,
+              reminders:
+                  reminders.whenOrNull(data: (value) => value) ??
+                  const <ReminderRule>[],
             ),
             error: (error, _) => PremiumErrorCard(message: error.toString()),
             loading: () => PremiumLoadingCard(accentColor: tokens.dhikrAccent),

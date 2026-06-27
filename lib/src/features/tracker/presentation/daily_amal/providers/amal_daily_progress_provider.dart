@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/database/app_database.dart';
+import '../../../../../core/utils/app_date_utils.dart';
 import '../../../data/tracker_repository.dart';
 import 'selected_daily_amal_category_controller.dart';
 
@@ -21,8 +22,9 @@ class AmalDailyProgress {
 }
 
 final dailyAmalLogsForDateProvider =
-    StreamProvider.family<List<DailyAmalLog>, DateTime>((ref, date) {
+    StreamProvider.family<List<DailyAmalLog>, DateTime>((ref, rawDate) {
       ref.watch(dailyAmalBootstrapProvider);
+      final date = AppDateUtils.dateOnly(rawDate);
       return ref
           .watch(trackerRepositoryProvider)
           .watchDailyAmalLogsForDate(date);
@@ -33,14 +35,14 @@ final amalDailyProgressProvider =
       final itemsAsync = ref.watch(dailyAmalItemsProvider);
       final logsAsync = ref.watch(dailyAmalLogsForDateProvider(date));
 
-      if (itemsAsync.isLoading || logsAsync.isLoading) {
-        return const AsyncValue.loading();
-      }
       if (itemsAsync.hasError) {
         return AsyncValue.error(itemsAsync.error!, itemsAsync.stackTrace!);
       }
       if (logsAsync.hasError) {
         return AsyncValue.error(logsAsync.error!, logsAsync.stackTrace!);
+      }
+      if (itemsAsync.isLoading || logsAsync.isLoading) {
+        return const AsyncValue.loading();
       }
 
       final items = itemsAsync.requireValue;

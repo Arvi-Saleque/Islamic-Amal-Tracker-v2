@@ -16,20 +16,19 @@ import 'dhikr_tasbih_counter.dart';
 import 'dhikr_milestone_row.dart';
 import 'dhikr_selector_carousel.dart';
 import '../../dhikr_showcase.dart';
+import '../providers/dhikr_daily_progress_provider.dart';
 
 class DhikrDashboard extends ConsumerWidget {
   const DhikrDashboard({
     required this.date,
-    required this.items,
-    required this.logs,
     required this.categories,
+    required this.progress,
     required this.reminders,
     super.key,
   });
 
   final DateTime date;
-  final List<TrackerItem> items;
-  final List<DhikrLog> logs;
+  final DhikrDailyProgress progress;
   final List<TrackerCategory> categories;
   final List<ReminderRule> reminders;
 
@@ -37,24 +36,12 @@ class DhikrDashboard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final selectedItemId = ref.watch(selectedDhikrItemIdProvider);
-    final logsByItemId = {for (final log in logs) log.trackerItemId: log};
+    final items = progress.items;
+    final logsByItemId = progress.logsByItemId;
     final remindersByItemId = {
       for (final reminder in reminders) reminder.targetId: reminder,
     };
     final effectiveItem = effectiveSelectedDhikrItem(items, selectedItemId);
-    final totalCompleted = logs.fold<int>(
-      0,
-      (sum, log) => sum + log.completedCount,
-    );
-    final totalTarget = items.fold<int>(
-      0,
-      (sum, item) => sum + dhikrTargetFor(item, logsByItemId[item.id]),
-    );
-    final completedItems = items.where((item) {
-      final target = dhikrTargetFor(item, logsByItemId[item.id]);
-      final completed = logsByItemId[item.id]?.completedCount ?? 0;
-      return target > 0 && completed >= target;
-    }).length;
 
     final tokens = context.tokens;
 
@@ -65,10 +52,11 @@ class DhikrDashboard extends ConsumerWidget {
           context,
           hasItems: items.isNotEmpty,
           child: DhikrTotalSummaryCard(
-            completedCount: totalCompleted,
-            completedItems: completedItems,
-            totalItems: items.length,
-            targetCount: totalTarget,
+            rawCompletedCount: progress.rawCompletedCount,
+            creditedCompletedCount: progress.creditedCompletedCount,
+            completedItems: progress.completedItems,
+            totalItems: progress.totalItems,
+            targetCount: progress.totalTarget,
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
