@@ -184,49 +184,83 @@ class MainActivity : FlutterActivity() {
                         ?.get("payload") as? String
                         ?: ""
 
-                    val sessionStore = AlarmMissionSessionStore.create(this)
-                    val activeSession = sessionStore.readSession()
                     val activePayload = AlarmForegroundService.activePayload
-                    if (activePayload == null || activePayload.ruleId != ruleId || activePayload.occurrenceId != occurrenceId) {
-                        Log.w("MainActivity", "Legacy dismissStrongAlarm rejected: stale identity. Active is [${activePayload?.ruleId}/${activePayload?.occurrenceId}], request is [$ruleId/$occurrenceId].")
-                        result.error("IDENTITY_MISMATCH", "Active payload does not match the request", null)
-                        return@setMethodCallHandler
-                    }
-                    if (activePayload.missionRequired) {
-                        Log.w("MainActivity", "Legacy dismissStrongAlarm rejected: mission-required alarms must use completeMissionAndDismiss.")
-                        result.error("INVALID_OPERATION", "Mission-required alarms cannot use legacy dismiss.", null)
+                    if (activePayload == null ||
+                        activePayload.ruleId != ruleId ||
+                        activePayload.occurrenceId != occurrenceId
+                    ) {
+                        Log.w(
+                            "MainActivity",
+                            "dismissStrongAlarm rejected: active is " +
+                                "[${activePayload?.ruleId}/${activePayload?.occurrenceId}], " +
+                                "request is [$ruleId/$occurrenceId]."
+                        )
+                        result.error(
+                            "IDENTITY_MISMATCH",
+                            "Active payload does not match the request",
+                            null
+                        )
                         return@setMethodCallHandler
                     }
 
-                    val terminalResult = AlarmMissionSessionCoordinator.markSessionDismissed(this, ruleId, occurrenceId)
-                    Log.i("MainActivity", "Dismiss transition result for [$ruleId/$occurrenceId]: $terminalResult")
-                    if (false) {
-                        Log.e("MainActivity", "Persistence failed during Dismiss. Aborting dismiss for safety.")
-                        result.error("PERSISTENCE_FAILED", "Could not persist terminal state.", null)
+                    if (activePayload.missionRequired) {
+                        Log.w(
+                            "MainActivity",
+                            "dismissStrongAlarm rejected: mission-required alarms " +
+                                "must use completeMissionAndDismiss."
+                        )
+                        result.error(
+                            "INVALID_OPERATION",
+                            "Mission-required alarms cannot use this dismiss path.",
+                            null
+                        )
                         return@setMethodCallHandler
                     }
+
+                    val terminalPersisted = TerminalOccurrenceLedger.create(this)
+                        .recordTerminalState(
+                            ruleId,
+                            occurrenceId,
+                            TerminalOccurrenceState.DISMISSED,
+                            System.currentTimeMillis()
+                        )
+
+                    if (!terminalPersisted) {
+                        Log.e(
+                            "MainActivity",
+                            "Could not persist Mission=None dismiss for " +
+                                "[$ruleId/$occurrenceId]. Alarm remains active."
+                        )
+                        result.error(
+                            "PERSISTENCE_FAILED",
+                            "Could not persist terminal state.",
+                            null
+                        )
+                        return@setMethodCallHandler
+                    }
+
+                    NativeAlarmScheduler.removeAlarmOccurrenceMetadata(
+                        this,
+                        ruleId,
+                        occurrenceId
+                    )
+                    if (payload.isNotEmpty()) {
+                        NativeReminderEventStore.append(
+                            this,
+                            ruleId,
+                            occurrenceId,
+                            "DISMISS",
+                            payload
+                        )
+                    }
+
+                    stopService(Intent(this, AlarmForegroundService::class.java))
 
                     if (!keepWindowFlags) {
-                        if (terminalResult.nextOccurrenceActivated == true) {
-                            val map = mutableMapOf<String, Any>(
-                                "ruleId" to (terminalResult.nextPayload?.ruleId ?: ""),
-                                "occurrenceId" to (terminalResult.nextPayload?.occurrenceId ?: ""),
-                                "state" to "RINGING"
-                            )
-                            channel?.invokeMethod("strongAlarmMissionStateChanged", map)
-                        } else {
-                            clearStrongAlarmWindowFlags()
-                            channel?.invokeMethod("alarmStopped", null)
-                        }
+                        clearStrongAlarmWindowFlags()
+                        channel?.invokeMethod("alarmStopped", null)
                     }
-                    if (ruleId.isNotEmpty()) {
-                        NativeAlarmScheduler.removeAlarmOccurrenceMetadata(this, ruleId, occurrenceId)
-                        if (payload.isNotEmpty()) {
-                            NativeReminderEventStore.append(this, ruleId, occurrenceId, "DISMISS", payload)
-                        }
-                    }
-                    AlarmForegroundService.activeInstance?.handleTerminalHandoff(terminalResult)
-                        ?: stopService(Intent(this, AlarmForegroundService::class.java))
+
                     result.success(true)
                 }
                 "snoozeStrongAlarm" -> {

@@ -114,16 +114,37 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 }
             }
             AlarmReceiverDisposition.EXECUTE_DISMISS -> {
-                val serviceIntent = Intent(context, AlarmForegroundService::class.java)
-                val terminalResult = AlarmMissionSessionCoordinator.markSessionDismissed(context, rId, oId)
-                Log.i("AlarmActionReceiver", "Dismiss transition result for [$rId/$oId]: $terminalResult")
-                if (terminalResult.terminalStatus == SessionTerminalResult.PERSISTENCE_FAILED) {
-                    Log.e("AlarmActionReceiver", "Persistence failed during Dismiss. Aborting dismiss.")
+                val activePayload = AlarmForegroundService.activePayload
+                if (activePayload == null ||
+                    activePayload.ruleId != rId ||
+                    activePayload.occurrenceId != oId ||
+                    activePayload.missionRequired
+                ) {
+                    Log.w(
+                        "AlarmActionReceiver",
+                        "Rejected Mission=None dismiss because the active alarm " +
+                            "does not exactly match [$rId/$oId]."
+                    )
+                    return
+                }
+
+                val terminalPersisted = TerminalOccurrenceLedger.create(context)
+                    .recordTerminalState(
+                        rId,
+                        oId,
+                        TerminalOccurrenceState.DISMISSED,
+                        System.currentTimeMillis()
+                    )
+
+                if (!terminalPersisted) {
+                    Log.e(
+                        "AlarmActionReceiver",
+                        "Could not persist Mission=None dismiss. Alarm remains active."
+                    )
                     return
                 }
 
                 NativeAlarmScheduler.removeAlarmOccurrenceMetadata(context, rId, oId)
-
                 NativeReminderEventStore.append(
                     context,
                     rId,
@@ -131,8 +152,9 @@ class AlarmActionReceiver : BroadcastReceiver() {
                     action,
                     payload
                 )
-                AlarmForegroundService.activeInstance?.handleTerminalHandoff(terminalResult)
-                    ?: context.stopService(Intent(context, AlarmForegroundService::class.java))
+                context.stopService(
+                    Intent(context, AlarmForegroundService::class.java)
+                )
             }
         }
     }

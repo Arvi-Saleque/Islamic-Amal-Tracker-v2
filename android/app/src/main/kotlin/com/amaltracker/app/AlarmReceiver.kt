@@ -17,8 +17,7 @@ class AlarmReceiver : BroadcastReceiver() {
             context.getString(R.string.alarm_action_snooze)
         )
 
-        if (payloadObj.missionRequired &&
-            TerminalOccurrenceLedger.create(context).isTerminal(
+        if (TerminalOccurrenceLedger.create(context).isTerminal(
                 payloadObj.ruleId,
                 payloadObj.occurrenceId
             )
