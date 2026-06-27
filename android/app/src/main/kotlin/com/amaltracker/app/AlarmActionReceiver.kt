@@ -6,6 +6,11 @@ import android.content.Intent
 import android.util.Log
 
 class AlarmActionReceiver : BroadcastReceiver() {
+    companion object {
+        const val ACTION_DISMISS = "com.amaltracker.app.ACTION_DISMISS"
+        const val ACTION_SNOOZE = "com.amaltracker.app.ACTION_SNOOZE"
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action ?: return
         val ruleId = intent.getStringExtra("ruleId") ?: ""
@@ -88,13 +93,10 @@ class AlarmActionReceiver : BroadcastReceiver() {
                     input
                 )
 
-                val success = result == SnoozeScheduleResult.SCHEDULED
+                val success = result.status == SnoozeScheduleStatus.SCHEDULED
                 val executionDisposition = AlarmActionDecisionHelper.evaluateSnoozeExecution(success)
 
                 if (executionDisposition == SnoozeExecutionDisposition.STOP_SERVICE_AND_APPEND_EVENT) {
-                    val serviceIntent = Intent(context, AlarmForegroundService::class.java)
-                    context.stopService(serviceIntent)
-
                     NativeReminderEventStore.append(
                         context,
                         rId,
@@ -105,6 +107,8 @@ class AlarmActionReceiver : BroadcastReceiver() {
                         snoozedUntilMillis = System.currentTimeMillis() + snoozeMinutes.toLong() * 60L * 1000L
                     )
                     Log.i("AlarmActionReceiver", "Snoozed successfully for [$rId/$oId]")
+                    AlarmForegroundService.activeInstance?.handleTerminalHandoff(result.handoff)
+                              ?: context.stopService(Intent(context, AlarmForegroundService::class.java))
                 } else {
                     Log.w("AlarmActionReceiver", "Snooze failed for [$rId/$oId]. Alarm left ringing.")
                 }
@@ -113,11 +117,11 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 val serviceIntent = Intent(context, AlarmForegroundService::class.java)
                 val terminalResult = AlarmMissionSessionCoordinator.markSessionDismissed(context, rId, oId)
                 Log.i("AlarmActionReceiver", "Dismiss transition result for [$rId/$oId]: $terminalResult")
-                if (terminalResult == SessionTerminalResult.PERSISTENCE_FAILED) {
-                    Log.e("AlarmActionReceiver", "Persistence failed during Dismiss. Continuing legacy Dismiss flow.")
+                if (terminalResult.terminalStatus == SessionTerminalResult.PERSISTENCE_FAILED) {
+                    Log.e("AlarmActionReceiver", "Persistence failed during Dismiss. Aborting dismiss.")
+                    return
                 }
 
-                context.stopService(serviceIntent)
                 NativeAlarmScheduler.removeAlarmOccurrenceMetadata(context, rId, oId)
 
                 NativeReminderEventStore.append(
@@ -127,6 +131,8 @@ class AlarmActionReceiver : BroadcastReceiver() {
                     action,
                     payload
                 )
+                AlarmForegroundService.activeInstance?.handleTerminalHandoff(terminalResult)
+                    ?: context.stopService(Intent(context, AlarmForegroundService::class.java))
             }
         }
     }

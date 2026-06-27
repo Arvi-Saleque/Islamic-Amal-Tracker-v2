@@ -16,5 +16,6 @@ enum class LiveMissionCommandResult {
 
 data class CoordinatorTransitionResult(
     val status: LiveMissionCommandResult,
-    val previousSession: AlarmMissionSession? = null
+    val previousSession: AlarmMissionSession? = null,
+    val handoff: AlarmTerminalHandoffResult? = null
 )

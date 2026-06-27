@@ -1,6 +1,7 @@
 package com.amaltracker.app
 
 import android.content.Intent
+import org.json.JSONObject
 
 data class StrongAlarmPayload(
     val ruleId: String,
@@ -27,6 +28,29 @@ data class StrongAlarmPayload(
     )
 
     companion object {
+        fun fromJson(jsonStr: String): StrongAlarmPayload {
+            val obj = JSONObject(jsonStr)
+            return StrongAlarmPayload(
+                ruleId = obj.getString("ruleId"),
+                occurrenceId = obj.getString("occurrenceId"),
+                title = obj.getString("title"),
+                body = obj.getString("body"),
+                triggerAtMillis = obj.getLong("triggerAtMillis"),
+                payload = obj.getString("payload"),
+                dismissLabel = obj.getString("dismissLabel"),
+                snoozeLabel = obj.getString("snoozeLabel"),
+                snoozeMinutes = obj.getInt("snoozeMinutes"),
+                tone = obj.getString("tone"),
+                missionRequired = obj.getBoolean("missionRequired"),
+                missionType = if (obj.has("missionType") && !obj.isNull("missionType")) obj.getString("missionType") else null,
+                missionTarget = if (obj.has("missionTarget") && !obj.isNull("missionTarget")) obj.getInt("missionTarget") else null,
+                missionDhikrText = if (obj.has("missionDhikrText") && !obj.isNull("missionDhikrText")) obj.getString("missionDhikrText") else null,
+                missionInactivityTimeoutSeconds = obj.getInt("missionInactivityTimeoutSeconds"),
+                snoozeAllowed = obj.getBoolean("snoozeAllowed"),
+                maxSnoozeCount = obj.getInt("maxSnoozeCount")
+            )
+        }
+
         fun fromMap(map: Map<String, Any?>, defaultTitle: String, defaultDismiss: String, defaultSnooze: String): StrongAlarmParseResult {
             val ruleId = (map["ruleId"] as? String)?.trim().orEmpty()
             
@@ -48,7 +72,7 @@ data class StrongAlarmPayload(
             val missionType = map["missionType"]?.toString()
             val missionTarget = if (map.containsKey("missionTarget")) (map["missionTarget"] as? Number)?.toInt() else null
             val missionDhikrText = map["missionDhikrText"]?.toString()
-            val missionInactivityTimeoutSeconds = (map["missionInactivityTimeoutSeconds"] as? Number)?.toInt() ?: 10
+            val missionInactivityTimeoutSeconds = (map["missionInactivityTimeoutSeconds"] as? Number)?.toInt() ?: 30
             val snoozeAllowed = map["snoozeAllowed"] as? Boolean ?: true
             val maxSnoozeCount = (map["maxSnoozeCount"] as? Number)?.toInt() ?: 2
 
@@ -132,5 +156,27 @@ data class StrongAlarmPayload(
         missionTarget?.let { map["missionTarget"] = it }
         missionDhikrText?.let { map["missionDhikrText"] = it }
         return map
+    }
+
+    fun toJson(): String {
+        val obj = JSONObject()
+        obj.put("ruleId", ruleId)
+        obj.put("occurrenceId", occurrenceId)
+        obj.put("title", title)
+        obj.put("body", body)
+        obj.put("triggerAtMillis", triggerAtMillis)
+        obj.put("payload", payload)
+        obj.put("dismissLabel", dismissLabel)
+        obj.put("snoozeLabel", snoozeLabel)
+        obj.put("snoozeMinutes", snoozeMinutes)
+        obj.put("tone", tone)
+        obj.put("missionRequired", missionRequired)
+        if (missionType != null) obj.put("missionType", missionType)
+        if (missionTarget != null) obj.put("missionTarget", missionTarget)
+        if (missionDhikrText != null) obj.put("missionDhikrText", missionDhikrText)
+        obj.put("missionInactivityTimeoutSeconds", missionInactivityTimeoutSeconds)
+        obj.put("snoozeAllowed", snoozeAllowed)
+        obj.put("maxSnoozeCount", maxSnoozeCount)
+        return obj.toString()
     }
 }

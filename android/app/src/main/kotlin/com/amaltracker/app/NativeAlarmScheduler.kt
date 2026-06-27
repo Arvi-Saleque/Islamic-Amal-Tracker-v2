@@ -11,15 +11,31 @@ import java.text.SimpleDateFormat
 import java.util.HashSet
 import java.util.Locale
 
-enum class SnoozeScheduleResult {
+data class NativeAlarmScheduleResult(
+    val exactAlarmScheduled: Boolean,
+    val fallbackScheduled: Boolean,
+    val exactAlarmPermissionAvailable: Boolean,
+    val failureReason: String?
+) {
+    val isSuccess: Boolean get() = exactAlarmScheduled || fallbackScheduled
+}
+
+data class SnoozeScheduleResult(
+    val status: SnoozeScheduleStatus,
+    val handoff: AlarmTerminalHandoffResult? = null
+)
+
+enum class SnoozeScheduleStatus {
     SCHEDULED,
     REJECTED_IDENTITY,
     REJECTED_STATE,
     SESSION_PERSISTENCE_FAILED,
     NEW_SCHEDULE_FAILED,
     COMPENSATION_FAILED,
+    STATE_TRANSITION_FAILED,
     OLD_OCCURRENCE_CLEANUP_FAILED
 }
+
 
 object NativeAlarmScheduler {
     private const val PREFS_NAME = "iam_native_alarms_prefs"
@@ -51,13 +67,13 @@ object NativeAlarmScheduler {
     internal fun scheduleStrongAlarmOccurrenceOnly(
         context: Context,
         payloadObj: StrongAlarmPayload
-    ): Boolean {
+    ): NativeAlarmScheduleResult {
         val ruleId = payloadObj.ruleId
         val occurrenceId = payloadObj.occurrenceId
         val triggerAtMillis = payloadObj.triggerAtMillis
         Log.d("NativeAlarmScheduler", "Scheduling strong alarm for rule $ruleId, occurrence $occurrenceId at $triggerAtMillis")
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
-        
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return NativeAlarmScheduleResult(false, false, false, "ALARM_SERVICE unavailable")
+
         val requestCode = strongAlarmRequestCode(ruleId, occurrenceId)
 
         val intent = Intent(context, AlarmReceiver::class.java).apply {
@@ -74,9 +90,9 @@ object NativeAlarmScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Strong Alarm uses setAlarmClock for user-visible alarm behavior. 
-        // The app intentionally declares SCHEDULE_EXACT_ALARM, not USE_EXACT_ALARM, 
-        // to avoid unnecessary Play policy risk. Exact alarm availability is surfaced 
+        // Strong Alarm uses setAlarmClock for user-visible alarm behavior.
+        // The app intentionally declares SCHEDULE_EXACT_ALARM, not USE_EXACT_ALARM,
+        // to avoid unnecessary Play policy risk. Exact alarm availability is surfaced
         // through Reminder Reliability diagnostics.
         val showIntent = PendingIntent.getActivity(
             context,
@@ -85,12 +101,16 @@ object NativeAlarmScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val success = try {
+        var exactScheduled = false
+        var fallbackScheduled = false
+        var reason: String? = null
+
+        try {
             alarmManager.setAlarmClock(
                 AlarmManager.AlarmClockInfo(triggerAtMillis, showIntent),
                 pendingIntent
             )
-            true
+            exactScheduled = true
         } catch (e: SecurityException) {
             Log.e("NativeAlarmScheduler", "SecurityException scheduling exact alarm: ${e.message}, falling back to setAndAllowWhileIdle")
             try {
@@ -107,30 +127,70 @@ object NativeAlarmScheduler {
                         pendingIntent
                     )
                 }
-                true
+                fallbackScheduled = true
+                reason = "Exact alarm failed (${e.javaClass.simpleName}), fallback used."
             } catch (ex: Exception) {
                 Log.e("NativeAlarmScheduler", "Failed scheduling fallback alarm: ${ex.message}")
-                false
+                reason = "Exact failed, and fallback failed: ${ex.message}"
             }
         } catch (e: Exception) {
             Log.e("NativeAlarmScheduler", "Exception scheduling alarm: ${e.message}")
-            false
+            reason = e.message
         }
 
-        return success
+        val exactAlarmAvailable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            alarmManager.canScheduleExactAlarms()
+        } else {
+            true
+        }
+
+        return NativeAlarmScheduleResult(exactScheduled, fallbackScheduled, exactAlarmAvailable, reason)
     }
 
     fun scheduleStrongAlarm(
         context: Context,
         payloadObj: StrongAlarmPayload
-    ): Boolean {
-        val success = scheduleStrongAlarmOccurrenceOnly(context, payloadObj)
-        if (success) {
-            saveAlarmMetadata(context, payloadObj)
-        } else {
-            removeAlarmOccurrenceMetadata(context, payloadObj.ruleId, payloadObj.occurrenceId)
+    ): NativeAlarmScheduleResult {
+        val scheduleResult = scheduleStrongAlarmOccurrenceOnly(context, payloadObj)
+
+        if (!scheduleResult.isSuccess) {
+            removeAlarmOccurrenceMetadata(
+                context,
+                payloadObj.ruleId,
+                payloadObj.occurrenceId
+            )
+            return scheduleResult
         }
-        return success
+
+        // A reminder update can cancel an occurrence and then schedule the same
+        // deterministic identity again. The previous CANCELLED/STALE ledger
+        // entry must not suppress this newly scheduled occurrence.
+        val ledgerReset = TerminalOccurrenceLedger.create(context)
+            .removeTerminalState(payloadObj.ruleId, payloadObj.occurrenceId)
+
+        if (!ledgerReset) {
+            cancelStrongAlarmOccurrenceOnly(
+                context,
+                payloadObj.ruleId,
+                payloadObj.occurrenceId
+            )
+            removeAlarmOccurrenceMetadata(
+                context,
+                payloadObj.ruleId,
+                payloadObj.occurrenceId
+            )
+
+            return NativeAlarmScheduleResult(
+                exactAlarmScheduled = false,
+                fallbackScheduled = false,
+                exactAlarmPermissionAvailable =
+                    scheduleResult.exactAlarmPermissionAvailable,
+                failureReason = "TERMINAL_LEDGER_RESET_FAILED"
+            )
+        }
+
+        saveAlarmMetadata(context, payloadObj)
+        return scheduleResult
     }
 
     fun cancelStrongAlarm(context: Context, ruleId: String): Boolean {
@@ -142,6 +202,7 @@ object NativeAlarmScheduler {
             success = cancelStrongAlarmOccurrence(context, ruleId, occurrenceId) && success
         }
         removeAlarmMetadata(context, ruleId)
+        PendingAlarmQueue.create(context).cancelByRuleId(ruleId, System.currentTimeMillis())
         return success
     }
 
@@ -174,6 +235,9 @@ object NativeAlarmScheduler {
         val cancelled = cancelStrongAlarmOccurrenceOnly(context, ruleId, occurrenceId)
         if (cancelled) {
             removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
+            val now = System.currentTimeMillis()
+            TerminalOccurrenceLedger.create(context).recordTerminalState(ruleId, occurrenceId, TerminalOccurrenceState.CANCELLED, now)
+            PendingAlarmQueue.create(context).removeByOccurrenceId(ruleId, occurrenceId, now)
         }
         return cancelled
     }
@@ -198,10 +262,11 @@ object NativeAlarmScheduler {
         context: Context,
         input: SnoozeTransactionInput,
         // Injectables for testing
-        scheduleOp: (Context, StrongAlarmPayload) -> Boolean = NativeAlarmScheduler::scheduleStrongAlarmOccurrenceOnly,
+        scheduleOp: (Context, StrongAlarmPayload) -> Any = NativeAlarmScheduler::scheduleStrongAlarmOccurrenceOnly,
         cancelOp: (Context, StrongAlarmPayload) -> Boolean = NativeAlarmScheduler::cancelStrongAlarmForSnoozeCompensation,
         markSnoozedOp: (Context?, String, String, String?) -> SnoozeSessionTransitionResult = AlarmMissionSessionCoordinator::snoozeInitialRingingSession,
-        rollbackSnoozedOp: (Context?, String, String, String, AlarmMissionSession) -> LiveMissionCommandResult = AlarmMissionSessionCoordinator::rollbackSnoozeTransition,
+        performHandoffOp: (Context?, AlarmMissionState, AlarmMissionSession) -> AlarmTerminalHandoffResult = AlarmMissionSessionCoordinator::performTerminalHandoff,
+        rollbackSnoozedOp: (Context?, String, String, String, AlarmMissionSession) -> LiveMissionCommandResult = { ctx, rId, oId, token, prev -> AlarmMissionSessionCoordinator.rollbackTransition(ctx, rId, oId, token, AlarmMissionState.SNOOZED, MissionPhase.NONE, prev) },
         saveMetadataOp: (Context, StrongAlarmPayload) -> Boolean = NativeAlarmScheduler::saveAlarmMetadataSync,
         removeMetadataOp: (Context, String, String) -> Boolean = NativeAlarmScheduler::removeAlarmOccurrenceMetadataSync
     ): SnoozeScheduleResult {
@@ -220,66 +285,74 @@ object NativeAlarmScheduler {
 
         val metadataSaved = saveMetadataOp(context, newPayloadObj)
         if (!metadataSaved) {
-            return SnoozeScheduleResult.NEW_SCHEDULE_FAILED
+            return SnoozeScheduleResult(SnoozeScheduleStatus.NEW_SCHEDULE_FAILED)
         }
 
         if (!currentPayload.missionRequired) {
             val scheduled = scheduleOp(context, newPayloadObj)
-            if (!scheduled) {
+            val isSuccess = if (scheduled is NativeAlarmScheduleResult) scheduled.isSuccess else if (scheduled is Boolean) scheduled else false
+            if (!isSuccess) {
                 val removed = removeMetadataOp(context, newPayloadObj.ruleId, newPayloadObj.occurrenceId)
-                return if (removed) SnoozeScheduleResult.NEW_SCHEDULE_FAILED else SnoozeScheduleResult.COMPENSATION_FAILED
+                return SnoozeScheduleResult(if (removed) SnoozeScheduleStatus.NEW_SCHEDULE_FAILED else SnoozeScheduleStatus.COMPENSATION_FAILED)
             }
 
             val oldRemoved = removeMetadataOp(context, currentPayload.ruleId, currentPayload.occurrenceId)
             if (oldRemoved) {
-                return SnoozeScheduleResult.SCHEDULED
+                return SnoozeScheduleResult(SnoozeScheduleStatus.SCHEDULED)
             } else {
                 val compensated = cancelOp(context, newPayloadObj)
-                if (!compensated) return SnoozeScheduleResult.COMPENSATION_FAILED
+                if (!compensated) return SnoozeScheduleResult(SnoozeScheduleStatus.COMPENSATION_FAILED)
                 val oldResaved = saveMetadataOp(context, currentPayload)
-                if (!oldResaved) return SnoozeScheduleResult.COMPENSATION_FAILED
-                return SnoozeScheduleResult.OLD_OCCURRENCE_CLEANUP_FAILED
+                if (!oldResaved) return SnoozeScheduleResult(SnoozeScheduleStatus.COMPENSATION_FAILED)
+                return SnoozeScheduleResult(SnoozeScheduleStatus.OLD_OCCURRENCE_CLEANUP_FAILED)
             }
         } else {
             // Mission-required: transactional
             val scheduled = scheduleOp(context, newPayloadObj)
-            if (!scheduled) {
+            val isSuccess = if (scheduled is NativeAlarmScheduleResult) scheduled.isSuccess else if (scheduled is Boolean) scheduled else false
+            if (!isSuccess) {
                 val removed = removeMetadataOp(context, newPayloadObj.ruleId, newPayloadObj.occurrenceId)
-                return if (removed) SnoozeScheduleResult.NEW_SCHEDULE_FAILED else SnoozeScheduleResult.COMPENSATION_FAILED
+                return SnoozeScheduleResult(if (removed) SnoozeScheduleStatus.NEW_SCHEDULE_FAILED else SnoozeScheduleStatus.COMPENSATION_FAILED)
             }
 
             val transitionResult = markSnoozedOp(context, currentPayload.ruleId, currentPayload.occurrenceId, input.sessionToken)
             when (transitionResult.status) {
                 SessionTerminalResult.IDENTITY_MISMATCH -> {
                     val compensated = cancelOp(context, newPayloadObj)
-                    return if (compensated) SnoozeScheduleResult.REJECTED_IDENTITY else SnoozeScheduleResult.COMPENSATION_FAILED
+                    return SnoozeScheduleResult(if (compensated) SnoozeScheduleStatus.REJECTED_IDENTITY else SnoozeScheduleStatus.COMPENSATION_FAILED)
                 }
                 SessionTerminalResult.ALREADY_TERMINAL, SessionTerminalResult.NO_SESSION -> {
                     val compensated = cancelOp(context, newPayloadObj)
-                    return if (compensated) SnoozeScheduleResult.REJECTED_STATE else SnoozeScheduleResult.COMPENSATION_FAILED
+                    return SnoozeScheduleResult(if (compensated) SnoozeScheduleStatus.REJECTED_STATE else SnoozeScheduleStatus.COMPENSATION_FAILED)
                 }
                 SessionTerminalResult.PERSISTENCE_FAILED -> {
                     Log.e("NativeAlarmScheduler", "Persistence failed while marking session SNOOZED for [${currentPayload.ruleId}/${currentPayload.occurrenceId}].")
                     val compensated = cancelOp(context, newPayloadObj)
                     if (!compensated) {
                         Log.e("NativeAlarmScheduler", "COMPENSATION FAILED: failed to cancel new snooze occurrence [${newPayloadObj.ruleId}/${newPayloadObj.occurrenceId}].")
-                        return SnoozeScheduleResult.COMPENSATION_FAILED
+                        return SnoozeScheduleResult(SnoozeScheduleStatus.COMPENSATION_FAILED)
                     }
-                    return SnoozeScheduleResult.SESSION_PERSISTENCE_FAILED
+                    return SnoozeScheduleResult(SnoozeScheduleStatus.SESSION_PERSISTENCE_FAILED)
                 }
                 SessionTerminalResult.TRANSITIONED -> {
                     val oldRemoved = removeMetadataOp(context, currentPayload.ruleId, currentPayload.occurrenceId)
                     if (oldRemoved) {
-                        return SnoozeScheduleResult.SCHEDULED
+                        val updatedSession = transitionResult.previousSession!!.copy(state = AlarmMissionState.SNOOZED)
+                        val handoff = performHandoffOp(context, AlarmMissionState.SNOOZED, updatedSession)
+                        return SnoozeScheduleResult(SnoozeScheduleStatus.SCHEDULED, handoff)
                     } else {
                         val compensated = cancelOp(context, newPayloadObj)
-                        if (!compensated) return SnoozeScheduleResult.COMPENSATION_FAILED
+                        if (!compensated) return SnoozeScheduleResult(SnoozeScheduleStatus.COMPENSATION_FAILED)
                         val rollbackResult = rollbackSnoozedOp(context, currentPayload.ruleId, currentPayload.occurrenceId, input.sessionToken ?: "", transitionResult.previousSession!!)
-                        if (rollbackResult != LiveMissionCommandResult.TRANSITIONED) return SnoozeScheduleResult.COMPENSATION_FAILED
+                        if (rollbackResult != LiveMissionCommandResult.TRANSITIONED) return SnoozeScheduleResult(SnoozeScheduleStatus.COMPENSATION_FAILED)
                         val oldResaved = saveMetadataOp(context, currentPayload)
-                        if (!oldResaved) return SnoozeScheduleResult.COMPENSATION_FAILED
-                        return SnoozeScheduleResult.OLD_OCCURRENCE_CLEANUP_FAILED
+                        if (!oldResaved) return SnoozeScheduleResult(SnoozeScheduleStatus.COMPENSATION_FAILED)
+                        return SnoozeScheduleResult(SnoozeScheduleStatus.OLD_OCCURRENCE_CLEANUP_FAILED)
                     }
+                }
+                else -> {
+                    val compensated = cancelOp(context, newPayloadObj)
+                    return SnoozeScheduleResult(if (compensated) SnoozeScheduleStatus.STATE_TRANSITION_FAILED else SnoozeScheduleStatus.COMPENSATION_FAILED)
                 }
             }
         }
@@ -565,7 +638,7 @@ object NativeAlarmScheduler {
 
     fun rescheduleAllActiveAlarms(context: Context) {
         val prefs = getPrefs(context)
-        val activeRules = prefs.getStringSet("active_strong_rule_ids", HashSet<String>()) ?: return
+        val activeRules = prefs.getStringSet("active_strong_rule_ids", HashSet<String>()) ?: HashSet<String>()
         val now = System.currentTimeMillis()
         for (ruleId in activeRules.toList()) {
             val occurrences = prefs.getStringSet("strong_occurrences_$ruleId", HashSet<String>()) ?: HashSet<String>()
@@ -578,7 +651,7 @@ object NativeAlarmScheduler {
                 val snoozeLabel = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_snooze_label", null) ?: context.getString(R.string.alarm_action_snooze)
                 val snoozeMinutes = getSnoozeMinutes(context, ruleId, occurrenceId) ?: 5
                 val tone = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_tone", "default") ?: "default"
-                
+
                 val payloadObj = StrongAlarmPayload(
                     ruleId = ruleId,
                     occurrenceId = occurrenceId,
@@ -602,7 +675,41 @@ object NativeAlarmScheduler {
                 if (time > now) {
                     scheduleStrongAlarm(context, payloadObj)
                 } else {
-                    removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
+                    // Requirement 8: Repair Boot Recovery (Enqueue past-due occurrences)
+                    val ledger = TerminalOccurrenceLedger.create(context)
+                    if (!ledger.isTerminal(ruleId, occurrenceId)) {
+                        val store = AlarmMissionSessionStore.create(context)
+                        val queue = PendingAlarmQueue.create(context)
+                        val currentSession = store.readSession()
+
+                        // Mark orphaned session stale
+                        if (currentSession != null && !currentSession.state.isTerminal()) {
+                            val activeServiceId = AlarmForegroundService.activeInstance?.serviceInstanceId
+                            val isOwnedByActiveService = activeServiceId != null && currentSession.serviceInstanceId == activeServiceId
+                            if (!isOwnedByActiveService) {
+                                store.saveSession(currentSession.copy(state = AlarmMissionState.STALE, updatedAtMillis = now))
+                                ledger.recordTerminalState(ruleId, occurrenceId, TerminalOccurrenceState.STALE, now)
+                            }
+                        }
+
+                        queue.recoverExpiredClaims(now)
+                        queue.enqueue(payloadObj, time, now) { r, o -> ledger.isTerminal(r, o) }
+
+                        // Start dispatcher/service without pre-claiming
+                        val intent = android.content.Intent(context, AlarmForegroundService::class.java)
+                        payloadObj.toIntentExtras(intent)
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                            try {
+                                context.startForegroundService(intent)
+                            } catch (e: Exception) {
+                                android.util.Log.e("NativeAlarmScheduler", "startForegroundService failed during boot recovery.", e)
+                            }
+                        } else {
+                            context.startService(intent)
+                        }
+                    } else {
+                        removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
+                    }
                 }
             }
         }
@@ -646,7 +753,7 @@ object NativeAlarmScheduler {
             saveStandardWakeScheduleError(context, "AlarmManager unavailable")
             return false
         }
-        
+
         val intent = Intent(context, StandardReminderReceiver::class.java).apply {
             action = STANDARD_WAKE_ACTION
             putExtra("ruleId", ruleId)
@@ -694,7 +801,7 @@ object NativeAlarmScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Standard wake/gentle/silent reminders use exact APIs. We use setAlarmClock 
+        // Standard wake/gentle/silent reminders use exact APIs. We use setAlarmClock
         // to guarantee exact delivery even in deep Doze, avoiding 9-minute quotas or App Standby.
         val success = try {
             alarmManager.setAlarmClock(

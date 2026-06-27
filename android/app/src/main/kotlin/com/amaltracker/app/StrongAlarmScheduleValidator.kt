@@ -2,8 +2,20 @@ package com.amaltracker.app
 
 import io.flutter.plugin.common.MethodCall
 
+data class ScheduleResult(
+    val success: Boolean,
+    val errorCode: String? = null,
+    val errorMessage: String? = null
+) {
+    fun toMap(): Map<String, Any?> = mapOf(
+        "success" to success,
+        "errorCode" to errorCode,
+        "errorMessage" to errorMessage
+    )
+}
+
 object StrongAlarmScheduleValidator {
-    fun validate(call: MethodCall): String? {
+    fun validate(call: MethodCall): ScheduleResult {
         val ruleId = call.argument<String>("ruleId") ?: ""
         val occurrenceId = call.argument<String>("occurrenceId") ?: ""
         val triggerAtMillis = call.argument<Number>("triggerAtMillis")?.toLong() ?: 0L
@@ -13,18 +25,18 @@ object StrongAlarmScheduleValidator {
         val maxSnoozeCount = call.argument<Number>("maxSnoozeCount")?.toInt() ?: 2
 
         if (ruleId.isBlank() || occurrenceId.isBlank() || triggerAtMillis <= 0L) {
-            return "ruleId, occurrenceId, or triggerAtMillis is invalid or blank"
+            return ScheduleResult(false, "INVALID_ARGUMENTS", "ruleId, occurrenceId, or triggerAtMillis is invalid or blank")
         }
         if (missionInactivityTimeoutSeconds <= 0) {
-            return "missionInactivityTimeoutSeconds must be positive"
+            return ScheduleResult(false, "INVALID_ARGUMENTS", "missionInactivityTimeoutSeconds must be positive")
         }
         if (maxSnoozeCount < 0) {
-            return "maxSnoozeCount cannot be negative"
+            return ScheduleResult(false, "INVALID_ARGUMENTS", "maxSnoozeCount cannot be negative")
         }
         if (missionRequired && missionType.isNullOrBlank()) {
-            return "missionType is required when missionRequired is true"
+            return ScheduleResult(false, "INVALID_ARGUMENTS", "missionType is required when missionRequired is true")
         }
         
-        return null
+        return ScheduleResult(true)
     }
 }

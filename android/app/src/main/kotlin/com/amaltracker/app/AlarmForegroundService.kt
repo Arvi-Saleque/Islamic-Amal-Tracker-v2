@@ -16,9 +16,23 @@ class AlarmForegroundService : Service() {
     private var vibrator: Vibrator? = null
     private var currentRuleId: String? = null
     internal var watchdogController: MissionWatchdogController? = null
-    
+
     private var uiVisibilityGeneration = 0
     private val handler = Handler(Looper.getMainLooper())
+
+    val serviceInstanceId = java.util.UUID.randomUUID().toString()
+
+    private val heartbeatRunnable = object : Runnable {
+        override fun run() {
+            val store = AlarmMissionSessionCoordinator.storeFactory(this@AlarmForegroundService)
+            val session = store.readSession()
+            if (session != null && session.serviceInstanceId == serviceInstanceId) {
+                store.updateHeartbeat(session.ruleId, session.occurrenceId, session.sessionToken ?: "", serviceInstanceId, System.currentTimeMillis())
+            }
+            handler.postDelayed(this, 10_000L) // 10s heartbeat
+        }
+    }
+
     private val screenOffReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == Intent.ACTION_SCREEN_OFF) {
@@ -28,6 +42,8 @@ class AlarmForegroundService : Service() {
         }
     }
 
+    private var currentClaimToken: String? = null
+
     companion object {
         private const val TAG = "AlarmForegroundService"
         const val CHANNEL_ID = "iam_strong_alarm_service_v5"
@@ -35,11 +51,18 @@ class AlarmForegroundService : Service() {
         const val ACTION_BEGIN_MISSION = "com.amaltracker.app.ACTION_BEGIN_MISSION"
         const val ACTION_ENTER_WAKE_UP_DUA = "com.amaltracker.app.ACTION_ENTER_WAKE_UP_DUA"
 
+        private const val EXTRA_PENDING_CLAIM_TOKEN =
+            "com.amaltracker.app.extra.PENDING_CLAIM_TOKEN"
+        private const val EXTRA_PENDING_CLAIM_RULE_ID =
+            "com.amaltracker.app.extra.PENDING_CLAIM_RULE_ID"
+        private const val EXTRA_PENDING_CLAIM_OCCURRENCE_ID =
+            "com.amaltracker.app.extra.PENDING_CLAIM_OCCURRENCE_ID"
+
         var activeRuleId: String? = null
         var isRinging: Boolean = false
         var activePayload: StrongAlarmPayload? = null
             internal set
-            
+
         var activeInstance: AlarmForegroundService? = null
             internal set
     }
@@ -68,9 +91,11 @@ class AlarmForegroundService : Service() {
                 emitMissionStateChanged(ruleId, occurrenceId, state, phase?.toString(), progress, null, true, persistenceFailed)
             }
         )
-        
+
         val filter = android.content.IntentFilter(Intent.ACTION_SCREEN_OFF)
         registerReceiver(screenOffReceiver, filter)
+
+        handler.post(heartbeatRunnable)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -83,35 +108,62 @@ class AlarmForegroundService : Service() {
             return START_STICKY
         }
 
-        val payloadObj = StrongAlarmPayload.fromIntent(
+        var payloadObj = StrongAlarmPayload.fromIntent(
             intent,
             getString(R.string.alarm_fallback_title),
             getString(R.string.alarm_action_dismiss),
             getString(R.string.alarm_action_snooze)
         )
-        val occurrenceId = payloadObj.occurrenceId
+        var occurrenceId = payloadObj.occurrenceId
         Log.i("IAM_ALARM", "Service started: id=$occurrenceId")
         Log.d(TAG, "AlarmForegroundService onStartCommand")
-        val ruleId = payloadObj.ruleId
-        val title = payloadObj.title
-        val body = payloadObj.body
         val scheduledTriggerAtMillis = intent.getLongExtra("triggerAtMillis", 0L)
-        val triggerAtMillis = if (scheduledTriggerAtMillis > 0L) {
+        var triggerAtMillis = if (scheduledTriggerAtMillis > 0L) {
             scheduledTriggerAtMillis
         } else {
             System.currentTimeMillis()
         }
-        val payload = payloadObj.payload
-        val dismissLabel = payloadObj.dismissLabel
-        val snoozeLabel = payloadObj.snoozeLabel
-        val snoozeMinutes = payloadObj.snoozeMinutes
-        Log.d(TAG, "Notification labels: dismiss=$dismissLabel, snooze=$snoozeLabel")
 
-        val sessionResult = AlarmMissionSessionCoordinator.onAlarmFired(this, payloadObj)
+        val handoffClaimToken = intent.getStringExtra(EXTRA_PENDING_CLAIM_TOKEN)
+        val handoffClaimRuleId = intent.getStringExtra(EXTRA_PENDING_CLAIM_RULE_ID)
+        val handoffClaimOccurrenceId =
+            intent.getStringExtra(EXTRA_PENDING_CLAIM_OCCURRENCE_ID)
+
+        var claimTokenToAcknowledge =
+            if (handoffClaimToken != null &&
+                handoffClaimRuleId == payloadObj.ruleId &&
+                handoffClaimOccurrenceId == payloadObj.occurrenceId
+            ) {
+                handoffClaimToken
+            } else {
+                if (handoffClaimToken != null) {
+                    Log.e(
+                        TAG,
+                        "Rejected mismatched handoff claim. " +
+                            "Claim=[$handoffClaimRuleId/$handoffClaimOccurrenceId], " +
+                            "payload=[${payloadObj.ruleId}/${payloadObj.occurrenceId}]"
+                    )
+                }
+                null
+            }
+
+        val sessionResult =
+            AlarmMissionSessionCoordinator.onAlarmFired(this, payloadObj, serviceInstanceId)
         Log.i(TAG, "AlarmMissionSessionCoordinator result: $sessionResult")
+
+        if (sessionResult is SessionFiredResult.CREATED_NEW) {
+            payloadObj = sessionResult.payload
+            occurrenceId = payloadObj.occurrenceId
+            triggerAtMillis =
+                if (payloadObj.triggerAtMillis > 0L) payloadObj.triggerAtMillis
+                else triggerAtMillis
+            claimTokenToAcknowledge = sessionResult.claimToken
+            Log.i(TAG, "Claimed queued payload: [${payloadObj.ruleId}/${payloadObj.occurrenceId}]")
+        }
 
         val disposition = ServiceDispositionHelper.evaluate(sessionResult, isRinging)
         when (disposition) {
+            ServiceDisposition.QUEUE_AND_ABORT,
             ServiceDisposition.ABORT_STALE_DELIVERY,
             ServiceDisposition.ABORT_CONFLICTING_DELIVERY -> {
                 Log.w(TAG, "Disposition: $disposition. Aborting service start safely.")
@@ -123,21 +175,36 @@ class AlarmForegroundService : Service() {
                 Log.w(TAG, "Disposition: $disposition. Ignoring new delivery, existing payload continues ringing.")
                 return START_NOT_STICKY
             }
+            ServiceDisposition.QUEUE_AND_DEFER -> {
+                Log.i(TAG, "Disposition: $disposition. Occurrence queued. Existing alarm continues.")
+                return START_NOT_STICKY
+            }
             ServiceDisposition.CONTINUE_RINGING -> {
                 if (sessionResult == SessionFiredResult.PERSISTENCE_FAILED) {
                     Log.e(TAG, "Mission session persistence failed, but alarm will still ring normally.")
                 }
-                currentRuleId = ruleId
-                activeRuleId = ruleId
+                currentRuleId = payloadObj.ruleId
+                activeRuleId = payloadObj.ruleId
                 isRinging = true
                 activePayload = payloadObj
+                currentClaimToken = claimTokenToAcknowledge
             }
         }
-        
+
+        val ruleId = payloadObj.ruleId
+        // occurrenceId already declared
+        // title etc.
+        val title = payloadObj.title
+        val body = payloadObj.body
+        val payload = payloadObj.payload
+        val dismissLabel = payloadObj.dismissLabel
+        val snoozeLabel = payloadObj.snoozeLabel
+        val snoozeMinutes = payloadObj.snoozeMinutes
+
         if (ruleId.isNotEmpty() && payload.isNotEmpty()) {
             NativeReminderEventStore.append(this, ruleId, occurrenceId, "FIRED", payload)
         }
-        
+
         getSharedPreferences("iam_native_alarms_prefs", Context.MODE_PRIVATE).edit().apply {
             putLong("lastStrongAlarmFiredAt", System.currentTimeMillis())
             putString("lastStrongAlarmFiredRuleId", ruleId)
@@ -162,7 +229,7 @@ class AlarmForegroundService : Service() {
 
         // 2. Actions Intents
         val dismissIntent = Intent(this, AlarmActionReceiver::class.java).apply {
-            action = "DISMISS"
+            action = AlarmActionReceiver.ACTION_DISMISS
             setData(alarmUri.buildUpon().appendPath("dismiss").build())
             payloadObj.toIntentExtras(this)
         }
@@ -174,7 +241,7 @@ class AlarmForegroundService : Service() {
         )
 
         val snoozeIntent = Intent(this, AlarmActionReceiver::class.java).apply {
-            action = "SNOOZE"
+            action = AlarmActionReceiver.ACTION_SNOOZE
             setData(alarmUri.buildUpon().appendPath("snooze").build())
             payloadObj.toIntentExtras(this)
         }
@@ -254,16 +321,26 @@ class AlarmForegroundService : Service() {
         val notification = notificationBuilder.build()
 
         // 5. Start Foreground
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+            Log.d(TAG, "Foreground alarm notification posted; notification fallback remains active")
+        } catch (e: Exception) {
+            Log.e(TAG, "startForeground failed. Releasing claim.", e)
+            if (claimTokenToAcknowledge != null) {
+                val queue = PendingAlarmQueue.create(this)
+                queue.releaseClaim(ruleId, occurrenceId, claimTokenToAcknowledge, System.currentTimeMillis())
+            }
+            stopSelf(startId)
+            return START_NOT_STICKY
         }
-        Log.d(TAG, "Foreground alarm notification posted; notification fallback remains active")
 
         val snapshot = AlarmMissionSessionCoordinator.getRestoreSnapshot(this)
         var shouldPlayMedia = true
-        
+
         if (snapshot != null && snapshot.ruleId == ruleId && snapshot.occurrenceId == occurrenceId) {
             if (snapshot.state == AlarmMissionState.MISSION_MUTED || snapshot.state == AlarmMissionState.DUA_MUTED) {
                 val armResult = watchdogController?.arm(snapshot) ?: WatchdogArmResult.RUNTIME_FAILURE
@@ -285,6 +362,24 @@ class AlarmForegroundService : Service() {
         }
         sendBroadcast(broadcastIntent)
 
+        // The occurrence is now foreground-active and runtime effects have been
+        // initialized. Only now may its persistent queue claim be removed.
+        if (claimTokenToAcknowledge != null) {
+            val queue = PendingAlarmQueue.create(this)
+            val acknowledged = queue.acknowledgeAndRemoveClaim(
+                ruleId,
+                occurrenceId,
+                claimTokenToAcknowledge,
+                System.currentTimeMillis()
+            )
+            if (!acknowledged) {
+                Log.e(
+                    TAG,
+                    "Failed to acknowledge active queue claim for [$ruleId/$occurrenceId]."
+                )
+            }
+        }
+
         return START_STICKY
     }
 
@@ -296,11 +391,11 @@ class AlarmForegroundService : Service() {
     }
 
     private fun emitMissionStateChanged(
-        ruleId: String, 
-        occurrenceId: String, 
-        state: String?, 
-        missionPhase: String? = null, 
-        missionProgress: Int? = null, 
+        ruleId: String,
+        occurrenceId: String,
+        state: String?,
+        missionPhase: String? = null,
+        missionProgress: Int? = null,
         muteDeadlineAtMillis: Long? = null,
         runtimeEffectsActive: Boolean? = null,
         persistenceFailed: Boolean? = null,
@@ -318,11 +413,11 @@ class AlarmForegroundService : Service() {
             if (runtimeEffectsActive != null) map["runtimeEffectsActive"] = runtimeEffectsActive
             if (persistenceFailed != null) map["persistenceFailed"] = persistenceFailed
             if (reason != null) map["reason"] = reason
-            
+
             MainActivity.activeChannel?.invokeMethod("strongAlarmMissionStateChanged", map)
         }
     }
-    
+
     fun executeRecordMissionActivity(
         context: Context?,
         ruleId: String,
@@ -347,7 +442,7 @@ class AlarmForegroundService : Service() {
                 stopAudio()
                 stopVibration()
                 rebuildNotification(payloadObj)
-                
+
                 val newSession = result.updatedSession
                 if (newSession != null) {
                     val snapshot = AlarmMissionSessionSnapshot(
@@ -363,7 +458,7 @@ class AlarmForegroundService : Service() {
                 } else {
                     throw IllegalStateException("Failed to get updated session")
                 }
-                
+
                 val stateString = if (newSession.state == AlarmMissionState.MISSION_MUTED) "MISSION_MUTED" else "DUA_MUTED"
                 emitMissionStateChanged(ruleId, occurrenceId, stateString, newSession.missionPhase.name, newSession.missionProgress, newSession.muteDeadlineAtMillis)
             } catch (e: Exception) {
@@ -372,7 +467,7 @@ class AlarmForegroundService : Service() {
                 val updated = result.updatedSession
                 if (prev != null && updated != null) {
                     val rollbackResult = AlarmMissionSessionCoordinator.rollbackActivityTransition(
-                        context, ruleId, occurrenceId, sessionToken, 
+                        context, ruleId, occurrenceId, sessionToken,
                         updated.state, updated.missionPhase, updated.muteDeadlineAtMillis, prev
                     )
                     if (rollbackResult == LiveMissionCommandResult.TRANSITIONED) {
@@ -412,6 +507,31 @@ class AlarmForegroundService : Service() {
         return result
     }
 
+
+    fun executeCompleteMission(
+        context: android.content.Context?,
+        ruleId: String,
+        occurrenceId: String,
+        sessionToken: String
+    ): LiveMissionTerminalResult {
+        val payloadObj = activePayload
+        if (payloadObj == null || payloadObj.ruleId != ruleId || payloadObj.occurrenceId != occurrenceId) {
+            android.util.Log.w(TAG, "Complete Mission rejected: IDENTITY_MISMATCH")
+            return LiveMissionTerminalResult(LiveMissionCommandResult.IDENTITY_MISMATCH, null)
+        }
+
+        val res = AlarmMissionSessionCoordinator.completeMissionAndDismiss(context, ruleId, occurrenceId, sessionToken)
+        if (res.status == LiveMissionCommandResult.TRANSITIONED || res.status == LiveMissionCommandResult.ALREADY_IN_STATE) {
+            stopAudio()
+            stopVibration()
+            cancelWatchdog()
+            if (res.handoff != null) {
+                handleTerminalHandoff(res.handoff)
+            }
+        }
+        return res
+    }
+
     internal fun executeLiveMissionTransition(
         context: Context?,
         ruleId: String,
@@ -430,7 +550,10 @@ class AlarmForegroundService : Service() {
         val transitionResult = when (commandType) {
             "BEGIN_MISSION" -> AlarmMissionSessionCoordinator.beginMission(context, ruleId, occurrenceId, sessionToken)
             "ENTER_WAKE_UP_DUA" -> AlarmMissionSessionCoordinator.enterWakeUpDua(context, ruleId, occurrenceId, sessionToken, missionProgress ?: 0, missionSnapshot)
-            "COMPLETE_MISSION" -> CoordinatorTransitionResult(AlarmMissionSessionCoordinator.completeMissionAndDismiss(context, ruleId, occurrenceId, sessionToken))
+            "COMPLETE_MISSION" -> {
+                // Now handled by executeCompleteMission directly
+                CoordinatorTransitionResult(LiveMissionCommandResult.INVALID_STATE)
+            }
             else -> CoordinatorTransitionResult(LiveMissionCommandResult.INVALID_STATE)
         }
 
@@ -484,11 +607,11 @@ class AlarmForegroundService : Service() {
                                 return LiveMissionCommandResult.CONSISTENCY_FAILURE
                             }
                         }
-                        
-                        if (previousSession.state == AlarmMissionState.RINGING || 
-                            previousSession.state == AlarmMissionState.MISSION_RINGING || 
+
+                        if (previousSession.state == AlarmMissionState.RINGING ||
+                            previousSession.state == AlarmMissionState.MISSION_RINGING ||
                             previousSession.state == AlarmMissionState.DUA_RINGING) {
-                            
+
                             playAudio(payloadObj)
                             startVibration()
                             try { rebuildNotification(payloadObj) } catch (ignored: Exception) {}
@@ -511,7 +634,7 @@ class AlarmForegroundService : Service() {
                                 return LiveMissionCommandResult.CONSISTENCY_FAILURE
                             }
                         }
-                        
+
                         // Try rebuilding notification one last time to match the rolled-back state
                         try {
                             rebuildNotification(payloadObj)
@@ -522,15 +645,16 @@ class AlarmForegroundService : Service() {
                     }
                     return LiveMissionCommandResult.RUNTIME_UPDATE_FAILED
                 }
-                
+
             } else {
-                // For complete mission, MainActivity will handle service stop and UI tear down
+                // For complete mission, transition seamlessly or tear down
                 stopAudio()
                 stopVibration()
                 cancelWatchdog()
+                handleTerminalHandoff(transitionResult.handoff)
             }
         }
-        
+
         return result
     }
 
@@ -540,54 +664,93 @@ class AlarmForegroundService : Service() {
         if (payloadObj == null) {
             return
         }
-        
+
         handler.postDelayed({
             if (currentGen != uiVisibilityGeneration) {
                 Log.i(TAG, "executeMissionUiHidden cancelled: generation mismatch.")
                 return@postDelayed
             }
-            
+
             val snapshot = AlarmMissionSessionCoordinator.getRestoreSnapshot(this)
             if (snapshot == null) return@postDelayed
-            
+
             val expectedPhase = snapshot.missionPhase
             if (snapshot.state != AlarmMissionState.MISSION_MUTED && snapshot.state != AlarmMissionState.DUA_MUTED) {
                 return@postDelayed
             }
-            
+
             val result = AlarmMissionSessionCoordinator.handleMissionUiHidden(
                 this, payloadObj.ruleId, payloadObj.occurrenceId, snapshot.sessionToken, expectedPhase
             )
-            
+
             if (result == MissionUiVisibilityTransitionResult.TRANSITIONED_TO_MISSION_RINGING ||
                 result == MissionUiVisibilityTransitionResult.TRANSITIONED_TO_DUA_RINGING ||
                 result == MissionUiVisibilityTransitionResult.PERSISTENCE_FAILED) {
-                
+
                 cancelWatchdog()
                 playAudio(payloadObj)
                 startVibration()
                 try { rebuildNotification(payloadObj) } catch (ignored: Exception) {}
-                
+
                 val stateString = if (result == MissionUiVisibilityTransitionResult.TRANSITIONED_TO_MISSION_RINGING) "MISSION_RINGING" else "DUA_RINGING"
                 val failed = result == MissionUiVisibilityTransitionResult.PERSISTENCE_FAILED
-                
+
                 emitMissionStateChanged(
-                    payloadObj.ruleId, payloadObj.occurrenceId, 
-                    if (failed) null else stateString, 
-                    expectedPhase.name, 
-                    snapshot.missionProgress, 
-                    null, 
-                    true, 
+                    payloadObj.ruleId, payloadObj.occurrenceId,
+                    if (failed) null else stateString,
+                    expectedPhase.name,
+                    snapshot.missionProgress,
+                    null,
+                    true,
                     if (failed) true else null,
                     reason
                 )
             }
         }, delayMillis)
     }
-    
+
     internal fun executeMissionUiVisible() {
         uiVisibilityGeneration++
         Log.i(TAG, "executeMissionUiVisible: pending background checks cancelled.")
+    }
+
+    internal fun handleTerminalHandoff(handoff: AlarmTerminalHandoffResult?, startId: Int? = null) {
+        val nextPayload = handoff?.nextPayload
+        if (nextPayload != null) {
+            Log.i(TAG, "Terminal handoff activated for [${nextPayload.ruleId}/${nextPayload.occurrenceId}]. Transitioning seamlessly.")
+            val intent = Intent(this, AlarmForegroundService::class.java)
+            nextPayload.toIntentExtras(intent)
+
+            val claimToken = handoff.claimToken
+            val claimedRuleId = handoff.claimedRuleId
+            val claimedOccurrenceId = handoff.claimedOccurrenceId
+            if (claimToken != null &&
+                claimedRuleId == nextPayload.ruleId &&
+                claimedOccurrenceId == nextPayload.occurrenceId
+            ) {
+                intent.putExtra(EXTRA_PENDING_CLAIM_TOKEN, claimToken)
+                intent.putExtra(EXTRA_PENDING_CLAIM_RULE_ID, claimedRuleId)
+                intent.putExtra(
+                    EXTRA_PENDING_CLAIM_OCCURRENCE_ID,
+                    claimedOccurrenceId
+                )
+            } else {
+                Log.e(
+                    TAG,
+                    "Terminal handoff claim identity is missing or mismatched for " +
+                        "[${nextPayload.ruleId}/${nextPayload.occurrenceId}]."
+                )
+            }
+
+            onStartCommand(intent, 0, startId ?: 0)
+        } else {
+            Log.i(TAG, "Terminal handoff empty. Stopping service.")
+            if (startId != null) {
+                stopSelf(startId)
+            } else {
+                stopSelf()
+            }
+        }
     }
 
     @androidx.annotation.VisibleForTesting
@@ -602,25 +765,25 @@ class AlarmForegroundService : Service() {
             null
         }
         val actionPolicy = AlarmNotificationActionPolicy.evaluate(payloadObj, actualSnapshot)
-        
+
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val triggerRequestCode = payloadObj.ruleId.hashCode() * 31 + payloadObj.triggerAtMillis.hashCode()
         val alarmUri = Uri.parse("iam://alarm/${Uri.encode(payloadObj.ruleId)}/${payloadObj.triggerAtMillis}")
 
         val dismissIntent = Intent(this, AlarmActionReceiver::class.java).apply {
-            action = "DISMISS"
+            action = AlarmActionReceiver.ACTION_DISMISS
             setData(alarmUri.buildUpon().appendPath("dismiss").build())
             payloadObj.toIntentExtras(this)
         }
         val dismissPendingIntent = PendingIntent.getBroadcast(this, triggerRequestCode + 1, dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
         val snoozeIntent = Intent(this, AlarmActionReceiver::class.java).apply {
-            action = "SNOOZE"
+            action = AlarmActionReceiver.ACTION_SNOOZE
             setData(alarmUri.buildUpon().appendPath("snooze").build())
             payloadObj.toIntentExtras(this)
         }
         val snoozePendingIntent = PendingIntent.getBroadcast(this, triggerRequestCode + 2, snoozeIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        
+
         val fullScreenIntent = Intent(this, AlarmFullScreenActivity::class.java).apply {
             action = "com.amaltracker.app.ALARM_FULLSCREEN_${payloadObj.ruleId}_${payloadObj.triggerAtMillis}"
             setData(alarmUri.buildUpon().appendPath("fullscreen").build())
@@ -650,7 +813,7 @@ class AlarmForegroundService : Service() {
         if (actionPolicy.showSnooze) {
             notificationBuilder.addAction(android.R.drawable.ic_popup_sync, payloadObj.snoozeLabel, snoozePendingIntent)
         }
-        
+
         notificationManager.notify(NOTIFICATION_ID, notificationBuilder.build())
     }
 
@@ -741,6 +904,7 @@ class AlarmForegroundService : Service() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(heartbeatRunnable)
         Log.d(TAG, "AlarmForegroundService onDestroy")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -753,6 +917,7 @@ class AlarmForegroundService : Service() {
         stopAudio()
         stopVibration()
         cancelWatchdog()
+        handler.removeCallbacks(heartbeatRunnable)
         try {
             unregisterReceiver(screenOffReceiver)
         } catch (e: Exception) {}

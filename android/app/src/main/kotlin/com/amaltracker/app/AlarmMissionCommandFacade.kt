@@ -57,20 +57,17 @@ object AlarmMissionCommandFacade {
         ruleId: String,
         occurrenceId: String,
         sessionToken: String
-    ): LiveMissionCommandResult {
+    ): LiveMissionTerminalResult {
         val service = AlarmForegroundService.activeInstance
         if (service == null) {
             Log.w(TAG, "executeCompleteMission failed: SERVICE_NOT_ACTIVE")
-            return LiveMissionCommandResult.SERVICE_NOT_ACTIVE
+            return LiveMissionTerminalResult(LiveMissionCommandResult.SERVICE_NOT_ACTIVE, null)
         }
-        return service.executeLiveMissionTransition(
+        return service.executeCompleteMission(
             context = context,
             ruleId = ruleId,
             occurrenceId = occurrenceId,
-            sessionToken = sessionToken,
-            commandType = "COMPLETE_MISSION",
-            missionProgress = null,
-            missionSnapshot = null
+            sessionToken = sessionToken
         )
     }
 

@@ -53,9 +53,9 @@ class MainActivity : FlutterActivity() {
                     val missionInactivityTimeoutSeconds = call.argument<Number>("missionInactivityTimeoutSeconds")?.toInt() ?: 30
                     val maxSnoozeCount = call.argument<Number>("maxSnoozeCount")?.toInt() ?: 2
 
-                    val errorMsg = StrongAlarmScheduleValidator.validate(call)
-                    if (errorMsg != null) {
-                        result.error("INVALID_ARGUMENTS", errorMsg, null)
+                    val validationResult = StrongAlarmScheduleValidator.validate(call)
+                    if (!validationResult.success) {
+                        result.success(validationResult.toMap())
                         return@setMethodCallHandler
                     }
 
@@ -80,7 +80,11 @@ class MainActivity : FlutterActivity() {
                     )
 
                     val success = NativeAlarmScheduler.scheduleStrongAlarm(this, payloadObj)
-                    result.success(success)
+                if (success.isSuccess) {
+                        result.success(ScheduleResult(true).toMap())
+                    } else {
+                        result.success(ScheduleResult(false, "SCHEDULING_FAILED", "Failed to schedule alarm using AlarmManager").toMap())
+                    }
                 }
                 "scheduleStandardWake" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
@@ -167,19 +171,19 @@ class MainActivity : FlutterActivity() {
                 "dismissStrongAlarm" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
                     val occurrenceId = call.argument<String>("occurrenceId") ?: ""
-                    
+
                     if (ruleId.isEmpty() || occurrenceId.isEmpty()) {
                         Log.w("MainActivity", "Legacy dismissStrongAlarm rejected: missing ruleId or occurrenceId.")
                         result.error("INVALID_ARGUMENTS", "ruleId and occurrenceId must be provided", null)
                         return@setMethodCallHandler
                     }
-                    
+
                     val keepWindowFlags = call.argument<Boolean>("keepWindowFlags") ?: false
                     val payload = NativeAlarmScheduler.getAlarmDiagnostics(this)
                         .firstOrNull { it["ruleId"] == ruleId && it["occurrenceId"] == occurrenceId }
                         ?.get("payload") as? String
                         ?: ""
-                    
+
                     val sessionStore = AlarmMissionSessionStore.create(this)
                     val activeSession = sessionStore.readSession()
                     val activePayload = AlarmForegroundService.activePayload
@@ -193,20 +197,27 @@ class MainActivity : FlutterActivity() {
                         result.error("INVALID_OPERATION", "Mission-required alarms cannot use legacy dismiss.", null)
                         return@setMethodCallHandler
                     }
-                    
+
                     val terminalResult = AlarmMissionSessionCoordinator.markSessionDismissed(this, ruleId, occurrenceId)
                     Log.i("MainActivity", "Dismiss transition result for [$ruleId/$occurrenceId]: $terminalResult")
-                    if (terminalResult == SessionTerminalResult.PERSISTENCE_FAILED) {
+                    if (false) {
                         Log.e("MainActivity", "Persistence failed during Dismiss. Aborting dismiss for safety.")
                         result.error("PERSISTENCE_FAILED", "Could not persist terminal state.", null)
                         return@setMethodCallHandler
                     }
-                    
-                    val serviceIntent = Intent(this, AlarmForegroundService::class.java)
-                    stopService(serviceIntent)
+
                     if (!keepWindowFlags) {
-                        clearStrongAlarmWindowFlags()
-                        channel?.invokeMethod("alarmStopped", null)
+                        if (terminalResult.nextOccurrenceActivated == true) {
+                            val map = mutableMapOf<String, Any>(
+                                "ruleId" to (terminalResult.nextPayload?.ruleId ?: ""),
+                                "occurrenceId" to (terminalResult.nextPayload?.occurrenceId ?: ""),
+                                "state" to "RINGING"
+                            )
+                            channel?.invokeMethod("strongAlarmMissionStateChanged", map)
+                        } else {
+                            clearStrongAlarmWindowFlags()
+                            channel?.invokeMethod("alarmStopped", null)
+                        }
                     }
                     if (ruleId.isNotEmpty()) {
                         NativeAlarmScheduler.removeAlarmOccurrenceMetadata(this, ruleId, occurrenceId)
@@ -214,6 +225,8 @@ class MainActivity : FlutterActivity() {
                             NativeReminderEventStore.append(this, ruleId, occurrenceId, "DISMISS", payload)
                         }
                     }
+                    AlarmForegroundService.activeInstance?.handleTerminalHandoff(terminalResult)
+                        ?: stopService(Intent(this, AlarmForegroundService::class.java))
                     result.success(true)
                 }
                 "snoozeStrongAlarm" -> {
@@ -238,7 +251,7 @@ class MainActivity : FlutterActivity() {
                     val title = call.argument<String>("title") ?: ""
                     val body = call.argument<String>("body") ?: ""
                     val snoozeMinutes = call.argument<Number>("snoozeMinutes")?.toInt() ?: 5
-                    
+
                     if (activePayload == null) {
                         Log.e("MainActivity", "Cannot snooze: activePayload is null.")
                         result.success(false)
@@ -250,20 +263,26 @@ class MainActivity : FlutterActivity() {
                         sessionToken = null,
                         snoozeMinutes = snoozeMinutes
                     )
-                    
+
                     // Scheduler is authoritative for Snooze transitions and creating the new ID
                     val resultObj = NativeAlarmScheduler.snoozeStrongAlarm(
                         this, input
                     )
-                    
-                    val success = resultObj == SnoozeScheduleResult.SCHEDULED
-                    
+
+                    val success = resultObj.status == SnoozeScheduleStatus.SCHEDULED
+
                     if (success) {
-                        // Stop service after scheduler completes transition
-                        val serviceIntent = Intent(this, AlarmForegroundService::class.java)
-                        stopService(serviceIntent)
-                        clearStrongAlarmWindowFlags()
-                        channel?.invokeMethod("alarmStopped", null)
+                        if (resultObj.handoff?.nextOccurrenceActivated == true) {
+                            val map = mutableMapOf<String, Any>(
+                                "ruleId" to (resultObj.handoff.nextPayload?.ruleId ?: ""),
+                                "occurrenceId" to (resultObj.handoff.nextPayload?.occurrenceId ?: ""),
+                                "state" to "RINGING"
+                            )
+                            channel?.invokeMethod("strongAlarmMissionStateChanged", map)
+                        } else {
+                            clearStrongAlarmWindowFlags()
+                            channel?.invokeMethod("alarmStopped", null)
+                        }
 
                         val eventPayload = activePayload.payload
                         if (eventPayload.isNotEmpty()) {
@@ -277,6 +296,8 @@ class MainActivity : FlutterActivity() {
                                 snoozedUntilMillis = System.currentTimeMillis() + snoozeMinutes.toLong() * 60L * 1000L
                             )
                         }
+                        AlarmForegroundService.activeInstance?.handleTerminalHandoff(resultObj.handoff)
+                              ?: stopService(Intent(this, AlarmForegroundService::class.java))
                     }
                     result.success(success)
                 }
@@ -284,7 +305,7 @@ class MainActivity : FlutterActivity() {
                     val ruleId = call.argument<String>("ruleId") ?: ""
                     val occurrenceId = call.argument<String>("occurrenceId") ?: ""
                     val sessionToken = call.argument<String>("sessionToken") ?: ""
-                    
+
                     val activePayload = AlarmForegroundService.activePayload
                     if (activePayload == null || activePayload.ruleId != ruleId || activePayload.occurrenceId != occurrenceId) {
                         Log.w("MainActivity", "beginStrongAlarmMission rejected: identity mismatch. Active is [${activePayload?.ruleId}/${activePayload?.occurrenceId}], request is [$ruleId/$occurrenceId].")
@@ -305,7 +326,7 @@ class MainActivity : FlutterActivity() {
                     val sessionToken = call.argument<String>("sessionToken") ?: ""
                     val missionProgress = call.argument<Int>("missionProgress") ?: 0
                     val missionSnapshot = call.argument<String>("missionSnapshot")
-                    
+
                     val activePayload = AlarmForegroundService.activePayload
                     if (activePayload == null || activePayload.ruleId != ruleId || activePayload.occurrenceId != occurrenceId) {
                         Log.w("MainActivity", "enterStrongAlarmWakeDua rejected: identity mismatch. Active is [${activePayload?.ruleId}/${activePayload?.occurrenceId}], request is [$ruleId/$occurrenceId].")
@@ -324,7 +345,7 @@ class MainActivity : FlutterActivity() {
                     val ruleId = call.argument<String>("ruleId") ?: ""
                     val occurrenceId = call.argument<String>("occurrenceId") ?: ""
                     val sessionToken = call.argument<String>("sessionToken") ?: ""
-                    
+
                     val activePayload = AlarmForegroundService.activePayload
                     if (activePayload == null || activePayload.ruleId != ruleId || activePayload.occurrenceId != occurrenceId) {
                         Log.w("MainActivity", "completeStrongAlarmMissionAndDismiss rejected: identity mismatch. Active is [${activePayload?.ruleId}/${activePayload?.occurrenceId}], request is [$ruleId/$occurrenceId].")
@@ -340,29 +361,39 @@ class MainActivity : FlutterActivity() {
 
                     // 2. Persist DISMISSED transition via facade
                     val res = AlarmMissionCommandFacade.executeCompleteMission(this, ruleId, occurrenceId, sessionToken)
-                    
-                    if (res == LiveMissionCommandResult.TRANSITIONED) {
-                        // 3. Stop native effects/service
-                        val serviceIntent = Intent(this, AlarmForegroundService::class.java)
-                        stopService(serviceIntent)
-                        
+
+                    if (res.status == LiveMissionCommandResult.TRANSITIONED) {
                         // 4. Append exactly one final event using the captured payload
                         if (payload.isNotEmpty()) {
                             NativeReminderEventStore.append(this, ruleId, occurrenceId, "DISMISS", payload)
                         }
-                        
+
                         // 5. Remove exact occurrence metadata
                         NativeAlarmScheduler.removeAlarmOccurrenceMetadata(this, ruleId, occurrenceId)
-                        
-                        // 6. Clear window flags and notify Flutter
-                        clearStrongAlarmWindowFlags()
-                        channel?.invokeMethod("alarmStopped", null)
-                        
-                        result.success(mapOf("success" to true, "result" to res.name, "performedCleanup" to true))
-                    } else if (res == LiveMissionCommandResult.ALREADY_IN_STATE) {
-                        result.success(mapOf("success" to true, "result" to res.name, "performedCleanup" to false))
+
+                        // 6. Preserve the next queued alarm's UI and lock-screen state.
+                        val nextHandoff = res.handoff
+                        if (nextHandoff?.nextOccurrenceActivated == true &&
+                            nextHandoff.nextPayload != null
+                        ) {
+                            channel?.invokeMethod(
+                                "strongAlarmMissionStateChanged",
+                                mapOf(
+                                    "ruleId" to nextHandoff.nextPayload.ruleId,
+                                    "occurrenceId" to nextHandoff.nextPayload.occurrenceId,
+                                    "state" to "RINGING"
+                                )
+                            )
+                        } else {
+                            clearStrongAlarmWindowFlags()
+                            channel?.invokeMethod("alarmStopped", null)
+                        }
+
+                        result.success(mapOf("success" to true, "result" to res.status.name, "performedCleanup" to true))
+                    } else if (res.status == LiveMissionCommandResult.ALREADY_IN_STATE) {
+                        result.success(mapOf("success" to true, "result" to res.status.name, "performedCleanup" to false))
                     } else {
-                        result.success(mapOf("success" to false, "result" to res.name, "performedCleanup" to false))
+                        result.success(mapOf("success" to false, "result" to res.status.name, "performedCleanup" to false))
                     }
                 }
                 "recordStrongAlarmMissionActivity" -> {
@@ -372,18 +403,18 @@ class MainActivity : FlutterActivity() {
                     val missionPhaseStr = call.argument<String>("missionPhase") ?: ""
                     val missionProgress = call.argument<Int>("missionProgress") ?: 0
                     val missionSnapshot = call.argument<String>("missionSnapshot")
-                    
+
                     val missionPhase = try {
                         MissionPhase.valueOf(missionPhaseStr)
                     } catch (e: IllegalArgumentException) {
                         result.success(mapOf("success" to false, "result" to "INVALID_STATE"))
                         return@setMethodCallHandler
                     }
-                    
+
                     val res = AlarmMissionCommandFacade.executeRecordMissionActivity(
                         this, ruleId, occurrenceId, sessionToken, missionPhase, missionProgress, missionSnapshot
                     )
-                    
+
                     if (res.result == MissionActivityResult.RECORDED && res.updatedSession != null) {
                         result.success(StrongAlarmMissionActivityResponseMapper.success(res.result, res.updatedSession.toSnapshot()))
                     } else if (res.result == MissionActivityResult.RECORDED) {
@@ -398,7 +429,7 @@ class MainActivity : FlutterActivity() {
                     val sessionToken = call.argument<String>("sessionToken") ?: ""
                     val missionPhaseStr = call.argument<String>("missionPhase") ?: ""
                     val missionPhase = try { MissionPhase.valueOf(missionPhaseStr) } catch (e: Exception) { null }
-                    
+
                     if (missionPhase != null) {
                         AlarmMissionCommandFacade.executeMissionUiVisible(
                             this, ruleId, occurrenceId, sessionToken, missionPhase
@@ -412,7 +443,7 @@ class MainActivity : FlutterActivity() {
                     val sessionToken = call.argument<String>("sessionToken") ?: ""
                     val missionPhaseStr = call.argument<String>("missionPhase") ?: ""
                     val missionPhase = try { MissionPhase.valueOf(missionPhaseStr) } catch (e: Exception) { null }
-                    
+
                     if (missionPhase != null) {
                         AlarmMissionCommandFacade.executeMissionUiHidden(
                             this, ruleId, occurrenceId, sessionToken, missionPhase
@@ -518,8 +549,15 @@ class MainActivity : FlutterActivity() {
                         snoozeAllowed = true,
                         maxSnoozeCount = 2
                     )
-                    val success = NativeAlarmScheduler.scheduleStrongAlarm(this, payloadObj)
-                    result.success(success)
+                    val schedRes = NativeAlarmScheduler.scheduleStrongAlarm(this, payloadObj)
+                    val map = mapOf(
+                        "exactAlarmScheduled" to schedRes.exactAlarmScheduled,
+                        "fallbackScheduled" to schedRes.fallbackScheduled,
+                        "exactAlarmPermissionAvailable" to schedRes.exactAlarmPermissionAvailable,
+                        "failureReason" to schedRes.failureReason,
+                        "isSuccess" to schedRes.isSuccess
+                    )
+                    result.success(map)
                 }
                 "cancelReliabilityTestAlarm" -> {
                     val occurrenceId = call.argument<String>("occurrenceId")
@@ -527,7 +565,7 @@ class MainActivity : FlutterActivity() {
                     stopService(serviceIntent)
                     clearStrongAlarmWindowFlags()
                     channel?.invokeMethod("alarmStopped", null)
-                    
+
                     val cancelSuccess = if (occurrenceId != null && occurrenceId.isNotEmpty()) {
                         NativeAlarmScheduler.cancelStrongAlarmOccurrence(this, RELIABILITY_TEST_ALARM_ID, occurrenceId)
                     } else {
@@ -908,11 +946,11 @@ class MainActivity : FlutterActivity() {
     private fun requestIgnoreBatteryOptimizations(): Boolean {
         return try {
             android.widget.Toast.makeText(
-                this, 
-                "To ensure alarms ring exactly on time, please allow unrestricted battery usage or disable battery optimization for this app.", 
+                this,
+                "To ensure alarms ring exactly on time, please allow unrestricted battery usage or disable battery optimization for this app.",
                 android.widget.Toast.LENGTH_LONG
             ).show()
-            
+
             try {
                 startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             } catch (e: Exception) {

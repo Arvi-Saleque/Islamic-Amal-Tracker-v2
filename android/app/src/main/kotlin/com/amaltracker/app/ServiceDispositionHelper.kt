@@ -5,13 +5,15 @@ enum class ServiceDisposition {
     ABORT_STALE_DELIVERY,
     IGNORE_STALE_DELIVERY,
     ABORT_CONFLICTING_DELIVERY,
-    IGNORE_CONFLICTING_DELIVERY
+    IGNORE_CONFLICTING_DELIVERY,
+    QUEUE_AND_DEFER,
+    QUEUE_AND_ABORT
 }
 
 object ServiceDispositionHelper {
     fun evaluate(result: SessionFiredResult, isCurrentlyRinging: Boolean): ServiceDisposition {
         return when (result) {
-            SessionFiredResult.CREATED_NEW,
+            is SessionFiredResult.CREATED_NEW,
             SessionFiredResult.RESTORED_SAME_OCCURRENCE,
             SessionFiredResult.NON_MISSION_IGNORED,
             SessionFiredResult.PERSISTENCE_FAILED -> {
@@ -21,9 +23,11 @@ object ServiceDispositionHelper {
                 if (isCurrentlyRinging) ServiceDisposition.IGNORE_STALE_DELIVERY
                 else ServiceDisposition.ABORT_STALE_DELIVERY
             }
-            SessionFiredResult.CONFLICT_DIFFERENT_INCOMPLETE_OCCURRENCE -> {
-                if (isCurrentlyRinging) ServiceDisposition.IGNORE_CONFLICTING_DELIVERY
-                else ServiceDisposition.ABORT_CONFLICTING_DELIVERY
+            
+            SessionFiredResult.QUEUED_AS_PENDING,
+            SessionFiredResult.DUPLICATE_PENDING_IGNORED -> {
+                if (isCurrentlyRinging) ServiceDisposition.QUEUE_AND_DEFER
+                else ServiceDisposition.QUEUE_AND_ABORT
             }
         }
     }

@@ -3,7 +3,6 @@ package com.amaltracker.app
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
-import org.json.JSONObject
 
 fun interface AlarmMissionSessionLogger {
     fun error(message: String, throwable: Throwable?)
@@ -33,8 +32,8 @@ open class AlarmMissionSessionStore(
     }
 
     private fun validateSession(session: AlarmMissionSession) {
-        if (session.ruleId.isBlank() || 
-            session.occurrenceId.isBlank() || 
+        if (session.ruleId.isBlank() ||
+            session.occurrenceId.isBlank() ||
             session.sessionToken.isBlank()) {
             throw IllegalArgumentException("Rule, occurrence, or session token cannot be blank")
         }
@@ -56,28 +55,8 @@ open class AlarmMissionSessionStore(
         }
 
         return try {
-            val json = JSONObject().apply {
-                put("ruleId", session.ruleId)
-                put("occurrenceId", session.occurrenceId)
-                put("sessionToken", session.sessionToken)
-                put("missionRequired", session.missionRequired)
-                if (session.missionType != null) put("missionType", session.missionType)
-                if (session.missionTarget != null) put("missionTarget", session.missionTarget)
-                if (session.missionDhikrText != null) put("missionDhikrText", session.missionDhikrText)
-                put("missionInactivityTimeoutSeconds", session.missionInactivityTimeoutSeconds)
-                put("missionProgress", session.missionProgress)
-                if (session.missionSnapshot != null) put("missionSnapshot", session.missionSnapshot)
-                put("missionPhase", session.missionPhase.name)
-                put("state", session.state.name)
-                put("lastMissionActivityAtMillis", session.lastMissionActivityAtMillis)
-                if (session.muteDeadlineAtMillis != null) put("muteDeadlineAtMillis", session.muteDeadlineAtMillis)
-                put("snoozeAllowed", session.snoozeAllowed)
-                put("snoozeCount", session.snoozeCount)
-                put("maxSnoozeCount", session.maxSnoozeCount)
-                put("createdAtMillis", session.createdAtMillis)
-                put("updatedAtMillis", session.updatedAtMillis)
-            }
-            val success = prefs.edit().putString(SESSION_KEY, json.toString()).commit()
+            val json = session.toJson()
+            val success = prefs.edit().putString(SESSION_KEY, json).commit()
             if (!success) {
                 safeLogError("Synchronous write of session failed (commit returned false).", null)
             }
@@ -91,29 +70,12 @@ open class AlarmMissionSessionStore(
     open fun readSession(): AlarmMissionSession? = synchronized(STORE_LOCK) {
         try {
             val jsonString = prefs.getString(SESSION_KEY, null) ?: return null
-            val json = JSONObject(jsonString)
-            val session = AlarmMissionSession(
-                ruleId = json.getString("ruleId"),
-                occurrenceId = json.getString("occurrenceId"),
-                sessionToken = json.getString("sessionToken"),
-                missionRequired = json.getBoolean("missionRequired"),
-                missionType = if (json.has("missionType")) json.getString("missionType") else null,
-                missionTarget = if (json.has("missionTarget")) json.getInt("missionTarget") else null,
-                missionDhikrText = if (json.has("missionDhikrText")) json.getString("missionDhikrText") else null,
-                missionInactivityTimeoutSeconds = if (json.has("missionInactivityTimeoutSeconds")) json.getInt("missionInactivityTimeoutSeconds") else 30,
-                missionProgress = json.getInt("missionProgress"),
-                missionSnapshot = if (json.has("missionSnapshot")) json.getString("missionSnapshot") else null,
-                missionPhase = MissionPhase.valueOf(json.getString("missionPhase")),
-                state = AlarmMissionState.valueOf(json.getString("state")),
-                lastMissionActivityAtMillis = json.getLong("lastMissionActivityAtMillis"),
-                muteDeadlineAtMillis = if (json.has("muteDeadlineAtMillis")) json.getLong("muteDeadlineAtMillis") else null,
-                snoozeAllowed = json.getBoolean("snoozeAllowed"),
-                snoozeCount = json.getInt("snoozeCount"),
-                maxSnoozeCount = json.getInt("maxSnoozeCount"),
-                createdAtMillis = json.getLong("createdAtMillis"),
-                updatedAtMillis = json.getLong("updatedAtMillis")
-            )
-
+            val session = AlarmMissionSession.fromJson(jsonString)
+            if (session == null) {
+                safeLogError("Corrupt session data encountered, clearing it safely.", Exception("fromJson returned null"))
+                clearSessionInternal()
+                return null
+            }
             validateSession(session)
             return session
         } catch (e: Exception) {
@@ -126,15 +88,46 @@ open class AlarmMissionSessionStore(
     open fun updateSessionSafely(updater: (AlarmMissionSession) -> AlarmMissionSession?): Boolean = synchronized(STORE_LOCK) {
         val current = readSession() ?: return false
         val next = updater(current) ?: return false
-        
+
         try {
             validateSession(next)
         } catch (e: Exception) {
             safeLogError("Updater returned invalid session", e)
             return false
         }
-        
+
         return saveSession(next)
+    }
+
+    /** 
+     * Atomically updates only [lastHeartbeatAtMillis] without touching other session fields.
+     * Identity-safe heartbeat: rejects if ruleId, occurrenceId, sessionToken, or serviceInstanceId mismatches.
+     */
+    open fun updateHeartbeat(
+        ruleId: String,
+        occurrenceId: String,
+        sessionToken: String,
+        serviceInstanceId: String,
+        nowMillis: Long
+    ): Boolean = synchronized(STORE_LOCK) {
+        val current = readSession() ?: return false
+        if (current.state.isTerminal()) return false
+        
+        if (current.ruleId != ruleId || 
+            current.occurrenceId != occurrenceId || 
+            current.sessionToken != sessionToken || 
+            current.serviceInstanceId != serviceInstanceId) {
+            safeLogError("Heartbeat rejected: identity mismatch. Expected [${current.ruleId}/${current.occurrenceId}/${current.sessionToken}/${current.serviceInstanceId}], got [$ruleId/$occurrenceId/$sessionToken/$serviceInstanceId]")
+            return false
+        }
+        
+        val updated = current.copy(lastHeartbeatAtMillis = nowMillis)
+        return try {
+            prefs.edit().putString(SESSION_KEY, updated.toJson()).commit()
+        } catch (e: Exception) {
+            safeLogError("Failed to update heartbeat", e)
+            false
+        }
     }
 
     open fun clearSession(): Boolean = synchronized(STORE_LOCK) {

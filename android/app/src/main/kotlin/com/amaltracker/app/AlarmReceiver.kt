@@ -17,6 +17,20 @@ class AlarmReceiver : BroadcastReceiver() {
             context.getString(R.string.alarm_action_snooze)
         )
 
+        if (payloadObj.missionRequired &&
+            TerminalOccurrenceLedger.create(context).isTerminal(
+                payloadObj.ruleId,
+                payloadObj.occurrenceId
+            )
+        ) {
+            Log.i(
+                "AlarmReceiver",
+                "Ignoring terminal occurrence before foreground-service start: " +
+                    "[${payloadObj.ruleId}/${payloadObj.occurrenceId}]"
+            )
+            return
+        }
+
         val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
         val wakeLock = pm?.newWakeLock(
             PowerManager.PARTIAL_WAKE_LOCK,

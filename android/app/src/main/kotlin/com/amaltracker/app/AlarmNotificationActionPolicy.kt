@@ -17,7 +17,7 @@ object AlarmNotificationActionPolicy {
 
     fun evaluate(
         payload: StrongAlarmPayload,
-        sessionSnapshot: SessionProtectionSnapshot?
+        sessionSnapshot: AlarmMissionSessionSnapshot?
     ): AlarmNotificationActions {
         val isReliabilityTest = payload.ruleId == RELIABILITY_TEST_RULE_ID
 
@@ -57,7 +57,7 @@ object AlarmNotificationActionPolicy {
 
         return when (activeSnapshot.state) {
             AlarmMissionState.RINGING -> {
-                val showSnooze = payload.snoozeAllowed && !isReliabilityTest && activeSnapshot.snoozeAllowed
+                val showSnooze = payload.snoozeAllowed && !isReliabilityTest
                 AlarmNotificationActions(
                     showDismiss = false,
                     showSnooze = showSnooze,
@@ -75,7 +75,11 @@ object AlarmNotificationActionPolicy {
                 )
             }
             AlarmMissionState.DISMISSED,
-            AlarmMissionState.SNOOZED -> {
+            AlarmMissionState.SNOOZED,
+            AlarmMissionState.COMPLETED,
+            AlarmMissionState.FAILED,
+            AlarmMissionState.STALE,
+            AlarmMissionState.CANCELLED -> {
                 AlarmNotificationActions(
                     showDismiss = false,
                     showSnooze = false,

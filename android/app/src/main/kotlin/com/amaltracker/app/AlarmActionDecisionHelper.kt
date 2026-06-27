@@ -26,7 +26,7 @@ object AlarmActionDecisionHelper {
         actionRuleId: String,
         actionOccurrenceId: String,
         activeIdentity: ActiveAlarmIdentity?,
-        sessionSnapshot: SessionProtectionSnapshot?
+        sessionSnapshot: AlarmMissionSessionSnapshot?
     ): NotificationActionDecision {
         val rId = actionRuleId.trim()
         val oId = actionOccurrenceId.trim()
@@ -60,7 +60,7 @@ object AlarmActionDecisionHelper {
         actionRuleId: String,
         actionOccurrenceId: String,
         activeIdentity: ActiveAlarmIdentity?,
-        sessionSnapshot: SessionProtectionSnapshot?
+        sessionSnapshot: AlarmMissionSessionSnapshot?
     ): NotificationActionDecision {
         val rId = actionRuleId.trim()
         val oId = actionOccurrenceId.trim()
@@ -89,7 +89,7 @@ object AlarmActionDecisionHelper {
                     return NotificationActionDecision.REJECT_TERMINAL_SESSION
                 }
                 if (sessionSnapshot.state == AlarmMissionState.RINGING) {
-                    if (sessionSnapshot.snoozeAllowed && activeIdentity.snoozeAllowed) {
+                    if (activeIdentity.snoozeAllowed) {
                         return NotificationActionDecision.ALLOW
                     } else {
                         return NotificationActionDecision.REJECT_SNOOZE_DISABLED
@@ -108,7 +108,7 @@ object AlarmActionDecisionHelper {
         actionRuleId: String,
         actionOccurrenceId: String,
         activeIdentity: ActiveAlarmIdentity?,
-        sessionSnapshot: SessionProtectionSnapshot?
+        sessionSnapshot: AlarmMissionSessionSnapshot?
     ): AlarmReceiverDisposition {
         val rId = actionRuleId.trim()
         val oId = actionOccurrenceId.trim()
@@ -127,19 +127,19 @@ object AlarmActionDecisionHelper {
             if (!isMatchingActiveReliabilityAlarm) {
                 return AlarmReceiverDisposition.REJECT_NO_SIDE_EFFECTS
             }
-            return if (action == "DISMISS") {
+            return if (action == AlarmActionReceiver.ACTION_DISMISS) {
                 AlarmReceiverDisposition.EXECUTE_RELIABILITY_DISMISS
             } else {
                 AlarmReceiverDisposition.REJECT_NO_SIDE_EFFECTS
             }
         }
 
-        if (action == "DISMISS") {
+        if (action == AlarmActionReceiver.ACTION_DISMISS) {
             val decision = evaluateDismiss(rId, oId, activeIdentity, sessionSnapshot)
             if (decision == NotificationActionDecision.ALLOW) {
                 return AlarmReceiverDisposition.EXECUTE_DISMISS
             }
-        } else if (action == "SNOOZE") {
+        } else if (action == AlarmActionReceiver.ACTION_SNOOZE) {
             val decision = evaluateSnooze(rId, oId, activeIdentity, sessionSnapshot)
             if (decision == NotificationActionDecision.ALLOW) {
                 return AlarmReceiverDisposition.EXECUTE_SNOOZE

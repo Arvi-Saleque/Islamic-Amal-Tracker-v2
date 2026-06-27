@@ -65,9 +65,13 @@ class MissionWatchdogController(
                     cancel()
                     WatchdogArmResult.EXPIRED_AND_RESUMED
                 }
-                WatchdogExpiryResult.SESSION_ALREADY_CHANGED,
                 WatchdogExpiryResult.STALE_DEADLINE_IGNORED,
-                WatchdogExpiryResult.EARLY_CALLBACK_IGNORED -> {
+                WatchdogExpiryResult.STALE_DEADLINE_IGNORED,
+                WatchdogExpiryResult.EARLY_CALLBACK_IGNORED,
+                WatchdogExpiryResult.STALE_DEADLINE_IGNORED,
+                WatchdogExpiryResult.SESSION_ALREADY_CHANGED,
+                WatchdogExpiryResult.INVALID_SESSION_FAIL_SAFE,
+                WatchdogExpiryResult.MISSING_DEADLINE -> {
                     if (updatedSession != null &&
                         updatedSession.muteDeadlineAtMillis != null &&
                         updatedSession.muteDeadlineAtMillis > timeProvider() &&
@@ -98,6 +102,10 @@ class MissionWatchdogController(
                     WatchdogArmResult.IDENTITY_MISMATCH_NO_ARM
                 }
                 WatchdogExpiryResult.PERSISTENCE_FAILED,
+                WatchdogExpiryResult.STALE_DEADLINE_IGNORED,
+                WatchdogExpiryResult.EARLY_CALLBACK_IGNORED,
+                WatchdogExpiryResult.STALE_DEADLINE_IGNORED,
+                WatchdogExpiryResult.SESSION_ALREADY_CHANGED,
                 WatchdogExpiryResult.INVALID_SESSION_FAIL_SAFE,
                 WatchdogExpiryResult.MISSING_DEADLINE -> {
                     resumeEffectsAction("Watchdog missing deadline failed ($result)")
@@ -106,7 +114,7 @@ class MissionWatchdogController(
                     cancel()
                     when (result) {
                         WatchdogExpiryResult.PERSISTENCE_FAILED -> WatchdogArmResult.PERSISTENCE_FAILED_AUDIO_RESUMED
-                        WatchdogExpiryResult.MISSING_DEADLINE -> WatchdogArmResult.MISSING_DEADLINE_FAIL_SAFE
+                        WatchdogExpiryResult.EARLY_CALLBACK_IGNORED -> WatchdogArmResult.MISSING_DEADLINE_FAIL_SAFE
                         else -> WatchdogArmResult.INVALID_SESSION_FAIL_SAFE
                     }
                 }
@@ -208,9 +216,7 @@ class MissionWatchdogController(
             emitFailSafeEventAction(watchdogInfo.ruleId, watchdogInfo.occurrenceId, stateString, session?.missionPhase, session?.missionProgress, false)
             cancel(watchdogInfo.generation)
             
-        } else if (result == WatchdogExpiryResult.PERSISTENCE_FAILED || 
-                   result == WatchdogExpiryResult.INVALID_SESSION_FAIL_SAFE || 
-                   result == WatchdogExpiryResult.MISSING_DEADLINE) {
+        } else if (result == WatchdogExpiryResult.PERSISTENCE_FAILED) {
             
             resumeEffectsAction("Watchdog expired ($result)")
             try { rebuildNotificationAction() } catch (e: Exception) {}
