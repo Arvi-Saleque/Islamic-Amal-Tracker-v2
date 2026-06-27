@@ -3,7 +3,6 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_local_notifications_platform_interface/flutter_local_notifications_platform_interface.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/models/active_strong_alarm_ui_state.dart';
@@ -58,7 +57,6 @@ void main() {
           .setMockMethodCallHandler(const MethodChannel('iam/native_alarm'), (
             call,
           ) async {
-            print('Mock called: ${call.method}');
             if (call.method == 'dismissStrongAlarm' ||
                 call.method == 'snoozeStrongAlarm') {
               if (!nativeActionSuccess)

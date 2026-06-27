@@ -7,7 +7,6 @@ import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/dhikr/
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_notification_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
-import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 

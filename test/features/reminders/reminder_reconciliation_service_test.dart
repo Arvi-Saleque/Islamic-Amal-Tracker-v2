@@ -14,7 +14,6 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
-import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_settings_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/notifications/prayer_notification_scheduler.dart';
