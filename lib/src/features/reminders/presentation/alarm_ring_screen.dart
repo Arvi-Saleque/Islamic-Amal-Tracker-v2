@@ -745,9 +745,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       return;
     }
 
-    _stopAlarmEffects();
-
     if (widget.demoRule != null) {
+      _stopAlarmEffects();
       if (mounted) {
         setState(() {
           _allowPop = true;
@@ -759,24 +758,35 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       return;
     }
 
+    final dismissed = isTestAlarm
+        ? await ref
+              .read(reminderReliabilityServiceProvider)
+              .dismissReliabilityTestAlarm()
+        : await service.dismissActiveStrongAlarmOccurrence(
+            ruleId: widget.ruleId,
+            occurrenceId: widget.occurrenceId,
+          );
+
+    if (!dismissed) {
+      debugPrint(
+        'Dismiss failed for '
+        '[${widget.ruleId}/${widget.occurrenceId}]. '
+        'Keeping alarm effects active.',
+      );
+      return;
+    }
+
+    _stopAlarmEffects();
+
     if (rule != null) {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('snooze_count_${baseReminderRuleId(widget.ruleId)}');
-    }
 
-    if (isTestAlarm) {
-      final reliabilityService = ref.read(reminderReliabilityServiceProvider);
-      await reliabilityService.dismissReliabilityTestAlarm();
-    } else {
-      if (rule != null) {
-        await service.dismissReminder(rule);
-      } else {
-        final nativeId =
-            ReminderNotificationService.activeNativeAlarmIdNotifier.value ??
-            widget.ruleId;
-        await service.dismissNativeAlarmById(nativeId);
+      if (!isTestAlarm) {
+        await service.scheduleNextOccurrenceAfterNativeCompletion(rule);
       }
     }
+
     ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
     ReminderNotificationService.activeStrongAlarmSessionNotifier.value = null;
     ReminderNotificationService.activeStrongAlarmTriggerNotifier.value = null;

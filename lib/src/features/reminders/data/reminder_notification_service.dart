@@ -1401,24 +1401,25 @@ class ReminderNotificationService with WidgetsBindingObserver {
             debugPrint(
               'Scheduling native alarm labels: dismiss=${l10n.dismissAction}, snooze=${l10n.snoozeAction}',
             );
-            final resMap = await _nativeAlarmChannel.invokeMapMethod<String, dynamic>(
-              'scheduleStrongAlarm',
-              buildStrongAlarmScheduleArguments(
-                rule: rule,
-                occurrenceId: nativeRuleId,
-                title: resolved.$1,
-                body: resolved.$2,
-                triggerAtMillis: date.millisecondsSinceEpoch,
-                payload: payloadFor(
-                  rule,
-                  triggerAt: date,
-                  nativeAlarmId: nativeRuleId,
-                  occurrenceId: nativeRuleId,
-                ),
-                dismissLabel: l10n.dismissAction,
-                snoozeLabel: l10n.snoozeAction,
-              ),
-            );
+            final resMap = await _nativeAlarmChannel
+                .invokeMapMethod<String, dynamic>(
+                  'scheduleStrongAlarm',
+                  buildStrongAlarmScheduleArguments(
+                    rule: rule,
+                    occurrenceId: nativeRuleId,
+                    title: resolved.$1,
+                    body: resolved.$2,
+                    triggerAtMillis: date.millisecondsSinceEpoch,
+                    payload: payloadFor(
+                      rule,
+                      triggerAt: date,
+                      nativeAlarmId: nativeRuleId,
+                      occurrenceId: nativeRuleId,
+                    ),
+                    dismissLabel: l10n.dismissAction,
+                    snoozeLabel: l10n.snoozeAction,
+                  ),
+                );
 
             final success = resMap?['success'] as bool? ?? false;
             if (success) {
@@ -1426,8 +1427,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
               debugPrint('Successfully scheduled native alarm $nativeRuleId');
             } else {
               final errorCode = resMap?['errorCode'] as String? ?? 'UNKNOWN';
-              final errorMessage = resMap?['errorMessage'] as String? ?? 'Failed to schedule alarm';
-              debugPrint('Failed to schedule native alarm $nativeRuleId: $errorCode - $errorMessage');
+              final errorMessage =
+                  resMap?['errorMessage'] as String? ??
+                  'Failed to schedule alarm';
+              debugPrint(
+                'Failed to schedule native alarm $nativeRuleId: $errorCode - $errorMessage',
+              );
               allSuccess = false;
             }
           } catch (e) {
@@ -1839,6 +1844,38 @@ class ReminderNotificationService with WidgetsBindingObserver {
       '${date.year.toString().padLeft(4, '0')}-'
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
+
+  Future<bool> dismissActiveStrongAlarmOccurrence({
+    required String ruleId,
+    required String occurrenceId,
+    bool keepWindowFlags = false,
+  }) async {
+    await initialize();
+
+    if (ruleId.trim().isEmpty || occurrenceId.trim().isEmpty) {
+      return false;
+    }
+
+    try {
+      final result = await _nativeAlarmChannel
+          .invokeMethod<bool>('dismissStrongAlarm', {
+            'ruleId': ruleId,
+            'occurrenceId': occurrenceId,
+            'keepWindowFlags': keepWindowFlags,
+          });
+
+      if (result == true) {
+        await syncPendingNativeActions();
+      }
+      return result == true;
+    } catch (e) {
+      debugPrint(
+        'Error dismissing active strong alarm '
+        '[$ruleId/$occurrenceId]: $e',
+      );
+      return false;
+    }
+  }
 
   Future<void> dismissNativeAlarmById(
     String nativeRuleId, {
