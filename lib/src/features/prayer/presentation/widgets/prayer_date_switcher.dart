@@ -99,8 +99,11 @@ class PrayerDateSwitcher extends ConsumerWidget {
               // Right Chevron Circular Button
               _ChevronButton(
                 icon: Icons.chevron_right_rounded,
-                onPressed: () =>
-                    ref.read(selectedPrayerDateProvider.notifier).nextDay(),
+                onPressed: isToday
+                    ? null
+                    : () => ref
+                        .read(selectedPrayerDateProvider.notifier)
+                        .nextDay(),
               ),
             ],
           ),
@@ -170,12 +173,14 @@ class _ChevronButton extends StatelessWidget {
   const _ChevronButton({required this.icon, required this.onPressed});
 
   final IconData icon;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final isEnabled = onPressed != null;
 
     return GestureDetector(
       onTap: onPressed,
@@ -186,19 +191,28 @@ class _ChevronButton extends StatelessWidget {
           color: isDark ? tokens.cardBackgroundSoft : tokens.cardBackground,
           shape: BoxShape.circle,
           boxShadow: [
-            BoxShadow(
-              color: tokens.shadowColor.withValues(alpha: isDark ? 0.15 : 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
+            if (isEnabled)
+              BoxShadow(
+                color: tokens.shadowColor.withValues(alpha: isDark ? 0.15 : 0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
           ],
           border: Border.all(
-            color: tokens.primaryAccent.withValues(alpha: 0.15),
+            color: isEnabled
+                ? tokens.primaryAccent.withValues(alpha: 0.15)
+                : tokens.borderColor.withValues(alpha: 0.5),
             width: 1.0,
           ),
         ),
         alignment: Alignment.center,
-        child: Icon(icon, color: tokens.primaryAccent, size: 22),
+        child: Icon(
+          icon,
+          color: isEnabled
+              ? tokens.primaryAccent
+              : tokens.textSecondary.withValues(alpha: 0.5),
+          size: 22,
+        ),
       ),
     );
   }

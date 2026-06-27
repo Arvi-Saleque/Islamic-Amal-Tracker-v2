@@ -7,6 +7,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/prayer_repository.dart';
+import '../providers/prayer_mutation_controller.dart';
 import 'prayer_helpers.dart';
 
 class JumuahControls extends ConsumerWidget {
@@ -42,20 +43,20 @@ class JumuahControls extends ConsumerWidget {
               label: l10n.jumuahWithCongregation,
               selected: status == JumuahStatus.prayedJumuah,
               accent: tokens.prayer,
-              onTap: () => _updateJumuah(ref, JumuahStatus.prayedJumuah),
+              onTap: () => _updateJumuah(context, ref, JumuahStatus.prayedJumuah),
             ),
             PremiumSelectablePill(
               icon: Icons.radio_button_unchecked_rounded,
               label: l10n.pending,
               selected: status == JumuahStatus.notMarked,
               accent: colorScheme.onSurfaceVariant,
-              onTap: () => _updateJumuah(ref, JumuahStatus.notMarked),
+              onTap: () => _updateJumuah(context, ref, JumuahStatus.notMarked),
             ),
             PremiumSelectablePill(
               label: l10n.missed,
               selected: status == JumuahStatus.missed,
               accent: colorScheme.error,
-              onTap: () => _updateJumuah(ref, JumuahStatus.missed),
+              onTap: () => _updateJumuah(context, ref, JumuahStatus.missed),
             ),
           ],
         ),
@@ -63,9 +64,13 @@ class JumuahControls extends ConsumerWidget {
     );
   }
 
-  Future<void> _updateJumuah(WidgetRef ref, JumuahStatus status) {
-    return ref
-        .read(prayerRepositoryProvider)
-        .updateJumuahStatus(prayerLogId: log.id, status: status);
+  Future<void> _updateJumuah(BuildContext context, WidgetRef ref, JumuahStatus status) {
+    return ref.read(prayerMutationControllerProvider.notifier).runMutation(
+      context: context,
+      key: '${log.id}_jumuah',
+      action: () => ref
+          .read(prayerRepositoryProvider)
+          .updateJumuahStatus(prayerLogId: log.id, status: status),
+    );
   }
 }

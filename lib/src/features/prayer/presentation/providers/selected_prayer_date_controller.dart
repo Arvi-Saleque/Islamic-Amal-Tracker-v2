@@ -16,7 +16,10 @@ class SelectedPrayerDateController extends Notifier<DateTime> {
   }
 
   void nextDay() {
-    state = AppDateUtils.dateOnly(state.add(const Duration(days: 1)));
+    final today = AppDateUtils.dateOnly(DateTime.now());
+    final next = AppDateUtils.dateOnly(state.add(const Duration(days: 1)));
+    if (next.isAfter(today)) return;
+    state = next;
   }
 
   void today() {

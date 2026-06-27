@@ -141,6 +141,15 @@ class PrayerRepository {
     );
   }
 
+  void _ensurePrayerDateIsNotFuture(DateTime rawDate) {
+    final date = AppDateUtils.dateOnly(rawDate);
+    final today = AppDateUtils.dateOnly(DateTime.now());
+
+    if (date.isAfter(today)) {
+      throw StateError('Future prayer logs are not allowed.');
+    }
+  }
+
   Future<_PrayerLogMutation?> _updatePrayerLogAndEnqueue({
     required String prayerLogId,
     required PrayerLog? Function(PrayerLog existing, DateTime now) update,
@@ -155,6 +164,8 @@ class PrayerRepository {
     return _syncTransaction.runSyncWrite(() async {
       final existing = await _getPrayerLog(prayerLogId);
       if (existing == null || existing.deletedAt != null) return null;
+
+      _ensurePrayerDateIsNotFuture(existing.prayerDate);
 
       final now = DateTime.now().toUtc();
       final changed = update(existing, now);
@@ -213,6 +224,7 @@ class PrayerRepository {
     DateTime date, {
     bool jumuahTrackingEnabled = false,
   }) async {
+    _ensurePrayerDateIsNotFuture(date);
     final prayerDate = AppDateUtils.dateOnly(date);
     final baseIdentity = await resolveSyncWriteIdentity(
       currentUserIdReader: _currentUserIdReader,
@@ -240,6 +252,19 @@ class PrayerRepository {
 
         if (existingLog != null) {
           if (existingLog.isJumuah != shouldUseJumuah) {
+            final isUntouched = existingLog.fardStatus == FardStatus.notMarked.value &&
+                existingLog.punctualityStatus == PunctualityStatus.notApplicable.value &&
+                existingLog.jamaatStatus == JamaatStatus.notApplicable.value &&
+                (existingLog.sunnahBeforeStatus == SunnahStatus.notMarked.value || existingLog.sunnahBeforeStatus == SunnahStatus.notApplicable.value) &&
+                (existingLog.sunnahAfterStatus == SunnahStatus.notMarked.value || existingLog.sunnahAfterStatus == SunnahStatus.notApplicable.value) &&
+                (existingLog.witrStatus == WitrStatus.notMarked.value || existingLog.witrStatus == WitrStatus.notApplicable.value) &&
+                existingLog.jumuahStatus == JumuahStatus.notMarked.value &&
+                (existingLog.note == null || existingLog.note!.trim().isEmpty);
+
+            if (!isUntouched) {
+              continue;
+            }
+
             final identityToUse =
                 existingLog.syncStatus == SyncRecordStatuses.pending
                 ? baseIdentity

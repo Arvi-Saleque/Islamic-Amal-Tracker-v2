@@ -276,8 +276,8 @@ Future<void> _scheduleDayRule(
         dismissLabel: l10n.dismissAction,
         snoozeLabel: l10n.snoozeAction,
       );
-      final res = await channel.invokeMethod<bool>('scheduleStrongAlarm', args);
-      success = res ?? false;
+      final resMap = await channel.invokeMapMethod<String, dynamic>('scheduleStrongAlarm', args);
+      success = resMap?['success'] as bool? ?? false;
     } catch (e) {
       debugPrint('Error scheduling native strong alarm: $e');
     }

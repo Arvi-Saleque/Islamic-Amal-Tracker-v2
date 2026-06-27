@@ -38,6 +38,15 @@ void main() {
     await database.close();
   });
 
+  test('rejects future-date prayers', () async {
+    final futureDate = DateTime.now().add(const Duration(days: 2));
+
+    await expectLater(
+      repository.ensurePrayerLogsForDate(futureDate),
+      throwsStateError,
+    );
+  });
+
   test('creates one prayer log per fixed prayer for a date', () async {
     final date = DateTime(2026, 5, 16);
 
@@ -246,7 +255,32 @@ void main() {
     expect(dhuhr.sunnahAfterRakat, 2);
   });
 
-  test('switches existing Friday Dhuhr log into Jumuah mode', () async {
+  test('switches existing Friday Dhuhr log into Jumuah mode if untouched', () async {
+    final friday = DateTime(2026, 5, 15);
+
+    await repository.ensurePrayerLogsForDate(friday);
+    final original = (await repository.getPrayerLogsForDate(
+      friday,
+    )).singleWhere((log) => log.prayerName == PrayerName.dhuhr.value);
+
+    // Leave untouched! Do not update FardStatus here.
+
+    await repository.ensurePrayerLogsForDate(
+      friday,
+      jumuahTrackingEnabled: true,
+    );
+
+    final updated = (await repository.getPrayerLogsForDate(
+      friday,
+    )).singleWhere((log) => log.id == original.id);
+
+    expect(updated.isJumuah, isTrue);
+    expect(updated.fardRakat, 2);
+    expect(updated.fardStatus, FardStatus.notMarked.value);
+    expect(updated.jumuahStatus, JumuahStatus.notMarked.value);
+  });
+
+  test('keeps normal Dhuhr when Jumuah tracking is enabled but log is touched', () async {
     final friday = DateTime(2026, 5, 15);
 
     await repository.ensurePrayerLogsForDate(friday);
@@ -269,11 +303,10 @@ void main() {
       friday,
     )).singleWhere((log) => log.id == original.id);
 
-    expect(updated.isJumuah, isTrue);
-    expect(updated.fardRakat, 2);
-    expect(updated.fardStatus, FardStatus.notMarked.value);
-    expect(updated.jumuahStatus, JumuahStatus.notMarked.value);
-    expect(updated.syncStatus, SyncStatus.pending.value);
+    // Should NOT switch to Jumuah
+    expect(updated.isJumuah, isFalse);
+    expect(updated.fardRakat, 4);
+    expect(updated.fardStatus, FardStatus.prayed.value);
   });
 
   test('updates Jumuah status', () async {

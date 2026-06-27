@@ -7,6 +7,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../data/prayer_repository.dart';
+import '../providers/prayer_mutation_controller.dart';
 import 'optional_prayer_segment.dart';
 import 'prayer_helpers.dart';
 
@@ -32,8 +33,15 @@ class SunnahControls extends ConsumerWidget {
             missedValue: SunnahStatus.missed,
             notMarkedValue: SunnahStatus.notMarked,
             onChanged: (status) => ref
-                .read(prayerRepositoryProvider)
-                .updateSunnahBeforeStatus(prayerLogId: log.id, status: status),
+                .read(prayerMutationControllerProvider.notifier)
+                .runMutation(
+                  context: context,
+                  key: '${log.id}_sunnah_before',
+                  action: () => ref
+                      .read(prayerRepositoryProvider)
+                      .updateSunnahBeforeStatus(
+                          prayerLogId: log.id, status: status),
+                ),
             labelFor: (status) => sunnahStatusLabel(l10n, status),
           ),
         if (log.sunnahBeforeRakat > 0 && log.sunnahAfterRakat > 0)
@@ -49,8 +57,15 @@ class SunnahControls extends ConsumerWidget {
             missedValue: SunnahStatus.missed,
             notMarkedValue: SunnahStatus.notMarked,
             onChanged: (status) => ref
-                .read(prayerRepositoryProvider)
-                .updateSunnahAfterStatus(prayerLogId: log.id, status: status),
+                .read(prayerMutationControllerProvider.notifier)
+                .runMutation(
+                  context: context,
+                  key: '${log.id}_sunnah_after',
+                  action: () => ref
+                      .read(prayerRepositoryProvider)
+                      .updateSunnahAfterStatus(
+                          prayerLogId: log.id, status: status),
+                ),
             labelFor: (status) => sunnahStatusLabel(l10n, status),
           ),
         if ((log.sunnahBeforeRakat > 0 || log.sunnahAfterRakat > 0) &&
@@ -67,8 +82,14 @@ class SunnahControls extends ConsumerWidget {
             missedValue: WitrStatus.missed,
             notMarkedValue: WitrStatus.notMarked,
             onChanged: (status) => ref
-                .read(prayerRepositoryProvider)
-                .updateWitrStatus(prayerLogId: log.id, status: status),
+                .read(prayerMutationControllerProvider.notifier)
+                .runMutation(
+                  context: context,
+                  key: '${log.id}_witr',
+                  action: () => ref
+                      .read(prayerRepositoryProvider)
+                      .updateWitrStatus(prayerLogId: log.id, status: status),
+                ),
             labelFor: (status) => witrStatusLabel(l10n, status),
           ),
       ],

@@ -6,6 +6,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/prayer_repository.dart';
+import '../providers/prayer_mutation_controller.dart';
 import 'prayer_helpers.dart';
 
 class PrayerNoteCard extends ConsumerWidget {
@@ -114,13 +115,19 @@ Future<void> showPrayerNoteSheet(
                   Expanded(
                     child: FilledButton(
                       onPressed: () async {
-                        await ref
-                            .read(prayerRepositoryProvider)
-                            .updateNote(
-                              prayerLogId: log.id,
-                              note: controller.text,
+                        final saved = await ref
+                            .read(prayerMutationControllerProvider.notifier)
+                            .runMutation(
+                              context: context,
+                              key: '${log.id}_note',
+                              action: () => ref
+                                  .read(prayerRepositoryProvider)
+                                  .updateNote(
+                                    prayerLogId: log.id,
+                                    note: controller.text,
+                                  ),
                             );
-                        if (context.mounted) {
+                        if (saved && context.mounted) {
                           Navigator.of(context).pop();
                         }
                       },

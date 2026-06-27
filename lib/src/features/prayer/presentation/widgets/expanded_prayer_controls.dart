@@ -8,6 +8,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../data/prayer_repository.dart';
 import '../../data/prayer_settings_repository.dart';
+import '../providers/prayer_mutation_controller.dart';
 import 'jumuah_controls.dart';
 import 'prayer_helpers.dart';
 
@@ -226,8 +227,14 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   onChanged: jumuahEnabledAsync.isLoading
                       ? null
                       : (enabled) => ref
-                            .read(prayerSettingsRepositoryProvider)
-                            .setJumuahTrackingEnabled(enabled),
+                            .read(prayerMutationControllerProvider.notifier)
+                            .runMutation(
+                              context: context,
+                              key: 'jumuah_tracking_setting',
+                              action: () => ref
+                                  .read(prayerSettingsRepositoryProvider)
+                                  .setJumuahTrackingEnabled(enabled),
+                            ),
                 ),
               ],
             ),
@@ -255,6 +262,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                       : FardStatus.notMarked,
                   activeColor: greenColor,
                   onTap: () => _updateFard(
+                    context,
                     ref,
                     FardStatus.prayed,
                     punctuality: PunctualityStatus.onTime,
@@ -272,6 +280,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                       : FardStatus.notMarked,
                   activeColor: greenColor,
                   onTap: () => _updateFard(
+                    context,
                     ref,
                     FardStatus.prayed,
                     punctuality: PunctualityStatus.onTime,
@@ -283,7 +292,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   value: FardStatus.notMarked,
                   selectedValue: fardStatus,
                   activeColor: greyColor,
-                  onTap: () => _updateFard(ref, FardStatus.notMarked),
+                  onTap: () => _updateFard(context, ref, FardStatus.notMarked),
                 ),
                 MockupSelectablePill<FardStatus>(
                   label: l10n.late,
@@ -295,6 +304,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                       : FardStatus.notMarked,
                   activeColor: goldColor,
                   onTap: () => _updateFard(
+                    context,
                     ref,
                     FardStatus.prayed,
                     punctuality: PunctualityStatus.lateWithinTime,
@@ -308,14 +318,14 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   value: FardStatus.kaza,
                   selectedValue: fardStatus,
                   activeColor: goldColor,
-                  onTap: () => _updateFard(ref, FardStatus.kaza),
+                  onTap: () => _updateFard(context, ref, FardStatus.kaza),
                 ),
                 MockupSelectablePill<FardStatus>(
                   label: l10n.missed,
                   value: FardStatus.missed,
                   selectedValue: fardStatus,
                   activeColor: redColor,
-                  onTap: () => _updateFard(ref, FardStatus.missed),
+                  onTap: () => _updateFard(context, ref, FardStatus.missed),
                 ),
               ],
             ),
@@ -340,10 +350,16 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   selectedValue: sunnahBefore,
                   activeColor: goldColor,
                   onTap: () => ref
-                      .read(prayerRepositoryProvider)
-                      .updateSunnahBeforeStatus(
-                        prayerLogId: log.id,
-                        status: SunnahStatus.notMarked,
+                      .read(prayerMutationControllerProvider.notifier)
+                      .runMutation(
+                        context: context,
+                        key: '${log.id}_sunnah_before',
+                        action: () => ref
+                            .read(prayerRepositoryProvider)
+                            .updateSunnahBeforeStatus(
+                              prayerLogId: log.id,
+                              status: SunnahStatus.notMarked,
+                            ),
                       ),
                 ),
                 MockupSelectablePill<SunnahStatus>(
@@ -352,10 +368,16 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   selectedValue: sunnahBefore,
                   activeColor: greenColor,
                   onTap: () => ref
-                      .read(prayerRepositoryProvider)
-                      .updateSunnahBeforeStatus(
-                        prayerLogId: log.id,
-                        status: SunnahStatus.prayed,
+                      .read(prayerMutationControllerProvider.notifier)
+                      .runMutation(
+                        context: context,
+                        key: '${log.id}_sunnah_before',
+                        action: () => ref
+                            .read(prayerRepositoryProvider)
+                            .updateSunnahBeforeStatus(
+                              prayerLogId: log.id,
+                              status: SunnahStatus.prayed,
+                            ),
                       ),
                 ),
                 MockupSelectablePill<SunnahStatus>(
@@ -364,10 +386,16 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   selectedValue: sunnahBefore,
                   activeColor: redColor,
                   onTap: () => ref
-                      .read(prayerRepositoryProvider)
-                      .updateSunnahBeforeStatus(
-                        prayerLogId: log.id,
-                        status: SunnahStatus.missed,
+                      .read(prayerMutationControllerProvider.notifier)
+                      .runMutation(
+                        context: context,
+                        key: '${log.id}_sunnah_before',
+                        action: () => ref
+                            .read(prayerRepositoryProvider)
+                            .updateSunnahBeforeStatus(
+                              prayerLogId: log.id,
+                              status: SunnahStatus.missed,
+                            ),
                       ),
                 ),
               ],
@@ -393,10 +421,16 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   selectedValue: sunnahAfter,
                   activeColor: goldColor,
                   onTap: () => ref
-                      .read(prayerRepositoryProvider)
-                      .updateSunnahAfterStatus(
-                        prayerLogId: log.id,
-                        status: SunnahStatus.notMarked,
+                      .read(prayerMutationControllerProvider.notifier)
+                      .runMutation(
+                        context: context,
+                        key: '${log.id}_sunnah_after',
+                        action: () => ref
+                            .read(prayerRepositoryProvider)
+                            .updateSunnahAfterStatus(
+                              prayerLogId: log.id,
+                              status: SunnahStatus.notMarked,
+                            ),
                       ),
                 ),
                 MockupSelectablePill<SunnahStatus>(
@@ -405,10 +439,16 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   selectedValue: sunnahAfter,
                   activeColor: greenColor,
                   onTap: () => ref
-                      .read(prayerRepositoryProvider)
-                      .updateSunnahAfterStatus(
-                        prayerLogId: log.id,
-                        status: SunnahStatus.prayed,
+                      .read(prayerMutationControllerProvider.notifier)
+                      .runMutation(
+                        context: context,
+                        key: '${log.id}_sunnah_after',
+                        action: () => ref
+                            .read(prayerRepositoryProvider)
+                            .updateSunnahAfterStatus(
+                              prayerLogId: log.id,
+                              status: SunnahStatus.prayed,
+                            ),
                       ),
                 ),
                 MockupSelectablePill<SunnahStatus>(
@@ -417,10 +457,16 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   selectedValue: sunnahAfter,
                   activeColor: redColor,
                   onTap: () => ref
-                      .read(prayerRepositoryProvider)
-                      .updateSunnahAfterStatus(
-                        prayerLogId: log.id,
-                        status: SunnahStatus.missed,
+                      .read(prayerMutationControllerProvider.notifier)
+                      .runMutation(
+                        context: context,
+                        key: '${log.id}_sunnah_after',
+                        action: () => ref
+                            .read(prayerRepositoryProvider)
+                            .updateSunnahAfterStatus(
+                              prayerLogId: log.id,
+                              status: SunnahStatus.missed,
+                            ),
                       ),
                 ),
               ],
@@ -446,10 +492,16 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   selectedValue: witr,
                   activeColor: goldColor,
                   onTap: () => ref
-                      .read(prayerRepositoryProvider)
-                      .updateWitrStatus(
-                        prayerLogId: log.id,
-                        status: WitrStatus.notMarked,
+                      .read(prayerMutationControllerProvider.notifier)
+                      .runMutation(
+                        context: context,
+                        key: '${log.id}_witr',
+                        action: () => ref
+                            .read(prayerRepositoryProvider)
+                            .updateWitrStatus(
+                              prayerLogId: log.id,
+                              status: WitrStatus.notMarked,
+                            ),
                       ),
                 ),
                 MockupSelectablePill<WitrStatus>(
@@ -458,10 +510,16 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   selectedValue: witr,
                   activeColor: greenColor,
                   onTap: () => ref
-                      .read(prayerRepositoryProvider)
-                      .updateWitrStatus(
-                        prayerLogId: log.id,
-                        status: WitrStatus.prayed,
+                      .read(prayerMutationControllerProvider.notifier)
+                      .runMutation(
+                        context: context,
+                        key: '${log.id}_witr',
+                        action: () => ref
+                            .read(prayerRepositoryProvider)
+                            .updateWitrStatus(
+                              prayerLogId: log.id,
+                              status: WitrStatus.prayed,
+                            ),
                       ),
                 ),
                 MockupSelectablePill<WitrStatus>(
@@ -470,10 +528,16 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   selectedValue: witr,
                   activeColor: redColor,
                   onTap: () => ref
-                      .read(prayerRepositoryProvider)
-                      .updateWitrStatus(
-                        prayerLogId: log.id,
-                        status: WitrStatus.missed,
+                      .read(prayerMutationControllerProvider.notifier)
+                      .runMutation(
+                        context: context,
+                        key: '${log.id}_witr',
+                        action: () => ref
+                            .read(prayerRepositoryProvider)
+                            .updateWitrStatus(
+                              prayerLogId: log.id,
+                              status: WitrStatus.missed,
+                            ),
                       ),
                 ),
               ],
@@ -486,18 +550,23 @@ class ExpandedPrayerControls extends ConsumerWidget {
   }
 
   Future<void> _updateFard(
+    BuildContext context,
     WidgetRef ref,
     FardStatus status, {
     PunctualityStatus? punctuality,
     JamaatStatus? jamaat,
   }) {
-    return ref
-        .read(prayerRepositoryProvider)
-        .updateFardStatus(
-          prayerLogId: log.id,
-          fardStatus: status,
-          punctualityStatus: punctuality,
-          jamaatStatus: jamaat,
-        );
+    return ref.read(prayerMutationControllerProvider.notifier).runMutation(
+      context: context,
+      key: '${log.id}_fard',
+      action: () => ref
+          .read(prayerRepositoryProvider)
+          .updateFardStatus(
+            prayerLogId: log.id,
+            fardStatus: status,
+            punctualityStatus: punctuality,
+            jamaatStatus: jamaat,
+          ),
+    );
   }
 }
