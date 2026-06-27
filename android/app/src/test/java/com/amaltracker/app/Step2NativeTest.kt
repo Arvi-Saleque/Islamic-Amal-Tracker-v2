@@ -22,7 +22,7 @@ class Step2NativeTest {
             "missionInactivityTimeoutSeconds" to 30,
             "maxSnoozeCount" to 2
         )
-        assertNull(StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)))
+        assertTrue(StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)).success)
     }
 
     @Test
@@ -35,7 +35,7 @@ class Step2NativeTest {
             "missionInactivityTimeoutSeconds" to 30,
             "maxSnoozeCount" to 2
         )
-        assertNull(StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)))
+        assertTrue(StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)).success)
     }
 
     @Test
@@ -45,7 +45,7 @@ class Step2NativeTest {
             "occurrenceId" to "occ1",
             "triggerAtMillis" to 1000L
         )
-        assertEquals("ruleId, occurrenceId, or triggerAtMillis is invalid or blank", StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)))
+        assertEquals("ruleId, occurrenceId, or triggerAtMillis is invalid or blank", StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)).errorMessage)
     }
 
     @Test
@@ -55,7 +55,7 @@ class Step2NativeTest {
             "occurrenceId" to "  ",
             "triggerAtMillis" to 1000L
         )
-        assertEquals("ruleId, occurrenceId, or triggerAtMillis is invalid or blank", StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)))
+        assertEquals("ruleId, occurrenceId, or triggerAtMillis is invalid or blank", StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)).errorMessage)
     }
 
     @Test
@@ -65,11 +65,11 @@ class Step2NativeTest {
             "occurrenceId" to "occ1",
             "triggerAtMillis" to 0L
         )
-        assertEquals("ruleId, occurrenceId, or triggerAtMillis is invalid or blank", StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)))
+        assertEquals("ruleId, occurrenceId, or triggerAtMillis is invalid or blank", StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)).errorMessage)
         
         val args2 = args.toMutableMap()
         args2["triggerAtMillis"] = -100L
-        assertEquals("ruleId, occurrenceId, or triggerAtMillis is invalid or blank", StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args2)))
+        assertEquals("ruleId, occurrenceId, or triggerAtMillis is invalid or blank", StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args2)).errorMessage)
     }
 
     @Test
@@ -80,7 +80,7 @@ class Step2NativeTest {
             "triggerAtMillis" to 1000L,
             "missionInactivityTimeoutSeconds" to 0
         )
-        assertEquals("missionInactivityTimeoutSeconds must be positive", StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)))
+        assertEquals("missionInactivityTimeoutSeconds must be positive", StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)).errorMessage)
     }
 
     @Test
@@ -92,7 +92,7 @@ class Step2NativeTest {
             "missionInactivityTimeoutSeconds" to 30,
             "maxSnoozeCount" to -1
         )
-        assertEquals("maxSnoozeCount cannot be negative", StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)))
+        assertEquals("maxSnoozeCount cannot be negative", StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)).errorMessage)
     }
 
     @Test
@@ -106,7 +106,7 @@ class Step2NativeTest {
             "missionInactivityTimeoutSeconds" to 30,
             "maxSnoozeCount" to 2
         )
-        assertEquals("missionType is required when missionRequired is true", StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)))
+        assertEquals("missionType is required when missionRequired is true", StrongAlarmScheduleValidator.validate(MethodCall("scheduleStrongAlarm", args)).errorMessage)
     }
 
     // 8-11. Payload mapping and defaults

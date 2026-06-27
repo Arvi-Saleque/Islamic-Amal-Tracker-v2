@@ -1,5 +1,8 @@
 package com.amaltracker.app
 
+import com.amaltracker.app.PendingAlarmQueue
+import com.amaltracker.app.TerminalOccurrenceLedger
+
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -25,13 +28,17 @@ class Step5SnoozeTest {
     private fun createSnapshot(
         state: AlarmMissionState = AlarmMissionState.RINGING,
         snoozeAllowed: Boolean = true
-    ): SessionProtectionSnapshot {
-        return SessionProtectionSnapshot(
+    ): AlarmMissionSessionSnapshot {
+        return AlarmMissionSessionSnapshot(
             ruleId = ruleId,
             occurrenceId = occurrenceId,
-            missionRequired = true,
+            sessionToken = "token",
             state = state,
-            snoozeAllowed = snoozeAllowed
+            missionPhase = MissionPhase.NONE,
+            missionProgress = 0,
+            missionSnapshot = null,
+            timeoutSeconds = 60,
+            muteDeadlineAtMillis = null
         )
     }
 

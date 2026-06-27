@@ -1,5 +1,8 @@
 package com.amaltracker.app
 
+import com.amaltracker.app.PendingAlarmQueue
+import com.amaltracker.app.TerminalOccurrenceLedger
+
 import android.content.SharedPreferences
 import org.junit.Assert.*
 import org.junit.Before
@@ -73,6 +76,7 @@ class AlarmMissionSessionStoreTest {
 
     @Before
     fun setup() {
+        AlarmForegroundService.activeInstance = null
         prefs = FakeSharedPreferences()
         testLogger = TestLogger()
         store = AlarmMissionSessionStore(prefs, testLogger)

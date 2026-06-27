@@ -1,5 +1,8 @@
 package com.amaltracker.app
 
+import com.amaltracker.app.PendingAlarmQueue
+import com.amaltracker.app.TerminalOccurrenceLedger
+
 import android.content.Context
 import org.junit.Assert.*
 import org.junit.Before
@@ -31,11 +34,14 @@ class Step7BackgroundProtectionTest {
 
     @Before
     fun setup() {
+        AlarmForegroundService.activeInstance = null
         mockContext = mock(Context::class.java)
         fakeStore = FakeStore()
         storeFactory = { fakeStore }
         timeProvider = { currentTime }
         AlarmMissionSessionCoordinator.storeFactory = storeFactory
+        AlarmMissionSessionCoordinator.queueFactory = { PendingAlarmQueue(FakeSharedPreferencesForCoordinator()) }
+        AlarmMissionSessionCoordinator.ledgerFactory = { TerminalOccurrenceLedger(FakeSharedPreferencesForCoordinator()) }
         AlarmMissionSessionCoordinator.timeProvider = timeProvider
     }
 

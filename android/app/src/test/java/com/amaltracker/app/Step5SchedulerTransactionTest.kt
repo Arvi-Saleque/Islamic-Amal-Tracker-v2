@@ -6,6 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.amaltracker.app.SnoozeScheduleStatus
 import org.mockito.Mockito.anyInt
 import org.mockito.Mockito.anyString
 import org.mockito.Mockito.mock
@@ -72,6 +73,7 @@ class Step5SchedulerTransactionTest {
 
     @Before
     fun setup() {
+        AlarmForegroundService.activeInstance = null
         `when`(mockContext.getString(anyInt())).thenReturn("Stubbed")
         `when`(mockContext.getSharedPreferences(anyString(), anyInt())).thenReturn(mockPrefs)
         `when`(mockPrefs.edit()).thenReturn(mockEditor)
@@ -79,7 +81,7 @@ class Step5SchedulerTransactionTest {
         `when`(mockEditor.putStringSet(anyString(), org.mockito.Mockito.any())).thenReturn(mockEditor)
         `when`(mockEditor.commit()).thenReturn(true)
         
-        AlarmMissionSessionCoordinator.resetTestOverrides()
+        // resetTestOverrides()
     }
 
     // Existing Tests (updated signatures)
@@ -93,11 +95,12 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> cancelCalled = true; true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.IDENTITY_MISMATCH, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, _ -> true }
         )
-        assertEquals(SnoozeScheduleResult.REJECTED_IDENTITY, result)
+        assertEquals(SnoozeScheduleStatus.REJECTED_IDENTITY, result.status)
         assertTrue(cancelCalled)
     }
 
@@ -109,11 +112,12 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> false },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.IDENTITY_MISMATCH, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, _ -> true }
         )
-        assertEquals(SnoozeScheduleResult.COMPENSATION_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.COMPENSATION_FAILED, result.status)
     }
 
     @Test
@@ -124,11 +128,12 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> false },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.ALREADY_TERMINAL, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, _ -> true }
         )
-        assertEquals(SnoozeScheduleResult.COMPENSATION_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.COMPENSATION_FAILED, result.status)
     }
 
     @Test
@@ -139,11 +144,12 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> false },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.NO_SESSION, null) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, _ -> true }
         )
-        assertEquals(SnoozeScheduleResult.COMPENSATION_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.COMPENSATION_FAILED, result.status)
     }
 
     @Test
@@ -154,16 +160,19 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> false },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.PERSISTENCE_FAILED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, _ -> true }
         )
-        assertEquals(SnoozeScheduleResult.COMPENSATION_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.COMPENSATION_FAILED, result.status)
     }
 
     @Test
     fun `6 Mission Snooze succeeds only from RINGING NONE`() {
         AlarmMissionSessionCoordinator.storeFactory = { mockStore(dummySession) }
+        AlarmMissionSessionCoordinator.queueFactory = { com.amaltracker.app.PendingAlarmQueue(com.amaltracker.app.FakeSharedPreferencesForCoordinator()) }
+        AlarmMissionSessionCoordinator.ledgerFactory = { com.amaltracker.app.TerminalOccurrenceLedger(com.amaltracker.app.FakeSharedPreferencesForCoordinator()) }
         val result = AlarmMissionSessionCoordinator.snoozeInitialRingingSession(mockContext, ruleId, occurrenceId, "tok123")
         assertEquals(SessionTerminalResult.TRANSITIONED, result.status)
     }
@@ -172,6 +181,8 @@ class Step5SchedulerTransactionTest {
     fun `7 Concurrent transition to MISSION_MUTED CHALLENGE makes Snooze reject`() {
         val session = dummySession.copy(missionPhase = MissionPhase.CHALLENGE, state = AlarmMissionState.MISSION_MUTED)
         AlarmMissionSessionCoordinator.storeFactory = { mockStore(session) }
+        AlarmMissionSessionCoordinator.queueFactory = { com.amaltracker.app.PendingAlarmQueue(com.amaltracker.app.FakeSharedPreferencesForCoordinator()) }
+        AlarmMissionSessionCoordinator.ledgerFactory = { com.amaltracker.app.TerminalOccurrenceLedger(com.amaltracker.app.FakeSharedPreferencesForCoordinator()) }
         val result = AlarmMissionSessionCoordinator.snoozeInitialRingingSession(mockContext, ruleId, occurrenceId, "tok123")
         assertEquals(SessionTerminalResult.IDENTITY_MISMATCH, result.status)
     }
@@ -180,6 +191,8 @@ class Step5SchedulerTransactionTest {
     fun `8 Concurrent transition to DUA_MUTED WAKE_UP_DUA makes Snooze reject`() {
         val session = dummySession.copy(missionPhase = MissionPhase.WAKE_UP_DUA, state = AlarmMissionState.DUA_MUTED)
         AlarmMissionSessionCoordinator.storeFactory = { mockStore(session) }
+        AlarmMissionSessionCoordinator.queueFactory = { com.amaltracker.app.PendingAlarmQueue(com.amaltracker.app.FakeSharedPreferencesForCoordinator()) }
+        AlarmMissionSessionCoordinator.ledgerFactory = { com.amaltracker.app.TerminalOccurrenceLedger(com.amaltracker.app.FakeSharedPreferencesForCoordinator()) }
         val result = AlarmMissionSessionCoordinator.snoozeInitialRingingSession(mockContext, ruleId, occurrenceId, "tok123")
         assertEquals(SessionTerminalResult.IDENTITY_MISMATCH, result.status)
     }
@@ -193,12 +206,13 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> true },
             markSnoozedOp = { _, _, _, _ -> markSnoozedCalled = true; SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, _ -> true }
         )
         assertTrue(markSnoozedCalled)
-        assertEquals(SnoozeScheduleResult.SCHEDULED, result)
+        assertEquals(SnoozeScheduleStatus.SCHEDULED, result.status)
     }
 
     @Test
@@ -210,16 +224,17 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> scheduleCalled = true; true },
             cancelOp = { _, _ -> true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> false }, 
             removeMetadataOp = { _, _, _ -> true }
         )
         assertFalse(scheduleCalled)
-        assertEquals(SnoozeScheduleResult.NEW_SCHEDULE_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.NEW_SCHEDULE_FAILED, result.status)
     }
 
     @Test
-    fun `11 SCHEDULED means new alarm and metadata are both confirmed`() {
+    fun `11 SnoozeScheduleStatus SCHEDULED means new alarm and metadata are both confirmed`() {
         var oldMetadataRemoved = false
         val result = NativeAlarmScheduler.snoozeStrongAlarm(
             context = mockContext,
@@ -227,6 +242,7 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, ruleId, occId -> 
@@ -234,7 +250,7 @@ class Step5SchedulerTransactionTest {
                 true 
             }
         )
-        assertEquals(SnoozeScheduleResult.SCHEDULED, result)
+        assertEquals(SnoozeScheduleStatus.SCHEDULED, result.status)
         assertTrue(oldMetadataRemoved)
     }
 
@@ -298,11 +314,12 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> false }, // schedule fails
             cancelOp = { _, _ -> true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, _ -> true } // new metadata removed cleanly
         )
-        assertEquals(SnoozeScheduleResult.NEW_SCHEDULE_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.NEW_SCHEDULE_FAILED, result.status)
     }
 
     @Test
@@ -313,11 +330,12 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> false },
             cancelOp = { _, _ -> true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, _ -> false } // new metadata removal fails
         )
-        assertEquals(SnoozeScheduleResult.COMPENSATION_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.COMPENSATION_FAILED, result.status)
     }
 
     @Test
@@ -327,11 +345,12 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> false },
             cancelOp = { _, _ -> true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, _ -> true }
         )
-        assertEquals(SnoozeScheduleResult.NEW_SCHEDULE_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.NEW_SCHEDULE_FAILED, result.status)
     }
 
     @Test
@@ -341,11 +360,12 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> false },
             cancelOp = { _, _ -> true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, _ -> false }
         )
-        assertEquals(SnoozeScheduleResult.COMPENSATION_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.COMPENSATION_FAILED, result.status)
     }
 
     @Test
@@ -357,12 +377,13 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> cancelCalled = true; true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, occId -> occId != occurrenceId } // fails for old occurrence
         )
         assertTrue(cancelCalled)
-        assertEquals(SnoozeScheduleResult.OLD_OCCURRENCE_CLEANUP_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.OLD_OCCURRENCE_CLEANUP_FAILED, result.status)
     }
 
     @Test
@@ -373,11 +394,12 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, occId -> occId != occurrenceId } 
         )
-        assertEquals(SnoozeScheduleResult.OLD_OCCURRENCE_CLEANUP_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.OLD_OCCURRENCE_CLEANUP_FAILED, result.status)
     }
 
     @Test
@@ -388,11 +410,12 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> false }, // cancel compensation fails
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, occId -> occId != occurrenceId } 
         )
-        assertEquals(SnoozeScheduleResult.COMPENSATION_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.COMPENSATION_FAILED, result.status)
     }
 
     @Test
@@ -403,12 +426,13 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> rollbackCalled = true; LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, occId -> occId != occurrenceId } 
         )
         assertTrue(rollbackCalled)
-        assertEquals(SnoozeScheduleResult.OLD_OCCURRENCE_CLEANUP_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.OLD_OCCURRENCE_CLEANUP_FAILED, result.status)
     }
 
     @Test
@@ -419,12 +443,13 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> cancelCalled = true; true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, occId -> occId != occurrenceId } 
         )
         assertTrue(cancelCalled)
-        assertEquals(SnoozeScheduleResult.OLD_OCCURRENCE_CLEANUP_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.OLD_OCCURRENCE_CLEANUP_FAILED, result.status)
     }
 
     @Test
@@ -434,11 +459,12 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.PERSISTENCE_FAILED }, // rollback fails
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, occId -> occId != occurrenceId } 
         )
-        assertEquals(SnoozeScheduleResult.COMPENSATION_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.COMPENSATION_FAILED, result.status)
     }
 
     @Test
@@ -449,6 +475,7 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> 
                 callCount++
@@ -456,21 +483,22 @@ class Step5SchedulerTransactionTest {
             },
             removeMetadataOp = { _, _, occId -> occId != occurrenceId } 
         )
-        assertEquals(SnoozeScheduleResult.COMPENSATION_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.COMPENSATION_FAILED, result.status)
     }
 
     @Test
-    fun `12 SCHEDULED is impossible when old metadata removal returned false`() {
+    fun `12 SnoozeScheduleStatus SCHEDULED is impossible when old metadata removal returned false`() {
         val result = NativeAlarmScheduler.snoozeStrongAlarm(
             context = mockContext, input = baseInput,
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, occId -> occId != occurrenceId } // old metadata removal fails
         )
-        assertFalse(result == SnoozeScheduleResult.SCHEDULED)
+        assertFalse(result.status == SnoozeScheduleStatus.SCHEDULED)
     }
 
     @Test
@@ -480,11 +508,12 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> true },
             cancelOp = { _, _ -> false }, // cancel compensation fails
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, occId -> occId != occurrenceId } 
         )
-        assertEquals(SnoozeScheduleResult.COMPENSATION_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.COMPENSATION_FAILED, result.status)
     }
 
     @Test
@@ -495,11 +524,12 @@ class Step5SchedulerTransactionTest {
             scheduleOp = { _, _ -> false }, // schedule fails
             cancelOp = { _, _ -> true },
             markSnoozedOp = { _, _, _, _ -> SnoozeSessionTransitionResult(SessionTerminalResult.TRANSITIONED, dummySession) },
+            performHandoffOp = { _, _, _ -> AlarmTerminalHandoffResult(SessionTerminalResult.TRANSITIONED, false, null, null, null, null, true) },
             rollbackSnoozedOp = { _, _, _, _, _ -> LiveMissionCommandResult.TRANSITIONED },
             saveMetadataOp = { _, _ -> true },
             removeMetadataOp = { _, _, _ -> false } // new metadata cleanup fails
         )
-        assertEquals(SnoozeScheduleResult.COMPENSATION_FAILED, result)
+        assertEquals(SnoozeScheduleStatus.COMPENSATION_FAILED, result.status)
     }
 
     private fun mockStore(session: AlarmMissionSession?): AlarmMissionSessionStore {

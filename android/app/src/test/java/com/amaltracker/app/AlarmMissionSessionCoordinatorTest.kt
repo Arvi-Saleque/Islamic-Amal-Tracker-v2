@@ -241,8 +241,8 @@ class AlarmMissionSessionCoordinatorTest {
     @Test fun `28_Completion cancels watchdog`() {
         seedSession(AlarmMissionState.DUA_MUTED, MissionPhase.WAKE_UP_DUA, 30, currentTime + 10000L)
         val result = AlarmMissionSessionCoordinator.completeMissionAndDismiss(context, "r1", "o1", "t1")
-        assertEquals(LiveMissionCommandResult.TRANSITIONED, result)
-        assertEquals(AlarmMissionState.DISMISSED, mockSession?.state)
+        assertEquals(LiveMissionCommandResult.TRANSITIONED, result.status)
+        assertEquals(AlarmMissionState.COMPLETED, mockSession?.state)
         assertNull(mockSession?.muteDeadlineAtMillis)
     }
 

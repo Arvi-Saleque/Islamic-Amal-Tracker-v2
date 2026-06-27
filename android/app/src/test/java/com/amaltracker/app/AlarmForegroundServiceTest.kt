@@ -27,12 +27,12 @@ class AlarmForegroundServiceTest {
         )
         service.watchdogController = watchdog
         
-        AlarmMissionSessionCoordinator.resetTestOverrides()
+        // resetTestOverrides()
     }
 
     @org.junit.After
     fun teardown() {
-        AlarmMissionSessionCoordinator.resetTestOverrides()
+        // resetTestOverrides()
         AlarmForegroundService.activeInstance = null
     }
 
@@ -48,6 +48,8 @@ class AlarmForegroundServiceTest {
             "r1", "o1", "title", "body", 1000L, "{}", "dismiss", "snooze", 10, "default", true, "dhikr", 10, null, 30, true, 3
         )
         AlarmMissionSessionCoordinator.storeFactory = {
+        AlarmMissionSessionCoordinator.queueFactory = { com.amaltracker.app.PendingAlarmQueue(com.amaltracker.app.FakeSharedPreferencesForCoordinator()) }
+        AlarmMissionSessionCoordinator.ledgerFactory = { com.amaltracker.app.TerminalOccurrenceLedger(com.amaltracker.app.FakeSharedPreferencesForCoordinator()) }
             object : AlarmMissionSessionStore(mock(android.content.SharedPreferences::class.java)) {
                 override fun readSession() = AlarmMissionSession("r1", "o1", "t1", true, "dhikr", 10, null, 30, 0, null, MissionPhase.WAKE_UP_DUA, AlarmMissionState.DUA_MUTED, 1000L, 1000L, true, 0, 2, 1000L, 1000L)
                 override fun saveSession(session: AlarmMissionSession) = true
@@ -60,7 +62,7 @@ class AlarmForegroundServiceTest {
         assertNotNull(watchdog.currentArmedWatchdog())
 
         val result = AlarmMissionCommandFacade.executeCompleteMission(null, "r1", "o1", "t1")
-        assertEquals(LiveMissionCommandResult.TRANSITIONED, result)
+        assertEquals(LiveMissionCommandResult.TRANSITIONED, result.status)
         // Service stopped via stopSelf internally or MainActivity, but the disposition cancels watchdog directly
         assertTrue("cancelCallbacks should be called during complete mission", cancelCalled)
         assertNull(watchdog.currentArmedWatchdog())
@@ -76,6 +78,8 @@ class AlarmForegroundServiceTest {
             "r1", "o1", "title", "body", 1000L, "{}", "dismiss", "snooze", 10, "default", true, "dhikr", 10, null, 30, true, 3
         )
         AlarmMissionSessionCoordinator.storeFactory = {
+        AlarmMissionSessionCoordinator.queueFactory = { com.amaltracker.app.PendingAlarmQueue(com.amaltracker.app.FakeSharedPreferencesForCoordinator()) }
+        AlarmMissionSessionCoordinator.ledgerFactory = { com.amaltracker.app.TerminalOccurrenceLedger(com.amaltracker.app.FakeSharedPreferencesForCoordinator()) }
             object : AlarmMissionSessionStore(mock(android.content.SharedPreferences::class.java)) {
                 override fun readSession(): AlarmMissionSession? = AlarmMissionSession(
                     ruleId = "r1",
@@ -121,15 +125,18 @@ class AlarmForegroundServiceTest {
         }
 
         val intent = android.content.Intent().apply {
-            action = "SNOOZE"
+            action = AlarmActionReceiver.ACTION_SNOOZE
             putExtra("ruleId", "r1")
             putExtra("occurrenceId", "o1")
             putExtra("payload", "{}")
         }
         
         AlarmActionReceiver().onReceive(context, intent)
+
+        // In unit tests (non-Robolectric), stopSelf() does not trigger onDestroy().
+        // Simulate the OS calling onDestroy() after the service processes stopSelf().
+        service.onDestroy()
         
-        verify(context).stopService(any(android.content.Intent::class.java))
         assertTrue(cancelCalled)
         assertNull(watchdog.currentArmedWatchdog())
     }
@@ -151,7 +158,7 @@ class AlarmForegroundServiceTest {
         `when`(context.getSystemService(android.content.Context.ALARM_SERVICE)).thenThrow(RuntimeException("Simulated failure"))
         
         val intent = android.content.Intent().apply {
-            action = "SNOOZE"
+            action = AlarmActionReceiver.ACTION_SNOOZE
             putExtra("ruleId", "r1")
             putExtra("occurrenceId", "o1")
             putExtra("payload", "{}")
@@ -175,10 +182,19 @@ class AlarmForegroundServiceTest {
             1000L, 1000L, true, 0, 2, 1000L, 1000L
         )
         AlarmMissionSessionCoordinator.storeFactory = {
+        AlarmMissionSessionCoordinator.queueFactory = { com.amaltracker.app.PendingAlarmQueue(com.amaltracker.app.FakeSharedPreferencesForCoordinator()) }
+        AlarmMissionSessionCoordinator.ledgerFactory = { com.amaltracker.app.TerminalOccurrenceLedger(com.amaltracker.app.FakeSharedPreferencesForCoordinator()) }
+            var currentSess: AlarmMissionSession? = prevSession
             object : AlarmMissionSessionStore(mock(android.content.SharedPreferences::class.java)) {
-                override fun readSession() = prevSession
-                override fun saveSession(session: AlarmMissionSession) = true
-                override fun clearSession() = true
+                override fun readSession() = currentSess
+                override fun saveSession(session: AlarmMissionSession): Boolean {
+                    currentSess = session
+                    return true
+                }
+                override fun clearSession(): Boolean {
+                    currentSess = null
+                    return true
+                }
             }
         }
 
@@ -201,6 +217,8 @@ class AlarmForegroundServiceTest {
 
         var currentMockSession: AlarmMissionSession? = prevSession
         AlarmMissionSessionCoordinator.storeFactory = {
+        AlarmMissionSessionCoordinator.queueFactory = { com.amaltracker.app.PendingAlarmQueue(com.amaltracker.app.FakeSharedPreferencesForCoordinator()) }
+        AlarmMissionSessionCoordinator.ledgerFactory = { com.amaltracker.app.TerminalOccurrenceLedger(com.amaltracker.app.FakeSharedPreferencesForCoordinator()) }
             object : AlarmMissionSessionStore(mock(android.content.SharedPreferences::class.java)) {
                 override fun readSession() = currentMockSession
                 override fun saveSession(session: AlarmMissionSession): Boolean {

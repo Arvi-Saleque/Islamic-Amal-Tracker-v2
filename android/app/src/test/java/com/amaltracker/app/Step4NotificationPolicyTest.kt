@@ -1,12 +1,15 @@
 package com.amaltracker.app
 
+import com.amaltracker.app.PendingAlarmQueue
+import com.amaltracker.app.TerminalOccurrenceLedger
+
 import android.content.Intent
 import org.junit.Assert.*
 import org.junit.Test
 
 class Step4NotificationPolicyTest {
 
-    private fun dummyPayload(missionReq: Boolean, snoozeAllow: Boolean, mType: String? = null, rId: String = "r1", oId: String = "o1"): StrongAlarmPayload {
+    private fun dummyPayload(missionReq: Boolean, snoozeAllow: Boolean = true, mType: String? = null, rId: String = "r1", oId: String = "o1"): StrongAlarmPayload {
         return StrongAlarmPayload(
             ruleId = rId,
             occurrenceId = oId,
@@ -28,13 +31,17 @@ class Step4NotificationPolicyTest {
         )
     }
 
-    private fun dummySnapshot(state: AlarmMissionState, snoozeAllow: Boolean = true, rId: String = "r1", oId: String = "o1"): SessionProtectionSnapshot {
-        return SessionProtectionSnapshot(
+    private fun dummySnapshot(state: AlarmMissionState, rId: String = "r1", oId: String = "o1"): AlarmMissionSessionSnapshot {
+        return AlarmMissionSessionSnapshot(
             ruleId = rId,
             occurrenceId = oId,
-            missionRequired = true,
-            state = state,
-            snoozeAllowed = snoozeAllow
+            sessionToken = "token",
+            missionPhase = MissionPhase.NONE,
+            missionProgress = 0,
+            missionSnapshot = null,
+            timeoutSeconds = 60,
+            muteDeadlineAtMillis = null,
+            state = state
         )
     }
     
@@ -50,7 +57,7 @@ class Step4NotificationPolicyTest {
     // 1. Matching active non-mission notification shows Dismiss.
     @Test
     fun `matching active non-mission notification shows dismiss`() {
-        val payload = dummyPayload(missionReq = false, snoozeAllow = true)
+        val payload = dummyPayload(missionReq = false)
         val actions = AlarmNotificationActionPolicy.evaluate(payload, null)
         assertTrue(actions.showDismiss)
     }
@@ -58,7 +65,7 @@ class Step4NotificationPolicyTest {
     // 2. Matching active non-mission Snooze appears when enabled.
     @Test
     fun `matching active non-mission snooze appears when enabled`() {
-        val payload = dummyPayload(missionReq = false, snoozeAllow = true)
+        val payload = dummyPayload(missionReq = false)
         val actions = AlarmNotificationActionPolicy.evaluate(payload, null)
         assertTrue(actions.showSnooze)
     }
@@ -74,7 +81,7 @@ class Step4NotificationPolicyTest {
     // 4. Mission RINGING hides Dismiss.
     @Test
     fun `mission RINGING hides dismiss`() {
-        val payload = dummyPayload(missionReq = true, snoozeAllow = true)
+        val payload = dummyPayload(missionReq = true)
         val snapshot = dummySnapshot(AlarmMissionState.RINGING)
         val actions = AlarmNotificationActionPolicy.evaluate(payload, snapshot)
         assertFalse(actions.showDismiss)
@@ -83,8 +90,8 @@ class Step4NotificationPolicyTest {
     // 5. Mission RINGING shows Snooze when enabled.
     @Test
     fun `mission RINGING shows snooze when enabled`() {
-        val payload = dummyPayload(missionReq = true, snoozeAllow = true)
-        val snapshot = dummySnapshot(AlarmMissionState.RINGING, snoozeAllow = true)
+        val payload = dummyPayload(missionReq = true)
+        val snapshot = dummySnapshot(AlarmMissionState.RINGING)
         val actions = AlarmNotificationActionPolicy.evaluate(payload, snapshot)
         assertTrue(actions.showSnooze)
     }
@@ -93,15 +100,17 @@ class Step4NotificationPolicyTest {
     @Test
     fun `mission RINGING hides snooze when disabled`() {
         val payload = dummyPayload(missionReq = true, snoozeAllow = false)
-        val snapshot = dummySnapshot(AlarmMissionState.RINGING, snoozeAllow = false)
+        val snapshot = dummySnapshot(AlarmMissionState.RINGING)
         val actions = AlarmNotificationActionPolicy.evaluate(payload, snapshot)
+        println("showSnooze: ${actions.showSnooze}")
+        println("payload.snoozeAllowed: ${payload.snoozeAllowed}")
         assertFalse(actions.showSnooze)
     }
 
     // 7. MISSION_MUTED hides Dismiss and Snooze.
     @Test
     fun `MISSION_MUTED hides dismiss and snooze`() {
-        val payload = dummyPayload(missionReq = true, snoozeAllow = true)
+        val payload = dummyPayload(missionReq = true)
         val snapshot = dummySnapshot(AlarmMissionState.MISSION_MUTED)
         val actions = AlarmNotificationActionPolicy.evaluate(payload, snapshot)
         assertFalse(actions.showDismiss)
@@ -111,7 +120,7 @@ class Step4NotificationPolicyTest {
     // 8. MISSION_RINGING hides Dismiss and Snooze.
     @Test
     fun `MISSION_RINGING hides dismiss and snooze`() {
-        val payload = dummyPayload(missionReq = true, snoozeAllow = true)
+        val payload = dummyPayload(missionReq = true)
         val snapshot = dummySnapshot(AlarmMissionState.MISSION_RINGING)
         val actions = AlarmNotificationActionPolicy.evaluate(payload, snapshot)
         assertFalse(actions.showDismiss)
@@ -121,7 +130,7 @@ class Step4NotificationPolicyTest {
     // 9. DUA_MUTED hides Dismiss and Snooze.
     @Test
     fun `DUA_MUTED hides dismiss and snooze`() {
-        val payload = dummyPayload(missionReq = true, snoozeAllow = true)
+        val payload = dummyPayload(missionReq = true)
         val snapshot = dummySnapshot(AlarmMissionState.DUA_MUTED)
         val actions = AlarmNotificationActionPolicy.evaluate(payload, snapshot)
         assertFalse(actions.showDismiss)
@@ -131,7 +140,7 @@ class Step4NotificationPolicyTest {
     // 10. DUA_RINGING hides Dismiss and Snooze.
     @Test
     fun `DUA_RINGING hides dismiss and snooze`() {
-        val payload = dummyPayload(missionReq = true, snoozeAllow = true)
+        val payload = dummyPayload(missionReq = true)
         val snapshot = dummySnapshot(AlarmMissionState.DUA_RINGING)
         val actions = AlarmNotificationActionPolicy.evaluate(payload, snapshot)
         assertFalse(actions.showDismiss)
@@ -141,7 +150,7 @@ class Step4NotificationPolicyTest {
     // 11. Mission-required alarm with missing session hides both actions.
     @Test
     fun `mission-required alarm with missing session hides both actions`() {
-        val payload = dummyPayload(missionReq = true, snoozeAllow = true)
+        val payload = dummyPayload(missionReq = true)
         val actions = AlarmNotificationActionPolicy.evaluate(payload, null)
         assertFalse(actions.showDismiss)
         assertFalse(actions.showSnooze)
@@ -150,7 +159,7 @@ class Step4NotificationPolicyTest {
     // 12. Notification policy ignores a mismatched old session snapshot.
     @Test
     fun `notification policy ignores a mismatched old session snapshot`() {
-        val payload = dummyPayload(missionReq = true, snoozeAllow = true, rId = "r1", oId = "o1")
+        val payload = dummyPayload(missionReq = true, rId = "r1", oId = "o1")
         val snapshot = dummySnapshot(AlarmMissionState.RINGING, rId = "r1", oId = "o2") // mismatched
         val actions = AlarmNotificationActionPolicy.evaluate(payload, snapshot)
         // Should behave like missing session -> fail closed
@@ -189,7 +198,7 @@ class Step4NotificationPolicyTest {
     @Test
     fun `snooze-disabled action is rejected`() {
         val active = dummyActiveIdentity(snoozeAllow = false)
-        val snapshot = dummySnapshot(AlarmMissionState.RINGING, snoozeAllow = false)
+        val snapshot = dummySnapshot(AlarmMissionState.RINGING)
         val decision = AlarmActionDecisionHelper.evaluateSnooze("r1", "o1", active, snapshot)
         assertEquals(NotificationActionDecision.REJECT_SNOOZE_DISABLED, decision)
     }
@@ -297,7 +306,7 @@ class Step4NotificationPolicyTest {
     // 31. missionType == "test" with a normal rule ID is not treated as reliability test.
     @Test
     fun `missionType == test with a normal rule ID is not treated as reliability test`() {
-        val payload = dummyPayload(missionReq = true, snoozeAllow = true, mType = "test", rId = "normal_rule")
+        val payload = dummyPayload(missionReq = true, mType = "test", rId = "normal_rule")
         val snapshot = dummySnapshot(AlarmMissionState.RINGING, rId = "normal_rule")
         val actions = AlarmNotificationActionPolicy.evaluate(payload, snapshot)
         // Normal mission RINGING allows snooze. If it was reliability, snooze would be false or something else.
@@ -308,7 +317,7 @@ class Step4NotificationPolicyTest {
     // 32. Canonical reliability rule ID is treated as reliability test.
     @Test
     fun `canonical reliability rule ID is treated as reliability test`() {
-        val payload = dummyPayload(missionReq = false, snoozeAllow = true, rId = "reminder_reliability_test_alarm")
+        val payload = dummyPayload(missionReq = false, rId = "reminder_reliability_test_alarm")
         val actions = AlarmNotificationActionPolicy.evaluate(payload, null)
         // Reliability test hides Snooze and shows Dismiss
         assertFalse(actions.showSnooze)
@@ -320,14 +329,14 @@ class Step4NotificationPolicyTest {
     @Test
     fun `matching active reliability dismiss preserves existing behavior`() {
         val active = dummyActiveIdentity(rId = "reminder_reliability_test_alarm", oId = "test_occ")
-        val disposition = AlarmActionDecisionHelper.evaluateDisposition("DISMISS", "reminder_reliability_test_alarm", "test_occ", active, null)
+        val disposition = AlarmActionDecisionHelper.evaluateDisposition(AlarmActionReceiver.ACTION_DISMISS, "reminder_reliability_test_alarm", "test_occ", active, null)
         assertEquals(AlarmReceiverDisposition.EXECUTE_RELIABILITY_DISMISS, disposition)
     }
 
     // 34. Reliability action with null active identity is rejected.
     @Test
     fun `reliability action with null active identity is rejected`() {
-        val disposition = AlarmActionDecisionHelper.evaluateDisposition("DISMISS", "reminder_reliability_test_alarm", "test_occ", null, null)
+        val disposition = AlarmActionDecisionHelper.evaluateDisposition(AlarmActionReceiver.ACTION_DISMISS, "reminder_reliability_test_alarm", "test_occ", null, null)
         assertEquals(AlarmReceiverDisposition.REJECT_NO_SIDE_EFFECTS, disposition)
     }
 
@@ -335,7 +344,7 @@ class Step4NotificationPolicyTest {
     @Test
     fun `reliability action with mismatched occurrence is rejected`() {
         val active = dummyActiveIdentity(rId = "reminder_reliability_test_alarm", oId = "other_occ")
-        val disposition = AlarmActionDecisionHelper.evaluateDisposition("DISMISS", "reminder_reliability_test_alarm", "test_occ", active, null)
+        val disposition = AlarmActionDecisionHelper.evaluateDisposition(AlarmActionReceiver.ACTION_DISMISS, "reminder_reliability_test_alarm", "test_occ", active, null)
         assertEquals(AlarmReceiverDisposition.REJECT_NO_SIDE_EFFECTS, disposition)
     }
 
@@ -343,7 +352,7 @@ class Step4NotificationPolicyTest {
     @Test
     fun `unsupported reliability snooze is rejected`() {
         val active = dummyActiveIdentity(rId = "reminder_reliability_test_alarm", oId = "test_occ")
-        val disposition = AlarmActionDecisionHelper.evaluateDisposition("SNOOZE", "reminder_reliability_test_alarm", "test_occ", active, null)
+        val disposition = AlarmActionDecisionHelper.evaluateDisposition(AlarmActionReceiver.ACTION_SNOOZE, "reminder_reliability_test_alarm", "test_occ", active, null)
         assertEquals(AlarmReceiverDisposition.REJECT_NO_SIDE_EFFECTS, disposition)
     }
 
@@ -364,7 +373,7 @@ class Step4NotificationPolicyTest {
     fun `every rejected decision maps to no-side-effects disposition`() {
         val active = dummyActiveIdentity(rId = "r1", oId = "o1", missionReq = true)
         val snapshot = dummySnapshot(AlarmMissionState.DISMISSED, rId = "r1", oId = "o1")
-        val disposition = AlarmActionDecisionHelper.evaluateDisposition("DISMISS", "r1", "o1", active, snapshot)
+        val disposition = AlarmActionDecisionHelper.evaluateDisposition(AlarmActionReceiver.ACTION_DISMISS, "r1", "o1", active, snapshot)
         assertEquals(AlarmReceiverDisposition.REJECT_NO_SIDE_EFFECTS, disposition)
     }
 }

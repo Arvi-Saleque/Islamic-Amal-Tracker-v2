@@ -1,5 +1,8 @@
 package com.amaltracker.app
 
+import com.amaltracker.app.PendingAlarmQueue
+import com.amaltracker.app.TerminalOccurrenceLedger
+
 import android.content.Context
 import android.content.SharedPreferences
 import org.junit.After
@@ -89,10 +92,16 @@ class Step3CoordinatorTest {
 
     @Before
     fun setup() {
+        AlarmForegroundService.activeInstance = null
         prefs = FakeSharedPreferencesForCoordinator()
         store = AlarmMissionSessionStore(prefs, CoordinatorTestLogger())
-        AlarmMissionSessionCoordinator.resetTestOverrides()
+        AlarmMissionSessionCoordinator.storeFactory = { AlarmMissionSessionStore.create(it!!) }
+        AlarmMissionSessionCoordinator.queueFactory = { PendingAlarmQueue.create(it!!) }
+        AlarmMissionSessionCoordinator.ledgerFactory = { TerminalOccurrenceLedger.create(it!!) }
+        AlarmMissionSessionCoordinator.timeProvider = System::currentTimeMillis
         AlarmMissionSessionCoordinator.storeFactory = { store }
+        AlarmMissionSessionCoordinator.queueFactory = { PendingAlarmQueue(prefs) }
+        AlarmMissionSessionCoordinator.ledgerFactory = { TerminalOccurrenceLedger(prefs) }
         AlarmMissionSessionCoordinator.timeProvider = { simulatedTime }
         AlarmMissionSessionCoordinator.logInfo = { _, _ -> }
         AlarmMissionSessionCoordinator.logWarn = { _, _ -> }
@@ -101,7 +110,11 @@ class Step3CoordinatorTest {
 
     @After
     fun teardown() {
-        AlarmMissionSessionCoordinator.resetTestOverrides()
+        AlarmForegroundService.activeInstance = null
+        AlarmMissionSessionCoordinator.storeFactory = { AlarmMissionSessionStore.create(it!!) }
+        AlarmMissionSessionCoordinator.queueFactory = { PendingAlarmQueue.create(it!!) }
+        AlarmMissionSessionCoordinator.ledgerFactory = { TerminalOccurrenceLedger.create(it!!) }
+        AlarmMissionSessionCoordinator.timeProvider = System::currentTimeMillis
     }
 
     private fun dummyPayload(rule: String = "rule_1", occ: String = "occ_1"): StrongAlarmPayload {
@@ -133,26 +146,26 @@ class Step3CoordinatorTest {
         try {
             val latch = java.util.concurrent.CountDownLatch(1)
             val payload = dummyPayload()
-            val future1 = pool.submit(Callable { 
+            val future1 = pool.submit(Callable {
                 latch.await(5, TimeUnit.SECONDS)
-                AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload) 
+                AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload)
             })
-            val future2 = pool.submit(Callable { 
+            val future2 = pool.submit(Callable {
                 latch.await(5, TimeUnit.SECONDS)
-                AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload) 
+                AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload)
             })
             latch.countDown() // Release both threads simultaneously
-            
+
             val result1 = future1.get(5, TimeUnit.SECONDS)
             val result2 = future2.get(5, TimeUnit.SECONDS)
-            
+
             val results = listOf(result1, result2)
-            assertEquals(1, results.count { it == SessionFiredResult.CREATED_NEW })
+            assertEquals(1, results.count { it is SessionFiredResult.CREATED_NEW })
             assertEquals(1, results.count { it == SessionFiredResult.RESTORED_SAME_OCCURRENCE })
-            
+
             val tokenAfterConcurrent = store.readSession()?.sessionToken
             assertNotNull(tokenAfterConcurrent)
-            
+
             // Prove no later operation replaces it with a different token
             AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload)
             val finalToken = store.readSession()?.sessionToken
@@ -169,22 +182,22 @@ class Step3CoordinatorTest {
         try {
             val latch = java.util.concurrent.CountDownLatch(1)
             val payload = dummyPayload()
-            val tasks = (1..4).map { 
-                pool.submit(Callable { 
+            val tasks = (1..4).map {
+                pool.submit(Callable {
                     latch.await(5, TimeUnit.SECONDS)
-                    AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload) 
-                }) 
+                    AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload)
+                })
             }
             latch.countDown()
-            
+
             val results = tasks.map { it.get(5, TimeUnit.SECONDS) }
-            
-            assertEquals(1, results.count { it == SessionFiredResult.CREATED_NEW })
+
+            assertEquals(1, results.count { it is SessionFiredResult.CREATED_NEW })
             assertEquals(3, results.count { it == SessionFiredResult.RESTORED_SAME_OCCURRENCE })
-            
+
             val tokenAfterConcurrent = store.readSession()?.sessionToken
             assertNotNull(tokenAfterConcurrent)
-            
+
             // Prove no later operation replaces it
             AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload)
             val finalToken = store.readSession()?.sessionToken
@@ -202,29 +215,29 @@ class Step3CoordinatorTest {
             val latch = java.util.concurrent.CountDownLatch(1)
             val payload1 = dummyPayload(occ = "occ_1")
             val payload2 = dummyPayload(occ = "occ_2")
-            
-            val future1 = pool.submit(Callable { 
+
+            val future1 = pool.submit(Callable {
                 latch.await(5, TimeUnit.SECONDS)
-                AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload1) 
+                AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload1)
             })
-            val future2 = pool.submit(Callable { 
+            val future2 = pool.submit(Callable {
                 latch.await(5, TimeUnit.SECONDS)
-                AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload2) 
+                AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload2)
             })
             latch.countDown() // Release both simultaneously
-            
+
             val result1 = future1.get(5, TimeUnit.SECONDS)
             val result2 = future2.get(5, TimeUnit.SECONDS)
-            
+
             // One must be CREATED_NEW and the other CONFLICT_DIFFERENT_INCOMPLETE_OCCURRENCE
             val results = listOf(result1, result2)
-            assertTrue(results.contains(SessionFiredResult.CREATED_NEW))
-            assertTrue(results.contains(SessionFiredResult.CONFLICT_DIFFERENT_INCOMPLETE_OCCURRENCE))
-            
+            assertTrue(results.any { it is SessionFiredResult.CREATED_NEW })
+            assertTrue(results.contains(SessionFiredResult.QUEUED_AS_PENDING))
+
             // The one that was created should be the one stored
             val storedSession = store.readSession()
             assertNotNull(storedSession)
-            val createdPayload = if (result1 == SessionFiredResult.CREATED_NEW) payload1 else payload2
+            val createdPayload = if (result1 is SessionFiredResult.CREATED_NEW) payload1 else payload2
             assertEquals(createdPayload.occurrenceId, storedSession?.occurrenceId)
         } finally {
             pool.shutdownNow()
@@ -238,20 +251,20 @@ class Step3CoordinatorTest {
         try {
             val latch = java.util.concurrent.CountDownLatch(1)
             val payload = dummyPayload()
-            
-            val futureFire = pool.submit(Callable { 
+
+            val futureFire = pool.submit(Callable {
                 latch.await(5, TimeUnit.SECONDS)
-                AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload) 
+                AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload)
             })
-            val futureDismiss = pool.submit(Callable { 
+            val futureDismiss = pool.submit(Callable {
                 latch.await(5, TimeUnit.SECONDS)
-                AlarmMissionSessionCoordinator.markSessionDismissed(fakeContext, "rule_1", "occ_1") 
+                AlarmMissionSessionCoordinator.markSessionDismissed(fakeContext, "rule_1", "occ_1")
             })
-            
+
             latch.countDown()
             futureFire.get(5, TimeUnit.SECONDS)
             futureDismiss.get(5, TimeUnit.SECONDS)
-            
+
             val session = store.readSession()
             assertNotNull(session)
             assertTrue(session?.state == AlarmMissionState.RINGING || session?.state == AlarmMissionState.DISMISSED)
@@ -266,7 +279,7 @@ class Step3CoordinatorTest {
     fun `terminal same occurrence ignored service disposition does not start new alarm`() {
         val disposition = ServiceDispositionHelper.evaluate(SessionFiredResult.TERMINAL_SAME_OCCURRENCE_IGNORED, isCurrentlyRinging = false)
         assertEquals(ServiceDisposition.ABORT_STALE_DELIVERY, disposition)
-        
+
         val dispositionExisting = ServiceDispositionHelper.evaluate(SessionFiredResult.TERMINAL_SAME_OCCURRENCE_IGNORED, isCurrentlyRinging = true)
         assertEquals(ServiceDisposition.IGNORE_STALE_DELIVERY, dispositionExisting)
     }
@@ -274,15 +287,15 @@ class Step3CoordinatorTest {
     // 6. Conflict disposition does not overwrite an existing active payload.
     @Test
     fun `conflict disposition does not overwrite existing active payload`() {
-        val disposition = ServiceDispositionHelper.evaluate(SessionFiredResult.CONFLICT_DIFFERENT_INCOMPLETE_OCCURRENCE, isCurrentlyRinging = true)
-        assertEquals(ServiceDisposition.IGNORE_CONFLICTING_DELIVERY, disposition)
+        val disposition = ServiceDispositionHelper.evaluate(SessionFiredResult.QUEUED_AS_PENDING, isCurrentlyRinging = true)
+        assertEquals(ServiceDisposition.QUEUE_AND_DEFER, disposition)
     }
 
     // 7. Conflict with no active in-memory alarm safely rejects the new service start.
     @Test
     fun `conflict with no active in memory alarm safely rejects new service start`() {
-        val disposition = ServiceDispositionHelper.evaluate(SessionFiredResult.CONFLICT_DIFFERENT_INCOMPLETE_OCCURRENCE, isCurrentlyRinging = false)
-        assertEquals(ServiceDisposition.ABORT_CONFLICTING_DELIVERY, disposition)
+        val disposition = ServiceDispositionHelper.evaluate(SessionFiredResult.QUEUED_AS_PENDING, isCurrentlyRinging = false)
+        assertEquals(ServiceDisposition.QUEUE_AND_ABORT, disposition)
     }
 
     // 8. Dismiss exact match returns TRANSITIONED.
@@ -290,7 +303,7 @@ class Step3CoordinatorTest {
     fun `dismiss exact match returns transitioned`() {
         AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, dummyPayload())
         val result = AlarmMissionSessionCoordinator.markSessionDismissed(fakeContext, "rule_1", "occ_1")
-        assertEquals(SessionTerminalResult.TRANSITIONED, result)
+        assertEquals(SessionTerminalResult.TRANSITIONED, result.terminalStatus)
         assertEquals(AlarmMissionState.DISMISSED, store.readSession()?.state)
     }
 
@@ -299,7 +312,7 @@ class Step3CoordinatorTest {
     fun `snooze exact match returns transitioned`() {
         AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, dummyPayload())
         val result = AlarmMissionSessionCoordinator.markSessionSnoozed(fakeContext, "rule_1", "occ_1")
-        assertEquals(SessionTerminalResult.TRANSITIONED, result)
+        assertEquals(SessionTerminalResult.TRANSITIONED, result.terminalStatus)
         assertEquals(AlarmMissionState.SNOOZED, store.readSession()?.state)
     }
 
@@ -307,7 +320,7 @@ class Step3CoordinatorTest {
     @Test
     fun `missing session returns no_session`() {
         val result = AlarmMissionSessionCoordinator.markSessionDismissed(fakeContext, "rule_1", "occ_1")
-        assertEquals(SessionTerminalResult.NO_SESSION, result)
+        assertEquals(SessionTerminalResult.NO_SESSION, result.terminalStatus)
     }
 
     // 11. Identity mismatch returns IDENTITY_MISMATCH.
@@ -315,7 +328,7 @@ class Step3CoordinatorTest {
     fun `identity mismatch returns identity_mismatch`() {
         AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, dummyPayload())
         val result = AlarmMissionSessionCoordinator.markSessionDismissed(fakeContext, "rule_1", "occ_2")
-        assertEquals(SessionTerminalResult.IDENTITY_MISMATCH, result)
+        assertEquals(SessionTerminalResult.IDENTITY_MISMATCH, result.terminalStatus)
         assertEquals(AlarmMissionState.RINGING, store.readSession()?.state)
     }
 
@@ -325,7 +338,7 @@ class Step3CoordinatorTest {
         AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, dummyPayload())
         AlarmMissionSessionCoordinator.markSessionDismissed(fakeContext, "rule_1", "occ_1")
         val result = AlarmMissionSessionCoordinator.markSessionDismissed(fakeContext, "rule_1", "occ_1")
-        assertEquals(SessionTerminalResult.ALREADY_TERMINAL, result)
+        assertEquals(SessionTerminalResult.ALREADY_TERMINAL, result.terminalStatus)
     }
 
     // 13. Terminal commit failure returns PERSISTENCE_FAILED.
@@ -334,12 +347,12 @@ class Step3CoordinatorTest {
         AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, dummyPayload())
         val failingStore = AlarmMissionSessionStore(FakeFailingSharedPreferences(prefs), CoordinatorTestLogger())
         AlarmMissionSessionCoordinator.storeFactory = { failingStore }
-        
+
         // Push the session into the failing store manually to simulate a transition failure
         failingStore.saveSession(store.readSession()!!)
-        
+
         val result = AlarmMissionSessionCoordinator.markSessionDismissed(fakeContext, "rule_1", "occ_1")
-        assertEquals(SessionTerminalResult.PERSISTENCE_FAILED, result)
+        assertEquals(SessionTerminalResult.PERSISTENCE_FAILED, result.terminalStatus)
     }
 
     // 14. First Snooze ID differs from original.
@@ -367,7 +380,7 @@ class Step3CoordinatorTest {
         val scheduler = NativeAlarmScheduler
         val initialPayload = "{\"ruleId\":\"rule_1\",\"occurrenceId\":\"occ_1\",\"nativeAlarmId\":\"occ_1\"}"
         val (snoozeId, rewrittenPayload) = scheduler.generateSnoozeIdentityAndPayload("occ_1", initialPayload, 2000L)
-        
+
         assertTrue(rewrittenPayload.contains("\"occurrenceId\":\"$snoozeId\""))
         assertTrue(rewrittenPayload.contains("\"nativeAlarmId\":\"$snoozeId\""))
     }
@@ -375,7 +388,10 @@ class Step3CoordinatorTest {
     // 17. Coordinator test dependencies are reset after tests.
     @Test
     fun `coordinator test dependencies are reset after tests`() {
-        AlarmMissionSessionCoordinator.resetTestOverrides()
+        AlarmMissionSessionCoordinator.storeFactory = { AlarmMissionSessionStore.create(it!!) }
+        AlarmMissionSessionCoordinator.queueFactory = { PendingAlarmQueue.create(it!!) }
+        AlarmMissionSessionCoordinator.ledgerFactory = { TerminalOccurrenceLedger.create(it!!) }
+        AlarmMissionSessionCoordinator.timeProvider = System::currentTimeMillis
         // We ensure that the storeFactory now uses the default production one internally by trying to invoke it with null context
         // which should throw NullPointerException instead of returning our fake store.
         assertThrows(NullPointerException::class.java) {
@@ -389,11 +405,11 @@ class Step3CoordinatorTest {
         val payload1 = dummyPayload()
         AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload1)
         val token1 = store.readSession()?.sessionToken
-        
+
         simulatedTime += 1000L
         val payload2 = dummyPayload().copy(missionTarget = 5)
         val result = AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload2)
-        
+
         assertEquals(SessionFiredResult.RESTORED_SAME_OCCURRENCE, result)
         val session = store.readSession()
         assertEquals(token1, session?.sessionToken)
@@ -416,13 +432,98 @@ class Step3CoordinatorTest {
     fun `persistent session remains after service in-memory cleanup`() {
         AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, dummyPayload())
         val sessionBefore = store.readSession()
-        
+
         // Simulate service stop logic (which should not call clearSession internally)
         AlarmForegroundService.isRinging = false
         AlarmForegroundService.activeRuleId = null
-        
+
         val sessionAfter = store.readSession()
         assertNotNull(sessionAfter)
         assertEquals(sessionBefore?.sessionToken, sessionAfter?.sessionToken)
+    }
+
+    @Test
+    fun `typing mission accepts percentage progress up to 100 even when mission target is 10`() {
+        val payload = dummyPayload().copy(
+            missionType = "typing",
+            missionTarget = 10
+        )
+
+        assertTrue(
+            AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload)
+                is SessionFiredResult.CREATED_NEW
+        )
+
+        val created = store.readSession()!!
+        assertEquals(
+            LiveMissionCommandResult.TRANSITIONED,
+            AlarmMissionSessionCoordinator.beginMission(
+                fakeContext,
+                created.ruleId,
+                created.occurrenceId,
+                created.sessionToken
+            ).status
+        )
+
+        val elevenPercent = AlarmMissionSessionCoordinator.recordMissionActivity(
+            fakeContext,
+            created.ruleId,
+            created.occurrenceId,
+            created.sessionToken,
+            MissionPhase.CHALLENGE,
+            11,
+            "Subha"
+        )
+        assertEquals(MissionActivityResult.RECORDED, elevenPercent.result)
+        assertEquals(11, store.readSession()?.missionProgress)
+
+        val completed = AlarmMissionSessionCoordinator.recordMissionActivity(
+            fakeContext,
+            created.ruleId,
+            created.occurrenceId,
+            created.sessionToken,
+            MissionPhase.CHALLENGE,
+            100,
+            "Subhanallahi wa bihamdihi, Subhanallahil Azim"
+        )
+        assertEquals(MissionActivityResult.RECORDED, completed.result)
+        assertEquals(100, store.readSession()?.missionProgress)
+    }
+
+    @Test
+    fun `count based mission still rejects progress above mission target`() {
+        val payload = dummyPayload().copy(
+            missionType = "husna",
+            missionTarget = 10
+        )
+
+        assertTrue(
+            AlarmMissionSessionCoordinator.onAlarmFired(fakeContext, payload)
+                is SessionFiredResult.CREATED_NEW
+        )
+
+        val created = store.readSession()!!
+        assertEquals(
+            LiveMissionCommandResult.TRANSITIONED,
+            AlarmMissionSessionCoordinator.beginMission(
+                fakeContext,
+                created.ruleId,
+                created.occurrenceId,
+                created.sessionToken
+            ).status
+        )
+
+        val result = AlarmMissionSessionCoordinator.recordMissionActivity(
+            fakeContext,
+            created.ruleId,
+            created.occurrenceId,
+            created.sessionToken,
+            MissionPhase.CHALLENGE,
+            11,
+            null
+        )
+
+        assertEquals(MissionActivityResult.INVALID_STATE, result.result)
+        assertEquals(0, store.readSession()?.missionProgress)
     }
 }
