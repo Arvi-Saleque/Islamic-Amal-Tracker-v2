@@ -51,6 +51,26 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
     final syncIdentity = await _syncIdentity();
 
     return _syncTransaction.runSyncWrite(() async {
+      final parentCategory = await _getTrackerCategory(categoryId);
+
+      if (parentCategory == null ||
+          parentCategory.isArchived ||
+          parentCategory.deletedAt != null) {
+        throw ArgumentError.value(
+          categoryId,
+          'categoryId',
+          'Tracker category must exist and be active before adding an item.',
+        );
+      }
+
+      if (parentCategory.section != section.value) {
+        throw ArgumentError.value(
+          categoryId,
+          'categoryId',
+          'Tracker item section must match its parent category section.',
+        );
+      }
+
       final now = DateTime.now().toUtc();
       final existingItems = await getItems(section);
       final id = _idGenerator.newId();
@@ -102,6 +122,27 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
   }) async {
     await _updateTrackerItemAndEnqueue(
       trackerItemId: trackerItemId,
+      validate: (existing) async {
+        final targetCategory = await _getTrackerCategory(categoryId);
+
+        if (targetCategory == null ||
+            targetCategory.isArchived ||
+            targetCategory.deletedAt != null) {
+          throw ArgumentError.value(
+            categoryId,
+            'categoryId',
+            'Tracker category must exist and be active before moving an item.',
+          );
+        }
+
+        if (targetCategory.section != existing.section) {
+          throw ArgumentError.value(
+            categoryId,
+            'categoryId',
+            'Tracker item section must match its target category section.',
+          );
+        }
+      },
       update: (existing, now, syncIdentity) => existing.copyWith(
         userId: Value(existing.userId ?? syncIdentity.userId),
         categoryId: categoryId,

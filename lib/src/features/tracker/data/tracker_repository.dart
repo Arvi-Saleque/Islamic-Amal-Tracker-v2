@@ -24,6 +24,7 @@ import 'sync/dhikr_sync_mapper.dart';
 import 'sync/reading_sync_mapper.dart';
 import 'sync/reflection_sync_mapper.dart';
 import 'sync/tracker_sync_mapper.dart';
+import '../../reminders/data/sync/reminder_sync_mapper.dart';
 import 'tracker_action_event_repository.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/sync/local_sync_table_mapping.dart';
@@ -92,6 +93,7 @@ class TrackerRepository {
   static const _dailyAmalSyncMapper = DailyAmalSyncMapper();
   static const _readingSyncMapper = ReadingSyncMapper();
   static const _reflectionSyncMapper = ReflectionSyncMapper();
+  static const _reminderSyncMapper = ReminderSyncMapper();
 
   void _requireEditableLogDate(DateTime date) {
     if (!_enforceHistoricalEditWindow) {
@@ -272,6 +274,7 @@ class TrackerRepository {
 
   Future<void> _updateTrackerItemAndEnqueue({
     required String trackerItemId,
+    Future<void> Function(TrackerItem existing)? validate,
     required TrackerItem Function(
       TrackerItem existing,
       DateTime now,
@@ -284,6 +287,11 @@ class TrackerRepository {
     await _syncTransaction.runSyncWrite(() async {
       final existing = await _getTrackerItem(trackerItemId);
       if (existing == null || existing.deletedAt != null) return;
+
+      final validateExisting = validate;
+      if (validateExisting != null) {
+        await validateExisting(existing);
+      }
 
       final updatedItem = update(
         existing,
@@ -317,6 +325,58 @@ class TrackerRepository {
         sourceDeviceId: Value(syncIdentity.deviceId),
       ),
     );
+  }
+
+  Future<void> _softDeleteReminderRulesForTrackerItem({
+    required String trackerItemId,
+    required DateTime now,
+    required SyncWriteIdentity syncIdentity,
+  }) async {
+    final linkedRules =
+        await (_database.select(_database.reminderRules)..where(
+              (rule) =>
+                  rule.targetType.equals(ReminderTargetType.trackerItem.value) &
+                  rule.targetId.equals(trackerItemId) &
+                  rule.deletedAt.isNull(),
+            ))
+            .get();
+
+    for (final rule in linkedRules) {
+      final deletedRule = rule.copyWith(
+        userId: Value(rule.userId ?? syncIdentity.userId),
+        isEnabled: false,
+        syncStatus: syncIdentity.syncStatus,
+        updatedAt: now,
+        deletedAt: Value(now),
+        version: rule.version + 1,
+        sourceDeviceId: Value(syncIdentity.deviceId),
+      );
+
+      await _database
+          .into(_database.reminderRules)
+          .insertOnConflictUpdate(deletedRule);
+
+      if (syncIdentity.shouldEnqueueSync) {
+        String? categoryRemoteId;
+        if (rule.categoryId != null) {
+          final category =
+              await (_database.select(_database.reminderCategories)
+                    ..where((category) => category.id.equals(rule.categoryId!)))
+                  .getSingleOrNull();
+          categoryRemoteId = category?.remoteId;
+        }
+
+        await _outboxWriter.enqueueDelete(
+          tableName: SyncTableNames.reminderRules,
+          recordRemoteId: deletedRule.remoteId,
+          payloadJson: _reminderSyncMapper.ruleToPayload(
+            deletedRule,
+            categoryRemoteId: categoryRemoteId,
+          ),
+          baseVersion: _baseVersionForLocalSyncRow(rule),
+        );
+      }
+    }
   }
 
   Future<void> _softDeleteTrackerCategory({
@@ -355,6 +415,7 @@ class TrackerRepository {
     final deletedItem = item.copyWith(
       userId: Value(item.userId ?? syncIdentity.userId),
       isArchived: true,
+      reminderEnabled: false,
       syncStatus: syncIdentity.syncStatus,
       updatedAt: now,
       deletedAt: Value(now),
@@ -365,6 +426,12 @@ class TrackerRepository {
     await _database
         .into(_database.trackerItems)
         .insertOnConflictUpdate(deletedItem.toCompanion(false));
+
+    await _softDeleteReminderRulesForTrackerItem(
+      trackerItemId: item.id,
+      now: now,
+      syncIdentity: syncIdentity,
+    );
 
     final category = await _getTrackerCategory(item.categoryId);
     final categoryRemoteId = category?.remoteId;

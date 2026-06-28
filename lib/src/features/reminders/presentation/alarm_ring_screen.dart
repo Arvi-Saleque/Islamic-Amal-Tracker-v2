@@ -74,7 +74,7 @@ class AlarmRingScreen extends ConsumerStatefulWidget {
 }
 
 class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   bool _allowPop = false;
   AnimationController? _pulseController;
   AnimationController? _countdownController;

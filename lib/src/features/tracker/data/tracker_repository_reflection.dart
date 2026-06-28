@@ -39,7 +39,11 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
   }) async {
     _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);
-    final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
+    final snapshot = await loadTrackerLogSnapshot(
+      _database,
+      trackerItemId,
+      expectedSection: TrackerSection.gunah.value,
+    );
     final syncIdentity = await _syncIdentity();
     final safeResistanceCount = resistanceCount == null
         ? null

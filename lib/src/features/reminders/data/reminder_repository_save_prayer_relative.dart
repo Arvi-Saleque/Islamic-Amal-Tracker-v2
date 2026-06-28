@@ -31,6 +31,12 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
         : _selectReminderRuleKeeper(existingRules);
 
     return _syncTransaction.runSyncWrite(() async {
+      await _requireActiveTrackerItemReminderTarget(
+        database: _database,
+        targetType: targetType,
+        targetId: targetId,
+      );
+
       if (existing == null) {
         final id = _idGenerator.newId();
 

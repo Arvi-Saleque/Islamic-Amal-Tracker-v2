@@ -28,7 +28,11 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
   }) async {
     _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);
-    final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
+    final snapshot = await loadTrackerLogSnapshot(
+      _database,
+      trackerItemId,
+      expectedSection: TrackerSection.reading.value,
+    );
     final syncIdentity = await _syncIdentity();
     final safeCompletedValue = completedValue < 0 ? 0.0 : completedValue;
     final effectiveTargetValue = clearTargetValue

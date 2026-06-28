@@ -34,11 +34,29 @@ class TrackerLogSnapshot {
 
 Future<TrackerLogSnapshot> loadTrackerLogSnapshot(
   AppDatabase database,
-  String trackerItemId,
-) async {
+  String trackerItemId, {
+  required String expectedSection,
+}) async {
   final item = await (database.select(
     database.trackerItems,
   )..where((item) => item.id.equals(trackerItemId))).getSingle();
+
+  if (item.isArchived || item.deletedAt != null) {
+    throw ArgumentError.value(
+      trackerItemId,
+      'trackerItemId',
+      'Archived tracker item cannot accept log mutations.',
+    );
+  }
+
+  if (item.section != expectedSection) {
+    throw ArgumentError.value(
+      trackerItemId,
+      'trackerItemId',
+      'Tracker item does not belong to the required tracker section.',
+    );
+  }
+
   final category =
       await (database.select(database.trackerCategories)
             ..where((category) => category.id.equals(item.categoryId)))

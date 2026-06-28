@@ -21,7 +21,11 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
-    final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
+    final snapshot = await loadTrackerLogSnapshot(
+      _database,
+      trackerItemId,
+      expectedSection: TrackerSection.dhikr.value,
+    );
     final syncIdentity = await _syncIdentity();
 
     await _syncTransaction.runSyncWrite(() async {
@@ -350,7 +354,11 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
-    final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
+    final snapshot = await loadTrackerLogSnapshot(
+      _database,
+      trackerItemId,
+      expectedSection: TrackerSection.dhikr.value,
+    );
     final syncIdentity = await _syncIdentity();
 
     await _syncTransaction.runSyncWrite(() async {

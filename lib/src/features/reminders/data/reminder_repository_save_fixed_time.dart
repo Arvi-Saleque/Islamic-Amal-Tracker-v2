@@ -34,6 +34,12 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
     final daysValue = _encodeDaysOfWeek(daysOfWeek);
 
     return _syncTransaction.runSyncWrite(() async {
+      await _requireActiveTrackerItemReminderTarget(
+        database: _database,
+        targetType: targetType,
+        targetId: targetId,
+      );
+
       if (existing == null) {
         final id = _idGenerator.newId();
 

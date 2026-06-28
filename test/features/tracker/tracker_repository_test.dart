@@ -917,6 +917,327 @@ void main() {
     expect(logs, hasLength(1));
   });
 
+  test(
+    'archived tracker item rejects new log mutations without writes',
+    () async {
+      final category = (await repository.getCategories(
+        TrackerSection.dailyAmal,
+      )).first;
+
+      final itemId = await repository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: category.id,
+        title: 'Archived mutation target',
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+
+      await repository.archiveTrackerItem(itemId);
+      await clearOutbox();
+
+      await expectLater(
+        repository.setDailyAmalCompletion(
+          trackerItemId: itemId,
+          date: DateTime(2026, 5, 16),
+          isCompleted: true,
+        ),
+        throwsArgumentError,
+      );
+
+      final logs = await database.select(database.dailyAmalLogs).get();
+      final operations = await outboxDao.getPendingOperations();
+
+      expect(logs, isEmpty);
+      expect(operations, isEmpty);
+    },
+  );
+
+  test('archived category rejects creating a new child tracker item', () async {
+    final categoryId = await repository.createCategory(
+      section: TrackerSection.dailyAmal,
+      name: 'Archived parent',
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    await repository.archiveCategory(categoryId);
+    await clearOutbox();
+
+    await expectLater(
+      repository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: categoryId,
+        title: 'Orphan amal',
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      ),
+      throwsArgumentError,
+    );
+
+    final category = (await database.select(database.trackerCategories).get())
+        .singleWhere((row) => row.id == categoryId);
+
+    final childItems = (await database.select(database.trackerItems).get())
+        .where((item) => item.categoryId == categoryId);
+
+    expect(category.deletedAt, isNotNull);
+    expect(category.isArchived, isTrue);
+    expect(childItems, isEmpty);
+    expect(await outboxDao.getPendingOperations(), isEmpty);
+  });
+
+  test('tracker item section must match its parent category section', () async {
+    final dhikrCategoryId = await repository.createCategory(
+      section: TrackerSection.dhikr,
+      name: 'Dhikr parent',
+      iconKey: 'counter',
+      colorToken: 'dhikr',
+    );
+
+    await clearOutbox();
+
+    await expectLater(
+      repository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: dhikrCategoryId,
+        title: 'Wrong section child',
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      ),
+      throwsArgumentError,
+    );
+
+    final childItems = (await database.select(database.trackerItems).get())
+        .where((item) => item.categoryId == dhikrCategoryId);
+
+    expect(childItems, isEmpty);
+    expect(await outboxDao.getPendingOperations(), isEmpty);
+  });
+
+  test(
+    'tracker item update rejects moving into an archived category',
+    () async {
+      final sourceCategory = (await repository.getCategories(
+        TrackerSection.dailyAmal,
+      )).first;
+
+      final archivedCategoryId = await repository.createCategory(
+        section: TrackerSection.dailyAmal,
+        name: 'Archived update target',
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+
+      final itemId = await repository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: sourceCategory.id,
+        title: 'Original title',
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+
+      await repository.archiveCategory(archivedCategoryId);
+      await clearOutbox();
+
+      await expectLater(
+        repository.updateTrackerItem(
+          trackerItemId: itemId,
+          categoryId: archivedCategoryId,
+          title: 'Moved title',
+          iconKey: 'checklist',
+          colorToken: 'amal',
+        ),
+        throwsArgumentError,
+      );
+
+      final item = (await database.select(database.trackerItems).get())
+          .singleWhere((row) => row.id == itemId);
+
+      expect(item.categoryId, sourceCategory.id);
+      expect(item.title, 'Original title');
+      expect(await outboxDao.getPendingOperations(), isEmpty);
+    },
+  );
+
+  test('tracker item update rejects moving into another section', () async {
+    final dailyAmalCategory = (await repository.getCategories(
+      TrackerSection.dailyAmal,
+    )).first;
+
+    final dhikrCategoryId = await repository.createCategory(
+      section: TrackerSection.dhikr,
+      name: 'Dhikr update target',
+      iconKey: 'counter',
+      colorToken: 'dhikr',
+    );
+
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: dailyAmalCategory.id,
+      title: 'Daily Amal item',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    await clearOutbox();
+
+    await expectLater(
+      repository.updateTrackerItem(
+        trackerItemId: itemId,
+        categoryId: dhikrCategoryId,
+        title: 'Wrong section move',
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      ),
+      throwsArgumentError,
+    );
+
+    final item = (await database.select(database.trackerItems).get())
+        .singleWhere((row) => row.id == itemId);
+
+    expect(item.categoryId, dailyAmalCategory.id);
+    expect(item.section, TrackerSection.dailyAmal.value);
+    expect(item.title, 'Daily Amal item');
+    expect(await outboxDao.getPendingOperations(), isEmpty);
+  });
+
+  test('daily Amal mutation rejects a Dhikr tracker item', () async {
+    final categoryId = await repository.createCategory(
+      section: TrackerSection.dhikr,
+      name: 'Dhikr mutation parent',
+      iconKey: 'counter',
+      colorToken: 'dhikr',
+    );
+
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dhikr,
+      categoryId: categoryId,
+      title: 'SubhanAllah',
+      trackerType: TrackerType.counter,
+      targetValue: 33,
+      iconKey: 'counter',
+      colorToken: 'dhikr',
+    );
+
+    await clearOutbox();
+
+    await expectLater(
+      repository.setDailyAmalCompletion(
+        trackerItemId: itemId,
+        date: DateTime(2026, 5, 16),
+        isCompleted: true,
+      ),
+      throwsArgumentError,
+    );
+
+    expect(await database.select(database.dailyAmalLogs).get(), isEmpty);
+    expect(await outboxDao.getPendingOperations(), isEmpty);
+  });
+
+  test('Dhikr mutation rejects a Daily Amal tracker item', () async {
+    final categoryId = await repository.createCategory(
+      section: TrackerSection.dailyAmal,
+      name: 'Daily Amal mutation parent',
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: categoryId,
+      title: 'Daily Amal item',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    await clearOutbox();
+
+    await expectLater(
+      repository.addDhikrCount(
+        trackerItemId: itemId,
+        date: DateTime(2026, 5, 16),
+        amount: 1,
+      ),
+      throwsArgumentError,
+    );
+
+    expect(await database.select(database.dhikrLogs).get(), isEmpty);
+    expect(await outboxDao.getPendingOperations(), isEmpty);
+  });
+
+  test('Reading mutation rejects a Daily Amal tracker item', () async {
+    final categoryId = await repository.createCategory(
+      section: TrackerSection.dailyAmal,
+      name: 'Daily Amal reading parent',
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: categoryId,
+      title: 'Daily Amal item',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    await clearOutbox();
+
+    await expectLater(
+      repository.setReadingProgress(
+        trackerItemId: itemId,
+        date: DateTime(2026, 5, 16),
+        readingType: ReadingType.quran,
+        completedValue: 1,
+        unit: ReadingUnit.pages,
+      ),
+      throwsArgumentError,
+    );
+
+    expect(await database.select(database.readingLogs).get(), isEmpty);
+    expect(await outboxDao.getPendingOperations(), isEmpty);
+  });
+
+  test('Reflection mutation rejects a Daily Amal tracker item', () async {
+    final categoryId = await repository.createCategory(
+      section: TrackerSection.dailyAmal,
+      name: 'Daily Amal reflection parent',
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: categoryId,
+      title: 'Daily Amal item',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    await clearOutbox();
+
+    await expectLater(
+      repository.setGunahReflection(
+        trackerItemId: itemId,
+        date: DateTime(2026, 5, 16),
+        status: GunahStatus.resisted,
+        note: 'Wrong section reflection',
+      ),
+      throwsArgumentError,
+    );
+
+    expect(await database.select(database.gunahLogs).get(), isEmpty);
+    expect(await outboxDao.getPendingOperations(), isEmpty);
+  });
+
   test('updates tracker item details', () async {
     final categories = await repository.getCategories(TrackerSection.dailyAmal);
     final itemId = await repository.createTrackerItem(

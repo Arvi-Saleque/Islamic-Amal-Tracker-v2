@@ -47,7 +47,11 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
     late bool isCompleted;
 
     await _syncTransaction.runSyncWrite(() async {
-      snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
+      snapshot = await loadTrackerLogSnapshot(
+        _database,
+        trackerItemId,
+        expectedSection: TrackerSection.dailyAmal.value,
+      );
       final effectiveTargetValue = targetValue ?? snapshot.targetValue;
       final effectiveUnit = unit ?? snapshot.unit;
       isCompleted = effectiveTargetValue != null && effectiveTargetValue > 0

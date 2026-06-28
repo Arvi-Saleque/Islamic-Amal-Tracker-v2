@@ -670,6 +670,219 @@ void main() {
     );
   });
 
+  test(
+    'archiving a tracker item also soft-deletes its linked reminder',
+    () async {
+      final category = (await trackerRepository.getCategories(
+        TrackerSection.dailyAmal,
+      )).first;
+
+      final itemId = await trackerRepository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: category.id,
+        title: 'Temporary reminder item',
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+
+      final reminder = await reminderRepository.saveFixedTimeReminder(
+        targetType: ReminderTargetType.trackerItem,
+        targetId: itemId,
+        title: 'Temporary reminder item',
+        hour: 9,
+        minute: 30,
+      );
+
+      await clearOutbox();
+      await trackerRepository.archiveTrackerItem(itemId);
+
+      final archivedItem = (await database.select(database.trackerItems).get())
+          .singleWhere((item) => item.id == itemId);
+
+      final deletedReminder =
+          (await database.select(database.reminderRules).get()).singleWhere(
+            (rule) => rule.id == reminder.id,
+          );
+
+      final operations = await outboxDao.getPendingOperations();
+      final reminderDeletes = operations.where(
+        (operation) =>
+            operation.recordTableName == SyncTableNames.reminderRules &&
+            operation.operationType == SyncOperationTypes.delete,
+      );
+
+      expect(archivedItem.deletedAt, isNotNull);
+      expect(archivedItem.reminderEnabled, isFalse);
+      expect(deletedReminder.isEnabled, isFalse);
+      expect(deletedReminder.deletedAt, isNotNull);
+      expect(deletedReminder.version, reminder.version + 1);
+      expect(reminderDeletes, hasLength(1));
+    },
+  );
+
+  test(
+    'archiving a category soft-deletes reminders of all child items',
+    () async {
+      final categoryId = await trackerRepository.createCategory(
+        section: TrackerSection.dailyAmal,
+        name: 'Temporary reminder category',
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+
+      final firstItemId = await trackerRepository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: categoryId,
+        title: 'First temporary item',
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+
+      final secondItemId = await trackerRepository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: categoryId,
+        title: 'Second temporary item',
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+
+      final firstReminder = await reminderRepository.saveFixedTimeReminder(
+        targetType: ReminderTargetType.trackerItem,
+        targetId: firstItemId,
+        title: 'First temporary item',
+        hour: 10,
+        minute: 0,
+      );
+
+      final secondReminder = await reminderRepository.saveFixedTimeReminder(
+        targetType: ReminderTargetType.trackerItem,
+        targetId: secondItemId,
+        title: 'Second temporary item',
+        hour: 11,
+        minute: 0,
+      );
+
+      await clearOutbox();
+      await trackerRepository.archiveCategory(categoryId);
+
+      final reminderRows = await database.select(database.reminderRules).get();
+      final deletedReminders = reminderRows.where(
+        (rule) => rule.id == firstReminder.id || rule.id == secondReminder.id,
+      );
+
+      final childItems = (await database.select(database.trackerItems).get())
+          .where((item) => item.id == firstItemId || item.id == secondItemId);
+
+      final operations = await outboxDao.getPendingOperations();
+      final reminderDeletes = operations.where(
+        (operation) =>
+            operation.recordTableName == SyncTableNames.reminderRules &&
+            operation.operationType == SyncOperationTypes.delete,
+      );
+
+      expect(childItems, hasLength(2));
+      expect(childItems.every((item) => item.deletedAt != null), isTrue);
+      expect(childItems.every((item) => item.reminderEnabled == false), isTrue);
+
+      expect(deletedReminders, hasLength(2));
+      expect(
+        deletedReminders.every(
+          (rule) => !rule.isEnabled && rule.deletedAt != null,
+        ),
+        isTrue,
+      );
+      expect(reminderDeletes, hasLength(2));
+    },
+  );
+
+  test('archived tracker item rejects creating a new reminder', () async {
+    final category = (await trackerRepository.getCategories(
+      TrackerSection.dailyAmal,
+    )).first;
+
+    final itemId = await trackerRepository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: category.id,
+      title: 'Archived reminder target',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    await trackerRepository.archiveTrackerItem(itemId);
+    await clearOutbox();
+
+    await expectLater(
+      reminderRepository.saveFixedTimeReminder(
+        targetType: ReminderTargetType.trackerItem,
+        targetId: itemId,
+        title: 'Archived reminder target',
+        hour: 8,
+        minute: 30,
+      ),
+      throwsArgumentError,
+    );
+
+    final item = (await database.select(database.trackerItems).get())
+        .singleWhere((row) => row.id == itemId);
+
+    final rules = (await database.select(database.reminderRules).get()).where(
+      (rule) =>
+          rule.targetType == ReminderTargetType.trackerItem.value &&
+          rule.targetId == itemId,
+    );
+
+    expect(item.deletedAt, isNotNull);
+    expect(item.reminderEnabled, isFalse);
+    expect(rules, isEmpty);
+    expect(await outboxDao.getPendingOperations(), isEmpty);
+  });
+
+  test(
+    'archived tracker item rejects creating a prayer-relative reminder',
+    () async {
+      final category = (await trackerRepository.getCategories(
+        TrackerSection.dailyAmal,
+      )).first;
+
+      final itemId = await trackerRepository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: category.id,
+        title: 'Archived prayer-relative target',
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+
+      await trackerRepository.archiveTrackerItem(itemId);
+      await clearOutbox();
+
+      await expectLater(
+        reminderRepository.savePrayerRelativeReminder(
+          targetType: ReminderTargetType.trackerItem,
+          targetId: itemId,
+          title: 'Archived prayer-relative target',
+          scheduleType: ReminderScheduleType.beforePrayerStart,
+          anchorPrayer: PrayerName.fajr.value,
+          anchorOffset: 10,
+        ),
+        throwsArgumentError,
+      );
+
+      final rules = (await database.select(database.reminderRules).get()).where(
+        (rule) =>
+            rule.targetType == ReminderTargetType.trackerItem.value &&
+            rule.targetId == itemId,
+      );
+
+      expect(rules, isEmpty);
+      expect(await outboxDao.getPendingOperations(), isEmpty);
+    },
+  );
+
   test('disables a tracker item reminder and clears the item flag', () async {
     final category = (await trackerRepository.getCategories(
       TrackerSection.dailyAmal,
