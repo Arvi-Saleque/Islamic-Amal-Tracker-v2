@@ -18,6 +18,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     DateTime? actionAt,
     RoutineSlot? routineSlot,
   }) async {
+    _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
     final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
@@ -346,6 +347,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     DateTime? actionAt,
     RoutineSlot? routineSlot,
   }) async {
+    _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
     final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);

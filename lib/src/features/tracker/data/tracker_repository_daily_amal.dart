@@ -35,6 +35,7 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
     SmartEventSource source = SmartEventSource.manual,
     DateTime? actionAt,
   }) async {
+    _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now().toUtc();
     final syncIdentity = await _syncIdentity();

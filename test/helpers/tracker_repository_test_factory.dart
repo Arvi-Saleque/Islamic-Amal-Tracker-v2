@@ -14,6 +14,8 @@ TrackerRepository buildTestTrackerRepository({
   SyncOutboxWriter? outboxWriter,
   SyncDeviceIdService? deviceIdService,
   bool requireAttachedUserForSync = false,
+  DateTime Function()? nowProvider,
+  bool enforceHistoricalEditWindow = false,
 }) {
   final metadataDao = SyncMetadataDao(database);
   return TrackerRepository(
@@ -29,5 +31,7 @@ TrackerRepository buildTestTrackerRepository({
     currentUserIdReader: requireAttachedUserForSync
         ? () => metadataDao.getValue(SyncMetadataKeys.currentUserId)
         : null,
+    nowProvider: nowProvider,
+    enforceHistoricalEditWindow: enforceHistoricalEditWindow,
   );
 }

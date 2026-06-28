@@ -37,6 +37,7 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
     String? preventionPlan,
     String? extraPrivateNote,
   }) async {
+    _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);
     final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
     final syncIdentity = await _syncIdentity();
@@ -240,6 +241,7 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
     required String trackerItemId,
     required DateTime date,
   }) async {
+    _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);
     final syncIdentity = await _syncIdentity();
 
@@ -326,6 +328,8 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
       final now = DateTime.now().toUtc();
       final existing = await _getGunahLog(logId);
       if (existing == null) return;
+
+      _requireEditableLogDate(existing.logDate);
 
       final previousVersion = existing.version;
       final newVersion = previousVersion + 1;

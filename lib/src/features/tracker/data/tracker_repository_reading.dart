@@ -26,6 +26,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
     DateTime? actionAt,
     RoutineSlot? routineSlot,
   }) async {
+    _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);
     final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
     final syncIdentity = await _syncIdentity();

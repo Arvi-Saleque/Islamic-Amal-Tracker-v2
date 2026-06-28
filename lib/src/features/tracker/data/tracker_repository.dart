@@ -14,6 +14,7 @@ import '../../../core/sync/sync_outbox_writer.dart';
 import '../../../core/sync/sync_repository_transaction.dart';
 import '../../../core/sync/sync_write_identity.dart';
 import '../../../core/utils/app_date_utils.dart';
+import '../../../core/utils/tracker_edit_date_policy.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
 import '../../smart/data/smart_event_types.dart';
@@ -59,12 +60,16 @@ class TrackerRepository {
     required SyncDeviceIdService deviceIdService,
     Future<String?> Function()? currentUserIdReader,
     TrackerActionEventRepository? actionEventRepository,
+    DateTime Function()? nowProvider,
+    bool enforceHistoricalEditWindow = true,
   }) : _database = database,
        _idGenerator = idGenerator,
        _outboxWriter = outboxWriter,
        _deviceIdService = deviceIdService,
        _currentUserIdReader = currentUserIdReader ?? _noCurrentUserId,
        _requiresAttachedUserForSync = currentUserIdReader != null,
+       _nowProvider = nowProvider ?? DateTime.now,
+       _enforceHistoricalEditWindow = enforceHistoricalEditWindow,
        _syncTransaction = SyncRepositoryTransaction(database),
        _actionEventRepository =
            actionEventRepository ??
@@ -79,12 +84,22 @@ class TrackerRepository {
   final SyncDeviceIdService _deviceIdService;
   final Future<String?> Function() _currentUserIdReader;
   final bool _requiresAttachedUserForSync;
+  final DateTime Function() _nowProvider;
+  final bool _enforceHistoricalEditWindow;
   final SyncRepositoryTransaction _syncTransaction;
   final TrackerActionEventRepository _actionEventRepository;
   static const _syncMapper = TrackerSyncMapper();
   static const _dailyAmalSyncMapper = DailyAmalSyncMapper();
   static const _readingSyncMapper = ReadingSyncMapper();
   static const _reflectionSyncMapper = ReflectionSyncMapper();
+
+  void _requireEditableLogDate(DateTime date) {
+    if (!_enforceHistoricalEditWindow) {
+      return;
+    }
+
+    TrackerEditDatePolicy.requireEditable(date, now: _nowProvider());
+  }
 
   Future<TrackerCategory?> _getTrackerCategory(String categoryId) {
     return (_database.select(
