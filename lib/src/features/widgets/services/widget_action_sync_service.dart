@@ -79,6 +79,10 @@ class WidgetActionSyncService {
       if (event.synced) continue;
       try {
         await _applyAmalEvent(event);
+      } on ArgumentError {
+        // Invalid historical tracker actions are permanent failures.
+        // Drop them instead of retrying on every app startup.
+        continue;
       } catch (_) {
         remainingAmalEvents.add(event);
       }
@@ -88,6 +92,10 @@ class WidgetActionSyncService {
       if (event.synced) continue;
       try {
         await _applyDhikirEvent(event);
+      } on ArgumentError {
+        // Invalid historical tracker actions are permanent failures.
+        // Drop them instead of retrying on every app startup.
+        continue;
       } catch (_) {
         remainingDhikirEvents.add(event);
       }
