@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/app_date_utils.dart';
+import '../../../../core/utils/tracker_edit_date_policy.dart';
 
 final selectedPrayerDateProvider =
     NotifierProvider<SelectedPrayerDateController, DateTime>(
@@ -11,18 +12,24 @@ class SelectedPrayerDateController extends Notifier<DateTime> {
   @override
   DateTime build() => AppDateUtils.dateOnly(DateTime.now());
 
+  void selectDate(DateTime date) {
+    final normalizedDate = AppDateUtils.dateOnly(date);
+    if (!TrackerEditDatePolicy.canEdit(normalizedDate, now: DateTime.now())) {
+      return;
+    }
+
+    state = normalizedDate;
+  }
+
   void previousDay() {
-    state = AppDateUtils.dateOnly(state.subtract(const Duration(days: 1)));
+    selectDate(DateTime(state.year, state.month, state.day - 1));
   }
 
   void nextDay() {
-    final today = AppDateUtils.dateOnly(DateTime.now());
-    final next = AppDateUtils.dateOnly(state.add(const Duration(days: 1)));
-    if (next.isAfter(today)) return;
-    state = next;
+    selectDate(DateTime(state.year, state.month, state.day + 1));
   }
 
   void today() {
-    state = AppDateUtils.dateOnly(DateTime.now());
+    selectDate(DateTime.now());
   }
 }

@@ -12,6 +12,7 @@ PrayerRepository buildTestPrayerRepository({
   IdGenerator? idGenerator,
   SyncOutboxWriter? outboxWriter,
   SyncDeviceIdService? deviceIdService,
+  DateTime Function()? nowProvider,
 }) {
   return PrayerRepository(
     database: database,
@@ -23,5 +24,6 @@ PrayerRepository buildTestPrayerRepository({
           SyncMetadataDao(database),
           localStore: MemorySyncDeviceIdLocalStore(),
         ),
+    nowProvider: nowProvider,
   );
 }

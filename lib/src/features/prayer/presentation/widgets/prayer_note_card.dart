@@ -124,6 +124,7 @@ Future<void> showPrayerNoteSheet(
                                   .read(prayerRepositoryProvider)
                                   .updateNote(
                                     prayerLogId: log.id,
+                                    enforcePrayerPageEditWindow: true,
                                     note: controller.text,
                                   ),
                             );

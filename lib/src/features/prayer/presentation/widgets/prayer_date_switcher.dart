@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_date_utils.dart';
+import '../../../../core/utils/tracker_edit_date_policy.dart';
 import '../../../../shared/providers/minute_ticker_provider.dart';
 import '../providers/selected_prayer_date_controller.dart';
 import 'prayer_helpers.dart';
@@ -23,6 +24,10 @@ class PrayerDateSwitcher extends ConsumerWidget {
 
     final now = ref.watch(minuteTickerProvider);
     final isToday = AppDateUtils.isSameDate(date, now);
+    final earliestEditableDate = TrackerEditDatePolicy.earliestEditableDate(
+      now,
+    );
+    final canGoPrevious = date.isAfter(earliestEditableDate);
     final isBangla = Localizations.localeOf(context).languageCode == 'bn';
 
     // Label: "Today" or the localized weekday name
@@ -65,8 +70,11 @@ class PrayerDateSwitcher extends ConsumerWidget {
               // Left Chevron Circular Button
               _ChevronButton(
                 icon: Icons.chevron_left_rounded,
-                onPressed: () =>
-                    ref.read(selectedPrayerDateProvider.notifier).previousDay(),
+                onPressed: canGoPrevious
+                    ? () => ref
+                          .read(selectedPrayerDateProvider.notifier)
+                          .previousDay()
+                    : null,
               ),
 
               // Center Date Labels
@@ -102,8 +110,8 @@ class PrayerDateSwitcher extends ConsumerWidget {
                 onPressed: isToday
                     ? null
                     : () => ref
-                        .read(selectedPrayerDateProvider.notifier)
-                        .nextDay(),
+                          .read(selectedPrayerDateProvider.notifier)
+                          .nextDay(),
               ),
             ],
           ),
@@ -193,7 +201,9 @@ class _ChevronButton extends StatelessWidget {
           boxShadow: [
             if (isEnabled)
               BoxShadow(
-                color: tokens.shadowColor.withValues(alpha: isDark ? 0.15 : 0.04),
+                color: tokens.shadowColor.withValues(
+                  alpha: isDark ? 0.15 : 0.04,
+                ),
                 blurRadius: 8,
                 offset: const Offset(0, 3),
               ),

@@ -14,6 +14,7 @@ import '../../../core/sync/sync_outbox_writer.dart';
 import '../../../core/sync/sync_repository_transaction.dart';
 import '../../../core/sync/sync_write_identity.dart';
 import '../../../core/utils/app_date_utils.dart';
+import '../../../core/utils/tracker_edit_date_policy.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
 import '../../smart/data/smart_event_types.dart';
@@ -44,12 +45,14 @@ class PrayerRepository {
     required SyncDeviceIdService deviceIdService,
     Future<String?> Function()? currentUserIdReader,
     TrackerActionEventRepository? actionEventRepository,
+    DateTime Function()? nowProvider,
   }) : _database = database,
        _idGenerator = idGenerator,
        _outboxWriter = outboxWriter,
        _deviceIdService = deviceIdService,
        _currentUserIdReader = currentUserIdReader ?? _noCurrentUserId,
        _requiresAttachedUserForSync = currentUserIdReader != null,
+       _nowProvider = nowProvider ?? DateTime.now,
        _syncTransaction = SyncRepositoryTransaction(database),
        _actionEventRepository =
            actionEventRepository ??
@@ -64,6 +67,7 @@ class PrayerRepository {
   final SyncDeviceIdService _deviceIdService;
   final Future<String?> Function() _currentUserIdReader;
   final bool _requiresAttachedUserForSync;
+  final DateTime Function() _nowProvider;
   final SyncRepositoryTransaction _syncTransaction;
   final TrackerActionEventRepository _actionEventRepository;
   static const _syncMapper = PrayerSyncMapper();
@@ -141,6 +145,10 @@ class PrayerRepository {
     );
   }
 
+  void _requirePrayerPageEditableDate(DateTime date) {
+    TrackerEditDatePolicy.requireEditable(date, now: _nowProvider());
+  }
+
   void _ensurePrayerDateIsNotFuture(DateTime rawDate) {
     final date = AppDateUtils.dateOnly(rawDate);
     final today = AppDateUtils.dateOnly(DateTime.now());
@@ -153,6 +161,7 @@ class PrayerRepository {
   Future<_PrayerLogMutation?> _updatePrayerLogAndEnqueue({
     required String prayerLogId,
     required PrayerLog? Function(PrayerLog existing, DateTime now) update,
+    bool enforcePrayerPageEditWindow = false,
   }) async {
     final syncIdentity = await resolveSyncWriteIdentity(
       currentUserIdReader: _currentUserIdReader,
@@ -165,6 +174,9 @@ class PrayerRepository {
       final existing = await _getPrayerLog(prayerLogId);
       if (existing == null || existing.deletedAt != null) return null;
 
+      if (enforcePrayerPageEditWindow) {
+        _requirePrayerPageEditableDate(existing.prayerDate);
+      }
       _ensurePrayerDateIsNotFuture(existing.prayerDate);
 
       final now = DateTime.now().toUtc();
@@ -252,12 +264,21 @@ class PrayerRepository {
 
         if (existingLog != null) {
           if (existingLog.isJumuah != shouldUseJumuah) {
-            final isUntouched = existingLog.fardStatus == FardStatus.notMarked.value &&
-                existingLog.punctualityStatus == PunctualityStatus.notApplicable.value &&
+            final isUntouched =
+                existingLog.fardStatus == FardStatus.notMarked.value &&
+                existingLog.punctualityStatus ==
+                    PunctualityStatus.notApplicable.value &&
                 existingLog.jamaatStatus == JamaatStatus.notApplicable.value &&
-                (existingLog.sunnahBeforeStatus == SunnahStatus.notMarked.value || existingLog.sunnahBeforeStatus == SunnahStatus.notApplicable.value) &&
-                (existingLog.sunnahAfterStatus == SunnahStatus.notMarked.value || existingLog.sunnahAfterStatus == SunnahStatus.notApplicable.value) &&
-                (existingLog.witrStatus == WitrStatus.notMarked.value || existingLog.witrStatus == WitrStatus.notApplicable.value) &&
+                (existingLog.sunnahBeforeStatus ==
+                        SunnahStatus.notMarked.value ||
+                    existingLog.sunnahBeforeStatus ==
+                        SunnahStatus.notApplicable.value) &&
+                (existingLog.sunnahAfterStatus ==
+                        SunnahStatus.notMarked.value ||
+                    existingLog.sunnahAfterStatus ==
+                        SunnahStatus.notApplicable.value) &&
+                (existingLog.witrStatus == WitrStatus.notMarked.value ||
+                    existingLog.witrStatus == WitrStatus.notApplicable.value) &&
                 existingLog.jumuahStatus == JumuahStatus.notMarked.value &&
                 (existingLog.note == null || existingLog.note!.trim().isEmpty);
 
@@ -381,6 +402,7 @@ class PrayerRepository {
     JamaatStatus? jamaatStatus,
     SmartEventSource source = SmartEventSource.manual,
     DateTime? actionAt,
+    bool enforcePrayerPageEditWindow = false,
   }) async {
     final resolvedPunctuality =
         punctualityStatus?.value ?? PunctualityStatus.notApplicable.value;
@@ -388,6 +410,7 @@ class PrayerRepository {
         jamaatStatus?.value ?? JamaatStatus.notApplicable.value;
     final mutation = await _updatePrayerLogAndEnqueue(
       prayerLogId: prayerLogId,
+      enforcePrayerPageEditWindow: enforcePrayerPageEditWindow,
       update: (existing, now) {
         if (existing.fardStatus == fardStatus.value &&
             existing.punctualityStatus == resolvedPunctuality &&
@@ -550,9 +573,11 @@ class PrayerRepository {
     required SunnahStatus status,
     SmartEventSource source = SmartEventSource.manual,
     DateTime? actionAt,
+    bool enforcePrayerPageEditWindow = false,
   }) async {
     final mutation = await _updatePrayerLogAndEnqueue(
       prayerLogId: prayerLogId,
+      enforcePrayerPageEditWindow: enforcePrayerPageEditWindow,
       update: (existing, now) {
         if (existing.sunnahBeforeStatus == status.value) return null;
         return existing.copyWith(
@@ -577,9 +602,11 @@ class PrayerRepository {
     required SunnahStatus status,
     SmartEventSource source = SmartEventSource.manual,
     DateTime? actionAt,
+    bool enforcePrayerPageEditWindow = false,
   }) async {
     final mutation = await _updatePrayerLogAndEnqueue(
       prayerLogId: prayerLogId,
+      enforcePrayerPageEditWindow: enforcePrayerPageEditWindow,
       update: (existing, now) {
         if (existing.sunnahAfterStatus == status.value) return null;
         return existing.copyWith(
@@ -602,9 +629,11 @@ class PrayerRepository {
   Future<void> updateWitrStatus({
     required String prayerLogId,
     required WitrStatus status,
+    bool enforcePrayerPageEditWindow = false,
   }) async {
     await _updatePrayerLogAndEnqueue(
       prayerLogId: prayerLogId,
+      enforcePrayerPageEditWindow: enforcePrayerPageEditWindow,
       update: (existing, now) {
         if (existing.witrStatus == status.value) return null;
         return existing.copyWith(
@@ -618,6 +647,7 @@ class PrayerRepository {
   Future<void> updateNote({
     required String prayerLogId,
     required String? note,
+    bool enforcePrayerPageEditWindow = false,
   }) async {
     final trimmedNote = note?.trim();
     final normalizedNote = trimmedNote == null || trimmedNote.isEmpty
@@ -626,6 +656,7 @@ class PrayerRepository {
 
     await _updatePrayerLogAndEnqueue(
       prayerLogId: prayerLogId,
+      enforcePrayerPageEditWindow: enforcePrayerPageEditWindow,
       update: (existing, _) {
         if (existing.note == normalizedNote) return null;
         return existing.copyWith(note: Value(normalizedNote));
@@ -638,9 +669,11 @@ class PrayerRepository {
     required JumuahStatus status,
     SmartEventSource source = SmartEventSource.manual,
     DateTime? actionAt,
+    bool enforcePrayerPageEditWindow = false,
   }) async {
     final mutation = await _updatePrayerLogAndEnqueue(
       prayerLogId: prayerLogId,
+      enforcePrayerPageEditWindow: enforcePrayerPageEditWindow,
       update: (existing, now) {
         if (existing.jumuahStatus == status.value) return null;
         return existing.copyWith(

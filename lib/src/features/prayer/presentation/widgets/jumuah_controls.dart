@@ -43,7 +43,8 @@ class JumuahControls extends ConsumerWidget {
               label: l10n.jumuahWithCongregation,
               selected: status == JumuahStatus.prayedJumuah,
               accent: tokens.prayer,
-              onTap: () => _updateJumuah(context, ref, JumuahStatus.prayedJumuah),
+              onTap: () =>
+                  _updateJumuah(context, ref, JumuahStatus.prayedJumuah),
             ),
             PremiumSelectablePill(
               icon: Icons.radio_button_unchecked_rounded,
@@ -64,13 +65,23 @@ class JumuahControls extends ConsumerWidget {
     );
   }
 
-  Future<void> _updateJumuah(BuildContext context, WidgetRef ref, JumuahStatus status) {
-    return ref.read(prayerMutationControllerProvider.notifier).runMutation(
-      context: context,
-      key: '${log.id}_jumuah',
-      action: () => ref
-          .read(prayerRepositoryProvider)
-          .updateJumuahStatus(prayerLogId: log.id, status: status),
-    );
+  Future<void> _updateJumuah(
+    BuildContext context,
+    WidgetRef ref,
+    JumuahStatus status,
+  ) {
+    return ref
+        .read(prayerMutationControllerProvider.notifier)
+        .runMutation(
+          context: context,
+          key: '${log.id}_jumuah',
+          action: () => ref
+              .read(prayerRepositoryProvider)
+              .updateJumuahStatus(
+                prayerLogId: log.id,
+                status: status,
+                enforcePrayerPageEditWindow: true,
+              ),
+        );
   }
 }

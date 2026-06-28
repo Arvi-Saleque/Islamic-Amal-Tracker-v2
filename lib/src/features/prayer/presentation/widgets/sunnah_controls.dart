@@ -40,7 +40,10 @@ class SunnahControls extends ConsumerWidget {
                   action: () => ref
                       .read(prayerRepositoryProvider)
                       .updateSunnahBeforeStatus(
-                          prayerLogId: log.id, status: status),
+                        prayerLogId: log.id,
+                        status: status,
+                        enforcePrayerPageEditWindow: true,
+                      ),
                 ),
             labelFor: (status) => sunnahStatusLabel(l10n, status),
           ),
@@ -64,7 +67,10 @@ class SunnahControls extends ConsumerWidget {
                   action: () => ref
                       .read(prayerRepositoryProvider)
                       .updateSunnahAfterStatus(
-                          prayerLogId: log.id, status: status),
+                        prayerLogId: log.id,
+                        status: status,
+                        enforcePrayerPageEditWindow: true,
+                      ),
                 ),
             labelFor: (status) => sunnahStatusLabel(l10n, status),
           ),
@@ -88,7 +94,11 @@ class SunnahControls extends ConsumerWidget {
                   key: '${log.id}_witr',
                   action: () => ref
                       .read(prayerRepositoryProvider)
-                      .updateWitrStatus(prayerLogId: log.id, status: status),
+                      .updateWitrStatus(
+                        prayerLogId: log.id,
+                        status: status,
+                        enforcePrayerPageEditWindow: true,
+                      ),
                 ),
             labelFor: (status) => witrStatusLabel(l10n, status),
           ),

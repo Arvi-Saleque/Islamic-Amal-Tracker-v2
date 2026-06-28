@@ -358,6 +358,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                             .read(prayerRepositoryProvider)
                             .updateSunnahBeforeStatus(
                               prayerLogId: log.id,
+                              enforcePrayerPageEditWindow: true,
                               status: SunnahStatus.notMarked,
                             ),
                       ),
@@ -376,6 +377,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                             .read(prayerRepositoryProvider)
                             .updateSunnahBeforeStatus(
                               prayerLogId: log.id,
+                              enforcePrayerPageEditWindow: true,
                               status: SunnahStatus.prayed,
                             ),
                       ),
@@ -394,6 +396,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                             .read(prayerRepositoryProvider)
                             .updateSunnahBeforeStatus(
                               prayerLogId: log.id,
+                              enforcePrayerPageEditWindow: true,
                               status: SunnahStatus.missed,
                             ),
                       ),
@@ -429,6 +432,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                             .read(prayerRepositoryProvider)
                             .updateSunnahAfterStatus(
                               prayerLogId: log.id,
+                              enforcePrayerPageEditWindow: true,
                               status: SunnahStatus.notMarked,
                             ),
                       ),
@@ -447,6 +451,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                             .read(prayerRepositoryProvider)
                             .updateSunnahAfterStatus(
                               prayerLogId: log.id,
+                              enforcePrayerPageEditWindow: true,
                               status: SunnahStatus.prayed,
                             ),
                       ),
@@ -465,6 +470,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                             .read(prayerRepositoryProvider)
                             .updateSunnahAfterStatus(
                               prayerLogId: log.id,
+                              enforcePrayerPageEditWindow: true,
                               status: SunnahStatus.missed,
                             ),
                       ),
@@ -500,6 +506,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                             .read(prayerRepositoryProvider)
                             .updateWitrStatus(
                               prayerLogId: log.id,
+                              enforcePrayerPageEditWindow: true,
                               status: WitrStatus.notMarked,
                             ),
                       ),
@@ -518,6 +525,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                             .read(prayerRepositoryProvider)
                             .updateWitrStatus(
                               prayerLogId: log.id,
+                              enforcePrayerPageEditWindow: true,
                               status: WitrStatus.prayed,
                             ),
                       ),
@@ -536,6 +544,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                             .read(prayerRepositoryProvider)
                             .updateWitrStatus(
                               prayerLogId: log.id,
+                              enforcePrayerPageEditWindow: true,
                               status: WitrStatus.missed,
                             ),
                       ),
@@ -556,17 +565,20 @@ class ExpandedPrayerControls extends ConsumerWidget {
     PunctualityStatus? punctuality,
     JamaatStatus? jamaat,
   }) {
-    return ref.read(prayerMutationControllerProvider.notifier).runMutation(
-      context: context,
-      key: '${log.id}_fard',
-      action: () => ref
-          .read(prayerRepositoryProvider)
-          .updateFardStatus(
-            prayerLogId: log.id,
-            fardStatus: status,
-            punctualityStatus: punctuality,
-            jamaatStatus: jamaat,
-          ),
-    );
+    return ref
+        .read(prayerMutationControllerProvider.notifier)
+        .runMutation(
+          context: context,
+          key: '${log.id}_fard',
+          action: () => ref
+              .read(prayerRepositoryProvider)
+              .updateFardStatus(
+                prayerLogId: log.id,
+                enforcePrayerPageEditWindow: true,
+                fardStatus: status,
+                punctualityStatus: punctuality,
+                jamaatStatus: jamaat,
+              ),
+        );
   }
 }

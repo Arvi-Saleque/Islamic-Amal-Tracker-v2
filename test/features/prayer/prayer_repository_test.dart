@@ -255,59 +255,65 @@ void main() {
     expect(dhuhr.sunnahAfterRakat, 2);
   });
 
-  test('switches existing Friday Dhuhr log into Jumuah mode if untouched', () async {
-    final friday = DateTime(2026, 5, 15);
+  test(
+    'switches existing Friday Dhuhr log into Jumuah mode if untouched',
+    () async {
+      final friday = DateTime(2026, 5, 15);
 
-    await repository.ensurePrayerLogsForDate(friday);
-    final original = (await repository.getPrayerLogsForDate(
-      friday,
-    )).singleWhere((log) => log.prayerName == PrayerName.dhuhr.value);
+      await repository.ensurePrayerLogsForDate(friday);
+      final original = (await repository.getPrayerLogsForDate(
+        friday,
+      )).singleWhere((log) => log.prayerName == PrayerName.dhuhr.value);
 
-    // Leave untouched! Do not update FardStatus here.
+      // Leave untouched! Do not update FardStatus here.
 
-    await repository.ensurePrayerLogsForDate(
-      friday,
-      jumuahTrackingEnabled: true,
-    );
+      await repository.ensurePrayerLogsForDate(
+        friday,
+        jumuahTrackingEnabled: true,
+      );
 
-    final updated = (await repository.getPrayerLogsForDate(
-      friday,
-    )).singleWhere((log) => log.id == original.id);
+      final updated = (await repository.getPrayerLogsForDate(
+        friday,
+      )).singleWhere((log) => log.id == original.id);
 
-    expect(updated.isJumuah, isTrue);
-    expect(updated.fardRakat, 2);
-    expect(updated.fardStatus, FardStatus.notMarked.value);
-    expect(updated.jumuahStatus, JumuahStatus.notMarked.value);
-  });
+      expect(updated.isJumuah, isTrue);
+      expect(updated.fardRakat, 2);
+      expect(updated.fardStatus, FardStatus.notMarked.value);
+      expect(updated.jumuahStatus, JumuahStatus.notMarked.value);
+    },
+  );
 
-  test('keeps normal Dhuhr when Jumuah tracking is enabled but log is touched', () async {
-    final friday = DateTime(2026, 5, 15);
+  test(
+    'keeps normal Dhuhr when Jumuah tracking is enabled but log is touched',
+    () async {
+      final friday = DateTime(2026, 5, 15);
 
-    await repository.ensurePrayerLogsForDate(friday);
-    final original = (await repository.getPrayerLogsForDate(
-      friday,
-    )).singleWhere((log) => log.prayerName == PrayerName.dhuhr.value);
-    await repository.updateFardStatus(
-      prayerLogId: original.id,
-      fardStatus: FardStatus.prayed,
-      punctualityStatus: PunctualityStatus.onTime,
-      jamaatStatus: JamaatStatus.congregation,
-    );
+      await repository.ensurePrayerLogsForDate(friday);
+      final original = (await repository.getPrayerLogsForDate(
+        friday,
+      )).singleWhere((log) => log.prayerName == PrayerName.dhuhr.value);
+      await repository.updateFardStatus(
+        prayerLogId: original.id,
+        fardStatus: FardStatus.prayed,
+        punctualityStatus: PunctualityStatus.onTime,
+        jamaatStatus: JamaatStatus.congregation,
+      );
 
-    await repository.ensurePrayerLogsForDate(
-      friday,
-      jumuahTrackingEnabled: true,
-    );
+      await repository.ensurePrayerLogsForDate(
+        friday,
+        jumuahTrackingEnabled: true,
+      );
 
-    final updated = (await repository.getPrayerLogsForDate(
-      friday,
-    )).singleWhere((log) => log.id == original.id);
+      final updated = (await repository.getPrayerLogsForDate(
+        friday,
+      )).singleWhere((log) => log.id == original.id);
 
-    // Should NOT switch to Jumuah
-    expect(updated.isJumuah, isFalse);
-    expect(updated.fardRakat, 4);
-    expect(updated.fardStatus, FardStatus.prayed.value);
-  });
+      // Should NOT switch to Jumuah
+      expect(updated.isJumuah, isFalse);
+      expect(updated.fardRakat, 4);
+      expect(updated.fardStatus, FardStatus.prayed.value);
+    },
+  );
 
   test('updates Jumuah status', () async {
     final friday = DateTime(2026, 5, 15);
@@ -854,6 +860,102 @@ void main() {
     )).singleWhere((log) => log.id == fajr.id);
 
     expect(updated.note, isNull);
+  });
+
+  test('Prayer page allows editing the earliest valid boundary date', () async {
+    final fixedRepository = buildTestPrayerRepository(
+      database: database,
+      outboxWriter: SyncOutboxWriter(outboxDao),
+      nowProvider: () => DateTime(2026, 6, 27, 18),
+    );
+    final boundaryDate = DateTime(2026, 6, 21);
+
+    await fixedRepository.ensurePrayerLogsForDate(boundaryDate);
+    await clearOutbox();
+
+    final fajr = (await fixedRepository.getPrayerLogsForDate(
+      boundaryDate,
+    )).singleWhere((log) => log.prayerName == PrayerName.fajr.value);
+
+    await fixedRepository.updateFardStatus(
+      prayerLogId: fajr.id,
+      fardStatus: FardStatus.prayed,
+      enforcePrayerPageEditWindow: true,
+    );
+
+    final updated = (await fixedRepository.getPrayerLogsForDate(
+      boundaryDate,
+    )).singleWhere((log) => log.id == fajr.id);
+
+    expect(updated.fardStatus, FardStatus.prayed.value);
+    expect(updated.version, fajr.version + 1);
+    expect(await outboxDao.getPendingOperations(), hasLength(1));
+  });
+
+  test(
+    'Prayer page rejects dates older than the 7-day window without writes',
+    () async {
+      final fixedRepository = buildTestPrayerRepository(
+        database: database,
+        outboxWriter: SyncOutboxWriter(outboxDao),
+        nowProvider: () => DateTime(2026, 6, 27, 18),
+      );
+      final tooOldDate = DateTime(2026, 6, 20);
+
+      await fixedRepository.ensurePrayerLogsForDate(tooOldDate);
+      await clearOutbox();
+
+      final fajr = (await fixedRepository.getPrayerLogsForDate(
+        tooOldDate,
+      )).singleWhere((log) => log.prayerName == PrayerName.fajr.value);
+
+      await expectLater(
+        fixedRepository.updateFardStatus(
+          prayerLogId: fajr.id,
+          fardStatus: FardStatus.prayed,
+          enforcePrayerPageEditWindow: true,
+        ),
+        throwsArgumentError,
+      );
+
+      final afterRejection = (await fixedRepository.getPrayerLogsForDate(
+        tooOldDate,
+      )).singleWhere((log) => log.id == fajr.id);
+
+      expect(afterRejection.fardStatus, fajr.fardStatus);
+      expect(afterRejection.version, fajr.version);
+      expect(afterRejection.updatedAt, fajr.updatedAt);
+      expect(await outboxDao.getPendingOperations(), isEmpty);
+    },
+  );
+
+  test('default old Prayer mutation remains available for Kaza flow', () async {
+    final fixedRepository = buildTestPrayerRepository(
+      database: database,
+      outboxWriter: SyncOutboxWriter(outboxDao),
+      nowProvider: () => DateTime(2026, 6, 27, 18),
+    );
+    final oldDate = DateTime(2026, 5, 16);
+
+    await fixedRepository.ensurePrayerLogsForDate(oldDate);
+    await clearOutbox();
+
+    final dhuhr = (await fixedRepository.getPrayerLogsForDate(
+      oldDate,
+    )).singleWhere((log) => log.prayerName == PrayerName.dhuhr.value);
+
+    await fixedRepository.updateFardStatus(
+      prayerLogId: dhuhr.id,
+      fardStatus: FardStatus.kaza,
+    );
+
+    final updated = (await fixedRepository.getPrayerLogsForDate(
+      oldDate,
+    )).singleWhere((log) => log.id == dhuhr.id);
+
+    expect(updated.fardStatus, FardStatus.kaza.value);
+    expect(updated.version, dhuhr.version + 1);
+    expect(await outboxDao.getPendingOperations(), hasLength(1));
   });
 }
 
