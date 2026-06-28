@@ -219,9 +219,6 @@ class KazaRepository {
       shouldEnqueueSync: false,
     );
 
-    // First run the month-end sweep to transfer any older kazas to the backlog.
-    await _runMonthEndSweep(identityToUse.userId);
-
     await _syncTransaction.runSyncWrite(() async {
       final existing = await _database.select(_database.kazaTrackers).get();
       final existingNames = existing
@@ -253,6 +250,9 @@ class KazaRepository {
         }
       }
     });
+
+    // Trackers must exist before old missed prayers are transferred and archived.
+    await _runMonthEndSweep(identityToUse.userId);
   }
 
   Future<void> deleteKazaTracker({required String prayerName}) async {
@@ -493,7 +493,7 @@ class KazaRepository {
     final syncIdentity = await _syncIdentity();
     KazaTracker? trackerBefore;
     KazaLog? logBefore;
-    late String kazaLogId;
+    String? kazaLogId;
     DateTime? changedAt;
 
     await _syncTransaction.runSyncWrite(() async {
@@ -503,14 +503,22 @@ class KazaRepository {
         logDate: logDate,
       );
       final tracker = await _getKazaTrackerByPrayerName(prayerName);
-      kazaLogId = existing?.id ?? _idGenerator.newId();
+
+      if (tracker == null ||
+          tracker.deletedAt != null ||
+          tracker.pendingCount <= 0) {
+        return;
+      }
+
+      final logId = existing?.id ?? _idGenerator.newId();
+      kazaLogId = logId;
 
       if (existing == null) {
         await _database
             .into(_database.kazaLogs)
             .insert(
               KazaLogsCompanion.insert(
-                id: kazaLogId,
+                id: logId,
                 userId: Value(syncIdentity.userId),
                 prayerName: prayerName,
                 logDate: logDate,
@@ -523,7 +531,7 @@ class KazaRepository {
                 sourceDeviceId: Value(syncIdentity.deviceId),
               ),
             );
-        final inserted = (await _getKazaLogById(kazaLogId))!;
+        final inserted = (await _getKazaLogById(logId))!;
         if (syncIdentity.shouldEnqueueSync) {
           await _enqueueLogUpsert(inserted, baseVersion: 0);
         }
@@ -549,9 +557,7 @@ class KazaRepository {
         }
       }
 
-      if (tracker != null &&
-          tracker.deletedAt == null &&
-          tracker.pendingCount > 0) {
+      if (tracker.deletedAt == null && tracker.pendingCount > 0) {
         final updatedTracker = tracker.copyWith(
           userId: Value(tracker.userId ?? syncIdentity.userId),
           pendingCount: tracker.pendingCount - 1,
@@ -577,16 +583,20 @@ class KazaRepository {
       changedAt = now;
     });
 
+    final recordedLogId = kazaLogId;
+    final recordedAt = changedAt;
+    if (recordedLogId == null || recordedAt == null) return;
+
     await _recordKazaAction(
       tracker: trackerBefore,
       prayerName: prayerName,
       actionType: SmartActionType.completed,
       source: source,
-      actionAt: actionAt ?? changedAt!,
+      actionAt: actionAt ?? recordedAt,
       valueBefore: logBefore?.count ?? 0,
       valueAfter: (logBefore?.count ?? 0) + 1,
       operation: 'kaza_completed',
-      kazaLogId: kazaLogId,
+      kazaLogId: recordedLogId,
     );
   }
 

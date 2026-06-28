@@ -59,6 +59,47 @@ void main() {
     expect(trackers, hasLength(5));
   });
 
+  test(
+    'first Kaza bootstrap transfers old missed prayers before archiving them',
+    () async {
+      final now = DateTime.now();
+      final oldDate = DateTime(now.year, now.month, 0);
+      final createdAt = DateTime.now().toUtc();
+
+      await database
+          .into(database.prayerLogs)
+          .insert(
+            PrayerLogsCompanion.insert(
+              id: 'old_missed_fajr_before_kaza_bootstrap',
+              prayerDate: oldDate,
+              prayerName: PrayerName.fajr.value,
+              fardRakat: 2,
+              fardStatus: Value(FardStatus.missed.value),
+              createdAt: Value(createdAt),
+              updatedAt: Value(createdAt),
+            ),
+          );
+
+      expect(await database.select(database.kazaTrackers).get(), isEmpty);
+
+      await repository.ensureKazaTrackersExist();
+
+      final fajrTracker = (await database.select(database.kazaTrackers).get())
+          .singleWhere(
+            (tracker) => tracker.prayerName == PrayerName.fajr.value,
+          );
+
+      final oldPrayerLog =
+          await (database.select(database.prayerLogs)..where(
+                (log) => log.id.equals('old_missed_fajr_before_kaza_bootstrap'),
+              ))
+              .getSingle();
+
+      expect(fajrTracker.pendingCount, 1);
+      expect(oldPrayerLog.isArchived, isTrue);
+    },
+  );
+
   test('setPendingCount updates the pending count', () async {
     await repository.ensureKazaTrackersExist();
     await repository.setPendingCount(
@@ -175,6 +216,44 @@ void main() {
     expect(tracker.completedCount, 2);
   });
 
+  test(
+    'incrementKaza cannot record more completions than the pending backlog',
+    () async {
+      final date = DateTime(2026, 5, 16);
+
+      await repository.ensureKazaTrackersExist();
+      await repository.setPendingCount(
+        prayerName: PrayerName.fajr.value,
+        count: 1,
+      );
+
+      await repository.incrementKaza(
+        prayerName: PrayerName.fajr.value,
+        date: date,
+      );
+      await repository.incrementKaza(
+        prayerName: PrayerName.fajr.value,
+        date: date,
+      );
+
+      final logs = await (database.select(
+        database.kazaLogs,
+      )..where((item) => item.prayerName.equals(PrayerName.fajr.value))).get();
+
+      final log = logs.singleWhere((item) => item.logDate == date);
+
+      final tracker =
+          await (database.select(
+                database.kazaTrackers,
+              )..where((item) => item.prayerName.equals(PrayerName.fajr.value)))
+              .getSingle();
+
+      expect(log.count, 1);
+      expect(tracker.pendingCount, 0);
+      expect(tracker.completedCount, 1);
+    },
+  );
+
   test('decrementKaza undoes an increment and restores pendingCount', () async {
     final date = DateTime(2026, 5, 16);
     await repository.ensureKazaTrackersExist();
@@ -282,7 +361,7 @@ void main() {
   });
 
   test(
-    'dashboard shows only unresolved missed prayers for selected date',
+    'dashboard shows missed and completed Kaza prayers for selected date',
     () async {
       final date = DateTime(2026, 5, 16);
       final now = DateTime(2026, 5, 17);
@@ -316,10 +395,14 @@ void main() {
 
       final dashboard = await repository.watchKazaDashboard(date).first;
 
-      expect(dashboard.selectedDateLogs, hasLength(1));
+      expect(dashboard.selectedDateLogs, hasLength(2));
       expect(
-        dashboard.selectedDateLogs.single.prayerName,
-        PrayerName.dhuhr.value,
+        dashboard.selectedDateLogs.map((log) => log.prayerName),
+        containsAll(<String>[PrayerName.dhuhr.value, PrayerName.asr.value]),
+      );
+      expect(
+        dashboard.selectedDateLogs.map((log) => log.fardStatus),
+        containsAll(<String>[FardStatus.missed.value, FardStatus.kaza.value]),
       );
       expect(dashboard.daily.remaining, 1);
       expect(dashboard.daily.completed, 1);
