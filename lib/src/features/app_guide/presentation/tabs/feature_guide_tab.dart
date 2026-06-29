@@ -8,7 +8,9 @@ import '../../application/app_guide_providers.dart';
 import '../../data/app_guide_repository.dart';
 import '../pages/feature_detail_page.dart';
 
-class FeatureGuideTab extends ConsumerWidget {
+import '../app_guide_showcase.dart';
+
+class FeatureGuideTab extends ConsumerStatefulWidget {
   const FeatureGuideTab({
     required this.progress,
     required this.viewedCount,
@@ -23,19 +25,140 @@ class FeatureGuideTab extends ConsumerWidget {
   final TextEditingController searchController;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FeatureGuideTab> createState() => _FeatureGuideTabState();
+}
+
+class _FeatureGuideTabState extends ConsumerState<FeatureGuideTab> {
+  @override
+  void initState() {
+    super.initState();
+    widget.searchController.addListener(_onSearchChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.searchController.removeListener(_onSearchChanged);
+    super.dispose();
+  }
+
+  void _onSearchChanged() {
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final tokens = context.tokens;
-    final categories = ref
+    final allCategories = ref
         .watch(appGuideRepositoryProvider)
         .getFeatureCategories(l10n);
     final viewedFeatures = ref.watch(viewedFeaturesProvider).value ?? {};
+    final query = widget.searchController.text.trim().toLowerCase();
+
+    final categories = query.isEmpty
+        ? allCategories
+        : allCategories.where((c) {
+            return c.title.toLowerCase().contains(query) ||
+                c.description.toLowerCase().contains(query);
+          }).toList();
+
+    final tourConfig = AppGuideShowcase.config(context);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const SizedBox(height: AppSpacing.md),
+          AppGuideShowcase.buildTarget(
+            config: tourConfig,
+            targetId: AppGuideShowcaseTargetId.searchBar,
+            child: TextField(
+              controller: widget.searchController,
+              style: TextStyle(color: tokens.textPrimary, fontSize: 14),
+              decoration: InputDecoration(
+                hintText: l10n.showcaseAppGuideSearchTitle,
+                hintStyle: TextStyle(color: tokens.textMuted, fontSize: 14),
+                prefixIcon: Icon(Icons.search_rounded, color: tokens.primaryAccent),
+                suffixIcon: query.isNotEmpty
+                    ? IconButton(
+                        icon: Icon(Icons.clear_rounded, color: tokens.textMuted, size: 18),
+                        onPressed: () => widget.searchController.clear(),
+                      )
+                    : null,
+                filled: true,
+                fillColor: tokens.cardBackground,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(tokens.cardRadius),
+                  borderSide: BorderSide(color: tokens.borderColor),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(tokens.cardRadius),
+                  borderSide: BorderSide(color: tokens.borderColor),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(tokens.cardRadius),
+                  borderSide: BorderSide(color: tokens.primaryAccent, width: 1.5),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppGuideShowcase.buildTarget(
+            config: tourConfig,
+            targetId: AppGuideShowcaseTargetId.progressSummary,
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: tokens.primaryAccent.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(tokens.cardRadius),
+                border: Border.all(color: tokens.primaryAccent.withValues(alpha: 0.3)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.auto_graph_rounded, color: tokens.primaryAccent, size: 20),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.showcaseAppGuideProgressTitle,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: tokens.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        '${widget.viewedCount} / ${widget.totalCount}',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: tokens.primaryAccent,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: widget.totalCount > 0 ? (widget.viewedCount / widget.totalCount).clamp(0.0, 1.0) : 0.0,
+                      backgroundColor: tokens.borderColor,
+                      valueColor: AlwaysStoppedAnimation<Color>(tokens.primaryAccent),
+                      minHeight: 6,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: AppSpacing.md),
           ...categories.map((category) {
             final isViewed = viewedFeatures.contains(category.id);

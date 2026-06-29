@@ -24,6 +24,8 @@ class IamShowcaseTarget extends ConsumerWidget {
     this.disableBarrierInteraction = true,
     this.markCompletedOnSkip = true,
     this.markCompletedOnFinish = true,
+    this.onNext,
+    this.onPrevious,
   });
 
   /// The global key to identify this target.
@@ -62,55 +64,66 @@ class IamShowcaseTarget extends ConsumerWidget {
   /// Whether to mark the tour as completed when finished (last step). Defaults to true.
   final bool markCompletedOnFinish;
 
+  /// Optional callback invoked when Next button is pressed.
+  final VoidCallback? onNext;
+
+  /// Optional callback invoked when Previous button is pressed.
+  final VoidCallback? onPrevious;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Showcase.withWidget(
+    return KeyedSubtree(
       key: showcaseKey,
-      targetBorderRadius:
-          targetBorderRadius ??
-          BorderRadius.circular(IamShowcaseTheme.targetBorderRadius),
-      targetPadding: tooltipPadding ?? const EdgeInsets.all(4),
-      disableBarrierInteraction: disableBarrierInteraction,
-      onBarrierClick: disableBarrierInteraction
-          ? null
-          : () {
-              ref
-                  .read(showcaseTourControllerProvider)
-                  .skipTour(tourId, markCompleted: markCompletedOnSkip);
-            },
-      container: IamShowcaseTooltip(
-        title: title,
-        description: description,
-        currentStep: stepIndex,
-        totalSteps: totalSteps,
-        onSkip: () {
-          // ignore: deprecated_member_use
-          ShowCaseWidget.of(context).dismiss();
-          ref
-              .read(showcaseTourControllerProvider)
-              .skipTour(tourId, markCompleted: markCompletedOnSkip);
-        },
-        onComplete: () {
-          // ignore: deprecated_member_use
-          ShowCaseWidget.of(context).dismiss();
-          if (markCompletedOnFinish) {
-            ref.read(showcaseTourControllerProvider).completeTour(tourId);
-          } else {
+      child: Showcase.withWidget(
+        key: showcaseKey,
+        targetBorderRadius:
+            targetBorderRadius ??
+            BorderRadius.circular(IamShowcaseTheme.targetBorderRadius),
+        targetPadding: tooltipPadding ?? const EdgeInsets.all(4),
+        disableBarrierInteraction: disableBarrierInteraction,
+        onBarrierClick: disableBarrierInteraction
+            ? null
+            : () {
+                ref
+                    .read(showcaseTourControllerProvider)
+                    .skipTour(tourId, markCompleted: markCompletedOnSkip);
+              },
+        container: IamShowcaseTooltip(
+          title: title,
+          description: description,
+          currentStep: stepIndex,
+          totalSteps: totalSteps,
+          onSkip: () {
+            // ignore: deprecated_member_use
+            ShowCaseWidget.of(context).dismiss();
             ref
                 .read(showcaseTourControllerProvider)
-                .skipTour(tourId, markCompleted: false);
-          }
-        },
-        onNext: () {
-          // ignore: deprecated_member_use
-          ShowCaseWidget.of(context).next();
-        },
-        onPrevious: () {
-          // ignore: deprecated_member_use
-          ShowCaseWidget.of(context).previous();
-        },
+                .skipTour(tourId, markCompleted: markCompletedOnSkip);
+          },
+          onComplete: () {
+            // ignore: deprecated_member_use
+            ShowCaseWidget.of(context).dismiss();
+            if (markCompletedOnFinish) {
+              ref.read(showcaseTourControllerProvider).completeTour(tourId);
+            } else {
+              ref
+                  .read(showcaseTourControllerProvider)
+                  .skipTour(tourId, markCompleted: false);
+            }
+          },
+          onNext: () {
+            onNext?.call();
+            // ignore: deprecated_member_use
+            ShowCaseWidget.of(context).next();
+          },
+          onPrevious: () {
+            onPrevious?.call();
+            // ignore: deprecated_member_use
+            ShowCaseWidget.of(context).previous();
+          },
+        ),
+        child: child,
       ),
-      child: child,
     );
   }
 }

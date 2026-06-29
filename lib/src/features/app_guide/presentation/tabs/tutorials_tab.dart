@@ -13,9 +13,12 @@ import '../../domain/feature_guide.dart';
 import '../../../prayer/presentation/kaza_screen.dart';
 import '../../../prayer/presentation/screens/kaza_monthly_summary_screen.dart';
 import '../../../tracker/presentation/reflection/reflection_screen.dart';
+import '../app_guide_showcase.dart';
 
 class TutorialsTab extends ConsumerStatefulWidget {
-  const TutorialsTab({super.key});
+  const TutorialsTab({super.key, this.onPreviousTab});
+
+  final VoidCallback? onPreviousTab;
 
   @override
   ConsumerState<TutorialsTab> createState() => _TutorialsTabState();
@@ -36,10 +39,12 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: AppSpacing.md),
-          ...tutorials.map((t) {
+          ...tutorials.asMap().entries.map((entry) {
+            final isFirst = entry.key == 0;
+            final t = entry.value;
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: _buildTutorialCard(context, ref, t, tokens, l10n),
+              child: _buildTutorialCard(context, ref, t, tokens, l10n, isFirst: isFirst),
             );
           }),
         ],
@@ -52,8 +57,10 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
     WidgetRef ref,
     TutorialVideo tutorial,
     AppThemeTokens tokens,
-    AppLocalizations l10n,
-  ) {
+    AppLocalizations l10n, {
+    bool isFirst = false,
+  }) {
+    final tourConfig = AppGuideShowcase.config(context);
     return Container(
       decoration: BoxDecoration(
         color: tokens.cardBackground,
@@ -65,53 +72,13 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            InkWell(
-              onTap: () {
-                launchUrl(
-                  Uri.parse('https://www.youtube.com/watch?v=jturW5IPKtg'),
-                );
-              },
-              child: SizedBox(
-                width: 120,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.network(
-                      'https://img.youtube.com/vi/jturW5IPKtg/hqdefault.jpg',
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          color: tokens.textMuted.withValues(alpha: 0.1),
-                          child: Center(
-                            child: Icon(
-                              Icons.play_circle_fill_rounded,
-                              size: 48,
-                              color: tokens.textSecondary.withValues(
-                                alpha: 0.5,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.6),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.play_arrow_rounded,
-                          size: 32,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            isFirst
+                ? AppGuideShowcase.buildTarget(
+                    config: tourConfig,
+                    targetId: AppGuideShowcaseTargetId.videoTutorial,
+                    child: _buildThumbnail(tokens),
+                  )
+                : _buildThumbnail(tokens),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),
@@ -140,35 +107,14 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                       children: [
                         if (tutorial.showcaseTourId != null)
                           Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () => _triggerShowcase(
-                                context,
-                                ref,
-                                tutorial.showcaseTourId!,
-                                l10n,
-                              ),
-                              icon: const Icon(
-                                Icons.phone_android_rounded,
-                                size: 14,
-                              ),
-                              label: Text(
-                                l10n.appGuideViewInApp,
-                                style: const TextStyle(fontSize: 11),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: tokens.primaryAccent,
-                                side: BorderSide(
-                                  color: tokens.primaryAccent.withValues(
-                                    alpha: 0.5,
-                                  ),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 0,
-                                ),
-                                minimumSize: const Size(0, 32),
-                              ),
-                            ),
+                            child: isFirst
+                                ? AppGuideShowcase.buildTarget(
+                                    config: tourConfig,
+                                    targetId: AppGuideShowcaseTargetId.interactiveReplay,
+                                    onPrevious: widget.onPreviousTab,
+                                    child: _buildReplayButton(context, ref, tutorial, tokens, l10n),
+                                  )
+                                : _buildReplayButton(context, ref, tutorial, tokens, l10n),
                           ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -206,6 +152,94 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildThumbnail(AppThemeTokens tokens) {
+    return InkWell(
+      onTap: () {
+        launchUrl(
+          Uri.parse('https://www.youtube.com/watch?v=jturW5IPKtg'),
+        );
+      },
+      child: SizedBox(
+        width: 120,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.network(
+              'https://img.youtube.com/vi/jturW5IPKtg/hqdefault.jpg',
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  color: tokens.textMuted.withValues(alpha: 0.1),
+                  child: Center(
+                    child: Icon(
+                      Icons.play_circle_fill_rounded,
+                      size: 48,
+                      color: tokens.textSecondary.withValues(
+                        alpha: 0.5,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            Center(
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.6),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.play_arrow_rounded,
+                  size: 32,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReplayButton(
+    BuildContext context,
+    WidgetRef ref,
+    TutorialVideo tutorial,
+    AppThemeTokens tokens,
+    AppLocalizations l10n,
+  ) {
+    return OutlinedButton.icon(
+      onPressed: () => _triggerShowcase(
+        context,
+        ref,
+        tutorial.showcaseTourId!,
+        l10n,
+      ),
+      icon: const Icon(
+        Icons.phone_android_rounded,
+        size: 14,
+      ),
+      label: Text(
+        l10n.appGuideViewInApp,
+        style: const TextStyle(fontSize: 11),
+      ),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: tokens.primaryAccent,
+        side: BorderSide(
+          color: tokens.primaryAccent.withValues(
+            alpha: 0.5,
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 8,
+          vertical: 0,
+        ),
+        minimumSize: const Size(0, 32),
       ),
     );
   }
@@ -265,7 +299,7 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
           context.go('/reminders');
           break;
         case ShowcaseTourId.routine:
-          context.go('/amal');
+          context.go('/routines');
           break;
         case ShowcaseTourId.stats:
           context.go('/stats');
@@ -279,10 +313,13 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
           );
           break;
         case ShowcaseTourId.sharing:
-          context.go('/');
+          context.go('/friend-sharing');
           break;
         case ShowcaseTourId.settings:
           context.go('/settings');
+          break;
+        case ShowcaseTourId.appGuide:
+          widget.onPreviousTab?.call();
           break;
       }
     }

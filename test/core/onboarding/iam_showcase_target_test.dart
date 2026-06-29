@@ -56,7 +56,6 @@ void main() {
           ),
         ),
       );
-
       expect(find.text('Target Widget'), findsOneWidget);
       // Tooltip is not visible yet
       expect(find.byType(IamShowcaseTooltip), findsNothing);

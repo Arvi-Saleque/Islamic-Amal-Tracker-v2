@@ -14327,6 +14327,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View your past self-corrections history.'**
   String get showcaseReflectionHistoryDesc;
+
+  /// No description provided for @showcaseRoutineSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Routine'**
+  String get showcaseRoutineSummaryTitle;
+
+  /// No description provided for @showcaseRoutineSummaryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your overall daily routine progress or view empty state status here.'**
+  String get showcaseRoutineSummaryDesc;
+
+  /// No description provided for @showcaseRoutineSlotSelectorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot Filter'**
+  String get showcaseRoutineSlotSelectorTitle;
+
+  /// No description provided for @showcaseRoutineSlotSelectorDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Quickly jump or filter between different time slots like Fajr, Morning, Dhuhr, Asr, Maghrib, Isha, and Night.'**
+  String get showcaseRoutineSlotSelectorDesc;
+
+  /// No description provided for @showcaseRoutineSlotHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-based Slots'**
+  String get showcaseRoutineSlotHeaderTitle;
+
+  /// No description provided for @showcaseRoutineSlotHeaderDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Routines are organized by Islamic prayer times and parts of the day so you can build structured daily habits.'**
+  String get showcaseRoutineSlotHeaderDesc;
+
+  /// No description provided for @showcaseRoutineTaskListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine Tasks'**
+  String get showcaseRoutineTaskListTitle;
+
+  /// No description provided for @showcaseRoutineTaskListDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'View assigned tasks in this slot. Reorder items by dragging when populated, or see prompt to add new habits when empty.'**
+  String get showcaseRoutineTaskListDesc;
+
+  /// No description provided for @showcaseRoutineAddTaskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Task'**
+  String get showcaseRoutineAddTaskTitle;
+
+  /// No description provided for @showcaseRoutineAddTaskDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign your existing amals, dhikrs, or custom habits into this specific time slot.'**
+  String get showcaseRoutineAddTaskDesc;
+
+  /// No description provided for @showcaseSharingHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted Circle'**
+  String get showcaseSharingHeaderTitle;
+
+  /// No description provided for @showcaseSharingHeaderDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to mutual accountability. Share your progress summary with people you trust while keeping personal logs completely private.'**
+  String get showcaseSharingHeaderDesc;
+
+  /// No description provided for @showcaseSharingSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing Status'**
+  String get showcaseSharingSummaryTitle;
+
+  /// No description provided for @showcaseSharingSummaryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'View your current connection status and sharing mode summary here.'**
+  String get showcaseSharingSummaryDesc;
+
+  /// No description provided for @showcaseSharingConnectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected Friends'**
+  String get showcaseSharingConnectedTitle;
+
+  /// No description provided for @showcaseSharingConnectedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'View the list of all accepted friends currently connected to your mutual accountability circle.'**
+  String get showcaseSharingConnectedDesc;
+
+  /// No description provided for @showcaseSharingPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Connections'**
+  String get showcaseSharingPendingTitle;
+
+  /// No description provided for @showcaseSharingPendingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage incoming friend requests or check the status of invitations you have sent.'**
+  String get showcaseSharingPendingDesc;
+
+  /// No description provided for @showcaseSharingAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Friend'**
+  String get showcaseSharingAddTitle;
+
+  /// No description provided for @showcaseSharingAddDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to this tab to search for friends by their email address and invite them to your trusted circle.'**
+  String get showcaseSharingAddDesc;
+
+  /// No description provided for @showcaseSharingDisconnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect Anytime'**
+  String get showcaseSharingDisconnectTitle;
+
+  /// No description provided for @showcaseSharingDisconnectDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the menu next to your friend\'s name to stop sharing or remove the connection at any time.'**
+  String get showcaseSharingDisconnectDesc;
+
+  /// No description provided for @showcaseAppGuideFeatureTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature Guides Tab'**
+  String get showcaseAppGuideFeatureTabTitle;
+
+  /// No description provided for @showcaseAppGuideFeatureTabDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore comprehensive guides and descriptions for every feature available in the Islamic Amal Tracker app.'**
+  String get showcaseAppGuideFeatureTabDesc;
+
+  /// No description provided for @showcaseAppGuideTutorialsTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutorials Tab'**
+  String get showcaseAppGuideTutorialsTabTitle;
+
+  /// No description provided for @showcaseAppGuideTutorialsTabDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to this tab to watch interactive walkthroughs and video demonstrations of app functionalities.'**
+  String get showcaseAppGuideTutorialsTabDesc;
+
+  /// No description provided for @showcaseAppGuideSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Feature Guides'**
+  String get showcaseAppGuideSearchTitle;
+
+  /// No description provided for @showcaseAppGuideSearchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Type keywords here to quickly find guides for specific tools like Prayer, Kaza, or Dhikr.'**
+  String get showcaseAppGuideSearchDesc;
+
+  /// No description provided for @showcaseAppGuideProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewed Features Progress'**
+  String get showcaseAppGuideProgressTitle;
+
+  /// No description provided for @showcaseAppGuideProgressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Track how many feature guides you have read and completed to master all app features.'**
+  String get showcaseAppGuideProgressDesc;
+
+  /// No description provided for @showcaseAppGuideReplayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Interactive Tour'**
+  String get showcaseAppGuideReplayTitle;
+
+  /// No description provided for @showcaseAppGuideReplayDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Click \'View In App\' on any feature tutorial to launch its on-screen interactive walkthrough directly on that screen.'**
+  String get showcaseAppGuideReplayDesc;
+
+  /// No description provided for @showcaseAppGuideVideoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Video Tutorials Section'**
+  String get showcaseAppGuideVideoTitle;
+
+  /// No description provided for @showcaseAppGuideVideoDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch step-by-step video demonstrations to understand best practices and advanced features.'**
+  String get showcaseAppGuideVideoDesc;
 }
 
 class _AppLocalizationsDelegate

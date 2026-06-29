@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/database_enums.dart';
-import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 
@@ -24,8 +23,6 @@ class _RoutineTemplateSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
 
     return PremiumBottomSheet(
@@ -42,7 +39,7 @@ class _RoutineTemplateSheet extends ConsumerWidget {
                 Icon(
                   Icons.build_circle_outlined,
                   size: 64,
-                  color: colorScheme.onSurfaceVariant.withOpacity(0.3),
+                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(

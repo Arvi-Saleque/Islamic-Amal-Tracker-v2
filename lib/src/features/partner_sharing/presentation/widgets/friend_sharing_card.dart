@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/onboarding/domain/showcase_tour_config.dart';
 import '../../data/partner_sharing_models.dart';
 import '../providers/partner_sharing_controller.dart';
+import '../sharing_showcase.dart';
 
 enum _TrustTab { connected, requests, addFriend }
 
@@ -39,6 +41,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     final state = ref.watch(partnerSharingControllerProvider);
     final controller = ref.read(partnerSharingControllerProvider.notifier);
     final status = state.partnerStatus ?? PartnerConnectionStatus.empty();
+    final showcaseConfig = SharingShowcase.config(
+      context,
+      hasAcceptedFriends: status.acceptedFriends.isNotEmpty,
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -48,20 +54,28 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildHeader(context),
+          SharingShowcase.buildTarget(
+            config: showcaseConfig,
+            targetId: SharingShowcaseTargetId.header,
+            child: _buildHeader(context),
+          ),
           const SizedBox(height: AppSpacing.xl),
-          _buildSummaryStats(context, status),
+          SharingShowcase.buildTarget(
+            config: showcaseConfig,
+            targetId: SharingShowcaseTargetId.summary,
+            child: _buildSummaryStats(context, status),
+          ),
           const SizedBox(height: AppSpacing.md),
           _buildSecurityBanner(context),
           const SizedBox(height: AppSpacing.xl),
-          _buildTabs(context),
+          _buildTabs(context, showcaseConfig),
           const SizedBox(height: AppSpacing.lg),
           if (state.isLoading) const LinearProgressIndicator(minHeight: 2),
           if (state.errorMessage != null) ...[
             _buildMessage(context, state.errorMessage!, true),
             const SizedBox(height: AppSpacing.sm),
           ],
-          _buildTabContent(context, status, controller, state),
+          _buildTabContent(context, status, controller, state, showcaseConfig),
         ],
       ),
     );
@@ -242,7 +256,6 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
   }) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
     return Padding(
@@ -330,7 +343,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     );
   }
 
-  Widget _buildTabs(BuildContext context) {
+  Widget _buildTabs(BuildContext context, ShowcaseTourConfig showcaseConfig) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
@@ -346,6 +359,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           Expanded(
             child: _buildTabItem(
               context,
+              showcaseConfig: showcaseConfig,
               tab: _TrustTab.connected,
               icon: Icons.people_rounded,
               label: l10n.partnerTabConnected,
@@ -359,6 +373,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           Expanded(
             child: _buildTabItem(
               context,
+              showcaseConfig: showcaseConfig,
               tab: _TrustTab.requests,
               icon: Icons.mail_outline_rounded,
               label: l10n.partnerTabRequests,
@@ -372,6 +387,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           Expanded(
             child: _buildTabItem(
               context,
+              showcaseConfig: showcaseConfig,
               tab: _TrustTab.addFriend,
               icon: Icons.person_add_outlined,
               label: l10n.partnerTabAddFriend,
@@ -384,6 +400,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
 
   Widget _buildTabItem(
     BuildContext context, {
+    required ShowcaseTourConfig showcaseConfig,
     required _TrustTab tab,
     required IconData icon,
     required String label,
@@ -393,7 +410,13 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return GestureDetector(
+    final targetId = switch (tab) {
+      _TrustTab.connected => SharingShowcaseTargetId.tabConnected,
+      _TrustTab.requests => SharingShowcaseTargetId.tabRequests,
+      _TrustTab.addFriend => SharingShowcaseTargetId.tabAddFriend,
+    };
+
+    final widget = GestureDetector(
       onTap: () {
         setState(() {
           _activeTab = tab;
@@ -440,6 +463,13 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
         ),
       ),
     );
+
+    return SharingShowcase.buildTarget(
+      config: showcaseConfig,
+      targetId: targetId,
+      borderRadius: BorderRadius.circular(16),
+      child: widget,
+    );
   }
 
   Widget _buildTabContent(
@@ -447,11 +477,17 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     PartnerConnectionStatus status,
     PartnerSharingController controller,
     PartnerSharingState state,
+    ShowcaseTourConfig showcaseConfig,
   ) {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 300),
       child: switch (_activeTab) {
-        _TrustTab.connected => _buildConnectedTab(context, status, controller),
+        _TrustTab.connected => _buildConnectedTab(
+          context,
+          status,
+          controller,
+          showcaseConfig,
+        ),
         _TrustTab.requests => _buildRequestsTab(
           context,
           status,
@@ -467,6 +503,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     BuildContext context,
     PartnerConnectionStatus status,
     PartnerSharingController controller,
+    ShowcaseTourConfig showcaseConfig,
   ) {
     final l10n = AppLocalizations.of(context);
     if (status.acceptedFriends.isEmpty) {
@@ -487,10 +524,16 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
 
     return Column(
       key: const ValueKey('connected'),
-      children: status.acceptedFriends.map((connection) {
+      children: status.acceptedFriends.asMap().entries.map((entry) {
         return Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: _buildFriendCard(context, connection, controller),
+          child: _buildFriendCard(
+            context,
+            entry.value,
+            controller,
+            showcaseConfig: showcaseConfig,
+            isFirst: entry.key == 0,
+          ),
         );
       }).toList(),
     );
@@ -499,8 +542,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
   Widget _buildFriendCard(
     BuildContext context,
     PartnerConnection connection,
-    PartnerSharingController controller,
-  ) {
+    PartnerSharingController controller, {
+    required ShowcaseTourConfig showcaseConfig,
+    bool isFirst = false,
+  }) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
@@ -513,6 +558,18 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
     final initials = name.length > 1
         ? name.substring(0, 2).toUpperCase()
         : name.toUpperCase();
+
+    final menuButton = PopupMenuButton<String>(
+      icon: Icon(Icons.more_vert_rounded, color: colorScheme.onSurfaceVariant),
+      onSelected: (value) {
+        if (value == 'disconnect') {
+          controller.removePartner(connection.id);
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(value: 'disconnect', child: Text(l10n.partnerDisconnect)),
+      ],
+    );
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -577,23 +634,15 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          PopupMenuButton<String>(
-            icon: Icon(
-              Icons.more_vert_rounded,
-              color: colorScheme.onSurfaceVariant,
-            ),
-            onSelected: (value) {
-              if (value == 'disconnect') {
-                controller.removePartner(connection.id);
-              }
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'disconnect',
-                child: Text(l10n.partnerDisconnect),
-              ),
-            ],
-          ),
+          if (isFirst)
+            SharingShowcase.buildTarget(
+              config: showcaseConfig,
+              targetId: SharingShowcaseTargetId.disconnect,
+              borderRadius: BorderRadius.circular(20),
+              child: menuButton,
+            )
+          else
+            menuButton,
         ],
       ),
     );
@@ -762,7 +811,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                     onPressed: state.isLoading
                         ? null
                         : () => controller.acceptRequest(connection.id),
-                    child: Text(l10n.partnerDecline),
+                    child: Text(l10n.partnerAcceptTrust),
                   ),
                 ),
               ],
@@ -980,7 +1029,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             onPressed: isLoading
                 ? null
                 : () => controller.sendRequest(result.email),
-            child: Text(l10n.partnerDecline),
+            child: Text(l10n.partnerSendRequestBtn),
           ),
         ],
       ),

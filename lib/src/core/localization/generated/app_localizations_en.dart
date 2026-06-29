@@ -7991,4 +7991,123 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get showcaseReflectionHistoryDesc =>
       'View your past self-corrections history.';
+
+  @override
+  String get showcaseRoutineSummaryTitle => 'Today\'s Routine';
+
+  @override
+  String get showcaseRoutineSummaryDesc =>
+      'Track your overall daily routine progress or view empty state status here.';
+
+  @override
+  String get showcaseRoutineSlotSelectorTitle => 'Slot Filter';
+
+  @override
+  String get showcaseRoutineSlotSelectorDesc =>
+      'Quickly jump or filter between different time slots like Fajr, Morning, Dhuhr, Asr, Maghrib, Isha, and Night.';
+
+  @override
+  String get showcaseRoutineSlotHeaderTitle => 'Time-based Slots';
+
+  @override
+  String get showcaseRoutineSlotHeaderDesc =>
+      'Routines are organized by Islamic prayer times and parts of the day so you can build structured daily habits.';
+
+  @override
+  String get showcaseRoutineTaskListTitle => 'Routine Tasks';
+
+  @override
+  String get showcaseRoutineTaskListDesc =>
+      'View assigned tasks in this slot. Reorder items by dragging when populated, or see prompt to add new habits when empty.';
+
+  @override
+  String get showcaseRoutineAddTaskTitle => 'Add Task';
+
+  @override
+  String get showcaseRoutineAddTaskDesc =>
+      'Assign your existing amals, dhikrs, or custom habits into this specific time slot.';
+
+  @override
+  String get showcaseSharingHeaderTitle => 'Trusted Circle';
+
+  @override
+  String get showcaseSharingHeaderDesc =>
+      'Welcome to mutual accountability. Share your progress summary with people you trust while keeping personal logs completely private.';
+
+  @override
+  String get showcaseSharingSummaryTitle => 'Sharing Status';
+
+  @override
+  String get showcaseSharingSummaryDesc =>
+      'View your current connection status and sharing mode summary here.';
+
+  @override
+  String get showcaseSharingConnectedTitle => 'Connected Friends';
+
+  @override
+  String get showcaseSharingConnectedDesc =>
+      'View the list of all accepted friends currently connected to your mutual accountability circle.';
+
+  @override
+  String get showcaseSharingPendingTitle => 'Pending Connections';
+
+  @override
+  String get showcaseSharingPendingDesc =>
+      'Manage incoming friend requests or check the status of invitations you have sent.';
+
+  @override
+  String get showcaseSharingAddTitle => 'Add Friend';
+
+  @override
+  String get showcaseSharingAddDesc =>
+      'Switch to this tab to search for friends by their email address and invite them to your trusted circle.';
+
+  @override
+  String get showcaseSharingDisconnectTitle => 'Disconnect Anytime';
+
+  @override
+  String get showcaseSharingDisconnectDesc =>
+      'Use the menu next to your friend\'s name to stop sharing or remove the connection at any time.';
+
+  @override
+  String get showcaseAppGuideFeatureTabTitle => 'Feature Guides Tab';
+
+  @override
+  String get showcaseAppGuideFeatureTabDesc =>
+      'Explore comprehensive guides and descriptions for every feature available in the Islamic Amal Tracker app.';
+
+  @override
+  String get showcaseAppGuideTutorialsTabTitle => 'Tutorials Tab';
+
+  @override
+  String get showcaseAppGuideTutorialsTabDesc =>
+      'Switch to this tab to watch interactive walkthroughs and video demonstrations of app functionalities.';
+
+  @override
+  String get showcaseAppGuideSearchTitle => 'Search Feature Guides';
+
+  @override
+  String get showcaseAppGuideSearchDesc =>
+      'Type keywords here to quickly find guides for specific tools like Prayer, Kaza, or Dhikr.';
+
+  @override
+  String get showcaseAppGuideProgressTitle => 'Viewed Features Progress';
+
+  @override
+  String get showcaseAppGuideProgressDesc =>
+      'Track how many feature guides you have read and completed to master all app features.';
+
+  @override
+  String get showcaseAppGuideReplayTitle => 'Replay Interactive Tour';
+
+  @override
+  String get showcaseAppGuideReplayDesc =>
+      'Click \'View In App\' on any feature tutorial to launch its on-screen interactive walkthrough directly on that screen.';
+
+  @override
+  String get showcaseAppGuideVideoTitle => 'Video Tutorials Section';
+
+  @override
+  String get showcaseAppGuideVideoDesc =>
+      'Watch step-by-step video demonstrations to understand best practices and advanced features.';
 }

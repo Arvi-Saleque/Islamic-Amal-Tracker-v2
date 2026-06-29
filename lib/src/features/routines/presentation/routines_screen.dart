@@ -11,15 +11,54 @@ import '../../../shared/widgets/premium_widgets.dart';
 import 'providers/routine_progress_provider.dart';
 import 'widgets/routine_body.dart';
 
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import 'routine_showcase.dart';
 export 'models/routine_slot_pick_result.dart';
 export 'sheets/routine_slot_picker_dialog.dart';
 export 'widgets/routine_helpers.dart';
 
-class RoutinesScreen extends ConsumerWidget {
+class RoutinesScreen extends ConsumerStatefulWidget {
   const RoutinesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RoutinesScreen> createState() => _RoutinesScreenState();
+}
+
+class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
+  bool _showcaseStarted = false;
+
+  void _tryStartShowcase() {
+    if (_showcaseStarted || !mounted) return;
+    if (RoutineShowcase.summaryKey.currentContext == null ||
+        RoutineShowcase.slotSelectorKey.currentContext == null ||
+        RoutineShowcase.slotHeaderKey.currentContext == null ||
+        RoutineShowcase.taskListKey.currentContext == null ||
+        RoutineShowcase.addTaskKey.currentContext == null) {
+      return;
+    }
+    _showcaseStarted = true;
+
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    final config = RoutineShowcase.config(context);
+
+    if (pendingReplay == ShowcaseTourId.routine) {
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+      tourController.startTour(context, config, force: true);
+    } else {
+      tourController.startTourIfNeeded(context, config);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(routineProgressProvider, (previous, next) {
+      if (next.hasValue) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _tryStartShowcase());
+      }
+    });
+
     final routineProgress = ref.watch(routineProgressProvider);
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
@@ -40,6 +79,12 @@ class RoutinesScreen extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         routineProgress.when(
           data: (summaryMap) {
+            if (!_showcaseStarted) {
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => _tryStartShowcase(),
+              );
+            }
+
             int totalItems = 0;
             int totalCompleted = 0;
             for (final summary in summaryMap.values) {
@@ -53,22 +98,23 @@ class RoutinesScreen extends ConsumerWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (totalItems == 0) ...[
-                  PremiumEmptyState(
-                    icon: Icons.view_timeline_outlined,
-                    title: l10n.noRoutinesYet,
-                    body: l10n.noRoutinesDescription,
-                    accentColor: tokens.primaryAccent,
-                  ),
-                  const SizedBox(height: AppSpacing.xxl),
-                ] else ...[
-                  _RoutineSummaryCard(
-                    completed: totalCompleted,
-                    total: totalItems,
-                    progress: overallProgress,
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                ],
+                RoutineShowcase.buildTarget(
+                  context,
+                  stepIndex: 1,
+                  child: totalItems == 0
+                      ? PremiumEmptyState(
+                          icon: Icons.view_timeline_outlined,
+                          title: l10n.noRoutinesYet,
+                          body: l10n.noRoutinesDescription,
+                          accentColor: tokens.primaryAccent,
+                        )
+                      : _RoutineSummaryCard(
+                          completed: totalCompleted,
+                          total: totalItems,
+                          progress: overallProgress,
+                        ),
+                ),
+                SizedBox(height: totalItems == 0 ? AppSpacing.xxl : AppSpacing.xl),
                 RoutineBody(summaryMap: summaryMap),
               ],
             );

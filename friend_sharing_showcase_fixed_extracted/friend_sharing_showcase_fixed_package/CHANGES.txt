@@ -1,0 +1,15 @@
+Changed files:
+- lib/src/features/partner_sharing/presentation/sharing_showcase.dart
+- lib/src/features/partner_sharing/presentation/widgets/friend_sharing_card.dart
+- lib/src/core/onboarding/presentation/iam_showcase_target.dart
+- test/features/partner_sharing/presentation/sharing_showcase_test.dart
+- test/core/onboarding/presentation/iam_showcase_target_test.dart
+
+Fixes:
+- Removed currentContext-based self-referential showcase configuration.
+- Uses one explicit showcase configuration for every target in a Friend Sharing build.
+- Empty state: Header, Summary, Connected, Requests, Add Friend.
+- Accepted-friend state: Header, Summary, Connected, Disconnect, Requests, Add Friend.
+- Disconnect targets the first accepted friend's actual PopupMenuButton.
+- Removed duplicate GlobalKey assignment in IamShowcaseTarget.
+- Added mounted-key, lifecycle, replay, ordering, target and action-label regression coverage.
