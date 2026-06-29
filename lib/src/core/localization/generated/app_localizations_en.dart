@@ -7859,4 +7859,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationSettingsUpdateBtn => 'Update Location';
+
+  @override
+  String get showcaseKazaLifetimeEditTitle => 'Edit Lifetime Balance';
+
+  @override
+  String get showcaseKazaLifetimeEditDesc =>
+      'Manually update your total pending kazas if you calculated them externally.';
+
+  @override
+  String get showcaseKazaLifetimeStatsTitle => 'Lifetime Statistics';
+
+  @override
+  String get showcaseKazaLifetimeStatsDesc =>
+      'Track your overall pending kazas and see how many you\'ve completed this month.';
+
+  @override
+  String get showcaseKazaLifetimeListTitle => 'Prayer-by-Prayer Tracker';
+
+  @override
+  String get showcaseKazaLifetimeListDesc =>
+      'View and manage pending kazas for each specific prayer.';
+
+  @override
+  String get showcaseKazaMonthlySummaryTitle => 'Monthly Summary';
+
+  @override
+  String get showcaseKazaMonthlySummaryDesc =>
+      'Get a quick overview of your kaza performance for the selected month.';
+
+  @override
+  String get showcaseKazaMonthlyProgressTitle => 'Monthly Progress';
+
+  @override
+  String get showcaseKazaMonthlyProgressDesc =>
+      'See how many new kazas you missed versus how many older ones you made up.';
+
+  @override
+  String get showcaseKazaMonthlyBreakdownTitle => 'Progress Breakdown';
+
+  @override
+  String get showcaseKazaMonthlyBreakdownDesc =>
+      'A detailed breakdown of all the kazas completed during this month.';
+
+  @override
+  String get showcaseKazaMonthlyInsightsTitle => 'Monthly Insights';
+
+  @override
+  String get showcaseKazaMonthlyInsightsDesc =>
+      'Helpful tips and insights based on your kaza tracking habits.';
+
+  @override
+  String get showcaseKazaRecentTabTitle => 'Recent Kazas';
+
+  @override
+  String get showcaseKazaRecentTabDesc =>
+      'View and manage kazas from the current and previous months.';
+
+  @override
+  String get showcaseKazaDayDetailsTitle => 'Day Details';
+
+  @override
+  String get showcaseKazaDayDetailsDesc =>
+      'View exactly which prayers were missed on this specific day.';
 }

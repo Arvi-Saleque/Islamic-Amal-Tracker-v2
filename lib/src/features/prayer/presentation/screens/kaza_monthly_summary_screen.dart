@@ -9,8 +9,11 @@ import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
+import '../../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/kaza_repository.dart';
+import '../kaza_showcase.dart';
 
 class KazaMonthlySummaryScreen extends ConsumerStatefulWidget {
   const KazaMonthlySummaryScreen({required this.initialDate, super.key});
@@ -25,11 +28,46 @@ class KazaMonthlySummaryScreen extends ConsumerStatefulWidget {
 class _KazaMonthlySummaryScreenState
     extends ConsumerState<KazaMonthlySummaryScreen> {
   late DateTime _selectedDate;
+  bool _isMonthlyShowcaseStartScheduled = false;
 
   @override
   void initState() {
     super.initState();
     _selectedDate = widget.initialDate;
+  }
+
+  void _handleShowcaseStart() {
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final config = KazaShowcase.configMonthly(context);
+
+    if (pendingReplay == ShowcaseTourId.kazaMonthlySummary) {
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+      tourController.startTour(context, config, force: true);
+    } else {
+      tourController.startTourIfNeeded(context, config);
+    }
+  }
+
+  void _checkAndStartShowcase() {
+    if (_isMonthlyShowcaseStartScheduled) return;
+
+    final dashboardAsync = ref.read(kazaDashboardProvider(_selectedDate));
+    final logsAsync = ref.read(kazaLogsForMonthProvider(_selectedDate));
+
+    if (dashboardAsync is! AsyncData ||
+        dashboardAsync.isLoading ||
+        logsAsync is! AsyncData ||
+        logsAsync.isLoading) {
+      return;
+    }
+
+    _isMonthlyShowcaseStartScheduled = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _handleShowcaseStart();
+    });
   }
 
   @override
@@ -43,6 +81,19 @@ class _KazaMonthlySummaryScreenState
     // Watch providers for the selected month
     final dashboardAsync = ref.watch(kazaDashboardProvider(_selectedDate));
     final kazaLogsAsync = ref.watch(kazaLogsForMonthProvider(_selectedDate));
+
+    ref.listen(
+      kazaDashboardProvider(_selectedDate),
+      (_, _) => _checkAndStartShowcase(),
+    );
+
+    ref.listen(
+      kazaLogsForMonthProvider(_selectedDate),
+      (_, _) => _checkAndStartShowcase(),
+    );
+
+    // Also handles providers whose data was already cached.
+    _checkAndStartShowcase();
 
     return PremiumPageScaffold(
       children: [
@@ -120,67 +171,87 @@ class _KazaMonthlySummaryScreenState
           const SizedBox(height: AppSpacing.lg),
 
           // 4 Stats Grid
-          Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      icon: Icons.event_busy,
-                      iconColor: tokens.dangerColor,
-                      title: l10n.kazaMissedThisMonth,
-                      count: missedThisMonth,
-                      subtitle: l10n.kazaNewKazaInMonth(
-                        DateFormat.MMMM(l10n.localeName).format(_selectedDate),
+          KazaShowcase.buildTarget(
+            context,
+            stepIndex: 1,
+            tourId: ShowcaseTourId.kazaMonthlySummary,
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.event_busy,
+                        iconColor: tokens.dangerColor,
+                        title: l10n.kazaMissedThisMonth,
+                        count: missedThisMonth,
+                        subtitle: l10n.kazaNewKazaInMonth(
+                          DateFormat.MMMM(
+                            l10n.localeName,
+                          ).format(_selectedDate),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: _StatCard(
-                      icon: Icons.check_circle_outline,
-                      iconColor: tokens.success,
-                      title: l10n.kazaMadeUpThisMonth,
-                      count: totalMadeUpThisMonth,
-                      subtitle: l10n.kazaCompletedInMonth(
-                        DateFormat.MMMM(l10n.localeName).format(_selectedDate),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.check_circle_outline,
+                        iconColor: tokens.success,
+                        title: l10n.kazaMadeUpThisMonth,
+                        count: totalMadeUpThisMonth,
+                        subtitle: l10n.kazaCompletedInMonth(
+                          DateFormat.MMMM(
+                            l10n.localeName,
+                          ).format(_selectedDate),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      icon: Icons.history,
-                      iconColor: tokens.warningColor,
-                      title: l10n.kazaPendingFromMonth(
-                        DateFormat.MMMM(l10n.localeName).format(_selectedDate),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.history,
+                        iconColor: tokens.warningColor,
+                        title: l10n.kazaPendingFromMonth(
+                          DateFormat.MMMM(
+                            l10n.localeName,
+                          ).format(_selectedDate),
+                        ),
+                        count: pendingFromThisMonth,
+                        subtitle: l10n.kazaFromThisMonth,
                       ),
-                      count: pendingFromThisMonth,
-                      subtitle: l10n.kazaFromThisMonth,
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: _StatCard(
-                      icon: Icons.layers_outlined,
-                      iconColor: tokens.prayerAccent,
-                      title: l10n.kazaOlderBacklogReduced,
-                      count: olderBacklogReduced,
-                      subtitle: l10n.kazaCompletedFromOlder,
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.layers_outlined,
+                        iconColor: tokens.prayerAccent,
+                        title: l10n.kazaOlderBacklogReduced,
+                        count: olderBacklogReduced,
+                        subtitle: l10n.kazaCompletedFromOlder,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.xl),
 
           // Progress Banner
-          _buildProgressBanner(context, totalMadeUpThisMonth, missedThisMonth),
+          KazaShowcase.buildTarget(
+            context,
+            stepIndex: 2,
+            tourId: ShowcaseTourId.kazaMonthlySummary,
+            child: _buildProgressBanner(
+              context,
+              totalMadeUpThisMonth,
+              missedThisMonth,
+            ),
+          ),
           const SizedBox(height: AppSpacing.xl),
 
           // Breakdown
@@ -192,16 +263,26 @@ class _KazaMonthlySummaryScreenState
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          _buildPrayerBreakdown(context, monthlyLogs, kazaLogs),
+          KazaShowcase.buildTarget(
+            context,
+            stepIndex: 3,
+            tourId: ShowcaseTourId.kazaMonthlySummary,
+            child: _buildPrayerBreakdown(context, monthlyLogs, kazaLogs),
+          ),
           const SizedBox(height: AppSpacing.xl),
 
           // Insights
-          _buildInsights(
+          KazaShowcase.buildTarget(
             context,
-            totalMadeUpThisMonth,
-            madeUpFromThisMonth,
-            olderBacklogReduced,
-            pendingFromThisMonth,
+            stepIndex: 4,
+            tourId: ShowcaseTourId.kazaMonthlySummary,
+            child: _buildInsights(
+              context,
+              totalMadeUpThisMonth,
+              madeUpFromThisMonth,
+              olderBacklogReduced,
+              pendingFromThisMonth,
+            ),
           ),
           const SizedBox(height: AppSpacing.xxl),
         ],

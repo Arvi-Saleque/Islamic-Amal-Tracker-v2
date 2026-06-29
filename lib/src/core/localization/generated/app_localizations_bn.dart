@@ -123,7 +123,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get prayerSubtitle =>
-      'ফরজ, সুন্নাহ, জামাত, দেরি, মিসড এবং কাযা অবস্থা সংরক্ষণ করুন।';
+      'ফরজ, সুন্নাহ, জামাত, দেরি, মিসড এবং কাজা অবস্থা সংরক্ষণ করুন।';
 
   @override
   String get amalSubtitle => 'নিজের মতো করে দৈনিক আমল এবং রুটিন তৈরি করুন।';
@@ -413,7 +413,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get onboardingPresetPrayerFocusedDescription =>
-      'প্রথমে নামাজের ধারাবাহিকতা, সুন্নাহ এবং কাযা ট্র্যাকিংয়ে ফোকাস করুন।';
+      'প্রথমে নামাজের ধারাবাহিকতা, সুন্নাহ এবং কাজা ট্র্যাকিংয়ে ফোকাস করুন।';
 
   @override
   String get onboardingPresetDhikrQuran => 'যিকির ও কুরআন প্রিসেট';
@@ -986,7 +986,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get late => 'দেরি';
 
   @override
-  String get kaza => 'কাযা';
+  String get kaza => 'কাজা';
 
   @override
   String get missed => 'মিসড';
@@ -1916,11 +1916,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get save => 'সেভ';
 
   @override
-  String get kazaManager => 'কাযা ম্যানেজার';
+  String get kazaManager => 'কাজা ম্যানেজার';
 
   @override
   String get kazaManagerSubtitle =>
-      'ধাপে ধাপে মিস হওয়া নামাজের কাযা আদায় করুন।';
+      'ধাপে ধাপে মিস হওয়া নামাজের কাজা আদায় করুন।';
 
   @override
   String get kazaTotalPending => 'মোট বাকি';
@@ -1934,13 +1934,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get kazaAllClear => 'সব পরিষ্কার';
 
   @override
-  String get kazaAllClearSubtitle => 'কোনো কাযা নামাজ বাকি নেই।';
+  String get kazaAllClearSubtitle => 'কোনো কাজা নামাজ বাকি নেই।';
 
   @override
-  String get kazaTodayMakeup => 'আজকের কাযা';
+  String get kazaTodayMakeup => 'আজকের কাজা';
 
   @override
-  String get kazaDateMakeup => 'এই তারিখের কাযা';
+  String get kazaDateMakeup => 'এই তারিখের কাজা';
 
   @override
   String get kazaPendingLabel => 'বাকি';
@@ -1964,10 +1964,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get kazaEditTarget => 'দৈনিক লক্ষ্য সম্পাদনা করুন';
 
   @override
-  String get kazaPendingCount => 'বাকি কাযা নামাজের সংখ্যা';
+  String get kazaPendingCount => 'বাকি কাজা নামাজের সংখ্যা';
 
   @override
-  String get kazaDailyTargetHint => 'প্রতিদিন কতটি কাযা (ঐচ্ছিক)';
+  String get kazaDailyTargetHint => 'প্রতিদিন কতটি কাজা (ঐচ্ছিক)';
 
   @override
   String get kazaEstimate => 'অগ্রগতির আনুমানিক হিসাব';
@@ -1983,7 +1983,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get kazaEncouragement =>
-      'প্রতিটি কাযা আদায় শান্তির দিকে একটি পদক্ষেপ। একটি করে এগিয়ে যান।';
+      'প্রতিটি কাজা আদায় শান্তির দিকে একটি পদক্ষেপ। একটি করে এগিয়ে যান।';
 
   @override
   String get kazaCountInvalid => '০ বা ধনাত্মক সংখ্যা দিন';
@@ -1992,11 +1992,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get kazaTargetInvalid => 'ধনাত্মক সংখ্যা দিন বা খালি রাখুন';
 
   @override
-  String get kazaNoPrayersTitle => 'এই তারিখে কোনো কাযা নেই';
+  String get kazaNoPrayersTitle => 'এই তারিখে কোনো কাজা নেই';
 
   @override
   String get kazaNoPrayersSubtitle =>
-      'আলহামদুলিল্লাহ। এই তারিখে কাযা আদায় করার মতো কোনো মিসড নামাজ নেই।';
+      'আলহামদুলিল্লাহ। এই তারিখে কাজা আদায় করার মতো কোনো মিসড নামাজ নেই।';
 
   @override
   String get kazaSelectedDay => 'নির্বাচিত দিন';
@@ -2011,7 +2011,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get kazaDone => 'আদায় হয়েছে';
 
   @override
-  String get kazaMarkDone => 'কাযা আদায় হয়েছে';
+  String get kazaMarkDone => 'কাজা আদায় হয়েছে';
 
   @override
   String get reminders => 'রিমাইন্ডার';
@@ -2505,7 +2505,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'ব্যক্তিগত প্রতিফলনের নোট এখানে দেখানো হয় না।';
 
   @override
-  String get statsNoKazaRecordForDay => 'এই দিনের কোনো কাযা রেকর্ড নেই।';
+  String get statsNoKazaRecordForDay => 'এই দিনের কোনো কাজা রেকর্ড নেই।';
 
   @override
   String get statsNothingTargetedForDay => 'এই দিনের জন্য কোনো লক্ষ্য নেই।';
@@ -2546,7 +2546,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statsSectionReflection => 'প্রতিফলন';
 
   @override
-  String get statsSectionKaza => 'কাযা';
+  String get statsSectionKaza => 'কাজা';
 
   @override
   String get statsSeparate => 'আলাদা';
@@ -2624,7 +2624,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get statsGunahKaza => 'গুনাহ / কাযা';
+  String get statsGunahKaza => 'গুনাহ / কাজা';
 
   @override
   String statsPrayersCount(int count) {
@@ -2708,7 +2708,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeDuaTitle => 'দোয়া';
 
   @override
-  String get homeKazaTitle => 'কাযা';
+  String get homeKazaTitle => 'কাজা';
 
   @override
   String get homeQuickActionsTitle => 'দ্রুত প্রবেশ';
@@ -2782,7 +2782,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeSmartMissedPrayerSubtitle =>
-      'মিস হওয়া নামাজটি কাযা পরিকল্পনায় যোগ করে অপরাধবোধ ছাড়াই এগিয়ে যান।';
+      'মিস হওয়া নামাজটি কাজা পরিকল্পনায় যোগ করে অপরাধবোধ ছাড়াই এগিয়ে যান।';
 
   @override
   String get homeSmartMissedPrayerReason =>
@@ -2797,7 +2797,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeSmartMissedJumuahReason =>
-      'জুমুআর বিষয়টি সাধারণ কাযা তালিকার বদলে নামাজের রেকর্ডে স্পষ্টভাবে অনুসরণ করা দরকার।';
+      'জুমুআর বিষয়টি সাধারণ কাজা তালিকার বদলে নামাজের রেকর্ডে স্পষ্টভাবে অনুসরণ করা দরকার।';
 
   @override
   String homeSmartUpcomingPrayerTitle(String prayerName, String countdown) {
@@ -2922,7 +2922,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeSmartOpenPrayerAction => 'নামাজ খুলুন';
 
   @override
-  String get homeSmartOpenKazaAction => 'কাযা পরিকল্পনা খুলুন';
+  String get homeSmartOpenKazaAction => 'কাজা পরিকল্পনা খুলুন';
 
   @override
   String get homeSmartSetPrayerTimesAction => 'নামাজের সময় সেট করুন';
@@ -5542,7 +5542,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get prayerShowcaseMissedPrayersDesc =>
-      'মিসড নামাজগুলো দেখুন এবং কাযা ট্র্যাকিং গুছিয়ে রাখুন।';
+      'মিসড নামাজগুলো দেখুন এবং কাজা ট্র্যাকিং গুছিয়ে রাখুন।';
 
   @override
   String get prayerShowcasePrayerSettingsTitle => 'নামাজ সেটিংস';
@@ -5552,39 +5552,39 @@ class AppLocalizationsBn extends AppLocalizations {
       'লোকেশন, ক্যালকুলেশন পদ্ধতি, মাজহাব এবং নামাজের সময়ের পছন্দ আপডেট করুন।';
 
   @override
-  String get showcaseKazaWelcomeTitle => 'ক্বাজা ম্যানেজারে স্বাগতম';
+  String get showcaseKazaWelcomeTitle => 'কাজা ম্যানেজারে স্বাগতম';
 
   @override
   String get showcaseKazaWelcomeDesc =>
-      'এখানে আপনার ছুটে যাওয়া নামাজ এবং জীবনের পেছনের ক্বাজাগুলোর হিসাব রাখুন।';
+      'এখানে আপনার ছুটে যাওয়া নামাজ এবং জীবনের পেছনের কাজাগুলোর হিসাব রাখুন।';
 
   @override
   String get showcaseKazaTabsTitle => 'রিসেন্ট এবং লাইফটাইম';
 
   @override
   String get showcaseKazaTabsDesc =>
-      'সাম্প্রতিক ছুটে যাওয়া নামাজ এবং জীবনের অতীতের ক্বাজার হিসাবের মাঝে পরিবর্তন করতে এখানে ট্যাপ করুন।';
+      'সাম্প্রতিক ছুটে যাওয়া নামাজ এবং জীবনের অতীতের কাজার হিসাবের মাঝে পরিবর্তন করতে এখানে ট্যাপ করুন।';
 
   @override
-  String get showcaseKazaSummaryTitle => 'ক্বাজার সারাংশ';
+  String get showcaseKazaSummaryTitle => 'কাজার সারাংশ';
 
   @override
   String get showcaseKazaSummaryDesc =>
-      'আপনার ক্বাজা আদায়ের অগ্রগতি এবং বাকি থাকা ক্বাজাগুলো একনজরে দেখুন।';
+      'আপনার কাজা আদায়ের অগ্রগতি এবং বাকি থাকা কাজাগুলো একনজরে দেখুন।';
 
   @override
-  String get showcaseKazaCalendarTitle => 'মাসিক ক্বাজা ক্যালেন্ডার';
+  String get showcaseKazaCalendarTitle => 'মাসিক কাজা ক্যালেন্ডার';
 
   @override
   String get showcaseKazaCalendarDesc =>
-      'অতীতের যেকোনো দিনে ট্যাপ করে নামাজ ক্বাজা বা আদায় হয়েছে হিসেবে মার্ক করুন।';
+      'অতীতের যেকোনো দিনে ট্যাপ করে নামাজ কাজা বা আদায় হয়েছে হিসেবে মার্ক করুন।';
 
   @override
-  String get showcaseKazaLifetimeTitle => 'লাইফটাইম ক্বাজা ব্যাকলগ';
+  String get showcaseKazaLifetimeTitle => 'লাইফটাইম কাজা';
 
   @override
   String get showcaseKazaLifetimeDesc =>
-      'বছর বছর আগের পুরোনো ক্বাজাগুলো ম্যানেজ করতে এই ট্যাবে আসুন।';
+      'বছর বছর আগের পুরোনো কাজাগুলো ম্যানেজ করতে এই ট্যাবে আসুন।';
 
   @override
   String get prayerShowcaseScoringInfoTitle => 'Scoring System';
@@ -5876,10 +5876,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statsWaktLateAlone => 'দেরি / একা';
 
   @override
-  String get statsWaktKaza => 'কাযা আদায়';
+  String get statsWaktKaza => 'কাজা আদায়';
 
   @override
-  String get statsLateKazaMiss => 'দেরি / কাযা / মিস';
+  String get statsLateKazaMiss => 'দেরি / কাজা / মিস';
 
   @override
   String get statsTodayInfoTooltip =>
@@ -6569,22 +6569,22 @@ class AppLocalizationsBn extends AppLocalizations {
   String get systemDefault => 'সিস্টেম ডিফল্ট';
 
   @override
-  String get kazaMonthlySummaryTitle => 'মাসিক কাযা সামারি';
+  String get kazaMonthlySummaryTitle => 'মাসিক কাজা সামারি';
 
   @override
   String get kazaMonthlySummarySubtitle =>
-      'সিলেক্ট করা মাসের কাযা নামাজের একটি সংক্ষিপ্ত ধারণা';
+      'সিলেক্ট করা মাসের কাজা নামাজের একটি সংক্ষিপ্ত ধারণা';
 
   @override
   String get kazaMonthlySummaryDesc =>
-      'সিলেক্ট করা মাসের কাযা নামাজের সম্পূর্ণ বিবরণ';
+      'সিলেক্ট করা মাসের কাজা নামাজের সম্পূর্ণ বিবরণ';
 
   @override
   String get kazaMissedThisMonth => 'এই মাসে মিস হয়েছে';
 
   @override
   String kazaNewKazaInMonth(String month) {
-    return '$month-এ নতুন কাযা';
+    return '$month-এ নতুন কাজা';
   }
 
   @override
@@ -6604,7 +6604,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get kazaFromThisMonth => 'এই মাস থেকে';
 
   @override
-  String get kazaOlderBacklogReduced => 'পুরনো কাযা ক্লিয়ার';
+  String get kazaOlderBacklogReduced => 'পুরনো কাজা ক্লিয়ার';
 
   @override
   String get kazaCompletedFromOlder => 'পুরনো ব্যালেন্স থেকে সম্পন্ন';
@@ -6621,7 +6621,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String kazaGreatProgressSubtitle(String count) {
-    return 'আপনি এই মাসে $count ওয়াক্ত কাযা আদায় করেছেন।\nএভাবে চালিয়ে যান।';
+    return 'আপনি এই মাসে $count ওয়াক্ত কাজা আদায় করেছেন।\nএভাবে চালিয়ে যান।';
   }
 
   @override
@@ -6629,7 +6629,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String kazaNeedsAttentionSubtitle(String missed, String madeUp) {
-    return 'আদায়ের ($madeUp) চেয়ে মিস হওয়ার পরিমাণ ($missed) বেশি।\nবাকি থাকা কাযাগুলো পড়ে ফেলার চেষ্টা করুন।';
+    return 'আদায়ের ($madeUp) চেয়ে মিস হওয়ার পরিমাণ ($missed) বেশি।\nবাকি থাকা কাজাগুলো পড়ে ফেলার চেষ্টা করুন।';
   }
 
   @override
@@ -6645,7 +6645,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get kazaBreakdownPending => 'এখনো\nবাকি';
 
   @override
-  String get kazaBreakdownOlder => 'পুরনো কাযা\nক্লিয়ার';
+  String get kazaBreakdownOlder => 'পুরনো কাজা\nক্লিয়ার';
 
   @override
   String get kazaInsightsTitle => 'ইনসাইটস';
@@ -6657,7 +6657,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String kazaInsightsOlderBacklog(String count) {
-    return 'যার মধ্যে $count ওয়াক্ত পুরনো কাযা থেকে ক্লিয়ার করেছেন।';
+    return 'যার মধ্যে $count ওয়াক্ত পুরনো কাজা থেকে ক্লিয়ার করেছেন।';
   }
 
   @override
@@ -6684,14 +6684,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get kazaDoneThisMonth => 'এই মাসে সম্পন্ন';
 
   @override
-  String get kazaRecentKazas => 'রিসেন্ট কাযা';
+  String get kazaRecentKazas => 'রিসেন্ট কাজা';
 
   @override
   String get kazaLifetimeBacklogTab => 'লাইফটাইম ব্যাকলগ';
 
   @override
   String get kazaCalendarInfo =>
-      'ক্যালেন্ডারে শুধুমাত্র বর্তমান মাস দেখানো হচ্ছে।\nপুরনো কাযাগুলো স্বয়ংক্রিয়ভাবে লাইফটাইম ব্যাকলগে যুক্ত হয়ে যায়।';
+      'ক্যালেন্ডারে শুধুমাত্র বর্তমান মাস দেখানো হচ্ছে।\nপুরনো কাজাগুলো স্বয়ংক্রিয়ভাবে লাইফটাইম ব্যাকলগে যুক্ত হয়ে যায়।';
 
   @override
   String get kazaMixed => 'মিক্সড';
@@ -6707,7 +6707,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get kazaOlderTrackerSubtitle =>
-      'বাল্ক বা অনেক পুরনো কাযা ট্র্যাক করতে এটি ব্যবহার করুন';
+      'বাল্ক বা অনেক পুরনো কাজা ট্র্যাক করতে এটি ব্যবহার করুন';
 
   @override
   String get kazaOlderTrackerEditBalance => 'প্রাথমিক ব্যালেন্স পরিবর্তন করুন';
@@ -6940,7 +6940,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get appGuideFeatureCategoryPrayerDesc =>
-      'নামাজ ট্র্যাকিং, কাযা, সময় এবং পরিসংখ্যান সম্পর্কে জানুন।';
+      'নামাজ ট্র্যাকিং, কাজা, সময় এবং পরিসংখ্যান সম্পর্কে জানুন।';
 
   @override
   String get appGuideFeatureCategoryAmalTitle => 'আমল ও রুটিন';
@@ -7022,7 +7022,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appGuideTutorialHomeTitle => 'অ্যাপ ওভারভিউ ও ব্যবহার শিখুন';
 
   @override
-  String get appGuideTutorialPrayerTitle => 'নামাজ ট্র্যাকিং ও কাযা রেকর্ড';
+  String get appGuideTutorialPrayerTitle => 'নামাজ ট্র্যাকিং ও কাজা রেকর্ড';
 
   @override
   String get appGuideTutorialAmalTitle => 'দৈনিক আমল ও রুটিন সেটআপ';
@@ -7146,14 +7146,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appGuideTutorialDuaTitle => 'দোয়া ও যিকির কাউন্টার ব্যবহার';
 
   @override
-  String get appGuideFeatureCategoryKazaTitle => 'কাযা';
+  String get appGuideFeatureCategoryKazaTitle => 'কাজা';
 
   @override
   String get appGuideFeatureCategoryKazaDesc =>
-      'কাযা নামাজ ম্যানেজমেন্ট সম্পর্কে জানুন।';
+      'কাজা নামাজ ম্যানেজমেন্ট সম্পর্কে জানুন।';
 
   @override
-  String get appGuideTutorialKazaTitle => 'কাযা ম্যানেজমেন্ট এর ব্যবহার';
+  String get appGuideTutorialKazaTitle => 'কাজা ম্যানেজমেন্ট এর ব্যবহার';
 
   @override
   String get appGuideFeatureCategoryRoutineTitle => 'রুটিন';
@@ -7311,56 +7311,56 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get appGuideDetail_kaza_desc =>
-      'আপনার ছুটে যাওয়া নামাজ (কাযা) সুন্দরভাবে ম্যানেজ করুন এবং সেগুলো আদায় করার অগ্রগতি ট্র্যাক করুন।';
+      'আপনার ছুটে যাওয়া নামাজ (কাজা) সুন্দরভাবে ম্যানেজ করুন এবং সেগুলো আদায় করার অগ্রগতি ট্র্যাক করুন।';
 
   @override
   String get appGuideDetail_kaza_cap1 => 'ছুটে যাওয়া নামাজ লগ করুন';
 
   @override
-  String get appGuideDetail_kaza_cap2 => 'কাযা আদায়ের অগ্রগতি ট্র্যাক করুন';
+  String get appGuideDetail_kaza_cap2 => 'কাজা আদায়ের অগ্রগতি ট্র্যাক করুন';
 
   @override
-  String get appGuideDetail_kaza_cap3 => 'বাকি থাকা কাযা দেখুন';
+  String get appGuideDetail_kaza_cap3 => 'বাকি থাকা কাজা দেখুন';
 
   @override
-  String get appGuideDetail_kaza_cap4 => 'কাযার হিস্ট্রি';
+  String get appGuideDetail_kaza_cap4 => 'কাজার হিস্ট্রি';
 
   @override
   String get appGuideDetail_kaza_nav1 => 'নামাজ ট্যাব';
 
   @override
-  String get appGuideDetail_kaza_nav2 => 'কাযা সেকশন';
+  String get appGuideDetail_kaza_nav2 => 'কাজা সেকশন';
 
   @override
-  String get appGuideDetail_kaza_nav3 => 'কাযা ম্যানেজ করুন';
+  String get appGuideDetail_kaza_nav3 => 'কাজা ম্যানেজ করুন';
 
   @override
-  String get appGuideDetail_kaza_step1 => 'কাযা সেকশনে যান';
+  String get appGuideDetail_kaza_step1 => 'কাজা সেকশনে যান';
 
   @override
   String get appGuideDetail_kaza_step2 =>
       'মোট ছুটে যাওয়া নামাজের সংখ্যা যোগ করুন';
 
   @override
-  String get appGuideDetail_kaza_step3 => 'একটি কাযা নামাজ আদায় করুন';
+  String get appGuideDetail_kaza_step3 => 'একটি কাজা নামাজ আদায় করুন';
 
   @override
   String get appGuideDetail_kaza_step4 => 'কাউন্টার কমাতে লগ করুন';
 
   @override
-  String get appGuideDetail_kaza_faqQ1 => 'পুরোনো কাযা কীভাবে যোগ করব?';
+  String get appGuideDetail_kaza_faqQ1 => 'পুরোনো কাজা কীভাবে যোগ করব?';
 
   @override
   String get appGuideDetail_kaza_faqA1 =>
-      '\'কাযা যোগ করুন\' বাটনে ক্লিক করে আপনার আনুমানিক ছুটে যাওয়া নামাজের সংখ্যা দিন।';
+      '\'কাজা যোগ করুন\' বাটনে ক্লিক করে আপনার আনুমানিক ছুটে যাওয়া নামাজের সংখ্যা দিন।';
 
   @override
   String get appGuideDetail_kaza_faqQ2 =>
-      'আমি কি ওয়াক্ত অনুযায়ী কাযা ট্র্যাক করতে পারি?';
+      'আমি কি ওয়াক্ত অনুযায়ী কাজা ট্র্যাক করতে পারি?';
 
   @override
   String get appGuideDetail_kaza_faqA2 =>
-      'হ্যাঁ, আপনি ৫ ওয়াক্ত নামাজের কাযা আলাদাভাবে ম্যানেজ করতে পারবেন।';
+      'হ্যাঁ, আপনি ৫ ওয়াক্ত নামাজের কাজা আলাদাভাবে ম্যানেজ করতে পারবেন।';
 
   @override
   String get appGuideDetail_amal_desc =>
@@ -7850,4 +7850,67 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get locationSettingsUpdateBtn => 'লোকেশন পরিবর্তন করুন';
+
+  @override
+  String get showcaseKazaLifetimeEditTitle => 'আজীবন বকেয়া সম্পাদনা';
+
+  @override
+  String get showcaseKazaLifetimeEditDesc =>
+      'আপনার হিসাব অনুযায়ী আজীবন বকেয়া কাজার সংখ্যা এখান থেকে আপডেট করুন।';
+
+  @override
+  String get showcaseKazaLifetimeStatsTitle => 'আজীবন পরিসংখ্যান';
+
+  @override
+  String get showcaseKazaLifetimeStatsDesc =>
+      'আপনার মোট বকেয়া কাজা এবং এই মাসে কতগুলো আদায় করেছেন তা দেখুন।';
+
+  @override
+  String get showcaseKazaLifetimeListTitle => 'নামাজ অনুযায়ী ট্র্যাকার';
+
+  @override
+  String get showcaseKazaLifetimeListDesc =>
+      'প্রতিটি নামাজের জন্য আলাদাভাবে বকেয়া কাজা দেখুন এবং ম্যানেজ করুন।';
+
+  @override
+  String get showcaseKazaMonthlySummaryTitle => 'মাসিক কাজা সামারি';
+
+  @override
+  String get showcaseKazaMonthlySummaryDesc =>
+      'সিলেক্ট করা মাসের কাজা নামাজের একটি সংক্ষিপ্ত ধারণা';
+
+  @override
+  String get showcaseKazaMonthlyProgressTitle => 'মাসিক অগ্রগতি';
+
+  @override
+  String get showcaseKazaMonthlyProgressDesc =>
+      'এই মাসে কতগুলো নতুন কাজা মিস হয়েছে এবং কতগুলো পুরোনো আদায় করেছেন তার তুলনা দেখুন।';
+
+  @override
+  String get showcaseKazaMonthlyBreakdownTitle => 'কাজা ক্লিয়ারেন্স';
+
+  @override
+  String get showcaseKazaMonthlyBreakdownDesc =>
+      'এই মাসে সম্পন্ন করা কাজাগুলোর একটি বিস্তারিত ব্রেকডাউন।';
+
+  @override
+  String get showcaseKazaMonthlyInsightsTitle => 'মাসিক ইনসাইটস';
+
+  @override
+  String get showcaseKazaMonthlyInsightsDesc =>
+      'আপনার কাজা ট্র্যাকিংয়ের ওপর ভিত্তি করে কিছু দরকারি টিপস ও ইনসাইটস।';
+
+  @override
+  String get showcaseKazaRecentTabTitle => 'সাম্প্রতিক কাজা';
+
+  @override
+  String get showcaseKazaRecentTabDesc =>
+      'বর্তমান এবং আগের মাসের কাজাগুলো এখান থেকে ম্যানেজ করুন।';
+
+  @override
+  String get showcaseKazaDayDetailsTitle => 'দিনের বিস্তারিত';
+
+  @override
+  String get showcaseKazaDayDetailsDesc =>
+      'সিলেক্ট করা দিনে কোন ওয়াক্তের কত কাজা ছিল বা আদায় করেছেন তা বিস্তারিত দেখুন।';
 }

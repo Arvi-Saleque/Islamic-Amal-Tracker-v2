@@ -2,7 +2,9 @@
 enum ShowcaseTourId {
   home('showcase_tour_home_completed'),
   prayer('showcase_tour_prayer_completed'),
-  kaza('showcase_tour_kaza_completed'),
+  kaza('showcase_tour_kaza_v2_completed'),
+  kazaLifetime('showcase_tour_kaza_lifetime_completed'),
+  kazaMonthlySummary('showcase_tour_kaza_monthly_completed'),
   amal('showcase_tour_amal_completed'),
   dhikr('showcase_tour_dhikr_completed'),
   reading('showcase_tour_reading_completed'),

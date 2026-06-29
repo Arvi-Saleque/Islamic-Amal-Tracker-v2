@@ -2729,7 +2729,6 @@
   "prayerShowcaseMissedPrayersDesc": "Review and manage missed prayers so your kaza tracking stays organized.",
   "prayerShowcasePrayerSettingsTitle": "Prayer Settings",
   "prayerShowcasePrayerSettingsDesc": "Update location, calculation method, madhhab, and prayer time preferences.",
-  
   "showcaseKazaWelcomeTitle": "Welcome to Kaza Manager",
   "showcaseKazaWelcomeDesc": "Track your missed prayers and lifetime backlog here.",
   "showcaseKazaTabsTitle": "Recent vs Lifetime",
@@ -3563,5 +3562,23 @@
   "locationMethodGpsSubtitle": "Automatically find your current city",
   "locationMethodManual": "Select Manually",
   "locationMethodManualSubtitle": "Choose your district from a list",
-  "locationSettingsUpdateBtn": "Update Location"
+  "locationSettingsUpdateBtn": "Update Location",
+  "showcaseKazaLifetimeEditTitle": "Edit Lifetime Balance",
+  "showcaseKazaLifetimeEditDesc": "Manually update your total pending kazas if you calculated them externally.",
+  "showcaseKazaLifetimeStatsTitle": "Lifetime Statistics",
+  "showcaseKazaLifetimeStatsDesc": "Track your overall pending kazas and see how many you've completed this month.",
+  "showcaseKazaLifetimeListTitle": "Prayer-by-Prayer Tracker",
+  "showcaseKazaLifetimeListDesc": "View and manage pending kazas for each specific prayer.",
+  "showcaseKazaMonthlySummaryTitle": "Monthly Summary",
+  "showcaseKazaMonthlySummaryDesc": "Get a quick overview of your kaza performance for the selected month.",
+  "showcaseKazaMonthlyProgressTitle": "Monthly Progress",
+  "showcaseKazaMonthlyProgressDesc": "See how many new kazas you missed versus how many older ones you made up.",
+  "showcaseKazaMonthlyBreakdownTitle": "Progress Breakdown",
+  "showcaseKazaMonthlyBreakdownDesc": "A detailed breakdown of all the kazas completed during this month.",
+  "showcaseKazaMonthlyInsightsTitle": "Monthly Insights",
+  "showcaseKazaMonthlyInsightsDesc": "Helpful tips and insights based on your kaza tracking habits.",
+  "showcaseKazaRecentTabTitle": "Recent Kazas",
+  "showcaseKazaRecentTabDesc": "View and manage kazas from the current and previous months.",
+  "showcaseKazaDayDetailsTitle": "Day Details",
+  "showcaseKazaDayDetailsDesc": "View exactly which prayers were missed on this specific day."
 }

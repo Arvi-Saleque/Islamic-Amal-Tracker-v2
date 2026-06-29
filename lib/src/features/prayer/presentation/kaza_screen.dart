@@ -21,12 +21,26 @@ class KazaScreen extends ConsumerStatefulWidget {
 }
 
 class _KazaScreenState extends ConsumerState<KazaScreen> {
-  @override
-  void initState() {
-    super.initState();
+  bool _isKazaShowcaseStartScheduled = false;
+
+  void _checkAndStartKazaShowcase(DateTime selectedDate) {
+    final dashboard = ref.read(kazaDashboardProvider(selectedDate));
+
+    if (dashboard is! AsyncData || dashboard.isLoading) return;
+    if (_isKazaShowcaseStartScheduled) return;
+
+    _isKazaShowcaseStartScheduled = true;
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _isKazaShowcaseStartScheduled = false;
+
       if (!mounted) return;
-      _handleKazaShowcaseStart();
+
+      final latestDashboard = ref.read(kazaDashboardProvider(selectedDate));
+
+      if (latestDashboard is AsyncData && !latestDashboard.isLoading) {
+        _handleKazaShowcaseStart();
+      }
     });
   }
 
@@ -51,11 +65,8 @@ class _KazaScreenState extends ConsumerState<KazaScreen> {
     ref.listen<AsyncValue<KazaDashboardData>>(
       kazaDashboardProvider(selectedDate),
       (previous, next) {
-        if (previous is AsyncLoading && next is AsyncData) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
-            _handleKazaShowcaseStart();
-          });
+        if (next is AsyncData && !next.isLoading) {
+          _checkAndStartKazaShowcase(selectedDate);
         }
       },
     );
@@ -65,14 +76,14 @@ class _KazaScreenState extends ConsumerState<KazaScreen> {
       next,
     ) {
       if (next == ShowcaseTourId.kaza) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          _handleKazaShowcaseStart();
-        });
+        _checkAndStartKazaShowcase(selectedDate);
       }
     });
 
     final dashboard = ref.watch(kazaDashboardProvider(selectedDate));
+
+    // Covers the case where dashboard data was already cached.
+    _checkAndStartKazaShowcase(selectedDate);
 
     return PremiumPageScaffold(
       onRefresh: () async {

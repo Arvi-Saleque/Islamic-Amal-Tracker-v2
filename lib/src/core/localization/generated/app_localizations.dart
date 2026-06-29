@@ -14099,6 +14099,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update Location'**
   String get locationSettingsUpdateBtn;
+
+  /// No description provided for @showcaseKazaLifetimeEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Lifetime Balance'**
+  String get showcaseKazaLifetimeEditTitle;
+
+  /// No description provided for @showcaseKazaLifetimeEditDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Manually update your total pending kazas if you calculated them externally.'**
+  String get showcaseKazaLifetimeEditDesc;
+
+  /// No description provided for @showcaseKazaLifetimeStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime Statistics'**
+  String get showcaseKazaLifetimeStatsTitle;
+
+  /// No description provided for @showcaseKazaLifetimeStatsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your overall pending kazas and see how many you\'ve completed this month.'**
+  String get showcaseKazaLifetimeStatsDesc;
+
+  /// No description provided for @showcaseKazaLifetimeListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer-by-Prayer Tracker'**
+  String get showcaseKazaLifetimeListTitle;
+
+  /// No description provided for @showcaseKazaLifetimeListDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'View and manage pending kazas for each specific prayer.'**
+  String get showcaseKazaLifetimeListDesc;
+
+  /// No description provided for @showcaseKazaMonthlySummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Summary'**
+  String get showcaseKazaMonthlySummaryTitle;
+
+  /// No description provided for @showcaseKazaMonthlySummaryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a quick overview of your kaza performance for the selected month.'**
+  String get showcaseKazaMonthlySummaryDesc;
+
+  /// No description provided for @showcaseKazaMonthlyProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Progress'**
+  String get showcaseKazaMonthlyProgressTitle;
+
+  /// No description provided for @showcaseKazaMonthlyProgressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'See how many new kazas you missed versus how many older ones you made up.'**
+  String get showcaseKazaMonthlyProgressDesc;
+
+  /// No description provided for @showcaseKazaMonthlyBreakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress Breakdown'**
+  String get showcaseKazaMonthlyBreakdownTitle;
+
+  /// No description provided for @showcaseKazaMonthlyBreakdownDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A detailed breakdown of all the kazas completed during this month.'**
+  String get showcaseKazaMonthlyBreakdownDesc;
+
+  /// No description provided for @showcaseKazaMonthlyInsightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Insights'**
+  String get showcaseKazaMonthlyInsightsTitle;
+
+  /// No description provided for @showcaseKazaMonthlyInsightsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful tips and insights based on your kaza tracking habits.'**
+  String get showcaseKazaMonthlyInsightsDesc;
+
+  /// No description provided for @showcaseKazaRecentTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Kazas'**
+  String get showcaseKazaRecentTabTitle;
+
+  /// No description provided for @showcaseKazaRecentTabDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'View and manage kazas from the current and previous months.'**
+  String get showcaseKazaRecentTabDesc;
+
+  /// No description provided for @showcaseKazaDayDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day Details'**
+  String get showcaseKazaDayDetailsTitle;
+
+  /// No description provided for @showcaseKazaDayDetailsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'View exactly which prayers were missed on this specific day.'**
+  String get showcaseKazaDayDetailsDesc;
 }
 
 class _AppLocalizationsDelegate

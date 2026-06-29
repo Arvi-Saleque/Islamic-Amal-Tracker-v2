@@ -1,0 +1,22 @@
+{
+  "bn": [
+    "morning",
+    "prayerShowcaseScoringInfoTitle",
+    "prayerShowcaseScoringInfoDesc",
+    "cloudBackupAndSyncSubtitle",
+    "cloudLinkedAccount",
+    "cloudStatusRestoring",
+    "cloudStatusRestoreComplete",
+    "cloudStatusConnected",
+    "cloudStatusRestorePending",
+    "cloudStatusRestoreFailed",
+    "cloudStatusRestoreBlocked",
+    "cloudRetryBtn",
+    "cloudAccountMismatchSubtitle",
+    "cloudBackupInactive",
+    "cloudBackupInactiveSubtitle",
+    "deviceGuideXiaomiOtherPermissionsTitle",
+    "deviceGuideXiaomiOtherPermissionsDesc",
+    "deviceGuideXiaomiOtherPermissionsAction"
+  ]
+}

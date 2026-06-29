@@ -7,7 +7,9 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../data/kaza_repository.dart';
+import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../dialogs/edit_lifetime_backlog_dialog.dart';
+import '../kaza_showcase.dart';
 import '../providers/selected_kaza_date_controller.dart';
 
 class KazaOlderBalanceCard extends ConsumerWidget {
@@ -117,49 +119,59 @@ class KazaOlderBalanceCard extends ConsumerWidget {
                               ],
                             ),
                           ),
-                          IconButton(
-                            onPressed: () {
-                              EditLifetimeBacklogDialog.show(context, trackers);
-                            },
-                            icon: Icon(
-                              Icons.edit_rounded,
-                              color: tokens.textSecondary,
-                              size: 20,
+                          KazaShowcase.buildTarget(
+                            context,
+                            stepIndex: 1,
+                            tourId: ShowcaseTourId.kazaLifetime,
+                            child: IconButton(
+                              onPressed: () {
+                                EditLifetimeBacklogDialog.show(context, trackers);
+                              },
+                              icon: Icon(
+                                Icons.edit_rounded,
+                                color: tokens.textSecondary,
+                                size: 20,
+                              ),
+                              tooltip: l10n.kazaOlderTrackerEditBalance,
                             ),
-                            tooltip: l10n.kazaOlderTrackerEditBalance,
                           ),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Divider(height: 1, color: tokens.borderColor),
                       const SizedBox(height: AppSpacing.md),
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 10,
-                            child: _StatBlock(
-                              icon: Icons.list_alt_rounded,
-                              iconColor: tokens.prayerAccent,
-                              label: l10n.kazaTotalOlderPending,
-                              count: totalPending,
+                      KazaShowcase.buildTarget(
+                        context,
+                        stepIndex: 2,
+                        tourId: ShowcaseTourId.kazaLifetime,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              flex: 10,
+                              child: _StatBlock(
+                                icon: Icons.list_alt_rounded,
+                                iconColor: tokens.prayerAccent,
+                                label: l10n.kazaTotalOlderPending,
+                                count: totalPending,
+                              ),
                             ),
-                          ),
-                          Container(
-                            width: 1,
-                            height: 40,
-                            color: tokens.borderColor,
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            flex: 12,
-                            child: _StatBlock(
-                              icon: Icons.trending_up_rounded,
-                              iconColor: tokens.success,
-                              label: l10n.kazaCompletedOlderThisMonth,
-                              count: completedThisMonth,
+                            Container(
+                              width: 1,
+                              height: 40,
+                              color: tokens.borderColor,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              flex: 12,
+                              child: _StatBlock(
+                                icon: Icons.trending_up_rounded,
+                                iconColor: tokens.success,
+                                label: l10n.kazaCompletedOlderThisMonth,
+                                count: completedThisMonth,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -167,25 +179,32 @@ class KazaOlderBalanceCard extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.md),
 
                 // Prayer List
-                ...[
-                  PrayerName.fajr,
-                  PrayerName.dhuhr,
-                  PrayerName.asr,
-                  PrayerName.maghrib,
-                  PrayerName.isha,
-                ].map((prayer) {
-                  final tracker = trackers.firstWhere(
-                    (t) => t.prayerName == prayer.value,
-                    orElse: () => _emptyTracker(prayer),
-                  );
-                  final completedForPrayerThisMonth =
-                      completedMap[prayer.value] ?? 0;
-                  return _PrayerOlderBalanceCard(
-                    prayer: prayer,
-                    pendingCount: tracker.pendingCount,
-                    completedThisMonth: completedForPrayerThisMonth,
-                  );
-                }),
+                KazaShowcase.buildTarget(
+                  context,
+                  stepIndex: 3,
+                  tourId: ShowcaseTourId.kazaLifetime,
+                  child: Column(
+                    children: [
+                      PrayerName.fajr,
+                      PrayerName.dhuhr,
+                      PrayerName.asr,
+                      PrayerName.maghrib,
+                      PrayerName.isha,
+                    ].map((prayer) {
+                      final tracker = trackers.firstWhere(
+                        (t) => t.prayerName == prayer.value,
+                        orElse: () => _emptyTracker(prayer),
+                      );
+                      final completedForPrayerThisMonth =
+                          completedMap[prayer.value] ?? 0;
+                      return _PrayerOlderBalanceCard(
+                        prayer: prayer,
+                        pendingCount: tracker.pendingCount,
+                        completedThisMonth: completedForPrayerThisMonth,
+                      );
+                    }).toList(),
+                  ),
+                ),
               ],
             );
           },

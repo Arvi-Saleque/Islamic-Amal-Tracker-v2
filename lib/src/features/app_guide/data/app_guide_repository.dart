@@ -683,6 +683,20 @@ class AppGuideRepository {
         showcaseTourId: ShowcaseTourId.kaza,
       ),
       TutorialVideo(
+        id: 't_kaza_lifetime',
+        categoryId: 'kaza',
+        title: l10n.showcaseKazaLifetimeTitle,
+        level: TutorialLevel.intermediate,
+        showcaseTourId: ShowcaseTourId.kazaLifetime,
+      ),
+      TutorialVideo(
+        id: 't_kaza_monthly',
+        categoryId: 'kaza',
+        title: l10n.showcaseKazaMonthlySummaryTitle,
+        level: TutorialLevel.intermediate,
+        showcaseTourId: ShowcaseTourId.kazaMonthlySummary,
+      ),
+      TutorialVideo(
         id: 't_amal',
         categoryId: 'amal',
         title: l10n.appGuideFeatureCategoryAmalTitle,

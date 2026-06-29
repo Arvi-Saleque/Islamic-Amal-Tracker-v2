@@ -10,6 +10,8 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../application/app_guide_providers.dart';
 import '../../data/app_guide_repository.dart';
 import '../../domain/feature_guide.dart';
+import '../../../prayer/presentation/kaza_screen.dart';
+import '../../../prayer/presentation/screens/kaza_monthly_summary_screen.dart';
 
 class TutorialsTab extends ConsumerStatefulWidget {
   const TutorialsTab({super.key});
@@ -233,7 +235,18 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
           context.go('/prayer');
           break;
         case ShowcaseTourId.kaza:
-          context.go('/prayer');
+        case ShowcaseTourId.kazaLifetime:
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const KazaScreen()));
+          break;
+        case ShowcaseTourId.kazaMonthlySummary:
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  KazaMonthlySummaryScreen(initialDate: DateTime.now()),
+            ),
+          );
           break;
         case ShowcaseTourId.amal:
           context.go('/amal');

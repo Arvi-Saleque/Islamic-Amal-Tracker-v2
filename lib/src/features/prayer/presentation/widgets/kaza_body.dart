@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/kaza_repository.dart';
 import '../kaza_showcase.dart';
@@ -24,18 +26,101 @@ class KazaBody extends ConsumerStatefulWidget {
 class _KazaBodyState extends ConsumerState<KazaBody> {
   int _selectedTabIndex = 0;
 
+  void _checkAndStartLifetimeShowcase() {
+    if (_selectedTabIndex == 1) {
+      final monthStart = DateTime(
+        widget.selectedDate.year,
+        widget.selectedDate.month,
+      );
+      final trackersAsync = ref.read(kazaTrackersProvider);
+      final logsAsync = ref.read(kazaLogsForMonthProvider(monthStart));
+
+      if (trackersAsync is AsyncData &&
+          !trackersAsync.isLoading &&
+          logsAsync is AsyncData &&
+          !logsAsync.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleLifetimeShowcaseStart();
+        });
+      }
+    }
+  }
+
+  void _onTabChanged(int index) {
+    setState(() => _selectedTabIndex = index);
+    if (index == 1) {
+      _checkAndStartLifetimeShowcase();
+    }
+  }
+
+  void _handleLifetimeShowcaseStart() {
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final config = KazaShowcase.configLifetime(context);
+
+    if (pendingReplay == ShowcaseTourId.kazaLifetime) {
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+      tourController.startTour(context, config, force: true);
+    } else {
+      tourController.startTourIfNeeded(context, config);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
 
+    final monthStart = DateTime(
+      widget.selectedDate.year,
+      widget.selectedDate.month,
+    );
+    ref.listen(
+      kazaTrackersProvider,
+      (_, _) => _checkAndStartLifetimeShowcase(),
+    );
+
+    ref.listen(
+      kazaLogsForMonthProvider(monthStart),
+      (_, _) => _checkAndStartLifetimeShowcase(),
+    );
+
+    // Handle an already-queued Lifetime replay when this screen opens.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+
+      if (pendingReplay == ShowcaseTourId.kazaLifetime &&
+          _selectedTabIndex != 1) {
+        _onTabChanged(1);
+        return;
+      }
+
+      _checkAndStartLifetimeShowcase();
+    });
+
+    // Handle pending replay for Lifetime Tab
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (
+      previous,
+      next,
+    ) {
+      if (next == ShowcaseTourId.kazaLifetime && _selectedTabIndex != 1) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _onTabChanged(1);
+          }
+        });
+      }
+    });
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         KazaShowcase.buildTarget(
           context,
-          stepIndex: 0,
+          stepIndex: 1,
           child: PremiumScreenHeader(
             title: l10n.kazaManager,
             subtitle: l10n.kazaManagerSubtitle,
@@ -51,29 +136,33 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
         const SizedBox(height: AppSpacing.lg),
 
         // Segmented Tabs
-        KazaShowcase.buildTarget(
-          context,
-          stepIndex: 1,
-          child: Container(
-            decoration: BoxDecoration(
-              color: tokens.cardBackgroundSoft,
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-            ),
-            padding: const EdgeInsets.all(4),
-            child: Row(
-              children: [
-                _buildTab(
+        Container(
+          decoration: BoxDecoration(
+            color: tokens.cardBackgroundSoft,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+          ),
+          padding: const EdgeInsets.all(4),
+          child: Row(
+            children: [
+              KazaShowcase.buildTarget(
+                context,
+                stepIndex: 2,
+                child: _buildTab(
                   title: l10n.kazaRecentKazas,
                   isSelected: _selectedTabIndex == 0,
-                  onTap: () => setState(() => _selectedTabIndex = 0),
+                  onTap: () => _onTabChanged(0),
                 ),
-                _buildTab(
+              ),
+              KazaShowcase.buildTarget(
+                context,
+                stepIndex: 3,
+                child: _buildTab(
                   title: l10n.kazaLifetimeBacklogTab,
                   isSelected: _selectedTabIndex == 1,
-                  onTap: () => setState(() => _selectedTabIndex = 1),
+                  onTap: () => _onTabChanged(1),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -81,7 +170,7 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
         if (_selectedTabIndex == 0) ...[
           KazaShowcase.buildTarget(
             context,
-            stepIndex: 2,
+            stepIndex: 4,
             child: KazaTopSummary(
               data: widget.data,
               selectedDate: widget.selectedDate,
@@ -90,16 +179,20 @@ class _KazaBodyState extends ConsumerState<KazaBody> {
           const SizedBox(height: AppSpacing.lg),
           KazaShowcase.buildTarget(
             context,
-            stepIndex: 3,
+            stepIndex: 5,
             child: KazaCalendar(
               data: widget.data,
               selectedDate: widget.selectedDate,
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          KazaDailyDetailsCard(
-            selectedDate: widget.selectedDate,
-            logs: widget.data.selectedDateLogs,
+          KazaShowcase.buildTarget(
+            context,
+            stepIndex: 6,
+            child: KazaDailyDetailsCard(
+              selectedDate: widget.selectedDate,
+              logs: widget.data.selectedDateLogs,
+            ),
           ),
           const SizedBox(height: AppSpacing.xl),
           Container(
