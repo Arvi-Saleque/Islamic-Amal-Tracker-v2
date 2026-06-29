@@ -14207,6 +14207,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View exactly which prayers were missed on this specific day.'**
   String get showcaseKazaDayDetailsDesc;
+
+  /// No description provided for @showcaseReflectionDateSwitcherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Date'**
+  String get showcaseReflectionDateSwitcherTitle;
+
+  /// No description provided for @showcaseReflectionDateSwitcherDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between today and the previous 6 days to view or edit reflections.'**
+  String get showcaseReflectionDateSwitcherDesc;
+
+  /// No description provided for @showcaseReflectionDailyTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Reflection'**
+  String get showcaseReflectionDailyTabTitle;
+
+  /// No description provided for @showcaseReflectionDailyTabDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep track of your daily moods and reflections.'**
+  String get showcaseReflectionDailyTabDesc;
+
+  /// No description provided for @showcaseReflectionMoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Mood'**
+  String get showcaseReflectionMoodTitle;
+
+  /// No description provided for @showcaseReflectionMoodDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Select how you are feeling today.'**
+  String get showcaseReflectionMoodDesc;
+
+  /// No description provided for @showcaseReflectionShortNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Short Note'**
+  String get showcaseReflectionShortNoteTitle;
+
+  /// No description provided for @showcaseReflectionShortNoteDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a short note about your day.'**
+  String get showcaseReflectionShortNoteDesc;
+
+  /// No description provided for @showcaseReflectionIntentionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow\'s Intention'**
+  String get showcaseReflectionIntentionTitle;
+
+  /// No description provided for @showcaseReflectionIntentionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Set an intention for tomorrow.'**
+  String get showcaseReflectionIntentionDesc;
+
+  /// No description provided for @showcaseReflectionDeeperTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deeper Reflection'**
+  String get showcaseReflectionDeeperTitle;
+
+  /// No description provided for @showcaseReflectionDeeperDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your gratitude, mistakes, and good deeds in detail.'**
+  String get showcaseReflectionDeeperDesc;
+
+  /// No description provided for @showcaseReflectionSelfTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-Correction'**
+  String get showcaseReflectionSelfTabTitle;
+
+  /// No description provided for @showcaseReflectionSelfTabDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Work on correcting your mistakes.'**
+  String get showcaseReflectionSelfTabDesc;
+
+  /// No description provided for @showcaseReflectionMistakesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistakes & Actions'**
+  String get showcaseReflectionMistakesTitle;
+
+  /// No description provided for @showcaseReflectionMistakesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Identify mistakes and plan corrective actions.'**
+  String get showcaseReflectionMistakesDesc;
+
+  /// No description provided for @showcaseReflectionOngoingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing Corrections'**
+  String get showcaseReflectionOngoingTitle;
+
+  /// No description provided for @showcaseReflectionOngoingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'List of corrections you are currently working on.'**
+  String get showcaseReflectionOngoingDesc;
+
+  /// No description provided for @showcaseReflectionHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent History'**
+  String get showcaseReflectionHistoryTitle;
+
+  /// No description provided for @showcaseReflectionHistoryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'View your past self-corrections history.'**
+  String get showcaseReflectionHistoryDesc;
 }
 
 class _AppLocalizationsDelegate

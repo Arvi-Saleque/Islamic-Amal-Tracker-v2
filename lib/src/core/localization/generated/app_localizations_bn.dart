@@ -7913,4 +7913,74 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get showcaseKazaDayDetailsDesc =>
       'সিলেক্ট করা দিনে কোন ওয়াক্তের কত কাজা ছিল বা আদায় করেছেন তা বিস্তারিত দেখুন।';
+
+  @override
+  String get showcaseReflectionDateSwitcherTitle => 'তারিখ নির্বাচন';
+
+  @override
+  String get showcaseReflectionDateSwitcherDesc =>
+      'আজসহ সর্বশেষ ৭ দিনের রিফ্লেকশন দেখতে বা সম্পাদনা করতে তারিখ পরিবর্তন করুন।';
+
+  @override
+  String get showcaseReflectionDailyTabTitle => 'দৈনিক রিফ্লেকশন';
+
+  @override
+  String get showcaseReflectionDailyTabDesc =>
+      'আপনার প্রতিদিনের অনুভূতি এবং কাজগুলোর হিসাব রাখুন।';
+
+  @override
+  String get showcaseReflectionMoodTitle => 'আপনার মুড';
+
+  @override
+  String get showcaseReflectionMoodDesc =>
+      'আজকের দিনটি কেমন কাটছে তা নির্বাচন করুন।';
+
+  @override
+  String get showcaseReflectionShortNoteTitle => 'সংক্ষিপ্ত নোট';
+
+  @override
+  String get showcaseReflectionShortNoteDesc =>
+      'আজকের বিশেষ কোনো মুহূর্ত বা কথা লিখে রাখুন।';
+
+  @override
+  String get showcaseReflectionIntentionTitle => 'আগামী দিনের নিয়ত';
+
+  @override
+  String get showcaseReflectionIntentionDesc =>
+      'আগামীকালের জন্য একটি লক্ষ্য নির্ধারণ করুন।';
+
+  @override
+  String get showcaseReflectionDeeperTitle => 'বিস্তারিত রিফ্লেকশন';
+
+  @override
+  String get showcaseReflectionDeeperDesc =>
+      'কৃতজ্ঞতা, ভুল এবং ভালো কাজগুলো বিস্তারিতভাবে পর্যালোচনা করুন।';
+
+  @override
+  String get showcaseReflectionSelfTabTitle => 'আত্মসংশোধন';
+
+  @override
+  String get showcaseReflectionSelfTabDesc =>
+      'নিজের ভুলগুলো শুধরানোর জন্য কাজ করুন।';
+
+  @override
+  String get showcaseReflectionMistakesTitle => 'ভুল ও সংশোধনী কাজ';
+
+  @override
+  String get showcaseReflectionMistakesDesc =>
+      'আপনার ভুলগুলো চিহ্নিত করে সংশোধনের উপায় লিখুন।';
+
+  @override
+  String get showcaseReflectionOngoingTitle => 'চলমান আত্মসংশোধন';
+
+  @override
+  String get showcaseReflectionOngoingDesc =>
+      'যেসব সংশোধনীতে আপনি কাজ করছেন তার তালিকা।';
+
+  @override
+  String get showcaseReflectionHistoryTitle => 'সাম্প্রতিক ইতিহাস';
+
+  @override
+  String get showcaseReflectionHistoryDesc =>
+      'আপনার পূর্বের আত্মসংশোধনের বিবরণ দেখুন।';
 }

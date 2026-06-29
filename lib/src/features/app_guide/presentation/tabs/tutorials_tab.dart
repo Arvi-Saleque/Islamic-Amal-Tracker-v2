@@ -12,6 +12,7 @@ import '../../data/app_guide_repository.dart';
 import '../../domain/feature_guide.dart';
 import '../../../prayer/presentation/kaza_screen.dart';
 import '../../../prayer/presentation/screens/kaza_monthly_summary_screen.dart';
+import '../../../tracker/presentation/reflection/reflection_screen.dart';
 
 class TutorialsTab extends ConsumerStatefulWidget {
   const TutorialsTab({super.key});
@@ -270,7 +271,12 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
           context.go('/stats');
           break;
         case ShowcaseTourId.reflection:
-          context.go('/');
+        case ShowcaseTourId.reflectionSelfCorrection:
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const ReflectionScreen(),
+            ),
+          );
           break;
         case ShowcaseTourId.sharing:
           context.go('/');

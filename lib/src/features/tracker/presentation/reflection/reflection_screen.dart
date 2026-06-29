@@ -26,6 +26,11 @@ export 'widgets/reflection_list_title.dart';
 export 'widgets/reflection_screen_header.dart';
 export 'widgets/status_pill.dart';
 
+import '../../../../core/onboarding/presentation/iam_showcase_target.dart';
+import '../../../../core/onboarding/domain/showcase_tour_id.dart';
+import 'reflection_showcase.dart';
+import '../../../../core/onboarding/application/showcase_tour_providers.dart';
+
 class ReflectionScreen extends ConsumerStatefulWidget {
   const ReflectionScreen({super.key});
 
@@ -72,6 +77,65 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
   DateTime? _lastLoadedDate;
   String? _lastLoadedLogId;
   int? _lastLoadedLogVersion;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+
+    _activeTab =
+        pendingReplay == ShowcaseTourId.reflectionSelfCorrection ? 1 : 0;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      if (_activeTab == 1) {
+        _checkAndStartSelfCorrectionShowcase();
+      } else {
+        _checkAndStartDailyShowcase();
+      }
+    });
+  }
+
+  void _switchTab(int index) {
+    setState(() => _activeTab = index);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      if (index == 0) {
+        _checkAndStartDailyShowcase();
+      } else {
+        _checkAndStartSelfCorrectionShowcase();
+      }
+    });
+  }
+
+  void _checkAndStartDailyShowcase() {
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    final config = ReflectionShowcase.configDailyReflection(context);
+
+    if (pendingReplay == ShowcaseTourId.reflection) {
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+      tourController.startTour(context, config, force: true);
+    } else {
+      tourController.startTourIfNeeded(context, config);
+    }
+  }
+
+  void _checkAndStartSelfCorrectionShowcase() {
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    final config = ReflectionShowcase.configSelfCorrection(context);
+
+    if (pendingReplay == ShowcaseTourId.reflectionSelfCorrection) {
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+      tourController.startTour(context, config, force: true);
+    } else {
+      tourController.startTourIfNeeded(context, config);
+    }
+  }
 
   List<Map<String, String>> _getMoodPresets(AppLocalizations l10n) => [
     {'key': 'peaceful', 'label': l10n.moodPeaceful},
@@ -593,17 +657,27 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
           child: Row(
             children: [
               Expanded(
-                child: _TabButton(
-                  label: l10n.muhasabahDailyReflectionTab,
-                  isSelected: _activeTab == 0,
-                  onTap: () => setState(() => _activeTab = 0),
+                child: ReflectionShowcase.buildTarget(
+                  context,
+                  stepIndex: 2,
+                  tourId: ShowcaseTourId.reflection,
+                  child: _TabButton(
+                    label: l10n.muhasabahDailyReflectionTab,
+                    isSelected: _activeTab == 0,
+                    onTap: () => _switchTab(0),
+                  ),
                 ),
               ),
               Expanded(
-                child: _TabButton(
-                  label: l10n.muhasabahSelfCorrectionTab,
-                  isSelected: _activeTab == 1,
-                  onTap: () => setState(() => _activeTab = 1),
+                child: ReflectionShowcase.buildTarget(
+                  context,
+                  stepIndex: 1,
+                  tourId: ShowcaseTourId.reflectionSelfCorrection,
+                  child: _TabButton(
+                    label: l10n.muhasabahSelfCorrectionTab,
+                    isSelected: _activeTab == 1,
+                    onTap: () => _switchTab(1),
+                  ),
                 ),
               ),
             ],
@@ -617,21 +691,26 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                PremiumDropdownField<Map<String, String>>(
-                  labelText: l10n.muhasabahMood,
-                  value: moodPresetsList
-                      .cast<Map<String, String>?>()
-                      .firstWhere(
-                        (m) => m?['key'] == _selectedMood,
-                        orElse: () => null,
-                      ),
-                  items: moodPresetsList,
-                  itemLabelBuilder: (mood) => mood['label']!,
-                  onChanged: (val) {
-                    setState(() {
-                      _selectedMood = val?['key'];
-                    });
-                  },
+                ReflectionShowcase.buildTarget(
+                  context,
+                  stepIndex: 3,
+                  tourId: ShowcaseTourId.reflection,
+                  child: PremiumDropdownField<Map<String, String>>(
+                    labelText: l10n.muhasabahMood,
+                    value: moodPresetsList
+                        .cast<Map<String, String>?>()
+                        .firstWhere(
+                          (m) => m?['key'] == _selectedMood,
+                          orElse: () => null,
+                        ),
+                    items: moodPresetsList,
+                    itemLabelBuilder: (mood) => mood['label']!,
+                    onChanged: (val) {
+                      setState(() {
+                        _selectedMood = val?['key'];
+                      });
+                    },
+                  ),
                 ),
                 if (_selectedMood == 'custom') ...[
                   const SizedBox(height: AppSpacing.sm),
@@ -644,33 +723,43 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                 ],
                 const SizedBox(height: AppSpacing.md),
 
-                PremiumTextField(
-                  controller: _shortNoteController,
-                  labelText: l10n.muhasabahShortNote,
-                  hintText: l10n.shortNoteHint,
-                  minLines: 2,
-                  maxLines: 5,
-                  prefixIcon: Icons.description_outlined,
+                ReflectionShowcase.buildTarget(
+                  context,
+                  stepIndex: 4,
+                  tourId: ShowcaseTourId.reflection,
+                  child: PremiumTextField(
+                    controller: _shortNoteController,
+                    labelText: l10n.muhasabahShortNote,
+                    hintText: l10n.shortNoteHint,
+                    minLines: 2,
+                    maxLines: 5,
+                    prefixIcon: Icons.description_outlined,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
 
-                PremiumDropdownField<String>(
-                  labelText: l10n.reflectionIntention,
-                  value: _getIntentionPresets(l10n).contains(_selectedIntention)
-                      ? _selectedIntention
-                      : null,
-                  items: _getIntentionPresets(l10n),
-                  itemLabelBuilder: (intention) => intention,
-                  onChanged: (val) {
-                    setState(() {
-                      _selectedIntention = val;
-                      if (val != 'Custom' && val != null) {
-                        _customIntentionController.text = val;
-                      } else {
-                        _customIntentionController.clear();
-                      }
-                    });
-                  },
+                ReflectionShowcase.buildTarget(
+                  context,
+                  stepIndex: 5,
+                  tourId: ShowcaseTourId.reflection,
+                  child: PremiumDropdownField<String>(
+                    labelText: l10n.reflectionIntention,
+                    value: _getIntentionPresets(l10n).contains(_selectedIntention)
+                        ? _selectedIntention
+                        : null,
+                    items: _getIntentionPresets(l10n),
+                    itemLabelBuilder: (intention) => intention,
+                    onChanged: (val) {
+                      setState(() {
+                        _selectedIntention = val;
+                        if (val != 'Custom' && val != null) {
+                          _customIntentionController.text = val;
+                        } else {
+                          _customIntentionController.clear();
+                        }
+                      });
+                    },
+                  ),
                 ),
                 if (_selectedIntention == 'Custom' ||
                     _selectedIntention != null) ...[
@@ -693,21 +782,25 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                 const SizedBox(height: AppSpacing.md),
 
                 // Collapsible deeper reflection
-                InkWell(
-                  onTap: () => setState(
-                    () => _showDeeperReflection = !_showDeeperReflection,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.sm,
+                ReflectionShowcase.buildTarget(
+                  context,
+                  stepIndex: 6,
+                  tourId: ShowcaseTourId.reflection,
+                  child: InkWell(
+                    onTap: () => setState(
+                      () => _showDeeperReflection = !_showDeeperReflection,
                     ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          _showDeeperReflection
-                              ? Icons.expand_less
-                              : Icons.expand_more,
-                          color: tokens.reflectionAccent,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.sm,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            _showDeeperReflection
+                                ? Icons.expand_less
+                                : Icons.expand_more,
+                            color: tokens.reflectionAccent,
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Text(
@@ -720,6 +813,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                       ],
                     ),
                   ),
+                ),
                 ),
 
                 AnimatedSize(
@@ -917,7 +1011,11 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
           ),
         ] else ...[
           // ── TAB 2: Self-Correction ──────────────────────────────────────────
-          PremiumCard(
+          ReflectionShowcase.buildTarget(
+            context,
+            stepIndex: 2,
+            tourId: ShowcaseTourId.reflectionSelfCorrection,
+            child: PremiumCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1137,16 +1235,24 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
               ],
             ),
           ),
+          ),
           const SizedBox(height: AppSpacing.xl),
 
           // ── Pending Self-Corrections List ──────────────────────────────────
-          Text(
-            l10n.muhasabahPendingCorrections,
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: tokens.textPrimary,
-            ),
-          ),
+          ReflectionShowcase.buildTarget(
+            context,
+            stepIndex: 3,
+            tourId: ShowcaseTourId.reflectionSelfCorrection,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.muhasabahPendingCorrections,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: tokens.textPrimary,
+                  ),
+                ),
           const SizedBox(height: AppSpacing.md),
           pendingAsync.when(
             data: (pendingLogs) {
@@ -1233,121 +1339,134 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
             error: (err, _) => PremiumErrorCard(message: err.toString()),
             loading: () =>
                 PremiumLoadingCard(accentColor: tokens.reflectionAccent),
+              ),
+            ],
+          ),
           ),
           const SizedBox(height: AppSpacing.xl),
 
           // ── Recent History List ────────────────────────────────────────────
-          Text(
-            l10n.muhasabahRecentHistory,
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: tokens.textPrimary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          historyAsync.when(
-            data: (historyLogs) {
-              if (historyLogs.isEmpty) {
-                return PremiumCard(
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      child: Text(
-                        l10n.noRecentSelfCorrections,
-                        style: TextStyle(color: tokens.textSecondary),
-                      ),
-                    ),
+          ReflectionShowcase.buildTarget(
+            context,
+            stepIndex: 4,
+            tourId: ShowcaseTourId.reflectionSelfCorrection,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.muhasabahRecentHistory,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: tokens.textPrimary,
                   ),
-                );
-              }
-
-              return ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: historyLogs.length,
-                separatorBuilder: (context, index) =>
-                    const SizedBox(height: AppSpacing.md),
-                itemBuilder: (context, index) {
-                  final log = historyLogs[index];
-                  final dateStr = DateFormat.yMMMd().format(log.logDate);
-                  final status = log.correctionStatus ?? 'planned';
-                  final statusColor = status == 'done'
-                      ? tokens.success
-                      : status == 'skipped'
-                      ? tokens.textSecondary.withValues(alpha: 0.5)
-                      : tokens.reflectionAccent;
-
-                  return PremiumCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                log.mistakeText ?? l10n.unknownMistake,
-                                style: textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: tokens.textPrimary,
-                                ),
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: statusColor.withValues(alpha: 0.12),
-                                border: Border.all(
-                                  color: statusColor.withValues(alpha: 0.35),
-                                ),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.sm,
-                                ),
-                              ),
-                              child: Text(
-                                status == 'planned'
-                                    ? l10n.muhasabahPlanned
-                                    : status == 'done'
-                                    ? l10n.muhasabahDone
-                                    : l10n.muhasabahSkipped,
-                                style: TextStyle(
-                                  color: statusColor,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (log.correctionActionText != null &&
-                            log.correctionActionText!.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            '${l10n.actionPrefix}${log.correctionActionText}',
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: tokens.textSecondary,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                historyAsync.when(
+                  data: (historyLogs) {
+                    if (historyLogs.isEmpty) {
+                      return PremiumCard(
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.lg),
+                            child: Text(
+                              l10n.noRecentSelfCorrections,
+                              style: TextStyle(color: tokens.textSecondary),
                             ),
                           ),
-                        ],
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          dateStr,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: tokens.textSecondary.withValues(alpha: 0.7),
-                          ),
                         ),
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
-            error: (err, _) => PremiumErrorCard(message: err.toString()),
-            loading: () =>
-                PremiumLoadingCard(accentColor: tokens.reflectionAccent),
+                      );
+                    }
+
+                    return ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: historyLogs.length,
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: AppSpacing.md),
+                      itemBuilder: (context, index) {
+                        final log = historyLogs[index];
+                        final dateStr = DateFormat.yMMMd().format(log.logDate);
+                        final status = log.correctionStatus ?? 'planned';
+                        final statusColor = status == 'done'
+                            ? tokens.success
+                            : status == 'skipped'
+                            ? tokens.textSecondary.withValues(alpha: 0.5)
+                            : tokens.reflectionAccent;
+
+                        return PremiumCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      log.mistakeText ?? l10n.unknownMistake,
+                                      style: textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: tokens.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: statusColor.withValues(alpha: 0.12),
+                                      border: Border.all(
+                                        color: statusColor.withValues(alpha: 0.35),
+                                      ),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.sm,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      status == 'planned'
+                                          ? l10n.muhasabahPlanned
+                                          : status == 'done'
+                                          ? l10n.muhasabahDone
+                                          : l10n.muhasabahSkipped,
+                                      style: TextStyle(
+                                        color: statusColor,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (log.correctionActionText != null &&
+                                  log.correctionActionText!.isNotEmpty) ...[
+                                const SizedBox(height: AppSpacing.xs),
+                                Text(
+                                  '${l10n.actionPrefix}${log.correctionActionText}',
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: tokens.textSecondary,
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                dateStr,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: tokens.textSecondary.withValues(alpha: 0.7),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  },
+                  error: (err, _) => PremiumErrorCard(message: err.toString()),
+                  loading: () =>
+                      PremiumLoadingCard(accentColor: tokens.reflectionAccent),
+                ),
+              ],
+            ),
           ),
         ],
       ],

@@ -748,9 +748,16 @@ class AppGuideRepository {
       TutorialVideo(
         id: 't_reflection',
         categoryId: 'reflection',
-        title: l10n.appGuideFeatureCategoryReflectionTitle,
+        title: l10n.muhasabahDailyReflectionTab,
         level: TutorialLevel.intermediate,
         showcaseTourId: ShowcaseTourId.reflection,
+      ),
+      TutorialVideo(
+        id: 't_reflection_self_correction',
+        categoryId: 'reflection',
+        title: l10n.muhasabahSelfCorrectionTab,
+        level: TutorialLevel.intermediate,
+        showcaseTourId: ShowcaseTourId.reflectionSelfCorrection,
       ),
       TutorialVideo(
         id: 't_sharing',

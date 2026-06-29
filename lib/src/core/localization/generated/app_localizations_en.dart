@@ -7922,4 +7922,73 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get showcaseKazaDayDetailsDesc =>
       'View exactly which prayers were missed on this specific day.';
+
+  @override
+  String get showcaseReflectionDateSwitcherTitle => 'Select Date';
+
+  @override
+  String get showcaseReflectionDateSwitcherDesc =>
+      'Switch between today and the previous 6 days to view or edit reflections.';
+
+  @override
+  String get showcaseReflectionDailyTabTitle => 'Daily Reflection';
+
+  @override
+  String get showcaseReflectionDailyTabDesc =>
+      'Keep track of your daily moods and reflections.';
+
+  @override
+  String get showcaseReflectionMoodTitle => 'Your Mood';
+
+  @override
+  String get showcaseReflectionMoodDesc => 'Select how you are feeling today.';
+
+  @override
+  String get showcaseReflectionShortNoteTitle => 'Short Note';
+
+  @override
+  String get showcaseReflectionShortNoteDesc =>
+      'Write a short note about your day.';
+
+  @override
+  String get showcaseReflectionIntentionTitle => 'Tomorrow\'s Intention';
+
+  @override
+  String get showcaseReflectionIntentionDesc =>
+      'Set an intention for tomorrow.';
+
+  @override
+  String get showcaseReflectionDeeperTitle => 'Deeper Reflection';
+
+  @override
+  String get showcaseReflectionDeeperDesc =>
+      'Review your gratitude, mistakes, and good deeds in detail.';
+
+  @override
+  String get showcaseReflectionSelfTabTitle => 'Self-Correction';
+
+  @override
+  String get showcaseReflectionSelfTabDesc =>
+      'Work on correcting your mistakes.';
+
+  @override
+  String get showcaseReflectionMistakesTitle => 'Mistakes & Actions';
+
+  @override
+  String get showcaseReflectionMistakesDesc =>
+      'Identify mistakes and plan corrective actions.';
+
+  @override
+  String get showcaseReflectionOngoingTitle => 'Ongoing Corrections';
+
+  @override
+  String get showcaseReflectionOngoingDesc =>
+      'List of corrections you are currently working on.';
+
+  @override
+  String get showcaseReflectionHistoryTitle => 'Recent History';
+
+  @override
+  String get showcaseReflectionHistoryDesc =>
+      'View your past self-corrections history.';
 }
