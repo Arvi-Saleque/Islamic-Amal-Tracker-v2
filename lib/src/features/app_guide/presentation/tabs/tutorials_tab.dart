@@ -321,6 +321,9 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
         case ShowcaseTourId.appGuide:
           widget.onPreviousTab?.call();
           break;
+        case ShowcaseTourId.duaBookIndex:
+          context.go('/dua');
+          break;
       }
     }
   }
