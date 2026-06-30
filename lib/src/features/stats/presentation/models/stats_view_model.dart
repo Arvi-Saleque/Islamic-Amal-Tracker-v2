@@ -89,18 +89,25 @@ class StatsViewModel {
   }
 
   String get publishFingerprint {
-    return Object.hash(
+    final payload = toSafeSnapshotPayload();
+
+    return Object.hashAll([
       period,
-      report.startDate,
-      report.endDate,
-      report.progressPercent,
-      report.completedCount,
-      report.targetCount,
-      report.activeDays,
-      report.currentStreak,
-      report.bestStreak,
-      report.days.length,
-    ).toString();
+      payload['start_date'],
+      payload['end_date'],
+      payload['overall_progress'],
+      payload['active_days'],
+      payload['total_days'],
+      payload['completed_count'],
+      payload['target_count'],
+      payload['partial_count'],
+      payload['missed_count'],
+      payload['current_streak'],
+      payload['best_streak'],
+      payload['section_progress'].toString(),
+      payload['days'].toString(),
+      payload['has_meaningful_stats_data'],
+    ]).toString();
   }
 }
 
@@ -108,33 +115,370 @@ Map<String, dynamic> safeStatsSnapshotPayload({
   required StatsViewMode period,
   required PeriodStatsReport report,
 }) {
+  final safeDays = report.days
+      .map(_partnerSafeDaySummary)
+      .toList(growable: false);
+
+  final analysisDays = _partnerSafeAnalysisDays(report: report, days: safeDays);
+
+  final hasMeaningfulStatsData = analysisDays.any(
+    (day) => day.hasAnyRecord || day.hasAnyActivity,
+  );
+
+  final overallProgress = hasMeaningfulStatsData
+      ? _partnerAverageProgress(analysisDays)
+      : 0.0;
+
+  final activeDays = hasMeaningfulStatsData
+      ? analysisDays.where((day) => day.hasAnyActivity).length
+      : 0;
+
+  final completedCount = hasMeaningfulStatsData
+      ? analysisDays.fold<int>(0, (sum, day) => sum + day.completedCount)
+      : 0;
+
+  final targetCount = hasMeaningfulStatsData
+      ? analysisDays.fold<int>(0, (sum, day) => sum + day.targetCount)
+      : 0;
+
+  final partialCount = hasMeaningfulStatsData
+      ? analysisDays.fold<int>(0, (sum, day) => sum + day.partialCount)
+      : 0;
+
+  final missedCount = hasMeaningfulStatsData
+      ? analysisDays.fold<int>(0, (sum, day) => sum + day.missedCount)
+      : 0;
+
+  final currentStreak = hasMeaningfulStatsData
+      ? _partnerCurrentStreak(analysisDays, report.endDate)
+      : 0;
+
+  final bestStreak = hasMeaningfulStatsData
+      ? _partnerBestStreak(analysisDays)
+      : 0;
+
+  final sectionProgress = hasMeaningfulStatsData
+      ? _partnerSafeSectionProgress(analysisDays)
+      : const <String, double>{};
+
   return {
     'schema_version': 1,
     'period': _statsPeriodForMode(period).rpcValue,
     'start_date': partner.formatPartnerSummaryDate(report.startDate),
     'end_date': partner.formatPartnerSummaryDate(report.endDate),
-    'overall_progress': report.overallProgress,
-    'progress_percent': report.progressPercent,
-    'active_days': report.activeDays,
-    'total_days': report.totalDays,
-    'completed_count': report.completedCount,
-    'target_count': report.targetCount,
-    'partial_count': report.partialCount,
-    'missed_count': report.missedCount,
-    'current_streak': report.currentStreak,
-    'best_streak': report.bestStreak,
+    'overall_progress': overallProgress,
+    'progress_percent': (overallProgress * 100).round(),
+    'active_days': activeDays,
+    'total_days': analysisDays.length,
+    'completed_count': completedCount,
+    'target_count': targetCount,
+    'partial_count': partialCount,
+    'missed_count': missedCount,
+    'current_streak': currentStreak,
+    'best_streak': bestStreak,
     'section_stats': {
-      'prayer': _sectionPayload(report, 'prayer'),
-      'daily_amal': _sectionPayload(report, 'daily_amal'),
-      'dhikr': _sectionPayload(report, 'dhikr'),
-      'reading': _sectionPayload(report, 'reading'),
-      'kaza': _sectionPayload(report, 'kaza'),
+      'prayer': _partnerProgressPayload(sectionProgress['prayer'] ?? 0.0),
+      'daily_amal': _partnerProgressPayload(
+        sectionProgress['daily_amal'] ?? 0.0,
+      ),
+      'dhikr': _partnerProgressPayload(sectionProgress['dhikr'] ?? 0.0),
+      'reading': _partnerProgressPayload(sectionProgress['reading'] ?? 0.0),
+      'kaza': _partnerProgressPayload(sectionProgress['kaza'] ?? 0.0),
     },
-    'section_progress': Map<String, double>.from(report.sectionProgress)
-      ..remove('reflection'),
-    'days': [for (final day in report.days) _safeDayPayload(day)],
-    'has_meaningful_stats_data': report.hasMeaningfulStatsData,
+    'section_progress': sectionProgress,
+    'days': [for (final day in safeDays) _safeDayPayload(day)],
+    'has_meaningful_stats_data': hasMeaningfulStatsData,
   };
+}
+
+CalendarDaySummary _partnerSafeDaySummary(CalendarDaySummary day) {
+  final completedCount = day.completedCount - day.reflectionPositiveCount;
+  final targetCount = day.targetCount - day.reflectionTotalCount;
+
+  final safeCompletedCount = completedCount < 0 ? 0 : completedCount;
+  final safeTargetCount = targetCount < 0 ? 0 : targetCount;
+
+  final calculatedNotMarked =
+      safeTargetCount - safeCompletedCount - day.partialCount - day.missedCount;
+
+  final safeNotMarkedCount = calculatedNotMarked < 0 ? 0 : calculatedNotMarked;
+
+  final hasAnyActivity =
+      day.prayerCompletedCount > 0 ||
+      day.amalCompletedCount > 0 ||
+      day.dhikrCompletedTotal > 0 ||
+      day.readingCompletedTotal > 0 ||
+      day.partialCount > 0 ||
+      day.kazaCompletedCount > 0;
+
+  final hasAnyRecord =
+      hasAnyActivity || day.prayerMissedCount > 0 || day.missedCount > 0;
+
+  return CalendarDaySummary(
+    date: day.date,
+    overallProgress: _partnerSafeDayProgress(
+      day,
+      safeCompletedCount: safeCompletedCount,
+      safeTargetCount: safeTargetCount,
+    ),
+    completedCount: safeCompletedCount,
+    targetCount: safeTargetCount,
+    partialCount: day.partialCount,
+    missedCount: day.missedCount,
+    notMarkedCount: safeNotMarkedCount,
+    prayerCompletedCount: day.prayerCompletedCount,
+    prayerTargetCount: day.prayerTargetCount,
+    prayerScore: day.prayerScore,
+    amalCompletedCount: day.amalCompletedCount,
+    amalTargetCount: day.amalTargetCount,
+    dhikrCompletedTotal: day.dhikrCompletedTotal,
+    dhikrTargetTotal: day.dhikrTargetTotal,
+    readingCompletedTotal: day.readingCompletedTotal,
+    readingTargetTotal: day.readingTargetTotal,
+    readingCompletedPlanCount: day.readingCompletedPlanCount,
+    readingTotalPlanCount: day.readingTotalPlanCount,
+    readingAverageProgress: day.readingAverageProgress,
+    reflectionPositiveCount: 0,
+    reflectionTotalCount: 0,
+    kazaCompletedCount: day.kazaCompletedCount,
+    hasAnyActivity: hasAnyActivity,
+    hasAnyRecord: hasAnyRecord,
+    hasPrivateReflection: false,
+    prayerFardCompletedRakats: day.prayerFardCompletedRakats,
+    prayerFardTargetRakats: day.prayerFardTargetRakats,
+    prayerSunnahCompletedRakats: day.prayerSunnahCompletedRakats,
+    prayerSunnahTargetRakats: day.prayerSunnahTargetRakats,
+    prayerJamaatCount: day.prayerJamaatCount,
+    prayerAloneCount: day.prayerAloneCount,
+    prayerLateKazaCount: day.prayerLateKazaCount,
+    prayerMissedCount: day.prayerMissedCount,
+    correctionCompletedCount: 0,
+    correctionTargetCount: 0,
+  );
+}
+
+double _partnerSafeDayProgress(
+  CalendarDaySummary day, {
+  required int safeCompletedCount,
+  required int safeTargetCount,
+}) {
+  final progresses = <double>[];
+
+  if (day.prayerTargetCount > 0) {
+    progresses.add(_partnerRatio(day.prayerScore, day.prayerTargetCount));
+  }
+
+  if (day.amalTargetCount > 0) {
+    progresses.add(_partnerRatio(day.amalCompletedCount, day.amalTargetCount));
+  }
+
+  final rawDhikrItemCount =
+      safeTargetCount -
+      day.prayerTargetCount -
+      day.amalTargetCount -
+      day.readingTotalPlanCount;
+
+  final dhikrItemCount = rawDhikrItemCount < 0 ? 0 : rawDhikrItemCount;
+
+  final rawDhikrCompletedItemCount =
+      safeCompletedCount -
+      day.prayerCompletedCount -
+      day.amalCompletedCount -
+      day.readingCompletedPlanCount;
+
+  final dhikrCompletedItemCount = rawDhikrCompletedItemCount < 0
+      ? 0
+      : rawDhikrCompletedItemCount;
+
+  if (dhikrItemCount > 0) {
+    progresses.add(
+      day.dhikrTargetTotal > 0
+          ? _partnerRatio(day.dhikrCompletedTotal, day.dhikrTargetTotal)
+          : _partnerRatio(dhikrCompletedItemCount, dhikrItemCount),
+    );
+  }
+
+  if (day.readingTotalPlanCount > 0) {
+    progresses.add(day.readingAverageProgress.clamp(0.0, 1.0).toDouble());
+  }
+
+  if (progresses.isEmpty) return 0.0;
+
+  return progresses.reduce((sum, progress) => sum + progress) /
+      progresses.length;
+}
+
+List<CalendarDaySummary> _partnerSafeAnalysisDays({
+  required PeriodStatsReport report,
+  required List<CalendarDaySummary> days,
+}) {
+  final today = AppDateUtils.dateOnly(DateTime.now());
+  final normalizedEndDate = AppDateUtils.dateOnly(report.endDate);
+  final limitDate = normalizedEndDate.isBefore(today)
+      ? normalizedEndDate
+      : today;
+
+  final eligibleDays = [...days]
+    ..sort((first, second) => first.date.compareTo(second.date));
+
+  final limitedDays = eligibleDays
+      .where((day) => !day.date.isAfter(limitDate))
+      .toList(growable: false);
+
+  if (limitedDays.isEmpty || report.totalDays <= 0) {
+    return const <CalendarDaySummary>[];
+  }
+
+  final requestedDayCount = report.totalDays > limitedDays.length
+      ? limitedDays.length
+      : report.totalDays;
+
+  final localAnalysisDays = limitedDays.sublist(
+    limitedDays.length - requestedDayCount,
+  );
+
+  final firstSafeTrackedIndex = localAnalysisDays.indexWhere(
+    (day) => day.hasAnyRecord || day.hasAnyActivity,
+  );
+
+  if (firstSafeTrackedIndex < 0) {
+    return const <CalendarDaySummary>[];
+  }
+
+  if (requestedDayCount == limitedDays.length) {
+    return localAnalysisDays;
+  }
+
+  return localAnalysisDays.sublist(firstSafeTrackedIndex);
+}
+
+double _partnerAverageProgress(List<CalendarDaySummary> days) {
+  if (days.isEmpty) return 0.0;
+
+  final total = days.fold<double>(0.0, (sum, day) => sum + day.overallProgress);
+
+  return total / days.length;
+}
+
+int _partnerCurrentStreak(List<CalendarDaySummary> days, DateTime endDate) {
+  if (days.isEmpty) return 0;
+
+  final today = AppDateUtils.dateOnly(DateTime.now());
+  final normalizedEndDate = AppDateUtils.dateOnly(endDate);
+  final limitDate = normalizedEndDate.isBefore(today)
+      ? normalizedEndDate
+      : today;
+
+  final sortedDays = [...days]
+    ..sort((first, second) => first.date.compareTo(second.date));
+
+  var index = sortedDays.lastIndexWhere((day) => !day.date.isAfter(limitDate));
+
+  if (index < 0) return 0;
+
+  if (sortedDays[index].date == today) {
+    index--;
+  }
+
+  var streak = 0;
+
+  for (; index >= 0; index--) {
+    if (sortedDays[index].overallProgress >= 0.85) {
+      streak++;
+    } else {
+      break;
+    }
+  }
+
+  return streak;
+}
+
+int _partnerBestStreak(List<CalendarDaySummary> days) {
+  var current = 0;
+  var best = 0;
+
+  for (final day in days) {
+    if (day.overallProgress >= 0.85) {
+      current++;
+      if (current > best) best = current;
+    } else {
+      current = 0;
+    }
+  }
+
+  return best;
+}
+
+Map<String, double> _partnerSafeSectionProgress(List<CalendarDaySummary> days) {
+  final prayerScoreTotal = days.fold<double>(
+    0.0,
+    (sum, day) => sum + day.prayerScore,
+  );
+
+  final prayerTargetTotal = days.fold<int>(
+    0,
+    (sum, day) => sum + day.prayerTargetCount,
+  );
+
+  final amalCompletedTotal = days.fold<int>(
+    0,
+    (sum, day) => sum + day.amalCompletedCount,
+  );
+
+  final amalTargetTotal = days.fold<int>(
+    0,
+    (sum, day) => sum + day.amalTargetCount,
+  );
+
+  final dhikrCompletedTotal = days.fold<int>(
+    0,
+    (sum, day) => sum + day.dhikrCompletedTotal,
+  );
+
+  final dhikrTargetTotal = days.fold<int>(
+    0,
+    (sum, day) => sum + day.dhikrTargetTotal,
+  );
+
+  final readingDays = days
+      .where((day) => day.readingTotalPlanCount > 0)
+      .toList(growable: false);
+
+  final readingProgress = readingDays.isEmpty
+      ? 0.0
+      : readingDays.fold<double>(
+              0.0,
+              (sum, day) => sum + day.readingAverageProgress,
+            ) /
+            readingDays.length;
+
+  final kazaCompletedCount = days.fold<int>(
+    0,
+    (sum, day) => sum + day.kazaCompletedCount,
+  );
+
+  return {
+    'prayer': _partnerRatio(prayerScoreTotal, prayerTargetTotal),
+    'daily_amal': _partnerRatio(amalCompletedTotal, amalTargetTotal),
+    'dhikr': _partnerRatio(dhikrCompletedTotal, dhikrTargetTotal),
+    'reading': readingProgress.clamp(0.0, 1.0).toDouble(),
+    'kaza': kazaCompletedCount > 0 ? 1.0 : 0.0,
+  };
+}
+
+Map<String, dynamic> _partnerProgressPayload(double progress) {
+  final normalizedProgress = progress.clamp(0.0, 1.0).toDouble();
+
+  return {
+    'progress': normalizedProgress,
+    'progress_percent': (normalizedProgress * 100).round(),
+  };
+}
+
+double _partnerRatio(num completed, num target) {
+  if (target <= 0) return 0.0;
+
+  return (completed / target).clamp(0.0, 1.0).toDouble();
 }
 
 DateTime normalizedPartnerStatsSummaryDate({
@@ -142,13 +486,20 @@ DateTime normalizedPartnerStatsSummaryDate({
   required DateTime anchor,
   DateTime? reportStartDate,
 }) {
-  final normalized = AppDateUtils.dateOnly(reportStartDate ?? anchor);
+  final normalizedAnchor = AppDateUtils.dateOnly(anchor);
+
   return switch (mode) {
-    StatsViewMode.today => normalized,
-    StatsViewMode.week => normalized.subtract(
-      Duration(days: normalized.weekday - DateTime.monday),
+    StatsViewMode.today => AppDateUtils.dateOnly(
+      reportStartDate ?? normalizedAnchor,
     ),
-    StatsViewMode.month => DateTime(normalized.year, normalized.month),
+    StatsViewMode.week =>
+      reportStartDate != null
+          ? AppDateUtils.dateOnly(reportStartDate)
+          : normalizedAnchor.subtract(const Duration(days: 6)),
+    StatsViewMode.month => DateTime(
+      normalizedAnchor.year,
+      normalizedAnchor.month,
+    ),
   };
 }
 
@@ -212,6 +563,14 @@ Map<String, dynamic> _safeDayPayload(CalendarDaySummary day) {
     'prayer_completed_count': day.prayerCompletedCount,
     'prayer_target_count': day.prayerTargetCount,
     'prayer_score': day.prayerScore,
+    'prayer_fard_completed_rakats': day.prayerFardCompletedRakats,
+    'prayer_fard_target_rakats': day.prayerFardTargetRakats,
+    'prayer_sunnah_completed_rakats': day.prayerSunnahCompletedRakats,
+    'prayer_sunnah_target_rakats': day.prayerSunnahTargetRakats,
+    'prayer_jamaat_count': day.prayerJamaatCount,
+    'prayer_alone_count': day.prayerAloneCount,
+    'prayer_late_kaza_count': day.prayerLateKazaCount,
+    'prayer_missed_count': day.prayerMissedCount,
     'amal_completed_count': day.amalCompletedCount,
     'amal_target_count': day.amalTargetCount,
     'dhikr_completed_total': day.dhikrCompletedTotal,
@@ -240,6 +599,18 @@ CalendarDaySummary _dayFromPartnerPayload(Map<String, dynamic> payload) {
     prayerCompletedCount: _readInt(payload['prayer_completed_count']),
     prayerTargetCount: _readInt(payload['prayer_target_count']),
     prayerScore: _readDouble(payload['prayer_score']),
+    prayerFardCompletedRakats: _readInt(
+      payload['prayer_fard_completed_rakats'],
+    ),
+    prayerFardTargetRakats: _readInt(payload['prayer_fard_target_rakats']),
+    prayerSunnahCompletedRakats: _readInt(
+      payload['prayer_sunnah_completed_rakats'],
+    ),
+    prayerSunnahTargetRakats: _readInt(payload['prayer_sunnah_target_rakats']),
+    prayerJamaatCount: _readInt(payload['prayer_jamaat_count']),
+    prayerAloneCount: _readInt(payload['prayer_alone_count']),
+    prayerLateKazaCount: _readInt(payload['prayer_late_kaza_count']),
+    prayerMissedCount: _readInt(payload['prayer_missed_count']),
     amalCompletedCount: _readInt(payload['amal_completed_count']),
     amalTargetCount: _readInt(payload['amal_target_count']),
     dhikrCompletedTotal: _readInt(payload['dhikr_completed_total']),

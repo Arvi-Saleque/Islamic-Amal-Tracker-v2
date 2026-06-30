@@ -210,7 +210,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               value: effectiveOwner,
               onChanged: (value) {
                 ref.read(selectedStatsOwnerProvider.notifier).select(value);
-                if (value == StatsOwner.partner && mode == StatsViewMode.month) {
+                if (value == StatsOwner.partner &&
+                    mode == StatsViewMode.month) {
                   ref
                       .read(selectedStatsModeProvider.notifier)
                       .select(StatsViewMode.week);
@@ -449,6 +450,10 @@ class StatsTodayContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (viewModel.isPartnerView) {
+      return const SizedBox.shrink();
+    }
+
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final report = viewModel.report;
@@ -797,18 +802,9 @@ class StatsMainContent extends ConsumerWidget {
     return IndexedStack(
       index: index,
       children: [
-        StatsTodayContent(
-          viewModel: viewModel,
-          anchor: anchor,
-        ),
-        StatsWeekContent(
-          viewModel: viewModel,
-          anchor: anchor,
-        ),
-        StatsMonthContent(
-          viewModel: viewModel,
-          anchor: anchor,
-        ),
+        StatsTodayContent(viewModel: viewModel, anchor: anchor),
+        StatsWeekContent(viewModel: viewModel, anchor: anchor),
+        StatsMonthContent(viewModel: viewModel, anchor: anchor),
       ],
     );
   }

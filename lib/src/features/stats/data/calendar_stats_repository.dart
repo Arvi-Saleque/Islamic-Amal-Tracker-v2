@@ -76,6 +76,106 @@ class CalendarStatsRepository {
     return _loadDaySummary(date);
   }
 
+  Future<DateTime?> loadEarliestTrackedDate() async {
+    final trackedDates = await Future.wait<DateTime?>([
+      _loadEarliestPrayerDate(),
+      _loadEarliestDailyAmalDate(),
+      _loadEarliestDhikrDate(),
+      _loadEarliestReadingDate(),
+      _loadEarliestReflectionDate(),
+      _loadEarliestKazaDate(),
+    ]);
+
+    DateTime? earliestDate;
+
+    for (final trackedDate in trackedDates) {
+      if (trackedDate == null) continue;
+
+      final normalizedDate = AppDateUtils.dateOnly(trackedDate);
+
+      if (earliestDate == null || normalizedDate.isBefore(earliestDate)) {
+        earliestDate = normalizedDate;
+      }
+    }
+
+    return earliestDate;
+  }
+
+  Future<DateTime?> _loadEarliestPrayerDate() async {
+    final minimumDate = _database.prayerLogs.prayerDate.min();
+    final query = _database.selectOnly(_database.prayerLogs)
+      ..addColumns([minimumDate])
+      ..where(
+        _database.prayerLogs.deletedAt.isNull() &
+            _database.prayerLogs.loggedAt.isNotNull(),
+      );
+
+    final row = await query.getSingle();
+    return row.read(minimumDate);
+  }
+
+  Future<DateTime?> _loadEarliestDailyAmalDate() async {
+    final minimumDate = _database.dailyAmalLogs.logDate.min();
+    final query = _database.selectOnly(_database.dailyAmalLogs)
+      ..addColumns([minimumDate])
+      ..where(
+        _database.dailyAmalLogs.deletedAt.isNull() &
+            _database.dailyAmalLogs.loggedAt.isNotNull(),
+      );
+
+    final row = await query.getSingle();
+    return row.read(minimumDate);
+  }
+
+  Future<DateTime?> _loadEarliestDhikrDate() async {
+    final minimumDate = _database.dhikrLogs.logDate.min();
+    final query = _database.selectOnly(_database.dhikrLogs)
+      ..addColumns([minimumDate])
+      ..where(
+        _database.dhikrLogs.deletedAt.isNull() &
+            _database.dhikrLogs.loggedAt.isNotNull(),
+      );
+
+    final row = await query.getSingle();
+    return row.read(minimumDate);
+  }
+
+  Future<DateTime?> _loadEarliestReadingDate() async {
+    final minimumDate = _database.readingLogs.logDate.min();
+    final query = _database.selectOnly(_database.readingLogs)
+      ..addColumns([minimumDate])
+      ..where(
+        _database.readingLogs.deletedAt.isNull() &
+            _database.readingLogs.loggedAt.isNotNull(),
+      );
+
+    final row = await query.getSingle();
+    return row.read(minimumDate);
+  }
+
+  Future<DateTime?> _loadEarliestReflectionDate() async {
+    final minimumDate = _database.gunahLogs.logDate.min();
+    final query = _database.selectOnly(_database.gunahLogs)
+      ..addColumns([minimumDate])
+      ..where(
+        _database.gunahLogs.deletedAt.isNull() &
+            _database.gunahLogs.loggedAt.isNotNull(),
+      );
+
+    final row = await query.getSingle();
+    return row.read(minimumDate);
+  }
+
+  Future<DateTime?> _loadEarliestKazaDate() async {
+    final minimumDate = _database.kazaLogs.logDate.min();
+    final query = _database.selectOnly(_database.kazaLogs)
+      ..addColumns([minimumDate])
+      ..where(_database.kazaLogs.deletedAt.isNull());
+
+    final row = await query.getSingle();
+    return row.read(minimumDate);
+  }
+
   Stream<List<CalendarDaySummary>> _watchRangeUpdates(
     DateTime start,
     DateTime end,

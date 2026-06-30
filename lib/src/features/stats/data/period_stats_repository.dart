@@ -130,13 +130,29 @@ class PeriodStatsRepository {
 
   Future<PeriodStatsReport> _loadRange(DateTime start, DateTime end) async {
     final days = await _calendarStatsRepository.loadRange(start, end);
-    return _buildPeriodReport(startDate: start, endDate: end, days: days);
+    final trackingStartDate = await _calendarStatsRepository
+        .loadEarliestTrackedDate();
+
+    return _buildPeriodReport(
+      startDate: start,
+      endDate: end,
+      days: days,
+      trackingStartDate: trackingStartDate,
+    );
   }
 
-  Stream<PeriodStatsReport> _watchRange(DateTime start, DateTime end) {
-    return _calendarStatsRepository.watchRange(start, end).map((days) {
-      return _buildPeriodReport(startDate: start, endDate: end, days: days);
-    });
+  Stream<PeriodStatsReport> _watchRange(DateTime start, DateTime end) async* {
+    await for (final days in _calendarStatsRepository.watchRange(start, end)) {
+      final trackingStartDate = await _calendarStatsRepository
+          .loadEarliestTrackedDate();
+
+      yield _buildPeriodReport(
+        startDate: start,
+        endDate: end,
+        days: days,
+        trackingStartDate: trackingStartDate,
+      );
+    }
   }
 }
 
@@ -180,19 +196,34 @@ PeriodStatsReport _buildPeriodReport({
   required DateTime startDate,
   required DateTime endDate,
   required List<CalendarDaySummary> days,
+  DateTime? trackingStartDate,
 }) {
   final sortedDays = [...days]
     ..sort((first, second) {
       return first.date.compareTo(second.date);
     });
 
-  final analysisDays = _analyticsDays(sortedDays, endDate);
+  final normalizedPeriodStart = AppDateUtils.dateOnly(startDate);
+  final normalizedTrackingStart = trackingStartDate == null
+      ? null
+      : AppDateUtils.dateOnly(trackingStartDate);
+
+  final analyticsStartDate =
+      normalizedTrackingStart != null &&
+          normalizedTrackingStart.isAfter(normalizedPeriodStart)
+      ? normalizedTrackingStart
+      : normalizedPeriodStart;
+
+  final analysisDays = _analyticsDays(
+    sortedDays,
+    endDate,
+  ).where((day) => !day.date.isBefore(analyticsStartDate)).toList();
 
   final hasMeaningfulStatsData = analysisDays.any(
     (day) => day.hasAnyRecord || day.hasAnyActivity,
   );
 
-  final totalDays = sortedDays.length;
+  final totalDays = analysisDays.length;
   final activeDays = hasMeaningfulStatsData
       ? analysisDays.where((day) => day.hasAnyActivity).length
       : 0;

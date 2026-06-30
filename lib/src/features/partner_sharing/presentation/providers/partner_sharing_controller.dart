@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../stats/data/period_stats_repository.dart';
 import '../../../stats/data/stats_models.dart';
 import '../../../stats/data/stats_repository_provider.dart';
 import '../../../stats/presentation/stats_screen.dart';
+import '../../application/partner_stats_snapshot_sync_service.dart';
 import '../../data/partner_sharing_models.dart';
 import '../../data/partner_sharing_repository.dart';
 
@@ -87,6 +90,7 @@ class PartnerSharingController extends Notifier<PartnerSharingState> {
       await _repository.sendRequest(email);
       final partnerStatus = await _repository.getPartnerStatus();
       state = state.copyWith(partnerStatus: partnerStatus, searchResult: null);
+      unawaited(_publishRecentSnapshotsSilently());
     });
   }
 
@@ -95,6 +99,7 @@ class PartnerSharingController extends Notifier<PartnerSharingState> {
       await _repository.respondRequest(connectionId, accept: true);
       final partnerStatus = await _repository.getPartnerStatus();
       state = state.copyWith(partnerStatus: partnerStatus);
+      unawaited(_publishRecentSnapshotsSilently());
     });
   }
 
@@ -155,6 +160,16 @@ class PartnerSharingController extends Notifier<PartnerSharingState> {
         isPublishingSnapshot: false,
         errorMessage: 'Friend sharing request failed.',
       );
+    }
+  }
+
+  Future<void> _publishRecentSnapshotsSilently() async {
+    try {
+      await ref
+          .read(partnerStatsSnapshotSyncServiceProvider)
+          .publishRecentSnapshots();
+    } catch (_) {
+      // The connection action already succeeded; snapshot retry stays silent.
     }
   }
 

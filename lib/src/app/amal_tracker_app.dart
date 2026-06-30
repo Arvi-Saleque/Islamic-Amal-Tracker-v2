@@ -11,6 +11,7 @@ import '../core/theme/app_theme.dart';
 import '../core/theme/app_theme_tokens.dart';
 import '../core/theme/theme_controller.dart';
 import '../features/onboarding/data/onboarding_repository.dart';
+import '../features/partner_sharing/application/partner_stats_snapshot_sync_service.dart';
 import '../features/reminders/application/strong_alarm_readiness_controller.dart';
 import '../features/reminders/presentation/alarm_ring_screen.dart';
 import '../features/reminders/presentation/providers/reminders_providers.dart';
@@ -95,11 +96,22 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(_syncHomeWidget());
+      unawaited(_syncPartnerStatsSnapshots());
     }
   }
 
   Future<void> _syncHomeWidget() {
     return ref.read(homeWidgetUpdateServiceProvider).syncAndRefresh();
+  }
+
+  Future<void> _syncPartnerStatsSnapshots() async {
+    try {
+      await ref
+          .read(partnerStatsSnapshotSyncServiceProvider)
+          .publishRecentSnapshots();
+    } catch (_) {
+      // Friend sharing must never block app resume.
+    }
   }
 
   @override
@@ -114,6 +126,7 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     ref.watch(localeReminderRescheduleProvider);
     ref.watch(strongAlarmReadinessProvider);
     ref.watch(statsSnapshotBackfillProvider);
+    ref.watch(partnerStatsSnapshotSyncBindingsProvider);
     ref.watch(homeWidgetRefreshBindingsProvider);
 
     return onboardingCompleted.when(
