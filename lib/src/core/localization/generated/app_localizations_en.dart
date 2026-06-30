@@ -5717,25 +5717,60 @@ class AppLocalizationsEn extends AppLocalizations {
       'Dua guide will replay when you return to Dua.';
 
   @override
-  String get remindersShowcaseTimelineTitle => 'Next Reminder';
-
-  @override
-  String get remindersShowcaseTimelineDesc =>
-      'This card highlights the immediate next reminder to keep you focused on what\'s coming up.';
-
-  @override
-  String get remindersShowcaseAddTitle => 'Create Custom Reminder';
-
-  @override
-  String get remindersShowcaseAddDesc =>
-      'Tap here to add your own personal reminders for any goal or habit.';
-
-  @override
-  String get remindersShowcaseTabsTitle => 'Manage Your Alerts';
+  String get remindersShowcaseTabsTitle => 'Reminder Hub Tabs';
 
   @override
   String get remindersShowcaseTabsDesc =>
-      'Switch between Today\'s schedule, manage your active reminder rules, or adjust notification settings.';
+      'Navigate between Today\'s schedule, Manage your reminder alarms & presets, and Setup permissions.';
+
+  @override
+  String get remindersShowcaseTimelineTitle => 'Today\'s Schedule & Focus';
+
+  @override
+  String get remindersShowcaseTimelineDesc =>
+      'Stay focused on your immediate next reminder and track your completed and upcoming alerts for today.';
+
+  @override
+  String get remindersShowcasePresetsTitle => 'Recommended Presets';
+
+  @override
+  String get remindersShowcasePresetsDesc =>
+      'Easily activate 1-tap presets for Tahajjud, Surah Waqiah, Surah Yasin, Surah Mulk, and daily routines.';
+
+  @override
+  String get remindersShowcaseCoreTitle => 'Default Core Reminders';
+
+  @override
+  String get remindersShowcaseCoreDesc =>
+      '8 essential reminders are turned ON by default. Tap any reminder to customize its schedule or turn it off as you wish.';
+
+  @override
+  String get remindersShowcaseStrongAlarmTitle => 'Reminder Delivery Modes';
+
+  @override
+  String get remindersShowcaseStrongAlarmDesc =>
+      'Open a reminder group to review its reminders and choose the appropriate delivery mode, including Strong Alarm where supported.';
+
+  @override
+  String get remindersShowcaseCustomTitle => 'Create Custom Reminder';
+
+  @override
+  String get remindersShowcaseCustomDesc =>
+      'Create personalized reminders with custom sound, schedule, and repetition rules for any personal goal.';
+
+  @override
+  String get remindersShowcasePermissionsTitle => 'Mandatory Setup Permissions';
+
+  @override
+  String get remindersShowcasePermissionsDesc =>
+      'You MUST enable all 3 core permissions (Notifications, Exact Alarms, Full-Screen Intent) for reliable background alarms.';
+
+  @override
+  String get remindersShowcaseTestTitle => 'Test & Troubleshooting';
+
+  @override
+  String get remindersShowcaseTestDesc =>
+      'Test alarm delivery anytime or configure battery optimization exceptions for uninterrupted notifications.';
 
   @override
   String get settingsReplayRemindersGuide => 'Replay Reminders guide';
@@ -5935,6 +5970,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsShowcaseTodayDesc =>
       'See a detailed summary of your daily progress without swiping.';
+
+  @override
+  String get statsShowcaseOwnerTitle => 'Self & Friend Stats';
+
+  @override
+  String get statsShowcaseOwnerDesc =>
+      'Switch between viewing your own personal statistics and your connected partner\'s progress.';
+
+  @override
+  String get statsShowcaseComparisonTitle => 'Period Comparison';
+
+  @override
+  String get statsShowcaseComparisonDesc =>
+      'See how your progress compares directly against yesterday or previous time periods.';
+
+  @override
+  String get statsShowcaseWeeklyTrendTitle => 'Weekly Progress Trend';
+
+  @override
+  String get statsShowcaseWeeklyTrendDesc =>
+      'Observe your daily completion percentages across the entire week at a glance.';
+
+  @override
+  String get statsShowcaseWeeklyConsistencyTitle => 'Category Consistency';
+
+  @override
+  String get statsShowcaseWeeklyConsistencyDesc =>
+      'Track how consistently you maintained each category (Prayer, Dhikr, Quran, Amal) day by day.';
+
+  @override
+  String get statsShowcaseMonthlyCalendarTitle => 'Monthly Activity Calendar';
+
+  @override
+  String get statsShowcaseMonthlyCalendarDesc =>
+      'A color-coded heatmap calendar showing your activity intensity for every day of the month.';
+
+  @override
+  String get statsShowcaseMonthlyPrayerTitle => 'Monthly Prayer Breakdown';
+
+  @override
+  String get statsShowcaseMonthlyPrayerDesc =>
+      'Detailed stats on your prayer habits this month, including Jamaat, on-time performance, and kaza.';
+
+  @override
+  String get statsShowcaseDayDetailSheetTitle => 'Day Detail Sheet';
+
+  @override
+  String get statsShowcaseDayDetailSheetDesc =>
+      'Tap any date on the calendar or navigator to open a comprehensive bottom sheet with that day\'s exact logs.';
 
   @override
   String get statsWeeklyProgressTrend => 'Weekly Progress Trend';
@@ -8110,4 +8194,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get showcaseAppGuideVideoDesc =>
       'Watch step-by-step video demonstrations to understand best practices and advanced features.';
+
+  @override
+  String get showcaseDuaBookHeaderTitle => 'Book Information';
+
+  @override
+  String get showcaseDuaBookHeaderDesc =>
+      'View the book title, summary description, and the total count of duas available in this collection.';
+
+  @override
+  String get showcaseDuaBookProgressTitle => 'Favorite Duas Progress';
+
+  @override
+  String get showcaseDuaBookProgressDesc =>
+      'Keep track of how many duas from this specific book you have bookmarked or saved to your favorites.';
+
+  @override
+  String get showcaseDuaBookSearchTitle => 'Search Within Book';
+
+  @override
+  String get showcaseDuaBookSearchDesc =>
+      'Easily search for specific duas in this book using keywords in Bangla, English, or Arabic.';
+
+  @override
+  String get showcaseDuaBookSearchScopeTitle => 'Search Scope Selection';
+
+  @override
+  String get showcaseDuaBookSearchScopeDesc =>
+      'Filter your search specifically by title, Arabic text, translation, or transliteration for exact results.';
+
+  @override
+  String get showcaseDuaBookSurahFilterTitle => 'Surah & Ayah Filter';
+
+  @override
+  String get showcaseDuaBookSurahFilterDesc =>
+      'For Quranic duas, filter directly by selecting a specific Surah or ayah range.';
+
+  @override
+  String get showcaseDuaBookCategoryFilterTitle => 'Category Filter';
+
+  @override
+  String get showcaseDuaBookCategoryFilterDesc =>
+      'Narrow down the list by choosing specific sub-categories or themes.';
+
+  @override
+  String get showcaseDuaBookExpandableTitle => 'Expandable Chapters';
+
+  @override
+  String get showcaseDuaBookExpandableDesc =>
+      'Duas are organized into chapters. Tap any chapter header to expand or collapse its list of duas.';
+
+  @override
+  String get showcaseDuaBookItemTitle => 'Dua Selection';
+
+  @override
+  String get showcaseDuaBookItemDesc =>
+      'Tap on any dua card to open the full detailed view with Arabic, pronunciation, meaning, and audio.';
 }

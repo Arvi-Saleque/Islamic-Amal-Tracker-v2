@@ -10134,41 +10134,101 @@ abstract class AppLocalizations {
   /// **'Dua guide will replay when you return to Dua.'**
   String get settingsDuaGuideReplayQueued;
 
-  /// No description provided for @remindersShowcaseTimelineTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Next Reminder'**
-  String get remindersShowcaseTimelineTitle;
-
-  /// No description provided for @remindersShowcaseTimelineDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'This card highlights the immediate next reminder to keep you focused on what\'s coming up.'**
-  String get remindersShowcaseTimelineDesc;
-
-  /// No description provided for @remindersShowcaseAddTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Create Custom Reminder'**
-  String get remindersShowcaseAddTitle;
-
-  /// No description provided for @remindersShowcaseAddDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap here to add your own personal reminders for any goal or habit.'**
-  String get remindersShowcaseAddDesc;
-
   /// No description provided for @remindersShowcaseTabsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Manage Your Alerts'**
+  /// **'Reminder Hub Tabs'**
   String get remindersShowcaseTabsTitle;
 
   /// No description provided for @remindersShowcaseTabsDesc.
   ///
   /// In en, this message translates to:
-  /// **'Switch between Today\'s schedule, manage your active reminder rules, or adjust notification settings.'**
+  /// **'Navigate between Today\'s schedule, Manage your reminder alarms & presets, and Setup permissions.'**
   String get remindersShowcaseTabsDesc;
+
+  /// No description provided for @remindersShowcaseTimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Schedule & Focus'**
+  String get remindersShowcaseTimelineTitle;
+
+  /// No description provided for @remindersShowcaseTimelineDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay focused on your immediate next reminder and track your completed and upcoming alerts for today.'**
+  String get remindersShowcaseTimelineDesc;
+
+  /// No description provided for @remindersShowcasePresetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended Presets'**
+  String get remindersShowcasePresetsTitle;
+
+  /// No description provided for @remindersShowcasePresetsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Easily activate 1-tap presets for Tahajjud, Surah Waqiah, Surah Yasin, Surah Mulk, and daily routines.'**
+  String get remindersShowcasePresetsDesc;
+
+  /// No description provided for @remindersShowcaseCoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Core Reminders'**
+  String get remindersShowcaseCoreTitle;
+
+  /// No description provided for @remindersShowcaseCoreDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'8 essential reminders are turned ON by default. Tap any reminder to customize its schedule or turn it off as you wish.'**
+  String get remindersShowcaseCoreDesc;
+
+  /// No description provided for @remindersShowcaseStrongAlarmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Delivery Modes'**
+  String get remindersShowcaseStrongAlarmTitle;
+
+  /// No description provided for @remindersShowcaseStrongAlarmDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a reminder group to review its reminders and choose the appropriate delivery mode, including Strong Alarm where supported.'**
+  String get remindersShowcaseStrongAlarmDesc;
+
+  /// No description provided for @remindersShowcaseCustomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Custom Reminder'**
+  String get remindersShowcaseCustomTitle;
+
+  /// No description provided for @remindersShowcaseCustomDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Create personalized reminders with custom sound, schedule, and repetition rules for any personal goal.'**
+  String get remindersShowcaseCustomDesc;
+
+  /// No description provided for @remindersShowcasePermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mandatory Setup Permissions'**
+  String get remindersShowcasePermissionsTitle;
+
+  /// No description provided for @remindersShowcasePermissionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'You MUST enable all 3 core permissions (Notifications, Exact Alarms, Full-Screen Intent) for reliable background alarms.'**
+  String get remindersShowcasePermissionsDesc;
+
+  /// No description provided for @remindersShowcaseTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test & Troubleshooting'**
+  String get remindersShowcaseTestTitle;
+
+  /// No description provided for @remindersShowcaseTestDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Test alarm delivery anytime or configure battery optimization exceptions for uninterrupted notifications.'**
+  String get remindersShowcaseTestDesc;
 
   /// No description provided for @settingsReplayRemindersGuide.
   ///
@@ -10529,6 +10589,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See a detailed summary of your daily progress without swiping.'**
   String get statsShowcaseTodayDesc;
+
+  /// No description provided for @statsShowcaseOwnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Self & Friend Stats'**
+  String get statsShowcaseOwnerTitle;
+
+  /// No description provided for @statsShowcaseOwnerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between viewing your own personal statistics and your connected partner\'s progress.'**
+  String get statsShowcaseOwnerDesc;
+
+  /// No description provided for @statsShowcaseComparisonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Period Comparison'**
+  String get statsShowcaseComparisonTitle;
+
+  /// No description provided for @statsShowcaseComparisonDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'See how your progress compares directly against yesterday or previous time periods.'**
+  String get statsShowcaseComparisonDesc;
+
+  /// No description provided for @statsShowcaseWeeklyTrendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Progress Trend'**
+  String get statsShowcaseWeeklyTrendTitle;
+
+  /// No description provided for @statsShowcaseWeeklyTrendDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Observe your daily completion percentages across the entire week at a glance.'**
+  String get statsShowcaseWeeklyTrendDesc;
+
+  /// No description provided for @statsShowcaseWeeklyConsistencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category Consistency'**
+  String get statsShowcaseWeeklyConsistencyTitle;
+
+  /// No description provided for @statsShowcaseWeeklyConsistencyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Track how consistently you maintained each category (Prayer, Dhikr, Quran, Amal) day by day.'**
+  String get statsShowcaseWeeklyConsistencyDesc;
+
+  /// No description provided for @statsShowcaseMonthlyCalendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Activity Calendar'**
+  String get statsShowcaseMonthlyCalendarTitle;
+
+  /// No description provided for @statsShowcaseMonthlyCalendarDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A color-coded heatmap calendar showing your activity intensity for every day of the month.'**
+  String get statsShowcaseMonthlyCalendarDesc;
+
+  /// No description provided for @statsShowcaseMonthlyPrayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Prayer Breakdown'**
+  String get statsShowcaseMonthlyPrayerTitle;
+
+  /// No description provided for @statsShowcaseMonthlyPrayerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed stats on your prayer habits this month, including Jamaat, on-time performance, and kaza.'**
+  String get statsShowcaseMonthlyPrayerDesc;
+
+  /// No description provided for @statsShowcaseDayDetailSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day Detail Sheet'**
+  String get statsShowcaseDayDetailSheetTitle;
+
+  /// No description provided for @statsShowcaseDayDetailSheetDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any date on the calendar or navigator to open a comprehensive bottom sheet with that day\'s exact logs.'**
+  String get statsShowcaseDayDetailSheetDesc;
 
   /// No description provided for @statsWeeklyProgressTrend.
   ///
@@ -14531,6 +14675,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Watch step-by-step video demonstrations to understand best practices and advanced features.'**
   String get showcaseAppGuideVideoDesc;
+
+  /// No description provided for @showcaseDuaBookHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book Information'**
+  String get showcaseDuaBookHeaderTitle;
+
+  /// No description provided for @showcaseDuaBookHeaderDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'View the book title, summary description, and the total count of duas available in this collection.'**
+  String get showcaseDuaBookHeaderDesc;
+
+  /// No description provided for @showcaseDuaBookProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Duas Progress'**
+  String get showcaseDuaBookProgressTitle;
+
+  /// No description provided for @showcaseDuaBookProgressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep track of how many duas from this specific book you have bookmarked or saved to your favorites.'**
+  String get showcaseDuaBookProgressDesc;
+
+  /// No description provided for @showcaseDuaBookSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Within Book'**
+  String get showcaseDuaBookSearchTitle;
+
+  /// No description provided for @showcaseDuaBookSearchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Easily search for specific duas in this book using keywords in Bangla, English, or Arabic.'**
+  String get showcaseDuaBookSearchDesc;
+
+  /// No description provided for @showcaseDuaBookSearchScopeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Scope Selection'**
+  String get showcaseDuaBookSearchScopeTitle;
+
+  /// No description provided for @showcaseDuaBookSearchScopeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter your search specifically by title, Arabic text, translation, or transliteration for exact results.'**
+  String get showcaseDuaBookSearchScopeDesc;
+
+  /// No description provided for @showcaseDuaBookSurahFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah & Ayah Filter'**
+  String get showcaseDuaBookSurahFilterTitle;
+
+  /// No description provided for @showcaseDuaBookSurahFilterDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'For Quranic duas, filter directly by selecting a specific Surah or ayah range.'**
+  String get showcaseDuaBookSurahFilterDesc;
+
+  /// No description provided for @showcaseDuaBookCategoryFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category Filter'**
+  String get showcaseDuaBookCategoryFilterTitle;
+
+  /// No description provided for @showcaseDuaBookCategoryFilterDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrow down the list by choosing specific sub-categories or themes.'**
+  String get showcaseDuaBookCategoryFilterDesc;
+
+  /// No description provided for @showcaseDuaBookExpandableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expandable Chapters'**
+  String get showcaseDuaBookExpandableTitle;
+
+  /// No description provided for @showcaseDuaBookExpandableDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Duas are organized into chapters. Tap any chapter header to expand or collapse its list of duas.'**
+  String get showcaseDuaBookExpandableDesc;
+
+  /// No description provided for @showcaseDuaBookItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua Selection'**
+  String get showcaseDuaBookItemTitle;
+
+  /// No description provided for @showcaseDuaBookItemDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap on any dua card to open the full detailed view with Arabic, pronunciation, meaning, and audio.'**
+  String get showcaseDuaBookItemDesc;
 }
 
 class _AppLocalizationsDelegate

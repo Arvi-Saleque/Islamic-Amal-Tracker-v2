@@ -5699,25 +5699,60 @@ class AppLocalizationsBn extends AppLocalizations {
       'দোয়া পেজে গেলে দোয়া গাইড আবার দেখানো হবে।';
 
   @override
-  String get remindersShowcaseTimelineTitle => 'পরবর্তী রিমাইন্ডার';
-
-  @override
-  String get remindersShowcaseTimelineDesc =>
-      'আসন্ন রিমাইন্ডারগুলোর দিকে ফোকাস রাখতে এই কার্ডটি পরবর্তী সবচেয়ে কাছের রিমাইন্ডার হাইলাইট করে।';
-
-  @override
-  String get remindersShowcaseAddTitle => 'কাস্টম রিমাইন্ডার তৈরি করুন';
-
-  @override
-  String get remindersShowcaseAddDesc =>
-      'আপনার নিজের যেকোনো লক্ষ্য বা অভ্যাসের জন্য কাস্টম রিমাইন্ডার যোগ করতে এখানে ট্যাপ করুন।';
-
-  @override
-  String get remindersShowcaseTabsTitle => 'অ্যালার্ট ম্যানেজ করুন';
+  String get remindersShowcaseTabsTitle => 'রিমাইন্ডার হাব ট্যাব';
 
   @override
   String get remindersShowcaseTabsDesc =>
-      'আজকের শিডিউল দেখুন, আপনার অ্যাক্টিভ রিমাইন্ডার ম্যানেজ করুন অথবা নোটিফিকেশন সেটিংস পরিবর্তন করুন।';
+      'আজকের শিডিউল, রিমাইন্ডার অ্যালার্ম ও প্রিসেট ম্যানেজ এবং পারমিশন সেটআপ ট্যাবের মাঝে নেভিগেট করুন।';
+
+  @override
+  String get remindersShowcaseTimelineTitle => 'আজকের শিডিউল ও ফোকাস';
+
+  @override
+  String get remindersShowcaseTimelineDesc =>
+      'আপনার পরবর্তী রিমাইন্ডারে ফোকাস রাখুন এবং আজকের সম্পন্ন ও আসন্ন অ্যালার্টগুলো ট্র্যাক করুন।';
+
+  @override
+  String get remindersShowcasePresetsTitle => 'রিকমেন্ডেড প্রিসেট';
+
+  @override
+  String get remindersShowcasePresetsDesc =>
+      'তাহাজ্জুদ, সূরা ওয়াকিয়াহ, সূরা ইয়াসিন, সূরা মুলক এবং প্রতিদিনের রুটিনের জন্য ১-ট্যাপ প্রিসেট সহজেই চালু করুন।';
+
+  @override
+  String get remindersShowcaseCoreTitle => 'ডিফল্ট কোর রিমাইন্ডার';
+
+  @override
+  String get remindersShowcaseCoreDesc =>
+      'ডিফল্টভাবে ৮টি আবশ্যিক রিমাইন্ডার অন রয়েছে। আপনার ইচ্ছামতো যেকোনো রিমাইন্ডারে ট্যাপ করে সময় পরিবর্তন বা বন্ধ করতে পারেন।';
+
+  @override
+  String get remindersShowcaseStrongAlarmTitle => 'রিমাইন্ডার ডেলিভারি মোড';
+
+  @override
+  String get remindersShowcaseStrongAlarmDesc =>
+      'রিমাইন্ডার গ্রুপ খুলে রিমাইন্ডারগুলো দেখুন এবং সমর্থিত হলে স্ট্রং অ্যালার্মসহ প্রয়োজনীয় ডেলিভারি মোড নির্বাচন করুন।';
+
+  @override
+  String get remindersShowcaseCustomTitle => 'কাস্টম রিমাইন্ডার তৈরি করুন';
+
+  @override
+  String get remindersShowcaseCustomDesc =>
+      'যেকোনো ব্যক্তিগত লক্ষ্যের জন্য কাস্টম সাউন্ড, শিডিউল এবং রিপিট নিয়ম সহ নিজের রিমাইন্ডার তৈরি করুন।';
+
+  @override
+  String get remindersShowcasePermissionsTitle => 'আবশ্যিক সেটআপ পারমিশন';
+
+  @override
+  String get remindersShowcasePermissionsDesc =>
+      'সঠিক সময়ে অ্যালার্ম বাজার জন্য অবশ্যই ৩টি মূল পারমিশন (Notifications, Exact Alarms, Full-Screen Intent) অন করতে হবে।';
+
+  @override
+  String get remindersShowcaseTestTitle => 'টেস্ট ও ট্রাবলশুটিং';
+
+  @override
+  String get remindersShowcaseTestDesc =>
+      'যেকোনো সময় অ্যালার্ম টেস্ট করুন অথবা নিরবচ্ছিন্ন নোটিফিকেশনের জন্য ব্যাটারি অপটিমাইজেশন সেটিংস ঠিক করুন।';
 
   @override
   String get settingsReplayRemindersGuide => 'রিমাইন্ডার গাইড আবার দেখুন';
@@ -5917,6 +5952,56 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get statsShowcaseTodayDesc =>
       'আপনার আজকের সকল কাজের একটি বিস্তারিত সারাংশ দেখুন।';
+
+  @override
+  String get statsShowcaseOwnerTitle => 'নিজের ও বন্ধুর পরিসংখ্যান';
+
+  @override
+  String get statsShowcaseOwnerDesc =>
+      'নিজের ব্যক্তিগত পরিসংখ্যান এবং সংযুক্ত বন্ধুর অগ্রগতির মধ্যে সহজেই পরিবর্তন করুন।';
+
+  @override
+  String get statsShowcaseComparisonTitle => 'আগের সময়ের সঙ্গে তুলনা';
+
+  @override
+  String get statsShowcaseComparisonDesc =>
+      'গতকালের বা আগের সময়ের তুলনায় আপনার আমলের অগ্রগতি কেমন তা সরাসরি তুলনা করুন।';
+
+  @override
+  String get statsShowcaseWeeklyTrendTitle => 'সাপ্তাহিক দৃশ্য';
+
+  @override
+  String get statsShowcaseWeeklyTrendDesc =>
+      'পুরো সপ্তাহের প্রতিদিনের আমল ও নামাজের অগ্রগতির গ্রাফ এক নজরে পর্যবেক্ষণ করুন।';
+
+  @override
+  String get statsShowcaseWeeklyConsistencyTitle => 'সাপ্তাহিক ধারাবাহিকতা';
+
+  @override
+  String get statsShowcaseWeeklyConsistencyDesc =>
+      'নামাজ, যিকির, কুরআন ও আমল—প্রতিটি ক্যাটাগরিতে প্রতিদিন আপনার ধারাবাহিকতা কেমন ছিল তা ট্র্যাক করুন।';
+
+  @override
+  String get statsShowcaseMonthlyCalendarTitle => 'মাসিক কার্যক্রম ক্যালেন্ডার';
+
+  @override
+  String get statsShowcaseMonthlyCalendarDesc =>
+      'রঙিন হিটম্যাপ ক্যালেন্ডারের মাধ্যমে মাসের প্রতিটি দিনে আপনার আমলের তীব্রতা ও ধারাবাহিকতা দেখুন।';
+
+  @override
+  String get statsShowcaseMonthlyPrayerTitle => 'মাসিক নামাজের বিস্তারিত';
+
+  @override
+  String get statsShowcaseMonthlyPrayerDesc =>
+      'জামাত, সময়মতো আদায় ও কাজাসহ এই মাসের পাঁচ ওয়াক্ত নামাজের বিস্তারিত পরিসংখ্যান দেখুন।';
+
+  @override
+  String get statsShowcaseDayDetailSheetTitle =>
+      'নির্দিষ্ট দিনের বিস্তারিত শিট';
+
+  @override
+  String get statsShowcaseDayDetailSheetDesc =>
+      'ক্যালেন্ডার বা নেভিগেটরের যেকোনো তারিখে ট্যাপ করলেই সেই দিনের সম্পূর্ণ আমল ও নামাজের লগ নিচের শিটে খুলে যাবে।';
 
   @override
   String get statsWeeklyProgressTrend => 'সাপ্তাহিক অগ্রগতির ধারা';
@@ -8102,4 +8187,60 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get showcaseAppGuideVideoDesc =>
       'ধাপে ধাপে ভিডিও ডেমোনস্ট্রেশন দেখে অ্যাপের সেরা ব্যবহার এবং অ্যাডভান্সড ফিচারগুলো বুঝে নিন।';
+
+  @override
+  String get showcaseDuaBookHeaderTitle => 'বইয়ের পরিচিতি';
+
+  @override
+  String get showcaseDuaBookHeaderDesc =>
+      'এই দোয়া বইয়ের নাম, সংক্ষিপ্ত পরিচিতি এবং মোট দোয়ার সংখ্যা এখানে দেখতে পাবেন।';
+
+  @override
+  String get showcaseDuaBookProgressTitle => 'প্রিয় দোয়ার অগ্রগতি';
+
+  @override
+  String get showcaseDuaBookProgressDesc =>
+      'এই বই থেকে আপনি কতগুলো দোয়া বুকমার্ক বা ফেভারিট করেছেন তা এখানে ট্র্যাক করতে পারবেন।';
+
+  @override
+  String get showcaseDuaBookSearchTitle => 'বইয়ের ভেতরের সার্চ';
+
+  @override
+  String get showcaseDuaBookSearchDesc =>
+      'বাংলা, ইংরেজি বা আরবি কিওয়ার্ড লিখে এই বইয়ের ভেতর থেকে যেকোনো দোয়া খুব সহজেই খুঁজে বের করুন।';
+
+  @override
+  String get showcaseDuaBookSearchScopeTitle => 'সার্চের ক্ষেত্র নির্বাচন';
+
+  @override
+  String get showcaseDuaBookSearchScopeDesc =>
+      'সঠিক ফলাফলের জন্য শুধু শিরোনাম, আরবি মূল পাঠ, অনুবাদ বা উচ্চারণের মধ্যে সার্চ সীমাবদ্ধ করতে পারেন।';
+
+  @override
+  String get showcaseDuaBookSurahFilterTitle => 'সূরা ও আয়াত ফিল্টার';
+
+  @override
+  String get showcaseDuaBookSurahFilterDesc =>
+      'কুরআনিক দোয়ার ক্ষেত্রে নির্দিষ্ট সূরা অথবা আয়াতের নম্বর সিলেক্ট করে খুব দ্রুত দোয়া খুঁজে নিন।';
+
+  @override
+  String get showcaseDuaBookCategoryFilterTitle => 'ক্যাটাগরি ফিল্টার';
+
+  @override
+  String get showcaseDuaBookCategoryFilterDesc =>
+      'নির্দিষ্ট বিষয় বা সাব-ক্যাটাগরি সিলেক্ট করে দোয়ার তালিকা আরও সংক্ষিপ্ত করুন।';
+
+  @override
+  String get showcaseDuaBookExpandableTitle => 'প্রসারণযোগ্য অধ্যায়';
+
+  @override
+  String get showcaseDuaBookExpandableDesc =>
+      'দোয়াগুলো অধ্যায় অনুযায়ী সাজানো আছে। যেকোনো অধ্যায়ের হেডার ট্যাপ করে দোয়ার তালিকা খুলতে বা বন্ধ করতে পারেন।';
+
+  @override
+  String get showcaseDuaBookItemTitle => 'দোয়া নির্বাচন';
+
+  @override
+  String get showcaseDuaBookItemDesc =>
+      'যেকোনো দোয়ার কার্ডে ট্যাপ করে আরবি, উচ্চারণ, অর্থ এবং অডিও সহ বিস্তারিত পেজ দেখে নিন।';
 }
