@@ -128,3 +128,7 @@ step4_v1.zip
 *.zip
 *.py
 *.ps1
+
+# Temporary inspection and backup folders
+*_backup*/
+*_inspection*/
