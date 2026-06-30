@@ -158,7 +158,6 @@ class _OtherProgressCard extends StatelessWidget {
     required this.completed,
     required this.target,
     this.suffix,
-    this.subtitle,
     this.showProgressBar = true,
     required this.l10n,
   });
@@ -169,7 +168,6 @@ class _OtherProgressCard extends StatelessWidget {
   final int completed;
   final int target;
   final String? suffix;
-  final String? subtitle;
   final bool showProgressBar;
   final AppLocalizations l10n;
 
@@ -219,16 +217,6 @@ class _OtherProgressCard extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              subtitle!,
-              style: textTheme.labelSmall?.copyWith(
-                color: tokens.warningColor,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
           if (showProgressBar) ...[
             const SizedBox(height: AppSpacing.sm),
             PremiumProgressBar(progress: progress, accent: accent, height: 4),

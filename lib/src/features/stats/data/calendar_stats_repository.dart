@@ -152,17 +152,21 @@ class CalendarStatsRepository {
         fardRakats += fard;
 
         if (record.prayerName == 'fajr' &&
-            record.sunnahBeforeStatus == 'prayed')
+            record.sunnahBeforeStatus == 'prayed') {
           sunnahRakats += 2;
+        }
         if (record.prayerName == 'dhuhr') {
           if (record.sunnahBeforeStatus == 'prayed') sunnahRakats += 4;
           if (record.sunnahAfterStatus == 'prayed') sunnahRakats += 2;
         }
         if (record.prayerName == 'maghrib' &&
-            record.sunnahAfterStatus == 'prayed')
+            record.sunnahAfterStatus == 'prayed') {
           sunnahRakats += 2;
-        if (record.prayerName == 'isha' && record.sunnahAfterStatus == 'prayed')
+        }
+        if (record.prayerName == 'isha' &&
+            record.sunnahAfterStatus == 'prayed') {
           sunnahRakats += 2;
+        }
 
         // Calculate Score
         if (record.isJumuah) {

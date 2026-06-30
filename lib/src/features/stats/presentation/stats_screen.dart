@@ -204,16 +204,19 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
       ),
       children: [
         if (hasAcceptedFriends) ...[
-          StatsOwnerSwitcher(
-            value: effectiveOwner,
-            onChanged: (value) {
-              ref.read(selectedStatsOwnerProvider.notifier).select(value);
-              if (value == StatsOwner.partner && mode == StatsViewMode.month) {
-                ref
-                    .read(selectedStatsModeProvider.notifier)
-                    .select(StatsViewMode.week);
-              }
-            },
+          StatsShowcase.buildOwnerSwitcherTarget(
+            context: context,
+            child: StatsOwnerSwitcher(
+              value: effectiveOwner,
+              onChanged: (value) {
+                ref.read(selectedStatsOwnerProvider.notifier).select(value);
+                if (value == StatsOwner.partner && mode == StatsViewMode.month) {
+                  ref
+                      .read(selectedStatsModeProvider.notifier)
+                      .select(StatsViewMode.week);
+                }
+              },
+            ),
           ),
           if (effectiveOwner == StatsOwner.partner &&
               acceptedFriends.length > 1) ...[
@@ -393,11 +396,14 @@ class StatsViewContent extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
         ],
-        StatsDateNavigator(
-          report: report,
-          mode: mode,
-          onPrevious: onPrevious,
-          onNext: onNext,
+        StatsShowcase.buildDayDetailSheetTarget(
+          context: context,
+          child: StatsDateNavigator(
+            report: report,
+            mode: mode,
+            onPrevious: onPrevious,
+            onNext: onNext,
+          ),
         ),
         const SizedBox(height: AppSpacing.lg),
         if (isEmptyPeriod) ...[
@@ -460,14 +466,17 @@ class StatsTodayContent extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!viewModel.isPartnerView) ...[
-          yesterdayStats.when(
-            data: (prevReport) => PeriodComparisonCard(
-              currentProgress: report.overallProgress,
-              previousProgress: prevReport.overallProgress,
-              periodName: l10n.statsPeriodYesterday,
+          StatsShowcase.buildComparisonTarget(
+            context: context,
+            child: yesterdayStats.when(
+              data: (prevReport) => PeriodComparisonCard(
+                currentProgress: report.overallProgress,
+                previousProgress: prevReport.overallProgress,
+                periodName: l10n.statsPeriodYesterday,
+              ),
+              loading: () => const SizedBox.shrink(),
+              error: (_, _) => const SizedBox.shrink(),
             ),
-            loading: () => const SizedBox.shrink(),
-            error: (_, _) => const SizedBox.shrink(),
           ),
           const SizedBox(height: AppSpacing.md),
         ],
@@ -528,20 +537,22 @@ class StatsTodayContent extends ConsumerWidget {
 
         StatsShowcase.buildTodayTarget(
           context: context,
+          onNext: () {
+            ref
+                .read(selectedStatsModeProvider.notifier)
+                .select(StatsViewMode.week);
+          },
           child: dayDetailAsync.when(
-            data: (detail) {
-              if (detail == null) return const SizedBox.shrink();
-              return DayDetailAccordions(
-                report: detail,
-                showReflection: false,
-                showKaza: false,
-              );
-            },
+            data: (detail) => DayDetailAccordions(
+              report: detail,
+              showReflection: false,
+              showKaza: false,
+            ),
             loading: () => const Padding(
               padding: EdgeInsets.all(AppSpacing.xl),
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (_, __) => const SizedBox.shrink(),
+            error: (err, stack) => const SizedBox.shrink(),
           ),
         ),
       ],
@@ -586,12 +597,25 @@ class StatsWeekContent extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        StatsShowcase.buildHeroTarget(
+        StatsShowcase.buildWeeklyTrendTarget(
           context: context,
+          onPrevious: () {
+            ref
+                .read(selectedStatsModeProvider.notifier)
+                .select(StatsViewMode.today);
+          },
           child: WeeklyProgressTrendCard(days: report.days),
         ),
         const SizedBox(height: AppSpacing.md),
-        WeeklyCategoryConsistencyCard(days: report.days),
+        StatsShowcase.buildWeeklyConsistencyTarget(
+          context: context,
+          onNext: () {
+            ref
+                .read(selectedStatsModeProvider.notifier)
+                .select(StatsViewMode.month);
+          },
+          child: WeeklyCategoryConsistencyCard(days: report.days),
+        ),
         const SizedBox(height: AppSpacing.md),
         WeeklyHighlightsCard(days: report.days),
         const SizedBox(height: AppSpacing.md),
@@ -696,9 +720,20 @@ class StatsMonthContent extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        MonthlyActivityCalendar(days: report.days),
+        StatsShowcase.buildMonthlyCalendarTarget(
+          context: context,
+          onPrevious: () {
+            ref
+                .read(selectedStatsModeProvider.notifier)
+                .select(StatsViewMode.week);
+          },
+          child: MonthlyActivityCalendar(days: report.days),
+        ),
         const SizedBox(height: AppSpacing.md),
-        StatsMonthlyPrayerCard(report: report),
+        StatsShowcase.buildMonthlyPrayerTarget(
+          context: context,
+          child: StatsMonthlyPrayerCard(report: report),
+        ),
         const SizedBox(height: AppSpacing.md),
         StatsMonthlyOtherProgress(report: report),
       ],
@@ -753,20 +788,29 @@ class StatsMainContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return switch (mode) {
-      StatsViewMode.today => StatsTodayContent(
-        viewModel: viewModel,
-        anchor: anchor,
-      ),
-      StatsViewMode.week => StatsWeekContent(
-        viewModel: viewModel,
-        anchor: anchor,
-      ),
-      StatsViewMode.month => StatsMonthContent(
-        viewModel: viewModel,
-        anchor: anchor,
-      ),
+    final index = switch (mode) {
+      StatsViewMode.today => 0,
+      StatsViewMode.week => 1,
+      StatsViewMode.month => 2,
     };
+
+    return IndexedStack(
+      index: index,
+      children: [
+        StatsTodayContent(
+          viewModel: viewModel,
+          anchor: anchor,
+        ),
+        StatsWeekContent(
+          viewModel: viewModel,
+          anchor: anchor,
+        ),
+        StatsMonthContent(
+          viewModel: viewModel,
+          anchor: anchor,
+        ),
+      ],
+    );
   }
 }
 
