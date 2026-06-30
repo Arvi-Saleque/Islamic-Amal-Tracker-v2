@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
@@ -15,6 +17,7 @@ import '../utils/dua_l10n_helper.dart';
 import '../utils/dua_search_helper.dart';
 import '../utils/quranic_dua_filter_helper.dart';
 import 'widgets/dua_book_index_header.dart';
+import 'widgets/dua_book_index_showcase.dart';
 import 'widgets/dua_search_scope_selector.dart';
 import 'widgets/dua_index_expandable_section.dart';
 import 'widgets/quranic_dua_filter_panel.dart';
@@ -39,6 +42,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
   DuaSearchScope _selectedScope = DuaSearchScope.smart;
   final Map<String, DuaSearchMatch> _searchMatches = {};
   Timer? _debounceTimer;
+  bool _showcaseChecked = false;
 
   @override
   void initState() {
@@ -53,6 +57,34 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
     });
     _ayahStartController.addListener(_refreshFilters);
     _ayahEndController.addListener(_refreshFilters);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _handleShowcaseStart();
+    });
+  }
+
+  void _handleShowcaseStart() {
+    if (!mounted) return;
+    final statesAsync = ref.read(duaStatesProvider);
+    final remindersAsync = ref.read(duaReminderRulesProvider);
+    if (statesAsync.isLoading || remindersAsync.isLoading) return;
+
+    final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    if (pendingReplay != ShowcaseTourId.duaBookIndex && _showcaseChecked) return;
+    _showcaseChecked = true;
+
+    final isQuranicBook = widget.book.id.contains('quranic');
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final config = DuaBookIndexShowcase.config(
+      context,
+      isQuranicBook: isQuranicBook,
+    );
+
+    if (pendingReplay == ShowcaseTourId.duaBookIndex) {
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+      tourController.startTour(context, config, force: true);
+    } else {
+      tourController.startTourIfNeeded(context, config);
+    }
   }
 
   @override
@@ -83,6 +115,30 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
+      if (next == ShowcaseTourId.duaBookIndex) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleShowcaseStart();
+        });
+      }
+    });
+
+    ref.listen(duaStatesProvider, (previous, next) {
+      if (next.hasValue && !next.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleShowcaseStart();
+        });
+      }
+    });
+
+    ref.listen(duaReminderRulesProvider, (previous, next) {
+      if (next.hasValue && !next.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _handleShowcaseStart();
+        });
+      }
+    });
+
     final statesAsync = ref.watch(duaStatesProvider);
     final remindersAsync = ref.watch(duaReminderRulesProvider);
 
@@ -173,64 +229,70 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            color: tokens.cardBackground,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: tokens.borderColor),
-                          ),
-                          child: TextField(
-                            controller: _searchController,
-                            style: TextStyle(
-                              color: tokens.textPrimary,
-                              fontSize: 14,
+                        DuaBookIndexShowcase.buildSearchTarget(
+                          context: context,
+                          isQuranicBook: isQuranicBook,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: tokens.cardBackground,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: tokens.borderColor),
                             ),
-                            decoration: InputDecoration(
-                              hintText: DuaL10nHelper.searchWithinBook(context),
-                              hintStyle: TextStyle(
-                                color: tokens.textSecondary.withValues(
-                                  alpha: 0.5,
-                                ),
+                            child: TextField(
+                              controller: _searchController,
+                              style: TextStyle(
+                                color: tokens.textPrimary,
                                 fontSize: 14,
                               ),
-                              prefixIcon: Icon(
-                                Icons.search_rounded,
-                                color: tokens.textSecondary.withValues(
-                                  alpha: 0.7,
+                              decoration: InputDecoration(
+                                hintText: DuaL10nHelper.searchWithinBook(context),
+                                hintStyle: TextStyle(
+                                  color: tokens.textSecondary.withValues(
+                                    alpha: 0.5,
+                                  ),
+                                  fontSize: 14,
                                 ),
-                                size: 20,
-                              ),
-                              suffixIcon: _query.isNotEmpty
-                                  ? IconButton(
-                                      icon: Icon(
-                                        Icons.clear_rounded,
-                                        color: tokens.textSecondary.withValues(
-                                          alpha: 0.7,
+                                prefixIcon: Icon(
+                                  Icons.search_rounded,
+                                  color: tokens.textSecondary.withValues(
+                                    alpha: 0.7,
+                                  ),
+                                  size: 20,
+                                ),
+                                suffixIcon: _query.isNotEmpty
+                                    ? IconButton(
+                                        icon: Icon(
+                                          Icons.clear_rounded,
+                                          color: tokens.textSecondary.withValues(
+                                            alpha: 0.7,
+                                          ),
+                                          size: 18,
                                         ),
-                                        size: 18,
-                                      ),
-                                      onPressed: () {
-                                        _searchController.clear();
-                                      },
-                                    )
-                                  : null,
-                              border: InputBorder.none,
-                              contentPadding: const EdgeInsets.symmetric(
-                                vertical: 12,
-                                horizontal: 16,
+                                        onPressed: () {
+                                          _searchController.clear();
+                                        },
+                                      )
+                                    : null,
+                                border: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                  horizontal: 16,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                        if (_query.isNotEmpty) ...[
-                          const SizedBox(height: 12),
-                          DuaSearchScopeSelector(
+                        const SizedBox(height: 12),
+                        DuaBookIndexShowcase.buildSearchScopeTarget(
+                          context: context,
+                          isQuranicBook: isQuranicBook,
+                          child: DuaSearchScopeSelector(
                             selectedScope: _selectedScope,
                             onScopeChanged: (scope) {
                               setState(() => _selectedScope = scope);
                             },
                           ),
-                        ],
+                        ),
                         const SizedBox(height: 20),
                         if (isQuranicBook && _query.isEmpty) ...[
                           QuranicDuaFilterPanel(
@@ -333,6 +395,8 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                           accentColor: accentColor,
                           searchQuery: _query,
                           searchMatchesByDuaId: _searchMatches,
+                          isFirstSection: index == 0,
+                          isQuranicBook: isQuranicBook,
                           onDuaTap: (entry) {
                             final state = statesByDuaId[entry.id];
                             final reminder = remindersByDuaId[entry.id];

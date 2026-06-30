@@ -6,6 +6,7 @@ import '../../utils/dua_icon_helper.dart';
 import '../../utils/dua_l10n_helper.dart';
 import '../../domain/models/dua_book_hierarchy.dart';
 import '../../models/dua_search_models.dart';
+import 'dua_book_index_showcase.dart';
 import 'dua_index_dua_row.dart';
 
 /// An expandable/collapsible book index section card.
@@ -20,6 +21,8 @@ class DuaIndexExpandableSection extends StatelessWidget {
     required this.onDuaTap,
     this.searchQuery = '',
     this.searchMatchesByDuaId = const {},
+    this.isFirstSection = false,
+    this.isQuranicBook = true,
     super.key,
   });
 
@@ -31,6 +34,8 @@ class DuaIndexExpandableSection extends StatelessWidget {
   final ValueChanged<DuaEntry> onDuaTap;
   final String searchQuery;
   final Map<String, DuaSearchMatch> searchMatchesByDuaId;
+  final bool isFirstSection;
+  final bool isQuranicBook;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +54,7 @@ class DuaIndexExpandableSection extends StatelessWidget {
       fallback: group.title,
     );
 
-    return Card(
+    final cardWidget = Card(
       color: tokens.cardBackground,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -61,6 +66,7 @@ class DuaIndexExpandableSection extends StatelessWidget {
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
+          initiallyExpanded: isFirstSection || searchQuery.isNotEmpty,
           iconColor: accentColor,
           collapsedIconColor: tokens.textSecondary,
           leading: Icon(
@@ -92,7 +98,7 @@ class DuaIndexExpandableSection extends StatelessWidget {
                 final entry = categoryEntries[index];
                 final state = statesByDuaId[entry.id];
                 final reminder = remindersByDuaId[entry.id];
-                return DuaIndexDuaRow(
+                final row = DuaIndexDuaRow(
                   entry: entry,
                   index: index,
                   categoryName: categoryTitle,
@@ -103,6 +109,15 @@ class DuaIndexExpandableSection extends StatelessWidget {
                   searchMatch: searchMatchesByDuaId[entry.id],
                   onTap: () => onDuaTap(entry),
                 );
+
+                if (isFirstSection && index == 0) {
+                  return DuaBookIndexShowcase.buildDuaItemTarget(
+                    context: context,
+                    isQuranicBook: isQuranicBook,
+                    child: row,
+                  );
+                }
+                return row;
               },
             ),
             const SizedBox(height: 8),
@@ -113,5 +128,14 @@ class DuaIndexExpandableSection extends StatelessWidget {
         ),
       ),
     );
+
+    if (isFirstSection) {
+      return DuaBookIndexShowcase.buildExpandableSectionTarget(
+        context: context,
+        isQuranicBook: isQuranicBook,
+        child: cardWidget,
+      );
+    }
+    return cardWidget;
   }
 }

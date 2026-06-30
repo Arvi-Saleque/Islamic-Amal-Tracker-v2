@@ -16,7 +16,8 @@ enum ShowcaseTourId {
   reflectionSelfCorrection('showcase_tour_reflection_self_correction_completed'),
   sharing('showcase_tour_sharing_completed'),
   settings('showcase_tour_settings_completed'),
-  appGuide('showcase_tour_app_guide_completed');
+  appGuide('showcase_tour_app_guide_completed'),
+  duaBookIndex('showcase_tour_dua_book_index_completed');
 
   const ShowcaseTourId(this.storageKey);
 

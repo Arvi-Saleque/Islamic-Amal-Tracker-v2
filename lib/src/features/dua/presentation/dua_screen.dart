@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import '../domain/models/dua_book_hierarchy.dart';
 import 'providers/selected_dua_filter_controller.dart';
 import 'providers/dua_books_provider.dart';
 import 'widgets/dua_library_body.dart';
@@ -33,6 +34,9 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
   String _query = '';
   DuaSearchScope _selectedScope = DuaSearchScope.smart;
   Timer? _debounceTimer;
+  bool _didAutoOpenBookIndexReplay = false;
+
+  static const _quranicDuaBookId = '__collection_quranic__';
 
   @override
   void initState() {
@@ -45,12 +49,56 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
         }
       });
     });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _tryOpenPendingBookIndexReplay();
+    });
+  }
+
+  void _openBook(DuaBook book, {bool provideHapticFeedback = true}) {
+    if (provideHapticFeedback) {
+      HapticFeedback.mediumImpact();
+    }
+
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder: (context) => DuaBookIndexScreen(book: book),
+      ),
+    );
+  }
+
+  void _tryOpenPendingBookIndexReplay() {
+    if (!mounted || _didAutoOpenBookIndexReplay) return;
+    if (ref.read(pendingShowcaseReplayProvider) !=
+        ShowcaseTourId.duaBookIndex) {
+      return;
+    }
+
+    final booksAsync = ref.read(duaBooksProvider);
+    if (booksAsync.isLoading || !booksAsync.hasValue) return;
+
+    DuaBook? quranicBook;
+    for (final book in booksAsync.value ?? const <DuaBook>[]) {
+      if (book.id == _quranicDuaBookId) {
+        quranicBook = book;
+        break;
+      }
+    }
+    if (quranicBook == null) return;
+
+    final currentRoute = ModalRoute.of(context);
+    if (currentRoute != null && !currentRoute.isCurrent) return;
+
+    _didAutoOpenBookIndexReplay = true;
+    _openBook(quranicBook, provideHapticFeedback: false);
   }
 
   void _handleShowcaseStart() {
     if (!mounted) return;
 
     final pendingReplay = ref.read(pendingShowcaseReplayProvider);
+    if (pendingReplay == ShowcaseTourId.duaBookIndex) return;
+
     final tourController = ref.read(showcaseTourControllerProvider);
     final config = DuaShowcase.config(context);
 
@@ -81,7 +129,9 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
     ref.listen(duaBooksProvider, (previous, next) {
       if (next.hasValue && !next.isLoading) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _handleShowcaseStart();
+          if (!mounted) return;
+          _handleShowcaseStart();
+          _tryOpenPendingBookIndexReplay();
         });
       }
     });
@@ -90,6 +140,10 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
       if (next == ShowcaseTourId.dua) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _handleShowcaseStart();
+        });
+      } else if (next == ShowcaseTourId.duaBookIndex) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _tryOpenPendingBookIndexReplay();
         });
       }
     });
@@ -194,14 +248,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                   books: booksAsync.value ?? const [],
                   userStates: states.value ?? const [],
                   isLoading: booksAsync.isLoading,
-                  onBookTap: (book) {
-                    HapticFeedback.mediumImpact();
-                    Navigator.of(context, rootNavigator: true).push(
-                      MaterialPageRoute(
-                        builder: (context) => DuaBookIndexScreen(book: book),
-                      ),
-                    );
-                  },
+                  onBookTap: _openBook,
                 ),
               ),
             ],

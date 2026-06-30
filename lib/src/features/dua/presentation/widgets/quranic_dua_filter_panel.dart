@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../utils/dua_l10n_helper.dart';
 import '../../utils/quranic_dua_filter_helper.dart';
+import 'dua_book_index_showcase.dart';
 
 class QuranicDuaFilterPanel extends StatelessWidget {
   const QuranicDuaFilterPanel({
@@ -114,72 +115,84 @@ class QuranicDuaFilterPanel extends StatelessWidget {
             },
           ),
           const SizedBox(height: 10),
-          _FilterDropdown<int?>(
-            label: isBn ? 'সূরা' : 'Surah',
-            value: selectedSurahNo,
-            icon: Icons.menu_book_rounded,
-            accentColor: accentColor,
-            items: [
-              DropdownMenuItem<int?>(
-                value: null,
-                child: Text(isBn ? 'সব সূরা' : 'All surahs'),
-              ),
-              ...surahOptions.map(
-                (surah) => DropdownMenuItem<int?>(
-                  value: surah.surahNo,
-                  child: Text(
-                    surah.label(context),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+          DuaBookIndexShowcase.buildSurahFilterTarget(
+            context: context,
+            isQuranicBook: true,
+            child: Column(
+              children: [
+                _FilterDropdown<int?>(
+                  label: isBn ? 'সূরা' : 'Surah',
+                  value: selectedSurahNo,
+                  icon: Icons.menu_book_rounded,
+                  accentColor: accentColor,
+                  items: [
+                    DropdownMenuItem<int?>(
+                      value: null,
+                      child: Text(isBn ? 'সব সূরা' : 'All surahs'),
+                    ),
+                    ...surahOptions.map(
+                      (surah) => DropdownMenuItem<int?>(
+                        value: surah.surahNo,
+                        child: Text(
+                          surah.label(context),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                  onChanged: onSurahChanged,
                 ),
-              ),
-            ],
-            onChanged: onSurahChanged,
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _AyahField(
+                        controller: ayahStartController,
+                        enabled: selectedSurahNo != null,
+                        label: isBn ? 'আয়াত শুরু' : 'Ayah from',
+                        accentColor: accentColor,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _AyahField(
+                        controller: ayahEndController,
+                        enabled: selectedSurahNo != null,
+                        label: isBn ? 'আয়াত শেষ' : 'Ayah to',
+                        accentColor: accentColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _AyahField(
-                  controller: ayahStartController,
-                  enabled: selectedSurahNo != null,
-                  label: isBn ? 'আয়াত শুরু' : 'Ayah from',
-                  accentColor: accentColor,
+          DuaBookIndexShowcase.buildCategoryFilterTarget(
+            context: context,
+            isQuranicBook: true,
+            child: _FilterDropdown<String?>(
+              label: isBn ? 'ক্যাটাগরি' : 'Category',
+              value: selectedCategoryKey,
+              icon: Icons.category_outlined,
+              accentColor: accentColor,
+              items: [
+                DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(isBn ? 'সব ক্যাটাগরি' : 'All categories'),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _AyahField(
-                  controller: ayahEndController,
-                  enabled: selectedSurahNo != null,
-                  label: isBn ? 'আয়াত শেষ' : 'Ayah to',
-                  accentColor: accentColor,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          _FilterDropdown<String?>(
-            label: isBn ? 'ক্যাটাগরি' : 'Category',
-            value: selectedCategoryKey,
-            icon: Icons.category_outlined,
-            accentColor: accentColor,
-            items: [
-              DropdownMenuItem<String?>(
-                value: null,
-                child: Text(isBn ? 'সব ক্যাটাগরি' : 'All categories'),
-              ),
-              ...categoryOptions.map(
-                (category) => DropdownMenuItem<String?>(
-                  value: category.key,
-                  child: Text(
-                    category.label(context),
-                    overflow: TextOverflow.ellipsis,
+                ...categoryOptions.map(
+                  (category) => DropdownMenuItem<String?>(
+                    value: category.key,
+                    child: Text(
+                      category.label(context),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
-              ),
-            ],
-            onChanged: onCategoryChanged,
+              ],
+              onChanged: onCategoryChanged,
+            ),
           ),
           const SizedBox(height: 12),
           Container(
