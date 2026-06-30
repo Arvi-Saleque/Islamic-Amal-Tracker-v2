@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/reminder_reliability_service.dart';
 import '../settings/device_alarm_settings_card.dart';
+import 'reminders_showcase.dart';
 
 class ReminderReliabilityCard extends ConsumerWidget {
   const ReminderReliabilityCard({super.key});
@@ -58,7 +59,9 @@ class ReminderReliabilityCard extends ConsumerWidget {
 }
 
 class ReminderReliabilitySetupPanel extends ConsumerWidget {
-  const ReminderReliabilitySetupPanel({super.key});
+  const ReminderReliabilitySetupPanel({super.key, this.onPreviousTab});
+
+  final VoidCallback? onPreviousTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -94,7 +97,10 @@ class ReminderReliabilitySetupPanel extends ConsumerWidget {
           ],
         ),
       ),
-      data: (status) => _ReliabilitySetupContent(status: status),
+      data: (status) => _ReliabilitySetupContent(
+        status: status,
+        onPreviousTab: onPreviousTab,
+      ),
     );
   }
 }
@@ -182,9 +188,10 @@ class _ReliabilityShell extends StatelessWidget {
 }
 
 class _ReliabilitySetupContent extends ConsumerWidget {
-  const _ReliabilitySetupContent({required this.status});
+  const _ReliabilitySetupContent({required this.status, this.onPreviousTab});
 
   final ReminderReliabilityStatus status;
+  final VoidCallback? onPreviousTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -293,16 +300,20 @@ class _ReliabilitySetupContent extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        _ReliabilityGroupedSections(status: status),
+        _ReliabilityGroupedSections(
+          status: status,
+          onPreviousTab: onPreviousTab,
+        ),
       ],
     );
   }
 }
 
 class _ReliabilityGroupedSections extends ConsumerWidget {
-  const _ReliabilityGroupedSections({required this.status});
+  const _ReliabilityGroupedSections({required this.status, this.onPreviousTab});
 
   final ReminderReliabilityStatus status;
+  final VoidCallback? onPreviousTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -312,80 +323,92 @@ class _ReliabilityGroupedSections extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SettingsSectionContainer(
-          title: l10n.basicSetup,
-          children: [
-            _ModernReliabilityRow(
-              type: ReminderReliabilityIssueType.notifications,
-              ok: status.notificationsAllowed,
-              action: ReminderReliabilityAction.requestNotifications,
-              icon: Icons.notifications_rounded,
-              iconColor: tokens.warningColor,
-            ),
-            _ModernReliabilityRow(
-              type: ReminderReliabilityIssueType.exactAlarm,
-              ok: status.exactAlarmAllowed,
-              action: ReminderReliabilityAction.openExactAlarmSettings,
-              icon: Icons.access_time_rounded,
-              iconColor: tokens.warningColor,
-            ),
-
-            _ModernReliabilityRow(
-              type: ReminderReliabilityIssueType.fullScreen,
-              ok: status.fullScreenIntentLikelyAllowed,
-              action: ReminderReliabilityAction.openFullScreenIntentSettings,
-              icon: Icons.smartphone_rounded,
-              iconColor: tokens.warningColor,
-              isLast: true,
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        _SettingsSectionContainer(
-          title: l10n.reminderAdvancedTroubleshootingTitle,
-          children: [
-            if (status.manufacturer != null && status.manufacturer!.isNotEmpty)
-              DeviceAlarmSettingsCard(manufacturer: status.manufacturer!)
-            else
+        RemindersShowcase.buildPermissionsTarget(
+          context: context,
+          onPrevious: onPreviousTab,
+          child: _SettingsSectionContainer(
+            title: l10n.basicSetup,
+            children: [
               _ModernReliabilityRow(
-                type: ReminderReliabilityIssueType.battery,
-                ok: status.batteryOptimizationIgnored,
-                action: ReminderReliabilityAction.openManufacturerSettings,
-                icon: Icons.autorenew_rounded,
-                iconColor: tokens.infoColor,
+                type: ReminderReliabilityIssueType.notifications,
+                ok: status.notificationsAllowed,
+                action: ReminderReliabilityAction.requestNotifications,
+                icon: Icons.notifications_rounded,
+                iconColor: tokens.warningColor,
+              ),
+              _ModernReliabilityRow(
+                type: ReminderReliabilityIssueType.exactAlarm,
+                ok: status.exactAlarmAllowed,
+                action: ReminderReliabilityAction.openExactAlarmSettings,
+                icon: Icons.access_time_rounded,
+                iconColor: tokens.warningColor,
+              ),
+
+              _ModernReliabilityRow(
+                type: ReminderReliabilityIssueType.fullScreen,
+                ok: status.fullScreenIntentLikelyAllowed,
+                action: ReminderReliabilityAction.openFullScreenIntentSettings,
+                icon: Icons.smartphone_rounded,
+                iconColor: tokens.warningColor,
                 isLast: true,
               ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Row(
-          children: [
-            Container(
-              width: 3,
-              height: 18,
-              decoration: BoxDecoration(
-                color: tokens.settingsAccent,
-                borderRadius: BorderRadius.circular(2),
+        RemindersShowcase.buildTestDeliveryTarget(
+          context: context,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _SettingsSectionContainer(
+                title: l10n.reminderAdvancedTroubleshootingTitle,
+                children: [
+                  if (status.manufacturer != null && status.manufacturer!.isNotEmpty)
+                    DeviceAlarmSettingsCard(manufacturer: status.manufacturer!)
+                  else
+                    _ModernReliabilityRow(
+                      type: ReminderReliabilityIssueType.battery,
+                      ok: status.batteryOptimizationIgnored,
+                      action: ReminderReliabilityAction.openManufacturerSettings,
+                      icon: Icons.autorenew_rounded,
+                      iconColor: tokens.infoColor,
+                      isLast: true,
+                    ),
+                ],
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              l10n.testReminderDelivery,
-              style: TextStyle(
-                color: tokens.textPrimary,
-                fontWeight: FontWeight.w800,
-                fontSize: 16,
+              const SizedBox(height: AppSpacing.lg),
+              Row(
+                children: [
+                  Container(
+                    width: 3,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: tokens.settingsAccent,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    l10n.testReminderDelivery,
+                    style: TextStyle(
+                      color: tokens.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.testReminderDesc,
+                style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              _TestReminderDeliveryGrid(status: status),
+            ],
+          ),
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          l10n.testReminderDesc,
-          style: TextStyle(color: tokens.textSecondary, fontSize: 12),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        _TestReminderDeliveryGrid(status: status),
       ],
     );
   }
