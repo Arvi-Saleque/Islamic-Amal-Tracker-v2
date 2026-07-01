@@ -1903,6 +1903,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save => 'Save';
 
   @override
+  String get failedToSavePrayer => 'Failed to save prayer data';
+
+  @override
+  String get typingMissionVerificationFailed => 'Verification failed.';
+
+  @override
+  String get typingMissionRetryVerification => 'Retry verification';
+
+  @override
+  String get typingMissionTitle => 'Typing Mission';
+
+  @override
+  String get typingMissionPrompt =>
+      'Type the exact text below to dismiss the alarm:';
+
+  @override
   String get kazaManager => 'Kaza Manager';
 
   @override

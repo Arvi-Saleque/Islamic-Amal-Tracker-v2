@@ -1916,6 +1916,22 @@ class AppLocalizationsBn extends AppLocalizations {
   String get save => 'সেভ';
 
   @override
+  String get failedToSavePrayer => 'নামাজের তথ্য সেভ করতে ব্যর্থ হয়েছে';
+
+  @override
+  String get typingMissionVerificationFailed => 'যাচাইকরণ ব্যর্থ হয়েছে।';
+
+  @override
+  String get typingMissionRetryVerification => 'আবার চেষ্টা করুন';
+
+  @override
+  String get typingMissionTitle => 'টাইপিং মিশন';
+
+  @override
+  String get typingMissionPrompt =>
+      'অ্যালার্ম বন্ধ করতে নিচের হুবহু লেখাটি টাইপ করুন:';
+
+  @override
   String get kazaManager => 'কাজা ম্যানেজার';
 
   @override
@@ -6814,7 +6830,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deviceGuideXiaomiAutoStartTitle =>
-      'Xiaomi / Redmi / POCO Additional Permissions';
+      'অটো-স্টার্ট (সবচেয়ে গুরুত্বপূর্ণ)';
 
   @override
   String get deviceGuideXiaomiAutoStartDesc =>
@@ -6836,7 +6852,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'Open Other Permissions';
 
   @override
-  String get deviceGuideXiaomiBatteryTitle => 'Battery Settings';
+  String get deviceGuideXiaomiBatteryTitle => 'ব্যাটারি সেটিংস';
 
   @override
   String get deviceGuideXiaomiBatteryDesc =>
@@ -6846,7 +6862,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get deviceGuideXiaomiBatteryAction => 'Battery Settings ওপেন করুন';
 
   @override
-  String get deviceGuideRealmeAutoLaunchTitle => 'Auto-launch / Startup';
+  String get deviceGuideRealmeAutoLaunchTitle => 'অটো-লঞ্চ / স্টার্টআপ';
 
   @override
   String get deviceGuideRealmeAutoLaunchDesc =>
@@ -6856,7 +6872,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get deviceGuideRealmeAutoLaunchAction => 'Auto-launch ওপেন করুন';
 
   @override
-  String get deviceGuideRealmeBatteryTitle => 'Battery Optimization';
+  String get deviceGuideRealmeBatteryTitle => 'ব্যাটারি অপ্টিমাইজেশন';
 
   @override
   String get deviceGuideRealmeBatteryDesc =>
@@ -6866,7 +6882,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get deviceGuideRealmeBatteryAction => 'Battery Settings ওপেন করুন';
 
   @override
-  String get deviceGuideVivoAutoStartTitle => 'Auto-start';
+  String get deviceGuideVivoAutoStartTitle => 'অটো-স্টার্ট';
 
   @override
   String get deviceGuideVivoAutoStartDesc =>
@@ -6876,7 +6892,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get deviceGuideVivoAutoStartAction => 'Auto-start ওপেন করুন';
 
   @override
-  String get deviceGuideVivoBatteryTitle => 'Battery Optimization';
+  String get deviceGuideVivoBatteryTitle => 'ব্যাটারি অপ্টিমাইজেশন';
 
   @override
   String get deviceGuideVivoBatteryDesc =>
@@ -6886,7 +6902,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get deviceGuideVivoBatteryAction => 'Battery Settings ওপেন করুন';
 
   @override
-  String get deviceGuideSamsungSleepTitle => 'Sleeping Apps';
+  String get deviceGuideSamsungSleepTitle => 'স্লিপিং অ্যাপস';
 
   @override
   String get deviceGuideSamsungSleepDesc =>
@@ -6896,7 +6912,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get deviceGuideSamsungSleepAction => 'Battery Limits ওপেন করুন';
 
   @override
-  String get deviceGuideSamsungBatteryTitle => 'Battery Optimization';
+  String get deviceGuideSamsungBatteryTitle => 'ব্যাটারি অপ্টিমাইজেশন';
 
   @override
   String get deviceGuideSamsungBatteryDesc =>
@@ -6906,7 +6922,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get deviceGuideSamsungBatteryAction => 'App Info ওপেন করুন';
 
   @override
-  String get deviceGuideGenericBackgroundTitle => 'Allow Background Activity';
+  String get deviceGuideGenericBackgroundTitle =>
+      'ব্যাকগ্রাউন্ড অ্যাক্টিভিটি অনুমোদন করুন';
 
   @override
   String get deviceGuideGenericBackgroundDesc =>
@@ -6916,7 +6933,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get deviceGuideGenericBackgroundAction => 'Auto-start ওপেন করুন';
 
   @override
-  String get deviceGuideGenericBatteryTitle => 'Battery Optimization';
+  String get deviceGuideGenericBatteryTitle => 'ব্যাটারি অপ্টিমাইজেশন';
 
   @override
   String get deviceGuideGenericBatteryDesc =>

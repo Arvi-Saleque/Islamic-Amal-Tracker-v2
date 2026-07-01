@@ -3594,6 +3594,36 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get save;
 
+  /// No description provided for @failedToSavePrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save prayer data'**
+  String get failedToSavePrayer;
+
+  /// No description provided for @typingMissionVerificationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification failed.'**
+  String get typingMissionVerificationFailed;
+
+  /// No description provided for @typingMissionRetryVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry verification'**
+  String get typingMissionRetryVerification;
+
+  /// No description provided for @typingMissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing Mission'**
+  String get typingMissionTitle;
+
+  /// No description provided for @typingMissionPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the exact text below to dismiss the alarm:'**
+  String get typingMissionPrompt;
+
   /// No description provided for @kazaManager.
   ///
   /// In en, this message translates to:
