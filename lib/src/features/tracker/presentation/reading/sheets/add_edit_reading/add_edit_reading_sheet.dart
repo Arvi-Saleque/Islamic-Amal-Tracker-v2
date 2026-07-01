@@ -38,7 +38,7 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
   ReadingType _readingType = ReadingType.custom;
   ReadingUnit _unit = ReadingUnit.pages;
   List<RoutineSlot> _selectedRoutineSlots = [];
-  final _sessionTargetController = TextEditingController();
+  final Map<RoutineSlot, TextEditingController> _slotTargetControllers = {};
   bool _saving = false;
   bool _showMoreInfo = false;
 
@@ -48,6 +48,16 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
   void initState() {
     super.initState();
     final item = widget.item;
+
+    // Initialize slot controllers
+    final targets = item?.slotTargets ?? const {};
+    for (final slot in RoutineSlot.values) {
+      final val = targets[slot.value];
+      _slotTargetControllers[slot] = TextEditingController(
+        text: val != null ? numberText(val) : '',
+      );
+    }
+
     if (item != null) {
       _titleController.text = item.title;
       _unit = readingUnitFromValue(item.unit);
@@ -68,8 +78,11 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
           _sourceController.text = metadata['sourceName'] as String? ?? '';
           _startController.text = metadata['startReference'] as String? ?? '';
           _noteController.text = metadata['note'] as String? ?? '';
-          if (item.sessionTarget != null) {
-            _sessionTargetController.text = numberText(item.sessionTarget!);
+          // Fallback for sessionTarget if no slot-specific targets exist
+          if (item.sessionTarget != null && targets.isEmpty) {
+            for (final slot in _selectedRoutineSlots) {
+              _slotTargetControllers[slot]?.text = numberText(item.sessionTarget!);
+            }
           }
           if (_sourceController.text.isNotEmpty ||
               _startController.text.isNotEmpty ||
@@ -84,6 +97,10 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
       } else {
         _readingType = inferReadingTypeForItem(item: item);
       }
+    } else {
+      for (final slot in RoutineSlot.values) {
+        _slotTargetControllers[slot] = TextEditingController();
+      }
     }
   }
 
@@ -94,7 +111,9 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
     _sourceController.dispose();
     _startController.dispose();
     _noteController.dispose();
-    _sessionTargetController.dispose();
+    for (final controller in _slotTargetControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -171,14 +190,47 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
                 }).toList(),
               ),
               if (_selectedRoutineSlots.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.md),
-                PremiumTextField(
-                  controller: _sessionTargetController,
-                  labelText: l10n.dhikrSessionTargetOptional,
-                  keyboardType: TextInputType.number,
-                  prefixIcon: Icons.track_changes_rounded,
-                  textInputAction: TextInputAction.next,
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  l10n.dhikrSessionTargetOptional,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
+                const SizedBox(height: AppSpacing.sm),
+                ..._selectedRoutineSlots.map((slot) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: Row(
+                      children: [
+                        Icon(
+                          routineSlotIcon(slot),
+                          size: 20,
+                          color: context.tokens.readingAccent,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            routineSlotLabel(l10n, slot),
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        SizedBox(
+                          width: 140,
+                          child: PremiumTextField(
+                            controller: _slotTargetControllers[slot]!,
+                            labelText: l10n.optionalTarget,
+                            keyboardType: TextInputType.number,
+                            prefixIcon: Icons.track_changes_rounded,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
               ],
               const SizedBox(height: AppSpacing.md),
               if (!_showMoreInfo)
@@ -283,10 +335,21 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
     final targetText = _targetController.text.trim();
     final target = targetText.isEmpty ? null : double.tryParse(targetText);
 
-    final sessionTargetText = _sessionTargetController.text.trim();
-    final sessionTarget = sessionTargetText.isEmpty
-        ? null
-        : double.tryParse(sessionTargetText);
+    final Map<String, double> slotTargets = {};
+    for (final slot in _selectedRoutineSlots) {
+      final controller = _slotTargetControllers[slot];
+      if (controller != null) {
+        final text = controller.text.trim();
+        if (text.isNotEmpty) {
+          final parsed = double.tryParse(text);
+          if (parsed != null && parsed > 0) {
+            slotTargets[slot.value] = parsed;
+          }
+        }
+      }
+    }
+
+    final double? fallbackSessionTarget = slotTargets.values.firstOrNull;
 
     final Map<String, dynamic> metadataMap = {
       'readingType': _readingType.value,
@@ -304,6 +367,9 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
     if (note.isNotEmpty) {
       metadataMap['note'] = note;
     }
+    if (slotTargets.isNotEmpty) {
+      metadataMap['slot_targets'] = slotTargets;
+    }
 
     final metadataJson = jsonEncode(metadataMap);
 
@@ -316,7 +382,7 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
         trackerType: TrackerType.readingProgress,
         targetValue: target,
         unit: _unit.value,
-        sessionTarget: sessionTarget,
+        sessionTarget: fallbackSessionTarget,
         iconKey: 'menu_book',
         colorToken: 'reading',
         metadataJson: metadataJson,
@@ -327,7 +393,7 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
         categoryId: categoryId,
         title: _titleController.text.trim(),
         targetValue: target,
-        sessionTarget: sessionTarget,
+        sessionTarget: fallbackSessionTarget,
         unit: _unit.value,
         iconKey: item.iconKey,
         colorToken: 'reading',

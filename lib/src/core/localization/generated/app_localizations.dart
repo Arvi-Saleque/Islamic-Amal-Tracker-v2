@@ -492,12 +492,6 @@ abstract class AppLocalizations {
   /// **'Prayer rules'**
   String get onboardingStepPrayerRules;
 
-  /// No description provided for @onboardingStepSetupMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Setup mode'**
-  String get onboardingStepSetupMode;
-
   /// No description provided for @onboardingStepNotifications.
   ///
   /// In en, this message translates to:
@@ -9624,6 +9618,12 @@ abstract class AppLocalizations {
   /// **'Password is too weak. Use at least 8 characters with lowercase, uppercase, a number, and a symbol.'**
   String get authErrorWeakPassword;
 
+  /// No description provided for @authErrorSamePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password should be different from the old password.'**
+  String get authErrorSamePassword;
+
   /// No description provided for @signUpEmailConfirmationRequired.
   ///
   /// In en, this message translates to:
@@ -9921,7 +9921,7 @@ abstract class AppLocalizations {
   /// No description provided for @showcaseKazaWelcomeDesc.
   ///
   /// In en, this message translates to:
-  /// **'Track your missed prayers and lifetime backlog here.'**
+  /// **'Track your missed prayers and lifetime kaza here.'**
   String get showcaseKazaWelcomeDesc;
 
   /// No description provided for @showcaseKazaTabsTitle.
@@ -9933,7 +9933,7 @@ abstract class AppLocalizations {
   /// No description provided for @showcaseKazaTabsDesc.
   ///
   /// In en, this message translates to:
-  /// **'Switch between recent missed prayers and your lifetime backlog.'**
+  /// **'Switch between recent missed prayers and your lifetime kaza.'**
   String get showcaseKazaTabsDesc;
 
   /// No description provided for @showcaseKazaSummaryTitle.
@@ -9963,7 +9963,7 @@ abstract class AppLocalizations {
   /// No description provided for @showcaseKazaLifetimeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Lifetime Backlog'**
+  /// **'Lifetime Kaza'**
   String get showcaseKazaLifetimeTitle;
 
   /// No description provided for @showcaseKazaLifetimeDesc.
@@ -11997,7 +11997,7 @@ abstract class AppLocalizations {
   /// No description provided for @kazaOlderBacklogReduced.
   ///
   /// In en, this message translates to:
-  /// **'Older backlog reduced'**
+  /// **'Older kaza reduced'**
   String get kazaOlderBacklogReduced;
 
   /// No description provided for @kazaCompletedFromOlder.
@@ -12069,7 +12069,7 @@ abstract class AppLocalizations {
   /// No description provided for @kazaBreakdownOlder.
   ///
   /// In en, this message translates to:
-  /// **'Older backlog\nreduced'**
+  /// **'Older kaza\nreduced'**
   String get kazaBreakdownOlder;
 
   /// No description provided for @kazaInsightsTitle.
@@ -12087,7 +12087,7 @@ abstract class AppLocalizations {
   /// No description provided for @kazaInsightsOlderBacklog.
   ///
   /// In en, this message translates to:
-  /// **'{count} of them were from older backlog.'**
+  /// **'{count} of them were from older kaza.'**
   String kazaInsightsOlderBacklog(String count);
 
   /// No description provided for @kazaInsightsPending.
@@ -12141,13 +12141,13 @@ abstract class AppLocalizations {
   /// No description provided for @kazaLifetimeBacklogTab.
   ///
   /// In en, this message translates to:
-  /// **'Lifetime Backlog'**
+  /// **'Lifetime Kaza'**
   String get kazaLifetimeBacklogTab;
 
   /// No description provided for @kazaCalendarInfo.
   ///
   /// In en, this message translates to:
-  /// **'Calendar shows only the current month.\nOlder kazas are automatically moved to Lifetime Backlog.'**
+  /// **'Calendar shows only the current month.\nOlder kazas are automatically moved to Lifetime Kaza.'**
   String get kazaCalendarInfo;
 
   /// No description provided for @kazaMixed.

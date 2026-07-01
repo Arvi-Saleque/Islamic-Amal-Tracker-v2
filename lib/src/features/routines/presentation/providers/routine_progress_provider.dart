@@ -9,6 +9,7 @@ import '../../../tracker/data/tracker_repository.dart';
 import '../../../tracker/presentation/reading/widgets/reading_helpers.dart';
 import '../models/routine_item_progress.dart';
 import 'routine_items_provider.dart';
+import '../widgets/routine_helpers.dart';
 
 final _dailyAmalLogsTodayProvider =
     StreamProvider.autoDispose<List<DailyAmalLog>>((ref) {
@@ -149,20 +150,26 @@ final routineProgressProvider =
                 } catch (_) {}
               }
 
-              if (target > 0) {
-                progress = (completed / target).clamp(0.0, 1.0);
-              } else if (completed > 0) {
-                progress = 1.0;
+              // Determine slot-specific target
+              final sessionTarget = getSessionTargetForSlot(item, slot);
+              if (sessionTarget != null && sessionTarget > 0) {
+                final sessionCount = sCounts?[slot.value] ?? 0;
+                progress = (sessionCount / sessionTarget).clamp(0.0, 1.0);
+                isComplete = sessionCount >= sessionTarget;
+              } else {
+                if (target > 0) {
+                  progress = (completed / target).clamp(0.0, 1.0);
+                } else if (completed > 0) {
+                  progress = 1.0;
+                }
+                isComplete = progress >= 1.0;
               }
-              isComplete = progress >= 1.0;
               break;
             case TrackerSection.reading:
               final log = readingLogs
                   .where((l) => l.trackerItemId == item.id)
                   .firstOrNull;
               rLog = log;
-              progress = readingProgressFor(item, log);
-              isComplete = progress >= 1.0;
 
               compCount = log?.completedValue ?? 0.0;
               tgtCount = log?.targetValue ?? item.targetValue ?? 0.0;
@@ -176,6 +183,17 @@ final routineProgressProvider =
                     (key, value) => MapEntry(key, (value as num).toDouble()),
                   );
                 } catch (_) {}
+              }
+
+              // Determine slot-specific target
+              final sessionTarget = getSessionTargetForSlot(item, slot);
+              if (sessionTarget != null && sessionTarget > 0) {
+                final sessionCount = sValues?[slot.value] ?? 0.0;
+                progress = (sessionCount / sessionTarget).clamp(0.0, 1.0);
+                isComplete = sessionCount >= sessionTarget;
+              } else {
+                progress = readingProgressFor(item, log);
+                isComplete = progress >= 1.0;
               }
               break;
             case TrackerSection.gunah:

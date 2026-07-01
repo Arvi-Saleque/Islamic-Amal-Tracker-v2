@@ -123,7 +123,6 @@
   "onboardingStepTheme": "Theme",
   "onboardingStepLocation": "Location",
   "onboardingStepPrayerRules": "Prayer rules",
-  "onboardingStepSetupMode": "Setup mode",
   "onboardingStepNotifications": "Notifications",
   "onboardingStepFinish": "Finish",
   "onboardingLanguageTitle": "Choose your language",
@@ -2667,6 +2666,7 @@
   "authErrorTimeout": "Could not reach cloud service. Please try again later.",
   "authErrorTooManyRequests": "Too many attempts. Please try again later.",
   "authErrorWeakPassword": "Password is too weak. Use at least 8 characters with lowercase, uppercase, a number, and a symbol.",
+  "authErrorSamePassword": "New password should be different from the old password.",
   "signUpEmailConfirmationRequired": "Account created. Please check your email and confirm it before signing in.",
   "validationNameEmpty": "Enter your display name.",
   "validationEmailEmpty": "Enter an email address.",
@@ -2735,14 +2735,14 @@
   "prayerShowcasePrayerSettingsTitle": "Prayer Settings",
   "prayerShowcasePrayerSettingsDesc": "Update location, calculation method, madhhab, and prayer time preferences.",
   "showcaseKazaWelcomeTitle": "Welcome to Kaza Manager",
-  "showcaseKazaWelcomeDesc": "Track your missed prayers and lifetime backlog here.",
+  "showcaseKazaWelcomeDesc": "Track your missed prayers and lifetime kaza here.",
   "showcaseKazaTabsTitle": "Recent vs Lifetime",
-  "showcaseKazaTabsDesc": "Switch between recent missed prayers and your lifetime backlog.",
+  "showcaseKazaTabsDesc": "Switch between recent missed prayers and your lifetime kaza.",
   "showcaseKazaSummaryTitle": "Kaza Summary",
   "showcaseKazaSummaryDesc": "View your overall progress and remaining Kazas.",
   "showcaseKazaCalendarTitle": "Monthly Kaza Calendar",
   "showcaseKazaCalendarDesc": "Tap on any past date to mark prayers as Kaza or completed.",
-  "showcaseKazaLifetimeTitle": "Lifetime Backlog",
+  "showcaseKazaLifetimeTitle": "Lifetime Kaza",
   "showcaseKazaLifetimeDesc": "Switch to this tab to manage older Kazas that you missed years ago.",
   "prayerShowcaseScoringInfoTitle": "Scoring System",
   "prayerShowcaseScoringInfoDesc": "Tap here to see how points are calculated for Jamaah, Awal, and Kaza.",
@@ -3123,7 +3123,7 @@
     }
   },
   "kazaFromThisMonth": "From this month",
-  "kazaOlderBacklogReduced": "Older backlog reduced",
+  "kazaOlderBacklogReduced": "Older kaza reduced",
   "kazaCompletedFromOlder": "Completed from older balance",
   "kazaNoDataTitle": "No Data Yet",
   "kazaNoDataSubtitle": "Start tracking your prayers this month.",
@@ -3152,7 +3152,7 @@
   "kazaBreakdownMissed": "Missed\nthis month",
   "kazaBreakdownMadeUp": "Made up\nthis month",
   "kazaBreakdownPending": "Still pending\nfrom month",
-  "kazaBreakdownOlder": "Older backlog\nreduced",
+  "kazaBreakdownOlder": "Older kaza\nreduced",
   "kazaInsightsTitle": "Insights",
   "kazaInsightsCompleted": "You completed {count} prayers this month.",
   "@kazaInsightsCompleted": {
@@ -3162,7 +3162,7 @@
       }
     }
   },
-  "kazaInsightsOlderBacklog": "{count} of them were from older backlog.",
+  "kazaInsightsOlderBacklog": "{count} of them were from older kaza.",
   "@kazaInsightsOlderBacklog": {
     "placeholders": {
       "count": {
@@ -3185,8 +3185,8 @@
   "kazaPrayersCount": "prayers",
   "kazaDoneThisMonth": "Done This Month",
   "kazaRecentKazas": "Recent Kazas",
-  "kazaLifetimeBacklogTab": "Lifetime Backlog",
-  "kazaCalendarInfo": "Calendar shows only the current month.\nOlder kazas are automatically moved to Lifetime Backlog.",
+  "kazaLifetimeBacklogTab": "Lifetime Kaza",
+  "kazaCalendarInfo": "Calendar shows only the current month.\nOlder kazas are automatically moved to Lifetime Kaza.",
   "kazaMixed": "Mixed",
   "kazaCompleteAction": "Complete",
   "kazaTotalOlderPending": "Total older pending",

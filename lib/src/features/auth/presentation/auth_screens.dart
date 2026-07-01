@@ -53,7 +53,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     // Listen for state transitions to handle navigation or errors
     ref.listen(authNotifierProvider, (previous, next) {
       if (next is AuthAuthenticated) {
-        context.pop(); // Go back to settings or original screen
+        // Prevent race condition with Deep Links: only pop if we are still on the SignIn screen
+        if (GoRouterState.of(context).matchedLocation == '/auth/signin') {
+          context.pop(); // Go back to settings or original screen
+        }
       } else if (next is AuthAccountMismatch) {
         context.pushReplacement('/auth/mismatch');
       }
@@ -330,7 +333,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
     ref.listen(authNotifierProvider, (previous, next) {
       if (next is AuthAuthenticated) {
-        context.pop();
+        if (GoRouterState.of(context).matchedLocation == '/auth/signup') {
+          context.pop();
+        }
       } else if (next is AuthAccountMismatch) {
         context.pushReplacement('/auth/mismatch');
       }

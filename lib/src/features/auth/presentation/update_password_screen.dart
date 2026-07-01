@@ -367,6 +367,8 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
     switch (keyOrMessage) {
       case 'authErrorWeakPassword':
         return l10n.authErrorWeakPassword;
+      case 'authErrorSamePassword':
+        return l10n.authErrorSamePassword ?? 'New password should be different from the old password.';
       case 'authErrorNetworkFailure':
         return l10n.authErrorNetworkFailure;
       case 'authErrorCloudUnavailable':

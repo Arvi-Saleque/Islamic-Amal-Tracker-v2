@@ -9,6 +9,7 @@ import '../../../../data/tracker_repository.dart';
 import '../../providers/selected_dhikr_date_controller.dart';
 import 'dhikr_category_selector.dart';
 import 'dhikr_sheet_actions.dart';
+import '../../../../../../shared/widgets/premium_widgets.dart';
 import 'dhikr_target_field.dart';
 import 'dhikr_title_field.dart';
 import '../../../../../routines/presentation/widgets/routine_helpers.dart';
@@ -28,7 +29,7 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
   final _targetController = TextEditingController();
   String? _selectedCategoryId;
   List<RoutineSlot> _selectedRoutineSlots = [];
-  final _sessionTargetController = TextEditingController();
+  final Map<RoutineSlot, TextEditingController> _slotTargetControllers = {};
   bool _saving = false;
 
   bool get _isEditing => widget.item != null;
@@ -37,6 +38,16 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
   void initState() {
     super.initState();
     final item = widget.item;
+    
+    // Initialize slot controllers
+    final targets = item?.slotTargets ?? const {};
+    for (final slot in RoutineSlot.values) {
+      final val = targets[slot.value];
+      _slotTargetControllers[slot] = TextEditingController(
+        text: val != null ? val.round().toString() : '',
+      );
+    }
+
     if (item != null) {
       _titleController.text = item.title;
       _selectedCategoryId = item.categoryId;
@@ -50,8 +61,11 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
       if (item.targetValue != null) {
         _targetController.text = item.targetValue!.round().toString();
       }
-      if (item.sessionTarget != null) {
-        _sessionTargetController.text = item.sessionTarget!.round().toString();
+      // Fallback for sessionTarget if no slot-specific targets exist
+      if (item.sessionTarget != null && targets.isEmpty) {
+        for (final slot in _selectedRoutineSlots) {
+          _slotTargetControllers[slot]?.text = item.sessionTarget!.round().toString();
+        }
       }
     }
   }
@@ -60,7 +74,9 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
   void dispose() {
     _titleController.dispose();
     _targetController.dispose();
-    _sessionTargetController.dispose();
+    for (final controller in _slotTargetControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -151,27 +167,52 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
               ),
               if (_selectedRoutineSlots.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.lg),
-                DhikrTargetField(
-                  targetController: _sessionTargetController,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty)
-                      return null; // Optional
-                    final parsed = int.tryParse(value.trim());
-                    if (parsed == null || parsed <= 0) {
-                      return l10n.targetCountInvalid;
-                    }
-                    return null;
-                  },
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 4.0),
-                  child: Text(
-                    l10n.dhikrSessionTargetOptional,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                Text(
+                  l10n.dhikrSessionTargetOptional,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
+                const SizedBox(height: AppSpacing.sm),
+                ..._selectedRoutineSlots.map((slot) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: Row(
+                      children: [
+                        Icon(
+                          routineSlotIcon(slot),
+                          size: 20,
+                          color: context.tokens.primaryAccent,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            routineSlotLabel(l10n, slot),
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        SizedBox(
+                          width: 140,
+                          child: PremiumNumberField(
+                            controller: _slotTargetControllers[slot]!,
+                            labelText: l10n.optionalTarget,
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) return null;
+                              final parsed = int.tryParse(value.trim());
+                              if (parsed == null || parsed <= 0) {
+                                return l10n.targetCountInvalid;
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
               ],
               const SizedBox(height: AppSpacing.lg),
               DhikrSheetActions(
@@ -213,10 +254,22 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
         ? null
         : int.tryParse(targetText)?.toDouble();
 
-    final sessionTargetText = _sessionTargetController.text.trim();
-    final double? sessionTarget = sessionTargetText.isEmpty
-        ? null
-        : int.tryParse(sessionTargetText)?.toDouble();
+    final Map<String, double> slotTargets = {};
+    for (final slot in _selectedRoutineSlots) {
+      final controller = _slotTargetControllers[slot];
+      if (controller != null) {
+        final text = controller.text.trim();
+        if (text.isNotEmpty) {
+          final parsed = int.tryParse(text);
+          if (parsed != null && parsed > 0) {
+            slotTargets[slot.value] = parsed.toDouble();
+          }
+        }
+      }
+    }
+
+    final double? fallbackSessionTarget = slotTargets.values.firstOrNull;
+    final metadataJson = buildMetadataWithSlotTargets(item?.metadataJson, slotTargets);
 
     String newItemId;
     if (item == null) {
@@ -226,10 +279,11 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
         title: _titleController.text.trim(),
         trackerType: TrackerType.counter,
         targetValue: target,
-        sessionTarget: sessionTarget,
+        sessionTarget: fallbackSessionTarget,
         unit: 'count',
         iconKey: 'repeat',
         colorToken: 'dhikr',
+        metadataJson: metadataJson.isEmpty ? null : metadataJson,
       );
     } else {
       await repository.updateTrackerItem(
@@ -237,10 +291,11 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
         categoryId: categoryId,
         title: _titleController.text.trim(),
         targetValue: target,
-        sessionTarget: sessionTarget,
+        sessionTarget: fallbackSessionTarget,
         unit: 'count',
         iconKey: item.iconKey,
         colorToken: item.colorToken,
+        metadataJson: metadataJson.isEmpty ? null : metadataJson,
       );
       newItemId = item.id;
     }

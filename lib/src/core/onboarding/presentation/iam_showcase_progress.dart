@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../core/utils/app_time_formatter.dart';
 import 'iam_showcase_theme.dart';
 
 /// Renders the step progress indicator (e.g. "1 of 4" + linear bar).
@@ -25,9 +26,12 @@ class IamShowcaseProgress extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          AppLocalizations.of(
-            context,
-          ).showcaseProgressLabel(currentStep, totalSteps),
+          AppTimeFormatter.localizeDigits(
+            AppLocalizations.of(
+              context,
+            ).showcaseProgressLabel(currentStep, totalSteps),
+            AppLocalizations.of(context).localeName,
+          ),
           style: IamShowcaseTheme.progressTextStyle(context),
         ),
         const SizedBox(height: AppSpacing.xs),

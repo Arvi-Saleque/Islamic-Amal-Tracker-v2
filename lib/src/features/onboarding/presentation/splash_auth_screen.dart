@@ -55,7 +55,10 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
     // Listen to auth state changes to redirect if already logged in
     ref.listen(authNotifierProvider, (previous, next) {
       if (next is AuthAuthenticated) {
-        context.pushReplacement('/onboarding');
+        // Prevent race condition with Deep Links: only redirect if we are still on the splash screen
+        if (GoRouterState.of(context).matchedLocation == '/splash_auth') {
+          context.pushReplacement('/onboarding');
+        }
       }
     });
 

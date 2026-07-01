@@ -236,9 +236,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingStepPrayerRules => 'Prayer rules';
 
   @override
-  String get onboardingStepSetupMode => 'Setup mode';
-
-  @override
   String get onboardingStepNotifications => 'Notifications';
 
   @override
@@ -5416,6 +5413,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Password is too weak. Use at least 8 characters with lowercase, uppercase, a number, and a symbol.';
 
   @override
+  String get authErrorSamePassword =>
+      'New password should be different from the old password.';
+
+  @override
   String get signUpEmailConfirmationRequired =>
       'Account created. Please check your email and confirm it before signing in.';
 
@@ -5590,14 +5591,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showcaseKazaWelcomeDesc =>
-      'Track your missed prayers and lifetime backlog here.';
+      'Track your missed prayers and lifetime kaza here.';
 
   @override
   String get showcaseKazaTabsTitle => 'Recent vs Lifetime';
 
   @override
   String get showcaseKazaTabsDesc =>
-      'Switch between recent missed prayers and your lifetime backlog.';
+      'Switch between recent missed prayers and your lifetime kaza.';
 
   @override
   String get showcaseKazaSummaryTitle => 'Kaza Summary';
@@ -5614,7 +5615,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap on any past date to mark prayers as Kaza or completed.';
 
   @override
-  String get showcaseKazaLifetimeTitle => 'Lifetime Backlog';
+  String get showcaseKazaLifetimeTitle => 'Lifetime Kaza';
 
   @override
   String get showcaseKazaLifetimeDesc =>
@@ -6721,7 +6722,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kazaFromThisMonth => 'From this month';
 
   @override
-  String get kazaOlderBacklogReduced => 'Older backlog reduced';
+  String get kazaOlderBacklogReduced => 'Older kaza reduced';
 
   @override
   String get kazaCompletedFromOlder => 'Completed from older balance';
@@ -6761,7 +6762,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kazaBreakdownPending => 'Still pending\nfrom month';
 
   @override
-  String get kazaBreakdownOlder => 'Older backlog\nreduced';
+  String get kazaBreakdownOlder => 'Older kaza\nreduced';
 
   @override
   String get kazaInsightsTitle => 'Insights';
@@ -6773,7 +6774,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String kazaInsightsOlderBacklog(String count) {
-    return '$count of them were from older backlog.';
+    return '$count of them were from older kaza.';
   }
 
   @override
@@ -6803,11 +6804,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kazaRecentKazas => 'Recent Kazas';
 
   @override
-  String get kazaLifetimeBacklogTab => 'Lifetime Backlog';
+  String get kazaLifetimeBacklogTab => 'Lifetime Kaza';
 
   @override
   String get kazaCalendarInfo =>
-      'Calendar shows only the current month.\nOlder kazas are automatically moved to Lifetime Backlog.';
+      'Calendar shows only the current month.\nOlder kazas are automatically moved to Lifetime Kaza.';
 
   @override
   String get kazaMixed => 'Mixed';

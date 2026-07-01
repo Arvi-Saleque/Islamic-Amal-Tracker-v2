@@ -8,7 +8,6 @@ enum OnboardingStep {
   language,
   theme,
   location,
-  setupMode,
   notifications,
   finish;
 
@@ -18,7 +17,6 @@ enum OnboardingStep {
       OnboardingStep.language => l10n.onboardingStepLanguage,
       OnboardingStep.theme => l10n.onboardingStepTheme,
       OnboardingStep.location => l10n.onboardingStepLocation,
-      OnboardingStep.setupMode => l10n.onboardingStepSetupMode,
       OnboardingStep.notifications => l10n.onboardingStepNotifications,
       OnboardingStep.finish => l10n.onboardingStepFinish,
     };
@@ -30,7 +28,6 @@ enum OnboardingStep {
       OnboardingStep.language => Icons.translate_rounded,
       OnboardingStep.theme => Icons.palette_outlined,
       OnboardingStep.location => Icons.location_on_outlined,
-      OnboardingStep.setupMode => Icons.tune_rounded,
       OnboardingStep.notifications => Icons.notifications_active_outlined,
       OnboardingStep.finish => Icons.check_circle_outline_rounded,
     };
@@ -42,7 +39,6 @@ enum OnboardingStep {
       OnboardingStep.language => tokens.primaryAccent,
       OnboardingStep.theme => tokens.primaryAccent,
       OnboardingStep.location => tokens.prayerAccent,
-      OnboardingStep.setupMode => tokens.amalAccent,
       OnboardingStep.notifications => tokens.secondaryAccent,
       OnboardingStep.finish => tokens.successColor,
     };

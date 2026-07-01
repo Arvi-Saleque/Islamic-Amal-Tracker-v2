@@ -160,13 +160,15 @@ class _KazaMonthlySummaryScreenState
     final totalMadeUpThisMonth = madeUpFromThisMonth + olderBacklogReduced;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.kazaMonthlySummaryDesc,
-            style: textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 0),
+            child: Text(
+              l10n.kazaMonthlySummaryDesc,
+              style: textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
 
@@ -175,8 +177,10 @@ class _KazaMonthlySummaryScreenState
             context,
             stepIndex: 1,
             tourId: ShowcaseTourId.kazaMonthlySummary,
-            child: Column(
-              children: [
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Column(
+                children: [
                 Row(
                   children: [
                     Expanded(
@@ -239,6 +243,7 @@ class _KazaMonthlySummaryScreenState
               ],
             ),
           ),
+        ),
           const SizedBox(height: AppSpacing.xl),
 
           // Progress Banner
@@ -246,20 +251,26 @@ class _KazaMonthlySummaryScreenState
             context,
             stepIndex: 2,
             tourId: ShowcaseTourId.kazaMonthlySummary,
-            child: _buildProgressBanner(
-              context,
-              totalMadeUpThisMonth,
-              missedThisMonth,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: _buildProgressBanner(
+                context,
+                totalMadeUpThisMonth,
+                missedThisMonth,
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
 
           // Breakdown
-          Text(
-            l10n.kazaPrayerBreakdown,
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: tokens.textPrimary,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Text(
+              l10n.kazaPrayerBreakdown,
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: tokens.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -267,21 +278,27 @@ class _KazaMonthlySummaryScreenState
             context,
             stepIndex: 3,
             tourId: ShowcaseTourId.kazaMonthlySummary,
-            child: _buildPrayerBreakdown(context, monthlyLogs, kazaLogs),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: _buildPrayerBreakdown(context, monthlyLogs, kazaLogs),
+            ),
           ),
           const SizedBox(height: AppSpacing.xl),
 
-          // Insights
+          // Monthly Chart
           KazaShowcase.buildTarget(
             context,
             stepIndex: 4,
             tourId: ShowcaseTourId.kazaMonthlySummary,
-            child: _buildInsights(
-              context,
-              totalMadeUpThisMonth,
-              madeUpFromThisMonth,
-              olderBacklogReduced,
-              pendingFromThisMonth,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: _buildInsights(
+                context,
+                totalMadeUpThisMonth,
+                madeUpFromThisMonth,
+                olderBacklogReduced,
+                pendingFromThisMonth,
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.xxl),

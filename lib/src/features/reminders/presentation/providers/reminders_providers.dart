@@ -41,14 +41,30 @@ final notificationPermissionProvider =
       NotificationPermissionNotifier.new,
     );
 
-class NotificationPermissionNotifier extends Notifier<bool> {
+class NotificationPermissionNotifier extends Notifier<bool>
+    with WidgetsBindingObserver {
   @override
   bool build() {
+    WidgetsBinding.instance.addObserver(this);
+    ref.onDispose(() {
+      WidgetsBinding.instance.removeObserver(this);
+    });
     Future.microtask(_init);
     return true;
   }
 
   Future<void> _init() async {
+    await checkPermission();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      checkPermission();
+    }
+  }
+
+  Future<void> checkPermission() async {
     final service = ref.read(reminderNotificationServiceProvider);
     state = await service.areNotificationsAllowed();
   }
@@ -64,14 +80,30 @@ final exactAlarmPermissionProvider =
       ExactAlarmPermissionNotifier.new,
     );
 
-class ExactAlarmPermissionNotifier extends Notifier<bool> {
+class ExactAlarmPermissionNotifier extends Notifier<bool>
+    with WidgetsBindingObserver {
   @override
   bool build() {
+    WidgetsBinding.instance.addObserver(this);
+    ref.onDispose(() {
+      WidgetsBinding.instance.removeObserver(this);
+    });
     Future.microtask(_init);
     return true;
   }
 
   Future<void> _init() async {
+    await checkPermission();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      checkPermission();
+    }
+  }
+
+  Future<void> checkPermission() async {
     final service = ref.read(reminderNotificationServiceProvider);
     state = await service.canScheduleExactAlarms();
   }

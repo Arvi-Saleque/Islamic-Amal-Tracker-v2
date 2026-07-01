@@ -4,27 +4,43 @@ import '../localization/generated/app_localizations.dart';
 
 class AppTimeFormatter {
   static String formatDateTime(DateTime dt, [String? locale]) {
-    return DateFormat.jm(locale).format(dt);
+    final resolvedLocale = locale ?? Intl.getCurrentLocale();
+    final formatted = DateFormat.jm(resolvedLocale).format(dt);
+
+    return localizeDigits(formatted, resolvedLocale);
   }
 
   static String formatTimeOfDay(TimeOfDay tod, [String? locale]) {
     final now = DateTime.now();
     final dt = DateTime(now.year, now.month, now.day, tod.hour, tod.minute);
-    return DateFormat.jm(locale).format(dt);
+
+    return formatDateTime(dt, locale);
   }
 
   static String formatRange(DateTime start, DateTime end, [String? locale]) {
-    return '${formatDateTime(start, locale)} - ${formatDateTime(end, locale)}';
+    return '${formatDateTime(start, locale)} - '
+        '${formatDateTime(end, locale)}';
   }
 
   static String localizeDigits(String text, String locale) {
-    if (!locale.startsWith('bn')) return text;
-    const english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-    const bengali = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-    for (int i = 0; i < english.length; i++) {
-      text = text.replaceAll(english[i], bengali[i]);
+    if (!locale.startsWith('bn')) {
+      return text;
     }
-    return text;
+
+    const englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+    const bengaliDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+
+    var localizedText = text;
+
+    for (var index = 0; index < englishDigits.length; index++) {
+      localizedText = localizedText.replaceAll(
+        englishDigits[index],
+        bengaliDigits[index],
+      );
+    }
+
+    return localizedText;
   }
 
   static String formatCountdown(
@@ -34,7 +50,9 @@ class AppTimeFormatter {
   ]) {
     final baseNow = now ?? DateTime.now();
     final remaining = scheduledTime.difference(baseNow);
+
     String result;
+
     if (remaining.isNegative) {
       result = l10n.homeCountdownCompactHoursMinutes(0, 0);
     } else {
@@ -47,6 +65,7 @@ class AppTimeFormatter {
         result = l10n.homeCountdownCompactMinutes(minutes);
       }
     }
+
     return localizeDigits(result, l10n.localeName);
   }
 }

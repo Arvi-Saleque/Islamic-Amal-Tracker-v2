@@ -783,7 +783,6 @@ class _RoutineItemCard extends ConsumerWidget {
     final section = item.section.toLowerCase().trim();
     final isDone = progressData.isComplete;
     final sectionColor = _sectionColor(tokens, item.section);
-    final l10n = AppLocalizations.of(context);
 
     if (section == 'daily_amal' ||
         section == 'amal' ||
@@ -947,7 +946,7 @@ class _RoutineItemCard extends ConsumerWidget {
     if (section == 'dhikr') {
       final comp = progressData.completedCount?.toInt() ?? 0;
       final target = progressData.targetCount?.toInt() ?? 0;
-      final sessionTarget = item.sessionTarget?.toInt();
+      final sessionTarget = getSessionTargetForSlot(item, slot)?.toInt();
 
       String text = '';
       if (sessionTarget != null && sessionTarget > 0) {
@@ -978,7 +977,7 @@ class _RoutineItemCard extends ConsumerWidget {
     if (section == 'reading') {
       final comp = progressData.completedCount ?? 0.0;
       final target = progressData.targetCount ?? 0.0;
-      final sessionTarget = item.sessionTarget;
+      final sessionTarget = getSessionTargetForSlot(item, slot);
       final rawUnit = progressData.unit;
       final unitLabel = rawUnit != null
           ? readingUnitFromValue(rawUnit).label(l10n)

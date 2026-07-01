@@ -165,7 +165,7 @@ class RemindersShowcase {
       context,
       key: customReminderKey,
       child: child,
-      borderRadius: BorderRadius.circular(100),
+      borderRadius: BorderRadius.circular(24),
       onNext: onNext,
     );
   }

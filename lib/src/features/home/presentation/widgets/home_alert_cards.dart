@@ -1,0 +1,182 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
+import 'package:islamic_amal_tracker_v2/src/shared/widgets/premium_widgets.dart';
+import 'package:islamic_amal_tracker_v2/src/features/reminders/presentation/providers/reminders_providers.dart';
+import 'package:islamic_amal_tracker_v2/src/features/app_guide/presentation/app_guide_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+// Provider to manage tutorial card visibility
+final homeTutorialCardDismissedProvider = NotifierProvider<HomeTutorialCardNotifier, bool>(
+  HomeTutorialCardNotifier.new,
+);
+
+class HomeTutorialCardNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    _loadState();
+    return true; // initially true (hidden) until loaded
+  }
+
+  static const _key = 'home_tutorial_card_dismissed';
+
+  Future<void> _loadState() async {
+    final prefs = await SharedPreferences.getInstance();
+    state = prefs.getBool(_key) ?? false;
+  }
+
+  Future<void> dismiss() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_key, true);
+    state = true;
+  }
+}
+
+class HomePermissionAlertCard extends ConsumerWidget {
+  const HomePermissionAlertCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasNotificationPermission = ref.watch(notificationPermissionProvider);
+    // If permission is granted, don't show the card
+    if (hasNotificationPermission) return const SizedBox.shrink();
+
+    final tokens = context.tokens;
+    final colorScheme = Theme.of(context).colorScheme;
+    
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: colorScheme.error.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: colorScheme.error.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.notifications_off_rounded, color: colorScheme.error, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'রিমাইন্ডার পারমিশন বন্ধ',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: tokens.textPrimary,
+                  ),
+                ),
+                Text(
+                  'নামাজ ও আমলের আপডেট পেতে পারমিশন দিন।',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: tokens.textSecondary,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+              backgroundColor: colorScheme.error,
+              foregroundColor: tokens.textInverse,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(tokens.pillRadius),
+              ),
+            ),
+            onPressed: () {
+              context.push('/reminders');
+            },
+            child: const Text('চালু করুন', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class HomeTutorialAlertCard extends ConsumerWidget {
+  const HomeTutorialAlertCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDismissed = ref.watch(homeTutorialCardDismissedProvider);
+    if (isDismissed) return const SizedBox.shrink();
+
+    final tokens = context.tokens;
+    
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: tokens.primaryAccent.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: tokens.primaryAccent.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.play_circle_fill_rounded, color: tokens.primaryAccent, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'অ্যাপ টিউটোরিয়াল',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: tokens.textPrimary,
+                  ),
+                ),
+                Text(
+                  'অ্যাপটি কীভাবে ব্যবহার করবেন তা জানতে পারেন।',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: tokens.textSecondary,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+              backgroundColor: tokens.primaryAccent,
+              foregroundColor: tokens.textInverse,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(tokens.pillRadius),
+              ),
+            ),
+            onPressed: () {
+              ref.read(homeTutorialCardDismissedProvider.notifier).dismiss();
+              Navigator.of(context, rootNavigator: true).push(
+                MaterialPageRoute(
+                  builder: (context) => const AppGuideScreen(),
+                ),
+              );
+            },
+            child: const Text('দেখুন', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            icon: Icon(Icons.close_rounded, size: 18, color: tokens.textSecondary),
+            onPressed: () {
+              ref.read(homeTutorialCardDismissedProvider.notifier).dismiss();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}

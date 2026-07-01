@@ -90,6 +90,7 @@ class AuthEmailConfirmationRequired extends AuthState {
 enum AuthFailureReason {
   invalidEmail,
   weakPassword,
+  samePassword,
   emailAlreadyRegistered,
   emailNotFound,
   wrongPassword,

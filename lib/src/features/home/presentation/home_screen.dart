@@ -14,6 +14,7 @@ import 'home_showcase.dart';
 import 'widgets/home_continue_today_card.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_hero_progress_card.dart';
+import 'widgets/home_alert_cards.dart';
 import 'widgets/home_prayer_focus_card.dart';
 import 'widgets/home_quick_actions_row.dart';
 
@@ -81,6 +82,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         // ── Greeting + Cover image ────────────────────────────────────────
         const HomeHeader(),
         const SizedBox(height: AppSpacing.md),
+        
+        // ── Alert Cards ───────────────────────────────────────────────────
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Column(
+            children: [
+              HomePermissionAlertCard(),
+              HomeTutorialAlertCard(),
+            ],
+          ),
+        ),
 
         // ── Prayer focus hero (prominent) ─────────────────────────────────
         HomeShowcase.buildTarget(

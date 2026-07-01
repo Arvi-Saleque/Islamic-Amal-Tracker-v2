@@ -238,9 +238,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onboardingStepPrayerRules => 'নামাজের নিয়ম';
 
   @override
-  String get onboardingStepSetupMode => 'সেটআপ মোড';
-
-  @override
   String get onboardingStepNotifications => 'রিমাইন্ডার';
 
   @override
@@ -437,11 +434,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'শুধু প্রয়োজন হলে রিমাইন্ডার চালু করুন। নামাজ-সম্পর্কিত রিমাইন্ডার নামাজ সেটিংস না থাকা পর্যন্ত অপেক্ষা করবে।';
 
   @override
-  String get onboardingNotificationsSetupTitle => 'কোমল রিমাইন্ডার চালু করবেন?';
+  String get onboardingNotificationsSetupTitle => 'কেন রিমাইন্ডার চালু করবেন?';
 
   @override
   String get onboardingNotificationsSetupSubtitle =>
-      'রিমাইন্ডার চাপ ছাড়া ধারাবাহিক থাকতে সাহায্য করতে পারে।';
+      'রিমাইন্ডার আপনাকে কোনো রকম চাপ ছাড়াই নিয়মিত আমল করতে সাহায্য করবে।';
 
   @override
   String get onboardingNotificationsOptionalInfo =>
@@ -1217,7 +1214,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get addFromPresetsDescDhikr => 'সকাল, সন্ধ্যা, নামাজের পরের যিকির...';
 
   @override
-  String get morning => 'Morning';
+  String get morning => 'সকাল';
 
   @override
   String get plusOne => '+১';
@@ -5405,6 +5402,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'পাসওয়ার্ডটি অত্যন্ত দুর্বল। কমপক্ষে ৮ অক্ষর, ছোট হাতের অক্ষর, বড় হাতের অক্ষর, সংখ্যা এবং একটি চিহ্ন ব্যবহার করুন।';
 
   @override
+  String get authErrorSamePassword =>
+      'নতুন পাসওয়ার্ডটি পূর্বে ব্যবহৃত পাসওয়ার্ড থেকে আলাদা হতে হবে।';
+
+  @override
   String get signUpEmailConfirmationRequired =>
       'অ্যাকাউন্ট তৈরি হয়েছে। সাইন ইন করার আগে আপনার ইমেল চেক করে নিশ্চিত করুন।';
 
@@ -5603,11 +5604,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'বছর বছর আগের পুরোনো কাজাগুলো ম্যানেজ করতে এই ট্যাবে আসুন।';
 
   @override
-  String get prayerShowcaseScoringInfoTitle => 'Scoring System';
+  String get prayerShowcaseScoringInfoTitle => 'পয়েন্ট হিসাব পদ্ধতি';
 
   @override
   String get prayerShowcaseScoringInfoDesc =>
-      'Tap here to see how points are calculated for Jamaah, Awal, and Kaza.';
+      'জামায়াত, আউয়াল ওয়াক্ত এবং কাজা নামাজের পয়েন্ট কীভাবে হিসাব করা হয় তা দেখতে এখানে ট্যাপ করুন।';
 
   @override
   String get settingsReplayPrayerGuide => 'নামাজ গাইড আবার দেখুন';
@@ -5828,42 +5829,43 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get cloudBackupAndSyncSubtitle =>
-      'Keep your daily prayers, habits, reflection journals, and dhikr logs safely backed up and synced.';
+      'আপনার প্রতিদিনের নামাজ, অভ্যাসের হিসাব, আত্ম-পর্যালোচনা জার্নাল এবং জিকিরের তথ্য নিরাপদে ব্যাকআপ ও সিনক্রোনাইজড রাখুন।';
 
   @override
-  String get cloudLinkedAccount => 'Linked Cloud Account';
+  String get cloudLinkedAccount => 'সংযুক্ত ক্লাউড অ্যাকাউন্ট';
 
   @override
-  String get cloudStatusRestoring => 'Status: Restoring cloud backup';
+  String get cloudStatusRestoring => 'অবস্থা: ক্লাউড ব্যাকআপ রিস্টোর করা হচ্ছে';
 
   @override
-  String get cloudStatusRestoreComplete => 'Status: Restore complete';
+  String get cloudStatusRestoreComplete => 'অবস্থা: রিস্টোর সম্পন্ন হয়েছে';
 
   @override
-  String get cloudStatusConnected => 'Status: Connected';
+  String get cloudStatusConnected => 'অবস্থা: সংযুক্ত';
 
   @override
-  String get cloudStatusRestorePending => 'Status: Restore pending offline';
+  String get cloudStatusRestorePending => 'অবস্থা: অফলাইনে রিস্টোর পেন্ডিং';
 
   @override
-  String get cloudStatusRestoreFailed => 'Signed in, but restore failed';
+  String get cloudStatusRestoreFailed =>
+      'সাইন ইন করা হয়েছে, কিন্তু রিস্টোর ব্যর্থ হয়েছে';
 
   @override
-  String get cloudStatusRestoreBlocked => 'Status: Restore blocked';
+  String get cloudStatusRestoreBlocked => 'অবস্থা: রিস্টোর ব্লকড';
 
   @override
-  String get cloudRetryBtn => 'Retry';
+  String get cloudRetryBtn => 'আবার চেষ্টা করুন';
 
   @override
   String get cloudAccountMismatchSubtitle =>
-      'Cloud binding blocked to protect local data.';
+      'লোকাল ডেটা সুরক্ষিত রাখতে ক্লাউড বাইন্ডিং ব্লক করা হয়েছে।';
 
   @override
-  String get cloudBackupInactive => 'Cloud Backup Inactive';
+  String get cloudBackupInactive => 'ক্লাউড ব্যাকআপ নিষ্ক্রিয়';
 
   @override
   String get cloudBackupInactiveSubtitle =>
-      'Sign in to sync your local data safely.';
+      'আপনার লোকাল ডেটা নিরাপদে সিঙ্ক করতে সাইন ইন করুন।';
 
   @override
   String get friendSharingLabel => 'ফ্রেন্ড শেয়ারিং';
@@ -6788,11 +6790,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get kazaRecentKazas => 'রিসেন্ট কাজা';
 
   @override
-  String get kazaLifetimeBacklogTab => 'লাইফটাইম ব্যাকলগ';
+  String get kazaLifetimeBacklogTab => 'লাইফটাইম কাজা';
 
   @override
   String get kazaCalendarInfo =>
-      'ক্যালেন্ডারে শুধুমাত্র বর্তমান মাস দেখানো হচ্ছে।\nপুরনো কাজাগুলো স্বয়ংক্রিয়ভাবে লাইফটাইম ব্যাকলগে যুক্ত হয়ে যায়।';
+      'ক্যালেন্ডারে শুধুমাত্র বর্তমান মাস দেখানো হচ্ছে।\nপুরনো কাজাগুলো স্বয়ংক্রিয়ভাবে লাইফটাইম কাজাতে যুক্ত হয়ে যায়।';
 
   @override
   String get kazaMixed => 'মিক্সড';
@@ -6841,22 +6843,22 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deviceGuideXiaomiOtherPermissionsTitle =>
-      'Other Permissions (Lock screen)';
+      'অন্যান্য পারমিশন (লক স্ক্রিন)';
 
   @override
   String get deviceGuideXiaomiOtherPermissionsDesc =>
-      'Xiaomi blocks alarms over the lock screen by default.\n\nPlease allow:\n• Show on Lock screen\n• Open new windows while running in the background\n• Display pop-up windows';
+      'শাওমি (Xiaomi) ফোনগুলোতে লক স্ক্রিনের ওপর অ্যালার্ম বাজার প্রক্রিয়া ডিফল্টভাবে ব্লক করা থাকে।\n\nঅনুগ্রহ করে এলাও করুন:\n• লক স্ক্রিনে দেখান (Show on Lock screen)\n• ব্যাকগ্রাউন্ডে চলার সময় নতুন উইন্ডো ওপেন করুন\n• পপ-আপ উইন্ডো প্রদর্শন করুন';
 
   @override
   String get deviceGuideXiaomiOtherPermissionsAction =>
-      'Open Other Permissions';
+      'অন্যান্য পারমিশন ওপেন করুন';
 
   @override
   String get deviceGuideXiaomiBatteryTitle => 'ব্যাটারি সেটিংস';
 
   @override
   String get deviceGuideXiaomiBatteryDesc =>
-      'Settings → Apps → Manage apps → IAM → Battery\n• Select \"No restrictions\" / \"Unrestricted\"\n• Allow background activity = ON';
+      'সেটিংস → অ্যাপস → অ্যাপস পরিচালনা (Manage apps) → IAM → ব্যাটারি\n• \"কোনো নিষেধাজ্ঞা নেই\" (No restrictions) / \"Unrestricted\" সিলেক্ট করুন\n• ব্যাকগ্রাউন্ড অ্যাক্টিভিটি চালু করুন = অন (ON)';
 
   @override
   String get deviceGuideXiaomiBatteryAction => 'Battery Settings ওপেন করুন';
@@ -6866,7 +6868,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deviceGuideRealmeAutoLaunchDesc =>
-      'Settings → Apps → Special app access → Auto-launch / Startup manager\n• IAM = Enable\n• Secondary launch / Background launch = Allow';
+      'সেটিংস → অ্যাপস → বিশেষ অ্যাপ অ্যাক্সেস (Special app access) → অটো-লঞ্চ (Auto-launch) / স্টার্টআপ ম্যানেজার\n• IAM = চালু করুন (Enable)\n• সেকেন্ডারি লঞ্চ / ব্যাকগ্রাউন্ড লঞ্চ = এলাও (Allow)';
 
   @override
   String get deviceGuideRealmeAutoLaunchAction => 'Auto-launch ওপেন করুন';
@@ -6876,7 +6878,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deviceGuideRealmeBatteryDesc =>
-      'Settings → Battery → Battery optimization\n• IAM → Don\'t optimize';
+      'সেটিংস → ব্যাটারি → ব্যাটারি অপ্টিমাইজেশন\n• IAM → অপ্টিমাইজ করবেন না (Don\'t optimize)';
 
   @override
   String get deviceGuideRealmeBatteryAction => 'Battery Settings ওপেন করুন';
@@ -6886,7 +6888,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deviceGuideVivoAutoStartDesc =>
-      'Settings → Apps and Notifications → App manager → IAM\n• Turn ON \"Auto-start\"';
+      'সেটিংস → অ্যাপস এবং নোটিফিকেশন → অ্যাপ ম্যানেজার → IAM\n• \"অটো-স্টার্ট\" (Auto-start) অন (ON) করুন';
 
   @override
   String get deviceGuideVivoAutoStartAction => 'Auto-start ওপেন করুন';
@@ -6896,7 +6898,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deviceGuideVivoBatteryDesc =>
-      'Settings → Battery → Battery optimization\n• Select \"Don\'t optimize\" for IAM';
+      'সেটিংস → ব্যাটারি → ব্যাটারি অপ্টিমাইজেশন\n• IAM এর জন্য \"অপ্টিমাইজ করবেন না\" (Don\'t optimize) সিলেক্ট করুন';
 
   @override
   String get deviceGuideVivoBatteryAction => 'Battery Settings ওপেন করুন';
@@ -6906,7 +6908,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deviceGuideSamsungSleepDesc =>
-      'Settings → Battery → Background usage limits\n• Remove IAM from \"Sleeping apps\" and \"Deep sleeping apps\"\n• Add IAM to \"Never sleeping apps\"';
+      'সেটিংস → ব্যাটারি → ব্যাকগ্রাউন্ড ব্যবহারের সীমাবদ্ধতা (Background usage limits)\n• \"স্লিপিং অ্যাপস\" (Sleeping apps) এবং \"ডিপ স্লিপিং অ্যাপস\" (Deep sleeping apps) থেকে IAM রিমুভ করুন\n• \"কখনো স্লিপিং অ্যাপ নয়\" (Never sleeping apps) তে IAM এড করুন';
 
   @override
   String get deviceGuideSamsungSleepAction => 'Battery Limits ওপেন করুন';
@@ -6916,7 +6918,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deviceGuideSamsungBatteryDesc =>
-      'Settings → Apps → IAM → Battery\n• Select \"Unrestricted\"';
+      'সেটিংস → অ্যাপস → IAM → ব্যাটারি\n• \"সীমাহীন\" (Unrestricted) সিলেক্ট করুন';
 
   @override
   String get deviceGuideSamsungBatteryAction => 'App Info ওপেন করুন';
@@ -6927,7 +6929,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deviceGuideGenericBackgroundDesc =>
-      'Go to Settings → Apps → IAM\n• Enable Auto-start / Allow background activity';
+      'সেটিংস → অ্যাপস → IAM এ যান\n• অটো-স্টার্ট চালু করুন / ব্যাকগ্রাউন্ড অ্যাক্টিভিটি অনুমোদন করুন';
 
   @override
   String get deviceGuideGenericBackgroundAction => 'Auto-start ওপেন করুন';
@@ -6937,7 +6939,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deviceGuideGenericBatteryDesc =>
-      'Go to Battery settings for IAM\n• Set to \"Unrestricted\" or \"Don\'t optimize\"';
+      'IAM এর ব্যাটারি সেটিংসে যান\n• \"সীমাহীন\" (Unrestricted) বা \"অপ্টিমাইজ করবেন না\" (Don\'t optimize) সেট করুন';
 
   @override
   String get deviceGuideGenericBatteryAction => 'App Settings ওপেন করুন';

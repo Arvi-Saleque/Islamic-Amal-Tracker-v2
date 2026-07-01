@@ -66,6 +66,13 @@ class AuthErrorMapper {
           AuthFailureReason.emailAlreadyRegistered,
         );
       }
+      if (code == 'same_password' ||
+          msg.contains('different from the old password')) {
+        return const AuthErrorResult(
+          'authErrorSamePassword',
+          AuthFailureReason.samePassword,
+        );
+      }
       if (code == 'weak_password' ||
           msg.contains('weak password') ||
           msg.contains('password should be') ||
