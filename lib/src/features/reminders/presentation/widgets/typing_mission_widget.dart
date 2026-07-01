@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/localization/generated/app_localizations.dart';
 
 class TypingMissionWidget extends StatefulWidget {
   final VoidCallback onComplete;
@@ -144,6 +145,7 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     // Derive error state dynamically to guarantee UI consistency
     final normalizedTarget = _normalize(_targetText);
@@ -171,7 +173,7 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
           Icon(Icons.keyboard_outlined, size: 48, color: tokens.primaryAccent),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Typing Mission',
+            l10n.typingMissionTitle,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -180,7 +182,7 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Type the exact text below to dismiss the alarm:',
+            l10n.typingMissionPrompt,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: tokens.textMuted),
           ),
@@ -282,13 +284,13 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    'Verification failed.',
+                    l10n.typingMissionVerificationFailed,
                     style: TextStyle(fontSize: 12, color: Colors.orange),
                   ),
                 ),
                 TextButton(
                   onPressed: _isReporting ? null : _retryVerification,
-                  child: const Text('Retry verification'),
+                  child: Text(l10n.typingMissionRetryVerification),
                 ),
               ],
             ),

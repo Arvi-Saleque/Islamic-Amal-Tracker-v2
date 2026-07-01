@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/localization/generated/app_localizations.dart';
 
 final prayerMutationControllerProvider =
     NotifierProvider<PrayerMutationController, Set<String>>(
@@ -24,9 +25,10 @@ class PrayerMutationController extends Notifier<Set<String>> {
       return true;
     } catch (_) {
       if (context.mounted) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to save prayer data'),
+          SnackBar(
+            content: Text(l10n.failedToSavePrayer),
             behavior: SnackBarBehavior.floating,
           ),
         );

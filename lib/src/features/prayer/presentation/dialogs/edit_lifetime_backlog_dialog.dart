@@ -153,12 +153,12 @@ class _EditLifetimeBacklogDialogState
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text('Cancel', style: TextStyle(color: tokens.textSecondary)),
+          child: Text(l10n.cancel, style: TextStyle(color: tokens.textSecondary)),
         ),
         FilledButton(
           onPressed: _save,
           style: FilledButton.styleFrom(backgroundColor: tokens.primaryAccent),
-          child: const Text('Save'),
+          child: Text(l10n.save),
         ),
       ],
     );
