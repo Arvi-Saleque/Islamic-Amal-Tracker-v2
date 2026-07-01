@@ -26,6 +26,9 @@ class IamShowcaseTarget extends ConsumerWidget {
     this.markCompletedOnFinish = true,
     this.onNext,
     this.onPrevious,
+    this.deferNavigationUntilNextFrame = false,
+    this.tooltipPosition,
+    this.scrollAlignment = 0.5,
   });
 
   /// The global key to identify this target.
@@ -70,60 +73,99 @@ class IamShowcaseTarget extends ConsumerWidget {
   /// Optional callback invoked when Previous button is pressed.
   final VoidCallback? onPrevious;
 
+  /// Waits for callback-driven UI changes to rebuild before moving the overlay.
+  final bool deferNavigationUntilNextFrame;
+
+  /// Optional fixed tooltip side for targets that need deterministic placement.
+  final TooltipPosition? tooltipPosition;
+
+  /// Alignment used by showcaseview while auto-scrolling the target into view.
+  final double scrollAlignment;
+
+  void _navigateAfterCallback({
+    required BuildContext context,
+    required VoidCallback? callback,
+    required VoidCallback navigate,
+  }) {
+    callback?.call();
+
+    if (callback == null || !deferNavigationUntilNextFrame) {
+      navigate();
+      return;
+    }
+
+    // The callback may switch a retained tab/mode. Give Flutter enough frames
+    // to make the destination target visible before advancing the overlay.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        navigate();
+      });
+    });
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return KeyedSubtree(
+    return Showcase.withWidget(
       key: showcaseKey,
-      child: Showcase.withWidget(
-        key: showcaseKey,
-        targetBorderRadius:
-            targetBorderRadius ??
-            BorderRadius.circular(IamShowcaseTheme.targetBorderRadius),
-        targetPadding: tooltipPadding ?? const EdgeInsets.all(4),
-        disableBarrierInteraction: disableBarrierInteraction,
-        onBarrierClick: disableBarrierInteraction
-            ? null
-            : () {
-                ref
-                    .read(showcaseTourControllerProvider)
-                    .skipTour(tourId, markCompleted: markCompletedOnSkip);
-              },
-        container: IamShowcaseTooltip(
-          title: title,
-          description: description,
-          currentStep: stepIndex,
-          totalSteps: totalSteps,
-          onSkip: () {
-            // ignore: deprecated_member_use
-            ShowCaseWidget.of(context).dismiss();
-            ref
-                .read(showcaseTourControllerProvider)
-                .skipTour(tourId, markCompleted: markCompletedOnSkip);
-          },
-          onComplete: () {
-            // ignore: deprecated_member_use
-            ShowCaseWidget.of(context).dismiss();
-            if (markCompletedOnFinish) {
-              ref.read(showcaseTourControllerProvider).completeTour(tourId);
-            } else {
+      targetBorderRadius:
+          targetBorderRadius ??
+          BorderRadius.circular(IamShowcaseTheme.targetBorderRadius),
+      targetPadding: tooltipPadding ?? const EdgeInsets.all(4),
+      disableBarrierInteraction: disableBarrierInteraction,
+      tooltipPosition: tooltipPosition,
+      scrollAlignment: scrollAlignment,
+      onBarrierClick: disableBarrierInteraction
+          ? null
+          : () {
               ref
                   .read(showcaseTourControllerProvider)
-                  .skipTour(tourId, markCompleted: false);
-            }
-          },
-          onNext: () {
-            onNext?.call();
-            // ignore: deprecated_member_use
-            ShowCaseWidget.of(context).next();
-          },
-          onPrevious: () {
-            onPrevious?.call();
-            // ignore: deprecated_member_use
-            ShowCaseWidget.of(context).previous();
-          },
-        ),
-        child: child,
+                  .skipTour(tourId, markCompleted: markCompletedOnSkip);
+            },
+      container: IamShowcaseTooltip(
+        title: title,
+        description: description,
+        currentStep: stepIndex,
+        totalSteps: totalSteps,
+        onSkip: () {
+          // ignore: deprecated_member_use
+          ShowCaseWidget.of(context).dismiss();
+          ref
+              .read(showcaseTourControllerProvider)
+              .skipTour(tourId, markCompleted: markCompletedOnSkip);
+        },
+        onComplete: () {
+          // ignore: deprecated_member_use
+          ShowCaseWidget.of(context).dismiss();
+          if (markCompletedOnFinish) {
+            ref.read(showcaseTourControllerProvider).completeTour(tourId);
+          } else {
+            ref
+                .read(showcaseTourControllerProvider)
+                .skipTour(tourId, markCompleted: false);
+          }
+        },
+        onNext: () {
+          _navigateAfterCallback(
+            context: context,
+            callback: onNext,
+            navigate: () {
+              // ignore: deprecated_member_use
+              ShowCaseWidget.of(context).next();
+            },
+          );
+        },
+        onPrevious: () {
+          _navigateAfterCallback(
+            context: context,
+            callback: onPrevious,
+            navigate: () {
+              // ignore: deprecated_member_use
+              ShowCaseWidget.of(context).previous();
+            },
+          );
+        },
       ),
+      child: child,
     );
-  }
-}
+  }}

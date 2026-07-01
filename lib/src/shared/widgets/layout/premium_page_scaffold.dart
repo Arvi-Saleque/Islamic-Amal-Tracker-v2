@@ -15,6 +15,7 @@ class PremiumPageScaffold extends StatelessWidget {
     this.background,
     this.onRefresh,
     this.scrollableChild = false,
+    this.scrollController,
     this.floatingActionButton,
     this.floatingActionButtonLocation,
   }) : assert(
@@ -31,6 +32,7 @@ class PremiumPageScaffold extends StatelessWidget {
   final Widget? background;
   final Future<void> Function()? onRefresh;
   final bool scrollableChild;
+  final ScrollController? scrollController;
   final Widget? floatingActionButton;
   final FloatingActionButtonLocation? floatingActionButtonLocation;
 
@@ -51,12 +53,14 @@ class PremiumPageScaffold extends StatelessWidget {
       body = Padding(padding: contentPadding, child: child);
       if (onRefresh != null || scrollableChild) {
         body = SingleChildScrollView(
+          controller: scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           child: body,
         );
       }
     } else {
       body = ListView(
+        controller: scrollController,
         physics: onRefresh != null
             ? const AlwaysScrollableScrollPhysics()
             : null,
