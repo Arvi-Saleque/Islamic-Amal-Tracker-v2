@@ -1871,7 +1871,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       _duaEntry(
         id: "quranic_dua_almaidah_005_003",
         categoryId: 'dua_category_quranic',
-        title: 'Completion of Religion and Allah's Blessing',
+        title: 'Completion of Religion and Allah\'s Blessing',
         arabicText:
             'الْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ وَأَتْمَمْتُ عَلَيْكُمْ نِعْمَتِى وَرَضِيتُ لَكُمُ الْإِسْلَـٰمَ دِينًا',
         transliteration:
@@ -1951,7 +1951,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       _duaEntry(
         id: "quranic_dua_almaidah_005_011",
         categoryId: 'dua_category_quranic',
-        title: 'Remembering Allah's Protection and Trusting Him',
+        title: 'Remembering Allah\'s Protection and Trusting Him',
         arabicText:
             'يَـٰٓأَيُّهَا الَّذِينَ ءَامَنُوا۟ اذْكُرُوا۟ نِعْمَتَ اللَّهِ عَلَيْكُمْ إِذْ هَمَّ قَوْمٌ أَن يَبْسُطُوٓا۟ إِلَيْكُمْ أَيْدِيَهُمْ فَكَفَّ أَيْدِيَهُمْ عَنكُمْ ۖ وَاتَّقُوا۟ اللَّهَ ۚ وَعَلَى اللَّهِ فَلْيَتَوَكَّلِ الْمُؤْمِنُونَ',
         transliteration:
@@ -2067,7 +2067,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       _duaEntry(
         id: "quranic_dua_almaidah_005_054",
         categoryId: 'dua_category_quranic',
-        title: 'Qualities of Allah's Beloved Servants',
+        title: 'Qualities of Allah\'s Beloved Servants',
         arabicText:
             'فَسَوْفَ يَأْتِى اللَّهُ بِقَوْمٍ يُحِبُّهُمْ وَيُحِبُّونَهُۥٓ أَذِلَّةٍ عَلَى الْمُؤْمِنِينَ أَعِزَّةٍ عَلَى الْكَـٰفِرِينَ يُجَـٰهِدُونَ فِى سَبِيلِ اللَّهِ وَلَا يَخَافُونَ لَوْمَةَ لَآئِمٍ ۚ ذَٰلِكَ فَضْلُ اللَّهِ يُؤْتِيهِ مَن يَشَآءُ ۚ وَاللَّهُ وَٰسِعٌ عَلِيمٌ',
         transliteration:
