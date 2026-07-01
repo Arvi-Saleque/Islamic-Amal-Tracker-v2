@@ -1,9 +1,14 @@
 part of '../../stats_screen.dart';
 
 class MonthlyActivityCalendar extends StatelessWidget {
-  const MonthlyActivityCalendar({required this.days, super.key});
+  const MonthlyActivityCalendar({
+    required this.days,
+    this.onSelected,
+    super.key,
+  });
 
   final List<CalendarDaySummary> days;
+  final ValueChanged<DateTime>? onSelected;
 
   bool _isToday(DateTime date) {
     final now = DateTime.now();
@@ -160,60 +165,74 @@ class MonthlyActivityCalendar extends StatelessWidget {
                   ? tokens.reportsAccent.withValues(alpha: 0.08)
                   : Colors.transparent;
 
-              return Container(
-                decoration: BoxDecoration(
-                  color: cellBg,
+              final canSelect =
+                  onSelected != null && !_isFuture(daySummary.date);
+
+              return Material(
+                color: Colors.transparent,
+                child: InkWell(
                   borderRadius: BorderRadius.circular(AppRadius.md),
-                  border: cellBorder,
-                  boxShadow: isToday
-                      ? [
-                          BoxShadow(
-                            color: tokens.reportsAccent.withValues(alpha: 0.1),
-                            blurRadius: 4,
-                            spreadRadius: 1,
-                          ),
-                        ]
+                  onTap: canSelect
+                      ? () => onSelected!(daySummary.date)
                       : null,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      AppTimeFormatter.localizeDigits(
-                        daySummary.date.day.toString(),
-                        l10n.localeName,
-                      ),
-                      style: textTheme.labelSmall?.copyWith(
-                        color: tokens.textPrimary,
-                        fontWeight: isToday ? FontWeight.w700 : FontWeight.w700,
-                        fontSize: 10,
-                      ),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: cellBg,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      border: cellBorder,
+                      boxShadow: isToday
+                          ? [
+                              BoxShadow(
+                                color: tokens.reportsAccent.withValues(
+                                  alpha: 0.1,
+                                ),
+                                blurRadius: 4,
+                                spreadRadius: 1,
+                              ),
+                            ]
+                          : null,
                     ),
-                    const SizedBox(height: 2),
-                    if (isBest)
-                      Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: tokens.reportsAccent,
-                          shape: BoxShape.circle,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          AppTimeFormatter.localizeDigits(
+                            daySummary.date.day.toString(),
+                            l10n.localeName,
+                          ),
+                          style: textTheme.labelSmall?.copyWith(
+                            color: tokens.textPrimary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 10,
+                          ),
                         ),
-                        child: Icon(
-                          Icons.star_rounded,
-                          color: tokens.cardBackground,
-                          size: 8,
-                        ),
-                      )
-                    else
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: _dayAccent(tokens, daySummary),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                  ],
+                        const SizedBox(height: 2),
+                        if (isBest)
+                          Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: tokens.reportsAccent,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.star_rounded,
+                              color: tokens.cardBackground,
+                              size: 8,
+                            ),
+                          )
+                        else
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: _dayAccent(tokens, daySummary),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               );
             },

@@ -25,6 +25,7 @@ import 'widgets/stats_monthly_other_progress.dart';
 import 'widgets/stats_weekly_prayer_card.dart';
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import '../../../core/onboarding/utils/showcase_route_guard.dart';
 
 part 'models/stats_section_type.dart';
 part 'models/stats_view_model.dart';
@@ -79,19 +80,145 @@ class StatsScreen extends ConsumerStatefulWidget {
 }
 
 class _StatsScreenState extends ConsumerState<StatsScreen> {
-  void _handleShowcaseStart() {
-    if (!mounted) return;
+  final ScrollController _scrollController = ScrollController();
+  final Set<StatsShowcaseTab> _startedShowcaseTabs = <StatsShowcaseTab>{};
+  bool _showcaseStartScheduled = false;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _resetScrollForReplay() async {
+    if (!_scrollController.hasClients) {
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    if (!mounted || !_scrollController.hasClients) return;
+
+    final position = _scrollController.position;
+    if (position.pixels != position.minScrollExtent) {
+      _scrollController.jumpTo(position.minScrollExtent);
+    }
+
+    // ListView lazily disposes off-screen showcase targets. Wait one complete
+    // frame after jumping to the top so the first target is mounted again.
+    await WidgetsBinding.instance.endOfFrame;
+  }
+
+  StatsShowcaseTab _showcaseTabFor(StatsViewMode mode) {
+    return switch (mode) {
+      StatsViewMode.today => StatsShowcaseTab.today,
+      StatsViewMode.week => StatsShowcaseTab.week,
+      StatsViewMode.month => StatsShowcaseTab.month,
+    };
+  }
+
+  bool _resetReplayStateIfNeeded() {
+    if (ref.read(pendingShowcaseReplayProvider) != ShowcaseTourId.stats) {
+      return false;
+    }
+
+    // App Guide normalizes the Stats providers before navigating here.
+    // Always clear the screen-local tab guard for an explicit replay so
+    // Today, Week, and Month can each start again during the replay flow.
+    _startedShowcaseTabs.clear();
+
+    final today = AppDateUtils.dateOnly(DateTime.now());
+    final mode = ref.read(selectedStatsModeProvider);
+    final owner = ref.read(selectedStatsOwnerProvider);
+    final date = AppDateUtils.dateOnly(ref.read(selectedStatsDateProvider));
+    final friendId = ref.read(selectedStatsFriendConnectionIdProvider);
+    final needsReset =
+        mode != StatsViewMode.today ||
+        owner != StatsOwner.me ||
+        date != today ||
+        friendId != null;
+
+    if (!needsReset) return false;
+
+    ref.read(selectedStatsModeProvider.notifier).select(StatsViewMode.today);
+    ref.read(selectedStatsOwnerProvider.notifier).select(StatsOwner.me);
+    ref.read(selectedStatsDateProvider.notifier).select(today);
+    ref.read(selectedStatsFriendConnectionIdProvider.notifier).select(null);
+    return true;
+  }
+
+  Future<void> _handleShowcaseStart({
+    required StatsViewMode mode,
+    required bool includeOwnerStep,
+  }) async {
+    // A retained Stats screen may hear the replay request while another route
+    // is still visible. Do not consume or clear that request until Stats is
+    // actually the active route.
+    if (!mounted || !isRouteActive(context)) return;
+    if (_resetReplayStateIfNeeded()) return;
 
     final pendingReplay = ref.read(pendingShowcaseReplayProvider);
-    final tourController = ref.read(showcaseTourControllerProvider);
-    final config = StatsShowcase.config(context);
+    final tab = _showcaseTabFor(mode);
+    if (_startedShowcaseTabs.contains(tab)) return;
 
-    if (pendingReplay == ShowcaseTourId.stats) {
-      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
-      tourController.startTour(context, config, force: true);
-    } else {
-      tourController.startTourIfNeeded(context, config);
+    final tourController = ref.read(showcaseTourControllerProvider);
+    final config = StatsShowcase.config(
+      context,
+      tab: tab,
+      includeOwnerStep: includeOwnerStep,
+    );
+
+    final isReplay = pendingReplay == ShowcaseTourId.stats;
+    if (!isReplay) {
+      final shouldStart = await tourController.shouldAutoStart(config.tourId);
+      if (!shouldStart || !mounted) return;
     }
+
+    if (isReplay) {
+      await _resetScrollForReplay();
+      if (!mounted ||
+          ref.read(pendingShowcaseReplayProvider) != ShowcaseTourId.stats) {
+        return;
+      }
+      ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
+    }
+
+    _startedShowcaseTabs.add(tab);
+    await tourController.startTour(context, config, force: isReplay);
+  }
+
+  void _scheduleShowcaseStart({
+    required StatsViewMode mode,
+    required AsyncValue<PeriodStatsReport> periodStats,
+    required AsyncValue<partner.PartnerConnectionStatus> partnerStatus,
+  }) {
+    final report = periodStats.asData?.value;
+    final partnerStatusReady = partnerStatus.hasValue || partnerStatus.hasError;
+    final tab = _showcaseTabFor(mode);
+
+    if (report == null ||
+        !report.hasMeaningfulStatsData ||
+        !partnerStatusReady ||
+        _startedShowcaseTabs.contains(tab) ||
+        _showcaseStartScheduled) {
+      return;
+    }
+
+    final includeOwnerStep =
+        partnerStatus.asData?.value.acceptedFriends.isNotEmpty ?? false;
+    _showcaseStartScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        _showcaseStartScheduled = false;
+        return;
+      }
+
+      unawaited(
+        _handleShowcaseStart(
+          mode: mode,
+          includeOwnerStep: includeOwnerStep,
+        ).whenComplete(() {
+          _showcaseStartScheduled = false;
+        }),
+      );
+    });
   }
 
   @override
@@ -99,30 +226,31 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final mode = ref.watch(selectedStatsModeProvider);
+    final showcaseTab = _showcaseTabFor(mode);
     final selectedOwner = ref.watch(selectedStatsOwnerProvider);
     final selectedDate = ref.watch(selectedStatsDateProvider);
     final normalizedDate = AppDateUtils.dateOnly(selectedDate);
     final today = AppDateUtils.dateOnly(DateTime.now());
     final statsRequest = StatsPeriodRequest(mode: mode, anchor: normalizedDate);
     final periodStats = ref.watch(statsPeriodProvider(statsRequest));
+    final partnerStatus = ref.watch(statsPartnerStatusProvider);
 
-    ref.listen(statsPeriodProvider(statsRequest), (previous, next) {
-      if (next.hasValue && !next.isLoading) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _handleShowcaseStart();
-        });
-      }
-    });
+    _scheduleShowcaseStart(
+      mode: mode,
+      periodStats: periodStats,
+      partnerStatus: partnerStatus,
+    );
 
     ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
       if (next == ShowcaseTourId.stats) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _handleShowcaseStart();
-        });
+        if (_resetReplayStateIfNeeded()) return;
+        _scheduleShowcaseStart(
+          mode: mode,
+          periodStats: periodStats,
+          partnerStatus: partnerStatus,
+        );
       }
     });
-
-    final partnerStatus = ref.watch(statsPartnerStatusProvider);
 
     final acceptedFriends =
         partnerStatus.asData?.value.acceptedFriends ??
@@ -176,6 +304,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     }
 
     return PremiumPageScaffold(
+      scrollController: _scrollController,
       onRefresh: () async {
         if (effectiveOwner == StatsOwner.partner) {
           if (partnerRequest != null) {
@@ -206,6 +335,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         if (hasAcceptedFriends) ...[
           StatsShowcase.buildOwnerSwitcherTarget(
             context: context,
+            tab: showcaseTab,
+            includeOwnerStep: hasAcceptedFriends,
             child: StatsOwnerSwitcher(
               value: effectiveOwner,
               onChanged: (value) {
@@ -267,6 +398,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         ],
         StatsShowcase.buildPeriodTarget(
           context: context,
+          tab: showcaseTab,
+          includeOwnerStep: hasAcceptedFriends,
           child: StatsPeriodSwitcher(
             value: mode,
             isPartnerView: effectiveOwner == StatsOwner.partner,
@@ -280,6 +413,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           _buildPartnerStatsContent(
             context: context,
             ref: ref,
+            showcaseTab: showcaseTab,
+            includeOwnerStep: hasAcceptedFriends,
             snapshot: partnerSnapshot,
             mode: mode,
             anchor: normalizedDate,
@@ -308,6 +443,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               return StatsViewContent(
                 viewModel: viewModel,
                 mode: mode,
+                showcaseTab: showcaseTab,
+                includeOwnerStep: hasAcceptedFriends,
                 anchor: normalizedDate,
                 onSelectedDate: selectDate,
                 onPrevious: () => shiftDate(-1),
@@ -323,6 +460,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
 Widget _buildPartnerStatsContent({
   required BuildContext context,
   required WidgetRef ref,
+  required StatsShowcaseTab showcaseTab,
+  required bool includeOwnerStep,
   required AsyncValue<partner.PartnerStatsSnapshot>? snapshot,
   required StatsViewMode mode,
   required DateTime anchor,
@@ -350,6 +489,8 @@ Widget _buildPartnerStatsContent({
       return StatsViewContent(
         viewModel: viewModel,
         mode: mode,
+        showcaseTab: showcaseTab,
+        includeOwnerStep: includeOwnerStep,
         anchor: anchor,
         onSelectedDate: onSelectedDate,
         onPrevious: onPrevious,
@@ -364,6 +505,8 @@ class StatsViewContent extends StatelessWidget {
   const StatsViewContent({
     required this.viewModel,
     required this.mode,
+    required this.showcaseTab,
+    required this.includeOwnerStep,
     required this.anchor,
     required this.onSelectedDate,
     required this.onPrevious,
@@ -374,6 +517,8 @@ class StatsViewContent extends StatelessWidget {
 
   final StatsViewModel viewModel;
   final StatsViewMode mode;
+  final StatsShowcaseTab showcaseTab;
+  final bool includeOwnerStep;
   final DateTime anchor;
   final ValueChanged<DateTime> onSelectedDate;
   final VoidCallback onPrevious;
@@ -399,6 +544,8 @@ class StatsViewContent extends StatelessWidget {
         ],
         StatsShowcase.buildDayDetailSheetTarget(
           context: context,
+          tab: showcaseTab,
+          includeOwnerStep: includeOwnerStep,
           child: StatsDateNavigator(
             report: report,
             mode: mode,
@@ -414,19 +561,25 @@ class StatsViewContent extends StatelessWidget {
           if (mode != StatsViewMode.week) ...[
             StatsShowcase.buildHeroTarget(
               context: context,
+              tab: showcaseTab,
+              includeOwnerStep: includeOwnerStep,
               child: StatsHeroSummaryCard(report: report, mode: mode),
             ),
             const SizedBox(height: AppSpacing.lg),
           ],
           StatsMainContent(
             mode: mode,
+            showcaseTab: showcaseTab,
             viewModel: viewModel,
+            includeOwnerStep: includeOwnerStep,
             anchor: anchor,
             onSelectedDate: onSelectedDate,
           ),
           const SizedBox(height: AppSpacing.lg),
           StatsShowcase.buildInsightTarget(
             context: context,
+            tab: showcaseTab,
+            includeOwnerStep: includeOwnerStep,
             child: StatsInsightCard(
               message: _simpleInsight(mode, report, sectionStats, l10n),
               icon: Icons.lightbulb_outline_rounded,
@@ -442,10 +595,14 @@ class StatsViewContent extends StatelessWidget {
 class StatsTodayContent extends ConsumerWidget {
   const StatsTodayContent({
     required this.viewModel,
+    required this.showcaseTab,
+    required this.includeOwnerStep,
     required this.anchor,
     super.key,
   });
   final StatsViewModel viewModel;
+  final StatsShowcaseTab showcaseTab;
+  final bool includeOwnerStep;
   final DateTime anchor;
 
   @override
@@ -473,6 +630,8 @@ class StatsTodayContent extends ConsumerWidget {
         if (!viewModel.isPartnerView) ...[
           StatsShowcase.buildComparisonTarget(
             context: context,
+            tab: showcaseTab,
+            includeOwnerStep: includeOwnerStep,
             child: yesterdayStats.when(
               data: (prevReport) => PeriodComparisonCard(
                 currentProgress: report.overallProgress,
@@ -542,11 +701,8 @@ class StatsTodayContent extends ConsumerWidget {
 
         StatsShowcase.buildTodayTarget(
           context: context,
-          onNext: () {
-            ref
-                .read(selectedStatsModeProvider.notifier)
-                .select(StatsViewMode.week);
-          },
+          tab: showcaseTab,
+          includeOwnerStep: includeOwnerStep,
           child: dayDetailAsync.when(
             data: (detail) => DayDetailAccordions(
               report: detail,
@@ -568,10 +724,14 @@ class StatsTodayContent extends ConsumerWidget {
 class StatsWeekContent extends ConsumerWidget {
   const StatsWeekContent({
     required this.viewModel,
+    required this.showcaseTab,
+    required this.includeOwnerStep,
     required this.anchor,
     super.key,
   });
   final StatsViewModel viewModel;
+  final StatsShowcaseTab showcaseTab;
+  final bool includeOwnerStep;
   final DateTime anchor;
 
   @override
@@ -604,21 +764,15 @@ class StatsWeekContent extends ConsumerWidget {
         ],
         StatsShowcase.buildWeeklyTrendTarget(
           context: context,
-          onPrevious: () {
-            ref
-                .read(selectedStatsModeProvider.notifier)
-                .select(StatsViewMode.today);
-          },
+          tab: showcaseTab,
+          includeOwnerStep: includeOwnerStep,
           child: WeeklyProgressTrendCard(days: report.days),
         ),
         const SizedBox(height: AppSpacing.md),
         StatsShowcase.buildWeeklyConsistencyTarget(
           context: context,
-          onNext: () {
-            ref
-                .read(selectedStatsModeProvider.notifier)
-                .select(StatsViewMode.month);
-          },
+          tab: showcaseTab,
+          includeOwnerStep: includeOwnerStep,
           child: WeeklyCategoryConsistencyCard(days: report.days),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -692,11 +846,17 @@ class StatsWeekContent extends ConsumerWidget {
 class StatsMonthContent extends ConsumerWidget {
   const StatsMonthContent({
     required this.viewModel,
+    required this.showcaseTab,
+    required this.includeOwnerStep,
     required this.anchor,
+    required this.onSelectedDate,
     super.key,
   });
   final StatsViewModel viewModel;
+  final StatsShowcaseTab showcaseTab;
+  final bool includeOwnerStep;
   final DateTime anchor;
+  final ValueChanged<DateTime> onSelectedDate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -727,16 +887,23 @@ class StatsMonthContent extends ConsumerWidget {
         ],
         StatsShowcase.buildMonthlyCalendarTarget(
           context: context,
-          onPrevious: () {
-            ref
-                .read(selectedStatsModeProvider.notifier)
-                .select(StatsViewMode.week);
-          },
-          child: MonthlyActivityCalendar(days: report.days),
+          tab: showcaseTab,
+          includeOwnerStep: includeOwnerStep,
+          child: MonthlyActivityCalendar(
+            days: report.days,
+            onSelected: viewModel.isPartnerView
+                ? null
+                : (date) {
+                    onSelectedDate(date);
+                    _showDayDetailModal(context, date);
+                  },
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         StatsShowcase.buildMonthlyPrayerTarget(
           context: context,
+          tab: showcaseTab,
+          includeOwnerStep: includeOwnerStep,
           child: StatsMonthlyPrayerCard(report: report),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -780,33 +947,44 @@ class StatsCalendarContent extends ConsumerWidget {
 class StatsMainContent extends ConsumerWidget {
   const StatsMainContent({
     required this.mode,
+    required this.showcaseTab,
     required this.viewModel,
+    required this.includeOwnerStep,
     required this.anchor,
     required this.onSelectedDate,
     super.key,
   });
 
   final StatsViewMode mode;
+  final StatsShowcaseTab showcaseTab;
   final StatsViewModel viewModel;
+  final bool includeOwnerStep;
   final DateTime anchor;
   final ValueChanged<DateTime> onSelectedDate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final index = switch (mode) {
-      StatsViewMode.today => 0,
-      StatsViewMode.week => 1,
-      StatsViewMode.month => 2,
+    return switch (mode) {
+      StatsViewMode.today => StatsTodayContent(
+        viewModel: viewModel,
+        showcaseTab: showcaseTab,
+        includeOwnerStep: includeOwnerStep,
+        anchor: anchor,
+      ),
+      StatsViewMode.week => StatsWeekContent(
+        viewModel: viewModel,
+        showcaseTab: showcaseTab,
+        includeOwnerStep: includeOwnerStep,
+        anchor: anchor,
+      ),
+      StatsViewMode.month => StatsMonthContent(
+        viewModel: viewModel,
+        showcaseTab: showcaseTab,
+        includeOwnerStep: includeOwnerStep,
+        anchor: anchor,
+        onSelectedDate: onSelectedDate,
+      ),
     };
-
-    return IndexedStack(
-      index: index,
-      children: [
-        StatsTodayContent(viewModel: viewModel, anchor: anchor),
-        StatsWeekContent(viewModel: viewModel, anchor: anchor),
-        StatsMonthContent(viewModel: viewModel, anchor: anchor),
-      ],
-    );
   }
 }
 
