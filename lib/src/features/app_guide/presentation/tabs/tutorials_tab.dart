@@ -7,12 +7,21 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../application/app_guide_providers.dart';
 import '../../data/app_guide_repository.dart';
 import '../../domain/feature_guide.dart';
 import '../../../prayer/presentation/kaza_screen.dart';
+import '../../../prayer/presentation/providers/selected_kaza_date_controller.dart';
+import '../../../prayer/presentation/providers/selected_prayer_date_controller.dart';
 import '../../../prayer/presentation/screens/kaza_monthly_summary_screen.dart';
+import '../../../stats/presentation/stats_screen.dart';
+import '../../../tracker/presentation/daily_amal/providers/selected_daily_amal_category_controller.dart';
+import '../../../tracker/presentation/daily_amal/providers/selected_daily_amal_date_controller.dart';
+import '../../../tracker/presentation/dhikr/providers/pending_dhikr_input_provider.dart';
+import '../../../tracker/presentation/dhikr/providers/selected_dhikr_date_controller.dart';
+import '../../../tracker/presentation/dhikr/providers/selected_dhikr_item_controller.dart';
+import '../../../tracker/presentation/reading/providers/selected_reading_date_controller.dart';
 import '../../../tracker/presentation/reflection/reflection_screen.dart';
+import '../../../dua/presentation/providers/selected_dua_filter_controller.dart';
 import '../app_guide_showcase.dart';
 
 class TutorialsTab extends ConsumerStatefulWidget {
@@ -25,11 +34,9 @@ class TutorialsTab extends ConsumerStatefulWidget {
 }
 
 class _TutorialsTabState extends ConsumerState<TutorialsTab> {
-  String? _selectedFilterId;
-
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final tutorials = ref.watch(appGuideRepositoryProvider).getTutorials(l10n);
 
@@ -244,12 +251,64 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
     );
   }
 
+  void _resetProviderBackedReplayState(
+    WidgetRef ref,
+    ShowcaseTourId tourId,
+  ) {
+    switch (tourId) {
+      case ShowcaseTourId.prayer:
+        ref.read(selectedPrayerDateProvider.notifier).today();
+        break;
+      case ShowcaseTourId.kaza:
+      case ShowcaseTourId.kazaLifetime:
+        ref.read(selectedKazaDateProvider.notifier).today();
+        break;
+      case ShowcaseTourId.amal:
+        ref.read(selectedDailyAmalDateProvider.notifier).today();
+        ref.read(selectedDailyAmalCategoryProvider.notifier).select(null);
+        break;
+      case ShowcaseTourId.dhikr:
+        ref.read(selectedDhikrDateProvider.notifier).today();
+        ref.invalidate(selectedDhikrItemIdProvider);
+        ref.read(pendingDhikrInputProvider.notifier).set(null);
+        break;
+      case ShowcaseTourId.reading:
+        ref.read(selectedReadingDateProvider.notifier).today();
+        break;
+      case ShowcaseTourId.dua:
+      case ShowcaseTourId.duaBookIndex:
+        ref.read(selectedDuaFilterProvider.notifier).select(null);
+        break;
+      case ShowcaseTourId.stats:
+        ref.read(selectedStatsModeProvider.notifier).select(StatsViewMode.today);
+        ref.read(selectedStatsOwnerProvider.notifier).select(StatsOwner.me);
+        ref
+            .read(selectedStatsDateProvider.notifier)
+            .select(DateTime.now());
+        ref
+            .read(selectedStatsFriendConnectionIdProvider.notifier)
+            .select(null);
+        break;
+      case ShowcaseTourId.home:
+      case ShowcaseTourId.kazaMonthlySummary:
+      case ShowcaseTourId.reminders:
+      case ShowcaseTourId.routine:
+      case ShowcaseTourId.reflection:
+      case ShowcaseTourId.reflectionSelfCorrection:
+      case ShowcaseTourId.sharing:
+      case ShowcaseTourId.settings:
+      case ShowcaseTourId.appGuide:
+        break;
+    }
+  }
+
   Future<void> _triggerShowcase(
     BuildContext context,
     WidgetRef ref,
     ShowcaseTourId tourId,
     AppLocalizations l10n,
   ) async {
+    _resetProviderBackedReplayState(ref, tourId);
     await ref.read(showcaseTourControllerProvider).resetTour(tourId);
     ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(tourId);
 
