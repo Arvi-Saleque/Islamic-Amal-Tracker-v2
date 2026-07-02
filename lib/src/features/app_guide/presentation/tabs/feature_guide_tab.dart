@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_number_formatter.dart';
-import '../../../../shared/widgets/premium_widgets.dart';
 import '../../application/app_guide_providers.dart';
 import '../../data/app_guide_repository.dart';
 import '../pages/feature_detail_page.dart';
@@ -48,7 +47,7 @@ class _FeatureGuideTabState extends ConsumerState<FeatureGuideTab> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final allCategories = ref
         .watch(appGuideRepositoryProvider)

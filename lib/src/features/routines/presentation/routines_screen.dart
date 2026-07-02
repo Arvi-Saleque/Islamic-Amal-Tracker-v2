@@ -30,13 +30,6 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
 
   void _tryStartShowcase() {
     if (_showcaseStarted || !mounted) return;
-    if (RoutineShowcase.summaryKey.currentContext == null ||
-        RoutineShowcase.slotSelectorKey.currentContext == null ||
-        RoutineShowcase.slotHeaderKey.currentContext == null ||
-        RoutineShowcase.taskListKey.currentContext == null ||
-        RoutineShowcase.addTaskKey.currentContext == null) {
-      return;
-    }
     _showcaseStarted = true;
 
     final tourController = ref.read(showcaseTourControllerProvider);
@@ -54,8 +47,17 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
   @override
   Widget build(BuildContext context) {
     ref.listen(routineProgressProvider, (previous, next) {
-      if (next.hasValue) {
+      if (next.hasValue && !next.isLoading) {
         WidgetsBinding.instance.addPostFrameCallback((_) => _tryStartShowcase());
+      }
+    });
+
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
+      if (next == ShowcaseTourId.routine) {
+        _showcaseStarted = false;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _tryStartShowcase();
+        });
       }
     });
 
