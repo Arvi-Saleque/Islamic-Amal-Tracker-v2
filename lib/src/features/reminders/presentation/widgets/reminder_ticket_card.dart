@@ -11,6 +11,7 @@ import '../controllers/reminder_sheet_submit_controller.dart';
 import '../providers/reminders_providers.dart';
 import '../reminder_sheet.dart';
 import 'next_reminder_focus_card.dart';
+import 'reminder_digit_formatter.dart';
 import 'reminder_schedule_helpers.dart';
 import 'reminders_list.dart';
 
@@ -94,7 +95,10 @@ class ReminderTicketCard extends ConsumerWidget {
     };
 
     final scheduleLabel = _scheduleTypeLabel(l10n);
-    final ruleDefinition = formatReminderRuleDefinitionSummary(context, rule);
+    final ruleDefinition = localizeReminderDigits(
+      formatReminderRuleDefinitionSummary(context, rule),
+      l10n.localeName,
+    );
     final nextOccurrenceAsync = ref.watch(ruleNextOccurrenceProvider(rule));
     final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
     final isEveryDay = days.isEmpty || days.length == 7;
@@ -180,19 +184,28 @@ class ReminderTicketCard extends ConsumerWidget {
                                 if (nextOccurrence == null) {
                                   return const SizedBox.shrink();
                                 }
-                                final time = TimeOfDay.fromDateTime(
-                                  nextOccurrence,
-                                ).format(context);
-                                final remaining = formatReminderRelativeTime(
-                                  l10n,
-                                  nextOccurrence.difference(DateTime.now()),
+                                final time = localizeReminderDigits(
+                                  TimeOfDay.fromDateTime(
+                                    nextOccurrence,
+                                  ).format(context),
+                                  l10n.localeName,
+                                );
+                                final remaining = localizeReminderDigits(
+                                  formatReminderRelativeTime(
+                                    l10n,
+                                    nextOccurrence.difference(DateTime.now()),
+                                  ),
+                                  l10n.localeName,
                                 );
                                 return Padding(
                                   padding: const EdgeInsets.only(
                                     bottom: AppSpacing.xs,
                                   ),
                                   child: Text(
-                                    l10n.reminderNextSummary(time, remaining),
+                                    localizeReminderDigits(
+                                      l10n.reminderNextSummary(time, remaining),
+                                      l10n.localeName,
+                                    ),
                                     style: textTheme.bodySmall?.copyWith(
                                       color: accent,
                                       fontWeight: FontWeight.w700,

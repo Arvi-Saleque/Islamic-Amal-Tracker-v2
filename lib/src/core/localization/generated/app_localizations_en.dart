@@ -5728,7 +5728,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dhikrShowcasePresetDhikrsDesc =>
-      'We pre-filled your list with essential Dhikr items like Istighfar, Durood, and Morning/Evening Dhikr to kickstart your daily routine!';
+      'We pre-filled your list with essential Dhikr items. You can swipe left and right to browse all items, and tap on any card to select it and update the active counter below!';
 
   @override
   String get dhikrShowcaseInitialProgressTitle => 'Initial Dhikr Counts';

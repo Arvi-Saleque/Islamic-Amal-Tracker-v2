@@ -4,6 +4,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../providers/reminders_providers.dart';
+import 'reminder_digit_formatter.dart';
 import 'reminder_schedule_helpers.dart';
 
 class ReminderHeroPanel extends StatelessWidget {
@@ -59,7 +60,10 @@ class ReminderHeroPanel extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      l10n.remindersActiveToday(todayCount),
+                      localizeReminderDigits(
+                        l10n.remindersActiveToday(todayCount),
+                        l10n.localeName,
+                      ),
                       style: textTheme.bodyMedium?.copyWith(
                         color: tokens.textSecondary,
                         fontWeight: FontWeight.w500,
@@ -88,7 +92,10 @@ class ReminderHeroPanel extends StatelessWidget {
                         _StatusPill(
                           icon: Icons.notifications_active_rounded,
                           label: l10n.activeReminders,
-                          value: activeCount.toString(),
+                          value: localizeReminderCount(
+                            activeCount,
+                            l10n.localeName,
+                          ),
                           accent: accent,
                         ),
                         _StatusPill(
@@ -244,10 +251,15 @@ class _NextMiniPreview extends StatelessWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final reminder = occurrence.rule;
-    final exactTimeStr = TimeOfDay.fromDateTime(
-      occurrence.scheduledTime,
-    ).format(context);
-    final schedule = l10n.nextAtTime(exactTimeStr);
+    final exactTimeStr = localizeReminderDigits(
+      TimeOfDay.fromDateTime(occurrence.scheduledTime).format(context),
+      l10n.localeName,
+    );
+
+    final schedule = localizeReminderDigits(
+      l10n.nextAtTime(exactTimeStr),
+      l10n.localeName,
+    );
 
     return Container(
       width: double.infinity,

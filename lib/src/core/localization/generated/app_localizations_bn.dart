@@ -5710,7 +5710,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dhikrShowcasePresetDhikrsDesc =>
-      'আপনার ব্যবহারের সুবিধার্থে ইস্তিগফার, দুরুদ শরীফ এবং সকাল/সন্ধ্যার জিকিরের মতো গুরুত্বপূর্ণ জিকিরগুলো যুক্ত করা হয়েছে!';
+      'আপনার ব্যবহারের জন্য গুরুত্বপূর্ণ জিকিরগুলো যুক্ত করা হয়েছে। সবগুলো দেখতে ডানে-বামে সুইপ করতে পারেন এবং জিকির শুরু করতে যেকোনো কার্ডে ট্যাপ করে সেটি সিলেক্ট করতে পারেন!';
 
   @override
   String get dhikrShowcaseInitialProgressTitle => 'প্রাথমিক জিকির গণনা';

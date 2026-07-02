@@ -12,6 +12,7 @@ import 'controllers/reminder_sheet_submit_controller.dart';
 import 'models/reminder_mode.dart';
 import 'models/reminder_form_state.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import 'widgets/reminder_digit_formatter.dart';
 import 'widgets/reminder_schedule_helpers.dart';
 import 'widgets/reminder_time_preview.dart';
 import 'widgets/reminder_weekday_selector.dart';
@@ -972,18 +973,33 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                       DropdownButton<int>(
                                         value: form.missionTarget ?? 10,
                                         dropdownColor: tokens.cardBackground,
-                                        items: const [
+                                        items: [
                                           DropdownMenuItem(
                                             value: 10,
-                                            child: Text('10 Times'),
+                                            child: Text(
+                                              localizeReminderDigits(
+                                                '10 Times',
+                                                l10n.localeName,
+                                              ),
+                                            ),
                                           ),
                                           DropdownMenuItem(
                                             value: 20,
-                                            child: Text('20 Times'),
+                                            child: Text(
+                                              localizeReminderDigits(
+                                                '20 Times',
+                                                l10n.localeName,
+                                              ),
+                                            ),
                                           ),
                                           DropdownMenuItem(
                                             value: 33,
-                                            child: Text('33 Times'),
+                                            child: Text(
+                                              localizeReminderDigits(
+                                                '33 Times',
+                                                l10n.localeName,
+                                              ),
+                                            ),
                                           ),
                                         ],
                                         onChanged: (val) {
@@ -1117,7 +1133,10 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           ),
           child: Center(
             child: Text(
-              stepNum.toString(),
+              localizeReminderCount(
+                stepNum,
+                AppLocalizations.of(context).localeName,
+              ),
               style: TextStyle(
                 color: widget.accentColor,
                 fontSize: 10,

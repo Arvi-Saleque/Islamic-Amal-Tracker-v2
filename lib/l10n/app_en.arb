@@ -2779,7 +2779,7 @@
   "dhikrShowcaseFabTitle": "Add New Dhikr",
   "dhikrShowcaseFabDesc": "Create a custom Dhikr or choose from presets.",
   "dhikrShowcasePresetDhikrsTitle": "Everyday Dhikr Pre-filled",
-  "dhikrShowcasePresetDhikrsDesc": "We pre-filled your list with essential Dhikr items like Istighfar, Durood, and Morning/Evening Dhikr to kickstart your daily routine!",
+  "dhikrShowcasePresetDhikrsDesc": "We pre-filled your list with essential Dhikr items. You can swipe left and right to browse all items, and tap on any card to select it and update the active counter below!",
   "dhikrShowcaseInitialProgressTitle": "Initial Dhikr Counts",
   "dhikrShowcaseInitialProgressDesc": "To show how progress tracking works, we pre-filled Durood with 30 counts and Istighfar with 70 counts today!",
   "dhikrShowcaseRoutineLinkedTitle": "Linked to Routines",
