@@ -113,5 +113,25 @@ void main() {
     // Check if reminders are created for Morning & Evening Dhikr
     expect(rules.any((r) => r.targetId == morningDhikr.id && r.deliveryMode == DeliveryMode.silentNotification.value), true);
     expect(rules.any((r) => r.targetId == eveningDhikr.id && r.deliveryMode == DeliveryMode.silentNotification.value), true);
+
+    // Check if Reading items are created
+    final readingItems = await trackerRepository.getItems(TrackerSection.reading);
+    final quranReading = readingItems.firstWhere((i) => i.title == 'Quran 10 minutes');
+    final hadithReading = readingItems.firstWhere((i) => i.title == 'Hadith 1-2');
+    final tafsirReading = readingItems.firstWhere((i) => i.title == 'Tafsir 10 minutes');
+
+    expect(quranReading.routineSlot, 'after_fajr');
+    expect(hadithReading.routineSlot, 'after_asr');
+    expect(tafsirReading.routineSlot, 'before_sleep');
+
+    // Check if initial reading progress is logged
+    final readingLogs = await database.select(database.readingLogs).get();
+    expect(readingLogs.any((l) => l.trackerItemId == quranReading.id && l.completedValue == 5.0), true);
+    expect(readingLogs.any((l) => l.trackerItemId == tafsirReading.id && l.completedValue == 10.0), true);
+
+    // Check if reminders are created for Reading items
+    expect(rules.any((r) => r.targetId == quranReading.id && r.deliveryMode == DeliveryMode.silentNotification.value), true);
+    expect(rules.any((r) => r.targetId == hadithReading.id && r.deliveryMode == DeliveryMode.silentNotification.value), true);
+    expect(rules.any((r) => r.targetId == tafsirReading.id && r.deliveryMode == DeliveryMode.silentNotification.value), true);
   });
 }

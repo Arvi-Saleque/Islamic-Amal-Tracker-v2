@@ -5755,6 +5755,35 @@ class AppLocalizationsBn extends AppLocalizations {
       'প্রতিদিনের নতুন পড়ার লক্ষ্য এবং মাইলস্টোন সেট করুন।';
 
   @override
+  String get readingShowcasePresetReadingsTitle =>
+      'পড়ার পরিকল্পনা যুক্ত করা হয়েছে';
+
+  @override
+  String get readingShowcasePresetReadingsDesc =>
+      'কোরআন, হাদিস এবং তাফসির নিয়মিত পড়ার অভ্যাস গড়তে কিছু রিডিং প্ল্যান আগে থেকেই আপনার তালিকায় যুক্ত করা হয়েছে।';
+
+  @override
+  String get readingShowcaseInitialProgressTitle => 'পড়ার অগ্রগতির হিসাব';
+
+  @override
+  String get readingShowcaseInitialProgressDesc =>
+      'অগ্রগতি কীভাবে ট্র‍্যাক করতে হয় তা বোঝাতে আজকের জন্য তাফসির ১০ মিনিট (সম্পূর্ণ) এবং কোরআন ৫ মিনিট পড়া হয়েছে হিসেবে মার্ক করা হয়েছে।';
+
+  @override
+  String get readingShowcaseRoutineLinkedTitle => 'রুটিনের সাথে সংযুক্ত';
+
+  @override
+  String get readingShowcaseRoutineLinkedDesc =>
+      'এই পড়ার লক্ষ্যগুলো আপনার দৈনিক রুটিন স্লটের (যেমন: ফজর, আসর, ঘুমানোর আগে) সাথে যুক্ত করা হয়েছে যা রুটিন ট্যাবেও দেখতে পাবেন।';
+
+  @override
+  String get readingShowcaseSilentRemindersTitle => 'পড়ার রিমাইন্ডার';
+
+  @override
+  String get readingShowcaseSilentRemindersDesc =>
+      'প্রতিদিন পড়ার অভ্যাস মনে করিয়ে দিতে কোরআন (সকাল ৬:৩০) ও তাফসিরের (রাত ১০:০০) জন্য সাইলেন্ট রিমাইন্ডার সেট করা আছে।';
+
+  @override
   String get settingsReplayReadingGuide => 'পড়ার গাইড আবার দেখুন';
 
   @override

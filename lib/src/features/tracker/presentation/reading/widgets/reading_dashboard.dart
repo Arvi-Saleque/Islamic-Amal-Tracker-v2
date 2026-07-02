@@ -74,18 +74,63 @@ class ReadingDashboard extends StatelessWidget {
         const SizedBox(height: AppSpacing.xl),
         const ReadingListTitle(),
         const SizedBox(height: AppSpacing.md),
-        for (final item in items) ...[
-          ReadingItemCard(
-            date: date,
-            item: item,
-            log: logsByItemId[item.id],
-            category: findReadingCategory(categories, item.categoryId),
-            reminder: remindersByItemId[item.id],
+        for (var i = 0; i < items.length; i++) ...[
+          _buildShowcaseReadingItem(
+            context,
+            i,
+            items[i],
+            logsByItemId[items[i].id],
+            findReadingCategory(categories, items[i].categoryId),
+            remindersByItemId[items[i].id],
+            items.isNotEmpty,
           ),
           const SizedBox(height: AppSpacing.md),
         ],
       ],
     );
+  }
+
+  Widget _buildShowcaseReadingItem(
+    BuildContext context,
+    int i,
+    TrackerItem item,
+    ReadingLog? log,
+    TrackerCategory? category,
+    ReminderRule? reminder,
+    bool hasItems,
+  ) {
+    final itemWidget = ReadingItemCard(
+      date: date,
+      item: item,
+      log: log,
+      category: category,
+      reminder: reminder,
+    );
+
+    if (i == 0) {
+      return ReadingShowcase.buildPresetReadingsTarget(
+        context,
+        hasItems: hasItems,
+        child: ReadingShowcase.buildSilentRemindersTarget(
+          context,
+          hasItems: hasItems,
+          child: itemWidget,
+        ),
+      );
+    } else if (i == 1) {
+      return ReadingShowcase.buildRoutineLinkedTarget(
+        context,
+        hasItems: hasItems,
+        child: itemWidget,
+      );
+    } else if (i == 2) {
+      return ReadingShowcase.buildInitialProgressTarget(
+        context,
+        hasItems: hasItems,
+        child: itemWidget,
+      );
+    }
+    return itemWidget;
   }
 }
 

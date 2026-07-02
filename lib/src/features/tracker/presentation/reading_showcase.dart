@@ -9,9 +9,13 @@ import '../../../core/onboarding/presentation/iam_showcase_target.dart';
 /// Centralized GlobalKeys and configuration for the Reading page showcase tour.
 class ReadingShowcase {
   static final readingProgressKey = GlobalKey();
+  static final presetReadingsKey = GlobalKey();
+  static final initialReadingProgressKey = GlobalKey();
+  static final readingRoutineLinkedKey = GlobalKey();
+  static final readingSilentRemindersKey = GlobalKey();
   static final readingFabKey = GlobalKey();
 
-  static ShowcaseTourConfig config(BuildContext context) {
+  static ShowcaseTourConfig config(BuildContext context, {bool hasItems = true}) {
     final l10n = AppLocalizations.of(context);
     return ShowcaseTourConfig(
       tourId: ShowcaseTourId.reading,
@@ -21,6 +25,28 @@ class ReadingShowcase {
           title: l10n.readingShowcaseProgressTitle,
           description: l10n.readingShowcaseProgressDesc,
         ),
+        if (hasItems) ...[
+          ShowcaseTourStep(
+            key: presetReadingsKey,
+            title: l10n.readingShowcasePresetReadingsTitle,
+            description: l10n.readingShowcasePresetReadingsDesc,
+          ),
+          ShowcaseTourStep(
+            key: initialReadingProgressKey,
+            title: l10n.readingShowcaseInitialProgressTitle,
+            description: l10n.readingShowcaseInitialProgressDesc,
+          ),
+          ShowcaseTourStep(
+            key: readingRoutineLinkedKey,
+            title: l10n.readingShowcaseRoutineLinkedTitle,
+            description: l10n.readingShowcaseRoutineLinkedDesc,
+          ),
+          ShowcaseTourStep(
+            key: readingSilentRemindersKey,
+            title: l10n.readingShowcaseSilentRemindersTitle,
+            description: l10n.readingShowcaseSilentRemindersDesc,
+          ),
+        ],
         ShowcaseTourStep(
           key: readingFabKey,
           title: l10n.readingShowcaseFabTitle,
@@ -34,9 +60,10 @@ class ReadingShowcase {
     BuildContext context, {
     required GlobalKey key,
     required Widget child,
+    bool hasItems = true,
     BorderRadius? borderRadius,
   }) {
-    final tourConfig = config(context);
+    final tourConfig = config(context, hasItems: hasItems);
     final index = tourConfig.steps.indexWhere((s) => s.key == key);
     if (index == -1) return child; // Failsafe if key is filtered out
 
@@ -56,20 +83,83 @@ class ReadingShowcase {
   static Widget buildProgressTarget(
     BuildContext context, {
     required Widget child,
+    bool hasItems = true,
   }) {
     return _buildTarget(
       context,
       key: readingProgressKey,
       child: child,
+      hasItems: hasItems,
       borderRadius: BorderRadius.circular(24),
     );
   }
 
-  static Widget buildFabTarget(BuildContext context, {required Widget child}) {
+  static Widget buildPresetReadingsTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasItems = true,
+  }) {
+    return _buildTarget(
+      context,
+      key: presetReadingsKey,
+      child: child,
+      hasItems: hasItems,
+      borderRadius: BorderRadius.circular(16),
+    );
+  }
+
+  static Widget buildInitialProgressTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasItems = true,
+  }) {
+    return _buildTarget(
+      context,
+      key: initialReadingProgressKey,
+      child: child,
+      hasItems: hasItems,
+      borderRadius: BorderRadius.circular(16),
+    );
+  }
+
+  static Widget buildRoutineLinkedTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasItems = true,
+  }) {
+    return _buildTarget(
+      context,
+      key: readingRoutineLinkedKey,
+      child: child,
+      hasItems: hasItems,
+      borderRadius: BorderRadius.circular(16),
+    );
+  }
+
+  static Widget buildSilentRemindersTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasItems = true,
+  }) {
+    return _buildTarget(
+      context,
+      key: readingSilentRemindersKey,
+      child: child,
+      hasItems: hasItems,
+      borderRadius: BorderRadius.circular(16),
+    );
+  }
+
+  static Widget buildFabTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasItems = true,
+  }) {
     return _buildTarget(
       context,
       key: readingFabKey,
       child: child,
+      hasItems: hasItems,
       borderRadius: BorderRadius.circular(100),
     );
   }

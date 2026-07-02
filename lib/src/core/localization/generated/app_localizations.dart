@@ -10218,6 +10218,54 @@ abstract class AppLocalizations {
   /// **'Set up new daily reading targets and milestones.'**
   String get readingShowcaseFabDesc;
 
+  /// No description provided for @readingShowcasePresetReadingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday Reading Pre-filled'**
+  String get readingShowcasePresetReadingsTitle;
+
+  /// No description provided for @readingShowcasePresetReadingsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We pre-filled your list with Quran, Hadith, and Tafsir study goals to keep you connected with Islamic knowledge daily.'**
+  String get readingShowcasePresetReadingsDesc;
+
+  /// No description provided for @readingShowcaseInitialProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Study Progress'**
+  String get readingShowcaseInitialProgressTitle;
+
+  /// No description provided for @readingShowcaseInitialProgressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'To show how progress tracking works, we pre-marked Tafsir as 10/10 min Completed, and Quran as 5/10 min Completed today!'**
+  String get readingShowcaseInitialProgressDesc;
+
+  /// No description provided for @readingShowcaseRoutineLinkedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to Routines'**
+  String get readingShowcaseRoutineLinkedTitle;
+
+  /// No description provided for @readingShowcaseRoutineLinkedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'These reading goals are mapped to specific routine slots (e.g. Fajr, Asr, Sleep) and will show up in your Routines tab.'**
+  String get readingShowcaseRoutineLinkedDesc;
+
+  /// No description provided for @readingShowcaseSilentRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Reminders'**
+  String get readingShowcaseSilentRemindersTitle;
+
+  /// No description provided for @readingShowcaseSilentRemindersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We scheduled silent, non-intrusive reminders (like Quran at 6:30 AM) to prompt you to read daily.'**
+  String get readingShowcaseSilentRemindersDesc;
+
   /// No description provided for @settingsReplayReadingGuide.
   ///
   /// In en, this message translates to:

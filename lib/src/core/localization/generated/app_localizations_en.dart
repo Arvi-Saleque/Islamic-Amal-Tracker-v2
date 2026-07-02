@@ -5773,6 +5773,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set up new daily reading targets and milestones.';
 
   @override
+  String get readingShowcasePresetReadingsTitle =>
+      'Everyday Reading Pre-filled';
+
+  @override
+  String get readingShowcasePresetReadingsDesc =>
+      'We pre-filled your list with Quran, Hadith, and Tafsir study goals to keep you connected with Islamic knowledge daily.';
+
+  @override
+  String get readingShowcaseInitialProgressTitle => 'Track Study Progress';
+
+  @override
+  String get readingShowcaseInitialProgressDesc =>
+      'To show how progress tracking works, we pre-marked Tafsir as 10/10 min Completed, and Quran as 5/10 min Completed today!';
+
+  @override
+  String get readingShowcaseRoutineLinkedTitle => 'Linked to Routines';
+
+  @override
+  String get readingShowcaseRoutineLinkedDesc =>
+      'These reading goals are mapped to specific routine slots (e.g. Fajr, Asr, Sleep) and will show up in your Routines tab.';
+
+  @override
+  String get readingShowcaseSilentRemindersTitle => 'Reading Reminders';
+
+  @override
+  String get readingShowcaseSilentRemindersDesc =>
+      'We scheduled silent, non-intrusive reminders (like Quran at 6:30 AM) to prompt you to read daily.';
+
+  @override
   String get settingsReplayReadingGuide => 'Replay Reading guide';
 
   @override

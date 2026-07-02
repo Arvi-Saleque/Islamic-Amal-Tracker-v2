@@ -54,6 +54,24 @@ class OnboardingPresetService {
               completedCount: 30,
               targetCount: 100,
             );
+          } else if (item.key == 'balanced_quran_10_min') {
+            await _trackerRepository.setReadingProgress(
+              trackerItemId: createdItemId,
+              date: DateTime.now(),
+              readingType: ReadingType.quran,
+              completedValue: 5,
+              unit: ReadingUnit.minutes,
+              targetValue: 10,
+            );
+          } else if (item.key == 'balanced_tafsir_10_min') {
+            await _trackerRepository.setReadingProgress(
+              trackerItemId: createdItemId,
+              date: DateTime.now(),
+              readingType: ReadingType.tafsir,
+              completedValue: 10,
+              unit: ReadingUnit.minutes,
+              targetValue: 10,
+            );
           }
         }
 
@@ -240,6 +258,9 @@ List<_PresetTrackerItem> _presetItems(OnboardingStarterPreset preset) {
         categoryName: 'Quran',
         targetValue: 10,
         unit: 'minutes',
+        routineSlots: [RoutineSlot.afterFajr],
+        reminderHour: 6,
+        reminderMinute: 30,
       ),
       _PresetTrackerItem.reading(
         key: 'balanced_hadith_1_2',
@@ -247,6 +268,9 @@ List<_PresetTrackerItem> _presetItems(OnboardingStarterPreset preset) {
         categoryName: 'Hadith',
         targetValue: 2,
         unit: 'hadith_count',
+        routineSlots: [RoutineSlot.afterAsr],
+        reminderHour: 17,
+        reminderMinute: 0,
       ),
       _PresetTrackerItem.reading(
         key: 'balanced_tafsir_10_min',
@@ -254,6 +278,9 @@ List<_PresetTrackerItem> _presetItems(OnboardingStarterPreset preset) {
         categoryName: 'Tafsir',
         targetValue: 10,
         unit: 'minutes',
+        routineSlots: [RoutineSlot.beforeSleep],
+        reminderHour: 22,
+        reminderMinute: 0,
       ),
       _PresetTrackerItem.dhikr(
         key: 'balanced_istighfar',
