@@ -178,9 +178,12 @@ Widget _buildReflectionFocusCard(
         ),
         const SizedBox(height: 2),
         Text(
-          isGratitude
-              ? l10n.gratitudeLoggedCount(supportiveCount, totalItems)
-              : l10n.supportiveReflectionCount(supportiveCount, totalItems),
+          AppTimeFormatter.localizeDigits(
+            isGratitude
+                ? l10n.gratitudeLoggedCount(supportiveCount, totalItems)
+                : l10n.supportiveReflectionCount(supportiveCount, totalItems),
+            l10n.localeName,
+          ),
           style: textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),

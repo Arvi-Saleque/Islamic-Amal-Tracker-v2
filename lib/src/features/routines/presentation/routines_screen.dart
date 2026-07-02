@@ -42,7 +42,10 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
 
     if (routineProgress.hasValue && routineProgress.value != null) {
       final summaryMap = routineProgress.value!;
-      final firstSlot = RoutineSlot.values.first;
+      final firstSlot = RoutineSlot.values.firstWhere(
+        (slot) => summaryMap.containsKey(slot) && summaryMap[slot]!.items.isNotEmpty,
+        orElse: () => RoutineSlot.values.first,
+      );
       final slotSummary = summaryMap[firstSlot];
       if (slotSummary != null) {
         bool isDua(TrackerItem item) {
@@ -151,7 +154,10 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
             bool hasReading = false;
             bool hasDua = false;
 
-            final firstSlot = RoutineSlot.values.first;
+            final firstSlot = RoutineSlot.values.firstWhere(
+              (slot) => summaryMap.containsKey(slot) && summaryMap[slot]!.items.isNotEmpty,
+              orElse: () => RoutineSlot.values.first,
+            );
             final slotSummary = summaryMap[firstSlot];
             if (slotSummary != null) {
               bool isDua(TrackerItem item) {

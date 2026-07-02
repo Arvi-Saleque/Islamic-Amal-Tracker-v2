@@ -58,7 +58,10 @@ class _RoutineBodyState extends State<RoutineBody> {
     }
 
     if (slotsToShow.isNotEmpty) {
-      final firstSlot = slotsToShow.first;
+      final firstSlot = slotsToShow.firstWhere(
+        (slot) => widget.summaryMap.containsKey(slot) && widget.summaryMap[slot]!.items.isNotEmpty,
+        orElse: () => slotsToShow.first,
+      );
       final slotSummary = widget.summaryMap[firstSlot];
       if (slotSummary != null) {
         for (final progress in slotSummary.items) {
@@ -133,22 +136,33 @@ class _RoutineBodyState extends State<RoutineBody> {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        for (var i = 0; i < slotsToShow.length; i++) ...[
-          if (widget.summaryMap.containsKey(slotsToShow[i]) &&
-              widget.summaryMap[slotsToShow[i]]!.items.isNotEmpty)
-            _RoutineSlotSection(
-              summary: widget.summaryMap[slotsToShow[i]]!,
-              isLast: i == slotsToShow.length - 1,
-              isFirstVisible: i == 0,
-            )
-          else
-            _EmptyRoutineSlotSection(
-              slot: slotsToShow[i],
-              isLast: i == slotsToShow.length - 1,
-              isFirstVisible: i == 0,
-            ),
-          if (i < slotsToShow.length - 1) const SizedBox(height: AppSpacing.md),
-        ],
+        (() {
+          final firstPopulatedIndex = slotsToShow.indexWhere((slot) =>
+              widget.summaryMap.containsKey(slot) &&
+              widget.summaryMap[slot]!.items.isNotEmpty);
+          final targetShowcaseIndex = firstPopulatedIndex != -1 ? firstPopulatedIndex : 0;
+
+          return Column(
+            children: [
+              for (var i = 0; i < slotsToShow.length; i++) ...[
+                if (widget.summaryMap.containsKey(slotsToShow[i]) &&
+                    widget.summaryMap[slotsToShow[i]]!.items.isNotEmpty)
+                  _RoutineSlotSection(
+                    summary: widget.summaryMap[slotsToShow[i]]!,
+                    isLast: i == slotsToShow.length - 1,
+                    isFirstVisible: i == targetShowcaseIndex,
+                  )
+                else
+                  _EmptyRoutineSlotSection(
+                    slot: slotsToShow[i],
+                    isLast: i == slotsToShow.length - 1,
+                    isFirstVisible: i == targetShowcaseIndex,
+                  ),
+                if (i < slotsToShow.length - 1) const SizedBox(height: AppSpacing.md),
+              ],
+            ],
+          );
+        })(),
       ],
     );
   }

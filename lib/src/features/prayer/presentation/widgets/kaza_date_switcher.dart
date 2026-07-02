@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' as intl;
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../core/utils/app_date_utils.dart';
 import '../../../../shared/providers/minute_ticker_provider.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
@@ -94,6 +95,7 @@ class KazaDateSwitcher extends ConsumerWidget {
 
   String _shortDate(BuildContext context, DateTime date) {
     final locale = Localizations.localeOf(context).toLanguageTag();
-    return intl.DateFormat('d MMM y', locale).format(date);
+    final formatted = intl.DateFormat('d MMM y', locale).format(date);
+    return AppTimeFormatter.localizeDigits(formatted, locale);
   }
 }

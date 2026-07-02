@@ -5,6 +5,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/time_picker/app_time_picker.dart';
 import '../../reminders/data/reminder_repository.dart';
 import '../../reminders/presentation/controllers/reminder_sheet_submit_controller.dart';
@@ -182,9 +183,12 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                   if (regularTime != null) ...[
                                     const SizedBox(height: 2),
                                     Text(
-                                      hasOverride
-                                          ? '${l10n.todayJamaahLabel} ${overrideTime.format(context)}'
-                                          : '${l10n.jamaahLabel} ${regularTime.format(context)}',
+                                      AppTimeFormatter.localizeDigits(
+                                        hasOverride
+                                            ? '${l10n.todayJamaahLabel} ${overrideTime.format(context)}'
+                                            : '${l10n.jamaahLabel} ${regularTime.format(context)}',
+                                        l10n.localeName,
+                                      ),
                                       style: TextStyle(
                                         color: hasOverride
                                             ? tokens.warningColor
@@ -215,7 +219,10 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                   ),
                                 ),
                                 child: Text(
-                                  l10n.minutesBefore(offset),
+                                  AppTimeFormatter.localizeDigits(
+                                    l10n.minutesBefore(offset),
+                                    l10n.localeName,
+                                  ),
                                   style: TextStyle(
                                     color: tokens.primaryAccent,
                                     fontSize: 9,
@@ -279,7 +286,10 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                   ),
                                   label: Text(
                                     regularTime != null
-                                        ? regularTime.format(context)
+                                        ? AppTimeFormatter.localizeDigits(
+                                            regularTime.format(context),
+                                            l10n.localeName,
+                                          )
                                         : l10n.notSet,
                                     style: TextStyle(
                                       color: tokens.primaryAccent,
@@ -350,7 +360,10 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                       ),
                                     ),
                                     child: Text(
-                                      overrideTime.format(context),
+                                      AppTimeFormatter.localizeDigits(
+                                        overrideTime.format(context),
+                                        l10n.localeName,
+                                      ),
                                       style: TextStyle(
                                         color: tokens.warningColor,
                                         fontWeight: FontWeight.bold,

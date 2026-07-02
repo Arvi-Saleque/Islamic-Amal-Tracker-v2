@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import 'kaza_helpers.dart';
 
 class KazaEstimateCard extends StatelessWidget {
@@ -77,7 +78,10 @@ class _EstimateRow extends StatelessWidget {
       estimateText = l10n.kazaEstimateNoTarget;
     } else {
       final days = (tracker.pendingCount / tracker.dailyTarget!).ceil();
-      estimateText = l10n.kazaEstimateDays(days);
+      estimateText = AppTimeFormatter.localizeDigits(
+        l10n.kazaEstimateDays(days),
+        l10n.localeName,
+      );
     }
 
     return Row(
