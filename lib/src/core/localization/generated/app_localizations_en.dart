@@ -8218,6 +8218,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is your all-in-one control center. Direct actions are supported for all items: mark Amals as Done, increment Dhikr counters with one tap, update Reading progress, and tap Duas to read them instantly! You can also drag the handle on the right to reorder.';
 
   @override
+  String get routineShowcaseAmalTitle => 'Mark Amal Done';
+
+  @override
+  String get routineShowcaseAmalDesc =>
+      'Tap the checkmark directly from your routine list to complete your daily habits (like Miswak or Sunnah Prayers) instantly!';
+
+  @override
+  String get routineShowcaseDhikrTitle => 'Log Dhikr Counter';
+
+  @override
+  String get routineShowcaseDhikrDesc =>
+      'Tap the \'+#\' button to directly log counts for Istighfar, Durood, or other daily Dhikr recitations.';
+
+  @override
+  String get routineShowcaseReadingTitle => 'Update Reading';
+
+  @override
+  String get routineShowcaseReadingDesc =>
+      'Tap the edit note/pencil button to update your Quran pages or Tafsir minutes directly from here.';
+
+  @override
+  String get routineShowcaseDuaTitle => 'Read Duas Directly';
+
+  @override
+  String get routineShowcaseDuaDesc =>
+      'Simply tap on any Dua card to open and read the full Arabic, meaning, and translation immediately!';
+
+  @override
   String get showcaseRoutineAddTaskTitle => 'Add Task';
 
   @override

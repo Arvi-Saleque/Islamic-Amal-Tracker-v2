@@ -1,3 +1,6 @@
+import 'dart:convert';
+import '../../../core/database/app_database.dart';
+import '../../../core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
 import 'package:flutter/material.dart';
 import 'providers/routine_items_provider.dart';
@@ -30,11 +33,57 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
 
   void _tryStartShowcase() {
     if (_showcaseStarted || !mounted) return;
+
+    final routineProgress = ref.read(routineProgressProvider);
+    bool hasAmal = false;
+    bool hasDhikr = false;
+    bool hasReading = false;
+    bool hasDua = false;
+
+    if (routineProgress.hasValue && routineProgress.value != null) {
+      final summaryMap = routineProgress.value!;
+      final firstSlot = RoutineSlot.values.first;
+      final slotSummary = summaryMap[firstSlot];
+      if (slotSummary != null) {
+        bool isDua(TrackerItem item) {
+          final metaRaw = item.metadataJson;
+          if (metaRaw == null || metaRaw.isEmpty) return false;
+          try {
+            final meta = jsonDecode(metaRaw);
+            return meta['source'] == 'dua';
+          } catch (_) {
+            return false;
+          }
+        }
+
+        for (final progress in slotSummary.items) {
+          final item = progress.item;
+          final sec = item.section.toLowerCase().trim();
+          final isD = isDua(item);
+          if ((sec == 'daily_amal' || sec == 'amal' || sec == 'dailyamal') && !isD) {
+            hasAmal = true;
+          } else if (sec == 'dhikr') {
+            hasDhikr = true;
+          } else if (sec == 'reading') {
+            hasReading = true;
+          } else if (isD) {
+            hasDua = true;
+          }
+        }
+      }
+    }
+
     _showcaseStarted = true;
 
     final tourController = ref.read(showcaseTourControllerProvider);
     final pendingReplay = ref.read(pendingShowcaseReplayProvider);
-    final config = RoutineShowcase.config(context);
+    final config = RoutineShowcase.config(
+      context,
+      hasAmal: hasAmal,
+      hasDhikr: hasDhikr,
+      hasReading: hasReading,
+      hasDua: hasDua,
+    );
 
     if (pendingReplay == ShowcaseTourId.routine) {
       ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
@@ -97,12 +146,51 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                 ? (totalCompleted / totalItems)
                 : 0.0;
 
+            bool hasAmal = false;
+            bool hasDhikr = false;
+            bool hasReading = false;
+            bool hasDua = false;
+
+            final firstSlot = RoutineSlot.values.first;
+            final slotSummary = summaryMap[firstSlot];
+            if (slotSummary != null) {
+              bool isDua(TrackerItem item) {
+                final metaRaw = item.metadataJson;
+                if (metaRaw == null || metaRaw.isEmpty) return false;
+                try {
+                  final meta = jsonDecode(metaRaw);
+                  return meta['source'] == 'dua';
+                } catch (_) {
+                  return false;
+                }
+              }
+
+              for (final progress in slotSummary.items) {
+                final item = progress.item;
+                final sec = item.section.toLowerCase().trim();
+                final isD = isDua(item);
+                if ((sec == 'daily_amal' || sec == 'amal' || sec == 'dailyamal') && !isD) {
+                  hasAmal = true;
+                } else if (sec == 'dhikr') {
+                  hasDhikr = true;
+                } else if (sec == 'reading') {
+                  hasReading = true;
+                } else if (isD) {
+                  hasDua = true;
+                }
+              }
+            }
+
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 RoutineShowcase.buildTarget(
                   context,
-                  stepIndex: 1,
+                  key: RoutineShowcase.summaryKey,
+                  hasAmal: hasAmal,
+                  hasDhikr: hasDhikr,
+                  hasReading: hasReading,
+                  hasDua: hasDua,
                   child: totalItems == 0
                       ? PremiumEmptyState(
                           icon: Icons.view_timeline_outlined,

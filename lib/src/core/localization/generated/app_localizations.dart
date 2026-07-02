@@ -14700,6 +14700,54 @@ abstract class AppLocalizations {
   /// **'This is your all-in-one control center. Direct actions are supported for all items: mark Amals as Done, increment Dhikr counters with one tap, update Reading progress, and tap Duas to read them instantly! You can also drag the handle on the right to reorder.'**
   String get showcaseRoutineTaskListDesc;
 
+  /// No description provided for @routineShowcaseAmalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Amal Done'**
+  String get routineShowcaseAmalTitle;
+
+  /// No description provided for @routineShowcaseAmalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the checkmark directly from your routine list to complete your daily habits (like Miswak or Sunnah Prayers) instantly!'**
+  String get routineShowcaseAmalDesc;
+
+  /// No description provided for @routineShowcaseDhikrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Dhikr Counter'**
+  String get routineShowcaseDhikrTitle;
+
+  /// No description provided for @routineShowcaseDhikrDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the \'+#\' button to directly log counts for Istighfar, Durood, or other daily Dhikr recitations.'**
+  String get routineShowcaseDhikrDesc;
+
+  /// No description provided for @routineShowcaseReadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Reading'**
+  String get routineShowcaseReadingTitle;
+
+  /// No description provided for @routineShowcaseReadingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the edit note/pencil button to update your Quran pages or Tafsir minutes directly from here.'**
+  String get routineShowcaseReadingDesc;
+
+  /// No description provided for @routineShowcaseDuaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Duas Directly'**
+  String get routineShowcaseDuaTitle;
+
+  /// No description provided for @routineShowcaseDuaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Simply tap on any Dua card to open and read the full Arabic, meaning, and translation immediately!'**
+  String get routineShowcaseDuaDesc;
+
   /// No description provided for @showcaseRoutineAddTaskTitle.
   ///
   /// In en, this message translates to:

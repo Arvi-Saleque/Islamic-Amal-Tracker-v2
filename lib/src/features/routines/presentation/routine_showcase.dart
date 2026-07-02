@@ -9,10 +9,19 @@ class RoutineShowcase {
   static final summaryKey = GlobalKey();
   static final slotSelectorKey = GlobalKey();
   static final slotHeaderKey = GlobalKey();
-  static final taskListKey = GlobalKey();
+  static final routineAmalKey = GlobalKey();
+  static final routineDhikrKey = GlobalKey();
+  static final routineReadingKey = GlobalKey();
+  static final routineDuaKey = GlobalKey();
   static final addTaskKey = GlobalKey();
 
-  static ShowcaseTourConfig config(BuildContext context) {
+  static ShowcaseTourConfig config(
+    BuildContext context, {
+    bool hasAmal = true,
+    bool hasDhikr = true,
+    bool hasReading = true,
+    bool hasDua = true,
+  }) {
     final l10n = AppLocalizations.of(context);
     return ShowcaseTourConfig(
       tourId: ShowcaseTourId.routine,
@@ -32,11 +41,30 @@ class RoutineShowcase {
           title: l10n.showcaseRoutineSlotHeaderTitle,
           description: l10n.showcaseRoutineSlotHeaderDesc,
         ),
-        ShowcaseTourStep(
-          key: taskListKey,
-          title: l10n.showcaseRoutineTaskListTitle,
-          description: l10n.showcaseRoutineTaskListDesc,
-        ),
+        if (hasAmal)
+          ShowcaseTourStep(
+            key: routineAmalKey,
+            title: l10n.routineShowcaseAmalTitle,
+            description: l10n.routineShowcaseAmalDesc,
+          ),
+        if (hasDhikr)
+          ShowcaseTourStep(
+            key: routineDhikrKey,
+            title: l10n.routineShowcaseDhikrTitle,
+            description: l10n.routineShowcaseDhikrDesc,
+          ),
+        if (hasReading)
+          ShowcaseTourStep(
+            key: routineReadingKey,
+            title: l10n.routineShowcaseReadingTitle,
+            description: l10n.routineShowcaseReadingDesc,
+          ),
+        if (hasDua)
+          ShowcaseTourStep(
+            key: routineDuaKey,
+            title: l10n.routineShowcaseDuaTitle,
+            description: l10n.routineShowcaseDuaDesc,
+          ),
         ShowcaseTourStep(
           key: addTaskKey,
           title: l10n.showcaseRoutineAddTaskTitle,
@@ -48,21 +76,31 @@ class RoutineShowcase {
 
   static Widget buildTarget(
     BuildContext context, {
-    required int stepIndex,
+    required GlobalKey key,
     required Widget child,
-    ShowcaseTourId tourId = ShowcaseTourId.routine,
+    bool hasAmal = true,
+    bool hasDhikr = true,
+    bool hasReading = true,
+    bool hasDua = true,
     BorderRadius? borderRadius,
   }) {
-    final tourConfig = config(context);
-    if (stepIndex < 1 || stepIndex > tourConfig.steps.length) return child;
-    final step = tourConfig.steps[stepIndex - 1];
+    final tourConfig = config(
+      context,
+      hasAmal: hasAmal,
+      hasDhikr: hasDhikr,
+      hasReading: hasReading,
+      hasDua: hasDua,
+    );
+    final index = tourConfig.steps.indexWhere((s) => s.key == key);
+    if (index == -1) return child;
+    final step = tourConfig.steps[index];
 
     return IamShowcaseTarget(
       showcaseKey: step.key,
       tourId: tourConfig.tourId,
       title: step.title,
       description: step.description,
-      stepIndex: stepIndex,
+      stepIndex: index + 1,
       totalSteps: tourConfig.steps.length,
       targetBorderRadius: borderRadius,
       child: child,

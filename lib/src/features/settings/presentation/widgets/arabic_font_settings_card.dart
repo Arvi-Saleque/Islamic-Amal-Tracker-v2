@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_number_formatter.dart';
 import '../../../dua/utils/dua_l10n_helper.dart';
 import '../../../dua/presentation/widgets/quran_arabic_text.dart';
 import '../../data/text_reading_settings_repository.dart';
@@ -57,7 +58,10 @@ class ArabicFontSettingsCard extends ConsumerWidget {
                       SizedBox(
                         width: 32,
                         child: Text(
-                          '${settings.fontSize.toInt()}',
+                          AppNumberFormatter.localizeDigits(
+                            '${settings.fontSize.toInt()}',
+                            l10n.localeName,
+                          ),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,

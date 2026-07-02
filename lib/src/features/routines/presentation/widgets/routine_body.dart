@@ -41,12 +41,53 @@ class _RoutineBodyState extends State<RoutineBody> {
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
 
+    bool hasAmal = false;
+    bool hasDhikr = false;
+    bool hasReading = false;
+    bool hasDua = false;
+
+    bool isDua(TrackerItem item) {
+      final metaRaw = item.metadataJson;
+      if (metaRaw == null || metaRaw.isEmpty) return false;
+      try {
+        final meta = jsonDecode(metaRaw);
+        return meta['source'] == 'dua';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    if (slotsToShow.isNotEmpty) {
+      final firstSlot = slotsToShow.first;
+      final slotSummary = widget.summaryMap[firstSlot];
+      if (slotSummary != null) {
+        for (final progress in slotSummary.items) {
+          final item = progress.item;
+          final sec = item.section.toLowerCase().trim();
+          final isD = isDua(item);
+          if ((sec == 'daily_amal' || sec == 'amal' || sec == 'dailyamal') && !isD) {
+            hasAmal = true;
+          } else if (sec == 'dhikr') {
+            hasDhikr = true;
+          } else if (sec == 'reading') {
+            hasReading = true;
+          } else if (isD) {
+            hasDua = true;
+          }
+        }
+      }
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         RoutineShowcase.buildTarget(
           context,
-          stepIndex: 2,
+          key: RoutineShowcase.slotSelectorKey,
+          hasAmal: hasAmal,
+          hasDhikr: hasDhikr,
+          hasReading: hasReading,
+          hasDua: hasDua,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -262,23 +303,25 @@ class _EmptyRoutineSlotSection extends StatelessWidget {
                   isFirstVisible
                       ? RoutineShowcase.buildTarget(
                           context,
-                          stepIndex: 3,
+                          key: RoutineShowcase.slotHeaderKey,
+                          hasAmal: false,
+                          hasDhikr: false,
+                          hasReading: false,
+                          hasDua: false,
                           child: headerRow,
                         )
                       : headerRow,
                   const SizedBox(height: AppSpacing.sm),
-                  isFirstVisible
-                      ? RoutineShowcase.buildTarget(
-                          context,
-                          stepIndex: 4,
-                          child: emptyBox,
-                        )
-                      : emptyBox,
+                  emptyBox,
                   const SizedBox(height: AppSpacing.sm),
                   isFirstVisible
                       ? RoutineShowcase.buildTarget(
                           context,
-                          stepIndex: 5,
+                          key: RoutineShowcase.addTaskKey,
+                          hasAmal: false,
+                          hasDhikr: false,
+                          hasReading: false,
+                          hasDua: false,
                           child: addBtn,
                         )
                       : addBtn,
@@ -310,6 +353,106 @@ class _RoutineSlotSection extends ConsumerWidget {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+
+    final items = summary.items;
+    bool hasAmal = false;
+    bool hasDhikr = false;
+    bool hasReading = false;
+    bool hasDua = false;
+
+    bool isDua(TrackerItem item) {
+      final metaRaw = item.metadataJson;
+      if (metaRaw == null || metaRaw.isEmpty) return false;
+      try {
+        final meta = jsonDecode(metaRaw);
+        return meta['source'] == 'dua';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    for (final progress in items) {
+      final item = progress.item;
+      final sec = item.section.toLowerCase().trim();
+      final isD = isDua(item);
+      if ((sec == 'daily_amal' || sec == 'amal' || sec == 'dailyamal') && !isD) {
+        hasAmal = true;
+      } else if (sec == 'dhikr') {
+        hasDhikr = true;
+      } else if (sec == 'reading') {
+        hasReading = true;
+      } else if (isD) {
+        hasDua = true;
+      }
+    }
+
+    Widget wrapWithShowcaseIfNeeded(RoutineItemProgress progress, Widget cardChild) {
+      if (!isFirstVisible) return cardChild;
+
+      final firstAmalIndex = summary.items.indexWhere((x) {
+        final s = x.item.section.toLowerCase().trim();
+        final isD = isDua(x.item);
+        return (s == 'daily_amal' || s == 'amal' || s == 'dailyamal') && !isD;
+      });
+
+      final firstDhikrIndex = summary.items.indexWhere((x) {
+        return x.item.section.toLowerCase().trim() == 'dhikr';
+      });
+
+      final firstReadingIndex = summary.items.indexWhere((x) {
+        return x.item.section.toLowerCase().trim() == 'reading';
+      });
+
+      final firstDuaIndex = summary.items.indexWhere((x) {
+        return isDua(x.item);
+      });
+
+      final itemIndexInList = summary.items.indexOf(progress);
+
+      if (itemIndexInList == firstAmalIndex) {
+        return RoutineShowcase.buildTarget(
+          context,
+          key: RoutineShowcase.routineAmalKey,
+          hasAmal: hasAmal,
+          hasDhikr: hasDhikr,
+          hasReading: hasReading,
+          hasDua: hasDua,
+          child: cardChild,
+        );
+      } else if (itemIndexInList == firstDhikrIndex) {
+        return RoutineShowcase.buildTarget(
+          context,
+          key: RoutineShowcase.routineDhikrKey,
+          hasAmal: hasAmal,
+          hasDhikr: hasDhikr,
+          hasReading: hasReading,
+          hasDua: hasDua,
+          child: cardChild,
+        );
+      } else if (itemIndexInList == firstReadingIndex) {
+        return RoutineShowcase.buildTarget(
+          context,
+          key: RoutineShowcase.routineReadingKey,
+          hasAmal: hasAmal,
+          hasDhikr: hasDhikr,
+          hasReading: hasReading,
+          hasDua: hasDua,
+          child: cardChild,
+        );
+      } else if (itemIndexInList == firstDuaIndex) {
+        return RoutineShowcase.buildTarget(
+          context,
+          key: RoutineShowcase.routineDuaKey,
+          hasAmal: hasAmal,
+          hasDhikr: hasDhikr,
+          hasReading: hasReading,
+          hasDua: hasDua,
+          child: cardChild,
+        );
+      }
+
+      return cardChild;
+    }
 
     final headerRow = Row(
       children: [
@@ -395,54 +538,57 @@ class _RoutineSlotSection extends ConsumerWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: _RoutineItemCard(
-                    progressData: summary.items[i],
-                    slot: summary.slot,
-                    onRemove: () async {
-                      final confirm = await showDialog<bool>(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          title: Text(l10n.removeFromRoutine),
-                          actions: [
-                            TextButton(
-                              onPressed: () =>
-                                  Navigator.pop(context, false),
-                              child: Text(l10n.cancel),
-                            ),
-                            TextButton(
-                              onPressed: () =>
-                                  Navigator.pop(context, true),
-                              child: Text(
-                                l10n.removeFromRoutine,
-                                style: TextStyle(
-                                  color: colorScheme.error,
+                  child: wrapWithShowcaseIfNeeded(
+                    summary.items[i],
+                    _RoutineItemCard(
+                      progressData: summary.items[i],
+                      slot: summary.slot,
+                      onRemove: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: Text(l10n.removeFromRoutine),
+                            actions: [
+                              TextButton(
+                                onPressed: () =>
+                                    Navigator.pop(context, false),
+                                child: Text(l10n.cancel),
+                              ),
+                              TextButton(
+                                onPressed: () =>
+                                    Navigator.pop(context, true),
+                                child: Text(
+                                  l10n.removeFromRoutine,
+                                  style: TextStyle(
+                                    color: colorScheme.error,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                      if (confirm != true) return;
+                            ],
+                          ),
+                        );
+                        if (confirm != true) return;
 
-                      final itemId = summary.items[i].item.id;
+                        final itemId = summary.items[i].item.id;
 
-                      await ref
-                          .read(trackerRepositoryProvider)
-                          .updateTrackerItemRoutineSlot(
-                            trackerItemId: itemId,
-                            slot: null,
-                          );
+                        await ref
+                            .read(trackerRepositoryProvider)
+                            .updateTrackerItemRoutineSlot(
+                              trackerItemId: itemId,
+                              slot: null,
+                            );
 
-                      if (!context.mounted) return;
+                        if (!context.mounted) return;
 
-                      ScaffoldMessenger.of(context).clearSnackBars();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(l10n.routineSlotRemoved),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    },
+                        ScaffoldMessenger.of(context).clearSnackBars();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.routineSlotRemoved),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
                 ReorderableDragStartListener(
@@ -517,23 +663,25 @@ class _RoutineSlotSection extends ConsumerWidget {
                   isFirstVisible
                       ? RoutineShowcase.buildTarget(
                           context,
-                          stepIndex: 3,
+                          key: RoutineShowcase.slotHeaderKey,
+                          hasAmal: hasAmal,
+                          hasDhikr: hasDhikr,
+                          hasReading: hasReading,
+                          hasDua: hasDua,
                           child: headerRow,
                         )
                       : headerRow,
                   const SizedBox(height: AppSpacing.md),
-                  isFirstVisible
-                      ? RoutineShowcase.buildTarget(
-                          context,
-                          stepIndex: 4,
-                          child: listWidget,
-                        )
-                      : listWidget,
+                  listWidget,
                   const SizedBox(height: AppSpacing.sm),
                   isFirstVisible
                       ? RoutineShowcase.buildTarget(
                           context,
-                          stepIndex: 5,
+                          key: RoutineShowcase.addTaskKey,
+                          hasAmal: hasAmal,
+                          hasDhikr: hasDhikr,
+                          hasReading: hasReading,
+                          hasDua: hasDua,
                           child: addBtn,
                         )
                       : addBtn,
@@ -686,6 +834,7 @@ class _RoutineItemCard extends ConsumerWidget {
                         alignment: WrapAlignment.start,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
+                          // ignore: use_null_aware_elements
                           if (categoryChip != null) categoryChip,
 
                           // Status text
@@ -1137,23 +1286,7 @@ class _RoutineItemCard extends ConsumerWidget {
     }
   }
 
-  String _sectionLabel(AppLocalizations l10n, String section) {
-    switch (section.toLowerCase().trim()) {
-      case 'daily_amal':
-      case 'dailyamal':
-      case 'amal':
-        return l10n.amal;
-      case 'dhikr':
-        return l10n.dhikr;
-      case 'reading':
-        return l10n.reading;
-      case 'gunah':
-      case 'reflection':
-        return l10n.reflection;
-      default:
-        return section;
-    }
-  }
+
 
   IconData _iconForKey(String key) {
     return switch (key) {

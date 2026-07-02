@@ -8213,6 +8213,34 @@ class AppLocalizationsBn extends AppLocalizations {
       'এটি আপনার রুটিনের অল-ইন-ওয়ান কন্ট্রোল সেন্টার। এখান থেকেই সরাসরি সব কাজ করা যাবে: আমল সম্পন্ন (Done) করা, এক ট্যাপে জিকির কাউন্ট বাড়ানো, পড়ার অগ্রগতি আপডেট করা এবং সরাসরি দুয়াতে ট্যাপ করে তা পড়া! আইটেমগুলোর ক্রম পরিবর্তন করতে ডানপাশের হ্যান্ডেল ধরে ড্র্যাগ করতে পারেন।';
 
   @override
+  String get routineShowcaseAmalTitle => 'আমল সম্পন্ন করুন';
+
+  @override
+  String get routineShowcaseAmalDesc =>
+      'আপনার রুটিন তালিকা থেকেই সরাসরি চ্যাপ্টা চেকবক্সে টিক দিয়ে মেসওয়াক বা সুন্নাহ নামাজের মতো আমলগুলো সম্পন্ন করতে পারবেন!';
+
+  @override
+  String get routineShowcaseDhikrTitle => 'জিকির গণনা করুন';
+
+  @override
+  String get routineShowcaseDhikrDesc =>
+      'তালিকা থেকে সরাসরি \'+#\' বাটনটিতে ট্যাপ করে আপনার দৈনিক ইস্তিগফার ও দুরুদ শরীফের গণনা ইনপুট দিতে পারেন।';
+
+  @override
+  String get routineShowcaseReadingTitle => 'পড়ার প্রগ্রেস আপডেট';
+
+  @override
+  String get routineShowcaseReadingDesc =>
+      'সরাসরি এডিট বা পেন্সিল আইকনে ট্যাপ করে আপনার প্রতিদিনের কোরআন ও তাফসির পড়ার পৃষ্ঠা বা মিনিট আপডেট করে নিন।';
+
+  @override
+  String get routineShowcaseDuaTitle => 'সরাসরি দুয়া পড়ুন';
+
+  @override
+  String get routineShowcaseDuaDesc =>
+      'যেকোনো দুয়ার ওপর সরাসরি ট্যাপ করলেই তার সম্পূর্ণ আরবি, বাংলা উচ্চারণ ও অর্থ সহ বিস্তারিত শিট খুলে যাবে!';
+
+  @override
   String get showcaseRoutineAddTaskTitle => 'কাজ যুক্ত করুন';
 
   @override

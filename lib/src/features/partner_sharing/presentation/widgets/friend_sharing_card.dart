@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/utils/app_number_formatter.dart';
 import '../../../../core/onboarding/domain/showcase_tour_config.dart';
 import '../../data/partner_sharing_models.dart';
 import '../providers/partner_sharing_controller.dart';
@@ -207,7 +208,10 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               child: _buildStatItem(
                 context,
                 icon: Icons.people_alt_rounded,
-                value: status.acceptedFriends.length.toString(),
+                value: AppNumberFormatter.localizeDigits(
+                  status.acceptedFriends.length.toString(),
+                  l10n.localeName,
+                ),
                 label: l10n.partnerConnectedFriends,
               ),
             ),
@@ -221,10 +225,12 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
               child: _buildStatItem(
                 context,
                 icon: Icons.access_time_rounded,
-                value:
-                    (status.incomingRequests.length +
-                            status.outgoingRequests.length)
-                        .toString(),
+                value: AppNumberFormatter.localizeDigits(
+                  (status.incomingRequests.length +
+                          status.outgoingRequests.length)
+                      .toString(),
+                  l10n.localeName,
+                ),
                 label: l10n.partnerPendingRequests,
               ),
             ),
