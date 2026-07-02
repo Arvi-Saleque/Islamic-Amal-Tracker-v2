@@ -1003,10 +1003,11 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                           ),
                                         ],
                                         onChanged: (val) {
-                                          if (val != null)
+                                          if (val != null) {
                                             _formController.setMissionTarget(
                                               val,
                                             );
+                                          }
                                         },
                                       ),
                                     ],
@@ -1665,6 +1666,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     Navigator.of(context).pop();
   }
 
+  // ignore: unused_element
   Widget _buildCustomFlow(
     BuildContext context,
     ReminderFormState form,

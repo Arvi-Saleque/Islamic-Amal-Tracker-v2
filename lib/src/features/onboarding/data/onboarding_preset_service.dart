@@ -97,6 +97,18 @@ class OnboardingPresetService {
         }
       }
     }
+
+    // Seed default Masnun Duas in Routines
+    if (preset == OnboardingStarterPreset.balanced) {
+      await _trackerRepository.addDuaToRoutineById(
+        'masnun_dua_03_morning_evening',
+        RoutineSlot.afterFajr,
+      );
+      await _trackerRepository.addDuaToRoutineById(
+        'masnun_dua_04_save_from_hell',
+        RoutineSlot.afterMaghrib,
+      );
+    }
   }
 
   Future<String?> _ensurePresetItem(

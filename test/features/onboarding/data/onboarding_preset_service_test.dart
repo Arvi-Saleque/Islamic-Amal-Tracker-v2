@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
@@ -64,8 +65,8 @@ void main() {
     // Fetch items
     final items = await trackerRepository.getItems(TrackerSection.dailyAmal);
     
-    // Expect 6 everyday amals to be created
-    expect(items.length, 6);
+    // Expect 8 daily amals to be created (6 everyday amals + 2 default Masnun Duas)
+    expect(items.length, 8);
 
     // Check if the titles are correct
     final titles = items.map((i) => i.title).toList();
@@ -133,5 +134,19 @@ void main() {
     expect(rules.any((r) => r.targetId == quranReading.id && r.deliveryMode == DeliveryMode.silentNotification.value), true);
     expect(rules.any((r) => r.targetId == hadithReading.id && r.deliveryMode == DeliveryMode.silentNotification.value), true);
     expect(rules.any((r) => r.targetId == tafsirReading.id && r.deliveryMode == DeliveryMode.silentNotification.value), true);
+
+    // Check if default Masnun Duas are added to routines
+    final allAmals = await trackerRepository.getItems(TrackerSection.dailyAmal);
+    final morningEveningDua = allAmals.firstWhere((i) {
+      final meta = jsonDecode(i.metadataJson ?? '{}');
+      return meta['duaId'] == 'masnun_dua_03_morning_evening';
+    });
+    final saveFromHellDua = allAmals.firstWhere((i) {
+      final meta = jsonDecode(i.metadataJson ?? '{}');
+      return meta['duaId'] == 'masnun_dua_04_save_from_hell';
+    });
+
+    expect(morningEveningDua.routineSlot, 'after_fajr');
+    expect(saveFromHellDua.routineSlot, 'after_maghrib');
   });
 }
