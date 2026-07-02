@@ -116,7 +116,7 @@ class WeeklyPrayerCard extends StatelessWidget {
           Container(height: 1, color: tokens.borderColor),
           const SizedBox(height: AppSpacing.md),
           Text(
-            '${l10n.statsJamaat} vs ${l10n.alone}',
+            l10n.statsJamaatVersusAlone(l10n.statsJamaat, l10n.alone),
             style: textTheme.labelMedium?.copyWith(
               color: tokens.textSecondary,
               fontWeight: FontWeight.w700,

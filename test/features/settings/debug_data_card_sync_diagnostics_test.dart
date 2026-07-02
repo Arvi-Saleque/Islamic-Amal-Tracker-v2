@@ -227,7 +227,14 @@ void main() {
     expect(find.text('3'), findsOneWidget); // last pushed batch count
     expect(find.text('15'), findsOneWidget); // total pushed operations
     expect(find.text('2'), findsOneWidget); // last pull page count
-    expect(find.text('dhikr_logs'), findsOneWidget); // last restored table
+    final restoredTableRow = find.ancestor(
+      of: find.text('Last bootstrap restored table'),
+      matching: find.byType(Row),
+    );
+    expect(
+      find.descendant(of: restoredTableRow, matching: find.text('dhikr_logs')),
+      findsOneWidget,
+    ); // last restored table
     expect(find.text('120'), findsOneWidget); // last restored table row count
     expect(find.text('750 ms'), findsOneWidget); // formatted last sync duration
     expect(find.text('5'), findsOneWidget); // stale syncing recovered count

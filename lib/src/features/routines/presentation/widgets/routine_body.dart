@@ -59,7 +59,9 @@ class _RoutineBodyState extends State<RoutineBody> {
 
     if (slotsToShow.isNotEmpty) {
       final firstSlot = slotsToShow.firstWhere(
-        (slot) => widget.summaryMap.containsKey(slot) && widget.summaryMap[slot]!.items.isNotEmpty,
+        (slot) =>
+            widget.summaryMap.containsKey(slot) &&
+            widget.summaryMap[slot]!.items.isNotEmpty,
         orElse: () => slotsToShow.first,
       );
       final slotSummary = widget.summaryMap[firstSlot];
@@ -68,7 +70,8 @@ class _RoutineBodyState extends State<RoutineBody> {
           final item = progress.item;
           final sec = item.section.toLowerCase().trim();
           final isD = isDua(item);
-          if ((sec == 'daily_amal' || sec == 'amal' || sec == 'dailyamal') && !isD) {
+          if ((sec == 'daily_amal' || sec == 'amal' || sec == 'dailyamal') &&
+              !isD) {
             hasAmal = true;
           } else if (sec == 'dhikr') {
             hasDhikr = true;
@@ -137,10 +140,14 @@ class _RoutineBodyState extends State<RoutineBody> {
         ),
         const SizedBox(height: AppSpacing.lg),
         (() {
-          final firstPopulatedIndex = slotsToShow.indexWhere((slot) =>
-              widget.summaryMap.containsKey(slot) &&
-              widget.summaryMap[slot]!.items.isNotEmpty);
-          final targetShowcaseIndex = firstPopulatedIndex != -1 ? firstPopulatedIndex : 0;
+          final firstPopulatedIndex = slotsToShow.indexWhere(
+            (slot) =>
+                widget.summaryMap.containsKey(slot) &&
+                widget.summaryMap[slot]!.items.isNotEmpty,
+          );
+          final targetShowcaseIndex = firstPopulatedIndex != -1
+              ? firstPopulatedIndex
+              : 0;
 
           return Column(
             children: [
@@ -158,7 +165,8 @@ class _RoutineBodyState extends State<RoutineBody> {
                     isLast: i == slotsToShow.length - 1,
                     isFirstVisible: i == targetShowcaseIndex,
                   ),
-                if (i < slotsToShow.length - 1) const SizedBox(height: AppSpacing.md),
+                if (i < slotsToShow.length - 1)
+                  const SizedBox(height: AppSpacing.md),
               ],
             ],
           );
@@ -249,7 +257,9 @@ class _EmptyRoutineSlotSection extends StatelessWidget {
                   Text(
                     l10n.noItemsInRoutineSlot,
                     style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant.withValues(alpha: 0.9),
+                      color: colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.9,
+                      ),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -257,7 +267,9 @@ class _EmptyRoutineSlotSection extends StatelessWidget {
                   Text(
                     l10n.assignRoutineSlotHint,
                     style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                      color: colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.6,
+                      ),
                       fontSize: 11,
                     ),
                   ),
@@ -389,7 +401,8 @@ class _RoutineSlotSection extends ConsumerWidget {
       final item = progress.item;
       final sec = item.section.toLowerCase().trim();
       final isD = isDua(item);
-      if ((sec == 'daily_amal' || sec == 'amal' || sec == 'dailyamal') && !isD) {
+      if ((sec == 'daily_amal' || sec == 'amal' || sec == 'dailyamal') &&
+          !isD) {
         hasAmal = true;
       } else if (sec == 'dhikr') {
         hasDhikr = true;
@@ -400,7 +413,10 @@ class _RoutineSlotSection extends ConsumerWidget {
       }
     }
 
-    Widget wrapWithShowcaseIfNeeded(RoutineItemProgress progress, Widget cardChild) {
+    Widget wrapWithShowcaseIfNeeded(
+      RoutineItemProgress progress,
+      Widget cardChild,
+    ) {
       if (!isFirstVisible) return cardChild;
 
       final firstAmalIndex = summary.items.indexWhere((x) {
@@ -518,10 +534,7 @@ class _RoutineSlotSection extends ConsumerWidget {
       physics: const NeverScrollableScrollPhysics(),
       buildDefaultDragHandles: false,
       proxyDecorator: (child, index, animation) {
-        return Material(
-          type: MaterialType.transparency,
-          child: child,
-        );
+        return Material(type: MaterialType.transparency, child: child);
       },
       onReorder: (oldIndex, newIndex) async {
         if (oldIndex < newIndex) {
@@ -529,9 +542,7 @@ class _RoutineSlotSection extends ConsumerWidget {
         }
         if (oldIndex == newIndex) return;
 
-        final items = List<RoutineItemProgress>.from(
-          summary.items,
-        );
+        final items = List<RoutineItemProgress>.from(summary.items);
         final item = items.removeAt(oldIndex);
         items.insert(newIndex, item);
 
@@ -545,9 +556,7 @@ class _RoutineSlotSection extends ConsumerWidget {
           Padding(
             key: ValueKey(summary.items[i].item.id),
             padding: EdgeInsets.only(
-              bottom: i < summary.items.length - 1
-                  ? AppSpacing.sm
-                  : 0,
+              bottom: i < summary.items.length - 1 ? AppSpacing.sm : 0,
             ),
             child: Row(
               children: [
@@ -598,8 +607,9 @@ class _RoutineSlotSection extends ConsumerWidget {
                     ),
                     child: Icon(
                       Icons.drag_indicator_rounded,
-                      color: colorScheme.onSurfaceVariant
-                          .withValues(alpha: 0.3),
+                      color: colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.3,
+                      ),
                       size: 20,
                     ),
                   ),
@@ -612,10 +622,7 @@ class _RoutineSlotSection extends ConsumerWidget {
 
     final addBtn = TextButton.icon(
       onPressed: () => showAddToRoutineSheet(context, summary.slot),
-      icon: const Icon(
-        Icons.add_circle_outline_rounded,
-        size: 18,
-      ),
+      icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
       label: Text(l10n.assignRoutineSlotHint),
       style: TextButton.styleFrom(
         foregroundColor: tokens.primaryAccent,
@@ -1098,11 +1105,17 @@ class _RoutineItemCard extends ConsumerWidget {
       String text = '';
       if (sessionTarget != null && sessionTarget > 0) {
         final sessionCount = progressData.sessionCounts?[slot.value] ?? 0;
-        text =
-            'Session: ${AppTimeFormatter.localizeDigits('$sessionCount/$sessionTarget', l10n.localeName)} ';
+        final localizedSessionProgress = AppTimeFormatter.localizeDigits(
+          '$sessionCount/$sessionTarget',
+          l10n.localeName,
+        );
+        text = '${l10n.routineSessionProgress(localizedSessionProgress)} ';
         if (target > 0) {
-          text +=
-              '(Overall: ${AppTimeFormatter.localizeDigits('$comp/$target', l10n.localeName)})';
+          final localizedOverallProgress = AppTimeFormatter.localizeDigits(
+            '$comp/$target',
+            l10n.localeName,
+          );
+          text += '(${l10n.routineOverallProgress(localizedOverallProgress)})';
         } else {
           text +=
               '(${AppTimeFormatter.localizeDigits(comp.toString(), l10n.localeName)})';
@@ -1132,11 +1145,19 @@ class _RoutineItemCard extends ConsumerWidget {
 
       if (sessionTarget != null && sessionTarget > 0) {
         final sessionCount = progressData.sessionValues?[slot.value] ?? 0.0;
+        final localizedSessionProgress = AppTimeFormatter.localizeDigits(
+          '${numberText(sessionCount)}/${numberText(sessionTarget)}',
+          l10n.localeName,
+        );
         String text =
-            'Session: ${AppTimeFormatter.localizeDigits('${numberText(sessionCount)}/${numberText(sessionTarget)}', l10n.localeName)} ';
+            '${l10n.routineSessionProgress(localizedSessionProgress)} ';
         if (target > 0) {
+          final localizedOverallProgress = AppTimeFormatter.localizeDigits(
+            '${numberText(comp)}/${numberText(target)}',
+            l10n.localeName,
+          );
           text +=
-              '(Overall: ${AppTimeFormatter.localizeDigits('${numberText(comp)}/${numberText(target)}', l10n.localeName)}) $unitLabel';
+              '(${l10n.routineOverallProgress(localizedOverallProgress)}) $unitLabel';
         } else {
           text +=
               '(${AppTimeFormatter.localizeDigits(numberText(comp), l10n.localeName)}) $unitLabel';
@@ -1283,8 +1304,6 @@ class _RoutineItemCard extends ConsumerWidget {
         return tokens.primaryAccent;
     }
   }
-
-
 
   IconData _iconForKey(String key) {
     return switch (key) {

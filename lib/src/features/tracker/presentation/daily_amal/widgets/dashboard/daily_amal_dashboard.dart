@@ -60,6 +60,41 @@ class DailyAmalDashboard extends ConsumerWidget {
     final totalCompleted = progress.completed;
     final total = progress.total;
 
+    int? miswakIdx;
+    int? mulkIdx;
+    int? parentsIdx;
+    int? naflIdx;
+
+    for (var idx = 0; idx < visibleItems.length; idx++) {
+      final title = visibleItems[idx].title.toLowerCase();
+      final meta = visibleItems[idx].metadataJson ?? '';
+
+      if (miswakIdx == null &&
+          (meta.contains('balanced_miswak') || title.contains('miswak'))) {
+        miswakIdx = idx;
+      } else if (mulkIdx == null &&
+          (meta.contains('balanced_surah_mulk') || title.contains('mulk'))) {
+        mulkIdx = idx;
+      } else if (parentsIdx == null &&
+          (meta.contains('balanced_dua_parents') ||
+              title.contains('parents') ||
+              title.contains('parent') ||
+              title.contains('মা-বাবা'))) {
+        parentsIdx = idx;
+      } else if (naflIdx == null &&
+          (meta.contains('balanced_two_rakah_nafl') ||
+              title.contains('nafl') ||
+              title.contains('নফল'))) {
+        naflIdx = idx;
+      }
+    }
+
+    // Fallbacks if not found to avoid breaking showcase
+    miswakIdx ??= visibleItems.isNotEmpty ? 0 : null;
+    mulkIdx ??= visibleItems.length > 1 ? 1 : null;
+    parentsIdx ??= visibleItems.length > 2 ? 2 : null;
+    naflIdx ??= visibleItems.length > 3 ? 3 : null;
+
     String? nextItemTitle;
     for (final item in items) {
       final isCompleted = logsByItemId[item.id]?.isCompleted ?? false;
@@ -122,6 +157,10 @@ class DailyAmalDashboard extends ConsumerWidget {
               remindersByItemId,
               categoriesWithItems,
               selectedDate,
+              miswakIdx: miswakIdx,
+              mulkIdx: mulkIdx,
+              parentsIdx: parentsIdx,
+              naflIdx: naflIdx,
             ),
         ],
       ],
@@ -137,8 +176,12 @@ class DailyAmalDashboard extends ConsumerWidget {
     Map<String, DailyAmalLog> logsByItemId,
     Map<String, ReminderRule> remindersByItemId,
     List<TrackerCategory> categoriesWithItems,
-    DateTime selectedDate,
-  ) {
+    DateTime selectedDate, {
+    required int? miswakIdx,
+    required int? mulkIdx,
+    required int? parentsIdx,
+    required int? naflIdx,
+  }) {
     final itemWidget = TimelineAmalItem(
       key: ValueKey(visibleItems[i].id),
       item: visibleItems[i],
@@ -166,25 +209,25 @@ class DailyAmalDashboard extends ConsumerWidget {
     );
 
     final hasCats = categoriesWithItems.isNotEmpty;
-    if (i == 0) {
+    if (i == miswakIdx) {
       return AmalShowcase.buildPresetAmalsTarget(
         context,
         hasCategories: hasCats,
         child: itemWidget,
       );
-    } else if (i == 1) {
+    } else if (i == mulkIdx) {
       return AmalShowcase.buildSilentRemindersTarget(
         context,
         hasCategories: hasCats,
         child: itemWidget,
       );
-    } else if (i == 2) {
+    } else if (i == parentsIdx) {
       return AmalShowcase.buildInitialProgressTarget(
         context,
         hasCategories: hasCats,
         child: itemWidget,
       );
-    } else if (i == 3) {
+    } else if (i == naflIdx) {
       return AmalShowcase.buildRoutineLinkedTarget(
         context,
         hasCategories: hasCats,

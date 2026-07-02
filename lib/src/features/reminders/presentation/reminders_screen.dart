@@ -867,8 +867,12 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                           tokens: tokens,
                           title: l10n.prayerReminders,
                           subtitle: l10n.prayerRemindersDesc,
-                          countLabel:
-                              "${AppTimeFormatter.localizeDigits(prayerRules.length.toString(), l10n.localeName)} active",
+                          countLabel: l10n.reminderActiveCount(
+                            AppTimeFormatter.localizeDigits(
+                              prayerRules.length.toString(),
+                              l10n.localeName,
+                            ),
+                          ),
                           icon: Icons.mosque_rounded,
                           accent: tokens.prayer,
                           deliveryMode: "Gentle",
@@ -884,8 +888,12 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                           tokens: tokens,
                           title: l10n.dhikrRemindersTitle,
                           subtitle: l10n.dhikrRemindersDesc,
-                          countLabel:
-                              "${AppTimeFormatter.localizeDigits(dhikrRules.length.toString(), l10n.localeName)} active",
+                          countLabel: l10n.reminderActiveCount(
+                            AppTimeFormatter.localizeDigits(
+                              dhikrRules.length.toString(),
+                              l10n.localeName,
+                            ),
+                          ),
                           icon: Icons.mediation_rounded,
                           accent: tokens.dhikr,
                           deliveryMode: "Silent",
@@ -901,8 +909,12 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                           tokens: tokens,
                           title: l10n.nightAmalTitle,
                           subtitle: l10n.nightAmalDesc,
-                          countLabel:
-                              "${AppTimeFormatter.localizeDigits(amalRules.length.toString(), l10n.localeName)} active",
+                          countLabel: l10n.reminderActiveCount(
+                            AppTimeFormatter.localizeDigits(
+                              amalRules.length.toString(),
+                              l10n.localeName,
+                            ),
+                          ),
                           icon: Icons.nightlight_round,
                           accent: tokens.amal,
                           deliveryMode: "Gentle",
@@ -1054,6 +1066,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
     required List<ReminderRule> rules,
     required WidgetRef ref,
   }) {
+    final l10n = AppLocalizations.of(context);
+    final deliveryLabel = switch (deliveryMode) {
+      'Silent' => l10n.reminderDeliverySilentTitle,
+      'Gentle' => l10n.reminderDeliveryGentleTitle,
+      _ => deliveryMode,
+    };
+
     return InkWell(
       onTap: () {
         showModalBottomSheet(
@@ -1109,7 +1128,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            "Default: $deliveryMode",
+                            l10n.reminderDefaultDelivery(deliveryLabel),
                             style: TextStyle(
                               color: tokens.textMuted,
                               fontSize: 12,
@@ -1480,7 +1499,10 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                     border: Border.all(color: accent.withValues(alpha: 0.22)),
                   ),
                   child: Text(
-                    count.toString(),
+                    AppTimeFormatter.localizeDigits(
+                      count.toString(),
+                      AppLocalizations.of(context).localeName,
+                    ),
                     style: TextStyle(
                       color: accent,
                       fontSize: 10,

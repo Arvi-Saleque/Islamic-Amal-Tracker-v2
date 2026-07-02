@@ -108,14 +108,14 @@ class ArabicFontSettingsCard extends ConsumerWidget {
                   SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<ArabicScriptMode>(
-                      segments: const [
+                      segments: [
                         ButtonSegment(
                           value: ArabicScriptMode.uthmani,
-                          label: Text('উসমানী পাঠ'),
+                          label: Text(l10n.arabicScriptUthmani),
                         ),
                         ButtonSegment(
                           value: ArabicScriptMode.indopak,
-                          label: Text('সহজ বাংলা পাঠ'),
+                          label: Text(l10n.arabicScriptIndoPak),
                         ),
                       ],
                       selected: {settings.scriptMode},
@@ -154,24 +154,24 @@ class ArabicFontSettingsCard extends ConsumerWidget {
                   DropdownButton<ArabicFontMode>(
                     value: settings.fontMode,
                     items: settings.scriptMode == ArabicScriptMode.indopak
-                        ? const [
+                        ? [
                             DropdownMenuItem(
                               value: ArabicFontMode.noorehuda,
-                              child: Text('সহজ বাংলা'),
+                              child: Text(l10n.arabicFontNooreHuda),
                             ),
                           ]
-                        : const [
+                        : [
                             DropdownMenuItem(
                               value: ArabicFontMode.notoNaskh,
-                              child: Text('সহজ পাঠ'),
+                              child: Text(l10n.arabicFontNotoNaskh),
                             ),
                             DropdownMenuItem(
                               value: ArabicFontMode.amiriQuran,
-                              child: Text('কুরআনিক'),
+                              child: Text(l10n.arabicFontAmiriQuran),
                             ),
                             DropdownMenuItem(
                               value: ArabicFontMode.scheherazade,
-                              child: Text('ক্লাসিক'),
+                              child: Text(l10n.arabicFontScheherazade),
                             ),
                           ],
                     onChanged: (value) {

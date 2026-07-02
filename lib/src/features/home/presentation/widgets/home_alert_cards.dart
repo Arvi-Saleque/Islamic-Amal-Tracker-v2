@@ -159,7 +159,6 @@ class HomeTutorialAlertCard extends ConsumerWidget {
               ),
             ),
             onPressed: () {
-              ref.read(homeTutorialCardDismissedProvider.notifier).dismiss();
               Navigator.of(context, rootNavigator: true).push(
                 MaterialPageRoute(
                   builder: (context) => const AppGuideScreen(),

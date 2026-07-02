@@ -20,6 +20,12 @@ class DuaL10nHelper {
   }
 
   static const _bnOverrides = {
+    'dua_rabbana_atina': {
+      'title': 'দুনিয়া ও আখিরাতের কল্যাণের দোয়া',
+      'translit': 'রাব্বানা আ-তিনা ফিদ্দুন্ইয়া হাছানাতাওঁ ওয়া ফিল আ-খিরাতি হাছানাতাওঁ ওয়া কিনা ‘আযাবান নার।',
+      'ref': 'সূরা আল-বাকারা ২:২০১',
+      'note': 'এটি সবচেয়ে ব্যাপক কুরআনিক দোয়াগুলোর একটি—যার মধ্যে দুনিয়া, আখিরাত এবং জাহান্নাম থেকে মুক্তির প্রার্থনা রয়েছে।',
+    },
     'dua_প্রতিদিনের_leaving_house': {
       'title': 'ঘর থেকে বের হওয়ার দোয়া',
       'translit': 'বিসমিল্লাহি তাওয়াক্কালতু আলাল্লাহি, ওয়ালা হাওলা ওয়ালা কুয়্যাতা ইল্লা বিল্লাহ।',
@@ -231,6 +237,12 @@ class DuaL10nHelper {
   }
 
   static String entryTitle(BuildContext context, DuaEntry entry) {
+    if (isBangla(context) && _bnOverrides.containsKey(entry.id)) {
+      final override = _bnOverrides[entry.id]?['title'];
+      if (override != null && override.isNotEmpty) {
+        return override;
+      }
+    }
     final metadata = metadataOf(entry);
     final text = isBangla(context)
         ? _firstText(metadata['heading_bn'], entry.title)
@@ -244,6 +256,12 @@ class DuaL10nHelper {
   }
 
   static String entryMeaning(BuildContext context, DuaEntry entry) {
+    if (isBangla(context) && _bnOverrides.containsKey(entry.id)) {
+      final override = _bnOverrides[entry.id]?['meaning'];
+      if (override != null && override.isNotEmpty) {
+        return override;
+      }
+    }
     final metadata = metadataOf(entry);
     final text = isBangla(context)
         ? _firstText(metadata['meaning_bn'], entry.banglaMeaning)
@@ -257,6 +275,12 @@ class DuaL10nHelper {
   }
 
   static String entryShortMeaning(BuildContext context, DuaEntry entry) {
+    if (isBangla(context) && _bnOverrides.containsKey(entry.id)) {
+      final override = _bnOverrides[entry.id]?['short_meaning'];
+      if (override != null && override.isNotEmpty) {
+        return override;
+      }
+    }
     final metadata = metadataOf(entry);
     final text = isBangla(context)
         ? _firstText(
@@ -325,6 +349,12 @@ class DuaL10nHelper {
   }
 
   static String entrySourceReference(BuildContext context, DuaEntry entry) {
+    if (isBangla(context) && _bnOverrides.containsKey(entry.id)) {
+      final override = _bnOverrides[entry.id]?['ref'];
+      if (override != null && override.isNotEmpty) {
+        return AppTimeFormatter.localizeDigits(override, 'bn');
+      }
+    }
     final metadata = metadataOf(entry);
     String text = isBangla(context)
         ? _firstText(metadata['reference_text'], entry.sourceReference)
@@ -360,6 +390,12 @@ class DuaL10nHelper {
   }
 
   static String entryNote(BuildContext context, DuaEntry entry) {
+    if (isBangla(context) && _bnOverrides.containsKey(entry.id)) {
+      final override = _bnOverrides[entry.id]?['note'];
+      if (override != null && override.isNotEmpty) {
+        return AppTimeFormatter.localizeDigits(override, 'bn');
+      }
+    }
     final metadata = metadataOf(entry);
     if (!isBangla(context)) {
       return _joinNonEmpty([

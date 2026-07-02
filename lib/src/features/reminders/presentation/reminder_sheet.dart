@@ -703,7 +703,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                 Row(
                                   children: [
                                     _buildSnoozeButton(
-                                      '5 ${l10n.minuteShort}',
+                                      "${AppTimeFormatter.localizeDigits('5', l10n.localeName)} ${l10n.minuteShort}",
                                       form.snoozePolicy ==
                                           SnoozePolicy.fiveMinutes,
                                       () {
@@ -715,7 +715,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                     ),
                                     const SizedBox(width: AppSpacing.xs),
                                     _buildSnoozeButton(
-                                      '10 ${l10n.minuteShort}',
+                                      "${AppTimeFormatter.localizeDigits('10', l10n.localeName)} ${l10n.minuteShort}",
                                       form.snoozePolicy ==
                                           SnoozePolicy.tenMinutes,
                                       () {
@@ -1348,7 +1348,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     if (form.deliveryMode == DeliveryMode.strongAlarm &&
         form.snoozePolicy != SnoozePolicy.disabled) {
       final mins = form.snoozePolicy == SnoozePolicy.fiveMinutes ? 5 : 10;
-      alertStyleStr += ' · ${l10n.reminderSnoozeMinutes(mins)}';
+      alertStyleStr +=
+          ' · ${AppTimeFormatter.localizeDigits(l10n.reminderSnoozeMinutes(mins), l10n.localeName)}';
     }
 
     return Container(
@@ -1837,7 +1838,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                         Row(
                           children: [
                             _buildSnoozeButton(
-                              '5 ${l10n.minuteShort}',
+                              "${AppTimeFormatter.localizeDigits('5', l10n.localeName)} ${l10n.minuteShort}",
                               form.snoozePolicy == SnoozePolicy.fiveMinutes,
                               () {
                                 _formController.setSnoozePolicy(
@@ -1848,7 +1849,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                             ),
                             const SizedBox(width: AppSpacing.xs),
                             _buildSnoozeButton(
-                              '10 ${l10n.minuteShort}',
+                              "${AppTimeFormatter.localizeDigits('10', l10n.localeName)} ${l10n.minuteShort}",
                               form.snoozePolicy == SnoozePolicy.tenMinutes,
                               () {
                                 _formController.setSnoozePolicy(
@@ -2180,8 +2181,12 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     if (_selectedSchedule == 'daily') {
       repeatStr = l10n.everyDay;
     } else if (_selectedSchedule == 'weekly') {
-      repeatStr =
-          'Weekly on ${reminderWeekdayLabel(context, form.selectedDays.firstOrNull ?? DateTime.now().weekday)}';
+      repeatStr = l10n.reminderWeeklyOnDay(
+        reminderWeekdayLabel(
+          context,
+          form.selectedDays.firstOrNull ?? DateTime.now().weekday,
+        ),
+      );
     } else {
       final sortedDays = form.selectedDays.toList()..sort();
       repeatStr = sortedDays.isEmpty
@@ -2196,12 +2201,12 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       DeliveryMode.strongAlarm => tokens.dangerColor,
     };
 
-    String alertStyleStr = '$styleName · Custom';
+    String alertStyleStr = '$styleName · ${l10n.reminderQuickActionCustom}';
     if (form.deliveryMode == DeliveryMode.strongAlarm &&
         form.snoozePolicy != SnoozePolicy.disabled) {
       final mins = form.snoozePolicy == SnoozePolicy.fiveMinutes ? 5 : 10;
       alertStyleStr =
-          '$styleName (${l10n.reminderSnoozeMinutes(mins)}) · Custom';
+          '$styleName (${AppTimeFormatter.localizeDigits(l10n.reminderSnoozeMinutes(mins), l10n.localeName)}) · ${l10n.reminderQuickActionCustom}';
     }
 
     final titleText = _titleController.text.trim().isEmpty

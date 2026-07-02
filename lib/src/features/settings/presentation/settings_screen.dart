@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/sync/application/app_sync_service.dart';
 import '../../../../core/sync/application/phase6_manual_push_controller.dart';
@@ -80,9 +82,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         const SizedBox(height: 24),
 
-        // Section A — সাধারণ
+        // Section 1 — GENERAL (সাধারণ)
         SettingsSectionCard(
-          title: l10n.settingsGroupGeneral,
+          title: l10n.localeName == 'bn' ? 'সাধারণ' : 'GENERAL',
           child: Column(
             children: [
               SettingsActionTile(
@@ -107,9 +109,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         const SizedBox(height: AppSpacing.lg),
 
-        // Section B — ইবাদত ও সময়
+        // Section 2 — IBADAH & TIME (ইবাদত ও সময়)
         SettingsSectionCard(
-          title: l10n.settingsGroupIbadahTime,
+          title: l10n.localeName == 'bn' ? 'ইবাদত ও সময়' : 'IBADAH & TIME',
           child: Column(
             children: [
               SettingsActionTile(
@@ -125,9 +127,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         const SizedBox(height: AppSpacing.lg),
 
-        // Help & App (Account profile and App guide pushed here as per strategy)
+        // Section 3 — ACCOUNT (অ্যাকাউন্ট)
         SettingsSectionCard(
-          title: l10n.settingsGroupHelpApp,
+          title: l10n.localeName == 'bn' ? 'অ্যাকাউন্ট' : 'ACCOUNT',
           child: Column(
             children: [
               SettingsShowcase.buildProfileTarget(
@@ -138,17 +140,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       : Icons.account_circle_outlined,
                   title: l10n.settingsProfileTitle,
                   subtitle: authState is AuthAuthenticated
-                      ? l10n.settingsProfileSubtitleLoggedIn(
-                          authState.user.displayName ?? authState.user.email,
-                        )
-                      : l10n.settingsProfileSubtitleLoggedOut,
+                      ? '${authState.user.displayName ?? authState.user.email} • ${l10n.localeName == 'bn' ? 'সিঙ্ক সংযুক্ত' : 'Sync connected'}'
+                      : (l10n.localeName == 'bn'
+                          ? 'Cloud backup ও sync চালু করতে sign in করুন'
+                          : 'Sign in to enable cloud backup and sync'),
                   accent: authState is AuthAuthenticated
                       ? tokens.primaryAccent
                       : tokens.textSecondary,
                   onTap: () => _openDetail(context, const ProfileDetailPage()),
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+
+        // Section 4 — HELP & ABOUT (হেল্প ও পরিচিতি)
+        SettingsSectionCard(
+          title: l10n.localeName == 'bn' ? 'হেল্প ও পরিচিতি' : 'HELP & ABOUT',
+          child: Column(
+            children: [
               SettingsShowcase.buildAppGuideTarget(
                 context: context,
                 child: SettingsActionTile(
@@ -161,32 +172,74 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               SettingsActionTile(
+                icon: Icons.bug_report_rounded,
+                title: l10n.localeName == 'bn' ? 'বাগ/ভুল রিপোর্ট করুন' : 'Report an Issue',
+                subtitle: l10n.localeName == 'bn'
+                    ? 'বাগ, ভুল তথ্য বা পরামর্শ জানান'
+                    : 'Report bugs, errors or suggestions',
+                accent: tokens.dangerColor,
+                onTap: () => _sendFeedbackEmail(context),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsActionTile(
                 icon: Icons.info_outline_rounded,
-                title: l10n.settingsAboutAppTitle,
-                subtitle: l10n.settingsAboutAppSubtitle,
+                title: l10n.localeName == 'bn'
+                    ? 'ইসলামিক আমল ট্র্যাকার সম্পর্কে'
+                    : 'About Islamic Amal Tracker',
+                subtitle: l10n.localeName == 'bn'
+                    ? 'ডেভেলপার এবং অ্যাপ ভার্সন'
+                    : 'Developer and app version',
                 accent: tokens.textSecondary,
-                onTap: () {
-                  showAboutDialog(
-                    context: context,
-                    applicationName: 'Islamic Amal Tracker',
-                    applicationVersion: '2.0.0',
-                    applicationIcon: PremiumRoundIconBadge(
-                      icon: Icons.mosque_rounded,
-                      accent: tokens.successColor,
-                    ),
-                  );
-                },
+                onTap: () => _openDetail(context, const AboutPage()),
               ),
             ],
           ),
         ),
 
-        const SizedBox(height: AppSpacing.lg),
-        const DebugDataCard(),
+        // Section 5 — DEVELOPER TOOLS (শুধু debug build-এ)
+        if (!kReleaseMode) ...[
+          const SizedBox(height: AppSpacing.lg),
+          const DebugDataCard(),
+        ],
 
         const SizedBox(height: AppSpacing.xxl),
       ],
     );
+  }
+
+  Future<void> _sendFeedbackEmail(BuildContext context) async {
+    final emailUri = Uri(
+      scheme: 'mailto',
+      path: 'alifsalek.as@gmail.com',
+      queryParameters: {
+        'subject': 'Islamic Amal Tracker Feedback / Issue Report',
+      },
+    );
+    try {
+      if (await canLaunchUrl(emailUri)) {
+        await launchUrl(emailUri);
+      } else {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(context).localeName == 'bn'
+                    ? 'মেইল অ্যাপ খোলা যাচ্ছে না। অনুগ্রহ করে alifsalek.as@gmail.com ঠিকানায় মেইল করুন।'
+                    : 'Could not launch mail client. Please email alifsalek.as@gmail.com',
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error launching email client: $e'),
+          ),
+        );
+      }
+    }
   }
 
   void _openDetail(BuildContext context, Widget page) {

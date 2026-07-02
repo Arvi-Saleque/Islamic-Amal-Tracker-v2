@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'widgets/settings_action_tile.dart';
+import 'widgets/settings_section_card.dart';
 
 import '../../../../core/auth/application/auth_notifier.dart';
 import '../../../../core/auth/application/auth_state.dart';
@@ -12,7 +17,6 @@ import '../../../shared/widgets/premium_widgets.dart';
 import 'widgets/appearance_settings_card.dart';
 import 'widgets/arabic_font_settings_card.dart';
 import 'widgets/cloud_sync_auth_card.dart';
-import 'widgets/danger_zone_card.dart';
 import 'widgets/debug_data_card.dart';
 import 'widgets/force_repair_sync_card.dart';
 import 'widgets/language_settings_card.dart';
@@ -145,8 +149,6 @@ class PrivacyDataPage extends StatelessWidget {
       accent: tokens.successColor,
       children: const [
         PrivacyDataCard(),
-        SizedBox(height: AppSpacing.md),
-        DangerZoneCard(),
       ],
     );
   }
@@ -351,6 +353,92 @@ class ProfileDetailPage extends ConsumerWidget {
                   color: tokens.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class AboutPage extends StatelessWidget {
+  const AboutPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final isBn = l10n.localeName == 'bn';
+
+    return SettingsDetailScaffold(
+      title: isBn ? 'অ্যাপ পরিচিতি' : 'About App',
+      subtitle: isBn ? 'অ্যাপ ও ডেভেলপার সম্পর্কিত তথ্য' : 'Information about app and developer',
+      icon: Icons.info_outline_rounded,
+      accent: tokens.primaryAccent,
+      children: [
+        SettingsSectionCard(
+          title: isBn ? 'অ্যাপলিকেশন' : 'Application',
+          child: Column(
+            children: [
+              FutureBuilder<PackageInfo>(
+                future: PackageInfo.fromPlatform(),
+                builder: (context, snapshot) {
+                  final versionText = snapshot.hasData
+                      ? 'v${snapshot.data!.version} (${snapshot.data!.buildNumber})'
+                      : 'v2.0.0';
+                  return SettingsActionTile(
+                    icon: Icons.mosque_rounded,
+                    title: 'Islamic Amal Tracker',
+                    subtitle: '${isBn ? "ভার্সন" : "Version"}: $versionText',
+                    accent: tokens.successColor,
+                    onTap: () {
+                      showAboutDialog(
+                        context: context,
+                        applicationName: 'Islamic Amal Tracker',
+                        applicationVersion: snapshot.hasData ? snapshot.data!.version : '2.0.0',
+                        applicationIcon: PremiumRoundIconBadge(
+                          icon: Icons.mosque_rounded,
+                          accent: tokens.successColor,
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        SettingsSectionCard(
+          title: isBn ? 'ডেভেলপার' : 'Developer',
+          child: Column(
+            children: [
+              SettingsActionTile(
+                icon: Icons.code_rounded,
+                title: isBn ? 'সালেক বিন হোসাইন' : 'Salek Bin Hossain',
+                subtitle: 'Effy tech',
+                accent: tokens.primaryAccent,
+                onTap: () {},
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsActionTile(
+                icon: Icons.email_rounded,
+                title: isBn ? 'যোগাযোগ করুন' : 'Contact Developer',
+                subtitle: 'alifsalek.as@gmail.com',
+                accent: tokens.primaryAccent,
+                onTap: () async {
+                  final emailUri = Uri(
+                    scheme: 'mailto',
+                    path: 'alifsalek.as@gmail.com',
+                    queryParameters: {
+                      'subject': 'Islamic Amal Tracker Inquiry',
+                    },
+                  );
+                  if (await canLaunchUrl(emailUri)) {
+                    await launchUrl(emailUri);
+                  }
+                },
               ),
             ],
           ),

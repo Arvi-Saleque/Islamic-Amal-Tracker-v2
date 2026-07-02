@@ -382,7 +382,9 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                       return DropdownMenuItem(
                         value: friend.id,
                         child: Text(
-                          'Viewing: ${name.isNotEmpty ? name : friend.partnerEmail}',
+                          l10n.statsViewingPartnerNamed(
+                            name.isNotEmpty ? name : friend.partnerEmail,
+                          ),
                         ),
                       );
                     }).toList(),
@@ -437,7 +439,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           periodStats.when(
             loading: () =>
                 PremiumLoadingCard(accentColor: tokens.reportsAccent),
-            error: (error, _) => PremiumErrorCard(message: error.toString()),
+            error: (_, _) =>
+                PremiumErrorCard(message: l10n.statsSomethingWentWrong),
             data: (report) {
               final viewModel = StatsViewModel.local(
                 period: mode,

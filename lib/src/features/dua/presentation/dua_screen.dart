@@ -93,6 +93,114 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
     _openBook(quranicBook, provideHapticFeedback: false);
   }
 
+  void _checkAndShowScholarAlertOrShowcase() {
+    if (!mounted) return;
+    final prefs = ref.read(sharedPreferencesProvider);
+    final hasShownScholarAlert = prefs.getBool('dua_scholar_alert_shown') ?? false;
+
+    if (!hasShownScholarAlert) {
+      _showScholarAlert();
+    } else {
+      _handleShowcaseStart();
+    }
+  }
+
+  void _showScholarAlert() {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        final tokens = context.tokens;
+        final theme = Theme.of(context);
+        final isBn = Localizations.localeOf(context).languageCode == 'bn';
+
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(tokens.cardRadius),
+          ),
+          backgroundColor: tokens.cardBackground,
+          elevation: 8,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: tokens.primaryAccent.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.verified_user_rounded,
+                    color: tokens.primaryAccent,
+                    size: 40,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  isBn ? 'দোয়া যাচাইকরণ নোটিশ' : 'Dua Verification Notice',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: tokens.textPrimary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  isBn
+                      ? 'আমাদের এই দোয়া সেকশন একাধিক আলেমদের দ্বারা যাচাই করা হয়েছে।\n\n'
+                          'এখনো যাচাই চলতেছে কোথাও কোনো ভুল ত্রুটি আছে কিনা। '
+                          'যদি কোনো ভুল/বাগ পেয়ে থাকেন তাহলে আমাদেরকে জানানোর অনুরোধ রইলো। আমরা দ্রুত সমাধানের চেষ্টা করবো।'
+                      : 'Our Dua section has been verified by multiple Islamic scholars.\n\n'
+                          'Ongoing verification is still in progress to identify any errors. '
+                          'If you find any mistakes or bugs, please let us know so we can fix them quickly.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: tokens.textSecondary,
+                    height: 1.5,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: tokens.primaryAccent,
+                      foregroundColor: tokens.textInverse,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(tokens.pillRadius),
+                      ),
+                      elevation: 0,
+                    ),
+                    onPressed: () async {
+                      Navigator.of(context).pop();
+                      final prefs = ref.read(sharedPreferencesProvider);
+                      await prefs.setBool('dua_scholar_alert_shown', true);
+                      if (mounted) {
+                        _handleShowcaseStart();
+                      }
+                    },
+                    child: Text(
+                      isBn ? 'বুঝতে পেরেছি' : 'Understood',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   void _handleShowcaseStart() {
     if (!mounted) return;
 
@@ -130,7 +238,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
       if (next.hasValue && !next.isLoading) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          _handleShowcaseStart();
+          _checkAndShowScholarAlertOrShowcase();
           _tryOpenPendingBookIndexReplay();
         });
       }
@@ -139,7 +247,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
     ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
       if (next == ShowcaseTourId.dua) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _handleShowcaseStart();
+          if (mounted) _checkAndShowScholarAlertOrShowcase();
         });
       } else if (next == ShowcaseTourId.duaBookIndex) {
         WidgetsBinding.instance.addPostFrameCallback((_) {

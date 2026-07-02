@@ -43,7 +43,8 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
     if (routineProgress.hasValue && routineProgress.value != null) {
       final summaryMap = routineProgress.value!;
       final firstSlot = RoutineSlot.values.firstWhere(
-        (slot) => summaryMap.containsKey(slot) && summaryMap[slot]!.items.isNotEmpty,
+        (slot) =>
+            summaryMap.containsKey(slot) && summaryMap[slot]!.items.isNotEmpty,
         orElse: () => RoutineSlot.values.first,
       );
       final slotSummary = summaryMap[firstSlot];
@@ -63,7 +64,8 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
           final item = progress.item;
           final sec = item.section.toLowerCase().trim();
           final isD = isDua(item);
-          if ((sec == 'daily_amal' || sec == 'amal' || sec == 'dailyamal') && !isD) {
+          if ((sec == 'daily_amal' || sec == 'amal' || sec == 'dailyamal') &&
+              !isD) {
             hasAmal = true;
           } else if (sec == 'dhikr') {
             hasDhikr = true;
@@ -100,7 +102,9 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
   Widget build(BuildContext context) {
     ref.listen(routineProgressProvider, (previous, next) {
       if (next.hasValue && !next.isLoading) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _tryStartShowcase());
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _tryStartShowcase(),
+        );
       }
     });
 
@@ -155,7 +159,9 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
             bool hasDua = false;
 
             final firstSlot = RoutineSlot.values.firstWhere(
-              (slot) => summaryMap.containsKey(slot) && summaryMap[slot]!.items.isNotEmpty,
+              (slot) =>
+                  summaryMap.containsKey(slot) &&
+                  summaryMap[slot]!.items.isNotEmpty,
               orElse: () => RoutineSlot.values.first,
             );
             final slotSummary = summaryMap[firstSlot];
@@ -175,7 +181,10 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                 final item = progress.item;
                 final sec = item.section.toLowerCase().trim();
                 final isD = isDua(item);
-                if ((sec == 'daily_amal' || sec == 'amal' || sec == 'dailyamal') && !isD) {
+                if ((sec == 'daily_amal' ||
+                        sec == 'amal' ||
+                        sec == 'dailyamal') &&
+                    !isD) {
                   hasAmal = true;
                 } else if (sec == 'dhikr') {
                   hasDhikr = true;
@@ -210,13 +219,16 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                           progress: overallProgress,
                         ),
                 ),
-                SizedBox(height: totalItems == 0 ? AppSpacing.xxl : AppSpacing.xl),
+                SizedBox(
+                  height: totalItems == 0 ? AppSpacing.xxl : AppSpacing.xl,
+                ),
                 RoutineBody(summaryMap: summaryMap),
               ],
             );
           },
           loading: () => PremiumLoadingCard(accentColor: tokens.primaryAccent),
-          error: (e, _) => PremiumErrorCard(message: e.toString()),
+          error: (_, _) =>
+              PremiumErrorCard(message: l10n.commonSomethingWentWrong),
         ),
       ],
     );

@@ -10,6 +10,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 
 import '../data/reminder_notification_service.dart';
@@ -515,7 +516,10 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     final hour = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
     final minute = dt.minute.toString().padLeft(2, '0');
     final period = dt.hour >= 12 ? 'PM' : 'AM';
-    return '$hour:$minute $period';
+    return AppTimeFormatter.localizeDigits(
+      '$hour:$minute $period',
+      AppLocalizations.of(context).localeName,
+    );
   }
 
   Future<void> _stopAlarmEffects() async {

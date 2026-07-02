@@ -45,6 +45,41 @@ class DhikrDashboard extends ConsumerWidget {
 
     final tokens = context.tokens;
 
+    int? morningIdx;
+    int? eveningIdx;
+    int? istighfarIdx;
+    int? duroodIdx;
+
+    for (var idx = 0; idx < items.length; idx++) {
+      final title = items[idx].title.toLowerCase();
+      final meta = items[idx].metadataJson ?? '';
+
+      if (morningIdx == null &&
+          (meta.contains('morning_dhikr') || title.contains('morning'))) {
+        morningIdx = idx;
+      } else if (eveningIdx == null &&
+          (meta.contains('evening_dhikr') || title.contains('evening'))) {
+        eveningIdx = idx;
+      } else if (istighfarIdx == null &&
+          (meta.contains('istighfar') ||
+              title.contains('istighfar') ||
+              title.contains('ইস্তিগফার'))) {
+        istighfarIdx = idx;
+      } else if (duroodIdx == null &&
+          (meta.contains('durood') ||
+              title.contains('durood') ||
+              title.contains('দরূদ') ||
+              title.contains('দুরুদ'))) {
+        duroodIdx = idx;
+      }
+    }
+
+    // Fallbacks to avoid breaking showcase
+    morningIdx ??= items.isNotEmpty ? 0 : null;
+    eveningIdx ??= items.length > 1 ? 1 : null;
+    istighfarIdx ??= items.length > 2 ? 2 : null;
+    duroodIdx ??= items.length > 3 ? 3 : null;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -172,6 +207,10 @@ class DhikrDashboard extends ConsumerWidget {
               remindersByItemId[items[i].id],
               items[i].id == effectiveItem?.id,
               items.isNotEmpty,
+              morningIdx: morningIdx,
+              eveningIdx: eveningIdx,
+              istighfarIdx: istighfarIdx,
+              duroodIdx: duroodIdx,
             ),
             const SizedBox(height: AppSpacing.md),
           ],
@@ -189,8 +228,12 @@ class DhikrDashboard extends ConsumerWidget {
     TrackerCategory? category,
     ReminderRule? reminder,
     bool selected,
-    bool hasItems,
-  ) {
+    bool hasItems, {
+    required int? morningIdx,
+    required int? eveningIdx,
+    required int? istighfarIdx,
+    required int? duroodIdx,
+  }) {
     final itemWidget = DhikrItemCard(
       date: date,
       item: item,
@@ -203,25 +246,25 @@ class DhikrDashboard extends ConsumerWidget {
           .select(item.id),
     );
 
-    if (i == 0) {
+    if (i == morningIdx) {
       return DhikrShowcase.buildPresetDhikrsTarget(
         context,
         hasItems: hasItems,
         child: itemWidget,
       );
-    } else if (i == 1) {
+    } else if (i == eveningIdx) {
       return DhikrShowcase.buildSilentRemindersTarget(
         context,
         hasItems: hasItems,
         child: itemWidget,
       );
-    } else if (i == 2) {
+    } else if (i == istighfarIdx) {
       return DhikrShowcase.buildInitialProgressTarget(
         context,
         hasItems: hasItems,
         child: itemWidget,
       );
-    } else if (i == 3) {
+    } else if (i == duroodIdx) {
       return DhikrShowcase.buildRoutineLinkedTarget(
         context,
         hasItems: hasItems,

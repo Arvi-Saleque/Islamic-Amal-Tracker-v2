@@ -5,15 +5,37 @@ import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../shared/providers/minute_ticker_provider.dart';
 export '../../../../shared/providers/minute_ticker_provider.dart';
+import '../../../prayer/data/prayer_settings_repository.dart';
+import '../../../prayer/data/prayer_time_models.dart';
 import '../models/home_dashboard_data.dart';
 
 final todayDateProvider = Provider<DateTime>((ref) {
-  final now = ref.watch(minuteTickerProvider);
-  return AppDateUtils.dateOnly(now);
+  final deviceTime = ref.watch(minuteTickerProvider);
+  final settings = ref.watch(prayerTimeSettingsProvider).value ?? const PrayerTimeSettings();
+
+  final int offsetHours;
+  if (settings.hasLocation) {
+    offsetHours = (settings.longitude! / 15.0).round();
+  } else {
+    offsetHours = 6; // Default to Bangladesh (UTC+6)
+  }
+
+  final adjusted = deviceTime.toUtc().add(Duration(hours: offsetHours));
+  return DateTime(adjusted.year, adjusted.month, adjusted.day);
 });
 
 final homeDateProvider = Provider<HomeDateData>((ref) {
-  final now = ref.watch(minuteTickerProvider);
+  final deviceTime = ref.watch(minuteTickerProvider);
+  final settings = ref.watch(prayerTimeSettingsProvider).value ?? const PrayerTimeSettings();
+
+  final int offsetHours;
+  if (settings.hasLocation) {
+    offsetHours = (settings.longitude! / 15.0).round();
+  } else {
+    offsetHours = 6; // Default to Bangladesh (UTC+6)
+  }
+
+  final now = deviceTime.toUtc().add(Duration(hours: offsetHours));
 
   // Gregorian full: "Monday, 18 May"
   final gWeekday = AppDateFormatter.formatGregorianWeekday(now);

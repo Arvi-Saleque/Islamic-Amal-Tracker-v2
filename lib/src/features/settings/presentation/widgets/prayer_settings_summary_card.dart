@@ -124,7 +124,7 @@ class PrayerSettingsSummaryCard extends ConsumerWidget {
         error: (err, _) => Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           child: Text(
-            err.toString(),
+            l10n.prayerTimesErrorGeneric,
             style: textTheme.bodyMedium?.copyWith(color: colorScheme.error),
           ),
         ),

@@ -12,7 +12,7 @@ import '../widgets/routine_helpers.dart';
 final allActiveItemsProvider = StreamProvider.autoDispose<List<TrackerItem>>((
   ref,
 ) {
-  return ref.read(trackerRepositoryProvider).watchAllActiveTrackerItems();
+  return ref.watch(trackerRepositoryProvider).watchAllActiveTrackerItems();
 });
 
 void showAddToRoutineSheet(BuildContext context, RoutineSlot slot) {
@@ -48,22 +48,26 @@ class _AddToRoutineSheet extends ConsumerWidget {
       builder: (context, scrollController) {
         return PremiumBottomSheet(
           controller: scrollController,
-          title: 'Add to ${routineSlotLabel(l10n, slot)}',
-          subtitle: 'Select an item to add to this routine slot',
+          title: l10n.routineAddToSlot(routineSlotLabel(l10n, slot)),
+          subtitle: l10n.routineSelectItemToAdd,
           children: [
             asyncItems.when(
               data: (items) {
-                final unassignedItems = items
-                    .where((i) => i.routineSlot != slot.value)
-                    .toList();
+                final unassignedItems = items.where((i) {
+                  if (i.routineSlot == null || i.routineSlot!.isEmpty) {
+                    return true;
+                  }
+                  final slots = i.routineSlot!.split(',').map((s) => s.trim());
+                  return !slots.contains(slot.value);
+                }).toList();
 
                 if (unassignedItems.isEmpty) {
                   return Padding(
                     padding: const EdgeInsets.all(AppSpacing.xl),
                     child: PremiumEmptyState(
                       icon: Icons.check_circle_outline_rounded,
-                      title: 'All caught up!',
-                      body: 'All your items are already in this slot.',
+                      title: l10n.routineAllCaughtUp,
+                      body: l10n.routineAllItemsAlreadyInSlot,
                       accentColor: tokens.primaryAccent,
                     ),
                   );
@@ -83,11 +87,25 @@ class _AddToRoutineSheet extends ConsumerWidget {
                     return InkWell(
                       borderRadius: BorderRadius.circular(tokens.cardRadius),
                       onTap: () async {
+                        final currentSlotsString = item.routineSlot;
+                        final List<RoutineSlot> nextSlots = [];
+                        if (currentSlotsString != null &&
+                            currentSlotsString.isNotEmpty) {
+                          final currentSlots = currentSlotsString
+                              .split(',')
+                              .map((s) => s.trim())
+                              .map((val) => RoutineSlot.fromValue(val))
+                              .whereType<RoutineSlot>();
+                          nextSlots.addAll(currentSlots);
+                        }
+                        if (!nextSlots.contains(slot)) {
+                          nextSlots.add(slot);
+                        }
                         await ref
                             .read(trackerRepositoryProvider)
-                            .updateTrackerItemRoutineSlot(
+                            .updateTrackerItemRoutineSlots(
                               trackerItemId: item.id,
-                              slot: slot,
+                              slots: nextSlots,
                             );
                         if (context.mounted) {
                           Navigator.of(context).pop();
@@ -122,14 +140,34 @@ class _AddToRoutineSheet extends ConsumerWidget {
                                       color: colorScheme.onSurface,
                                     ),
                                   ),
-                                  if (item.routineSlot != null) ...[
+                                  if (item.routineSlot != null &&
+                                      item.routineSlot!.isNotEmpty) ...[
                                     const SizedBox(height: 4),
-                                    Text(
-                                      'Currently in ${routineSlotLabel(l10n, RoutineSlot.fromValue(item.routineSlot!)!)}',
-                                      style: textTheme.bodySmall?.copyWith(
-                                        color: colorScheme.onSurfaceVariant
-                                            .withValues(alpha: 0.7),
-                                      ),
+                                    Builder(
+                                      builder: (context) {
+                                        final slotLabels = item.routineSlot!
+                                            .split(',')
+                                            .map((s) => s.trim())
+                                            .map(
+                                              (val) =>
+                                                  RoutineSlot.fromValue(val),
+                                            )
+                                            .whereType<RoutineSlot>()
+                                            .map(
+                                              (s) => routineSlotLabel(l10n, s),
+                                            )
+                                            .join(', ');
+                                        if (slotLabels.isEmpty) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        return Text(
+                                          'Currently in $slotLabels',
+                                          style: textTheme.bodySmall?.copyWith(
+                                            color: colorScheme.onSurfaceVariant
+                                                .withValues(alpha: 0.7),
+                                          ),
+                                        );
+                                      },
                                     ),
                                   ],
                                 ],
@@ -152,7 +190,7 @@ class _AddToRoutineSheet extends ConsumerWidget {
               ),
               error: (err, _) => Padding(
                 padding: const EdgeInsets.all(AppSpacing.xl),
-                child: PremiumErrorCard(message: err.toString()),
+                child: PremiumErrorCard(message: l10n.commonSomethingWentWrong),
               ),
             ),
           ],

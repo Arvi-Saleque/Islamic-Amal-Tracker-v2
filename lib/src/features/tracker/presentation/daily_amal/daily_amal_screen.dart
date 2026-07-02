@@ -29,7 +29,7 @@ class DailyAmalScreen extends ConsumerStatefulWidget {
 }
 
 class _DailyAmalScreenState extends ConsumerState<DailyAmalScreen> {
-  void _handleAmalShowcaseStart() {
+  Future<void> _handleAmalShowcaseStart() async {
     final selectedDate = ref.read(selectedDailyAmalDateProvider);
     final progressAsync = ref.read(amalDailyProgressProvider(selectedDate));
     final categories = ref.read(dailyAmalScreenCategoriesProvider);
@@ -51,9 +51,14 @@ class _DailyAmalScreenState extends ConsumerState<DailyAmalScreen> {
 
     if (pendingReplay == ShowcaseTourId.amal) {
       ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
-      tourController.startTour(context, config, force: true);
+      ref.read(selectedDailyAmalCategoryProvider.notifier).select(null);
+      await tourController.startTour(context, config, force: true);
     } else {
-      tourController.startTourIfNeeded(context, config);
+      final shouldStart = await tourController.shouldAutoStart(ShowcaseTourId.amal);
+      if (shouldStart) {
+        ref.read(selectedDailyAmalCategoryProvider.notifier).select(null);
+      }
+      await tourController.startTourIfNeeded(context, config);
     }
   }
 
