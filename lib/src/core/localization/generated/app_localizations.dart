@@ -15065,6 +15065,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not get your GPS location. Please try again or select your location manually.'**
   String get locationGpsFetchFailedManualFallback;
+
+  /// No description provided for @alarmWakeUpDuaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua Upon Waking Up'**
+  String get alarmWakeUpDuaTitle;
+
+  /// No description provided for @reminderMissionDhikrTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr Text'**
+  String get reminderMissionDhikrTextLabel;
+
+  /// No description provided for @reminderMissionTapCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Count'**
+  String get reminderMissionTapCountLabel;
+
+  /// No description provided for @reminderTestAlarmScreenUi.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Alarm Screen UI'**
+  String get reminderTestAlarmScreenUi;
+
+  /// No description provided for @reminderScheduleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get reminderScheduleLabel;
+
+  /// No description provided for @reminderTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get reminderTimeLabel;
+
+  /// No description provided for @husnaMissionProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Asmaul Husna Mission ({current}/{total})'**
+  String husnaMissionProgress(String current, String total);
+
+  /// No description provided for @husnaMissionPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the correct meaning of this Name to dismiss the alarm:'**
+  String get husnaMissionPrompt;
+
+  /// No description provided for @typingMissionInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type here...'**
+  String get typingMissionInputHint;
+
+  /// No description provided for @typingMissionIncorrectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect — delete the mistake and try again'**
+  String get typingMissionIncorrectHint;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../../core/database/app_database.dart';
@@ -29,6 +30,7 @@ class CoreReminderGroupSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
@@ -76,7 +78,7 @@ class CoreReminderGroupSheet extends ConsumerWidget {
                   const SizedBox(width: 16),
                   Expanded(
                     child: Text(
-                      "Select Item",
+                      l10n.step2SelectTarget,
                       style: TextStyle(
                         color: tokens.textPrimary,
                         fontSize: 20,

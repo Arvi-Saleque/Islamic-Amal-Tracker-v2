@@ -3730,5 +3730,25 @@
   "kazaEditLifetimeBacklogTitle": "Edit Initial Balance",
   "kazaEditLifetimeBacklogDesc": "Set the total number of missed prayers you had before starting to use this app.",
   "commonSomethingWentWrong": "Something went wrong. Please try again.",
-  "locationGpsFetchFailedManualFallback": "Could not get your GPS location. Please try again or select your location manually."
+  "locationGpsFetchFailedManualFallback": "Could not get your GPS location. Please try again or select your location manually.",
+"alarmWakeUpDuaTitle": "Dua Upon Waking Up",
+  "reminderMissionDhikrTextLabel": "Dhikr Text",
+  "reminderMissionTapCountLabel": "Tap Count",
+  "reminderTestAlarmScreenUi": "Test Alarm Screen UI",
+  "reminderScheduleLabel": "Schedule",
+  "reminderTimeLabel": "Time",
+  "husnaMissionProgress": "Asmaul Husna Mission ({current}/{total})",
+  "@husnaMissionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "husnaMissionPrompt": "Select the correct meaning of this Name to dismiss the alarm:",
+  "typingMissionInputHint": "Type here...",
+  "typingMissionIncorrectHint": "Incorrect — delete the mistake and try again"
 }

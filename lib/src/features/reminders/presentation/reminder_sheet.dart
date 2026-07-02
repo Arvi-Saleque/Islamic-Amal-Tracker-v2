@@ -440,7 +440,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                       ),
                                     ),
                                     Text(
-                                      '${form.offsetMinutes} ${l10n.minuteShort}',
+                                      '${AppTimeFormatter.localizeDigits(form.offsetMinutes.toString(), l10n.localeName)} ${l10n.minuteShort}',
                                       style: TextStyle(
                                         color: widget.accentColor,
                                         fontSize: 12,
@@ -940,7 +940,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                     initialValue:
                                         form.missionDhikrText ?? 'Subhanallah',
                                     decoration: InputDecoration(
-                                      labelText: 'Dhikr Text',
+                                      labelText:
+                                          l10n.reminderMissionDhikrTextLabel,
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(8),
                                       ),
@@ -963,7 +964,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
-                                        'Tap Count',
+                                        l10n.reminderMissionTapCountLabel,
                                         style: TextStyle(
                                           color: tokens.textSecondary,
                                           fontSize: 11,
@@ -1038,7 +1039,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                 Icons.play_arrow_rounded,
                                 size: 20,
                               ),
-                              label: const Text('Test Alarm Screen UI'),
+                              label: Text(l10n.reminderTestAlarmScreenUi),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: tokens.primaryAccent
                                     .withValues(alpha: 0.1),
@@ -1935,7 +1936,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "Schedule",
+          AppLocalizations.of(context).reminderScheduleLabel,
           style: TextStyle(
             color: tokens.textSecondary,
             fontSize: 11,
@@ -2097,7 +2098,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "Time",
+          AppLocalizations.of(context).reminderTimeLabel,
           style: TextStyle(
             color: tokens.textSecondary,
             fontSize: 11,

@@ -8424,4 +8424,38 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get locationGpsFetchFailedManualFallback =>
       'GPS দিয়ে আপনার লোকেশন পাওয়া যায়নি। আবার চেষ্টা করুন অথবা ম্যানুয়ালি লোকেশন নির্বাচন করুন।';
+
+  @override
+  String get alarmWakeUpDuaTitle => 'ঘুম থেকে ওঠার দুআ';
+
+  @override
+  String get reminderMissionDhikrTextLabel => 'যিকিরের লেখা';
+
+  @override
+  String get reminderMissionTapCountLabel => 'ট্যাপ সংখ্যা';
+
+  @override
+  String get reminderTestAlarmScreenUi => 'অ্যালার্ম স্ক্রিন UI টেস্ট করুন';
+
+  @override
+  String get reminderScheduleLabel => 'সময়সূচি';
+
+  @override
+  String get reminderTimeLabel => 'সময়';
+
+  @override
+  String husnaMissionProgress(String current, String total) {
+    return 'আসমাউল হুসনা মিশন ($current/$total)';
+  }
+
+  @override
+  String get husnaMissionPrompt =>
+      'অ্যালার্ম বন্ধ করতে এই নামের সঠিক অর্থ নির্বাচন করুন:';
+
+  @override
+  String get typingMissionInputHint => 'এখানে টাইপ করুন...';
+
+  @override
+  String get typingMissionIncorrectHint =>
+      'ভুল হয়েছে — ভুল অংশ মুছে আবার চেষ্টা করুন';
 }

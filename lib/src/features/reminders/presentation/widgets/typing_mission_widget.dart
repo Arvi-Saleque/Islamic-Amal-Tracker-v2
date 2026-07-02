@@ -231,7 +231,7 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
               color: hasError ? tokens.dangerColor : tokens.textPrimary,
             ),
             decoration: InputDecoration(
-              hintText: 'Type here...',
+              hintText: l10n.typingMissionInputHint,
               filled: true,
               fillColor: hasError
                   ? tokens.dangerColor.withValues(alpha: 0.1)
@@ -266,7 +266,7 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    'Incorrect — delete the mistake and try again',
+                    l10n.typingMissionIncorrectHint,
                     style: TextStyle(fontSize: 12, color: tokens.dangerColor),
                   ),
                 ),

@@ -45,9 +45,11 @@ final readingBootstrapProvider = FutureProvider<void>((ref) async {
 
 final readingItemsProvider = StreamProvider<List<TrackerItem>>((ref) {
   ref.watch(readingBootstrapProvider);
-  return ref
-      .watch(trackerRepositoryProvider)
-      .watchItems(TrackerSection.reading);
+  final date = ref.watch(selectedReadingDateProvider);
+  return ref.watch(trackerRepositoryProvider).watchItems(
+        TrackerSection.reading,
+        forDate: date,
+      );
 });
 
 final readingCategoriesProvider = StreamProvider<List<TrackerCategory>>((ref) {

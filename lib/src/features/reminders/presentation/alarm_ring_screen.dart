@@ -922,7 +922,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'Dua Upon Waking Up',
+                                  l10n.alarmWakeUpDuaTitle,
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -967,9 +967,9 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                     ),
-                                    child: const Text(
-                                      'Done',
-                                      style: TextStyle(
+                                    child: Text(
+                                      l10n.done,
+                                      style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
                                       ),

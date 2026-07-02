@@ -8429,4 +8429,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get locationGpsFetchFailedManualFallback =>
       'Could not get your GPS location. Please try again or select your location manually.';
+
+  @override
+  String get alarmWakeUpDuaTitle => 'Dua Upon Waking Up';
+
+  @override
+  String get reminderMissionDhikrTextLabel => 'Dhikr Text';
+
+  @override
+  String get reminderMissionTapCountLabel => 'Tap Count';
+
+  @override
+  String get reminderTestAlarmScreenUi => 'Test Alarm Screen UI';
+
+  @override
+  String get reminderScheduleLabel => 'Schedule';
+
+  @override
+  String get reminderTimeLabel => 'Time';
+
+  @override
+  String husnaMissionProgress(String current, String total) {
+    return 'Asmaul Husna Mission ($current/$total)';
+  }
+
+  @override
+  String get husnaMissionPrompt =>
+      'Select the correct meaning of this Name to dismiss the alarm:';
+
+  @override
+  String get typingMissionInputHint => 'Type here...';
+
+  @override
+  String get typingMissionIncorrectHint =>
+      'Incorrect — delete the mistake and try again';
 }

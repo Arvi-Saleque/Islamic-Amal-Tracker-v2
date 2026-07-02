@@ -53,9 +53,10 @@ final todayDuaCategoriesProvider = StreamProvider((ref) {
 
 final todayAmalItemsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
+  final today = ref.watch(todayDateProvider);
   return ref
       .watch(trackerRepositoryProvider)
-      .watchItems(TrackerSection.dailyAmal);
+      .watchItems(TrackerSection.dailyAmal, forDate: today);
 });
 
 final todayAmalLogsProvider = StreamProvider((ref) {
@@ -66,7 +67,8 @@ final todayAmalLogsProvider = StreamProvider((ref) {
 
 final todayDhikrItemsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
-  return ref.watch(trackerRepositoryProvider).watchItems(TrackerSection.dhikr);
+  final today = ref.watch(todayDateProvider);
+  return ref.watch(trackerRepositoryProvider).watchItems(TrackerSection.dhikr, forDate: today);
 });
 
 final todayDhikrLogsProvider = StreamProvider((ref) {
@@ -89,12 +91,14 @@ final todayReflectionLogsProvider = StreamProvider((ref) {
 
 final todayReadingItemsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
+  final today = ref.watch(todayDateProvider);
   return ref
       .watch(trackerRepositoryProvider)
-      .watchItems(TrackerSection.reading);
+      .watchItems(TrackerSection.reading, forDate: today);
 });
 
 final todayReflectionItemsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
-  return ref.watch(trackerRepositoryProvider).watchItems(TrackerSection.gunah);
+  final today = ref.watch(todayDateProvider);
+  return ref.watch(trackerRepositoryProvider).watchItems(TrackerSection.gunah, forDate: today);
 });

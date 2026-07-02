@@ -3643,5 +3643,25 @@
   "kazaEditLifetimeBacklogTitle": "আগের হিসাব সংশোধন",
   "kazaEditLifetimeBacklogDesc": "এই অ্যাপটি ব্যবহার শুরু করার পূর্বে আপনার কাজা হওয়া মোট নামাজের সংখ্যা সেট করুন।",
   "commonSomethingWentWrong": "কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
-  "locationGpsFetchFailedManualFallback": "GPS দিয়ে আপনার লোকেশন পাওয়া যায়নি। আবার চেষ্টা করুন অথবা ম্যানুয়ালি লোকেশন নির্বাচন করুন।"
+  "locationGpsFetchFailedManualFallback": "GPS দিয়ে আপনার লোকেশন পাওয়া যায়নি। আবার চেষ্টা করুন অথবা ম্যানুয়ালি লোকেশন নির্বাচন করুন।",
+"alarmWakeUpDuaTitle": "ঘুম থেকে ওঠার দুআ",
+  "reminderMissionDhikrTextLabel": "যিকিরের লেখা",
+  "reminderMissionTapCountLabel": "ট্যাপ সংখ্যা",
+  "reminderTestAlarmScreenUi": "অ্যালার্ম স্ক্রিন UI টেস্ট করুন",
+  "reminderScheduleLabel": "সময়সূচি",
+  "reminderTimeLabel": "সময়",
+  "husnaMissionProgress": "আসমাউল হুসনা মিশন ({current}/{total})",
+  "@husnaMissionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "husnaMissionPrompt": "অ্যালার্ম বন্ধ করতে এই নামের সঠিক অর্থ নির্বাচন করুন:",
+  "typingMissionInputHint": "এখানে টাইপ করুন...",
+  "typingMissionIncorrectHint": "ভুল হয়েছে — ভুল অংশ মুছে আবার চেষ্টা করুন"
 }

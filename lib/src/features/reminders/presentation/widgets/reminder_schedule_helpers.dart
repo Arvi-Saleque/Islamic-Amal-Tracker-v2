@@ -446,10 +446,7 @@ String formatFormScheduleSummary(BuildContext context, ReminderFormState form) {
     return isBefore
         ? l10n.minutesBeforeLabel(
             AppTimeFormatter.localizeDigits(
-              AppTimeFormatter.localizeDigits(
-                form.offsetMinutes.toString(),
-                l10n.localeName,
-              ),
+              form.offsetMinutes.toString(),
               l10n.localeName,
             ),
             scheduleLabel,
@@ -457,10 +454,7 @@ String formatFormScheduleSummary(BuildContext context, ReminderFormState form) {
           )
         : l10n.minutesAfterLabel(
             AppTimeFormatter.localizeDigits(
-              AppTimeFormatter.localizeDigits(
-                form.offsetMinutes.toString(),
-                l10n.localeName,
-              ),
+              form.offsetMinutes.toString(),
               l10n.localeName,
             ),
             scheduleLabel,

@@ -45,7 +45,11 @@ final dhikrBootstrapProvider = FutureProvider<void>((ref) async {
 
 final dhikrItemsProvider = StreamProvider<List<TrackerItem>>((ref) {
   ref.watch(dhikrBootstrapProvider);
-  return ref.watch(trackerRepositoryProvider).watchItems(TrackerSection.dhikr);
+  final date = ref.watch(selectedDhikrDateProvider);
+  return ref.watch(trackerRepositoryProvider).watchItems(
+        TrackerSection.dhikr,
+        forDate: date,
+      );
 });
 
 final dhikrCategoriesProvider = StreamProvider<List<TrackerCategory>>((ref) {

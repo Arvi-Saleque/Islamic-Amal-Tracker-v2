@@ -1,6 +1,10 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../data/asmaul_husna_data.dart';
 
 class HusnaMissionWidget extends StatefulWidget {
@@ -104,6 +108,15 @@ class _HusnaMissionWidgetState extends State<HusnaMissionWidget> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final currentStep = AppTimeFormatter.localizeDigits(
+      (_progress + 1).toString(),
+      l10n.localeName,
+    );
+    final totalSteps = AppTimeFormatter.localizeDigits(
+      widget.targetCount.toString(),
+      l10n.localeName,
+    );
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -124,7 +137,7 @@ class _HusnaMissionWidgetState extends State<HusnaMissionWidget> {
           Icon(Icons.menu_book_rounded, size: 48, color: tokens.primaryAccent),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Asmaul Husna Mission (${_progress + 1}/${widget.targetCount})',
+            l10n.husnaMissionProgress(currentStep, totalSteps),
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -133,7 +146,7 @@ class _HusnaMissionWidgetState extends State<HusnaMissionWidget> {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Select the correct meaning of this Name to dismiss the alarm:',
+            l10n.husnaMissionPrompt,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: tokens.textMuted),
           ),

@@ -9,15 +9,47 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
     return query.watch();
   }
 
-  Stream<List<TrackerItem>> watchItems(TrackerSection section) {
-    final query = _database.select(_database.trackerItems)
-      ..where(
+  Stream<List<TrackerItem>> watchItems(TrackerSection section, {DateTime? forDate}) {
+    final query = _database.select(_database.trackerItems);
+    if (forDate == null) {
+      query.where(
         (item) =>
             item.section.equals(section.value) &
-            item.isArchived.equals(false) &
             item.deletedAt.isNull(),
-      )
-      ..orderBy([(item) => OrderingTerm.asc(item.sortOrder)]);
+      );
+    } else {
+      final DateTime utcEndOfDay;
+      if (forDate.isUtc) {
+        utcEndOfDay = DateTime.utc(
+          forDate.year,
+          forDate.month,
+          forDate.day,
+          23,
+          59,
+          59,
+          999,
+        );
+      } else {
+        utcEndOfDay = DateTime(
+          forDate.year,
+          forDate.month,
+          forDate.day,
+          23,
+          59,
+          59,
+          999,
+        ).toUtc();
+      }
+
+      query.where(
+        (item) =>
+            item.section.equals(section.value) &
+            item.createdAt.isSmallerOrEqualValue(utcEndOfDay) &
+            (item.deletedAt.isNull() |
+                item.deletedAt.isBiggerThanValue(utcEndOfDay)),
+      );
+    }
+    query.orderBy([(item) => OrderingTerm.asc(item.sortOrder)]);
 
     return query.watch();
   }

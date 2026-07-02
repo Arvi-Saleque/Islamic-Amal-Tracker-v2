@@ -45,7 +45,11 @@ final reflectionBootstrapProvider = FutureProvider<void>((ref) async {
 
 final reflectionItemsProvider = StreamProvider<List<TrackerItem>>((ref) {
   ref.watch(reflectionBootstrapProvider);
-  return ref.watch(trackerRepositoryProvider).watchItems(TrackerSection.gunah);
+  final date = ref.watch(selectedReflectionDateProvider);
+  return ref.watch(trackerRepositoryProvider).watchItems(
+        TrackerSection.gunah,
+        forDate: date,
+      );
 });
 
 final reflectionCategoriesProvider = StreamProvider<List<TrackerCategory>>((
