@@ -10,6 +10,10 @@ import '../../../core/onboarding/presentation/iam_showcase_target.dart';
 class DhikrShowcase {
   static final dhikrProgressKey = GlobalKey();
   static final dhikrTasbihKey = GlobalKey();
+  static final presetDhikrsKey = GlobalKey();
+  static final initialDhikrProgressKey = GlobalKey();
+  static final dhikrRoutineLinkedKey = GlobalKey();
+  static final dhikrSilentRemindersKey = GlobalKey();
   static final dhikrFabKey = GlobalKey();
 
   static ShowcaseTourConfig config(
@@ -25,12 +29,33 @@ class DhikrShowcase {
           title: l10n.dhikrShowcaseProgressTitle,
           description: l10n.dhikrShowcaseProgressDesc,
         ),
-        if (hasItems)
+        if (hasItems) ...[
           ShowcaseTourStep(
             key: dhikrTasbihKey,
             title: l10n.dhikrShowcaseTasbihTitle,
             description: l10n.dhikrShowcaseTasbihDesc,
           ),
+          ShowcaseTourStep(
+            key: presetDhikrsKey,
+            title: l10n.dhikrShowcasePresetDhikrsTitle,
+            description: l10n.dhikrShowcasePresetDhikrsDesc,
+          ),
+          ShowcaseTourStep(
+            key: initialDhikrProgressKey,
+            title: l10n.dhikrShowcaseInitialProgressTitle,
+            description: l10n.dhikrShowcaseInitialProgressDesc,
+          ),
+          ShowcaseTourStep(
+            key: dhikrRoutineLinkedKey,
+            title: l10n.dhikrShowcaseRoutineLinkedTitle,
+            description: l10n.dhikrShowcaseRoutineLinkedDesc,
+          ),
+          ShowcaseTourStep(
+            key: dhikrSilentRemindersKey,
+            title: l10n.dhikrShowcaseSilentRemindersTitle,
+            description: l10n.dhikrShowcaseSilentRemindersDesc,
+          ),
+        ],
         ShowcaseTourStep(
           key: dhikrFabKey,
           title: l10n.dhikrShowcaseFabTitle,
@@ -89,6 +114,62 @@ class DhikrShowcase {
       child: child,
       hasItems: hasItems,
       borderRadius: BorderRadius.circular(24),
+    );
+  }
+
+  static Widget buildPresetDhikrsTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasItems = true,
+  }) {
+    return _buildTarget(
+      context,
+      key: presetDhikrsKey,
+      child: child,
+      hasItems: hasItems,
+      borderRadius: BorderRadius.circular(16),
+    );
+  }
+
+  static Widget buildInitialProgressTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasItems = true,
+  }) {
+    return _buildTarget(
+      context,
+      key: initialDhikrProgressKey,
+      child: child,
+      hasItems: hasItems,
+      borderRadius: BorderRadius.circular(16),
+    );
+  }
+
+  static Widget buildRoutineLinkedTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasItems = true,
+  }) {
+    return _buildTarget(
+      context,
+      key: dhikrRoutineLinkedKey,
+      child: child,
+      hasItems: hasItems,
+      borderRadius: BorderRadius.circular(16),
+    );
+  }
+
+  static Widget buildSilentRemindersTarget(
+    BuildContext context, {
+    required Widget child,
+    bool hasItems = true,
+  }) {
+    return _buildTarget(
+      context,
+      key: dhikrSilentRemindersKey,
+      child: child,
+      hasItems: hasItems,
+      borderRadius: BorderRadius.circular(16),
     );
   }
 

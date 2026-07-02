@@ -27,6 +27,7 @@ class StatsCalendarDayCell extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final primaryColor = tokens.reportsAccent;
     final isToday = _isToday(summary.date);
+    final localeName = AppLocalizations.of(context).localeName;
 
     // Determine colors based on progress intensity
     Color bgColor = tokens.cardBackgroundSoft.withValues(
@@ -106,7 +107,10 @@ class StatsCalendarDayCell extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      summary.date.day.toString(),
+                      localizeStatsDigits(
+                        summary.date.day.toString(),
+                        localeName,
+                      ),
                       style: textTheme.labelLarge?.copyWith(
                         color: inCurrentMonth
                             ? tokens.textPrimary

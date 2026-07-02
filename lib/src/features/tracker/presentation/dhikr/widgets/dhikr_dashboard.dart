@@ -161,23 +161,74 @@ class DhikrDashboard extends ConsumerWidget {
 
           const DhikrListTitle(),
           const SizedBox(height: AppSpacing.md),
-          for (final item in items) ...[
-            DhikrItemCard(
-              date: date,
-              item: item,
-              log: logsByItemId[item.id],
-              category: findDhikrCategory(categories, item.categoryId),
-              reminder: remindersByItemId[item.id],
-              selected: item.id == effectiveItem?.id,
-              onSelected: () => ref
-                  .read(selectedDhikrItemIdProvider.notifier)
-                  .select(item.id),
+          for (var i = 0; i < items.length; i++) ...[
+            _buildShowcaseDhikrItem(
+              context,
+              ref,
+              i,
+              items[i],
+              logsByItemId[items[i].id],
+              findDhikrCategory(categories, items[i].categoryId),
+              remindersByItemId[items[i].id],
+              items[i].id == effectiveItem?.id,
+              items.isNotEmpty,
             ),
             const SizedBox(height: AppSpacing.md),
           ],
         ],
       ],
     );
+  }
+
+  Widget _buildShowcaseDhikrItem(
+    BuildContext context,
+    WidgetRef ref,
+    int i,
+    TrackerItem item,
+    DhikrLog? log,
+    TrackerCategory? category,
+    ReminderRule? reminder,
+    bool selected,
+    bool hasItems,
+  ) {
+    final itemWidget = DhikrItemCard(
+      date: date,
+      item: item,
+      log: log,
+      category: category,
+      reminder: reminder,
+      selected: selected,
+      onSelected: () => ref
+          .read(selectedDhikrItemIdProvider.notifier)
+          .select(item.id),
+    );
+
+    if (i == 0) {
+      return DhikrShowcase.buildPresetDhikrsTarget(
+        context,
+        hasItems: hasItems,
+        child: itemWidget,
+      );
+    } else if (i == 1) {
+      return DhikrShowcase.buildSilentRemindersTarget(
+        context,
+        hasItems: hasItems,
+        child: itemWidget,
+      );
+    } else if (i == 2) {
+      return DhikrShowcase.buildInitialProgressTarget(
+        context,
+        hasItems: hasItems,
+        child: itemWidget,
+      );
+    } else if (i == 3) {
+      return DhikrShowcase.buildRoutineLinkedTarget(
+        context,
+        hasItems: hasItems,
+        child: itemWidget,
+      );
+    }
+    return itemWidget;
   }
 
   Future<void> _addCount(

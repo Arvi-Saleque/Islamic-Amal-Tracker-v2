@@ -5724,6 +5724,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create a custom Dhikr or choose from presets.';
 
   @override
+  String get dhikrShowcasePresetDhikrsTitle => 'Everyday Dhikr Pre-filled';
+
+  @override
+  String get dhikrShowcasePresetDhikrsDesc =>
+      'We pre-filled your list with essential Dhikr items like Istighfar, Durood, and Morning/Evening Dhikr to kickstart your daily routine!';
+
+  @override
+  String get dhikrShowcaseInitialProgressTitle => 'Initial Dhikr Counts';
+
+  @override
+  String get dhikrShowcaseInitialProgressDesc =>
+      'To show how progress tracking works, we pre-filled Durood with 30 counts and Istighfar with 70 counts today!';
+
+  @override
+  String get dhikrShowcaseRoutineLinkedTitle => 'Linked to Routines';
+
+  @override
+  String get dhikrShowcaseRoutineLinkedDesc =>
+      'These Dhikr items are mapped to specific routine slots (e.g. Fajr, Asr, Isha) and will show up in your Routines tab.';
+
+  @override
+  String get dhikrShowcaseSilentRemindersTitle => 'Dhikr Reminders';
+
+  @override
+  String get dhikrShowcaseSilentRemindersDesc =>
+      'We set silent reminders for Morning Dhikr (7:00 AM) and Evening Dhikr (5:30 PM) to help you build consistency.';
+
+  @override
   String get settingsReplayDhikrGuide => 'Replay Dhikr guide';
 
   @override

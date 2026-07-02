@@ -12,6 +12,7 @@ class DayRecordProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localeName = AppLocalizations.of(context).localeName;
     return Row(
       children: [
         Expanded(
@@ -19,7 +20,10 @@ class DayRecordProgressBar extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.md),
         MiniValuePill(
-          label: '${(progress * 100).round()}%',
+          label: localizeStatsDigits(
+            '${(progress * 100).round()}%',
+            localeName,
+          ),
           icon: Icons.bolt_rounded,
           accent: accent,
         ),

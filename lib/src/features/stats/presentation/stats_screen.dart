@@ -11,6 +11,7 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_utils.dart';
+import '../../../core/utils/app_number_formatter.dart';
 import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../partner_sharing/data/partner_sharing_models.dart' as partner;
@@ -71,6 +72,11 @@ part 'widgets/stats_screen_header.dart';
 part 'widgets/stats_section_card.dart';
 part 'widgets/stats_section_grid.dart';
 part 'widgets/stats_weekly_breakdown.dart';
+
+@visibleForTesting
+String localizeStatsDigits(String text, String localeName) {
+  return AppNumberFormatter.localizeDigits(text, localeName);
+}
 
 class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});

@@ -10134,6 +10134,54 @@ abstract class AppLocalizations {
   /// **'Create a custom Dhikr or choose from presets.'**
   String get dhikrShowcaseFabDesc;
 
+  /// No description provided for @dhikrShowcasePresetDhikrsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday Dhikr Pre-filled'**
+  String get dhikrShowcasePresetDhikrsTitle;
+
+  /// No description provided for @dhikrShowcasePresetDhikrsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We pre-filled your list with essential Dhikr items like Istighfar, Durood, and Morning/Evening Dhikr to kickstart your daily routine!'**
+  String get dhikrShowcasePresetDhikrsDesc;
+
+  /// No description provided for @dhikrShowcaseInitialProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial Dhikr Counts'**
+  String get dhikrShowcaseInitialProgressTitle;
+
+  /// No description provided for @dhikrShowcaseInitialProgressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'To show how progress tracking works, we pre-filled Durood with 30 counts and Istighfar with 70 counts today!'**
+  String get dhikrShowcaseInitialProgressDesc;
+
+  /// No description provided for @dhikrShowcaseRoutineLinkedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to Routines'**
+  String get dhikrShowcaseRoutineLinkedTitle;
+
+  /// No description provided for @dhikrShowcaseRoutineLinkedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'These Dhikr items are mapped to specific routine slots (e.g. Fajr, Asr, Isha) and will show up in your Routines tab.'**
+  String get dhikrShowcaseRoutineLinkedDesc;
+
+  /// No description provided for @dhikrShowcaseSilentRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr Reminders'**
+  String get dhikrShowcaseSilentRemindersTitle;
+
+  /// No description provided for @dhikrShowcaseSilentRemindersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We set silent reminders for Morning Dhikr (7:00 AM) and Evening Dhikr (5:30 PM) to help you build consistency.'**
+  String get dhikrShowcaseSilentRemindersDesc;
+
   /// No description provided for @settingsReplayDhikrGuide.
   ///
   /// In en, this message translates to:

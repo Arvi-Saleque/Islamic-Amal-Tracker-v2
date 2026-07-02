@@ -6,6 +6,7 @@ import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../providers/reminders_providers.dart';
+import 'reminder_digit_formatter.dart';
 
 class ReminderFilterRail extends ConsumerWidget {
   const ReminderFilterRail({super.key});
@@ -154,6 +155,7 @@ class _FilterChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
+    final localeName = AppLocalizations.of(context).localeName;
     final isSelected = filter == current;
 
     return Material(
@@ -219,7 +221,7 @@ class _FilterChip extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    count.toString(),
+                    localizeReminderCount(count, localeName),
                     style: TextStyle(
                       color: isSelected ? tokens.pageBackground : accent,
                       fontSize: 10,

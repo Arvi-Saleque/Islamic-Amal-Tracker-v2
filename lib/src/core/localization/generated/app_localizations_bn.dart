@@ -5706,6 +5706,34 @@ class AppLocalizationsBn extends AppLocalizations {
       'নতুন জিকির তৈরি করুন অথবা আমাদের তালিকা থেকে বেছে নিন।';
 
   @override
+  String get dhikrShowcasePresetDhikrsTitle => 'দৈনিক জিকির যুক্ত করা হয়েছে';
+
+  @override
+  String get dhikrShowcasePresetDhikrsDesc =>
+      'আপনার ব্যবহারের সুবিধার্থে ইস্তিগফার, দুরুদ শরীফ এবং সকাল/সন্ধ্যার জিকিরের মতো গুরুত্বপূর্ণ জিকিরগুলো যুক্ত করা হয়েছে!';
+
+  @override
+  String get dhikrShowcaseInitialProgressTitle => 'প্রাথমিক জিকির গণনা';
+
+  @override
+  String get dhikrShowcaseInitialProgressDesc =>
+      'জিকির গণনার অগ্রগতি দেখাতে আজকের দিনে ইস্তিগফার ৭০ বার এবং দুরুদ শরীফ ৩০ বার সম্পন্ন হিসেবে গণনা করা হয়েছে।';
+
+  @override
+  String get dhikrShowcaseRoutineLinkedTitle => 'রুটিনের সাথে সংযুক্ত';
+
+  @override
+  String get dhikrShowcaseRoutineLinkedDesc =>
+      'এই জিকিরগুলো আপনার দৈনিক রুটিন স্লটের (যেমন: ফজর, আসর, এশা) সাথে যুক্ত করা হয়েছে যা রুটিন ট্যাবেও দেখা যাবে।';
+
+  @override
+  String get dhikrShowcaseSilentRemindersTitle => 'জিকিরের রিমাইন্ডার';
+
+  @override
+  String get dhikrShowcaseSilentRemindersDesc =>
+      'সকাল ৭:০০ টায় সকালের জিকির এবং বিকেল ৫:৩০ মিনিটে সন্ধ্যার জিকিরের জন্য শান্ত বা সাইলেন্ট রিমাইন্ডার সেট করা আছে।';
+
+  @override
   String get settingsReplayDhikrGuide => 'জিকির গাইড আবার দেখুন';
 
   @override

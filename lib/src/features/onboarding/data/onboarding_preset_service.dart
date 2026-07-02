@@ -40,6 +40,20 @@ class OnboardingPresetService {
               date: DateTime.now(),
               isCompleted: true,
             );
+          } else if (item.key == 'balanced_istighfar') {
+            await _trackerRepository.setDhikrCount(
+              trackerItemId: createdItemId,
+              date: DateTime.now(),
+              completedCount: 70,
+              targetCount: 100,
+            );
+          } else if (item.key == 'balanced_durood') {
+            await _trackerRepository.setDhikrCount(
+              trackerItemId: createdItemId,
+              date: DateTime.now(),
+              completedCount: 30,
+              targetCount: 100,
+            );
           }
         }
 
@@ -207,12 +221,18 @@ List<_PresetTrackerItem> _presetItems(OnboardingStarterPreset preset) {
         title: 'Morning dhikr',
         categoryName: 'Morning Dhikr',
         targetValue: 1,
+        routineSlots: [RoutineSlot.afterFajr],
+        reminderHour: 7,
+        reminderMinute: 0,
       ),
       _PresetTrackerItem.dhikr(
         key: 'balanced_evening_dhikr',
         title: 'Evening dhikr',
         categoryName: 'Evening Dhikr',
         targetValue: 1,
+        routineSlots: [RoutineSlot.afterAsr],
+        reminderHour: 17,
+        reminderMinute: 30,
       ),
       _PresetTrackerItem.reading(
         key: 'balanced_quran_10_min',
@@ -240,12 +260,14 @@ List<_PresetTrackerItem> _presetItems(OnboardingStarterPreset preset) {
         title: 'Istighfar',
         categoryName: 'Istighfar',
         targetValue: 100,
+        routineSlots: [RoutineSlot.afterFajr, RoutineSlot.afterMaghrib],
       ),
       _PresetTrackerItem.dhikr(
         key: 'balanced_durood',
         title: 'Durood',
         categoryName: 'Durood',
         targetValue: 100,
+        routineSlots: [RoutineSlot.afterIsha],
       ),
       _PresetTrackerItem.reflection(
         key: 'balanced_good_character_reflection',

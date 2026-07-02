@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import 'reminder_digit_formatter.dart';
 
 class ReminderMetricDock extends StatelessWidget {
   const ReminderMetricDock({
@@ -37,25 +38,25 @@ class ReminderMetricDock extends StatelessWidget {
             _MetricData(
               icon: Icons.notifications_active_rounded,
               label: l10n.activeReminders,
-              value: activeCount.toString(),
+              value: localizeReminderCount(activeCount, l10n.localeName),
               accent: tokens.settingsAccent,
             ),
             _MetricData(
               icon: Icons.today_rounded,
               label: l10n.scheduledToday,
-              value: todayCount.toString(),
+              value: localizeReminderCount(todayCount, l10n.localeName),
               accent: tokens.amal,
             ),
             _MetricData(
               icon: Icons.mosque_rounded,
               label: l10n.prayerLinked,
-              value: prayerLinkedCount.toString(),
+              value: localizeReminderCount(prayerLinkedCount, l10n.localeName),
               accent: tokens.prayer,
             ),
             _MetricData(
               icon: Icons.label_rounded,
               label: l10n.custom,
-              value: customCount.toString(),
+              value: localizeReminderCount(customCount, l10n.localeName),
               accent: tokens.primaryAccent,
             ),
           ];

@@ -92,5 +92,26 @@ void main() {
     final twoRakahNafl = items.firstWhere((i) => i.title == 'two rakah nafl');
     expect(rules.any((r) => r.targetId == surahMulk.id && r.deliveryMode == DeliveryMode.silentNotification.value), true);
     expect(rules.any((r) => r.targetId == twoRakahNafl.id && r.deliveryMode == DeliveryMode.silentNotification.value), true);
+
+    // Check if Dhikr items are created
+    final dhikrItems = await trackerRepository.getItems(TrackerSection.dhikr);
+    final istighfar = dhikrItems.firstWhere((i) => i.title == 'Istighfar');
+    final durood = dhikrItems.firstWhere((i) => i.title == 'Durood');
+    final morningDhikr = dhikrItems.firstWhere((i) => i.title == 'Morning dhikr');
+    final eveningDhikr = dhikrItems.firstWhere((i) => i.title == 'Evening dhikr');
+
+    expect(istighfar.routineSlot, 'after_fajr,after_maghrib');
+    expect(durood.routineSlot, 'after_isha');
+    expect(morningDhikr.routineSlot, 'after_fajr');
+    expect(eveningDhikr.routineSlot, 'after_asr');
+
+    // Check if initial counts are logged
+    final dhikrLogs = await database.select(database.dhikrLogs).get();
+    expect(dhikrLogs.any((l) => l.trackerItemId == istighfar.id && l.completedCount == 70), true);
+    expect(dhikrLogs.any((l) => l.trackerItemId == durood.id && l.completedCount == 30), true);
+
+    // Check if reminders are created for Morning & Evening Dhikr
+    expect(rules.any((r) => r.targetId == morningDhikr.id && r.deliveryMode == DeliveryMode.silentNotification.value), true);
+    expect(rules.any((r) => r.targetId == eveningDhikr.id && r.deliveryMode == DeliveryMode.silentNotification.value), true);
   });
 }
