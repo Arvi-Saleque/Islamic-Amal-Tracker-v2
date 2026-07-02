@@ -236,9 +236,11 @@ class DuaL10nHelper {
         ? _firstText(metadata['heading_bn'], entry.title)
         : _firstText(metadata['heading_en'], entry.title);
 
-    return isBangla(context)
+    final result = isBangla(context)
         ? AppTimeFormatter.localizeDigits(text, 'bn')
         : text;
+
+    return isBangla(context) ? result : result.replaceAll('আল্লাহ', 'Allah');
   }
 
   static String entryMeaning(BuildContext context, DuaEntry entry) {
@@ -247,9 +249,11 @@ class DuaL10nHelper {
         ? _firstText(metadata['meaning_bn'], entry.banglaMeaning)
         : _firstText(metadata['meaning_en'], entry.englishMeaning);
 
-    return isBangla(context)
+    final result = isBangla(context)
         ? AppTimeFormatter.localizeDigits(text, 'bn')
         : text;
+
+    return isBangla(context) ? result : result.replaceAll('আল্লাহ', 'Allah');
   }
 
   static String entryShortMeaning(BuildContext context, DuaEntry entry) {
@@ -266,9 +270,11 @@ class DuaL10nHelper {
             entry.englishMeaning,
           );
 
-    return isBangla(context)
+    final result = isBangla(context)
         ? AppTimeFormatter.localizeDigits(text, 'bn')
         : text;
+
+    return isBangla(context) ? result : result.replaceAll('আল্লাহ', 'Allah');
   }
 
   static String entryTransliteration(BuildContext context, DuaEntry entry) {
@@ -283,9 +289,11 @@ class DuaL10nHelper {
     if (bookId == 'quranic_dua' || bookId == 'quranic_msg') {
       return '';
     }
-    return isBangla(context)
+    final text = isBangla(context)
         ? _firstText(metadata['transliteration_bn'], entry.transliteration)
         : _firstText(metadata['transliteration_en'], entry.transliteration);
+
+    return isBangla(context) ? text : text.replaceAll('আল্লাহ', 'Allah');
   }
 
   static bool hasIndoPakText(DuaEntry entry) {

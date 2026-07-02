@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_number_formatter.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../application/app_guide_providers.dart';
 import '../../data/app_guide_repository.dart';
@@ -79,16 +80,26 @@ class _FeatureGuideTabState extends ConsumerState<FeatureGuideTab> {
               decoration: InputDecoration(
                 hintText: l10n.showcaseAppGuideSearchTitle,
                 hintStyle: TextStyle(color: tokens.textMuted, fontSize: 14),
-                prefixIcon: Icon(Icons.search_rounded, color: tokens.primaryAccent),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: tokens.primaryAccent,
+                ),
                 suffixIcon: query.isNotEmpty
                     ? IconButton(
-                        icon: Icon(Icons.clear_rounded, color: tokens.textMuted, size: 18),
+                        icon: Icon(
+                          Icons.clear_rounded,
+                          color: tokens.textMuted,
+                          size: 18,
+                        ),
                         onPressed: () => widget.searchController.clear(),
                       )
                     : null,
                 filled: true,
                 fillColor: tokens.cardBackground,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(tokens.cardRadius),
                   borderSide: BorderSide(color: tokens.borderColor),
@@ -99,7 +110,10 @@ class _FeatureGuideTabState extends ConsumerState<FeatureGuideTab> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(tokens.cardRadius),
-                  borderSide: BorderSide(color: tokens.primaryAccent, width: 1.5),
+                  borderSide: BorderSide(
+                    color: tokens.primaryAccent,
+                    width: 1.5,
+                  ),
                 ),
               ),
             ),
@@ -113,7 +127,9 @@ class _FeatureGuideTabState extends ConsumerState<FeatureGuideTab> {
               decoration: BoxDecoration(
                 color: tokens.primaryAccent.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(tokens.cardRadius),
-                border: Border.all(color: tokens.primaryAccent.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: tokens.primaryAccent.withValues(alpha: 0.3),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,7 +139,11 @@ class _FeatureGuideTabState extends ConsumerState<FeatureGuideTab> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.auto_graph_rounded, color: tokens.primaryAccent, size: 20),
+                          Icon(
+                            Icons.auto_graph_rounded,
+                            color: tokens.primaryAccent,
+                            size: 20,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             l10n.showcaseAppGuideProgressTitle,
@@ -136,7 +156,10 @@ class _FeatureGuideTabState extends ConsumerState<FeatureGuideTab> {
                         ],
                       ),
                       Text(
-                        '${widget.viewedCount} / ${widget.totalCount}',
+                        AppNumberFormatter.localizeDigits(
+                          '${widget.viewedCount} / ${widget.totalCount}',
+                          l10n.localeName,
+                        ),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -149,9 +172,16 @@ class _FeatureGuideTabState extends ConsumerState<FeatureGuideTab> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
-                      value: widget.totalCount > 0 ? (widget.viewedCount / widget.totalCount).clamp(0.0, 1.0) : 0.0,
+                      value: widget.totalCount > 0
+                          ? (widget.viewedCount / widget.totalCount).clamp(
+                              0.0,
+                              1.0,
+                            )
+                          : 0.0,
                       backgroundColor: tokens.borderColor,
-                      valueColor: AlwaysStoppedAnimation<Color>(tokens.primaryAccent),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        tokens.primaryAccent,
+                      ),
                       minHeight: 6,
                     ),
                   ),

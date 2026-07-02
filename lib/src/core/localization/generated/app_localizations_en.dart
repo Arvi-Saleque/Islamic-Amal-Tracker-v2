@@ -8215,7 +8215,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showcaseRoutineTaskListDesc =>
-      'View assigned tasks in this slot. Reorder items by dragging when populated, or see prompt to add new habits when empty.';
+      'This is your all-in-one control center. Direct actions are supported for all items: mark Amals as Done, increment Dhikr counters with one tap, update Reading progress, and tap Duas to read them instantly! You can also drag the handle on the right to reorder.';
 
   @override
   String get showcaseRoutineAddTaskTitle => 'Add Task';
