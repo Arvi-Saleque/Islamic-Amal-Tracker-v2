@@ -6,7 +6,6 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
-import 'models/onboarding_mode.dart';
 import 'models/onboarding_step.dart';
 import 'providers/onboarding_controller.dart';
 import 'steps/finish_step.dart';
@@ -75,12 +74,7 @@ class OnboardingScreen extends ConsumerWidget {
                 : controller.next,
           ),
           const SizedBox(height: AppSpacing.sm),
-          if (state.currentStep == OnboardingStep.welcome)
-            OnboardingSecondaryButton(
-              label: l10n.onboardingContinueManually,
-              onPressed: () => controller.complete(mode: OnboardingMode.manual),
-            )
-          else
+          if (state.currentStep != OnboardingStep.welcome)
             OnboardingSecondaryButton(
               label: l10n.onboardingBack,
               onPressed: controller.previous,

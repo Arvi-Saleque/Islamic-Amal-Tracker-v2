@@ -2610,6 +2610,12 @@ abstract class AppLocalizations {
   /// **'Quran, Hadith, Seerah, Tafsir...'**
   String get addFromPresetsDescReading;
 
+  /// No description provided for @pagesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String pagesCount(int count);
+
   /// No description provided for @noReadingItems.
   ///
   /// In en, this message translates to:
@@ -4503,7 +4509,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsActiveDaysThisMonth.
   ///
   /// In en, this message translates to:
-  /// **'{active, plural, =1{1 active day this month} other{# active days this month}}'**
+  /// **'{active, plural, =1{1 active day this month} other{{active} active days this month}}'**
   String statsActiveDaysThisMonth(int active);
 
   /// No description provided for @statsProgressCompletedPercent.
@@ -4515,19 +4521,19 @@ abstract class AppLocalizations {
   /// No description provided for @statsCurrentStreakDays.
   ///
   /// In en, this message translates to:
-  /// **'Current streak: {count, plural, =1{1 day} other{# days}}. {message}'**
+  /// **'Current streak: {count, plural, =1{1 day} other{{count} days}}. {message}'**
   String statsCurrentStreakDays(int count, String message);
 
   /// No description provided for @statsBestStreakDays.
   ///
   /// In en, this message translates to:
-  /// **'Best streak: {count, plural, =1{1 day} other{# days}}. {message}'**
+  /// **'Best streak: {count, plural, =1{1 day} other{{count} days}}. {message}'**
   String statsBestStreakDays(int count, String message);
 
   /// No description provided for @statsDaysCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 day} other{# days}}'**
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
   String statsDaysCount(int count);
 
   /// No description provided for @statsStrongestSection.
@@ -4539,7 +4545,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsProgressDays.
   ///
   /// In en, this message translates to:
-  /// **'You made progress on {activeDays, plural, =1{1 day} other{# days}} {period}.'**
+  /// **'You made progress on {activeDays, plural, =1{1 day} other{{activeDays} days}} {period}.'**
   String statsProgressDays(int activeDays, String period);
 
   /// No description provided for @statsPeriodToday.
@@ -4845,7 +4851,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsResistanceCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 resistance} other{# resistances}}'**
+  /// **'{count, plural, =1{1 resistance} other{{count} resistances}}'**
   String statsResistanceCount(int count);
 
   /// No description provided for @statsDetailsArePrivate.
@@ -4857,13 +4863,13 @@ abstract class AppLocalizations {
   /// No description provided for @statsSessionsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 session} other{# sessions}}'**
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
   String statsSessionsCount(int count);
 
   /// No description provided for @statsPagesCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 page} other{# pages}}'**
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
   String statsPagesCount(int count);
 
   /// No description provided for @statsMinutesShort.
@@ -4881,7 +4887,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsPrayersCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 prayer} other{# prayers}}'**
+  /// **'{count, plural, =1{1 prayer} other{{count} prayers}}'**
   String statsPrayersCount(int count);
 
   /// No description provided for @statsTimesUnit.
@@ -4977,7 +4983,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeProgressStepsCompleted.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 step completed today} other{# steps completed today}}'**
+  /// **'{count, plural, one{1 step completed today} other{{count} steps completed today}}'**
   String homeProgressStepsCompleted(int count);
 
   /// No description provided for @homePrayerTitle.
@@ -5625,7 +5631,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeStreakDays.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 day} other{# days}}'**
+  /// **'{count, plural, one{1 day} other{{count} days}}'**
   String homeStreakDays(int count);
 
   /// No description provided for @homeAllDhikrCompleted.
@@ -10031,6 +10037,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create new daily habits or pick from our curated presets.'**
   String get amalShowcaseFabDesc;
+
+  /// No description provided for @amalShowcasePresetAmalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday Amals Filled'**
+  String get amalShowcasePresetAmalsTitle;
+
+  /// No description provided for @amalShowcasePresetAmalsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We pre-filled your list with 6 daily essential amals (like Miswak, Surah Mulk, and Nafl Prayers) to kickstart your routine!'**
+  String get amalShowcasePresetAmalsDesc;
+
+  /// No description provided for @amalShowcaseInitialProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial Progress'**
+  String get amalShowcaseInitialProgressTitle;
+
+  /// No description provided for @amalShowcaseInitialProgressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'To showcase completion and keep you motivated, we pre-marked \'Use miswak\' and \'Dua for parents\' as Done for today!'**
+  String get amalShowcaseInitialProgressDesc;
+
+  /// No description provided for @amalShowcaseRoutineLinkedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to Routines'**
+  String get amalShowcaseRoutineLinkedTitle;
+
+  /// No description provided for @amalShowcaseRoutineLinkedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Items with calendar icons are auto-assigned to specific slots (Fajr, Dhuhr, etc.) and will appear in your Routines tab.'**
+  String get amalShowcaseRoutineLinkedDesc;
+
+  /// No description provided for @amalShowcaseSilentRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent Reminders'**
+  String get amalShowcaseSilentRemindersTitle;
+
+  /// No description provided for @amalShowcaseSilentRemindersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Items with bell icons have silent reminders set (e.g. Surah Mulk at 9:30 PM) to prompt you quietly.'**
+  String get amalShowcaseSilentRemindersDesc;
 
   /// No description provided for @settingsReplayAmalGuide.
   ///

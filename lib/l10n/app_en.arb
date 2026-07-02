@@ -559,6 +559,14 @@
   "createCustomReading": "Create custom reading",
   "createCustomReadingDesc": "Track any Islamic book or material",
   "addFromPresetsDescReading": "Quran, Hadith, Seerah, Tafsir...",
+  "pagesCount": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@pagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noReadingItems": "No reading plans yet",
   "addFirstReading": "Add a Quran, hadith, tafsir, or book reading plan and track daily progress here.",
   "completedValue": "Completed",
@@ -1058,7 +1066,7 @@
       }
     }
   },
-  "statsActiveDaysThisMonth": "{active, plural, =1{1 active day this month} other{# active days this month}}",
+  "statsActiveDaysThisMonth": "{active, plural, =1{1 active day this month} other{{active} active days this month}}",
   "@statsActiveDaysThisMonth": {
     "placeholders": {
       "active": {
@@ -1077,7 +1085,7 @@
       }
     }
   },
-  "statsCurrentStreakDays": "Current streak: {count, plural, =1{1 day} other{# days}}. {message}",
+  "statsCurrentStreakDays": "Current streak: {count, plural, =1{1 day} other{{count} days}}. {message}",
   "@statsCurrentStreakDays": {
     "placeholders": {
       "count": {
@@ -1088,7 +1096,7 @@
       }
     }
   },
-  "statsBestStreakDays": "Best streak: {count, plural, =1{1 day} other{# days}}. {message}",
+  "statsBestStreakDays": "Best streak: {count, plural, =1{1 day} other{{count} days}}. {message}",
   "@statsBestStreakDays": {
     "placeholders": {
       "count": {
@@ -1099,7 +1107,7 @@
       }
     }
   },
-  "statsDaysCount": "{count, plural, =1{1 day} other{# days}}",
+  "statsDaysCount": "{count, plural, =1{1 day} other{{count} days}}",
   "@statsDaysCount": {
     "placeholders": {
       "count": {
@@ -1118,7 +1126,7 @@
       }
     }
   },
-  "statsProgressDays": "You made progress on {activeDays, plural, =1{1 day} other{# days}} {period}.",
+  "statsProgressDays": "You made progress on {activeDays, plural, =1{1 day} other{{activeDays} days}} {period}.",
   "@statsProgressDays": {
     "placeholders": {
       "activeDays": {
@@ -1253,7 +1261,7 @@
       }
     }
   },
-  "statsResistanceCount": "{count, plural, =1{1 resistance} other{# resistances}}",
+  "statsResistanceCount": "{count, plural, =1{1 resistance} other{{count} resistances}}",
   "@statsResistanceCount": {
     "placeholders": {
       "count": {
@@ -1263,7 +1271,7 @@
   },
   "statsDetailsArePrivate": "Details are private",
   "@statsDetailsArePrivate": {},
-  "statsSessionsCount": "{count, plural, =1{1 session} other{# sessions}}",
+  "statsSessionsCount": "{count, plural, =1{1 session} other{{count} sessions}}",
   "@statsSessionsCount": {
     "placeholders": {
       "count": {
@@ -1271,7 +1279,7 @@
       }
     }
   },
-  "statsPagesCount": "{count, plural, =1{1 page} other{# pages}}",
+  "statsPagesCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "@statsPagesCount": {
     "placeholders": {
       "count": {
@@ -1289,7 +1297,7 @@
   },
   "statsGunahKaza": "Gunah / Kaza",
   "@statsGunahKaza": {},
-  "statsPrayersCount": "{count, plural, =1{1 prayer} other{# prayers}}",
+  "statsPrayersCount": "{count, plural, =1{1 prayer} other{{count} prayers}}",
   "@statsPrayersCount": {
     "placeholders": {
       "count": {
@@ -1333,7 +1341,7 @@
       }
     }
   },
-  "homeProgressStepsCompleted": "{count, plural, one{1 step completed today} other{# steps completed today}}",
+  "homeProgressStepsCompleted": "{count, plural, one{1 step completed today} other{{count} steps completed today}}",
   "@homeProgressStepsCompleted": {
     "placeholders": {
       "count": {
@@ -1579,7 +1587,7 @@
   "@homeReportsTitle": {},
   "homeRemindersTitle": "Reminders",
   "@homeRemindersTitle": {},
-  "homeStreakDays": "{count, plural, one{1 day} other{# days}}",
+  "homeStreakDays": "{count, plural, one{1 day} other{{count} days}}",
   "@homeStreakDays": {
     "placeholders": {
       "count": {
@@ -2754,6 +2762,14 @@
   "amalShowcaseCategoryDesc": "Filter your list by specific categories like Morning or Evening.",
   "amalShowcaseFabTitle": "Add Custom Amal",
   "amalShowcaseFabDesc": "Create new daily habits or pick from our curated presets.",
+  "amalShowcasePresetAmalsTitle": "Everyday Amals Filled",
+  "amalShowcasePresetAmalsDesc": "We pre-filled your list with 6 daily essential amals (like Miswak, Surah Mulk, and Nafl Prayers) to kickstart your routine!",
+  "amalShowcaseInitialProgressTitle": "Initial Progress",
+  "amalShowcaseInitialProgressDesc": "To showcase completion and keep you motivated, we pre-marked 'Use miswak' and 'Dua for parents' as Done for today!",
+  "amalShowcaseRoutineLinkedTitle": "Linked to Routines",
+  "amalShowcaseRoutineLinkedDesc": "Items with calendar icons are auto-assigned to specific slots (Fajr, Dhuhr, etc.) and will appear in your Routines tab.",
+  "amalShowcaseSilentRemindersTitle": "Silent Reminders",
+  "amalShowcaseSilentRemindersDesc": "Items with bell icons have silent reminders set (e.g. Surah Mulk at 9:30 PM) to prompt you quietly.",
   "settingsReplayAmalGuide": "Replay Amal guide",
   "settingsAmalGuideReplayQueued": "Amal guide will replay when you return to Amal.",
   "dhikrShowcaseProgressTitle": "Dhikr Progress",

@@ -2,9 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../core/utils/app_number_formatter.dart';
 import '../chips/premium_segmented_control.dart';
 
 enum _TimePeriod { am, pm }
+
+@visibleForTesting
+String localizeDigitalTimePickerText(String text, String localeName) {
+  return AppNumberFormatter.localizeDigits(text, localeName);
+}
 
 @visibleForTesting
 TimeOfDay resolveDigitalTimePickerTime({
@@ -217,11 +223,16 @@ class _DigitalTimePickerState extends State<DigitalTimePicker> {
 
   String _previewText(BuildContext context, bool use24HourFormat) {
     final time = _selectedTime;
-    if (!use24HourFormat) return time.format(context);
+    final localeName = AppLocalizations.of(context).localeName;
+
+    if (!use24HourFormat) {
+      return localizeDigitalTimePickerText(time.format(context), localeName);
+    }
 
     final hour = time.hour.toString().padLeft(2, '0');
     final minute = time.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
+
+    return localizeDigitalTimePickerText('$hour:$minute', localeName);
   }
 
   @override
@@ -420,6 +431,7 @@ class _DigitalWheel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final localeName = AppLocalizations.of(context).localeName;
 
     return SizedBox(
       height: height,
@@ -478,7 +490,12 @@ class _DigitalWheel extends StatelessWidget {
                           fontSize: selected ? 24 : 19,
                           fontFeatures: AppTypography.digitalTimeFontFeatures,
                         ),
-                    child: Text(value.toString().padLeft(2, '0')),
+                    child: Text(
+                      localizeDigitalTimePickerText(
+                        value.toString().padLeft(2, '0'),
+                        localeName,
+                      ),
+                    ),
                   ),
                 );
               },

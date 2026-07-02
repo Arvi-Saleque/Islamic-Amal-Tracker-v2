@@ -110,38 +110,88 @@ class DailyAmalDashboard extends ConsumerWidget {
           )
         else if (visibleItems.isEmpty)
           const NoItemsInCategoryCard()
-        else
+        else ...[
           for (var i = 0; i < visibleItems.length; i++)
-            TimelineAmalItem(
-              key: ValueKey(visibleItems[i].id),
-              item: visibleItems[i],
-              category: _findCategory(categories, visibleItems[i].categoryId),
-              isCompleted:
-                  logsByItemId[visibleItems[i].id]?.isCompleted ?? false,
-              isFirst: i == 0,
-              isLast: i == visibleItems.length - 1,
-              index: i,
-              onEdit: () => _showEditItemSheet(context, visibleItems[i]),
-              onReminder: () => _showReminderSheet(
-                context,
-                visibleItems[i],
-                remindersByItemId[visibleItems[i].id],
-              ),
-              onAssignToRoutine: () =>
-                  _showAssignToRoutineSheet(context, ref, visibleItems[i]),
-              onRemove: () => _confirmRemoveItem(context, ref, visibleItems[i]),
-              onChanged: (value) {
-                ref
-                    .read(trackerRepositoryProvider)
-                    .setDailyAmalCompletion(
-                      trackerItemId: visibleItems[i].id,
-                      date: selectedDate,
-                      isCompleted: value,
-                    );
-              },
+            _buildShowcaseItem(
+              context,
+              ref,
+              i,
+              visibleItems,
+              categories,
+              logsByItemId,
+              remindersByItemId,
+              categoriesWithItems,
+              selectedDate,
             ),
+        ],
       ],
     );
+  }
+
+  Widget _buildShowcaseItem(
+    BuildContext context,
+    WidgetRef ref,
+    int i,
+    List<TrackerItem> visibleItems,
+    List<TrackerCategory> categories,
+    Map<String, DailyAmalLog> logsByItemId,
+    Map<String, ReminderRule> remindersByItemId,
+    List<TrackerCategory> categoriesWithItems,
+    DateTime selectedDate,
+  ) {
+    final itemWidget = TimelineAmalItem(
+      key: ValueKey(visibleItems[i].id),
+      item: visibleItems[i],
+      category: _findCategory(categories, visibleItems[i].categoryId),
+      isCompleted: logsByItemId[visibleItems[i].id]?.isCompleted ?? false,
+      isFirst: i == 0,
+      isLast: i == visibleItems.length - 1,
+      index: i,
+      onEdit: () => _showEditItemSheet(context, visibleItems[i]),
+      onReminder: () => _showReminderSheet(
+        context,
+        visibleItems[i],
+        remindersByItemId[visibleItems[i].id],
+      ),
+      onAssignToRoutine: () =>
+          _showAssignToRoutineSheet(context, ref, visibleItems[i]),
+      onRemove: () => _confirmRemoveItem(context, ref, visibleItems[i]),
+      onChanged: (value) {
+        ref.read(trackerRepositoryProvider).setDailyAmalCompletion(
+              trackerItemId: visibleItems[i].id,
+              date: selectedDate,
+              isCompleted: value,
+            );
+      },
+    );
+
+    final hasCats = categoriesWithItems.isNotEmpty;
+    if (i == 0) {
+      return AmalShowcase.buildPresetAmalsTarget(
+        context,
+        hasCategories: hasCats,
+        child: itemWidget,
+      );
+    } else if (i == 1) {
+      return AmalShowcase.buildSilentRemindersTarget(
+        context,
+        hasCategories: hasCats,
+        child: itemWidget,
+      );
+    } else if (i == 2) {
+      return AmalShowcase.buildInitialProgressTarget(
+        context,
+        hasCategories: hasCats,
+        child: itemWidget,
+      );
+    } else if (i == 3) {
+      return AmalShowcase.buildRoutineLinkedTarget(
+        context,
+        hasCategories: hasCats,
+        child: itemWidget,
+      );
+    }
+    return itemWidget;
   }
 
   Future<void> _showEditItemSheet(BuildContext context, TrackerItem item) {

@@ -263,6 +263,13 @@
   "createCustomReadingDesc": "যেকোনো ইসলামিক বই বা পাঠ্য ট্র্যাক করুন",
   "addFromPresetsDescReading": "কুরআন, হাদিস, সিরাত, তাফসির...",
   "pagesCount": "{count, plural, =1{১ পৃষ্ঠা} other{{count} পৃষ্ঠা}}",
+  "@pagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "archiveItemMessage": "{itemName} চেকলিস্ট থেকে রিমুভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।",
   "@archiveItemMessage": {
     "placeholders": {
@@ -1593,7 +1600,7 @@
   "@homeReportsTitle": {},
   "homeRemindersTitle": "রিমাইন্ডার",
   "@homeRemindersTitle": {},
-  "homeStreakDays": "{count, plural, one{১ দিন} other{# দিন}}",
+  "homeStreakDays": "{count, plural, one{১ দিন} other{{count} দিন}}",
   "@homeStreakDays": {
     "placeholders": {
       "count": {
@@ -2730,6 +2737,14 @@
   "amalShowcaseCategoryDesc": "সকাল বা সন্ধ্যার মত ক্যাটাগরি দিয়ে আপনার তালিকা ফিল্টার করুন।",
   "amalShowcaseFabTitle": "নতুন আমল যুক্ত করুন",
   "amalShowcaseFabDesc": "নতুন আমল তৈরি করুন অথবা আমাদের তালিকা থেকে বেছে নিন।",
+  "amalShowcasePresetAmalsTitle": "দৈনিক আমল যুক্ত করা হয়েছে",
+  "amalShowcasePresetAmalsDesc": "আপনার সুবিধার্থে মেসওয়াক, সূরা মুলক এবং নফল নামাজের মতো ৬টি প্রয়োজনীয় দৈনিক আমল আগে থেকেই যুক্ত করা হয়েছে!",
+  "amalShowcaseInitialProgressTitle": "প্রাথমিক অগ্রগতি",
+  "amalShowcaseInitialProgressDesc": "আমল সম্পন্ন করার নিয়ম দেখাতে এবং আজকের প্রগ্রেস শুরু করতে মেসওয়াক ও মা-বাবার জন্য দোয়া আমল দুটিকে আগে থেকেই সম্পন্ন (Done) মার্ক করা হয়েছে।",
+  "amalShowcaseRoutineLinkedTitle": "রুটিনের সাথে সংযুক্ত",
+  "amalShowcaseRoutineLinkedDesc": "ক্যালেন্ডার আইকন বিশিষ্ট আমলগুলো সরাসরি রুটিন স্লটের (যেমন: ফজর, জোহর) সাথে যুক্ত করা হয়েছে, যা রুটিন ট্যাবেও দেখাবে।",
+  "amalShowcaseSilentRemindersTitle": "সাইলেন্ট রিমাইন্ডার",
+  "amalShowcaseSilentRemindersDesc": "ঘণ্টা আইকন বিশিষ্ট আমলগুলোতে শান্ত বা সাইলেন্ট রিমাইন্ডার সেট করা আছে (যেমন: রাত ৯:৩০ এ সূরা মুলক), যা আলতো করে মনে করিয়ে দেবে।",
   "settingsReplayAmalGuide": "আমল গাইড আবার দেখুন",
   "settingsAmalGuideReplayQueued": "আমল পেজে গেলে আমল গাইড আবার দেখানো হবে।",
   "dhikrShowcaseProgressTitle": "জিকির অগ্রগতি",

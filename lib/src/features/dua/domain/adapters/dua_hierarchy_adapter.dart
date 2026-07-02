@@ -125,12 +125,6 @@ class DuaHierarchyAdapter {
         icon: Icons.auto_awesome,
       ),
       createBook(
-        id: '__collection_ahmadullah__',
-        titleBuilder: DuaL10nHelper.collectionAhmadullah,
-        subtitleBuilder: DuaL10nHelper.collectionAhmadullahDesc,
-        icon: Icons.verified_user_rounded,
-      ),
-      createBook(
         id: '__collection_masnun__',
         titleBuilder: DuaL10nHelper.collectionMasnunDua,
         subtitleBuilder: DuaL10nHelper.collectionMasnunDuaDesc,

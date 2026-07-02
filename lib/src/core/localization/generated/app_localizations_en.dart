@@ -1382,6 +1382,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addFromPresetsDescReading => 'Quran, Hadith, Seerah, Tafsir...';
 
   @override
+  String pagesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get noReadingItems => 'No reading plans yet';
 
   @override
@@ -2402,7 +2413,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       active,
       locale: localeName,
-      other: '# active days this month',
+      other: '$active active days this month',
       one: '1 active day this month',
     );
     return '$_temp0';
@@ -2418,7 +2429,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# days',
+      other: '$count days',
       one: '1 day',
     );
     return 'Current streak: $_temp0. $message';
@@ -2429,7 +2440,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# days',
+      other: '$count days',
       one: '1 day',
     );
     return 'Best streak: $_temp0. $message';
@@ -2440,7 +2451,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# days',
+      other: '$count days',
       one: '1 day',
     );
     return '$_temp0';
@@ -2456,7 +2467,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       activeDays,
       locale: localeName,
-      other: '# days',
+      other: '$activeDays days',
       one: '1 day',
     );
     return 'You made progress on $_temp0 $period.';
@@ -2628,7 +2639,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# resistances',
+      other: '$count resistances',
       one: '1 resistance',
     );
     return '$_temp0';
@@ -2642,7 +2653,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# sessions',
+      other: '$count sessions',
       one: '1 session',
     );
     return '$_temp0';
@@ -2653,7 +2664,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# pages',
+      other: '$count pages',
       one: '1 page',
     );
     return '$_temp0';
@@ -2672,7 +2683,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# prayers',
+      other: '$count prayers',
       one: '1 prayer',
     );
     return '$_temp0';
@@ -2730,7 +2741,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# steps completed today',
+      other: '$count steps completed today',
       one: '1 step completed today',
     );
     return '$_temp0';
@@ -3116,7 +3127,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# days',
+      other: '$count days',
       one: '1 day',
     );
     return '$_temp0';
@@ -5655,6 +5666,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get amalShowcaseFabDesc =>
       'Create new daily habits or pick from our curated presets.';
+
+  @override
+  String get amalShowcasePresetAmalsTitle => 'Everyday Amals Filled';
+
+  @override
+  String get amalShowcasePresetAmalsDesc =>
+      'We pre-filled your list with 6 daily essential amals (like Miswak, Surah Mulk, and Nafl Prayers) to kickstart your routine!';
+
+  @override
+  String get amalShowcaseInitialProgressTitle => 'Initial Progress';
+
+  @override
+  String get amalShowcaseInitialProgressDesc =>
+      'To showcase completion and keep you motivated, we pre-marked \'Use miswak\' and \'Dua for parents\' as Done for today!';
+
+  @override
+  String get amalShowcaseRoutineLinkedTitle => 'Linked to Routines';
+
+  @override
+  String get amalShowcaseRoutineLinkedDesc =>
+      'Items with calendar icons are auto-assigned to specific slots (Fajr, Dhuhr, etc.) and will appear in your Routines tab.';
+
+  @override
+  String get amalShowcaseSilentRemindersTitle => 'Silent Reminders';
+
+  @override
+  String get amalShowcaseSilentRemindersDesc =>
+      'Items with bell icons have silent reminders set (e.g. Surah Mulk at 9:30 PM) to prompt you quietly.';
 
   @override
   String get settingsReplayAmalGuide => 'Replay Amal guide';

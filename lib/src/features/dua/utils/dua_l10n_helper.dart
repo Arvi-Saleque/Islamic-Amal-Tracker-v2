@@ -272,6 +272,12 @@ class DuaL10nHelper {
   }
 
   static String entryTransliteration(BuildContext context, DuaEntry entry) {
+    if (isBangla(context) && _bnOverrides.containsKey(entry.id)) {
+      final override = _bnOverrides[entry.id]?['translit'];
+      if (override != null && override.isNotEmpty) {
+        return override;
+      }
+    }
     final metadata = metadataOf(entry);
     final bookId = metadata['book_id'] as String?;
     if (bookId == 'quranic_dua' || bookId == 'quranic_msg') {

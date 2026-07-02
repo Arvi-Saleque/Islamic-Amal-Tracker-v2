@@ -1391,6 +1391,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get addFromPresetsDescReading => 'কুরআন, হাদিস, সিরাত, তাফসির...';
 
   @override
+  String pagesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count পৃষ্ঠা',
+      one: '১ পৃষ্ঠা',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get noReadingItems => 'এখনো কোনো পড়ার পরিকল্পনা নেই';
 
   @override
@@ -3084,7 +3095,7 @@ class AppLocalizationsBn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# দিন',
+      other: '$count দিন',
       one: '১ দিন',
     );
     return '$_temp0';
@@ -5637,6 +5648,34 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get amalShowcaseFabDesc =>
       'নতুন আমল তৈরি করুন অথবা আমাদের তালিকা থেকে বেছে নিন।';
+
+  @override
+  String get amalShowcasePresetAmalsTitle => 'দৈনিক আমল যুক্ত করা হয়েছে';
+
+  @override
+  String get amalShowcasePresetAmalsDesc =>
+      'আপনার সুবিধার্থে মেসওয়াক, সূরা মুলক এবং নফল নামাজের মতো ৬টি প্রয়োজনীয় দৈনিক আমল আগে থেকেই যুক্ত করা হয়েছে!';
+
+  @override
+  String get amalShowcaseInitialProgressTitle => 'প্রাথমিক অগ্রগতি';
+
+  @override
+  String get amalShowcaseInitialProgressDesc =>
+      'আমল সম্পন্ন করার নিয়ম দেখাতে এবং আজকের প্রগ্রেস শুরু করতে মেসওয়াক ও মা-বাবার জন্য দোয়া আমল দুটিকে আগে থেকেই সম্পন্ন (Done) মার্ক করা হয়েছে।';
+
+  @override
+  String get amalShowcaseRoutineLinkedTitle => 'রুটিনের সাথে সংযুক্ত';
+
+  @override
+  String get amalShowcaseRoutineLinkedDesc =>
+      'ক্যালেন্ডার আইকন বিশিষ্ট আমলগুলো সরাসরি রুটিন স্লটের (যেমন: ফজর, জোহর) সাথে যুক্ত করা হয়েছে, যা রুটিন ট্যাবেও দেখাবে।';
+
+  @override
+  String get amalShowcaseSilentRemindersTitle => 'সাইলেন্ট রিমাইন্ডার';
+
+  @override
+  String get amalShowcaseSilentRemindersDesc =>
+      'ঘণ্টা আইকন বিশিষ্ট আমলগুলোতে শান্ত বা সাইলেন্ট রিমাইন্ডার সেট করা আছে (যেমন: রাত ৯:৩০ এ সূরা মুলক), যা আলতো করে মনে করিয়ে দেবে।';
 
   @override
   String get settingsReplayAmalGuide => 'আমল গাইড আবার দেখুন';
