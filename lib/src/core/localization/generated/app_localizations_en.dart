@@ -2096,6 +2096,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeFromRoutine => 'Remove from routine';
 
   @override
+  String get removeFromRoutineConfirm =>
+      'Are you sure you want to remove this item from your routine?';
+
+  @override
   String get noItemsInRoutineSlot => 'No items in this slot yet';
 
   @override
@@ -8391,4 +8395,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get showcaseDuaBookItemDesc =>
       'Tap on any dua card to open the full detailed view with Arabic, pronunciation, meaning, and audio.';
+
+  @override
+  String get homeNotificationPermissionTitle => 'Reminder Permission Off';
+
+  @override
+  String get homeNotificationPermissionDesc =>
+      'Enable permission to receive prayer and amal updates.';
+
+  @override
+  String get homeNotificationPermissionEnable => 'Enable';
+
+  @override
+  String get homeTutorialTitle => 'App Tutorial';
+
+  @override
+  String get homeTutorialDesc => 'Learn how to use the app.';
+
+  @override
+  String get homeTutorialWatch => 'Watch';
+
+  @override
+  String get kazaEditLifetimeBacklogTitle => 'Edit Initial Balance';
+
+  @override
+  String get kazaEditLifetimeBacklogDesc =>
+      'Set the total number of missed prayers you had before starting to use this app.';
+
+  @override
+  String get commonSomethingWentWrong =>
+      'Something went wrong. Please try again.';
+
+  @override
+  String get locationGpsFetchFailedManualFallback =>
+      'Could not get your GPS location. Please try again or select your location manually.';
 }

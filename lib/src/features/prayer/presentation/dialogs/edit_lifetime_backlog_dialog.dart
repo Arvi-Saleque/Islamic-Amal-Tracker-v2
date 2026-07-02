@@ -27,6 +27,7 @@ class EditLifetimeBacklogDialog extends ConsumerStatefulWidget {
 class _EditLifetimeBacklogDialogState
     extends ConsumerState<EditLifetimeBacklogDialog> {
   final Map<String, TextEditingController> _controllers = {};
+  String? _digitLocale;
 
   @override
   void initState() {
@@ -51,6 +52,30 @@ class _EditLifetimeBacklogDialogState
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final languageCode = Localizations.localeOf(context).languageCode;
+    if (_digitLocale == languageCode) {
+      return;
+    }
+
+    for (final controller in _controllers.values) {
+      final normalizedValue = _toEnglishDigits(controller.text);
+      final localizedValue = languageCode == 'bn'
+          ? _toBanglaDigits(normalizedValue)
+          : normalizedValue;
+
+      controller.value = TextEditingValue(
+        text: localizedValue,
+        selection: TextSelection.collapsed(offset: localizedValue.length),
+      );
+    }
+
+    _digitLocale = languageCode;
+  }
+
+  @override
   void dispose() {
     for (final controller in _controllers.values) {
       controller.dispose();
@@ -61,7 +86,7 @@ class _EditLifetimeBacklogDialogState
   void _save() {
     final repository = ref.read(kazaRepositoryProvider);
     for (final entry in _controllers.entries) {
-      final count = int.tryParse(entry.value.text) ?? 0;
+      final count = int.tryParse(_toEnglishDigits(entry.value.text)) ?? 0;
       if (count >= 0) {
         repository.setPendingCount(prayerName: entry.key, count: count);
       }
@@ -81,7 +106,7 @@ class _EditLifetimeBacklogDialogState
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       title: Text(
-        'Edit Initial Balance',
+        l10n.kazaEditLifetimeBacklogTitle,
         style: textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w800,
           color: tokens.textPrimary,
@@ -93,7 +118,7 @@ class _EditLifetimeBacklogDialogState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Set the total number of missed prayers you had before starting to use this app.',
+              l10n.kazaEditLifetimeBacklogDesc,
               style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -123,6 +148,29 @@ class _EditLifetimeBacklogDialogState
                       child: TextField(
                         controller: _controllers[prayer.value],
                         keyboardType: TextInputType.number,
+                        onChanged: (value) {
+                          if (Localizations.localeOf(context).languageCode !=
+                              'bn') {
+                            return;
+                          }
+
+                          final localizedValue = _toBanglaDigits(value);
+                          if (localizedValue == value) {
+                            return;
+                          }
+
+                          final controller = _controllers[prayer.value]!;
+                          final currentSelection = controller.selection;
+
+                          controller.value = TextEditingValue(
+                            text: localizedValue,
+                            selection: currentSelection.isValid
+                                ? currentSelection
+                                : TextSelection.collapsed(
+                                    offset: localizedValue.length,
+                                  ),
+                          );
+                        },
                         decoration: InputDecoration(
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(
@@ -153,7 +201,10 @@ class _EditLifetimeBacklogDialogState
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel, style: TextStyle(color: tokens.textSecondary)),
+          child: Text(
+            l10n.cancel,
+            style: TextStyle(color: tokens.textSecondary),
+          ),
         ),
         FilledButton(
           onPressed: _save,
@@ -176,8 +227,46 @@ class _EditLifetimeBacklogDialogState
         return l10n.maghrib;
       case PrayerName.isha:
         return l10n.isha;
-      default:
-        return prayer.value;
     }
+  }
+
+  String _toBanglaDigits(String value) {
+    const digits = <String, String>{
+      '0': '০',
+      '1': '১',
+      '2': '২',
+      '3': '৩',
+      '4': '৪',
+      '5': '৫',
+      '6': '৬',
+      '7': '৭',
+      '8': '৮',
+      '9': '৯',
+    };
+
+    return value
+        .split('')
+        .map((character) => digits[character] ?? character)
+        .join();
+  }
+
+  String _toEnglishDigits(String value) {
+    const digits = <String, String>{
+      '০': '0',
+      '১': '1',
+      '২': '2',
+      '৩': '3',
+      '৪': '4',
+      '৫': '5',
+      '৬': '6',
+      '৭': '7',
+      '৮': '8',
+      '৯': '9',
+    };
+
+    return value
+        .split('')
+        .map((character) => digits[character] ?? character)
+        .join();
   }
 }

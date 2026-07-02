@@ -355,53 +355,23 @@ class ReminderTicketCard extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     AppLocalizations l10n,
-  ) {
-    showDialog<void>(
+  ) async {
+    final confirm = await showPremiumConfirmDialog(
       context: context,
-      builder: (context) {
-        final tokens = context.tokens;
-        return AlertDialog(
-          backgroundColor: tokens.pageBackground,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(tokens.panelRadius),
-          ),
-          title: Text(
-            l10n.deleteReminder,
-            style: TextStyle(color: tokens.textPrimary),
-          ),
-          content: Text(
-            l10n.deleteReminderConfirm,
-            style: TextStyle(color: tokens.textSecondary),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                l10n.cancel,
-                style: TextStyle(color: tokens.textSecondary),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                ReminderSheetSubmitController(ref).disable(
-                  reminder: rule,
-                  targetType: _targetType,
-                  targetId: rule.targetId,
-                );
-              },
-              child: Text(
-                l10n.delete,
-                style: TextStyle(
-                  color: tokens.dangerColor,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+      title: l10n.deleteReminder,
+      content: l10n.deleteReminderConfirm,
+      cancelText: l10n.cancel,
+      confirmText: l10n.delete,
+      isDanger: true,
     );
+
+    if (confirm == true) {
+      await ReminderSheetSubmitController(ref).disable(
+        reminder: rule,
+        targetType: _targetType,
+        targetId: rule.targetId,
+      );
+    }
   }
 }
 

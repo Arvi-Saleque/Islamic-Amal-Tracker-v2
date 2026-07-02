@@ -28,6 +28,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final jamaahSettingsAsync = ref.watch(jamaahSettingsProvider);
 
     return jamaahSettingsAsync.when(
@@ -38,7 +39,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
           child: CircularProgressIndicator(),
         ),
       ),
-      error: (err, _) => Center(child: Text(err.toString())),
+      error: (err, _) => Center(child: Text(l10n.commonSomethingWentWrong)),
     );
   }
 

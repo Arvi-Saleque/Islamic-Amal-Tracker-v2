@@ -890,6 +890,7 @@
   },
   "routineSlotRemoved": "Removed from routine",
   "removeFromRoutine": "Remove from routine",
+  "removeFromRoutineConfirm": "Are you sure you want to remove this item from your routine?",
   "noItemsInRoutineSlot": "No items in this slot yet",
   "assignRoutineSlotHint": "Assign items from Amal, Dhikr, Reading, or Reflection",
   "todaysRoutine": "Today's Routine",
@@ -3719,5 +3720,15 @@
   "showcaseDuaBookExpandableTitle": "Expandable Chapters",
   "showcaseDuaBookExpandableDesc": "Duas are organized into chapters. Tap any chapter header to expand or collapse its list of duas.",
   "showcaseDuaBookItemTitle": "Dua Selection",
-  "showcaseDuaBookItemDesc": "Tap on any dua card to open the full detailed view with Arabic, pronunciation, meaning, and audio."
+  "showcaseDuaBookItemDesc": "Tap on any dua card to open the full detailed view with Arabic, pronunciation, meaning, and audio.",
+  "homeNotificationPermissionTitle": "Reminder Permission Off",
+  "homeNotificationPermissionDesc": "Enable permission to receive prayer and amal updates.",
+  "homeNotificationPermissionEnable": "Enable",
+  "homeTutorialTitle": "App Tutorial",
+  "homeTutorialDesc": "Learn how to use the app.",
+  "homeTutorialWatch": "Watch",
+  "kazaEditLifetimeBacklogTitle": "Edit Initial Balance",
+  "kazaEditLifetimeBacklogDesc": "Set the total number of missed prayers you had before starting to use this app.",
+  "commonSomethingWentWrong": "Something went wrong. Please try again.",
+  "locationGpsFetchFailedManualFallback": "Could not get your GPS location. Please try again or select your location manually."
 }

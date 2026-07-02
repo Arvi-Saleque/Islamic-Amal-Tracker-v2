@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../onboarding/data/onboarding_repository.dart';
 import 'settings_action_tile.dart';
 import 'settings_section_card.dart';
+import '../../../../shared/widgets/premium_widgets.dart';
 
 class DangerZoneCard extends ConsumerWidget {
   const DangerZoneCard({super.key});
@@ -27,72 +28,30 @@ class DangerZoneCard extends ConsumerWidget {
     );
   }
 
-  void _confirmReset(BuildContext context, WidgetRef ref) {
+  void _confirmReset(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
 
-    showDialog<void>(
+    final confirm = await showPremiumConfirmDialog(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          backgroundColor: tokens.bottomSheetBackground,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(tokens.panelRadius),
-          ),
-          title: Text(
-            l10n.settingsResetOnboardingConfirmTitle,
-            style: textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          content: Text(
-            l10n.settingsResetOnboardingConfirmMessage,
-            style: textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              height: AppLineHeights.normal,
-            ),
-          ),
-          actions: [
-            OutlinedButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              style: OutlinedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(tokens.pillRadius),
-                ),
-              ),
-              child: Text(l10n.settingsCancel),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: tokens.dangerColor,
-                foregroundColor: colorScheme.onError,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(tokens.pillRadius),
-                ),
-              ),
-              onPressed: () async {
-                Navigator.of(ctx).pop();
-                await ref.read(onboardingRepositoryProvider).reset();
-
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).clearSnackBars();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(l10n.resetOnboardingDone),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                }
-              },
-              child: Text(l10n.settingsReset),
-            ),
-          ],
-        );
-      },
+      title: l10n.settingsResetOnboardingConfirmTitle,
+      content: l10n.settingsResetOnboardingConfirmMessage,
+      cancelText: l10n.settingsCancel,
+      confirmText: l10n.settingsReset,
+      isDanger: true,
     );
+
+    if (confirm == true) {
+      await ref.read(onboardingRepositoryProvider).reset();
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).clearSnackBars();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.resetOnboardingDone),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
   }
 }

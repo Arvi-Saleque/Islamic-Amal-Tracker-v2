@@ -474,22 +474,13 @@ Future<bool> showReflectionConfirmDialog({
   required String message,
 }) async {
   final l10n = AppLocalizations.of(context);
-  final result = await showDialog<bool>(
+  final result = await showPremiumConfirmDialog(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.archive),
-        ),
-      ],
-    ),
+    title: title,
+    content: message,
+    cancelText: l10n.cancel,
+    confirmText: l10n.archive,
+    isDanger: true,
   );
 
   return result ?? false;

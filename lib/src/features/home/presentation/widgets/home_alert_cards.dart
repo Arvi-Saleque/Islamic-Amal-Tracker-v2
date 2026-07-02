@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
-import 'package:islamic_amal_tracker_v2/src/shared/widgets/premium_widgets.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/presentation/providers/reminders_providers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/app_guide/presentation/app_guide_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/localization/generated/app_localizations.dart';
 
 // Provider to manage tutorial card visibility
 final homeTutorialCardDismissedProvider = NotifierProvider<HomeTutorialCardNotifier, bool>(
@@ -44,6 +44,7 @@ class HomePermissionAlertCard extends ConsumerWidget {
 
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -63,14 +64,14 @@ class HomePermissionAlertCard extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'রিমাইন্ডার পারমিশন বন্ধ',
+                  l10n.homeNotificationPermissionTitle,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: tokens.textPrimary,
                   ),
                 ),
                 Text(
-                  'নামাজ ও আমলের আপডেট পেতে পারমিশন দিন।',
+                  l10n.homeNotificationPermissionDesc,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: tokens.textSecondary,
                     fontSize: 11,
@@ -93,7 +94,7 @@ class HomePermissionAlertCard extends ConsumerWidget {
             onPressed: () {
               context.push('/reminders');
             },
-            child: const Text('চালু করুন', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+            child: Text(l10n.homeNotificationPermissionEnable, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -110,6 +111,7 @@ class HomeTutorialAlertCard extends ConsumerWidget {
     if (isDismissed) return const SizedBox.shrink();
 
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -129,14 +131,14 @@ class HomeTutorialAlertCard extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'অ্যাপ টিউটোরিয়াল',
+                  l10n.homeTutorialTitle,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: tokens.textPrimary,
                   ),
                 ),
                 Text(
-                  'অ্যাপটি কীভাবে ব্যবহার করবেন তা জানতে পারেন।',
+                  l10n.homeTutorialDesc,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: tokens.textSecondary,
                     fontSize: 11,
@@ -164,7 +166,7 @@ class HomeTutorialAlertCard extends ConsumerWidget {
                 ),
               );
             },
-            child: const Text('দেখুন', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+            child: Text(l10n.homeTutorialWatch, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
           ),
           IconButton(
             visualDensity: VisualDensity.compact,

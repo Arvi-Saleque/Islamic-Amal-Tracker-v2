@@ -558,28 +558,12 @@ class _RoutineSlotSection extends ConsumerWidget {
                       progressData: summary.items[i],
                       slot: summary.slot,
                       onRemove: () async {
-                        final confirm = await showDialog<bool>(
+                        final confirm = await showPremiumConfirmDialog(
                           context: context,
-                          builder: (context) => AlertDialog(
-                            title: Text(l10n.removeFromRoutine),
-                            actions: [
-                              TextButton(
-                                onPressed: () =>
-                                    Navigator.pop(context, false),
-                                child: Text(l10n.cancel),
-                              ),
-                              TextButton(
-                                onPressed: () =>
-                                    Navigator.pop(context, true),
-                                child: Text(
-                                  l10n.removeFromRoutine,
-                                  style: TextStyle(
-                                    color: colorScheme.error,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                          title: l10n.removeFromRoutine,
+                          content: l10n.removeFromRoutineConfirm,
+                          cancelText: l10n.cancel,
+                          confirmText: l10n.removeFromRoutine,
                         );
                         if (confirm != true) return;
 

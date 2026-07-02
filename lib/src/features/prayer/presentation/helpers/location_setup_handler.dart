@@ -165,11 +165,7 @@ Future<void> handleLocationSetupFlow(
   } catch (e) {
     if (context.mounted) {
       scaffoldMessenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            'Failed to get GPS location. Please try again or select manually.',
-          ),
-        ),
+        SnackBar(content: Text(l10n.locationGpsFetchFailedManualFallback)),
       );
     }
   }

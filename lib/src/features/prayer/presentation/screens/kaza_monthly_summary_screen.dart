@@ -74,9 +74,6 @@ class _KazaMonthlySummaryScreenState
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-
-    final monthFormat = DateFormat.yMMMM(l10n.localeName);
 
     // Watch providers for the selected month
     final dashboardAsync = ref.watch(kazaDashboardProvider(_selectedDate));
@@ -116,11 +113,12 @@ class _KazaMonthlySummaryScreenState
                 return _buildContent(context, dashboardData, kazaLogs);
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, st) => Center(child: Text(e.toString())),
+              error: (e, st) =>
+                  Center(child: Text(l10n.commonSomethingWentWrong)),
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, st) => Center(child: Text(e.toString())),
+          error: (e, st) => Center(child: Text(l10n.commonSomethingWentWrong)),
         ),
       ],
     );
@@ -164,10 +162,17 @@ class _KazaMonthlySummaryScreenState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              0,
+            ),
             child: Text(
               l10n.kazaMonthlySummaryDesc,
-              style: textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
+              style: textTheme.bodyMedium?.copyWith(
+                color: tokens.textSecondary,
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -181,69 +186,69 @@ class _KazaMonthlySummaryScreenState
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Column(
                 children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _StatCard(
-                        icon: Icons.event_busy,
-                        iconColor: tokens.dangerColor,
-                        title: l10n.kazaMissedThisMonth,
-                        count: missedThisMonth,
-                        subtitle: l10n.kazaNewKazaInMonth(
-                          DateFormat.MMMM(
-                            l10n.localeName,
-                          ).format(_selectedDate),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _StatCard(
+                          icon: Icons.event_busy,
+                          iconColor: tokens.dangerColor,
+                          title: l10n.kazaMissedThisMonth,
+                          count: missedThisMonth,
+                          subtitle: l10n.kazaNewKazaInMonth(
+                            DateFormat.MMMM(
+                              l10n.localeName,
+                            ).format(_selectedDate),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: _StatCard(
-                        icon: Icons.check_circle_outline,
-                        iconColor: tokens.success,
-                        title: l10n.kazaMadeUpThisMonth,
-                        count: totalMadeUpThisMonth,
-                        subtitle: l10n.kazaCompletedInMonth(
-                          DateFormat.MMMM(
-                            l10n.localeName,
-                          ).format(_selectedDate),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: _StatCard(
+                          icon: Icons.check_circle_outline,
+                          iconColor: tokens.success,
+                          title: l10n.kazaMadeUpThisMonth,
+                          count: totalMadeUpThisMonth,
+                          subtitle: l10n.kazaCompletedInMonth(
+                            DateFormat.MMMM(
+                              l10n.localeName,
+                            ).format(_selectedDate),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _StatCard(
-                        icon: Icons.history,
-                        iconColor: tokens.warningColor,
-                        title: l10n.kazaPendingFromMonth(
-                          DateFormat.MMMM(
-                            l10n.localeName,
-                          ).format(_selectedDate),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _StatCard(
+                          icon: Icons.history,
+                          iconColor: tokens.warningColor,
+                          title: l10n.kazaPendingFromMonth(
+                            DateFormat.MMMM(
+                              l10n.localeName,
+                            ).format(_selectedDate),
+                          ),
+                          count: pendingFromThisMonth,
+                          subtitle: l10n.kazaFromThisMonth,
                         ),
-                        count: pendingFromThisMonth,
-                        subtitle: l10n.kazaFromThisMonth,
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: _StatCard(
-                        icon: Icons.layers_outlined,
-                        iconColor: tokens.prayerAccent,
-                        title: l10n.kazaOlderBacklogReduced,
-                        count: olderBacklogReduced,
-                        subtitle: l10n.kazaCompletedFromOlder,
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: _StatCard(
+                          icon: Icons.layers_outlined,
+                          iconColor: tokens.prayerAccent,
+                          title: l10n.kazaOlderBacklogReduced,
+                          count: olderBacklogReduced,
+                          subtitle: l10n.kazaCompletedFromOlder,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
           const SizedBox(height: AppSpacing.xl),
 
           // Progress Banner
@@ -751,7 +756,6 @@ class _PrayerBreakdownRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context);
 
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -812,8 +816,6 @@ class _PrayerBreakdownRow extends StatelessWidget {
         return Icons.nights_stay_outlined;
       case PrayerName.isha:
         return Icons.bedtime_outlined;
-      default:
-        return Icons.access_time;
     }
   }
 
@@ -830,8 +832,6 @@ class _PrayerBreakdownRow extends StatelessWidget {
         return l10n.maghrib;
       case PrayerName.isha:
         return l10n.isha;
-      default:
-        return prayer.value;
     }
   }
 }

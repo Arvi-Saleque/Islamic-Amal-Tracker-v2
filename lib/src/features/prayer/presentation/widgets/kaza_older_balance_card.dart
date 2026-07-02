@@ -34,11 +34,13 @@ class KazaOlderBalanceCard extends ConsumerWidget {
 
     return trackersAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) => Center(child: Text('Error: $error')),
+      error: (error, stack) =>
+          Center(child: Text(l10n.commonSomethingWentWrong)),
       data: (trackers) {
         return kazaLogsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, stack) => Center(child: Text('Error: $error')),
+          error: (error, stack) =>
+              Center(child: Text(l10n.commonSomethingWentWrong)),
           data: (kazaLogs) {
             // Calculate totals
             int totalPending = 0;
@@ -125,7 +127,10 @@ class KazaOlderBalanceCard extends ConsumerWidget {
                             tourId: ShowcaseTourId.kazaLifetime,
                             child: IconButton(
                               onPressed: () {
-                                EditLifetimeBacklogDialog.show(context, trackers);
+                                EditLifetimeBacklogDialog.show(
+                                  context,
+                                  trackers,
+                                );
                               },
                               icon: Icon(
                                 Icons.edit_rounded,
@@ -184,25 +189,26 @@ class KazaOlderBalanceCard extends ConsumerWidget {
                   stepIndex: 3,
                   tourId: ShowcaseTourId.kazaLifetime,
                   child: Column(
-                    children: [
-                      PrayerName.fajr,
-                      PrayerName.dhuhr,
-                      PrayerName.asr,
-                      PrayerName.maghrib,
-                      PrayerName.isha,
-                    ].map((prayer) {
-                      final tracker = trackers.firstWhere(
-                        (t) => t.prayerName == prayer.value,
-                        orElse: () => _emptyTracker(prayer),
-                      );
-                      final completedForPrayerThisMonth =
-                          completedMap[prayer.value] ?? 0;
-                      return _PrayerOlderBalanceCard(
-                        prayer: prayer,
-                        pendingCount: tracker.pendingCount,
-                        completedThisMonth: completedForPrayerThisMonth,
-                      );
-                    }).toList(),
+                    children:
+                        [
+                          PrayerName.fajr,
+                          PrayerName.dhuhr,
+                          PrayerName.asr,
+                          PrayerName.maghrib,
+                          PrayerName.isha,
+                        ].map((prayer) {
+                          final tracker = trackers.firstWhere(
+                            (t) => t.prayerName == prayer.value,
+                            orElse: () => _emptyTracker(prayer),
+                          );
+                          final completedForPrayerThisMonth =
+                              completedMap[prayer.value] ?? 0;
+                          return _PrayerOlderBalanceCard(
+                            prayer: prayer,
+                            pendingCount: tracker.pendingCount,
+                            completedThisMonth: completedForPrayerThisMonth,
+                          );
+                        }).toList(),
                   ),
                 ),
               ],

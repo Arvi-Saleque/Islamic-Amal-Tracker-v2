@@ -3936,6 +3936,12 @@ abstract class AppLocalizations {
   /// **'Remove from routine'**
   String get removeFromRoutine;
 
+  /// No description provided for @removeFromRoutineConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove this item from your routine?'**
+  String get removeFromRoutineConfirm;
+
   /// No description provided for @noItemsInRoutineSlot.
   ///
   /// In en, this message translates to:
@@ -14999,6 +15005,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap on any dua card to open the full detailed view with Arabic, pronunciation, meaning, and audio.'**
   String get showcaseDuaBookItemDesc;
+
+  /// No description provided for @homeNotificationPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Permission Off'**
+  String get homeNotificationPermissionTitle;
+
+  /// No description provided for @homeNotificationPermissionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable permission to receive prayer and amal updates.'**
+  String get homeNotificationPermissionDesc;
+
+  /// No description provided for @homeNotificationPermissionEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get homeNotificationPermissionEnable;
+
+  /// No description provided for @homeTutorialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Tutorial'**
+  String get homeTutorialTitle;
+
+  /// No description provided for @homeTutorialDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn how to use the app.'**
+  String get homeTutorialDesc;
+
+  /// No description provided for @homeTutorialWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get homeTutorialWatch;
+
+  /// No description provided for @kazaEditLifetimeBacklogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Initial Balance'**
+  String get kazaEditLifetimeBacklogTitle;
+
+  /// No description provided for @kazaEditLifetimeBacklogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the total number of missed prayers you had before starting to use this app.'**
+  String get kazaEditLifetimeBacklogDesc;
+
+  /// No description provided for @commonSomethingWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get commonSomethingWentWrong;
+
+  /// No description provided for @locationGpsFetchFailedManualFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get your GPS location. Please try again or select your location manually.'**
+  String get locationGpsFetchFailedManualFallback;
 }
 
 class _AppLocalizationsDelegate

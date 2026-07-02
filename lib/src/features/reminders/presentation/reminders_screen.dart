@@ -1963,56 +1963,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
     );
   }
 
-  void _confirmDelete(BuildContext context, WidgetRef ref, ReminderRule rule) {
-    final l10n = AppLocalizations.of(context);
-    final targetType = reminderTargetTypeFor(rule);
-    showDialog<void>(
-      context: context,
-      builder: (context) {
-        final tokens = context.tokens;
-        return AlertDialog(
-          backgroundColor: tokens.pageBackground,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(tokens.panelRadius),
-          ),
-          title: Text(
-            l10n.deleteReminder,
-            style: TextStyle(color: tokens.textPrimary),
-          ),
-          content: Text(
-            l10n.deleteReminderConfirm,
-            style: TextStyle(color: tokens.textSecondary),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                l10n.cancel,
-                style: TextStyle(color: tokens.textSecondary),
-              ),
-            ),
-            TextButton(
-              onPressed: () async {
-                Navigator.of(context).pop();
-                await ReminderSheetSubmitController(ref).disable(
-                  reminder: rule,
-                  targetType: targetType,
-                  targetId: rule.targetId,
-                );
-              },
-              child: Text(
-                l10n.delete,
-                style: TextStyle(
-                  color: tokens.dangerColor,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
 
   Color _getAccentColor(ReminderTargetType targetType, AppThemeTokens tokens) {
     return switch (targetType) {

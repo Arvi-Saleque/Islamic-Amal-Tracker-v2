@@ -148,7 +148,7 @@ Widget _buildPrayerProgressCard(
                   color: tokens.textSecondary,
                 ),
                 onPressed: () => _showScoringInfoSheet(context, tokens),
-                tooltip: 'Scoring Info',
+                tooltip: l10n.scoringSystemTitle,
                 visualDensity: VisualDensity.compact,
               ),
             ),

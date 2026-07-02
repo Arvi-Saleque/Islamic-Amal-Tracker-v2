@@ -2109,6 +2109,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get removeFromRoutine => 'রুটিন থেকে সরান';
 
   @override
+  String get removeFromRoutineConfirm =>
+      'আপনি কি নিশ্চিতভাবে এই আইটেমটি রুটিন থেকে সরাতে চান?';
+
+  @override
   String get noItemsInRoutineSlot => 'এই স্লটে এখনো কোনো আইটেম নেই';
 
   @override
@@ -8386,4 +8390,38 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get showcaseDuaBookItemDesc =>
       'যেকোনো দোয়ার কার্ডে ট্যাপ করে আরবি, উচ্চারণ, অর্থ এবং অডিও সহ বিস্তারিত পেজ দেখে নিন।';
+
+  @override
+  String get homeNotificationPermissionTitle => 'রিমাইন্ডার পারমিশন বন্ধ';
+
+  @override
+  String get homeNotificationPermissionDesc =>
+      'নামাজ ও আমলের আপডেট পেতে পারমিশন দিন।';
+
+  @override
+  String get homeNotificationPermissionEnable => 'চালু করুন';
+
+  @override
+  String get homeTutorialTitle => 'অ্যাপ টিউটোরিয়াল';
+
+  @override
+  String get homeTutorialDesc => 'অ্যাপটি কীভাবে ব্যবহার করবেন তা জানতে পারেন।';
+
+  @override
+  String get homeTutorialWatch => 'দেখুন';
+
+  @override
+  String get kazaEditLifetimeBacklogTitle => 'আগের হিসাব সংশোধন';
+
+  @override
+  String get kazaEditLifetimeBacklogDesc =>
+      'এই অ্যাপটি ব্যবহার শুরু করার পূর্বে আপনার কাজা হওয়া মোট নামাজের সংখ্যা সেট করুন।';
+
+  @override
+  String get commonSomethingWentWrong =>
+      'কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।';
+
+  @override
+  String get locationGpsFetchFailedManualFallback =>
+      'GPS দিয়ে আপনার লোকেশন পাওয়া যায়নি। আবার চেষ্টা করুন অথবা ম্যানুয়ালি লোকেশন নির্বাচন করুন।';
 }

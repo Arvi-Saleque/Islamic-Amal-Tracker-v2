@@ -889,6 +889,7 @@
   },
   "routineSlotRemoved": "রুটিন থেকে সরানো হয়েছে",
   "removeFromRoutine": "রুটিন থেকে সরান",
+  "removeFromRoutineConfirm": "আপনি কি নিশ্চিতভাবে এই আইটেমটি রুটিন থেকে সরাতে চান?",
   "noItemsInRoutineSlot": "এই স্লটে এখনো কোনো আইটেম নেই",
   "assignRoutineSlotHint": "আমল, যিকর, পাঠ বা আত্মপর্যালোচনা থেকে আইটেম যুক্ত করুন",
   "todaysRoutine": "আজকের রুটিন",
@@ -3632,5 +3633,15 @@
   "cloudBackupInactiveSubtitle": "আপনার লোকাল ডেটা নিরাপদে সিঙ্ক করতে সাইন ইন করুন।",
   "deviceGuideXiaomiOtherPermissionsTitle": "অন্যান্য পারমিশন (লক স্ক্রিন)",
   "deviceGuideXiaomiOtherPermissionsDesc": "শাওমি (Xiaomi) ফোনগুলোতে লক স্ক্রিনের ওপর অ্যালার্ম বাজার প্রক্রিয়া ডিফল্টভাবে ব্লক করা থাকে।\n\nঅনুগ্রহ করে এলাও করুন:\n• লক স্ক্রিনে দেখান (Show on Lock screen)\n• ব্যাকগ্রাউন্ডে চলার সময় নতুন উইন্ডো ওপেন করুন\n• পপ-আপ উইন্ডো প্রদর্শন করুন",
-  "deviceGuideXiaomiOtherPermissionsAction": "অন্যান্য পারমিশন ওপেন করুন"
+  "deviceGuideXiaomiOtherPermissionsAction": "অন্যান্য পারমিশন ওপেন করুন",
+  "homeNotificationPermissionTitle": "রিমাইন্ডার পারমিশন বন্ধ",
+  "homeNotificationPermissionDesc": "নামাজ ও আমলের আপডেট পেতে পারমিশন দিন।",
+  "homeNotificationPermissionEnable": "চালু করুন",
+  "homeTutorialTitle": "অ্যাপ টিউটোরিয়াল",
+  "homeTutorialDesc": "অ্যাপটি কীভাবে ব্যবহার করবেন তা জানতে পারেন।",
+  "homeTutorialWatch": "দেখুন",
+  "kazaEditLifetimeBacklogTitle": "আগের হিসাব সংশোধন",
+  "kazaEditLifetimeBacklogDesc": "এই অ্যাপটি ব্যবহার শুরু করার পূর্বে আপনার কাজা হওয়া মোট নামাজের সংখ্যা সেট করুন।",
+  "commonSomethingWentWrong": "কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+  "locationGpsFetchFailedManualFallback": "GPS দিয়ে আপনার লোকেশন পাওয়া যায়নি। আবার চেষ্টা করুন অথবা ম্যানুয়ালি লোকেশন নির্বাচন করুন।"
 }
