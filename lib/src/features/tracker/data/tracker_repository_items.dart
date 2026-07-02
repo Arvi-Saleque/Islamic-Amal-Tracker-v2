@@ -9,47 +9,50 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
     return query.watch();
   }
 
-  Stream<List<TrackerItem>> watchItems(TrackerSection section, {DateTime? forDate}) {
+  Stream<List<TrackerItem>> watchItems(
+    TrackerSection section, {
+    DateTime? forDate,
+  }) {
     final query = _database.select(_database.trackerItems);
+
     if (forDate == null) {
       query.where(
         (item) =>
             item.section.equals(section.value) &
+            item.isArchived.equals(false) &
             item.deletedAt.isNull(),
       );
     } else {
-      final DateTime utcEndOfDay;
+      final DateTime utcNextDayStart;
+
       if (forDate.isUtc) {
-        utcEndOfDay = DateTime.utc(
+        utcNextDayStart = DateTime.utc(
           forDate.year,
           forDate.month,
-          forDate.day,
-          23,
-          59,
-          59,
-          999,
+          forDate.day + 1,
         );
       } else {
-        utcEndOfDay = DateTime(
+        utcNextDayStart = DateTime(
           forDate.year,
           forDate.month,
-          forDate.day,
-          23,
-          59,
-          59,
-          999,
+          forDate.day + 1,
         ).toUtc();
       }
 
       query.where(
         (item) =>
             item.section.equals(section.value) &
-            item.createdAt.isSmallerOrEqualValue(utcEndOfDay) &
-            (item.deletedAt.isNull() |
-                item.deletedAt.isBiggerThanValue(utcEndOfDay)),
+            item.createdAt.isSmallerThanValue(utcNextDayStart) &
+            (
+              item.deletedAt.isNull() |
+              item.deletedAt.isBiggerOrEqualValue(utcNextDayStart)
+            ),
       );
     }
-    query.orderBy([(item) => OrderingTerm.asc(item.sortOrder)]);
+
+    query.orderBy([
+      (item) => OrderingTerm.asc(item.sortOrder),
+    ]);
 
     return query.watch();
   }
