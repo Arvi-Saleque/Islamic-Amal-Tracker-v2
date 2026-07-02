@@ -1,0 +1,96 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:drift/native.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
+import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
+import 'package:islamic_amal_tracker_v2/src/features/onboarding/data/onboarding_preset_service.dart';
+import 'package:islamic_amal_tracker_v2/src/features/onboarding/presentation/models/onboarding_starter_preset.dart';
+import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
+import '../../../helpers/tracker_repository_test_factory.dart';
+
+void main() {
+  late AppDatabase database;
+  late TrackerRepository trackerRepository;
+  late ReminderRepository reminderRepository;
+  late OnboardingPresetService presetService;
+
+  setUp(() async {
+    database = AppDatabase.forTesting(NativeDatabase.memory());
+    final idGenerator = IdGenerator();
+    final outboxWriter = SyncOutboxWriter(SyncOutboxDao(database));
+    final deviceIdService = SyncDeviceIdService(
+      SyncMetadataDao(database),
+      localStore: MemorySyncDeviceIdLocalStore(),
+    );
+
+    trackerRepository = buildTestTrackerRepository(
+      database: database,
+      idGenerator: idGenerator,
+      outboxWriter: outboxWriter,
+      deviceIdService: deviceIdService,
+    );
+
+    reminderRepository = ReminderRepository(
+      database: database,
+      idGenerator: idGenerator,
+      trackerRepository: trackerRepository,
+      outboxWriter: outboxWriter,
+      deviceIdService: deviceIdService,
+    );
+
+    presetService = OnboardingPresetService(
+      trackerRepository: trackerRepository,
+      reminderRepository: reminderRepository,
+    );
+
+    await database.seedInitialData();
+  });
+
+  tearDown(() async {
+    await database.close();
+  });
+
+  test('applyPreset for balanced starter preset works without errors', () async {
+    // Run the applyPreset function
+    await presetService.applyPreset(OnboardingStarterPreset.balanced);
+
+    // Fetch items
+    final items = await trackerRepository.getItems(TrackerSection.dailyAmal);
+    
+    // Expect 6 everyday amals to be created
+    expect(items.length, 6);
+
+    // Check if the titles are correct
+    final titles = items.map((i) => i.title).toList();
+    expect(titles.contains('use miswak'), true);
+    expect(titles.contains('read surah mulk'), true);
+    expect(titles.contains('make dua for parents'), true);
+    expect(titles.contains('two rakah nafl'), true);
+    expect(titles.contains('read one page quran'), true);
+    expect(titles.contains('listen to quran recitation'), true);
+
+    // Check if routine slots are set correctly
+    final miswak = items.firstWhere((i) => i.title == 'use miswak');
+    expect(miswak.routineSlot, 'after_fajr,after_asr,after_maghrib,after_isha');
+
+    // Check if the initial completions for miswak and dua for parents are logged
+    final logs = await database.select(database.dailyAmalLogs).get();
+    final duaParents = items.firstWhere((i) => i.title == 'make dua for parents');
+    expect(logs.any((l) => l.trackerItemId == miswak.id && l.completedValue == 1.0), true);
+    expect(logs.any((l) => l.trackerItemId == duaParents.id && l.completedValue == 1.0), true);
+
+    // Check if reminder rules are created
+    final rules = await database.select(database.reminderRules).get();
+    final surahMulk = items.firstWhere((i) => i.title == 'read surah mulk');
+    final twoRakahNafl = items.firstWhere((i) => i.title == 'two rakah nafl');
+    expect(rules.any((r) => r.targetId == surahMulk.id && r.deliveryMode == DeliveryMode.silentNotification.value), true);
+    expect(rules.any((r) => r.targetId == twoRakahNafl.id && r.deliveryMode == DeliveryMode.silentNotification.value), true);
+  });
+}
