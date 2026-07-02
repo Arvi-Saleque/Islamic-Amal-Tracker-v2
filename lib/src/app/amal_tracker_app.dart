@@ -60,20 +60,41 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
 
         // Navigate to the Dhikr tab
         final onboardingState = ref.read(onboardingCompletedProvider);
+        final replayActive = ref.read(onboardingReplayActiveProvider);
         if (onboardingState.hasValue) {
-          if (onboardingState.value == true && mounted) {
-            ref.read(appRouterProvider(true)).go('/dhikr');
+          if (onboardingState.value == true && !replayActive && mounted) {
+            ref
+                .read(
+                  appRouterProvider(
+                    const AppRouterParams(
+                      onboardingCompleted: true,
+                      replayActive: false,
+                    ),
+                  ),
+                )
+                .go('/dhikr');
           }
         } else {
           try {
             final completed = await ref.read(
               onboardingCompletedProvider.future,
             );
-            if (completed && mounted) {
+            if (completed &&
+                !ref.read(onboardingReplayActiveProvider) &&
+                mounted) {
               // Wait for MaterialApp.router to fully mount
               Future.delayed(const Duration(milliseconds: 250), () {
-                if (mounted) {
-                  ref.read(appRouterProvider(true)).go('/dhikr');
+                if (mounted && !ref.read(onboardingReplayActiveProvider)) {
+                  ref
+                      .read(
+                        appRouterProvider(
+                          const AppRouterParams(
+                            onboardingCompleted: true,
+                            replayActive: false,
+                          ),
+                        ),
+                      )
+                      .go('/dhikr');
                 }
               });
             }
@@ -119,6 +140,7 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     final selectedTheme = ref.watch(themeControllerProvider);
     final selectedLocale = ref.watch(localeControllerProvider);
     final onboardingCompleted = ref.watch(onboardingCompletedProvider);
+    final onboardingReplayActive = ref.watch(onboardingReplayActiveProvider);
 
     // Run reminder verification, channel migration, and rolling-window prayer
     // scheduling globally without waiting for the Reminders screen to open.
@@ -131,7 +153,14 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
 
     return onboardingCompleted.when(
       data: (completed) {
-        final router = ref.watch(appRouterProvider(completed));
+        final router = ref.watch(
+          appRouterProvider(
+            AppRouterParams(
+              onboardingCompleted: completed,
+              replayActive: onboardingReplayActive,
+            ),
+          ),
+        );
         final theme = AppTheme.fromPreset(selectedTheme);
 
         return MaterialApp.router(

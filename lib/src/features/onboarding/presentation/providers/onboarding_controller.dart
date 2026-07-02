@@ -9,6 +9,7 @@ import '../../../reminders/data/reminder_notification_service.dart';
 import '../../../reminders/data/reminder_repository.dart';
 import '../../../prayer/data/prayer_notification_scheduler.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
+import '../models/onboarding_launch_mode.dart';
 import '../models/onboarding_mode.dart';
 import '../models/onboarding_prayer_setup_mode.dart';
 import '../models/onboarding_starter_preset.dart';
@@ -25,8 +26,13 @@ class OnboardingController extends Notifier<OnboardingFormState> {
 
   @override
   OnboardingFormState build() {
+    final isReplay = ref.read(onboardingReplayActiveProvider);
     return OnboardingFormState(
+      selectedLocaleCode: ref.read(localeControllerProvider)?.languageCode,
       selectedTheme: ref.read(themeControllerProvider),
+      launchMode: isReplay
+          ? OnboardingLaunchMode.replay
+          : OnboardingLaunchMode.firstRun,
     );
   }
 
@@ -43,6 +49,13 @@ class OnboardingController extends Notifier<OnboardingFormState> {
   }
 
   void selectLanguage(String? localeCode) {
+    if (state.launchMode == OnboardingLaunchMode.replay) {
+      state = localeCode == null
+          ? state.copyWith(clearLocale: true)
+          : state.copyWith(selectedLocaleCode: localeCode);
+      return;
+    }
+
     if (localeCode == null) {
       ref.read(localeControllerProvider.notifier).useSystemLocale();
       state = state.copyWith(clearLocale: true);
@@ -54,7 +67,9 @@ class OnboardingController extends Notifier<OnboardingFormState> {
   }
 
   void selectTheme(AppThemePreset theme) {
-    ref.read(themeControllerProvider.notifier).selectTheme(theme);
+    if (state.launchMode == OnboardingLaunchMode.firstRun) {
+      ref.read(themeControllerProvider.notifier).selectTheme(theme);
+    }
     state = state.copyWith(selectedTheme: theme);
   }
 
@@ -71,6 +86,15 @@ class OnboardingController extends Notifier<OnboardingFormState> {
   }
 
   Future<void> enableNotifications() async {
+    if (state.launchMode == OnboardingLaunchMode.replay) {
+      state = state.copyWith(
+        notificationsEnabled: true,
+        notificationPermissionRequested: false,
+        notificationPermissionGranted: false,
+      );
+      return;
+    }
+
     final granted = await ref
         .read(reminderNotificationServiceProvider)
         .requestNotificationPermission();
@@ -116,33 +140,41 @@ class OnboardingController extends Notifier<OnboardingFormState> {
 
     state = state.copyWith(mode: effectiveMode, saving: true);
     try {
-      if (effectiveMode == OnboardingMode.guided) {
+      if (state.launchMode == OnboardingLaunchMode.replay) {
         await ref
-            .read(onboardingPresetServiceProvider)
-            .applyPreset(state.starterPreset);
-      }
+            .read(onboardingReplayActiveProvider.notifier)
+            .setActive(false);
+      } else {
+        final repository = ref.read(onboardingRepositoryProvider);
 
-      final repository = ref.read(onboardingRepositoryProvider);
-      await repository.setSetupMode(setupMode);
-      await repository.setCompleted(true);
-
-      // Reschedule notifications if location and notifications are enabled
-      final settings = await ref
-          .read(prayerSettingsRepositoryProvider)
-          .getPrayerTimeSettings();
-      if (settings.hasLocation && state.notificationsEnabled) {
-        try {
-          final rules = await ref
-              .read(reminderRepositoryProvider)
-              .getPrayerRelativeRules();
+        // Normal First-Run Completion Mode:
+        if (effectiveMode == OnboardingMode.guided) {
           await ref
-              .read(prayerNotificationSchedulerProvider)
-              .scheduleIfNeeded(
-                settings: settings,
-                prayerRelativeRules: rules,
-                force: true,
-              );
-        } catch (_) {}
+              .read(onboardingPresetServiceProvider)
+              .applyPreset(state.starterPreset);
+        }
+
+        await repository.setSetupMode(setupMode);
+        await repository.setCompleted(true);
+
+        // Reschedule notifications if location and notifications are enabled
+        final settings = await ref
+            .read(prayerSettingsRepositoryProvider)
+            .getPrayerTimeSettings();
+        if (settings.hasLocation && state.notificationsEnabled) {
+          try {
+            final rules = await ref
+                .read(reminderRepositoryProvider)
+                .getPrayerRelativeRules();
+            await ref
+                .read(prayerNotificationSchedulerProvider)
+                .scheduleIfNeeded(
+                  settings: settings,
+                  prayerRelativeRules: rules,
+                  force: true,
+                );
+          } catch (_) {}
+        }
       }
     } finally {
       state = state.copyWith(saving: false);

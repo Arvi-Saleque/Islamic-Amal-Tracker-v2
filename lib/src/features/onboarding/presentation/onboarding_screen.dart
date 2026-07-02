@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-
 import '../../../core/localization/generated/app_localizations.dart';
-import '../../../core/localization/locale_controller.dart';
 import '../../../core/theme/app_theme_tokens.dart';
-import '../../../core/theme/theme_controller.dart';
+import '../../../core/theme/app_theme_preset.dart';
 import 'models/onboarding_step.dart';
 import 'providers/onboarding_controller.dart';
 import 'steps/finish_step.dart';
@@ -17,6 +14,9 @@ import 'steps/welcome_step.dart';
 import 'widgets/onboarding_page_scaffold.dart';
 import 'widgets/onboarding_primary_button.dart';
 import 'widgets/onboarding_progress_header.dart';
+import '../../../shared/widgets/premium_widgets.dart';
+import 'models/onboarding_launch_mode.dart';
+import '../data/onboarding_repository.dart';
 import 'widgets/onboarding_secondary_button.dart';
 
 class OnboardingScreen extends ConsumerWidget {
@@ -26,62 +26,95 @@ class OnboardingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(onboardingControllerProvider);
     final controller = ref.read(onboardingControllerProvider.notifier);
-    final selectedLocale = ref.watch(localeControllerProvider);
-    final selectedTheme = ref.watch(themeControllerProvider);
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final accent = state.currentStep.accent(tokens);
+    final isReplay = state.launchMode == OnboardingLaunchMode.replay;
 
-    return OnboardingPageScaffold(
-      header: OnboardingProgressHeader(
-        currentStep: state.currentStep,
-        steps: OnboardingController.steps,
-      ),
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
-        child: KeyedSubtree(
-          key: ValueKey(state.currentStep),
-          child: _stepBody(
-            context,
-            state.currentStep,
-            ref,
-            selectedLocale?.languageCode ?? state.selectedLocaleCode,
-            selectedTheme,
+    return PopScope(
+      canPop: !isReplay,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        await _showExitConfirmation(context, ref);
+      },
+      child: OnboardingPageScaffold(
+        header: OnboardingProgressHeader(
+          currentStep: state.currentStep,
+          steps: OnboardingController.steps,
+          onClose: isReplay ? () => _showExitConfirmation(context, ref) : null,
+        ),
+        body: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          child: KeyedSubtree(
+            key: ValueKey(state.currentStep),
+            child: _stepBody(
+              context,
+              state.currentStep,
+              ref,
+              state.selectedLocaleCode,
+              state.selectedTheme,
+            ),
           ),
         ),
-      ),
-      actions: Column(
-        children: [
-          OnboardingPrimaryButton(
-            label: state.currentStep == OnboardingStep.welcome
-                ? l10n.onboardingGetStarted
-                : state.currentStep == OnboardingStep.finish
-                ? l10n.onboardingStartUsingApp
-                : l10n.onboardingNext,
-            icon: state.currentStep == OnboardingStep.finish
-                ? Icons.check_rounded
-                : Icons.arrow_forward_rounded,
-            accent: accent,
-            onPressed: state.saving
-                ? null
-                : state.currentStep == OnboardingStep.finish
-                ? () async {
-                    await controller.complete();
-                    if (context.mounted) {
-                      context.go('/');
+        actions: Column(
+          children: [
+            OnboardingPrimaryButton(
+              label: state.currentStep == OnboardingStep.welcome
+                  ? l10n.onboardingGetStarted
+                  : state.currentStep == OnboardingStep.finish
+                  ? l10n.onboardingStartUsingApp
+                  : l10n.onboardingNext,
+              icon: state.currentStep == OnboardingStep.finish
+                  ? Icons.check_rounded
+                  : Icons.arrow_forward_rounded,
+              accent: accent,
+              onPressed: state.saving
+                  ? null
+                  : state.currentStep == OnboardingStep.finish
+                  ? () async {
+                      await controller.complete();
                     }
-                  }
-                : controller.next,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          if (state.currentStep != OnboardingStep.welcome)
-            OnboardingSecondaryButton(
-              label: l10n.onboardingBack,
-              onPressed: controller.previous,
+                  : controller.next,
             ),
-        ],
+            const SizedBox(height: AppSpacing.sm),
+            if (state.currentStep != OnboardingStep.welcome)
+              OnboardingSecondaryButton(
+                label: l10n.onboardingBack,
+                onPressed: controller.previous,
+              ),
+          ],
+        ),
       ),
     );
+  }
+
+  Future<void> _showExitConfirmation(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final confirm = await showPremiumConfirmDialog(
+      context: context,
+      title: l10n.onboardingExitConfirmTitle,
+      content: l10n.onboardingExitConfirmBody,
+      cancelText: l10n.onboardingExitConfirmCancel,
+      confirmText: l10n.onboardingExitConfirmAction,
+      isDanger: false,
+    );
+
+    if (confirm != true) return;
+
+    try {
+      await ref.read(onboardingReplayActiveProvider.notifier).setActive(false);
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.replayOnboardingError),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   Widget _stepBody(

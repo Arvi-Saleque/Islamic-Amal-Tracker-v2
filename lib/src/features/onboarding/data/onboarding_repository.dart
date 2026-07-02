@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/sync/sync_write_identity.dart';
 import '../../settings/data/settings_repository.dart';
 
 const onboardingCompletedSettingKey = 'onboarding.completed';
 const onboardingSetupModeSettingKey = 'onboarding.setup_mode';
+const onboardingReplayActiveSettingKey = 'onboarding.replay.active';
 
 final onboardingRepositoryProvider = Provider<OnboardingRepository>((ref) {
   return OnboardingRepository(
@@ -19,6 +21,33 @@ final onboardingRepositoryProvider = Provider<OnboardingRepository>((ref) {
 final onboardingCompletedProvider = StreamProvider<bool>((ref) {
   return ref.watch(onboardingRepositoryProvider).watchCompleted();
 });
+
+final onboardingReplayActiveProvider =
+    NotifierProvider<OnboardingReplayController, bool>(
+      OnboardingReplayController.new,
+    );
+
+class OnboardingReplayController extends Notifier<bool> {
+  @override
+  bool build() {
+    return ref
+            .watch(sharedPreferencesProvider)
+            .getBool(onboardingReplayActiveSettingKey) ??
+        false;
+  }
+
+  Future<void> setActive(bool active) async {
+    final saved = await ref
+        .read(sharedPreferencesProvider)
+        .setBool(onboardingReplayActiveSettingKey, active);
+
+    if (!saved) {
+      throw StateError('Could not persist onboarding replay state.');
+    }
+
+    state = active;
+  }
+}
 
 class OnboardingRepository {
   OnboardingRepository({

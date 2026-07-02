@@ -2418,7 +2418,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String statsTargetsCompleted(int completed, int target) {
-    return '$completedটির মধ্যে $targetটি লক্ষ্য সম্পন্ন';
+    return '$targetটির মধ্যে $completedটি লক্ষ্য সম্পন্ন';
   }
 
   @override
@@ -8458,4 +8458,107 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get typingMissionIncorrectHint =>
       'ভুল হয়েছে — ভুল অংশ মুছে আবার চেষ্টা করুন';
+
+  @override
+  String reminderDefaultDelivery(String delivery) {
+    return 'ডিফল্ট: $delivery';
+  }
+
+  @override
+  String reminderActiveCount(String count) {
+    return '$countটি সক্রিয়';
+  }
+
+  @override
+  String reminderWeeklyOnDay(String day) {
+    return 'প্রতি $day';
+  }
+
+  @override
+  String statsViewingPartnerNamed(String name) {
+    return '$name-এর পরিসংখ্যান দেখছেন';
+  }
+
+  @override
+  String statsJamaatVersusAlone(String jamaat, String alone) {
+    return '$jamaat বনাম $alone';
+  }
+
+  @override
+  String routineAddToSlot(String slot) {
+    return '$slot-এ যোগ করুন';
+  }
+
+  @override
+  String get routineSelectItemToAdd =>
+      'এই রুটিন স্লটে যোগ করার জন্য একটি আইটেম নির্বাচন করুন';
+
+  @override
+  String get routineAllCaughtUp => 'সব আইটেম যোগ করা হয়েছে!';
+
+  @override
+  String get routineAllItemsAlreadyInSlot =>
+      'আপনার সব আইটেম ইতিমধ্যে এই স্লটে যোগ করা আছে।';
+
+  @override
+  String routineSessionProgress(String progress) {
+    return 'সেশন: $progress';
+  }
+
+  @override
+  String routineOverallProgress(String progress) {
+    return 'সার্বিক: $progress';
+  }
+
+  @override
+  String get arabicScriptUthmani => 'উসমানী পাঠ';
+
+  @override
+  String get arabicScriptIndoPak => 'সহজ বাংলা পাঠ';
+
+  @override
+  String get arabicFontNooreHuda => 'সহজ বাংলা';
+
+  @override
+  String get arabicFontNotoNaskh => 'সহজ পাঠ';
+
+  @override
+  String get arabicFontAmiriQuran => 'কুরআনিক';
+
+  @override
+  String get arabicFontScheherazade => 'ক্লাসিক';
+
+  @override
+  String get replayOnboardingTitle => 'Replay App Introduction';
+
+  @override
+  String get replayOnboardingDesc =>
+      'অ্যাপের প্রাথমিক পরিচিতি ও setup আবার শুরু থেকে দেখুন।';
+
+  @override
+  String get replayOnboardingConfirmTitle => 'App introduction আবার দেখবেন?';
+
+  @override
+  String get replayOnboardingConfirmBody =>
+      'এতে আপনার tracking data, settings বা account মুছে যাবে না।\nশুধু introductory onboarding আবার দেখানো হবে।';
+
+  @override
+  String get replayOnboardingConfirmAction => 'Replay';
+
+  @override
+  String get replayOnboardingError =>
+      'Onboarding আবার চালু করা যায়নি। পুনরায় চেষ্টা করুন।';
+
+  @override
+  String get onboardingExitConfirmTitle => 'পরিচিতি থেকে বের হবেন?';
+
+  @override
+  String get onboardingExitConfirmBody =>
+      'এটি আপনাকে মূল অ্যাপে ফিরিয়ে নিয়ে যাবে।';
+
+  @override
+  String get onboardingExitConfirmAction => 'Exit';
+
+  @override
+  String get onboardingExitConfirmCancel => 'Continue';
 }

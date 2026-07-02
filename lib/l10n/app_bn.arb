@@ -1027,7 +1027,7 @@
   "@statsHeroWeekTitle": {},
   "statsHeroMonthTitle": "মাসিক অগ্রগতি",
   "@statsHeroMonthTitle": {},
-  "statsTargetsCompleted": "{completed}টির মধ্যে {target}টি লক্ষ্য সম্পন্ন",
+  "statsTargetsCompleted": "{target}টির মধ্যে {completed}টি লক্ষ্য সম্পন্ন",
   "@statsTargetsCompleted": {
     "placeholders": {
       "completed": {
@@ -3663,5 +3663,110 @@
   },
   "husnaMissionPrompt": "অ্যালার্ম বন্ধ করতে এই নামের সঠিক অর্থ নির্বাচন করুন:",
   "typingMissionInputHint": "এখানে টাইপ করুন...",
-  "typingMissionIncorrectHint": "ভুল হয়েছে — ভুল অংশ মুছে আবার চেষ্টা করুন"
+  "typingMissionIncorrectHint": "ভুল হয়েছে — ভুল অংশ মুছে আবার চেষ্টা করুন",
+  "reminderDefaultDelivery": "ডিফল্ট: {delivery}",
+  "@reminderDefaultDelivery": {
+    "placeholders": {
+      "delivery": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderActiveCount": "{count}টি সক্রিয়",
+  "@reminderActiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderWeeklyOnDay": "প্রতি {day}",
+  "@reminderWeeklyOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsViewingPartnerNamed": "{name}-এর পরিসংখ্যান দেখছেন",
+  "@statsViewingPartnerNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statsJamaatVersusAlone": "{jamaat} বনাম {alone}",
+  "@statsJamaatVersusAlone": {
+    "placeholders": {
+      "jamaat": {
+        "type": "String"
+      },
+      "alone": {
+        "type": "String"
+      }
+    }
+  },
+  "routineAddToSlot": "{slot}-এ যোগ করুন",
+  "@routineAddToSlot": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "routineSelectItemToAdd": "এই রুটিন স্লটে যোগ করার জন্য একটি আইটেম নির্বাচন করুন",
+  "@routineSelectItemToAdd": {},
+  "routineAllCaughtUp": "সব আইটেম যোগ করা হয়েছে!",
+  "@routineAllCaughtUp": {},
+  "routineAllItemsAlreadyInSlot": "আপনার সব আইটেম ইতিমধ্যে এই স্লটে যোগ করা আছে।",
+  "@routineAllItemsAlreadyInSlot": {},
+  "routineSessionProgress": "সেশন: {progress}",
+  "@routineSessionProgress": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "routineOverallProgress": "সার্বিক: {progress}",
+  "@routineOverallProgress": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "arabicScriptUthmani": "উসমানী পাঠ",
+  "@arabicScriptUthmani": {},
+  "arabicScriptIndoPak": "সহজ বাংলা পাঠ",
+  "@arabicScriptIndoPak": {},
+  "arabicFontNooreHuda": "সহজ বাংলা",
+  "@arabicFontNooreHuda": {},
+  "arabicFontNotoNaskh": "সহজ পাঠ",
+  "@arabicFontNotoNaskh": {},
+  "arabicFontAmiriQuran": "কুরআনিক",
+  "@arabicFontAmiriQuran": {},
+  "arabicFontScheherazade": "ক্লাসিক",
+  "@arabicFontScheherazade": {},
+  "replayOnboardingTitle": "Replay App Introduction",
+  "@replayOnboardingTitle": {},
+  "replayOnboardingDesc": "অ্যাপের প্রাথমিক পরিচিতি ও setup আবার শুরু থেকে দেখুন।",
+  "@replayOnboardingDesc": {},
+  "replayOnboardingConfirmTitle": "App introduction আবার দেখবেন?",
+  "@replayOnboardingConfirmTitle": {},
+  "replayOnboardingConfirmBody": "এতে আপনার tracking data, settings বা account মুছে যাবে না।\nশুধু introductory onboarding আবার দেখানো হবে।",
+  "@replayOnboardingConfirmBody": {},
+  "replayOnboardingConfirmAction": "Replay",
+  "@replayOnboardingConfirmAction": {},
+  "replayOnboardingError": "Onboarding আবার চালু করা যায়নি। পুনরায় চেষ্টা করুন।",
+  "@replayOnboardingError": {},
+  "onboardingExitConfirmTitle": "পরিচিতি থেকে বের হবেন?",
+  "@onboardingExitConfirmTitle": {},
+  "onboardingExitConfirmBody": "এটি আপনাকে মূল অ্যাপে ফিরিয়ে নিয়ে যাবে।",
+  "@onboardingExitConfirmBody": {},
+  "onboardingExitConfirmAction": "Exit",
+  "@onboardingExitConfirmAction": {},
+  "onboardingExitConfirmCancel": "Continue",
+  "@onboardingExitConfirmCancel": {}
 }

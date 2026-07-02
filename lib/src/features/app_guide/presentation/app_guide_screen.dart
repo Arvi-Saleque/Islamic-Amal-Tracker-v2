@@ -11,6 +11,7 @@ import '../data/app_guide_repository.dart';
 import 'app_guide_showcase.dart';
 import 'tabs/feature_guide_tab.dart';
 import 'tabs/tutorials_tab.dart';
+import '../../settings/presentation/widgets/replay_onboarding_card.dart';
 
 class AppGuideScreen extends ConsumerStatefulWidget {
   const AppGuideScreen({super.key});
@@ -118,6 +119,12 @@ class _AppGuideScreenState extends ConsumerState<AppGuideScreen>
             );
           },
         ),
+        const SizedBox(height: AppSpacing.lg),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: ReplayOnboardingCard(),
+        ),
+        const SizedBox(height: AppSpacing.xxl),
       ],
     );
   }

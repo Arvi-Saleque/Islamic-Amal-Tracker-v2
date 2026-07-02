@@ -1,4 +1,5 @@
 import '../../../../core/theme/app_theme_preset.dart';
+import '../models/onboarding_launch_mode.dart';
 import '../models/onboarding_mode.dart';
 import '../models/onboarding_prayer_setup_mode.dart';
 import '../models/onboarding_starter_preset.dart';
@@ -16,6 +17,7 @@ class OnboardingFormState {
     this.notificationPermissionRequested = false,
     this.notificationPermissionGranted = false,
     this.saving = false,
+    this.launchMode = OnboardingLaunchMode.firstRun,
   });
 
   final OnboardingStep currentStep;
@@ -28,6 +30,7 @@ class OnboardingFormState {
   final bool notificationPermissionRequested;
   final bool notificationPermissionGranted;
   final bool saving;
+  final OnboardingLaunchMode launchMode;
 
   OnboardingFormState copyWith({
     OnboardingStep? currentStep,
@@ -41,6 +44,7 @@ class OnboardingFormState {
     bool? notificationPermissionRequested,
     bool? notificationPermissionGranted,
     bool? saving,
+    OnboardingLaunchMode? launchMode,
   }) {
     return OnboardingFormState(
       currentStep: currentStep ?? this.currentStep,
@@ -58,6 +62,7 @@ class OnboardingFormState {
       notificationPermissionGranted:
           notificationPermissionGranted ?? this.notificationPermissionGranted,
       saving: saving ?? this.saving,
+      launchMode: launchMode ?? this.launchMode,
     );
   }
 }

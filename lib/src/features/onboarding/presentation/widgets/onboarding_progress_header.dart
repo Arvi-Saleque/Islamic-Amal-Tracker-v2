@@ -9,11 +9,13 @@ class OnboardingProgressHeader extends StatelessWidget {
   const OnboardingProgressHeader({
     required this.currentStep,
     required this.steps,
+    this.onClose,
     super.key,
   });
 
   final OnboardingStep currentStep;
   final List<OnboardingStep> steps;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +40,14 @@ class OnboardingProgressHeader extends StatelessWidget {
                 ),
               ),
             ),
+            if (onClose != null)
+              IconButton(
+                icon: const Icon(Icons.close_rounded),
+                onPressed: onClose,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                splashRadius: 20,
+              ),
           ],
         ),
         const SizedBox(height: AppSpacing.md),

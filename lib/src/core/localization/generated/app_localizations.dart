@@ -15125,6 +15125,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Incorrect — delete the mistake and try again'**
   String get typingMissionIncorrectHint;
+
+  /// No description provided for @reminderDefaultDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Default: {delivery}'**
+  String reminderDefaultDelivery(String delivery);
+
+  /// No description provided for @reminderActiveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active'**
+  String reminderActiveCount(String count);
+
+  /// No description provided for @reminderWeeklyOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly on {day}'**
+  String reminderWeeklyOnDay(String day);
+
+  /// No description provided for @statsViewingPartnerNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing: {name}'**
+  String statsViewingPartnerNamed(String name);
+
+  /// No description provided for @statsJamaatVersusAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'{jamaat} vs {alone}'**
+  String statsJamaatVersusAlone(String jamaat, String alone);
+
+  /// No description provided for @routineAddToSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to {slot}'**
+  String routineAddToSlot(String slot);
+
+  /// No description provided for @routineSelectItemToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an item to add to this routine slot'**
+  String get routineSelectItemToAdd;
+
+  /// No description provided for @routineAllCaughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up!'**
+  String get routineAllCaughtUp;
+
+  /// No description provided for @routineAllItemsAlreadyInSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'All your items are already in this slot.'**
+  String get routineAllItemsAlreadyInSlot;
+
+  /// No description provided for @routineSessionProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Session: {progress}'**
+  String routineSessionProgress(String progress);
+
+  /// No description provided for @routineOverallProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall: {progress}'**
+  String routineOverallProgress(String progress);
+
+  /// No description provided for @arabicScriptUthmani.
+  ///
+  /// In en, this message translates to:
+  /// **'Uthmani Script'**
+  String get arabicScriptUthmani;
+
+  /// No description provided for @arabicScriptIndoPak.
+  ///
+  /// In en, this message translates to:
+  /// **'Indo-Pak Script'**
+  String get arabicScriptIndoPak;
+
+  /// No description provided for @arabicFontNooreHuda.
+  ///
+  /// In en, this message translates to:
+  /// **'Noore Huda'**
+  String get arabicFontNooreHuda;
+
+  /// No description provided for @arabicFontNotoNaskh.
+  ///
+  /// In en, this message translates to:
+  /// **'Noto Naskh'**
+  String get arabicFontNotoNaskh;
+
+  /// No description provided for @arabicFontAmiriQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Amiri Quran'**
+  String get arabicFontAmiriQuran;
+
+  /// No description provided for @arabicFontScheherazade.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheherazade'**
+  String get arabicFontScheherazade;
+
+  /// No description provided for @replayOnboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay App Introduction'**
+  String get replayOnboardingTitle;
+
+  /// No description provided for @replayOnboardingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'View the introductory app setup again.'**
+  String get replayOnboardingDesc;
+
+  /// No description provided for @replayOnboardingConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch app introduction again?'**
+  String get replayOnboardingConfirmTitle;
+
+  /// No description provided for @replayOnboardingConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will not delete your tracking data, settings, or account.\nIt will only replay the introductory onboarding.'**
+  String get replayOnboardingConfirmBody;
+
+  /// No description provided for @replayOnboardingConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get replayOnboardingConfirmAction;
+
+  /// No description provided for @replayOnboardingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not restart onboarding. Please try again.'**
+  String get replayOnboardingError;
+
+  /// No description provided for @onboardingExitConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit introduction?'**
+  String get onboardingExitConfirmTitle;
+
+  /// No description provided for @onboardingExitConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will return you to the main app.'**
+  String get onboardingExitConfirmBody;
+
+  /// No description provided for @onboardingExitConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get onboardingExitConfirmAction;
+
+  /// No description provided for @onboardingExitConfirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingExitConfirmCancel;
 }
 
 class _AppLocalizationsDelegate

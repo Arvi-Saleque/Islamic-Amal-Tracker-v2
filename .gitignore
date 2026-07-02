@@ -6,6 +6,8 @@ Desktop.ini
 *.swo
 *.tmp
 *.temp
+sync/
+onboarding_replay_patch*.zip
 
 # IDEs and editor metadata
 .idea/

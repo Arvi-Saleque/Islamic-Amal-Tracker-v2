@@ -3750,5 +3750,110 @@
   },
   "husnaMissionPrompt": "Select the correct meaning of this Name to dismiss the alarm:",
   "typingMissionInputHint": "Type here...",
-  "typingMissionIncorrectHint": "Incorrect — delete the mistake and try again"
+  "typingMissionIncorrectHint": "Incorrect — delete the mistake and try again",
+  "reminderDefaultDelivery": "Default: {delivery}",
+  "@reminderDefaultDelivery": {
+    "placeholders": {
+      "delivery": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderActiveCount": "{count} active",
+  "@reminderActiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderWeeklyOnDay": "Weekly on {day}",
+  "@reminderWeeklyOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsViewingPartnerNamed": "Viewing: {name}",
+  "@statsViewingPartnerNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statsJamaatVersusAlone": "{jamaat} vs {alone}",
+  "@statsJamaatVersusAlone": {
+    "placeholders": {
+      "jamaat": {
+        "type": "String"
+      },
+      "alone": {
+        "type": "String"
+      }
+    }
+  },
+  "routineAddToSlot": "Add to {slot}",
+  "@routineAddToSlot": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "routineSelectItemToAdd": "Select an item to add to this routine slot",
+  "@routineSelectItemToAdd": {},
+  "routineAllCaughtUp": "All caught up!",
+  "@routineAllCaughtUp": {},
+  "routineAllItemsAlreadyInSlot": "All your items are already in this slot.",
+  "@routineAllItemsAlreadyInSlot": {},
+  "routineSessionProgress": "Session: {progress}",
+  "@routineSessionProgress": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "routineOverallProgress": "Overall: {progress}",
+  "@routineOverallProgress": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "arabicScriptUthmani": "Uthmani Script",
+  "@arabicScriptUthmani": {},
+  "arabicScriptIndoPak": "Indo-Pak Script",
+  "@arabicScriptIndoPak": {},
+  "arabicFontNooreHuda": "Noore Huda",
+  "@arabicFontNooreHuda": {},
+  "arabicFontNotoNaskh": "Noto Naskh",
+  "@arabicFontNotoNaskh": {},
+  "arabicFontAmiriQuran": "Amiri Quran",
+  "@arabicFontAmiriQuran": {},
+  "arabicFontScheherazade": "Scheherazade",
+  "@arabicFontScheherazade": {},
+  "replayOnboardingTitle": "Replay App Introduction",
+  "@replayOnboardingTitle": {},
+  "replayOnboardingDesc": "View the introductory app setup again.",
+  "@replayOnboardingDesc": {},
+  "replayOnboardingConfirmTitle": "Watch app introduction again?",
+  "@replayOnboardingConfirmTitle": {},
+  "replayOnboardingConfirmBody": "This will not delete your tracking data, settings, or account.\nIt will only replay the introductory onboarding.",
+  "@replayOnboardingConfirmBody": {},
+  "replayOnboardingConfirmAction": "Replay",
+  "@replayOnboardingConfirmAction": {},
+  "replayOnboardingError": "Could not restart onboarding. Please try again.",
+  "@replayOnboardingError": {},
+  "onboardingExitConfirmTitle": "Exit introduction?",
+  "@onboardingExitConfirmTitle": {},
+  "onboardingExitConfirmBody": "This will return you to the main app.",
+  "@onboardingExitConfirmBody": {},
+  "onboardingExitConfirmAction": "Exit",
+  "@onboardingExitConfirmAction": {},
+  "onboardingExitConfirmCancel": "Continue",
+  "@onboardingExitConfirmCancel": {}
 }

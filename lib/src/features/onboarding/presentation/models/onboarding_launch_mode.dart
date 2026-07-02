@@ -1,0 +1,4 @@
+enum OnboardingLaunchMode {
+  firstRun,
+  replay,
+}

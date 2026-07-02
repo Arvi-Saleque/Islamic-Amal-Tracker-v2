@@ -15,95 +15,132 @@ import '../features/onboarding/presentation/splash_auth_screen.dart';
 const onboardingPath = '/onboarding';
 const splashAuthPath = '/splash_auth';
 
-final appRouterProvider = Provider.family<GoRouter, bool>((
-  ref,
-  onboardingCompleted,
-) {
-  final router = GoRouter(
-    initialLocation: onboardingCompleted ? AppRoute.today.path : splashAuthPath,
-    errorBuilder: (context, state) {
-      return const _GoRouterErrorFallback();
-    },
-    redirect: (context, state) {
-      final onOnboarding = state.matchedLocation == onboardingPath;
-      final onSplash = state.matchedLocation == splashAuthPath;
-      final isAuthRoute = state.matchedLocation.startsWith('/auth/');
+class AppRouterParams {
+  const AppRouterParams({
+    required this.onboardingCompleted,
+    required this.replayActive,
+  });
 
-      if (!onboardingCompleted && !onOnboarding && !onSplash && !isAuthRoute) {
-        return splashAuthPath;
-      }
-      if (onboardingCompleted && (onOnboarding || onSplash)) {
-        return AppRoute.today.path;
-      }
-      return null;
-    },
-    routes: [
-      GoRoute(
-        path: splashAuthPath,
-        builder: (context, state) => const SplashAuthScreen(),
-      ),
-      GoRoute(
-        path: onboardingPath,
-        builder: (context, state) => const OnboardingScreen(),
-      ),
-      GoRoute(
-        path: '/auth/signin',
-        builder: (context, state) => const SignInScreen(),
-      ),
-      GoRoute(
-        path: '/auth/signup',
-        builder: (context, state) => const SignUpScreen(),
-      ),
-      GoRoute(
-        path: '/auth/mismatch',
-        builder: (context, state) => const AccountMismatchScreen(),
-      ),
-      GoRoute(
-        path: '/auth/update-password',
-        builder: (context, state) => const UpdatePasswordScreen(),
-      ),
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) {
-          return AppShell(navigationShell: navigationShell);
+  final bool onboardingCompleted;
+  final bool replayActive;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AppRouterParams &&
+          runtimeType == other.runtimeType &&
+          onboardingCompleted == other.onboardingCompleted &&
+          replayActive == other.replayActive;
+
+  @override
+  int get hashCode => onboardingCompleted.hashCode ^ replayActive.hashCode;
+}
+
+String appRouterInitialLocation(AppRouterParams params) {
+  if (params.replayActive) return onboardingPath;
+  if (!params.onboardingCompleted) return splashAuthPath;
+  return AppRoute.today.path;
+}
+
+final appRouterProvider = Provider.autoDispose
+    .family<GoRouter, AppRouterParams>((ref, params) {
+      final router = GoRouter(
+        initialLocation: appRouterInitialLocation(params),
+        errorBuilder: (context, state) {
+          return const _GoRouterErrorFallback();
         },
-        branches: [
-          for (final route in AppRoute.values)
-            StatefulShellBranch(
-              routes: [
-                GoRoute(
-                  path: route.path,
-                  pageBuilder: (context, state) {
-                    return NoTransitionPage<void>(
-                      child: SectionPage(section: route.section),
-                    );
-                  },
+        redirect: (context, state) {
+          final onOnboarding = state.matchedLocation == onboardingPath;
+          final onSplash = state.matchedLocation == splashAuthPath;
+          final isAuthRoute = state.matchedLocation.startsWith('/auth/');
+
+          if (params.replayActive) {
+            if (!onOnboarding) {
+              return onboardingPath;
+            }
+            return null;
+          }
+
+          if (!params.onboardingCompleted &&
+              !onOnboarding &&
+              !onSplash &&
+              !isAuthRoute) {
+            return splashAuthPath;
+          }
+          if (params.onboardingCompleted && (onOnboarding || onSplash)) {
+            return AppRoute.today.path;
+          }
+          return null;
+        },
+        routes: [
+          GoRoute(
+            path: splashAuthPath,
+            builder: (context, state) => const SplashAuthScreen(),
+          ),
+          GoRoute(
+            path: onboardingPath,
+            builder: (context, state) => const OnboardingScreen(),
+          ),
+          GoRoute(
+            path: '/auth/signin',
+            builder: (context, state) => const SignInScreen(),
+          ),
+          GoRoute(
+            path: '/auth/signup',
+            builder: (context, state) => const SignUpScreen(),
+          ),
+          GoRoute(
+            path: '/auth/mismatch',
+            builder: (context, state) => const AccountMismatchScreen(),
+          ),
+          GoRoute(
+            path: '/auth/update-password',
+            builder: (context, state) => const UpdatePasswordScreen(),
+          ),
+          StatefulShellRoute.indexedStack(
+            builder: (context, state, navigationShell) {
+              return AppShell(navigationShell: navigationShell);
+            },
+            branches: [
+              for (final route in AppRoute.values)
+                StatefulShellBranch(
+                  routes: [
+                    GoRoute(
+                      path: route.path,
+                      pageBuilder: (context, state) {
+                        return NoTransitionPage<void>(
+                          child: SectionPage(section: route.section),
+                        );
+                      },
+                    ),
+                  ],
                 ),
-              ],
-            ),
+            ],
+          ),
         ],
-      ),
-    ],
-  );
+      );
 
-  if (SupabaseConfig.isValid) {
-    final sub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
-      if (data.event == AuthChangeEvent.passwordRecovery) {
-        router.go('/auth/update-password');
+      if (SupabaseConfig.isValid) {
+        final sub = Supabase.instance.client.auth.onAuthStateChange.listen((
+          data,
+        ) {
+          if (data.event == AuthChangeEvent.passwordRecovery) {
+            router.go('/auth/update-password');
+          }
+        });
+
+        ref.onDispose(() {
+          sub.cancel();
+          router.dispose();
+        });
+      } else {
+        ref.onDispose(() {
+          router.dispose();
+        });
       }
-    });
 
-    ref.onDispose(() {
-      sub.cancel();
-      router.dispose();
+      return router;
     });
-  } else {
-    ref.onDispose(() {
-      router.dispose();
-    });
-  }
-
-  return router;
-});
 
 enum AppRoute {
   today('/', AppSection.today),

@@ -8463,4 +8463,106 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get typingMissionIncorrectHint =>
       'Incorrect — delete the mistake and try again';
+
+  @override
+  String reminderDefaultDelivery(String delivery) {
+    return 'Default: $delivery';
+  }
+
+  @override
+  String reminderActiveCount(String count) {
+    return '$count active';
+  }
+
+  @override
+  String reminderWeeklyOnDay(String day) {
+    return 'Weekly on $day';
+  }
+
+  @override
+  String statsViewingPartnerNamed(String name) {
+    return 'Viewing: $name';
+  }
+
+  @override
+  String statsJamaatVersusAlone(String jamaat, String alone) {
+    return '$jamaat vs $alone';
+  }
+
+  @override
+  String routineAddToSlot(String slot) {
+    return 'Add to $slot';
+  }
+
+  @override
+  String get routineSelectItemToAdd =>
+      'Select an item to add to this routine slot';
+
+  @override
+  String get routineAllCaughtUp => 'All caught up!';
+
+  @override
+  String get routineAllItemsAlreadyInSlot =>
+      'All your items are already in this slot.';
+
+  @override
+  String routineSessionProgress(String progress) {
+    return 'Session: $progress';
+  }
+
+  @override
+  String routineOverallProgress(String progress) {
+    return 'Overall: $progress';
+  }
+
+  @override
+  String get arabicScriptUthmani => 'Uthmani Script';
+
+  @override
+  String get arabicScriptIndoPak => 'Indo-Pak Script';
+
+  @override
+  String get arabicFontNooreHuda => 'Noore Huda';
+
+  @override
+  String get arabicFontNotoNaskh => 'Noto Naskh';
+
+  @override
+  String get arabicFontAmiriQuran => 'Amiri Quran';
+
+  @override
+  String get arabicFontScheherazade => 'Scheherazade';
+
+  @override
+  String get replayOnboardingTitle => 'Replay App Introduction';
+
+  @override
+  String get replayOnboardingDesc => 'View the introductory app setup again.';
+
+  @override
+  String get replayOnboardingConfirmTitle => 'Watch app introduction again?';
+
+  @override
+  String get replayOnboardingConfirmBody =>
+      'This will not delete your tracking data, settings, or account.\nIt will only replay the introductory onboarding.';
+
+  @override
+  String get replayOnboardingConfirmAction => 'Replay';
+
+  @override
+  String get replayOnboardingError =>
+      'Could not restart onboarding. Please try again.';
+
+  @override
+  String get onboardingExitConfirmTitle => 'Exit introduction?';
+
+  @override
+  String get onboardingExitConfirmBody =>
+      'This will return you to the main app.';
+
+  @override
+  String get onboardingExitConfirmAction => 'Exit';
+
+  @override
+  String get onboardingExitConfirmCancel => 'Continue';
 }
