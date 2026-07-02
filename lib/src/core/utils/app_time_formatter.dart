@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:intl/intl.dart';
+
 import '../localization/generated/app_localizations.dart';
+import 'app_number_formatter.dart';
 
 class AppTimeFormatter {
   static String formatDateTime(DateTime dt, [String? locale]) {
@@ -23,24 +25,7 @@ class AppTimeFormatter {
   }
 
   static String localizeDigits(String text, String locale) {
-    if (!locale.startsWith('bn')) {
-      return text;
-    }
-
-    const englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-
-    const bengaliDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-
-    var localizedText = text;
-
-    for (var index = 0; index < englishDigits.length; index++) {
-      localizedText = localizedText.replaceAll(
-        englishDigits[index],
-        bengaliDigits[index],
-      );
-    }
-
-    return localizedText;
+    return AppNumberFormatter.localizeDigits(text, locale);
   }
 
   static String formatCountdown(

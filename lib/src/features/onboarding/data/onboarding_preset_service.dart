@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../tracker/data/tracker_repository.dart';
+import '../../reminders/data/reminder_repository.dart';
 import '../presentation/models/onboarding_starter_preset.dart';
 
 final onboardingPresetServiceProvider = Provider<OnboardingPresetService>((
@@ -12,22 +13,61 @@ final onboardingPresetServiceProvider = Provider<OnboardingPresetService>((
 ) {
   return OnboardingPresetService(
     trackerRepository: ref.watch(trackerRepositoryProvider),
+    reminderRepository: ref.watch(reminderRepositoryProvider),
   );
 });
 
 class OnboardingPresetService {
-  const OnboardingPresetService({required TrackerRepository trackerRepository})
-    : _trackerRepository = trackerRepository;
+  const OnboardingPresetService({
+    required TrackerRepository trackerRepository,
+    required ReminderRepository reminderRepository,
+  })  : _trackerRepository = trackerRepository,
+        _reminderRepository = reminderRepository;
 
   final TrackerRepository _trackerRepository;
+  final ReminderRepository _reminderRepository;
 
   Future<void> applyPreset(OnboardingStarterPreset preset) async {
     for (final item in _presetItems(preset)) {
-      await _ensurePresetItem(item, preset);
+      final createdItemId = await _ensurePresetItem(item, preset);
+
+      if (createdItemId != null) {
+        // Mark as done for today if specified
+        if (preset == OnboardingStarterPreset.balanced) {
+          if (item.key == 'balanced_miswak' || item.key == 'balanced_dua_parents') {
+            await _trackerRepository.setDailyAmalCompletion(
+              trackerItemId: createdItemId,
+              date: DateTime.now(),
+              isCompleted: true,
+            );
+          }
+        }
+
+        // Add to routine slots if specified
+        if (item.routineSlots != null && item.routineSlots!.isNotEmpty) {
+          await _trackerRepository.updateTrackerItemRoutineSlots(
+            trackerItemId: createdItemId,
+            slots: item.routineSlots!,
+          );
+        }
+
+        // Set silent reminders if specified
+        if (item.reminderHour != null && item.reminderMinute != null) {
+          await _reminderRepository.saveFixedTimeReminder(
+            targetType: ReminderTargetType.trackerItem,
+            targetId: createdItemId,
+            title: item.title,
+            hour: item.reminderHour!,
+            minute: item.reminderMinute!,
+            tone: ReminderTone.defaultTone,
+            deliveryMode: DeliveryMode.silentNotification,
+          );
+        }
+      }
     }
   }
 
-  Future<void> _ensurePresetItem(
+  Future<String?> _ensurePresetItem(
     _PresetTrackerItem item,
     OnboardingStarterPreset preset,
   ) async {
@@ -42,7 +82,7 @@ class OnboardingPresetService {
     };
     final existingItems = await _trackerRepository.getItems(item.section);
 
-    final alreadyExists = existingItems.any((existing) {
+    final existing = existingItems.where((existing) {
       final metadata = _decodePresetMetadata(existing.metadataJson);
       final metadataKey = metadata['key'];
       if (metadataKey == item.key) {
@@ -52,11 +92,11 @@ class OnboardingPresetService {
       return _normalize(existing.title) == _normalize(item.title) &&
           categoryNameById[existing.categoryId] ==
               _normalize(item.categoryName);
-    });
+    }).firstOrNull;
 
-    if (alreadyExists) return;
+    if (existing != null) return existing.id;
 
-    await _trackerRepository.createTrackerItem(
+    return await _trackerRepository.createTrackerItem(
       section: item.section,
       categoryId: categoryId,
       title: item.title,
@@ -115,13 +155,50 @@ List<_PresetTrackerItem> _presetItems(OnboardingStarterPreset preset) {
     OnboardingStarterPreset.balanced => const [
       _PresetTrackerItem.dailyAmal(
         key: 'balanced_miswak',
-        title: 'Miswak',
+        title: 'use miswak',
         categoryName: 'Miswak',
         iconKey: 'checklist',
+        routineSlots: [
+          RoutineSlot.afterFajr,
+          RoutineSlot.afterAsr,
+          RoutineSlot.afterMaghrib,
+          RoutineSlot.afterIsha,
+        ],
       ),
       _PresetTrackerItem.dailyAmal(
         key: 'balanced_surah_mulk',
-        title: 'Surah Mulk',
+        title: 'read surah mulk',
+        categoryName: 'Quran',
+        iconKey: 'menu_book',
+        routineSlots: [RoutineSlot.beforeSleep],
+        reminderHour: 21,
+        reminderMinute: 30,
+      ),
+      _PresetTrackerItem.dailyAmal(
+        key: 'balanced_dua_parents',
+        title: 'make dua for parents',
+        categoryName: 'Parents',
+        iconKey: 'checklist',
+        routineSlots: [RoutineSlot.afterFajr],
+      ),
+      _PresetTrackerItem.dailyAmal(
+        key: 'balanced_two_rakah_nafl',
+        title: 'two rakah nafl',
+        categoryName: 'Nafl Prayer',
+        iconKey: 'checklist',
+        routineSlots: [RoutineSlot.afterDhuhr],
+        reminderHour: 14,
+        reminderMinute: 0,
+      ),
+      _PresetTrackerItem.dailyAmal(
+        key: 'balanced_read_quran_page',
+        title: 'read one page quran',
+        categoryName: 'Quran',
+        iconKey: 'menu_book',
+      ),
+      _PresetTrackerItem.dailyAmal(
+        key: 'balanced_listen_quran',
+        title: 'listen to quran recitation',
         categoryName: 'Quran',
         iconKey: 'menu_book',
       ),
@@ -297,6 +374,9 @@ class _PresetTrackerItem {
     this.description,
     this.targetValue,
     this.unit,
+    this.routineSlots,
+    this.reminderHour,
+    this.reminderMinute,
   });
 
   const _PresetTrackerItem.dailyAmal({
@@ -305,6 +385,9 @@ class _PresetTrackerItem {
     required String categoryName,
     required String iconKey,
     String? description,
+    List<RoutineSlot>? routineSlots,
+    int? reminderHour,
+    int? reminderMinute,
   }) : this(
          key: key,
          section: TrackerSection.dailyAmal,
@@ -315,6 +398,9 @@ class _PresetTrackerItem {
          colorToken: 'amal',
          categoryIconKey: 'checklist',
          description: description,
+         routineSlots: routineSlots,
+         reminderHour: reminderHour,
+         reminderMinute: reminderMinute,
        );
 
   const _PresetTrackerItem.dhikr({
@@ -322,6 +408,9 @@ class _PresetTrackerItem {
     required String title,
     required String categoryName,
     required double targetValue,
+    List<RoutineSlot>? routineSlots,
+    int? reminderHour,
+    int? reminderMinute,
   }) : this(
          key: key,
          section: TrackerSection.dhikr,
@@ -333,6 +422,9 @@ class _PresetTrackerItem {
          iconKey: 'repeat',
          colorToken: 'dhikr',
          categoryIconKey: 'repeat',
+         routineSlots: routineSlots,
+         reminderHour: reminderHour,
+         reminderMinute: reminderMinute,
        );
 
   const _PresetTrackerItem.reading({
@@ -341,6 +433,9 @@ class _PresetTrackerItem {
     required String categoryName,
     required double targetValue,
     required String unit,
+    List<RoutineSlot>? routineSlots,
+    int? reminderHour,
+    int? reminderMinute,
   }) : this(
          key: key,
          section: TrackerSection.reading,
@@ -352,6 +447,9 @@ class _PresetTrackerItem {
          iconKey: 'menu_book',
          colorToken: 'reading',
          categoryIconKey: 'menu_book',
+         routineSlots: routineSlots,
+         reminderHour: reminderHour,
+         reminderMinute: reminderMinute,
        );
 
   const _PresetTrackerItem.reflection({
@@ -380,4 +478,7 @@ class _PresetTrackerItem {
   final String? description;
   final double? targetValue;
   final String? unit;
+  final List<RoutineSlot>? routineSlots;
+  final int? reminderHour;
+  final int? reminderMinute;
 }
