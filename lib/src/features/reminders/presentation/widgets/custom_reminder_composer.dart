@@ -427,7 +427,7 @@ class _CustomReminderComposerState
                               const Center(child: CircularProgressIndicator()),
                           error: (e, _) => Center(
                             child: Text(
-                              e.toString(),
+                              l10n.commonSomethingWentWrong,
                               style: TextStyle(color: tokens.dangerColor),
                             ),
                           ),

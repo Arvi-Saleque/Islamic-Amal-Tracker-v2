@@ -674,7 +674,7 @@ class _ChooseReminderTargetSheetState
           ),
           error: (e, _) => Padding(
             padding: const EdgeInsets.all(AppSpacing.xxl),
-            child: Center(child: Text(e.toString())),
+            child: Center(child: Text(l10n.commonSomethingWentWrong)),
           ),
         );
       case ReminderTargetType.duaEntry:
@@ -715,7 +715,7 @@ class _ChooseReminderTargetSheetState
           ),
           error: (e, _) => Padding(
             padding: const EdgeInsets.all(AppSpacing.xxl),
-            child: Center(child: Text(e.toString())),
+            child: Center(child: Text(l10n.commonSomethingWentWrong)),
           ),
         );
       case ReminderTargetType.custom:

@@ -1,3 +1,6 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:location/location.dart' as loc;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +9,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../prayer/data/prayer_location_service.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../prayer/data/prayer_settings_saver.dart';
+import '../../../prayer/data/prayer_time_service.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/data/offline_prayer_calculator.dart';
 import '../../../prayer/presentation/sheets/bd_location_selector_sheet.dart';
@@ -75,9 +79,9 @@ class _LocationStepState extends ConsumerState<LocationStep> {
         ),
         const SizedBox(height: AppSpacing.xl),
         OnboardingChoiceCard(
-          icon: Icons.my_location_rounded,
-          title: l10n.onboardingUseCurrentLocation,
-          description: l10n.onboardingUseCurrentLocationDescription,
+          icon: Icons.gps_fixed_rounded,
+          title: l10n.locationMethodGps,
+          description: l10n.locationMethodGpsSubtitle,
           selected:
               widget.selectedMode ==
               OnboardingPrayerSetupMode.useCurrentLocation,
@@ -88,6 +92,15 @@ class _LocationStepState extends ConsumerState<LocationStep> {
           const SizedBox(height: AppSpacing.sm),
           LinearProgressIndicator(color: tokens.prayerAccent),
         ],
+        const SizedBox(height: AppSpacing.md),
+        OnboardingChoiceCard(
+          icon: Icons.map_rounded,
+          title: l10n.locationMethodManual,
+          description: l10n.locationMethodManualSubtitle,
+          selected: widget.selectedMode == OnboardingPrayerSetupMode.manual,
+          onTap: _locating ? () {} : _useManualLocation,
+          accent: tokens.prayerAccent,
+        ),
         const SizedBox(height: AppSpacing.md),
         OnboardingChoiceCard(
           icon: Icons.location_off_outlined,
@@ -118,92 +131,192 @@ class _LocationStepState extends ConsumerState<LocationStep> {
     });
 
     try {
-      final result = await PrayerLocationService().getCurrentPosition();
-      await ref
-          .read(prayerSettingsSaverProvider)
-          .saveLocation(
-            latitude: result.position.latitude,
-            longitude: result.position.longitude,
-            locationLabel: result.locationName ?? '',
+      // 1. Check and request location permission for GPS
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        if (!mounted) return;
+        setState(() {
+          _status = _LocationStatus.denied(
+            l10n.locationPermissionDenied,
           );
+        });
+        return;
+      }
+
+      // 2. Check Location Service
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        final location = loc.Location();
+        final requested = await location.requestService();
+        if (!requested) {
+          if (!mounted) return;
+          setState(() {
+            _status = _LocationStatus.denied(
+              l10n.locationServicesDisabled,
+            );
+          });
+          return;
+        }
+      }
+
+      // 3. Fetch position
+      final locationService = PrayerLocationService();
+      final result = await locationService.getCurrentPosition();
+
+      final currentSettings = await ref
+          .read(prayerSettingsRepositoryProvider)
+          .getPrayerTimeSettings();
+      final newSettings = currentSettings.copyWith(
+        latitude: result.position.latitude,
+        longitude: result.position.longitude,
+        locationLabel: result.locationName ?? 'Current Location',
+      );
+
+      // Check connectivity
+      final connectivityResults = await Connectivity().checkConnectivity();
+      final hasInternet = connectivityResults.any(
+        (result) => result != ConnectivityResult.none,
+      );
+
+      final saver = ref.read(prayerSettingsSaverProvider);
+
+      if (hasInternet) {
+        await saver.saveSettings(newSettings);
+      } else {
+        // Generate 6 months of prayer times locally offline using the adhan library
+        final calculatedTimes = OfflinePrayerCalculator.calculateSixMonthsTimes(
+          latitude: result.position.latitude,
+          longitude: result.position.longitude,
+          method: newSettings.calculationMethod,
+          madhab: newSettings.madhab,
+          highLatitudeRule: newSettings.highLatitudeRule,
+        );
+
+        final markedTimes = calculatedTimes.map((t) {
+          return DailyPrayerTimes(
+            date: t.date,
+            fajr: t.fajr,
+            sunrise: t.sunrise,
+            dhuhr: t.dhuhr,
+            asr: t.asr,
+            maghrib: t.maghrib,
+            isha: t.isha,
+            timezone: t.timezone,
+            methodName: 'Offline: ${t.methodName}',
+          );
+        }).toList();
+
+        await saver.saveSettingsOffline(newSettings, markedTimes);
+      }
+
+      // Invalidate settings and times providers so the changes propagate immediately
+      ref.invalidate(prayerTimeSettingsProvider);
+      ref.invalidate(prayerTimesProvider);
 
       if (!mounted) return;
       setState(() {
-        _status = _LocationStatus.success(l10n.onboardingLocationSuccess);
-      });
-    } on PrayerLocationException catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _status = _LocationStatus.denied(l10n.onboardingLocationDeniedManual);
+        _status = _LocationStatus.success(
+          '${l10n.onboardingLocationSuccess} (${result.locationName ?? 'GPS'})',
+        );
       });
     } catch (e) {
       if (!mounted) return;
-      final message = e.toString();
-      if (message.contains('Internet required')) {
-        showBdLocationSelector(context, (selectedCity) async {
-          try {
-            final currentSettings = await ref
-                .read(prayerSettingsRepositoryProvider)
-                .getPrayerTimeSettings();
-            final newSettings = currentSettings.copyWith(
-              latitude: selectedCity.latitude,
-              longitude: selectedCity.longitude,
-              locationLabel: selectedCity.name,
-            );
-
-            final calculatedTimes =
-                OfflinePrayerCalculator.calculateSixMonthsTimes(
-                  latitude: selectedCity.latitude,
-                  longitude: selectedCity.longitude,
-                  method: newSettings.calculationMethod,
-                  madhab: newSettings.madhab,
-                  highLatitudeRule: newSettings.highLatitudeRule,
-                );
-
-            final markedTimes = calculatedTimes.map((t) {
-              return DailyPrayerTimes(
-                date: t.date,
-                fajr: t.fajr,
-                sunrise: t.sunrise,
-                dhuhr: t.dhuhr,
-                asr: t.asr,
-                maghrib: t.maghrib,
-                isha: t.isha,
-                timezone: t.timezone,
-                methodName: 'Offline: ${t.methodName}',
-              );
-            }).toList();
-
-            final saver = ref.read(prayerSettingsSaverProvider);
-            await saver.saveSettingsOffline(newSettings, markedTimes);
-
-            if (mounted) {
-              setState(() {
-                _status = _LocationStatus.success(
-                  l10n.onboardingLocationSuccess,
-                );
-              });
-            }
-          } catch (_) {
-            if (mounted) {
-              setState(() {
-                _status = _LocationStatus.denied(
-                  l10n.onboardingLocationDeniedManual,
-                );
-              });
-            }
-          }
-        });
-      } else {
-        setState(() {
-          _status = _LocationStatus.denied(l10n.onboardingLocationDeniedManual);
-        });
-      }
+      setState(() {
+        _status = _LocationStatus.denied(
+          '${l10n.locationError}: $e',
+        );
+      });
     } finally {
       if (mounted) {
         setState(() => _locating = false);
       }
     }
+  }
+
+  Future<void> _useManualLocation() async {
+    final l10n = AppLocalizations.of(context);
+    showBdLocationSelector(context, (selectedCity) async {
+      widget.onSelected(OnboardingPrayerSetupMode.manual);
+      setState(() {
+        _locating = true;
+        _status = null;
+      });
+
+      try {
+        final currentSettings = await ref
+            .read(prayerSettingsRepositoryProvider)
+            .getPrayerTimeSettings();
+        final newSettings = currentSettings.copyWith(
+          latitude: selectedCity.latitude,
+          longitude: selectedCity.longitude,
+          locationLabel: selectedCity.name,
+        );
+
+        // Check connectivity
+        final connectivityResults = await Connectivity().checkConnectivity();
+        final hasInternet = connectivityResults.any(
+          (result) => result != ConnectivityResult.none,
+        );
+
+        final saver = ref.read(prayerSettingsSaverProvider);
+
+        if (hasInternet) {
+          await saver.saveSettings(newSettings);
+        } else {
+          // Generate 6 months of prayer times locally offline using the adhan library
+          final calculatedTimes = OfflinePrayerCalculator.calculateSixMonthsTimes(
+            latitude: selectedCity.latitude,
+            longitude: selectedCity.longitude,
+            method: newSettings.calculationMethod,
+            madhab: newSettings.madhab,
+            highLatitudeRule: newSettings.highLatitudeRule,
+          );
+
+          final markedTimes = calculatedTimes.map((t) {
+            return DailyPrayerTimes(
+              date: t.date,
+              fajr: t.fajr,
+              sunrise: t.sunrise,
+              dhuhr: t.dhuhr,
+              asr: t.asr,
+              maghrib: t.maghrib,
+              isha: t.isha,
+              timezone: t.timezone,
+              methodName: 'Offline: ${t.methodName}',
+            );
+          }).toList();
+
+          await saver.saveSettingsOffline(newSettings, markedTimes);
+        }
+
+        // Invalidate settings and times providers so the changes propagate immediately
+        ref.invalidate(prayerTimeSettingsProvider);
+        ref.invalidate(prayerTimesProvider);
+
+        if (!mounted) return;
+        setState(() {
+          _status = _LocationStatus.success(
+            '${l10n.onboardingLocationSuccess} (${selectedCity.name})',
+          );
+        });
+      } catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _status = _LocationStatus.denied(
+            '${l10n.failedToConfigureLocationOffline}: $e',
+          );
+        });
+      } finally {
+        if (mounted) {
+          setState(() => _locating = false);
+        }
+      }
+    });
   }
 
   void _skipLocation() {

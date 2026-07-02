@@ -125,6 +125,25 @@ class OnboardingController extends Notifier<OnboardingFormState> {
       final repository = ref.read(onboardingRepositoryProvider);
       await repository.setSetupMode(setupMode);
       await repository.setCompleted(true);
+
+      // Reschedule notifications if location and notifications are enabled
+      final settings = await ref
+          .read(prayerSettingsRepositoryProvider)
+          .getPrayerTimeSettings();
+      if (settings.hasLocation && state.notificationsEnabled) {
+        try {
+          final rules = await ref
+              .read(reminderRepositoryProvider)
+              .getPrayerRelativeRules();
+          await ref
+              .read(prayerNotificationSchedulerProvider)
+              .scheduleIfNeeded(
+                settings: settings,
+                prayerRelativeRules: rules,
+                force: true,
+              );
+        } catch (_) {}
+      }
     } finally {
       state = state.copyWith(saving: false);
     }

@@ -269,7 +269,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
       children: [
         todayAsync.when(
           loading: () => PremiumLoadingCard(accentColor: tokens.primaryAccent),
-          error: (e, _) => PremiumErrorCard(message: e.toString()),
+          error: (e, _) =>
+              PremiumErrorCard(message: l10n.errorLoadingReminders),
           data: (result) {
             final hasUpcoming = result.upcoming.isNotEmpty;
 
@@ -667,7 +668,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
       children: [
         rulesAsync.when(
           loading: () => PremiumLoadingCard(accentColor: tokens.primaryAccent),
-          error: (e, _) => PremiumErrorCard(message: e.toString()),
+          error: (e, _) =>
+              PremiumErrorCard(message: l10n.errorLoadingReminders),
           data: (allRules) {
             final activeRules = allRules
                 .where((r) => r.deletedAt == null)
@@ -1962,7 +1964,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
       ),
     );
   }
-
 
   Color _getAccentColor(ReminderTargetType targetType, AppThemeTokens tokens) {
     return switch (targetType) {
