@@ -31,7 +31,18 @@ AppThemeTokens _applyPresetOverrides(
       dhikrAccent: base.primaryAccent,
       readingAccent: base.primaryAccent,
     ),
-    _ => base,
+    _ => base.copyWith(
+      homeHeaderBackground: base.headerBackground,
+      homePrayerCardBackground: base.cardBackgroundSoft,
+      homePrayerCardText: base.textPrimary,
+      homePrayerCardMuted: base.textSecondary,
+      homeProgressAccent: base.primaryAccent,
+      homeProgressAccentTrack: base.borderColor,
+      homeContinueCardBackground: base.cardBackgroundSoft,
+      homeChipBackground: base.cardBackgroundSoft,
+      dhikrAccent: base.primaryAccent,
+      readingAccent: base.primaryAccent,
+    ),
   };
 }
 

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 
@@ -9,6 +10,8 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/background_l10n_loader.dart';
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/app_time_formatter.dart';
@@ -41,7 +44,11 @@ class PrayerWidgetSnapshotService {
     final now = DateTime.now();
     final today = AppDateUtils.dateOnly(now);
     final localeCode = _effectiveLocaleCode(l10n);
-    final themeMode = _ref.read(themeControllerProvider).name;
+    final selectedTheme = _ref.read(themeControllerProvider);
+    final themeMode = selectedTheme.name;
+    final tokens = AppTheme.tokensForPreset(selectedTheme);
+    final isDark =
+        AppTheme.fromPreset(selectedTheme).brightness == Brightness.dark;
 
     try {
       await _ref.read(databaseSeedProvider.future);
@@ -63,6 +70,8 @@ class PrayerWidgetSnapshotService {
             l10n: l10n,
             localeCode: localeCode,
             themeMode: themeMode,
+            tokens: tokens,
+            isDark: isDark,
             now: now,
             message: l10n.prayerTimesNotConfiguredTitle,
           ),
@@ -79,6 +88,8 @@ class PrayerWidgetSnapshotService {
             l10n: l10n,
             localeCode: localeCode,
             themeMode: themeMode,
+            tokens: tokens,
+            isDark: isDark,
             now: now,
             message: l10n.homePrayerTimesOfflineUnavailable,
           ),
@@ -97,6 +108,8 @@ class PrayerWidgetSnapshotService {
           l10n: l10n,
           localeCode: localeCode,
           themeMode: themeMode,
+          tokens: tokens,
+          isDark: isDark,
           now: now,
           times: todayTimesResult.times,
           tomorrowTimes: tomorrowTimes,
@@ -109,6 +122,8 @@ class PrayerWidgetSnapshotService {
           l10n: l10n,
           localeCode: localeCode,
           themeMode: themeMode,
+          tokens: tokens,
+          isDark: isDark,
           now: now,
           message: l10n.homePrayerTimesUnableToLoad,
         ),
@@ -129,6 +144,8 @@ class PrayerWidgetSnapshotService {
     required AppLocalizations l10n,
     required String localeCode,
     required String themeMode,
+    required AppThemeTokens tokens,
+    required bool isDark,
     required DateTime now,
     required DailyPrayerTimes times,
     required DailyPrayerTimes? tomorrowTimes,
@@ -228,6 +245,17 @@ class PrayerWidgetSnapshotService {
     return PrayerWidgetSnapshot(
       localeCode: localeCode,
       themeMode: themeMode,
+      backgroundColor: _hexColor(tokens.cardBackground),
+      primaryTextColor: _hexColor(tokens.textPrimary),
+      secondaryTextColor: _hexColor(tokens.textSecondary),
+      accentColor: _hexColor(tokens.prayerAccent),
+      borderColor: _hexColor(tokens.borderColor),
+      secondarySurfaceColor: _hexColor(tokens.cardBackgroundSoft),
+      inverseTextColor: _hexColor(tokens.textInverse),
+      disabledColor: _hexColor(tokens.textMuted),
+      progressTrackColor: _hexColor(tokens.progressTrack),
+      dangerColor: _hexColor(tokens.dangerColor),
+      isDark: isDark,
       isCurrentFardActive: activeFardWindow != null,
       currentPrayerKey: displayKey,
       currentPrayerLabel: displayLabel,
@@ -290,12 +318,25 @@ class PrayerWidgetSnapshotService {
     required AppLocalizations l10n,
     required String localeCode,
     required String themeMode,
+    required AppThemeTokens tokens,
+    required bool isDark,
     required DateTime now,
     required String message,
   }) {
     return PrayerWidgetSnapshot(
       localeCode: localeCode,
       themeMode: themeMode,
+      backgroundColor: _hexColor(tokens.cardBackground),
+      primaryTextColor: _hexColor(tokens.textPrimary),
+      secondaryTextColor: _hexColor(tokens.textSecondary),
+      accentColor: _hexColor(tokens.prayerAccent),
+      borderColor: _hexColor(tokens.borderColor),
+      secondarySurfaceColor: _hexColor(tokens.cardBackgroundSoft),
+      inverseTextColor: _hexColor(tokens.textInverse),
+      disabledColor: _hexColor(tokens.textMuted),
+      progressTrackColor: _hexColor(tokens.progressTrack),
+      dangerColor: _hexColor(tokens.dangerColor),
+      isDark: isDark,
       isCurrentFardActive: false,
       currentPrayerKey: '',
       currentPrayerLabel: l10n.prayer,
@@ -640,4 +681,9 @@ extension _FirstWhereOrNull<T> on Iterable<T> {
     }
     return null;
   }
+}
+
+String _hexColor(Color color) {
+  final value = color.toARGB32().toRadixString(16).padLeft(8, '0');
+  return '#${value.substring(2)}';
 }

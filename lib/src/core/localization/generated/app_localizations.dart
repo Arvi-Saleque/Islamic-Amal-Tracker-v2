@@ -12141,8 +12141,8 @@ abstract class AppLocalizations {
   /// No description provided for @kazaPendingFromMonth.
   ///
   /// In en, this message translates to:
-  /// **'Still pending from {month}'**
-  String kazaPendingFromMonth(String month);
+  /// **'Pending from this month'**
+  String get kazaPendingFromMonth;
 
   /// No description provided for @kazaFromThisMonth.
   ///
@@ -12753,13 +12753,13 @@ abstract class AppLocalizations {
   /// No description provided for @appGuideFeatureCategoryAmalTitle.
   ///
   /// In en, this message translates to:
-  /// **'Amal & Routine'**
+  /// **'Amal'**
   String get appGuideFeatureCategoryAmalTitle;
 
   /// No description provided for @appGuideFeatureCategoryAmalDesc.
   ///
   /// In en, this message translates to:
-  /// **'Track daily amal, smart routines, custom routines, and progress.'**
+  /// **'Track daily amals, categories, and progress.'**
   String get appGuideFeatureCategoryAmalDesc;
 
   /// No description provided for @appGuideFeatureCategoryStatsTitle.
@@ -12903,7 +12903,7 @@ abstract class AppLocalizations {
   /// No description provided for @appGuideTutorialAmalTitle.
   ///
   /// In en, this message translates to:
-  /// **'Daily Amal & Routine Setup'**
+  /// **'Daily Amal Setup'**
   String get appGuideTutorialAmalTitle;
 
   /// No description provided for @appGuideTutorialRemindersTitle.
@@ -13113,19 +13113,19 @@ abstract class AppLocalizations {
   /// No description provided for @appGuideFeatureCategoryDuaTitle.
   ///
   /// In en, this message translates to:
-  /// **'Dua & Dhikr'**
+  /// **'Dua'**
   String get appGuideFeatureCategoryDuaTitle;
 
   /// No description provided for @appGuideFeatureCategoryDuaDesc.
   ///
   /// In en, this message translates to:
-  /// **'Learn about Quranic duas, dhikr counter, targets, and history.'**
+  /// **'Explore Quranic duas, masnoon duas, and dua collections.'**
   String get appGuideFeatureCategoryDuaDesc;
 
   /// No description provided for @appGuideTutorialDuaTitle.
   ///
   /// In en, this message translates to:
-  /// **'Dua & Dhikr Usage'**
+  /// **'Dua Tracking Usage'**
   String get appGuideTutorialDuaTitle;
 
   /// No description provided for @appGuideFeatureCategoryKazaTitle.
@@ -13239,7 +13239,7 @@ abstract class AppLocalizations {
   /// No description provided for @appGuideDetail_home_desc.
   ///
   /// In en, this message translates to:
-  /// **'The Home Dashboard gives you an overview of your daily progress, next best action, and active reminders.'**
+  /// **'The Home Dashboard gives you an overview of your daily progress, quick tools access, and next best actions.'**
   String get appGuideDetail_home_desc;
 
   /// No description provided for @appGuideDetail_home_cap1.

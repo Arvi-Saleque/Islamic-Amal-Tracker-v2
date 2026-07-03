@@ -41,12 +41,20 @@ object DhikirWidgetRenderer {
             val borderColor = snapshot.optString("borderColor", "#E0E0E0")
             
             // Background
-            val rootBg = if (isDarkColor(Color.parseColor(bgColor))) {
+            val parsedBg = try { Color.parseColor(bgColor) } catch (_: Exception) { Color.TRANSPARENT }
+            val rootBg = if (isDarkColor(parsedBg)) {
                 R.drawable.widget_prayer_background_dark
             } else {
                 R.drawable.widget_prayer_background_light
             }
             views.setInt(R.id.widget_container, "setBackgroundResource", rootBg)
+            if (parsedBg != Color.TRANSPARENT) {
+                WidgetThemeUtils.applyViewBackgroundTint(
+                    views,
+                    R.id.widget_container,
+                    parsedBg
+                )
+            }
             
             // Header
             views.setTextViewText(R.id.tv_widget_title, title)
@@ -90,7 +98,10 @@ object DhikirWidgetRenderer {
 
             // Open app intent
             val openAppIntent = Intent(context, com.amaltracker.app.MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                action = Intent.ACTION_VIEW
+                data = Uri.parse("homeWidget://dhikir")
+                putExtra("initial_route", "/dhikr")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             }
             val pendingOpenAppIntent = android.app.PendingIntent.getActivity(
                 context, 0, openAppIntent,

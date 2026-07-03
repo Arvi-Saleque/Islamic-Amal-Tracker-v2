@@ -62,6 +62,7 @@ class TutorialVideo {
     required this.level,
     this.videoUrl,
     this.showcaseTourId,
+    this.timestampLabel,
   });
 
   final String id;
@@ -70,4 +71,5 @@ class TutorialVideo {
   final TutorialLevel level;
   final String? videoUrl;
   final ShowcaseTourId? showcaseTourId;
+  final String? timestampLabel;
 }

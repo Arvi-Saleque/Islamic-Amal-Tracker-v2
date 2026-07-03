@@ -106,4 +106,148 @@ void main() {
       expect(parts.every((part) => part.isActionEnabled), isTrue);
     },
   );
+
+  test('PrayerWidgetSnapshot Theme fields JSON round-trip and defaults', () {
+    const snapshot = PrayerWidgetSnapshot(
+      localeCode: 'en',
+      themeMode: 'blackGold',
+      backgroundColor: '#000000',
+      primaryTextColor: '#E5E7EB',
+      secondaryTextColor: '#9CA3AF',
+      accentColor: '#F59E0B',
+      borderColor: '#374151',
+      secondarySurfaceColor: '#1F2937',
+      inverseTextColor: '#111827',
+      disabledColor: '#4B5563',
+      progressTrackColor: '#1F2937',
+      dangerColor: '#DC2626',
+      isDark: true,
+      isCurrentFardActive: true,
+      currentPrayerKey: 'dhuhr',
+      currentPrayerLabel: 'Dhuhr',
+      currentPrayerStartText: '12:05 PM',
+      currentPrayerEndText: '4:32 PM',
+      nextPrayerKey: 'asr',
+      nextPrayerLabel: 'Asr',
+      nextPrayerTimeText: '4:33 PM',
+      nextPrayerPrefix: 'Next prayer',
+      nextPrayerText: 'Next prayer: Asr 4:33 PM',
+      fardCompactActionLabel: 'I prayed',
+      fardCompactCompletedLabel: 'Fard ✓',
+      openPrayerCompactLabel: 'Open Prayer',
+      nextPrayerCompactPrefix: 'Next',
+      timeRemainingPrefix: 'Remaining',
+      fardActionLabel: 'Prayed Dhuhr',
+      undoLabel: 'Undo',
+      openAppLabel: 'Open prayer tracker',
+      currentParts: [],
+      prayers: [],
+      todayFardStatuses: [],
+      missedPrayersText: 'None',
+      snapshotDateIso: '2026-05-30',
+      lastUpdatedIso: '2026-05-30T12:10:00.000',
+    );
+
+    final json = snapshot.toJson();
+    final decoded = PrayerWidgetSnapshot.fromJson(json);
+
+    expect(decoded.backgroundColor, '#000000');
+    expect(decoded.primaryTextColor, '#E5E7EB');
+    expect(decoded.secondaryTextColor, '#9CA3AF');
+    expect(decoded.accentColor, '#F59E0B');
+    expect(decoded.borderColor, '#374151');
+    expect(decoded.secondarySurfaceColor, '#1F2937');
+    expect(decoded.inverseTextColor, '#111827');
+    expect(decoded.disabledColor, '#4B5563');
+    expect(decoded.progressTrackColor, '#1F2937');
+    expect(decoded.dangerColor, '#DC2626');
+    expect(decoded.isDark, isTrue);
+  });
+
+  test(
+    'Legacy JSON parses with correct fallback chains and luminance derivation',
+    () {
+      final legacyJson = {
+        'localeCode': 'en',
+        'themeMode': 'iamLight',
+        'isCurrentFardActive': false,
+        'currentPrayerKey': '',
+        'currentPrayerLabel': 'Prayer',
+        'currentPrayerStartText': '--',
+        'currentPrayerEndText': '--',
+        'nextPrayerKey': '',
+        'nextPrayerLabel': '',
+        'nextPrayerTimeText': '',
+        'nextPrayerPrefix': 'Next',
+        'nextPrayerText': '',
+        'fardCompactActionLabel': 'Mark Fard',
+        'fardCompactCompletedLabel': 'Fard Done ✓',
+        'openPrayerCompactLabel': 'Open Prayer',
+        'nextPrayerCompactPrefix': 'Next',
+        'timeRemainingPrefix': 'Remaining',
+        'fardActionLabel': 'Open app',
+        'undoLabel': 'Undo',
+        'openAppLabel': 'Open app',
+        'currentParts': [],
+        'prayers': [],
+        'todayFardStatuses': [],
+        'missedPrayersText': '',
+        'snapshotDateIso': '',
+        'lastUpdatedIso': '2026-05-30T12:10:00.000',
+      };
+
+      final decoded = PrayerWidgetSnapshot.fromJson(legacyJson);
+
+      // Checks legacy non-theme defaults are preserved
+      expect(legacyJson['lastUpdatedIso'], '2026-05-30T12:10:00.000');
+      expect(decoded.lastUpdatedIso, '2026-05-30T12:10:00.000');
+
+      // Checks theme color default hexes are populated
+      expect(decoded.backgroundColor, '#161410');
+      expect(decoded.primaryTextColor, '#F8F4E8');
+      expect(decoded.accentColor, '#D4AF37');
+
+      // Checks luminance derivation of isDark
+      // #161410 is very dark, so isDark should be true
+      expect(decoded.isDark, isTrue);
+    },
+  );
+
+  test('Luminance derivation works for light background legacy snapshots', () {
+    final lightBgJson = {
+      'localeCode': 'en',
+      'themeMode': 'iamLight',
+      'backgroundColor': '#FFFFFF', // pure white
+      'isCurrentFardActive': false,
+      'currentPrayerKey': '',
+      'currentPrayerLabel': 'Prayer',
+      'currentParts': [],
+      'prayers': [],
+      'todayFardStatuses': [],
+      'missedPrayersText': '',
+      'snapshotDateIso': '',
+    };
+
+    final decoded = PrayerWidgetSnapshot.fromJson(lightBgJson);
+    expect(decoded.isDark, isFalse);
+  });
+
+  test('Luminance derivation works for dark background legacy snapshots', () {
+    final darkBgJson = {
+      'localeCode': 'en',
+      'themeMode': 'iamDark',
+      'backgroundColor': '#1E1E1E', // very dark grey
+      'isCurrentFardActive': false,
+      'currentPrayerKey': '',
+      'currentPrayerLabel': 'Prayer',
+      'currentParts': [],
+      'prayers': [],
+      'todayFardStatuses': [],
+      'missedPrayersText': '',
+      'snapshotDateIso': '',
+    };
+
+    final decoded = PrayerWidgetSnapshot.fromJson(darkBgJson);
+    expect(decoded.isDark, isTrue);
+  });
 }

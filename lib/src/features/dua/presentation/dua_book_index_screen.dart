@@ -10,6 +10,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_dua_filter_controller.dart';
+import 'providers/dua_books_provider.dart';
 import 'sheets/dua_detail_sheet.dart';
 import '../domain/models/dua_book_hierarchy.dart';
 import '../models/dua_search_models.dart';
@@ -141,9 +142,15 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
 
     final statesAsync = ref.watch(duaStatesProvider);
     final remindersAsync = ref.watch(duaReminderRulesProvider);
+    final booksAsync = ref.watch(duaBooksProvider);
+    final activeBook = booksAsync.value?.firstWhere(
+          (b) => b.id == widget.book.id,
+          orElse: () => widget.book,
+        ) ??
+        widget.book;
 
     final tokens = context.tokens;
-    final accentColor = _getAccentColor(context, widget.book.id);
+    final accentColor = _getAccentColor(context, activeBook.id);
     return Scaffold(
       backgroundColor: tokens.pageBackground,
       appBar: AppBar(
@@ -162,7 +169,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
           },
         ),
         title: Text(
-          widget.book.getTitle(context),
+          activeBook.getTitle(context),
           style: TextStyle(
             color: tokens.textPrimary,
             fontWeight: FontWeight.w700,
@@ -178,7 +185,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
             final remindersByDuaId = {for (final r in reminders) r.targetId: r};
 
             // Calculate progress count (favorited Duas in this book)
-            final bookDuaIds = widget.book.groups
+            final bookDuaIds = activeBook.groups
                 .expand((g) => g.entries.map((e) => e.id))
                 .toSet();
             final favoriteCount = states
@@ -186,10 +193,10 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                 .length;
 
             final isQuranicBook =
-                widget.book.id == '__collection_quranic__' ||
-                widget.book.id == '__collection_quranic_message__';
+                activeBook.id == '__collection_quranic__' ||
+                activeBook.id == '__collection_quranic_message__';
             final quranicContexts = isQuranicBook
-                ? QuranicDuaFilterHelper.contextsFromGroups(widget.book.groups)
+                ? QuranicDuaFilterHelper.contextsFromGroups(activeBook.groups)
                 : const <QuranicDuaEntryContext>[];
             final surahOptions = QuranicDuaFilterHelper.surahOptions(
               quranicContexts,
@@ -199,7 +206,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
             );
             final filteredGroups = isQuranicBook
                 ? _buildFilteredQuranicGroups(context, quranicContexts)
-                : _buildDefaultFilteredGroups();
+                : _buildDefaultFilteredGroups(activeBook);
             final resultCount = filteredGroups.fold<int>(
               0,
               (sum, group) => sum + group.value.length,
@@ -213,7 +220,7 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                   child: Padding(
                     padding: EdgeInsets.all(tokens.pagePadding),
                     child: DuaBookIndexHeader(
-                      book: widget.book,
+                      book: activeBook,
                       favoriteCount: favoriteCount,
                       accentColor: accentColor,
                     ),
@@ -431,10 +438,12 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
     );
   }
 
-  List<MapEntry<DuaIndexGroup, List<DuaEntry>>> _buildDefaultFilteredGroups() {
+  List<MapEntry<DuaIndexGroup, List<DuaEntry>>> _buildDefaultFilteredGroups(
+    DuaBook book,
+  ) {
     _searchMatches.clear();
 
-    return widget.book.groups
+    return book.groups
         .map((group) {
           final matchingEntries = group.entries.where((entry) {
             if (_query.isEmpty) return true;

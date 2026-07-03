@@ -8,6 +8,7 @@ import '../../application/app_guide_providers.dart';
 import '../../data/app_guide_repository.dart';
 import '../pages/feature_detail_page.dart';
 
+import '../../../settings/presentation/widgets/replay_onboarding_card.dart';
 import '../app_guide_showcase.dart';
 
 class FeatureGuideTab extends ConsumerStatefulWidget {
@@ -187,6 +188,12 @@ class _FeatureGuideTabState extends ConsumerState<FeatureGuideTab> {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppGuideShowcase.buildTarget(
+            config: tourConfig,
+            targetId: AppGuideShowcaseTargetId.interactiveReplay,
+            child: const ReplayOnboardingCard(),
           ),
           const SizedBox(height: AppSpacing.md),
           ...categories.map((category) {

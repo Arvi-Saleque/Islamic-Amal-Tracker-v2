@@ -1318,17 +1318,45 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
-                        FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: tokens.success,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: tokens.success,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                  vertical: 4,
+                                ),
+                                minimumSize: const Size(0, 32),
+                              ),
+                              onPressed: () => ref
+                                  .read(trackerRepositoryProvider)
+                                  .markSelfCorrectionDone(log.id),
+                              icon: const Icon(Icons.check_circle_outline, size: 14),
+                              label: Text(l10n.muhasabahDone, style: const TextStyle(fontSize: 12)),
                             ),
-                          ),
-                          onPressed: () => ref
-                              .read(trackerRepositoryProvider)
-                              .markSelfCorrectionDone(log.id),
-                          child: Text(l10n.muhasabahMarkDone),
+                            const SizedBox(height: 4),
+                            OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: tokens.textSecondary,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                  vertical: 4,
+                                ),
+                                side: BorderSide(
+                                  color: tokens.borderColor,
+                                ),
+                                minimumSize: const Size(0, 32),
+                              ),
+                              onPressed: () => ref
+                                  .read(trackerRepositoryProvider)
+                                  .markSelfCorrectionSkipped(log.id),
+                              icon: const Icon(Icons.cancel_outlined, size: 14),
+                              label: Text(l10n.muhasabahSkipped, style: const TextStyle(fontSize: 12)),
+                            ),
+                          ],
                         ),
                       ],
                     ),

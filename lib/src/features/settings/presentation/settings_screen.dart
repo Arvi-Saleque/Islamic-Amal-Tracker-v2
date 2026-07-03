@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/sync/application/app_sync_service.dart';
 import '../../../../core/sync/application/phase6_manual_push_controller.dart';
@@ -12,6 +11,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'settings_detail_pages.dart';
+import 'settings_expansion_pages.dart';
 import 'widgets/settings_action_tile.dart';
 import 'widgets/settings_section_card.dart';
 import 'widgets/settings_showcase.dart';
@@ -87,13 +87,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           title: l10n.localeName == 'bn' ? 'সাধারণ' : 'GENERAL',
           child: Column(
             children: [
-              SettingsActionTile(
-                icon: Icons.palette_rounded,
-                title: l10n.settingsTileAppearanceLanguage,
-                subtitle: l10n.settingsTileAppearanceLanguageSubtitle,
-                accent: tokens.settingsAccent,
-                onTap: () =>
-                    _openDetail(context, const AppearanceAndLanguagePage()),
+              SettingsShowcase.buildAppearanceTarget(
+                context: context,
+                child: SettingsActionTile(
+                  icon: Icons.palette_rounded,
+                  title: l10n.settingsTileAppearanceLanguage,
+                  subtitle: l10n.settingsTileAppearanceLanguageSubtitle,
+                  accent: tokens.settingsAccent,
+                  onTap: () =>
+                      _openDetail(context, const AppearanceAndLanguagePage()),
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
               SettingsActionTile(
@@ -104,14 +107,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onTap: () =>
                     _openDetail(context, const TextReadingSettingsPage()),
               ),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsShowcase.buildWidgetTarget(
+                context: context,
+                child: SettingsActionTile(
+                  icon: Icons.widgets_rounded,
+                  title: l10n.localeName == 'bn'
+                      ? 'Home Screen Widgets'
+                      : 'Home Screen Widgets',
+                  subtitle: l10n.localeName == 'bn'
+                      ? 'Prayer, Amal ও Dhikr widget সেটআপ করুন'
+                      : 'Set up Prayer, Amal and Dhikr widgets',
+                  accent: tokens.amalAccent,
+                  onTap: () =>
+                      _openDetail(context, const HomeScreenWidgetsPage()),
+                ),
+              ),
             ],
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
 
-        // Section 2 — IBADAH & TIME (ইবাদত ও সময়)
+        // Section 2 — IBADAH & DEVICE (ইবাদত ও ডিভাইস)
         SettingsSectionCard(
-          title: l10n.localeName == 'bn' ? 'ইবাদত ও সময়' : 'IBADAH & TIME',
+          title: l10n.localeName == 'bn' ? 'ইবাদত ও ডিভাইস' : 'IBADAH & DEVICE',
           child: Column(
             children: [
               SettingsActionTile(
@@ -121,6 +140,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 accent: tokens.prayerAccent,
                 onTap: () =>
                     _openDetail(context, const PrayerTimeSettingsPage()),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsActionTile(
+                icon: Icons.admin_panel_settings_rounded,
+                title: l10n.localeName == 'bn'
+                    ? 'Device Permissions'
+                    : 'Device Permissions',
+                subtitle: l10n.localeName == 'bn'
+                    ? 'Alarm, notification ও background access পরীক্ষা করুন'
+                    : 'Check alarm, notification and background access',
+                accent: tokens.warningColor,
+                onTap: () =>
+                    _openDetail(context, const DevicePermissionsPage()),
               ),
             ],
           ),
@@ -142,8 +174,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   subtitle: authState is AuthAuthenticated
                       ? '${authState.user.displayName ?? authState.user.email} • ${l10n.localeName == 'bn' ? 'সিঙ্ক সংযুক্ত' : 'Sync connected'}'
                       : (l10n.localeName == 'bn'
-                          ? 'Cloud backup ও sync চালু করতে sign in করুন'
-                          : 'Sign in to enable cloud backup and sync'),
+                            ? 'Cloud backup ও sync চালু করতে sign in করুন'
+                            : 'Sign in to enable cloud backup and sync'),
                   accent: authState is AuthAuthenticated
                       ? tokens.primaryAccent
                       : tokens.textSecondary,
@@ -155,9 +187,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         const SizedBox(height: AppSpacing.lg),
 
-        // Section 4 — HELP & ABOUT (হেল্প ও পরিচিতি)
+        // Section 4 — HELP & SUPPORT (হেল্প ও সাপোর্ট)
         SettingsSectionCard(
-          title: l10n.localeName == 'bn' ? 'হেল্প ও পরিচিতি' : 'HELP & ABOUT',
+          title: l10n.localeName == 'bn' ? 'হেল্প ও সাপোর্ট' : 'HELP & SUPPORT',
           child: Column(
             children: [
               SettingsShowcase.buildAppGuideTarget(
@@ -172,31 +204,54 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               SettingsActionTile(
-                icon: Icons.bug_report_rounded,
-                title: l10n.localeName == 'bn' ? 'বাগ/ভুল রিপোর্ট করুন' : 'Report an Issue',
+                icon: Icons.support_agent_rounded,
+                title: l10n.localeName == 'bn'
+                    ? 'Help & Support'
+                    : 'Help & Support',
                 subtitle: l10n.localeName == 'bn'
-                    ? 'বাগ, ভুল তথ্য বা পরামর্শ জানান'
-                    : 'Report bugs, errors or suggestions',
-                accent: tokens.dangerColor,
-                onTap: () => _sendFeedbackEmail(context),
+                    ? 'FAQ ও সাধারণ প্রশ্নের উত্তর'
+                    : 'FAQ and common questions',
+                accent: tokens.infoColor,
+                onTap: () => _openDetail(context, const HelpSupportPage()),
               ),
               const SizedBox(height: AppSpacing.sm),
               SettingsActionTile(
-                icon: Icons.info_outline_rounded,
+                icon: Icons.favorite_rounded,
                 title: l10n.localeName == 'bn'
-                    ? 'ইসলামিক আমল ট্র্যাকার সম্পর্কে'
-                    : 'About Islamic Amal Tracker',
+                    ? 'Support the App'
+                    : 'Support the App',
                 subtitle: l10n.localeName == 'bn'
-                    ? 'ডেভেলপার এবং অ্যাপ ভার্সন'
-                    : 'Developer and app version',
-                accent: tokens.textSecondary,
-                onTap: () => _openDetail(context, const AboutPage()),
+                    ? 'App share করুন এবং rating দিন'
+                    : 'Share the app and leave a rating',
+                accent: tokens.primaryAccent,
+                onTap: () => _openDetail(context, const SupportAppPage()),
               ),
             ],
           ),
         ),
+        const SizedBox(height: AppSpacing.lg),
 
-        // Section 5 — DEVELOPER TOOLS (শুধু debug build-এ)
+        // Section 5 — CONTACT & FEEDBACK (যোগাযোগ ও ফিডব্যাক)
+        const ContactFeedbackCard(),
+        const SizedBox(height: AppSpacing.lg),
+
+        // Section 5 — ABOUT & LEGAL (পরিচিতি ও আইনগত তথ্য)
+        SettingsSectionCard(
+          title: l10n.localeName == 'bn'
+              ? 'পরিচিতি ও আইনগত তথ্য'
+              : 'ABOUT & LEGAL',
+          child: SettingsActionTile(
+            icon: Icons.info_outline_rounded,
+            title: l10n.localeName == 'bn' ? 'About & Legal' : 'About & Legal',
+            subtitle: l10n.localeName == 'bn'
+                ? 'App version, developer, privacy ও licenses'
+                : 'App version, developer, privacy and licenses',
+            accent: tokens.successColor,
+            onTap: () => _openDetail(context, const AboutLegalPage()),
+          ),
+        ),
+
+        // Section 6 — DEVELOPER TOOLS (শুধু debug build-এ)
         if (!kReleaseMode) ...[
           const SizedBox(height: AppSpacing.lg),
           const DebugDataCard(),
@@ -205,41 +260,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         const SizedBox(height: AppSpacing.xxl),
       ],
     );
-  }
-
-  Future<void> _sendFeedbackEmail(BuildContext context) async {
-    final emailUri = Uri(
-      scheme: 'mailto',
-      path: 'alifsalek.as@gmail.com',
-      queryParameters: {
-        'subject': 'Islamic Amal Tracker Feedback / Issue Report',
-      },
-    );
-    try {
-      if (await canLaunchUrl(emailUri)) {
-        await launchUrl(emailUri);
-      } else {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                AppLocalizations.of(context).localeName == 'bn'
-                    ? 'মেইল অ্যাপ খোলা যাচ্ছে না। অনুগ্রহ করে alifsalek.as@gmail.com ঠিকানায় মেইল করুন।'
-                    : 'Could not launch mail client. Please email alifsalek.as@gmail.com',
-              ),
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error launching email client: $e'),
-          ),
-        );
-      }
-    }
   }
 
   void _openDetail(BuildContext context, Widget page) {

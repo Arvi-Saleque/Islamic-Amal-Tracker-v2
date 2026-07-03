@@ -52,57 +52,77 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     }
   }
 
-  void _handleWidgetClick(Uri? uri) async {
-    if (uri != null && uri.host == 'dhikir' && uri.path == '/input') {
-      final id = uri.queryParameters['id'];
-      if (id != null) {
-        ref.read(pendingDhikrInputProvider.notifier).set(id);
-
-        // Navigate to the Dhikr tab
-        final onboardingState = ref.read(onboardingCompletedProvider);
-        final replayActive = ref.read(onboardingReplayActiveProvider);
-        if (onboardingState.hasValue) {
-          if (onboardingState.value == true && !replayActive && mounted) {
-            ref
-                .read(
-                  appRouterProvider(
-                    const AppRouterParams(
-                      onboardingCompleted: true,
-                      replayActive: false,
+  void _navigateToRoute(String targetRoute) async {
+    final onboardingState = ref.read(onboardingCompletedProvider);
+    final replayActive = ref.read(onboardingReplayActiveProvider);
+    if (onboardingState.hasValue) {
+      if (onboardingState.value == true && !replayActive && mounted) {
+        ref
+            .read(
+              appRouterProvider(
+                const AppRouterParams(
+                  onboardingCompleted: true,
+                  replayActive: false,
+                ),
+              ),
+            )
+            .go(targetRoute);
+      }
+    } else {
+      try {
+        final completed = await ref.read(
+          onboardingCompletedProvider.future,
+        );
+        if (completed &&
+            !ref.read(onboardingReplayActiveProvider) &&
+            mounted) {
+          // Wait for MaterialApp.router to fully mount
+          Future.delayed(const Duration(milliseconds: 250), () {
+            if (mounted && !ref.read(onboardingReplayActiveProvider)) {
+              ref
+                  .read(
+                    appRouterProvider(
+                      const AppRouterParams(
+                        onboardingCompleted: true,
+                        replayActive: false,
+                      ),
                     ),
-                  ),
-                )
-                .go('/dhikr');
-          }
-        } else {
-          try {
-            final completed = await ref.read(
-              onboardingCompletedProvider.future,
-            );
-            if (completed &&
-                !ref.read(onboardingReplayActiveProvider) &&
-                mounted) {
-              // Wait for MaterialApp.router to fully mount
-              Future.delayed(const Duration(milliseconds: 250), () {
-                if (mounted && !ref.read(onboardingReplayActiveProvider)) {
-                  ref
-                      .read(
-                        appRouterProvider(
-                          const AppRouterParams(
-                            onboardingCompleted: true,
-                            replayActive: false,
-                          ),
-                        ),
-                      )
-                      .go('/dhikr');
-                }
-              });
+                  )
+                  .go(targetRoute);
             }
-          } catch (_) {
-            // Ignore
-          }
+          });
+        }
+      } catch (_) {
+        // Ignore
+      }
+    }
+  }
+
+  void _handleWidgetClick(Uri? uri) async {
+    if (uri == null) return;
+
+    String? targetRoute;
+
+    final uriStr = uri.toString().toLowerCase();
+    final host = uri.host.toLowerCase();
+    final path = uri.path.toLowerCase();
+
+    if (host == 'dhikir' || host == 'dhikr' || uriStr.contains('dhikir') || uriStr.contains('dhikr')) {
+      targetRoute = '/dhikr';
+      if (path == '/input') {
+        final id = uri.queryParameters['id'];
+        if (id != null) {
+          ref.read(pendingDhikrInputProvider.notifier).set(id);
         }
       }
+    } else if (host == 'prayer' || uriStr.contains('prayer')) {
+      targetRoute = '/prayer';
+    } else if (host == 'amal' || uriStr.contains('amal')) {
+      targetRoute = '/amal';
+    }
+
+    if (targetRoute != null) {
+      _navigateToRoute(targetRoute);
     }
   }
 

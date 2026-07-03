@@ -1182,9 +1182,7 @@ class _HalfRingProgressIndicator extends StatelessWidget {
                       prayerName,
                       style: TextStyle(
                         color: isForbidden
-                            ? (Theme.of(context).brightness == Brightness.dark
-                                  ? const Color(0xFFEF5350)
-                                  : const Color(0xFFD32F2F))
+                            ? tokens.dangerColor
                             : tokens.homePrayerCardText,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,

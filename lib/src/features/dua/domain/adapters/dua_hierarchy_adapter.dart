@@ -10,12 +10,22 @@ class DuaHierarchyAdapter {
   static List<DuaBook> buildBookshelf({
     required List<DuaEntry> allEntries,
     required List<DuaCategory> allCategories,
+    List<DuaUserState> userStates = const [],
   }) {
     final categoryMap = {for (final c in allCategories) c.id: c};
     final categoryNameMap = {for (final c in allCategories) c.id: c.nameEn};
+    final favoriteDuaIds = userStates
+        .where((s) => s.isFavorite)
+        .map((s) => s.duaId)
+        .toSet();
 
     // Helper to filter entries for a specific book id
     List<DuaEntry> getEntriesForBook(String bookId) {
+      if (bookId == '__collection_saved__') {
+        return allEntries
+            .where((entry) => favoriteDuaIds.contains(entry.id))
+            .toList();
+      }
       return allEntries.where((entry) {
         final catName = categoryNameMap[entry.categoryId] ?? '';
         return DuaSearchHelper.matchesVirtualFilter(
@@ -32,7 +42,8 @@ class DuaHierarchyAdapter {
       String bookId,
     ) {
       if (bookId == '__collection_quranic__' ||
-          bookId == '__collection_quranic_message__') {
+          bookId == '__collection_quranic_message__' ||
+          bookId == '__collection_saved__') {
         final grouped = <String, List<DuaEntry>>{};
         for (final entry in entries) {
           String catName = 'Other';
@@ -53,7 +64,7 @@ class DuaHierarchyAdapter {
         for (final entry in grouped.entries) {
           groups.add(
             DuaIndexGroup(
-              id: 'quranic_${entry.key}',
+              id: 'group_${entry.key}',
               title: entry.key,
               subtitle: '',
               icon: Icons.menu_book_rounded,
@@ -112,6 +123,12 @@ class DuaHierarchyAdapter {
     }
 
     return [
+      createBook(
+        id: '__collection_saved__',
+        titleBuilder: DuaL10nHelper.collectionSavedDuas,
+        subtitleBuilder: DuaL10nHelper.collectionSavedDuasDesc,
+        icon: Icons.favorite_rounded,
+      ),
       createBook(
         id: '__collection_quranic__',
         titleBuilder: DuaL10nHelper.collectionQuranicNew,

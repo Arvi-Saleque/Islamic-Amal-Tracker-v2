@@ -224,11 +224,7 @@ class _KazaMonthlySummaryScreenState
                         child: _StatCard(
                           icon: Icons.history,
                           iconColor: tokens.warningColor,
-                          title: l10n.kazaPendingFromMonth(
-                            DateFormat.MMMM(
-                              l10n.localeName,
-                            ).format(_selectedDate),
-                          ),
+                          title: l10n.kazaPendingFromMonth,
                           count: pendingFromThisMonth,
                           subtitle: l10n.kazaFromThisMonth,
                         ),

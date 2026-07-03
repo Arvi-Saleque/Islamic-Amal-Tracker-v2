@@ -550,6 +550,13 @@ class DuaL10nHelper {
       ? 'নূরানী পদ্ধতির দৈনন্দিন মাসনূন দু‘আসমূহ'
       : 'Daily essential duas from authentic sources';
 
+  static String collectionSavedDuas(BuildContext context) =>
+      isBangla(context) ? 'সংরক্ষিত দোয়া' : 'Saved Duas';
+  static String collectionSavedDuasDesc(BuildContext context) =>
+      isBangla(context)
+      ? 'আপনার পছন্দ করা ও সেভ করা দু’আসমূহ'
+      : 'Your bookmarked and favorite supplications';
+
   static String collectionHisnulMuslim(BuildContext context) =>
       isBangla(context) ? 'হিসনুল মুসলিম' : 'Hisnul Muslim';
   static String collectionHisnulMuslimDesc(BuildContext context) =>

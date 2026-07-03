@@ -11,31 +11,12 @@ import '../models/home_dashboard_data.dart';
 
 final todayDateProvider = Provider<DateTime>((ref) {
   final deviceTime = ref.watch(minuteTickerProvider);
-  final settings = ref.watch(prayerTimeSettingsProvider).value ?? const PrayerTimeSettings();
-
-  final int offsetHours;
-  if (settings.hasLocation) {
-    offsetHours = (settings.longitude! / 15.0).round();
-  } else {
-    offsetHours = 6; // Default to Bangladesh (UTC+6)
-  }
-
-  final adjusted = deviceTime.toUtc().add(Duration(hours: offsetHours));
-  return DateTime(adjusted.year, adjusted.month, adjusted.day);
+  return DateTime(deviceTime.year, deviceTime.month, deviceTime.day);
 });
 
 final homeDateProvider = Provider<HomeDateData>((ref) {
   final deviceTime = ref.watch(minuteTickerProvider);
-  final settings = ref.watch(prayerTimeSettingsProvider).value ?? const PrayerTimeSettings();
-
-  final int offsetHours;
-  if (settings.hasLocation) {
-    offsetHours = (settings.longitude! / 15.0).round();
-  } else {
-    offsetHours = 6; // Default to Bangladesh (UTC+6)
-  }
-
-  final now = deviceTime.toUtc().add(Duration(hours: offsetHours));
+  final now = DateTime(deviceTime.year, deviceTime.month, deviceTime.day);
 
   // Gregorian full: "Monday, 18 May"
   final gWeekday = AppDateFormatter.formatGregorianWeekday(now);

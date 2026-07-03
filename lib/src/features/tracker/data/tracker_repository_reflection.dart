@@ -373,6 +373,10 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
     await updateSelfCorrectionStatus(logId: logId, status: 'done');
   }
 
+  Future<void> markSelfCorrectionSkipped(String logId) async {
+    await updateSelfCorrectionStatus(logId: logId, status: 'skipped');
+  }
+
   Stream<List<GunahLog>> watchPendingSelfCorrections() {
     final query = _database.select(_database.gunahLogs)
       ..where(

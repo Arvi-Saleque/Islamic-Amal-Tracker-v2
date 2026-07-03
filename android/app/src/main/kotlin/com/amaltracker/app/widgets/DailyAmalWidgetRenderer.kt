@@ -72,12 +72,14 @@ object DailyAmalWidgetRenderer {
     }
 
     private fun applyColors(views: RemoteViews, snapshot: AmalWidgetSnapshot) {
-        val rootBg = if (isDarkColor(parseColor(snapshot.bgColor))) {
+        val parsedBg = parseColor(snapshot.bgColor)
+        val rootBg = if (isDarkColor(parsedBg)) {
             R.drawable.widget_prayer_background_dark
         } else {
             R.drawable.widget_prayer_background_light
         }
         views.setInt(R.id.amal_widget_root, "setBackgroundResource", rootBg)
+        WidgetThemeUtils.applyViewBackgroundTint(views, R.id.amal_widget_root, parsedBg)
         val primary = parseColor(snapshot.primaryTextColor)
         val secondary = parseColor(snapshot.secondaryTextColor)
         val accent = parseColor(snapshot.accentColor)
@@ -86,7 +88,9 @@ object DailyAmalWidgetRenderer {
         views.setTextColor(R.id.tv_amal_widget_count, secondary)
         views.setTextColor(R.id.tv_amal_widget_empty_title, primary)
         views.setTextColor(R.id.tv_amal_widget_empty_subtitle, secondary)
-        views.setInt(R.id.amal_widget_divider, "setBackgroundColor", border)
+        if (border != Color.TRANSPARENT) {
+            views.setInt(R.id.amal_widget_divider, "setBackgroundColor", border)
+        }
     }
 
     private fun parseColor(value: String): Int {
@@ -119,7 +123,9 @@ object DailyAmalWidgetRenderer {
 
     private fun openAppPendingIntent(context: Context, requestCode: Int): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
-            putExtra("initial_route", "/")
+            action = Intent.ACTION_VIEW
+            data = Uri.parse("homeWidget://amal")
+            putExtra("initial_route", "/amal")
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
         return PendingIntent.getActivity(

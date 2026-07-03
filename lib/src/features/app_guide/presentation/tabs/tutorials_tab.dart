@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:showcaseview/showcaseview.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
@@ -46,6 +47,7 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: AppSpacing.md),
+          _buildReplayInstructionHeaderCard(context, ref, tokens, l10n),
           ...tutorials.asMap().entries.map((entry) {
             final isFirst = entry.key == 0;
             final t = entry.value;
@@ -55,6 +57,97 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
             );
           }),
         ],
+      ),
+    );
+  }
+
+  Widget _buildReplayInstructionHeaderCard(
+    BuildContext context,
+    WidgetRef ref,
+    AppThemeTokens tokens,
+    AppLocalizations l10n,
+  ) {
+    final isBn = l10n.localeName == 'bn';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Container(
+        decoration: BoxDecoration(
+          color: tokens.cardBackground,
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
+          border: Border.all(color: tokens.primaryAccent.withValues(alpha: 0.3)),
+          boxShadow: [
+            BoxShadow(
+              color: tokens.primaryAccent.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: tokens.primaryAccent.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.auto_awesome_rounded,
+                    color: tokens.primaryAccent,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    isBn ? 'অ্যাপ ইন্টারেক্টিভ গাইড (Replay App Instruction)' : 'Replay Interactive App Instruction',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: tokens.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              isBn
+                  ? 'অ্যাপের সব ফিচার স্ক্রিনে হাতে-কলমে (Step-by-step) দেখার জন্য গাইড ট্যুরটি প্লে/রিপ্লে করুন।'
+                  : 'Restart the full step-by-step interactive showcase tour across all features.',
+              style: TextStyle(
+                fontSize: 12,
+                color: tokens.textSecondary,
+                height: 1.35,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => _triggerShowcase(
+                  context,
+                  ref,
+                  ShowcaseTourId.home,
+                  l10n,
+                ),
+                icon: const Icon(Icons.play_circle_fill_rounded, size: 16),
+                label: Text(
+                  isBn ? 'সম্পূর্ণ অ্যাপ গাইড ট্যুর শুরু করুন' : 'Start Full App Showcase Tour',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: tokens.primaryAccent,
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -83,9 +176,9 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                 ? AppGuideShowcase.buildTarget(
                     config: tourConfig,
                     targetId: AppGuideShowcaseTargetId.videoTutorial,
-                    child: _buildThumbnail(tokens),
+                    child: _buildThumbnail(tokens, tutorial),
                   )
-                : _buildThumbnail(tokens),
+                : _buildThumbnail(tokens, tutorial),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),
@@ -127,11 +220,8 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                         Expanded(
                           child: FilledButton.icon(
                             onPressed: () {
-                              launchUrl(
-                                Uri.parse(
-                                  'https://www.youtube.com/watch?v=jturW5IPKtg',
-                                ),
-                              );
+                              final url = tutorial.videoUrl ?? 'https://www.youtube.com/watch?v=TTZrz6_5pfo';
+                              launchUrl(Uri.parse(url));
                             },
                             icon: const Icon(
                               Icons.play_arrow_rounded,
@@ -163,12 +253,11 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
     );
   }
 
-  Widget _buildThumbnail(AppThemeTokens tokens) {
+  Widget _buildThumbnail(AppThemeTokens tokens, TutorialVideo tutorial) {
+    final videoUrl = tutorial.videoUrl ?? 'https://www.youtube.com/watch?v=TTZrz6_5pfo';
     return InkWell(
       onTap: () {
-        launchUrl(
-          Uri.parse('https://www.youtube.com/watch?v=jturW5IPKtg'),
-        );
+        launchUrl(Uri.parse(videoUrl));
       },
       child: SizedBox(
         width: 120,
@@ -176,7 +265,7 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
           fit: StackFit.expand,
           children: [
             Image.network(
-              'https://img.youtube.com/vi/jturW5IPKtg/hqdefault.jpg',
+              'https://img.youtube.com/vi/TTZrz6_5pfo/hqdefault.jpg',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return Container(
@@ -207,6 +296,26 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                 ),
               ),
             ),
+            if (tutorial.timestampLabel != null)
+              Positioned(
+                bottom: 6,
+                right: 6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.8),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    tutorial.timestampLabel!,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -308,6 +417,12 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
     ShowcaseTourId tourId,
     AppLocalizations l10n,
   ) async {
+    try {
+      // Dismiss any active showcase overlay on the current screen first
+      // ignore: deprecated_member_use
+      ShowCaseWidget.of(context).dismiss();
+    } catch (_) {}
+
     _resetProviderBackedReplayState(ref, tourId);
     await ref.read(showcaseTourControllerProvider).resetTour(tourId);
     ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(tourId);
@@ -321,6 +436,12 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
         ),
       );
 
+      // Pop the detail AppGuideScreen route if it was pushed from Settings or Navigation
+      final navigator = Navigator.of(context);
+      if (navigator.canPop()) {
+        navigator.pop();
+      }
+
       switch (tourId) {
         case ShowcaseTourId.home:
           context.go('/');
@@ -330,17 +451,27 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
           break;
         case ShowcaseTourId.kaza:
         case ShowcaseTourId.kazaLifetime:
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute<void>(builder: (_) => const KazaScreen()));
+          context.go('/prayer');
+          Future.microtask(() {
+            if (context.mounted) {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const KazaScreen()),
+              );
+            }
+          });
           break;
         case ShowcaseTourId.kazaMonthlySummary:
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  KazaMonthlySummaryScreen(initialDate: DateTime.now()),
-            ),
-          );
+          context.go('/prayer');
+          Future.microtask(() {
+            if (context.mounted) {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      KazaMonthlySummaryScreen(initialDate: DateTime.now()),
+                ),
+              );
+            }
+          });
           break;
         case ShowcaseTourId.amal:
           context.go('/amal');
@@ -365,11 +496,16 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
           break;
         case ShowcaseTourId.reflection:
         case ShowcaseTourId.reflectionSelfCorrection:
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const ReflectionScreen(),
-            ),
-          );
+          context.go('/amal');
+          Future.microtask(() {
+            if (context.mounted) {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ReflectionScreen(),
+                ),
+              );
+            }
+          });
           break;
         case ShowcaseTourId.sharing:
           context.go('/friend-sharing');

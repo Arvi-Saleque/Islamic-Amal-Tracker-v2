@@ -6,6 +6,17 @@ import org.json.JSONObject
 
 data class PrayerWidgetSnapshot(
     val themeMode: String,
+    val backgroundColor: String = "#161410",
+    val primaryTextColor: String = "#F8F4E8",
+    val secondaryTextColor: String = "#C8BFB0",
+    val accentColor: String = "#D4AF37",
+    val borderColor: String = "#2C2415",
+    val secondarySurfaceColor: String = "#1E1A14",
+    val inverseTextColor: String = "#1A101E",
+    val disabledColor: String = "#A08D9E",
+    val progressTrackColor: String = "#2C2415",
+    val dangerColor: String = "#EF4444",
+    val isDark: Boolean = true,
     val isCurrentFardActive: Boolean,
     val currentPrayerKey: String,
     val currentPrayerLabel: String,
@@ -254,8 +265,23 @@ object PrayerWidgetDataStore {
     }
 
     private fun parseSnapshot(json: JSONObject): PrayerWidgetSnapshot {
+        val bgColorStr = json.optString("backgroundColor", "#161410")
+        val parsedBg = WidgetThemeUtils.parseColor(bgColorStr, android.graphics.Color.TRANSPARENT)
+        val isDark = if (json.has("isDark")) json.optBoolean("isDark") else WidgetThemeUtils.isDarkColor(parsedBg)
+
         return PrayerWidgetSnapshot(
             themeMode = json.optString("themeMode", "system"),
+            backgroundColor = bgColorStr,
+            primaryTextColor = json.optString("primaryTextColor", "#F8F4E8"),
+            secondaryTextColor = json.optString("secondaryTextColor", "#C8BFB0"),
+            accentColor = json.optString("accentColor", "#D4AF37"),
+            borderColor = json.optString("borderColor", "#2C2415"),
+            secondarySurfaceColor = json.optString("secondarySurfaceColor", "#1E1A14"),
+            inverseTextColor = json.optString("inverseTextColor", "#1A101E"),
+            disabledColor = json.optString("disabledColor", "#A08D9E"),
+            progressTrackColor = json.optString("progressTrackColor", "#2C2415"),
+            dangerColor = json.optString("dangerColor", "#EF4444"),
+            isDark = isDark,
             isCurrentFardActive = json.optBoolean("isCurrentFardActive"),
             currentPrayerKey = json.optString("currentPrayerKey"),
             currentPrayerLabel = json.optString("currentPrayerLabel", "Prayer"),

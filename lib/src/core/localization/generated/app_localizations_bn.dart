@@ -6799,9 +6799,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String kazaPendingFromMonth(String month) {
-    return '$month থেকে এখনো বাকি';
-  }
+  String get kazaPendingFromMonth => 'এই মাস থেকে এখনো বাকি';
 
   @override
   String get kazaFromThisMonth => 'এই মাস থেকে';
@@ -7229,7 +7227,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appGuideTutorialPrayerTitle => 'নামাজ ট্র্যাকিং ও কাজা রেকর্ড';
 
   @override
-  String get appGuideTutorialAmalTitle => 'দৈনিক আমল ও রুটিন সেটআপ';
+  String get appGuideTutorialAmalTitle => 'দৈনিক আমল সেটআপ';
 
   @override
   String get appGuideTutorialRemindersTitle => 'রিমাইন্ডার ও অ্যালার্ম সেটআপ';
@@ -7347,7 +7345,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'কুরআনের দোয়া, যিকির কাউন্টার, টার্গেট এবং ইতিহাস দেখুন ও জানুন।';
 
   @override
-  String get appGuideTutorialDuaTitle => 'দোয়া ও যিকির কাউন্টার ব্যবহার';
+  String get appGuideTutorialDuaTitle => 'দোয়া ট্র্যাকিং ব্যবহার';
 
   @override
   String get appGuideFeatureCategoryKazaTitle => 'কাজা';
@@ -7411,7 +7409,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get appGuideDetail_home_desc =>
-      'হোম ড্যাশবোর্ড থেকে আপনি আপনার দৈনিক অগ্রগতি, পরবর্তী করণীয় এবং অ্যাক্টিভ রিমাইন্ডারগুলোর ওভারভিউ পাবেন।';
+      'হোম ড্যাশবোর্ড থেকে আপনি আপনার দৈনিক অগ্রগতি, প্রয়োজনীয় টুলের কুইক অ্যাক্সেস এবং পরবর্তী করণীয় সমূহের ওভারভিউ পাবেন।';
 
   @override
   String get appGuideDetail_home_cap1 => 'আজকের অগ্রগতি দেখুন';

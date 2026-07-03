@@ -6,8 +6,11 @@ import '../../domain/adapters/dua_hierarchy_adapter.dart';
 final duaBooksProvider = Provider<AsyncValue<List<DuaBook>>>((ref) {
   final entriesAsync = ref.watch(duaEntriesProvider);
   final categoriesAsync = ref.watch(duaCategoriesProvider);
+  final statesAsync = ref.watch(duaStatesProvider);
 
-  if (entriesAsync.isLoading || categoriesAsync.isLoading) {
+  if (entriesAsync.isLoading ||
+      categoriesAsync.isLoading ||
+      statesAsync.isLoading) {
     return const AsyncValue.loading();
   }
 
@@ -24,10 +27,12 @@ final duaBooksProvider = Provider<AsyncValue<List<DuaBook>>>((ref) {
 
   final entries = entriesAsync.value ?? [];
   final categories = categoriesAsync.value ?? [];
+  final states = statesAsync.value ?? [];
 
   final books = DuaHierarchyAdapter.buildBookshelf(
     allEntries: entries,
     allCategories: categories,
+    userStates: states,
   );
 
   return AsyncValue.data(books);

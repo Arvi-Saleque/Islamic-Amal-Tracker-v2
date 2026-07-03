@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 class PrayerWidgetSnapshot {
   final String fardCompactActionLabel;
   final String fardCompactCompletedLabel;
@@ -8,6 +10,17 @@ class PrayerWidgetSnapshot {
   const PrayerWidgetSnapshot({
     required this.localeCode,
     required this.themeMode,
+    this.backgroundColor = '#161410',
+    this.primaryTextColor = '#F8F4E8',
+    this.secondaryTextColor = '#C8BFB0',
+    this.accentColor = '#D4AF37',
+    this.borderColor = '#2C2415',
+    this.secondarySurfaceColor = '#1E1A14',
+    this.inverseTextColor = '#1A101E',
+    this.disabledColor = '#A08D9E',
+    this.progressTrackColor = '#2C2415',
+    this.dangerColor = '#EF4444',
+    this.isDark = true,
     required this.isCurrentFardActive,
     required this.currentPrayerKey,
     required this.currentPrayerLabel,
@@ -36,6 +49,18 @@ class PrayerWidgetSnapshot {
 
   final String localeCode;
   final String themeMode;
+  final String backgroundColor;
+  final String primaryTextColor;
+  final String secondaryTextColor;
+  final String accentColor;
+  final String borderColor;
+  final String secondarySurfaceColor;
+  final String inverseTextColor;
+  final String disabledColor;
+  final String progressTrackColor;
+  final String dangerColor;
+  final bool isDark;
+
   final bool isCurrentFardActive;
   final String currentPrayerKey;
   final String currentPrayerLabel;
@@ -60,6 +85,17 @@ class PrayerWidgetSnapshot {
     return {
       'localeCode': localeCode,
       'themeMode': themeMode,
+      'backgroundColor': backgroundColor,
+      'primaryTextColor': primaryTextColor,
+      'secondaryTextColor': secondaryTextColor,
+      'accentColor': accentColor,
+      'borderColor': borderColor,
+      'secondarySurfaceColor': secondarySurfaceColor,
+      'inverseTextColor': inverseTextColor,
+      'disabledColor': disabledColor,
+      'progressTrackColor': progressTrackColor,
+      'dangerColor': dangerColor,
+      'isDark': isDark,
       'isCurrentFardActive': isCurrentFardActive,
       'currentPrayerKey': currentPrayerKey,
       'currentPrayerLabel': currentPrayerLabel,
@@ -90,9 +126,26 @@ class PrayerWidgetSnapshot {
   }
 
   factory PrayerWidgetSnapshot.fromJson(Map<String, dynamic> json) {
+    final bg = json['backgroundColor'] as String? ?? '#161410';
+    final isDarkVal = json['isDark'] is bool
+        ? json['isDark'] as bool
+        : _isDarkHex(bg);
+
     return PrayerWidgetSnapshot(
       localeCode: json['localeCode'] as String? ?? 'en',
       themeMode: json['themeMode'] as String? ?? 'iamLight',
+      backgroundColor: bg,
+      primaryTextColor: json['primaryTextColor'] as String? ?? '#F8F4E8',
+      secondaryTextColor: json['secondaryTextColor'] as String? ?? '#C8BFB0',
+      accentColor: json['accentColor'] as String? ?? '#D4AF37',
+      borderColor: json['borderColor'] as String? ?? '#2C2415',
+      secondarySurfaceColor:
+          json['secondarySurfaceColor'] as String? ?? '#1E1A14',
+      inverseTextColor: json['inverseTextColor'] as String? ?? '#1A101E',
+      disabledColor: json['disabledColor'] as String? ?? '#A08D9E',
+      progressTrackColor: json['progressTrackColor'] as String? ?? '#2C2415',
+      dangerColor: json['dangerColor'] as String? ?? '#EF4444',
+      isDark: isDarkVal,
       isCurrentFardActive: json['isCurrentFardActive'] as bool? ?? false,
       currentPrayerKey: json['currentPrayerKey'] as String? ?? '',
       currentPrayerLabel: json['currentPrayerLabel'] as String? ?? 'Prayer',
@@ -135,6 +188,14 @@ class PrayerWidgetSnapshot {
           json['lastUpdatedIso'] as String? ?? DateTime.now().toIso8601String(),
     );
   }
+}
+
+bool _isDarkHex(String hexStr) {
+  final cleanHex = hexStr.replaceFirst('#', '');
+  if (cleanHex.length != 6 && cleanHex.length != 8) return true;
+  final value = int.parse(cleanHex, radix: 16);
+  final color = cleanHex.length == 6 ? Color(0xFF000000 | value) : Color(value);
+  return color.computeLuminance() < 0.45;
 }
 
 class PrayerWidgetPartSnapshot {

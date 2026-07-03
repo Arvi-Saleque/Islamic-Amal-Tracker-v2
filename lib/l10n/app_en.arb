@@ -3147,14 +3147,7 @@
       }
     }
   },
-  "kazaPendingFromMonth": "Still pending from {month}",
-  "@kazaPendingFromMonth": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
+  "kazaPendingFromMonth": "Pending from this month",
   "kazaFromThisMonth": "From this month",
   "kazaOlderBacklogReduced": "Older kaza reduced",
   "kazaCompletedFromOlder": "Completed from older balance",
@@ -3328,8 +3321,8 @@
   "appGuideFeatureCategoryHomeDesc": "Learn about today's dashboard, daily progress, and Next Best Action.",
   "appGuideFeatureCategoryPrayerTitle": "Prayer",
   "appGuideFeatureCategoryPrayerDesc": "Learn about prayer tracking, kaza, times, and statistics.",
-  "appGuideFeatureCategoryAmalTitle": "Amal & Routine",
-  "appGuideFeatureCategoryAmalDesc": "Track daily amal, smart routines, custom routines, and progress.",
+  "appGuideFeatureCategoryAmalTitle": "Amal",
+  "appGuideFeatureCategoryAmalDesc": "Track daily amals, categories, and progress.",
   "appGuideFeatureCategoryStatsTitle": "Statistics",
   "appGuideFeatureCategoryStatsDesc": "View daily, weekly, and monthly reports and calendar history.",
   "appGuideFeatureCategoryRemindersTitle": "Reminders & Alarms",
@@ -3353,7 +3346,7 @@
   "appGuideFeatureDetailFaqA2": "Tap on the record and use the edit option to change it.",
   "appGuideTutorialHomeTitle": "App Overview & Usage",
   "appGuideTutorialPrayerTitle": "Prayer Tracking & Kaza Record",
-  "appGuideTutorialAmalTitle": "Daily Amal & Routine Setup",
+  "appGuideTutorialAmalTitle": "Daily Amal Setup",
   "appGuideTutorialRemindersTitle": "Reminders & Alarm Setup",
   "appGuideTutorialStatsTitle": "Statistics & Reports",
   "appGuideTutorialSettingsTitle": "How to Backup & Sync",
@@ -3405,9 +3398,9 @@
   "appGuideBriefSteps": "Brief steps",
   "appGuideWatchTutorial": "Watch Tutorial",
   "appGuideWatchTutorialDesc": "Learn this feature through a Walkthrough or video.",
-  "appGuideFeatureCategoryDuaTitle": "Dua & Dhikr",
-  "appGuideFeatureCategoryDuaDesc": "Learn about Quranic duas, dhikr counter, targets, and history.",
-  "appGuideTutorialDuaTitle": "Dua & Dhikr Usage",
+  "appGuideFeatureCategoryDuaTitle": "Dua",
+  "appGuideFeatureCategoryDuaDesc": "Explore Quranic duas, masnoon duas, and dua collections.",
+  "appGuideTutorialDuaTitle": "Dua Tracking Usage",
   "appGuideFeatureCategoryKazaTitle": "Kaza",
   "appGuideFeatureCategoryKazaDesc": "Learn about missed prayers management.",
   "appGuideTutorialKazaTitle": "Kaza Management Usage",
@@ -3426,7 +3419,7 @@
   "appGuideFeatureCategorySharingTitle": "Friend Sharing",
   "appGuideFeatureCategorySharingDesc": "Learn about friend sharing.",
   "appGuideTutorialSharingTitle": "Sharing Usage",
-  "appGuideDetail_home_desc": "The Home Dashboard gives you an overview of your daily progress, next best action, and active reminders.",
+  "appGuideDetail_home_desc": "The Home Dashboard gives you an overview of your daily progress, quick tools access, and next best actions.",
   "appGuideDetail_home_cap1": "View Today's Progress",
   "appGuideDetail_home_cap2": "Check Next Best Action",
   "appGuideDetail_home_cap3": "Quick Access to Tools",

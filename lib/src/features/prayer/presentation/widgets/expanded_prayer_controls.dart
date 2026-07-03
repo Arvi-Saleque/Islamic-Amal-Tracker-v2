@@ -231,9 +231,17 @@ class ExpandedPrayerControls extends ConsumerWidget {
                             .runMutation(
                               context: context,
                               key: 'jumuah_tracking_setting',
-                              action: () => ref
-                                  .read(prayerSettingsRepositoryProvider)
-                                  .setJumuahTrackingEnabled(enabled),
+                              action: () async {
+                                await ref
+                                    .read(prayerSettingsRepositoryProvider)
+                                    .setJumuahTrackingEnabled(enabled);
+                                await ref
+                                    .read(prayerRepositoryProvider)
+                                    .ensurePrayerLogsForDate(
+                                      log.prayerDate,
+                                      jumuahTrackingEnabled: enabled,
+                                    );
+                              },
                             ),
                 ),
               ],

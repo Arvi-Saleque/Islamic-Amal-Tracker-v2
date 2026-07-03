@@ -68,18 +68,30 @@ class DuaLibraryBody extends ConsumerWidget {
       }
 
       if (query.isNotEmpty) {
-        final doc = DuaSearchDocument.fromEntry(
-          entry,
-          categoryNameEn: category?.nameEn ?? categoryName,
-          categoryNameBn: category?.nameBn,
-        );
-        final match = DuaSearchHelper.searchDua(
-          document: doc,
-          query: query,
-          scope: searchScope,
-        );
-        if (!match.isMatch) return false;
-        searchMatches[entry.id] = match;
+        final qClean = query.trim().toLowerCase();
+        if (qClean == 'saved' ||
+            qClean == 'favorite' ||
+            qClean == 'favorites' ||
+            qClean == 'favourite' ||
+            qClean == 'favourites' ||
+            qClean == 'পছন্দ' ||
+            qClean == 'পছন্দের' ||
+            qClean == 'সেভ') {
+          if (!(statesByDuaId[entry.id]?.isFavorite ?? false)) return false;
+        } else {
+          final doc = DuaSearchDocument.fromEntry(
+            entry,
+            categoryNameEn: category?.nameEn ?? categoryName,
+            categoryNameBn: category?.nameBn,
+          );
+          final match = DuaSearchHelper.searchDua(
+            document: doc,
+            query: query,
+            scope: searchScope,
+          );
+          if (!match.isMatch) return false;
+          searchMatches[entry.id] = match;
+        }
       }
 
       return true;

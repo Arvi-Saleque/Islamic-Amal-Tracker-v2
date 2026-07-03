@@ -40,8 +40,12 @@ class AppDateFormatter {
     return (year, month, day);
   }
 
-  static (int year, int month, int day) gregorianToHijri(DateTime date) {
-    final jd = _gregorianToJulianDate(date.year, date.month, date.day);
+  static (int year, int month, int day) gregorianToHijri(
+    DateTime date, {
+    int offsetDays = -1,
+  }) {
+    final target = date.add(Duration(days: offsetDays));
+    final jd = _gregorianToJulianDate(target.year, target.month, target.day);
     return _julianDateToHijri(jd);
   }
 
@@ -78,9 +82,10 @@ class AppDateFormatter {
   ];
 
   static String computeBanglaDate(DateTime g) {
+    final dateOnly = DateTime(g.year, g.month, g.day);
     final isAfterNewYear =
-        g.month > 4 || (g.month == 4 && g.day >= _banglaStartGD[0]);
-    final banglaYear = isAfterNewYear ? g.year - 593 : g.year - 594;
+        dateOnly.month > 4 || (dateOnly.month == 4 && dateOnly.day >= _banglaStartGD[0]);
+    final banglaYear = isAfterNewYear ? dateOnly.year - 593 : dateOnly.year - 594;
 
     int banglaMonth = -1;
     int banglaDay = 0;
@@ -89,10 +94,10 @@ class AppDateFormatter {
       for (int i = 8; i >= 0; i--) {
         final sm = _banglaStartGM[i];
         final sd = _banglaStartGD[i];
-        if (g.month > sm || (g.month == sm && g.day >= sd)) {
+        if (dateOnly.month > sm || (dateOnly.month == sm && dateOnly.day >= sd)) {
           banglaMonth = i;
-          final start = DateTime(g.year, sm, sd);
-          banglaDay = g.difference(start).inDays + 1;
+          final start = DateTime(dateOnly.year, sm, sd);
+          banglaDay = dateOnly.difference(start).inDays + 1;
           break;
         }
       }
@@ -100,17 +105,17 @@ class AppDateFormatter {
       for (int i = 11; i >= 9; i--) {
         final sm = _banglaStartGM[i];
         final sd = _banglaStartGD[i];
-        if (g.month > sm || (g.month == sm && g.day >= sd)) {
+        if (dateOnly.month > sm || (dateOnly.month == sm && dateOnly.day >= sd)) {
           banglaMonth = i;
-          final start = DateTime(g.year, sm, sd);
-          banglaDay = g.difference(start).inDays + 1;
+          final start = DateTime(dateOnly.year, sm, sd);
+          banglaDay = dateOnly.difference(start).inDays + 1;
           break;
         }
       }
       if (banglaMonth == -1) {
         banglaMonth = 8; // পৌষ
-        final start = DateTime(g.year - 1, 12, _banglaStartGD[8]);
-        banglaDay = g.difference(start).inDays + 1;
+        final start = DateTime(dateOnly.year - 1, 12, _banglaStartGD[8]);
+        banglaDay = dateOnly.difference(start).inDays + 1;
       }
     }
 

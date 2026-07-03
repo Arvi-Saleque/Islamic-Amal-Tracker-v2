@@ -4,6 +4,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Color
+import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -23,24 +25,52 @@ object PrayerWidgetRenderer {
         }
 
         // ----- THEME SYNC LOGIC -----
-        val themeMode = snapshot.themeMode
-        val isSystemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        val isDark = if (themeMode == "system") isSystemDark else themeMode == "dark" || themeMode == "iamDark" || themeMode == "blackGold"
+        val isDark = snapshot.isDark
 
         val rootBg = if (isDark) R.drawable.widget_prayer_background_dark else R.drawable.widget_prayer_background_light
         views.setInt(R.id.widget_root, "setBackgroundResource", rootBg)
 
-        val primaryTextColor = ContextCompat.getColor(context, if (isDark) R.color.iam_widget_primary_text_dark else R.color.iam_widget_primary_text_light)
-        val secondaryTextColor = ContextCompat.getColor(context, if (isDark) R.color.iam_widget_secondary_text_dark else R.color.iam_widget_secondary_text_light)
-        val accentColor = ContextCompat.getColor(context, if (isDark) R.color.iam_widget_accent_dark else R.color.iam_widget_accent_light)
-        views.setTextColor(R.id.tv_current_prayer, primaryTextColor)
-        views.setTextColor(R.id.tv_time_range, secondaryTextColor)
+        val parsedBg = WidgetThemeUtils.parseColor(snapshot.backgroundColor, Color.TRANSPARENT)
+        WidgetThemeUtils.applyViewBackgroundTint(views, R.id.widget_root, parsedBg)
+
+        views.setOnClickPendingIntent(R.id.widget_root, openAppPendingIntent(context, widgetId + 7600))
+
+        val primaryTextColorVal = WidgetThemeUtils.parseColor(
+            snapshot.primaryTextColor,
+            ContextCompat.getColor(context, if (isDark) R.color.iam_widget_primary_text_dark else R.color.iam_widget_primary_text_light)
+        )
+        val secondaryTextColorVal = WidgetThemeUtils.parseColor(
+            snapshot.secondaryTextColor,
+            ContextCompat.getColor(context, if (isDark) R.color.iam_widget_secondary_text_dark else R.color.iam_widget_secondary_text_light)
+        )
+        val accentColorVal = WidgetThemeUtils.parseColor(
+            snapshot.accentColor,
+            ContextCompat.getColor(context, if (isDark) R.color.iam_widget_accent_dark else R.color.iam_widget_accent_light)
+        )
+        val secondarySurfaceColorVal = WidgetThemeUtils.parseColor(
+            snapshot.secondarySurfaceColor,
+            ContextCompat.getColor(context, if (isDark) R.color.iam_widget_secondary_button_bg_dark else R.color.iam_widget_secondary_button_bg_light)
+        )
+        val inverseTextColorVal = WidgetThemeUtils.parseColor(
+            snapshot.inverseTextColor,
+            ContextCompat.getColor(context, if (isDark) R.color.iam_widget_button_text_dark else R.color.iam_widget_button_text_light)
+        )
+        val disabledColorVal = WidgetThemeUtils.parseColor(
+            snapshot.disabledColor,
+            ContextCompat.getColor(context, if (isDark) R.color.iam_widget_border_dark else R.color.iam_widget_border_light)
+        )
+        val progressTrackColorVal = WidgetThemeUtils.parseColor(snapshot.progressTrackColor, Color.TRANSPARENT)
+        val dangerColorVal = WidgetThemeUtils.parseColor(snapshot.dangerColor, Color.RED)
+        val borderColorVal = WidgetThemeUtils.parseColor(snapshot.borderColor, Color.TRANSPARENT)
+
+        views.setTextColor(R.id.tv_current_prayer, primaryTextColorVal)
+        views.setTextColor(R.id.tv_time_range, secondaryTextColorVal)
 
         // Theme new label texts
-        views.setTextColor(R.id.tv_fard_label, primaryTextColor)
-        views.setTextColor(R.id.tv_extra_label, primaryTextColor)
-        views.setTextColor(R.id.tv_missed_label, primaryTextColor)
-        views.setTextColor(R.id.tv_missed_prayers, secondaryTextColor)
+        views.setTextColor(R.id.tv_fard_label, primaryTextColorVal)
+        views.setTextColor(R.id.tv_extra_label, primaryTextColorVal)
+        views.setTextColor(R.id.tv_missed_label, primaryTextColorVal)
+        views.setTextColor(R.id.tv_missed_prayers, secondaryTextColorVal)
 
         // ----------------------------
 
@@ -63,6 +93,7 @@ object PrayerWidgetRenderer {
                 0
             }
             views.setProgressBar(R.id.pb_prayer_progress, 100, progress, false)
+            WidgetThemeUtils.applyProgressTint(views, R.id.pb_prayer_progress, accentColorVal, progressTrackColorVal)
 
             // Dynamic remaining time text
             val diffMs = activePrayer.endMillis - nowMs
@@ -78,17 +109,16 @@ object PrayerWidgetRenderer {
             views.setTextViewText(R.id.tv_time_range, "$remainingPrefix: $timeStr")
 
             if (activePrayer.prayerKey.startsWith("forbidden", ignoreCase = true)) {
-                val redColor = android.graphics.Color.parseColor(if (isDark) "#EF5350" else "#D32F2F")
-                views.setTextColor(R.id.tv_current_prayer, redColor)
+                views.setTextColor(R.id.tv_current_prayer, dangerColorVal)
             } else {
-                views.setTextColor(R.id.tv_current_prayer, primaryTextColor)
+                views.setTextColor(R.id.tv_current_prayer, primaryTextColorVal)
             }
 
             // Fard Row rendering
-            renderFardButtons(context, views, widgetId, activePrayer, isDark)
+            renderFardButtons(context, views, widgetId, activePrayer, snapshot, isDark)
 
             // Extra Row rendering
-            renderSecondaryParts(context, views, widgetId, activePrayer.parts, true, isDark)
+            renderSecondaryParts(context, views, widgetId, activePrayer.parts, true, snapshot, isDark)
 
             // Missed prayers rendering
             views.setTextViewText(R.id.tv_missed_prayers, snapshot.missedPrayersText.ifBlank { "None" })
@@ -110,14 +140,12 @@ object PrayerWidgetRenderer {
             views.setTextViewText(R.id.tv_missed_prayers_fallback, snapshot.missedPrayersText.ifBlank { "None" })
 
             val primaryBtnBg = if (isDark) R.drawable.widget_action_button_primary_dark else R.drawable.widget_action_button_primary_light
-            val primaryBtnText = ContextCompat.getColor(context, if (isDark) R.color.iam_widget_button_text_dark else R.color.iam_widget_button_text_light)
             views.setInt(R.id.btn_fallback_action, "setBackgroundResource", primaryBtnBg)
-            views.setTextColor(R.id.btn_fallback_action, primaryBtnText)
+            WidgetThemeUtils.applyViewBackgroundTint(views, R.id.btn_fallback_action, accentColorVal)
+            views.setTextColor(R.id.btn_fallback_action, inverseTextColorVal)
             views.setTextViewText(R.id.btn_fallback_action, snapshot.openAppLabel.ifBlank { "Open App" })
             views.setOnClickPendingIntent(R.id.btn_fallback_action, openAppPendingIntent(context, widgetId + 7500))
         }
-
-
 
         return views
     }
@@ -127,10 +155,10 @@ object PrayerWidgetRenderer {
         views: RemoteViews,
         widgetId: Int,
         activePrayer: PrayerWidgetPrayerSnapshot,
+        snapshot: PrayerWidgetSnapshot,
         isDark: Boolean
     ) {
         val fardPart = activePrayer.parts.firstOrNull { it.isPrimary }
-        val fardButtons = intArrayOf(R.id.btn_fard_j, R.id.btn_fard_a, R.id.btn_fard_l)
 
         if (fardPart == null) {
             views.setViewVisibility(R.id.row_fard, View.GONE)
@@ -141,29 +169,50 @@ object PrayerWidgetRenderer {
         val status = fardPart.status // e.g. "jamaah", "awal", "late", "prayed", "not_marked"
         val isCompleted = isCompletedStatus(status)
 
-        val selectedBg = if (isDark) R.drawable.widget_action_button_primary_dark else R.drawable.widget_action_button_primary_light
-        val selectedTextColor = ContextCompat.getColor(context, if (isDark) R.color.iam_widget_button_text_dark else R.color.iam_widget_button_text_light)
+        val accentColorVal = WidgetThemeUtils.parseColor(snapshot.accentColor, Color.YELLOW)
+        val inverseTextColorVal = WidgetThemeUtils.parseColor(snapshot.inverseTextColor, Color.BLACK)
+        val secondarySurfaceColorVal = WidgetThemeUtils.parseColor(snapshot.secondarySurfaceColor, Color.LTGRAY)
+        val primaryTextColorVal = WidgetThemeUtils.parseColor(snapshot.primaryTextColor, Color.WHITE)
+        val disabledColorVal = WidgetThemeUtils.parseColor(snapshot.disabledColor, Color.GRAY)
 
-        val unselectedBg = if (isDark) R.drawable.widget_action_button_secondary_dark else R.drawable.widget_action_button_secondary_light
-        val unselectedTextColor = ContextCompat.getColor(context, if (isDark) R.color.iam_widget_primary_text_dark else R.color.iam_widget_primary_text_light)
+        fun styleButton(btnId: Int, isSelected: Boolean, isEnabled: Boolean) {
+            val fallbackBg = if (isSelected) {
+                if (isDark) R.drawable.widget_action_button_primary_dark else R.drawable.widget_action_button_primary_light
+            } else {
+                if (isDark) R.drawable.widget_action_button_secondary_dark else R.drawable.widget_action_button_secondary_light
+            }
+            views.setInt(btnId, "setBackgroundResource", fallbackBg)
 
-        // Helper to theme buttons
-        fun styleButton(btnId: Int, isSelected: Boolean) {
-            views.setInt(btnId, "setBackgroundResource", if (isSelected) selectedBg else unselectedBg)
-            views.setTextColor(btnId, if (isSelected) selectedTextColor else unselectedTextColor)
+            val bgTint = if (!isEnabled) {
+                disabledColorVal
+            } else if (isSelected) {
+                accentColorVal
+            } else {
+                secondarySurfaceColorVal
+            }
+
+            val textCol = if (!isEnabled) {
+                disabledColorVal
+            } else if (isSelected) {
+                inverseTextColorVal
+            } else {
+                primaryTextColorVal
+            }
+
+            WidgetThemeUtils.applyViewBackgroundTint(views, btnId, bgTint)
+            views.setTextColor(btnId, textCol)
         }
 
         if (isCompleted) {
-            // Fard is completed, highlight the selected one
             val selectedType = when (status) {
                 "jamaah" -> "J"
                 "late" -> "L"
                 else -> "A" // "awal" or fallback "prayed"
             }
 
-            styleButton(R.id.btn_fard_j, selectedType == "J")
-            styleButton(R.id.btn_fard_a, selectedType == "A")
-            styleButton(R.id.btn_fard_l, selectedType == "L")
+            styleButton(R.id.btn_fard_j, selectedType == "J", true)
+            styleButton(R.id.btn_fard_a, selectedType == "A", true)
+            styleButton(R.id.btn_fard_l, selectedType == "L", true)
 
             // Disable clicks
             val noOp = noOpPendingIntent(context, widgetId + 7100)
@@ -172,11 +221,12 @@ object PrayerWidgetRenderer {
             views.setOnClickPendingIntent(R.id.btn_fard_l, noOp)
         } else {
             // Not completed, all are clickable
-            styleButton(R.id.btn_fard_j, false)
-            styleButton(R.id.btn_fard_a, false)
-            styleButton(R.id.btn_fard_l, false)
+            val isEnabled = fardPart.isActionEnabled
+            styleButton(R.id.btn_fard_j, false, isEnabled)
+            styleButton(R.id.btn_fard_a, false, isEnabled)
+            styleButton(R.id.btn_fard_l, false, isEnabled)
 
-            if (fardPart.isActionEnabled) {
+            if (isEnabled) {
                 views.setOnClickPendingIntent(R.id.btn_fard_j, markFardPendingIntent(context, widgetId, fardPart.prayerKey, fardPart.id, "fard_jamaah"))
                 views.setOnClickPendingIntent(R.id.btn_fard_a, markFardPendingIntent(context, widgetId, fardPart.prayerKey, fardPart.id, "fard_awal"))
                 views.setOnClickPendingIntent(R.id.btn_fard_l, markFardPendingIntent(context, widgetId, fardPart.prayerKey, fardPart.id, "fard_late"))
@@ -190,6 +240,7 @@ object PrayerWidgetRenderer {
     }
 
     private fun renderFallback(context: Context, views: RemoteViews, widgetId: Int) {
+        val isSystemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         views.setTextViewText(
             R.id.tv_current_prayer,
             context.getString(R.string.widget_prayer_title).uppercase()
@@ -198,6 +249,11 @@ object PrayerWidgetRenderer {
         views.setViewVisibility(R.id.pb_prayer_progress, View.GONE)
         views.setViewVisibility(R.id.active_controls_container, View.GONE)
         views.setViewVisibility(R.id.fallback_container, View.VISIBLE)
+
+        val primaryBtnBg = if (isSystemDark) R.drawable.widget_action_button_primary_dark else R.drawable.widget_action_button_primary_light
+        val primaryBtnText = ContextCompat.getColor(context, if (isSystemDark) R.color.iam_widget_button_text_dark else R.color.iam_widget_button_text_light)
+        views.setInt(R.id.btn_fallback_action, "setBackgroundResource", primaryBtnBg)
+        views.setTextColor(R.id.btn_fallback_action, primaryBtnText)
 
         views.setTextViewText(R.id.btn_fallback_action, context.getString(R.string.widget_open_iam))
         views.setOnClickPendingIntent(
@@ -236,6 +292,7 @@ object PrayerWidgetRenderer {
         widgetId: Int,
         parts: List<PrayerWidgetPartSnapshot>,
         isCurrentFardActive: Boolean,
+        snapshot: PrayerWidgetSnapshot,
         isDark: Boolean
     ) {
         val secondaryButtonIds = intArrayOf(R.id.btn_part_1, R.id.btn_part_2)
@@ -253,6 +310,12 @@ object PrayerWidgetRenderer {
 
         views.setViewVisibility(R.id.row_extra, View.VISIBLE)
 
+        val accentColorVal = WidgetThemeUtils.parseColor(snapshot.accentColor, Color.YELLOW)
+        val inverseTextColorVal = WidgetThemeUtils.parseColor(snapshot.inverseTextColor, Color.BLACK)
+        val secondarySurfaceColorVal = WidgetThemeUtils.parseColor(snapshot.secondarySurfaceColor, Color.LTGRAY)
+        val primaryTextColorVal = WidgetThemeUtils.parseColor(snapshot.primaryTextColor, Color.WHITE)
+        val disabledColorVal = WidgetThemeUtils.parseColor(snapshot.disabledColor, Color.GRAY)
+
         for (index in secondaryButtonIds.indices) {
             val buttonId = secondaryButtonIds[index]
             val part = secondaryParts.getOrNull(index)
@@ -267,14 +330,32 @@ object PrayerWidgetRenderer {
             val isCompleted = isCompletedStatus(part.status)
             views.setTextViewText(buttonId, if (isCompleted) part.compactCompletedLabel else part.compactActionLabel)
 
-            val selectedBg = if (isDark) R.drawable.widget_action_button_primary_dark else R.drawable.widget_action_button_primary_light
-            val selectedTextColor = ContextCompat.getColor(context, if (isDark) R.color.iam_widget_button_text_dark else R.color.iam_widget_button_text_light)
+            val fallbackBg = if (isCompleted) {
+                if (isDark) R.drawable.widget_action_button_primary_dark else R.drawable.widget_action_button_primary_light
+            } else {
+                if (isDark) R.drawable.widget_action_button_secondary_dark else R.drawable.widget_action_button_secondary_light
+            }
+            views.setInt(buttonId, "setBackgroundResource", fallbackBg)
 
-            val unselectedBg = if (isDark) R.drawable.widget_action_button_secondary_dark else R.drawable.widget_action_button_secondary_light
-            val unselectedTextColor = ContextCompat.getColor(context, if (isDark) R.color.iam_widget_primary_text_dark else R.color.iam_widget_primary_text_light)
+            val isEnabled = part.isActionEnabled || isCompleted
+            val bgTint = if (!isEnabled) {
+                disabledColorVal
+            } else if (isCompleted) {
+                accentColorVal
+            } else {
+                secondarySurfaceColorVal
+            }
 
-            views.setInt(buttonId, "setBackgroundResource", if (isCompleted) selectedBg else unselectedBg)
-            views.setTextColor(buttonId, if (isCompleted) selectedTextColor else unselectedTextColor)
+            val textCol = if (!isEnabled) {
+                disabledColorVal
+            } else if (isCompleted) {
+                inverseTextColorVal
+            } else {
+                primaryTextColorVal
+            }
+
+            WidgetThemeUtils.applyViewBackgroundTint(views, buttonId, bgTint)
+            views.setTextColor(buttonId, textCol)
 
             if (isCompleted) {
                 views.setOnClickPendingIntent(buttonId, noOpPendingIntent(context, widgetId + 8000 + index))
@@ -328,8 +409,6 @@ object PrayerWidgetRenderer {
         )
     }
 
-
-
     private fun noOpPendingIntent(context: Context, requestCode: Int): PendingIntent {
         val intent = Intent(context, PrayerWidgetActionReceiver::class.java).apply {
             action = PrayerWidgetActionReceiver.ACTION_NO_OP
@@ -344,6 +423,8 @@ object PrayerWidgetRenderer {
 
     private fun openAppPendingIntent(context: Context, requestCode: Int): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
+            action = Intent.ACTION_VIEW
+            data = Uri.parse("homeWidget://prayer")
             putExtra("initial_route", "/prayer")
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }

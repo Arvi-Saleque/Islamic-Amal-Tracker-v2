@@ -2163,6 +2163,19 @@
   "shortFri": "শুক্র",
   "shortSat": "শনি",
   "shortSun": "রবি",
+  "appGuideFeatureCategoryAmalTitle": "আমল",
+  "appGuideFeatureCategoryAmalDesc": "দৈনিক আমল, আমল ক্যাটাগরি এবং অগ্রগতি ট্র্যাক করুন।",
+  "appGuideFeatureCategoryStatsTitle": "পরিসংখ্যান",
+  "appGuideFeatureCategoryStatsDesc": "দৈনিক, সাপ্তাহিক ও মাসিক রিপোর্ট এবং ক্যালেন্ডার হিস্ট্রি দেখুন।",
+  "appGuideFeatureCategoryRemindersTitle": "রিমাইন্ডার ও অ্যালার্ম",
+  "appGuideFeatureCategoryRemindersDesc": "রিমাইন্ডার তৈরি, শক্তিশালী অ্যালার্ম এবং ডিভাইস সেটিংস শিখুন।",
+  "appGuideFeatureCategorySettingsTitle": "ব্যাকআপ ও সিঙ্ক",
+  "appGuideFeatureCategorySettingsDesc": "ক্লাউড সিঙ্ক, ব্যাকআপ, রিস্টোর এবং ডেটা ম্যানেজমেন্ট শিখুন।",
+  "appGuideFeatureDetailDesc": "এই ফিচারের মাধ্যমে আপনি আপনার প্রাত্যহিক আমলগুলো আরও সহজভাবে ট্র্যাক করতে পারবেন।",
+  "appGuideWatchTutorialDesc": "এই ফিচারটি Walkthrough অথবা ভিডিও দেখে শিখুন।",
+  "appGuideFeatureCategoryDuaTitle": "দোয়া",
+  "appGuideFeatureCategoryDuaDesc": "কুরআনের দোয়া, মাসনুন দোয়া এবং দোয়া কালেকশন দেখুন।",
+  "appGuideTutorialDuaTitle": "দোয়া ট্র্যাকিং ব্যবহার",
   "fullScreenIntentPermissionTitle": "ফুল-স্ক্রিন অ্যালার্ট বন্ধ আছে",
   "@fullScreenIntentPermissionTitle": {},
   "fullScreenIntentPermissionSubtitle": "ফোন লক থাকা অবস্থায় সরাসরি অ্যালার্ম স্ক্রিন দেখতে, সেটিংসে ফুল-স্ক্রিন নোটিফিকেশনের অনুমতি দিন।",
@@ -3045,14 +3058,7 @@
       }
     }
   },
-  "kazaPendingFromMonth": "{month} থেকে এখনো বাকি",
-  "@kazaPendingFromMonth": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
+  "kazaPendingFromMonth": "এই মাস থেকে এখনো বাকি",
   "kazaFromThisMonth": "এই মাস থেকে",
   "kazaOlderBacklogReduced": "পুরনো কাজা ক্লিয়ার",
   "kazaCompletedFromOlder": "পুরনো ব্যালেন্স থেকে সম্পন্ন",
@@ -3248,7 +3254,7 @@
   "appGuideFeatureDetailFaqA2": "রেকর্ডের ওপর ট্যাপ করে এডিট অপশন থেকে পরিবর্তন করতে পারবেন।",
   "appGuideTutorialHomeTitle": "অ্যাপ ওভারভিউ ও ব্যবহার শিখুন",
   "appGuideTutorialPrayerTitle": "নামাজ ট্র্যাকিং ও কাজা রেকর্ড",
-  "appGuideTutorialAmalTitle": "দৈনিক আমল ও রুটিন সেটআপ",
+  "appGuideTutorialAmalTitle": "দৈনিক আমল সেটআপ",
   "appGuideTutorialRemindersTitle": "রিমাইন্ডার ও অ্যালার্ম সেটআপ",
   "appGuideTutorialStatsTitle": "পরিসংখ্যান ও রিপোর্ট দেখা",
   "appGuideTutorialSettingsTitle": "ব্যাকআপ ও সিঙ্ক কীভাবে করবেন",
@@ -3302,7 +3308,7 @@
   "appGuideWatchTutorialDesc": "এই ফিচারটি Walkthrough অথবা ভিডিও দেখে শিখুন।",
   "appGuideFeatureCategoryDuaTitle": "দোয়া ও যিকির",
   "appGuideFeatureCategoryDuaDesc": "কুরআনের দোয়া, যিকির কাউন্টার, টার্গেট এবং ইতিহাস দেখুন ও জানুন।",
-  "appGuideTutorialDuaTitle": "দোয়া ও যিকির কাউন্টার ব্যবহার",
+  "appGuideTutorialDuaTitle": "দোয়া ট্র্যাকিং ব্যবহার",
   "appGuideFeatureCategoryKazaTitle": "কাজা",
   "appGuideFeatureCategoryKazaDesc": "কাজা নামাজ ম্যানেজমেন্ট সম্পর্কে জানুন।",
   "appGuideTutorialKazaTitle": "কাজা ম্যানেজমেন্ট এর ব্যবহার",
@@ -3321,7 +3327,7 @@
   "appGuideFeatureCategorySharingTitle": "ফ্রেন্ড শেয়ারিং",
   "appGuideFeatureCategorySharingDesc": "ফ্রেন্ড শেয়ারিং সম্পর্কে জানুন।",
   "appGuideTutorialSharingTitle": "শেয়ারিং এর ব্যবহার",
-  "appGuideDetail_home_desc": "হোম ড্যাশবোর্ড থেকে আপনি আপনার দৈনিক অগ্রগতি, পরবর্তী করণীয় এবং অ্যাক্টিভ রিমাইন্ডারগুলোর ওভারভিউ পাবেন।",
+  "appGuideDetail_home_desc": "হোম ড্যাশবোর্ড থেকে আপনি আপনার দৈনিক অগ্রগতি, প্রয়োজনীয় টুলের কুইক অ্যাক্সেস এবং পরবর্তী করণীয় সমূহের ওভারভিউ পাবেন।",
   "appGuideDetail_home_cap1": "আজকের অগ্রগতি দেখুন",
   "appGuideDetail_home_cap2": "পরবর্তী করণীয় চেক করুন",
   "appGuideDetail_home_cap3": "প্রয়োজনীয় টুলের কুইক অ্যাক্সেস",

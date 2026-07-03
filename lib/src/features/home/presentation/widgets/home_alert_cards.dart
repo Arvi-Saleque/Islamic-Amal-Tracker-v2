@@ -39,8 +39,15 @@ class HomePermissionAlertCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hasNotificationPermission = ref.watch(notificationPermissionProvider);
-    // If permission is granted, don't show the card
-    if (hasNotificationPermission) return const SizedBox.shrink();
+    final hasExactAlarmPermission = ref.watch(exactAlarmPermissionProvider);
+    final hasFullScreenIntentPermission = ref.watch(fullScreenIntentPermissionProvider);
+
+    // Show card if ANY of the 3 basic permissions is NOT granted (off)
+    final allGranted = hasNotificationPermission &&
+        hasExactAlarmPermission &&
+        hasFullScreenIntentPermission;
+
+    if (allGranted) return const SizedBox.shrink();
 
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
@@ -92,7 +99,7 @@ class HomePermissionAlertCard extends ConsumerWidget {
               ),
             ),
             onPressed: () {
-              context.push('/reminders');
+              context.push('/reminders?tab=setup');
             },
             child: Text(l10n.homeNotificationPermissionEnable, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
           ),

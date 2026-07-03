@@ -6814,9 +6814,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String kazaPendingFromMonth(String month) {
-    return 'Still pending from $month';
-  }
+  String get kazaPendingFromMonth => 'Pending from this month';
 
   @override
   String get kazaFromThisMonth => 'From this month';
@@ -7161,11 +7159,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Learn about prayer tracking, kaza, times, and statistics.';
 
   @override
-  String get appGuideFeatureCategoryAmalTitle => 'Amal & Routine';
+  String get appGuideFeatureCategoryAmalTitle => 'Amal';
 
   @override
   String get appGuideFeatureCategoryAmalDesc =>
-      'Track daily amal, smart routines, custom routines, and progress.';
+      'Track daily amals, categories, and progress.';
 
   @override
   String get appGuideFeatureCategoryStatsTitle => 'Statistics';
@@ -7244,7 +7242,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appGuideTutorialPrayerTitle => 'Prayer Tracking & Kaza Record';
 
   @override
-  String get appGuideTutorialAmalTitle => 'Daily Amal & Routine Setup';
+  String get appGuideTutorialAmalTitle => 'Daily Amal Setup';
 
   @override
   String get appGuideTutorialRemindersTitle => 'Reminders & Alarm Setup';
@@ -7355,14 +7353,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Learn this feature through a Walkthrough or video.';
 
   @override
-  String get appGuideFeatureCategoryDuaTitle => 'Dua & Dhikr';
+  String get appGuideFeatureCategoryDuaTitle => 'Dua';
 
   @override
   String get appGuideFeatureCategoryDuaDesc =>
-      'Learn about Quranic duas, dhikr counter, targets, and history.';
+      'Explore Quranic duas, masnoon duas, and dua collections.';
 
   @override
-  String get appGuideTutorialDuaTitle => 'Dua & Dhikr Usage';
+  String get appGuideTutorialDuaTitle => 'Dua Tracking Usage';
 
   @override
   String get appGuideFeatureCategoryKazaTitle => 'Kaza';
@@ -7425,7 +7423,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appGuideDetail_home_desc =>
-      'The Home Dashboard gives you an overview of your daily progress, next best action, and active reminders.';
+      'The Home Dashboard gives you an overview of your daily progress, quick tools access, and next best actions.';
 
   @override
   String get appGuideDetail_home_cap1 => 'View Today\'s Progress';

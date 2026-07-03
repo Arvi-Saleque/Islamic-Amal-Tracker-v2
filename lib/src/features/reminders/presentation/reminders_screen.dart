@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,6 +54,17 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _handleShowcaseStart();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    try {
+      final tabParam = GoRouterState.of(context).uri.queryParameters['tab'];
+      if (tabParam == 'setup' && _tabController.index != 2) {
+        _tabController.index = 2;
+      }
+    } catch (_) {}
   }
 
   @override

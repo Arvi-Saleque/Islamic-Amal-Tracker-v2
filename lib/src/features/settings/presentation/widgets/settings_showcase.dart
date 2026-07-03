@@ -7,14 +7,32 @@ import '../../../../core/onboarding/domain/showcase_tour_step.dart';
 import '../../../../core/onboarding/presentation/iam_showcase_target.dart';
 
 class SettingsShowcase {
+  static final GlobalKey appearanceKey = GlobalKey();
+  static final GlobalKey widgetKey = GlobalKey();
   static final GlobalKey profileKey = GlobalKey();
   static final GlobalKey appGuideKey = GlobalKey();
 
   static ShowcaseTourConfig config(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isBn = l10n.localeName == 'bn';
+
     return ShowcaseTourConfig(
       tourId: ShowcaseTourId.settings,
       steps: [
+        ShowcaseTourStep(
+          key: appearanceKey,
+          title: isBn ? 'অ্যাপ থিম ও ভাষা' : 'Appearance & Language',
+          description: isBn
+              ? 'পছন্দের কালার থিম, ডার্ক মোড এবং বাংলা/ইংরেজি ভাষা পরিবর্তন করুন।'
+              : 'Customize app color theme, dark mode, and language options.',
+        ),
+        ShowcaseTourStep(
+          key: widgetKey,
+          title: isBn ? 'হোম উইজেট ও ডিভাইস পারমিশন' : 'Widgets & Device Permissions',
+          description: isBn
+              ? 'সালাত, আমল ও জিকির উইজেট হোম স্ক্রিনে যোগ করুন এবং ডিভাইস পারমিশন সেটআপ করুন।'
+              : 'Add Prayer, Amal and Dhikr widgets to home screen and check device permissions.',
+        ),
         ShowcaseTourStep(
           key: profileKey,
           title: l10n.settingsShowcaseProfileTitle,
@@ -49,6 +67,30 @@ class SettingsShowcase {
       totalSteps: tourConfig.steps.length,
       targetBorderRadius: borderRadius,
       child: child,
+    );
+  }
+
+  static Widget buildAppearanceTarget({
+    required BuildContext context,
+    required Widget child,
+  }) {
+    return _buildTarget(
+      context,
+      key: appearanceKey,
+      child: child,
+      borderRadius: BorderRadius.circular(24),
+    );
+  }
+
+  static Widget buildWidgetTarget({
+    required BuildContext context,
+    required Widget child,
+  }) {
+    return _buildTarget(
+      context,
+      key: widgetKey,
+      child: child,
+      borderRadius: BorderRadius.circular(24),
     );
   }
 

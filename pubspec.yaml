@@ -57,6 +57,7 @@ dependencies:
   showcaseview: ^5.0.2
   shared_preferences: ^2.5.5
   url_launcher: ^6.3.2
+  share_plus: ^11.1.0
   location: ^8.0.1
 
 dev_dependencies:
