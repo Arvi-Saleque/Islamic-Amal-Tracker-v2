@@ -4,6 +4,17 @@ analyzer:
   exclude:
     - "temp_repo/**"
     - "scratch/**"
+    - "widget_theme_backup/**"
+    - "widget_pin_direct_add_backup_20260703_012031/**"
+    - "localization_step*/**"
+    - "settings_professional_expansion_backup*/**"
+    - "onboarding_replay*/**"
+    - "settings_expansion*/**"
+    - "stats_recovery_evidence/**"
+    - "stats_separate_tab_showcase_sources/**"
+    - "stats_showcase_atomic_transition_sources/**"
+    - "settings_professional_expansion_patch/**"
+    - "widget_direct_add_fix/**"
 
 linter:
   rules:
