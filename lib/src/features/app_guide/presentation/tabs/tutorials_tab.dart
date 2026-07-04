@@ -53,7 +53,14 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
             final t = entry.value;
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: _buildTutorialCard(context, ref, t, tokens, l10n, isFirst: isFirst),
+              child: _buildTutorialCard(
+                context,
+                ref,
+                t,
+                tokens,
+                l10n,
+                isFirst: isFirst,
+              ),
             );
           }),
         ],
@@ -74,7 +81,9 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
         decoration: BoxDecoration(
           color: tokens.cardBackground,
           borderRadius: BorderRadius.circular(tokens.cardRadius),
-          border: Border.all(color: tokens.primaryAccent.withValues(alpha: 0.3)),
+          border: Border.all(
+            color: tokens.primaryAccent.withValues(alpha: 0.3),
+          ),
           boxShadow: [
             BoxShadow(
               color: tokens.primaryAccent.withValues(alpha: 0.05),
@@ -104,7 +113,9 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
-                    isBn ? 'অ্যাপ ইন্টারেক্টিভ গাইড (Replay App Instruction)' : 'Replay Interactive App Instruction',
+                    isBn
+                        ? 'অ্যাপ ইন্টারেক্টিভ গাইড (Replay App Instruction)'
+                        : 'Replay Interactive App Instruction',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -129,16 +140,17 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: () => _triggerShowcase(
-                  context,
-                  ref,
-                  ShowcaseTourId.home,
-                  l10n,
-                ),
+                onPressed: () =>
+                    _triggerShowcase(context, ref, ShowcaseTourId.home, l10n),
                 icon: const Icon(Icons.play_circle_fill_rounded, size: 16),
                 label: Text(
-                  isBn ? 'সম্পূর্ণ অ্যাপ গাইড ট্যুর শুরু করুন' : 'Start Full App Showcase Tour',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  isBn
+                      ? 'সম্পূর্ণ অ্যাপ গাইড ট্যুর শুরু করুন'
+                      : 'Start Full App Showcase Tour',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
                 ),
                 style: FilledButton.styleFrom(
                   backgroundColor: tokens.primaryAccent,
@@ -210,17 +222,32 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                             child: isFirst
                                 ? AppGuideShowcase.buildTarget(
                                     config: tourConfig,
-                                    targetId: AppGuideShowcaseTargetId.interactiveReplay,
+                                    targetId: AppGuideShowcaseTargetId
+                                        .interactiveReplay,
                                     onPrevious: widget.onPreviousTab,
-                                    child: _buildReplayButton(context, ref, tutorial, tokens, l10n),
+                                    child: _buildReplayButton(
+                                      context,
+                                      ref,
+                                      tutorial,
+                                      tokens,
+                                      l10n,
+                                    ),
                                   )
-                                : _buildReplayButton(context, ref, tutorial, tokens, l10n),
+                                : _buildReplayButton(
+                                    context,
+                                    ref,
+                                    tutorial,
+                                    tokens,
+                                    l10n,
+                                  ),
                           ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: FilledButton.icon(
                             onPressed: () {
-                              final url = tutorial.videoUrl ?? 'https://www.youtube.com/watch?v=TTZrz6_5pfo';
+                              final url =
+                                  tutorial.videoUrl ??
+                                  'https://www.youtube.com/watch?v=Kxksq4ZrDtQ';
                               launchUrl(Uri.parse(url));
                             },
                             icon: const Icon(
@@ -254,7 +281,18 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
   }
 
   Widget _buildThumbnail(AppThemeTokens tokens, TutorialVideo tutorial) {
-    final videoUrl = tutorial.videoUrl ?? 'https://www.youtube.com/watch?v=TTZrz6_5pfo';
+    final videoUrl =
+        tutorial.videoUrl ?? 'https://www.youtube.com/watch?v=Kxksq4ZrDtQ';
+    final uri = Uri.parse(videoUrl);
+    String videoId = 'Kxksq4ZrDtQ';
+    if (uri.queryParameters.containsKey('v')) {
+      videoId = uri.queryParameters['v']!;
+    } else {
+      final segments = uri.pathSegments;
+      if (segments.isNotEmpty) {
+        videoId = segments.last;
+      }
+    }
     return InkWell(
       onTap: () {
         launchUrl(Uri.parse(videoUrl));
@@ -265,7 +303,7 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
           fit: StackFit.expand,
           children: [
             Image.network(
-              'https://img.youtube.com/vi/TTZrz6_5pfo/hqdefault.jpg',
+              'https://img.youtube.com/vi/$videoId/hqdefault.jpg',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return Container(
@@ -274,9 +312,7 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                     child: Icon(
                       Icons.play_circle_fill_rounded,
                       size: 48,
-                      color: tokens.textSecondary.withValues(
-                        alpha: 0.5,
-                      ),
+                      color: tokens.textSecondary.withValues(alpha: 0.5),
                     ),
                   ),
                 );
@@ -301,7 +337,10 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                 bottom: 6,
                 right: 6,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.8),
                     borderRadius: BorderRadius.circular(4),
@@ -330,40 +369,20 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
     AppLocalizations l10n,
   ) {
     return OutlinedButton.icon(
-      onPressed: () => _triggerShowcase(
-        context,
-        ref,
-        tutorial.showcaseTourId!,
-        l10n,
-      ),
-      icon: const Icon(
-        Icons.phone_android_rounded,
-        size: 14,
-      ),
-      label: Text(
-        l10n.appGuideViewInApp,
-        style: const TextStyle(fontSize: 11),
-      ),
+      onPressed: () =>
+          _triggerShowcase(context, ref, tutorial.showcaseTourId!, l10n),
+      icon: const Icon(Icons.phone_android_rounded, size: 14),
+      label: Text(l10n.appGuideViewInApp, style: const TextStyle(fontSize: 11)),
       style: OutlinedButton.styleFrom(
         foregroundColor: tokens.primaryAccent,
-        side: BorderSide(
-          color: tokens.primaryAccent.withValues(
-            alpha: 0.5,
-          ),
-        ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 8,
-          vertical: 0,
-        ),
+        side: BorderSide(color: tokens.primaryAccent.withValues(alpha: 0.5)),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
         minimumSize: const Size(0, 32),
       ),
     );
   }
 
-  void _resetProviderBackedReplayState(
-    WidgetRef ref,
-    ShowcaseTourId tourId,
-  ) {
+  void _resetProviderBackedReplayState(WidgetRef ref, ShowcaseTourId tourId) {
     switch (tourId) {
       case ShowcaseTourId.prayer:
         ref.read(selectedPrayerDateProvider.notifier).today();
@@ -389,14 +408,12 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
         ref.read(selectedDuaFilterProvider.notifier).select(null);
         break;
       case ShowcaseTourId.stats:
-        ref.read(selectedStatsModeProvider.notifier).select(StatsViewMode.today);
+        ref
+            .read(selectedStatsModeProvider.notifier)
+            .select(StatsViewMode.today);
         ref.read(selectedStatsOwnerProvider.notifier).select(StatsOwner.me);
-        ref
-            .read(selectedStatsDateProvider.notifier)
-            .select(DateTime.now());
-        ref
-            .read(selectedStatsFriendConnectionIdProvider.notifier)
-            .select(null);
+        ref.read(selectedStatsDateProvider.notifier).select(DateTime.now());
+        ref.read(selectedStatsFriendConnectionIdProvider.notifier).select(null);
         break;
       case ShowcaseTourId.home:
       case ShowcaseTourId.kazaMonthlySummary:
