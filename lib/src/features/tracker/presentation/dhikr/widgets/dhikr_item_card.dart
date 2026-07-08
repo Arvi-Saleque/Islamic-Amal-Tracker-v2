@@ -6,12 +6,14 @@ import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
+import '../../../../routines/presentation/widgets/routine_helpers.dart';
+import '../../../../routines/presentation/widgets/routine_slot_chip.dart';
 import '../../../data/tracker_repository.dart';
 import '../utils/dhikr_l10n_helper.dart';
 import 'dhikr_helpers.dart';
 import 'dhikr_item_menu.dart';
 
-class DhikrItemCard extends ConsumerWidget {
+class DhikrItemCard extends ConsumerStatefulWidget {
   const DhikrItemCard({
     required this.date,
     required this.item,
@@ -32,27 +34,52 @@ class DhikrItemCard extends ConsumerWidget {
   final VoidCallback onSelected;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DhikrItemCard> createState() => _DhikrItemCardState();
+}
+
+class _DhikrItemCardState extends ConsumerState<DhikrItemCard> {
+  int? _localCompleted;
+
+  int get _completed => _localCompleted ?? widget.log?.completedCount ?? 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _localCompleted = widget.log?.completedCount ?? 0;
+  }
+
+  @override
+  void didUpdateWidget(DhikrItemCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.item.id != widget.item.id ||
+        oldWidget.date != widget.date ||
+        oldWidget.log?.completedCount != widget.log?.completedCount) {
+      _localCompleted = widget.log?.completedCount ?? 0;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final tokens = context.tokens;
-    final completed = log?.completedCount ?? 0;
-    final target = dhikrTargetFor(item, log);
+    final completed = _completed;
+    final target = dhikrTargetFor(widget.item, widget.log);
     final progress = target == 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
     final isTargetReached = target > 0 && completed >= target;
 
     final localizedTitle = DhikrL10nHelper.localizeItemTitle(
       context,
-      item.title,
+      widget.item.title,
     );
-    final localizedCategory = category != null
-        ? DhikrL10nHelper.localizeCategoryName(context, category!.name)
+    final localizedCategory = widget.category != null
+        ? DhikrL10nHelper.localizeCategoryName(context, widget.category!.name)
         : l10n.dhikr;
 
     return PremiumCard(
-      selected: selected,
+      selected: widget.selected,
       accent: tokens.dhikrAccent,
-      onTap: onSelected,
+      onTap: widget.onSelected,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,8 +87,8 @@ class DhikrItemCard extends ConsumerWidget {
           Row(
             children: [
               PremiumRoundBadge(
-                icon: dhikrIconForKey(item.iconKey),
-                color: selected ? tokens.dhikrAccent : tokens.textSecondary,
+                icon: dhikrIconForKey(widget.item.iconKey),
+                color: widget.selected ? tokens.dhikrAccent : tokens.textSecondary,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -72,7 +99,7 @@ class DhikrItemCard extends ConsumerWidget {
                       localizedTitle,
                       style: textTheme.titleMedium?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: selected
+                        fontWeight: widget.selected
                             ? FontWeight.w700
                             : FontWeight.w700,
                       ),
@@ -89,20 +116,28 @@ class DhikrItemCard extends ConsumerWidget {
                             color: tokens.textSecondary,
                           ),
                         ),
-                        if (item.reminderEnabled)
+                        if (widget.item.reminderEnabled)
                           Icon(
                             Icons.notifications_active_rounded,
                             size: AppIconSizes.sm,
-                            color: selected
+                            color: widget.selected
                                 ? tokens.dhikrAccent
                                 : tokens.textSecondary,
                           ),
+                        ..._dhikrRoutineSlotsForItem(widget.item).map((slot) {
+                          return RoutineSlotChip(
+                            slot: slot,
+                            accentColor: widget.selected
+                                ? tokens.dhikrAccent
+                                : tokens.textSecondary,
+                          );
+                        }),
                       ],
                     ),
                   ],
                 ),
               ),
-              DhikrItemMenu(item: item, reminder: reminder),
+              DhikrItemMenu(item: widget.item, reminder: widget.reminder),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
@@ -137,7 +172,7 @@ class DhikrItemCard extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.xs),
                       PremiumProgressBar(
                         progress: progress,
-                        color: selected
+                        color: widget.selected
                             ? tokens.dhikrAccent
                             : tokens.textSecondary,
                         height: 6,
@@ -156,14 +191,33 @@ class DhikrItemCard extends ConsumerWidget {
                 child: InkWell(
                   onTap: isTargetReached
                       ? null
-                      : () => ref
-                            .read(trackerRepositoryProvider)
-                            .addDhikrCount(
-                              trackerItemId: item.id,
-                              date: date,
-                              amount: 1,
-                              targetCount: target == 0 ? null : target,
-                            ),
+                      : () {
+                          final current = _completed;
+
+                          if (target > 0 && current >= target) {
+                            return;
+                          }
+
+                          final next = target > 0
+                              ? (current + 1).clamp(0, target).toInt()
+                              : current + 1;
+
+                          final delta = next - current;
+                          if (delta <= 0) {
+                            return;
+                          }
+
+                          setState(() {
+                            _localCompleted = next;
+                          });
+
+                          ref.read(trackerRepositoryProvider).addDhikrCount(
+                                trackerItemId: widget.item.id,
+                                date: widget.date,
+                                amount: delta,
+                                targetCount: target == 0 ? null : target,
+                              );
+                        },
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     child: Icon(
@@ -182,4 +236,20 @@ class DhikrItemCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+List<RoutineSlot> _dhikrRoutineSlotsForItem(TrackerItem item) {
+  final fromTargets = item.slotTargets.keys
+      .map(RoutineSlot.fromValue)
+      .whereType<RoutineSlot>();
+
+  final fromRoutineSlot = (item.routineSlot ?? '')
+      .split(',')
+      .map((s) => RoutineSlot.fromValue(s.trim()))
+      .whereType<RoutineSlot>();
+
+  final seen = <String>{};
+  return [...fromTargets, ...fromRoutineSlot]
+      .where((slot) => seen.add(slot.value))
+      .toList();
 }

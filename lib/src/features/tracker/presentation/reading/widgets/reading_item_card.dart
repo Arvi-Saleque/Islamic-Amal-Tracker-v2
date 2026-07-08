@@ -10,6 +10,7 @@ import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import '../../../../routines/presentation/widgets/routine_helpers.dart';
+import '../../../../routines/presentation/widgets/routine_slot_chip.dart';
 import '../sheets/log_reading_sheet.dart';
 import 'reading_helpers.dart';
 import 'reading_item_menu.dart';
@@ -140,45 +141,19 @@ class ReadingItemCard extends ConsumerWidget {
                             size: AppIconSizes.sm,
                             color: tokens.readingAccent,
                           ),
-                        if (parsedSlot != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: tokens.readingAccent.withValues(
-                                alpha: 0.08,
-                              ),
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.pill,
-                              ),
-                              border: Border.all(
-                                color: tokens.readingAccent.withValues(
-                                  alpha: 0.15,
-                                ),
-                                width: 1,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  routineSlotIcon(parsedSlot),
-                                  size: 11,
-                                  color: tokens.readingAccent,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  routineSlotLabel(l10n, parsedSlot),
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: tokens.readingAccent,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 9,
-                                  ),
-                                ),
-                              ],
-                            ),
+                        if (item.slotTargets.isNotEmpty)
+                          ...item.slotTargets.keys.map((s) {
+                            final slot = RoutineSlot.fromValue(s);
+                            if (slot == null) return const SizedBox.shrink();
+                            return RoutineSlotChip(
+                              slot: slot,
+                              accentColor: tokens.readingAccent,
+                            );
+                          })
+                        else if (parsedSlot != null)
+                          RoutineSlotChip(
+                            slot: parsedSlot,
+                            accentColor: tokens.readingAccent,
                           ),
                       ],
                     ),
