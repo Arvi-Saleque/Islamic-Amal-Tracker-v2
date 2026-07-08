@@ -38,6 +38,24 @@ class DhikirWidgetSnapshot {
     'accentColor': accentColor,
     'borderColor': borderColor,
   };
+
+  factory DhikirWidgetSnapshot.fromJson(Map<String, dynamic> json) {
+    return DhikirWidgetSnapshot(
+      localeCode: json['localeCode'] as String? ?? 'en',
+      title: json['title'] as String? ?? 'DHIKIR',
+      emptyTitle: json['emptyTitle'] as String? ?? 'No Dhikir added',
+      emptySubtitle: json['emptySubtitle'] as String? ?? 'Add from the app',
+      items: (json['items'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(DhikirWidgetItem.fromJson)
+          .toList(),
+      bgColor: json['bgColor'] as String? ?? '#F7F6F1',
+      primaryTextColor: json['primaryTextColor'] as String? ?? '#1F2937',
+      secondaryTextColor: json['secondaryTextColor'] as String? ?? '#4B5563',
+      accentColor: json['accentColor'] as String? ?? '#E4B007',
+      borderColor: json['borderColor'] as String? ?? '#E6E3DA',
+    );
+  }
 }
 
 @immutable
@@ -63,4 +81,15 @@ class DhikirWidgetItem {
     'completedCount': completedCount,
     'targetCount': targetCount,
   };
+
+  factory DhikirWidgetItem.fromJson(Map<String, dynamic> json) {
+    return DhikirWidgetItem(
+      trackerItemId: json['trackerItemId'] as String? ?? '',
+      title: json['title'] as String? ?? '',
+      categoryName: json['categoryName'] as String?,
+      completedCount: json['completedCount'] as int? ?? 0,
+      targetCount: json['targetCount'] as int?,
+    );
+  }
 }
+

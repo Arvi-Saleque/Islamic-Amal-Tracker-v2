@@ -12,13 +12,11 @@ void main() {
     () {
       final l10n = AppLocalizationsEn();
       final tokens = AppTheme.tokensForPreset(AppThemePreset.blackGold);
-      const isDark = true;
 
       final snapshot = buildDhikirWidgetSnapshot(
         l10n: l10n,
         localeCode: 'en',
         tokens: tokens,
-        isDark: isDark,
         items: const [],
         logs: const [],
         categories: const [],
@@ -30,13 +28,11 @@ void main() {
         return '#${value.substring(2)}';
       }
 
-      expect(snapshot.accentColor, hexColor(tokens.dhikrAccent));
-      expect(
-        snapshot.secondarySurfaceColor,
-        hexColor(tokens.cardBackgroundSoft),
-      );
-      expect(snapshot.disabledColor, hexColor(tokens.textMuted));
-      expect(snapshot.isDark, isDark);
+      expect(snapshot.accentColor, hexColor(tokens.amalAccent));
+      expect(snapshot.bgColor, hexColor(tokens.cardBackground));
+      expect(snapshot.primaryTextColor, hexColor(tokens.textPrimary));
+      expect(snapshot.secondaryTextColor, hexColor(tokens.textSecondary));
+      expect(snapshot.borderColor, hexColor(tokens.borderColor));
       expect(snapshot.items, isEmpty);
     },
   );
