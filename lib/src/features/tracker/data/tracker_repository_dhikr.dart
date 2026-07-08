@@ -40,12 +40,17 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
       if (existing == null) {
         final remoteId = const Uuid().v4();
         final logId = _idGenerator.newId();
-        final insertedCompletedCount = amount < 0 ? 0 : amount;
+        int insertedCompletedCount = amount < 0 ? 0 : amount;
+        if (targetCount != null && targetCount > 0 && insertedCompletedCount > targetCount) {
+          insertedCompletedCount = targetCount;
+        }
         final resolvedActionAt = actionAt ?? now;
 
+        final appliedDelta = insertedCompletedCount;
+
         String? sessionCountsJsonValue;
-        if (routineSlot != null && amount > 0) {
-          sessionCountsJsonValue = jsonEncode({routineSlot.value: amount});
+        if (routineSlot != null && appliedDelta > 0) {
+          sessionCountsJsonValue = jsonEncode({routineSlot.value: appliedDelta});
         }
 
         final newLog = DhikrLogsCompanion.insert(
@@ -81,7 +86,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           ),
           targetCount: Value(targetCount),
           completedCount: Value(insertedCompletedCount),
-          sessionCount: Value(amount > 0 ? 1 : 0),
+          sessionCount: Value(appliedDelta > 0 ? 1 : 0),
           sessionCountsJson: Value(sessionCountsJsonValue),
           syncStatus: Value(syncIdentity.syncStatus),
           createdAt: Value(now),
@@ -125,7 +130,8 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               : null,
           targetCount: targetCount,
           completedCount: insertedCompletedCount,
-          sessionCount: amount > 0 ? 1 : 0,
+          sessionCount: appliedDelta > 0 ? 1 : 0,
+          sessionCountsJson: sessionCountsJsonValue,
           syncStatus: syncIdentity.syncStatus,
           createdAt: now,
           updatedAt: now,
@@ -147,30 +153,60 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           targetCount: targetCount,
         );
       } else {
-        final nextCount = existing.completedCount + amount;
-        final safeNextCount = nextCount < 0 ? 0 : nextCount;
-        final effectiveTargetCount = targetCount ?? existing.targetCount;
-        final previousVersion = existing.version;
-        final newVersion = previousVersion + 1;
-        final resolvedActionAt = actionAt ?? now;
-
-        String? updatedSessionCountsJson;
+        int effectiveAmount = amount;
+        Map<String, dynamic> countsMap = {};
         if (routineSlot != null) {
-          Map<String, dynamic> countsMap = {};
           if (existing.sessionCountsJson != null &&
               existing.sessionCountsJson!.isNotEmpty) {
             try {
               countsMap = jsonDecode(existing.sessionCountsJson!);
             } catch (_) {}
           }
+          if (effectiveAmount < 0) {
+            final currentSlotCount =
+                (countsMap[routineSlot.value] as num?)?.toInt() ?? 0;
+            if (currentSlotCount + effectiveAmount < 0) {
+              effectiveAmount = -currentSlotCount;
+            }
+          }
+        }
+
+        final nextCount = existing.completedCount + effectiveAmount;
+        final effectiveTargetCount = targetCount ?? existing.targetCount;
+        int safeNextCount = nextCount < 0 ? 0 : nextCount;
+        if (effectiveTargetCount != null && effectiveTargetCount > 0) {
+          if (safeNextCount > effectiveTargetCount) {
+            safeNextCount = effectiveTargetCount;
+          }
+        }
+        final previousVersion = existing.version;
+        final newVersion = previousVersion + 1;
+        final resolvedActionAt = actionAt ?? now;
+
+        final appliedDelta = safeNextCount - existing.completedCount;
+
+        String? updatedSessionCountsJson;
+        if (routineSlot != null) {
           final currentSlotCount =
               (countsMap[routineSlot.value] as num?)?.toInt() ?? 0;
-          countsMap[routineSlot.value] = currentSlotCount + amount < 0
-              ? 0
-              : currentSlotCount + amount;
-          updatedSessionCountsJson = jsonEncode(countsMap);
+          
+          final nextSlotCount = currentSlotCount + appliedDelta;
+
+          if (nextSlotCount <= 0) {
+            countsMap.remove(routineSlot.value);
+          } else {
+            countsMap[routineSlot.value] = nextSlotCount;
+          }
+
+          updatedSessionCountsJson = countsMap.isEmpty ? null : jsonEncode(countsMap);
         } else {
           updatedSessionCountsJson = existing.sessionCountsJson;
+        }
+
+        if (appliedDelta == 0 &&
+            effectiveTargetCount == existing.targetCount &&
+            updatedSessionCountsJson == existing.sessionCountsJson) {
+          return;
         }
 
         final updatedCompanion = DhikrLogsCompanion(
@@ -254,7 +290,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           targetCount: Value(effectiveTargetCount),
           completedCount: Value(safeNextCount),
           sessionCount: Value(
-            amount > 0 ? existing.sessionCount + 1 : existing.sessionCount,
+            appliedDelta > 0 ? existing.sessionCount + 1 : existing.sessionCount,
           ),
           sessionCountsJson: Value(updatedSessionCountsJson),
           syncStatus: Value(syncIdentity.syncStatus),
@@ -312,9 +348,10 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               : null,
           targetCount: effectiveTargetCount,
           completedCount: safeNextCount,
-          sessionCount: amount > 0
+          sessionCount: appliedDelta > 0
               ? existing.sessionCount + 1
               : existing.sessionCount,
+          sessionCountsJson: updatedSessionCountsJson,
           syncStatus: syncIdentity.syncStatus,
           createdAt: existing.createdAt,
           updatedAt: now,
@@ -369,7 +406,13 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
                     log.logDate.equals(logDate),
               ))
               .getSingleOrNull();
-      final safeCompletedCount = completedCount < 0 ? 0 : completedCount;
+      final effectiveTargetCount = targetCount ?? existing?.targetCount;
+      var safeCompletedCount = completedCount < 0 ? 0 : completedCount;
+      if (effectiveTargetCount != null &&
+          effectiveTargetCount > 0 &&
+          safeCompletedCount > effectiveTargetCount) {
+        safeCompletedCount = effectiveTargetCount;
+      }
       final resolvedActionAt = actionAt ?? now;
 
       if (existing == null) {
@@ -461,6 +504,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           targetCount: targetCount,
           completedCount: safeCompletedCount,
           sessionCount: safeCompletedCount > 0 ? 1 : 0,
+          sessionCountsJson: sessionCountsJsonValue,
           syncStatus: syncIdentity.syncStatus,
           createdAt: now,
           updatedAt: now,
@@ -487,7 +531,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         final newVersion = previousVersion + 1;
 
         String? updatedSessionCountsJson;
-        if (routineSlot != null) {
+        if (safeCompletedCount == 0) {
+          updatedSessionCountsJson = null;
+        } else if (routineSlot != null) {
           Map<String, dynamic> countsMap = {};
           if (existing.sessionCountsJson != null &&
               existing.sessionCountsJson!.isNotEmpty) {
@@ -499,6 +545,12 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           updatedSessionCountsJson = jsonEncode(countsMap);
         } else {
           updatedSessionCountsJson = existing.sessionCountsJson;
+        }
+
+        if (safeCompletedCount == existing.completedCount &&
+            (targetCount ?? existing.targetCount) == existing.targetCount &&
+            updatedSessionCountsJson == existing.sessionCountsJson) {
+          return;
         }
 
         final updatedCompanion = DhikrLogsCompanion(
@@ -581,6 +633,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           ),
           targetCount: Value(targetCount ?? existing.targetCount),
           completedCount: Value(safeCompletedCount),
+          sessionCount: Value(
+            safeCompletedCount == 0 ? 0 : existing.sessionCount,
+          ),
           sessionCountsJson: Value(updatedSessionCountsJson),
           syncStatus: Value(syncIdentity.syncStatus),
           updatedAt: Value(now),
@@ -637,7 +692,8 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               : null,
           targetCount: targetCount ?? existing.targetCount,
           completedCount: safeCompletedCount,
-          sessionCount: existing.sessionCount,
+          sessionCount: safeCompletedCount == 0 ? 0 : existing.sessionCount,
+          sessionCountsJson: updatedSessionCountsJson,
           syncStatus: syncIdentity.syncStatus,
           createdAt: existing.createdAt,
           updatedAt: now,
