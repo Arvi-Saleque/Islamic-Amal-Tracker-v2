@@ -24,6 +24,55 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
     );
   }
 
+  Future<void> removeTrackerItemRoutineSlot({
+    required String trackerItemId,
+    required RoutineSlot slot,
+  }) async {
+    final existing = await _getTrackerItem(trackerItemId);
+    if (existing == null) return;
+
+    // Update routine slots
+    final existingSlots = [
+      if (existing.routineSlot != null) ...existing.routineSlot!.split(','),
+    ].map((s) => s.trim()).where((s) => s.isNotEmpty).toSet().toList();
+    existingSlots.remove(slot.value);
+
+    final newSlotsString = existingSlots.isEmpty
+        ? null
+        : existingSlots.join(',');
+
+    // Update metadata to remove slot target
+    String? newMetadataJson = existing.metadataJson;
+    if (newMetadataJson != null) {
+      try {
+        final Map<String, dynamic> decoded = jsonDecode(newMetadataJson);
+        if (decoded.containsKey('slot_targets') &&
+            decoded['slot_targets'] is Map) {
+          final slotTargets = Map<String, dynamic>.from(decoded['slot_targets']);
+          slotTargets.remove(slot.value);
+          if (slotTargets.isEmpty) {
+            decoded.remove('slot_targets');
+          } else {
+            decoded['slot_targets'] = slotTargets;
+          }
+          newMetadataJson = decoded.isEmpty ? null : jsonEncode(decoded);
+        }
+      } catch (_) {}
+    }
+
+    return _updateTrackerItemAndEnqueue(
+      trackerItemId: trackerItemId,
+      update: (item, now, syncIdentity) => item.copyWith(
+        routineSlot: Value(newSlotsString),
+        metadataJson: Value(newMetadataJson),
+        syncStatus: syncIdentity.syncStatus,
+        updatedAt: now,
+        version: item.version + 1,
+        sourceDeviceId: Value(syncIdentity.deviceId),
+      ),
+    );
+  }
+
   Stream<Map<RoutineSlot, List<TrackerItem>>> watchItemsByRoutineSlot() {
     final query = _database.select(_database.trackerItems)
       ..where(

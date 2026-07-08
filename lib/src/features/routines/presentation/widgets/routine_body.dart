@@ -8,6 +8,7 @@ import '../../../../core/database/database_provider.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
+import '../../../../core/utils/app_number_formatter.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import '../../../tracker/presentation/reading/widgets/reading_helpers.dart';
@@ -576,13 +577,13 @@ class _RoutineSlotSection extends ConsumerWidget {
                         );
                         if (confirm != true) return;
 
-                        final itemId = summary.items[i].item.id;
+                        final item = summary.items[i].item;
 
                         await ref
                             .read(trackerRepositoryProvider)
-                            .updateTrackerItemRoutineSlot(
-                              trackerItemId: itemId,
-                              slot: null,
+                            .removeTrackerItemRoutineSlot(
+                              trackerItemId: item.id,
+                              slot: summary.slot,
                             );
 
                         if (!context.mounted) return;
@@ -966,72 +967,12 @@ class _RoutineItemCard extends ConsumerWidget {
     }
 
     if (section == 'dhikr') {
-      return SizedBox(
-        width: 56,
-        height: 28,
-        child: TextField(
-          keyboardType: const TextInputType.numberWithOptions(
-            signed: false,
-            decimal: false,
-          ),
-          textAlign: TextAlign.center,
-          style: textTheme.labelMedium?.copyWith(
-            color: sectionColor,
-            fontWeight: FontWeight.bold,
-          ),
-          decoration: InputDecoration(
-            hintText: '+#',
-            hintStyle: textTheme.labelMedium?.copyWith(
-              color: sectionColor.withValues(alpha: 0.5),
-            ),
-            contentPadding: EdgeInsets.zero,
-            filled: true,
-            fillColor: sectionColor.withValues(alpha: 0.08),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              borderSide: BorderSide(
-                color: sectionColor.withValues(alpha: 0.15),
-              ),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              borderSide: BorderSide(
-                color: sectionColor.withValues(alpha: 0.15),
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              borderSide: BorderSide(color: sectionColor),
-            ),
-          ),
-          onSubmitted: (value) async {
-            final val = int.tryParse(value);
-            if (val != null && val >= 0) {
-              final current = progressData.completedCount?.toInt() ?? 0;
-              final target = progressData.targetCount?.toInt() ?? 0;
-
-              int nextCount = current + val;
-              if (target > 0) {
-                nextCount = nextCount.clamp(0, target);
-              } else {
-                nextCount = nextCount < 0 ? 0 : nextCount;
-              }
-
-              final delta = nextCount - current;
-              if (delta != 0) {
-                await ref
-                    .read(trackerRepositoryProvider)
-                    .addDhikrCount(
-                      trackerItemId: item.id,
-                      date: DateTime.now(),
-                      amount: delta,
-                      targetCount: target,
-                      routineSlot: slot,
-                    );
-              }
-            }
-          },
-        ),
+      return _DhikrActionButton(
+        item: item,
+        progressData: progressData,
+        slot: slot,
+        sectionColor: sectionColor,
+        textTheme: textTheme,
       );
     }
 
@@ -1311,7 +1252,146 @@ class _RoutineItemCard extends ConsumerWidget {
       'repeat' => Icons.repeat_rounded,
       'menu_book' => Icons.menu_book_rounded,
       'lock' => Icons.lock_outline_rounded,
+      'fingerprint' => Icons.fingerprint_rounded,
+      'favorite' => Icons.favorite_rounded,
+      'auto_awesome' => Icons.auto_awesome_rounded,
       _ => Icons.task_alt_rounded,
     };
+  }
+}
+
+class _DhikrActionButton extends ConsumerStatefulWidget {
+  const _DhikrActionButton({
+    required this.item,
+    required this.progressData,
+    required this.slot,
+    required this.sectionColor,
+    required this.textTheme,
+  });
+
+  final TrackerItem item;
+  final RoutineItemProgress progressData;
+  final RoutineSlot slot;
+  final Color sectionColor;
+  final TextTheme textTheme;
+
+  @override
+  ConsumerState<_DhikrActionButton> createState() => _DhikrActionButtonState();
+}
+
+class _DhikrActionButtonState extends ConsumerState<_DhikrActionButton> {
+  late final TextEditingController _controller;
+  late final FocusNode _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController();
+    _focusNode = FocusNode();
+    _focusNode.addListener(_onFocusChange);
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_onFocusChange);
+    _focusNode.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChange() {
+    if (!_focusNode.hasFocus) {
+      _submit(_controller.text);
+    }
+  }
+
+  bool _submitting = false;
+
+  Future<void> _submit(String value) async {
+    final raw = value.trim();
+    if (raw.isEmpty || _submitting) return;
+
+    _submitting = true;
+    _controller.clear();
+
+    try {
+      final normalized = AppNumberFormatter.normalizeDigits(raw);
+      final val = int.tryParse(normalized);
+
+      if (val != null && val > 0) {
+        final current = widget.progressData.completedCount?.toInt() ?? 0;
+        final target = widget.progressData.targetCount?.toInt() ?? 0;
+
+        int nextCount = current + val;
+        if (target > 0) {
+          nextCount = nextCount.clamp(0, target);
+        }
+
+        final delta = nextCount - current;
+        if (delta > 0) {
+          await ref
+              .read(trackerRepositoryProvider)
+              .addDhikrCount(
+                trackerItemId: widget.item.id,
+                date: DateTime.now(),
+                amount: delta,
+                targetCount: target == 0 ? null : target,
+                routineSlot: widget.slot,
+              );
+        }
+      }
+    } finally {
+      if (mounted) {
+        _submitting = false;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 56,
+      height: 28,
+      child: TextField(
+        controller: _controller,
+        focusNode: _focusNode,
+        keyboardType: const TextInputType.numberWithOptions(
+          signed: false,
+          decimal: false,
+        ),
+        textInputAction: TextInputAction.done,
+        textAlign: TextAlign.center,
+        style: widget.textTheme.labelMedium?.copyWith(
+          color: widget.sectionColor,
+          fontWeight: FontWeight.bold,
+        ),
+        decoration: InputDecoration(
+          hintText: '+#',
+          hintStyle: widget.textTheme.labelMedium?.copyWith(
+            color: widget.sectionColor.withValues(alpha: 0.5),
+          ),
+          contentPadding: EdgeInsets.zero,
+          filled: true,
+          fillColor: widget.sectionColor.withValues(alpha: 0.08),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            borderSide: BorderSide(
+              color: widget.sectionColor.withValues(alpha: 0.15),
+            ),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            borderSide: BorderSide(
+              color: widget.sectionColor.withValues(alpha: 0.15),
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            borderSide: BorderSide(color: widget.sectionColor),
+          ),
+        ),
+        onSubmitted: _submit,
+      ),
+    );
   }
 }
