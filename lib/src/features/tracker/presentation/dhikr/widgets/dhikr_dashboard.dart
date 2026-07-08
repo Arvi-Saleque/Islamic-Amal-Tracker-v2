@@ -92,6 +92,7 @@ class DhikrDashboard extends ConsumerWidget {
             completedItems: progress.completedItems,
             totalItems: progress.totalItems,
             targetCount: progress.totalTarget,
+            date: date,
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
@@ -129,6 +130,7 @@ class DhikrDashboard extends ConsumerWidget {
               context,
               hasItems: items.isNotEmpty,
               child: DhikrTasbihCounter(
+                key: ValueKey('${effectiveItem.id}-${shortDhikrDate(date)}'),
                 title: DhikrL10nHelper.localizeItemTitle(
                   context,
                   effectiveItem.title,
@@ -235,6 +237,7 @@ class DhikrDashboard extends ConsumerWidget {
     required int? duroodIdx,
   }) {
     final itemWidget = DhikrItemCard(
+      key: ValueKey('${item.id}-${shortDhikrDate(date)}'),
       date: date,
       item: item,
       log: log,

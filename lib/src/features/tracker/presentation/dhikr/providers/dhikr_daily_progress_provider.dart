@@ -29,7 +29,7 @@ class DhikrDailyProgress {
 
 final dhikrDailyProgressProvider =
     Provider.family<AsyncValue<DhikrDailyProgress>, DateTime>((ref, date) {
-      final itemsAsync = ref.watch(dhikrItemsProvider);
+      final itemsAsync = ref.watch(dhikrItemsProvider(date));
       final logsAsync = ref.watch(dhikrLogsProvider(date));
 
       if (itemsAsync.hasError) {
@@ -63,6 +63,10 @@ final dhikrDailyProgressProvider =
           creditedCompletedCount += completed.clamp(0, target).toInt();
 
           if (completed >= target) {
+            completedItems++;
+          }
+        } else {
+          if (completed > 0) {
             completedItems++;
           }
         }

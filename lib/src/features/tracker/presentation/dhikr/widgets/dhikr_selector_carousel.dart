@@ -31,6 +31,8 @@ class DhikrSelectorCarousel extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
+    final effectiveSelectedId = selectedItemId ?? items.firstOrNull?.id;
+
     return SizedBox(
       height: 90,
       child: ListView.separated(
@@ -43,7 +45,7 @@ class DhikrSelectorCarousel extends ConsumerWidget {
           final item = items[index];
           final log = logsByItemId[item.id];
           final category = findDhikrCategory(categories, item.categoryId);
-          final isSelected = item.id == selectedItemId;
+          final isSelected = item.id == effectiveSelectedId;
           final completed = log?.completedCount ?? 0;
           final target = dhikrTargetFor(item, log);
 

@@ -97,8 +97,6 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen> {
     final progressAsync = ref.watch(dhikrDailyProgressProvider(selectedDate));
     final dhikrItems =
         progressAsync.asData?.value.items ?? const <TrackerItem>[];
-    final dhikrCategories =
-        categories.asData?.value ?? const <TrackerCategory>[];
 
     return PremiumPageScaffold(
       onRefresh: () async {
@@ -126,8 +124,6 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen> {
               onNewTap: () => _showAddDhikrSheet(context),
               onPresetTap: () => showDhikrPresetSheet(
                 context: context,
-                categories: dhikrCategories,
-                existingItems: dhikrItems,
               ),
             );
           },

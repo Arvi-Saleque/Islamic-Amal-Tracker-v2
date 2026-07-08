@@ -53,18 +53,13 @@ class DhikrItemMenu extends StatelessWidget {
             );
           case DhikrItemAction.routine:
             if (!context.mounted) return;
-            final result = await showRoutineSlotPickerDialog(
+            await showModalBottomSheet<void>(
               context: context,
-              currentSlot: RoutineSlot.fromValue(item.routineSlot),
+              isScrollControlled: true,
+              useSafeArea: true,
+              useRootNavigator: true,
+              builder: (context) => AddEditDhikrSheet(item: item),
             );
-            if (result != null && context.mounted) {
-              await ProviderScope.containerOf(context, listen: false)
-                  .read(trackerRepositoryProvider)
-                  .updateTrackerItemRoutineSlot(
-                    trackerItemId: item.id,
-                    slot: result.slot,
-                  );
-            }
           case DhikrItemAction.remove:
             final confirmed = await showDhikrConfirmDialog(
               context: context,

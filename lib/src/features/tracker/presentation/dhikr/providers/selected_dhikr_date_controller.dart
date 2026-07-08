@@ -43,9 +43,8 @@ final dhikrBootstrapProvider = FutureProvider<void>((ref) async {
   await ref.watch(databaseSeedProvider.future);
 });
 
-final dhikrItemsProvider = StreamProvider<List<TrackerItem>>((ref) {
+final dhikrItemsProvider = StreamProvider.family<List<TrackerItem>, DateTime>((ref, date) {
   ref.watch(dhikrBootstrapProvider);
-  final date = ref.watch(selectedDhikrDateProvider);
   return ref.watch(trackerRepositoryProvider).watchItems(
         TrackerSection.dhikr,
         forDate: date,
@@ -70,8 +69,9 @@ final dhikrLogsProvider = StreamProvider.family<List<DhikrLog>, DateTime>((
 
 final dhikrReminderRulesProvider = StreamProvider<List<ReminderRule>>((ref) {
   ref.watch(dhikrBootstrapProvider);
+  final selectedDate = ref.watch(selectedDhikrDateProvider);
   final items =
-      ref.watch(dhikrItemsProvider).whenOrNull(data: (value) => value) ??
+      ref.watch(dhikrItemsProvider(selectedDate)).whenOrNull(data: (value) => value) ??
       const <TrackerItem>[];
 
   return ref

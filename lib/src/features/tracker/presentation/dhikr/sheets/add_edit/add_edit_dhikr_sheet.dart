@@ -10,6 +10,7 @@ import '../../providers/selected_dhikr_date_controller.dart';
 import 'dhikr_category_selector.dart';
 import 'dhikr_sheet_actions.dart';
 import '../../../../../../shared/widgets/premium_widgets.dart';
+import '../../../../../../core/utils/app_number_formatter.dart';
 import 'dhikr_target_field.dart';
 import 'dhikr_title_field.dart';
 import '../../../../../routines/presentation/widgets/routine_helpers.dart';
@@ -116,10 +117,10 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                 targetController: _targetController,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return l10n
-                        .targetCountInvalid; // Using targetCountInvalid as a required message since dhikr Target is now required
+                    return null; // target is optional
                   }
-                  final parsed = int.tryParse(value.trim());
+                  final normalized = AppNumberFormatter.normalizeDigits(value.trim());
+                  final parsed = int.tryParse(normalized);
                   if (parsed == null || parsed <= 0) {
                     return l10n.targetCountInvalid;
                   }
@@ -201,7 +202,11 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                             labelText: l10n.optionalTarget,
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) return null;
-                              final parsed = int.tryParse(value.trim());
+                              final normalized =
+                                  AppNumberFormatter.normalizeDigits(
+                                value.trim(),
+                              );
+                              final parsed = int.tryParse(normalized);
                               if (parsed == null || parsed <= 0) {
                                 return l10n.targetCountInvalid;
                               }
@@ -247,66 +252,75 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
 
     setState(() => _saving = true);
 
-    final repository = ref.read(trackerRepositoryProvider);
-    final item = widget.item;
-    final targetText = _targetController.text.trim();
-    final double? target = targetText.isEmpty
-        ? null
-        : int.tryParse(targetText)?.toDouble();
+    try {
+      final repository = ref.read(trackerRepositoryProvider);
+      final item = widget.item;
+      final targetText =
+          AppNumberFormatter.normalizeDigits(_targetController.text.trim());
+      final double? target = targetText.isEmpty
+          ? null
+          : int.tryParse(targetText)?.toDouble();
 
-    final Map<String, double> slotTargets = {};
-    for (final slot in _selectedRoutineSlots) {
-      final controller = _slotTargetControllers[slot];
-      if (controller != null) {
-        final text = controller.text.trim();
-        if (text.isNotEmpty) {
-          final parsed = int.tryParse(text);
-          if (parsed != null && parsed > 0) {
-            slotTargets[slot.value] = parsed.toDouble();
+      final Map<String, double> slotTargets = {};
+      for (final slot in _selectedRoutineSlots) {
+        final controller = _slotTargetControllers[slot];
+        if (controller != null) {
+          final text =
+              AppNumberFormatter.normalizeDigits(controller.text.trim());
+          if (text.isNotEmpty) {
+            final parsed = int.tryParse(text);
+            if (parsed != null && parsed > 0) {
+              slotTargets[slot.value] = parsed.toDouble();
+            }
           }
         }
       }
-    }
 
-    final double? fallbackSessionTarget = slotTargets.values.firstOrNull;
-    final metadataJson = buildMetadataWithSlotTargets(item?.metadataJson, slotTargets);
+      final double? fallbackSessionTarget = slotTargets.values.firstOrNull;
+      final metadataJson =
+          buildMetadataWithSlotTargets(item?.metadataJson, slotTargets);
 
-    String newItemId;
-    if (item == null) {
-      newItemId = await repository.createTrackerItem(
-        section: TrackerSection.dhikr,
-        categoryId: categoryId,
-        title: _titleController.text.trim(),
-        trackerType: TrackerType.counter,
-        targetValue: target,
-        sessionTarget: fallbackSessionTarget,
-        unit: 'count',
-        iconKey: 'repeat',
-        colorToken: 'dhikr',
-        metadataJson: metadataJson.isEmpty ? null : metadataJson,
+      String newItemId;
+      if (item == null) {
+        newItemId = await repository.createTrackerItem(
+          section: TrackerSection.dhikr,
+          categoryId: categoryId,
+          title: _titleController.text.trim(),
+          trackerType: TrackerType.counter,
+          targetValue: target,
+          sessionTarget: fallbackSessionTarget,
+          unit: 'count',
+          iconKey: 'repeat',
+          colorToken: 'dhikr',
+          metadataJson: metadataJson.isEmpty ? null : metadataJson,
+        );
+      } else {
+        await repository.updateTrackerItem(
+          trackerItemId: item.id,
+          categoryId: categoryId,
+          title: _titleController.text.trim(),
+          targetValue: target,
+          sessionTarget: fallbackSessionTarget,
+          unit: 'count',
+          iconKey: item.iconKey,
+          colorToken: item.colorToken,
+          metadataJson: metadataJson.isEmpty ? null : metadataJson,
+        );
+        newItemId = item.id;
+      }
+
+      await repository.updateTrackerItemRoutineSlots(
+        trackerItemId: newItemId,
+        slots: _selectedRoutineSlots,
       );
-    } else {
-      await repository.updateTrackerItem(
-        trackerItemId: item.id,
-        categoryId: categoryId,
-        title: _titleController.text.trim(),
-        targetValue: target,
-        sessionTarget: fallbackSessionTarget,
-        unit: 'count',
-        iconKey: item.iconKey,
-        colorToken: item.colorToken,
-        metadataJson: metadataJson.isEmpty ? null : metadataJson,
-      );
-      newItemId = item.id;
-    }
 
-    await repository.updateTrackerItemRoutineSlots(
-      trackerItemId: newItemId,
-      slots: _selectedRoutineSlots,
-    );
-
-    if (mounted) {
-      Navigator.of(context).pop();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
 }

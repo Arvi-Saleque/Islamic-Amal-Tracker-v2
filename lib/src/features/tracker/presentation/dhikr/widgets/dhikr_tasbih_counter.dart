@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../core/utils/app_time_formatter.dart';
+import '../../../../../core/utils/app_number_formatter.dart';
 
 import '../utils/dhikr_l10n_helper.dart';
 
@@ -42,6 +43,9 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
   late AnimationController _pulseController;
   late Animation<double> _scaleAnimation;
   late TextEditingController _inputController;
+  int? _localCompleted;
+
+  int get _completed => _localCompleted ?? widget.completed;
 
   @override
   void initState() {
@@ -54,6 +58,15 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
     _inputController = TextEditingController();
+    _localCompleted = widget.completed;
+  }
+
+  @override
+  void didUpdateWidget(DhikrTasbihCounter oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.completed != widget.completed) {
+      _localCompleted = widget.completed;
+    }
   }
 
   @override
@@ -67,10 +80,11 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
     final text = _inputController.text.trim();
     if (text.isEmpty) return;
 
-    final amount = int.tryParse(text);
+    final normalized = AppNumberFormatter.normalizeDigits(text);
+    final amount = int.tryParse(normalized);
     if (amount == null || amount < 0) return;
 
-    final current = widget.completed;
+    final current = _completed;
     final target = widget.target;
 
     int nextCount = current + amount;
@@ -82,6 +96,9 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
 
     final delta = nextCount - current;
     if (delta != 0) {
+      setState(() {
+        _localCompleted = nextCount;
+      });
       if (widget.onCustomAmount != null) {
         widget.onCustomAmount!(delta);
       }
@@ -92,7 +109,10 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
   }
 
   void _handleTap() {
-    if (widget.target > 0 && widget.completed >= widget.target) return;
+    if (widget.target > 0 && _completed >= widget.target) return;
+    setState(() {
+      _localCompleted = _completed + 1;
+    });
     _pulseController.forward().then((_) => _pulseController.reverse());
     widget.onAdd();
   }
@@ -102,10 +122,10 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    final isComplete = widget.target > 0 && widget.completed >= widget.target;
+    final isComplete = widget.target > 0 && _completed >= widget.target;
     final progress = widget.target == 0
         ? 0.0
-        : (widget.completed / widget.target).clamp(0.0, 1.0);
+        : (_completed / widget.target).clamp(0.0, 1.0);
     final primaryColor = isComplete ? tokens.success : tokens.dhikrAccent;
 
     final localizedTitle = DhikrL10nHelper.localizeItemTitle(
@@ -188,7 +208,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                     .clamp(160.0, 240.0);
                 final innerDiameter = diameter * (192.0 / 240.0); // 0.8 scaling
 
-                final digits = widget.completed.toString().length;
+                final digits = _completed.toString().length;
                 double countFontSize = diameter * (76.0 / 240.0); // 76 for 240
                 if (digits > 4) {
                   countFontSize = diameter * 0.20; // Scale down for 5+ digits
@@ -200,7 +220,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                   width: diameter,
                   height: diameter,
                   child: Stack(
-                    alignment: Alignment.center,
+                     alignment: Alignment.center,
                     children: [
                       // Outer ring
                       TweenAnimationBuilder<double>(
@@ -245,7 +265,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                           children: [
                             Text(
                               AppTimeFormatter.localizeDigits(
-                                '${widget.completed}',
+                                '$_completed',
                                 l10n.localeName,
                               ),
                               style: textTheme.displayLarge?.copyWith(
@@ -356,7 +376,12 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                 _ActionButton(
                   icon: Icons.refresh_rounded,
                   label: l10n.reset,
-                  onTap: widget.onReset,
+                  onTap: () {
+                    setState(() {
+                      _localCompleted = 0;
+                    });
+                    widget.onReset();
+                  },
                   color: tokens.textSecondary,
                   tokens: tokens,
                 ),

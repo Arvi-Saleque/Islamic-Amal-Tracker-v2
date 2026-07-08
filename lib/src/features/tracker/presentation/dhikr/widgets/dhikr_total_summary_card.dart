@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../core/utils/app_time_formatter.dart';
+import '../../../../../core/utils/app_date_utils.dart';
 
 class DhikrTotalSummaryCard extends StatelessWidget {
   const DhikrTotalSummaryCard({
@@ -11,6 +12,7 @@ class DhikrTotalSummaryCard extends StatelessWidget {
     required this.targetCount,
     required this.completedItems,
     required this.totalItems,
+    required this.date,
     super.key,
   });
 
@@ -19,6 +21,7 @@ class DhikrTotalSummaryCard extends StatelessWidget {
   final int targetCount;
   final int completedItems;
   final int totalItems;
+  final DateTime date;
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +74,9 @@ class DhikrTotalSummaryCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          l10n.totalDhikrToday,
+                          AppDateUtils.isToday(date)
+                              ? l10n.totalDhikrToday
+                              : '${l10n.dhikr} - ${AppTimeFormatter.formatDateMonthOnly(date)}',
                           style: TextStyle(
                             color: titleColor,
                             fontSize: 18,
