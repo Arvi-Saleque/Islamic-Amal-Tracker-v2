@@ -55,6 +55,16 @@ List<StatsSectionStat> statsSectionStats(
     0,
     (sum, day) => sum + day.dhikrTargetTotal,
   );
+  final dhikrDays = days
+      .where((day) => day.dhikrCompletedTotal > 0 || day.dhikrTargetTotal > 0)
+      .toList();
+  final dhikrProgress = dhikrDays.isEmpty
+      ? 0.0
+      : dhikrDays.fold<double>(
+              0.0,
+              (sum, day) => sum + day.dhikrAverageProgress,
+            ) /
+            dhikrDays.length;
   final readingCompletedPlans = days.fold<int>(
     0,
     (sum, day) => sum + day.readingCompletedPlanCount,
@@ -104,7 +114,7 @@ List<StatsSectionStat> statsSectionStats(
       type: StatsSectionType.dhikr,
       completedLabel: dhikrCompleted.toString(),
       targetLabel: dhikrTarget.toString(),
-      progress: _ratio(dhikrCompleted, dhikrTarget),
+      progress: dhikrProgress,
     ),
     StatsSectionStat(
       type: StatsSectionType.reading,

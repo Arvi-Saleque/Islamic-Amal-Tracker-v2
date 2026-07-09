@@ -376,7 +376,8 @@ int _partnerCurrentStreak(List<CalendarDaySummary> days, DateTime endDate) {
 
   if (index < 0) return 0;
 
-  if (sortedDays[index].date == today) {
+  if (sortedDays[index].date == today &&
+      sortedDays[index].overallProgress < 0.85) {
     index--;
   }
 
@@ -575,6 +576,7 @@ Map<String, dynamic> _safeDayPayload(CalendarDaySummary day) {
     'amal_target_count': day.amalTargetCount,
     'dhikr_completed_total': day.dhikrCompletedTotal,
     'dhikr_target_total': day.dhikrTargetTotal,
+    'dhikr_average_progress': day.dhikrAverageProgress,
     'reading_completed_total': day.readingCompletedTotal,
     'reading_target_total': day.readingTargetTotal,
     'reading_completed_plan_count': day.readingCompletedPlanCount,
@@ -615,6 +617,7 @@ CalendarDaySummary _dayFromPartnerPayload(Map<String, dynamic> payload) {
     amalTargetCount: _readInt(payload['amal_target_count']),
     dhikrCompletedTotal: _readInt(payload['dhikr_completed_total']),
     dhikrTargetTotal: _readInt(payload['dhikr_target_total']),
+    dhikrAverageProgress: _readDouble(payload['dhikr_average_progress']),
     readingCompletedTotal: _readDouble(payload['reading_completed_total']),
     readingTargetTotal: _readDouble(payload['reading_target_total']),
     readingCompletedPlanCount: _readInt(
@@ -650,6 +653,7 @@ CalendarDaySummary _syntheticDayFromPayload(
     amalTargetCount: 0,
     dhikrCompletedTotal: 0,
     dhikrTargetTotal: 0,
+    dhikrAverageProgress: 0,
     readingCompletedTotal: 0,
     readingTargetTotal: 0,
     readingCompletedPlanCount: 0,

@@ -14,6 +14,7 @@ class CalendarDaySummary {
     required this.amalTargetCount,
     required this.dhikrCompletedTotal,
     required this.dhikrTargetTotal,
+    required this.dhikrAverageProgress,
     required this.readingCompletedTotal,
     required this.readingTargetTotal,
     required this.readingCompletedPlanCount,
@@ -51,6 +52,7 @@ class CalendarDaySummary {
   final int amalTargetCount;
   final int dhikrCompletedTotal;
   final int dhikrTargetTotal;
+  final double dhikrAverageProgress;
   final double readingCompletedTotal;
   final double readingTargetTotal;
   final int readingCompletedPlanCount;

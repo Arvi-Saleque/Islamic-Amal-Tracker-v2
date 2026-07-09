@@ -17,31 +17,18 @@ class StatsMonthlyOtherProgress extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
 
-    // Calculate active days
+    // Calculate active days based on report.totalDays (safe for new users)
     final now = DateTime.now();
-    int activeDays = 0;
+    final todayOnly = DateTime(now.year, now.month, now.day);
+    final end = report.endDate.isBefore(todayOnly) ? report.endDate : todayOnly;
 
-    final startOfDay = DateTime(now.year, now.month, now.day);
-    final reportStart = DateTime(
-      report.startDate.year,
-      report.startDate.month,
-      report.startDate.day,
-    );
-    final reportEnd = DateTime(
-      report.endDate.year,
-      report.endDate.month,
-      report.endDate.day,
-    );
+    final nonFutureDays = report.days
+        .where((day) => !day.date.isAfter(end))
+        .toList();
 
-    if (startOfDay.isBefore(reportStart)) {
-      activeDays = 0;
-    } else if (startOfDay.isAfter(reportEnd)) {
-      activeDays = report.days.length;
-    } else {
-      activeDays = startOfDay.difference(reportStart).inDays + 1;
-      if (activeDays > report.days.length) activeDays = report.days.length;
-    }
-    final activeDaysList = report.days.take(activeDays).toList();
+    final count = report.totalDays.clamp(0, nonFutureDays.length);
+    final activeDaysList = nonFutureDays.skip(nonFutureDays.length - count).toList();
+    final activeDays = activeDaysList.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

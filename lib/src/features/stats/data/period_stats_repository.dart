@@ -112,7 +112,8 @@ class PeriodStatsRepository {
             .toDouble();
       }
 
-      if (sorted[checkIndex].date == end) {
+      if (sorted[checkIndex].date == end &&
+          amalProgress(sorted[checkIndex]) < 0.85) {
         checkIndex--;
       }
 
@@ -300,7 +301,8 @@ int _currentStreak(List<CalendarDaySummary> days, DateTime endDate) {
   var streak = 0;
   var checkIndex = startIndex;
 
-  if (sorted[checkIndex].date == today) {
+  if (sorted[checkIndex].date == today &&
+      sorted[checkIndex].overallProgress < 0.85) {
     checkIndex--;
   }
 
@@ -343,14 +345,16 @@ Map<String, double> _sectionProgress(List<CalendarDaySummary> days) {
     (sum, day) => sum + day.amalCompletedCount,
   );
   final amalTarget = days.fold<int>(0, (sum, day) => sum + day.amalTargetCount);
-  final dhikrCompleted = days.fold<int>(
-    0,
-    (sum, day) => sum + day.dhikrCompletedTotal,
-  );
-  final dhikrTarget = days.fold<int>(
-    0,
-    (sum, day) => sum + day.dhikrTargetTotal,
-  );
+  final dhikrDays = days
+      .where((day) => day.dhikrCompletedTotal > 0 || day.dhikrTargetTotal > 0)
+      .toList();
+  final dhikrProgress = dhikrDays.isEmpty
+      ? 0.0
+      : dhikrDays.fold<double>(
+              0.0,
+              (sum, day) => sum + day.dhikrAverageProgress,
+            ) /
+            dhikrDays.length;
   final readingDays = days
       .where((day) => day.readingTotalPlanCount > 0)
       .toList();
@@ -378,7 +382,7 @@ Map<String, double> _sectionProgress(List<CalendarDaySummary> days) {
   return {
     'prayer': _ratio(prayerScoreTotal, prayerTarget),
     'daily_amal': _ratio(amalCompleted, amalTarget),
-    'dhikr': _ratio(dhikrCompleted, dhikrTarget),
+    'dhikr': dhikrProgress,
     'reading': readingProgress,
     'reflection': _ratio(reflectionPositive, reflectionTotal),
     'kaza': kazaCompleted > 0 ? 1.0 : 0.0,
