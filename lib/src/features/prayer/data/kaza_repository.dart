@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
+import '../../../../core/sync/domain/sync_table_names.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
@@ -19,6 +19,7 @@ import '../../../core/utils/id_generator_provider.dart';
 import '../../smart/data/smart_event_types.dart';
 import '../../tracker/data/tracker_action_event_repository.dart';
 import 'sync/kaza_sync_mapper.dart';
+import 'sync/prayer_sync_mapper.dart';
 
 final kazaRepositoryProvider = Provider<KazaRepository>((ref) {
   final database = ref.watch(appDatabaseProvider);
@@ -124,6 +125,7 @@ class KazaRepository {
   final SyncRepositoryTransaction _syncTransaction;
   final TrackerActionEventRepository _actionEventRepository;
   static const _syncMapper = KazaSyncMapper();
+  static const _prayerSyncMapper = PrayerSyncMapper();
 
   static const _prayerOrder = [
     PrayerName.fajr,
@@ -164,6 +166,25 @@ class KazaRepository {
       tableName: SyncTableNames.kazaTrackers,
       recordRemoteId: tracker.remoteId,
       payloadJson: _syncMapper.trackerToPayload(tracker),
+      baseVersion: baseVersion,
+    );
+  }
+
+  Future<void> _enqueuePrayerLogUpsert(
+    PrayerLog log, {
+    required int baseVersion,
+    List<String>? changedFields,
+  }) {
+    final payload = _prayerSyncMapper.toPayload(log);
+
+    if (changedFields != null && changedFields.isNotEmpty) {
+      payload['changedFields'] = changedFields;
+    }
+
+    return _outboxWriter.enqueueUpsert(
+      tableName: SyncTableNames.prayerLogs,
+      recordRemoteId: log.remoteId,
+      payloadJson: payload,
       baseVersion: baseVersion,
     );
   }
@@ -252,7 +273,7 @@ class KazaRepository {
     });
 
     // Trackers must exist before old missed prayers are transferred and archived.
-    await _runMonthEndSweep(identityToUse.userId);
+    await _runMonthEndSweep();
   }
 
   Future<void> deleteKazaTracker({required String prayerName}) async {
@@ -713,7 +734,7 @@ class KazaRepository {
       source: source,
       metadataJson: jsonEncode({
         'operation': operation,
-        'kazaLogId': ?kazaLogId,
+        if (kazaLogId != null) 'kazaLogId': kazaLogId,
       }),
     );
   }
@@ -767,7 +788,7 @@ class KazaRepository {
     return _prayerOrder.indexWhere((name) => name.value == prayerName);
   }
 
-  Future<void> _runMonthEndSweep(String? userId) async {
+  Future<void> _runMonthEndSweep() async {
     final now = DateTime.now();
     final firstDayOfCurrentMonth = DateTime(now.year, now.month, 1);
 
@@ -790,6 +811,11 @@ class KazaRepository {
         missedCounts[log.prayerName] = (missedCounts[log.prayerName] ?? 0) + 1;
       }
 
+      final syncIdentity = await _syncIdentity(
+        intent: SyncWriteIntent.systemGenerated,
+      );
+      final nowUtc = DateTime.now().toUtc();
+
       // Update trackers
       for (final entry in missedCounts.entries) {
         final tracker =
@@ -799,27 +825,67 @@ class KazaRepository {
                 .getSingleOrNull();
 
         if (tracker != null) {
+          final updatedTracker = tracker.copyWith(
+            pendingCount: tracker.pendingCount + entry.value,
+            syncStatus: syncIdentity.syncStatus,
+            updatedAt: nowUtc,
+            version: tracker.version + 1,
+            sourceDeviceId: Value(syncIdentity.deviceId),
+          );
+
           await (_database.update(
             _database.kazaTrackers,
           )..where((t) => t.id.equals(tracker.id))).write(
             KazaTrackersCompanion(
-              pendingCount: Value(tracker.pendingCount + entry.value),
-              updatedAt: Value(DateTime.now().toUtc()),
+              pendingCount: Value(updatedTracker.pendingCount),
+              syncStatus: Value(updatedTracker.syncStatus),
+              updatedAt: Value(updatedTracker.updatedAt),
+              version: Value(updatedTracker.version),
+              sourceDeviceId: Value(updatedTracker.sourceDeviceId),
             ),
           );
+
+          if (syncIdentity.shouldEnqueueSync) {
+            await _enqueueTrackerUpsert(
+              updatedTracker,
+              baseVersion: _baseVersionForLocalKazaRow(tracker),
+            );
+          }
         }
       }
 
       // Mark all these logs as archived
       for (final log in olderMissedLogs) {
+        final updatedLog = log.copyWith(
+          isArchived: true,
+          syncStatus: syncIdentity.syncStatus,
+          updatedAt: nowUtc,
+          version: log.version + 1,
+          sourceDeviceId: Value(syncIdentity.deviceId),
+        );
+
         await (_database.update(
           _database.prayerLogs,
         )..where((l) => l.id.equals(log.id))).write(
           PrayerLogsCompanion(
             isArchived: const Value(true),
-            updatedAt: Value(DateTime.now().toUtc()),
+            syncStatus: Value(updatedLog.syncStatus),
+            updatedAt: Value(updatedLog.updatedAt),
+            version: Value(updatedLog.version),
+            sourceDeviceId: Value(updatedLog.sourceDeviceId),
           ),
         );
+
+        if (syncIdentity.shouldEnqueueSync) {
+          await _enqueuePrayerLogUpsert(
+            updatedLog,
+            baseVersion: baseVersionForLocalOnlyRow(
+              syncStatus: log.syncStatus,
+              version: log.version,
+            ),
+            changedFields: const ['is_archived'],
+          );
+        }
       }
     });
   }

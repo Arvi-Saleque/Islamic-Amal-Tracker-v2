@@ -9,6 +9,7 @@ import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/prayer_repository.dart';
 import 'kaza_helpers.dart';
 import 'prayer_helpers.dart';
+import '../providers/prayer_mutation_controller.dart';
 
 class KazaPrayerRow extends ConsumerWidget {
   const KazaPrayerRow({required this.log, super.key});
@@ -64,7 +65,9 @@ class KazaPrayerRow extends ConsumerWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             TextButton.icon(
-              onPressed: () => _toggleKaza(ref, isDone),
+              onPressed: ref.watch(prayerMutationControllerProvider).contains(log.id)
+                  ? null
+                  : () => _toggleKaza(context, ref, isDone),
               icon: Icon(
                 isDone ? Icons.undo_rounded : Icons.check_rounded,
                 size: 16,
@@ -77,12 +80,14 @@ class KazaPrayerRow extends ConsumerWidget {
     );
   }
 
-  Future<void> _toggleKaza(WidgetRef ref, bool isDone) {
-    return ref
-        .read(prayerRepositoryProvider)
-        .updateFardStatus(
-          prayerLogId: log.id,
-          fardStatus: isDone ? FardStatus.missed : FardStatus.kaza,
+  Future<void> _toggleKaza(BuildContext context, WidgetRef ref, bool isDone) async {
+    await ref.read(prayerMutationControllerProvider.notifier).runMutation(
+          context: context,
+          key: log.id,
+          action: () => ref.read(prayerRepositoryProvider).updateFardStatus(
+                prayerLogId: log.id,
+                fardStatus: isDone ? FardStatus.missed : FardStatus.kaza,
+              ),
         );
   }
 }

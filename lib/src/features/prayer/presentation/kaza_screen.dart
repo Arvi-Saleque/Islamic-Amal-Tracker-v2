@@ -1,4 +1,4 @@
-import 'package:islamic_amal_tracker_v2/core/sync/application/phase6_manual_push_controller.dart';
+import '../../../core/sync/application/phase6_manual_push_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

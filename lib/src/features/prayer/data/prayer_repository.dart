@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
+import '../../../core/sync/domain/sync_table_names.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';

@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
-import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_date_utils.dart';
+import '../../../../core/database/app_database.dart';
+import '../../../../../core/sync/domain/sync_date_utils.dart';
 
 class KazaSyncMapper {
   const KazaSyncMapper();
@@ -119,7 +119,7 @@ class KazaSyncMapper {
             .skip(1)
             .map(
               (e) =>
-                  e.isEmpty ? '' : '\${e[0].toUpperCase()}\${e.substring(1)}',
+                  e.isEmpty ? '' : '${e[0].toUpperCase()}${e.substring(1)}',
             )
             .join('');
   }

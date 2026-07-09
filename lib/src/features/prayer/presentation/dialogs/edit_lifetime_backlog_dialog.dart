@@ -28,6 +28,7 @@ class _EditLifetimeBacklogDialogState
     extends ConsumerState<EditLifetimeBacklogDialog> {
   final Map<String, TextEditingController> _controllers = {};
   String? _digitLocale;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -83,15 +84,34 @@ class _EditLifetimeBacklogDialogState
     super.dispose();
   }
 
-  void _save() {
-    final repository = ref.read(kazaRepositoryProvider);
-    for (final entry in _controllers.entries) {
-      final count = int.tryParse(_toEnglishDigits(entry.value.text)) ?? 0;
-      if (count >= 0) {
-        repository.setPendingCount(prayerName: entry.key, count: count);
+  Future<void> _save() async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+
+    try {
+      final repository = ref.read(kazaRepositoryProvider);
+      for (final entry in _controllers.entries) {
+        final count = int.tryParse(_toEnglishDigits(entry.value.text)) ?? 0;
+        if (count >= 0) {
+          await repository.setPendingCount(prayerName: entry.key, count: count);
+        }
+      }
+      if (!mounted) return;
+      Navigator.of(context).pop();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).failedToSavePrayer,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
       }
     }
-    Navigator.of(context).pop();
   }
 
   @override
@@ -200,14 +220,14 @@ class _EditLifetimeBacklogDialogState
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
           child: Text(
             l10n.cancel,
             style: TextStyle(color: tokens.textSecondary),
           ),
         ),
         FilledButton(
-          onPressed: _save,
+          onPressed: _isSaving ? null : _save,
           style: FilledButton.styleFrom(backgroundColor: tokens.primaryAccent),
           child: Text(l10n.save),
         ),

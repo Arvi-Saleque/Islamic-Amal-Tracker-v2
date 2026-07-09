@@ -10,6 +10,7 @@ import '../../../../core/utils/app_date_utils.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../data/kaza_repository.dart';
 import '../../data/prayer_repository.dart';
+import '../providers/prayer_mutation_controller.dart';
 
 class KazaDailyDetailsCard extends ConsumerWidget {
   const KazaDailyDetailsCard({
@@ -259,17 +260,26 @@ class _DailyPrayerRow extends ConsumerWidget {
     // No Undo button needed.
 
     if (isMissed) {
+      final mutatingKeys = ref.watch(prayerMutationControllerProvider);
+      final isMutating = log != null && mutatingKeys.contains(log!.id);
+
       return OutlinedButton.icon(
-        onPressed: () async {
-          if (log != null) {
-            await ref
-                .read(prayerRepositoryProvider)
-                .updateFardStatus(
-                  prayerLogId: log!.id,
-                  fardStatus: FardStatus.kaza,
-                );
-          }
-        },
+        onPressed: isMutating || log == null
+            ? null
+            : () async {
+                await ref
+                    .read(prayerMutationControllerProvider.notifier)
+                    .runMutation(
+                      context: context,
+                      key: log!.id,
+                      action: () => ref
+                          .read(prayerRepositoryProvider)
+                          .updateFardStatus(
+                            prayerLogId: log!.id,
+                            fardStatus: FardStatus.kaza,
+                          ),
+                    );
+              },
         icon: Icon(Icons.check, size: 16, color: tokens.dangerColor),
         label: Text(
           l10n.kazaCompleteAction,

@@ -11,6 +11,7 @@ import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../dialogs/edit_lifetime_backlog_dialog.dart';
 import '../kaza_showcase.dart';
 import '../providers/selected_kaza_date_controller.dart';
+import '../providers/prayer_mutation_controller.dart';
 
 class KazaOlderBalanceCard extends ConsumerWidget {
   const KazaOlderBalanceCard({
@@ -197,15 +198,15 @@ class KazaOlderBalanceCard extends ConsumerWidget {
                           PrayerName.maghrib,
                           PrayerName.isha,
                         ].map((prayer) {
-                          final tracker = trackers.firstWhere(
-                            (t) => t.prayerName == prayer.value,
-                            orElse: () => _emptyTracker(prayer),
-                          );
+                          final tracker = trackers
+                              .where((t) => t.prayerName == prayer.value)
+                              .firstOrNull;
+                          final pendingCount = tracker?.pendingCount ?? 0;
                           final completedForPrayerThisMonth =
                               completedMap[prayer.value] ?? 0;
                           return _PrayerOlderBalanceCard(
                             prayer: prayer,
-                            pendingCount: tracker.pendingCount,
+                            pendingCount: pendingCount,
                             completedThisMonth: completedForPrayerThisMonth,
                           );
                         }).toList(),
@@ -237,11 +238,7 @@ class KazaOlderBalanceCard extends ConsumerWidget {
     }
   }
 
-  dynamic _emptyTracker(PrayerName prayer) {
-    // A stub to prevent crashes if tracker is missing.
-    // In real app, trackers are guaranteed to exist due to bootstrap.
-    return (prayerName: prayer.value, pendingCount: 0);
-  }
+
 }
 
 class _StatBlock extends StatelessWidget {
@@ -393,13 +390,22 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
           OutlinedButton.icon(
-            onPressed: pendingCount > 0
-                ? () {
-                    ref
-                        .read(kazaRepositoryProvider)
-                        .incrementKaza(
-                          prayerName: prayer.value,
-                          date: DateTime.now(),
+            onPressed: pendingCount > 0 &&
+                    !ref
+                        .watch(prayerMutationControllerProvider)
+                        .contains('kaza_older_${prayer.value}')
+                ? () async {
+                    await ref
+                        .read(prayerMutationControllerProvider.notifier)
+                        .runMutation(
+                          context: context,
+                          key: 'kaza_older_${prayer.value}',
+                          action: () => ref
+                              .read(kazaRepositoryProvider)
+                              .incrementKaza(
+                                prayerName: prayer.value,
+                                date: DateTime.now(),
+                              ),
                         );
                   }
                 : null,
