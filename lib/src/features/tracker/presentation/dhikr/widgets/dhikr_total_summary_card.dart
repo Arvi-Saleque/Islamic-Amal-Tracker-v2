@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
@@ -74,9 +75,9 @@ class DhikrTotalSummaryCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          AppDateUtils.isToday(date)
+                          AppDateUtils.isSameDate(date, DateTime.now())
                               ? l10n.totalDhikrToday
-                              : '${l10n.dhikr} - ${AppTimeFormatter.formatDateMonthOnly(date)}',
+                              : '${l10n.dhikr} - ${AppTimeFormatter.localizeDigits(DateFormat.MMMd(l10n.localeName).format(date), l10n.localeName)}',
                           style: TextStyle(
                             color: titleColor,
                             fontSize: 18,

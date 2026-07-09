@@ -143,7 +143,7 @@ class _DhikrPresetSheetState extends ConsumerState<DhikrPresetSheet> {
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(l10n.errorOccurred)));
+        ).showSnackBar(SnackBar(content: Text(l10n.authErrorUnknown)));
       }
     } finally {
       if (mounted) {
