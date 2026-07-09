@@ -404,6 +404,13 @@ CalendarDaySummary _calendarDaySummaryFromReport(DayDetailReport report) {
     0,
     (sum, record) => sum + (record.targetCount ?? 0),
   );
+  double dhikrTotalProgress = 0.0;
+  for (final record in dhikrs) {
+    dhikrTotalProgress += record.progress;
+  }
+  final dhikrAverageProgress = dhikrs.isEmpty
+      ? 0.0
+      : dhikrTotalProgress / dhikrs.length;
   final readingCompletedPlanCount = readings
       .where((record) => record.isCompleted)
       .length;
@@ -454,6 +461,7 @@ CalendarDaySummary _calendarDaySummaryFromReport(DayDetailReport report) {
     amalTargetCount: amals.length,
     dhikrCompletedTotal: dhikrCompletedTotal,
     dhikrTargetTotal: dhikrTargetTotal,
+    dhikrAverageProgress: dhikrAverageProgress,
     readingCompletedTotal: readingCompletedTotal,
     readingTargetTotal: readingTargetTotal,
     readingCompletedPlanCount: readingCompletedPlanCount,
@@ -486,10 +494,12 @@ CalendarDaySummary _calendarDaySummaryFromReport(DayDetailReport report) {
 bool _isPrayerRecordCompleted(DayPrayerRecord record) {
   if (record.isJumuah) {
     return record.jumuahStatus == JumuahStatus.prayedJumuah.value ||
-        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value;
+        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value ||
+        record.jumuahStatus == JumuahStatus.excused.value;
   }
   return record.fardStatus == FardStatus.prayed.value ||
-      record.fardStatus == FardStatus.kaza.value;
+      record.fardStatus == FardStatus.kaza.value ||
+      record.fardStatus == FardStatus.excused.value;
 }
 
 bool _hasAnyRecord({

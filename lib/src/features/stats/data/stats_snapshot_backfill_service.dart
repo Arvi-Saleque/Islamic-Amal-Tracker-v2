@@ -103,6 +103,9 @@ class StatsSnapshotBackfillService {
       UPDATE $tableName
       SET ${assignments.join(',')}
       WHERE item_title_snapshot IS NULL
+         OR icon_key_snapshot IS NULL
+         OR color_token_snapshot IS NULL
+         OR tracker_type_snapshot IS NULL
     ''');
   }
 }

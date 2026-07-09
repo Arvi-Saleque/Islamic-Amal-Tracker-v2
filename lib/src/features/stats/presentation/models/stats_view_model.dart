@@ -233,6 +233,7 @@ CalendarDaySummary _partnerSafeDaySummary(CalendarDaySummary day) {
     amalTargetCount: day.amalTargetCount,
     dhikrCompletedTotal: day.dhikrCompletedTotal,
     dhikrTargetTotal: day.dhikrTargetTotal,
+    dhikrAverageProgress: day.dhikrAverageProgress,
     readingCompletedTotal: day.readingCompletedTotal,
     readingTargetTotal: day.readingTargetTotal,
     readingCompletedPlanCount: day.readingCompletedPlanCount,
