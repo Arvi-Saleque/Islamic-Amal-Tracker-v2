@@ -6656,6 +6656,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get partnerDisconnect => 'বিচ্ছিন্ন করুন';
 
   @override
+  String get partnerDisconnectConfirmTitle => 'বন্ধু বিচ্ছিন্ন করবেন?';
+
+  @override
+  String get partnerDisconnectConfirmMessage =>
+      'আপনি কি নিশ্চিত যে আপনি এই বন্ধুকে বিচ্ছিন্ন করতে চান? আপনি আর তাদের সাথে অগ্রগতি শেয়ার করতে পারবেন না।';
+
+  @override
   String get partnerNoPendingRequests => 'কোনো অপেক্ষমাণ অনুরোধ নেই।';
 
   @override

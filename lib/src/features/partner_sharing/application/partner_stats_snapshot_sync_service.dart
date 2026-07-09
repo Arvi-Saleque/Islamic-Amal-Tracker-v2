@@ -7,7 +7,7 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../stats/data/stats_models.dart';
 import '../../stats/data/stats_repository_provider.dart';
-import '../../stats/presentation/stats_screen.dart';
+import '../../stats/presentation/models/stats_view_model.dart';
 import '../data/partner_sharing_models.dart';
 import '../data/partner_sharing_repository.dart';
 
@@ -151,7 +151,7 @@ class PartnerStatsSnapshotSyncService {
   Future<void> _publishBatch() async {
     await _prepare();
     final status = await _loadPartnerStatus();
-    if (status.allConnections.isEmpty) return;
+    if (status.acceptedFriends.isEmpty) return;
 
     final today = AppDateUtils.dateOnly(_now());
     final dailyDates = <DateTime>[
@@ -165,7 +165,14 @@ class PartnerStatsSnapshotSyncService {
       drafts.add(await _buildDraft(StatsPeriod.today, date));
     }
 
-    drafts.add(await _buildDraft(StatsPeriod.week, today));
+    final weekDrafts = <_PartnerSnapshotDraft>[];
+    for (final date in dailyDates) {
+      final draft = await _buildDraft(StatsPeriod.week, date);
+      if (!weekDrafts.any((item) => item.key == draft.key)) {
+        weekDrafts.add(draft);
+      }
+    }
+    drafts.addAll(weekDrafts);
 
     final monthAnchors = <DateTime>{
       for (final date in dailyDates) DateTime(date.year, date.month),

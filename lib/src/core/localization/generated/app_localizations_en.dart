@@ -6673,6 +6673,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get partnerDisconnect => 'Disconnect';
 
   @override
+  String get partnerDisconnectConfirmTitle => 'Disconnect Friend?';
+
+  @override
+  String get partnerDisconnectConfirmMessage =>
+      'Are you sure you want to disconnect this friend? You will no longer share stats with them.';
+
+  @override
   String get partnerNoPendingRequests => 'No pending requests.';
 
   @override

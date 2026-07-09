@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../core/auth/data/supabase_auth_repository.dart';
-import '../../../../core/supabase/supabase_client_provider.dart';
-import '../../../../core/sync/application/sync_connectivity_checker.dart';
-import '../../../../core/sync/infrastructure/connectivity_sync_checker.dart';
+import '../../../core/auth/data/supabase_auth_repository.dart';
+import '../../../core/supabase/supabase_client_provider.dart';
+import '../../../core/sync/application/sync_connectivity_checker.dart';
+import '../../../core/sync/infrastructure/connectivity_sync_checker.dart';
 import 'partner_sharing_models.dart';
 
 final partnerSharingConnectivityProvider = Provider<SyncConnectivityChecker>((
@@ -104,14 +104,16 @@ final class PartnerSharingRepository {
     );
     final summary = _connectionSummary(response, 'send_partner_request');
     final status = summary.status;
+    final updatedStatus = await getPartnerStatus();
     if (status == 'accepted') {
+      final connection = updatedStatus.findById(summary.connectionId);
+      if (connection != null) return connection;
       throw const PartnerSharingException(
         'You are already connected with this friend.',
         reason: PartnerSharingFailureReason.alreadyConnected,
       );
     }
 
-    final updatedStatus = await getPartnerStatus();
     return updatedStatus.findById(summary.connectionId) ??
         _minimalConnectionFromSearch(
           connectionId: summary.connectionId,
@@ -120,7 +122,7 @@ final class PartnerSharingRepository {
         );
   }
 
-  Future<PartnerConnection> respondRequest(
+  Future<PartnerConnection?> respondRequest(
     String connectionId, {
     required bool accept,
   }) async {
@@ -131,6 +133,9 @@ final class PartnerSharingRepository {
     );
     final summary = _connectionSummary(response, 'respond_partner_request');
     final updatedStatus = await getPartnerStatus();
+    if (!accept) {
+      return null;
+    }
     final connection = updatedStatus.findById(summary.connectionId);
     if (connection == null) {
       throw const PartnerSharingException(
@@ -222,7 +227,9 @@ final class PartnerSharingRepository {
 
   Future<Object?> _rpc(String name, {Map<String, dynamic>? params}) async {
     try {
-      return await _client!.rpc<Object?>(name, params: params);
+      return await _client!
+          .rpc<Object?>(name, params: params)
+          .timeout(const Duration(seconds: 20));
     } on PartnerSharingException {
       rethrow;
     } on AuthException catch (error, stackTrace) {

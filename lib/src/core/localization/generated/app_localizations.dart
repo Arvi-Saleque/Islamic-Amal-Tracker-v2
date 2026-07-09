@@ -11874,6 +11874,18 @@ abstract class AppLocalizations {
   /// **'Disconnect'**
   String get partnerDisconnect;
 
+  /// No description provided for @partnerDisconnectConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect Friend?'**
+  String get partnerDisconnectConfirmTitle;
+
+  /// No description provided for @partnerDisconnectConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to disconnect this friend? You will no longer share stats with them.'**
+  String get partnerDisconnectConfirmMessage;
+
   /// No description provided for @partnerNoPendingRequests.
   ///
   /// In en, this message translates to:

@@ -3089,6 +3089,8 @@
   "partnerNoConnectedFriends": "No connected friends yet.",
   "partnerStatusConnected": "Connected",
   "partnerDisconnect": "Disconnect",
+  "partnerDisconnectConfirmTitle": "Disconnect Friend?",
+  "partnerDisconnectConfirmMessage": "Are you sure you want to disconnect this friend? You will no longer share stats with them.",
   "partnerNoPendingRequests": "No pending requests.",
   "partnerRequestsToYou": "Trust Requests to You",
   "partnerYourRequests": "Your Trust Requests",

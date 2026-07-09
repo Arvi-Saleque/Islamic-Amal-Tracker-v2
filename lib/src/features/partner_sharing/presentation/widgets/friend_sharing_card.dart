@@ -8,6 +8,7 @@ import '../../../../core/onboarding/domain/showcase_tour_config.dart';
 import '../../data/partner_sharing_models.dart';
 import '../providers/partner_sharing_controller.dart';
 import '../sharing_showcase.dart';
+import '../../../../shared/widgets/feedback/premium_confirm_dialog.dart';
 
 enum _TrustTab { connected, requests, addFriend }
 
@@ -567,9 +568,19 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
 
     final menuButton = PopupMenuButton<String>(
       icon: Icon(Icons.more_vert_rounded, color: colorScheme.onSurfaceVariant),
-      onSelected: (value) {
+      onSelected: (value) async {
         if (value == 'disconnect') {
-          controller.removePartner(connection.id);
+          final confirm = await showPremiumConfirmDialog(
+            context: context,
+            title: l10n.partnerDisconnectConfirmTitle,
+            content: l10n.partnerDisconnectConfirmMessage,
+            cancelText: l10n.cancel,
+            confirmText: l10n.partnerDisconnect,
+            isDanger: true,
+          );
+          if (confirm == true) {
+            await controller.removePartner(connection.id);
+          }
         }
       },
       itemBuilder: (context) => [
@@ -921,7 +932,16 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
                 borderSide: BorderSide(color: tokens.primaryAccent),
               ),
             ),
-            onSubmitted: (_) => controller.searchByEmail(_emailController.text),
+            onSubmitted: (_) {
+              final email = _emailController.text.trim();
+              if (email.isEmpty || !email.contains('@')) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.validationEmailInvalid)),
+                );
+                return;
+              }
+              controller.searchByEmail(email);
+            },
           ),
           const SizedBox(height: AppSpacing.md),
           FilledButton(
@@ -933,7 +953,16 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             ),
             onPressed: state.isLoading
                 ? null
-                : () => controller.searchByEmail(_emailController.text),
+                : () {
+                    final email = _emailController.text.trim();
+                    if (email.isEmpty || !email.contains('@')) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(l10n.validationEmailInvalid)),
+                      );
+                      return;
+                    }
+                    controller.searchByEmail(email);
+                  },
             child: Text(
               l10n.partnerFindFriendBtn,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),

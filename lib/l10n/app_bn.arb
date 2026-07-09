@@ -2991,6 +2991,8 @@
   "partnerNoConnectedFriends": "এখনো কোনো বন্ধু যুক্ত নেই।",
   "partnerStatusConnected": "যুক্ত আছে",
   "partnerDisconnect": "বিচ্ছিন্ন করুন",
+  "partnerDisconnectConfirmTitle": "বন্ধু বিচ্ছিন্ন করবেন?",
+  "partnerDisconnectConfirmMessage": "আপনি কি নিশ্চিত যে আপনি এই বন্ধুকে বিচ্ছিন্ন করতে চান? আপনি আর তাদের সাথে অগ্রগতি শেয়ার করতে পারবেন না।",
   "partnerNoPendingRequests": "কোনো অপেক্ষমাণ অনুরোধ নেই।",
   "partnerRequestsToYou": "আপনার কাছে আসা অনুরোধ",
   "partnerYourRequests": "আপনার পাঠানো অনুরোধ",

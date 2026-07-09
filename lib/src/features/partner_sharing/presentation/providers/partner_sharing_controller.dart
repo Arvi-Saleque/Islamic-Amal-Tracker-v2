@@ -2,10 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/app_date_utils.dart';
 import '../../../stats/data/period_stats_repository.dart';
 import '../../../stats/data/stats_models.dart';
 import '../../../stats/data/stats_repository_provider.dart';
-import '../../../stats/presentation/stats_screen.dart';
+import '../../../stats/presentation/models/stats_view_model.dart';
 import '../../application/partner_stats_snapshot_sync_service.dart';
 import '../../data/partner_sharing_models.dart';
 import '../../data/partner_sharing_repository.dart';
@@ -79,8 +80,16 @@ class PartnerSharingController extends Notifier<PartnerSharingState> {
   }
 
   Future<void> searchByEmail(String email) async {
+    final trimmed = email.trim();
+    state = state.copyWith(searchResult: null);
+    if (trimmed.isEmpty || !trimmed.contains('@')) {
+      state = state.copyWith(
+        errorMessage: 'Please enter a valid email address.',
+      );
+      return;
+    }
     await _run(() async {
-      final result = await _repository.searchUserByEmail(email);
+      final result = await _repository.searchUserByEmail(trimmed);
       state = state.copyWith(searchResult: result);
     });
   }
@@ -127,6 +136,7 @@ class PartnerSharingController extends Notifier<PartnerSharingState> {
     StatsPeriod period,
     DateTime summaryDate,
   ) async {
+    state = state.copyWith(selectedPartnerStatsSnapshot: null);
     await _run(() async {
       final snapshot = await _repository.getPartnerStatsSnapshot(
         friendUserId: friendUserId,
@@ -144,9 +154,10 @@ class PartnerSharingController extends Notifier<PartnerSharingState> {
     state = state.copyWith(isPublishingSnapshot: true, errorMessage: null);
     try {
       final report = await _loadLocalStats(period, summaryDate);
+      final normalizedSummaryDate = AppDateUtils.dateOnly(report.startDate);
       await _repository.publishMyStatsSnapshot(
         period: period,
-        summaryDate: summaryDate,
+        summaryDate: normalizedSummaryDate,
         payload: _shareablePayload(period, report),
       );
       state = state.copyWith(isPublishingSnapshot: false);
