@@ -98,7 +98,7 @@ class ReflectionShowcase {
     final tourConfig = tourId == ShowcaseTourId.reflectionSelfCorrection
         ? configSelfCorrection(context)
         : configDailyReflection(context);
-        
+
     if (stepIndex < 1 || stepIndex > tourConfig.steps.length) return child;
     final step = tourConfig.steps[stepIndex - 1];
 

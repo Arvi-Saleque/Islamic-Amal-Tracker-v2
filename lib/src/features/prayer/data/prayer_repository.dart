@@ -275,46 +275,53 @@ class PrayerRepository {
 
             final newJumuahStatus = shouldUseJumuah
                 ? (existingLog.jumuahStatus != JumuahStatus.notMarked.value
-                    ? existingLog.jumuahStatus
-                    : (existingLog.fardStatus == FardStatus.prayed.value
-                        ? JumuahStatus.prayedJumuah.value
-                        : (existingLog.fardStatus == FardStatus.missed.value ||
-                                existingLog.fardStatus == FardStatus.kaza.value
-                            ? JumuahStatus.missed.value
-                            : JumuahStatus.notMarked.value)))
+                      ? existingLog.jumuahStatus
+                      : (existingLog.fardStatus == FardStatus.prayed.value
+                            ? JumuahStatus.prayedJumuah.value
+                            : (existingLog.fardStatus ==
+                                          FardStatus.missed.value ||
+                                      existingLog.fardStatus ==
+                                          FardStatus.kaza.value
+                                  ? JumuahStatus.missed.value
+                                  : JumuahStatus.notMarked.value)))
                 : JumuahStatus.notMarked.value;
 
             final newFardStatus = !shouldUseJumuah
                 ? (existingLog.fardStatus != FardStatus.notMarked.value
-                    ? existingLog.fardStatus
-                    : (existingLog.jumuahStatus == JumuahStatus.prayedJumuah.value ||
-                            existingLog.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value
-                        ? FardStatus.prayed.value
-                        : (existingLog.jumuahStatus == JumuahStatus.missed.value
-                            ? FardStatus.missed.value
-                            : FardStatus.notMarked.value)))
+                      ? existingLog.fardStatus
+                      : (existingLog.jumuahStatus ==
+                                    JumuahStatus.prayedJumuah.value ||
+                                existingLog.jumuahStatus ==
+                                    JumuahStatus.prayedDhuhrInstead.value
+                            ? FardStatus.prayed.value
+                            : (existingLog.jumuahStatus ==
+                                      JumuahStatus.missed.value
+                                  ? FardStatus.missed.value
+                                  : FardStatus.notMarked.value)))
                 : FardStatus.notMarked.value;
 
             final updated = _withPendingSyncMetadata(
               existingLog.copyWith(
                 fardRakat: shouldUseJumuah ? 2 : definition.fardRakat,
                 fardStatus: newFardStatus,
-                punctualityStatus: !shouldUseJumuah &&
+                punctualityStatus:
+                    !shouldUseJumuah &&
                         newFardStatus == FardStatus.prayed.value &&
                         existingLog.punctualityStatus ==
                             PunctualityStatus.notApplicable.value
                     ? PunctualityStatus.onTime.value
                     : (shouldUseJumuah
-                        ? PunctualityStatus.notApplicable.value
-                        : existingLog.punctualityStatus),
-                jamaatStatus: !shouldUseJumuah &&
+                          ? PunctualityStatus.notApplicable.value
+                          : existingLog.punctualityStatus),
+                jamaatStatus:
+                    !shouldUseJumuah &&
                         newFardStatus == FardStatus.prayed.value &&
                         existingLog.jamaatStatus ==
                             JamaatStatus.notApplicable.value
                     ? JamaatStatus.congregation.value
                     : (shouldUseJumuah
-                        ? JamaatStatus.notApplicable.value
-                        : existingLog.jamaatStatus),
+                          ? JamaatStatus.notApplicable.value
+                          : existingLog.jamaatStatus),
                 sunnahBeforeRakat: shouldUseJumuah
                     ? 4
                     : definition.sunnahBeforeRakat,
@@ -333,8 +340,8 @@ class PrayerRepository {
                 witrStatus: shouldUseJumuah || !definition.hasWitr
                     ? WitrStatus.notApplicable.value
                     : (existingLog.witrStatus == WitrStatus.notApplicable.value
-                        ? WitrStatus.notMarked.value
-                        : existingLog.witrStatus),
+                          ? WitrStatus.notMarked.value
+                          : existingLog.witrStatus),
                 isJumuah: shouldUseJumuah,
                 jumuahStatus: newJumuahStatus,
               ),

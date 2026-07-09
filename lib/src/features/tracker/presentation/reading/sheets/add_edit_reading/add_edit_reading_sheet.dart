@@ -81,7 +81,9 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
           // Fallback for sessionTarget if no slot-specific targets exist
           if (item.sessionTarget != null && targets.isEmpty) {
             for (final slot in _selectedRoutineSlots) {
-              _slotTargetControllers[slot]?.text = numberText(item.sessionTarget!);
+              _slotTargetControllers[slot]?.text = numberText(
+                item.sessionTarget!,
+              );
             }
           }
           if (_sourceController.text.isNotEmpty ||
@@ -193,9 +195,9 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
                 const SizedBox(height: AppSpacing.lg),
                 Text(
                   l10n.dhikrSessionTargetOptional,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 ..._selectedRoutineSlots.map((slot) {
@@ -212,9 +214,8 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
                         Expanded(
                           child: Text(
                             routineSlotLabel(l10n, slot),
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(fontWeight: FontWeight.w500),
                           ),
                         ),
                         const SizedBox(width: 16),

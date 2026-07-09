@@ -26,10 +26,7 @@ Future<bool?> showPremiumConfirmDialog({
             fontWeight: FontWeight.bold,
           ),
         ),
-        content: Text(
-          content,
-          style: TextStyle(color: tokens.textSecondary),
-        ),
+        content: Text(content, style: TextStyle(color: tokens.textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),

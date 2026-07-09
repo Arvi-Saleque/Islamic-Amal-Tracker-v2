@@ -141,9 +141,7 @@ class _LocationStepState extends ConsumerState<LocationStep> {
           permission == LocationPermission.deniedForever) {
         if (!mounted) return;
         setState(() {
-          _status = _LocationStatus.denied(
-            l10n.locationPermissionDenied,
-          );
+          _status = _LocationStatus.denied(l10n.locationPermissionDenied);
         });
         return;
       }
@@ -156,9 +154,7 @@ class _LocationStepState extends ConsumerState<LocationStep> {
         if (!requested) {
           if (!mounted) return;
           setState(() {
-            _status = _LocationStatus.denied(
-              l10n.locationServicesDisabled,
-            );
+            _status = _LocationStatus.denied(l10n.locationServicesDisabled);
           });
           return;
         }
@@ -227,9 +223,7 @@ class _LocationStepState extends ConsumerState<LocationStep> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _status = _LocationStatus.denied(
-          '${l10n.locationError}: $e',
-        );
+        _status = _LocationStatus.denied('${l10n.locationError}: $e');
       });
     } finally {
       if (mounted) {
@@ -269,13 +263,14 @@ class _LocationStepState extends ConsumerState<LocationStep> {
           await saver.saveSettings(newSettings);
         } else {
           // Generate 6 months of prayer times locally offline using the adhan library
-          final calculatedTimes = OfflinePrayerCalculator.calculateSixMonthsTimes(
-            latitude: selectedCity.latitude,
-            longitude: selectedCity.longitude,
-            method: newSettings.calculationMethod,
-            madhab: newSettings.madhab,
-            highLatitudeRule: newSettings.highLatitudeRule,
-          );
+          final calculatedTimes =
+              OfflinePrayerCalculator.calculateSixMonthsTimes(
+                latitude: selectedCity.latitude,
+                longitude: selectedCity.longitude,
+                method: newSettings.calculationMethod,
+                madhab: newSettings.madhab,
+                highLatitudeRule: newSettings.highLatitudeRule,
+              );
 
           final markedTimes = calculatedTimes.map((t) {
             return DailyPrayerTimes(

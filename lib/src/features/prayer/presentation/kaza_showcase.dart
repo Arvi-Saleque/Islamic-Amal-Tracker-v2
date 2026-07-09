@@ -126,8 +126,8 @@ class KazaShowcase {
     final tourConfig = tourId == ShowcaseTourId.kazaLifetime
         ? configLifetime(context)
         : tourId == ShowcaseTourId.kazaMonthlySummary
-            ? configMonthly(context)
-            : config(context);
+        ? configMonthly(context)
+        : config(context);
     // Safety check for out-of-bounds
     if (stepIndex < 1 || stepIndex > tourConfig.steps.length) return child;
     final step = tourConfig.steps[stepIndex - 1];

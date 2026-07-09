@@ -28,7 +28,9 @@ class SettingsShowcase {
         ),
         ShowcaseTourStep(
           key: widgetKey,
-          title: isBn ? 'হোম উইজেট ও ডিভাইস পারমিশন' : 'Widgets & Device Permissions',
+          title: isBn
+              ? 'হোম উইজেট ও ডিভাইস পারমিশন'
+              : 'Widgets & Device Permissions',
           description: isBn
               ? 'সালাত, আমল ও জিকির উইজেট হোম স্ক্রিনে যোগ করুন এবং ডিভাইস পারমিশন সেটআপ করুন।'
               : 'Add Prayer, Amal and Dhikr widgets to home screen and check device permissions.',

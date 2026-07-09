@@ -40,7 +40,10 @@ class DhikrCategorySelector extends ConsumerWidget {
                 final category = categoryList.firstWhere(
                   (category) => category.id == categoryId,
                 );
-                return DhikrL10nHelper.localizeCategoryName(context, category.name);
+                return DhikrL10nHelper.localizeCategoryName(
+                  context,
+                  category.name,
+                );
               },
               onChanged: onChanged,
             ),

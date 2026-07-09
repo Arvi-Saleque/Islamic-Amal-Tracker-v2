@@ -54,7 +54,9 @@ class _DailyAmalScreenState extends ConsumerState<DailyAmalScreen> {
       ref.read(selectedDailyAmalCategoryProvider.notifier).select(null);
       await tourController.startTour(context, config, force: true);
     } else {
-      final shouldStart = await tourController.shouldAutoStart(ShowcaseTourId.amal);
+      final shouldStart = await tourController.shouldAutoStart(
+        ShowcaseTourId.amal,
+      );
       if (shouldStart) {
         ref.read(selectedDailyAmalCategoryProvider.notifier).select(null);
       }

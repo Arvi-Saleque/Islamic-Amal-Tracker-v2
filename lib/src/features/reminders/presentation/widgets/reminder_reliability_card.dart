@@ -364,13 +364,15 @@ class _ReliabilityGroupedSections extends ConsumerWidget {
               _SettingsSectionContainer(
                 title: l10n.reminderAdvancedTroubleshootingTitle,
                 children: [
-                  if (status.manufacturer != null && status.manufacturer!.isNotEmpty)
+                  if (status.manufacturer != null &&
+                      status.manufacturer!.isNotEmpty)
                     DeviceAlarmSettingsCard(manufacturer: status.manufacturer!)
                   else
                     _ModernReliabilityRow(
                       type: ReminderReliabilityIssueType.battery,
                       ok: status.batteryOptimizationIgnored,
-                      action: ReminderReliabilityAction.openManufacturerSettings,
+                      action:
+                          ReminderReliabilityAction.openManufacturerSettings,
                       icon: Icons.autorenew_rounded,
                       iconColor: tokens.infoColor,
                       isLast: true,

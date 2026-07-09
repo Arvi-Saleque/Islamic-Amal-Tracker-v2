@@ -550,13 +550,13 @@ class _RoutineSlotSection extends ConsumerWidget {
         final item = items.removeAt(oldIndex);
         items.insert(newIndex, item);
 
-         final orderedIds = items.map((i) => i.item.id).toList();
-         await ref
-             .read(trackerRepositoryProvider)
-             .reorderRoutineItems(
-               slot: summary.slot,
-               orderedItemIds: orderedIds,
-             );
+        final orderedIds = items.map((i) => i.item.id).toList();
+        await ref
+            .read(trackerRepositoryProvider)
+            .reorderRoutineItems(
+              slot: summary.slot,
+              orderedItemIds: orderedIds,
+            );
       },
       children: [
         for (var i = 0; i < summary.items.length; i++)
@@ -1325,8 +1325,10 @@ class _DhikrActionButtonState extends ConsumerState<_DhikrActionButton> {
       final val = int.tryParse(normalized);
 
       if (val != null && val > 0) {
-        final sessionTarget = getSessionTargetForSlot(widget.item, widget.slot)?.toInt() ?? 0;
-        final overallTarget = widget.progressData.targetCount?.toInt() ??
+        final sessionTarget =
+            getSessionTargetForSlot(widget.item, widget.slot)?.toInt() ?? 0;
+        final overallTarget =
+            widget.progressData.targetCount?.toInt() ??
             widget.item.targetValue?.toInt() ??
             0;
 

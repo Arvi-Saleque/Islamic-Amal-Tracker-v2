@@ -168,4 +168,5 @@ class IamShowcaseTarget extends ConsumerWidget {
       ),
       child: child,
     );
-  }}
+  }
+}

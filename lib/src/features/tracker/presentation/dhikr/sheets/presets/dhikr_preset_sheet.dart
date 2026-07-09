@@ -12,9 +12,7 @@ import '../../models/dhikr_preset_pack.dart';
 import '../../utils/dhikr_l10n_helper.dart';
 import 'dhikr_preset_pack_card.dart';
 
-Future<void> showDhikrPresetSheet({
-  required BuildContext context,
-}) {
+Future<void> showDhikrPresetSheet({required BuildContext context}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -25,9 +23,7 @@ Future<void> showDhikrPresetSheet({
 }
 
 class DhikrPresetSheet extends ConsumerStatefulWidget {
-  const DhikrPresetSheet({
-    super.key,
-  });
+  const DhikrPresetSheet({super.key});
 
   @override
   ConsumerState<DhikrPresetSheet> createState() => _DhikrPresetSheetState();
@@ -145,9 +141,9 @@ class _DhikrPresetSheetState extends ConsumerState<DhikrPresetSheet> {
       }
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.errorOccurred)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.errorOccurred)));
       }
     } finally {
       if (mounted) {

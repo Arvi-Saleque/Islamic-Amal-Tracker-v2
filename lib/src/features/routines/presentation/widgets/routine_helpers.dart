@@ -12,10 +12,13 @@ extension TrackerItemSlotTargets on TrackerItem {
     }
     try {
       final decoded = jsonDecode(metadataJson!);
-      if (decoded is Map<String, dynamic> && decoded.containsKey('slot_targets')) {
+      if (decoded is Map<String, dynamic> &&
+          decoded.containsKey('slot_targets')) {
         final slotTargetsMap = decoded['slot_targets'];
         if (slotTargetsMap is Map<String, dynamic>) {
-          return slotTargetsMap.map((key, value) => MapEntry(key, (value as num).toDouble()));
+          return slotTargetsMap.map(
+            (key, value) => MapEntry(key, (value as num).toDouble()),
+          );
         }
       }
     } catch (_) {}
@@ -31,7 +34,10 @@ double? getSessionTargetForSlot(TrackerItem item, RoutineSlot slot) {
   return item.sessionTarget;
 }
 
-String buildMetadataWithSlotTargets(String? existingMetadataJson, Map<String, double> slotTargets) {
+String buildMetadataWithSlotTargets(
+  String? existingMetadataJson,
+  Map<String, double> slotTargets,
+) {
   Map<String, dynamic> metadata = {};
   if (existingMetadataJson != null && existingMetadataJson.trim().isNotEmpty) {
     try {
@@ -41,13 +47,13 @@ String buildMetadataWithSlotTargets(String? existingMetadataJson, Map<String, do
       }
     } catch (_) {}
   }
-  
+
   if (slotTargets.isEmpty) {
     metadata.remove('slot_targets');
   } else {
     metadata['slot_targets'] = slotTargets;
   }
-  
+
   return metadata.isEmpty ? '' : jsonEncode(metadata);
 }
 
@@ -78,4 +84,3 @@ String routineSlotLabel(AppLocalizations l10n, RoutineSlot slot) {
     RoutineSlot.friday => l10n.routineSlotFriday,
   };
 }
-

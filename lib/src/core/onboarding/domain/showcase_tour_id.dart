@@ -13,7 +13,9 @@ enum ShowcaseTourId {
   routine('showcase_tour_routine_completed'),
   stats('showcase_tour_stats_completed'),
   reflection('showcase_tour_reflection_completed'),
-  reflectionSelfCorrection('showcase_tour_reflection_self_correction_completed'),
+  reflectionSelfCorrection(
+    'showcase_tour_reflection_self_correction_completed',
+  ),
   sharing('showcase_tour_sharing_completed'),
   settings('showcase_tour_settings_completed'),
   appGuide('showcase_tour_app_guide_completed'),

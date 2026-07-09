@@ -82,15 +82,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         // ── Greeting + Cover image ────────────────────────────────────────
         const HomeHeader(),
         const SizedBox(height: AppSpacing.md),
-        
+
         // ── Alert Cards ───────────────────────────────────────────────────
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: Column(
-            children: [
-              HomePermissionAlertCard(),
-              HomeTutorialAlertCard(),
-            ],
+            children: [HomePermissionAlertCard(), HomeTutorialAlertCard()],
           ),
         ),
 

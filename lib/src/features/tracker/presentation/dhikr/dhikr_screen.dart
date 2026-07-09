@@ -122,9 +122,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen> {
               presetLabel: l10n.addFromPresets,
               presetSubtitle: l10n.addFromPresetsDescDhikr,
               onNewTap: () => _showAddDhikrSheet(context),
-              onPresetTap: () => showDhikrPresetSheet(
-                context: context,
-              ),
+              onPresetTap: () => showDhikrPresetSheet(context: context),
             );
           },
         ),

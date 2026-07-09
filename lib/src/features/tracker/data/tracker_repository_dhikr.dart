@@ -41,7 +41,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         final remoteId = const Uuid().v4();
         final logId = _idGenerator.newId();
         int insertedCompletedCount = amount < 0 ? 0 : amount;
-        if (targetCount != null && targetCount > 0 && insertedCompletedCount > targetCount) {
+        if (targetCount != null &&
+            targetCount > 0 &&
+            insertedCompletedCount > targetCount) {
           insertedCompletedCount = targetCount;
         }
         final resolvedActionAt = actionAt ?? now;
@@ -50,7 +52,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
 
         String? sessionCountsJsonValue;
         if (routineSlot != null && appliedDelta > 0) {
-          sessionCountsJsonValue = jsonEncode({routineSlot.value: appliedDelta});
+          sessionCountsJsonValue = jsonEncode({
+            routineSlot.value: appliedDelta,
+          });
         }
 
         final newLog = DhikrLogsCompanion.insert(
@@ -189,7 +193,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         if (routineSlot != null) {
           final currentSlotCount =
               (countsMap[routineSlot.value] as num?)?.toInt() ?? 0;
-          
+
           final nextSlotCount = currentSlotCount + appliedDelta;
 
           if (nextSlotCount <= 0) {
@@ -198,7 +202,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
             countsMap[routineSlot.value] = nextSlotCount;
           }
 
-          updatedSessionCountsJson = countsMap.isEmpty ? null : jsonEncode(countsMap);
+          updatedSessionCountsJson = countsMap.isEmpty
+              ? null
+              : jsonEncode(countsMap);
         } else {
           updatedSessionCountsJson = existing.sessionCountsJson;
         }
@@ -290,7 +296,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           targetCount: Value(effectiveTargetCount),
           completedCount: Value(safeNextCount),
           sessionCount: Value(
-            appliedDelta > 0 ? existing.sessionCount + 1 : existing.sessionCount,
+            appliedDelta > 0
+                ? existing.sessionCount + 1
+                : existing.sessionCount,
           ),
           sessionCountsJson: Value(updatedSessionCountsJson),
           syncStatus: Value(syncIdentity.syncStatus),

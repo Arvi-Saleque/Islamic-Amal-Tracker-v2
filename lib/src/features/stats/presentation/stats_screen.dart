@@ -1042,11 +1042,28 @@ String _partnerStatsErrorMessage(Object error, AppLocalizations l10n) {
   return l10n.partnerStatsGenericError;
 }
 
+List<CalendarDaySummary> _effectiveReportDays(PeriodStatsReport report) {
+  final now = DateTime.now();
+  final todayOnly = DateTime(now.year, now.month, now.day);
+  final end = report.endDate.isBefore(todayOnly) ? report.endDate : todayOnly;
+
+  final nonFutureDays = report.days
+      .where((day) => !day.date.isAfter(end))
+      .toList();
+
+  final count = report.totalDays.clamp(0, nonFutureDays.length).toInt();
+
+  return nonFutureDays.skip(nonFutureDays.length - count).toList();
+}
+
 List<StatsSectionStat> _visibleSectionStats(
   BuildContext context,
   StatsViewModel viewModel,
 ) {
-  final stats = statsSectionStats(context, viewModel.report.days);
+  final stats = statsSectionStats(
+    context,
+    _effectiveReportDays(viewModel.report),
+  );
   if (!viewModel.isPartnerView) return stats;
   return stats
       .where((stat) => stat.type != StatsSectionType.reflection)

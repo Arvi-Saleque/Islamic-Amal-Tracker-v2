@@ -151,7 +151,10 @@ class DuaBookIndexHeader extends StatelessWidget {
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
-                            DuaL10nHelper.totalDuaCount(context, book.totalDuas),
+                            DuaL10nHelper.totalDuaCount(
+                              context,
+                              book.totalDuas,
+                            ),
                             style: TextStyle(
                               color: accentColor,
                               fontWeight: FontWeight.bold,

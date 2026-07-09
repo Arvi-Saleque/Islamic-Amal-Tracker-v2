@@ -43,16 +43,12 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
         (item) =>
             item.section.equals(section.value) &
             item.createdAt.isSmallerThanValue(utcNextDayStart) &
-            (
-              item.deletedAt.isNull() |
-              item.deletedAt.isBiggerOrEqualValue(utcNextDayStart)
-            ),
+            (item.deletedAt.isNull() |
+                item.deletedAt.isBiggerOrEqualValue(utcNextDayStart)),
       );
     }
 
-    query.orderBy([
-      (item) => OrderingTerm.asc(item.sortOrder),
-    ]);
+    query.orderBy([(item) => OrderingTerm.asc(item.sortOrder)]);
 
     return query.watch();
   }

@@ -27,7 +27,9 @@ class StatsWeeklyPrayerCard extends StatelessWidget {
         .toList();
 
     final count = report.totalDays.clamp(0, nonFutureDays.length).toInt();
-    final activeDaysList = nonFutureDays.skip(nonFutureDays.length - count).toList();
+    final activeDaysList = nonFutureDays
+        .skip(nonFutureDays.length - count)
+        .toList();
     final activeDays = activeDaysList.length;
 
     // Targets

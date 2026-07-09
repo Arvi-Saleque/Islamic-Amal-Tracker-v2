@@ -70,12 +70,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
       }
     } else {
       try {
-        final completed = await ref.read(
-          onboardingCompletedProvider.future,
-        );
-        if (completed &&
-            !ref.read(onboardingReplayActiveProvider) &&
-            mounted) {
+        final completed = await ref.read(onboardingCompletedProvider.future);
+        if (completed && !ref.read(onboardingReplayActiveProvider) && mounted) {
           // Wait for MaterialApp.router to fully mount
           Future.delayed(const Duration(milliseconds: 250), () {
             if (mounted && !ref.read(onboardingReplayActiveProvider)) {
@@ -107,7 +103,10 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     final host = uri.host.toLowerCase();
     final path = uri.path.toLowerCase();
 
-    if (host == 'dhikir' || host == 'dhikr' || uriStr.contains('dhikir') || uriStr.contains('dhikr')) {
+    if (host == 'dhikir' ||
+        host == 'dhikr' ||
+        uriStr.contains('dhikir') ||
+        uriStr.contains('dhikr')) {
       targetRoute = '/dhikr';
       if (path == '/input') {
         final id = uri.queryParameters['id'];

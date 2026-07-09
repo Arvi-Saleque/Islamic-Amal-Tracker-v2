@@ -96,7 +96,8 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
   void _checkAndShowScholarAlertOrShowcase() {
     if (!mounted) return;
     final prefs = ref.read(sharedPreferencesProvider);
-    final hasShownScholarAlert = prefs.getBool('dua_scholar_alert_shown') ?? false;
+    final hasShownScholarAlert =
+        prefs.getBool('dua_scholar_alert_shown') ?? false;
 
     if (!hasShownScholarAlert) {
       _showScholarAlert();
@@ -150,11 +151,11 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                 Text(
                   isBn
                       ? 'আমাদের এই দোয়া সেকশন একাধিক আলেমদের দ্বারা যাচাই করা হয়েছে।\n\n'
-                          'এখনো যাচাই চলতেছে কোথাও কোনো ভুল ত্রুটি আছে কিনা। '
-                          'যদি কোনো ভুল/বাগ পেয়ে থাকেন তাহলে আমাদেরকে জানানোর অনুরোধ রইলো। আমরা দ্রুত সমাধানের চেষ্টা করবো।'
+                            'এখনো যাচাই চলতেছে কোথাও কোনো ভুল ত্রুটি আছে কিনা। '
+                            'যদি কোনো ভুল/বাগ পেয়ে থাকেন তাহলে আমাদেরকে জানানোর অনুরোধ রইলো। আমরা দ্রুত সমাধানের চেষ্টা করবো।'
                       : 'Our Dua section has been verified by multiple Islamic scholars.\n\n'
-                          'Ongoing verification is still in progress to identify any errors. '
-                          'If you find any mistakes or bugs, please let us know so we can fix them quickly.',
+                            'Ongoing verification is still in progress to identify any errors. '
+                            'If you find any mistakes or bugs, please let us know so we can fix them quickly.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: tokens.textSecondary,
                     height: 1.5,

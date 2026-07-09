@@ -147,9 +147,7 @@ class PrivacyDataPage extends StatelessWidget {
       subtitle: l10n.settingsPrivacySubtitle,
       icon: Icons.lock_rounded,
       accent: tokens.successColor,
-      children: const [
-        PrivacyDataCard(),
-      ],
+      children: const [PrivacyDataCard()],
     );
   }
 }
@@ -373,7 +371,9 @@ class AboutPage extends StatelessWidget {
 
     return SettingsDetailScaffold(
       title: isBn ? 'অ্যাপ পরিচিতি' : 'About App',
-      subtitle: isBn ? 'অ্যাপ ও ডেভেলপার সম্পর্কিত তথ্য' : 'Information about app and developer',
+      subtitle: isBn
+          ? 'অ্যাপ ও ডেভেলপার সম্পর্কিত তথ্য'
+          : 'Information about app and developer',
       icon: Icons.info_outline_rounded,
       accent: tokens.primaryAccent,
       children: [
@@ -396,7 +396,9 @@ class AboutPage extends StatelessWidget {
                       showAboutDialog(
                         context: context,
                         applicationName: 'Islamic Amal Tracker',
-                        applicationVersion: snapshot.hasData ? snapshot.data!.version : '2.0.0',
+                        applicationVersion: snapshot.hasData
+                            ? snapshot.data!.version
+                            : '2.0.0',
                         applicationIcon: PremiumRoundIconBadge(
                           icon: Icons.mosque_rounded,
                           accent: tokens.successColor,

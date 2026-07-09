@@ -39,7 +39,7 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
   void initState() {
     super.initState();
     final item = widget.item;
-    
+
     // Initialize slot controllers
     final targets = item?.slotTargets ?? const {};
     for (final slot in RoutineSlot.values) {
@@ -65,7 +65,9 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
       // Fallback for sessionTarget if no slot-specific targets exist
       if (item.sessionTarget != null && targets.isEmpty) {
         for (final slot in _selectedRoutineSlots) {
-          _slotTargetControllers[slot]?.text = item.sessionTarget!.round().toString();
+          _slotTargetControllers[slot]?.text = item.sessionTarget!
+              .round()
+              .toString();
         }
       }
     }
@@ -119,7 +121,9 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                   if (value == null || value.trim().isEmpty) {
                     return null; // target is optional
                   }
-                  final normalized = AppNumberFormatter.normalizeDigits(value.trim());
+                  final normalized = AppNumberFormatter.normalizeDigits(
+                    value.trim(),
+                  );
                   final parsed = int.tryParse(normalized);
                   if (parsed == null || parsed <= 0) {
                     return l10n.targetCountInvalid;
@@ -170,9 +174,9 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                 const SizedBox(height: AppSpacing.lg),
                 Text(
                   l10n.dhikrSessionTargetOptional,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 ..._selectedRoutineSlots.map((slot) {
@@ -189,9 +193,8 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                         Expanded(
                           child: Text(
                             routineSlotLabel(l10n, slot),
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(fontWeight: FontWeight.w500),
                           ),
                         ),
                         const SizedBox(width: 16),
@@ -201,11 +204,12 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                             controller: _slotTargetControllers[slot]!,
                             labelText: l10n.optionalTarget,
                             validator: (value) {
-                              if (value == null || value.trim().isEmpty) return null;
+                              if (value == null || value.trim().isEmpty)
+                                return null;
                               final normalized =
                                   AppNumberFormatter.normalizeDigits(
-                                value.trim(),
-                              );
+                                    value.trim(),
+                                  );
                               final parsed = int.tryParse(normalized);
                               if (parsed == null || parsed <= 0) {
                                 return l10n.targetCountInvalid;
@@ -255,8 +259,9 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
     try {
       final repository = ref.read(trackerRepositoryProvider);
       final item = widget.item;
-      final targetText =
-          AppNumberFormatter.normalizeDigits(_targetController.text.trim());
+      final targetText = AppNumberFormatter.normalizeDigits(
+        _targetController.text.trim(),
+      );
       final double? target = targetText.isEmpty
           ? null
           : int.tryParse(targetText)?.toDouble();
@@ -265,8 +270,9 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
       for (final slot in _selectedRoutineSlots) {
         final controller = _slotTargetControllers[slot];
         if (controller != null) {
-          final text =
-              AppNumberFormatter.normalizeDigits(controller.text.trim());
+          final text = AppNumberFormatter.normalizeDigits(
+            controller.text.trim(),
+          );
           if (text.isNotEmpty) {
             final parsed = int.tryParse(text);
             if (parsed != null && parsed > 0) {
@@ -277,8 +283,10 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
       }
 
       final double? fallbackSessionTarget = slotTargets.values.firstOrNull;
-      final metadataJson =
-          buildMetadataWithSlotTargets(item?.metadataJson, slotTargets);
+      final metadataJson = buildMetadataWithSlotTargets(
+        item?.metadataJson,
+        slotTargets,
+      );
 
       String newItemId;
       if (item == null) {

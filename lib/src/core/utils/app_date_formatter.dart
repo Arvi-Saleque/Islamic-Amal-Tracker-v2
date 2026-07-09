@@ -84,8 +84,11 @@ class AppDateFormatter {
   static String computeBanglaDate(DateTime g) {
     final dateOnly = DateTime(g.year, g.month, g.day);
     final isAfterNewYear =
-        dateOnly.month > 4 || (dateOnly.month == 4 && dateOnly.day >= _banglaStartGD[0]);
-    final banglaYear = isAfterNewYear ? dateOnly.year - 593 : dateOnly.year - 594;
+        dateOnly.month > 4 ||
+        (dateOnly.month == 4 && dateOnly.day >= _banglaStartGD[0]);
+    final banglaYear = isAfterNewYear
+        ? dateOnly.year - 593
+        : dateOnly.year - 594;
 
     int banglaMonth = -1;
     int banglaDay = 0;
@@ -94,7 +97,8 @@ class AppDateFormatter {
       for (int i = 8; i >= 0; i--) {
         final sm = _banglaStartGM[i];
         final sd = _banglaStartGD[i];
-        if (dateOnly.month > sm || (dateOnly.month == sm && dateOnly.day >= sd)) {
+        if (dateOnly.month > sm ||
+            (dateOnly.month == sm && dateOnly.day >= sd)) {
           banglaMonth = i;
           final start = DateTime(dateOnly.year, sm, sd);
           banglaDay = dateOnly.difference(start).inDays + 1;
@@ -105,7 +109,8 @@ class AppDateFormatter {
       for (int i = 11; i >= 9; i--) {
         final sm = _banglaStartGM[i];
         final sd = _banglaStartGD[i];
-        if (dateOnly.month > sm || (dateOnly.month == sm && dateOnly.day >= sd)) {
+        if (dateOnly.month > sm ||
+            (dateOnly.month == sm && dateOnly.day >= sd)) {
           banglaMonth = i;
           final start = DateTime(dateOnly.year, sm, sd);
           banglaDay = dateOnly.difference(start).inDays + 1;

@@ -34,49 +34,49 @@ class DhikrCategoryManagementTile extends ConsumerWidget {
           ? null
           : PopupMenuButton<DhikrItemAction>(
               tooltip: '',
-        onSelected: (action) async {
-          switch (action) {
-            case DhikrItemAction.edit:
-              await showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                useSafeArea: true,
-                useRootNavigator: true,
-                builder: (context) =>
-                    AddEditDhikrCategorySheet(category: category),
-              );
-            case DhikrItemAction.remove:
-              final confirmed = await _showConfirmDialog(
-                context: context,
-                title: l10n.archiveCategoryTitle,
-                message: l10n.archiveCategoryMessage(
-                  DhikrL10nHelper.localizeCategoryName(
-                    context,
-                    category.name,
-                  ),
+              onSelected: (action) async {
+                switch (action) {
+                  case DhikrItemAction.edit:
+                    await showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      useSafeArea: true,
+                      useRootNavigator: true,
+                      builder: (context) =>
+                          AddEditDhikrCategorySheet(category: category),
+                    );
+                  case DhikrItemAction.remove:
+                    final confirmed = await _showConfirmDialog(
+                      context: context,
+                      title: l10n.archiveCategoryTitle,
+                      message: l10n.archiveCategoryMessage(
+                        DhikrL10nHelper.localizeCategoryName(
+                          context,
+                          category.name,
+                        ),
+                      ),
+                    );
+                    if (confirmed) {
+                      await ref
+                          .read(trackerRepositoryProvider)
+                          .archiveCategory(category.id);
+                    }
+                  case DhikrItemAction.reminder:
+                  case DhikrItemAction.routine:
+                    break;
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: DhikrItemAction.edit,
+                  child: Text(l10n.edit),
                 ),
-              );
-              if (confirmed) {
-                await ref
-                    .read(trackerRepositoryProvider)
-                    .archiveCategory(category.id);
-              }
-            case DhikrItemAction.reminder:
-            case DhikrItemAction.routine:
-              break;
-          }
-        },
-        itemBuilder: (context) => [
-          PopupMenuItem(
-            value: DhikrItemAction.edit,
-            child: Text(l10n.edit),
-          ),
-          PopupMenuItem(
-            value: DhikrItemAction.remove,
-            child: Text(l10n.archive),
-          ),
-        ],
-      ),
+                PopupMenuItem(
+                  value: DhikrItemAction.remove,
+                  child: Text(l10n.archive),
+                ),
+              ],
+            ),
     );
   }
 }

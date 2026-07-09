@@ -200,7 +200,9 @@ class DailyAmalDashboard extends ConsumerWidget {
           _showAssignToRoutineSheet(context, ref, visibleItems[i]),
       onRemove: () => _confirmRemoveItem(context, ref, visibleItems[i]),
       onChanged: (value) {
-        ref.read(trackerRepositoryProvider).setDailyAmalCompletion(
+        ref
+            .read(trackerRepositoryProvider)
+            .setDailyAmalCompletion(
               trackerItemId: visibleItems[i].id,
               date: selectedDate,
               isCompleted: value,

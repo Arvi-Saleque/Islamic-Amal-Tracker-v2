@@ -15,10 +15,9 @@ final dailyAmalBootstrapProvider = FutureProvider<void>((ref) async {
 final dailyAmalItemsProvider = StreamProvider<List<TrackerItem>>((ref) {
   ref.watch(dailyAmalBootstrapProvider);
   final date = ref.watch(selectedDailyAmalDateProvider);
-  return ref.watch(trackerRepositoryProvider).watchItems(
-        TrackerSection.dailyAmal,
-        forDate: date,
-      );
+  return ref
+      .watch(trackerRepositoryProvider)
+      .watchItems(TrackerSection.dailyAmal, forDate: date);
 });
 
 final dailyAmalLogsProvider = StreamProvider<List<DailyAmalLog>>((ref) {

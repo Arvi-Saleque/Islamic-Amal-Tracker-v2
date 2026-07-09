@@ -54,9 +54,9 @@ extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
   }
 
   Future<void> addDuaToRoutineById(String duaId, RoutineSlot? slot) async {
-    final dua = await (_database.select(_database.duaEntries)
-          ..where((tbl) => tbl.id.equals(duaId)))
-        .getSingleOrNull();
+    final dua = await (_database.select(
+      _database.duaEntries,
+    )..where((tbl) => tbl.id.equals(duaId))).getSingleOrNull();
     if (dua != null) {
       await addDuaToRoutine(dua, slot);
     }

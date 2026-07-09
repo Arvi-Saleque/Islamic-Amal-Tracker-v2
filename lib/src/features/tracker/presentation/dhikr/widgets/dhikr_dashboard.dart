@@ -244,9 +244,8 @@ class DhikrDashboard extends ConsumerWidget {
       category: category,
       reminder: reminder,
       selected: selected,
-      onSelected: () => ref
-          .read(selectedDhikrItemIdProvider.notifier)
-          .select(item.id),
+      onSelected: () =>
+          ref.read(selectedDhikrItemIdProvider.notifier).select(item.id),
     );
 
     if (i == morningIdx) {

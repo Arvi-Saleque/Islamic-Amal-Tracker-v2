@@ -70,7 +70,8 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
     if (statesAsync.isLoading || remindersAsync.isLoading) return;
 
     final pendingReplay = ref.read(pendingShowcaseReplayProvider);
-    if (pendingReplay != ShowcaseTourId.duaBookIndex && _showcaseChecked) return;
+    if (pendingReplay != ShowcaseTourId.duaBookIndex && _showcaseChecked)
+      return;
     _showcaseChecked = true;
 
     final isQuranicBook = widget.book.id.contains('quranic');
@@ -143,7 +144,8 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
     final statesAsync = ref.watch(duaStatesProvider);
     final remindersAsync = ref.watch(duaReminderRulesProvider);
     final booksAsync = ref.watch(duaBooksProvider);
-    final activeBook = booksAsync.value?.firstWhere(
+    final activeBook =
+        booksAsync.value?.firstWhere(
           (b) => b.id == widget.book.id,
           orElse: () => widget.book,
         ) ??
@@ -252,7 +254,9 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                                 fontSize: 14,
                               ),
                               decoration: InputDecoration(
-                                hintText: DuaL10nHelper.searchWithinBook(context),
+                                hintText: DuaL10nHelper.searchWithinBook(
+                                  context,
+                                ),
                                 hintStyle: TextStyle(
                                   color: tokens.textSecondary.withValues(
                                     alpha: 0.5,
@@ -270,9 +274,8 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                                     ? IconButton(
                                         icon: Icon(
                                           Icons.clear_rounded,
-                                          color: tokens.textSecondary.withValues(
-                                            alpha: 0.7,
-                                          ),
+                                          color: tokens.textSecondary
+                                              .withValues(alpha: 0.7),
                                           size: 18,
                                         ),
                                         onPressed: () {

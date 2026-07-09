@@ -76,7 +76,6 @@ class StatsSnapshotBackfillService {
       ),
     ];
 
-
     final whereClauses = [
       'item_title_snapshot IS NULL',
       'icon_key_snapshot IS NULL',
@@ -93,7 +92,9 @@ class StatsSnapshotBackfillService {
           itemExpression: 'items.target_value',
         ),
       );
-      whereClauses.add('(target_value_snapshot IS NULL AND (SELECT target_value FROM tracker_items WHERE id = $tableName.tracker_item_id) IS NOT NULL)');
+      whereClauses.add(
+        '(target_value_snapshot IS NULL AND (SELECT target_value FROM tracker_items WHERE id = $tableName.tracker_item_id) IS NOT NULL)',
+      );
     }
 
     if (includeUnit) {
@@ -106,7 +107,11 @@ class StatsSnapshotBackfillService {
               : 'COALESCE(items.unit, $fallbackUnitExpression)',
         ),
       );
-      whereClauses.add('(unit_snapshot IS NULL AND (SELECT unit FROM tracker_items WHERE id = $tableName.tracker_item_id) IS NOT NULL)');
+      whereClauses.add(
+        fallbackUnitExpression == null
+            ? '(unit_snapshot IS NULL AND (SELECT unit FROM tracker_items WHERE id = $tableName.tracker_item_id) IS NOT NULL)'
+            : 'unit_snapshot IS NULL',
+      );
     }
 
     return _database.customStatement('''

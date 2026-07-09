@@ -25,7 +25,9 @@ class ReflectionDateSwitcher extends ConsumerWidget {
         selectedDate: date,
         today: ref.watch(minuteTickerProvider),
         accent: context.tokens.reflectionAccent,
-        onSelected: ref.read(selectedReflectionDateProvider.notifier).selectDate,
+        onSelected: ref
+            .read(selectedReflectionDateProvider.notifier)
+            .selectDate,
       ),
     );
   }

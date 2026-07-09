@@ -8,9 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 
 // Provider to manage tutorial card visibility
-final homeTutorialCardDismissedProvider = NotifierProvider<HomeTutorialCardNotifier, bool>(
-  HomeTutorialCardNotifier.new,
-);
+final homeTutorialCardDismissedProvider =
+    NotifierProvider<HomeTutorialCardNotifier, bool>(
+      HomeTutorialCardNotifier.new,
+    );
 
 class HomeTutorialCardNotifier extends Notifier<bool> {
   @override
@@ -40,10 +41,13 @@ class HomePermissionAlertCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final hasNotificationPermission = ref.watch(notificationPermissionProvider);
     final hasExactAlarmPermission = ref.watch(exactAlarmPermissionProvider);
-    final hasFullScreenIntentPermission = ref.watch(fullScreenIntentPermissionProvider);
+    final hasFullScreenIntentPermission = ref.watch(
+      fullScreenIntentPermissionProvider,
+    );
 
     // Show card if ANY of the 3 basic permissions is NOT granted (off)
-    final allGranted = hasNotificationPermission &&
+    final allGranted =
+        hasNotificationPermission &&
         hasExactAlarmPermission &&
         hasFullScreenIntentPermission;
 
@@ -52,7 +56,7 @@ class HomePermissionAlertCard extends ConsumerWidget {
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
-    
+
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -63,7 +67,11 @@ class HomePermissionAlertCard extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.notifications_off_rounded, color: colorScheme.error, size: 20),
+          Icon(
+            Icons.notifications_off_rounded,
+            color: colorScheme.error,
+            size: 20,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -101,7 +109,10 @@ class HomePermissionAlertCard extends ConsumerWidget {
             onPressed: () {
               context.push('/reminders?tab=setup');
             },
-            child: Text(l10n.homeNotificationPermissionEnable, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+            child: Text(
+              l10n.homeNotificationPermissionEnable,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -119,7 +130,7 @@ class HomeTutorialAlertCard extends ConsumerWidget {
 
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
-    
+
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -130,7 +141,11 @@ class HomeTutorialAlertCard extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.play_circle_fill_rounded, color: tokens.primaryAccent, size: 20),
+          Icon(
+            Icons.play_circle_fill_rounded,
+            color: tokens.primaryAccent,
+            size: 20,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -167,18 +182,23 @@ class HomeTutorialAlertCard extends ConsumerWidget {
             ),
             onPressed: () {
               Navigator.of(context, rootNavigator: true).push(
-                MaterialPageRoute(
-                  builder: (context) => const AppGuideScreen(),
-                ),
+                MaterialPageRoute(builder: (context) => const AppGuideScreen()),
               );
             },
-            child: Text(l10n.homeTutorialWatch, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+            child: Text(
+              l10n.homeTutorialWatch,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            ),
           ),
           IconButton(
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
-            icon: Icon(Icons.close_rounded, size: 18, color: tokens.textSecondary),
+            icon: Icon(
+              Icons.close_rounded,
+              size: 18,
+              color: tokens.textSecondary,
+            ),
             onPressed: () {
               ref.read(homeTutorialCardDismissedProvider.notifier).dismiss();
             },

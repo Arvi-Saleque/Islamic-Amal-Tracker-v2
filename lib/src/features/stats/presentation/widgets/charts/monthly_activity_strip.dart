@@ -172,9 +172,7 @@ class MonthlyActivityCalendar extends StatelessWidget {
                 color: Colors.transparent,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(AppRadius.md),
-                  onTap: canSelect
-                      ? () => onSelected!(daySummary.date)
-                      : null,
+                  onTap: canSelect ? () => onSelected!(daySummary.date) : null,
                   child: Container(
                     decoration: BoxDecoration(
                       color: cellBg,

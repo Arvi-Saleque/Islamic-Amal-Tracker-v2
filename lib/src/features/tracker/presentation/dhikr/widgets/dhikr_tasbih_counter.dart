@@ -220,7 +220,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                   width: diameter,
                   height: diameter,
                   child: Stack(
-                     alignment: Alignment.center,
+                    alignment: Alignment.center,
                     children: [
                       // Outer ring
                       TweenAnimationBuilder<double>(

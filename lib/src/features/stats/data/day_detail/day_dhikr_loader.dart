@@ -35,10 +35,9 @@ DayDhikrRecord _dhikrRecordFromItem(
     completedCount.toDouble(),
     targetCount?.toDouble(),
   );
-  final isCompleted =
-      targetCount != null && targetCount > 0
-          ? completedCount >= targetCount
-          : completedCount > 0;
+  final isCompleted = targetCount != null && targetCount > 0
+      ? completedCount >= targetCount
+      : completedCount > 0;
 
   return DayDhikrRecord(
     trackerItemId: item.id,
@@ -69,10 +68,9 @@ DayDhikrRecord _dhikrRecordFromLog(DhikrLog log) {
     log.completedCount.toDouble(),
     log.targetCount?.toDouble(),
   );
-  final isCompleted =
-      log.targetCount != null && log.targetCount! > 0
-          ? log.completedCount >= log.targetCount!
-          : log.completedCount > 0;
+  final isCompleted = log.targetCount != null && log.targetCount! > 0
+      ? log.completedCount >= log.targetCount!
+      : log.completedCount > 0;
 
   return DayDhikrRecord(
     trackerItemId: log.trackerItemId,

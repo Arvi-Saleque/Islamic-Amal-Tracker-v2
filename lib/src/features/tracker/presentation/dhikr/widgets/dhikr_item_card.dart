@@ -88,7 +88,9 @@ class _DhikrItemCardState extends ConsumerState<DhikrItemCard> {
             children: [
               PremiumRoundBadge(
                 icon: dhikrIconForKey(widget.item.iconKey),
-                color: widget.selected ? tokens.dhikrAccent : tokens.textSecondary,
+                color: widget.selected
+                    ? tokens.dhikrAccent
+                    : tokens.textSecondary,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -211,7 +213,9 @@ class _DhikrItemCardState extends ConsumerState<DhikrItemCard> {
                             _localCompleted = next;
                           });
 
-                          ref.read(trackerRepositoryProvider).addDhikrCount(
+                          ref
+                              .read(trackerRepositoryProvider)
+                              .addDhikrCount(
                                 trackerItemId: widget.item.id,
                                 date: widget.date,
                                 amount: delta,
@@ -249,7 +253,8 @@ List<RoutineSlot> _dhikrRoutineSlotsForItem(TrackerItem item) {
       .whereType<RoutineSlot>();
 
   final seen = <String>{};
-  return [...fromTargets, ...fromRoutineSlot]
-      .where((slot) => seen.add(slot.value))
-      .toList();
+  return [
+    ...fromTargets,
+    ...fromRoutineSlot,
+  ].where((slot) => seen.add(slot.value)).toList();
 }

@@ -8,7 +8,8 @@ import '../../../../../core/utils/app_time_formatter.dart';
 int dhikrTargetFor(TrackerItem item, DhikrLog? log) {
   if (log != null) {
     final now = DateTime.now();
-    final isToday = log.logDate.year == now.year &&
+    final isToday =
+        log.logDate.year == now.year &&
         log.logDate.month == now.month &&
         log.logDate.day == now.day;
     if (isToday) {

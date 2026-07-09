@@ -68,7 +68,9 @@ final todayAmalLogsProvider = StreamProvider((ref) {
 final todayDhikrItemsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
   final today = ref.watch(todayDateProvider);
-  return ref.watch(trackerRepositoryProvider).watchItems(TrackerSection.dhikr, forDate: today);
+  return ref
+      .watch(trackerRepositoryProvider)
+      .watchItems(TrackerSection.dhikr, forDate: today);
 });
 
 final todayDhikrLogsProvider = StreamProvider((ref) {
@@ -100,5 +102,7 @@ final todayReadingItemsProvider = StreamProvider((ref) {
 final todayReflectionItemsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
   final today = ref.watch(todayDateProvider);
-  return ref.watch(trackerRepositoryProvider).watchItems(TrackerSection.gunah, forDate: today);
+  return ref
+      .watch(trackerRepositoryProvider)
+      .watchItems(TrackerSection.gunah, forDate: today);
 });

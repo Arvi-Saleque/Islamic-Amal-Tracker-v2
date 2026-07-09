@@ -21,8 +21,8 @@ class OnboardingPresetService {
   const OnboardingPresetService({
     required TrackerRepository trackerRepository,
     required ReminderRepository reminderRepository,
-  })  : _trackerRepository = trackerRepository,
-        _reminderRepository = reminderRepository;
+  }) : _trackerRepository = trackerRepository,
+       _reminderRepository = reminderRepository;
 
   final TrackerRepository _trackerRepository;
   final ReminderRepository _reminderRepository;
@@ -34,7 +34,8 @@ class OnboardingPresetService {
       if (createdItemId != null) {
         // Mark as done for today if specified
         if (preset == OnboardingStarterPreset.balanced) {
-          if (item.key == 'balanced_miswak' || item.key == 'balanced_dua_parents') {
+          if (item.key == 'balanced_miswak' ||
+              item.key == 'balanced_dua_parents') {
             await _trackerRepository.setDailyAmalCompletion(
               trackerItemId: createdItemId,
               date: DateTime.now(),

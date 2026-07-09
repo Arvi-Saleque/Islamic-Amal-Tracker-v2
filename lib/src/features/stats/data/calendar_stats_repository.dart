@@ -291,7 +291,8 @@ class CalendarStatsRepository {
       if (record.isJumuah) {
         if (record.jumuahStatus == JumuahStatus.prayedJumuah.value) {
           jamaatCount++;
-        } else if (record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value) {
+        } else if (record.jumuahStatus ==
+            JumuahStatus.prayedDhuhrInstead.value) {
           aloneCount++;
         } else if (record.jumuahStatus == JumuahStatus.missed.value) {
           missedCount++;

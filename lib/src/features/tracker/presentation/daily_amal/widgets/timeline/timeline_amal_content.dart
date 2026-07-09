@@ -199,18 +199,23 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                                   AnimatedScale(
                                     scale: widget.isCompleted ? 0.95 : 1.0,
                                     duration: const Duration(milliseconds: 300),
-                                    child: Builder(builder: (ctx) {
-                                      final slot = RoutineSlot.fromValue(
-                                        widget.item.routineSlot!,
-                                      );
-                                      if (slot == null) return const SizedBox.shrink();
-                                      return RoutineSlotChip(
-                                        slot: slot,
-                                        accentColor: widget.isCompleted
-                                            ? tokens.amal.withValues(alpha: 0.5)
-                                            : tokens.amal,
-                                      );
-                                    }),
+                                    child: Builder(
+                                      builder: (ctx) {
+                                        final slot = RoutineSlot.fromValue(
+                                          widget.item.routineSlot!,
+                                        );
+                                        if (slot == null)
+                                          return const SizedBox.shrink();
+                                        return RoutineSlotChip(
+                                          slot: slot,
+                                          accentColor: widget.isCompleted
+                                              ? tokens.amal.withValues(
+                                                  alpha: 0.5,
+                                                )
+                                              : tokens.amal,
+                                        );
+                                      },
+                                    ),
                                   ),
                               ],
                             ),

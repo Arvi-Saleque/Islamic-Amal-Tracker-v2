@@ -38,7 +38,10 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
 
     final pendingReplay = ref.read(pendingShowcaseReplayProvider);
     final tourController = ref.read(showcaseTourControllerProvider);
-    final config = ReadingShowcase.config(context, hasItems: items.value?.isNotEmpty ?? false);
+    final config = ReadingShowcase.config(
+      context,
+      hasItems: items.value?.isNotEmpty ?? false,
+    );
 
     if (pendingReplay == ShowcaseTourId.reading) {
       ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);

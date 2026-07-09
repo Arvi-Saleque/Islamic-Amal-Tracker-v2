@@ -15,7 +15,10 @@ class ReadingShowcase {
   static final readingSilentRemindersKey = GlobalKey();
   static final readingFabKey = GlobalKey();
 
-  static ShowcaseTourConfig config(BuildContext context, {bool hasItems = true}) {
+  static ShowcaseTourConfig config(
+    BuildContext context, {
+    bool hasItems = true,
+  }) {
     final l10n = AppLocalizations.of(context);
     return ShowcaseTourConfig(
       tourId: ShowcaseTourId.reading,

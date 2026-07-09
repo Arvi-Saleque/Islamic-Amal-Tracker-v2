@@ -239,7 +239,9 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Text(
-                      isBn ? 'উইজেট যোগ করার নির্দেশিকা' : 'Widget Pinning Guide',
+                      isBn
+                          ? 'উইজেট যোগ করার নির্দেশিকা'
+                          : 'Widget Pinning Guide',
                       style: TextStyle(
                         color: tokens.textPrimary,
                         fontWeight: FontWeight.w900,
@@ -332,7 +334,9 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Text(
-                      isBn ? 'অথবা ম্যানুয়ালি যোগ করুন (সহজতম)' : 'OR Add Manually (Easiest)',
+                      isBn
+                          ? 'অথবা ম্যানুয়ালি যোগ করুন (সহজতম)'
+                          : 'OR Add Manually (Easiest)',
                       style: TextStyle(
                         color: tokens.textMuted,
                         fontSize: 11,
@@ -570,26 +574,28 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        ref.watch(reminderReliabilityStatusProvider).when(
-          data: (status) {
-            final mBrand = (status.manufacturer ?? 'Device').toUpperCase();
-            final rawBrand = status.manufacturer ?? '';
-            return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-              child: SettingsSectionCard(
-                title: isBn
-                    ? '$mBrand বিশেষ উইজেট পারমিশন সেটআপ'
-                    : '$mBrand Special Widget Permission Setup',
-                description: isBn
-                    ? 'আপনার $rawBrand ফোনে ব্যাকগ্রাউন্ড পপআপ বা উইজেট উইন্ডো ডাইরেক্ট যোগ করার জন্য প্রয়োজনীয় ডিভাইস সেটিং।'
-                    : 'Required device settings for background popups and direct widget addition on your $rawBrand phone.',
-                child: DeviceAlarmSettingsCard(manufacturer: rawBrand),
-              ),
-            );
-          },
-          loading: () => const SizedBox.shrink(),
-          error: (_, __) => const SizedBox.shrink(),
-        ),
+        ref
+            .watch(reminderReliabilityStatusProvider)
+            .when(
+              data: (status) {
+                final mBrand = (status.manufacturer ?? 'Device').toUpperCase();
+                final rawBrand = status.manufacturer ?? '';
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                  child: SettingsSectionCard(
+                    title: isBn
+                        ? '$mBrand বিশেষ উইজেট পারমিশন সেটআপ'
+                        : '$mBrand Special Widget Permission Setup',
+                    description: isBn
+                        ? 'আপনার $rawBrand ফোনে ব্যাকগ্রাউন্ড পপআপ বা উইজেট উইন্ডো ডাইরেক্ট যোগ করার জন্য প্রয়োজনীয় ডিভাইস সেটিং।'
+                        : 'Required device settings for background popups and direct widget addition on your $rawBrand phone.',
+                    child: DeviceAlarmSettingsCard(manufacturer: rawBrand),
+                  ),
+                );
+              },
+              loading: () => const SizedBox.shrink(),
+              error: (_, __) => const SizedBox.shrink(),
+            ),
         SettingsSectionCard(
           title: 'Manual Widget Setup',
           description: isBn
@@ -898,26 +904,28 @@ class _DevicePermissionsPageState extends ConsumerState<DevicePermissionsPage> {
           child: const StrongAlarmReadinessCard(),
         ),
         const SizedBox(height: AppSpacing.lg),
-        ref.watch(reminderReliabilityStatusProvider).when(
-          data: (status) {
-            final mBrand = (status.manufacturer ?? 'Device').toUpperCase();
-            final rawBrand = status.manufacturer ?? '';
-            return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-              child: SettingsSectionCard(
-                title: isBn
-                    ? '$mBrand বিশেষ পারমিশন গাইড'
-                    : '$mBrand Device Specific Guide',
-                description: isBn
-                    ? 'আপনার $rawBrand ফোনে ব্যাকগ্রাউন্ড পপআপ, অটো-স্টার্ট ও ব্যাটারি সেটিং নির্দেশিকা।'
-                    : 'Device-specific guide for background popups, auto-start and battery settings on $rawBrand phones.',
-                child: DeviceAlarmSettingsCard(manufacturer: rawBrand),
-              ),
-            );
-          },
-          loading: () => const SizedBox.shrink(),
-          error: (_, __) => const SizedBox.shrink(),
-        ),
+        ref
+            .watch(reminderReliabilityStatusProvider)
+            .when(
+              data: (status) {
+                final mBrand = (status.manufacturer ?? 'Device').toUpperCase();
+                final rawBrand = status.manufacturer ?? '';
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                  child: SettingsSectionCard(
+                    title: isBn
+                        ? '$mBrand বিশেষ পারমিশন গাইড'
+                        : '$mBrand Device Specific Guide',
+                    description: isBn
+                        ? 'আপনার $rawBrand ফোনে ব্যাকগ্রাউন্ড পপআপ, অটো-স্টার্ট ও ব্যাটারি সেটিং নির্দেশিকা।'
+                        : 'Device-specific guide for background popups, auto-start and battery settings on $rawBrand phones.',
+                    child: DeviceAlarmSettingsCard(manufacturer: rawBrand),
+                  ),
+                );
+              },
+              loading: () => const SizedBox.shrink(),
+              error: (_, __) => const SizedBox.shrink(),
+            ),
         const SizedBox(height: AppSpacing.lg),
         SettingsSectionCard(
           title: 'Prayer Location',
@@ -1065,9 +1073,7 @@ class ContactFeedbackPage extends StatelessWidget {
           : 'Bug reports, feedback and direct contact',
       icon: Icons.mark_email_unread_rounded,
       accent: tokens.warningColor,
-      children: const [
-        ContactFeedbackCard(),
-      ],
+      children: const [ContactFeedbackCard()],
     );
   }
 }
@@ -1092,9 +1098,7 @@ class ContactFeedbackCard extends StatelessWidget {
                 : 'Report issues via WhatsApp, Facebook or Email',
             accent: tokens.dangerColor,
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const ReportIssuePage(),
-              ),
+              MaterialPageRoute<void>(builder: (_) => const ReportIssuePage()),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -1106,9 +1110,7 @@ class ContactFeedbackCard extends StatelessWidget {
                 : 'Share ideas via FB Group, Page or Email',
             accent: tokens.primaryAccent,
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const SendFeedbackPage(),
-              ),
+              MaterialPageRoute<void>(builder: (_) => const SendFeedbackPage()),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -1162,7 +1164,11 @@ class ReportIssuePage extends StatelessWidget {
               icon: Icons.forum_rounded,
               label: isBn ? 'Facebook Page-এ কথা বলুন' : 'Chat With Us',
               gradient: const LinearGradient(
-                colors: [Color(0xFF0084FF), Color(0xFFA200FF), Color(0xFFFF4E50)],
+                colors: [
+                  Color(0xFF0084FF),
+                  Color(0xFFA200FF),
+                  Color(0xFFFF4E50),
+                ],
               ),
               onTap: () => _openExternalUrl(context, _facebookPageUrl),
             ),
@@ -1223,9 +1229,15 @@ class SendFeedbackPage extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             _ContactActionButton(
               icon: Icons.forum_rounded,
-              label: isBn ? 'Facebook Page-এ মেসেজ দিন' : 'Message Facebook Page',
+              label: isBn
+                  ? 'Facebook Page-এ মেসেজ দিন'
+                  : 'Message Facebook Page',
               gradient: const LinearGradient(
-                colors: [Color(0xFF0084FF), Color(0xFFA200FF), Color(0xFFFF4E50)],
+                colors: [
+                  Color(0xFF0084FF),
+                  Color(0xFFA200FF),
+                  Color(0xFFFF4E50),
+                ],
               ),
               onTap: () => _openExternalUrl(context, _facebookPageUrl),
             ),
@@ -1276,9 +1288,7 @@ class _SupportFormCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: tokens.cardBackground,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: tokens.borderColor,
-        ),
+        border: Border.all(color: tokens.borderColor),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
@@ -1314,11 +1324,7 @@ class _SupportFormCard extends StatelessWidget {
                       color: accentColor.withOpacity(0.12),
                     ),
                   ),
-                  Icon(
-                    icon,
-                    size: 56,
-                    color: accentColor,
-                  ),
+                  Icon(icon, size: 56, color: accentColor),
                 ],
               ),
             ),
@@ -1327,18 +1333,18 @@ class _SupportFormCard extends StatelessWidget {
           Text(
             title,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 22,
-                ),
+              fontWeight: FontWeight.w800,
+              fontSize: 22,
+            ),
           ),
           const SizedBox(height: 14),
           Text(
             description,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: isDark ? tokens.textSecondary : const Color(0xFF333333),
-                  height: 1.6,
-                  fontSize: 14.5,
-                ),
+              color: isDark ? tokens.textSecondary : const Color(0xFF333333),
+              height: 1.6,
+              fontSize: 14.5,
+            ),
           ),
           const SizedBox(height: 24),
           ...buttons,

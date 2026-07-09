@@ -19,7 +19,8 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
     if (existingItem == null) return;
 
     final existingSlotsString = existingItem.routineSlot;
-    final Set<String> existingSlots = (existingSlotsString != null && existingSlotsString.isNotEmpty)
+    final Set<String> existingSlots =
+        (existingSlotsString != null && existingSlotsString.isNotEmpty)
         ? existingSlotsString.split(',').map((s) => s.trim()).toSet()
         : {};
 
@@ -34,23 +35,28 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
 
     await _syncTransaction.runSyncWrite(() async {
       Map<String, dynamic> decoded = {};
-      if (existingItem.metadataJson != null && existingItem.metadataJson!.isNotEmpty) {
+      if (existingItem.metadataJson != null &&
+          existingItem.metadataJson!.isNotEmpty) {
         try {
           decoded = jsonDecode(existingItem.metadataJson!);
         } catch (_) {}
       }
 
-      final slotSortOrders = Map<String, dynamic>.from(decoded['slot_sort_orders'] ?? {});
+      final slotSortOrders = Map<String, dynamic>.from(
+        decoded['slot_sort_orders'] ?? {},
+      );
       bool changed = false;
 
       for (final slot in slots) {
         if (!existingSlots.contains(slot.value)) {
-          final slotItems = await (_database.select(_database.trackerItems)
-            ..where((item) =>
-                item.isArchived.equals(false) &
-                item.routineSlot.isNotNull() &
-                item.deletedAt.isNull()
-            )).get();
+          final slotItems =
+              await (_database.select(_database.trackerItems)..where(
+                    (item) =>
+                        item.isArchived.equals(false) &
+                        item.routineSlot.isNotNull() &
+                        item.deletedAt.isNull(),
+                  ))
+                  .get();
 
           int maxOrder = 0;
           for (final item in slotItems) {
@@ -63,7 +69,8 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
                   final meta = jsonDecode(item.metadataJson!);
                   if (meta['slot_sort_orders'] is Map &&
                       meta['slot_sort_orders'].containsKey(slot.value)) {
-                    orderVal = (meta['slot_sort_orders'][slot.value] as num).toInt();
+                    orderVal = (meta['slot_sort_orders'][slot.value] as num)
+                        .toInt();
                   }
                 } catch (_) {}
               }
@@ -143,7 +150,9 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
         bool changed = false;
         if (decoded.containsKey('slot_targets') &&
             decoded['slot_targets'] is Map) {
-          final slotTargets = Map<String, dynamic>.from(decoded['slot_targets']);
+          final slotTargets = Map<String, dynamic>.from(
+            decoded['slot_targets'],
+          );
           if (slotTargets.containsKey(slot.value)) {
             slotTargets.remove(slot.value);
             changed = true;
@@ -156,7 +165,9 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
         }
         if (decoded.containsKey('slot_sort_orders') &&
             decoded['slot_sort_orders'] is Map) {
-          final slotSortOrders = Map<String, dynamic>.from(decoded['slot_sort_orders']);
+          final slotSortOrders = Map<String, dynamic>.from(
+            decoded['slot_sort_orders'],
+          );
           if (slotSortOrders.containsKey(slot.value)) {
             slotSortOrders.remove(slot.value);
             changed = true;
@@ -215,7 +226,9 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
           int getOrder(TrackerItem item) {
             if (item.metadataJson != null) {
               try {
-                final Map<String, dynamic> decoded = jsonDecode(item.metadataJson!);
+                final Map<String, dynamic> decoded = jsonDecode(
+                  item.metadataJson!,
+                );
                 if (decoded.containsKey('slot_sort_orders') &&
                     decoded['slot_sort_orders'] is Map) {
                   final orders = decoded['slot_sort_orders'] as Map;
@@ -227,6 +240,7 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
             }
             return item.sortOrder;
           }
+
           final orderA = getOrder(a);
           final orderB = getOrder(b);
           if (orderA != orderB) {
@@ -256,13 +270,16 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
         final newOrderValue = (i + 1) * 10;
 
         Map<String, dynamic> decoded = {};
-        if (existing.metadataJson != null && existing.metadataJson!.isNotEmpty) {
+        if (existing.metadataJson != null &&
+            existing.metadataJson!.isNotEmpty) {
           try {
             decoded = jsonDecode(existing.metadataJson!);
           } catch (_) {}
         }
 
-        final slotSortOrders = Map<String, dynamic>.from(decoded['slot_sort_orders'] ?? {});
+        final slotSortOrders = Map<String, dynamic>.from(
+          decoded['slot_sort_orders'] ?? {},
+        );
         slotSortOrders[slot.value] = newOrderValue;
         decoded['slot_sort_orders'] = slotSortOrders;
         final newMetadataJson = jsonEncode(decoded);

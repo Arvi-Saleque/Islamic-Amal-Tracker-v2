@@ -21,10 +21,7 @@ class RoutineSlotChip extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 6,
-        vertical: 2,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: accentColor.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -36,11 +33,7 @@ class RoutineSlotChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            routineSlotIcon(slot),
-            size: 11,
-            color: accentColor,
-          ),
+          Icon(routineSlotIcon(slot), size: 11, color: accentColor),
           const SizedBox(width: 4),
           Text(
             routineSlotLabel(l10n, slot),
