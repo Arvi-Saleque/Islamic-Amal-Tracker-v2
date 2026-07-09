@@ -161,7 +161,7 @@ class _AddToRoutineSheet extends ConsumerWidget {
                                           return const SizedBox.shrink();
                                         }
                                         return Text(
-                                          'Currently in $slotLabels',
+                                          l10n.routineCurrentlyIn(slotLabels),
                                           style: textTheme.bodySmall?.copyWith(
                                             color: colorScheme.onSurfaceVariant
                                                 .withValues(alpha: 0.7),

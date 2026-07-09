@@ -34,7 +34,10 @@ class _RoutineBodyState extends State<RoutineBody> {
 
   @override
   Widget build(BuildContext context) {
-    final allSlots = RoutineSlot.values;
+    final isFriday = DateTime.now().weekday == DateTime.friday;
+    final allSlots = RoutineSlot.values
+        .where((s) => s != RoutineSlot.friday || isFriday)
+        .toList();
     final slotsToShow = _selectedSlot == null
         ? allSlots
         : allSlots.where((s) => s == _selectedSlot).toList();
@@ -547,10 +550,13 @@ class _RoutineSlotSection extends ConsumerWidget {
         final item = items.removeAt(oldIndex);
         items.insert(newIndex, item);
 
-        final orderedIds = items.map((i) => i.item.id).toList();
-        await ref
-            .read(trackerRepositoryProvider)
-            .reorderRoutineItems(orderedIds);
+         final orderedIds = items.map((i) => i.item.id).toList();
+         await ref
+             .read(trackerRepositoryProvider)
+             .reorderRoutineItems(
+               slot: summary.slot,
+               orderedItemIds: orderedIds,
+             );
       },
       children: [
         for (var i = 0; i < summary.items.length; i++)
@@ -1319,8 +1325,21 @@ class _DhikrActionButtonState extends ConsumerState<_DhikrActionButton> {
       final val = int.tryParse(normalized);
 
       if (val != null && val > 0) {
-        final current = widget.progressData.completedCount?.toInt() ?? 0;
-        final target = widget.progressData.targetCount?.toInt() ?? 0;
+        final sessionTarget = getSessionTargetForSlot(widget.item, widget.slot)?.toInt() ?? 0;
+        final overallTarget = widget.progressData.targetCount?.toInt() ??
+            widget.item.targetValue?.toInt() ??
+            0;
+
+        int current;
+        int target;
+
+        if (sessionTarget > 0) {
+          current = widget.progressData.sessionCounts?[widget.slot.value] ?? 0;
+          target = sessionTarget;
+        } else {
+          current = widget.progressData.completedCount?.toInt() ?? 0;
+          target = overallTarget;
+        }
 
         int nextCount = current + val;
         if (target > 0) {
@@ -1335,7 +1354,7 @@ class _DhikrActionButtonState extends ConsumerState<_DhikrActionButton> {
                 trackerItemId: widget.item.id,
                 date: DateTime.now(),
                 amount: delta,
-                targetCount: target == 0 ? null : target,
+                targetCount: overallTarget == 0 ? null : overallTarget,
                 routineSlot: widget.slot,
               );
         }
