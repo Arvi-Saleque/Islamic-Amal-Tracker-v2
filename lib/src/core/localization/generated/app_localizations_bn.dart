@@ -2098,6 +2098,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get assignToRoutine => 'রুটিনে যোগ করুন';
 
   @override
+  String routineCurrentlyIn(String slots) {
+    return 'বর্তমানে $slots-এ রয়েছে';
+  }
+
+  @override
   String routineSlotAssigned(String slot) {
     return '$slot-এ যোগ করা হয়েছে';
   }

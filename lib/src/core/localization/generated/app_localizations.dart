@@ -3918,6 +3918,12 @@ abstract class AppLocalizations {
   /// **'Assign to routine'**
   String get assignToRoutine;
 
+  /// No description provided for @routineCurrentlyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently in {slots}'**
+  String routineCurrentlyIn(String slots);
+
   /// No description provided for @routineSlotAssigned.
   ///
   /// In en, this message translates to:

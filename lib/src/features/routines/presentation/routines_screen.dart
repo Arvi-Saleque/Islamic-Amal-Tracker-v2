@@ -145,7 +145,13 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
 
             int totalItems = 0;
             int totalCompleted = 0;
-            for (final summary in summaryMap.values) {
+            final isFriday = DateTime.now().weekday == DateTime.friday;
+            for (final entry in summaryMap.entries) {
+              final slot = entry.key;
+              final summary = entry.value;
+              if (slot == RoutineSlot.friday && !isFriday) {
+                continue;
+              }
               totalItems += summary.totalCount;
               totalCompleted += summary.completedCount;
             }

@@ -2085,6 +2085,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assignToRoutine => 'Assign to routine';
 
   @override
+  String routineCurrentlyIn(String slots) {
+    return 'Currently in $slots';
+  }
+
+  @override
   String routineSlotAssigned(String slot) {
     return 'Added to $slot';
   }

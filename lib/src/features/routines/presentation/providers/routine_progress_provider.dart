@@ -4,16 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
-import '../../../../core/utils/app_date_utils.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import '../../../tracker/presentation/reading/widgets/reading_helpers.dart';
 import '../models/routine_item_progress.dart';
 import 'routine_items_provider.dart';
 import '../widgets/routine_helpers.dart';
+import '../../../home/presentation/providers/home_date_provider.dart';
 
 final _dailyAmalLogsTodayProvider =
     StreamProvider.autoDispose<List<DailyAmalLog>>((ref) {
-      final date = AppDateUtils.dateOnly(DateTime.now());
+      final date = ref.watch(todayDateProvider);
       return ref
           .watch(trackerRepositoryProvider)
           .watchDailyAmalLogsForDate(date);
@@ -22,21 +22,21 @@ final _dailyAmalLogsTodayProvider =
 final _dhikrLogsTodayProvider = StreamProvider.autoDispose<List<DhikrLog>>((
   ref,
 ) {
-  final date = AppDateUtils.dateOnly(DateTime.now());
+  final date = ref.watch(todayDateProvider);
   return ref.watch(trackerRepositoryProvider).watchDhikrLogsForDate(date);
 });
 
 final _readingLogsTodayProvider = StreamProvider.autoDispose<List<ReadingLog>>((
   ref,
 ) {
-  final date = AppDateUtils.dateOnly(DateTime.now());
+  final date = ref.watch(todayDateProvider);
   return ref.watch(trackerRepositoryProvider).watchReadingLogsForDate(date);
 });
 
 final _gunahLogsTodayProvider = StreamProvider.autoDispose<List<GunahLog>>((
   ref,
 ) {
-  final date = AppDateUtils.dateOnly(DateTime.now());
+  final date = ref.watch(todayDateProvider);
   return ref.watch(trackerRepositoryProvider).watchGunahLogsForDate(date);
 });
 

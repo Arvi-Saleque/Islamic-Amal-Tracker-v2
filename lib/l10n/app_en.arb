@@ -880,6 +880,14 @@
   "routineSlotTahajjud": "Tahajjud",
   "routineSlotAfterDhuhr": "After Dhuhr",
   "assignToRoutine": "Assign to routine",
+  "routineCurrentlyIn": "Currently in {slots}",
+  "@routineCurrentlyIn": {
+    "placeholders": {
+      "slots": {
+        "type": "String"
+      }
+    }
+  },
   "routineSlotAssigned": "Added to {slot}",
   "@routineSlotAssigned": {
     "placeholders": {

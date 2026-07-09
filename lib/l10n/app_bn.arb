@@ -879,6 +879,14 @@
   "routineSlotTahajjud": "তাহাজ্জুদ",
   "routineSlotAfterDhuhr": "জোহরের পর",
   "assignToRoutine": "রুটিনে যোগ করুন",
+  "routineCurrentlyIn": "বর্তমানে {slots}-এ রয়েছে",
+  "@routineCurrentlyIn": {
+    "placeholders": {
+      "slots": {
+        "type": "String"
+      }
+    }
+  },
   "routineSlotAssigned": "{slot}-এ যোগ করা হয়েছে",
   "@routineSlotAssigned": {
     "placeholders": {
