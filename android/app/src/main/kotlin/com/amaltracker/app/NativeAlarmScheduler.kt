@@ -232,14 +232,32 @@ object NativeAlarmScheduler {
 
     fun cancelStrongAlarmOccurrence(context: Context, ruleId: String, occurrenceId: String): Boolean {
         Log.d("NativeAlarmScheduler", "Canceling strong alarm occurrence $occurrenceId for rule $ruleId")
-        val cancelled = cancelStrongAlarmOccurrenceOnly(context, ruleId, occurrenceId)
-        if (cancelled) {
-            removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
-            val now = System.currentTimeMillis()
-            TerminalOccurrenceLedger.create(context).recordTerminalState(ruleId, occurrenceId, TerminalOccurrenceState.CANCELLED, now)
-            PendingAlarmQueue.create(context).removeByOccurrenceId(ruleId, occurrenceId, now)
+        val prefs = getPrefs(context)
+        val occurrences = prefs.getStringSet("strong_occurrences_$ruleId", HashSet<String>()) ?: HashSet<String>()
+        val matches = occurrences.filter { it == occurrenceId || it.startsWith("${occurrenceId}_") }
+        if (matches.isEmpty()) {
+            val cancelled = cancelStrongAlarmOccurrenceOnly(context, ruleId, occurrenceId)
+            if (cancelled) {
+                removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
+                val now = System.currentTimeMillis()
+                TerminalOccurrenceLedger.create(context).recordTerminalState(ruleId, occurrenceId, TerminalOccurrenceState.CANCELLED, now)
+                PendingAlarmQueue.create(context).removeByOccurrenceId(ruleId, occurrenceId, now)
+            }
+            return cancelled
         }
-        return cancelled
+        var success = true
+        for (match in matches) {
+            val cancelled = cancelStrongAlarmOccurrenceOnly(context, ruleId, match)
+            if (cancelled) {
+                removeAlarmOccurrenceMetadata(context, ruleId, match)
+                val now = System.currentTimeMillis()
+                TerminalOccurrenceLedger.create(context).recordTerminalState(ruleId, match, TerminalOccurrenceState.CANCELLED, now)
+                PendingAlarmQueue.create(context).removeByOccurrenceId(ruleId, match, now)
+            } else {
+                success = false
+            }
+        }
+        return success
     }
 
     fun generateSnoozeIdentityAndPayload(
