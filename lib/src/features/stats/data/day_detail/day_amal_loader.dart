@@ -8,7 +8,7 @@ Future<List<DayAmalRecord>> _loadAmalRecords(
   final categories = await _loadCategoriesById(database);
   final logs = await (database.select(
     database.dailyAmalLogs,
-  )..where((log) => log.logDate.equals(day))).get();
+  )..where((log) => log.logDate.equals(day) & log.deletedAt.isNull())).get();
   final logsByItemId = {for (final log in logs) log.trackerItemId: log};
   final loggedItemIds = logs.map((log) => log.trackerItemId).toSet();
   final records = <DayAmalRecord>[

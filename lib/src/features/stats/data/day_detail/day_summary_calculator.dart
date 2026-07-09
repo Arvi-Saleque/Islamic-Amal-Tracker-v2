@@ -54,19 +54,13 @@ DayOverallSummary _buildOverallSummary({
       ? null
       : (amalCompleted / amals.length).clamp(0.0, 1.0);
 
-  final dhikrCompletedTotal = dhikrs.fold<int>(
-    0,
-    (sum, record) => sum + record.completedCount,
-  );
-  final dhikrTargetTotal = dhikrs.fold<int>(
-    0,
-    (sum, record) => sum + (record.targetCount ?? 0),
-  );
+  double dhikrTotalProgress = 0.0;
+  for (final record in dhikrs) {
+    dhikrTotalProgress += record.progress;
+  }
   final double? dhikrProgress = dhikrs.isEmpty
       ? null
-      : (dhikrTargetTotal > 0
-            ? (dhikrCompletedTotal / dhikrTargetTotal).clamp(0.0, 1.0)
-            : (dhikrCompleted / dhikrs.length).clamp(0.0, 1.0));
+      : (dhikrTotalProgress / dhikrs.length).clamp(0.0, 1.0);
 
   double readingTotalProgress = 0.0;
   for (final record in readings) {
@@ -124,10 +118,12 @@ DayOverallSummary _buildOverallSummary({
 bool _isPrayerCompleted(DayPrayerRecord record) {
   if (record.isJumuah) {
     return record.jumuahStatus == JumuahStatus.prayedJumuah.value ||
-        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value;
+        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value ||
+        record.jumuahStatus == JumuahStatus.excused.value;
   }
   return record.fardStatus == FardStatus.prayed.value ||
-      record.fardStatus == FardStatus.kaza.value;
+      record.fardStatus == FardStatus.kaza.value ||
+      record.fardStatus == FardStatus.excused.value;
 }
 
 bool _isPrayerMissed(DayPrayerRecord record) {

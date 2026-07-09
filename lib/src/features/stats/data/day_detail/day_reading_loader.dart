@@ -8,7 +8,7 @@ Future<List<DayReadingRecord>> _loadReadingRecords(
   final categories = await _loadCategoriesById(database);
   final logs = await (database.select(
     database.readingLogs,
-  )..where((log) => log.logDate.equals(day))).get();
+  )..where((log) => log.logDate.equals(day) & log.deletedAt.isNull())).get();
   final logsByItemId = {for (final log in logs) log.trackerItemId: log};
 
   return [

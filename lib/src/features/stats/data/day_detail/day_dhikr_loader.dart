@@ -8,7 +8,7 @@ Future<List<DayDhikrRecord>> _loadDhikrRecords(
   final categories = await _loadCategoriesById(database);
   final logs = await (database.select(
     database.dhikrLogs,
-  )..where((log) => log.logDate.equals(day))).get();
+  )..where((log) => log.logDate.equals(day) & log.deletedAt.isNull())).get();
   final logsByItemId = {for (final log in logs) log.trackerItemId: log};
 
   return [
@@ -36,7 +36,9 @@ DayDhikrRecord _dhikrRecordFromItem(
     targetCount?.toDouble(),
   );
   final isCompleted =
-      targetCount != null && targetCount > 0 && completedCount >= targetCount;
+      targetCount != null && targetCount > 0
+          ? completedCount >= targetCount
+          : completedCount > 0;
 
   return DayDhikrRecord(
     trackerItemId: item.id,
@@ -68,9 +70,9 @@ DayDhikrRecord _dhikrRecordFromLog(DhikrLog log) {
     log.targetCount?.toDouble(),
   );
   final isCompleted =
-      log.targetCount != null &&
-      log.targetCount! > 0 &&
-      log.completedCount >= log.targetCount!;
+      log.targetCount != null && log.targetCount! > 0
+          ? log.completedCount >= log.targetCount!
+          : log.completedCount > 0;
 
   return DayDhikrRecord(
     trackerItemId: log.trackerItemId,

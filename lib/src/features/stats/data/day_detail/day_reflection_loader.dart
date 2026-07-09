@@ -8,7 +8,7 @@ Future<List<DayReflectionRecord>> _loadReflectionRecords(
   final categories = await _loadCategoriesById(database);
   final logs = await (database.select(
     database.gunahLogs,
-  )..where((log) => log.logDate.equals(day))).get();
+  )..where((log) => log.logDate.equals(day) & log.deletedAt.isNull())).get();
   final logsByItemId = {for (final log in logs) log.trackerItemId: log};
 
   return [

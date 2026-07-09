@@ -204,6 +204,13 @@ class CalendarStatsRepository {
       0,
       (sum, record) => sum + (record.targetCount ?? 0),
     );
+    double dhikrTotalProgress = 0.0;
+    for (final record in dhikrs) {
+      dhikrTotalProgress += record.progress;
+    }
+    final dhikrAverageProgress = dhikrs.isEmpty
+        ? 0.0
+        : dhikrTotalProgress / dhikrs.length;
     final readingCompletedTotal = readings.fold<double>(
       0,
       (sum, record) => sum + record.completedValue,
@@ -281,18 +288,26 @@ class CalendarStatsRepository {
       }
 
       // Calculate Statuses
-      if (record.fardStatus == 'prayed' ||
-          record.jumuahStatus == 'prayed_jumuah' ||
-          record.jumuahStatus == 'prayed_dhuhr_instead') {
-        if (record.jamaatStatus == 'congregation') {
+      if (record.isJumuah) {
+        if (record.jumuahStatus == JumuahStatus.prayedJumuah.value) {
           jamaatCount++;
-        } else if (record.jamaatStatus == 'alone') {
+        } else if (record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value) {
+          aloneCount++;
+        } else if (record.jumuahStatus == JumuahStatus.missed.value) {
+          missedCount++;
+        }
+        continue;
+      }
+
+      if (record.fardStatus == FardStatus.prayed.value) {
+        if (record.jamaatStatus == JamaatStatus.congregation.value) {
+          jamaatCount++;
+        } else if (record.jamaatStatus == JamaatStatus.alone.value) {
           aloneCount++;
         }
-      } else if (record.fardStatus == 'kaza') {
+      } else if (record.fardStatus == FardStatus.kaza.value) {
         lateKazaCount++;
-      } else if (record.fardStatus == 'missed' ||
-          record.jumuahStatus == 'missed') {
+      } else if (record.fardStatus == FardStatus.missed.value) {
         missedCount++;
       }
     }
@@ -320,6 +335,7 @@ class CalendarStatsRepository {
       amalTargetCount: amals.length,
       dhikrCompletedTotal: dhikrCompletedTotal,
       dhikrTargetTotal: dhikrTargetTotal,
+      dhikrAverageProgress: dhikrAverageProgress,
       readingCompletedTotal: readingCompletedTotal,
       readingTargetTotal: readingTargetTotal,
       readingCompletedPlanCount: readingCompletedPlanCount,
@@ -359,10 +375,12 @@ class CalendarStatsRepository {
 bool _isPrayerRecordCompleted(DayPrayerRecord record) {
   if (record.isJumuah) {
     return record.jumuahStatus == JumuahStatus.prayedJumuah.value ||
-        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value;
+        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value ||
+        record.jumuahStatus == JumuahStatus.excused.value;
   }
   return record.fardStatus == FardStatus.prayed.value ||
-      record.fardStatus == FardStatus.kaza.value;
+      record.fardStatus == FardStatus.kaza.value ||
+      record.fardStatus == FardStatus.excused.value;
 }
 
 bool _hasAnyRecord({

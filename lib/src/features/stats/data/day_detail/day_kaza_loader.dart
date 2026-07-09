@@ -10,7 +10,7 @@ Future<List<DayKazaRecord>> _loadKazaRecords(
   };
   final logs = await (database.select(
     database.kazaLogs,
-  )..where((log) => log.logDate.equals(day))).get();
+  )..where((log) => log.logDate.equals(day) & log.deletedAt.isNull())).get();
 
   return [
     for (final log in logs)

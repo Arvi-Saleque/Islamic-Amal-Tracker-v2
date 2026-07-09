@@ -21,7 +21,7 @@ Future<List<DayPrayerRecord>> _loadPrayerRecords(
 
   final logs = await (database.select(
     database.prayerLogs,
-  )..where((log) => log.prayerDate.equals(day))).get();
+  )..where((log) => log.prayerDate.equals(day) & log.deletedAt.isNull())).get();
   final logByName = {for (final log in logs) log.prayerName: log};
 
   final records = <DayPrayerRecord>[];
