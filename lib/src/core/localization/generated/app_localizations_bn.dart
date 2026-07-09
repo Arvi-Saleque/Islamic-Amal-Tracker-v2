@@ -724,6 +724,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetAdded => 'প্রিসেট আপনার চেকলিস্টে যোগ হয়েছে';
 
   @override
+  String get presetAddedWithReminderFailures =>
+      'প্রিসেট যোগ করা হয়েছে, তবে কিছু রিমাইন্ডার তৈরি করা যায়নি।';
+
+  @override
   String get presetBasicReading => 'বেসিক রিডিং রুটিন';
 
   @override
@@ -741,6 +745,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get selectItemsToAdd => 'রুটিনে যোগ করার জন্য আইটেমগুলো নির্বাচন করুন';
+
+  @override
+  String get alreadyAdded => 'ইতিমধ্যে যোগ করা হয়েছে';
 
   @override
   String get reflectionStatusRequired =>

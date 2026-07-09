@@ -96,6 +96,58 @@ class DailyAmalL10nHelper {
       case 'কুরআন তিলাওয়াত শোনা':
       case 'কুরআন তিলাওয়াত শ্রবণ':
         return l10n.presetListenQuranRecitation;
+      case 'miswak (fajr)':
+      case 'মেসওয়াক (ফজর)':
+        return l10n.presetMiswakFajr;
+      case 'miswak (dhuhr)':
+      case 'মেসওয়াক (জোহর)':
+        return l10n.presetMiswakDhuhr;
+      case 'miswak (asr)':
+      case 'মেসওয়াক (আসর)':
+        return l10n.presetMiswakAsr;
+      case 'miswak (maghrib)':
+      case 'মেসওয়াক (মাগরিব)':
+        return l10n.presetMiswakMaghrib;
+      case 'miswak (isha)':
+      case 'মেসওয়াক (এশা)':
+        return l10n.presetMiswakIsha;
+      case 'ayatul kursi (fajr)':
+      case 'ayatal kursi (fajr)':
+      case 'আয়াতুল কুরসি (ফজর)':
+      case 'আয়াতুল কুরসি (ফজর)':
+        return l10n.presetAyatulKursiFajr;
+      case 'ayatul kursi (dhuhr)':
+      case 'ayatal kursi (dhuhr)':
+      case 'আয়াতুল কুরসি (জোহর)':
+      case 'আয়াতুল কুরসি (জোহর)':
+        return l10n.presetAyatulKursiDhuhr;
+      case 'ayatul kursi (asr)':
+      case 'ayatal kursi (asr)':
+      case 'আয়াতুল কুরসি (আসর)':
+      case 'আয়াতুল কুরসি (আসর)':
+        return l10n.presetAyatulKursiAsr;
+      case 'ayatul kursi (maghrib)':
+      case 'ayatal kursi (maghrib)':
+      case 'আয়াতুল কুরসি (মাগরিব)':
+      case 'আয়াতুল কুরসি (মাগরিব)':
+        return l10n.presetAyatulKursiMaghrib;
+      case 'ayatul kursi (isha)':
+      case 'ayatal kursi (isha)':
+      case 'আয়াতুল কুরসি (এশা)':
+      case 'আয়াতুল কুরসি (এশা)':
+        return l10n.presetAyatulKursiIsha;
+      case 'surah yasin reminder':
+      case 'সূরা ইয়াসিন রিমাইন্ডার':
+        return l10n.presetSurahYasin;
+      case 'surah waqiah reminder':
+      case 'সূরা ওয়াকিয়াহ রিমাইন্ডার':
+        return l10n.presetSurahWaqiah;
+      case 'give charity':
+      case 'দান-সদকা করা':
+        return l10n.presetGiveCharity;
+      case 'help someone':
+      case 'কাউকে সাহায্য করা':
+        return l10n.presetHelpSomeone;
       default:
         return title;
     }
@@ -184,6 +236,53 @@ class DailyAmalL10nHelper {
       case 'কুরআন তিলাওয়াত শোনা':
       case 'কুরআন তিলাওয়াত শ্রবণ':
         return 'listen_quran_recitation';
+      case 'miswak (fajr)':
+      case 'মেসওয়াক (ফজর)':
+        return 'miswak_fajr';
+      case 'miswak (dhuhr)':
+      case 'মেসওয়াক (জোহর)':
+        return 'miswak_dhuhr';
+      case 'miswak (asr)':
+      case 'মেসওয়াক (আসর)':
+        return 'miswak_asr';
+      case 'miswak (maghrib)':
+      case 'মেসওয়াক (মাগরিব)':
+        return 'miswak_maghrib';
+      case 'miswak (isha)':
+      case 'মেসওয়াক (এশা)':
+        return 'miswak_isha';
+      case 'ayatul kursi (fajr)':
+      case 'আয়াতুল কুরসি (ফজর)':
+      case 'আয়াতুল কুরসি (ফজর)':
+        return 'ayatul_kursi_fajr';
+      case 'ayatul kursi (dhuhr)':
+      case 'আয়াতুল কুরসি (জোহর)':
+      case 'আয়াতুল কুরসি (জোহর)':
+        return 'ayatul_kursi_dhuhr';
+      case 'ayatul kursi (asr)':
+      case 'আয়াতুল কুরসি (আসর)':
+      case 'আয়াতুল কুরসি (আসর)':
+        return 'ayatul_kursi_asr';
+      case 'ayatul kursi (maghrib)':
+      case 'আয়াতুল কুরসি (মাগরিব)':
+      case 'আয়াতুল কুরসি (মাগরিব)':
+        return 'ayatul_kursi_maghrib';
+      case 'ayatul kursi (isha)':
+      case 'আয়াতুল কুরসি (এশা)':
+      case 'আয়াতুল কুরসি (এশা)':
+        return 'ayatul_kursi_isha';
+      case 'surah yasin reminder':
+      case 'সূরা ইয়াসিন রিমাইন্ডার':
+        return 'surah_yasin_reminder';
+      case 'surah waqiah reminder':
+      case 'সূরা ওয়াকিয়াহ রিমাইন্ডার':
+        return 'surah_waqiah_reminder';
+      case 'give charity':
+      case 'দান-সদকা করা':
+        return 'give_charity';
+      case 'help someone':
+      case 'কাউকে সাহায্য করা':
+        return 'help_someone';
       default:
         return key;
     }

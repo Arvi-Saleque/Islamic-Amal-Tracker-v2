@@ -117,37 +117,49 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
 
     setState(() => _saving = true);
 
-    final repository = ref.read(trackerRepositoryProvider);
-    final item = widget.item;
+    try {
+      final repository = ref.read(trackerRepositoryProvider);
+      final item = widget.item;
 
-    String newItemId;
-    if (item == null) {
-      newItemId = await repository.createTrackerItem(
-        section: TrackerSection.dailyAmal,
-        categoryId: categoryId,
-        title: _titleController.text.trim(),
-        trackerType: TrackerType.boolean,
-        iconKey: 'checklist',
-        colorToken: 'amal',
+      String newItemId;
+      if (item == null) {
+        newItemId = await repository.createTrackerItem(
+          section: TrackerSection.dailyAmal,
+          categoryId: categoryId,
+          title: _titleController.text.trim(),
+          trackerType: TrackerType.boolean,
+          iconKey: 'checklist',
+          colorToken: 'amal',
+        );
+      } else {
+        await repository.updateTrackerItem(
+          trackerItemId: item.id,
+          categoryId: categoryId,
+          title: _titleController.text.trim(),
+          iconKey: item.iconKey,
+          colorToken: item.colorToken,
+        );
+        newItemId = item.id;
+      }
+
+      await repository.updateTrackerItemRoutineSlot(
+        trackerItemId: newItemId,
+        slot: _selectedRoutineSlot,
       );
-    } else {
-      await repository.updateTrackerItem(
-        trackerItemId: item.id,
-        categoryId: categoryId,
-        title: _titleController.text.trim(),
-        iconKey: item.iconKey,
-        colorToken: item.colorToken,
-      );
-      newItemId = item.id;
-    }
 
-    await repository.updateTrackerItemRoutineSlot(
-      trackerItemId: newItemId,
-      slot: _selectedRoutineSlot,
-    );
-
-    if (mounted) {
-      Navigator.of(context).pop();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
 }

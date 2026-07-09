@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../../core/utils/app_time_formatter.dart';
-import '../../../../../stats/data/stats_repository_provider.dart';
 
 class CircularProgressWithSparklePainter extends CustomPainter {
   final double progress;
@@ -71,13 +70,11 @@ class DailyAmalProgressSummary extends ConsumerWidget {
   const DailyAmalProgressSummary({
     required this.completed,
     required this.total,
-    this.nextItemTitle,
     super.key,
   });
 
   final int completed;
   final int total;
-  final String? nextItemTitle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

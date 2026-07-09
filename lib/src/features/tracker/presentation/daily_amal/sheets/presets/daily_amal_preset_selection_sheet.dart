@@ -61,8 +61,7 @@ class _SelectionSheetState extends State<_SelectionSheet> {
     };
 
     for (final item in widget.pack.items) {
-      final key = DailyAmalL10nHelper.canonicalItemTitleKey(item.title);
-      if (!_existingTitleKeys.contains(key)) {
+      if (!_existingTitleKeys.contains(item.key)) {
         _selectedItems.add(item);
       }
     }
@@ -92,7 +91,7 @@ class _SelectionSheetState extends State<_SelectionSheet> {
           ),
           const SizedBox(height: 4),
           Text(
-            l10n.selectItemsToAdd ?? 'Select items to add to your routine',
+            l10n.selectItemsToAdd,
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -133,13 +132,18 @@ class _SelectionSheetState extends State<_SelectionSheet> {
                   onPressed: (_isSaving || _selectedItems.isEmpty)
                       ? null
                       : () async {
+                          final navigator = Navigator.of(context);
                           setState(() => _isSaving = true);
                           try {
                             await widget.onApply(_selectedItems.toList());
-                            if (context.mounted) {
-                              Navigator.of(context).pop();
-                              Navigator.of(context).pop();
-                            }
+                            if (!mounted) return;
+                            navigator.pop();
+                            navigator.pop();
+                          } catch (error) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(error.toString())),
+                            );
                           } finally {
                             if (mounted) {
                               setState(() => _isSaving = false);
@@ -179,8 +183,8 @@ class _SelectionSheetState extends State<_SelectionSheet> {
     TextTheme textTheme,
     ColorScheme colorScheme,
   ) {
-    final key = DailyAmalL10nHelper.canonicalItemTitleKey(item.title);
-    final exists = _existingTitleKeys.contains(key);
+    final l10n = AppLocalizations.of(context);
+    final exists = _existingTitleKeys.contains(item.key);
     final isSelected = _selectedItems.contains(item);
 
     return Material(
@@ -245,7 +249,7 @@ class _SelectionSheetState extends State<_SelectionSheet> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      exists ? 'Already added' : item.categoryName,
+                      exists ? l10n.alreadyAdded : item.categoryName,
                       style: textTheme.bodySmall?.copyWith(
                         color: exists
                             ? tokens.textMuted

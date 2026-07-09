@@ -30,7 +30,7 @@ class TimelineAmalItem extends StatefulWidget {
   final VoidCallback onReminder;
   final VoidCallback onAssignToRoutine;
   final VoidCallback onRemove;
-  final ValueChanged<bool> onChanged;
+  final Future<void> Function(bool value) onChanged;
   final int index;
 
   @override
@@ -68,6 +68,19 @@ class _TimelineAmalItemState extends State<TimelineAmalItem>
         _controller.forward();
       }
     });
+  }
+
+  bool _isToggling = false;
+
+  Future<void> _handleToggle() async {
+    setState(() => _isToggling = true);
+    try {
+      await widget.onChanged(!widget.isCompleted);
+    } finally {
+      if (mounted) {
+        setState(() => _isToggling = false);
+      }
+    }
   }
 
   @override
@@ -133,7 +146,7 @@ class _TimelineAmalItemState extends State<TimelineAmalItem>
               child: Center(
                 child: PremiumTimelineCheck(
                   isCompleted: widget.isCompleted,
-                  onTap: () => widget.onChanged(!widget.isCompleted),
+                  onTap: _isToggling ? null : _handleToggle,
                   accent: tokens.amal,
                   size: 20,
                 ),
@@ -149,12 +162,12 @@ class _TimelineAmalItemState extends State<TimelineAmalItem>
                     category: widget.category,
                     isCompleted: widget.isCompleted,
                     icon: dailyAmalIconForKey(widget.item.iconKey),
-                    onTap: () => widget.onChanged(!widget.isCompleted),
-                    onLongPress: widget.onEdit,
-                    onEdit: widget.onEdit,
-                    onReminder: widget.onReminder,
-                    onAssignToRoutine: widget.onAssignToRoutine,
-                    onRemove: widget.onRemove,
+                    onTap: _isToggling ? null : _handleToggle,
+                    onLongPress: _isToggling ? null : widget.onEdit,
+                    onEdit: _isToggling ? null : widget.onEdit,
+                    onReminder: _isToggling ? null : widget.onReminder,
+                    onAssignToRoutine: _isToggling ? null : widget.onAssignToRoutine,
+                    onRemove: _isToggling ? null : widget.onRemove,
                   ),
                 ],
               ),
@@ -172,6 +185,7 @@ IconData dailyAmalIconForKey(String iconKey) {
     'menu_book' => Icons.menu_book_rounded,
     'lock' => Icons.lock_outline_rounded,
     'school' => Icons.school_outlined,
+    'favorite' => Icons.favorite_rounded,
     _ => Icons.checklist_rounded,
   };
 }

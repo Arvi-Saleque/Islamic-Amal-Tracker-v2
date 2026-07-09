@@ -69,10 +69,11 @@ class CategoryManagementTile extends ConsumerWidget {
             value: DailyAmalItemAction.edit,
             child: Text(l10n.edit),
           ),
-          PopupMenuItem(
-            value: DailyAmalItemAction.remove,
-            child: Text(l10n.archive),
-          ),
+          if (!category.isDefault)
+            PopupMenuItem(
+              value: DailyAmalItemAction.remove,
+              child: Text(l10n.archive),
+            ),
         ],
       ),
     );

@@ -1362,6 +1362,12 @@ abstract class AppLocalizations {
   /// **'Preset added to your checklist'**
   String get presetAdded;
 
+  /// No description provided for @presetAddedWithReminderFailures.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset added, but some reminders could not be created.'**
+  String get presetAddedWithReminderFailures;
+
   /// No description provided for @presetBasicReading.
   ///
   /// In en, this message translates to:
@@ -1397,6 +1403,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select items to add to your routine'**
   String get selectItemsToAdd;
+
+  /// No description provided for @alreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Already added'**
+  String get alreadyAdded;
 
   /// No description provided for @reflectionStatusRequired.
   ///

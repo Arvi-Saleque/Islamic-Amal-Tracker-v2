@@ -95,18 +95,6 @@ class DailyAmalDashboard extends ConsumerWidget {
     parentsIdx ??= visibleItems.length > 2 ? 2 : null;
     naflIdx ??= visibleItems.length > 3 ? 3 : null;
 
-    String? nextItemTitle;
-    for (final item in items) {
-      final isCompleted = logsByItemId[item.id]?.isCompleted ?? false;
-      if (!isCompleted) {
-        nextItemTitle = DailyAmalL10nHelper.localizeItemTitle(
-          context,
-          item.title,
-        );
-        break;
-      }
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -132,7 +120,6 @@ class DailyAmalDashboard extends ConsumerWidget {
           child: DailyAmalProgressSummary(
             completed: totalCompleted,
             total: total,
-            nextItemTitle: nextItemTitle,
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
@@ -199,14 +186,20 @@ class DailyAmalDashboard extends ConsumerWidget {
       onAssignToRoutine: () =>
           _showAssignToRoutineSheet(context, ref, visibleItems[i]),
       onRemove: () => _confirmRemoveItem(context, ref, visibleItems[i]),
-      onChanged: (value) {
-        ref
-            .read(trackerRepositoryProvider)
-            .setDailyAmalCompletion(
-              trackerItemId: visibleItems[i].id,
-              date: selectedDate,
-              isCompleted: value,
+      onChanged: (value) async {
+        try {
+          await ref.read(trackerRepositoryProvider).setDailyAmalCompletion(
+                trackerItemId: visibleItems[i].id,
+                date: selectedDate,
+                isCompleted: value,
+              );
+        } catch (error) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(error.toString())),
             );
+          }
+        }
       },
     );
 

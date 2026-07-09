@@ -103,28 +103,40 @@ class _AddEditDailyAmalCategorySheetState
 
     setState(() => _saving = true);
 
-    final repository = ref.read(trackerRepositoryProvider);
-    final category = widget.category;
-    final name = _nameController.text.trim();
+    try {
+      final repository = ref.read(trackerRepositoryProvider);
+      final category = widget.category;
+      final name = _nameController.text.trim();
 
-    if (category == null) {
-      await repository.createCategory(
-        section: TrackerSection.dailyAmal,
-        name: name,
-        iconKey: 'checklist',
-        colorToken: 'amal',
-      );
-    } else {
-      await repository.updateCategory(
-        categoryId: category.id,
-        name: name,
-        iconKey: category.iconKey,
-        colorToken: category.colorToken,
-      );
-    }
+      if (category == null) {
+        await repository.createCategory(
+          section: TrackerSection.dailyAmal,
+          name: name,
+          iconKey: 'checklist',
+          colorToken: 'amal',
+        );
+      } else {
+        await repository.updateCategory(
+          categoryId: category.id,
+          name: name,
+          iconKey: category.iconKey,
+          colorToken: category.colorToken,
+        );
+      }
 
-    if (mounted) {
-      Navigator.of(context).pop();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
 }

@@ -720,6 +720,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetAdded => 'Preset added to your checklist';
 
   @override
+  String get presetAddedWithReminderFailures =>
+      'Preset added, but some reminders could not be created.';
+
+  @override
   String get presetBasicReading => 'Basic Reading Routine';
 
   @override
@@ -737,6 +741,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectItemsToAdd => 'Select items to add to your routine';
+
+  @override
+  String get alreadyAdded => 'Already added';
 
   @override
   String get reflectionStatusRequired => 'Choose a reflection status';
