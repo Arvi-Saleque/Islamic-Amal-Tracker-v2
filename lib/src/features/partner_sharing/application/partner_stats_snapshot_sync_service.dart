@@ -7,7 +7,7 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../stats/data/stats_models.dart';
 import '../../stats/data/stats_repository_provider.dart';
-import '../../stats/presentation/models/stats_view_model.dart';
+import '../../stats/presentation/stats_screen.dart';
 import '../data/partner_sharing_models.dart';
 import '../data/partner_sharing_repository.dart';
 

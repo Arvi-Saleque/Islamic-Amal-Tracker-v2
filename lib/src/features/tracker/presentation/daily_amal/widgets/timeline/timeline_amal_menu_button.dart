@@ -12,10 +12,10 @@ class TimelineAmalMenuButton extends StatelessWidget {
     super.key,
   });
 
-  final VoidCallback onEdit;
-  final VoidCallback onReminder;
-  final VoidCallback onAssignToRoutine;
-  final VoidCallback onRemove;
+  final VoidCallback? onEdit;
+  final VoidCallback? onReminder;
+  final VoidCallback? onAssignToRoutine;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -31,13 +31,13 @@ class TimelineAmalMenuButton extends StatelessWidget {
       onSelected: (action) {
         switch (action) {
           case DailyAmalItemAction.edit:
-            onEdit();
+            onEdit?.call();
           case DailyAmalItemAction.reminder:
-            onReminder();
+            onReminder?.call();
           case DailyAmalItemAction.assignToRoutine:
-            onAssignToRoutine();
+            onAssignToRoutine?.call();
           case DailyAmalItemAction.remove:
-            onRemove();
+            onRemove?.call();
         }
       },
       itemBuilder: (context) => [

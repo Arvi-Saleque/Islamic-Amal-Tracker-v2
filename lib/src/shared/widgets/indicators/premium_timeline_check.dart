@@ -12,7 +12,7 @@ class PremiumTimelineCheck extends StatelessWidget {
   });
 
   final bool isCompleted;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Color? accent;
   final double size;
 

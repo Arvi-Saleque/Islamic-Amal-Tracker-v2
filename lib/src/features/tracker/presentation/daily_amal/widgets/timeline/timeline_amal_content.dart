@@ -29,12 +29,12 @@ class TimelineAmalContent extends StatefulWidget {
   final TrackerCategory? category;
   final bool isCompleted;
   final IconData icon;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-  final VoidCallback onEdit;
-  final VoidCallback onReminder;
-  final VoidCallback onAssignToRoutine;
-  final VoidCallback onRemove;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final VoidCallback? onEdit;
+  final VoidCallback? onReminder;
+  final VoidCallback? onAssignToRoutine;
+  final VoidCallback? onRemove;
 
   @override
   State<TimelineAmalContent> createState() => _TimelineAmalContentState();
@@ -56,13 +56,13 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
           onTapDown: (_) => setState(() => _isPressed = true),
           onTapUp: (_) => setState(() => _isPressed = false),
           onTapCancel: () => setState(() => _isPressed = false),
-          onTap: () {
+          onTap: widget.onTap == null ? null : () {
             HapticFeedback.lightImpact();
-            widget.onTap();
+            widget.onTap!();
           },
-          onLongPress: () {
+          onLongPress: widget.onLongPress == null ? null : () {
             HapticFeedback.mediumImpact();
-            widget.onLongPress();
+            widget.onLongPress!();
           },
           child: AnimatedScale(
             scale: _isPressed ? 0.96 : 1.0,

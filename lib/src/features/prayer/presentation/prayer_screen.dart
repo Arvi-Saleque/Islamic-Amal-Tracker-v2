@@ -1,4 +1,4 @@
-import '../../../core/sync/application/app_sync_service.dart';
+import '../../../../core/sync/application/app_sync_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

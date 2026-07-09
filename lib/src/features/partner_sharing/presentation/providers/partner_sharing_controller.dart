@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/utils/app_date_utils.dart';
+import '../../../../core/utils/app_date_utils.dart';
 import '../../../stats/data/period_stats_repository.dart';
 import '../../../stats/data/stats_models.dart';
 import '../../../stats/data/stats_repository_provider.dart';
-import '../../../stats/presentation/models/stats_view_model.dart';
+import '../../../stats/presentation/stats_screen.dart';
 import '../../application/partner_stats_snapshot_sync_service.dart';
 import '../../data/partner_sharing_models.dart';
 import '../../data/partner_sharing_repository.dart';

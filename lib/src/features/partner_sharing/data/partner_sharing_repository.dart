@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/auth/data/supabase_auth_repository.dart';
-import '../../../core/supabase/supabase_client_provider.dart';
-import '../../../core/sync/application/sync_connectivity_checker.dart';
-import '../../../core/sync/infrastructure/connectivity_sync_checker.dart';
+import '../../../../core/auth/data/supabase_auth_repository.dart';
+import '../../../../core/supabase/supabase_client_provider.dart';
+import '../../../../core/sync/application/sync_connectivity_checker.dart';
+import '../../../../core/sync/infrastructure/connectivity_sync_checker.dart';
 import 'partner_sharing_models.dart';
 
 final partnerSharingConnectivityProvider = Provider<SyncConnectivityChecker>((
