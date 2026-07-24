@@ -25,16 +25,7 @@ class QuranArabicText extends StatelessWidget {
   final TextOverflow? overflow;
 
   String? _getFontFamily() {
-    switch (fontMode) {
-      case ArabicFontMode.noorehuda:
-        return 'QuranIndopak';
-      case ArabicFontMode.notoNaskh:
-        return 'NotoNaskhArabic';
-      case ArabicFontMode.amiriQuran:
-        return 'AmiriQuran';
-      case ArabicFontMode.scheherazade:
-        return 'ScheherazadeNew';
-    }
+    return 'Hafs';
   }
 
   @override
