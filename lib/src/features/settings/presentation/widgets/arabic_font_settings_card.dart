@@ -140,58 +140,6 @@ class ArabicFontSettingsCard extends ConsumerWidget {
               const Divider(),
               const SizedBox(height: AppSpacing.md),
 
-              // Font Family Dropdown
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.fontFamily,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: tokens.textPrimary,
-                    ),
-                  ),
-                  DropdownButton<ArabicFontMode>(
-                    value: settings.fontMode,
-                    items: settings.scriptMode == ArabicScriptMode.indopak
-                        ? [
-                            DropdownMenuItem(
-                              value: ArabicFontMode.noorehuda,
-                              child: Text(l10n.arabicFontNooreHuda),
-                            ),
-                          ]
-                        : [
-                            DropdownMenuItem(
-                              value: ArabicFontMode.notoNaskh,
-                              child: Text(l10n.arabicFontNotoNaskh),
-                            ),
-                            DropdownMenuItem(
-                              value: ArabicFontMode.amiriQuran,
-                              child: Text(l10n.arabicFontAmiriQuran),
-                            ),
-                            DropdownMenuItem(
-                              value: ArabicFontMode.scheherazade,
-                              child: Text(l10n.arabicFontScheherazade),
-                            ),
-                          ],
-                    onChanged: (value) {
-                      if (value != null) {
-                        ref
-                            .read(arabicFontSettingsRepositoryProvider)
-                            .saveArabicFontSettings(
-                              settings.copyWith(fontMode: value),
-                            );
-                      }
-                    },
-                    dropdownColor: tokens.cardBackground,
-                    style: TextStyle(
-                      color: tokens.textPrimary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    underline: const SizedBox(),
-                  ),
-                ],
-              ),
               const SizedBox(height: AppSpacing.xl),
 
               // Preview Box
