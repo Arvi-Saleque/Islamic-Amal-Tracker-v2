@@ -67,11 +67,6 @@ class QuranArabicText extends StatelessWidget {
       overflow: overflow,
       locale: const Locale('ar'),
       style: style,
-      strutStyle: StrutStyle(
-        forceStrutHeight: false,
-        height: 2.0,
-        fontSize: fontSize,
-      ),
     );
   }
 }
