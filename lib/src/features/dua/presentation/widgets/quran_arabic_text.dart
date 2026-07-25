@@ -25,7 +25,7 @@ class QuranArabicText extends StatelessWidget {
   final TextOverflow? overflow;
 
   String? _getFontFamily() {
-    return 'Hafs';
+    return 'Hafs18';
   }
 
   @override
@@ -35,8 +35,9 @@ class QuranArabicText extends StatelessWidget {
 
     final style = TextStyle(
       fontSize: fontSize,
-      height: 1.9,
+      height: 2.0,
       fontWeight: FontWeight.w400,
+      letterSpacing: 0,
       fontFamily: fontFamily,
       color: textColor,
     );
@@ -68,7 +69,7 @@ class QuranArabicText extends StatelessWidget {
       style: style,
       strutStyle: StrutStyle(
         forceStrutHeight: false,
-        height: 1.9,
+        height: 2.0,
         fontSize: fontSize,
       ),
     );

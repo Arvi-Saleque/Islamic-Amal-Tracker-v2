@@ -175,6 +175,7 @@ flutter:
         - asset: assets/fonts/indopak_nastaleeq.ttf
           weight: 400
 
-    - family: Hafs
+    - family: Hafs18
       fonts:
         - asset: assets/fonts/Arabic/hafs.18.ttf
+          weight: 400
