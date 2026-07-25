@@ -6709,6 +6709,17 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       )..where((table) => table.id.equals(entry.id.value))).write(entry);
     }
   }
+
+  Future<void> _seedDemoFavorite() async {
+    final now = DateTime.now();
+    await into(duaUserStates).insertOnConflictUpdate(
+      DuaUserStatesCompanion.insert(
+        id: "demo_favorite_state",
+        duaId: "demo_dua_isra_17_82",
+        isFavorite: const Value(true),
+      ),
+    );
+  }
 }
 
 DuaEntriesCompanion _quranicDuaEntryFromMetadataJson({

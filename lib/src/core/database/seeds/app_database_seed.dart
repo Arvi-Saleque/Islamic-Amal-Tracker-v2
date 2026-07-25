@@ -19,6 +19,7 @@ extension AppDatabaseSeed on AppDatabase {
       await _seedTrackerCategories();
       await _seedDuaCategories();
       await _seedDuaEntries();
+      await _seedDemoFavorite();
       await _seedCoreReminders();
     });
   }
