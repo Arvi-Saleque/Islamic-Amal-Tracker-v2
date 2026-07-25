@@ -6,6 +6,45 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
 
     final allEntries = [
       _duaEntry(
+        id: "demo_dua_isra_17_82",
+        categoryId: "dua_category_quranic",
+        title: "Demo Dua - Surah Isra 17:82",
+        arabicText: "وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِلْمُؤْمِنِينَ",
+        transliteration: "Wa nunazzilu minal-qur'ani ma huwa shifa'un wa rahmatun lil-mu'minin",
+        englishMeaning: "And We send down of the Qur'an that which is healing and mercy for the believers.",
+        banglaMeaning: "আমি কোরআনে এমন বিষয় নাযিল করেছি যা রোগের উপশম এবং মুমিনের জন্য রহমত।",
+        sourceReference: "সূরা আল-ইসরা ১৭:৮২",
+        benefitNote: "Demo dua to test Hafs font.",
+        sortOrder: 0,
+        now: now,
+      ),
+      _duaEntry(
+        id: "demo_dua_isra_17_82",
+        categoryId: "dua_category_quranic",
+        title: "Demo Dua - Surah Isra 17:82",
+        arabicText: "وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِلْمُؤْمِنِينَ",
+        transliteration: "Wa nunazzilu minal-qur'ani ma huwa shifa'un wa rahmatun lil-mu'minin",
+        englishMeaning: "And We send down of the Qur'an that which is healing and mercy for the believers.",
+        banglaMeaning: "আমি কোরআনে এমন বিষয় নাযিল করেছি যা রোগের উপশম এবং মুমিনের জন্য রহমত।",
+        sourceReference: "সূরা আল-ইসরা ১৭:৮২",
+        benefitNote: "Demo dua to test Hafs font.",
+        sortOrder: 0,
+        now: now,
+      ),
+      _duaEntry(
+        id: "demo_dua_isra_17_82",
+        categoryId: 'dua_category_quranic',
+        title: "Demo Dua - Surah Isra 17:82",
+        arabicText: "وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِلْمُؤْمِنِينَ",
+        transliteration: "Wa nunazzilu minal-qur'ani ma huwa shifa'un wa rahmatun lil-mu'minin",
+        englishMeaning: "And We send down of the Qur'an that which is healing and mercy for the believers.",
+        banglaMeaning: "আমি কোরআনে এমন বিষয় নাযিল করেছি যা রোগের উপশম এবং মুমিনের জন্য রহমত।",
+        sourceReference: "সূরা আল-ইসরা ১৭:৮২",
+        benefitNote: "Demo dua to test Hafs font.",
+        sortOrder: 0,
+        now: now,
+      ),
+      _duaEntry(
         id: 'dua_rabbana_atina',
         categoryId: 'dua_category_quranic',
         title: 'Good in this world and the next',
@@ -6743,4 +6782,5 @@ DuaEntriesCompanion _duaEntry({
     updatedAt: now,
   );
 }
+
 
