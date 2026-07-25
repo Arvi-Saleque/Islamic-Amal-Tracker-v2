@@ -177,4 +177,4 @@ flutter:
 
     - family: Hafs
       fonts:
-        - asset: assets/fonts/Arabic/Hafs.ttf
+        - asset: assets/fonts/Arabic/hafs.18.ttf
