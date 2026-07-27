@@ -16,4 +16,8 @@ class ExpandedPrayerLogController extends Notifier<String?> {
       state = prayerLogId;
     }
   }
+
+  void lock(String prayerLogId) {
+    state = prayerLogId;
+  }
 }

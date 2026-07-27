@@ -93,12 +93,6 @@ class ArabicFontSettingsCard extends ConsumerWidget {
               const Divider(),
               const SizedBox(height: AppSpacing.md),
 
-              // Script Mode Toggle
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-
-
               const SizedBox(height: AppSpacing.xl),
 
               // Preview Box

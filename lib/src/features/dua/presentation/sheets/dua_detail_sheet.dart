@@ -63,9 +63,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
     ArabicFontSettings settings,
   ) {
     final isBn = DuaL10nHelper.isBangla(context);
-    if (settings.scriptMode == ArabicScriptMode.indopak) {
-      return isBn ? 'সহজ বাংলা' : 'IndoPak';
-    }
+
     switch (settings.fontMode) {
       case ArabicFontMode.notoNaskh:
         return isBn ? 'সহজ পাঠ' : 'Standard';
@@ -453,16 +451,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                 ),
                 itemBuilder: (context) {
                   final isBn = DuaL10nHelper.isBangla(context);
-                  if (fontSettings.scriptMode == ArabicScriptMode.indopak) {
-                    return [
-                      _buildFontMenuItem(
-                        context,
-                        fontSettings,
-                        ArabicFontMode.noorehuda,
-                        isBn ? 'সহজ বাংলা' : 'IndoPak',
-                      ),
-                    ];
-                  }
+
                   return [
                     _buildFontMenuItem(
                       context,

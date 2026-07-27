@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../providers/expanded_prayer_log_controller.dart';
 import 'expanded_prayer_controls.dart';
 import 'prayer_helpers.dart';
 import 'prayer_log_summary.dart';
@@ -86,7 +87,14 @@ class PrayerLogCard extends ConsumerWidget {
                       ),
                       if (isExpanded) ...[
                         const SizedBox(height: AppSpacing.lg),
-                        ExpandedPrayerControls(log: log),
+                        Listener(
+                          onPointerDown: (_) {
+                            ref
+                                .read(expandedPrayerLogIdProvider.notifier)
+                                .lock(log.id);
+                          },
+                          child: ExpandedPrayerControls(log: log),
+                        ),
                       ],
                     ],
                   ),
