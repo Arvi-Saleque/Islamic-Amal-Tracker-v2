@@ -25,7 +25,7 @@ class QuranArabicText extends StatelessWidget {
   final TextOverflow? overflow;
 
   String? _getFontFamily() {
-    return 'Hafs18';
+    return 'HafsWebsite018';
   }
 
   @override
@@ -42,8 +42,10 @@ class QuranArabicText extends StatelessWidget {
       color: textColor,
     );
 
+    late final Widget content;
+
     if (searchQuery != null && searchQuery!.isNotEmpty) {
-      return DuaHighlightText(
+      content = DuaHighlightText(
         text: text,
         searchQuery: searchQuery!,
         textDirection: TextDirection.rtl,
@@ -57,16 +59,28 @@ class QuranArabicText extends StatelessWidget {
           ).colorScheme.primary.withValues(alpha: 0.3),
         ),
       );
+    } else {
+      content = Text(
+        text,
+        textDirection: TextDirection.rtl,
+        textAlign: textAlign,
+        maxLines: maxLines,
+        overflow: overflow,
+        locale: const Locale('ar'),
+        style: style,
+      );
     }
 
-    return Text(
-      text,
-      textDirection: TextDirection.rtl,
-      textAlign: textAlign,
-      maxLines: maxLines,
-      overflow: overflow,
-      locale: const Locale('ar'),
-      style: style,
+    // The website renders the configured CSS font size directly. Flutter
+    // otherwise applies Android's accessibility text scale on top of the
+    // in-app Quran font-size setting, making the same Hafs glyphs look wider
+    // and larger. Keep Quran text sizing controlled only by the app's own
+    // Arabic font-size setting.
+    return MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.noScaling),
+      child: content,
     );
   }
 }

@@ -97,48 +97,7 @@ class ArabicFontSettingsCard extends ConsumerWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Reading Mode',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: tokens.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<ArabicScriptMode>(
-                      segments: [
-                        ButtonSegment(
-                          value: ArabicScriptMode.uthmani,
-                          label: Text(l10n.arabicScriptUthmani),
-                        ),
-                        ButtonSegment(
-                          value: ArabicScriptMode.indopak,
-                          label: Text(l10n.arabicScriptIndoPak),
-                        ),
-                      ],
-                      selected: {settings.scriptMode},
-                      onSelectionChanged: (selected) {
-                        final mode = selected.first;
-                        ref
-                            .read(arabicFontSettingsRepositoryProvider)
-                            .saveArabicFontSettings(
-                              settings.copyWith(
-                                scriptMode: mode,
-                                fontMode: mode == ArabicScriptMode.indopak
-                                    ? ArabicFontMode.noorehuda
-                                    : ArabicFontMode.notoNaskh,
-                              ),
-                            );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              const Divider(),
-              const SizedBox(height: AppSpacing.md),
+
 
               const SizedBox(height: AppSpacing.xl),
 
@@ -162,9 +121,7 @@ class ArabicFontSettingsCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     QuranArabicText(
-                      text: settings.scriptMode == ArabicScriptMode.indopak
-                          ? 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ'
-                          : 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                      text: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
                       fontSize: settings.fontSize,
                       fontMode: settings.fontMode,
                       color: tokens.textPrimary,

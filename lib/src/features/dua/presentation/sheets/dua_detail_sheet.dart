@@ -233,7 +233,6 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                           data: (fontSettings) => DuaArabicCard(
                             arabicText: DuaL10nHelper.entryArabicText(
                               widget.entry,
-                              scriptMode: fontSettings.scriptMode,
                             ),
                             fontSize: fontSettings.fontSize,
                             fontMode: fontSettings.fontMode,
@@ -359,54 +358,11 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
     Color accentColor,
     ArabicFontSettings fontSettings,
   ) {
-    final hasIndoPak = DuaL10nHelper.hasIndoPakText(widget.entry);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (hasIndoPak)
-          Padding(
-            padding: const EdgeInsets.only(
-              top: AppSpacing.md,
-              bottom: AppSpacing.sm,
-            ),
-            child: SegmentedButton<ArabicScriptMode>(
-              segments: [
-                ButtonSegment(
-                  value: ArabicScriptMode.uthmani,
-                  label: Text(
-                    DuaL10nHelper.isBangla(context)
-                        ? 'উসমানী পাঠ'
-                        : 'Uthmani Script',
-                  ),
-                ),
-                ButtonSegment(
-                  value: ArabicScriptMode.indopak,
-                  label: Text(
-                    DuaL10nHelper.isBangla(context)
-                        ? 'সহজ বাংলা পাঠ'
-                        : 'IndoPak Script',
-                  ),
-                ),
-              ],
-              selected: {fontSettings.scriptMode},
-              onSelectionChanged: (selected) {
-                final mode = selected.first;
-                ref
-                    .read(arabicFontSettingsRepositoryProvider)
-                    .saveArabicFontSettings(
-                      fontSettings.copyWith(
-                        scriptMode: mode,
-                        fontMode: mode == ArabicScriptMode.indopak
-                            ? ArabicFontMode.noorehuda
-                            : ArabicFontMode.notoNaskh,
-                      ),
-                    );
-              },
-            ),
-          ),
         Container(
-          margin: EdgeInsets.only(top: hasIndoPak ? 4 : AppSpacing.md),
+          margin: const EdgeInsets.only(top: AppSpacing.md),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.sm,
             vertical: 4,

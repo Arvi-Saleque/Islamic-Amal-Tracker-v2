@@ -86,12 +86,7 @@ class DuaCard extends ConsumerWidget {
     final matchedArabic = searchMatch?.matchedTexts[DuaMatchField.arabic];
     final fontSettings = ref.watch(arabicFontSettingsProvider).value;
 
-    final configuredArabic = fontSettings != null
-        ? DuaL10nHelper.entryArabicText(
-            entry,
-            scriptMode: fontSettings.scriptMode,
-          )
-        : entry.arabicText;
+    final configuredArabic = DuaL10nHelper.entryArabicText(entry);
 
     final searchTerms = DuaSearchHelper.getSearchTermsForQuery(searchQuery);
     final configuredArabicMatches =

@@ -6663,11 +6663,12 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         .where((e) => !existingIds.contains(e.id.value))
         .toList();
 
-    final existingQuranicEntries = uniqueEntries.values
+    final existingManagedEntries = uniqueEntries.values
         .where(
           (e) =>
               existingIds.contains(e.id.value) &&
-              e.id.value.startsWith('quranic_dua_'),
+              (e.id.value.startsWith('quranic_dua_') ||
+                  e.id.value == 'demo_dua_isra_17_82'),
         )
         .toList();
 
@@ -6677,7 +6678,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
       });
     }
 
-    for (final entry in existingQuranicEntries) {
+    for (final entry in existingManagedEntries) {
       await (update(
         duaEntries,
       )..where((table) => table.id.equals(entry.id.value))).write(entry);

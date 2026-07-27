@@ -9,29 +9,23 @@ const _arabicFontSizeKey = 'arabic_font.size';
 const _arabicFontIsIndopakKey = 'arabic_font.is_indopak';
 const _arabicFontFamilyKey = 'arabic_font.family';
 
-enum ArabicScriptMode { indopak, uthmani }
-
 enum ArabicFontMode { noorehuda, notoNaskh, amiriQuran, scheherazade }
 
 class ArabicFontSettings {
   const ArabicFontSettings({
     required this.fontSize,
-    required this.scriptMode,
     required this.fontMode,
   });
 
   final double fontSize;
-  final ArabicScriptMode scriptMode;
   final ArabicFontMode fontMode;
 
   ArabicFontSettings copyWith({
     double? fontSize,
-    ArabicScriptMode? scriptMode,
     ArabicFontMode? fontMode,
   }) {
     return ArabicFontSettings(
       fontSize: fontSize ?? this.fontSize,
-      scriptMode: scriptMode ?? this.scriptMode,
       fontMode: fontMode ?? this.fontMode,
     );
   }
@@ -65,46 +59,33 @@ class ArabicFontSettingsRepository {
     final sizeStr = map[_arabicFontSizeKey];
     final fontSize = double.tryParse(sizeStr ?? '') ?? 34.0;
 
-    // Default to Uthmani + Noto Naskh
-    var scriptMode = ArabicScriptMode.uthmani;
+    // Default to Noto Naskh
     var fontMode = ArabicFontMode.notoNaskh;
 
-    final isIndopakStr = map[_arabicFontIsIndopakKey];
     final family = map[_arabicFontFamilyKey];
-    final scriptModeStr = map['arabic_font.script_mode'];
     final fontModeStr = map['arabic_font.font_mode'];
 
-    if (scriptModeStr != null && fontModeStr != null) {
+    if (fontModeStr != null) {
       // Modern format
-      scriptMode = ArabicScriptMode.values.firstWhere(
-        (e) => e.name == scriptModeStr,
-        orElse: () => ArabicScriptMode.uthmani,
-      );
       fontMode = ArabicFontMode.values.firstWhere(
         (e) => e.name == fontModeStr,
-        orElse: () => ArabicScriptMode.uthmani == scriptMode
-            ? ArabicFontMode.notoNaskh
-            : ArabicFontMode.noorehuda,
+        orElse: () => ArabicFontMode.notoNaskh,
       );
     } else {
       // Legacy format migration
-      if (isIndopakStr == 'true' || family == 'Noorehuda') {
-        scriptMode = ArabicScriptMode.indopak;
+      if (family == 'Noorehuda') {
         fontMode = ArabicFontMode.noorehuda;
+      } else if (family == 'AmiriQuran') {
+        fontMode = ArabicFontMode.amiriQuran;
+      } else if (family == 'ScheherazadeNew') {
+        fontMode = ArabicFontMode.scheherazade;
       } else {
-        scriptMode = ArabicScriptMode.uthmani;
-        if (family == 'AmiriQuran')
-          fontMode = ArabicFontMode.amiriQuran;
-        else if (family == 'ScheherazadeNew')
-          fontMode = ArabicFontMode.scheherazade;
-        else
-          fontMode = ArabicFontMode.notoNaskh;
+        fontMode = ArabicFontMode.notoNaskh;
       }
     }
 
     return ArabicFontSettings(
       fontSize: fontSize,
-      scriptMode: scriptMode,
       fontMode: fontMode,
     );
   }
@@ -144,7 +125,6 @@ class ArabicFontSettingsRepository {
   Future<void> saveArabicFontSettings(ArabicFontSettings settings) async {
     await _settingsRepository.setSettingValuesAtomic({
       _arabicFontSizeKey: settings.fontSize.toString(),
-      'arabic_font.script_mode': settings.scriptMode.name,
       'arabic_font.font_mode': settings.fontMode.name,
     });
   }

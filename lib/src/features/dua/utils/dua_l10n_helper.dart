@@ -355,26 +355,15 @@ class DuaL10nHelper {
     return indopak is String && indopak.trim().isNotEmpty;
   }
 
-  static String entryArabicText(
-    DuaEntry entry, {
-    required ArabicScriptMode scriptMode,
-  }) {
+  static String entryArabicText(DuaEntry entry) {
     final metadata = metadataOf(entry);
-
-    if (scriptMode == ArabicScriptMode.indopak) {
-      final indopak = metadata['arabic_indopak'];
-      if (indopak is String && indopak.trim().isNotEmpty) {
-        return indopak.trim();
-      }
-      // Fallback to Uthmani if IndoPak text is missing
-    }
 
     final uthmani = metadata['arabic_uthmani'];
     if (uthmani is String && uthmani.trim().isNotEmpty) {
       return uthmani.trim();
     }
 
-    return entry.arabicText; // Fallback to current default (assumed Uthmani)
+    return entry.arabicText;
   }
 
   static String entrySourceReference(BuildContext context, DuaEntry entry) {
