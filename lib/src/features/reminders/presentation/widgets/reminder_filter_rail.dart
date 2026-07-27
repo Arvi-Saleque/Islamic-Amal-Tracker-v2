@@ -51,7 +51,8 @@ class ReminderFilterRail extends ConsumerWidget {
         case RemindersFilter.custom:
           return rule.targetType == ReminderTargetType.custom.value;
         case RemindersFilter.alarm:
-          return rule.deliveryMode == DeliveryMode.strongAlarm.value;
+          return rule.deliveryMode == DeliveryMode.strongAlarm.value ||
+                 rule.deliveryMode == DeliveryMode.mutedAlarm.value;
       }
     }).length;
   }

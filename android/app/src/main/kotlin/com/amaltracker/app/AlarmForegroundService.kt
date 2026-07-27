@@ -78,7 +78,7 @@ class AlarmForegroundService : Service() {
                 val payloadObj = activePayload
                 if (payloadObj != null) {
                     playAudio(payloadObj)
-                    startVibration()
+                    startVibration(payloadObj)
                 }
             },
             rebuildNotificationAction = {
@@ -353,7 +353,7 @@ class AlarmForegroundService : Service() {
 
         if (shouldPlayMedia) {
             playAudio(payloadObj)
-            startVibration()
+            startVibration(payloadObj)
         }
 
         // Broadcast active alarm to flutter (if foreground watcher is listening)
@@ -474,7 +474,7 @@ class AlarmForegroundService : Service() {
                         Log.i(TAG, "Rollback successful.")
                         if (prev.state == AlarmMissionState.MISSION_RINGING || prev.state == AlarmMissionState.DUA_RINGING || prev.state == AlarmMissionState.RINGING) {
                             playAudio(payloadObj)
-                            startVibration()
+                            startVibration(payloadObj)
                             try { rebuildNotification(payloadObj) } catch (ignored: Exception) {}
                             cancelWatchdog()
                         } else if (prev.state == AlarmMissionState.MISSION_MUTED || prev.state == AlarmMissionState.DUA_MUTED) {
@@ -490,7 +490,7 @@ class AlarmForegroundService : Service() {
                             val rollbackArmResult = watchdogController?.arm(snapshot) ?: WatchdogArmResult.RUNTIME_FAILURE
                             if (rollbackArmResult != WatchdogArmResult.ARMED) {
                                 playAudio(payloadObj)
-                                startVibration()
+                                startVibration(payloadObj)
                                 cancelWatchdog()
                                 return MissionActivityTransitionResult(MissionActivityResult.CONSISTENCY_FAILURE)
                             }
@@ -613,7 +613,7 @@ class AlarmForegroundService : Service() {
                             previousSession.state == AlarmMissionState.DUA_RINGING) {
 
                             playAudio(payloadObj)
-                            startVibration()
+                            startVibration(payloadObj)
                             try { rebuildNotification(payloadObj) } catch (ignored: Exception) {}
                             cancelWatchdog()
                         } else if (previousSession.state == AlarmMissionState.MISSION_MUTED || previousSession.state == AlarmMissionState.DUA_MUTED) {
@@ -629,7 +629,7 @@ class AlarmForegroundService : Service() {
                             val rollbackArmResult = watchdogController?.arm(snapshot) ?: WatchdogArmResult.RUNTIME_FAILURE
                             if (rollbackArmResult != WatchdogArmResult.ARMED) {
                                 playAudio(payloadObj)
-                                startVibration()
+                                startVibration(payloadObj)
                                 cancelWatchdog()
                                 return LiveMissionCommandResult.CONSISTENCY_FAILURE
                             }
@@ -689,7 +689,7 @@ class AlarmForegroundService : Service() {
 
                 cancelWatchdog()
                 playAudio(payloadObj)
-                startVibration()
+                startVibration(payloadObj)
                 try { rebuildNotification(payloadObj) } catch (ignored: Exception) {}
 
                 val stateString = if (result == MissionUiVisibilityTransitionResult.TRANSITIONED_TO_MISSION_RINGING) "MISSION_RINGING" else "DUA_RINGING"
@@ -852,6 +852,7 @@ class AlarmForegroundService : Service() {
     private fun playAudio(payloadObj: StrongAlarmPayload) {
         stopAudio()
         try {
+            if (payloadObj.tone == "muted") return
             val audioResId = when (payloadObj.tone) {
                 "beep" -> R.raw.beep
                 "azan" -> R.raw.azan
@@ -866,8 +867,9 @@ class AlarmForegroundService : Service() {
         }
     }
 
-    private fun startVibration() {
+    private fun startVibration(payloadObj: StrongAlarmPayload) {
         stopVibration()
+        if (payloadObj.tone == "muted") return
         try {
             vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
             val pattern = longArrayOf(0, 800, 800)

@@ -128,6 +128,12 @@ class _CoreReminderCard extends ConsumerWidget {
         l10n,
         DeliveryMode.strongAlarm,
       );
+    } else if (rule.deliveryMode == DeliveryMode.mutedAlarm.value) {
+      deliveryIcon = Icons.alarm_off_rounded;
+      deliveryLabel = formatReminderDeliveryLabel(
+        l10n,
+        DeliveryMode.mutedAlarm,
+      );
     } else if (rule.deliveryMode == DeliveryMode.gentleBeep.value) {
       deliveryIcon = Icons.notifications_active_rounded;
       deliveryLabel = formatReminderDeliveryLabel(

@@ -2488,6 +2488,8 @@
   "reminderDeliverySilentDescription": "শুধুমাত্র নোটিফিকেশন, কোনো শব্দ নেই।",
   "reminderDeliveryGentleTitle": "মৃদু",
   "reminderDeliveryGentleDescription": "ডিভাইসের ডিফল্ট নোটিফিকেশন শব্দ।",
+  "reminderDeliveryMutedAlarmTitle": "মিউটেড অ্যালার্ম",
+  "reminderDeliveryMutedAlarmDescription": "কোনো সাউন্ড বা ভাইব্রেশন ছাড়াই ফুল-স্ক্রিন অ্যালার্ম।",
   "reminderDeliveryStrongTitle": "তীব্র অ্যালার্ম",
   "reminderDeliveryStrongDescription": "ভাইব্রেশন ও অ্যালার্ম স্ক্রিন সহ বাজবে।",
   "reminderStrongReliabilityWarning": "নির্ভরযোগ্য তীব্র অ্যালার্মের জন্য কিছু সেটিংসে নজর দেওয়া প্রয়োজন।",

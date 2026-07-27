@@ -1366,7 +1366,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
       'dismissLabel': dismissLabel,
       'snoozeLabel': snoozeLabel,
       'snoozeMinutes': snoozeMinutesForRule(rule),
-      'tone': rule.tone,
+      'tone': rule.deliveryMode == DeliveryMode.mutedAlarm.value
+          ? 'muted'
+          : rule.tone,
       'missionRequired': missionRequired,
       'missionType': rule.missionType,
       'missionTarget': rule.missionTarget,
@@ -1386,7 +1388,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
     final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
 
-    if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+    if (rule.deliveryMode == DeliveryMode.strongAlarm.value ||
+        rule.deliveryMode == DeliveryMode.mutedAlarm.value) {
       final occurrences = _nextFixedReminderOccurrences(rule);
 
       if (occurrences.isNotEmpty) {

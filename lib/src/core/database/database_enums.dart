@@ -251,6 +251,7 @@ enum ReminderScheduleType {
 enum DeliveryMode {
   silentNotification('silent_notification'),
   gentleBeep('gentle_beep'),
+  mutedAlarm('muted_alarm'),
   strongAlarm('strong_alarm');
 
   const DeliveryMode(this.value);

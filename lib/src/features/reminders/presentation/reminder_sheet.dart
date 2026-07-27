@@ -589,6 +589,19 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         _buildAlertStyleCard(
+                          title: l10n.reminderDeliveryMutedAlarmTitle,
+                          desc: l10n.reminderDeliveryMutedAlarmDescription,
+                          icon: Icons.alarm_off_rounded,
+                          selected:
+                              form.deliveryMode == DeliveryMode.mutedAlarm,
+                          accentColor: tokens.warningColor,
+                          tokens: tokens,
+                          onTap: () => _formController.setDeliveryMode(
+                            DeliveryMode.mutedAlarm,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        _buildAlertStyleCard(
                           title: l10n.reminderDeliveryStrongTitle,
                           desc: l10n.reminderDeliveryStrongDescription,
                           icon: Icons.alarm_rounded,
@@ -602,7 +615,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                         ),
 
                         // Reliability Row Warnings for Strong Alarm
-                        if (form.deliveryMode == DeliveryMode.strongAlarm) ...[
+                        if (form.deliveryMode == DeliveryMode.strongAlarm ||
+                            form.deliveryMode == DeliveryMode.mutedAlarm) ...[
                           const SizedBox(height: AppSpacing.sm),
                           readinessAsync.when(
                             data: (readiness) {
@@ -664,8 +678,9 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                         ],
                         const SizedBox(height: AppSpacing.lg),
 
-                        // STEP 4: SNOOZE (Render only for Strong Alarm)
-                        if (form.deliveryMode == DeliveryMode.strongAlarm) ...[
+                        // STEP 4: SNOOZE (Render only for Strong Alarm and Muted Alarm)
+                        if (form.deliveryMode == DeliveryMode.strongAlarm ||
+                            form.deliveryMode == DeliveryMode.mutedAlarm) ...[
                           _buildStepHeader(
                             context,
                             4,
@@ -1023,13 +1038,17 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                         // PREVIEW
                         _buildStepHeader(
                           context,
-                          form.deliveryMode == DeliveryMode.strongAlarm ? 7 : 5,
+                          (form.deliveryMode == DeliveryMode.strongAlarm ||
+                                  form.deliveryMode == DeliveryMode.mutedAlarm)
+                              ? 7
+                              : 5,
                           l10n.reminderPreviewTitle,
                           tokens,
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         _buildPreviewTicket(context, form, tokens),
-                        if (form.deliveryMode == DeliveryMode.strongAlarm) ...[
+                        if (form.deliveryMode == DeliveryMode.strongAlarm ||
+                            form.deliveryMode == DeliveryMode.mutedAlarm) ...[
                           const SizedBox(height: AppSpacing.md),
                           SizedBox(
                             width: double.infinity,
@@ -1345,7 +1364,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
 
     String previewTiming = timingSummary;
     String alertStyleStr = styleName;
-    if (form.deliveryMode == DeliveryMode.strongAlarm &&
+    if ((form.deliveryMode == DeliveryMode.strongAlarm ||
+            form.deliveryMode == DeliveryMode.mutedAlarm) &&
         form.snoozePolicy != SnoozePolicy.disabled) {
       final mins = form.snoozePolicy == SnoozePolicy.fiveMinutes ? 5 : 10;
       alertStyleStr +=
@@ -1751,7 +1771,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                 ),
 
                 // Reliability Row Warnings for Strong Alarm
-                if (form.deliveryMode == DeliveryMode.strongAlarm) ...[
+                if (form.deliveryMode == DeliveryMode.strongAlarm ||
+                    form.deliveryMode == DeliveryMode.mutedAlarm) ...[
                   const SizedBox(height: AppSpacing.sm),
                   readinessAsync.when(
                     data: (readiness) {
@@ -2202,7 +2223,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     };
 
     String alertStyleStr = '$styleName · ${l10n.reminderQuickActionCustom}';
-    if (form.deliveryMode == DeliveryMode.strongAlarm &&
+    if ((form.deliveryMode == DeliveryMode.strongAlarm ||
+            form.deliveryMode == DeliveryMode.mutedAlarm) &&
         form.snoozePolicy != SnoozePolicy.disabled) {
       final mins = form.snoozePolicy == SnoozePolicy.fiveMinutes ? 5 : 10;
       alertStyleStr =

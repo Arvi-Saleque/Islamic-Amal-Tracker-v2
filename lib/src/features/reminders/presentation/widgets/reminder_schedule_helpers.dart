@@ -20,6 +20,7 @@ String formatReminderDeliveryLabel(
   return switch (deliveryMode) {
     DeliveryMode.silentNotification => l10n.reminderDeliverySilentTitle,
     DeliveryMode.gentleBeep => l10n.reminderDeliveryGentleTitle,
+    DeliveryMode.mutedAlarm => l10n.reminderDeliveryMutedAlarmTitle,
     DeliveryMode.strongAlarm => l10n.reminderDeliveryStrongTitle,
   };
 }

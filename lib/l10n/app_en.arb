@@ -2487,6 +2487,8 @@
   "reminderDeliverySilentDescription": "Notification only, no sound.",
   "reminderDeliveryGentleTitle": "Gentle",
   "reminderDeliveryGentleDescription": "Default notification sound.",
+  "reminderDeliveryMutedAlarmTitle": "Muted Alarm",
+  "reminderDeliveryMutedAlarmDescription": "Full-screen alarm without any sound or vibration.",
   "reminderDeliveryStrongTitle": "Strong Alarm",
   "reminderDeliveryStrongDescription": "Rings with vibration and alarm screen.",
   "reminderStrongReliabilityWarning": "Some settings need attention for reliable strong alarms.",
