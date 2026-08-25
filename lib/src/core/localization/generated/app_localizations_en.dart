@@ -1113,6 +1113,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerTimeSettingsSaved => 'Prayer time settings saved';
 
   @override
+  String get prayerSettingsSavedReminderUpdateFailed =>
+      'Settings saved, but reminders could not be updated. Please try again.';
+
+  @override
   String get locationServicesDisabled => 'Location services are disabled.';
 
   @override

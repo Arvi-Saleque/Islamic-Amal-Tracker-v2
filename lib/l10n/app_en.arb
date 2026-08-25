@@ -452,6 +452,7 @@
   "useCurrentLocation": "Use current location",
   "savePrayerTimeSettings": "Save times",
   "prayerTimeSettingsSaved": "Prayer time settings saved",
+  "prayerSettingsSavedReminderUpdateFailed": "Settings saved, but reminders could not be updated. Please try again.",
   "locationServicesDisabled": "Location services are disabled.",
   "locationPermissionDenied": "Location permission was denied.",
   "locationPermissionDeniedForever": "Location permission is permanently denied. Please enable it in app settings.",

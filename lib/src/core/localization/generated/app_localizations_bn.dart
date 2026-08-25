@@ -1120,6 +1120,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get prayerTimeSettingsSaved => 'নামাজের সময় সেটিংস সেভ হয়েছে';
 
   @override
+  String get prayerSettingsSavedReminderUpdateFailed =>
+      'সেটিংস সেভ হয়েছে, কিন্তু রিমাইন্ডার আপডেট করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
   String get locationServicesDisabled => 'লোকেশন সার্ভিস বন্ধ আছে।';
 
   @override
