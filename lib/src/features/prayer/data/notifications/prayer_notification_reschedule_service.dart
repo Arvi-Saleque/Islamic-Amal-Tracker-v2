@@ -2,6 +2,52 @@ part of 'prayer_notification_scheduler.dart';
 
 const _kLastWindowDayKey = 'prayer.notify.last_window_day';
 
+class PrayerNotificationRescheduleOutcome {
+  const PrayerNotificationRescheduleOutcome.complete({this.windowResult})
+    : error = null;
+
+  const PrayerNotificationRescheduleOutcome.partial({
+    this.windowResult,
+    this.error,
+  });
+
+  final PrayerWindowScheduleResult? windowResult;
+  final Object? error;
+
+  bool get isComplete =>
+      error == null && (windowResult == null || windowResult!.isComplete);
+
+  bool get hasPartialFailure => !isComplete;
+}
+
+Future<PrayerNotificationRescheduleOutcome> runPrayerWindowReschedule(
+  Future<PrayerWindowScheduleResult> Function() operation,
+) async {
+  try {
+    final result = await operation();
+    return result.isComplete
+        ? PrayerNotificationRescheduleOutcome.complete(windowResult: result)
+        : PrayerNotificationRescheduleOutcome.partial(windowResult: result);
+  } catch (error, stackTrace) {
+    debugPrint('Prayer reminder rescheduling failed: $error');
+    debugPrintStack(stackTrace: stackTrace);
+    return PrayerNotificationRescheduleOutcome.partial(error: error);
+  }
+}
+
+Future<PrayerNotificationRescheduleOutcome> runPrayerRescheduleAction(
+  Future<void> Function() operation,
+) async {
+  try {
+    await operation();
+    return const PrayerNotificationRescheduleOutcome.complete();
+  } catch (error, stackTrace) {
+    debugPrint('Prayer reminder rescheduling failed: $error');
+    debugPrintStack(stackTrace: stackTrace);
+    return PrayerNotificationRescheduleOutcome.partial(error: error);
+  }
+}
+
 extension PrayerNotificationSchedulerRescheduleExtension
     on PrayerNotificationScheduler {
   /// Schedules the full rolling window (today + 6 days) unless already done
@@ -136,7 +182,7 @@ extension PrayerNotificationSchedulerRescheduleExtension
   }
 
   /// Reschedules only reminders linked to the affected prayer whose Jama'ah settings changed.
-  Future<void> rescheduleJamaahRemindersForPrayer({
+  Future<PrayerWindowScheduleResult> rescheduleJamaahRemindersForPrayer({
     required String prayer,
     required PrayerTimeSettings settings,
     required JamaahSettings jamaahSettings,
@@ -154,7 +200,9 @@ extension PrayerNotificationSchedulerRescheduleExtension
               scheduleType == ReminderScheduleType.afterJamaah.value);
     }).toList();
 
-    if (affectedRules.isEmpty) return;
+    if (affectedRules.isEmpty) {
+      return const PrayerWindowScheduleResult.skipped();
+    }
 
     // 1. Cancel only these specific rules over the rolling window.
     for (var i = 0; i < prayerRelativeScheduleWindowDays; i++) {
@@ -165,10 +213,11 @@ extension PrayerNotificationSchedulerRescheduleExtension
       }
     }
 
-    // 2. Reschedule only these specific rules over the rolling window.
-    for (var i = 0; i < prayerRelativeScheduleWindowDays; i++) {
-      final date = today.add(Duration(days: i));
-      try {
+    // 2. Reschedule only these specific rules over the rolling window and
+    // expose incomplete days to callers instead of silently discarding them.
+    return runPrayerWindowSchedulingAttempts(
+      from: today,
+      scheduleDay: (date) async {
         final times = await _service.fetchPrayerTimes(
           date: date,
           settings: settings,
@@ -192,10 +241,8 @@ extension PrayerNotificationSchedulerRescheduleExtension
             date,
           );
         }
-      } catch (_) {
-        // Best-effort
-      }
-    }
+      },
+    );
   }
 
   Future<List<PrayerRelativeReminderOccurrence>>

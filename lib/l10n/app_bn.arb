@@ -466,6 +466,7 @@
   "useCurrentLocation": "বর্তমান লোকেশন ব্যবহার করুন",
   "savePrayerTimeSettings": "সময় সেভ করুন",
   "prayerTimeSettingsSaved": "নামাজের সময় সেটিংস সেভ হয়েছে",
+  "prayerSettingsSavedReminderUpdateFailed": "সেটিংস সেভ হয়েছে, কিন্তু রিমাইন্ডার আপডেট করা যায়নি। আবার চেষ্টা করুন।",
   "locationServicesDisabled": "লোকেশন সার্ভিস বন্ধ আছে।",
   "locationPermissionDenied": "লোকেশন পারমিশন দেওয়া হয়নি।",
   "locationPermissionDeniedForever": "লোকেশন পারমিশন স্থায়ীভাবে বন্ধ। অ্যাপ সেটিংসে গিয়ে চালু করুন।",

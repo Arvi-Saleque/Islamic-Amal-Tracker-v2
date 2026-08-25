@@ -141,26 +141,32 @@ Future<void> handleLocationSetupFlow(
       await saver.saveSettingsOffline(newSettings, markedTimes);
     }
 
-    // Reschedule notifications
-    try {
+    // Keep the saved location even if reminder delivery cannot be refreshed.
+    final reminderOutcome = await runPrayerWindowReschedule(() async {
       final rules = await ref
           .read(reminderRepositoryProvider)
           .getPrayerRelativeRules();
-      await ref
+      return ref
           .read(prayerNotificationSchedulerProvider)
           .scheduleIfNeeded(
             settings: newSettings,
             prayerRelativeRules: rules,
             force: true,
           );
-    } catch (_) {}
+    });
 
     // Invalidate providers
     ref.invalidate(prayerTimeSettingsProvider);
     ref.invalidate(prayerTimesProvider);
 
     scaffoldMessenger.showSnackBar(
-      SnackBar(content: Text(l10n.prayerTimeSettingsSaved)),
+      SnackBar(
+        content: Text(
+          reminderOutcome.hasPartialFailure
+              ? l10n.prayerSettingsSavedReminderUpdateFailed
+              : l10n.prayerTimeSettingsSaved,
+        ),
+      ),
     );
   } catch (e) {
     if (context.mounted) {
@@ -228,26 +234,32 @@ void _openLocationSelector(
         await saver.saveSettings(newSettings);
       }
 
-      // Reschedule notifications
-      try {
+      // Keep the saved location even if reminder delivery cannot be refreshed.
+      final reminderOutcome = await runPrayerWindowReschedule(() async {
         final rules = await ref
             .read(reminderRepositoryProvider)
             .getPrayerRelativeRules();
-        await ref
+        return ref
             .read(prayerNotificationSchedulerProvider)
             .scheduleIfNeeded(
               settings: newSettings,
               prayerRelativeRules: rules,
               force: true,
             );
-      } catch (_) {}
+      });
 
       // Invalidate providers
       ref.invalidate(prayerTimeSettingsProvider);
       ref.invalidate(prayerTimesProvider);
 
       scaffoldMessenger.showSnackBar(
-        SnackBar(content: Text(l10n.prayerTimeSettingsSaved)),
+        SnackBar(
+          content: Text(
+            reminderOutcome.hasPartialFailure
+                ? l10n.prayerSettingsSavedReminderUpdateFailed
+                : l10n.prayerTimeSettingsSaved,
+          ),
+        ),
       );
     } catch (e) {
       scaffoldMessenger.showSnackBar(

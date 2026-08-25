@@ -95,27 +95,32 @@ class _PrayerTimeSettingsPanelState
 
       // Force-reschedule so that existing prayer-relative notifications
       // are cancelled and rescheduled with the updated prayer times.
+      var reminderOutcome =
+          const PrayerNotificationRescheduleOutcome.complete();
       if (newSettings.hasLocation) {
-        try {
+        reminderOutcome = await runPrayerWindowReschedule(() async {
           final rules = await ref
               .read(reminderRepositoryProvider)
               .getPrayerRelativeRules();
-          await ref
+          return ref
               .read(prayerNotificationSchedulerProvider)
               .scheduleIfNeeded(
                 settings: newSettings,
                 prayerRelativeRules: rules,
                 force: true,
               );
-        } catch (_) {
-          // Best-effort — don't fail the save if scheduling fails.
-        }
+        });
       }
 
       if (mounted && showSavedMessage) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).prayerTimeSettingsSaved),
+            content: Text(
+              reminderOutcome.hasPartialFailure
+                  ? l10n.prayerSettingsSavedReminderUpdateFailed
+                  : l10n.prayerTimeSettingsSaved,
+            ),
           ),
         );
       }

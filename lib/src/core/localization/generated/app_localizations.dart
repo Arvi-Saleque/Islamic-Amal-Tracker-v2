@@ -2094,6 +2094,12 @@ abstract class AppLocalizations {
   /// **'Prayer time settings saved'**
   String get prayerTimeSettingsSaved;
 
+  /// No description provided for @prayerSettingsSavedReminderUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved, but reminders could not be updated. Please try again.'**
+  String get prayerSettingsSavedReminderUpdateFailed;
+
   /// No description provided for @locationServicesDisabled.
   ///
   /// In en, this message translates to:
