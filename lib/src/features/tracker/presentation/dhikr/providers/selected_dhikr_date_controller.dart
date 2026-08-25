@@ -5,6 +5,7 @@ import '../../../../../core/database/database_enums.dart';
 import '../../../../../core/database/database_provider.dart';
 import '../../../../../core/utils/app_date_utils.dart';
 import '../../../../../core/utils/tracker_edit_date_policy.dart';
+import '../../../../../shared/providers/rollover_aware_date_controller.dart';
 import '../../../../reminders/data/reminder_repository.dart';
 import '../../../data/tracker_repository.dart';
 
@@ -13,13 +14,13 @@ final selectedDhikrDateProvider =
       SelectedDhikrDateController.new,
     );
 
-class SelectedDhikrDateController extends Notifier<DateTime> {
-  @override
-  DateTime build() => AppDateUtils.dateOnly(DateTime.now());
-
+class SelectedDhikrDateController extends RolloverAwareDateController {
   void selectDate(DateTime date) {
     final normalizedDate = AppDateUtils.dateOnly(date);
-    if (!TrackerEditDatePolicy.canEdit(normalizedDate, now: DateTime.now())) {
+    if (!TrackerEditDatePolicy.canEdit(
+      normalizedDate,
+      now: currentDeviceTime,
+    )) {
       return;
     }
 
@@ -35,7 +36,7 @@ class SelectedDhikrDateController extends Notifier<DateTime> {
   }
 
   void today() {
-    selectDate(DateTime.now());
+    selectDate(currentDeviceTime);
   }
 }
 
