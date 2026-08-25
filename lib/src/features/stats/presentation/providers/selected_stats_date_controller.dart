@@ -5,10 +5,7 @@ final selectedStatsDateProvider =
       SelectedStatsDateController.new,
     );
 
-class SelectedStatsDateController extends Notifier<DateTime> {
-  @override
-  DateTime build() => AppDateUtils.dateOnly(DateTime.now());
-
+class SelectedStatsDateController extends RolloverAwareDateController {
   void select(DateTime date) {
     state = AppDateUtils.dateOnly(date);
   }
