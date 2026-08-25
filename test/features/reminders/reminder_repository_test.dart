@@ -695,7 +695,7 @@ void main() {
       );
 
       await clearOutbox();
-      await trackerRepository.archiveTrackerItem(itemId);
+      final rulesToCancel = await trackerRepository.archiveTrackerItem(itemId);
 
       final archivedItem = (await database.select(database.trackerItems).get())
           .singleWhere((item) => item.id == itemId);
@@ -718,6 +718,8 @@ void main() {
       expect(deletedReminder.deletedAt, isNotNull);
       expect(deletedReminder.version, reminder.version + 1);
       expect(reminderDeletes, hasLength(1));
+      expect(rulesToCancel, hasLength(1));
+      expect(rulesToCancel.single, reminder);
     },
   );
 
@@ -766,7 +768,7 @@ void main() {
       );
 
       await clearOutbox();
-      await trackerRepository.archiveCategory(categoryId);
+      final rulesToCancel = await trackerRepository.archiveCategory(categoryId);
 
       final reminderRows = await database.select(database.reminderRules).get();
       final deletedReminders = reminderRows.where(
@@ -795,6 +797,10 @@ void main() {
         isTrue,
       );
       expect(reminderDeletes, hasLength(2));
+      expect(
+        rulesToCancel.map((rule) => rule.id),
+        unorderedEquals([firstReminder.id, secondReminder.id]),
+      );
     },
   );
 

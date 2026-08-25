@@ -8,6 +8,7 @@ import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../reminders/presentation/reminder_sheet.dart';
 import '../../../../routines/presentation/routines_screen.dart';
 import '../../../data/tracker_repository.dart';
+import '../../controllers/tracker_archive_controller.dart';
 import '../models/reading_item_action.dart';
 import '../sheets/add_edit_reading_sheet.dart';
 
@@ -71,10 +72,9 @@ class ReadingItemMenu extends StatelessWidget {
               message: l10n.removeReadingMessage(item.title),
             );
             if (confirmed && context.mounted) {
-              await ProviderScope.containerOf(
-                context,
-                listen: false,
-              ).read(trackerRepositoryProvider).archiveTrackerItem(item.id);
+              await ProviderScope.containerOf(context, listen: false)
+                  .read(trackerArchiveControllerProvider)
+                  .archiveTrackerItem(item.id);
             }
         }
       },

@@ -8,6 +8,7 @@ import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../../shared/widgets/premium_widgets.dart';
 import '../../../../../reminders/presentation/reminder_sheet.dart';
 import '../../../../data/tracker_repository.dart';
+import '../../../controllers/tracker_archive_controller.dart';
 import '../../providers/selected_daily_amal_category_controller.dart';
 import '../../sheets/add_item/add_daily_amal_sheet.dart';
 import '../../utils/daily_amal_l10n_helper.dart';
@@ -188,16 +189,18 @@ class DailyAmalDashboard extends ConsumerWidget {
       onRemove: () => _confirmRemoveItem(context, ref, visibleItems[i]),
       onChanged: (value) async {
         try {
-          await ref.read(trackerRepositoryProvider).setDailyAmalCompletion(
+          await ref
+              .read(trackerRepositoryProvider)
+              .setDailyAmalCompletion(
                 trackerItemId: visibleItems[i].id,
                 date: selectedDate,
                 isCompleted: value,
               );
         } catch (error) {
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(error.toString())),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(error.toString())));
           }
         }
       },
@@ -299,7 +302,9 @@ class DailyAmalDashboard extends ConsumerWidget {
     );
 
     if (confirmed) {
-      await ref.read(trackerRepositoryProvider).archiveTrackerItem(item.id);
+      await ref
+          .read(trackerArchiveControllerProvider)
+          .archiveTrackerItem(item.id);
     }
   }
 }
