@@ -2,19 +2,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/utils/app_date_utils.dart';
 import '../../../../../core/utils/tracker_edit_date_policy.dart';
+import '../../../../../shared/providers/rollover_aware_date_controller.dart';
 
 final selectedDailyAmalDateProvider =
     NotifierProvider<SelectedDailyAmalDateController, DateTime>(
       SelectedDailyAmalDateController.new,
     );
 
-class SelectedDailyAmalDateController extends Notifier<DateTime> {
-  @override
-  DateTime build() => AppDateUtils.dateOnly(DateTime.now());
-
+class SelectedDailyAmalDateController extends RolloverAwareDateController {
   void selectDate(DateTime date) {
     final normalizedDate = AppDateUtils.dateOnly(date);
-    if (!TrackerEditDatePolicy.canEdit(normalizedDate, now: DateTime.now())) {
+    if (!TrackerEditDatePolicy.canEdit(
+      normalizedDate,
+      now: currentDeviceTime,
+    )) {
       return;
     }
 
@@ -30,6 +31,6 @@ class SelectedDailyAmalDateController extends Notifier<DateTime> {
   }
 
   void today() {
-    selectDate(DateTime.now());
+    selectDate(currentDeviceTime);
   }
 }
