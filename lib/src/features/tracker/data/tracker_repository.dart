@@ -327,7 +327,7 @@ class TrackerRepository {
     );
   }
 
-  Future<void> _softDeleteReminderRulesForTrackerItem({
+  Future<List<ReminderRule>> _softDeleteReminderRulesForTrackerItem({
     required String trackerItemId,
     required DateTime now,
     required SyncWriteIdentity syncIdentity,
@@ -377,6 +377,8 @@ class TrackerRepository {
         );
       }
     }
+
+    return linkedRules;
   }
 
   Future<void> _softDeleteTrackerCategory({
@@ -407,7 +409,7 @@ class TrackerRepository {
     }
   }
 
-  Future<void> _softDeleteTrackerItem({
+  Future<List<ReminderRule>> _softDeleteTrackerItem({
     required TrackerItem item,
     required DateTime now,
     required SyncWriteIdentity syncIdentity,
@@ -427,7 +429,7 @@ class TrackerRepository {
         .into(_database.trackerItems)
         .insertOnConflictUpdate(deletedItem.toCompanion(false));
 
-    await _softDeleteReminderRulesForTrackerItem(
+    final linkedReminderRules = await _softDeleteReminderRulesForTrackerItem(
       trackerItemId: item.id,
       now: now,
       syncIdentity: syncIdentity,
@@ -462,6 +464,8 @@ class TrackerRepository {
         baseVersion: _baseVersionForLocalSyncRow(item),
       );
     }
+
+    return linkedReminderRules;
   }
 
   Future<void> _recordTrackerAction({

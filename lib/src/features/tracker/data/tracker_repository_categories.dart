@@ -105,14 +105,17 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
     });
   }
 
-  Future<void> archiveCategory(String categoryId) async {
+  Future<List<ReminderRule>> archiveCategory(String categoryId) async {
     final syncIdentity = await _syncIdentity();
 
-    await _syncTransaction.runSyncWrite(() async {
+    return _syncTransaction.runSyncWrite(() async {
       final category = await _getTrackerCategory(categoryId);
-      if (category == null || category.deletedAt != null) return;
+      if (category == null || category.deletedAt != null) {
+        return const <ReminderRule>[];
+      }
 
       final now = DateTime.now().toUtc();
+      final linkedReminderRules = <ReminderRule>[];
       final childItems =
           await (_database.select(_database.trackerItems)..where(
                 (item) =>
@@ -122,10 +125,12 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
               .get();
 
       for (final item in childItems) {
-        await _softDeleteTrackerItem(
-          item: item,
-          now: now,
-          syncIdentity: syncIdentity,
+        linkedReminderRules.addAll(
+          await _softDeleteTrackerItem(
+            item: item,
+            now: now,
+            syncIdentity: syncIdentity,
+          ),
         );
       }
       await _softDeleteTrackerCategory(
@@ -133,6 +138,8 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
         now: now,
         syncIdentity: syncIdentity,
       );
+
+      return linkedReminderRules;
     });
   }
 }
