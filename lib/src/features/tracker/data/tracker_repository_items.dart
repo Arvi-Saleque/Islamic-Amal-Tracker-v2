@@ -193,14 +193,16 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
     );
   }
 
-  Future<void> archiveTrackerItem(String trackerItemId) async {
+  Future<List<ReminderRule>> archiveTrackerItem(String trackerItemId) async {
     final syncIdentity = await _syncIdentity();
 
-    await _syncTransaction.runSyncWrite(() async {
+    return _syncTransaction.runSyncWrite(() async {
       final item = await _getTrackerItem(trackerItemId);
-      if (item == null || item.deletedAt != null) return;
+      if (item == null || item.deletedAt != null) {
+        return const <ReminderRule>[];
+      }
 
-      await _softDeleteTrackerItem(
+      return _softDeleteTrackerItem(
         item: item,
         now: DateTime.now().toUtc(),
         syncIdentity: syncIdentity,
