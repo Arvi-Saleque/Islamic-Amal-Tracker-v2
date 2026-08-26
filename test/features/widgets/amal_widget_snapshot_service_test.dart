@@ -7,6 +7,7 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/widgets/models/amal_widget_snapshot.dart';
 import 'package:islamic_amal_tracker_v2/src/features/widgets/services/amal_widget_snapshot_service.dart';
 
 import '../../helpers/tracker_repository_test_factory.dart';
@@ -25,6 +26,11 @@ void main() {
 
   tearDown(() async {
     await database.close();
+  });
+
+  test('legacy Daily Amal snapshot without a date is stale by default', () {
+    final snapshot = AmalWidgetSnapshot.fromJson(const <String, dynamic>{});
+    expect(snapshot.snapshotDateIso, isEmpty);
   });
 
   test(
@@ -61,6 +67,7 @@ void main() {
       );
 
       final snapshot = buildAmalWidgetSnapshot(
+        snapshotDateIso: '2026-05-30',
         l10n: AppLocalizationsEn(),
         localeCode: 'en',
         tokens: AppTheme.tokensForPreset(AppThemePreset.iamLight),
@@ -70,6 +77,11 @@ void main() {
       );
 
       expect(snapshot.title, 'AMAL');
+      expect(snapshot.snapshotDateIso, '2026-05-30');
+      expect(
+        AmalWidgetSnapshot.fromJson(snapshot.toJson()).snapshotDateIso,
+        '2026-05-30',
+      );
       expect(snapshot.remainingLabel, '1 left');
       expect(snapshot.pendingItems.map((item) => item.trackerItemId), [
         pendingId,
@@ -102,6 +114,7 @@ void main() {
     );
 
     final snapshot = buildAmalWidgetSnapshot(
+      snapshotDateIso: '2026-05-30',
       l10n: AppLocalizationsEn(),
       localeCode: 'en',
       tokens: AppTheme.tokensForPreset(AppThemePreset.iamLight),

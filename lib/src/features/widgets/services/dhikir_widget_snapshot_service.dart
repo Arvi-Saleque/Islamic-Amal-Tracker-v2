@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:islamic_amal_tracker_v2/core/widgets/home_widget_data_contract.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
@@ -26,9 +27,9 @@ final dhikirWidgetSnapshotServiceProvider =
 class DhikirWidgetSnapshotService {
   DhikirWidgetSnapshotService(this._ref);
 
-  static const snapshotKey = 'dhikir_widget_snapshot_json';
+  static const snapshotKey = HomeWidgetDataContract.dhikirSnapshotKey;
   static const androidWidgetQualifiedName =
-      'com.amaltracker.app.widgets.DhikirWidgetProvider';
+      HomeWidgetDataContract.dhikirAndroidWidgetQualifiedName;
 
   final Ref _ref;
 
@@ -51,6 +52,7 @@ class DhikirWidgetSnapshotService {
 
       await _saveSnapshot(
         buildDhikirWidgetSnapshot(
+          snapshotDateIso: _dateIso(today),
           l10n: l10n,
           localeCode: localeCode,
           tokens: tokens,
@@ -62,6 +64,7 @@ class DhikirWidgetSnapshotService {
     } catch (_) {
       await _saveSnapshot(
         buildDhikirWidgetSnapshot(
+          snapshotDateIso: _dateIso(today),
           l10n: l10n,
           localeCode: localeCode,
           tokens: tokens,
@@ -85,6 +88,7 @@ class DhikirWidgetSnapshotService {
 }
 
 DhikirWidgetSnapshot buildDhikirWidgetSnapshot({
+  required String snapshotDateIso,
   required AppLocalizations l10n,
   required String localeCode,
   required AppThemeTokens tokens,
@@ -120,6 +124,7 @@ DhikirWidgetSnapshot buildDhikirWidgetSnapshot({
       .toList(growable: false);
 
   return DhikirWidgetSnapshot(
+    snapshotDateIso: snapshotDateIso,
     localeCode: localeCode,
     title: localeCode == 'bn' ? 'যিকির' : 'DHIKIR',
     emptyTitle: localeCode == 'bn' ? 'কোনো যিকির নেই' : 'No Dhikir added',
@@ -140,6 +145,13 @@ DhikirWidgetSnapshot buildDhikirWidgetSnapshot({
 String _effectiveLocaleCode(AppLocalizations l10n) {
   final code = l10n.localeName;
   return code.isEmpty ? 'en' : code;
+}
+
+String _dateIso(DateTime date) {
+  final year = date.year.toString().padLeft(4, '0');
+  final month = date.month.toString().padLeft(2, '0');
+  final day = date.day.toString().padLeft(2, '0');
+  return '$year-$month-$day';
 }
 
 String _hexColor(Color color) {

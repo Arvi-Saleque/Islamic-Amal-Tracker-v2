@@ -13,10 +13,19 @@ import com.amaltracker.app.R
 object DailyAmalWidgetRenderer {
     fun render(context: Context, widgetId: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_daily_amal)
+        views.setOnClickPendingIntent(
+            R.id.amal_widget_root,
+            openAppPendingIntent(context, widgetId + 6200)
+        )
         val snapshot = DailyAmalWidgetDataStore.readSnapshot(context)
 
         if (snapshot == null) {
             renderFallback(context, views)
+            return views
+        }
+
+        if (!WidgetSnapshotDate.isCurrent(snapshot.snapshotDateIso)) {
+            renderStaleFallback(context, views, snapshot)
             return views
         }
 
@@ -48,11 +57,6 @@ object DailyAmalWidgetRenderer {
             )
         }
 
-        views.setOnClickPendingIntent(
-            R.id.amal_widget_root,
-            openAppPendingIntent(context, widgetId + 6200)
-        )
-
         return views
     }
 
@@ -64,6 +68,26 @@ object DailyAmalWidgetRenderer {
         views.setTextViewText(
             R.id.tv_amal_widget_empty_title,
             context.getString(R.string.widget_amal_all_completed)
+        )
+        views.setTextViewText(
+            R.id.tv_amal_widget_empty_subtitle,
+            context.getString(R.string.widget_open_iam)
+        )
+    }
+
+    private fun renderStaleFallback(
+        context: Context,
+        views: RemoteViews,
+        snapshot: AmalWidgetSnapshot
+    ) {
+        applyColors(views, snapshot)
+        views.setTextViewText(R.id.tv_amal_widget_title, snapshot.title.uppercase())
+        views.setTextViewText(R.id.tv_amal_widget_count, "")
+        views.setViewVisibility(R.id.list_amal_widget_items, View.GONE)
+        views.setViewVisibility(R.id.amal_widget_empty_container, View.VISIBLE)
+        views.setTextViewText(
+            R.id.tv_amal_widget_empty_title,
+            context.getString(R.string.widget_open_app_to_update)
         )
         views.setTextViewText(
             R.id.tv_amal_widget_empty_subtitle,

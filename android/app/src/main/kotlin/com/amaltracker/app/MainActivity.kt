@@ -667,6 +667,14 @@ class MainActivity : FlutterActivity() {
                     PrayerWidgetRefreshScheduler.cancelRefreshes(this)
                     result.success(true)
                 }
+                "scheduleHomeWidgetMidnightRefresh" -> {
+                    PrayerWidgetRefreshScheduler.scheduleMidnightRefresh(this)
+                    result.success(true)
+                }
+                "cancelAllHomeWidgetRefreshes" -> {
+                    PrayerWidgetRefreshScheduler.cancelAllRefreshes(this)
+                    result.success(true)
+                }
                 else -> result.notImplemented()
             }
         }

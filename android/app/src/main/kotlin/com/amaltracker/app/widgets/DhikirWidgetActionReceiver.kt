@@ -3,6 +3,7 @@ package com.amaltracker.app.widgets
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import java.time.LocalDate
 import java.time.OffsetDateTime
 
 class DhikirWidgetActionReceiver : BroadcastReceiver() {
@@ -22,7 +23,10 @@ class DhikirWidgetActionReceiver : BroadcastReceiver() {
             return
         }
 
+        if (!DhikirWidgetDataStore.isSnapshotCurrent(context)) return
+
         val dateIso = intent.getStringExtra(EXTRA_DATE_ISO) ?: return
+        if (dateIso.substringBefore('T') != LocalDate.now().toString()) return
 
         val event = AmalWidgetActionEvent(
             id = generateWidgetEventId(),

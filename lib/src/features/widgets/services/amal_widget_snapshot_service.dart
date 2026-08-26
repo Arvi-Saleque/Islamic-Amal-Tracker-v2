@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:islamic_amal_tracker_v2/core/widgets/home_widget_data_contract.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
@@ -25,9 +26,9 @@ final amalWidgetSnapshotServiceProvider = Provider<AmalWidgetSnapshotService>(
 class AmalWidgetSnapshotService {
   AmalWidgetSnapshotService(this._ref);
 
-  static const snapshotKey = 'amal_widget_snapshot_json';
+  static const snapshotKey = HomeWidgetDataContract.amalSnapshotKey;
   static const androidWidgetQualifiedName =
-      'com.amaltracker.app.widgets.DailyAmalWidgetProvider';
+      HomeWidgetDataContract.amalAndroidWidgetQualifiedName;
 
   final Ref _ref;
 
@@ -52,6 +53,7 @@ class AmalWidgetSnapshotService {
 
       await _saveSnapshot(
         buildAmalWidgetSnapshot(
+          snapshotDateIso: _dateIso(today),
           l10n: l10n,
           localeCode: localeCode,
           tokens: tokens,
@@ -63,6 +65,7 @@ class AmalWidgetSnapshotService {
     } catch (_) {
       await _saveSnapshot(
         buildAmalWidgetSnapshot(
+          snapshotDateIso: _dateIso(today),
           l10n: l10n,
           localeCode: localeCode,
           tokens: tokens,
@@ -86,6 +89,7 @@ class AmalWidgetSnapshotService {
 }
 
 AmalWidgetSnapshot buildAmalWidgetSnapshot({
+  required String snapshotDateIso,
   required AppLocalizations l10n,
   required String localeCode,
   required AppThemeTokens tokens,
@@ -118,6 +122,7 @@ AmalWidgetSnapshot buildAmalWidgetSnapshot({
       .toList(growable: false);
 
   return AmalWidgetSnapshot(
+    snapshotDateIso: snapshotDateIso,
     localeCode: localeCode,
     title: localeCode == 'bn' ? 'আমল' : 'AMAL',
     remainingLabel: pendingItems.isEmpty
@@ -142,6 +147,13 @@ String _remainingLabel(String localeCode, int count) {
 String _effectiveLocaleCode(AppLocalizations l10n) {
   final code = l10n.localeName;
   return code.isEmpty ? 'en' : code;
+}
+
+String _dateIso(DateTime date) {
+  final year = date.year.toString().padLeft(4, '0');
+  final month = date.month.toString().padLeft(2, '0');
+  final day = date.day.toString().padLeft(2, '0');
+  return '$year-$month-$day';
 }
 
 String _hexColor(Color color) {

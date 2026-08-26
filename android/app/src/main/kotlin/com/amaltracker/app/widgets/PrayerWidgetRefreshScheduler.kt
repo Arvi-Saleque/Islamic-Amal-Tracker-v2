@@ -11,6 +11,7 @@ object PrayerWidgetRefreshScheduler {
     private const val TAG = "PrayerWidgetRefresh"
     private const val MAX_REFRESH_ALARMS = 16
     private const val REQUEST_CODE_BASE = 43000
+    private const val MIDNIGHT_REQUEST_CODE = 42999
     private const val PREFS_NAME = "PrayerWidgetRefreshScheduler"
     private const val STORED_TRANSITIONS_KEY = "transition_times_millis"
 
@@ -30,9 +31,24 @@ object PrayerWidgetRefreshScheduler {
         }
     }
 
+    fun scheduleMidnightRefresh(context: Context) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        scheduleAlarm(
+            alarmManager = alarmManager,
+            triggerAtMillis = WidgetSnapshotDate.nextMidnightMillis(),
+            pendingIntent = midnightPendingIntent(context)
+        )
+    }
+
     fun cancelRefreshes(context: Context) {
         clearStoredRefreshes(context)
         cancelScheduledAlarms(context)
+    }
+
+    fun cancelAllRefreshes(context: Context) {
+        cancelRefreshes(context)
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        alarmManager.cancel(midnightPendingIntent(context))
     }
 
     private fun scheduleRefreshesInternal(context: Context, transitionTimesMillis: List<Long>) {
@@ -44,39 +60,50 @@ object PrayerWidgetRefreshScheduler {
             .filter { it > now + 30_000L }
             .take(MAX_REFRESH_ALARMS)
             .forEachIndexed { index, triggerAtMillis ->
-                val pendingIntent = pendingIntent(context, index)
-                try {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                        !alarmManager.canScheduleExactAlarms()
-                    ) {
-                        alarmManager.setAndAllowWhileIdle(
-                            AlarmManager.RTC_WAKEUP,
-                            triggerAtMillis,
-                            pendingIntent
-                        )
-                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        alarmManager.setExactAndAllowWhileIdle(
-                            AlarmManager.RTC_WAKEUP,
-                            triggerAtMillis,
-                            pendingIntent
-                        )
-                    } else {
-                        @Suppress("DEPRECATION")
-                        alarmManager.setExact(
-                            AlarmManager.RTC_WAKEUP,
-                            triggerAtMillis,
-                            pendingIntent
-                        )
-                    }
-                } catch (e: SecurityException) {
-                    Log.w(TAG, "Exact widget refresh denied; falling back", e)
-                    alarmManager.setAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        triggerAtMillis,
-                        pendingIntent
-                    )
-                }
+                scheduleAlarm(
+                    alarmManager = alarmManager,
+                    triggerAtMillis = triggerAtMillis,
+                    pendingIntent = pendingIntent(context, index)
+                )
             }
+    }
+
+    private fun scheduleAlarm(
+        alarmManager: AlarmManager,
+        triggerAtMillis: Long,
+        pendingIntent: PendingIntent
+    ) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                !alarmManager.canScheduleExactAlarms()
+            ) {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAtMillis,
+                    pendingIntent
+                )
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAtMillis,
+                    pendingIntent
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                alarmManager.setExact(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAtMillis,
+                    pendingIntent
+                )
+            }
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Exact widget refresh denied; falling back", e)
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAtMillis,
+                pendingIntent
+            )
+        }
     }
 
     private fun cancelScheduledAlarms(context: Context) {
@@ -114,6 +141,18 @@ object PrayerWidgetRefreshScheduler {
         return PendingIntent.getBroadcast(
             context,
             REQUEST_CODE_BASE + index,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun midnightPendingIntent(context: Context): PendingIntent {
+        val intent = Intent(context, PrayerWidgetRefreshReceiver::class.java).apply {
+            action = PrayerWidgetRefreshReceiver.ACTION_REFRESH_ALL_HOME_WIDGETS
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            MIDNIGHT_REQUEST_CODE,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
