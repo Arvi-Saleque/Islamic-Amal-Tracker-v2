@@ -2,11 +2,6 @@ part of 'app_database_seed.dart';
 
 extension AppDatabasePrayerSeed on AppDatabase {
   Future<void> _seedPrayerDefinitions() async {
-    final existing = await select(prayerDefinitions).get();
-    if (existing.isNotEmpty) {
-      return;
-    }
-
     final now = DateTime.now();
 
     await batch((batch) {
@@ -63,7 +58,7 @@ extension AppDatabasePrayerSeed on AppDatabase {
           witrRakat: 3,
           now: now,
         ),
-      ]);
+      ], mode: InsertMode.insertOrIgnore);
     });
   }
 }
