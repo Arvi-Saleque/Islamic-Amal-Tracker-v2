@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 @immutable
 class DhikirWidgetSnapshot {
   const DhikirWidgetSnapshot({
+    required this.snapshotDateIso,
     required this.localeCode,
     required this.title,
     required this.emptyTitle,
@@ -15,6 +16,7 @@ class DhikirWidgetSnapshot {
     required this.borderColor,
   });
 
+  final String snapshotDateIso;
   final String localeCode;
   final String title;
   final String emptyTitle;
@@ -27,6 +29,7 @@ class DhikirWidgetSnapshot {
   final String borderColor;
 
   Map<String, dynamic> toJson() => {
+    'snapshotDateIso': snapshotDateIso,
     'localeCode': localeCode,
     'title': title,
     'emptyTitle': emptyTitle,
@@ -41,6 +44,7 @@ class DhikirWidgetSnapshot {
 
   factory DhikirWidgetSnapshot.fromJson(Map<String, dynamic> json) {
     return DhikirWidgetSnapshot(
+      snapshotDateIso: json['snapshotDateIso'] as String? ?? '',
       localeCode: json['localeCode'] as String? ?? 'en',
       title: json['title'] as String? ?? 'DHIKIR',
       emptyTitle: json['emptyTitle'] as String? ?? 'No Dhikir added',

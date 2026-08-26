@@ -6,6 +6,7 @@ import android.content.Intent
 import android.util.Log
 import com.amaltracker.app.widgets.CurrentPrayerWidgetProvider
 import com.amaltracker.app.widgets.DailyAmalWidgetProvider
+import com.amaltracker.app.widgets.DhikirWidgetProvider
 import com.amaltracker.app.widgets.PrayerWidgetRefreshScheduler
 
 class BootReceiver : BroadcastReceiver() {
@@ -18,9 +19,12 @@ class BootReceiver : BroadcastReceiver() {
             action == Intent.ACTION_MY_PACKAGE_REPLACED
         ) {
             NativeAlarmScheduler.rescheduleAllActiveAlarms(context)
+            NativeFullScreenReminderScheduler.rescheduleAll(context)
             PrayerWidgetRefreshScheduler.rescheduleStoredRefreshes(context)
+            PrayerWidgetRefreshScheduler.scheduleMidnightRefresh(context)
             CurrentPrayerWidgetProvider.updateAll(context)
             DailyAmalWidgetProvider.updateAll(context)
+            DhikirWidgetProvider.updateAll(context)
         }
     }
 }

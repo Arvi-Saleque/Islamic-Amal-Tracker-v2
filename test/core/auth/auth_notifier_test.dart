@@ -16,6 +16,7 @@ import 'package:islamic_amal_tracker_v2/core/sync/data/local_data_adoption_servi
 import 'package:islamic_amal_tracker_v2/core/sync/data/sync_metadata_repository.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_startup_coordinator.dart';
 import 'package:islamic_amal_tracker_v2/core/restore/application/bootstrap_restore_gate.dart';
+import 'package:islamic_amal_tracker_v2/core/widgets/home_widget_sign_out_cleanup_service.dart';
 
 void main() {
   late MockAuthRepository authRepo;
@@ -23,6 +24,7 @@ void main() {
   late MockDeviceRegistrationService registrationService;
   late MockSyncMetadataRepository metadataRepo;
   late MockSyncStartupCoordinator syncStartupCoordinator;
+  late MockHomeWidgetSignOutCleanup homeWidgetSignOutCleanup;
 
   setUp(() {
     authRepo = MockAuthRepository();
@@ -30,6 +32,7 @@ void main() {
     registrationService = MockDeviceRegistrationService();
     metadataRepo = MockSyncMetadataRepository();
     syncStartupCoordinator = MockSyncStartupCoordinator();
+    homeWidgetSignOutCleanup = MockHomeWidgetSignOutCleanup();
   });
 
   ProviderContainer createContainer() {
@@ -43,6 +46,9 @@ void main() {
         syncMetadataRepositoryProvider.overrideWithValue(metadataRepo),
         syncStartupCoordinatorProvider.overrideWithValue(
           syncStartupCoordinator,
+        ),
+        homeWidgetSignOutCleanupProvider.overrideWithValue(
+          homeWidgetSignOutCleanup,
         ),
       ],
     );
@@ -331,6 +337,23 @@ void main() {
       expect(container.read(authNotifierProvider), isA<AuthUnauthenticated>());
       expect(authRepo.signOutCalled, isTrue);
       expect(metadataRepo.currentUserIdSetToNull, isTrue);
+      expect(homeWidgetSignOutCleanup.clearCalled, isTrue);
+    },
+  );
+
+  test(
+    'signOut still clears private widget data when auth sign-out fails',
+    () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      await Future<void>.delayed(Duration.zero);
+      authRepo.shouldThrowOnSignOut = true;
+
+      await container.read(authNotifierProvider.notifier).signOut();
+
+      expect(authRepo.signOutCalled, isTrue);
+      expect(homeWidgetSignOutCleanup.clearCalled, isTrue);
     },
   );
 
@@ -775,10 +798,20 @@ void main() {
   });
 }
 
+class MockHomeWidgetSignOutCleanup implements HomeWidgetSignOutCleanup {
+  bool clearCalled = false;
+
+  @override
+  Future<void> clear() async {
+    clearCalled = true;
+  }
+}
+
 class MockAuthRepository implements AuthRepository {
   AuthUser? mockUser;
   final _controller = StreamController<AuthUser?>.broadcast();
   bool signOutCalled = false;
+  bool shouldThrowOnSignOut = false;
   bool shouldThrowAuthException = false;
   bool shouldThrowBadState = false;
   bool shouldThrowWeakPassword = false;
@@ -853,6 +886,9 @@ class MockAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async {
     signOutCalled = true;
+    if (shouldThrowOnSignOut) {
+      throw StateError('mock sign-out failure');
+    }
     emit(null);
   }
 

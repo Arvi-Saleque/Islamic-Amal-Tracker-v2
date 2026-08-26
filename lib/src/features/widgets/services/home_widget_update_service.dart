@@ -68,6 +68,7 @@ class HomeWidgetUpdateService {
   Future<void> _syncAndRefresh() async {
     if (!Platform.isAndroid) return;
     await _ref.read(widgetActionSyncServiceProvider).syncPendingWidgetActions();
+    await scheduleHomeWidgetMidnightRefresh();
     await schedulePrayerWidgetRefreshes();
   }
 
@@ -76,7 +77,17 @@ class HomeWidgetUpdateService {
     await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
     await _ref.read(amalWidgetSnapshotServiceProvider).refreshSnapshot();
     await _ref.read(dhikirWidgetSnapshotServiceProvider).refreshSnapshot();
+    await scheduleHomeWidgetMidnightRefresh();
     await schedulePrayerWidgetRefreshes();
+  }
+
+  Future<void> scheduleHomeWidgetMidnightRefresh() async {
+    if (!Platform.isAndroid) return;
+    try {
+      await _channel.invokeMethod<void>('scheduleHomeWidgetMidnightRefresh');
+    } catch (_) {
+      // Native midnight refresh is best-effort; foreground refresh still works.
+    }
   }
 
   Future<void> schedulePrayerWidgetRefreshes() async {

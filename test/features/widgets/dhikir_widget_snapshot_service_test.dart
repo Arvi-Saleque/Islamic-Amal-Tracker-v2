@@ -7,6 +7,11 @@ import 'package:islamic_amal_tracker_v2/src/features/widgets/models/dhikir_widge
 import 'package:islamic_amal_tracker_v2/src/features/widgets/services/dhikir_widget_snapshot_service.dart';
 
 void main() {
+  test('legacy Dhikir snapshot without a date is stale by default', () {
+    final snapshot = DhikirWidgetSnapshot.fromJson(const <String, dynamic>{});
+    expect(snapshot.snapshotDateIso, isEmpty);
+  });
+
   test(
     'buildDhikirWidgetSnapshot maps colors correctly and preserves structure',
     () {
@@ -14,6 +19,7 @@ void main() {
       final tokens = AppTheme.tokensForPreset(AppThemePreset.blackGold);
 
       final snapshot = buildDhikirWidgetSnapshot(
+        snapshotDateIso: '2026-05-30',
         l10n: l10n,
         localeCode: 'en',
         tokens: tokens,
@@ -29,6 +35,11 @@ void main() {
       }
 
       expect(snapshot.accentColor, hexColor(tokens.amalAccent));
+      expect(snapshot.snapshotDateIso, '2026-05-30');
+      expect(
+        DhikirWidgetSnapshot.fromJson(snapshot.toJson()).snapshotDateIso,
+        '2026-05-30',
+      );
       expect(snapshot.bgColor, hexColor(tokens.cardBackground));
       expect(snapshot.primaryTextColor, hexColor(tokens.textPrimary));
       expect(snapshot.secondaryTextColor, hexColor(tokens.textSecondary));

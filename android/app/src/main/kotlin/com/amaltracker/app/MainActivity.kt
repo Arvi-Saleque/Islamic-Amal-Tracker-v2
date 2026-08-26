@@ -86,6 +86,57 @@ class MainActivity : FlutterActivity() {
                         result.success(ScheduleResult(false, "SCHEDULING_FAILED", "Failed to schedule alarm using AlarmManager").toMap())
                     }
                 }
+                "scheduleFullScreenReminder" -> {
+                    val reminder = FullScreenReminderPayload(
+                        ruleId = call.argument<String>("ruleId") ?: "",
+                        occurrenceId = call.argument<String>("occurrenceId") ?: "",
+                        notificationId = call.argument<Number>("notificationId")
+                            ?.toInt() ?: 0,
+                        title = call.argument<String>("title") ?: "",
+                        body = call.argument<String>("body") ?: "",
+                        triggerAtMillis = call.argument<Number>("triggerAtMillis")
+                            ?.toLong() ?: 0L,
+                        payload = call.argument<String>("payload") ?: "",
+                        deliveryMode = call.argument<String>("deliveryMode") ?: "",
+                        dismissLabel = call.argument<String>("dismissLabel")
+                            ?: getString(R.string.alarm_action_dismiss),
+                        snoozeLabel = call.argument<String>("snoozeLabel")
+                            ?: getString(R.string.fullscreen_reminder_snooze),
+                        openLabel = call.argument<String>("openLabel")
+                            ?: getString(R.string.fullscreen_reminder_open_app),
+                        snoozeMinutes = call.argument<Number>("snoozeMinutes")
+                            ?.toInt() ?: 10,
+                        isReliabilityTest = call.argument<Boolean>("isReliabilityTest")
+                            ?: false
+                    )
+                    if (!reminder.isValid()) {
+                        result.success(
+                            ScheduleResult(
+                                false,
+                                "INVALID_ARGUMENTS",
+                                "Invalid full-screen reminder payload"
+                            ).toMap()
+                        )
+                        return@setMethodCallHandler
+                    }
+                    val scheduleResult = NativeFullScreenReminderScheduler.schedule(
+                        this,
+                        reminder
+                    )
+                    result.success(
+                        mapOf(
+                            "success" to scheduleResult.isSuccess,
+                            "exactAlarmScheduled" to
+                                scheduleResult.exactAlarmScheduled,
+                            "fallbackScheduled" to scheduleResult.fallbackScheduled,
+                            "exactAlarmPermissionAvailable" to
+                                scheduleResult.exactAlarmPermissionAvailable,
+                            "errorCode" to if (scheduleResult.isSuccess) null
+                                else "SCHEDULING_FAILED",
+                            "errorMessage" to scheduleResult.failureReason
+                        )
+                    )
+                }
                 "scheduleStandardWake" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
                     val notificationId = call.argument<Number>("notificationId")?.toInt() ?: 0
@@ -147,6 +198,35 @@ class MainActivity : FlutterActivity() {
                         result.success(success)
                     } else {
                         result.error("INVALID_ARGUMENTS", "ruleId is invalid", null)
+                    }
+                }
+                "cancelFullScreenReminder" -> {
+                    val ruleId = call.argument<String>("ruleId") ?: ""
+                    if (ruleId.isNotBlank()) {
+                        result.success(
+                            NativeFullScreenReminderScheduler.cancelRule(this, ruleId)
+                        )
+                    } else {
+                        result.error("INVALID_ARGUMENTS", "ruleId is invalid", null)
+                    }
+                }
+                "cancelFullScreenReminderOccurrence" -> {
+                    val ruleId = call.argument<String>("ruleId") ?: ""
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ""
+                    if (ruleId.isNotBlank() && occurrenceId.isNotBlank()) {
+                        result.success(
+                            NativeFullScreenReminderScheduler.cancelOccurrence(
+                                this,
+                                ruleId,
+                                occurrenceId
+                            )
+                        )
+                    } else {
+                        result.error(
+                            "INVALID_ARGUMENTS",
+                            "ruleId or occurrenceId is invalid",
+                            null
+                        )
                     }
                 }
                 "cancelStrongAlarm" -> {
@@ -541,6 +621,11 @@ class MainActivity : FlutterActivity() {
                         result.notImplemented()
                     }
                 }
+                "getFullScreenReminderDiagnostics" -> {
+                    result.success(
+                        NativeFullScreenReminderScheduler.diagnostics(this)
+                    )
+                }
                 "getReminderReliabilityStatus" -> {
                     result.success(getReminderReliabilityStatus())
                 }
@@ -665,6 +750,14 @@ class MainActivity : FlutterActivity() {
                 }
                 "cancelPrayerWidgetRefreshes" -> {
                     PrayerWidgetRefreshScheduler.cancelRefreshes(this)
+                    result.success(true)
+                }
+                "scheduleHomeWidgetMidnightRefresh" -> {
+                    PrayerWidgetRefreshScheduler.scheduleMidnightRefresh(this)
+                    result.success(true)
+                }
+                "cancelAllHomeWidgetRefreshes" -> {
+                    PrayerWidgetRefreshScheduler.cancelAllRefreshes(this)
                     result.success(true)
                 }
                 else -> result.notImplemented()
