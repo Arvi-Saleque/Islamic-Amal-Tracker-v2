@@ -2,11 +2,6 @@ part of 'app_database_seed.dart';
 
 extension AppDatabaseTrackerCategorySeed on AppDatabase {
   Future<void> _seedTrackerCategories() async {
-    final existing = await select(trackerCategories).get();
-    if (existing.isNotEmpty) {
-      return;
-    }
-
     final now = DateTime.now();
 
     await batch((batch) {
@@ -71,7 +66,7 @@ extension AppDatabaseTrackerCategorySeed on AppDatabase {
           colorToken: 'reflection',
           now: now,
         ),
-      ]);
+      ], mode: InsertMode.insertOrIgnore);
     });
   }
 }
