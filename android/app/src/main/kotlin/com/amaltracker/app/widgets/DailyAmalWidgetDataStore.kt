@@ -5,6 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 data class AmalWidgetSnapshot(
+    val snapshotDateIso: String,
     val localeCode: String,
     val title: String,
     val remainingLabel: String,
@@ -63,8 +64,14 @@ object DailyAmalWidgetDataStore {
         }
     }
 
+    fun readCurrentSnapshot(context: Context): AmalWidgetSnapshot? {
+        return readSnapshot(context)?.takeIf {
+            WidgetSnapshotDate.isCurrent(it.snapshotDateIso)
+        }
+    }
+
     fun isItemPending(context: Context, trackerItemId: String): Boolean {
-        return readSnapshot(context)?.pendingItems?.any {
+        return readCurrentSnapshot(context)?.pendingItems?.any {
             it.trackerItemId == trackerItemId
         } ?: false
     }
@@ -123,6 +130,7 @@ object DailyAmalWidgetDataStore {
 
     private fun parseSnapshot(json: JSONObject): AmalWidgetSnapshot {
         return AmalWidgetSnapshot(
+            snapshotDateIso = json.optString("snapshotDateIso", ""),
             localeCode = json.optString("localeCode", "en"),
             title = json.optString("title", "AMAL"),
             remainingLabel = json.optString("remainingLabel", ""),

@@ -1,0 +1,28 @@
+abstract final class HomeWidgetDataContract {
+  static const prayerSnapshotKey = 'current_prayer_widget_snapshot_json';
+  static const amalSnapshotKey = 'amal_widget_snapshot_json';
+  static const dhikirSnapshotKey = 'dhikir_widget_snapshot_json';
+
+  static const pendingPrayerActionsKey = 'pending_prayer_widget_actions_json';
+  static const pendingAmalActionsKey = 'pending_amal_widget_actions_json';
+  static const pendingDhikirActionsKey = 'pending_dhikir_widget_actions_json';
+  static const optimisticPrayerSnapshotKey =
+      'last_prayer_widget_optimistic_snapshot_json';
+
+  static const prayerAndroidWidgetQualifiedName =
+      'com.amaltracker.app.widgets.CurrentPrayerWidgetProvider';
+  static const amalAndroidWidgetQualifiedName =
+      'com.amaltracker.app.widgets.DailyAmalWidgetProvider';
+  static const dhikirAndroidWidgetQualifiedName =
+      'com.amaltracker.app.widgets.DhikirWidgetProvider';
+
+  static const privateDataKeys = <String>[
+    prayerSnapshotKey,
+    amalSnapshotKey,
+    dhikirSnapshotKey,
+    pendingPrayerActionsKey,
+    pendingAmalActionsKey,
+    pendingDhikirActionsKey,
+    optimisticPrayerSnapshotKey,
+  ];
+}

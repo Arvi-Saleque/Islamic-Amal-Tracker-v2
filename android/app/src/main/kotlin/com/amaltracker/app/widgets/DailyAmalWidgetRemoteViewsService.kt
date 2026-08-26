@@ -69,7 +69,7 @@ class DailyAmalRemoteViewsFactory(
     override fun hasStableIds(): Boolean = true
 
     private fun load() {
-        val snapshot = DailyAmalWidgetDataStore.readSnapshot(context)
+        val snapshot = DailyAmalWidgetDataStore.readCurrentSnapshot(context)
         items = snapshot?.pendingItems ?: emptyList()
         primaryTextColor = snapshot?.primaryTextColor?.let { parseColorOrNull(it) }
         accentColor = snapshot?.accentColor?.let { parseColorOrNull(it) }

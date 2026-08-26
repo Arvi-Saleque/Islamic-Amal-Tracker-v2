@@ -1,5 +1,6 @@
 class AmalWidgetSnapshot {
   const AmalWidgetSnapshot({
+    required this.snapshotDateIso,
     required this.localeCode,
     required this.title,
     required this.remainingLabel,
@@ -13,6 +14,7 @@ class AmalWidgetSnapshot {
     required this.borderColor,
   });
 
+  final String snapshotDateIso;
   final String localeCode;
   final String title;
   final String remainingLabel;
@@ -27,6 +29,7 @@ class AmalWidgetSnapshot {
 
   Map<String, dynamic> toJson() {
     return {
+      'snapshotDateIso': snapshotDateIso,
       'localeCode': localeCode,
       'title': title,
       'remainingLabel': remainingLabel,
@@ -43,6 +46,7 @@ class AmalWidgetSnapshot {
 
   factory AmalWidgetSnapshot.fromJson(Map<String, dynamic> json) {
     return AmalWidgetSnapshot(
+      snapshotDateIso: json['snapshotDateIso'] as String? ?? '',
       localeCode: json['localeCode'] as String? ?? 'en',
       title: json['title'] as String? ?? 'AMAL',
       remainingLabel: json['remainingLabel'] as String? ?? '',

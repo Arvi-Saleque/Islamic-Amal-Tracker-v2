@@ -2,35 +2,50 @@ package com.amaltracker.app.widgets
 
 import android.content.Context
 import android.content.Intent
-import android.content.SharedPreferences
 import android.graphics.Color
 import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
 import com.amaltracker.app.R
 import org.json.JSONArray
-import org.json.JSONObject
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 
 object DhikirWidgetRenderer {
 
     fun render(context: Context, widgetId: Int): RemoteViews {
-        val prefs = context.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE)
         val views = RemoteViews(context.packageName, R.layout.widget_dhikir)
-        
-        val snapshotJson = prefs.getString("dhikir_widget_snapshot_json", null)
-        if (snapshotJson == null) {
+
+        val openAppIntent = Intent(context, com.amaltracker.app.MainActivity::class.java).apply {
+            action = Intent.ACTION_VIEW
+            data = Uri.parse("homeWidget://dhikir")
+            putExtra("initial_route", "/dhikr")
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingOpenAppIntent = android.app.PendingIntent.getActivity(
+            context,
+            widgetId + 6300,
+            openAppIntent,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+        views.setOnClickPendingIntent(R.id.widget_container, pendingOpenAppIntent)
+
+        val snapshot = DhikirWidgetDataStore.readCurrentSnapshot(context)
+        if (snapshot == null) {
             views.setTextViewText(R.id.tv_widget_title, "DHIKIR")
+            views.setTextViewText(
+                R.id.tv_empty_title,
+                context.getString(R.string.widget_open_app_to_update)
+            )
+            views.setTextViewText(
+                R.id.tv_empty_subtitle,
+                context.getString(R.string.widget_open_iam)
+            )
             views.setViewVisibility(R.id.empty_state, View.VISIBLE)
             views.setViewVisibility(R.id.list_dhikir_items, View.GONE)
             return views
         }
 
         try {
-            val snapshot = JSONObject(snapshotJson)
             val title = snapshot.optString("title", "DHIKIR").uppercase()
             val emptyTitle = snapshot.optString("emptyTitle", "No Dhikir")
             val emptySubtitle = snapshot.optString("emptySubtitle", "Add from app")
@@ -96,31 +111,11 @@ object DhikirWidgetRenderer {
             )
             views.setPendingIntentTemplate(R.id.list_dhikir_items, pendingActionIntent)
 
-            // Open app intent
-            val openAppIntent = Intent(context, com.amaltracker.app.MainActivity::class.java).apply {
-                action = Intent.ACTION_VIEW
-                data = Uri.parse("homeWidget://dhikir")
-                putExtra("initial_route", "/dhikr")
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            }
-            val pendingOpenAppIntent = android.app.PendingIntent.getActivity(
-                context, 0, openAppIntent,
-                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
-            )
-            views.setOnClickPendingIntent(R.id.widget_container, pendingOpenAppIntent)
-            
         } catch (e: Exception) {
             e.printStackTrace()
         }
         
         return views
-    }
-
-    
-    private fun getTodayIsoDate(): String {
-        val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.US)
-        sdf.timeZone = TimeZone.getDefault()
-        return sdf.format(Date())
     }
 
     private fun isDarkColor(color: Int): Boolean {

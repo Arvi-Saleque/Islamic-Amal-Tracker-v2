@@ -8,11 +8,6 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.amaltracker.app.R
 import org.json.JSONArray
-import org.json.JSONObject
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 
 class DhikirWidgetRemoteViewsService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
@@ -87,7 +82,7 @@ class DhikirRemoteViewsFactory(
             val fillInIntent = Intent().apply {
                 putExtra("action", "INCREMENT_DHIKIR")
                 putExtra("trackerItemId", id)
-                putExtra("dateIso", getTodayIsoDate())
+                putExtra("dateIso", WidgetSnapshotDate.todayIso())
             }
             views.setOnClickFillInIntent(R.id.btn_increment, fillInIntent)
             accentColor?.let { views.setInt(R.id.iv_increment_icon, "setColorFilter", it) }
@@ -108,11 +103,9 @@ class DhikirRemoteViewsFactory(
     override fun hasStableIds(): Boolean = true
 
     private fun load() {
-        val prefs = context.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE)
-        val raw = prefs.getString(DhikirWidgetDataStore.SNAPSHOT_KEY, null)
-        if (raw != null) {
+        val snapshot = DhikirWidgetDataStore.readCurrentSnapshot(context)
+        if (snapshot != null) {
             try {
-                val snapshot = JSONObject(raw)
                 itemsJson = snapshot.optJSONArray("items") ?: JSONArray()
                 primaryTextColor = parseColorOrNull(snapshot.optString("primaryTextColor"))
                 secondaryTextColor = parseColorOrNull(snapshot.optString("secondaryTextColor"))
@@ -123,6 +116,8 @@ class DhikirRemoteViewsFactory(
             } catch (e: Exception) {
                 e.printStackTrace()
             }
+        } else {
+            itemsJson = JSONArray()
         }
     }
 
@@ -143,9 +138,4 @@ class DhikirRemoteViewsFactory(
         }
     }
 
-    private fun getTodayIsoDate(): String {
-        val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.US)
-        sdf.timeZone = TimeZone.getDefault()
-        return sdf.format(Date())
-    }
 }

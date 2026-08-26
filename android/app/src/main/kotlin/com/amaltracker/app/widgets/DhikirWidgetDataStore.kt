@@ -13,6 +13,23 @@ object DhikirWidgetDataStore {
 
     private val lock = Any()
 
+    fun readCurrentSnapshot(context: Context): JSONObject? {
+        val raw = prefs(context).getString(SNAPSHOT_KEY, null) ?: return null
+        return try {
+            JSONObject(raw).takeIf { snapshot ->
+                WidgetSnapshotDate.isCurrent(
+                    snapshot.optString("snapshotDateIso", "")
+                )
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun isSnapshotCurrent(context: Context): Boolean {
+        return readCurrentSnapshot(context) != null
+    }
+
     fun appendPendingAction(context: Context, event: AmalWidgetActionEvent) {
         synchronized(lock) {
             val preferences = prefs(context)

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:islamic_amal_tracker_v2/core/widgets/home_widget_data_contract.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
@@ -26,11 +27,14 @@ final widgetActionSyncServiceProvider = Provider<WidgetActionSyncService>(
 class WidgetActionSyncService {
   WidgetActionSyncService(this._ref);
 
-  static const pendingActionsKey = 'pending_prayer_widget_actions_json';
-  static const pendingAmalActionsKey = 'pending_amal_widget_actions_json';
-  static const pendingDhikirActionsKey = 'pending_dhikir_widget_actions_json';
+  static const pendingActionsKey =
+      HomeWidgetDataContract.pendingPrayerActionsKey;
+  static const pendingAmalActionsKey =
+      HomeWidgetDataContract.pendingAmalActionsKey;
+  static const pendingDhikirActionsKey =
+      HomeWidgetDataContract.pendingDhikirActionsKey;
   static const optimisticSnapshotKey =
-      'last_prayer_widget_optimistic_snapshot_json';
+      HomeWidgetDataContract.optimisticPrayerSnapshotKey;
 
   final Ref _ref;
 

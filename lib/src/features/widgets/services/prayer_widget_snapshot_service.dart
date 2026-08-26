@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:islamic_amal_tracker_v2/core/widgets/home_widget_data_contract.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
@@ -31,9 +32,9 @@ final prayerWidgetSnapshotServiceProvider =
 class PrayerWidgetSnapshotService {
   PrayerWidgetSnapshotService(this._ref);
 
-  static const snapshotKey = 'current_prayer_widget_snapshot_json';
+  static const snapshotKey = HomeWidgetDataContract.prayerSnapshotKey;
   static const androidWidgetQualifiedName =
-      'com.amaltracker.app.widgets.CurrentPrayerWidgetProvider';
+      HomeWidgetDataContract.prayerAndroidWidgetQualifiedName;
 
   final Ref _ref;
 

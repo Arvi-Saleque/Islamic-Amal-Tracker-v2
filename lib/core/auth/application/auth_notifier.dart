@@ -14,6 +14,7 @@ import '../../sync/application/phase6_manual_push_controller.dart';
 import 'auth_error_mapper.dart';
 import 'auth_state.dart';
 import '../../utils/log_sanitizer.dart';
+import '../../widgets/home_widget_sign_out_cleanup_service.dart';
 
 /// Riverpod provider for [AuthNotifier] and [AuthState].
 final authNotifierProvider = NotifierProvider<AuthNotifier, AuthState>(
@@ -27,6 +28,7 @@ class AuthNotifier extends Notifier<AuthState> {
   late final DeviceRegistrationService _registrationService;
   late final SyncMetadataRepository _metadataRepository;
   late final SyncStartupCoordinatorContract _syncStartupCoordinator;
+  late final HomeWidgetSignOutCleanup _homeWidgetSignOutCleanup;
   StreamSubscription<AuthUser?>? _subscription;
   String? _lastAdoptedUserId;
   String? _loginSuccessInFlightUserId;
@@ -40,6 +42,7 @@ class AuthNotifier extends Notifier<AuthState> {
     _registrationService = ref.watch(deviceRegistrationServiceProvider);
     _metadataRepository = ref.watch(syncMetadataRepositoryProvider);
     _syncStartupCoordinator = ref.watch(syncStartupCoordinatorProvider);
+    _homeWidgetSignOutCleanup = ref.watch(homeWidgetSignOutCleanupProvider);
 
     ref.onDispose(() {
       _subscription?.cancel();
@@ -165,8 +168,12 @@ class AuthNotifier extends Notifier<AuthState> {
       if (adoptionResult == AdoptionResult.accountMismatch) {
         // Block adoption, sign out from Supabase, clear current_user_id, keep attached_cloud_user_id (Requirement 3)
         _lastAdoptedUserId = null;
-        await _repository.signOut();
-        await _metadataRepository.setCurrentUserId(null);
+        try {
+          await _repository.signOut();
+          await _metadataRepository.setCurrentUserId(null);
+        } finally {
+          await _clearHomeWidgetsAfterSignOut();
+        }
         state = const AuthAccountMismatch(
           'This device is already linked to a different cloud account.',
         );
@@ -244,8 +251,12 @@ class AuthNotifier extends Notifier<AuthState> {
     state = const AuthLoading();
     try {
       _lastAdoptedUserId = null;
-      await _repository.signOut();
-      await _metadataRepository.setCurrentUserId(null);
+      try {
+        await _repository.signOut();
+        await _metadataRepository.setCurrentUserId(null);
+      } finally {
+        await _clearHomeWidgetsAfterSignOut();
+      }
       state = const AuthUnauthenticated();
     } catch (e) {
       _logAuthFailure('sign out', e);
@@ -327,6 +338,16 @@ class AuthNotifier extends Notifier<AuthState> {
           restoreMessage: 'Bootstrap restore failed.',
         );
       }
+    }
+  }
+
+  Future<void> _clearHomeWidgetsAfterSignOut() async {
+    try {
+      await _homeWidgetSignOutCleanup.clear();
+    } catch (e) {
+      // Signing out must still complete if the platform widget host is
+      // temporarily unavailable. A later authenticated refresh rewrites data.
+      _logAuthFailure('home widget sign-out cleanup', e);
     }
   }
 
