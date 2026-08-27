@@ -89,6 +89,7 @@ void main() {
     expect(authState.user.email, equals('arvi@example.com'));
 
     expect(adoptionService.adoptCalledWith, equals('mock_uid'));
+    expect(adoptionService.repairCalledWith, isNull);
     expect(registrationService.registerCalledWith, equals('mock_uid'));
     expect(syncStartupCoordinator.calledWith, equals('mock_uid'));
   });
@@ -243,6 +244,7 @@ void main() {
     expect(container.read(authNotifierProvider), isA<AuthAccountMismatch>());
     expect(authRepo.signOutCalled, isTrue);
     expect(metadataRepo.currentUserIdSetToNull, isTrue);
+    expect(adoptionService.repairCalledWith, isNull);
   });
 
   test('sign in failure transitions to AuthFailure state', () async {
@@ -420,6 +422,7 @@ void main() {
     final authState = container.read(authNotifierProvider) as AuthAuthenticated;
     expect(authState.user.email, equals('arvi@example.com'));
     expect(adoptionService.adoptCalledWith, equals('mock_uid'));
+    expect(adoptionService.repairCalledWith, equals('mock_uid'));
   });
 
   test(
@@ -908,6 +911,7 @@ class MockAuthRepository implements AuthRepository {
 
 class MockLocalDataAdoptionService implements LocalDataAdoptionService {
   String? adoptCalledWith;
+  String? repairCalledWith;
   bool shouldReturnMismatch = false;
   bool shouldReturnAlreadyAttached = false;
 
@@ -924,7 +928,9 @@ class MockLocalDataAdoptionService implements LocalDataAdoptionService {
   }
 
   @override
-  Future<void> repairMissingDefaultCategories(String currentUserId) async {}
+  Future<void> repairMissingDefaultCategories(String currentUserId) async {
+    repairCalledWith = currentUserId;
+  }
 }
 
 class MockDeviceRegistrationService implements DeviceRegistrationService {

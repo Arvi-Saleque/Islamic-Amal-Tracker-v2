@@ -558,17 +558,20 @@ void main() {
     );
 
     test(
-      'system/default seed rows (isDefault == true) do not get enqueued, but get userId',
+      'default tracker category adopts complete pending state and stays idempotent',
       () async {
         final catId = 'default_cat_1';
+        final initialUpdatedAt = DateTime.utc(2020, 1, 1);
         await database
             .into(database.trackerCategories)
             .insert(
               TrackerCategoriesCompanion.insert(
                 id: catId,
-                remoteId: const Value('remote_cat_1'),
+                remoteId: const Value(
+                  '55555555-5555-4555-8555-555555555555',
+                ),
                 userId: const Value(null),
-                section: 'daily',
+                section: TrackerSection.dailyAmal.value,
                 name: 'Default Category',
                 iconKey: 'icon',
                 colorToken: 'color',
@@ -576,6 +579,7 @@ void main() {
                 isDefault: const Value(true),
                 sourceDeviceId: const Value(null),
                 syncStatus: const Value(SyncRecordStatuses.localOnly),
+                updatedAt: Value(initialUpdatedAt),
               ),
             );
 
@@ -586,9 +590,9 @@ void main() {
             .select(database.trackerCategories)
             .getSingle();
         expect(row.userId, equals(userUuid));
-        // Should NOT be pending, and should NOT have sourceDeviceId, since it's default
-        expect(row.syncStatus, equals(SyncRecordStatuses.localOnly));
-        expect(row.sourceDeviceId, isNull);
+        expect(row.syncStatus, equals(SyncRecordStatuses.pending));
+        expect(row.sourceDeviceId, isNotNull);
+        expect(row.updatedAt.isAfter(initialUpdatedAt), isTrue);
 
         final pending = await outboxDao.getPendingOperations();
         final ops = pending
@@ -596,9 +600,330 @@ void main() {
               (op) => op.recordTableName == SyncTableNames.trackerCategories,
             )
             .toList();
-        expect(ops, isEmpty);
+        expect(ops, hasLength(1));
+        expect(ops.single.status, SyncOutboxStatuses.pending);
+        expect(jsonDecode(ops.single.payloadJson)['is_default'], isTrue);
+
+        final secondResult = await adoptionService.adoptLocalData(userUuid);
+        expect(secondResult, AdoptionResult.alreadyAttached);
+        expect(await outboxDao.getPendingOperations(), hasLength(1));
       },
     );
+
+    test(
+      'default tracker item adopts complete state with one section-specific outbox row',
+      () async {
+        await database
+            .into(database.trackerCategories)
+            .insert(
+              TrackerCategoriesCompanion.insert(
+                id: 'default_dhikr_category',
+                remoteId: const Value(
+                  '66666666-6666-4666-8666-666666666666',
+                ),
+                userId: const Value(null),
+                section: TrackerSection.dhikr.value,
+                name: 'Default Dhikr',
+                iconKey: 'repeat',
+                colorToken: 'dhikr',
+                sortOrder: 1,
+                isDefault: const Value(true),
+                syncStatus: const Value(SyncRecordStatuses.localOnly),
+              ),
+            );
+        await database
+            .into(database.trackerItems)
+            .insert(
+              TrackerItemsCompanion.insert(
+                id: 'default_dhikr_item',
+                remoteId: const Value(
+                  '77777777-7777-4777-8777-777777777777',
+                ),
+                userId: const Value(null),
+                section: TrackerSection.dhikr.value,
+                categoryId: 'default_dhikr_category',
+                title: 'Default Tasbih',
+                trackerType: TrackerType.counter.value,
+                iconKey: 'repeat',
+                colorToken: 'dhikr',
+                sortOrder: 1,
+                isDefault: const Value(true),
+                syncStatus: const Value(SyncRecordStatuses.localOnly),
+              ),
+            );
+
+        expect(
+          await adoptionService.adoptLocalData(userUuid),
+          AdoptionResult.adopted,
+        );
+
+        final item = await database.select(database.trackerItems).getSingle();
+        expect(item.userId, userUuid);
+        expect(item.syncStatus, SyncRecordStatuses.pending);
+        expect(item.sourceDeviceId, isNotNull);
+
+        final operations = await outboxDao.getPendingOperations();
+        expect(
+          operations.where(
+            (operation) =>
+                operation.recordTableName == SyncTableNames.dhikrItems &&
+                operation.recordRemoteId == item.remoteId,
+          ),
+          hasLength(1),
+        );
+      },
+    );
+
+    test(
+      'default reminder category and core rule adopt complete pending state',
+      () async {
+        await database
+            .into(database.reminderCategories)
+            .insert(
+              ReminderCategoriesCompanion.insert(
+                id: 'default_reminder_category',
+                remoteId: const Value(
+                  '88888888-8888-4888-8888-888888888888',
+                ),
+                userId: const Value(null),
+                name: 'Core Reminders',
+                isDefault: const Value(true),
+                syncStatus: const Value(SyncRecordStatuses.localOnly),
+              ),
+            );
+        await database
+            .into(database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: 'core_reminder_rule',
+                remoteId: const Value(
+                  '99999999-9999-4999-8999-999999999999',
+                ),
+                userId: const Value(null),
+                targetType: 'prayer',
+                targetId: 'fajr',
+                title: 'Fajr Prayer',
+                categoryId: const Value('default_reminder_category'),
+                isCore: const Value(true),
+                syncStatus: const Value(SyncRecordStatuses.localOnly),
+              ),
+            );
+
+        expect(
+          await adoptionService.adoptLocalData(userUuid),
+          AdoptionResult.adopted,
+        );
+
+        final category = await database
+            .select(database.reminderCategories)
+            .getSingle();
+        final rule = await database.select(database.reminderRules).getSingle();
+        expect(category.userId, userUuid);
+        expect(category.syncStatus, SyncRecordStatuses.pending);
+        expect(category.sourceDeviceId, isNotNull);
+        expect(rule.userId, userUuid);
+        expect(rule.syncStatus, SyncRecordStatuses.pending);
+        expect(rule.sourceDeviceId, isNotNull);
+
+        final operations = await outboxDao.getPendingOperations();
+        final categoryOperation = operations.singleWhere(
+          (operation) =>
+              operation.recordTableName == SyncTableNames.reminderCategories,
+        );
+        final ruleOperation = operations.singleWhere(
+          (operation) =>
+              operation.recordTableName == SyncTableNames.reminderRules,
+        );
+        expect(
+          jsonDecode(categoryOperation.payloadJson)['is_default'],
+          isTrue,
+        );
+        final rulePayload = jsonDecode(ruleOperation.payloadJson);
+        expect(rulePayload['is_core'], isTrue);
+        expect(rulePayload['category_remote_id'], category.remoteId);
+      },
+    );
+
+    test(
+      'legacy repair targets default/core rows without resetting failed outbox operations',
+      () async {
+        await database
+            .into(database.trackerCategories)
+            .insert(
+              TrackerCategoriesCompanion.insert(
+                id: 'legacy_default_category',
+                remoteId: const Value(
+                  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+                ),
+                userId: const Value(userUuid),
+                section: TrackerSection.dhikr.value,
+                name: 'Legacy Default',
+                iconKey: 'repeat',
+                colorToken: 'dhikr',
+                sortOrder: 1,
+                isDefault: const Value(true),
+                syncStatus: const Value(SyncRecordStatuses.localOnly),
+              ),
+            );
+        await database
+            .into(database.trackerItems)
+            .insert(
+              TrackerItemsCompanion.insert(
+                id: 'legacy_default_item',
+                remoteId: const Value(
+                  'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+                ),
+                userId: const Value(userUuid),
+                section: TrackerSection.dhikr.value,
+                categoryId: 'legacy_default_category',
+                title: 'Legacy Dhikr',
+                trackerType: TrackerType.counter.value,
+                iconKey: 'repeat',
+                colorToken: 'dhikr',
+                sortOrder: 1,
+                isDefault: const Value(true),
+                syncStatus: const Value(SyncRecordStatuses.localOnly),
+              ),
+            );
+        await database
+            .into(database.reminderCategories)
+            .insert(
+              ReminderCategoriesCompanion.insert(
+                id: 'legacy_reminder_category',
+                remoteId: const Value(
+                  'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+                ),
+                userId: const Value(userUuid),
+                name: 'Legacy Reminder Category',
+                isDefault: const Value(true),
+                syncStatus: const Value(SyncRecordStatuses.localOnly),
+              ),
+            );
+        await database
+            .into(database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: 'legacy_core_rule',
+                remoteId: const Value(
+                  'ffffffff-ffff-4fff-8fff-ffffffffffff',
+                ),
+                userId: const Value(userUuid),
+                targetType: 'prayer',
+                targetId: 'fajr',
+                title: 'Legacy Fajr',
+                categoryId: const Value('legacy_reminder_category'),
+                isCore: const Value(true),
+                syncStatus: const Value(SyncRecordStatuses.localOnly),
+              ),
+            );
+        await outboxDao.insertOperation(
+          tableName: SyncTableNames.appSettings,
+          recordRemoteId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+          operationType: SyncOperationTypes.upsert,
+          payloadJson: jsonEncode({'key': 'theme', 'value': 'dark'}),
+          status: SyncOutboxStatuses.failed,
+        );
+
+        await adoptionService.repairMissingDefaultCategories(userUuid);
+
+        final category = await database
+            .select(database.trackerCategories)
+            .getSingle();
+        final item = await database.select(database.trackerItems).getSingle();
+        final reminderCategory = await database
+            .select(database.reminderCategories)
+            .getSingle();
+        final reminderRule = await database
+            .select(database.reminderRules)
+            .getSingle();
+        expect(category.syncStatus, SyncRecordStatuses.pending);
+        expect(category.sourceDeviceId, isNotNull);
+        expect(item.syncStatus, SyncRecordStatuses.pending);
+        expect(item.sourceDeviceId, isNotNull);
+        expect(reminderCategory.syncStatus, SyncRecordStatuses.pending);
+        expect(reminderCategory.sourceDeviceId, isNotNull);
+        expect(reminderRule.syncStatus, SyncRecordStatuses.pending);
+        expect(reminderRule.sourceDeviceId, isNotNull);
+
+        final allOperations = await database.select(database.syncOutbox).get();
+        final failedOperation = allOperations.singleWhere(
+          (operation) => operation.recordTableName == SyncTableNames.appSettings,
+        );
+        expect(failedOperation.status, SyncOutboxStatuses.failed);
+        expect(
+          allOperations.where(
+            (operation) =>
+                operation.recordTableName == SyncTableNames.trackerCategories &&
+                operation.status == SyncOutboxStatuses.pending,
+          ),
+          hasLength(1),
+        );
+        expect(
+          allOperations.where(
+            (operation) =>
+                operation.recordTableName == SyncTableNames.dhikrItems &&
+                operation.status == SyncOutboxStatuses.pending,
+          ),
+          hasLength(1),
+        );
+        expect(
+          allOperations.where(
+            (operation) =>
+                operation.recordTableName ==
+                    SyncTableNames.reminderCategories &&
+                operation.status == SyncOutboxStatuses.pending,
+          ),
+          hasLength(1),
+        );
+        expect(
+          allOperations.where(
+            (operation) =>
+                operation.recordTableName == SyncTableNames.reminderRules &&
+                operation.status == SyncOutboxStatuses.pending,
+          ),
+          hasLength(1),
+        );
+        expect(
+          allOperations.where(
+            (operation) =>
+                operation.recordTableName == SyncTableNames.trackerItems &&
+                operation.recordRemoteId == item.remoteId,
+          ),
+          isEmpty,
+        );
+      },
+    );
+
+    test('legacy repair does not adopt non-default local user data', () async {
+      await database
+          .into(database.trackerCategories)
+          .insert(
+            TrackerCategoriesCompanion.insert(
+              id: 'custom_local_category',
+              remoteId: const Value(
+                'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+              ),
+              userId: const Value(null),
+              section: TrackerSection.dailyAmal.value,
+              name: 'Custom Local',
+              iconKey: 'checklist',
+              colorToken: 'amal',
+              sortOrder: 1,
+              isDefault: const Value(false),
+              syncStatus: const Value(SyncRecordStatuses.localOnly),
+            ),
+          );
+
+      await adoptionService.repairMissingDefaultCategories(userUuid);
+
+      final category = await database
+          .select(database.trackerCategories)
+          .getSingle();
+      expect(category.userId, isNull);
+      expect(category.syncStatus, SyncRecordStatuses.localOnly);
+      expect(await database.select(database.syncOutbox).get(), isEmpty);
+    });
+
     test(
       'prayer_log with null sourceDeviceId gets adopted completely',
       () async {

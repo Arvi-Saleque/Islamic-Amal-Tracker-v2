@@ -59,19 +59,49 @@ class LocalDataAdoptionService {
         _database.trackerItems,
       )..where((t) => t.syncStatus.equals(SyncRecordStatuses.localOnly))).get();
 
+      final allLocalReminderCategories = await (_database.select(
+        _database.reminderCategories,
+      )..where((t) => t.syncStatus.equals(SyncRecordStatuses.localOnly))).get();
+
+      final allLocalReminderRules = await (_database.select(
+        _database.reminderRules,
+      )..where((t) => t.syncStatus.equals(SyncRecordStatuses.localOnly))).get();
+
       final trackerCategories = allLocalCategories
-          .where((c) => c.userId == null || c.userId == currentUserId)
+          .where(
+            (c) =>
+                c.isDefault &&
+                (c.userId == null || c.userId == currentUserId),
+          )
           .toList();
       final trackerItems = allLocalItems
-          .where((i) => i.userId == null || i.userId == currentUserId)
+          .where(
+            (i) =>
+                i.isDefault &&
+                (i.userId == null || i.userId == currentUserId),
+          )
+          .toList();
+      final reminderCategories = allLocalReminderCategories
+          .where(
+            (c) =>
+                c.isDefault &&
+                (c.userId == null || c.userId == currentUserId),
+          )
+          .toList();
+      final reminderRules = allLocalReminderRules
+          .where(
+            (r) =>
+                r.isCore &&
+                (r.userId == null || r.userId == currentUserId),
+          )
           .toList();
 
-      // Reset any stuck backoffs in the outbox so the debug button forces an immediate retry
-      await _database.customUpdate(
-        "UPDATE sync_outbox SET status = 'pending', attempt_count = 0 WHERE status = 'failed'",
-      );
-
-      if (trackerCategories.isEmpty && trackerItems.isEmpty) return;
+      if (trackerCategories.isEmpty &&
+          trackerItems.isEmpty &&
+          reminderCategories.isEmpty &&
+          reminderRules.isEmpty) {
+        return;
+      }
 
       final pUserId = Value<String?>(currentUserId);
       final pDeviceId = Value<String?>(deviceId);
@@ -106,18 +136,80 @@ class LocalDataAdoptionService {
         final cat = await (_database.select(
           _database.trackerCategories,
         )..where((t) => t.id.equals(row.categoryId))).getSingleOrNull();
-        final payload = const TrackerSyncMapper().itemToPayload(
-          updated,
-          categoryRemoteId: cat?.remoteId,
-        );
+        final tableName =
+            LocalSyncTableMappings.logicalWireNameForTrackerSection(
+              row.section,
+            );
+        final payload = switch (tableName) {
+          SyncTableNames.dhikrItems => const DhikrSyncMapper().itemToPayload(
+            updated,
+            categoryRemoteId: cat?.remoteId,
+          ),
+          SyncTableNames.readingItems => const ReadingSyncMapper().itemToPayload(
+            updated,
+            categoryRemoteId: cat?.remoteId,
+          ),
+          _ => const TrackerSyncMapper().itemToPayload(
+            updated,
+            categoryRemoteId: cat?.remoteId,
+          ),
+        };
         await _outboxWriter.enqueueOrReplacePendingUpsert(
-          tableName: SyncTableNames.trackerItems,
+          tableName: tableName,
           recordRemoteId: updated.remoteId,
           payloadJson: payload,
           baseVersion: updated.version,
         );
         await _database
             .into(_database.trackerItems)
+            .insertOnConflictUpdate(updated);
+      }
+
+      for (final row in reminderCategories) {
+        final updated = row.copyWith(
+          userId: pUserId,
+          syncStatus: pStatus,
+          updatedAt: now,
+          sourceDeviceId: pDeviceId,
+        );
+        final payload = const ReminderSyncMapper().categoryToPayload(updated);
+        await _outboxWriter.enqueueOrReplacePendingUpsert(
+          tableName: SyncTableNames.reminderCategories,
+          recordRemoteId: updated.remoteId,
+          payloadJson: payload,
+          baseVersion: updated.version,
+        );
+        await _database
+            .into(_database.reminderCategories)
+            .insertOnConflictUpdate(updated);
+      }
+
+      for (final row in reminderRules) {
+        final updated = row.copyWith(
+          userId: pUserId,
+          syncStatus: pStatus,
+          updatedAt: now,
+          sourceDeviceId: pDeviceId,
+        );
+        String? categoryRemoteId;
+        if (row.categoryId != null) {
+          final category = await (_database.select(
+            _database.reminderCategories,
+          )..where((t) => t.id.equals(row.categoryId!))).getSingleOrNull();
+          categoryRemoteId = category?.remoteId;
+        }
+        final payload = const ReminderSyncMapper().ruleToPayload(
+          updated,
+          categoryRemoteId: categoryRemoteId,
+        );
+        await _outboxWriter.enqueueOrReplacePendingUpsert(
+          tableName: SyncTableNames.reminderRules,
+          recordRemoteId: updated.remoteId,
+          payloadJson: payload,
+          baseVersion: updated.version,
+        );
+        await _database
+            .into(_database.reminderRules)
             .insertOnConflictUpdate(updated);
       }
     });
@@ -178,13 +270,11 @@ class LocalDataAdoptionService {
         final valUpdatedAt = Value(now);
         final valDeviceId = Value(deviceId);
 
-        // Tables that have defaults
-        await (_database.update(_database.trackerCategories)
-              ..where((t) => _adoptableUserRow(t.userId) & t.isDefault))
-            .write(TrackerCategoriesCompanion(userId: valUserId));
+        // Default/core rows use the same pending-sync contract as user-created
+        // rows once the anonymous database is attached to an account.
         await (_database.update(
           _database.trackerCategories,
-        )..where((t) => _adoptableUserRow(t.userId) & t.isDefault.not())).write(
+        )..where((t) => _adoptableUserRow(t.userId))).write(
           TrackerCategoriesCompanion(
             userId: valUserId,
             syncStatus: valStatus,
@@ -193,12 +283,9 @@ class LocalDataAdoptionService {
           ),
         );
 
-        await (_database.update(_database.trackerItems)
-              ..where((t) => _adoptableUserRow(t.userId) & t.isDefault))
-            .write(TrackerItemsCompanion(userId: valUserId));
         await (_database.update(
           _database.trackerItems,
-        )..where((t) => _adoptableUserRow(t.userId) & t.isDefault.not())).write(
+        )..where((t) => _adoptableUserRow(t.userId))).write(
           TrackerItemsCompanion(
             userId: valUserId,
             syncStatus: valStatus,
@@ -207,12 +294,9 @@ class LocalDataAdoptionService {
           ),
         );
 
-        await (_database.update(_database.reminderCategories)
-              ..where((t) => _adoptableUserRow(t.userId) & t.isDefault))
-            .write(ReminderCategoriesCompanion(userId: valUserId));
         await (_database.update(
           _database.reminderCategories,
-        )..where((t) => _adoptableUserRow(t.userId) & t.isDefault.not())).write(
+        )..where((t) => _adoptableUserRow(t.userId))).write(
           ReminderCategoriesCompanion(
             userId: valUserId,
             syncStatus: valStatus,
@@ -221,12 +305,9 @@ class LocalDataAdoptionService {
           ),
         );
 
-        await (_database.update(_database.reminderRules)
-              ..where((t) => _adoptableUserRow(t.userId) & t.isCore))
-            .write(ReminderRulesCompanion(userId: valUserId));
         await (_database.update(
           _database.reminderRules,
-        )..where((t) => _adoptableUserRow(t.userId) & t.isCore.not())).write(
+        )..where((t) => _adoptableUserRow(t.userId))).write(
           ReminderRulesCompanion(
             userId: valUserId,
             syncStatus: valStatus,
@@ -517,7 +598,6 @@ class LocalDataAdoptionService {
         }
 
         for (final row in reminderCategories) {
-          if (row.isDefault) continue;
           final updated = row.copyWith(
             userId: pUserId,
             syncStatus: pStatus,
@@ -534,7 +614,6 @@ class LocalDataAdoptionService {
         }
 
         for (final row in reminderRules) {
-          if (row.isCore) continue;
           final updated = row.copyWith(
             userId: pUserId,
             syncStatus: pStatus,

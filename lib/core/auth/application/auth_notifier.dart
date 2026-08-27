@@ -162,9 +162,6 @@ class AuthNotifier extends Notifier<AuthState> {
 
       final adoptionResult = await _adoptionService.adoptLocalData(user.id);
 
-      // Repair any stuck default categories/items from previous bug
-      await _adoptionService.repairMissingDefaultCategories(user.id);
-
       if (adoptionResult == AdoptionResult.accountMismatch) {
         // Block adoption, sign out from Supabase, clear current_user_id, keep attached_cloud_user_id (Requirement 3)
         _lastAdoptedUserId = null;
@@ -178,6 +175,11 @@ class AuthNotifier extends Notifier<AuthState> {
           'This device is already linked to a different cloud account.',
         );
       } else {
+        if (adoptionResult == AdoptionResult.alreadyAttached) {
+          // Legacy backstop for databases attached before DEFAULT-005. Fresh
+          // adoption now persists the complete pending-sync state itself.
+          await _adoptionService.repairMissingDefaultCategories(user.id);
+        }
         _lastAdoptedUserId = user.id;
         state = AuthAuthenticated(
           user,
