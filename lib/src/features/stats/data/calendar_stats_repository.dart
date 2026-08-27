@@ -111,7 +111,9 @@ class CalendarStatsRepository {
       );
 
     final row = await query.getSingle();
-    return row.read(minimumDate);
+    final rawMinimumDate = row.read(minimumDate);
+    if (rawMinimumDate == null) return null;
+    return _database.prayerLogs.prayerDate.converter.fromSql(rawMinimumDate);
   }
 
   Future<DateTime?> _loadEarliestDailyAmalDate() async {
@@ -124,7 +126,9 @@ class CalendarStatsRepository {
       );
 
     final row = await query.getSingle();
-    return row.read(minimumDate);
+    final rawMinimumDate = row.read(minimumDate);
+    if (rawMinimumDate == null) return null;
+    return _database.dailyAmalLogs.logDate.converter.fromSql(rawMinimumDate);
   }
 
   Future<DateTime?> _loadEarliestDhikrDate() async {
@@ -137,7 +141,9 @@ class CalendarStatsRepository {
       );
 
     final row = await query.getSingle();
-    return row.read(minimumDate);
+    final rawMinimumDate = row.read(minimumDate);
+    if (rawMinimumDate == null) return null;
+    return _database.dhikrLogs.logDate.converter.fromSql(rawMinimumDate);
   }
 
   Future<DateTime?> _loadEarliestReadingDate() async {
@@ -150,7 +156,9 @@ class CalendarStatsRepository {
       );
 
     final row = await query.getSingle();
-    return row.read(minimumDate);
+    final rawMinimumDate = row.read(minimumDate);
+    if (rawMinimumDate == null) return null;
+    return _database.readingLogs.logDate.converter.fromSql(rawMinimumDate);
   }
 
   Future<DateTime?> _loadEarliestReflectionDate() async {
@@ -163,7 +171,9 @@ class CalendarStatsRepository {
       );
 
     final row = await query.getSingle();
-    return row.read(minimumDate);
+    final rawMinimumDate = row.read(minimumDate);
+    if (rawMinimumDate == null) return null;
+    return _database.gunahLogs.logDate.converter.fromSql(rawMinimumDate);
   }
 
   Future<DateTime?> _loadEarliestKazaDate() async {
@@ -173,7 +183,9 @@ class CalendarStatsRepository {
       ..where(_database.kazaLogs.deletedAt.isNull());
 
     final row = await query.getSingle();
-    return row.read(minimumDate);
+    final rawMinimumDate = row.read(minimumDate);
+    if (rawMinimumDate == null) return null;
+    return _database.kazaLogs.logDate.converter.fromSql(rawMinimumDate);
   }
 
   Stream<List<CalendarDaySummary>> _watchRangeUpdates(

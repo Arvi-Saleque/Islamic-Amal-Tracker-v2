@@ -4,7 +4,7 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
   Stream<List<DailyAmalLog>> watchDailyAmalLogsForDate(DateTime date) {
     final logDate = AppDateUtils.dateOnly(date);
     final query = _database.select(_database.dailyAmalLogs)
-      ..where((log) => log.logDate.equals(logDate));
+      ..where((log) => log.logDate.equalsValue(logDate));
 
     return query.watch();
   }

@@ -175,7 +175,7 @@ class TrackerRepository {
     return (_database.select(_database.dailyAmalLogs)..where(
           (log) =>
               log.trackerItemId.equals(trackerItemId) &
-              log.logDate.equals(logDate),
+              log.logDate.equalsValue(logDate),
         ))
         .getSingleOrNull();
   }

@@ -147,7 +147,8 @@ class KazaRepository {
   }) {
     return (_database.select(_database.kazaLogs)..where(
           (log) =>
-              log.prayerName.equals(prayerName) & log.logDate.equals(logDate),
+              log.prayerName.equals(prayerName) &
+              log.logDate.equalsValue(logDate),
         ))
         .getSingleOrNull();
   }
@@ -344,9 +345,9 @@ class KazaRepository {
 
   Stream<List<KazaLog>> watchKazaLogsForDate(DateTime date) {
     final logDate = AppDateUtils.dateOnly(date);
-    return (_database.select(
-          _database.kazaLogs,
-        )..where((log) => log.logDate.equals(logDate) & log.deletedAt.isNull()))
+    return (_database.select(_database.kazaLogs)..where(
+          (log) => log.logDate.equalsValue(logDate) & log.deletedAt.isNull(),
+        ))
         .watch();
   }
 
@@ -355,8 +356,8 @@ class KazaRepository {
     final monthEnd = DateTime(date.year, date.month + 1);
     return (_database.select(_database.kazaLogs)..where(
           (log) =>
-              log.logDate.isBiggerOrEqualValue(monthStart) &
-              log.logDate.isSmallerThanValue(monthEnd) &
+              log.logDate.isBiggerOrEqualCalendarDayValue(monthStart) &
+              log.logDate.isSmallerThanCalendarDayValue(monthEnd) &
               log.deletedAt.isNull(),
         ))
         .watch();
@@ -797,7 +798,9 @@ class KazaRepository {
       final olderMissedLogs =
           await (_database.select(_database.prayerLogs)..where(
                 (l) =>
-                    l.prayerDate.isSmallerThanValue(firstDayOfCurrentMonth) &
+                    l.prayerDate.isSmallerThanCalendarDayValue(
+                      firstDayOfCurrentMonth,
+                    ) &
                     l.fardStatus.equals(FardStatus.missed.value) &
                     l.isArchived.equals(false),
               ))

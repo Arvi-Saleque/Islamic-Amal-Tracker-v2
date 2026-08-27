@@ -25,7 +25,7 @@ class PrayerLogs extends Table {
   TextColumn get id => text()();
   TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
-  DateTimeColumn get prayerDate => dateTime()();
+  TextColumn get prayerDate => text().map(const CalendarDayConverter())();
   TextColumn get prayerName => text()();
   IntColumn get fardRakat => integer()();
   TextColumn get fardStatus =>

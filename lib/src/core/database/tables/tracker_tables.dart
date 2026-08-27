@@ -69,7 +69,7 @@ class DailyAmalLogs extends Table {
   TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get trackerItemId => text().references(TrackerItems, #id)();
-  DateTimeColumn get logDate => dateTime()();
+  TextColumn get logDate => text().map(const CalendarDayConverter())();
   TextColumn get snapshotItemTitle => text().nullable()();
   TextColumn get snapshotItemDescription => text().nullable()();
   TextColumn get snapshotItemCategoryId => text().nullable()();
@@ -116,7 +116,7 @@ class DhikrLogs extends Table {
   TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get trackerItemId => text().references(TrackerItems, #id)();
-  DateTimeColumn get logDate => dateTime()();
+  TextColumn get logDate => text().map(const CalendarDayConverter())();
   TextColumn get snapshotItemTitle => text().nullable()();
   TextColumn get snapshotItemDescription => text().nullable()();
   TextColumn get snapshotItemCategoryId => text().nullable()();
@@ -164,7 +164,7 @@ class ReadingLogs extends Table {
   TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get trackerItemId => text().references(TrackerItems, #id)();
-  DateTimeColumn get logDate => dateTime()();
+  TextColumn get logDate => text().map(const CalendarDayConverter())();
   TextColumn get snapshotItemTitle => text().nullable()();
   TextColumn get snapshotItemDescription => text().nullable()();
   TextColumn get snapshotItemCategoryId => text().nullable()();
@@ -220,7 +220,7 @@ class GunahLogs extends Table {
   TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get trackerItemId => text().references(TrackerItems, #id)();
-  DateTimeColumn get logDate => dateTime()();
+  TextColumn get logDate => text().map(const CalendarDayConverter())();
   TextColumn get snapshotItemTitle => text().nullable()();
   TextColumn get snapshotItemDescription => text().nullable()();
   TextColumn get snapshotItemCategoryId => text().nullable()();

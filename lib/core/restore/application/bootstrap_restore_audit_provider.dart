@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import '../../../src/core/database/database_provider.dart';
 import '../../../src/core/sync/sync_metadata_dao.dart';
 import '../../../src/core/database/database_enums.dart';
+import '../../../src/core/database/type_converters/calendar_day_converter.dart';
 import '../../../src/core/utils/app_date_utils.dart';
 import '../domain/bootstrap_restore_audit.dart';
 
@@ -148,36 +149,20 @@ final bootstrapRestoreAuditProvider =
       FROM $table
     ''').getSingleOrNull();
 
-        DateTime? minDate;
-        DateTime? maxDate;
-        if (minMax != null) {
-          final minVal = minMax.readNullable<int>('min_date');
-          final maxVal = minMax.readNullable<int>('max_date');
-          if (minVal != null)
-            minDate = DateTime.fromMillisecondsSinceEpoch(
-              minVal * 1000,
-              isUtc: true,
-            );
-          if (maxVal != null)
-            maxDate = DateTime.fromMillisecondsSinceEpoch(
-              maxVal * 1000,
-              isUtc: true,
-            );
-        }
-
-        // Count today's matches. Drift stores DateTime as unix epoch seconds.
-        // Since log_date might be UTC midnight instead of local midnight, we just query raw bounds.
-        final todayStart =
-            AppDateUtils.dateOnly(now).millisecondsSinceEpoch ~/ 1000;
-        final todayEnd = todayStart + 86400;
+        final converter = const CalendarDayConverter();
+        final minValue = minMax?.readNullable<String>('min_date');
+        final maxValue = minMax?.readNullable<String>('max_date');
+        final minDate = minValue == null ? null : converter.fromSql(minValue);
+        final maxDate = maxValue == null ? null : converter.fromSql(maxValue);
+        final todayKey = converter.toSql(AppDateUtils.dateOnly(now));
 
         final todayRes = await db
             .customSelect(
               '''
       SELECT COUNT(*) as c FROM $table 
-      WHERE $dateCol >= ? AND $dateCol < ?
+      WHERE $dateCol = ?
     ''',
-              variables: [Variable<int>(todayStart), Variable<int>(todayEnd)],
+              variables: [Variable<String>(todayKey)],
             )
             .getSingle();
 

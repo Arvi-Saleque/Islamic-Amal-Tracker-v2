@@ -318,7 +318,7 @@ void main() {
     final newTables = await _intelligenceTables(database);
 
     expect(sentinel.read<String>('id'), 'keep_me');
-    expect(version.read<int>('user_version'), 26);
+    expect(version.read<int>('user_version'), 27);
     expect(newTables, hasLength(4));
   });
 
@@ -385,7 +385,7 @@ void main() {
 
     expect(existingAction.id, 'existing_action');
     expect(existingAction.itemType, 'amal');
-    expect(version.read<int>('user_version'), 26);
+    expect(version.read<int>('user_version'), 27);
     expect(smartTables, hasLength(4));
     expect(indexes, hasLength(34));
   });
@@ -412,16 +412,20 @@ void main() {
             'daily_amal_logs',
             'dhikr_logs',
           ]) {
-            sqliteDatabase.execute(
-              logTableSql[tableName]!
-                  .replaceAll('remote_id TEXT NOT NULL', 'remote_id TEXT')
-                  .replaceAll('"remote_id" TEXT NOT NULL', '"remote_id" TEXT')
-                  .replaceAll('sync_status TEXT NOT NULL', 'sync_status TEXT')
-                  .replaceAll(
-                    '"sync_status" TEXT NOT NULL',
-                    '"sync_status" TEXT',
-                  ),
-            );
+            final dateColumn = tableName == 'prayer_logs'
+                ? 'prayer_date'
+                : 'log_date';
+            final legacyCreateSql = logTableSql[tableName]!
+                .replaceAll('remote_id TEXT NOT NULL', 'remote_id TEXT')
+                .replaceAll('"remote_id" TEXT NOT NULL', '"remote_id" TEXT')
+                .replaceAll('sync_status TEXT NOT NULL', 'sync_status TEXT')
+                .replaceAll('"sync_status" TEXT NOT NULL', '"sync_status" TEXT')
+                .replaceFirstMapped(
+                  RegExp('("?$dateColumn"?)\\s+TEXT\\s+NOT\\s+NULL'),
+                  (match) => '${match.group(1)} INTEGER NOT NULL',
+                );
+
+            sqliteDatabase.execute(legacyCreateSql);
           }
           sqliteDatabase.execute('''
             INSERT INTO prayer_logs (
@@ -698,7 +702,7 @@ void main() {
       final version = await database
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.read<int>('user_version'), 26);
+      expect(version.read<int>('user_version'), 27);
     },
   );
 

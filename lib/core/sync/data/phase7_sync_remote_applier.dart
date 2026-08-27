@@ -1214,7 +1214,7 @@ final class Phase7SyncRemoteApplier {
   }) {
     return (_database.select(_database.prayerLogs)..where(
           (row) =>
-              row.prayerDate.equals(prayerDate) &
+              row.prayerDate.equalsValue(prayerDate) &
               row.prayerName.equals(prayerName),
         ))
         .getSingleOrNull();
@@ -1232,7 +1232,8 @@ final class Phase7SyncRemoteApplier {
   }) {
     return (_database.select(_database.kazaLogs)..where(
           (row) =>
-              row.prayerName.equals(prayerName) & row.logDate.equals(logDate),
+              row.prayerName.equals(prayerName) &
+              row.logDate.equalsValue(logDate),
         ))
         .getSingleOrNull();
   }
@@ -1323,7 +1324,7 @@ final class Phase7SyncRemoteApplier {
     return (_database.select(_database.dailyAmalLogs)..where(
           (row) =>
               row.trackerItemId.equals(trackerItemId) &
-              row.logDate.equals(logDate),
+              row.logDate.equalsValue(logDate),
         ))
         .getSingleOrNull();
   }
@@ -1335,7 +1336,7 @@ final class Phase7SyncRemoteApplier {
     return (_database.select(_database.dhikrLogs)..where(
           (row) =>
               row.trackerItemId.equals(trackerItemId) &
-              row.logDate.equals(logDate),
+              row.logDate.equalsValue(logDate),
         ))
         .getSingleOrNull();
   }
@@ -1347,7 +1348,7 @@ final class Phase7SyncRemoteApplier {
     return (_database.select(_database.readingLogs)..where(
           (row) =>
               row.trackerItemId.equals(trackerItemId) &
-              row.logDate.equals(logDate),
+              row.logDate.equalsValue(logDate),
         ))
         .getSingleOrNull();
   }
@@ -1359,7 +1360,7 @@ final class Phase7SyncRemoteApplier {
     return (_database.select(_database.gunahLogs)..where(
           (row) =>
               row.trackerItemId.equals(trackerItemId) &
-              row.logDate.equals(logDate),
+              row.logDate.equalsValue(logDate),
         ))
         .getSingleOrNull();
   }

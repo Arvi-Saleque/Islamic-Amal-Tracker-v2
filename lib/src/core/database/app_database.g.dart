@@ -766,17 +766,15 @@ class $PrayerLogsTable extends PrayerLogs
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _prayerDateMeta = const VerificationMeta(
-    'prayerDate',
-  );
   @override
-  late final GeneratedColumn<DateTime> prayerDate = GeneratedColumn<DateTime>(
-    'prayer_date',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, String> prayerDate =
+      GeneratedColumn<String>(
+        'prayer_date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($PrayerLogsTable.$converterprayerDate);
   static const VerificationMeta _prayerNameMeta = const VerificationMeta(
     'prayerName',
   );
@@ -1123,14 +1121,6 @@ class $PrayerLogsTable extends PrayerLogs
         userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
       );
     }
-    if (data.containsKey('prayer_date')) {
-      context.handle(
-        _prayerDateMeta,
-        prayerDate.isAcceptableOrUnknown(data['prayer_date']!, _prayerDateMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_prayerDateMeta);
-    }
     if (data.containsKey('prayer_name')) {
       context.handle(
         _prayerNameMeta,
@@ -1330,10 +1320,12 @@ class $PrayerLogsTable extends PrayerLogs
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
       ),
-      prayerDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}prayer_date'],
-      )!,
+      prayerDate: $PrayerLogsTable.$converterprayerDate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}prayer_date'],
+        )!,
+      ),
       prayerName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}prayer_name'],
@@ -1437,6 +1429,9 @@ class $PrayerLogsTable extends PrayerLogs
   $PrayerLogsTable createAlias(String alias) {
     return $PrayerLogsTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<DateTime, String> $converterprayerDate =
+      const CalendarDayConverter();
 }
 
 class PrayerLog extends DataClass implements Insertable<PrayerLog> {
@@ -1506,7 +1501,11 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
-    map['prayer_date'] = Variable<DateTime>(prayerDate);
+    {
+      map['prayer_date'] = Variable<String>(
+        $PrayerLogsTable.$converterprayerDate.toSql(prayerDate),
+      );
+    }
     map['prayer_name'] = Variable<String>(prayerName);
     map['fard_rakat'] = Variable<int>(fardRakat);
     map['fard_status'] = Variable<String>(fardStatus);
@@ -1989,7 +1988,7 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
     Expression<String>? id,
     Expression<String>? remoteId,
     Expression<String>? userId,
-    Expression<DateTime>? prayerDate,
+    Expression<String>? prayerDate,
     Expression<String>? prayerName,
     Expression<int>? fardRakat,
     Expression<String>? fardStatus,
@@ -2127,7 +2126,9 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
       map['user_id'] = Variable<String>(userId.value);
     }
     if (prayerDate.present) {
-      map['prayer_date'] = Variable<DateTime>(prayerDate.value);
+      map['prayer_date'] = Variable<String>(
+        $PrayerLogsTable.$converterprayerDate.toSql(prayerDate.value),
+      );
     }
     if (prayerName.present) {
       map['prayer_name'] = Variable<String>(prayerName.value);
@@ -4784,17 +4785,15 @@ class $DailyAmalLogsTable extends DailyAmalLogs
       'REFERENCES tracker_items (id)',
     ),
   );
-  static const VerificationMeta _logDateMeta = const VerificationMeta(
-    'logDate',
-  );
   @override
-  late final GeneratedColumn<DateTime> logDate = GeneratedColumn<DateTime>(
-    'log_date',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, String> logDate =
+      GeneratedColumn<String>(
+        'log_date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($DailyAmalLogsTable.$converterlogDate);
   static const VerificationMeta _snapshotItemTitleMeta = const VerificationMeta(
     'snapshotItemTitle',
   );
@@ -5211,14 +5210,6 @@ class $DailyAmalLogsTable extends DailyAmalLogs
     } else if (isInserting) {
       context.missing(_trackerItemIdMeta);
     }
-    if (data.containsKey('log_date')) {
-      context.handle(
-        _logDateMeta,
-        logDate.isAcceptableOrUnknown(data['log_date']!, _logDateMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_logDateMeta);
-    }
     if (data.containsKey('snapshot_item_title')) {
       context.handle(
         _snapshotItemTitleMeta,
@@ -5493,10 +5484,12 @@ class $DailyAmalLogsTable extends DailyAmalLogs
         DriftSqlType.string,
         data['${effectivePrefix}tracker_item_id'],
       )!,
-      logDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}log_date'],
-      )!,
+      logDate: $DailyAmalLogsTable.$converterlogDate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}log_date'],
+        )!,
+      ),
       snapshotItemTitle: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}snapshot_item_title'],
@@ -5624,6 +5617,9 @@ class $DailyAmalLogsTable extends DailyAmalLogs
   $DailyAmalLogsTable createAlias(String alias) {
     return $DailyAmalLogsTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<DateTime, String> $converterlogDate =
+      const CalendarDayConverter();
 }
 
 class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
@@ -5708,7 +5704,11 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
       map['user_id'] = Variable<String>(userId);
     }
     map['tracker_item_id'] = Variable<String>(trackerItemId);
-    map['log_date'] = Variable<DateTime>(logDate);
+    {
+      map['log_date'] = Variable<String>(
+        $DailyAmalLogsTable.$converterlogDate.toSql(logDate),
+      );
+    }
     if (!nullToAbsent || snapshotItemTitle != null) {
       map['snapshot_item_title'] = Variable<String>(snapshotItemTitle);
     }
@@ -6462,7 +6462,7 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
     Expression<String>? remoteId,
     Expression<String>? userId,
     Expression<String>? trackerItemId,
-    Expression<DateTime>? logDate,
+    Expression<String>? logDate,
     Expression<String>? snapshotItemTitle,
     Expression<String>? snapshotItemDescription,
     Expression<String>? snapshotItemCategoryId,
@@ -6648,7 +6648,9 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
       map['tracker_item_id'] = Variable<String>(trackerItemId.value);
     }
     if (logDate.present) {
-      map['log_date'] = Variable<DateTime>(logDate.value);
+      map['log_date'] = Variable<String>(
+        $DailyAmalLogsTable.$converterlogDate.toSql(logDate.value),
+      );
     }
     if (snapshotItemTitle.present) {
       map['snapshot_item_title'] = Variable<String>(snapshotItemTitle.value);
@@ -6864,17 +6866,15 @@ class $DhikrLogsTable extends DhikrLogs
       'REFERENCES tracker_items (id)',
     ),
   );
-  static const VerificationMeta _logDateMeta = const VerificationMeta(
-    'logDate',
-  );
   @override
-  late final GeneratedColumn<DateTime> logDate = GeneratedColumn<DateTime>(
-    'log_date',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, String> logDate =
+      GeneratedColumn<String>(
+        'log_date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($DhikrLogsTable.$converterlogDate);
   static const VerificationMeta _snapshotItemTitleMeta = const VerificationMeta(
     'snapshotItemTitle',
   );
@@ -7302,14 +7302,6 @@ class $DhikrLogsTable extends DhikrLogs
     } else if (isInserting) {
       context.missing(_trackerItemIdMeta);
     }
-    if (data.containsKey('log_date')) {
-      context.handle(
-        _logDateMeta,
-        logDate.isAcceptableOrUnknown(data['log_date']!, _logDateMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_logDateMeta);
-    }
     if (data.containsKey('snapshot_item_title')) {
       context.handle(
         _snapshotItemTitleMeta,
@@ -7593,10 +7585,12 @@ class $DhikrLogsTable extends DhikrLogs
         DriftSqlType.string,
         data['${effectivePrefix}tracker_item_id'],
       )!,
-      logDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}log_date'],
-      )!,
+      logDate: $DhikrLogsTable.$converterlogDate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}log_date'],
+        )!,
+      ),
       snapshotItemTitle: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}snapshot_item_title'],
@@ -7728,6 +7722,9 @@ class $DhikrLogsTable extends DhikrLogs
   $DhikrLogsTable createAlias(String alias) {
     return $DhikrLogsTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<DateTime, String> $converterlogDate =
+      const CalendarDayConverter();
 }
 
 class DhikrLog extends DataClass implements Insertable<DhikrLog> {
@@ -7814,7 +7811,11 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
       map['user_id'] = Variable<String>(userId);
     }
     map['tracker_item_id'] = Variable<String>(trackerItemId);
-    map['log_date'] = Variable<DateTime>(logDate);
+    {
+      map['log_date'] = Variable<String>(
+        $DhikrLogsTable.$converterlogDate.toSql(logDate),
+      );
+    }
     if (!nullToAbsent || snapshotItemTitle != null) {
       map['snapshot_item_title'] = Variable<String>(snapshotItemTitle);
     }
@@ -8581,7 +8582,7 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     Expression<String>? remoteId,
     Expression<String>? userId,
     Expression<String>? trackerItemId,
-    Expression<DateTime>? logDate,
+    Expression<String>? logDate,
     Expression<String>? snapshotItemTitle,
     Expression<String>? snapshotItemDescription,
     Expression<String>? snapshotItemCategoryId,
@@ -8770,7 +8771,9 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
       map['tracker_item_id'] = Variable<String>(trackerItemId.value);
     }
     if (logDate.present) {
-      map['log_date'] = Variable<DateTime>(logDate.value);
+      map['log_date'] = Variable<String>(
+        $DhikrLogsTable.$converterlogDate.toSql(logDate.value),
+      );
     }
     if (snapshotItemTitle.present) {
       map['snapshot_item_title'] = Variable<String>(snapshotItemTitle.value);
@@ -8988,17 +8991,15 @@ class $ReadingLogsTable extends ReadingLogs
       'REFERENCES tracker_items (id)',
     ),
   );
-  static const VerificationMeta _logDateMeta = const VerificationMeta(
-    'logDate',
-  );
   @override
-  late final GeneratedColumn<DateTime> logDate = GeneratedColumn<DateTime>(
-    'log_date',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, String> logDate =
+      GeneratedColumn<String>(
+        'log_date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($ReadingLogsTable.$converterlogDate);
   static const VerificationMeta _snapshotItemTitleMeta = const VerificationMeta(
     'snapshotItemTitle',
   );
@@ -9497,14 +9498,6 @@ class $ReadingLogsTable extends ReadingLogs
     } else if (isInserting) {
       context.missing(_trackerItemIdMeta);
     }
-    if (data.containsKey('log_date')) {
-      context.handle(
-        _logDateMeta,
-        logDate.isAcceptableOrUnknown(data['log_date']!, _logDateMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_logDateMeta);
-    }
     if (data.containsKey('snapshot_item_title')) {
       context.handle(
         _snapshotItemTitleMeta,
@@ -9836,10 +9829,12 @@ class $ReadingLogsTable extends ReadingLogs
         DriftSqlType.string,
         data['${effectivePrefix}tracker_item_id'],
       )!,
-      logDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}log_date'],
-      )!,
+      logDate: $ReadingLogsTable.$converterlogDate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}log_date'],
+        )!,
+      ),
       snapshotItemTitle: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}snapshot_item_title'],
@@ -9995,6 +9990,9 @@ class $ReadingLogsTable extends ReadingLogs
   $ReadingLogsTable createAlias(String alias) {
     return $ReadingLogsTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<DateTime, String> $converterlogDate =
+      const CalendarDayConverter();
 }
 
 class ReadingLog extends DataClass implements Insertable<ReadingLog> {
@@ -10093,7 +10091,11 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
       map['user_id'] = Variable<String>(userId);
     }
     map['tracker_item_id'] = Variable<String>(trackerItemId);
-    map['log_date'] = Variable<DateTime>(logDate);
+    {
+      map['log_date'] = Variable<String>(
+        $ReadingLogsTable.$converterlogDate.toSql(logDate),
+      );
+    }
     if (!nullToAbsent || snapshotItemTitle != null) {
       map['snapshot_item_title'] = Variable<String>(snapshotItemTitle);
     }
@@ -10976,7 +10978,7 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     Expression<String>? remoteId,
     Expression<String>? userId,
     Expression<String>? trackerItemId,
-    Expression<DateTime>? logDate,
+    Expression<String>? logDate,
     Expression<String>? snapshotItemTitle,
     Expression<String>? snapshotItemDescription,
     Expression<String>? snapshotItemCategoryId,
@@ -11190,7 +11192,9 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
       map['tracker_item_id'] = Variable<String>(trackerItemId.value);
     }
     if (logDate.present) {
-      map['log_date'] = Variable<DateTime>(logDate.value);
+      map['log_date'] = Variable<String>(
+        $ReadingLogsTable.$converterlogDate.toSql(logDate.value),
+      );
     }
     if (snapshotItemTitle.present) {
       map['snapshot_item_title'] = Variable<String>(snapshotItemTitle.value);
@@ -11434,17 +11438,15 @@ class $GunahLogsTable extends GunahLogs
       'REFERENCES tracker_items (id)',
     ),
   );
-  static const VerificationMeta _logDateMeta = const VerificationMeta(
-    'logDate',
-  );
   @override
-  late final GeneratedColumn<DateTime> logDate = GeneratedColumn<DateTime>(
-    'log_date',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, String> logDate =
+      GeneratedColumn<String>(
+        'log_date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($GunahLogsTable.$converterlogDate);
   static const VerificationMeta _snapshotItemTitleMeta = const VerificationMeta(
     'snapshotItemTitle',
   );
@@ -12028,14 +12030,6 @@ class $GunahLogsTable extends GunahLogs
     } else if (isInserting) {
       context.missing(_trackerItemIdMeta);
     }
-    if (data.containsKey('log_date')) {
-      context.handle(
-        _logDateMeta,
-        logDate.isAcceptableOrUnknown(data['log_date']!, _logDateMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_logDateMeta);
-    }
     if (data.containsKey('snapshot_item_title')) {
       context.handle(
         _snapshotItemTitleMeta,
@@ -12424,10 +12418,12 @@ class $GunahLogsTable extends GunahLogs
         DriftSqlType.string,
         data['${effectivePrefix}tracker_item_id'],
       )!,
-      logDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}log_date'],
-      )!,
+      logDate: $GunahLogsTable.$converterlogDate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}log_date'],
+        )!,
+      ),
       snapshotItemTitle: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}snapshot_item_title'],
@@ -12611,6 +12607,9 @@ class $GunahLogsTable extends GunahLogs
   $GunahLogsTable createAlias(String alias) {
     return $GunahLogsTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<DateTime, String> $converterlogDate =
+      const CalendarDayConverter();
 }
 
 class GunahLog extends DataClass implements Insertable<GunahLog> {
@@ -12723,7 +12722,11 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
       map['user_id'] = Variable<String>(userId);
     }
     map['tracker_item_id'] = Variable<String>(trackerItemId);
-    map['log_date'] = Variable<DateTime>(logDate);
+    {
+      map['log_date'] = Variable<String>(
+        $GunahLogsTable.$converterlogDate.toSql(logDate),
+      );
+    }
     if (!nullToAbsent || snapshotItemTitle != null) {
       map['snapshot_item_title'] = Variable<String>(snapshotItemTitle);
     }
@@ -13759,7 +13762,7 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     Expression<String>? remoteId,
     Expression<String>? userId,
     Expression<String>? trackerItemId,
-    Expression<DateTime>? logDate,
+    Expression<String>? logDate,
     Expression<String>? snapshotItemTitle,
     Expression<String>? snapshotItemDescription,
     Expression<String>? snapshotItemCategoryId,
@@ -14006,7 +14009,9 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
       map['tracker_item_id'] = Variable<String>(trackerItemId.value);
     }
     if (logDate.present) {
-      map['log_date'] = Variable<DateTime>(logDate.value);
+      map['log_date'] = Variable<String>(
+        $GunahLogsTable.$converterlogDate.toSql(logDate.value),
+      );
     }
     if (snapshotItemTitle.present) {
       map['snapshot_item_title'] = Variable<String>(snapshotItemTitle.value);
@@ -20280,17 +20285,15 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _logDateMeta = const VerificationMeta(
-    'logDate',
-  );
   @override
-  late final GeneratedColumn<DateTime> logDate = GeneratedColumn<DateTime>(
-    'log_date',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<DateTime, String> logDate =
+      GeneratedColumn<String>(
+        'log_date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($KazaLogsTable.$converterlogDate);
   static const VerificationMeta _countMeta = const VerificationMeta('count');
   @override
   late final GeneratedColumn<int> count = GeneratedColumn<int>(
@@ -20457,14 +20460,6 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
     } else if (isInserting) {
       context.missing(_prayerNameMeta);
     }
-    if (data.containsKey('log_date')) {
-      context.handle(
-        _logDateMeta,
-        logDate.isAcceptableOrUnknown(data['log_date']!, _logDateMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_logDateMeta);
-    }
     if (data.containsKey('count')) {
       context.handle(
         _countMeta,
@@ -20556,10 +20551,12 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
         DriftSqlType.string,
         data['${effectivePrefix}prayer_name'],
       )!,
-      logDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}log_date'],
-      )!,
+      logDate: $KazaLogsTable.$converterlogDate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}log_date'],
+        )!,
+      ),
       count: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}count'],
@@ -20607,6 +20604,9 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
   $KazaLogsTable createAlias(String alias) {
     return $KazaLogsTable(attachedDatabase, alias);
   }
+
+  static TypeConverter<DateTime, String> $converterlogDate =
+      const CalendarDayConverter();
 }
 
 class KazaLog extends DataClass implements Insertable<KazaLog> {
@@ -20651,7 +20651,11 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
       map['user_id'] = Variable<String>(userId);
     }
     map['prayer_name'] = Variable<String>(prayerName);
-    map['log_date'] = Variable<DateTime>(logDate);
+    {
+      map['log_date'] = Variable<String>(
+        $KazaLogsTable.$converterlogDate.toSql(logDate),
+      );
+    }
     map['count'] = Variable<int>(count);
     if (!nullToAbsent || loggedAt != null) {
       map['logged_at'] = Variable<DateTime>(loggedAt);
@@ -20934,7 +20938,7 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
     Expression<String>? remoteId,
     Expression<String>? userId,
     Expression<String>? prayerName,
-    Expression<DateTime>? logDate,
+    Expression<String>? logDate,
     Expression<int>? count,
     Expression<DateTime>? loggedAt,
     Expression<String>? note,
@@ -21021,7 +21025,9 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
       map['prayer_name'] = Variable<String>(prayerName.value);
     }
     if (logDate.present) {
-      map['log_date'] = Variable<DateTime>(logDate.value);
+      map['log_date'] = Variable<String>(
+        $KazaLogsTable.$converterlogDate.toSql(logDate.value),
+      );
     }
     if (count.present) {
       map['count'] = Variable<int>(count.value);
@@ -30464,10 +30470,11 @@ class $$PrayerLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get prayerDate => $composableBuilder(
-    column: $table.prayerDate,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get prayerDate =>
+      $composableBuilder(
+        column: $table.prayerDate,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<String> get prayerName => $composableBuilder(
     column: $table.prayerName,
@@ -30614,7 +30621,7 @@ class $$PrayerLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get prayerDate => $composableBuilder(
+  ColumnOrderings<String> get prayerDate => $composableBuilder(
     column: $table.prayerDate,
     builder: (column) => ColumnOrderings(column),
   );
@@ -30758,10 +30765,11 @@ class $$PrayerLogsTableAnnotationComposer
   GeneratedColumn<String> get userId =>
       $composableBuilder(column: $table.userId, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get prayerDate => $composableBuilder(
-    column: $table.prayerDate,
-    builder: (column) => column,
-  );
+  GeneratedColumnWithTypeConverter<DateTime, String> get prayerDate =>
+      $composableBuilder(
+        column: $table.prayerDate,
+        builder: (column) => column,
+      );
 
   GeneratedColumn<String> get prayerName => $composableBuilder(
     column: $table.prayerName,
@@ -32914,10 +32922,11 @@ class $$DailyAmalLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get logDate => $composableBuilder(
-    column: $table.logDate,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get logDate =>
+      $composableBuilder(
+        column: $table.logDate,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<String> get snapshotItemTitle => $composableBuilder(
     column: $table.snapshotItemTitle,
@@ -33117,7 +33126,7 @@ class $$DailyAmalLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get logDate => $composableBuilder(
+  ColumnOrderings<String> get logDate => $composableBuilder(
     column: $table.logDate,
     builder: (column) => ColumnOrderings(column),
   );
@@ -33314,7 +33323,7 @@ class $$DailyAmalLogsTableAnnotationComposer
   GeneratedColumn<String> get userId =>
       $composableBuilder(column: $table.userId, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get logDate =>
+  GeneratedColumnWithTypeConverter<DateTime, String> get logDate =>
       $composableBuilder(column: $table.logDate, builder: (column) => column);
 
   GeneratedColumn<String> get snapshotItemTitle => $composableBuilder(
@@ -33855,10 +33864,11 @@ class $$DhikrLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get logDate => $composableBuilder(
-    column: $table.logDate,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get logDate =>
+      $composableBuilder(
+        column: $table.logDate,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<String> get snapshotItemTitle => $composableBuilder(
     column: $table.snapshotItemTitle,
@@ -34063,7 +34073,7 @@ class $$DhikrLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get logDate => $composableBuilder(
+  ColumnOrderings<String> get logDate => $composableBuilder(
     column: $table.logDate,
     builder: (column) => ColumnOrderings(column),
   );
@@ -34265,7 +34275,7 @@ class $$DhikrLogsTableAnnotationComposer
   GeneratedColumn<String> get userId =>
       $composableBuilder(column: $table.userId, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get logDate =>
+  GeneratedColumnWithTypeConverter<DateTime, String> get logDate =>
       $composableBuilder(column: $table.logDate, builder: (column) => column);
 
   GeneratedColumn<String> get snapshotItemTitle => $composableBuilder(
@@ -34827,10 +34837,11 @@ class $$ReadingLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get logDate => $composableBuilder(
-    column: $table.logDate,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get logDate =>
+      $composableBuilder(
+        column: $table.logDate,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<String> get snapshotItemTitle => $composableBuilder(
     column: $table.snapshotItemTitle,
@@ -35065,7 +35076,7 @@ class $$ReadingLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get logDate => $composableBuilder(
+  ColumnOrderings<String> get logDate => $composableBuilder(
     column: $table.logDate,
     builder: (column) => ColumnOrderings(column),
   );
@@ -35297,7 +35308,7 @@ class $$ReadingLogsTableAnnotationComposer
   GeneratedColumn<String> get userId =>
       $composableBuilder(column: $table.userId, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get logDate =>
+  GeneratedColumnWithTypeConverter<DateTime, String> get logDate =>
       $composableBuilder(column: $table.logDate, builder: (column) => column);
 
   GeneratedColumn<String> get snapshotItemTitle => $composableBuilder(
@@ -35925,10 +35936,11 @@ class $$GunahLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get logDate => $composableBuilder(
-    column: $table.logDate,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get logDate =>
+      $composableBuilder(
+        column: $table.logDate,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<String> get snapshotItemTitle => $composableBuilder(
     column: $table.snapshotItemTitle,
@@ -36198,7 +36210,7 @@ class $$GunahLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get logDate => $composableBuilder(
+  ColumnOrderings<String> get logDate => $composableBuilder(
     column: $table.logDate,
     builder: (column) => ColumnOrderings(column),
   );
@@ -36465,7 +36477,7 @@ class $$GunahLogsTableAnnotationComposer
   GeneratedColumn<String> get userId =>
       $composableBuilder(column: $table.userId, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get logDate =>
+  GeneratedColumnWithTypeConverter<DateTime, String> get logDate =>
       $composableBuilder(column: $table.logDate, builder: (column) => column);
 
   GeneratedColumn<String> get snapshotItemTitle => $composableBuilder(
@@ -40358,10 +40370,11 @@ class $$KazaLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get logDate => $composableBuilder(
-    column: $table.logDate,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get logDate =>
+      $composableBuilder(
+        column: $table.logDate,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<int> get count => $composableBuilder(
     column: $table.count,
@@ -40443,7 +40456,7 @@ class $$KazaLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get logDate => $composableBuilder(
+  ColumnOrderings<String> get logDate => $composableBuilder(
     column: $table.logDate,
     builder: (column) => ColumnOrderings(column),
   );
@@ -40522,7 +40535,7 @@ class $$KazaLogsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<DateTime> get logDate =>
+  GeneratedColumnWithTypeConverter<DateTime, String> get logDate =>
       $composableBuilder(column: $table.logDate, builder: (column) => column);
 
   GeneratedColumn<int> get count =>

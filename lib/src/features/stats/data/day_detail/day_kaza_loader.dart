@@ -8,9 +8,11 @@ Future<List<DayKazaRecord>> _loadKazaRecords(
   final targetByPrayer = {
     for (final tracker in trackers) tracker.prayerName: tracker.dailyTarget,
   };
-  final logs = await (database.select(
-    database.kazaLogs,
-  )..where((log) => log.logDate.equals(day) & log.deletedAt.isNull())).get();
+  final logs =
+      await (database.select(database.kazaLogs)..where(
+            (log) => log.logDate.equalsValue(day) & log.deletedAt.isNull(),
+          ))
+          .get();
 
   return [
     for (final log in logs)

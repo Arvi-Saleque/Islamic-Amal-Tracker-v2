@@ -4,7 +4,9 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
   Stream<List<ReadingLog>> watchReadingLogsForDate(DateTime date) {
     final logDate = AppDateUtils.dateOnly(date);
     final query = _database.select(_database.readingLogs)
-      ..where((log) => log.logDate.equals(logDate) & log.deletedAt.isNull());
+      ..where(
+        (log) => log.logDate.equalsValue(logDate) & log.deletedAt.isNull(),
+      );
 
     return query.watch();
   }
@@ -46,7 +48,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
           await (_database.select(_database.readingLogs)..where(
                 (log) =>
                     log.trackerItemId.equals(trackerItemId) &
-                    log.logDate.equals(logDate) &
+                    log.logDate.equalsValue(logDate) &
                     log.deletedAt.isNull(),
               ))
               .getSingleOrNull();

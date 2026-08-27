@@ -6,7 +6,7 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
     final query = _database.select(_database.gunahLogs)
       ..where(
         (log) =>
-            log.logDate.equals(logDate) &
+            log.logDate.equalsValue(logDate) &
             log.deletedAt.isNull() &
             log.reflectionType.equals('daily_reflection'),
       );
@@ -57,7 +57,7 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
           await (_database.select(_database.gunahLogs)..where(
                 (log) =>
                     log.trackerItemId.equals(trackerItemId) &
-                    log.logDate.equals(logDate),
+                    log.logDate.equalsValue(logDate),
               ))
               .getSingleOrNull();
 
@@ -254,7 +254,7 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
           await (_database.select(_database.gunahLogs)..where(
                 (log) =>
                     log.trackerItemId.equals(trackerItemId) &
-                    log.logDate.equals(logDate) &
+                    log.logDate.equalsValue(logDate) &
                     log.deletedAt.isNull(),
               ))
               .getSingleOrNull();

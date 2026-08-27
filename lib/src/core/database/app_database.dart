@@ -7,6 +7,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import 'database_enums.dart';
+import 'type_converters/calendar_day_converter.dart';
+
+export 'type_converters/calendar_day_converter.dart';
 
 part 'app_database.g.dart';
 part 'database_connection.dart';
@@ -53,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 26;
+  int get schemaVersion => 27;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -316,8 +319,219 @@ class AppDatabase extends _$AppDatabase {
           // Do not mutate entry category IDs since there's no dua_categories table.
         }
       }
+      if (from < 27) {
+        await _migrateHistoryCalendarDays(migrator);
+      }
     },
   );
+
+  Future<void> _migrateHistoryCalendarDays(Migrator migrator) async {
+    const migrations =
+        <
+          ({
+            String tableName,
+            String dateColumn,
+            String identityColumn,
+            String progressOrder,
+          })
+        >[
+          (
+            tableName: 'daily_amal_logs',
+            dateColumn: 'log_date',
+            identityColumn: 'tracker_item_id',
+            progressOrder: 'is_completed DESC, completed_value DESC',
+          ),
+          (
+            tableName: 'dhikr_logs',
+            dateColumn: 'log_date',
+            identityColumn: 'tracker_item_id',
+            progressOrder: 'completed_count DESC, session_count DESC',
+          ),
+          (
+            tableName: 'reading_logs',
+            dateColumn: 'log_date',
+            identityColumn: 'tracker_item_id',
+            progressOrder: 'completed_value DESC',
+          ),
+          (
+            tableName: 'gunah_logs',
+            dateColumn: 'log_date',
+            identityColumn: 'tracker_item_id',
+            progressOrder: "(status != 'not_marked') DESC",
+          ),
+          (
+            tableName: 'prayer_logs',
+            dateColumn: 'prayer_date',
+            identityColumn: 'prayer_name',
+            progressOrder: "(fard_status != 'not_marked') DESC",
+          ),
+          (
+            tableName: 'kaza_logs',
+            dateColumn: 'log_date',
+            identityColumn: 'prayer_name',
+            progressOrder: 'count DESC',
+          ),
+        ];
+
+    final tablesToMigrate = <String>{};
+    for (final migration in migrations) {
+      if (!await _tableExists(migration.tableName)) continue;
+
+      final storageType = await _columnSqlType(
+        migration.tableName,
+        migration.dateColumn,
+      );
+      if (storageType == 'TEXT') continue;
+      if (storageType != 'INTEGER') {
+        throw StateError(
+          'Unsupported ${migration.tableName}.${migration.dateColumn} '
+          'storage type: $storageType',
+        );
+      }
+
+      await _preserveAndResolveCalendarDayCollisions(
+        tableName: migration.tableName,
+        dateColumn: migration.dateColumn,
+        identityColumn: migration.identityColumn,
+        progressOrder: migration.progressOrder,
+      );
+      tablesToMigrate.add(migration.tableName);
+    }
+
+    if (tablesToMigrate.contains('daily_amal_logs')) {
+      await _migrateCalendarDayColumn(
+        migrator,
+        dailyAmalLogs,
+        dailyAmalLogs.logDate,
+        'log_date',
+      );
+    }
+    if (tablesToMigrate.contains('dhikr_logs')) {
+      await _migrateCalendarDayColumn(
+        migrator,
+        dhikrLogs,
+        dhikrLogs.logDate,
+        'log_date',
+      );
+    }
+    if (tablesToMigrate.contains('reading_logs')) {
+      await _migrateCalendarDayColumn(
+        migrator,
+        readingLogs,
+        readingLogs.logDate,
+        'log_date',
+      );
+    }
+    if (tablesToMigrate.contains('gunah_logs')) {
+      await _migrateCalendarDayColumn(
+        migrator,
+        gunahLogs,
+        gunahLogs.logDate,
+        'log_date',
+      );
+    }
+    if (tablesToMigrate.contains('prayer_logs')) {
+      await _migrateCalendarDayColumn(
+        migrator,
+        prayerLogs,
+        prayerLogs.prayerDate,
+        'prayer_date',
+      );
+    }
+    if (tablesToMigrate.contains('kaza_logs')) {
+      await _migrateCalendarDayColumn(
+        migrator,
+        kazaLogs,
+        kazaLogs.logDate,
+        'log_date',
+      );
+    }
+    await _createStatsIndexes(skipMissingTables: true);
+  }
+
+  Future<void> _migrateCalendarDayColumn(
+    Migrator migrator,
+    TableInfo<Table, dynamic> table,
+    GeneratedColumn<String> column,
+    String sqlColumnName,
+  ) async {
+    if (!await _tableExists(table.actualTableName)) return;
+
+    await migrator.alterTable(
+      TableMigration(
+        table,
+        columnTransformer: {
+          column: CustomExpression<String>(
+            "strftime('%Y-%m-%d', $sqlColumnName, "
+            "'unixepoch', 'localtime')",
+          ),
+        },
+      ),
+    );
+  }
+
+  Future<void> _preserveAndResolveCalendarDayCollisions({
+    required String tableName,
+    required String dateColumn,
+    required String identityColumn,
+    required String progressOrder,
+  }) async {
+    final backupTable = '_time004_${tableName}_collisions';
+    final dayExpression =
+        "strftime('%Y-%m-%d', $dateColumn, 'unixepoch', 'localtime')";
+    final rankedRows =
+        '''
+      SELECT
+        rowid AS source_rowid,
+        $dayExpression AS canonical_day,
+        ROW_NUMBER() OVER (
+          PARTITION BY $identityColumn, $dayExpression
+          ORDER BY
+            (deleted_at IS NULL) DESC,
+            version DESC,
+            $progressOrder,
+            updated_at DESC,
+            created_at DESC,
+            rowid DESC
+        ) AS collision_rank
+      FROM $tableName
+    ''';
+
+    final collisionCount = await customSelect('''
+      SELECT COUNT(*) AS collision_count
+      FROM ($rankedRows)
+      WHERE collision_rank > 1
+    ''').getSingle();
+    if (collisionCount.read<int>('collision_count') == 0) return;
+
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS $backupTable AS
+      SELECT source.*, ranked.canonical_day
+      FROM $tableName AS source
+      JOIN ($rankedRows) AS ranked
+        ON ranked.source_rowid = source.rowid
+      WHERE ranked.collision_rank > 1
+    ''');
+
+    await customStatement('''
+      DELETE FROM $tableName
+      WHERE rowid IN (
+        SELECT source_rowid
+        FROM ($rankedRows)
+        WHERE collision_rank > 1
+      )
+    ''');
+  }
+
+  Future<String?> _columnSqlType(String tableName, String columnName) async {
+    final rows = await customSelect('PRAGMA table_info($tableName)').get();
+    for (final row in rows) {
+      if (row.read<String>('name') == columnName) {
+        return row.read<String>('type').trim().toUpperCase();
+      }
+    }
+    return null;
+  }
 
   Future<void> _addTrackerLogSnapshotColumns(Migrator migrator) async {
     await migrator.addColumn(dailyAmalLogs, dailyAmalLogs.snapshotItemTitle);
@@ -895,7 +1109,7 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
-  Future<void> _createStatsIndexes() async {
+  Future<void> _createStatsIndexes({bool skipMissingTables = false}) async {
     const statements = [
       'CREATE INDEX IF NOT EXISTS idx_prayer_logs_prayer_date ON prayer_logs(prayer_date)',
       'CREATE INDEX IF NOT EXISTS idx_prayer_logs_prayer_date_name ON prayer_logs(prayer_date, prayer_name)',
@@ -919,6 +1133,16 @@ class AppDatabase extends _$AppDatabase {
     ];
 
     for (final statement in statements) {
+      if (skipMissingTables) {
+        final tableMatch = RegExp(
+          r'\bON\s+([A-Za-z0-9_]+)\s*\(',
+          caseSensitive: false,
+        ).firstMatch(statement);
+        final tableName = tableMatch?.group(1);
+        if (tableName != null && !await _tableExists(tableName)) {
+          continue;
+        }
+      }
       await customStatement(statement);
     }
   }

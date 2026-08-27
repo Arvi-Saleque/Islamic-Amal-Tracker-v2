@@ -4,7 +4,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
   Stream<List<DhikrLog>> watchDhikrLogsForDate(DateTime date) {
     final logDate = AppDateUtils.dateOnly(date);
     final query = _database.select(_database.dhikrLogs)
-      ..where((log) => log.logDate.equals(logDate));
+      ..where((log) => log.logDate.equalsValue(logDate));
 
     return query.watch();
   }
@@ -33,7 +33,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           await (_database.select(_database.dhikrLogs)..where(
                 (log) =>
                     log.trackerItemId.equals(trackerItemId) &
-                    log.logDate.equals(logDate),
+                    log.logDate.equalsValue(logDate),
               ))
               .getSingleOrNull();
 
@@ -411,7 +411,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           await (_database.select(_database.dhikrLogs)..where(
                 (log) =>
                     log.trackerItemId.equals(trackerItemId) &
-                    log.logDate.equals(logDate),
+                    log.logDate.equalsValue(logDate),
               ))
               .getSingleOrNull();
       final effectiveTargetCount = targetCount ?? existing?.targetCount;
