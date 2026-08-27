@@ -233,7 +233,8 @@ class Recent30DaysDemoSeed {
     // Skip if already seeded (check prayer log existence)
     final existing =
         await (_db.select(_db.prayerLogs)..where(
-              (t) => t.prayerDate.equals(date) & t.prayerName.equals('fajr'),
+              (t) =>
+                  t.prayerDate.equalsValue(date) & t.prayerName.equals('fajr'),
             ))
             .get();
     if (existing.isNotEmpty) return;

@@ -217,7 +217,7 @@ class PrayerRepository {
   Stream<List<PrayerLog>> watchPrayerLogsForDate(DateTime date) {
     final prayerDate = AppDateUtils.dateOnly(date);
     final query = _database.select(_database.prayerLogs)
-      ..where((log) => log.prayerDate.equals(prayerDate))
+      ..where((log) => log.prayerDate.equalsValue(prayerDate))
       ..orderBy([(log) => OrderingTerm.asc(log.prayerName)]);
 
     return query.watch();
@@ -226,7 +226,7 @@ class PrayerRepository {
   Future<List<PrayerLog>> getPrayerLogsForDate(DateTime date) async {
     final prayerDate = AppDateUtils.dateOnly(date);
     final query = _database.select(_database.prayerLogs)
-      ..where((log) => log.prayerDate.equals(prayerDate))
+      ..where((log) => log.prayerDate.equalsValue(prayerDate))
       ..orderBy([(log) => OrderingTerm.asc(log.prayerName)]);
 
     return query.get();

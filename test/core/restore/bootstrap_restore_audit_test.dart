@@ -153,13 +153,10 @@ void main() {
       // Check Date stats (min/max should match our inserted logs)
       final dateStats = audit.dateStats['daily_amal_logs']!;
       expect(
-        dateStats.minDate!.millisecondsSinceEpoch ~/ 1000,
-        yesterday.millisecondsSinceEpoch ~/ 1000,
+        dateStats.minDate,
+        DateTime(yesterday.year, yesterday.month, yesterday.day),
       );
-      expect(
-        dateStats.maxDate!.millisecondsSinceEpoch ~/ 1000,
-        now.millisecondsSinceEpoch ~/ 1000,
-      );
+      expect(dateStats.maxDate, DateTime(now.year, now.month, now.day));
       expect(dateStats.todayCount, 2); // log_1, log_3 are today
     },
   );

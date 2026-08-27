@@ -104,7 +104,7 @@ class SmartReminderEngine {
           ..where(
             (l) =>
                 l.prayerName.equals('fajr') &
-                l.prayerDate.isBiggerOrEqualValue(sevenDaysAgo) &
+                l.prayerDate.isBiggerOrEqualCalendarDayValue(sevenDaysAgo) &
                 (l.fardStatus.equals(FardStatus.missed.value) |
                     l.fardStatus.equals(FardStatus.kaza.value)),
           );
@@ -156,7 +156,7 @@ class SmartReminderEngine {
           ..where(
             (l) =>
                 l.trackerItemId.equals(rule.targetId) &
-                l.logDate.isBiggerOrEqualValue(sevenDaysAgo) &
+                l.logDate.isBiggerOrEqualCalendarDayValue(sevenDaysAgo) &
                 l.isCompleted.equals(true) &
                 l.completedAt.isNotNull(),
           );
@@ -328,7 +328,9 @@ class SmartReminderEngine {
         final completedCountList =
             await (_database.select(_database.dailyAmalLogs)..where(
                   (l) =>
-                      l.logDate.equals(DateTime(now.year, now.month, now.day)) &
+                      l.logDate.equalsValue(
+                        DateTime(now.year, now.month, now.day),
+                      ) &
                       l.isCompleted.equals(true),
                 ))
                 .get();

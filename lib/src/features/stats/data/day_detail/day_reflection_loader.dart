@@ -6,9 +6,11 @@ Future<List<DayReflectionRecord>> _loadReflectionRecords(
 ) async {
   final items = await _loadActiveItems(database, TrackerSection.gunah, day);
   final categories = await _loadCategoriesById(database);
-  final logs = await (database.select(
-    database.gunahLogs,
-  )..where((log) => log.logDate.equals(day) & log.deletedAt.isNull())).get();
+  final logs =
+      await (database.select(database.gunahLogs)..where(
+            (log) => log.logDate.equalsValue(day) & log.deletedAt.isNull(),
+          ))
+          .get();
   final logsByItemId = {for (final log in logs) log.trackerItemId: log};
 
   return [

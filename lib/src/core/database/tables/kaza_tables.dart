@@ -31,7 +31,7 @@ class KazaLogs extends Table {
   TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get prayerName => text()();
-  DateTimeColumn get logDate => dateTime()();
+  TextColumn get logDate => text().map(const CalendarDayConverter())();
   IntColumn get count => integer().withDefault(const Constant(0))();
   DateTimeColumn get loggedAt => dateTime().nullable()();
   TextColumn get note => text().nullable()();
