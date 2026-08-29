@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../app_database.dart';
 import '../database_enums.dart';
+import '../default_tracker_category_identity.dart';
 
 part 'prayer_seed.dart';
 part 'tracker_category_seed.dart';

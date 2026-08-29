@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
+import '../../../core/database/default_tracker_category_identity.dart';
 import '../../tracker/data/tracker_repository.dart';
 import '../../reminders/data/reminder_repository.dart';
 import '../presentation/models/onboarding_starter_preset.dart';
@@ -118,13 +119,6 @@ class OnboardingPresetService {
   ) async {
     final categories = await _trackerRepository.getCategories(item.section);
     final categoryId = await _ensureCategory(item, categories);
-    final updatedCategories = await _trackerRepository.getCategories(
-      item.section,
-    );
-    final categoryNameById = {
-      for (final category in updatedCategories)
-        category.id: _normalize(category.name),
-    };
     final existingItems = await _trackerRepository.getItems(item.section);
 
     final existing = existingItems.where((existing) {
@@ -135,8 +129,7 @@ class OnboardingPresetService {
       }
 
       return _normalize(existing.title) == _normalize(item.title) &&
-          categoryNameById[existing.categoryId] ==
-              _normalize(item.categoryName);
+          existing.categoryId == categoryId;
     }).firstOrNull;
 
     if (existing != null) return existing.id;
@@ -163,6 +156,17 @@ class OnboardingPresetService {
     _PresetTrackerItem item,
     List<TrackerCategory> categories,
   ) async {
+    final defaultCategoryId = defaultTrackerCategoryId(
+      section: item.section,
+      canonicalName: item.categoryName,
+    );
+
+    for (final category in categories) {
+      if (category.id == defaultCategoryId) {
+        return category.id;
+      }
+    }
+
     for (final category in categories) {
       if (_normalize(category.name) == _normalize(item.categoryName)) {
         return category.id;

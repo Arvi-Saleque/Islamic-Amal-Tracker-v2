@@ -81,7 +81,10 @@ List<TrackerCategoriesCompanion> _categorySet({
   return [
     for (var index = 0; index < names.length; index++)
       TrackerCategoriesCompanion.insert(
-        id: 'category_${section.value}_${_slug(names[index])}',
+        id: defaultTrackerCategoryId(
+          section: section,
+          canonicalName: names[index],
+        ),
         section: section.value,
         name: names[index],
         iconKey: iconKey,
@@ -93,8 +96,4 @@ List<TrackerCategoriesCompanion> _categorySet({
         updatedAt: Value(now),
       ),
   ];
-}
-
-String _slug(String value) {
-  return value.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '_');
 }
