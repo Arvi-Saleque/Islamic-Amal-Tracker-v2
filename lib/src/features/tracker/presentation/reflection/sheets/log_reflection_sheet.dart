@@ -342,6 +342,10 @@ class _LogReflectionSheetState extends ConsumerState<LogReflectionSheet> {
   }
 
   Future<void> _save() async {
+    if (_saving) {
+      return;
+    }
+
     final l10n = AppLocalizations.of(context);
 
     if (_isGratitude) {
@@ -387,20 +391,39 @@ class _LogReflectionSheetState extends ConsumerState<LogReflectionSheet> {
 
     final resistanceText = _resistanceController.text.trim();
 
-    await ref
-        .read(trackerRepositoryProvider)
-        .setGunahReflection(
-          trackerItemId: widget.item.id,
-          date: widget.date,
-          status: _isGratitude ? GunahStatus.cleanDay : _status,
-          resistanceCount: _isGratitude || resistanceText.isEmpty
-              ? null
-              : int.parse(resistanceText),
-          note: encodedNote,
-        );
+    try {
+      await ref
+          .read(trackerRepositoryProvider)
+          .setGunahReflection(
+            trackerItemId: widget.item.id,
+            date: widget.date,
+            status: _isGratitude ? GunahStatus.cleanDay : _status,
+            resistanceCount: _isGratitude || resistanceText.isEmpty
+                ? null
+                : int.parse(resistanceText),
+            note: encodedNote,
+          );
 
-    if (mounted) {
-      Navigator.of(context).pop();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(l10n.commonSomethingWentWrong),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
 }
