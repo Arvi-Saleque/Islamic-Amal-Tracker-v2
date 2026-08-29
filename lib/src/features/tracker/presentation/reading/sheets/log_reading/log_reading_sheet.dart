@@ -190,7 +190,7 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) {
+    if (_saving || !_formKey.currentState!.validate()) {
       return;
     }
 
@@ -200,28 +200,49 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
     final durationText = _durationController.text.trim();
     final clearTargetValue = targetText.isEmpty;
 
-    await ref
-        .read(trackerRepositoryProvider)
-        .setReadingProgress(
-          trackerItemId: widget.item.id,
-          date: widget.date,
-          readingType: _readingType,
-          completedValue: double.parse(_completedController.text.trim()),
-          targetValue: clearTargetValue ? null : double.tryParse(targetText),
-          clearTargetValue: clearTargetValue,
-          unit: _unit,
-          sourceName: _sourceController.text,
-          startReference: _startController.text,
-          endReference: _endController.text,
-          durationMinutes: durationText.isEmpty
-              ? null
-              : int.parse(durationText),
-          note: _noteController.text,
-          routineSlot: widget.routineSlot,
-        );
+    try {
+      await ref
+          .read(trackerRepositoryProvider)
+          .setReadingProgress(
+            trackerItemId: widget.item.id,
+            date: widget.date,
+            readingType: _readingType,
+            completedValue: double.parse(_completedController.text.trim()),
+            targetValue: clearTargetValue ? null : double.tryParse(targetText),
+            clearTargetValue: clearTargetValue,
+            unit: _unit,
+            sourceName: _sourceController.text,
+            startReference: _startController.text,
+            endReference: _endController.text,
+            durationMinutes: durationText.isEmpty
+                ? null
+                : int.parse(durationText),
+            note: _noteController.text,
+            routineSlot: widget.routineSlot,
+          );
 
-    if (mounted) {
-      Navigator.of(context).pop();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).commonSomethingWentWrong,
+            ),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
 }
