@@ -97,6 +97,22 @@ void main() {
       final remoteId = '123e4567-e89b-42d3-a456-426614174001';
 
       await database
+          .into(database.trackerCategories)
+          .insert(
+            TrackerCategoriesCompanion.insert(
+              id: catId,
+              name: 'Dhikr',
+              section: 'dhikr',
+              iconKey: 'beads',
+              colorToken: 'teal',
+              sortOrder: 1,
+              syncStatus: const Value('pending'),
+              createdAt: Value(DateTime.now()),
+              updatedAt: Value(DateTime.now()),
+            ),
+          );
+
+      await database
           .into(database.trackerItems)
           .insert(
             TrackerItemsCompanion.insert(

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/database_enums.dart';
@@ -9,12 +8,11 @@ import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import '../../../../routines/presentation/widgets/routine_helpers.dart';
 import '../../../../routines/presentation/widgets/routine_slot_chip.dart';
-import '../../../data/tracker_repository.dart';
 import '../utils/dhikr_l10n_helper.dart';
 import 'dhikr_helpers.dart';
 import 'dhikr_item_menu.dart';
 
-class DhikrItemCard extends ConsumerStatefulWidget {
+class DhikrItemCard extends StatefulWidget {
   const DhikrItemCard({
     required this.date,
     required this.item,
@@ -23,6 +21,7 @@ class DhikrItemCard extends ConsumerStatefulWidget {
     required this.reminder,
     required this.selected,
     required this.onSelected,
+    required this.onIncrement,
     super.key,
   });
 
@@ -33,13 +32,15 @@ class DhikrItemCard extends ConsumerStatefulWidget {
   final ReminderRule? reminder;
   final bool selected;
   final VoidCallback onSelected;
+  final Future<void> Function(int amount) onIncrement;
 
   @override
-  ConsumerState<DhikrItemCard> createState() => _DhikrItemCardState();
+  State<DhikrItemCard> createState() => _DhikrItemCardState();
 }
 
-class _DhikrItemCardState extends ConsumerState<DhikrItemCard> {
+class _DhikrItemCardState extends State<DhikrItemCard> {
   int? _localCompleted;
+  bool _isIncrementing = false;
 
   int get _completed => _localCompleted ?? widget.log?.completedCount ?? 0;
 
@@ -59,6 +60,57 @@ class _DhikrItemCardState extends ConsumerState<DhikrItemCard> {
     }
   }
 
+  Future<void> _increment(int target) async {
+    if (_isIncrementing) {
+      return;
+    }
+
+    final current = _completed;
+    if (target > 0 && current >= target) {
+      return;
+    }
+
+    final next = target > 0
+        ? (current + 1).clamp(0, target).toInt()
+        : current + 1;
+    final delta = next - current;
+    if (delta <= 0) {
+      return;
+    }
+
+    final itemId = widget.item.id;
+    final date = widget.date;
+
+    setState(() {
+      _isIncrementing = true;
+      _localCompleted = next;
+    });
+
+    try {
+      await widget.onIncrement(delta);
+    } catch (_) {
+      if (!mounted || widget.item.id != itemId || widget.date != date) {
+        return;
+      }
+
+      setState(() {
+        _localCompleted = widget.log?.completedCount ?? current;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).commonSomethingWentWrong),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isIncrementing = false;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -68,6 +120,7 @@ class _DhikrItemCardState extends ConsumerState<DhikrItemCard> {
     final target = dhikrTargetFor(widget.item, widget.log);
     final progress = target == 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
     final isTargetReached = target > 0 && completed >= target;
+    final isIncrementDisabled = isTargetReached || _isIncrementing;
 
     final localizedTitle = DhikrL10nHelper.localizeItemTitle(
       context,
@@ -186,48 +239,18 @@ class _DhikrItemCardState extends ConsumerState<DhikrItemCard> {
               ),
               const SizedBox(width: AppSpacing.xl),
               Material(
-                color: isTargetReached
+                color: isIncrementDisabled
                     ? tokens.textMuted.withValues(alpha: 0.1)
                     : tokens.dhikrAccent.withValues(alpha: 0.1),
                 shape: const CircleBorder(),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  onTap: isTargetReached
-                      ? null
-                      : () {
-                          final current = _completed;
-
-                          if (target > 0 && current >= target) {
-                            return;
-                          }
-
-                          final next = target > 0
-                              ? (current + 1).clamp(0, target).toInt()
-                              : current + 1;
-
-                          final delta = next - current;
-                          if (delta <= 0) {
-                            return;
-                          }
-
-                          setState(() {
-                            _localCompleted = next;
-                          });
-
-                          ref
-                              .read(trackerRepositoryProvider)
-                              .addDhikrCount(
-                                trackerItemId: widget.item.id,
-                                date: widget.date,
-                                amount: delta,
-                                targetCount: target == 0 ? null : target,
-                              );
-                        },
+                  onTap: isIncrementDisabled ? null : () => _increment(target),
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     child: Icon(
                       Icons.add_rounded,
-                      color: isTargetReached
+                      color: isIncrementDisabled
                           ? tokens.textMuted
                           : tokens.dhikrAccent,
                       size: AppIconSizes.lg,

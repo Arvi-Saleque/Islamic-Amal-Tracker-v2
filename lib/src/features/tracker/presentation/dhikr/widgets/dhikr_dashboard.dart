@@ -246,6 +246,7 @@ class DhikrDashboard extends ConsumerWidget {
       selected: selected,
       onSelected: () =>
           ref.read(selectedDhikrItemIdProvider.notifier).select(item.id),
+      onIncrement: (amount) => _addCount(ref, item, log, amount),
     );
 
     if (i == morningIdx) {
