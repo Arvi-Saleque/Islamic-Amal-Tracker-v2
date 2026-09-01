@@ -158,7 +158,8 @@ class SmartReminderEngine {
                 l.trackerItemId.equals(rule.targetId) &
                 l.logDate.isBiggerOrEqualCalendarDayValue(sevenDaysAgo) &
                 l.isCompleted.equals(true) &
-                l.completedAt.isNotNull(),
+                l.completedAt.isNotNull() &
+                l.deletedAt.isNull(),
           );
         final logs = await logsQuery.get();
 
@@ -331,7 +332,8 @@ class SmartReminderEngine {
                       l.logDate.equalsValue(
                         DateTime(now.year, now.month, now.day),
                       ) &
-                      l.isCompleted.equals(true),
+                      l.isCompleted.equals(true) &
+                      l.deletedAt.isNull(),
                 ))
                 .get();
         final completed = completedCountList.length;
