@@ -4,7 +4,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
   Stream<List<DhikrLog>> watchDhikrLogsForDate(DateTime date) {
     final logDate = AppDateUtils.dateOnly(date);
     final query = _database.select(_database.dhikrLogs)
-      ..where((log) => log.logDate.equalsValue(logDate));
+      ..where(
+        (log) => log.logDate.equalsValue(logDate) & log.deletedAt.isNull(),
+      );
 
     return query.watch();
   }

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/dhikr/providers/dhikr_daily_progress_provider.dart';
-import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/dhikr/widgets/dhikr_helpers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/dhikr/providers/selected_dhikr_date_controller.dart';
 
 TrackerItem buildTrackerItem({
@@ -86,15 +85,12 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           dhikrBootstrapProvider.overrideWith((ref) => null),
-          dhikrItemsProvider.overrideWith((ref) => Stream.value(items)),
+          dhikrItemsProvider.overrideWith((ref, _) => Stream.value(items)),
           dhikrLogsProvider(date).overrideWith((ref) => Stream.value(logs)),
         ],
       );
 
-      final sub = container.listen(
-        dhikrDailyProgressProvider(date),
-        (_, __) {},
-      );
+      final sub = container.listen(dhikrDailyProgressProvider(date), (_, _) {});
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
 
@@ -133,15 +129,12 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           dhikrBootstrapProvider.overrideWith((ref) => null),
-          dhikrItemsProvider.overrideWith((ref) => Stream.value(items)),
+          dhikrItemsProvider.overrideWith((ref, _) => Stream.value(items)),
           dhikrLogsProvider(date).overrideWith((ref) => Stream.value(logs)),
         ],
       );
 
-      final sub = container.listen(
-        dhikrDailyProgressProvider(date),
-        (_, __) {},
-      );
+      final sub = container.listen(dhikrDailyProgressProvider(date), (_, _) {});
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
 
@@ -186,14 +179,14 @@ void main() {
         final container = ProviderContainer(
           overrides: [
             dhikrBootstrapProvider.overrideWith((ref) => null),
-            dhikrItemsProvider.overrideWith((ref) => Stream.value(items)),
+            dhikrItemsProvider.overrideWith((ref, _) => Stream.value(items)),
             dhikrLogsProvider(date).overrideWith((ref) => Stream.value(logs)),
           ],
         );
 
         final sub = container.listen(
           dhikrDailyProgressProvider(date),
-          (_, __) {},
+          (_, _) {},
         );
         await Future<void>.delayed(Duration.zero);
         await Future<void>.delayed(Duration.zero);
@@ -240,15 +233,12 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           dhikrBootstrapProvider.overrideWith((ref) => null),
-          dhikrItemsProvider.overrideWith((ref) => Stream.value(items)),
+          dhikrItemsProvider.overrideWith((ref, _) => Stream.value(items)),
           dhikrLogsProvider(date).overrideWith((ref) => Stream.value(logs)),
         ],
       );
 
-      final sub = container.listen(
-        dhikrDailyProgressProvider(date),
-        (_, __) {},
-      );
+      final sub = container.listen(dhikrDailyProgressProvider(date), (_, _) {});
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
 
@@ -269,15 +259,12 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           dhikrBootstrapProvider.overrideWith((ref) => null),
-          dhikrItemsProvider.overrideWith((ref) => Stream.value([])),
+          dhikrItemsProvider.overrideWith((ref, _) => Stream.value([])),
           dhikrLogsProvider(date).overrideWith((ref) => const Stream.empty()),
         ],
       );
 
-      final sub = container.listen(
-        dhikrDailyProgressProvider(date),
-        (_, __) {},
-      );
+      final sub = container.listen(dhikrDailyProgressProvider(date), (_, _) {});
 
       await Future<void>.delayed(Duration.zero);
 
@@ -294,17 +281,14 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           dhikrBootstrapProvider.overrideWith((ref) => null),
-          dhikrItemsProvider.overrideWith((ref) => Stream.value([])),
+          dhikrItemsProvider.overrideWith((ref, _) => Stream.value([])),
           dhikrLogsProvider(
             date,
           ).overrideWith((ref) => Stream.error('Test error')),
         ],
       );
 
-      final sub = container.listen(
-        dhikrDailyProgressProvider(date),
-        (_, __) {},
-      );
+      final sub = container.listen(dhikrDailyProgressProvider(date), (_, _) {});
 
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
