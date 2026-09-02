@@ -2857,6 +2857,7 @@
   "cloudStatusRestoring": "Status: Restoring cloud backup",
   "cloudStatusRestoreComplete": "Status: Restore complete",
   "cloudStatusConnected": "Status: Connected",
+  "cloudStatusSyncFailed": "Signed in, but the latest sync failed",
   "cloudStatusRestorePending": "Status: Restore pending offline",
   "cloudStatusRestoreFailed": "Signed in, but restore failed",
   "cloudStatusRestoreBlocked": "Status: Restore blocked",

@@ -5960,6 +5960,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get cloudStatusConnected => 'অবস্থা: সংযুক্ত';
 
   @override
+  String get cloudStatusSyncFailed =>
+      'সাইন ইন করা আছে, কিন্তু সর্বশেষ সিঙ্ক ব্যর্থ হয়েছে';
+
+  @override
   String get cloudStatusRestorePending => 'অবস্থা: অফলাইনে রিস্টোর পেন্ডিং';
 
   @override

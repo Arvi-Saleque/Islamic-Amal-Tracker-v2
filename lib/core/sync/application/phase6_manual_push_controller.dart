@@ -145,6 +145,8 @@ final class Phase6ManualPushState {
     this.lastBootstrapRestoredRowCount,
     this.lastSyncDurationMs,
     this.staleSyncingRecoveredCount,
+    this.lastAutoSyncStatus,
+    this.lastAutoSyncError,
   });
 
   final Phase6OutboxCounts counts;
@@ -174,6 +176,8 @@ final class Phase6ManualPushState {
   final int? lastBootstrapRestoredRowCount;
   final String? lastSyncDurationMs;
   final int? staleSyncingRecoveredCount;
+  final String? lastAutoSyncStatus;
+  final String? lastAutoSyncError;
 }
 
 final class Phase8BootstrapTableCounts {
@@ -755,6 +759,12 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
         await metadataDao.getValue(
           SyncMetadataKeys.lastStaleSyncingRecoveredCount,
         ),
+      ),
+      lastAutoSyncStatus: _blankToNull(
+        await metadataDao.getValue(SyncMetadataKeys.lastAutoSyncStatus),
+      ),
+      lastAutoSyncError: _safeErrorMessage(
+        await metadataDao.getValue(SyncMetadataKeys.lastAutoSyncError),
       ),
     );
   }

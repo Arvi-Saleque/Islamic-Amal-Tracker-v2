@@ -160,6 +160,7 @@ class ProfileDetailPage extends ConsumerWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final authState = ref.watch(authNotifierProvider);
+    final autoSyncHealth = ref.watch(autoSyncHealthProvider);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -268,7 +269,15 @@ class ProfileDetailPage extends ConsumerWidget {
                 context,
                 icon: Icons.cloud_done_rounded,
                 label: l10n.settingsDetailProfileSyncStatus,
-                value: _getSyncStatusString(authState.restoreStatus, l10n),
+                value:
+                    autoSyncHealth.status == AutoSyncHealthStatus.failed &&
+                        (authState.restoreStatus == AuthRestoreStatus.idle ||
+                            authState.restoreStatus ==
+                                AuthRestoreStatus.bootstrapRestored ||
+                            authState.restoreStatus ==
+                                AuthRestoreStatus.normalPullComplete)
+                    ? l10n.cloudStatusSyncFailed
+                    : _getSyncStatusString(authState.restoreStatus, l10n),
               ),
               const SizedBox(height: AppSpacing.xl),
 
@@ -312,6 +321,7 @@ class ProfileDetailPage extends ConsumerWidget {
       AuthRestoreStatus.restoring => l10n.settingsSyncRestoring,
       AuthRestoreStatus.bootstrapRestored => l10n.settingsSyncComplete,
       AuthRestoreStatus.normalPullComplete => l10n.settingsSyncConnected,
+      AuthRestoreStatus.syncFailed => l10n.cloudStatusSyncFailed,
       AuthRestoreStatus.pendingOffline => l10n.settingsSyncPendingOffline,
       AuthRestoreStatus.failed => l10n.settingsSyncFailed,
       AuthRestoreStatus.blocked => l10n.settingsSyncBlocked,

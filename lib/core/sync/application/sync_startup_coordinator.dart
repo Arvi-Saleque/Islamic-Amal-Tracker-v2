@@ -59,6 +59,7 @@ enum SyncStartupStatus {
   bootstrapRestored,
   bootstrapRestorePendingOffline,
   normalPullRan,
+  normalSyncFailed,
   normalPullSkippedOffline,
   differentUserLocalDataExists,
   localUnsyncedAnonymousDataExists,
@@ -409,25 +410,107 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       );
     }
 
-    final pushResult = await _pushRunner();
-    if (pushResult.errorMessage != null) {
-      await _writeError(pushResult.errorMessage!);
+    SyncPushRunResult pushResult;
+    try {
+      pushResult = await _pushRunner();
+    } on Object catch (error) {
+      pushResult = SyncPushRunResult(
+        status: SyncPushRunStatus.failed,
+        selectedCount: 0,
+        acceptedCount: 0,
+        conflictCount: 0,
+        rejectedCount: 0,
+        errorMessage: _safeErrorMessage(error),
+      );
     }
 
-    final result = await _pullRunner();
-    if (result.errorMessage != null) {
-      await _writeError(result.errorMessage!);
-    } else if (pushResult.errorMessage == null) {
+    SyncPullRunResult pullResult;
+    try {
+      pullResult = await _pullRunner();
+    } on Object catch (error) {
+      pullResult = SyncPullRunResult(
+        status: SyncPullRunStatus.failed,
+        changeCount: 0,
+        errorMessage: _safeErrorMessage(error),
+      );
+    }
+
+    final errorMessage = _normalSyncErrorMessage(pushResult, pullResult);
+    final status = _normalSyncStatus(pushResult, pullResult);
+    if (errorMessage != null) {
+      await _writeError(errorMessage);
+    } else {
       await _clearError();
     }
 
-    await _writeStatus(SyncStartupStatus.normalPullRan.name);
+    await _writeStatus(status.name);
     return SyncStartupResult(
-      status: SyncStartupStatus.normalPullRan,
+      status: status,
       eligibilityState: decision.state,
-      pullResult: result,
-      errorMessage: result.errorMessage ?? pushResult.errorMessage,
+      pullResult: pullResult,
+      errorMessage: errorMessage,
     );
+  }
+
+  SyncStartupStatus _normalSyncStatus(
+    SyncPushRunResult pushResult,
+    SyncPullRunResult pullResult,
+  ) {
+    if (_isPushFailure(pushResult.status) ||
+        _isPullFailure(pullResult.status)) {
+      return SyncStartupStatus.normalSyncFailed;
+    }
+    if (pushResult.status == SyncPushRunStatus.skippedOffline ||
+        pullResult.status == SyncPullRunStatus.skippedOffline) {
+      return SyncStartupStatus.normalPullSkippedOffline;
+    }
+    return SyncStartupStatus.normalPullRan;
+  }
+
+  bool _isPushFailure(SyncPushRunStatus status) {
+    return status == SyncPushRunStatus.failed ||
+        status == SyncPushRunStatus.skippedNoAuth ||
+        status == SyncPushRunStatus.skippedNoDeviceId;
+  }
+
+  bool _isPullFailure(SyncPullRunStatus status) {
+    return status == SyncPullRunStatus.failed ||
+        status == SyncPullRunStatus.skippedNoAuth ||
+        status == SyncPullRunStatus.skippedNoDeviceId;
+  }
+
+  String? _normalSyncErrorMessage(
+    SyncPushRunResult pushResult,
+    SyncPullRunResult pullResult,
+  ) {
+    if (!_isPushFailure(pushResult.status) &&
+        !_isPullFailure(pullResult.status)) {
+      return null;
+    }
+
+    final messages = <String>[
+      if (_isPushFailure(pushResult.status))
+        'Push: ${pushResult.errorMessage ?? _pushFailureLabel(pushResult.status)}',
+      if (_isPullFailure(pullResult.status))
+        'Pull: ${pullResult.errorMessage ?? _pullFailureLabel(pullResult.status)}',
+    ];
+    return _safeErrorMessage(messages.join(' '));
+  }
+
+  String _pushFailureLabel(SyncPushRunStatus status) {
+    return switch (status) {
+      SyncPushRunStatus.skippedNoAuth => 'authentication unavailable',
+      SyncPushRunStatus.skippedNoDeviceId => 'device identity unavailable',
+      _ => 'cloud sync failed',
+    };
+  }
+
+  String _pullFailureLabel(SyncPullRunStatus status) {
+    return switch (status) {
+      SyncPullRunStatus.skippedNoAuth => 'authentication unavailable',
+      SyncPullRunStatus.skippedNoDeviceId => 'device identity unavailable',
+      _ => 'cloud sync failed',
+    };
   }
 
   Future<SyncStartupResult> _blocked(

@@ -54,6 +54,7 @@ enum AuthRestoreStatus {
   restoring,
   bootstrapRestored,
   normalPullComplete,
+  syncFailed,
   pendingOffline,
   blocked,
   failed,

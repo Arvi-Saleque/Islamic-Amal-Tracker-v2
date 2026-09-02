@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
 
@@ -17,6 +18,7 @@ class CloudSyncAuthCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final authState = ref.watch(authNotifierProvider);
+    final autoSyncHealth = ref.watch(autoSyncHealthProvider);
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -26,56 +28,84 @@ class CloudSyncAuthCard extends ConsumerWidget {
       child: Column(
         children: [
           if (authState is AuthAuthenticated) ...[
-            SettingsActionTile(
-              icon: _cloudIcon(authState.restoreStatus),
-              title: authState.user.displayName ?? l10n.cloudLinkedAccount,
-              subtitle:
-                  '${_cloudStatusLabel(authState.restoreStatus, l10n)} '
-                  '(${authState.user.email})'
-                  '${authState.restoreStatus == AuthRestoreStatus.failed && authState.restoreMessage != null ? '\nError: ${authState.restoreMessage}' : ''}',
-              accent: _cloudAccent(
-                authState.restoreStatus,
-                tokens.primaryAccent,
-                colorScheme,
-              ),
-              onTap: () {},
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (authState.restoreStatus == AuthRestoreStatus.restoring)
-                    SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
+            Builder(
+              builder: (context) {
+                final autoSyncFailed =
+                    autoSyncHealth.status == AutoSyncHealthStatus.failed &&
+                    (authState.restoreStatus == AuthRestoreStatus.idle ||
+                        authState.restoreStatus ==
+                            AuthRestoreStatus.bootstrapRestored ||
+                        authState.restoreStatus ==
+                            AuthRestoreStatus.normalPullComplete);
+                final autoSyncRunning =
+                    autoSyncHealth.status == AutoSyncHealthStatus.running;
+                final errorMessage = autoSyncFailed
+                    ? autoSyncHealth.errorMessage
+                    : authState.restoreMessage;
+
+                return SettingsActionTile(
+                  icon: autoSyncFailed
+                      ? Icons.cloud_off_rounded
+                      : _cloudIcon(authState.restoreStatus),
+                  title: authState.user.displayName ?? l10n.cloudLinkedAccount,
+                  subtitle:
+                      '${autoSyncFailed ? l10n.cloudStatusSyncFailed : _cloudStatusLabel(authState.restoreStatus, l10n)} '
+                      '(${authState.user.email})'
+                      '${errorMessage != null ? '\nError: $errorMessage' : ''}',
+                  accent: autoSyncFailed
+                      ? colorScheme.error
+                      : _cloudAccent(
+                          authState.restoreStatus,
                           tokens.primaryAccent,
+                          colorScheme,
+                        ),
+                  onTap: () {},
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (authState.restoreStatus ==
+                              AuthRestoreStatus.restoring ||
+                          autoSyncRunning)
+                        SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              tokens.primaryAccent,
+                            ),
+                          ),
+                        )
+                      else if (autoSyncFailed ||
+                          _canRetryRestore(authState.restoreStatus))
+                        TextButton(
+                          onPressed: () {
+                            if (autoSyncFailed) {
+                              ref.read(appSyncServiceProvider).requestSync();
+                            } else {
+                              ref
+                                  .read(authNotifierProvider.notifier)
+                                  .retryBootstrapRestore();
+                            }
+                          },
+                          child: Text(l10n.cloudRetryBtn),
+                        ),
+                      TextButton(
+                        onPressed: () {
+                          ref.read(authNotifierProvider.notifier).signOut();
+                        },
+                        child: Text(
+                          l10n.signOut,
+                          style: TextStyle(
+                            color: colorScheme.error,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
-                    )
-                  else if (_canRetryRestore(authState.restoreStatus))
-                    TextButton(
-                      onPressed: () {
-                        ref
-                            .read(authNotifierProvider.notifier)
-                            .retryBootstrapRestore();
-                      },
-                      child: Text(l10n.cloudRetryBtn),
-                    ),
-                  TextButton(
-                    onPressed: () {
-                      ref.read(authNotifierProvider.notifier).signOut();
-                    },
-                    child: Text(
-                      l10n.signOut,
-                      style: TextStyle(
-                        color: colorScheme.error,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ] else if (authState is AuthAccountMismatch) ...[
             SettingsActionTile(
@@ -112,6 +142,7 @@ IconData _cloudIcon(AuthRestoreStatus status) {
   return switch (status) {
     AuthRestoreStatus.restoring => Icons.cloud_sync_rounded,
     AuthRestoreStatus.pendingOffline => Icons.cloud_off_rounded,
+    AuthRestoreStatus.syncFailed ||
     AuthRestoreStatus.failed ||
     AuthRestoreStatus.blocked => Icons.cloud_off_rounded,
     AuthRestoreStatus.bootstrapRestored ||
@@ -125,6 +156,7 @@ String _cloudStatusLabel(AuthRestoreStatus status, AppLocalizations l10n) {
     AuthRestoreStatus.restoring => l10n.cloudStatusRestoring,
     AuthRestoreStatus.bootstrapRestored => l10n.cloudStatusRestoreComplete,
     AuthRestoreStatus.normalPullComplete => l10n.cloudStatusConnected,
+    AuthRestoreStatus.syncFailed => l10n.cloudStatusSyncFailed,
     AuthRestoreStatus.pendingOffline => l10n.cloudStatusRestorePending,
     AuthRestoreStatus.failed => l10n.cloudStatusRestoreFailed,
     AuthRestoreStatus.blocked => l10n.cloudStatusRestoreBlocked,
@@ -138,13 +170,16 @@ Color _cloudAccent(
   ColorScheme colorScheme,
 ) {
   return switch (status) {
-    AuthRestoreStatus.failed || AuthRestoreStatus.blocked => colorScheme.error,
+    AuthRestoreStatus.syncFailed ||
+    AuthRestoreStatus.failed ||
+    AuthRestoreStatus.blocked => colorScheme.error,
     AuthRestoreStatus.pendingOffline => colorScheme.tertiary,
     _ => defaultAccent,
   };
 }
 
 bool _canRetryRestore(AuthRestoreStatus status) {
-  return status == AuthRestoreStatus.failed ||
+  return status == AuthRestoreStatus.syncFailed ||
+      status == AuthRestoreStatus.failed ||
       status == AuthRestoreStatus.pendingOffline;
 }

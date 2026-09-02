@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/phase6_manual_push_controller.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_engine.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
@@ -14,10 +15,7 @@ import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
 
 class _MockAuthNotifier extends AuthNotifier {
   @override
-  AuthState build() {
-    print('MockAuthNotifier.build was called!');
-    return const AuthInitial();
-  }
+  AuthState build() => const AuthInitial();
 }
 
 void main() {
@@ -258,6 +256,28 @@ void main() {
       expect(state.lastResult?.status, SyncPushRunStatus.noOp);
       expect(state.lastPullResult?.status, SyncPullRunStatus.noOp);
     });
+
+    test(
+      'automatic sync metadata exposes a sanitized reactive health state',
+      () async {
+        final metadataDao = SyncMetadataDao(database);
+        await metadataDao.setValue(
+          SyncMetadataKeys.lastAutoSyncStatus,
+          'failed',
+        );
+        await metadataDao.setValue(
+          SyncMetadataKeys.lastAutoSyncError,
+          'Authorization: Bearer unsafe-token',
+        );
+
+        await container.read(phase6ManualPushControllerProvider.future);
+        final health = container.read(autoSyncHealthProvider);
+
+        expect(health.status, AutoSyncHealthStatus.failed);
+        expect(health.errorMessage, contains('<redacted>'));
+        expect(health.errorMessage, isNot(contains('unsafe-token')));
+      },
+    );
   });
 }
 

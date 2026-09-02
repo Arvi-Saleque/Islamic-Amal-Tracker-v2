@@ -5,7 +5,39 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:islamic_amal_tracker_v2/core/auth/data/supabase_auth_repository.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/phase6_manual_push_controller.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/sync_engine.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/sync_metadata_repository.dart';
+import 'package:islamic_amal_tracker_v2/core/utils/log_sanitizer.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+
+enum AutoSyncHealthStatus { unknown, running, succeeded, deferred, failed }
+
+final class AutoSyncHealth {
+  const AutoSyncHealth({required this.status, this.errorMessage});
+
+  const AutoSyncHealth.unknown() : this(status: AutoSyncHealthStatus.unknown);
+
+  final AutoSyncHealthStatus status;
+  final String? errorMessage;
+}
+
+final autoSyncHealthProvider = Provider<AutoSyncHealth>((ref) {
+  final syncState = ref.watch(phase6ManualPushControllerProvider);
+  return syncState.when(
+    data: (value) => AutoSyncHealth(
+      status: switch (value.lastAutoSyncStatus) {
+        'running' => AutoSyncHealthStatus.running,
+        'succeeded' => AutoSyncHealthStatus.succeeded,
+        'deferred' => AutoSyncHealthStatus.deferred,
+        'failed' => AutoSyncHealthStatus.failed,
+        _ => AutoSyncHealthStatus.unknown,
+      },
+      errorMessage: value.lastAutoSyncError,
+    ),
+    error: (_, _) => const AutoSyncHealth.unknown(),
+    loading: () => const AutoSyncHealth.unknown(),
+  );
+});
 
 final appSyncServiceProvider = Provider<AppSyncService>((ref) {
   final service = AppSyncService(ref);
@@ -86,12 +118,40 @@ class AppSyncService with WidgetsBindingObserver {
 
       _isSyncing = true;
       try {
-        await _ref.read(syncRunPushOnceProvider)();
+        final result = await _ref.read(syncRunPushOnceProvider)();
+        final errorMessage = _safeErrorMessageOrNull(result.errorMessage);
+        await _safeSetMetadata(
+          SyncMetadataKeys.lastAutoPushStatus,
+          result.status.name,
+        );
+        await _safeSetMetadata(
+          SyncMetadataKeys.lastAutoPushError,
+          errorMessage,
+        );
+        await _safeSetMetadata(SyncMetadataKeys.lastPushError, errorMessage);
+        if (result.status == SyncPushRunStatus.failed) {
+          await _recordAutoSyncFailure(
+            errorMessage ?? 'Cloud sync failed during push.',
+          );
+        } else if (_isDeferredPushStatus(result.status)) {
+          await _safeSetMetadata(
+            SyncMetadataKeys.lastAutoSyncStatus,
+            'deferred',
+          );
+        }
       } finally {
         _isSyncing = false;
       }
     } catch (e) {
-      debugPrint('Quick push error: $e');
+      final message = _safeErrorMessage(e);
+      await _safeSetMetadata(
+        SyncMetadataKeys.lastAutoPushStatus,
+        'failed_exception',
+      );
+      await _safeSetMetadata(SyncMetadataKeys.lastAutoPushError, message);
+      await _safeSetMetadata(SyncMetadataKeys.lastPushError, message);
+      await _recordAutoSyncFailure(message);
+      debugPrint('Quick push error: $message');
     }
   }
 
@@ -115,65 +175,164 @@ class AppSyncService with WidgetsBindingObserver {
     _syncCompleter = Completer<void>();
 
     final startedAt = DateTime.now().toUtc().toIso8601String();
-    await _safeSetMetadata('last_auto_sync_started_at', startedAt);
-    await _safeSetMetadata('last_auto_sync_finished_at', null);
+    await _safeSetMetadata(SyncMetadataKeys.lastAutoSyncStartedAt, startedAt);
+    await _safeSetMetadata(SyncMetadataKeys.lastAutoSyncFinishedAt, null);
+    await _safeSetMetadata(SyncMetadataKeys.lastAutoSyncStatus, 'running');
+    await _safeSetMetadata(SyncMetadataKeys.lastAutoSyncError, null);
+
+    SyncPushRunStatus? pushStatus;
+    SyncPullRunStatus? pullStatus;
+    String? pushError;
+    String? pullError;
 
     try {
       // 1. Push pending local changes
       try {
         final pushResult = await _ref.read(syncRunPushOnceProvider)();
-        await _safeSetMetadata('last_auto_push_status', pushResult.status.name);
+        pushStatus = pushResult.status;
+        pushError = _safeErrorMessageOrNull(pushResult.errorMessage);
         await _safeSetMetadata(
-          'last_auto_push_accepted_count',
+          SyncMetadataKeys.lastAutoPushStatus,
+          pushResult.status.name,
+        );
+        await _safeSetMetadata(
+          SyncMetadataKeys.lastAutoPushAcceptedCount,
           pushResult.acceptedCount.toString(),
         );
         await _safeSetMetadata(
-          'last_auto_push_rejected_count',
+          SyncMetadataKeys.lastAutoPushRejectedCount,
           pushResult.rejectedCount.toString(),
         );
         await _safeSetMetadata(
-          'last_auto_push_conflict_count',
+          SyncMetadataKeys.lastAutoPushConflictCount,
           pushResult.conflictCount.toString(),
         );
-        await _safeSetMetadata('last_auto_push_error', pushResult.errorMessage);
-        await _safeSetMetadata('last_push_error', pushResult.errorMessage);
+        await _safeSetMetadata(SyncMetadataKeys.lastAutoPushError, pushError);
+        await _safeSetMetadata(SyncMetadataKeys.lastPushError, pushError);
       } catch (e) {
-        final errorStr = e.toString();
-        final sanitized = errorStr.length > 200
-            ? errorStr.substring(0, 200)
-            : errorStr;
-        await _safeSetMetadata('last_auto_push_status', 'failed_exception');
-        await _safeSetMetadata('last_auto_push_error', sanitized);
-        await _safeSetMetadata('last_push_error', sanitized);
+        pushStatus = SyncPushRunStatus.failed;
+        pushError = _safeErrorMessage(e);
+        await _safeSetMetadata(
+          SyncMetadataKeys.lastAutoPushStatus,
+          'failed_exception',
+        );
+        await _safeSetMetadata(SyncMetadataKeys.lastAutoPushError, pushError);
+        await _safeSetMetadata(SyncMetadataKeys.lastPushError, pushError);
         // Do not return here. Still try to pull.
       }
 
       // 2. Pull remote changes
       try {
         final pullResult = await _ref.read(syncRunPullOnceProvider)();
-        await _safeSetMetadata('last_auto_pull_status', pullResult.status.name);
+        pullStatus = pullResult.status;
+        pullError = _safeErrorMessageOrNull(pullResult.errorMessage);
         await _safeSetMetadata(
-          'last_auto_pull_change_count',
+          SyncMetadataKeys.lastAutoPullStatus,
+          pullResult.status.name,
+        );
+        await _safeSetMetadata(
+          SyncMetadataKeys.lastAutoPullChangeCount,
           pullResult.changeCount.toString(),
         );
-        await _safeSetMetadata('last_auto_pull_error', pullResult.errorMessage);
-        await _safeSetMetadata('last_pull_error', pullResult.errorMessage);
+        await _safeSetMetadata(SyncMetadataKeys.lastAutoPullError, pullError);
+        await _safeSetMetadata(SyncMetadataKeys.lastPullError, pullError);
       } catch (e) {
-        final errorStr = e.toString();
-        final sanitized = errorStr.length > 200
-            ? errorStr.substring(0, 200)
-            : errorStr;
-        await _safeSetMetadata('last_auto_pull_status', 'failed_exception');
-        await _safeSetMetadata('last_auto_pull_error', sanitized);
-        await _safeSetMetadata('last_pull_error', sanitized);
+        pullStatus = SyncPullRunStatus.failed;
+        pullError = _safeErrorMessage(e);
+        await _safeSetMetadata(
+          SyncMetadataKeys.lastAutoPullStatus,
+          'failed_exception',
+        );
+        await _safeSetMetadata(SyncMetadataKeys.lastAutoPullError, pullError);
+        await _safeSetMetadata(SyncMetadataKeys.lastPullError, pullError);
       }
+
+      final health = _classifyAutoSync(
+        pushStatus: pushStatus,
+        pullStatus: pullStatus,
+        pushError: pushError,
+        pullError: pullError,
+      );
+      await _safeSetMetadata(
+        SyncMetadataKeys.lastAutoSyncStatus,
+        health.status.name,
+      );
+      await _safeSetMetadata(
+        SyncMetadataKeys.lastAutoSyncError,
+        health.errorMessage,
+      );
     } finally {
       final finishedAt = DateTime.now().toUtc().toIso8601String();
-      await _safeSetMetadata('last_auto_sync_finished_at', finishedAt);
+      await _safeSetMetadata(
+        SyncMetadataKeys.lastAutoSyncFinishedAt,
+        finishedAt,
+      );
 
       _isSyncing = false;
       _syncCompleter?.complete();
       _syncCompleter = null;
     }
+  }
+
+  AutoSyncHealth _classifyAutoSync({
+    required SyncPushRunStatus? pushStatus,
+    required SyncPullRunStatus? pullStatus,
+    required String? pushError,
+    required String? pullError,
+  }) {
+    if (pushStatus == SyncPushRunStatus.failed ||
+        pullStatus == SyncPullRunStatus.failed) {
+      final messages = <String>[
+        if (pushError != null) 'Push: $pushError',
+        if (pullError != null) 'Pull: $pullError',
+      ];
+      return AutoSyncHealth(
+        status: AutoSyncHealthStatus.failed,
+        errorMessage: messages.isEmpty
+            ? 'Cloud sync could not complete.'
+            : _safeErrorMessage(messages.join(' ')),
+      );
+    }
+
+    if (_isDeferredPushStatus(pushStatus) ||
+        _isDeferredPullStatus(pullStatus)) {
+      return const AutoSyncHealth(status: AutoSyncHealthStatus.deferred);
+    }
+
+    return const AutoSyncHealth(status: AutoSyncHealthStatus.succeeded);
+  }
+
+  bool _isDeferredPushStatus(SyncPushRunStatus? status) {
+    return status == SyncPushRunStatus.skippedNoAuth ||
+        status == SyncPushRunStatus.skippedNoDeviceId ||
+        status == SyncPushRunStatus.skippedOffline;
+  }
+
+  bool _isDeferredPullStatus(SyncPullRunStatus? status) {
+    return status == SyncPullRunStatus.skippedNoAuth ||
+        status == SyncPullRunStatus.skippedNoDeviceId ||
+        status == SyncPullRunStatus.skippedOffline;
+  }
+
+  Future<void> _recordAutoSyncFailure(Object error) async {
+    final message = _safeErrorMessage(error);
+    await _safeSetMetadata(SyncMetadataKeys.lastAutoSyncStatus, 'failed');
+    await _safeSetMetadata(SyncMetadataKeys.lastAutoSyncError, message);
+    await _safeSetMetadata(
+      SyncMetadataKeys.lastAutoSyncFinishedAt,
+      DateTime.now().toUtc().toIso8601String(),
+    );
+  }
+
+  String? _safeErrorMessageOrNull(String? error) {
+    if (error == null || error.trim().isEmpty) return null;
+    return _safeErrorMessage(error);
+  }
+
+  String _safeErrorMessage(Object error) {
+    final sanitized = LogSanitizer.sanitizeString(error.toString());
+    return sanitized.length > 200
+        ? '${sanitized.substring(0, 197)}...'
+        : sanitized;
   }
 }

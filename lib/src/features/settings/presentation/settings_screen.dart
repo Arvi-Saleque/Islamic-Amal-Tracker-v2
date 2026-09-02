@@ -65,6 +65,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final authState = ref.watch(authNotifierProvider);
+    final autoSyncHealth = ref.watch(autoSyncHealthProvider);
+    final syncNeedsAttention =
+        authState is AuthAuthenticated &&
+        (authState.restoreStatus == AuthRestoreStatus.syncFailed ||
+            authState.restoreStatus == AuthRestoreStatus.failed ||
+            authState.restoreStatus == AuthRestoreStatus.blocked ||
+            autoSyncHealth.status == AutoSyncHealthStatus.failed);
+    final syncStatusLabel = syncNeedsAttention
+        ? (l10n.localeName == 'bn'
+              ? 'সিঙ্কে সমস্যা হয়েছে'
+              : 'Sync needs attention')
+        : (l10n.localeName == 'bn' ? 'সিঙ্ক সংযুক্ত' : 'Sync connected');
 
     return PremiumPageScaffold(
       onRefresh: () async {
@@ -172,11 +184,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       : Icons.account_circle_outlined,
                   title: l10n.settingsProfileTitle,
                   subtitle: authState is AuthAuthenticated
-                      ? '${authState.user.displayName ?? authState.user.email} • ${l10n.localeName == 'bn' ? 'সিঙ্ক সংযুক্ত' : 'Sync connected'}'
+                      ? '${authState.user.displayName ?? authState.user.email} • $syncStatusLabel'
                       : (l10n.localeName == 'bn'
                             ? 'Cloud backup ও sync চালু করতে sign in করুন'
                             : 'Sign in to enable cloud backup and sync'),
-                  accent: authState is AuthAuthenticated
+                  accent: syncNeedsAttention
+                      ? Theme.of(context).colorScheme.error
+                      : authState is AuthAuthenticated
                       ? tokens.primaryAccent
                       : tokens.textSecondary,
                   onTap: () => _openDetail(context, const ProfileDetailPage()),

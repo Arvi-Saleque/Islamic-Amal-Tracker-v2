@@ -1,6 +1,7 @@
+// ignore_for_file: depend_on_referenced_packages
+
 import 'dart:async';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:connectivity_plus_platform_interface/connectivity_plus_platform_interface.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +12,6 @@ import 'package:islamic_amal_tracker_v2/core/sync/application/phase6_manual_push
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/sync_metadata_repository.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' hide User, Provider;
 import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_user.dart'
     as auth;
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_engine.dart';
@@ -20,11 +20,12 @@ class MockConnectivityPlatform extends ConnectivityPlatform
     with MockPlatformInterfaceMixin {
   @override
   Future<List<ConnectivityResult>> checkConnectivity() async {
-    return [ConnectivityResult.wifi];
+    return const [ConnectivityResult.wifi];
   }
 
   @override
-  Stream<List<ConnectivityResult>> get onConnectivityChanged => Stream.empty();
+  Stream<List<ConnectivityResult>> get onConnectivityChanged =>
+      const Stream.empty();
 }
 
 class FakeSyncMetadataRepository implements SyncMetadataRepository {
@@ -42,7 +43,7 @@ class FakeAuthRepository implements SupabaseAuthRepository {
   bool isAuthenticated = true;
   @override
   auth.AuthUser? get currentUser => isAuthenticated
-      ? auth.AuthUser(id: 'test_user', email: 'test@example.com')
+      ? const auth.AuthUser(id: 'test_user', email: 'test@example.com')
       : null;
 
   @override
@@ -262,6 +263,8 @@ void main() {
     expect(metadataRepo.values['last_auto_pull_status'], equals('pulled'));
     expect(metadataRepo.values['last_auto_pull_change_count'], equals('0'));
     expect(metadataRepo.values['last_auto_pull_error'], isNull);
+    expect(metadataRepo.values['last_auto_sync_status'], equals('succeeded'));
+    expect(metadataRepo.values['last_auto_sync_error'], isNull);
   });
 
   test('Push skippedNoAuth writes skipped status', () async {
@@ -333,6 +336,11 @@ void main() {
       metadataRepo.values['last_auto_push_error']!.contains('SensitiveError'),
       isTrue,
     );
+    expect(metadataRepo.values['last_auto_sync_status'], equals('failed'));
+    expect(
+      metadataRepo.values['last_auto_sync_error'],
+      contains('SensitiveError'),
+    );
   });
 
   test(
@@ -402,6 +410,41 @@ void main() {
 
       expect(metadataRepo.values['last_auto_pull_status'], equals('pulled'));
       expect(metadataRepo.values['last_auto_pull_error'], isNull);
+      expect(metadataRepo.values['last_auto_sync_status'], equals('succeeded'));
+      expect(metadataRepo.values['last_auto_sync_error'], isNull);
     },
   );
+
+  test('failed push result makes the whole automatic sync fail', () async {
+    container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+        syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
+        syncMetadataRepositoryProvider.overrideWithValue(
+          metadataRepo as dynamic,
+        ),
+        syncRunPushOnceProvider.overrideWithValue(() async {
+          return const SyncPushRunResult(
+            status: SyncPushRunStatus.failed,
+            selectedCount: 1,
+            acceptedCount: 0,
+            conflictCount: 0,
+            rejectedCount: 0,
+            errorMessage: 'push unavailable',
+          );
+        }),
+        syncRunPullOnceProvider.overrideWithValue(() async {
+          return const SyncPullRunResult.noOp(serverCursor: 'cursor');
+        }),
+      ],
+    );
+
+    await container.read(appSyncServiceProvider).requestSync();
+
+    expect(metadataRepo.values['last_auto_sync_status'], equals('failed'));
+    expect(
+      metadataRepo.values['last_auto_sync_error'],
+      contains('push unavailable'),
+    );
+  });
 }

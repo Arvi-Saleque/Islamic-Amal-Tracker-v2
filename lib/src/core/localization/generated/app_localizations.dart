@@ -10566,6 +10566,12 @@ abstract class AppLocalizations {
   /// **'Status: Connected'**
   String get cloudStatusConnected;
 
+  /// No description provided for @cloudStatusSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in, but the latest sync failed'**
+  String get cloudStatusSyncFailed;
+
   /// No description provided for @cloudStatusRestorePending.
   ///
   /// In en, this message translates to:

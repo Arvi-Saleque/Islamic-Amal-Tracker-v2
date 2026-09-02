@@ -5978,6 +5978,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cloudStatusConnected => 'Status: Connected';
 
   @override
+  String get cloudStatusSyncFailed => 'Signed in, but the latest sync failed';
+
+  @override
   String get cloudStatusRestorePending => 'Status: Restore pending offline';
 
   @override
