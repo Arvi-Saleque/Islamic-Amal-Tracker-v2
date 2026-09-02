@@ -208,6 +208,74 @@ void main() {
       expect(pullRecorder.calls, 1);
     });
 
+    test(
+      'normal sync reports push failure instead of normal pull success',
+      () async {
+        await metadataDao.setValue(SyncMetadataKeys.currentUserId, _userId);
+        await metadataDao.setValue(SyncMetadataKeys.lastPullCursor, '42');
+        await _insertSignificantData(database, userId: _userId);
+        final coordinator = _buildCoordinator(
+          database: database,
+          metadataDao: metadataDao,
+          metadataRepository: metadataRepository,
+          restoreClient: restoreClient,
+          connectivityChecker: connectivityChecker,
+          postRestoreRebuilder: postRestoreRebuilder,
+          pullRecorder: pullRecorder,
+          pushRunner: () async => const SyncPushRunResult(
+            status: SyncPushRunStatus.failed,
+            selectedCount: 1,
+            acceptedCount: 0,
+            conflictCount: 0,
+            rejectedCount: 0,
+            errorMessage: 'push unavailable',
+          ),
+        );
+
+        final result = await coordinator.handleSuccessfulLogin(userId: _userId);
+
+        expect(result.status, SyncStartupStatus.normalSyncFailed);
+        expect(result.errorMessage, contains('push unavailable'));
+        expect(result.pullResult?.status, SyncPullRunStatus.noOp);
+        expect(pullRecorder.calls, 1);
+        expect(
+          await metadataDao.getValue(
+            SyncMetadataKeys.lastBootstrapRestoreStatus,
+          ),
+          SyncStartupStatus.normalSyncFailed.name,
+        );
+      },
+    );
+
+    test(
+      'normal sync reports pull failure instead of normal pull success',
+      () async {
+        await metadataDao.setValue(SyncMetadataKeys.currentUserId, _userId);
+        await metadataDao.setValue(SyncMetadataKeys.lastPullCursor, '42');
+        await _insertSignificantData(database, userId: _userId);
+        pullRecorder.result = const SyncPullRunResult(
+          status: SyncPullRunStatus.failed,
+          changeCount: 0,
+          errorMessage: 'pull unavailable',
+        );
+        final coordinator = _buildCoordinator(
+          database: database,
+          metadataDao: metadataDao,
+          metadataRepository: metadataRepository,
+          restoreClient: restoreClient,
+          connectivityChecker: connectivityChecker,
+          postRestoreRebuilder: postRestoreRebuilder,
+          pullRecorder: pullRecorder,
+        );
+
+        final result = await coordinator.handleSuccessfulLogin(userId: _userId);
+
+        expect(result.status, SyncStartupStatus.normalSyncFailed);
+        expect(result.errorMessage, contains('pull unavailable'));
+        expect(pullRecorder.calls, 1);
+      },
+    );
+
     test('different user local data does not clear data', () async {
       await _insertSignificantData(database, userId: _otherUserId);
       final coordinator = _buildCoordinator(
@@ -838,15 +906,7 @@ SyncStartupCoordinator _buildCoordinator({
       clock: () => DateTime.utc(2026, 6, 3, 10),
     ),
     connectivityChecker: connectivityChecker,
-    pushRunner:
-        pushRunner ??
-        () async => const SyncPushRunResult(
-          status: SyncPushRunStatus.skippedNoAuth,
-          selectedCount: 0,
-          acceptedCount: 0,
-          conflictCount: 0,
-          rejectedCount: 0,
-        ),
+    pushRunner: pushRunner ?? () async => const SyncPushRunResult.noOp(),
     pullRunner: pullRecorder.call,
     postRestoreRebuilder: postRestoreRebuilder,
     onlineEvents: onlineEvents,
@@ -1017,9 +1077,10 @@ final class _FakePostRestoreRebuilder implements PostRestoreRebuilder {
 
 final class _PullRecorder {
   int calls = 0;
+  SyncPullRunResult result = const SyncPullRunResult.noOp(serverCursor: '88');
 
   Future<SyncPullRunResult> call() async {
     calls += 1;
-    return const SyncPullRunResult.noOp(serverCursor: '88');
+    return result;
   }
 }

@@ -358,6 +358,7 @@ class AuthNotifier extends Notifier<AuthState> {
       SyncStartupStatus.bootstrapRestored =>
         AuthRestoreStatus.bootstrapRestored,
       SyncStartupStatus.normalPullRan => AuthRestoreStatus.normalPullComplete,
+      SyncStartupStatus.normalSyncFailed => AuthRestoreStatus.syncFailed,
       SyncStartupStatus.bootstrapRestorePendingOffline ||
       SyncStartupStatus.normalPullSkippedOffline =>
         AuthRestoreStatus.pendingOffline,

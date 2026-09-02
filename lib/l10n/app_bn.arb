@@ -3643,6 +3643,7 @@
   "cloudStatusRestoring": "অবস্থা: ক্লাউড ব্যাকআপ রিস্টোর করা হচ্ছে",
   "cloudStatusRestoreComplete": "অবস্থা: রিস্টোর সম্পন্ন হয়েছে",
   "cloudStatusConnected": "অবস্থা: সংযুক্ত",
+  "cloudStatusSyncFailed": "সাইন ইন করা আছে, কিন্তু সর্বশেষ সিঙ্ক ব্যর্থ হয়েছে",
   "cloudStatusRestorePending": "অবস্থা: অফলাইনে রিস্টোর পেন্ডিং",
   "cloudStatusRestoreFailed": "সাইন ইন করা হয়েছে, কিন্তু রিস্টোর ব্যর্থ হয়েছে",
   "cloudStatusRestoreBlocked": "অবস্থা: রিস্টোর ব্লকড",

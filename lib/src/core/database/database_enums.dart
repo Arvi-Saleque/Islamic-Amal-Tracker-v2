@@ -71,6 +71,20 @@ class SyncMetadataKeys {
   static const lastSyncDurationMs = 'last_sync_duration_ms';
   static const lastStaleSyncingRecoveredCount =
       'last_stale_syncing_recovered_count';
+  static const lastAutoSyncStartedAt = 'last_auto_sync_started_at';
+  static const lastAutoSyncFinishedAt = 'last_auto_sync_finished_at';
+  static const lastAutoSyncStatus = 'last_auto_sync_status';
+  static const lastAutoSyncError = 'last_auto_sync_error';
+  static const lastAutoPushStatus = 'last_auto_push_status';
+  static const lastAutoPushAcceptedCount = 'last_auto_push_accepted_count';
+  static const lastAutoPushRejectedCount = 'last_auto_push_rejected_count';
+  static const lastAutoPushConflictCount = 'last_auto_push_conflict_count';
+  static const lastAutoPushError = 'last_auto_push_error';
+  static const lastAutoPullStatus = 'last_auto_pull_status';
+  static const lastAutoPullChangeCount = 'last_auto_pull_change_count';
+  static const lastAutoPullError = 'last_auto_pull_error';
+  static const lastPushError = 'last_push_error';
+  static const lastPullError = 'last_pull_error';
 
   static const bootstrapAuditPagesFetched = 'bootstrap_audit_pages_fetched';
   static const bootstrapAuditRowsFetchedJson =

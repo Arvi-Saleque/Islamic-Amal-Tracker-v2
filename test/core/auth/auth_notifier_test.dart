@@ -219,6 +219,31 @@ void main() {
     },
   );
 
+  test('failed normal sync is exposed as authenticated sync failure', () async {
+    syncStartupCoordinator.result = const SyncStartupResult(
+      status: SyncStartupStatus.normalSyncFailed,
+      eligibilityState:
+          BootstrapRestoreEligibilityState.sameUserNeedsNormalPull,
+      errorMessage: 'Push: cloud unavailable',
+    );
+    final container = createContainer();
+    addTearDown(container.dispose);
+
+    final notifier = container.read(authNotifierProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+
+    await notifier.signIn(email: 'arvi@example.com', password: 'password123');
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+
+    final authState = container.read(authNotifierProvider);
+    expect(authState, isA<AuthAuthenticated>());
+    expect(
+      (authState as AuthAuthenticated).restoreStatus,
+      AuthRestoreStatus.syncFailed,
+    );
+    expect(authState.restoreMessage, contains('cloud unavailable'));
+  });
+
   test('mismatch account blocks login and signs out user', () async {
     syncStartupCoordinator.result = const SyncStartupResult(
       status: SyncStartupStatus.localUnsyncedAnonymousDataExists,
