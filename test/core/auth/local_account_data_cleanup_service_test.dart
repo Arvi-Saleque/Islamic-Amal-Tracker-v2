@@ -1,0 +1,126 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/data/local_account_data_cleanup_service.dart';
+import 'package:islamic_amal_tracker_v2/core/restore/application/bootstrap_restore_gate.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+
+void main() {
+  late AppDatabase database;
+  late LocalAccountDataCleanupService service;
+
+  setUp(() async {
+    database = AppDatabase.forTesting(NativeDatabase.memory());
+    service = LocalAccountDataCleanupService(database: database);
+    await database.seedInitialData();
+  });
+
+  tearDown(() async {
+    await database.close();
+  });
+
+  test(
+    'sign-out purge removes account state and keeps installation identity',
+    () async {
+      await database.customStatement(
+        "INSERT INTO sync_metadata (key, value, updated_at) VALUES "
+        "(?, 'device-1', 1), (?, 'user-1', 1), "
+        "('attached_cloud_user_id', 'user-1', 1), "
+        "(?, 'cursor-1', 1), ('smart_suggestion.state.test', 'private', 1)",
+        [
+          SyncMetadataKeys.deviceId,
+          SyncMetadataKeys.currentUserId,
+          SyncMetadataKeys.lastPullCursor,
+        ],
+      );
+      await database.customStatement(
+        "INSERT INTO app_settings "
+        "(key, remote_id, user_id, value, sync_status, created_at, "
+        "updated_at, version) VALUES "
+        "('private-setting', 'remote-setting', 'user-1', 'private-value', "
+        "'synced', 1, 1, 1)",
+      );
+      await database.customStatement(
+        "INSERT INTO prayer_time_caches "
+        "(date, latitude, longitude, calculation_method, madhab, "
+        "high_latitude_rule, timezone, method_name, fajr, sunrise, dhuhr, "
+        "asr, maghrib, isha) VALUES "
+        "(1, 23.8103, 90.4125, 'muslimWorldLeague', 'hanafi', 'middleOfTheNight', "
+        "'Asia/Dhaka', 'private-location', '05:00', '06:00', '12:00', "
+        "'15:30', '18:00', '19:30')",
+      );
+      await database.customStatement(
+        "INSERT INTO sync_outbox "
+        "(id, operation_id, table_name, record_remote_id, operation_type, "
+        "payload_json, created_at, attempt_count, status) VALUES "
+        "('outbox-1', 'operation-1', 'app_settings', 'remote-setting', "
+        "'upsert', '{\"user_id\":\"user-1\"}', 1, 0, 'pending')",
+      );
+      await database.customStatement(
+        "INSERT INTO sync_conflicts "
+        "(id, operation_id, table_name, record_remote_id, operation_type, "
+        "server_version, local_payload_json, server_payload_json, "
+        "resolution_status, created_at) VALUES "
+        "('conflict-1', 'operation-1', 'app_settings', 'remote-setting', "
+        "'upsert', 2, '{}', '{}', 'pending', 1)",
+      );
+
+      await service.clearForSignOut();
+
+      expect(await database.select(database.appSettings).get(), isEmpty);
+      expect(await database.select(database.prayerTimeCaches).get(), isEmpty);
+      expect(await database.select(database.syncOutbox).get(), isEmpty);
+      expect(await database.select(database.syncConflicts).get(), isEmpty);
+
+      final metadata = await database.select(database.syncMetadata).get();
+      expect(metadata, hasLength(1));
+      expect(metadata.single.key, SyncMetadataKeys.deviceId);
+      expect(metadata.single.value, 'device-1');
+
+      final prayerDefinitions = await database
+          .select(database.prayerDefinitions)
+          .get();
+      final duaEntries = await database.select(database.duaEntries).get();
+      expect(prayerDefinitions, isNotEmpty);
+      expect(duaEntries, isNotEmpty);
+
+      final nextAccountDecision = await BootstrapRestoreGate(
+        database: database,
+      ).evaluate(signedInUserId: 'user-2');
+      expect(
+        nextAccountDecision.state,
+        BootstrapRestoreEligibilityState.freshLocalDatabase,
+      );
+      expect(nextAccountDecision.shouldRunBootstrapRestore, isTrue);
+    },
+  );
+
+  test('sign-out purge reseeds anonymous local-only defaults', () async {
+    await database.customStatement(
+      "UPDATE tracker_categories SET user_id = 'user-1', "
+      "sync_status = 'synced'",
+    );
+    await database.customStatement(
+      "UPDATE reminder_rules SET user_id = 'user-1', sync_status = 'synced'",
+    );
+
+    await service.clearForSignOut();
+
+    final categories = await database.select(database.trackerCategories).get();
+    final reminders = await database.select(database.reminderRules).get();
+
+    expect(categories, isNotEmpty);
+    expect(categories.every((row) => row.userId == null), isTrue);
+    expect(
+      categories.every((row) => row.syncStatus == SyncRecordStatuses.localOnly),
+      isTrue,
+    );
+    expect(reminders, isNotEmpty);
+    expect(reminders.every((row) => row.userId == null), isTrue);
+    expect(
+      reminders.every((row) => row.syncStatus == SyncRecordStatuses.localOnly),
+      isTrue,
+    );
+  });
+}

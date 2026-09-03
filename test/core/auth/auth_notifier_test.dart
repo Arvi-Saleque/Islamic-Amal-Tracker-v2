@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
     hide AuthState, AuthUser;
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/data/supabase_auth_repository.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/data/local_account_data_cleanup_service.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_repository.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_user.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/device_registration_service.dart';
@@ -25,6 +26,7 @@ void main() {
   late MockSyncMetadataRepository metadataRepo;
   late MockSyncStartupCoordinator syncStartupCoordinator;
   late MockHomeWidgetSignOutCleanup homeWidgetSignOutCleanup;
+  late MockLocalAccountDataCleanup localAccountDataCleanup;
 
   setUp(() {
     authRepo = MockAuthRepository();
@@ -33,6 +35,7 @@ void main() {
     metadataRepo = MockSyncMetadataRepository();
     syncStartupCoordinator = MockSyncStartupCoordinator();
     homeWidgetSignOutCleanup = MockHomeWidgetSignOutCleanup();
+    localAccountDataCleanup = MockLocalAccountDataCleanup();
   });
 
   ProviderContainer createContainer() {
@@ -49,6 +52,9 @@ void main() {
         ),
         homeWidgetSignOutCleanupProvider.overrideWithValue(
           homeWidgetSignOutCleanup,
+        ),
+        localAccountDataCleanupProvider.overrideWithValue(
+          localAccountDataCleanup,
         ),
       ],
     );
@@ -350,7 +356,7 @@ void main() {
   });
 
   test(
-    'signOut clears current user but preserves device registration',
+    'signOut clears local account data and preserves device registration',
     () async {
       final container = createContainer();
       addTearDown(container.dispose);
@@ -363,7 +369,7 @@ void main() {
 
       expect(container.read(authNotifierProvider), isA<AuthUnauthenticated>());
       expect(authRepo.signOutCalled, isTrue);
-      expect(metadataRepo.currentUserIdSetToNull, isTrue);
+      expect(localAccountDataCleanup.clearCalled, isTrue);
       expect(homeWidgetSignOutCleanup.clearCalled, isTrue);
     },
   );
@@ -380,6 +386,7 @@ void main() {
       await container.read(authNotifierProvider.notifier).signOut();
 
       expect(authRepo.signOutCalled, isTrue);
+      expect(localAccountDataCleanup.clearCalled, isFalse);
       expect(homeWidgetSignOutCleanup.clearCalled, isTrue);
     },
   );
@@ -955,6 +962,15 @@ class MockLocalDataAdoptionService implements LocalDataAdoptionService {
   @override
   Future<void> repairMissingDefaultCategories(String currentUserId) async {
     repairCalledWith = currentUserId;
+  }
+}
+
+class MockLocalAccountDataCleanup implements LocalAccountDataCleanup {
+  bool clearCalled = false;
+
+  @override
+  Future<void> clearForSignOut() async {
+    clearCalled = true;
   }
 }
 

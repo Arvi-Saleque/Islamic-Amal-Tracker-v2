@@ -15,6 +15,7 @@ import 'auth_error_mapper.dart';
 import 'auth_state.dart';
 import '../../utils/log_sanitizer.dart';
 import '../../widgets/home_widget_sign_out_cleanup_service.dart';
+import '../data/local_account_data_cleanup_service.dart';
 
 /// Riverpod provider for [AuthNotifier] and [AuthState].
 final authNotifierProvider = NotifierProvider<AuthNotifier, AuthState>(
@@ -29,6 +30,7 @@ class AuthNotifier extends Notifier<AuthState> {
   late final SyncMetadataRepository _metadataRepository;
   late final SyncStartupCoordinatorContract _syncStartupCoordinator;
   late final HomeWidgetSignOutCleanup _homeWidgetSignOutCleanup;
+  late final LocalAccountDataCleanup _localAccountDataCleanup;
   StreamSubscription<AuthUser?>? _subscription;
   String? _lastAdoptedUserId;
   String? _loginSuccessInFlightUserId;
@@ -43,6 +45,7 @@ class AuthNotifier extends Notifier<AuthState> {
     _metadataRepository = ref.watch(syncMetadataRepositoryProvider);
     _syncStartupCoordinator = ref.watch(syncStartupCoordinatorProvider);
     _homeWidgetSignOutCleanup = ref.watch(homeWidgetSignOutCleanupProvider);
+    _localAccountDataCleanup = ref.watch(localAccountDataCleanupProvider);
 
     ref.onDispose(() {
       _subscription?.cancel();
@@ -255,7 +258,7 @@ class AuthNotifier extends Notifier<AuthState> {
       _lastAdoptedUserId = null;
       try {
         await _repository.signOut();
-        await _metadataRepository.setCurrentUserId(null);
+        await _localAccountDataCleanup.clearForSignOut();
       } finally {
         await _clearHomeWidgetsAfterSignOut();
       }
