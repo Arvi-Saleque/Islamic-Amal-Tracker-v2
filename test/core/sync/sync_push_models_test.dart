@@ -192,6 +192,26 @@ void main() {
       expect(response.rejected.single.reasonCode, 'invalid_payload');
     });
 
+    test('reads conflict server timestamp from nested server payload', () {
+      final responseJson = Map<String, dynamic>.from(_responseJson());
+      final conflict = Map<String, dynamic>.from(
+        (responseJson['conflicts'] as List).single as Map,
+      );
+      conflict.remove('serverUpdatedAt');
+      conflict['serverPayload'] = {
+        'title': 'Server',
+        'serverUpdatedAt': '2026-06-01T06:30:00.000Z',
+      };
+      responseJson['conflicts'] = [conflict];
+
+      final response = SyncPushResponse.fromJson(responseJson);
+
+      expect(
+        response.conflicts.single.serverUpdatedAt,
+        DateTime.utc(2026, 6, 1, 6, 30),
+      );
+    });
+
     test('serializes to accepted, conflicts, and rejected only', () {
       final response = SyncPushResponse.fromJson(_responseJson());
       final expectedJson = Map<String, dynamic>.from(_responseJson());

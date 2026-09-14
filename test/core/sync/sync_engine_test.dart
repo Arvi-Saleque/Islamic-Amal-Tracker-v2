@@ -131,13 +131,18 @@ void main() {
       expect(operation.lastAttemptAt?.toUtc(), _now);
     });
 
-    test('accepted marks local row synced', () async {
+    test('accepted marks local row synced with server timestamp', () async {
       await _persistDeviceId(metadataRepository);
       await _insertSetting(database, index: 1);
       await _insertOutboxOperation(database, index: 1);
+      final serverUpdatedAt = DateTime.utc(2026, 6, 2, 11, 59);
       pushClient.response = SyncPushResponse(
         accepted: [
-          SyncPushAccepted(operationId: _operationId(1), serverVersion: 7),
+          SyncPushAccepted(
+            operationId: _operationId(1),
+            serverVersion: 7,
+            serverUpdatedAt: serverUpdatedAt,
+          ),
         ],
         conflicts: const [],
         rejected: const [],
@@ -149,6 +154,7 @@ void main() {
       expect(setting.syncStatus, SyncRecordStatuses.synced);
       expect(setting.lastSyncedAt?.toUtc(), _now);
       expect(setting.version, 7);
+      expect(setting.updatedAt.toUtc(), serverUpdatedAt);
     });
 
     test(
@@ -184,10 +190,11 @@ void main() {
       },
     );
 
-    test('conflict marks outbox and local row conflict', () async {
+    test('scalar conflict applies authoritative server state', () async {
       await _persistDeviceId(metadataRepository);
       await _insertSetting(database, index: 1);
       await _insertOutboxOperation(database, index: 1);
+      final serverUpdatedAt = DateTime.utc(2026, 6, 2, 12, 1);
       pushClient.response = SyncPushResponse(
         accepted: const [],
         conflicts: [
@@ -198,8 +205,13 @@ void main() {
             operationType: SyncOperationType.upsert,
             baseVersion: 1,
             serverVersion: 8,
+            serverUpdatedAt: serverUpdatedAt,
             localPayload: const {'key': 'app.setting.1', 'value': 'value-1'},
-            serverPayload: const {'key': 'app.setting.1', 'value': 'server'},
+            serverPayload: const {
+              'key': 'app.setting.1',
+              'value': 'server',
+              'version': 8,
+            },
             resolutionHint: 'version_mismatch',
           ),
         ],
@@ -211,8 +223,12 @@ void main() {
       final operation = await _operation(database, 1);
       final setting = await _setting(database, 1);
       expect(result.conflictCount, 1);
-      expect(operation.status, SyncOutboxStatuses.pending);
-      expect(setting.syncStatus, SyncRecordStatuses.pending);
+      expect(operation.status, SyncOutboxStatuses.synced);
+      expect(operation.errorMessage, isNull);
+      expect(setting.value, 'server');
+      expect(setting.syncStatus, SyncRecordStatuses.synced);
+      expect(setting.version, 8);
+      expect(setting.updatedAt.toUtc(), serverUpdatedAt);
 
       final conflictRecord = await database
           .select(database.syncConflicts)
@@ -365,29 +381,29 @@ void main() {
 
     test('sensitive conflict fields are redacted', () async {
       await _persistDeviceId(metadataRepository);
-      await _insertOutboxOperation(
-        database,
-        index: 1,
-        tableName: SyncTableNames.dailyAmalLogs,
-      );
+      await _insertSetting(database, index: 1);
+      await _insertOutboxOperation(database, index: 1);
+      final serverUpdatedAt = DateTime.utc(2026, 6, 2, 12, 2);
       pushClient.response = SyncPushResponse(
         accepted: const [],
         conflicts: [
           SyncPushConflict(
             operationId: _operationId(1),
-            tableName: SyncTableNames.dailyAmalLogs,
+            tableName: SyncTableNames.appSettings,
             recordRemoteId: _recordRemoteId(1),
             operationType: SyncOperationType.upsert,
             baseVersion: 1,
             serverVersion: 8,
-            localPayload: {
-              'remote_id': _recordRemoteId(1),
-              'user_id': _userId,
+            serverUpdatedAt: serverUpdatedAt,
+            localPayload: const {
+              'key': 'app.setting.1',
+              'value': 'value-1',
               'notes': 'Super secret local note',
             },
-            serverPayload: {
-              'remote_id': _recordRemoteId(1),
-              'user_id': _userId,
+            serverPayload: const {
+              'key': 'app.setting.1',
+              'value': 'server',
+              'version': 8,
               'notes': 'Super secret server note',
             },
             resolutionHint: 'version_mismatch',
@@ -400,21 +416,20 @@ void main() {
 
       expect(result.conflictCount, 1);
       final operation = await _operation(database, 1);
-
-      // outbox errorMessage should be redacted
-      expect(operation.errorMessage, isNot(contains('Super secret')));
-      expect(operation.errorMessage, contains('[REDACTED]'));
+      expect(operation.status, SyncOutboxStatuses.synced);
+      expect(operation.errorMessage, isNull);
 
       final conflictRecord = await database
           .select(database.syncConflicts)
           .getSingle();
-      expect(conflictRecord.recordTableName, SyncTableNames.dailyAmalLogs);
+      expect(conflictRecord.recordTableName, SyncTableNames.appSettings);
       expect(
         conflictRecord.resolutionStatus,
         SyncConflictResolutionStatus.autoResolved,
       );
 
-      // localPayloadJson and serverPayloadJson should be redacted
+      // Persisted conflict diagnostics stay redacted even when the conflict is
+      // auto-resolved immediately.
       expect(conflictRecord.localPayloadJson, isNot(contains('Super secret')));
       expect(conflictRecord.localPayloadJson, contains('[REDACTED]'));
       expect(conflictRecord.serverPayloadJson, isNot(contains('Super secret')));

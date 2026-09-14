@@ -477,6 +477,7 @@ final class SyncEngine {
           recordRemoteId: accepted.recordRemoteId ?? operation.recordRemoteId,
           lastSyncedAt: attemptedAt,
           serverVersion: accepted.serverVersion,
+          serverUpdatedAt: accepted.serverUpdatedAt,
         );
       }
 
@@ -512,6 +513,7 @@ final class SyncEngine {
           operationType: conflict.operationType,
           baseVersion: conflict.baseVersion,
           serverVersion: conflict.serverVersion,
+          serverUpdatedAt: conflict.serverUpdatedAt,
           localPayload: sanitizedLocal,
           serverPayload: sanitizedServer,
           resolutionHint: conflict.resolutionHint,
