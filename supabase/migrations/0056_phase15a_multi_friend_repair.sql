@@ -193,6 +193,12 @@ $$;
 comment on function public.get_partner_stats_snapshot_for_user(uuid, text, date) is
   'Fetches a specific accepted partners sanitized summary snapshot only. Validates connection before querying.';
 
+-- The legacy two-argument snapshot RPC can also exist with an older
+-- RETURNS TABLE row shape. PostgreSQL cannot change OUT columns through
+-- CREATE OR REPLACE, so replace this exact signature explicitly as well.
+-- Intentionally NO CASCADE: unexpected dependencies must fail safely.
+drop function if exists public.get_partner_stats_snapshot(text, date);
+
 create or replace function public.get_partner_stats_snapshot(
   period_input text,
   summary_date_input date
