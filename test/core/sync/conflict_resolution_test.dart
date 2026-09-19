@@ -38,7 +38,7 @@ void main() {
 
   group('SyncConflictResolver - Settings', () {
     test(
-      'Server LWW resolution updates local SQLite setting and marks outbox synced',
+      'server-authoritative resolution updates local setting and marks outbox synced',
       () async {
         const remoteId = '11111111-1111-4111-a111-111111111111';
         final now = DateTime.now().toUtc();
@@ -83,6 +83,7 @@ void main() {
           operationType: SyncOperationType.upsert,
           baseVersion: 1,
           serverVersion: 2,
+          serverUpdatedAt: serverUpdated,
           localPayload: {
             'key': 'theme',
             'value': 'dark',
@@ -107,6 +108,10 @@ void main() {
         expect(localRow.value, 'light');
         expect(localRow.syncStatus, SyncRecordStatuses.synced);
         expect(localRow.version, 2);
+        expect(
+          localRow.updatedAt.toUtc(),
+          _sqliteStoredTimestamp(serverUpdated),
+        );
 
         // Check outbox operation marked synced
         final updatedOp = await (database.select(
@@ -117,12 +122,13 @@ void main() {
     );
 
     test(
-      'Local LWW resolution keeps local row and re-enqueues outbox operation with server baseVersion',
+      'future-skewed local clock cannot beat authoritative server version',
       () async {
         const remoteId = '22222222-2222-4222-a222-222222222222';
         final now = DateTime.now().toUtc();
-        final localUpdated = now;
+        final localUpdated = now.add(const Duration(hours: 12));
         final serverUpdated = now.subtract(const Duration(minutes: 5));
+        final authoritativeServerUpdated = now;
 
         // Insert local row
         await database
@@ -161,6 +167,7 @@ void main() {
           operationType: SyncOperationType.upsert,
           baseVersion: 1,
           serverVersion: 2,
+          serverUpdatedAt: authoritativeServerUpdated,
           localPayload: {
             'key': 'font_size',
             'value': 'large',
@@ -178,19 +185,22 @@ void main() {
 
         await resolver.resolveConflict(conflict);
 
-        // Local row remains 'large' but syncStatus is back to 'pending'
+        // Server state wins even though the device clock is 12 hours ahead.
         final localRow = await (database.select(
           database.appSettings,
         )..where((row) => row.remoteId.equals(remoteId))).getSingle();
-        expect(localRow.value, 'large');
-        expect(localRow.syncStatus, SyncRecordStatuses.pending);
+        expect(localRow.value, 'medium');
+        expect(localRow.syncStatus, SyncRecordStatuses.synced);
+        expect(localRow.version, 2);
+        expect(
+          localRow.updatedAt.toUtc(),
+          _sqliteStoredTimestamp(authoritativeServerUpdated),
+        );
 
-        // Outbox operation is back to pending with server baseVersion
         final updatedOp = await (database.select(
           database.syncOutbox,
         )..where((row) => row.operationId.equals(op.operationId))).getSingle();
-        expect(updatedOp.status, SyncOutboxStatuses.pending);
-        expect(updatedOp.baseVersion, 2);
+        expect(updatedOp.status, SyncOutboxStatuses.synced);
       },
     );
   });
@@ -277,6 +287,7 @@ void main() {
       () async {
         const remoteId = '44444444-4444-4444-a444-444444444444';
         final now = DateTime.now().toUtc();
+        final serverUpdatedAt = now.add(const Duration(seconds: 1));
 
         await database
             .into(database.dhikrLogs)
@@ -319,6 +330,7 @@ void main() {
           operationType: SyncOperationType.upsert,
           baseVersion: 1,
           serverVersion: 2,
+          serverUpdatedAt: serverUpdatedAt,
           localPayload: {
             'remote_id': remoteId,
             'completed_count': 15,
@@ -328,7 +340,11 @@ void main() {
             'updated_at': now.toIso8601String(),
           },
           serverPayload: {
+            'id': remoteId,
             'remote_id': remoteId,
+            'server_version': 2,
+            'source_device_id': 'server-device',
+            'serverUpdatedAt': serverUpdatedAt.toIso8601String(),
             'completed_count': 33,
             'session_count': 1,
             'tracker_item_id': 'item-1',
@@ -348,14 +364,38 @@ void main() {
         )..where((row) => row.remoteId.equals(remoteId))).getSingle();
         expect(log.completedCount, 33);
         expect(log.sessionCount, 2);
+        expect(log.updatedAt.toUtc(), _sqliteStoredTimestamp(serverUpdatedAt));
+
+        final retry = await (database.select(
+          database.syncOutbox,
+        )..where((row) => row.operationId.equals(op.operationId))).getSingle();
+        expect(retry.status, SyncOutboxStatuses.pending);
+        expect(retry.baseVersion, 2);
+        final retryPayload =
+            jsonDecode(retry.payloadJson) as Map<String, dynamic>;
+        expect(retryPayload['completed_count'], 33);
+        expect(retryPayload['session_count'], 2);
+        for (final metadataKey in const {
+          'id',
+          'server_version',
+          'serverVersion',
+          'serverUpdatedAt',
+          'source_device_id',
+          'sync_status',
+          'last_synced_at',
+          'user_id',
+        }) {
+          expect(retryPayload.containsKey(metadataKey), isFalse);
+        }
       },
     );
   });
 
   group('SyncConflictResolver - Prayers Log Merging', () {
-    test('Field-level merge succeeds when changedFields exists', () async {
+    test('prayer same-field conflict uses authoritative server state', () async {
       const remoteId = '55555555-5555-4555-a555-555555555555';
       final now = DateTime.now().toUtc();
+      final serverUpdatedAt = now.add(const Duration(seconds: 1));
 
       await database
           .into(database.prayerLogs)
@@ -398,6 +438,7 @@ void main() {
         operationType: SyncOperationType.upsert,
         baseVersion: 1,
         serverVersion: 2,
+        serverUpdatedAt: serverUpdatedAt,
         localPayload: {
           'remote_id': remoteId,
           'fard_status': 'completed',
@@ -421,12 +462,19 @@ void main() {
 
       await resolver.resolveConflict(conflict);
 
-      // Verify merged log has local fardStatus ('completed') and server sunnahBeforeStatus ('completed')
+      // Same-field values use authoritative server state; no device-clock LWW.
       final log = await (database.select(
         database.prayerLogs,
       )..where((row) => row.remoteId.equals(remoteId))).getSingle();
-      expect(log.fardStatus, 'completed');
+      expect(log.fardStatus, 'missed');
       expect(log.sunnahBeforeStatus, 'completed');
+      expect(log.updatedAt.toUtc(), _sqliteStoredTimestamp(serverUpdatedAt));
+
+      final retry = await (database.select(
+        database.syncOutbox,
+      )..where((row) => row.operationId.equals(op.operationId))).getSingle();
+      expect(retry.status, SyncOutboxStatuses.pending);
+      expect(retry.baseVersion, 2);
     });
   });
 
@@ -895,69 +943,91 @@ void main() {
   });
 
   group('SyncConflictResolver - Prayer Logs', () {
-    test('same-field conflict uses latest updatedAt', () async {
-      const remoteId = '55555555-5555-4555-a555-555555555555';
-      final now = DateTime.now().toUtc();
-      final localUpdated = now;
-      final serverUpdated = now.subtract(const Duration(minutes: 5));
+    test(
+      'same-field conflict ignores a future-skewed local updatedAt',
+      () async {
+        const remoteId = '55555555-5555-4555-a555-555555555555';
+        final now = DateTime.now().toUtc();
+        final localUpdated = now.add(const Duration(hours: 18));
+        final serverUpdated = now.subtract(const Duration(minutes: 5));
+        final authoritativeServerUpdated = now;
 
-      await database
-          .into(database.prayerLogs)
-          .insert(
-            PrayerLogsCompanion.insert(
-              id: 'local-id',
-              prayerDate: now,
-              prayerName: 'fajr',
-              fardRakat: 2,
-            ).copyWith(
-              remoteId: const Value(remoteId),
-              fardStatus: const Value('completed'), // Local wins
-              syncStatus: const Value(SyncRecordStatuses.conflict),
-              updatedAt: Value(localUpdated),
-            ),
-          );
+        await database
+            .into(database.prayerLogs)
+            .insert(
+              PrayerLogsCompanion.insert(
+                id: 'local-id',
+                prayerDate: now,
+                prayerName: 'fajr',
+                fardRakat: 2,
+              ).copyWith(
+                remoteId: const Value(remoteId),
+                fardStatus: const Value('completed'), // Local wins
+                syncStatus: const Value(SyncRecordStatuses.conflict),
+                updatedAt: Value(localUpdated),
+              ),
+            );
 
-      await outboxDao.insertOperation(
-        tableName: 'prayer_logs',
-        recordRemoteId: remoteId,
-        operationType: SyncOperationTypes.upsert,
-        payloadJson: jsonEncode({
-          'fard_status': 'completed',
-          'changedFields': ['fard_status'],
-        }),
-        baseVersion: 1,
-      );
+        await outboxDao.insertOperation(
+          tableName: 'prayer_logs',
+          recordRemoteId: remoteId,
+          operationType: SyncOperationTypes.upsert,
+          payloadJson: jsonEncode({
+            'fard_status': 'completed',
+            'changedFields': ['fard_status'],
+          }),
+          baseVersion: 1,
+        );
 
-      final op = (await database.select(database.syncOutbox).get()).first;
+        final op = (await database.select(database.syncOutbox).get()).first;
 
-      final conflict = SyncPushConflict(
-        operationId: op.operationId,
-        tableName: 'prayer_logs',
-        recordRemoteId: remoteId,
-        operationType: SyncOperationType.upsert,
-        baseVersion: 1,
-        serverVersion: 2,
-        localPayload: {
-          'fard_status': 'completed',
-          'changedFields': ['fard_status'],
-          'updated_at': localUpdated.toIso8601String(),
-        },
-        serverPayload: {
-          'fard_status': 'missed',
-          'version': 2,
-          'updated_at': serverUpdated.toIso8601String(),
-        }, // same field, older timestamp
-        resolutionHint: 'version_mismatch',
-      );
+        final conflict = SyncPushConflict(
+          operationId: op.operationId,
+          tableName: 'prayer_logs',
+          recordRemoteId: remoteId,
+          operationType: SyncOperationType.upsert,
+          baseVersion: 1,
+          serverVersion: 2,
+          serverUpdatedAt: authoritativeServerUpdated,
+          localPayload: {
+            'fard_status': 'completed',
+            'changedFields': ['fard_status'],
+            'updated_at': localUpdated.toIso8601String(),
+          },
+          serverPayload: {
+            'fard_status': 'missed',
+            'version': 2,
+            'updated_at': serverUpdated.toIso8601String(),
+          }, // same field, older timestamp
+          resolutionHint: 'version_mismatch',
+        );
 
-      final status = await resolver.resolveConflict(conflict);
-      expect(status, SyncConflictResolutionStatus.autoResolved);
+        final status = await resolver.resolveConflict(conflict);
+        expect(status, SyncConflictResolutionStatus.autoResolved);
 
-      final log = await (database.select(
-        database.prayerLogs,
-      )..where((row) => row.remoteId.equals(remoteId))).getSingle();
-      expect(log.fardStatus, 'completed'); // Local fard_status wins
-      expect(log.syncStatus, SyncRecordStatuses.pending);
-    });
+        final log = await (database.select(
+          database.prayerLogs,
+        )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+        expect(log.fardStatus, 'missed');
+        expect(
+          log.updatedAt.toUtc(),
+          _sqliteStoredTimestamp(authoritativeServerUpdated),
+        );
+        expect(log.syncStatus, SyncRecordStatuses.pending);
+
+        final retry = await (database.select(
+          database.syncOutbox,
+        )..where((row) => row.operationId.equals(op.operationId))).getSingle();
+        expect(retry.baseVersion, 2);
+      },
+    );
   });
+}
+
+DateTime _sqliteStoredTimestamp(DateTime value) {
+  final utc = value.toUtc();
+  return DateTime.fromMillisecondsSinceEpoch(
+    (utc.millisecondsSinceEpoch ~/ 1000) * 1000,
+    isUtc: true,
+  );
 }

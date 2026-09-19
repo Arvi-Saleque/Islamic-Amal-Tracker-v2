@@ -16,6 +16,7 @@ final class Phase6SyncLocalApplier {
     required String recordRemoteId,
     required DateTime lastSyncedAt,
     int? serverVersion,
+    DateTime? serverUpdatedAt,
   }) {
     Phase6SyncTables.requireAllowed(tableName);
     return _updateSyncState(
@@ -27,6 +28,9 @@ final class Phase6SyncLocalApplier {
       version: serverVersion == null
           ? const Value.absent()
           : Value(serverVersion),
+      updatedAt: serverUpdatedAt == null
+          ? const Value.absent()
+          : Value(serverUpdatedAt.toUtc()),
     );
   }
 
@@ -51,6 +55,7 @@ final class Phase6SyncLocalApplier {
     required String syncStatus,
     Value<DateTime?> lastSyncedAt = const Value.absent(),
     Value<int> version = const Value.absent(),
+    Value<DateTime> updatedAt = const Value.absent(),
   }) {
     return switch (tableName) {
       SyncTableNames.appSettings =>
@@ -65,6 +70,7 @@ final class Phase6SyncLocalApplier {
                 syncStatus: Value(syncStatus),
                 lastSyncedAt: lastSyncedAt,
                 version: version,
+                updatedAt: updatedAt,
               ),
             ),
       SyncTableNames.trackerCategories =>
@@ -79,6 +85,7 @@ final class Phase6SyncLocalApplier {
                 syncStatus: Value(syncStatus),
                 lastSyncedAt: lastSyncedAt,
                 version: version,
+                updatedAt: updatedAt,
               ),
             ),
       SyncTableNames.trackerItems ||
@@ -95,6 +102,7 @@ final class Phase6SyncLocalApplier {
                 syncStatus: Value(syncStatus),
                 lastSyncedAt: lastSyncedAt,
                 version: version,
+                updatedAt: updatedAt,
               ),
             ),
       SyncTableNames.dailyAmalLogs =>
@@ -109,6 +117,7 @@ final class Phase6SyncLocalApplier {
                 syncStatus: Value(syncStatus),
                 lastSyncedAt: lastSyncedAt,
                 version: version,
+                updatedAt: updatedAt,
               ),
             ),
       SyncTableNames.dhikrLogs =>
@@ -123,6 +132,7 @@ final class Phase6SyncLocalApplier {
                 syncStatus: Value(syncStatus),
                 lastSyncedAt: lastSyncedAt,
                 version: version,
+                updatedAt: updatedAt,
               ),
             ),
       SyncTableNames.readingLogs =>
@@ -137,6 +147,7 @@ final class Phase6SyncLocalApplier {
                 syncStatus: Value(syncStatus),
                 lastSyncedAt: lastSyncedAt,
                 version: version,
+                updatedAt: updatedAt,
               ),
             ),
       SyncTableNames.prayerLogs =>
@@ -151,6 +162,7 @@ final class Phase6SyncLocalApplier {
                 syncStatus: Value(syncStatus),
                 lastSyncedAt: lastSyncedAt,
                 version: version,
+                updatedAt: updatedAt,
               ),
             ),
       SyncTableNames.kazaTrackers =>
@@ -165,6 +177,7 @@ final class Phase6SyncLocalApplier {
                 syncStatus: Value(syncStatus),
                 lastSyncedAt: lastSyncedAt,
                 version: version,
+                updatedAt: updatedAt,
               ),
             ),
       SyncTableNames.kazaLogs =>
@@ -179,6 +192,7 @@ final class Phase6SyncLocalApplier {
                 syncStatus: Value(syncStatus),
                 lastSyncedAt: lastSyncedAt,
                 version: version,
+                updatedAt: updatedAt,
               ),
             ),
       SyncTableNames.duaUserStates =>
@@ -193,6 +207,7 @@ final class Phase6SyncLocalApplier {
                 syncStatus: Value(syncStatus),
                 lastSyncedAt: lastSyncedAt,
                 version: version,
+                updatedAt: updatedAt,
               ),
             ),
       SyncTableNames.reminderCategories =>
@@ -207,6 +222,7 @@ final class Phase6SyncLocalApplier {
                 syncStatus: Value(syncStatus),
                 lastSyncedAt: lastSyncedAt,
                 version: version,
+                updatedAt: updatedAt,
               ),
             ),
       SyncTableNames.reminderRules =>
@@ -221,6 +237,7 @@ final class Phase6SyncLocalApplier {
                 syncStatus: Value(syncStatus),
                 lastSyncedAt: lastSyncedAt,
                 version: version,
+                updatedAt: updatedAt,
               ),
             ),
       _ => throw ArgumentError.value(

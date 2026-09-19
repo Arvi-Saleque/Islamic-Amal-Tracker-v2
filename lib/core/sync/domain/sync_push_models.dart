@@ -314,6 +314,11 @@ final class SyncPushConflict {
         (json['serverPayloadJson'] as Map?)?.cast<String, dynamic>() ??
         <String, dynamic>{};
 
+    final serverUpdatedAt =
+        _readOptionalDateTime(json, 'serverUpdatedAt') ??
+        _readOptionalDateTime(serverPayload, 'serverUpdatedAt') ??
+        _readOptionalDateTime(serverPayload, 'server_updated_at');
+
     return SyncPushConflict(
       operationId: _readString(json, 'operationId'),
       tableName: _readString(json, 'tableName'),
@@ -321,7 +326,7 @@ final class SyncPushConflict {
       operationType: opType,
       baseVersion: _readNullableInt(json, 'baseVersion'),
       serverVersion: _readInt(json, 'serverVersion'),
-      serverUpdatedAt: _readOptionalDateTime(json, 'serverUpdatedAt'),
+      serverUpdatedAt: serverUpdatedAt,
       localPayload: localPayload,
       serverPayload: serverPayload,
       resolutionHint:

@@ -56,7 +56,7 @@ class SyncConflictResolver {
 
         switch (tableName) {
           case 'app_settings':
-            await _resolveSettings(conflict, local, server);
+            await _resolveSettings(conflict, server);
             isAutoResolved = true;
             break;
           case 'tracker_categories':
@@ -100,7 +100,7 @@ class SyncConflictResolver {
             break;
           case 'kaza_trackers':
           case 'kaza_logs':
-            await _resolveSettings(conflict, local, server);
+            await _resolveSettings(conflict, server);
             isAutoResolved = true;
             break;
           default:
@@ -139,33 +139,19 @@ class SyncConflictResolver {
 
   Future<void> _resolveSettings(
     SyncPushConflict conflict,
-    Map<String, dynamic> local,
     Map<String, dynamic> server,
   ) async {
-    final localUpdated = _parseDate(local['updated_at'] ?? local['updatedAt']);
-    final serverUpdated = _parseDate(
-      server['updated_at'] ?? server['updatedAt'],
+    final authoritativeServer = _withAuthoritativeServerUpdatedAt(
+      conflict,
+      server,
     );
-
-    if (serverUpdated.isAfter(localUpdated)) {
-      await _applyServerPayload(
-        conflict.tableName,
-        conflict.recordRemoteId,
-        server,
-        conflict.serverVersion,
-      );
-      await outboxWriter.markSynced(conflict.operationId);
-    } else {
-      await _updateLocalRowSyncStatus(
-        conflict.tableName,
-        conflict.recordRemoteId,
-        SyncRecordStatuses.pending,
-      );
-      await _markOutboxPendingWithBaseVersion(
-        conflict.operationId,
-        conflict.serverVersion,
-      );
-    }
+    await _applyServerPayload(
+      conflict.tableName,
+      conflict.recordRemoteId,
+      authoritativeServer,
+      conflict.serverVersion,
+    );
+    await outboxWriter.markSynced(conflict.operationId);
   }
 
   Future<void> _resolveTrackerOrReminders(
@@ -188,7 +174,7 @@ class SyncConflictResolver {
         await _applyServerPayload(
           conflict.tableName,
           conflict.recordRemoteId,
-          server,
+          _withAuthoritativeServerUpdatedAt(conflict, server),
           conflict.serverVersion,
         );
         await outboxWriter.markSynced(conflict.operationId);
@@ -205,7 +191,7 @@ class SyncConflictResolver {
         );
       }
     } else {
-      await _resolveSettings(conflict, local, server);
+      await _resolveSettings(conflict, server);
     }
   }
 
@@ -216,46 +202,11 @@ class SyncConflictResolver {
   ) async {
     final changedFieldsList = local['changedFields'];
     if (changedFieldsList is List && changedFieldsList.isNotEmpty) {
-      final changedFields = changedFieldsList.cast<String>().toSet();
-      final localUpdated = _parseDate(
-        local['updated_at'] ?? local['updatedAt'],
-      );
-      final serverUpdated = _parseDate(
-        server['updated_at'] ?? server['updatedAt'],
-      );
+      // A version mismatch proves the server row changed after the client's
+      // baseVersion. Device-clock timestamps are not trustworthy enough to
+      // choose a same-field winner, so server state is authoritative here.
+      final merged = _withAuthoritativeServerUpdatedAt(conflict, server);
 
-      final merged = Map<String, dynamic>.from(server);
-      final lww =
-          localUpdated.isAfter(serverUpdated) ||
-          localUpdated.isAtSameMomentAs(serverUpdated);
-
-      const fieldKeys = {
-        'fard_status',
-        'punctuality_status',
-        'jamaat_status',
-        'sunnah_before_status',
-        'sunnah_after_status',
-        'witr_status',
-        'jumuah_status',
-        'note',
-        'logged_at',
-        'completed_at',
-        'is_archived',
-      };
-
-      for (final key in fieldKeys) {
-        if (changedFields.contains(key)) {
-          final localVal = local[key] ?? local[_camelCase(key)];
-          final serverVal = server[key] ?? server[_camelCase(key)];
-          if (localVal != serverVal) {
-            if (lww) {
-              merged[key] = localVal;
-            }
-          }
-        }
-      }
-
-      merged['updated_at'] = DateTime.now().toUtc().toIso8601String();
       await _applyServerPayload(
         conflict.tableName,
         conflict.recordRemoteId,
@@ -263,7 +214,8 @@ class SyncConflictResolver {
         conflict.serverVersion,
       );
 
-      // Re-enqueue push with new merged values, baseVersion = server version, status = pending
+      // Preserve the existing prayer retry contract, but rebase it on the
+      // authoritative server version instead of a client clock comparison.
       await _updateOutboxPayloadAndSetPending(
         conflict.operationId,
         merged,
@@ -275,7 +227,7 @@ class SyncConflictResolver {
         SyncRecordStatuses.pending,
       );
     } else {
-      await _resolveSettings(conflict, local, server);
+      await _resolveSettings(conflict, server);
     }
   }
 
@@ -290,10 +242,9 @@ class SyncConflictResolver {
         server['is_completed'] == true || server['isCompleted'] == true;
 
     if (localCompleted || serverCompleted) {
-      final merged = Map<String, dynamic>.from(server);
+      final merged = _withAuthoritativeServerUpdatedAt(conflict, server);
       merged['is_completed'] = true;
       merged['isCompleted'] = true;
-      merged['updated_at'] = DateTime.now().toUtc().toIso8601String();
 
       await _applyServerPayload(
         conflict.tableName,
@@ -312,7 +263,7 @@ class SyncConflictResolver {
         SyncRecordStatuses.pending,
       );
     } else {
-      await _resolveSettings(conflict, local, server);
+      await _resolveSettings(conflict, server);
     }
   }
 
@@ -335,14 +286,13 @@ class SyncConflictResolver {
     final serverSession =
         server['session_count'] as int? ?? server['sessionCount'] as int? ?? 0;
 
-    final merged = Map<String, dynamic>.from(server);
+    final merged = _withAuthoritativeServerUpdatedAt(conflict, server);
     merged['completed_count'] = localCount > serverCount
         ? localCount
         : serverCount;
     merged['session_count'] = localSession > serverSession
         ? localSession
         : serverSession;
-    merged['updated_at'] = DateTime.now().toUtc().toIso8601String();
 
     await _applyServerPayload(
       conflict.tableName,
@@ -378,11 +328,10 @@ class SyncConflictResolver {
                 0.0)
             .toDouble();
 
-    final merged = Map<String, dynamic>.from(server);
+    final merged = _withAuthoritativeServerUpdatedAt(conflict, server);
     merged['completed_value'] = localProgress > serverProgress
         ? localProgress
         : serverProgress;
-    merged['updated_at'] = DateTime.now().toUtc().toIso8601String();
 
     await _applyServerPayload(
       conflict.tableName,
@@ -434,14 +383,13 @@ class SyncConflictResolver {
         server['is_completed'] == true ||
         server['isCompleted'] == true;
 
-    final merged = Map<String, dynamic>.from(server);
+    final merged = _withAuthoritativeServerUpdatedAt(conflict, server);
     merged['favorite'] = localFav || serverFav;
     merged['is_favorite'] = localFav || serverFav;
     merged['read'] = localRead || serverRead;
     merged['is_read'] = localRead || serverRead;
     merged['completed'] = localComp || serverComp;
     merged['is_completed'] = localComp || serverComp;
-    merged['updated_at'] = DateTime.now().toUtc().toIso8601String();
 
     await _applyServerPayload(
       conflict.tableName,
@@ -891,21 +839,52 @@ class SyncConflictResolver {
     );
   }
 
-  DateTime _parseDate(dynamic date) {
-    if (date == null) return DateTime.fromMillisecondsSinceEpoch(0);
-    return DateTime.parse(date.toString());
+  Map<String, dynamic> _withAuthoritativeServerUpdatedAt(
+    SyncPushConflict conflict,
+    Map<String, dynamic> serverPayload,
+  ) {
+    final payload = Map<String, dynamic>.from(serverPayload);
+    final authoritativeUpdatedAt =
+        conflict.serverUpdatedAt ??
+        _tryParseDateTime(
+          serverPayload['serverUpdatedAt'] ??
+              serverPayload['server_updated_at'],
+        );
+
+    if (authoritativeUpdatedAt != null) {
+      payload['updated_at'] = authoritativeUpdatedAt.toUtc().toIso8601String();
+    }
+
+    payload.remove('serverUpdatedAt');
+    payload.remove('server_updated_at');
+    return payload;
   }
 
-  String _camelCase(String snakeCase) {
-    final parts = snakeCase.split('_');
-    if (parts.isEmpty) return snakeCase;
-    return parts.first +
-        parts
-            .skip(1)
-            .map(
-              (e) => e.isEmpty ? '' : '${e[0].toUpperCase()}${e.substring(1)}',
-            )
-            .join('');
+  DateTime? _tryParseDateTime(dynamic value) {
+    if (value == null) return null;
+    return DateTime.tryParse(value.toString());
+  }
+
+  Map<String, dynamic> _retryPayload(Map<String, dynamic> mergedPayload) {
+    final payload = Map<String, dynamic>.from(mergedPayload);
+    for (final key in const {
+      'id',
+      'user_id',
+      'userId',
+      'server_version',
+      'serverVersion',
+      'server_updated_at',
+      'serverUpdatedAt',
+      'source_device_id',
+      'sourceDeviceId',
+      'sync_status',
+      'syncStatus',
+      'last_synced_at',
+      'lastSyncedAt',
+    }) {
+      payload.remove(key);
+    }
+    return payload;
   }
 
   AppSettingsCompanion _settingsPayloadToCompanion(
@@ -1032,11 +1011,12 @@ class SyncConflictResolver {
     Map<String, dynamic> mergedPayload,
     int baseVersion,
   ) async {
+    final retryPayload = _retryPayload(mergedPayload);
     await (database.update(
       database.syncOutbox,
     )..where((row) => row.operationId.equals(operationId))).write(
       SyncOutboxCompanion(
-        payloadJson: Value(jsonEncode(mergedPayload)),
+        payloadJson: Value(jsonEncode(retryPayload)),
         createdAt: Value(DateTime.now().toUtc()),
         status: const Value(SyncOutboxStatuses.pending),
         baseVersion: Value(baseVersion),
