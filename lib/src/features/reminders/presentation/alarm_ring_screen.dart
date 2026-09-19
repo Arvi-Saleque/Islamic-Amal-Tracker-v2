@@ -87,6 +87,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   ProviderSubscription<AsyncValue<List<ReminderRule>>>? _rulesSubscription;
   bool _alarmEffectsStarted = false;
   AppLifecycleListener? _lifecycleListener;
+  late final ReminderNotificationService _reminderNotificationService;
 
   int _snoozeCount = 0;
   bool _showMission = false;
@@ -161,8 +162,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     }
 
     final requestedProgress = targetProgress ?? _missionProgress;
-    final res = await ref
-        .read(reminderNotificationServiceProvider)
+    final res = await _reminderNotificationService
         .recordStrongAlarmMissionActivity(
           ruleId: session.ruleId,
           occurrenceId: session.occurrenceId,
@@ -239,10 +239,21 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   @override
   void initState() {
     super.initState();
+    _reminderNotificationService = ref.read(
+      reminderNotificationServiceProvider,
+    );
     _initializeAlarmScreen();
     ReminderNotificationService.activeStrongAlarmUiStateNotifier.addListener(
       _onUiStateChanged,
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_currentTimeStr.isEmpty) {
+      _currentTimeStr = _formatTime(DateTime.now());
+    }
   }
 
   void _onUiStateChanged() {
@@ -283,7 +294,6 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       duration: const Duration(seconds: 10),
     );
 
-    _currentTimeStr = _formatTime(DateTime.now());
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       final formatted = _formatTime(DateTime.now());
       if (formatted != _currentTimeStr && mounted) {
@@ -384,8 +394,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   }
 
   Future<void> _checkNativeStateSync() async {
-    final service = ref.read(reminderNotificationServiceProvider);
-    final isActive = await service.isNativeAlarmActive();
+    final isActive = await _reminderNotificationService.isNativeAlarmActive();
     if (!isActive && mounted) {
       if (_showMission || _showWakeUpDua)
         return; // Keep screen open during mission and dua
@@ -404,14 +413,14 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
           .value
           ?.missionSession;
       if (session != null) {
-        ref
-            .read(reminderNotificationServiceProvider)
-            .strongAlarmMissionUiVisible(
-              ruleId: session.ruleId,
-              occurrenceId: session.occurrenceId,
-              sessionToken: session.sessionToken,
-              missionPhase: session.missionPhase,
-            );
+        unawaited(
+          _reminderNotificationService.strongAlarmMissionUiVisible(
+            ruleId: session.ruleId,
+            occurrenceId: session.occurrenceId,
+            sessionToken: session.sessionToken,
+            missionPhase: session.missionPhase,
+          ),
+        );
       }
     }
   }
@@ -423,14 +432,14 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
           .value
           ?.missionSession;
       if (session != null) {
-        ref
-            .read(reminderNotificationServiceProvider)
-            .strongAlarmMissionUiHidden(
-              ruleId: session.ruleId,
-              occurrenceId: session.occurrenceId,
-              sessionToken: session.sessionToken,
-              missionPhase: session.missionPhase,
-            );
+        unawaited(
+          _reminderNotificationService.strongAlarmMissionUiHidden(
+            ruleId: session.ruleId,
+            occurrenceId: session.occurrenceId,
+            sessionToken: session.sessionToken,
+            missionPhase: session.missionPhase,
+          ),
+        );
       }
     }
   }
@@ -537,8 +546,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     if (widget.demoRule == null) {
       final session = await _resolveExactActiveSession();
       if (session != null) {
-        final service = ref.read(reminderNotificationServiceProvider);
-        final res = await service.enterStrongAlarmWakeDua(
+        final res = await _reminderNotificationService.enterStrongAlarmWakeDua(
           ruleId: session.ruleId,
           occurrenceId: session.occurrenceId,
           sessionToken: session.sessionToken,
@@ -566,12 +574,12 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
   @override
   void dispose() {
-    _onUiHidden();
     ReminderNotificationService.activeStrongAlarmUiStateNotifier.removeListener(
       _onUiStateChanged,
     );
-    _rulesSubscription?.close();
     _lifecycleListener?.dispose();
+    _onUiHidden();
+    _rulesSubscription?.close();
     _pulseController?.dispose();
     _vibrationTimer?.cancel();
     _clockTimer?.cancel();
@@ -587,7 +595,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     _isBeginningMission = true;
     try {
       if (widget.demoRule == null) {
-        final service = ref.read(reminderNotificationServiceProvider);
+        final service = _reminderNotificationService;
 
         // Always do a fresh native sync before attempting beginMission.
         // This resolves the race condition on first alarm ring where the Dart
@@ -676,7 +684,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
       final session = await _resolveExactActiveSession();
       if (session != null) {
-        final service = ref.read(reminderNotificationServiceProvider);
+        final service = _reminderNotificationService;
         final result = await service.completeStrongAlarmMissionAndDismiss(
           ruleId: session.ruleId,
           occurrenceId: session.occurrenceId,
@@ -730,7 +738,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   Future<void> _dismiss(ReminderRule? rule, {bool force = false}) async {
     final isTestAlarm =
         widget.ruleId == ReminderReliabilityService.testAlarmRuleId;
-    final service = ref.read(reminderNotificationServiceProvider);
+    final service = _reminderNotificationService;
 
     if (!force &&
         (rule?.missionType == 'dhikr' ||
@@ -831,7 +839,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
         return;
       }
 
-      final service = ref.read(reminderNotificationServiceProvider);
+      final service = _reminderNotificationService;
       final success = await service.snoozeReminder(rule);
 
       if (success) {
@@ -1311,6 +1319,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                           builder: (context, _) {
                             final value = _countdownController!.value;
                             return LinearProgressIndicator(
+                              key: const Key('alarm-mute-countdown'),
                               value: value,
                               backgroundColor: tokens.borderColor.withValues(
                                 alpha: 0.2,

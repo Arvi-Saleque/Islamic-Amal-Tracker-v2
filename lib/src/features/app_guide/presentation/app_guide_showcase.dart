@@ -83,6 +83,7 @@ class AppGuideShowcase {
     BorderRadius? borderRadius,
     VoidCallback? onNext,
     VoidCallback? onPrevious,
+    bool deferNavigationUntilNextFrame = false,
   }) {
     final targetKey = keyFor(targetId);
     final index = config.steps.indexWhere((step) => step.key == targetKey);
@@ -99,6 +100,7 @@ class AppGuideShowcase {
       targetBorderRadius: borderRadius,
       onNext: onNext,
       onPrevious: onPrevious,
+      deferNavigationUntilNextFrame: deferNavigationUntilNextFrame,
       child: child,
     );
   }

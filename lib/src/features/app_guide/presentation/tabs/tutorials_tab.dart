@@ -225,6 +225,8 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                                     targetId: AppGuideShowcaseTargetId
                                         .interactiveReplay,
                                     onPrevious: widget.onPreviousTab,
+                                    deferNavigationUntilNextFrame:
+                                        widget.onPreviousTab != null,
                                     child: _buildReplayButton(
                                       context,
                                       ref,

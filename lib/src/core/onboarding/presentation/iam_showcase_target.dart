@@ -106,67 +106,70 @@ class IamShowcaseTarget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Showcase.withWidget(
+    return KeyedSubtree(
       key: showcaseKey,
-      targetBorderRadius:
-          targetBorderRadius ??
-          BorderRadius.circular(IamShowcaseTheme.targetBorderRadius),
-      targetPadding: tooltipPadding ?? const EdgeInsets.all(4),
-      disableBarrierInteraction: disableBarrierInteraction,
-      tooltipPosition: tooltipPosition,
-      scrollAlignment: scrollAlignment,
-      onBarrierClick: disableBarrierInteraction
-          ? null
-          : () {
-              ref
-                  .read(showcaseTourControllerProvider)
-                  .skipTour(tourId, markCompleted: markCompletedOnSkip);
-            },
-      container: IamShowcaseTooltip(
-        title: title,
-        description: description,
-        currentStep: stepIndex,
-        totalSteps: totalSteps,
-        onSkip: () {
-          // ignore: deprecated_member_use
-          ShowCaseWidget.of(context).dismiss();
-          ref
-              .read(showcaseTourControllerProvider)
-              .skipTour(tourId, markCompleted: markCompletedOnSkip);
-        },
-        onComplete: () {
-          // ignore: deprecated_member_use
-          ShowCaseWidget.of(context).dismiss();
-          if (markCompletedOnFinish) {
-            ref.read(showcaseTourControllerProvider).completeTour(tourId);
-          } else {
+      child: Showcase.withWidget(
+        key: showcaseKey,
+        targetBorderRadius:
+            targetBorderRadius ??
+            BorderRadius.circular(IamShowcaseTheme.targetBorderRadius),
+        targetPadding: tooltipPadding ?? const EdgeInsets.all(4),
+        disableBarrierInteraction: disableBarrierInteraction,
+        tooltipPosition: tooltipPosition,
+        scrollAlignment: scrollAlignment,
+        onBarrierClick: disableBarrierInteraction
+            ? null
+            : () {
+                ref
+                    .read(showcaseTourControllerProvider)
+                    .skipTour(tourId, markCompleted: markCompletedOnSkip);
+              },
+        container: IamShowcaseTooltip(
+          title: title,
+          description: description,
+          currentStep: stepIndex,
+          totalSteps: totalSteps,
+          onSkip: () {
+            // ignore: deprecated_member_use
+            ShowCaseWidget.of(context).dismiss();
             ref
                 .read(showcaseTourControllerProvider)
-                .skipTour(tourId, markCompleted: false);
-          }
-        },
-        onNext: () {
-          _navigateAfterCallback(
-            context: context,
-            callback: onNext,
-            navigate: () {
-              // ignore: deprecated_member_use
-              ShowCaseWidget.of(context).next();
-            },
-          );
-        },
-        onPrevious: () {
-          _navigateAfterCallback(
-            context: context,
-            callback: onPrevious,
-            navigate: () {
-              // ignore: deprecated_member_use
-              ShowCaseWidget.of(context).previous();
-            },
-          );
-        },
+                .skipTour(tourId, markCompleted: markCompletedOnSkip);
+          },
+          onComplete: () {
+            // ignore: deprecated_member_use
+            ShowCaseWidget.of(context).dismiss();
+            if (markCompletedOnFinish) {
+              ref.read(showcaseTourControllerProvider).completeTour(tourId);
+            } else {
+              ref
+                  .read(showcaseTourControllerProvider)
+                  .skipTour(tourId, markCompleted: false);
+            }
+          },
+          onNext: () {
+            _navigateAfterCallback(
+              context: context,
+              callback: onNext,
+              navigate: () {
+                // ignore: deprecated_member_use
+                ShowCaseWidget.of(context).next();
+              },
+            );
+          },
+          onPrevious: () {
+            _navigateAfterCallback(
+              context: context,
+              callback: onPrevious,
+              navigate: () {
+                // ignore: deprecated_member_use
+                ShowCaseWidget.of(context).previous();
+              },
+            );
+          },
+        ),
+        child: child,
       ),
-      child: child,
     );
   }
 }

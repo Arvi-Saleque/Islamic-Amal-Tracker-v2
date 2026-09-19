@@ -134,3 +134,6 @@ step4_v1.zip
 # Temporary inspection and backup folders
 *_backup*/
 *_inspection*/
+
+# Local extracted showcase scratch package
+/friend_sharing_showcase_fixed_extracted/

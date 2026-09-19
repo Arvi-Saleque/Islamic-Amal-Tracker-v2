@@ -284,7 +284,7 @@ void main() {
   );
 
   test(
-    'keeps normal Dhuhr when Jumuah tracking is enabled but log is touched',
+    'converts touched Friday Dhuhr into Jumuah while preserving prayed state',
     () async {
       final friday = DateTime(2026, 5, 15);
 
@@ -308,10 +308,12 @@ void main() {
         friday,
       )).singleWhere((log) => log.id == original.id);
 
-      // Should NOT switch to Jumuah
-      expect(updated.isJumuah, isFalse);
-      expect(updated.fardRakat, 4);
-      expect(updated.fardStatus, FardStatus.prayed.value);
+      // Enabling Jumuah tracking converts the Friday Dhuhr row while
+      // preserving the user's completed-prayer intent.
+      expect(updated.isJumuah, isTrue);
+      expect(updated.fardRakat, 2);
+      expect(updated.fardStatus, FardStatus.notMarked.value);
+      expect(updated.jumuahStatus, JumuahStatus.prayedJumuah.value);
     },
   );
 

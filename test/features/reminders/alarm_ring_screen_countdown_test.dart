@@ -7,9 +7,13 @@ import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_not
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/models/active_strong_alarm_ui_state.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/models/native_strong_alarm_session.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_occurrence_metadata.dart';
+import 'package:islamic_amal_tracker_v2/src/features/reminders/presentation/providers/reminders_providers.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/dhikr/widgets/dhikr_tasbih_counter.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MockReminderNotificationService extends ReminderNotificationService {
   MockReminderNotificationService() : super(database: null);
@@ -34,7 +38,12 @@ class MockReminderNotificationService extends ReminderNotificationService {
 
 Widget _buildTestApp(Widget child, MockReminderNotificationService service) {
   return ProviderScope(
-    overrides: [reminderNotificationServiceProvider.overrideWithValue(service)],
+    overrides: [
+      reminderNotificationServiceProvider.overrideWithValue(service),
+      allRemindersProvider.overrideWith(
+        (ref) => Stream.value(const <ReminderRule>[]),
+      ),
+    ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -42,6 +51,24 @@ Widget _buildTestApp(Widget child, MockReminderNotificationService service) {
       home: child,
     ),
   );
+}
+
+Future<LinearProgressIndicator> _pumpUntilCountdown(WidgetTester tester) async {
+  final finder = find.byKey(const Key('alarm-mute-countdown'));
+  for (var i = 0; i < 20 && finder.evaluate().isEmpty; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  expect(finder, findsOneWidget);
+  return tester.widget<LinearProgressIndicator>(finder);
+}
+
+Future<void> _disposeAlarmTestTree(WidgetTester tester) async {
+  // Unmount the AlarmRingScreen first so its periodic timers and animation
+  // controllers are disposed. Do not call pumpAndSettle here: this screen
+  // intentionally owns repeating animations, so settle can never become idle.
+  await tester.pumpWidget(const SizedBox.shrink());
+  ReminderNotificationService.activeStrongAlarmUiStateNotifier.value = null;
+  await tester.pump();
 }
 
 void main() {
@@ -53,6 +80,7 @@ void main() {
     late MockReminderNotificationService mockService;
 
     setUp(() {
+      SharedPreferences.setMockInitialValues({});
       mockService = MockReminderNotificationService();
 
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -115,15 +143,9 @@ void main() {
           mockService,
         ),
       );
-      await tester.pump(const Duration(milliseconds: 500));
-
-      final indicator = tester
-          .widgetList<LinearProgressIndicator>(
-            find.byType(LinearProgressIndicator),
-          )
-          .firstOrNull;
-      expect(indicator, isNotNull);
-      expect(indicator!.value, greaterThan(0.0));
+      final indicator = await _pumpUntilCountdown(tester);
+      expect(indicator.value, greaterThan(0.0));
+      await _disposeAlarmTestTree(tester);
     });
 
     testWidgets('2. Watchdog ringing state stops the countdown', (
@@ -165,7 +187,8 @@ void main() {
           mockService,
         ),
       );
-      await tester.pump(const Duration(milliseconds: 500));
+      final initialIndicator = await _pumpUntilCountdown(tester);
+      expect(initialIndicator.value, greaterThan(0.0));
 
       ReminderNotificationService.activeStrongAlarmUiStateNotifier.value =
           ActiveStrongAlarmUiState(
@@ -192,9 +215,19 @@ void main() {
             ),
           );
 
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
 
-      expect(tester.hasRunningAnimations, isFalse);
+      final countdownFinder = find.byKey(const Key('alarm-mute-countdown'));
+      final stoppedValue = tester
+          .widget<LinearProgressIndicator>(countdownFinder)
+          .value;
+      await tester.pump(const Duration(milliseconds: 500));
+      final laterValue = tester
+          .widget<LinearProgressIndicator>(countdownFinder)
+          .value;
+
+      expect(laterValue, stoppedValue);
+      await _disposeAlarmTestTree(tester);
     });
 
     testWidgets(
@@ -249,12 +282,25 @@ void main() {
             mockService,
           ),
         );
-        await tester.pump(const Duration(milliseconds: 500));
+        final initialIndicator = await _pumpUntilCountdown(tester);
+        expect(initialIndicator.value, 0.0);
 
-        await tester.tap(find.byType(InkWell).first);
+        final counterFinder = find.byType(DhikrTasbihCounter);
+        expect(counterFinder, findsOneWidget);
+        final counterTap = find.descendant(
+          of: counterFinder,
+          matching: find.byType(GestureDetector),
+        );
+        expect(counterTap, findsOneWidget);
+        await tester.tap(counterTap);
         await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
 
-        expect(tester.hasRunningAnimations, isTrue);
+        final restartedIndicator = tester.widget<LinearProgressIndicator>(
+          find.byKey(const Key('alarm-mute-countdown')),
+        );
+        expect(restartedIndicator.value, greaterThan(0.0));
+        await _disposeAlarmTestTree(tester);
       },
     );
 
@@ -310,12 +356,27 @@ void main() {
             mockService,
           ),
         );
-        await tester.pump(const Duration(milliseconds: 500));
+        final initialIndicator = await _pumpUntilCountdown(tester);
+        final countdownFinder = find.byKey(const Key('alarm-mute-countdown'));
+        final before = initialIndicator.value;
+        expect(before, 0.0);
 
-        await tester.tap(find.byType(InkWell).first);
+        final counterFinder = find.byType(DhikrTasbihCounter);
+        expect(counterFinder, findsOneWidget);
+        final counterTap = find.descendant(
+          of: counterFinder,
+          matching: find.byType(GestureDetector),
+        );
+        expect(counterTap, findsOneWidget);
+        await tester.tap(counterTap);
         await tester.pump();
 
-        expect(tester.hasRunningAnimations, isFalse);
+        final after = tester
+            .widget<LinearProgressIndicator>(countdownFinder)
+            .value;
+        expect(after, before);
+        expect(after, 0.0);
+        await _disposeAlarmTestTree(tester);
       },
     );
   });

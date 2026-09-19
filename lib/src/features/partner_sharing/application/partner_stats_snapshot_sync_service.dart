@@ -165,14 +165,11 @@ class PartnerStatsSnapshotSyncService {
       drafts.add(await _buildDraft(StatsPeriod.today, date));
     }
 
-    final weekDrafts = <_PartnerSnapshotDraft>[];
-    for (final date in dailyDates) {
-      final draft = await _buildDraft(StatsPeriod.week, date);
-      if (!weekDrafts.any((item) => item.key == draft.key)) {
-        weekDrafts.add(draft);
-      }
-    }
-    drafts.addAll(weekDrafts);
+    // Weekly stats are a rolling 7-day window anchored at today. Building one
+    // weekly draft per editable day creates seven overlapping snapshots with
+    // different start dates, even though only the current rolling week is
+    // meaningful to a partner.
+    drafts.add(await _buildDraft(StatsPeriod.week, today));
 
     final monthAnchors = <DateTime>{
       for (final date in dailyDates) DateTime(date.year, date.month),
