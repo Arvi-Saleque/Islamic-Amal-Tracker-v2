@@ -109,6 +109,14 @@ $$;
 comment on function public.get_partner_status() is
   'Returns all accepted partner connections plus incoming and outgoing pending requests with safe basic identity fields only. Preserves legacy "accepted" key for old frontends.';
 
+-- PostgreSQL cannot change a function's OUT/table return row type with
+-- CREATE OR REPLACE. This exact RPC may already exist on a hosted project
+-- from a pre-migration/manual rollout with an older return shape.
+--
+-- Drop only the exact input signature first (intentionally NO CASCADE), so
+-- unexpected database dependencies fail safely instead of being removed.
+drop function if exists public.get_partner_stats_snapshot_for_user(uuid, text, date);
+
 create or replace function public.get_partner_stats_snapshot_for_user(
   friend_user_id_input uuid,
   period_input text,
