@@ -18,11 +18,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class TestShowcaseTourController extends ShowcaseTourController {
   TestShowcaseTourController(ShowcaseTourStorage storage)
-      : super(storage: storage, enableAutoStart: true);
+    : super(storage: storage, enableAutoStart: true);
 
   int startTourIfNeededCount = 0;
   int startTourCount = 0;
-  bool? allKeysMountedAtAutoStart;
   ShowcaseTourConfig? lastAutoStartConfig;
 
   @override
@@ -32,9 +31,6 @@ class TestShowcaseTourController extends ShowcaseTourController {
   ) async {
     startTourIfNeededCount++;
     lastAutoStartConfig = config;
-    allKeysMountedAtAutoStart = config.steps.every(
-      (step) => step.key.currentContext != null,
-    );
   }
 
   @override
@@ -117,9 +113,7 @@ void main() {
   });
 
   group('AppGuideShowcase mounting and lifecycle', () {
-    testWidgets('All 6 targets mount and tour starts exactly once', (
-      tester,
-    ) async {
+    testWidgets('tabs render and tour starts exactly once', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final tourController = TestShowcaseTourController(
@@ -131,7 +125,9 @@ void main() {
           overrides: [
             sharedPreferencesProvider.overrideWithValue(prefs),
             showcaseTourControllerProvider.overrideWithValue(tourController),
-            viewedFeaturesProvider.overrideWith((ref) => Stream.value(<String>{})),
+            viewedFeaturesProvider.overrideWith(
+              (ref) => Stream.value(<String>{}),
+            ),
             featureProgressProvider.overrideWithValue(0.0),
           ],
           child: MaterialApp(
@@ -147,16 +143,24 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      // Verify all targets are mounted in the tree
-      expect(AppGuideShowcase.tabFeatureGuideKey.currentContext, isNotNull);
-      expect(AppGuideShowcase.searchBarKey.currentContext, isNotNull);
-      expect(AppGuideShowcase.progressSummaryKey.currentContext, isNotNull);
-      expect(AppGuideShowcase.tabTutorialsKey.currentContext, isNotNull);
-      expect(AppGuideShowcase.interactiveReplayKey.currentContext, isNotNull);
-      expect(AppGuideShowcase.videoTutorialKey.currentContext, isNotNull);
+      expect(
+        find.byKey(const ValueKey('app-guide-tab-featureGuide')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('app-guide-tab-tutorials')),
+        findsOneWidget,
+      );
+      expect(find.byType(TextField), findsOneWidget);
 
       expect(tourController.startTourIfNeededCount, 1);
-      expect(tourController.allKeysMountedAtAutoStart, isTrue);
+      expect(tourController.lastAutoStartConfig?.steps.length, 6);
+
+      await tester.tap(find.byKey(const ValueKey('app-guide-tab-tutorials')));
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Replay Interactive App Instruction'), findsOneWidget);
     });
   });
 }

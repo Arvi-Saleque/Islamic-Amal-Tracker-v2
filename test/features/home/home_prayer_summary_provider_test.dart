@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_dashboard_provider.dart';
-import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/today_dashboard_providers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_elapsed_sync_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
@@ -50,7 +49,7 @@ void main() {
       expect(container.read(homePrayerSummaryProvider).isLoading, isTrue);
 
       await container.read(prayerElapsedPendingSyncProvider(today).future);
-      await container.read(todayPrayerLogsProvider.future);
+      await container.read(prayerLogsForDateProvider(today).future);
       await Future<void>.delayed(Duration.zero);
 
       final summary = container.read(homePrayerSummaryProvider).requireValue;

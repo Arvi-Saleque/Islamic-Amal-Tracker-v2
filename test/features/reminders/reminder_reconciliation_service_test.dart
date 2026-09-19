@@ -428,8 +428,11 @@ void main() {
             ) async {
               if (message.method == 'scheduleStrongAlarm') {
                 scheduleCount++;
-                // Succeed first time, fail second time
-                return scheduleCount == 1;
+                // Succeed first time, fail second time using the native map contract.
+                return <String, dynamic>{
+                  'success': scheduleCount == 1,
+                  if (scheduleCount != 1) 'errorCode': 'SIMULATED_FAILURE',
+                };
               }
               if (message.method == 'cancelStrongAlarmOccurrence') {
                 cancelCalls.add(
@@ -494,7 +497,7 @@ void main() {
                 final result = <Map<String, dynamic>>[];
                 for (var i = 0; i < 7; i++) {
                   final expectedOccurrenceId =
-                      '${rule.id}_${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+                      '${rule.id}_${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}_${date.hour.toString().padLeft(2, '0')}-${date.minute.toString().padLeft(2, '0')}';
                   result.add({
                     'ruleId': rule.id,
                     'occurrenceId': expectedOccurrenceId,

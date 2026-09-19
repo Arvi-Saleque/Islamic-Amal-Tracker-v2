@@ -40,8 +40,9 @@ void main() {
       'system',
     ]);
     expect(SmartRoutineSlot.values.map((value) => value.value), [
+      'tahajjud',
       'after_fajr',
-      'morning',
+      'after_dhuhr',
       'after_asr',
       'after_maghrib',
       'after_isha',

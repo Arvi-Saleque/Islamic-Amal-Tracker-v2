@@ -195,13 +195,15 @@ void main() {
       );
       final decision = await gate.evaluate(signedInUserId: userId);
 
-      // Default categories and app_settings do not generate outbox rows for significant tables
+      // After adoption, syncable rows are owned by this account and pending
+      // upload. Bootstrap restore must not overwrite that local pending state;
+      // the account should continue through the normal pull path instead.
       expect(await outboxDao.countPendingOperations(), greaterThan(0));
       expect(
         decision.state,
-        BootstrapRestoreEligibilityState.freshLocalDatabase,
+        BootstrapRestoreEligibilityState.sameUserNeedsNormalPull,
       );
-      expect(decision.shouldRunBootstrapRestore, isTrue);
+      expect(decision.shouldRunBootstrapRestore, isFalse);
     },
   );
 

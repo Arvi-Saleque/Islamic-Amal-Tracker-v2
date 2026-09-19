@@ -73,7 +73,7 @@ void main() {
 
       expect(action, isNotNull);
       expect(action!.destination, HomeSmartActionDestination.amal);
-      expect(action.title, contains('Morning'));
+      expect(action.title, contains('After Fajr'));
     });
 
     test('Fajr active + morning item completed returns null', () {

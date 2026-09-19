@@ -34,6 +34,7 @@ void main() {
           amalTargetCount: 3,
           dhikrCompletedTotal: 80,
           dhikrTargetTotal: 100,
+          dhikrAverageProgress: 0,
           readingCompletedTotal: 8,
           readingTargetTotal: 10,
           readingCompletedPlanCount: 1,

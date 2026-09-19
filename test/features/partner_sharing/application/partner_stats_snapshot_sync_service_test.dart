@@ -11,21 +11,22 @@ void main() {
         final published = <_PublishedSnapshot>[];
         final service = PartnerStatsSnapshotSyncService(
           now: () => DateTime(2026, 7, 2, 14),
-          loadPartnerStatus: () async => _statusWithPendingConnection(),
+          loadPartnerStatus: () async => _statusWithAcceptedFriend(),
           loadReport: _loadReport,
-          publishSnapshot: ({
-            required period,
-            required summaryDate,
-            required payload,
-          }) async {
-            published.add(
-              _PublishedSnapshot(
-                period: period,
-                summaryDate: summaryDate,
-                payload: payload,
-              ),
-            );
-          },
+          publishSnapshot:
+              ({
+                required period,
+                required summaryDate,
+                required payload,
+              }) async {
+                published.add(
+                  _PublishedSnapshot(
+                    period: period,
+                    summaryDate: summaryDate,
+                    payload: payload,
+                  ),
+                );
+              },
         );
 
         await service.publishRecentSnapshots();
@@ -60,53 +61,60 @@ void main() {
       },
     );
 
-    test('does nothing when sharing has no accepted or pending connection', () async {
-      var reportLoadCount = 0;
-      var publishCount = 0;
-      final service = PartnerStatsSnapshotSyncService(
-        now: () => DateTime(2026, 6, 30),
-        loadPartnerStatus: () async => PartnerConnectionStatus.empty(),
-        loadReport: (period, anchor) async {
-          reportLoadCount++;
-          return _loadReport(period, anchor);
-        },
-        publishSnapshot: ({
-          required period,
-          required summaryDate,
-          required payload,
-        }) async {
-          publishCount++;
-        },
-      );
+    test(
+      'does nothing when sharing has no accepted or pending connection',
+      () async {
+        var reportLoadCount = 0;
+        var publishCount = 0;
+        final service = PartnerStatsSnapshotSyncService(
+          now: () => DateTime(2026, 6, 30),
+          loadPartnerStatus: () async => PartnerConnectionStatus.empty(),
+          loadReport: (period, anchor) async {
+            reportLoadCount++;
+            return _loadReport(period, anchor);
+          },
+          publishSnapshot:
+              ({
+                required period,
+                required summaryDate,
+                required payload,
+              }) async {
+                publishCount++;
+              },
+        );
 
-      await service.publishRecentSnapshots();
+        await service.publishRecentSnapshots();
 
-      expect(reportLoadCount, 0);
-      expect(publishCount, 0);
-    });
+        expect(reportLoadCount, 0);
+        expect(publishCount, 0);
+      },
+    );
 
-    test('does not republish unchanged snapshots in the same app session', () async {
-      var publishCount = 0;
-      final service = PartnerStatsSnapshotSyncService(
-        now: () => DateTime(2026, 6, 30),
-        loadPartnerStatus: () async => _statusWithPendingConnection(),
-        loadReport: _loadReport,
-        publishSnapshot: ({
-          required period,
-          required summaryDate,
-          required payload,
-        }) async {
-          publishCount++;
-        },
-      );
+    test(
+      'does not republish unchanged snapshots in the same app session',
+      () async {
+        var publishCount = 0;
+        final service = PartnerStatsSnapshotSyncService(
+          now: () => DateTime(2026, 6, 30),
+          loadPartnerStatus: () async => _statusWithAcceptedFriend(),
+          loadReport: _loadReport,
+          publishSnapshot:
+              ({
+                required period,
+                required summaryDate,
+                required payload,
+              }) async {
+                publishCount++;
+              },
+        );
 
-      await service.publishRecentSnapshots();
-      expect(publishCount, 9);
+        await service.publishRecentSnapshots();
+        expect(publishCount, 9);
 
-      await service.publishRecentSnapshots();
-      expect(publishCount, 9);
-    });
-
+        await service.publishRecentSnapshots();
+        expect(publishCount, 9);
+      },
+    );
 
     test('republishes only snapshots whose safe payload changed', () async {
       var todayCompleted = 1;
@@ -114,7 +122,7 @@ void main() {
       final fixedToday = DateTime(2026, 6, 30);
       final service = PartnerStatsSnapshotSyncService(
         now: () => fixedToday,
-        loadPartnerStatus: () async => _statusWithPendingConnection(),
+        loadPartnerStatus: () async => _statusWithAcceptedFriend(),
         loadReport: (period, anchor) {
           final includesToday = switch (period) {
             StatsPeriod.today => anchor == fixedToday,
@@ -127,19 +135,16 @@ void main() {
             completedCount: includesToday ? todayCompleted : 1,
           );
         },
-        publishSnapshot: ({
-          required period,
-          required summaryDate,
-          required payload,
-        }) async {
-          published.add(
-            _PublishedSnapshot(
-              period: period,
-              summaryDate: summaryDate,
-              payload: payload,
-            ),
-          );
-        },
+        publishSnapshot:
+            ({required period, required summaryDate, required payload}) async {
+              published.add(
+                _PublishedSnapshot(
+                  period: period,
+                  summaryDate: summaryDate,
+                  payload: payload,
+                ),
+              );
+            },
       );
 
       await service.publishRecentSnapshots();
@@ -149,10 +154,11 @@ void main() {
       await service.publishRecentSnapshots();
 
       expect(published, hasLength(12));
-      expect(
-        published.skip(9).map((snapshot) => snapshot.period),
-        [StatsPeriod.today, StatsPeriod.week, StatsPeriod.month],
-      );
+      expect(published.skip(9).map((snapshot) => snapshot.period), [
+        StatsPeriod.today,
+        StatsPeriod.week,
+        StatsPeriod.month,
+      ]);
     });
   });
 }
@@ -209,6 +215,7 @@ CalendarDaySummary _day(DateTime date, {int completedCount = 1}) {
     amalTargetCount: 0,
     dhikrCompletedTotal: 0,
     dhikrTargetTotal: 0,
+    dhikrAverageProgress: 0,
     readingCompletedTotal: 0,
     readingTargetTotal: 0,
     readingCompletedPlanCount: 0,
@@ -223,22 +230,22 @@ CalendarDaySummary _day(DateTime date, {int completedCount = 1}) {
   );
 }
 
-PartnerConnectionStatus _statusWithPendingConnection() {
+PartnerConnectionStatus _statusWithAcceptedFriend() {
   return PartnerConnectionStatus(
-    acceptedFriends: const [],
-    incomingRequests: [
+    acceptedFriends: [
       PartnerConnection(
         id: 'connection-1',
         requesterId: 'friend-user',
         receiverId: 'current-user',
         partnerUserId: 'friend-user',
         partnerEmail: 'friend@example.com',
-        status: 'pending',
+        status: 'accepted',
         createdAt: DateTime(2026, 6, 1),
         updatedAt: DateTime(2026, 6, 1),
         direction: PartnerConnectionDirection.incoming,
       ),
     ],
+    incomingRequests: const [],
     outgoingRequests: const [],
   );
 }

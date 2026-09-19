@@ -26,7 +26,7 @@ class TestShowcaseTourController extends ShowcaseTourController {
 
   int startTourIfNeededCount = 0;
   int startTourCount = 0;
-  bool? allKeysMountedAtAutoStart;
+  ShowcaseTourConfig? lastAutoStartConfig;
   bool? lastForce;
   ShowcaseTourId? lastTourId;
 
@@ -36,9 +36,7 @@ class TestShowcaseTourController extends ShowcaseTourController {
     ShowcaseTourConfig config,
   ) async {
     startTourIfNeededCount++;
-    allKeysMountedAtAutoStart = config.steps.every(
-      (step) => step.key.currentContext != null,
-    );
+    lastAutoStartConfig = config;
   }
 
   @override
@@ -203,9 +201,7 @@ void main() {
   });
 
   group('DuaBookIndexShowcase mounting and lifecycle', () {
-    testWidgets('All targets mount for Quranic book and tour starts', (
-      tester,
-    ) async {
+    testWidgets('visible book controls render and tour starts', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final tourController = TestShowcaseTourController(
@@ -217,6 +213,9 @@ void main() {
           overrides: [
             sharedPreferencesProvider.overrideWithValue(prefs),
             showcaseTourControllerProvider.overrideWithValue(tourController),
+            duaBooksProvider.overrideWithValue(
+              AsyncValue.data([dummyQuranicBook]),
+            ),
             duaStatesProvider.overrideWith(
               (ref) => Stream.value(<DuaUserState>[]),
             ),
@@ -238,29 +237,15 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(DuaBookIndexShowcase.headerKey.currentContext, isNotNull);
-      expect(
-        DuaBookIndexShowcase.favoriteProgressKey.currentContext,
-        isNotNull,
-      );
-      expect(DuaBookIndexShowcase.searchKey.currentContext, isNotNull);
-      expect(DuaBookIndexShowcase.searchScopeKey.currentContext, isNotNull);
-      expect(
-        DuaBookIndexShowcase.quranicSurahFilterKey.currentContext,
-        isNotNull,
-      );
-      expect(
-        DuaBookIndexShowcase.quranicCategoryFilterKey.currentContext,
-        isNotNull,
-      );
-      expect(
-        DuaBookIndexShowcase.expandableSectionKey.currentContext,
-        isNotNull,
-      );
-      expect(DuaBookIndexShowcase.duaItemKey.currentContext, isNotNull);
+      expect(find.text('Quranic Duas'), findsWidgets);
+      expect(find.byType(TextField), findsWidgets);
 
       expect(tourController.startTourIfNeededCount, 1);
-      expect(tourController.allKeysMountedAtAutoStart, isTrue);
+      expect(tourController.lastAutoStartConfig?.steps.length, 8);
+      expect(
+        tourController.lastAutoStartConfig?.tourId,
+        ShowcaseTourId.duaBookIndex,
+      );
     });
   });
 

@@ -35,110 +35,135 @@ TimePickerStyleSettingsRepository _createRepository(AppDatabase database) {
   );
 }
 
+Future<void> _disposeTestApp(WidgetTester tester, AppDatabase database) async {
+  // Dispose Riverpod/widget listeners before closing the in-memory Drift DB.
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump(const Duration(milliseconds: 1));
+  await database.close();
+}
+
 void main() {
   testWidgets('shows localized time picker style options', (tester) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
 
-    await tester.pumpWidget(_SettingsCardTestApp(database: database));
+    try {
+      await tester.pumpWidget(_SettingsCardTestApp(database: database));
 
-    expect(find.text('Time Selection Style'), findsOneWidget);
-    expect(find.text('Analog Watch'), findsOneWidget);
-    expect(find.text('Digital Clock'), findsOneWidget);
-    expect(find.text('Preview'), findsNWidgets(2));
+      expect(find.text('Time Selection Style'), findsOneWidget);
+      expect(find.text('Analog Watch'), findsOneWidget);
+      expect(find.text('Digital Clock'), findsOneWidget);
+      expect(find.text('Preview'), findsNWidgets(2));
+    } finally {
+      await _disposeTestApp(tester, database);
+    }
   });
 
   testWidgets('selecting digital saves preference and updates selected state', (
     tester,
   ) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
 
-    await tester.pumpWidget(_SettingsCardTestApp(database: database));
-    await tester.tap(find.text('Select').last);
-    await tester.pumpAndSettle();
+    try {
+      await tester.pumpWidget(_SettingsCardTestApp(database: database));
+      await tester.tap(find.text('Select').last);
+      await tester.pumpAndSettle();
 
-    final repository = _createRepository(database);
-    expect(await repository.getStyle(), TimePickerStyle.digital);
-    expect(find.text('Selected'), findsOneWidget);
+      final repository = _createRepository(database);
+      expect(await repository.getStyle(), TimePickerStyle.digital);
+      expect(find.text('Selected'), findsOneWidget);
+    } finally {
+      await _disposeTestApp(tester, database);
+    }
   });
 
   testWidgets('selecting analog saves preference from existing digital state', (
     tester,
   ) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
 
-    final repository = _createRepository(database);
-    await repository.setStyle(TimePickerStyle.digital);
+    try {
+      final repository = _createRepository(database);
+      await repository.setStyle(TimePickerStyle.digital);
 
-    await tester.pumpWidget(_SettingsCardTestApp(database: database));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Select').first);
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(_SettingsCardTestApp(database: database));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Select').first);
+      await tester.pumpAndSettle();
 
-    expect(await repository.getStyle(), TimePickerStyle.analog);
+      expect(await repository.getStyle(), TimePickerStyle.analog);
+    } finally {
+      await _disposeTestApp(tester, database);
+    }
   });
 
   testWidgets('saved digital preference is selected after a fresh mount', (
     tester,
   ) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
 
-    await _createRepository(database).setStyle(TimePickerStyle.digital);
+    try {
+      await _createRepository(database).setStyle(TimePickerStyle.digital);
 
-    await tester.pumpWidget(_SettingsCardTestApp(database: database));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(_SettingsCardTestApp(database: database));
+      await tester.pumpAndSettle();
 
-    final digitalCard = find.ancestor(
-      of: find.text('Digital Clock'),
-      matching: find.byType(AnimatedContainer),
-    );
+      final digitalCard = find.ancestor(
+        of: find.text('Digital Clock'),
+        matching: find.byType(AnimatedContainer),
+      );
 
-    expect(digitalCard, findsWidgets);
-    expect(find.text('Selected'), findsOneWidget);
+      expect(digitalCard, findsWidgets);
+      expect(find.text('Selected'), findsOneWidget);
+    } finally {
+      await _disposeTestApp(tester, database);
+    }
   });
 
   testWidgets('digital preview opens demo picker without saving preference', (
     tester,
   ) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
 
-    await tester.pumpWidget(_SettingsCardTestApp(database: database));
-    await tester.tap(find.text('Preview').last);
-    await tester.pumpAndSettle();
+    try {
+      await tester.pumpWidget(_SettingsCardTestApp(database: database));
+      await tester.tap(find.text('Preview').last);
+      await tester.pumpAndSettle();
 
-    expect(find.byType(DigitalTimePicker), findsOneWidget);
+      expect(find.byType(DigitalTimePicker), findsOneWidget);
 
-    await tester.tap(find.text('Confirm'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirm'));
+      await tester.pumpAndSettle();
 
-    final repository = _createRepository(database);
-    expect(await repository.getStyle(), TimePickerStyle.analog);
+      final repository = _createRepository(database);
+      expect(await repository.getStyle(), TimePickerStyle.analog);
+    } finally {
+      await _disposeTestApp(tester, database);
+    }
   });
 
   testWidgets('analog preview opens demo picker without saving preference', (
     tester,
   ) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
 
-    await _createRepository(database).setStyle(TimePickerStyle.digital);
+    try {
+      await _createRepository(database).setStyle(TimePickerStyle.digital);
 
-    await tester.pumpWidget(_SettingsCardTestApp(database: database));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Preview').first);
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(_SettingsCardTestApp(database: database));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Preview').first);
+      await tester.pumpAndSettle();
 
-    expect(find.byType(TimePickerDialog), findsOneWidget);
+      expect(find.byType(TimePickerDialog), findsOneWidget);
 
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
 
-    final repository = _createRepository(database);
-    expect(await repository.getStyle(), TimePickerStyle.digital);
+      final repository = _createRepository(database);
+      expect(await repository.getStyle(), TimePickerStyle.digital);
+    } finally {
+      await _disposeTestApp(tester, database);
+    }
   });
 }
 

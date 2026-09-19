@@ -74,7 +74,9 @@ void main() {
       expect(action!.destination, HomeSmartActionDestination.amal);
       expect(
         action.title,
-        equals(mockL10n.homeSmartRoutineSlotTitle(mockL10n.routineSlotMorning)),
+        equals(
+          mockL10n.homeSmartRoutineSlotTitle(mockL10n.routineSlotAfterFajr),
+        ),
       );
     });
 
