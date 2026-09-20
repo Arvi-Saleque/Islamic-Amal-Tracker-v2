@@ -6,8 +6,11 @@ Desktop.ini
 *.swo
 *.tmp
 *.temp
-sync/
+/sync/
 onboarding_replay_patch*.zip
+*.bak
+*.orig
+*.rej
 
 # IDEs and editor metadata
 .idea/
@@ -103,7 +106,7 @@ out/
 *.b64
 db_b64.txt
 sqlite.zip
-sqlite/
+/sqlite/
 prisma/migrations/dev.db*
 
 # Test and tooling output
@@ -126,10 +129,15 @@ step3_check/
 step3_review.zip
 step4_v1.zip
 
-# Temporary Scripts and Zips
+# Temporary archives
 *.zip
-*.py
-*.ps1
+
+# Separate local projects and design exports
+/admin-web/
+/screenshots/
+/docs/*.pdf
+/.claude/
+/untranslated.txt
 
 # Temporary inspection and backup folders
 *_backup*/
