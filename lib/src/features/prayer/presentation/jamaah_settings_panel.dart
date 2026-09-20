@@ -474,12 +474,13 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
       deliveryMode: mode,
     );
 
-    try {
+    final reminderOutcome = await runPrayerRescheduleAction(() async {
       final settings = await ref.read(prayerTimeSettingsProvider.future);
       if (settings.hasLocation) {
         await scheduler.scheduleRuleForDays(savedRule, settings);
       }
-    } catch (_) {}
+    });
+    _showReminderUpdateWarning(reminderOutcome);
   }
 
   Future<void> _pickRegularTime(
@@ -498,7 +499,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
 
     final repo = ref.read(jamaahSettingsRepositoryProvider);
     await repo.saveRegularTime(prayer, picked);
-    await _reschedulePrayer(prayer);
+    _showReminderUpdateWarning(await _reschedulePrayer(prayer));
   }
 
   Future<void> _pickOverrideTime(
@@ -518,18 +519,18 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
     final repo = ref.read(jamaahSettingsRepositoryProvider);
     final today = DateTime.now();
     await repo.saveOverrideTime(today, prayer, picked);
-    await _reschedulePrayer(prayer);
+    _showReminderUpdateWarning(await _reschedulePrayer(prayer));
   }
 
   Future<void> _clearOverrideTime(BuildContext context, String prayer) async {
     final repo = ref.read(jamaahSettingsRepositoryProvider);
     final today = DateTime.now();
     await repo.saveOverrideTime(today, prayer, null);
-    await _reschedulePrayer(prayer);
+    _showReminderUpdateWarning(await _reschedulePrayer(prayer));
   }
 
-  Future<void> _reschedulePrayer(String prayer) async {
-    try {
+  Future<PrayerNotificationRescheduleOutcome> _reschedulePrayer(String prayer) {
+    return runPrayerWindowReschedule(() async {
       final settings = await ref.read(prayerTimeSettingsProvider.future);
       final rules = await ref
           .read(reminderRepositoryProvider)
@@ -537,7 +538,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
       final jamaah = await ref
           .read(jamaahSettingsRepositoryProvider)
           .getJamaahSettings();
-      await ref
+      return ref
           .read(prayerNotificationSchedulerProvider)
           .rescheduleJamaahRemindersForPrayer(
             prayer: prayer,
@@ -545,7 +546,18 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
             jamaahSettings: jamaah,
             prayerRelativeRules: rules,
           );
-    } catch (_) {}
+    });
+  }
+
+  void _showReminderUpdateWarning(PrayerNotificationRescheduleOutcome outcome) {
+    if (!outcome.hasPartialFailure || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          AppLocalizations.of(context).prayerSettingsSavedReminderUpdateFailed,
+        ),
+      ),
+    );
   }
 }
 

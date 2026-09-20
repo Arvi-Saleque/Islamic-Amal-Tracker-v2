@@ -23,6 +23,11 @@ final onboardingControllerProvider =
 
 class OnboardingController extends Notifier<OnboardingFormState> {
   static const steps = OnboardingStep.values;
+  PrayerNotificationRescheduleOutcome _notificationRescheduleOutcome =
+      const PrayerNotificationRescheduleOutcome.complete();
+
+  PrayerNotificationRescheduleOutcome get notificationRescheduleOutcome =>
+      _notificationRescheduleOutcome;
 
   @override
   OnboardingFormState build() {
@@ -92,6 +97,8 @@ class OnboardingController extends Notifier<OnboardingFormState> {
         notificationPermissionRequested: false,
         notificationPermissionGranted: false,
       );
+      _notificationRescheduleOutcome =
+          const PrayerNotificationRescheduleOutcome.complete();
       return;
     }
 
@@ -105,23 +112,33 @@ class OnboardingController extends Notifier<OnboardingFormState> {
       notificationPermissionGranted: granted,
     );
 
-    if (!granted) return;
+    if (!granted) {
+      _notificationRescheduleOutcome =
+          const PrayerNotificationRescheduleOutcome.complete();
+      return;
+    }
 
     final settings = await ref
         .read(prayerSettingsRepositoryProvider)
         .getPrayerTimeSettings();
-    if (!settings.hasLocation) return;
+    if (!settings.hasLocation) {
+      _notificationRescheduleOutcome =
+          const PrayerNotificationRescheduleOutcome.complete();
+      return;
+    }
 
-    final rules = await ref
-        .read(reminderRepositoryProvider)
-        .getPrayerRelativeRules();
-    await ref
-        .read(prayerNotificationSchedulerProvider)
-        .scheduleIfNeeded(
-          settings: settings,
-          prayerRelativeRules: rules,
-          force: true,
-        );
+    _notificationRescheduleOutcome = await runPrayerWindowReschedule(() async {
+      final rules = await ref
+          .read(reminderRepositoryProvider)
+          .getPrayerRelativeRules();
+      return ref
+          .read(prayerNotificationSchedulerProvider)
+          .scheduleIfNeeded(
+            settings: settings,
+            prayerRelativeRules: rules,
+            force: true,
+          );
+    });
   }
 
   void skipNotifications() {
@@ -139,6 +156,8 @@ class OnboardingController extends Notifier<OnboardingFormState> {
         : state.starterPreset.settingValue;
 
     state = state.copyWith(mode: effectiveMode, saving: true);
+    _notificationRescheduleOutcome =
+        const PrayerNotificationRescheduleOutcome.complete();
     try {
       if (state.launchMode == OnboardingLaunchMode.replay) {
         await ref
@@ -162,18 +181,20 @@ class OnboardingController extends Notifier<OnboardingFormState> {
             .read(prayerSettingsRepositoryProvider)
             .getPrayerTimeSettings();
         if (settings.hasLocation && state.notificationsEnabled) {
-          try {
-            final rules = await ref
-                .read(reminderRepositoryProvider)
-                .getPrayerRelativeRules();
-            await ref
-                .read(prayerNotificationSchedulerProvider)
-                .scheduleIfNeeded(
-                  settings: settings,
-                  prayerRelativeRules: rules,
-                  force: true,
-                );
-          } catch (_) {}
+          _notificationRescheduleOutcome = await runPrayerWindowReschedule(
+            () async {
+              final rules = await ref
+                  .read(reminderRepositoryProvider)
+                  .getPrayerRelativeRules();
+              return ref
+                  .read(prayerNotificationSchedulerProvider)
+                  .scheduleIfNeeded(
+                    settings: settings,
+                    prayerRelativeRules: rules,
+                    force: true,
+                  );
+            },
+          );
         }
       }
     } finally {

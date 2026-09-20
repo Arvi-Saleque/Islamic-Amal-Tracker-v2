@@ -216,10 +216,7 @@ TodayReminderStatus _statusFor({
 }
 
 DeliveryMode _deliveryModeFor(String value) {
-  return DeliveryMode.values.firstWhere(
-    (mode) => mode.value == value,
-    orElse: () => DeliveryMode.gentleBeep,
-  );
+  return deliveryModeFromValue(value);
 }
 
 bool _isFixedTimeRule(ReminderRule rule) {

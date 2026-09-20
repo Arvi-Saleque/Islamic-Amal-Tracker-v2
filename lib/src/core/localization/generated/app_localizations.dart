@@ -2094,6 +2094,12 @@ abstract class AppLocalizations {
   /// **'Prayer time settings saved'**
   String get prayerTimeSettingsSaved;
 
+  /// No description provided for @prayerSettingsSavedReminderUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved, but reminders could not be updated. Please try again.'**
+  String get prayerSettingsSavedReminderUpdateFailed;
+
   /// No description provided for @locationServicesDisabled.
   ///
   /// In en, this message translates to:
@@ -8964,6 +8970,72 @@ abstract class AppLocalizations {
   /// **'Default notification sound.'**
   String get reminderDeliveryGentleDescription;
 
+  /// No description provided for @reminderDeliveryFullScreenOptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as a full-screen alert'**
+  String get reminderDeliveryFullScreenOptionTitle;
+
+  /// No description provided for @reminderDeliveryFullScreenOptionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Wakes up screen like an alarm but uses selected alert style.'**
+  String get reminderDeliveryFullScreenOptionDesc;
+
+  /// No description provided for @reminderDeliveryFullScreenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{style} · Full screen'**
+  String reminderDeliveryFullScreenLabel(String style);
+
+  /// No description provided for @reminderFullScreenSilentDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows over the lock screen without sound or vibration on supported devices.'**
+  String get reminderFullScreenSilentDescription;
+
+  /// No description provided for @reminderFullScreenGentleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows over the lock screen with one gentle notification sound on supported devices.'**
+  String get reminderFullScreenGentleDescription;
+
+  /// No description provided for @reminderFullScreenPermissionWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen alert permission is off. A prominent notification will be shown instead.'**
+  String get reminderFullScreenPermissionWarning;
+
+  /// No description provided for @reminderFullScreenTestButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Test full-screen alert in 20 seconds'**
+  String get reminderFullScreenTestButton;
+
+  /// No description provided for @reminderFullScreenTestScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen test scheduled for 20 seconds from now.'**
+  String get reminderFullScreenTestScheduled;
+
+  /// No description provided for @reminderFullScreenTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The full-screen test could not be scheduled. Review notification permissions.'**
+  String get reminderFullScreenTestFailed;
+
+  /// No description provided for @reminderFullScreenSnoozeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind in 10 minutes'**
+  String get reminderFullScreenSnoozeAction;
+
+  /// No description provided for @reminderFullScreenOpenAppAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app'**
+  String get reminderFullScreenOpenAppAction;
+
   /// No description provided for @reminderDeliveryStrongTitle.
   ///
   /// In en, this message translates to:
@@ -9443,6 +9515,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Daily reminders with the device notification sound.'**
   String get reminderChannelGentleDescription;
+
+  /// No description provided for @reminderChannelFullScreenSilentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent Full-Screen Reminders'**
+  String get reminderChannelFullScreenSilentName;
+
+  /// No description provided for @reminderChannelFullScreenSilentDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock-screen reminders without sound or vibration.'**
+  String get reminderChannelFullScreenSilentDescription;
+
+  /// No description provided for @reminderChannelFullScreenGentleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle Full-Screen Reminders'**
+  String get reminderChannelFullScreenGentleName;
+
+  /// No description provided for @reminderChannelFullScreenGentleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock-screen reminders with one gentle notification sound.'**
+  String get reminderChannelFullScreenGentleDescription;
 
   /// No description provided for @reminderChannelPrayerName.
   ///

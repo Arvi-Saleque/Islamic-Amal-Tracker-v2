@@ -1120,6 +1120,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get prayerTimeSettingsSaved => 'নামাজের সময় সেটিংস সেভ হয়েছে';
 
   @override
+  String get prayerSettingsSavedReminderUpdateFailed =>
+      'সেটিংস সেভ হয়েছে, কিন্তু রিমাইন্ডার আপডেট করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
   String get locationServicesDisabled => 'লোকেশন সার্ভিস বন্ধ আছে।';
 
   @override
@@ -5025,6 +5029,49 @@ class AppLocalizationsBn extends AppLocalizations {
       'ডিভাইসের ডিফল্ট নোটিফিকেশন শব্দ।';
 
   @override
+  String get reminderDeliveryFullScreenOptionTitle =>
+      'লক-স্ক্রিনে ফুল-স্ক্রিন দেখান';
+
+  @override
+  String get reminderDeliveryFullScreenOptionDesc =>
+      'অ্যালার্মের মতো স্ক্রিন অন করবে, তবে সিলেক্ট করা অ্যালার্ট স্টাইল অনুযায়ী কাজ করবে।';
+
+  @override
+  String reminderDeliveryFullScreenLabel(String style) {
+    return '$style · ফুল-স্ক্রিন';
+  }
+
+  @override
+  String get reminderFullScreenSilentDescription =>
+      'সমর্থিত ডিভাইসে শব্দ বা ভাইব্রেশন ছাড়াই রিমাইন্ডারটি পুরো স্ক্রিনে দেখাবে।';
+
+  @override
+  String get reminderFullScreenGentleDescription =>
+      'সমর্থিত ডিভাইসে পুরো স্ক্রিনে দেখাবে এবং একবার মৃদু নোটিফিকেশন শব্দ দেবে।';
+
+  @override
+  String get reminderFullScreenPermissionWarning =>
+      'ফুল-স্ক্রিন অ্যালার্টের অনুমতি বন্ধ আছে। এর বদলে একটি গুরুত্বপূর্ণ নোটিফিকেশন দেখানো হবে।';
+
+  @override
+  String get reminderFullScreenTestButton =>
+      '২০ সেকেন্ড পরে ফুল-স্ক্রিন টেস্ট করুন';
+
+  @override
+  String get reminderFullScreenTestScheduled =>
+      '২০ সেকেন্ড পরের জন্য ফুল-স্ক্রিন টেস্ট সেট করা হয়েছে।';
+
+  @override
+  String get reminderFullScreenTestFailed =>
+      'ফুল-স্ক্রিন টেস্ট সেট করা যায়নি। নোটিফিকেশন অনুমতি পর্যালোচনা করুন।';
+
+  @override
+  String get reminderFullScreenSnoozeAction => '১০ মিনিট পরে মনে করান';
+
+  @override
+  String get reminderFullScreenOpenAppAction => 'অ্যাপে খুলুন';
+
+  @override
   String get reminderDeliveryStrongTitle => 'তীব্র অ্যালার্ম';
 
   @override
@@ -5306,6 +5353,22 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get reminderChannelGentleDescription =>
       'ডিভাইসের নোটিফিকেশন শব্দসহ দৈনন্দিন রিমাইন্ডার।';
+
+  @override
+  String get reminderChannelFullScreenSilentName =>
+      'নীরব ফুল-স্ক্রিন রিমাইন্ডার';
+
+  @override
+  String get reminderChannelFullScreenSilentDescription =>
+      'শব্দ বা ভাইব্রেশন ছাড়া লক-স্ক্রিন রিমাইন্ডার।';
+
+  @override
+  String get reminderChannelFullScreenGentleName =>
+      'মৃদু ফুল-স্ক্রিন রিমাইন্ডার';
+
+  @override
+  String get reminderChannelFullScreenGentleDescription =>
+      'একবার মৃদু নোটিফিকেশন শব্দসহ লক-স্ক্রিন রিমাইন্ডার।';
 
   @override
   String get reminderChannelPrayerName => 'নামাজ অ্যালার্ট';

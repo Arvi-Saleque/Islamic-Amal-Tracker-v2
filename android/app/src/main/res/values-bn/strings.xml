@@ -16,4 +16,14 @@
     <string name="alarm_action_snooze">স্নুজ</string>
     <string name="alarm_reliability_test_title">রিমাইন্ডার নির্ভরযোগ্যতা পরীক্ষা</string>
     <string name="alarm_reliability_test_body">এই পরীক্ষামূলক অ্যালার্ম স্ট্রং অ্যালার্ম বাজতে পারে কি না নিশ্চিত করে।</string>
+    <string name="fullscreen_silent_channel_name">ফুল-স্ক্রিন নীরব রিমাইন্ডার</string>
+    <string name="fullscreen_silent_channel_description">শব্দ বা ভাইব্রেশন ছাড়া ফুল-স্ক্রিন রিমাইন্ডার।</string>
+    <string name="fullscreen_gentle_channel_name">ফুল-স্ক্রিন মৃদু রিমাইন্ডার</string>
+    <string name="fullscreen_gentle_channel_description">একবার ডিভাইসের নোটিফিকেশন শব্দসহ ফুল-স্ক্রিন রিমাইন্ডার।</string>
+    <string name="fullscreen_reminder_badge">IAM রিমাইন্ডার</string>
+    <string name="fullscreen_reminder_fallback_title">রিমাইন্ডার</string>
+    <string name="fullscreen_reminder_silent_badge">নীরব · শব্দ বা ভাইব্রেশন নেই</string>
+    <string name="fullscreen_reminder_gentle_badge">মৃদু · একবার নোটিফিকেশন শব্দ</string>
+    <string name="fullscreen_reminder_snooze">১০ মিনিট পরে মনে করান</string>
+    <string name="fullscreen_reminder_open_app">অ্যাপে খুলুন</string>
 </resources>

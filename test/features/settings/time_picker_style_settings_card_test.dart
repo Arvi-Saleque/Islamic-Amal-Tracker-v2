@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,15 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/settings_repository.dart';
 
+AppDatabase _createTestDatabase() {
+  return AppDatabase.forTesting(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      closeStreamsSynchronously: true,
+    ),
+  );
+}
+
 TimePickerStyleSettingsRepository _createRepository(AppDatabase database) {
   final outboxDao = SyncOutboxDao(database);
   final outboxWriter = SyncOutboxWriter(outboxDao);
@@ -37,7 +47,7 @@ TimePickerStyleSettingsRepository _createRepository(AppDatabase database) {
 
 void main() {
   testWidgets('shows localized time picker style options', (tester) async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final database = _createTestDatabase();
     addTearDown(database.close);
 
     await tester.pumpWidget(_SettingsCardTestApp(database: database));
@@ -51,7 +61,7 @@ void main() {
   testWidgets('selecting digital saves preference and updates selected state', (
     tester,
   ) async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final database = _createTestDatabase();
     addTearDown(database.close);
 
     await tester.pumpWidget(_SettingsCardTestApp(database: database));
@@ -66,7 +76,7 @@ void main() {
   testWidgets('selecting analog saves preference from existing digital state', (
     tester,
   ) async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final database = _createTestDatabase();
     addTearDown(database.close);
 
     final repository = _createRepository(database);
@@ -83,7 +93,7 @@ void main() {
   testWidgets('saved digital preference is selected after a fresh mount', (
     tester,
   ) async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final database = _createTestDatabase();
     addTearDown(database.close);
 
     await _createRepository(database).setStyle(TimePickerStyle.digital);
@@ -103,7 +113,7 @@ void main() {
   testWidgets('digital preview opens demo picker without saving preference', (
     tester,
   ) async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final database = _createTestDatabase();
     addTearDown(database.close);
 
     await tester.pumpWidget(_SettingsCardTestApp(database: database));
@@ -122,7 +132,7 @@ void main() {
   testWidgets('analog preview opens demo picker without saving preference', (
     tester,
   ) async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final database = _createTestDatabase();
     addTearDown(database.close);
 
     await _createRepository(database).setStyle(TimePickerStyle.digital);

@@ -82,8 +82,11 @@ class ReminderSheetSubmitController {
         scheduleType: rule.scheduleType,
         categoryId: rule.categoryId,
       );
-      final expectedIdStr = rule.deliveryMode == DeliveryMode.strongAlarm.value
+      final mode = deliveryModeFromValue(rule.deliveryMode);
+      final expectedIdStr = mode.isStrong
           ? 'Native strong alarm rule'
+          : mode.isFullScreen
+          ? 'Native full-screen reminder occurrences'
           : 'Notification ID: ${service.getNotificationIdFor(rule.id)}';
 
       debugPrint('''
@@ -145,8 +148,11 @@ Verification Succeeded: $isScheduled
         scheduleType: rule.scheduleType,
         categoryId: rule.categoryId,
       );
-      final expectedIdStr = rule.deliveryMode == DeliveryMode.strongAlarm.value
+      final mode = deliveryModeFromValue(rule.deliveryMode);
+      final expectedIdStr = mode.isStrong
           ? 'Native strong alarm rule'
+          : mode.isFullScreen
+          ? 'Native full-screen reminder occurrences'
           : 'Notification ID prefix: ${service.getNotificationIdFor(rule.id)}';
 
       debugPrint('''

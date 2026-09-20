@@ -31,6 +31,11 @@ Map<String, Object?> buildPrayerStrongAlarmArguments({
 
 const int prayerRelativeScheduleWindowDays = 7;
 
+String prayerRelativeFullScreenOccurrenceId(
+  ReminderRule rule,
+  String dateStr,
+) => '${rule.id}_${dateStr}_full_screen';
+
 class PrayerWindowScheduleResult {
   const PrayerWindowScheduleResult({
     required this.attemptedDays,
@@ -168,7 +173,8 @@ Future<void> _cancelPrayerRelativeRuleInstance(
   String dateStr,
 ) async {
   final notifId = prayerRelativeRuleNotificationId(rule.id, dateStr);
-  if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+  final deliveryMode = deliveryModeFromValue(rule.deliveryMode);
+  if (deliveryMode.isStrong) {
     final nativeRuleId = '${rule.id}_$dateStr';
     try {
       const channel = MethodChannel('iam/native_alarm');
@@ -180,6 +186,21 @@ Future<void> _cancelPrayerRelativeRuleInstance(
       debugPrint(
         'Error cancelling native strong alarm occurrence $nativeRuleId: $e',
       );
+    }
+  } else if (deliveryMode.isFullScreen) {
+    try {
+      const channel = MethodChannel('iam/native_alarm');
+      await channel.invokeMethod('cancelFullScreenReminderOccurrence', {
+        'ruleId': rule.id,
+        'occurrenceId': prayerRelativeFullScreenOccurrenceId(rule, dateStr),
+      });
+      // Also remove any standard-wake occurrence left by the earlier partial
+      // implementation when this rule used a legacy full-screen value.
+      await channel.invokeMethod('cancelStandardWake', {
+        'notificationId': notifId,
+      });
+    } catch (e) {
+      debugPrint('Error cancelling full-screen reminder for ${rule.id}: $e');
     }
   } else {
     try {
@@ -249,6 +270,9 @@ Future<void> _scheduleDayRule(
   final resolved = await _resolveTitleAndBody(scheduler, rule);
   final titleText = resolved.$1;
   final bodyText = resolved.$2;
+  final deliveryMode = deliveryModeFromValue(rule.deliveryMode);
+  final dateStr = prayerNotifDateStr(date);
+  final notifId = prayerRelativeRuleNotificationId(rule.id, dateStr);
 
   final details = scheduler._notificationService.detailsForMode(
     deliveryMode: rule.deliveryMode,
@@ -260,7 +284,34 @@ Future<void> _scheduleDayRule(
     exactAlarmAllowed: hasExact,
   );
 
-  if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+  if (deliveryMode.isFullScreen) {
+    final occurrenceId = prayerRelativeFullScreenOccurrenceId(rule, dateStr);
+    final payload = ReminderNotificationService.payloadFor(
+      rule,
+      triggerAt: notifyTime,
+      notificationId: notifId,
+      nativeAlarmId: occurrenceId,
+      occurrenceId: occurrenceId,
+    );
+    final success = await scheduler._notificationService
+        .scheduleFullScreenReminder(
+          rule: rule,
+          occurrenceId: occurrenceId,
+          notificationId: notifId,
+          triggerAt: notifyTime,
+          title: titleText,
+          body: bodyText,
+          payload: payload,
+          l10n: l10n,
+        );
+    if (success) return;
+    debugPrint(
+      'Native full-screen scheduling failed for ${rule.id}; using local '
+      'notification fallback.',
+    );
+  }
+
+  if (deliveryMode.isStrong) {
     var success = false;
     try {
       const channel = MethodChannel('iam/native_alarm');
@@ -292,10 +343,6 @@ Future<void> _scheduleDayRule(
     );
   }
 
-  final notifId = prayerRelativeRuleNotificationId(
-    rule.id,
-    prayerNotifDateStr(date),
-  );
   final payload = ReminderNotificationService.payloadFor(
     rule,
     triggerAt: notifyTime,
@@ -311,7 +358,7 @@ Future<void> _scheduleDayRule(
     payload: payload,
   );
 
-  if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+  if (!deliveryMode.isStrong && !deliveryMode.isFullScreen) {
     final wakeSuccess = await scheduler._notificationService
         .scheduleStandardWakeForRule(
           rule: rule,

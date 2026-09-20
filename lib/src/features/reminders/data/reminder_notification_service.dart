@@ -59,6 +59,7 @@ const _defaultSoundChannelMigrationV6SettingKey =
 
 const _silentTestNotificationId = 20260532;
 const _gentleTestNotificationId = 20260533;
+const _fullScreenTestNotificationId = 20260534;
 const _standardReminderTestDelay = Duration(seconds: 20);
 final _standardReminderVibrationPattern = Int64List.fromList(const [
   0,
@@ -73,6 +74,10 @@ class ReminderNotificationChannelLabels {
     required this.softDescription,
     required this.gentleName,
     required this.gentleDescription,
+    required this.fullScreenSilentName,
+    required this.fullScreenSilentDescription,
+    required this.fullScreenGentleName,
+    required this.fullScreenGentleDescription,
     required this.prayerName,
     required this.prayerDescription,
     required this.strongServiceName,
@@ -91,6 +96,12 @@ class ReminderNotificationChannelLabels {
       softDescription: l10n.reminderChannelSoftDescription,
       gentleName: l10n.reminderChannelGentleName,
       gentleDescription: l10n.reminderChannelGentleDescription,
+      fullScreenSilentName: l10n.reminderChannelFullScreenSilentName,
+      fullScreenSilentDescription:
+          l10n.reminderChannelFullScreenSilentDescription,
+      fullScreenGentleName: l10n.reminderChannelFullScreenGentleName,
+      fullScreenGentleDescription:
+          l10n.reminderChannelFullScreenGentleDescription,
       prayerName: l10n.reminderChannelPrayerName,
       prayerDescription: l10n.reminderChannelPrayerDescription,
       strongServiceName: l10n.reminderChannelStrongServiceName,
@@ -113,6 +124,10 @@ class ReminderNotificationChannelLabels {
   final String softDescription;
   final String gentleName;
   final String gentleDescription;
+  final String fullScreenSilentName;
+  final String fullScreenSilentDescription;
+  final String fullScreenGentleName;
+  final String fullScreenGentleDescription;
   final String prayerName;
   final String prayerDescription;
   final String strongServiceName;
@@ -129,6 +144,10 @@ class ReminderNotificationChannelLabels {
       ReminderNotificationService.channelSoft => softName,
       ReminderNotificationService.channelGentle => gentleName,
       ReminderNotificationService.channelGentleV6 => gentleName,
+      ReminderNotificationService.channelFullScreenSilent =>
+        fullScreenSilentName,
+      ReminderNotificationService.channelFullScreenGentle =>
+        fullScreenGentleName,
       ReminderNotificationService.channelPrayerAlerts => prayerName,
       ReminderNotificationService.channelPrayerAlertsV6 => prayerName,
       ReminderNotificationService.channelAzkar => azkarName,
@@ -148,6 +167,10 @@ class ReminderNotificationChannelLabels {
       ReminderNotificationService.channelSoft => softDescription,
       ReminderNotificationService.channelGentle => gentleDescription,
       ReminderNotificationService.channelGentleV6 => gentleDescription,
+      ReminderNotificationService.channelFullScreenSilent =>
+        fullScreenSilentDescription,
+      ReminderNotificationService.channelFullScreenGentle =>
+        fullScreenGentleDescription,
       ReminderNotificationService.channelPrayerAlerts => prayerDescription,
       ReminderNotificationService.channelPrayerAlertsV6 => prayerDescription,
       ReminderNotificationService.channelAzkar => azkarDescription,
@@ -249,6 +272,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
   static const String channelSoft = 'iam_soft_reminders_v7';
   static const String channelGentle = 'iam_gentle_beep_v5';
   static const String channelGentleV6 = 'iam_gentle_default_v6';
+  static const String channelFullScreenSilent = 'iam_fullscreen_silent_v1';
+  static const String channelFullScreenGentle = 'iam_fullscreen_gentle_v3';
   static const String channelPrayerAlerts = 'iam_prayer_alerts_v5';
   static const String channelPrayerAlertsV6 = 'iam_prayer_alerts_default_v6';
   static const String channelAzkar = 'iam_azkar_v5';
@@ -331,6 +356,30 @@ class ReminderNotificationService with WidgetsBindingObserver {
           playSound: true,
           enableVibration: true,
           vibrationPattern: _standardReminderVibrationPattern,
+        ),
+      );
+
+      await androidPlugin.createNotificationChannel(
+        AndroidNotificationChannel(
+          channelFullScreenSilent,
+          labels.fullScreenSilentName,
+          description: labels.fullScreenSilentDescription,
+          importance: Importance.high,
+          playSound: false,
+          enableVibration: false,
+        ),
+      );
+
+      await androidPlugin.createNotificationChannel(
+        AndroidNotificationChannel(
+          channelFullScreenGentle,
+          labels.fullScreenGentleName,
+          description: labels.fullScreenGentleDescription,
+          importance: Importance.high,
+          playSound: true,
+          sound: const RawResourceAndroidNotificationSound('gentle_beep_once'),
+          enableVibration: true,
+          vibrationPattern: Int64List.fromList(const [0, 180]),
         ),
       );
 
@@ -1188,10 +1237,17 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String? scheduleType,
     required String? categoryId,
   }) {
-    if (deliveryMode == DeliveryMode.strongAlarm.value) {
+    final mode = deliveryModeFromValue(deliveryMode);
+    if (mode.isStrong) {
       return channelStrongAlarmFallback;
     }
-    if (deliveryMode == DeliveryMode.silentNotification.value) {
+    if (mode == DeliveryMode.silentFullScreen) {
+      return channelFullScreenSilent;
+    }
+    if (mode == DeliveryMode.gentleFullScreen) {
+      return channelFullScreenGentle;
+    }
+    if (mode == DeliveryMode.silentNotification) {
       return channelSoft;
     }
 
@@ -1247,6 +1303,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required AppLocalizations l10n,
     bool exactAlarmAllowed = true,
   }) {
+    final mode = deliveryModeFromValue(deliveryMode);
     final channelId = getChannelId(
       deliveryMode: deliveryMode,
       targetType: targetType,
@@ -1255,30 +1312,29 @@ class ReminderNotificationService with WidgetsBindingObserver {
       categoryId: categoryId,
     );
 
-    final importance = deliveryMode == DeliveryMode.silentNotification.value
+    final importance = mode == DeliveryMode.silentNotification
         ? Importance.defaultImportance
-        : (deliveryMode == DeliveryMode.strongAlarm.value
-              ? Importance.max
-              : Importance.high);
+        : (mode.isStrong ? Importance.max : Importance.high);
 
-    final priority = deliveryMode == DeliveryMode.silentNotification.value
+    final priority = mode == DeliveryMode.silentNotification
         ? Priority.defaultPriority
-        : (deliveryMode == DeliveryMode.strongAlarm.value
-              ? Priority.max
-              : Priority.high);
+        : (mode.isStrong ? Priority.max : Priority.high);
 
-    final playSound = deliveryMode != DeliveryMode.silentNotification.value;
+    final playSound = !mode.isSilent;
     // Android 8+ applies vibration at channel level, so beep channels keep a
     // stable vibration policy instead of pretending this is reliable per rule.
-    final enableVibration =
-        deliveryMode != DeliveryMode.silentNotification.value;
-    final sound = deliveryMode == DeliveryMode.silentNotification.value
+    final enableVibration = !mode.isSilent;
+    final sound = mode.isSilent
         ? null
-        : (deliveryMode == DeliveryMode.strongAlarm.value
+        : (mode.isStrong
               ? const RawResourceAndroidNotificationSound('alarm')
-              : null);
+              : (mode == DeliveryMode.gentleFullScreen
+                    ? const RawResourceAndroidNotificationSound(
+                        'gentle_beep_once',
+                      )
+                    : null));
 
-    final actions = deliveryMode == DeliveryMode.strongAlarm.value
+    final actions = mode.isStrong || mode.isFullScreen
         ? [
             AndroidNotificationAction(
               _dismissActionId,
@@ -1293,9 +1349,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
           ]
         : null;
 
-    final isAlarm = deliveryMode == DeliveryMode.strongAlarm.value;
+    final isAlarm = mode.isStrong;
     final onlyAlertOnce =
-        channelId == channelSoft || channelId == channelGentleV6;
+        channelId == channelSoft ||
+        channelId == channelGentleV6 ||
+        channelId == channelFullScreenSilent ||
+        channelId == channelFullScreenGentle;
     final channelLabels = ReminderNotificationChannelLabels.fromL10n(l10n);
 
     return AndroidNotificationDetails(
@@ -1308,7 +1367,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       playSound: playSound,
       sound: sound,
       enableVibration: enableVibration,
-      vibrationPattern: deliveryMode == DeliveryMode.silentNotification.value
+      vibrationPattern: mode.isSilent
           ? null
           : _standardReminderVibrationPattern,
       fullScreenIntent: isAlarm && exactAlarmAllowed,
@@ -1337,8 +1396,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
     if (triggerAtMillis <= 0)
       throw ArgumentError('triggerAtMillis must be positive');
 
+    final mode = deliveryModeFromValue(rule.deliveryMode);
     final bool missionRequired =
-        rule.missionType != null && rule.missionType!.isNotEmpty;
+        mode.supportsMission &&
+        rule.missionType != null &&
+        rule.missionType!.trim().isNotEmpty;
     if (missionRequired &&
         (rule.missionType == null || rule.missionType!.trim().isEmpty)) {
       throw ArgumentError(
@@ -1366,9 +1428,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       'dismissLabel': dismissLabel,
       'snoozeLabel': snoozeLabel,
       'snoozeMinutes': snoozeMinutesForRule(rule),
-      'tone': rule.deliveryMode == DeliveryMode.mutedAlarm.value
-          ? 'muted'
-          : rule.tone,
+      'tone': rule.tone,
       'missionRequired': missionRequired,
       'missionType': rule.missionType,
       'missionTarget': rule.missionTarget,
@@ -1377,6 +1437,120 @@ class ReminderNotificationService with WidgetsBindingObserver {
       'snoozeAllowed': rule.snoozePolicy != 'disabled',
       'maxSnoozeCount': maxSnoozeCount,
     };
+  }
+
+  static Map<String, Object?> buildFullScreenReminderScheduleArguments({
+    required ReminderRule rule,
+    required String occurrenceId,
+    required int notificationId,
+    required String title,
+    required String body,
+    required int triggerAtMillis,
+    required String payload,
+    required String dismissLabel,
+    required String snoozeLabel,
+    required String openLabel,
+    bool isReliabilityTest = false,
+  }) {
+    final mode = deliveryModeFromValue(rule.deliveryMode);
+    if (!mode.isFullScreen) {
+      throw ArgumentError('Full-screen scheduling requires a full-screen mode');
+    }
+    if (rule.id.trim().isEmpty) throw ArgumentError('ruleId must not be blank');
+    if (occurrenceId.trim().isEmpty) {
+      throw ArgumentError('occurrenceId must not be blank');
+    }
+    if (notificationId <= 0) {
+      throw ArgumentError('notificationId must be positive');
+    }
+    if (triggerAtMillis <= 0) {
+      throw ArgumentError('triggerAtMillis must be positive');
+    }
+
+    return {
+      'ruleId': rule.id,
+      'occurrenceId': occurrenceId,
+      'notificationId': notificationId,
+      'title': title,
+      'body': body,
+      'triggerAtMillis': triggerAtMillis,
+      'payload': payload,
+      'deliveryMode': mode.value,
+      'dismissLabel': dismissLabel,
+      'snoozeLabel': snoozeLabel,
+      'openLabel': openLabel,
+      'snoozeMinutes': 10,
+      'isReliabilityTest': isReliabilityTest,
+    };
+  }
+
+  Future<bool> scheduleFullScreenReminder({
+    required ReminderRule rule,
+    required String occurrenceId,
+    required int notificationId,
+    required DateTime triggerAt,
+    required String title,
+    required String body,
+    required String payload,
+    required AppLocalizations l10n,
+    bool isReliabilityTest = false,
+  }) async {
+    try {
+      final response = await _nativeAlarmChannel
+          .invokeMapMethod<String, dynamic>(
+            'scheduleFullScreenReminder',
+            buildFullScreenReminderScheduleArguments(
+              rule: rule,
+              occurrenceId: occurrenceId,
+              notificationId: notificationId,
+              title: title,
+              body: body,
+              triggerAtMillis: triggerAt.millisecondsSinceEpoch,
+              payload: payload,
+              dismissLabel: l10n.dismissAction,
+              snoozeLabel: l10n.reminderFullScreenSnoozeAction,
+              openLabel: l10n.reminderFullScreenOpenAppAction,
+              isReliabilityTest: isReliabilityTest,
+            ),
+          );
+      final success = response?['success'] == true;
+      if (!success) {
+        debugPrint(
+          'Full-screen scheduling failed for $occurrenceId: '
+          '${response?['errorCode']} ${response?['errorMessage']}',
+        );
+      }
+      return success;
+    } catch (error) {
+      debugPrint('Full-screen scheduling failed for $occurrenceId: $error');
+      return false;
+    }
+  }
+
+  Future<void> cancelFullScreenRemindersForRule(String ruleId) async {
+    try {
+      await _nativeAlarmChannel.invokeMethod('cancelFullScreenReminder', {
+        'ruleId': ruleId,
+      });
+    } catch (error) {
+      debugPrint('Error canceling full-screen reminders for $ruleId: $error');
+    }
+  }
+
+  Future<void> cancelFullScreenReminderOccurrence({
+    required String ruleId,
+    required String occurrenceId,
+  }) async {
+    try {
+      await _nativeAlarmChannel.invokeMethod(
+        'cancelFullScreenReminderOccurrence',
+        {'ruleId': ruleId, 'occurrenceId': occurrenceId},
+      );
+    } catch (error) {
+      debugPrint(
+        'Error canceling full-screen reminder $ruleId/$occurrenceId: $error',
+      );
+    }
   }
 
   Future<void> scheduleReminder(ReminderRule rule) async {
@@ -1388,8 +1562,59 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
     final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
 
-    if (rule.deliveryMode == DeliveryMode.strongAlarm.value ||
-        rule.deliveryMode == DeliveryMode.mutedAlarm.value) {
+    final deliveryMode = deliveryModeFromValue(rule.deliveryMode);
+
+    if (deliveryMode.isFullScreen) {
+      final occurrences = _nextFixedReminderOccurrences(rule);
+      if (occurrences.isNotEmpty) {
+        final resolved = await resolveTitleAndBody(rule);
+        final l10n = await loadL10n();
+        var allSuccess = true;
+        final scheduledOccurrenceIds = <String>[];
+
+        for (final date in occurrences) {
+          final occurrenceId = _fixedStrongAlarmNativeRuleId(rule, date);
+          final notificationId = _fixedStandardWakeNotificationId(rule, date);
+          final payload = payloadFor(
+            rule,
+            triggerAt: date,
+            notificationId: notificationId,
+            nativeAlarmId: occurrenceId,
+            occurrenceId: occurrenceId,
+          );
+          final success = await scheduleFullScreenReminder(
+            rule: rule,
+            occurrenceId: occurrenceId,
+            notificationId: notificationId,
+            triggerAt: date,
+            title: resolved.$1,
+            body: resolved.$2,
+            payload: payload,
+            l10n: l10n,
+          );
+          if (success) {
+            scheduledOccurrenceIds.add(occurrenceId);
+          } else {
+            allSuccess = false;
+          }
+        }
+
+        if (allSuccess) return;
+
+        for (final occurrenceId in scheduledOccurrenceIds) {
+          await cancelFullScreenReminderOccurrence(
+            ruleId: rule.id,
+            occurrenceId: occurrenceId,
+          );
+        }
+        debugPrint(
+          'Full-screen native scheduling was incomplete; using local '
+          'notification fallback for rule ${rule.id}.',
+        );
+      }
+    }
+
+    if (deliveryMode.isStrong) {
       final occurrences = _nextFixedReminderOccurrences(rule);
 
       if (occurrences.isNotEmpty) {
@@ -1477,8 +1702,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
       }
     }
 
-    if (rule.deliveryMode != DeliveryMode.strongAlarm.value &&
-        rule.deliveryMode != DeliveryMode.silentNotification.value) {
+    if (!deliveryMode.isStrong &&
+        !deliveryMode.isSilent &&
+        !deliveryMode.isFullScreen) {
       final resolved = await resolveTitleAndBody(rule);
       final wakeSuccess = await _scheduleFixedStandardWakeWindow(
         rule: rule,
@@ -1495,22 +1721,25 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
   Future<void> cancelReminder(ReminderRule rule) async {
     await initialize();
-    if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+    try {
       await _nativeAlarmChannel.invokeMethod('cancelStrongAlarm', {
         'ruleId': rule.id,
       });
+    } catch (error) {
+      debugPrint(
+        'Error canceling Strong Alarm instances for ${rule.id}: $error',
+      );
     }
+    await cancelFullScreenRemindersForRule(rule.id);
     final baseId = _notificationIdFor(rule.id);
-    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
-      await cancelStandardWakesForRule(ruleId: rule.id);
-      for (final date in _nextFixedReminderOccurrences(
-        rule,
-        maxOccurrences: fixedStandardWakeScheduleWindowOccurrences,
-      )) {
-        await cancelStandardWake(
-          notificationId: _fixedStandardWakeNotificationId(rule, date),
-        );
-      }
+    await cancelStandardWakesForRule(ruleId: rule.id);
+    for (final date in _nextFixedReminderOccurrences(
+      rule,
+      maxOccurrences: fixedStandardWakeScheduleWindowOccurrences,
+    )) {
+      await cancelStandardWake(
+        notificationId: _fixedStandardWakeNotificationId(rule, date),
+      );
     }
     await _plugin.cancel(id: baseId);
     await cancelStandardWake(notificationId: baseId);
@@ -1528,7 +1757,37 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
   Future<bool> verifyFixedTimeReminderScheduled(ReminderRule rule) async {
     await initialize();
-    if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+    final deliveryMode = deliveryModeFromValue(rule.deliveryMode);
+    if (deliveryMode.isFullScreen) {
+      try {
+        final occurrences = _nextFixedReminderOccurrences(rule);
+        if (occurrences.isEmpty) return true;
+        final raw = await _nativeAlarmChannel.invokeMethod<List<dynamic>>(
+          'getFullScreenReminderDiagnostics',
+        );
+        for (final date in occurrences) {
+          final expectedId = _fixedStrongAlarmNativeRuleId(rule, date);
+          final exists = (raw ?? []).any((item) {
+            return item is Map &&
+                item['ruleId'] == rule.id &&
+                item['occurrenceId'] == expectedId &&
+                item['pendingIntentExists'] == true;
+          });
+          if (!exists) {
+            debugPrint(
+              'Verification FAILED: full-screen occurrence $expectedId '
+              'is missing.',
+            );
+            return false;
+          }
+        }
+        return true;
+      } catch (error) {
+        debugPrint('Error verifying full-screen reminders: $error');
+        return false;
+      }
+    }
+    if (deliveryMode.isStrong) {
       try {
         final occurrences = _nextFixedReminderOccurrences(rule);
         if (occurrences.isEmpty) return true;
@@ -1817,6 +2076,49 @@ class ReminderNotificationService with WidgetsBindingObserver {
       notificationScheduled: true,
       standardWakeScheduled: wakeSuccess,
       exactAlarmAllowed: hasExact,
+    );
+  }
+
+  Future<bool> showFullScreenTest({
+    required ReminderRule rule,
+    required String title,
+    required String body,
+  }) async {
+    await initialize();
+    if (!deliveryModeFromValue(rule.deliveryMode).isFullScreen) return false;
+    if (!await requestNotificationPermission()) return false;
+
+    final l10n = await loadL10n();
+    final scheduledAt = tz.TZDateTime.now(
+      tz.local,
+    ).add(_standardReminderTestDelay);
+    final notificationId = _diagnosticTestNotificationId(
+      _fullScreenTestNotificationId,
+    );
+    final occurrenceId = reminderOccurrenceId('full_screen_test', scheduledAt);
+    final payload = ReminderOccurrenceMetadata(
+      ruleId: rule.id,
+      occurrenceId: occurrenceId,
+      scheduledTriggerMillis: scheduledAt.millisecondsSinceEpoch,
+      deliveryMode: rule.deliveryMode,
+      scheduleType: ReminderScheduleType.fixedTime.value,
+      targetType: rule.targetType,
+      targetId: rule.targetId,
+      notificationId: notificationId,
+      nativeAlarmId: occurrenceId,
+      diagnostic: true,
+    ).encodePayload();
+
+    return scheduleFullScreenReminder(
+      rule: rule,
+      occurrenceId: occurrenceId,
+      notificationId: notificationId,
+      triggerAt: scheduledAt,
+      title: title,
+      body: body,
+      payload: payload,
+      l10n: l10n,
+      isReliabilityTest: true,
     );
   }
 
@@ -2164,6 +2466,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       metadata: metadata,
       lifecycleType: switch (action.action) {
         _NativePendingActionType.fired => ReminderLifecycleType.fired,
+        _NativePendingActionType.opened => ReminderLifecycleType.opened,
         _NativePendingActionType.dismiss => ReminderLifecycleType.dismissed,
         _NativePendingActionType.snooze => ReminderLifecycleType.snoozed,
       },
@@ -2250,16 +2553,38 @@ class ReminderNotificationService with WidgetsBindingObserver {
     await initialize();
     final baseId = _notificationIdFor(rule.id);
     final snoozeId = baseId + 999;
-    final hasExact = await checkExactAlarmPermission();
-    final mode = hasExact
-        ? AndroidScheduleMode.exactAllowWhileIdle
-        : AndroidScheduleMode.inexactAllowWhileIdle;
-
+    final deliveryMode = deliveryModeFromValue(rule.deliveryMode);
     final resolved = await resolveTitleAndBody(rule);
     final l10n = await loadL10n();
     final titleText = '[${l10n.snoozeAction}] ${resolved.$1}';
     final bodyText = resolved.$2;
-    final payload = payloadFor(rule, triggerAt: time, notificationId: snoozeId);
+    final occurrenceId = reminderOccurrenceId(rule.id, time);
+    final payload = payloadFor(
+      rule,
+      triggerAt: time,
+      notificationId: snoozeId,
+      nativeAlarmId: deliveryMode.isFullScreen ? occurrenceId : null,
+      occurrenceId: occurrenceId,
+    );
+
+    if (deliveryMode.isFullScreen) {
+      final success = await scheduleFullScreenReminder(
+        rule: rule,
+        occurrenceId: occurrenceId,
+        notificationId: snoozeId,
+        triggerAt: time,
+        title: titleText,
+        body: bodyText,
+        payload: payload,
+        l10n: l10n,
+      );
+      if (success) return;
+    }
+
+    final hasExact = await checkExactAlarmPermission();
+    final mode = hasExact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
 
     await _plugin.zonedSchedule(
       id: snoozeId,
@@ -2282,7 +2607,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       payload: payload,
     );
 
-    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+    if (!deliveryMode.isStrong && !deliveryMode.isFullScreen) {
       final wakeSuccess = await scheduleStandardWakeForRule(
         rule: rule,
         notificationId: snoozeId,
@@ -2671,7 +2996,7 @@ SmartReminderType _smartReminderTypeFor(String scheduleType) {
       : SmartReminderType.prayerRelative;
 }
 
-enum _NativePendingActionType { fired, dismiss, snooze }
+enum _NativePendingActionType { fired, opened, dismiss, snooze }
 
 class _NativePendingAction {
   const _NativePendingAction({
@@ -2785,6 +3110,7 @@ class _NativePendingAction {
   static _NativePendingActionType? _parseAction(Object? value) {
     return switch ('$value'.toUpperCase()) {
       'FIRED' => _NativePendingActionType.fired,
+      'OPENED' => _NativePendingActionType.opened,
       'DISMISS' => _NativePendingActionType.dismiss,
       'SNOOZE' => _NativePendingActionType.snooze,
       _ => null,

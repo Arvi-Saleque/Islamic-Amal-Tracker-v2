@@ -855,11 +855,12 @@ class AlarmForegroundService : Service() {
             if (payloadObj.tone == "muted") return
             val audioResId = when (payloadObj.tone) {
                 "beep" -> R.raw.beep
+                "gentle_beep" -> R.raw.beep // Gentle beep also uses the short beep sound
                 "azan" -> R.raw.azan
                 else -> R.raw.alarm
             }
             mediaPlayer = MediaPlayer.create(this, audioResId).apply {
-                isLooping = true
+                isLooping = payloadObj.tone != "gentle_beep" // Do not loop for gentle_beep
                 start()
             }
         } catch (e: Exception) {
@@ -872,12 +873,22 @@ class AlarmForegroundService : Service() {
         if (payloadObj.tone == "muted") return
         try {
             vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-            val pattern = longArrayOf(0, 800, 800)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
+            if (payloadObj.tone == "gentle_beep") {
+                val pattern = longArrayOf(0, 300)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator?.vibrate(VibrationEffect.createWaveform(pattern, -1))
+                } else {
+                    @Suppress("DEPRECATION")
+                    vibrator?.vibrate(pattern, -1)
+                }
             } else {
-                @Suppress("DEPRECATION")
-                vibrator?.vibrate(pattern, 0)
+                val pattern = longArrayOf(0, 800, 800)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
+                } else {
+                    @Suppress("DEPRECATION")
+                    vibrator?.vibrate(pattern, 0)
+                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error starting vibrator", e)

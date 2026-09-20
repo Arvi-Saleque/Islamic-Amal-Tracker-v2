@@ -251,12 +251,46 @@ enum ReminderScheduleType {
 enum DeliveryMode {
   silentNotification('silent_notification'),
   gentleBeep('gentle_beep'),
-  mutedAlarm('muted_alarm'),
+  silentFullScreen('silent_full_screen'),
+  gentleFullScreen('gentle_full_screen'),
   strongAlarm('strong_alarm');
 
   const DeliveryMode(this.value);
 
   final String value;
+}
+
+extension DeliveryModeCapabilities on DeliveryMode {
+  bool get isFullScreen =>
+      this == DeliveryMode.silentFullScreen ||
+      this == DeliveryMode.gentleFullScreen;
+
+  bool get isStrong => this == DeliveryMode.strongAlarm;
+
+  bool get isSilent =>
+      this == DeliveryMode.silentNotification ||
+      this == DeliveryMode.silentFullScreen;
+
+  bool get usesAlarmClock => isStrong;
+  bool get supportsMission => isStrong;
+  bool get supportsStrongSnooze => isStrong;
+
+  bool get usesShortNotificationSound =>
+      this == DeliveryMode.gentleBeep || this == DeliveryMode.gentleFullScreen;
+}
+
+DeliveryMode deliveryModeFromValue(String? value) {
+  switch (value) {
+    case 'muted_alarm':
+      return DeliveryMode.silentFullScreen;
+    case 'gentle_beep_full_screen':
+      return DeliveryMode.gentleFullScreen;
+  }
+
+  return DeliveryMode.values.firstWhere(
+    (mode) => mode.value == value,
+    orElse: () => DeliveryMode.gentleBeep,
+  );
 }
 
 enum SnoozePolicy {

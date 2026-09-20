@@ -20,7 +20,12 @@ String formatReminderDeliveryLabel(
   return switch (deliveryMode) {
     DeliveryMode.silentNotification => l10n.reminderDeliverySilentTitle,
     DeliveryMode.gentleBeep => l10n.reminderDeliveryGentleTitle,
-    DeliveryMode.mutedAlarm => l10n.reminderDeliveryMutedAlarmTitle,
+    DeliveryMode.silentFullScreen => l10n.reminderDeliveryFullScreenLabel(
+      l10n.reminderDeliverySilentTitle,
+    ),
+    DeliveryMode.gentleFullScreen => l10n.reminderDeliveryFullScreenLabel(
+      l10n.reminderDeliveryGentleTitle,
+    ),
     DeliveryMode.strongAlarm => l10n.reminderDeliveryStrongTitle,
   };
 }
@@ -29,10 +34,7 @@ String formatReminderDeliveryLabelFromValue(
   AppLocalizations l10n,
   String value,
 ) {
-  final deliveryMode = DeliveryMode.values.firstWhere(
-    (mode) => mode.value == value,
-    orElse: () => DeliveryMode.gentleBeep,
-  );
+  final deliveryMode = deliveryModeFromValue(value);
   return formatReminderDeliveryLabel(l10n, deliveryMode);
 }
 

@@ -18,4 +18,21 @@ void main() {
 
     expect(controller.value.deliveryMode, DeliveryMode.gentleBeep);
   });
+
+  test('switching away from Strong Alarm clears hidden mission state', () {
+    final controller = ReminderFormController(
+      initialDeliveryMode: DeliveryMode.strongAlarm,
+    );
+    addTearDown(controller.dispose);
+    controller.setMissionType('dhikr');
+    controller.setMissionTarget(33);
+    controller.setMissionDhikrText('SubhanAllah');
+
+    controller.setDeliveryMode(DeliveryMode.gentleFullScreen);
+
+    expect(controller.value.deliveryMode, DeliveryMode.gentleFullScreen);
+    expect(controller.value.missionType, isNull);
+    expect(controller.value.missionTarget, isNull);
+    expect(controller.value.missionDhikrText, isNull);
+  });
 }

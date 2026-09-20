@@ -458,6 +458,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
         final Color badgeColor = switch (occ.deliveryMode) {
           DeliveryMode.silentNotification => tokens.textSecondary,
           DeliveryMode.gentleBeep => tokens.warningColor,
+          DeliveryMode.silentFullScreen => tokens.warningColor,
+          DeliveryMode.gentleFullScreen => tokens.warningColor,
           DeliveryMode.strongAlarm => tokens.dangerColor,
         };
 
@@ -650,6 +652,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
     final Color badgeColor = switch (occ.deliveryMode) {
       DeliveryMode.silentNotification => tokens.textSecondary,
       DeliveryMode.gentleBeep => tokens.warningColor,
+      DeliveryMode.silentFullScreen => tokens.warningColor,
+      DeliveryMode.gentleFullScreen => tokens.warningColor,
       DeliveryMode.strongAlarm => tokens.dangerColor,
     };
 
@@ -1713,10 +1717,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
       l10n,
       rule.deliveryMode,
     );
-    final badgeColor = switch (rule.deliveryMode) {
-      'silent_notification' => tokens.textSecondary,
-      'strong_alarm' => tokens.dangerColor,
-      _ => tokens.primaryAccent,
+    final mode = deliveryModeFromValue(rule.deliveryMode);
+    final badgeColor = switch (mode) {
+      DeliveryMode.silentNotification => tokens.textSecondary,
+      DeliveryMode.gentleBeep => tokens.primaryAccent,
+      DeliveryMode.silentFullScreen => tokens.warningColor,
+      DeliveryMode.gentleFullScreen => tokens.warningColor,
+      DeliveryMode.strongAlarm => tokens.dangerColor,
     };
 
     final categoryText = isPrayer ? 'Prayer' : 'Amal';
@@ -1872,6 +1879,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
       l10n,
       rule.deliveryMode,
     );
+    final mode = deliveryModeFromValue(rule.deliveryMode);
 
     final days = getRuleDaysOfWeek(rule);
     String repeatText = 'Daily';
@@ -1960,9 +1968,17 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                   Row(
                     children: [
                       Icon(
-                        rule.deliveryMode == 'silent_notification'
-                            ? Icons.notifications_off_rounded
-                            : Icons.notifications_active_rounded,
+                        switch (mode) {
+                          DeliveryMode.silentNotification =>
+                            Icons.notifications_off_rounded,
+                          DeliveryMode.gentleBeep =>
+                            Icons.notifications_active_rounded,
+                          DeliveryMode.silentFullScreen =>
+                            Icons.alarm_off_rounded,
+                          DeliveryMode.gentleFullScreen =>
+                            Icons.notification_important_rounded,
+                          DeliveryMode.strongAlarm => Icons.alarm_rounded,
+                        },
                         color: tokens.textMuted,
                         size: 14,
                       ),

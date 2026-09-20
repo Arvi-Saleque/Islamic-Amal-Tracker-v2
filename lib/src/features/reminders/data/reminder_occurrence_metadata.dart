@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/database_enums.dart';
 
 String reminderOccurrenceId(String ruleId, DateTime triggerAt) {
   return '$ruleId:${triggerAt.millisecondsSinceEpoch}';
@@ -34,6 +35,7 @@ class ReminderOccurrenceMetadata {
     String? nativeAlarmId,
     String? occurrenceId,
   }) {
+    final deliveryMode = deliveryModeFromValue(rule.deliveryMode);
     return ReminderOccurrenceMetadata(
       ruleId: rule.id,
       occurrenceId: occurrenceId ?? reminderOccurrenceId(rule.id, triggerAt),
@@ -44,7 +46,10 @@ class ReminderOccurrenceMetadata {
       targetId: rule.targetId,
       notificationId: notificationId,
       nativeAlarmId: nativeAlarmId,
-      missionRequired: rule.missionType != null && rule.missionType!.isNotEmpty,
+      missionRequired:
+          deliveryMode.supportsMission &&
+          rule.missionType != null &&
+          rule.missionType!.isNotEmpty,
       missionType: rule.missionType,
       missionTarget: rule.missionTarget,
       missionDhikrText: rule.missionDhikrText,

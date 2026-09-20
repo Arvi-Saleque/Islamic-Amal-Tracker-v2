@@ -53,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 26;
+  int get schemaVersion => 27;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -315,6 +315,18 @@ class AppDatabase extends _$AppDatabase {
         } else {
           // Do not mutate entry category IDs since there's no dua_categories table.
         }
+      }
+      if (from < 27 && await _tableExists('reminder_rules')) {
+        await customStatement('''
+          UPDATE reminder_rules
+          SET delivery_mode = 'silent_full_screen'
+          WHERE delivery_mode = 'muted_alarm';
+        ''');
+        await customStatement('''
+          UPDATE reminder_rules
+          SET delivery_mode = 'gentle_full_screen'
+          WHERE delivery_mode = 'gentle_beep_full_screen';
+        ''');
       }
     },
   );

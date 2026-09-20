@@ -1113,6 +1113,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerTimeSettingsSaved => 'Prayer time settings saved';
 
   @override
+  String get prayerSettingsSavedReminderUpdateFailed =>
+      'Settings saved, but reminders could not be updated. Please try again.';
+
+  @override
   String get locationServicesDisabled => 'Location services are disabled.';
 
   @override
@@ -5035,6 +5039,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderDeliveryGentleDescription => 'Default notification sound.';
 
   @override
+  String get reminderDeliveryFullScreenOptionTitle =>
+      'Show as a full-screen alert';
+
+  @override
+  String get reminderDeliveryFullScreenOptionDesc =>
+      'Wakes up screen like an alarm but uses selected alert style.';
+
+  @override
+  String reminderDeliveryFullScreenLabel(String style) {
+    return '$style · Full screen';
+  }
+
+  @override
+  String get reminderFullScreenSilentDescription =>
+      'Shows over the lock screen without sound or vibration on supported devices.';
+
+  @override
+  String get reminderFullScreenGentleDescription =>
+      'Shows over the lock screen with one gentle notification sound on supported devices.';
+
+  @override
+  String get reminderFullScreenPermissionWarning =>
+      'Full-screen alert permission is off. A prominent notification will be shown instead.';
+
+  @override
+  String get reminderFullScreenTestButton =>
+      'Test full-screen alert in 20 seconds';
+
+  @override
+  String get reminderFullScreenTestScheduled =>
+      'Full-screen test scheduled for 20 seconds from now.';
+
+  @override
+  String get reminderFullScreenTestFailed =>
+      'The full-screen test could not be scheduled. Review notification permissions.';
+
+  @override
+  String get reminderFullScreenSnoozeAction => 'Remind in 10 minutes';
+
+  @override
+  String get reminderFullScreenOpenAppAction => 'Open app';
+
+  @override
   String get reminderDeliveryStrongTitle => 'Strong Alarm';
 
   @override
@@ -5317,6 +5364,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderChannelGentleDescription =>
       'Daily reminders with the device notification sound.';
+
+  @override
+  String get reminderChannelFullScreenSilentName =>
+      'Silent Full-Screen Reminders';
+
+  @override
+  String get reminderChannelFullScreenSilentDescription =>
+      'Lock-screen reminders without sound or vibration.';
+
+  @override
+  String get reminderChannelFullScreenGentleName =>
+      'Gentle Full-Screen Reminders';
+
+  @override
+  String get reminderChannelFullScreenGentleDescription =>
+      'Lock-screen reminders with one gentle notification sound.';
 
   @override
   String get reminderChannelPrayerName => 'Prayer Alerts';

@@ -157,10 +157,7 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
     // 5. Resolve delivery mode, snooze, and the legacy persisted vibration flag.
     final deliveryMode = reminder == null
         ? (initialDeliveryMode ?? DeliveryMode.gentleBeep)
-        : DeliveryMode.values.firstWhere(
-            (e) => e.value == reminder.deliveryMode,
-            orElse: () => DeliveryMode.gentleBeep,
-          );
+        : deliveryModeFromValue(reminder.deliveryMode);
 
     final snoozePolicy = SnoozePolicy.values.firstWhere(
       (e) => e.value == reminder?.snoozePolicy,
@@ -172,7 +169,9 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
       orElse: () => ReminderTone.defaultTone,
     );
 
-    final vibrationEnabled = reminder?.vibrationEnabled ?? true;
+    final vibrationEnabled = deliveryMode.isSilent
+        ? false
+        : (reminder?.vibrationEnabled ?? true);
 
     return ReminderFormState(
       selectedTime: selectedTime,
@@ -185,9 +184,13 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
       snoozePolicy: snoozePolicy,
       tone: tone,
       vibrationEnabled: vibrationEnabled,
-      missionType: reminder?.missionType,
-      missionTarget: reminder?.missionTarget,
-      missionDhikrText: reminder?.missionDhikrText,
+      missionType: deliveryMode.supportsMission ? reminder?.missionType : null,
+      missionTarget: deliveryMode.supportsMission
+          ? reminder?.missionTarget
+          : null,
+      missionDhikrText: deliveryMode.supportsMission
+          ? reminder?.missionDhikrText
+          : null,
     );
   }
 
@@ -212,7 +215,23 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
   }
 
   void setDeliveryMode(DeliveryMode deliveryMode) {
-    value = value.copyWith(deliveryMode: deliveryMode);
+    value = ReminderFormState(
+      selectedTime: value.selectedTime,
+      selectedDays: value.selectedDays,
+      mode: value.mode,
+      anchorPrayer: value.anchorPrayer,
+      offsetMinutes: value.offsetMinutes,
+      saving: value.saving,
+      deliveryMode: deliveryMode,
+      snoozePolicy: value.snoozePolicy,
+      tone: value.tone,
+      vibrationEnabled: deliveryMode.isSilent ? false : value.vibrationEnabled,
+      missionType: deliveryMode.supportsMission ? value.missionType : null,
+      missionTarget: deliveryMode.supportsMission ? value.missionTarget : null,
+      missionDhikrText: deliveryMode.supportsMission
+          ? value.missionDhikrText
+          : null,
+    );
   }
 
   void setSnoozePolicy(SnoozePolicy snoozePolicy) {

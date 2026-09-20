@@ -18,6 +18,7 @@ import 'widgets/reminder_time_preview.dart';
 import 'widgets/reminder_weekday_selector.dart';
 import 'widgets/reminder_reliability_card.dart';
 import '../application/strong_alarm_readiness_controller.dart';
+import '../data/reminder_notification_service.dart';
 import 'alarm_ring_screen.dart';
 
 class ReminderSheet extends ConsumerStatefulWidget {
@@ -567,12 +568,19 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                           icon: Icons.notifications_off_rounded,
                           selected:
                               form.deliveryMode ==
-                              DeliveryMode.silentNotification,
+                                  DeliveryMode.silentNotification ||
+                              form.deliveryMode ==
+                                  DeliveryMode.silentFullScreen,
                           accentColor: tokens.textSecondary,
                           tokens: tokens,
-                          onTap: () => _formController.setDeliveryMode(
-                            DeliveryMode.silentNotification,
-                          ),
+                          onTap: () {
+                            final isFullScreen = form.deliveryMode.isFullScreen;
+                            _formController.setDeliveryMode(
+                              isFullScreen
+                                  ? DeliveryMode.silentFullScreen
+                                  : DeliveryMode.silentNotification,
+                            );
+                          },
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         _buildAlertStyleCard(
@@ -580,25 +588,19 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                           desc: l10n.reminderDeliveryGentleDescription,
                           icon: Icons.notifications_active_rounded,
                           selected:
-                              form.deliveryMode == DeliveryMode.gentleBeep,
+                              form.deliveryMode == DeliveryMode.gentleBeep ||
+                              form.deliveryMode ==
+                                  DeliveryMode.gentleFullScreen,
                           accentColor: tokens.primaryAccent,
                           tokens: tokens,
-                          onTap: () => _formController.setDeliveryMode(
-                            DeliveryMode.gentleBeep,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        _buildAlertStyleCard(
-                          title: l10n.reminderDeliveryMutedAlarmTitle,
-                          desc: l10n.reminderDeliveryMutedAlarmDescription,
-                          icon: Icons.alarm_off_rounded,
-                          selected:
-                              form.deliveryMode == DeliveryMode.mutedAlarm,
-                          accentColor: tokens.warningColor,
-                          tokens: tokens,
-                          onTap: () => _formController.setDeliveryMode(
-                            DeliveryMode.mutedAlarm,
-                          ),
+                          onTap: () {
+                            final isFullScreen = form.deliveryMode.isFullScreen;
+                            _formController.setDeliveryMode(
+                              isFullScreen
+                                  ? DeliveryMode.gentleFullScreen
+                                  : DeliveryMode.gentleBeep,
+                            );
+                          },
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         _buildAlertStyleCard(
@@ -614,13 +616,88 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                           ),
                         ),
 
-                        // Reliability Row Warnings for Strong Alarm
-                        if (form.deliveryMode == DeliveryMode.strongAlarm ||
-                            form.deliveryMode == DeliveryMode.mutedAlarm) ...[
+                        if (form.deliveryMode != DeliveryMode.strongAlarm) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: tokens.cardBackground,
+                              borderRadius: BorderRadius.circular(
+                                tokens.cardRadius,
+                              ),
+                              border: Border.all(
+                                color: tokens.borderColor.withValues(
+                                  alpha: 0.15,
+                                ),
+                              ),
+                            ),
+                            child: SwitchListTile(
+                              title: Text(
+                                l10n.reminderDeliveryFullScreenOptionTitle,
+                                style: TextStyle(
+                                  color: tokens.textPrimary,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              subtitle: Text(
+                                form.deliveryMode.isSilent
+                                    ? l10n.reminderFullScreenSilentDescription
+                                    : l10n.reminderFullScreenGentleDescription,
+                                style: TextStyle(
+                                  color: tokens.textSecondary,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              contentPadding: EdgeInsets.zero,
+                              value: form.deliveryMode.isFullScreen,
+                              activeColor: tokens.primaryAccent,
+                              onChanged: (val) {
+                                if (val) {
+                                  if (form.deliveryMode ==
+                                          DeliveryMode.silentNotification ||
+                                      form.deliveryMode ==
+                                          DeliveryMode.silentFullScreen) {
+                                    _formController.setDeliveryMode(
+                                      DeliveryMode.silentFullScreen,
+                                    );
+                                  } else {
+                                    _formController.setDeliveryMode(
+                                      DeliveryMode.gentleFullScreen,
+                                    );
+                                  }
+                                } else {
+                                  if (form.deliveryMode ==
+                                          DeliveryMode.silentNotification ||
+                                      form.deliveryMode ==
+                                          DeliveryMode.silentFullScreen) {
+                                    _formController.setDeliveryMode(
+                                      DeliveryMode.silentNotification,
+                                    );
+                                  } else {
+                                    _formController.setDeliveryMode(
+                                      DeliveryMode.gentleBeep,
+                                    );
+                                  }
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+
+                        if (form.deliveryMode.isStrong ||
+                            form.deliveryMode.isFullScreen) ...[
                           const SizedBox(height: AppSpacing.sm),
                           readinessAsync.when(
                             data: (readiness) {
-                              if (!readiness.requiredReady) {
+                              final needsReview = form.deliveryMode.isStrong
+                                  ? !readiness.requiredReady
+                                  : !readiness.notificationsAllowed ||
+                                        !readiness.fullScreenIntentAllowed;
+                              if (needsReview) {
                                 return InkWell(
                                   onTap: _openStrongAlarmReliability,
                                   child: Container(
@@ -646,7 +723,9 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            l10n.reminderStrongReliabilityWarning,
+                                            form.deliveryMode.isStrong
+                                                ? l10n.reminderStrongReliabilityWarning
+                                                : l10n.reminderFullScreenPermissionWarning,
                                             style: TextStyle(
                                               color: tokens.textPrimary,
                                               fontSize: 11,
@@ -676,11 +755,24 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                             error: (e, stack) => const SizedBox.shrink(),
                           ),
                         ],
+                        if (form.deliveryMode.isFullScreen) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () => _testFullScreenAlert(form),
+                              icon: const Icon(
+                                Icons.lock_clock_rounded,
+                                size: 18,
+                              ),
+                              label: Text(l10n.reminderFullScreenTestButton),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: AppSpacing.lg),
 
-                        // STEP 4: SNOOZE (Render only for Strong Alarm and Muted Alarm)
-                        if (form.deliveryMode == DeliveryMode.strongAlarm ||
-                            form.deliveryMode == DeliveryMode.mutedAlarm) ...[
+                        // STEP 4: SNOOZE (Render only for Strong Alarm)
+                        if (form.deliveryMode == DeliveryMode.strongAlarm) ...[
                           _buildStepHeader(
                             context,
                             4,
@@ -1038,17 +1130,13 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                         // PREVIEW
                         _buildStepHeader(
                           context,
-                          (form.deliveryMode == DeliveryMode.strongAlarm ||
-                                  form.deliveryMode == DeliveryMode.mutedAlarm)
-                              ? 7
-                              : 5,
+                          form.deliveryMode == DeliveryMode.strongAlarm ? 7 : 4,
                           l10n.reminderPreviewTitle,
                           tokens,
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         _buildPreviewTicket(context, form, tokens),
-                        if (form.deliveryMode == DeliveryMode.strongAlarm ||
-                            form.deliveryMode == DeliveryMode.mutedAlarm) ...[
+                        if (form.deliveryMode == DeliveryMode.strongAlarm) ...[
                           const SizedBox(height: AppSpacing.md),
                           SizedBox(
                             width: double.infinity,
@@ -1359,13 +1447,14 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     final styleColor = switch (form.deliveryMode) {
       DeliveryMode.silentNotification => tokens.textSecondary,
       DeliveryMode.gentleBeep => tokens.primaryAccent,
+      DeliveryMode.silentFullScreen => tokens.warningColor,
+      DeliveryMode.gentleFullScreen => tokens.warningColor,
       DeliveryMode.strongAlarm => tokens.dangerColor,
     };
 
     String previewTiming = timingSummary;
     String alertStyleStr = styleName;
-    if ((form.deliveryMode == DeliveryMode.strongAlarm ||
-            form.deliveryMode == DeliveryMode.mutedAlarm) &&
+    if (form.deliveryMode == DeliveryMode.strongAlarm &&
         form.snoozePolicy != SnoozePolicy.disabled) {
       final mins = form.snoozePolicy == SnoozePolicy.fiveMinutes ? 5 : 10;
       alertStyleStr +=
@@ -1584,6 +1673,52 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     Navigator.of(context).pop();
   }
 
+  Future<void> _testFullScreenAlert(ReminderFormState form) async {
+    if (!form.deliveryMode.isFullScreen) return;
+    final l10n = AppLocalizations.of(context);
+    final now = DateTime.now();
+    final title = _titleController.text.trim().isEmpty
+        ? widget.title
+        : _titleController.text.trim();
+    final body = _noteController.text.trim();
+    final demoRule = ReminderRule(
+      id: 'full_screen_test',
+      remoteId: 'full_screen_test',
+      targetType: widget.targetType.value,
+      targetId: widget.targetId,
+      title: title,
+      isCore: false,
+      canDisable: true,
+      deliveryMode: form.deliveryMode.value,
+      fixedTimeMinutes: now.hour * 60 + now.minute,
+      snoozePolicy: SnoozePolicy.tenMinutes.value,
+      vibrationEnabled: !form.deliveryMode.isSilent,
+      scheduleType: ReminderScheduleType.fixedTime.value,
+      hour: now.hour,
+      minute: now.minute,
+      tone: ReminderTone.defaultTone.value,
+      isEnabled: true,
+      syncStatus: SyncStatus.pending.value,
+      note: body.isEmpty ? null : body,
+      createdAt: now,
+      updatedAt: now,
+      version: 1,
+    );
+    final scheduled = await ref
+        .read(reminderNotificationServiceProvider)
+        .showFullScreenTest(rule: demoRule, title: title, body: body);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          scheduled
+              ? l10n.reminderFullScreenTestScheduled
+              : l10n.reminderFullScreenTestFailed,
+        ),
+      ),
+    );
+  }
+
   void _testAlarmUI(BuildContext context, ReminderFormState form) {
     final demoRule = ReminderRule(
       id: 'demo',
@@ -1771,8 +1906,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                 ),
 
                 // Reliability Row Warnings for Strong Alarm
-                if (form.deliveryMode == DeliveryMode.strongAlarm ||
-                    form.deliveryMode == DeliveryMode.mutedAlarm) ...[
+                if (form.deliveryMode == DeliveryMode.strongAlarm) ...[
                   const SizedBox(height: AppSpacing.sm),
                   readinessAsync.when(
                     data: (readiness) {
@@ -2219,12 +2353,13 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     final styleColor = switch (form.deliveryMode) {
       DeliveryMode.silentNotification => tokens.textSecondary,
       DeliveryMode.gentleBeep => tokens.primaryAccent,
+      DeliveryMode.silentFullScreen => tokens.warningColor,
+      DeliveryMode.gentleFullScreen => tokens.warningColor,
       DeliveryMode.strongAlarm => tokens.dangerColor,
     };
 
     String alertStyleStr = '$styleName · ${l10n.reminderQuickActionCustom}';
-    if ((form.deliveryMode == DeliveryMode.strongAlarm ||
-            form.deliveryMode == DeliveryMode.mutedAlarm) &&
+    if (form.deliveryMode == DeliveryMode.strongAlarm &&
         form.snoozePolicy != SnoozePolicy.disabled) {
       final mins = form.snoozePolicy == SnoozePolicy.fiveMinutes ? 5 : 10;
       alertStyleStr =
