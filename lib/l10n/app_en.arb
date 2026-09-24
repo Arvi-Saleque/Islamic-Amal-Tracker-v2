@@ -3862,5 +3862,19 @@
   "onboardingExitConfirmAction": "Exit",
   "@onboardingExitConfirmAction": {},
   "onboardingExitConfirmCancel": "Continue",
-  "@onboardingExitConfirmCancel": {}
+  "@onboardingExitConfirmCancel": {},
+  "splashAppTitle": "Islamic Amal Tracker",
+  "@splashAppTitle": {},
+  "splashTagline": "Elevate your daily worship",
+  "@splashTagline": {},
+  "splashCreateAccount": "Create Account",
+  "@splashCreateAccount": {},
+  "splashAlreadyHaveAccount": "Already have an account?",
+  "@splashAlreadyHaveAccount": {},
+  "splashSignIn": "Sign In",
+  "@splashSignIn": {},
+  "splashContinueOfflinePrompt": "Continue in offline mode",
+  "@splashContinueOfflinePrompt": {},
+  "splashStartOffline": "Start Offline",
+  "@splashStartOffline": {}
 }

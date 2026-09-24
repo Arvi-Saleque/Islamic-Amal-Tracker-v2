@@ -3788,5 +3788,19 @@
   "onboardingExitConfirmAction": "Exit",
   "@onboardingExitConfirmAction": {},
   "onboardingExitConfirmCancel": "Continue",
-  "@onboardingExitConfirmCancel": {}
+  "@onboardingExitConfirmCancel": {},
+  "splashAppTitle": "ইসলামিক আমল ট্র্যাকার",
+  "@splashAppTitle": {},
+  "splashTagline": "আপনার দৈনন্দিন ইবাদতকে সমৃদ্ধ করুন",
+  "@splashTagline": {},
+  "splashCreateAccount": "অ্যাকাউন্ট তৈরি করুন",
+  "@splashCreateAccount": {},
+  "splashAlreadyHaveAccount": "ইতিমধ্যে অ্যাকাউন্ট আছে?",
+  "@splashAlreadyHaveAccount": {},
+  "splashSignIn": "সাইন ইন",
+  "@splashSignIn": {},
+  "splashContinueOfflinePrompt": "অফলাইন মোডে চালিয়ে যান",
+  "@splashContinueOfflinePrompt": {},
+  "splashStartOffline": "অফলাইনে শুরু করুন",
+  "@splashStartOffline": {}
 }
