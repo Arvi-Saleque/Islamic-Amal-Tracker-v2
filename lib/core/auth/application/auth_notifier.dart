@@ -7,6 +7,7 @@ import '../../sync/data/device_registration_service.dart';
 import '../../sync/data/local_data_adoption_service.dart';
 import '../../sync/data/sync_metadata_repository.dart';
 import '../../sync/application/sync_startup_coordinator.dart';
+import '../../sync/application/sync_account_generation.dart';
 import '../data/supabase_auth_repository.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_user.dart';
@@ -38,6 +39,7 @@ class AuthNotifier extends Notifier<AuthState> {
   late final LocalAccountDataCleanup _localAccountDataCleanup;
   late final LogoutReminderCleanup _logoutReminderCleanup;
   late final LogoutSyncBoundary _logoutSyncBoundary;
+  late final SyncAccountGenerationGuard _syncAccountGeneration;
   StreamSubscription<AuthUser?>? _subscription;
   Future<SignOutResult>? _signOutInFlight;
   bool _signOutActive = false;
@@ -57,6 +59,7 @@ class AuthNotifier extends Notifier<AuthState> {
     _localAccountDataCleanup = ref.watch(localAccountDataCleanupProvider);
     _logoutReminderCleanup = ref.watch(logoutReminderCleanupProvider);
     _logoutSyncBoundary = ref.watch(logoutSyncBoundaryProvider);
+    _syncAccountGeneration = ref.watch(syncAccountGenerationProvider);
 
     ref.onDispose(() {
       _subscription?.cancel();
@@ -101,6 +104,11 @@ class AuthNotifier extends Notifier<AuthState> {
 
     // Stream state updates
     _subscription = _repository.authStateChanges().listen((user) async {
+      if (user == null) {
+        _syncAccountGeneration.invalidate();
+      } else {
+        _syncAccountGeneration.activateUser(user.id);
+      }
       if (_signOutActive) return;
       if (ref.read(logoutPrivacyGuardProvider).asData?.value == true) return;
       try {
@@ -153,6 +161,7 @@ class AuthNotifier extends Notifier<AuthState> {
     AuthUser user, {
     required bool preferCloudRestoreBeforeAdoption,
   }) async {
+    _syncAccountGeneration.activateUser(user.id);
     // Skip duplicate adoption/registration calls (Requirement 1)
     if (_lastAdoptedUserId == user.id) {
       await _logoutReminderCleanup.resumeForAuthenticatedUser();
@@ -194,6 +203,7 @@ class AuthNotifier extends Notifier<AuthState> {
       if (adoptionResult == AdoptionResult.accountMismatch) {
         // Block adoption, sign out from Supabase, clear current_user_id, keep attached_cloud_user_id (Requirement 3)
         _lastAdoptedUserId = null;
+        _syncAccountGeneration.invalidate();
         try {
           await _repository.signOut();
           await _metadataRepository.setCurrentUserId(null);
@@ -299,6 +309,7 @@ class AuthNotifier extends Notifier<AuthState> {
     var remoteSignedOut = false;
     var privacyMarkerWritten = false;
     var syncPaused = false;
+    _syncAccountGeneration.invalidate();
     try {
       await _logoutSyncBoundary.pauseAndDrain();
       syncPaused = true;
@@ -358,6 +369,10 @@ class AuthNotifier extends Notifier<AuthState> {
       }
       return SignOutResult.failed;
     } finally {
+      final currentUser = _repository.currentUser;
+      if (!remoteSignedOut && currentUser != null) {
+        _syncAccountGeneration.activateUser(currentUser.id);
+      }
       if (syncPaused) _logoutSyncBoundary.resume();
       _signOutActive = false;
     }
@@ -446,6 +461,7 @@ class AuthNotifier extends Notifier<AuthState> {
       if (user != null) {
         await _handleLoginSuccess(user);
       } else {
+        _syncAccountGeneration.invalidate();
         _lastAdoptedUserId = null;
         await _metadataRepository.setCurrentUserId(null);
         state = const AuthUnauthenticated();

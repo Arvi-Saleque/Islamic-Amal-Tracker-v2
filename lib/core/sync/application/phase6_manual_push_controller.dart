@@ -28,6 +28,7 @@ import '../../../src/core/database/database_provider.dart';
 import '../../../src/core/sync/sync_metadata_dao.dart';
 import '../../../src/core/sync/sync_outbox_dao.dart';
 import 'sync_batcher.dart';
+import 'sync_account_generation.dart';
 import 'sync_connectivity_checker.dart';
 import '../data/sync_conflict_resolver.dart';
 import 'sync_engine.dart';
@@ -82,11 +83,17 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
     remoteApplier: Phase7SyncRemoteApplier(database),
     database: database,
     conflictResolver: ref.watch(syncConflictResolverProvider),
-    postPullChangeHandler: (changes) async {
+    accountGenerationGuard: ref.watch(syncAccountGenerationProvider),
+    postPullChangeHandler: (changes, isCurrent) async {
+      if (!isCurrent()) return;
       if (!_hasReminderTableChange(changes)) return;
       await ref
           .read(postRestoreRebuilderProvider)
-          .rebuildAfterRestore(PostRestoreRebuildRequest.reminderPullChanges());
+          .rebuildAfterRestore(
+            PostRestoreRebuildRequest.reminderPullChanges(
+              shouldContinue: isCurrent,
+            ),
+          );
     },
   );
 });
@@ -267,6 +274,7 @@ final class Phase6ManualPushResult {
       SyncPushRunStatus.skippedOffline => 'Skipped: offline',
       SyncPushRunStatus.skippedNoAuth => 'Skipped: no auth',
       SyncPushRunStatus.skippedNoDeviceId => 'Skipped: no device ID',
+      SyncPushRunStatus.skippedStaleAccount => 'Skipped: account changed',
       SyncPushRunStatus.noOp =>
         'No Phase 6-supported pending operations to push.',
       SyncPushRunStatus.pushed =>
@@ -304,6 +312,7 @@ final class Phase7ManualPullResult {
       SyncPullRunStatus.skippedOffline => 'Skipped: offline',
       SyncPullRunStatus.skippedNoAuth => 'Skipped: no auth',
       SyncPullRunStatus.skippedNoDeviceId => 'Skipped: no device ID',
+      SyncPullRunStatus.skippedStaleAccount => 'Skipped: account changed',
       SyncPullRunStatus.noOp => 'No Phase 7 changes to pull',
       SyncPullRunStatus.pulled => 'Pulled $changeCount remote changes',
       SyncPullRunStatus.failed =>

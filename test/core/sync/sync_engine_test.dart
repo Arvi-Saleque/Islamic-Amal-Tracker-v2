@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_repository.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_user.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_batcher.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/sync_account_generation.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_connectivity_checker.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_engine.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/phase6_sync_local_applier.dart';
@@ -36,6 +37,7 @@ void main() {
     late _FakeAuthRepository authRepository;
     late _FakeConnectivityChecker connectivityChecker;
     late _FakeSyncPushClient pushClient;
+    late SyncAccountGenerationGuard accountGenerationGuard;
     late SyncEngine engine;
 
     setUp(() {
@@ -52,6 +54,7 @@ void main() {
       authRepository = _FakeAuthRepository(user: _authUser);
       connectivityChecker = _FakeConnectivityChecker(isOnlineValue: true);
       pushClient = _FakeSyncPushClient();
+      accountGenerationGuard = SyncAccountGenerationGuard();
       engine = _buildEngine(
         database: database,
         outboxDao: outboxDao,
@@ -59,6 +62,7 @@ void main() {
         authRepository: authRepository,
         connectivityChecker: connectivityChecker,
         pushClient: pushClient,
+        accountGenerationGuard: accountGenerationGuard,
       );
     });
 
@@ -94,28 +98,31 @@ void main() {
       expect(operation.attemptCount, 0);
     });
 
-    test('logout pause drains a running push and skips new engine work', () async {
-      await _persistDeviceId(metadataRepository);
-      connectivityChecker.onlineEntered = Completer<void>();
-      connectivityChecker.onlineGate = Completer<void>();
+    test(
+      'logout pause drains a running push and skips new engine work',
+      () async {
+        await _persistDeviceId(metadataRepository);
+        connectivityChecker.onlineEntered = Completer<void>();
+        connectivityChecker.onlineGate = Completer<void>();
 
-      final running = engine.runPushOnce();
-      await connectivityChecker.onlineEntered!.future;
-      var drained = false;
-      final pause = engine.pauseForSignOut().then((_) => drained = true);
-      expect(
-        (await engine.runPullOnce()).status,
-        SyncPullRunStatus.skippedNoAuth,
-      );
-      expect(drained, isFalse);
+        final running = engine.runPushOnce();
+        await connectivityChecker.onlineEntered!.future;
+        var drained = false;
+        final pause = engine.pauseForSignOut().then((_) => drained = true);
+        expect(
+          (await engine.runPullOnce()).status,
+          SyncPullRunStatus.skippedNoAuth,
+        );
+        expect(drained, isFalse);
 
-      connectivityChecker.onlineGate!.complete();
-      await running;
-      await pause;
-      expect(drained, isTrue);
-      engine.resumeAfterSignOutAttempt();
-      expect((await engine.runPushOnce()).status, SyncPushRunStatus.noOp);
-    });
+        connectivityChecker.onlineGate!.complete();
+        await running;
+        await pause;
+        expect(drained, isTrue);
+        engine.resumeAfterSignOutAttempt();
+        expect((await engine.runPushOnce()).status, SyncPushRunStatus.noOp);
+      },
+    );
 
     test('empty batch returns clean no-op result', () async {
       await _persistDeviceId(metadataRepository);
@@ -580,6 +587,120 @@ void main() {
           .then((rows) => rows.length);
       expect(totalRows, 60);
     });
+
+    test('late push response is rejected after account switch', () async {
+      await _persistDeviceId(metadataRepository);
+      await _insertSetting(database, index: 1);
+      await _insertOutboxOperation(database, index: 1);
+      pushClient.entered = Completer<void>();
+      pushClient.gate = Completer<void>();
+      pushClient.response = SyncPushResponse(
+        accepted: const [SyncPushAccepted(operationId: _operationIdOne)],
+        conflicts: const [],
+        rejected: const [],
+      );
+
+      final running = engine.runPushOnce();
+      await pushClient.entered!.future;
+      const nextUser = AuthUser(
+        id: '123e4567-e89b-42d3-a456-426614174100',
+        email: 'next@example.com',
+      );
+      authRepository.user = nextUser;
+      accountGenerationGuard.activateUser(nextUser.id);
+      pushClient.gate!.complete();
+
+      final result = await running;
+      final operation = await _operation(database, 1);
+      final setting = await _setting(database, 1);
+      expect(result.status, SyncPushRunStatus.skippedStaleAccount);
+      expect(operation.status, SyncOutboxStatuses.syncing);
+      expect(setting.syncStatus, SyncRecordStatuses.pending);
+    });
+
+    test('same-account reauthentication invalidates an older push', () async {
+      await _persistDeviceId(metadataRepository);
+      await _insertSetting(database, index: 1);
+      await _insertOutboxOperation(database, index: 1);
+      pushClient.entered = Completer<void>();
+      pushClient.gate = Completer<void>();
+
+      final running = engine.runPushOnce();
+      await pushClient.entered!.future;
+      accountGenerationGuard
+        ..invalidate()
+        ..activateUser(_userId);
+      pushClient.gate!.complete();
+
+      final result = await running;
+      expect(result.status, SyncPushRunStatus.skippedStaleAccount);
+      expect(
+        (await _operation(database, 1)).status,
+        SyncOutboxStatuses.syncing,
+      );
+    });
+
+    test('concurrent push requests share one network run', () async {
+      await _persistDeviceId(metadataRepository);
+      await _insertSetting(database, index: 1);
+      await _insertOutboxOperation(database, index: 1);
+      pushClient.entered = Completer<void>();
+      pushClient.gate = Completer<void>();
+      pushClient.response = SyncPushResponse(
+        accepted: const [SyncPushAccepted(operationId: _operationIdOne)],
+        conflicts: const [],
+        rejected: const [],
+      );
+
+      final first = engine.runPushOnce();
+      await pushClient.entered!.future;
+      final second = engine.runPushOnce();
+      expect(identical(first, second), isTrue);
+      pushClient.gate!.complete();
+
+      final results = await Future.wait([first, second]);
+      expect(pushClient.requests, hasLength(1));
+      expect(
+        results.every((result) => result.status == SyncPushRunStatus.pushed),
+        isTrue,
+      );
+    });
+
+    test('push and pull network runs are serialized', () async {
+      final pullClient = _FakeSyncPullClient()..entered = Completer<void>();
+      engine = _buildEngine(
+        database: database,
+        outboxDao: outboxDao,
+        metadataRepository: metadataRepository,
+        authRepository: authRepository,
+        connectivityChecker: connectivityChecker,
+        pushClient: pushClient,
+        pullClient: pullClient,
+        accountGenerationGuard: accountGenerationGuard,
+      );
+      await _persistDeviceId(metadataRepository);
+      await _insertSetting(database, index: 1);
+      await _insertOutboxOperation(database, index: 1);
+      pushClient.entered = Completer<void>();
+      pushClient.gate = Completer<void>();
+      pushClient.response = SyncPushResponse(
+        accepted: const [SyncPushAccepted(operationId: _operationIdOne)],
+        conflicts: const [],
+        rejected: const [],
+      );
+
+      final push = engine.runPushOnce();
+      await pushClient.entered!.future;
+      final pull = engine.runPullOnce();
+      await Future<void>.delayed(Duration.zero);
+      expect(pullClient.requests, isEmpty);
+
+      pushClient.gate!.complete();
+      await push;
+      await pullClient.entered!.future;
+      await pull;
+      expect(pullClient.requests, hasLength(1));
+    });
   });
 
   group('SyncEngine.runPullOnce', () {
@@ -591,6 +712,7 @@ void main() {
     late _FakeConnectivityChecker connectivityChecker;
     late _FakeSyncPushClient pushClient;
     late _FakeSyncPullClient pullClient;
+    late SyncAccountGenerationGuard accountGenerationGuard;
     late SyncEngine engine;
 
     setUp(() {
@@ -608,6 +730,7 @@ void main() {
       connectivityChecker = _FakeConnectivityChecker(isOnlineValue: true);
       pushClient = _FakeSyncPushClient();
       pullClient = _FakeSyncPullClient();
+      accountGenerationGuard = SyncAccountGenerationGuard();
       engine = _buildEngine(
         database: database,
         outboxDao: outboxDao,
@@ -616,6 +739,7 @@ void main() {
         connectivityChecker: connectivityChecker,
         pushClient: pushClient,
         pullClient: pullClient,
+        accountGenerationGuard: accountGenerationGuard,
       );
     });
 
@@ -821,6 +945,67 @@ void main() {
         isTrue,
       );
     });
+
+    test(
+      'late pull response cannot update rows, cursor, or side effects',
+      () async {
+        await _persistDeviceId(metadataRepository);
+        await metadataRepository.setLastPullCursor('safe_cursor');
+        pullClient.entered = Completer<void>();
+        pullClient.gate = Completer<void>();
+        pullClient.response = SyncPullResponse(
+          serverCursor: 'stale_cursor',
+          changes: [
+            SyncPullChange(
+              tableName: SyncTableNames.appSettings,
+              remoteId: _recordRemoteId(1),
+              operation: SyncOperationType.upsert,
+              serverVersion: 1,
+              version: 1,
+              deletedAt: null,
+              payload: const {
+                'key': 'stale.setting',
+                'value': 'must_not_apply',
+                'created_at': '2026-06-01T00:00:00Z',
+                'updated_at': '2026-06-01T00:00:00Z',
+                'user_id': _userId,
+              },
+            ),
+          ],
+          hasMore: false,
+        );
+        var sideEffectCalled = false;
+        engine = _buildEngine(
+          database: database,
+          outboxDao: outboxDao,
+          metadataRepository: metadataRepository,
+          authRepository: authRepository,
+          connectivityChecker: connectivityChecker,
+          pushClient: pushClient,
+          pullClient: pullClient,
+          accountGenerationGuard: accountGenerationGuard,
+          postPullChangeHandler: (changes, isCurrent) async {
+            sideEffectCalled = true;
+          },
+        );
+
+        final running = engine.runPullOnce();
+        await pullClient.entered!.future;
+        const nextUser = AuthUser(
+          id: '123e4567-e89b-42d3-a456-426614174100',
+          email: 'next@example.com',
+        );
+        authRepository.user = nextUser;
+        accountGenerationGuard.activateUser(nextUser.id);
+        pullClient.gate!.complete();
+
+        final result = await running;
+        expect(result.status, SyncPullRunStatus.skippedStaleAccount);
+        expect(await metadataRepository.getLastPullCursor(), 'safe_cursor');
+        expect(await database.select(database.appSettings).get(), isEmpty);
+        expect(sideEffectCalled, isFalse);
+      },
+    );
   });
 }
 
@@ -837,6 +1022,12 @@ SyncEngine _buildEngine({
   required _FakeConnectivityChecker connectivityChecker,
   required _FakeSyncPushClient pushClient,
   _FakeSyncPullClient? pullClient,
+  SyncAccountGenerationGuard? accountGenerationGuard,
+  Future<void> Function(
+    List<SyncPullChange> changes,
+    bool Function() isCurrent,
+  )?
+  postPullChangeHandler,
   DateTime Function()? clock,
 }) {
   final resolvedClock = clock ?? () => _now;
@@ -855,6 +1046,9 @@ SyncEngine _buildEngine({
       database: database,
       outboxWriter: SyncOutboxWriter(outboxDao),
     ),
+    accountGenerationGuard:
+        accountGenerationGuard ?? SyncAccountGenerationGuard(),
+    postPullChangeHandler: postPullChangeHandler,
     clock: resolvedClock,
   );
 }
@@ -992,10 +1186,15 @@ final class _FakeSyncPushClient implements SyncPushClient {
   SyncPushResponse Function(SyncPushRequest request)? responseFactory;
   Object? error;
   final requests = <SyncPushRequest>[];
+  Completer<void>? entered;
+  Completer<void>? gate;
 
   @override
   Future<SyncPushResponse> push(SyncPushRequest request) async {
     requests.add(request);
+    final entered = this.entered;
+    if (entered != null && !entered.isCompleted) entered.complete();
+    await gate?.future;
     final error = this.error;
     if (error != null) {
       throw error;
@@ -1018,10 +1217,15 @@ final class _FakeSyncPullClient implements SyncPullClient {
   SyncPullResponse Function(SyncPullRequest request)? responseFactory;
   Object? error;
   final requests = <SyncPullRequest>[];
+  Completer<void>? entered;
+  Completer<void>? gate;
 
   @override
   Future<SyncPullResponse> pull(SyncPullRequest request) async {
     requests.add(request);
+    final entered = this.entered;
+    if (entered != null && !entered.isCompleted) entered.complete();
+    await gate?.future;
     final error = this.error;
     if (error != null) {
       throw error;

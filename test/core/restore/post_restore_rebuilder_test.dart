@@ -118,6 +118,30 @@ void main() {
     );
 
     test(
+      'account generation guard stops remaining pull side effects',
+      () async {
+        var current = true;
+        var reminderCalls = 0;
+        var widgetCalls = 0;
+        final rebuilder = DefaultPostRestoreRebuilder(
+          providerInvalidator: () => current = false,
+          reminderRescheduler: () => reminderCalls += 1,
+          widgetRefresher: () => widgetCalls += 1,
+          shouldRefreshWidgets: () => true,
+        );
+
+        await rebuilder.rebuildAfterRestore(
+          PostRestoreRebuildRequest.reminderPullChanges(
+            shouldContinue: () => current,
+          ),
+        );
+
+        expect(reminderCalls, 0);
+        expect(widgetCalls, 0);
+      },
+    );
+
+    test(
       'explicitly setting reschedulePrayerRelativeAlarms still produces a warning if hook is missing',
       () async {
         final rebuilder = DefaultPostRestoreRebuilder(

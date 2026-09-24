@@ -16,6 +16,7 @@ import '../domain/sync_push_client.dart';
 import '../domain/sync_push_models.dart';
 import '../data/sync_conflict_resolver.dart';
 import 'sync_batcher.dart';
+import 'sync_account_generation.dart';
 import 'sync_connectivity_checker.dart';
 import '../../utils/log_sanitizer.dart';
 
@@ -23,6 +24,7 @@ enum SyncPushRunStatus {
   skippedNoAuth,
   skippedNoDeviceId,
   skippedOffline,
+  skippedStaleAccount,
   noOp,
   pushed,
   failed,
@@ -32,6 +34,7 @@ enum SyncPullRunStatus {
   skippedNoAuth,
   skippedNoDeviceId,
   skippedOffline,
+  skippedStaleAccount,
   noOp,
   pulled,
   failed,
@@ -53,6 +56,9 @@ final class SyncPullRunResult {
 
   const SyncPullRunResult.skippedOffline()
     : this(status: SyncPullRunStatus.skippedOffline, changeCount: 0);
+
+  const SyncPullRunResult.skippedStaleAccount()
+    : this(status: SyncPullRunStatus.skippedStaleAccount, changeCount: 0);
 
   const SyncPullRunResult.noOp({required String serverCursor})
     : this(
@@ -104,6 +110,15 @@ final class SyncPushRunResult {
         rejectedCount: 0,
       );
 
+  const SyncPushRunResult.skippedStaleAccount()
+    : this(
+        status: SyncPushRunStatus.skippedStaleAccount,
+        selectedCount: 0,
+        acceptedCount: 0,
+        conflictCount: 0,
+        rejectedCount: 0,
+      );
+
   const SyncPushRunResult.noOp()
     : this(
         status: SyncPushRunStatus.noOp,
@@ -134,7 +149,12 @@ final class SyncEngine {
     required Phase7SyncRemoteApplier remoteApplier,
     required AppDatabase database,
     required SyncConflictResolver conflictResolver,
-    Future<void> Function(List<SyncPullChange> changes)? postPullChangeHandler,
+    required SyncAccountGenerationGuard accountGenerationGuard,
+    Future<void> Function(
+      List<SyncPullChange> changes,
+      bool Function() isCurrent,
+    )?
+    postPullChangeHandler,
     DateTime Function()? clock,
   }) : _authRepository = authRepository,
        _metadataRepository = metadataRepository,
@@ -147,6 +167,7 @@ final class SyncEngine {
        _remoteApplier = remoteApplier,
        _database = database,
        _conflictResolver = conflictResolver,
+       _accountGenerationGuard = accountGenerationGuard,
        _postPullChangeHandler = postPullChangeHandler,
        _clock = clock ?? _utcNow;
 
@@ -161,36 +182,34 @@ final class SyncEngine {
   final Phase7SyncRemoteApplier _remoteApplier;
   final AppDatabase _database;
   final SyncConflictResolver _conflictResolver;
-  final Future<void> Function(List<SyncPullChange> changes)?
+  final SyncAccountGenerationGuard _accountGenerationGuard;
+  final Future<void> Function(
+    List<SyncPullChange> changes,
+    bool Function() isCurrent,
+  )?
   _postPullChangeHandler;
   final DateTime Function() _clock;
   bool _pausedForSignOut = false;
-  int _activeRuns = 0;
-  Completer<void>? _drained;
+  Future<void> _serialTail = Future.value();
+  Future<SyncPushRunResult>? _pushInFlight;
+  Future<SyncPullRunResult>? _pullInFlight;
 
   Future<void> pauseForSignOut() async {
     _pausedForSignOut = true;
-    if (_activeRuns > 0) {
-      _drained ??= Completer<void>();
-      await _drained!.future;
-    }
+    await _serialTail;
   }
 
   void resumeAfterSignOutAttempt() {
     _pausedForSignOut = false;
   }
 
-  Future<T> _trackRun<T>(Future<T> Function() run) async {
-    _activeRuns++;
-    try {
-      return await run();
-    } finally {
-      _activeRuns--;
-      if (_activeRuns == 0) {
-        _drained?.complete();
-        _drained = null;
-      }
-    }
+  Future<T> _enqueue<T>(Future<T> Function() run) {
+    final queued = _serialTail.then((_) => run());
+    _serialTail = queued.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace stackTrace) {},
+    );
+    return queued;
   }
 
   static const omittedOperationResultMessage =
@@ -200,7 +219,24 @@ final class SyncEngine {
     if (_pausedForSignOut) {
       return Future.value(const SyncPushRunResult.skippedNoAuth());
     }
-    return _trackRun(_runPushOnce);
+    final inFlight = _pushInFlight;
+    if (inFlight != null) return inFlight;
+    final future = _enqueue(() {
+      if (_pausedForSignOut) {
+        return Future.value(const SyncPushRunResult.skippedNoAuth());
+      }
+      return _runPushOnce();
+    });
+    _pushInFlight = future;
+    future.then(
+      (_) {
+        if (identical(_pushInFlight, future)) _pushInFlight = null;
+      },
+      onError: (Object _, StackTrace stackTrace) {
+        if (identical(_pushInFlight, future)) _pushInFlight = null;
+      },
+    );
+    return future;
   }
 
   Future<SyncPushRunResult> _runPushOnce() async {
@@ -210,8 +246,15 @@ final class SyncEngine {
     if (user == null) {
       return const SyncPushRunResult.skippedNoAuth();
     }
+    final account = _accountGenerationGuard.capture(user.id);
+    if (!_isCurrent(account)) {
+      return const SyncPushRunResult.skippedStaleAccount();
+    }
 
     final deviceId = await _metadataRepository.getDeviceId();
+    if (!_isCurrent(account)) {
+      return const SyncPushRunResult.skippedStaleAccount();
+    }
     if (deviceId == null || deviceId.trim().isEmpty) {
       return const SyncPushRunResult.skippedNoDeviceId();
     }
@@ -219,15 +262,27 @@ final class SyncEngine {
     if (!await _connectivityChecker.isOnline()) {
       return const SyncPushRunResult.skippedOffline();
     }
+    if (!_isCurrent(account)) {
+      return const SyncPushRunResult.skippedStaleAccount();
+    }
 
     final staleThreshold = _clock().subtract(SyncLimits.staleSyncingAfter);
-    final recoveredCount = await _outboxDao.resetStaleSyncingOperations(
-      threshold: staleThreshold,
-    );
-    await _metadataRepository.setMetadataValue(
-      SyncMetadataKeys.lastStaleSyncingRecoveredCount,
-      '$recoveredCount',
-    );
+    try {
+      await _database.transaction(() async {
+        _ensureCurrent(account);
+        final recoveredCount = await _outboxDao.resetStaleSyncingOperations(
+          threshold: staleThreshold,
+        );
+        _ensureCurrent(account);
+        await _metadataRepository.setMetadataValue(
+          SyncMetadataKeys.lastStaleSyncingRecoveredCount,
+          '$recoveredCount',
+        );
+        _ensureCurrent(account);
+      });
+    } on _StaleSyncAccountException {
+      return const SyncPushRunResult.skippedStaleAccount();
+    }
 
     int totalSelected = 0;
     int totalAccepted = 0;
@@ -243,6 +298,9 @@ final class SyncEngine {
     while (loopCount < maxLoops) {
       loopCount++;
       final request = await _batcher.buildNextPushRequest(deviceId: deviceId);
+      if (!_isCurrent(account)) {
+        return const SyncPushRunResult.skippedStaleAccount();
+      }
       if (request.operations.isEmpty) {
         if (totalSelected == 0) {
           finalStatus = SyncPushRunStatus.noOp;
@@ -252,31 +310,67 @@ final class SyncEngine {
         break;
       }
 
-      await _markOperationsSyncing(request.operations);
+      try {
+        await _markOperationsSyncing(request.operations, account);
+      } on _StaleSyncAccountException {
+        return const SyncPushRunResult.skippedStaleAccount();
+      }
 
       SyncPushResponse response;
       try {
         response = await _pushClient.push(request);
       } on SyncPushAuthException {
-        await _restoreOperationsToPending(request.operations);
+        if (!_isCurrent(account)) {
+          return const SyncPushRunResult.skippedStaleAccount();
+        }
+        try {
+          await _restoreOperationsToPending(request.operations, account);
+        } on _StaleSyncAccountException {
+          return const SyncPushRunResult.skippedStaleAccount();
+        }
         finalStatus = SyncPushRunStatus.skippedNoAuth;
         break;
       } on SyncPushException catch (error) {
-        await _markOperationsFailed(request.operations, error.message);
+        if (!_isCurrent(account)) {
+          return const SyncPushRunResult.skippedStaleAccount();
+        }
+        try {
+          await _markOperationsFailed(
+            request.operations,
+            error.message,
+            account,
+          );
+        } on _StaleSyncAccountException {
+          return const SyncPushRunResult.skippedStaleAccount();
+        }
         finalStatus = SyncPushRunStatus.failed;
         lastErrorMessage = error.message;
         totalSelected += request.operations.length;
         break;
       } on Object catch (error) {
+        if (!_isCurrent(account)) {
+          return const SyncPushRunResult.skippedStaleAccount();
+        }
         final message = 'Unexpected push sync failure: $error';
-        await _markOperationsFailed(request.operations, message);
+        try {
+          await _markOperationsFailed(request.operations, message, account);
+        } on _StaleSyncAccountException {
+          return const SyncPushRunResult.skippedStaleAccount();
+        }
         finalStatus = SyncPushRunStatus.failed;
         lastErrorMessage = message;
         totalSelected += request.operations.length;
         break;
       }
 
-      await _applyPushResponse(request.operations, response);
+      if (!_isCurrent(account)) {
+        return const SyncPushRunResult.skippedStaleAccount();
+      }
+      try {
+        await _applyPushResponse(request.operations, response, account);
+      } on _StaleSyncAccountException {
+        return const SyncPushRunResult.skippedStaleAccount();
+      }
 
       batchesPushed++;
       totalSelected += request.operations.length;
@@ -292,18 +386,28 @@ final class SyncEngine {
 
     stopwatch.stop();
     final durationMs = stopwatch.elapsedMilliseconds;
-    await _metadataRepository.setMetadataValue(
-      SyncMetadataKeys.lastSyncDurationMs,
-      '$durationMs',
-    );
-    await _metadataRepository.setMetadataValue(
-      SyncMetadataKeys.lastPushBatchCount,
-      '$batchesPushed',
-    );
-    await _metadataRepository.setMetadataValue(
-      SyncMetadataKeys.lastPushedOperationsCount,
-      '$totalAccepted',
-    );
+    try {
+      await _database.transaction(() async {
+        _ensureCurrent(account);
+        await _metadataRepository.setMetadataValue(
+          SyncMetadataKeys.lastSyncDurationMs,
+          '$durationMs',
+        );
+        _ensureCurrent(account);
+        await _metadataRepository.setMetadataValue(
+          SyncMetadataKeys.lastPushBatchCount,
+          '$batchesPushed',
+        );
+        _ensureCurrent(account);
+        await _metadataRepository.setMetadataValue(
+          SyncMetadataKeys.lastPushedOperationsCount,
+          '$totalAccepted',
+        );
+        _ensureCurrent(account);
+      });
+    } on _StaleSyncAccountException {
+      return const SyncPushRunResult.skippedStaleAccount();
+    }
 
     return SyncPushRunResult(
       status: finalStatus,
@@ -319,7 +423,24 @@ final class SyncEngine {
     if (_pausedForSignOut) {
       return Future.value(const SyncPullRunResult.skippedNoAuth());
     }
-    return _trackRun(_runPullOnce);
+    final inFlight = _pullInFlight;
+    if (inFlight != null) return inFlight;
+    final future = _enqueue(() {
+      if (_pausedForSignOut) {
+        return Future.value(const SyncPullRunResult.skippedNoAuth());
+      }
+      return _runPullOnce();
+    });
+    _pullInFlight = future;
+    future.then(
+      (_) {
+        if (identical(_pullInFlight, future)) _pullInFlight = null;
+      },
+      onError: (Object _, StackTrace stackTrace) {
+        if (identical(_pullInFlight, future)) _pullInFlight = null;
+      },
+    );
+    return future;
   }
 
   Future<SyncPullRunResult> _runPullOnce() async {
@@ -329,14 +450,24 @@ final class SyncEngine {
     if (user == null) {
       return const SyncPullRunResult.skippedNoAuth();
     }
+    final account = _accountGenerationGuard.capture(user.id);
+    if (!_isCurrent(account)) {
+      return const SyncPullRunResult.skippedStaleAccount();
+    }
 
     final deviceId = await _metadataRepository.getDeviceId();
+    if (!_isCurrent(account)) {
+      return const SyncPullRunResult.skippedStaleAccount();
+    }
     if (deviceId == null || deviceId.trim().isEmpty) {
       return const SyncPullRunResult.skippedNoDeviceId();
     }
 
     if (!await _connectivityChecker.isOnline()) {
       return const SyncPullRunResult.skippedOffline();
+    }
+    if (!_isCurrent(account)) {
+      return const SyncPullRunResult.skippedStaleAccount();
     }
 
     int totalChanges = 0;
@@ -350,9 +481,13 @@ final class SyncEngine {
 
     while (loopCount < maxLoops) {
       loopCount++;
+      final cursor = await _metadataRepository.getLastPullCursor();
+      if (!_isCurrent(account)) {
+        return const SyncPullRunResult.skippedStaleAccount();
+      }
       final request = SyncPullRequest(
         deviceId: deviceId,
-        sinceCursor: await _metadataRepository.getLastPullCursor(),
+        sinceCursor: cursor,
         limit: SyncLimits.pullPageSize,
       );
 
@@ -360,27 +495,45 @@ final class SyncEngine {
       try {
         response = await _pullClient.pull(request);
       } on SyncPullAuthException {
+        if (!_isCurrent(account)) {
+          return const SyncPullRunResult.skippedStaleAccount();
+        }
         finalStatus = SyncPullRunStatus.skippedNoAuth;
         break;
       } on SyncPullException catch (error) {
+        if (!_isCurrent(account)) {
+          return const SyncPullRunResult.skippedStaleAccount();
+        }
         finalStatus = SyncPullRunStatus.failed;
         lastErrorMessage = error.message;
         break;
       } on Object catch (error) {
+        if (!_isCurrent(account)) {
+          return const SyncPullRunResult.skippedStaleAccount();
+        }
         finalStatus = SyncPullRunStatus.failed;
         lastErrorMessage = 'Unexpected pull sync failure: $error';
         break;
       }
 
+      if (!_isCurrent(account)) {
+        return const SyncPullRunResult.skippedStaleAccount();
+      }
+
       final appliedAt = _clock();
       try {
         await _database.transaction(() async {
+          _ensureCurrent(account);
           await _remoteApplier.applyChanges(
             response.changes,
             lastSyncedAt: appliedAt,
           );
+          _ensureCurrent(account);
           await _metadataRepository.setLastPullCursor(response.serverCursor);
+          _ensureCurrent(account);
         });
+      } on _StaleSyncAccountException {
+        return const SyncPullRunResult.skippedStaleAccount();
       } on Object catch (error) {
         finalStatus = SyncPullRunStatus.failed;
         totalChanges += response.changes.length;
@@ -403,7 +556,14 @@ final class SyncEngine {
 
       if (_postPullChangeHandler != null) {
         try {
-          await _postPullChangeHandler(response.changes);
+          _ensureCurrent(account);
+          await _postPullChangeHandler(
+            response.changes,
+            () => _isCurrent(account),
+          );
+          _ensureCurrent(account);
+        } on _StaleSyncAccountException {
+          return const SyncPullRunResult.skippedStaleAccount();
         } on Object catch (error) {
           finalStatus = SyncPullRunStatus.failed;
           totalChanges += response.changes.length;
@@ -424,14 +584,23 @@ final class SyncEngine {
 
     stopwatch.stop();
     final durationMs = stopwatch.elapsedMilliseconds;
-    await _metadataRepository.setMetadataValue(
-      SyncMetadataKeys.lastSyncDurationMs,
-      '$durationMs',
-    );
-    await _metadataRepository.setMetadataValue(
-      SyncMetadataKeys.lastPullPageCount,
-      '$pagesPulled',
-    );
+    try {
+      await _database.transaction(() async {
+        _ensureCurrent(account);
+        await _metadataRepository.setMetadataValue(
+          SyncMetadataKeys.lastSyncDurationMs,
+          '$durationMs',
+        );
+        _ensureCurrent(account);
+        await _metadataRepository.setMetadataValue(
+          SyncMetadataKeys.lastPullPageCount,
+          '$pagesPulled',
+        );
+        _ensureCurrent(account);
+      });
+    } on _StaleSyncAccountException {
+      return const SyncPullRunResult.skippedStaleAccount();
+    }
 
     return SyncPullRunResult(
       status: finalStatus,
@@ -443,9 +612,11 @@ final class SyncEngine {
 
   Future<void> _markOperationsSyncing(
     List<PendingSyncOperation> operations,
+    SyncAccountSnapshot account,
   ) async {
     final attemptedAt = _clock();
     await _database.transaction(() async {
+      _ensureCurrent(account);
       for (final operation in operations) {
         await _outboxDao.updateOperationStatus(
           operationId: operation.operationId,
@@ -453,20 +624,24 @@ final class SyncEngine {
           errorMessage: null,
           lastAttemptAt: attemptedAt,
         );
+        _ensureCurrent(account);
       }
     });
   }
 
   Future<void> _restoreOperationsToPending(
     List<PendingSyncOperation> operations,
+    SyncAccountSnapshot account,
   ) async {
     await _database.transaction(() async {
+      _ensureCurrent(account);
       for (final operation in operations) {
         await _outboxDao.updateOperationStatus(
           operationId: operation.operationId,
           status: SyncOutboxStatuses.pending,
           errorMessage: null,
         );
+        _ensureCurrent(account);
       }
     });
   }
@@ -474,9 +649,11 @@ final class SyncEngine {
   Future<void> _markOperationsFailed(
     List<PendingSyncOperation> operations,
     String message,
+    SyncAccountSnapshot account,
   ) async {
     final attemptedAt = _clock();
     await _database.transaction(() async {
+      _ensureCurrent(account);
       for (final operation in operations) {
         await _outboxDao.updateOperationStatus(
           operationId: operation.operationId,
@@ -485,6 +662,7 @@ final class SyncEngine {
           lastAttemptAt: attemptedAt,
           incrementAttempt: true,
         );
+        _ensureCurrent(account);
       }
     });
   }
@@ -492,6 +670,7 @@ final class SyncEngine {
   Future<void> _applyPushResponse(
     List<PendingSyncOperation> operations,
     SyncPushResponse response,
+    SyncAccountSnapshot account,
   ) async {
     final operationsById = {
       for (final operation in operations) operation.operationId: operation,
@@ -504,6 +683,7 @@ final class SyncEngine {
     };
 
     await _database.transaction(() async {
+      _ensureCurrent(account);
       for (final accepted in response.accepted) {
         final operation = operationsById[accepted.operationId];
         if (operation == null) continue;
@@ -522,6 +702,7 @@ final class SyncEngine {
           serverVersion: accepted.serverVersion,
           serverUpdatedAt: accepted.serverUpdatedAt,
         );
+        _ensureCurrent(account);
       }
 
       for (final rejected in response.rejected) {
@@ -534,6 +715,7 @@ final class SyncEngine {
           lastAttemptAt: attemptedAt,
           incrementAttempt: true,
         );
+        _ensureCurrent(account);
       }
 
       for (final conflict in response.conflicts) {
@@ -599,6 +781,7 @@ final class SyncEngine {
 
         // Auto-resolve conflict locally
         await _conflictResolver.resolveConflict(conflict);
+        _ensureCurrent(account);
       }
 
       for (final operation in operations) {
@@ -613,8 +796,18 @@ final class SyncEngine {
           lastAttemptAt: attemptedAt,
           incrementAttempt: true,
         );
+        _ensureCurrent(account);
       }
     });
+  }
+
+  bool _isCurrent(SyncAccountSnapshot account) {
+    return _accountGenerationGuard.isCurrent(account) &&
+        _authRepository.currentUser?.id == account.userId;
+  }
+
+  void _ensureCurrent(SyncAccountSnapshot account) {
+    if (!_isCurrent(account)) throw const _StaleSyncAccountException();
   }
 
   String _rejectionMessage(SyncPushRejected rejected) {
@@ -627,6 +820,10 @@ final class SyncEngine {
   ) {
     return LogSanitizer.sanitizeMap(payload, tableName: tableName);
   }
+}
+
+final class _StaleSyncAccountException implements Exception {
+  const _StaleSyncAccountException();
 }
 
 DateTime _utcNow() => DateTime.now().toUtc();

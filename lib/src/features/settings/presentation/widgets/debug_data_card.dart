@@ -785,11 +785,13 @@ String _formatSyncStatus(
   final pushSkipped =
       pushResult?.status == SyncPushRunStatus.skippedOffline ||
       pushResult?.status == SyncPushRunStatus.skippedNoAuth ||
-      pushResult?.status == SyncPushRunStatus.skippedNoDeviceId;
+      pushResult?.status == SyncPushRunStatus.skippedNoDeviceId ||
+      pushResult?.status == SyncPushRunStatus.skippedStaleAccount;
   final pullSkipped =
       pullResult?.status == SyncPullRunStatus.skippedOffline ||
       pullResult?.status == SyncPullRunStatus.skippedNoAuth ||
-      pullResult?.status == SyncPullRunStatus.skippedNoDeviceId;
+      pullResult?.status == SyncPullRunStatus.skippedNoDeviceId ||
+      pullResult?.status == SyncPullRunStatus.skippedStaleAccount;
   if (pushSkipped || pullSkipped) return 'Failure';
 
   final pushSuccessful =

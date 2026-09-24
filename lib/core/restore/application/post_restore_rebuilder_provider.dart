@@ -76,7 +76,9 @@ final class DefaultPostRestoreRebuilder implements PostRestoreRebuilder {
     var prayerAlarmsRescheduled = false;
     var widgetsRefreshed = false;
 
-    if (request.reloadProviders) {
+    bool canContinue() => request.shouldContinue?.call() ?? true;
+
+    if (request.reloadProviders && canContinue()) {
       providerInvalidationDone = await _runOptional(
         _providerInvalidator,
         warnings,
@@ -85,7 +87,7 @@ final class DefaultPostRestoreRebuilder implements PostRestoreRebuilder {
       );
     }
 
-    if (request.rebuildDashboardCache) {
+    if (request.rebuildDashboardCache && canContinue()) {
       dashboardRebuilt = await _runOptional(
         _dashboardRebuilder,
         warnings,
@@ -94,7 +96,7 @@ final class DefaultPostRestoreRebuilder implements PostRestoreRebuilder {
       );
     }
 
-    if (request.rebuildHabitInsights) {
+    if (request.rebuildHabitInsights && canContinue()) {
       final rebuilt = await _runOptional(
         _habitInsightsRebuilder,
         warnings,
@@ -107,7 +109,7 @@ final class DefaultPostRestoreRebuilder implements PostRestoreRebuilder {
       }
     }
 
-    if (request.rescheduleReminders) {
+    if (request.rescheduleReminders && canContinue()) {
       remindersRescheduled = await _runOptional(
         _reminderRescheduler,
         warnings,
@@ -117,7 +119,7 @@ final class DefaultPostRestoreRebuilder implements PostRestoreRebuilder {
       );
     }
 
-    if (request.reschedulePrayerRelativeAlarms) {
+    if (request.reschedulePrayerRelativeAlarms && canContinue()) {
       prayerAlarmsRescheduled = await _runOptional(
         _prayerAlarmsRescheduler,
         warnings,
@@ -127,7 +129,7 @@ final class DefaultPostRestoreRebuilder implements PostRestoreRebuilder {
       );
     }
 
-    if (request.refreshAndroidWidgets) {
+    if (request.refreshAndroidWidgets && canContinue()) {
       if (_shouldRefreshWidgets()) {
         widgetsRefreshed = await _runOptional(
           _widgetRefresher,

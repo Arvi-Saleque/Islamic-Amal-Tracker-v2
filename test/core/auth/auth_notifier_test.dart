@@ -19,6 +19,7 @@ import 'package:islamic_amal_tracker_v2/core/sync/data/device_registration_servi
 import 'package:islamic_amal_tracker_v2/core/sync/data/local_data_adoption_service.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/sync_metadata_repository.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_startup_coordinator.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/sync_account_generation.dart';
 import 'package:islamic_amal_tracker_v2/core/restore/application/bootstrap_restore_gate.dart';
 import 'package:islamic_amal_tracker_v2/core/widgets/home_widget_sign_out_cleanup_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -381,6 +382,8 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       authRepo.emit(const AuthUser(id: 'mock_uid', email: 'arvi@example.com'));
       await Future<void>.delayed(Duration.zero);
+      final generation = container.read(syncAccountGenerationProvider);
+      final signedInSnapshot = generation.capture('mock_uid');
 
       await container.read(authNotifierProvider.notifier).signOut();
 
@@ -388,6 +391,7 @@ void main() {
       expect(authRepo.signOutCalled, isTrue);
       expect(localAccountDataCleanup.clearCalled, isTrue);
       expect(homeWidgetSignOutCleanup.clearCalled, isTrue);
+      expect(generation.isCurrent(signedInSnapshot), isFalse);
       expect(
         logoutSteps,
         containsAllInOrder([
@@ -412,6 +416,8 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       authRepo.emit(const AuthUser(id: 'mock_uid', email: 'a@example.com'));
       await Future<void>.delayed(Duration.zero);
+      final generation = container.read(syncAccountGenerationProvider);
+      final beforeAttempt = generation.capture('mock_uid');
 
       final result = await container
           .read(authNotifierProvider.notifier)
@@ -422,6 +428,8 @@ void main() {
       expect(localAccountDataCleanup.clearCalled, isFalse);
       expect(logoutReminderCleanup.cancelCalled, isFalse);
       expect(container.read(authNotifierProvider), isA<AuthAuthenticated>());
+      expect(generation.isCurrent(beforeAttempt), isFalse);
+      expect(generation.isCurrent(generation.capture('mock_uid')), isTrue);
     },
   );
 
