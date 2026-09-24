@@ -230,7 +230,7 @@ Future<void> _scheduleDayRule(
   final anchor = rule.prayerName ?? rule.anchorPrayer;
   final offset = rule.offsetMinutes ?? rule.anchorOffset;
   if (anchor == null || offset == null || !rule.isEnabled) return;
-  final notifyTime = _resolveRuleNotifyTime(
+  final notifyTime = resolvePrayerRuleNotifyTime(
     rule,
     times,
     tomorrowTimes,
@@ -301,15 +301,17 @@ Future<void> _scheduleDayRule(
     triggerAt: notifyTime,
     notificationId: notifId,
   );
-  await scheduler._notificationService.schedulePluginNotification(() => scheduler._plugin.zonedSchedule(
-    id: notifId,
-    title: titleText,
-    body: bodyText,
-    scheduledDate: notifyTime,
-    notificationDetails: NotificationDetails(android: details),
-    androidScheduleMode: mode,
-    payload: payload,
-  ));
+  await scheduler._notificationService.schedulePluginNotification(
+    () => scheduler._plugin.zonedSchedule(
+      id: notifId,
+      title: titleText,
+      body: bodyText,
+      scheduledDate: notifyTime,
+      notificationDetails: NotificationDetails(android: details),
+      androidScheduleMode: mode,
+      payload: payload,
+    ),
+  );
 
   if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
     final wakeSuccess = await scheduler._notificationService

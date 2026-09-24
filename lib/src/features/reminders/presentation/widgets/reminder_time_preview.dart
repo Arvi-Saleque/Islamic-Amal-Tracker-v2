@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../prayer/data/jamaah_settings_repository.dart';
+import '../../../prayer/data/prayer_time_anchor.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/data/prayer_time_service.dart';
 import '../controllers/reminder_form_controller.dart';
@@ -107,7 +108,7 @@ class PrayerRelativeTimePreview extends ConsumerWidget {
     final tomorrowTrigger = _resolvePrayerTrigger(
       date: tomorrow,
       times: tomorrowTimes.value!.times,
-      tomorrowTimes: tomorrowTimes.value!.times,
+      tomorrowTimes: null,
       mode: mode,
       anchorPrayer: anchorPrayer,
       offsetMinutes: offsetMinutes,
@@ -270,24 +271,25 @@ DateTime _nextFixedTrigger(
 DateTime? _resolvePrayerTrigger({
   required DateTime date,
   required DailyPrayerTimes times,
-  required DailyPrayerTimes tomorrowTimes,
+  required DailyPrayerTimes? tomorrowTimes,
   required ReminderMode mode,
   required String anchorPrayer,
   required int offsetMinutes,
   required JamaahSettings? jamaahSettings,
 }) {
   final TimeOfDay? baseTime;
+  var baseDate = date;
   if (mode == ReminderMode.beforeJamaah || mode == ReminderMode.afterJamaah) {
     baseTime = jamaahSettings?.getEffectiveTime(date, anchorPrayer);
   } else if (mode == ReminderMode.beforePrayerEnd) {
-    baseTime = switch (anchorPrayer) {
-      'fajr' => times.sunrise,
-      'dhuhr' => times.asr,
-      'asr' => times.maghrib,
-      'maghrib' => times.isha,
-      'isha' => tomorrowTimes.fajr,
-      _ => null,
-    };
+    final prayerEnd = resolvePrayerEndAnchor(
+      prayerName: anchorPrayer,
+      prayerDate: date,
+      prayerTimes: times,
+      nextDayPrayerTimes: tomorrowTimes,
+    );
+    baseTime = prayerEnd?.time;
+    if (prayerEnd != null) baseDate = prayerEnd.date;
   } else {
     baseTime = switch (anchorPrayer) {
       'fajr' => times.fajr,
@@ -305,9 +307,9 @@ DateTime? _resolvePrayerTrigger({
       mode == ReminderMode.beforePrayerEnd ||
       mode == ReminderMode.beforeJamaah;
   return DateTime(
-    date.year,
-    date.month,
-    date.day,
+    baseDate.year,
+    baseDate.month,
+    baseDate.day,
     baseTime.hour,
     baseTime.minute,
   ).add(Duration(minutes: before ? -offsetMinutes : offsetMinutes));
