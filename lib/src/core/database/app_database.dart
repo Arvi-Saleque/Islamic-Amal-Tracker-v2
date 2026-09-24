@@ -462,8 +462,7 @@ class AppDatabase extends _$AppDatabase {
         table,
         columnTransformer: {
           column: CustomExpression<String>(
-            "strftime('%Y-%m-%d', $sqlColumnName, "
-            "'unixepoch', 'localtime')",
+            "strftime('%Y-%m-%d', $sqlColumnName + 43200, 'unixepoch')",
           ),
         },
       ),
@@ -476,9 +475,15 @@ class AppDatabase extends _$AppDatabase {
     required String identityColumn,
     required String progressOrder,
   }) async {
+    final rawBackupTable = '_raw_v26_$tableName';
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS $rawBackupTable AS
+      SELECT * FROM $tableName
+    ''');
+
     final backupTable = '_time004_${tableName}_collisions';
     final dayExpression =
-        "strftime('%Y-%m-%d', $dateColumn, 'unixepoch', 'localtime')";
+        "strftime('%Y-%m-%d', $dateColumn + 43200, 'unixepoch')";
     final rankedRows =
         '''
       SELECT
