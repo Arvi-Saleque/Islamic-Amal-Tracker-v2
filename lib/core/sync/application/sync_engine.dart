@@ -750,13 +750,36 @@ final class SyncEngine {
           lastAttemptAt: attemptedAt,
           incrementAttempt: true,
         );
+
+        final targetTable = accepted.tableName ?? operation.tableName;
+        final targetRemoteId =
+            accepted.recordRemoteId ?? operation.recordRemoteId;
+
+        final hasNewerPending = await _outboxDao.hasPendingOperationsForRecord(
+          tableName: targetTable,
+          recordRemoteId: operation.recordRemoteId,
+          alternateRemoteId: targetRemoteId,
+          excludeOperationId: operation.operationId,
+        );
+
+        if (hasNewerPending && accepted.serverVersion != null) {
+          await _outboxDao.rebasePendingOperationsBaseVersion(
+            tableName: targetTable,
+            recordRemoteId: operation.recordRemoteId,
+            alternateRemoteId: targetRemoteId,
+            newBaseVersion: accepted.serverVersion!,
+            excludeOperationId: operation.operationId,
+          );
+        }
+
         await _localApplier.markSynced(
-          tableName: accepted.tableName ?? operation.tableName,
+          tableName: targetTable,
           originalRemoteId: operation.recordRemoteId,
-          recordRemoteId: accepted.recordRemoteId ?? operation.recordRemoteId,
+          recordRemoteId: targetRemoteId,
           lastSyncedAt: attemptedAt,
           serverVersion: accepted.serverVersion,
           serverUpdatedAt: accepted.serverUpdatedAt,
+          preservePending: hasNewerPending,
         );
         _ensureCurrent(account);
       }

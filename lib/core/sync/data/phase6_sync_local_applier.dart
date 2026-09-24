@@ -17,20 +17,27 @@ final class Phase6SyncLocalApplier {
     required DateTime lastSyncedAt,
     int? serverVersion,
     DateTime? serverUpdatedAt,
+    bool preservePending = false,
   }) {
     Phase6SyncTables.requireAllowed(tableName);
     return _updateSyncState(
       tableName: tableName,
       originalRemoteId: originalRemoteId,
       recordRemoteId: recordRemoteId,
-      syncStatus: SyncRecordStatuses.synced,
+      syncStatus: preservePending
+          ? SyncRecordStatuses.pending
+          : SyncRecordStatuses.synced,
       lastSyncedAt: Value(lastSyncedAt),
-      version: serverVersion == null
+      version: preservePending
           ? const Value.absent()
-          : Value(serverVersion),
-      updatedAt: serverUpdatedAt == null
+          : (serverVersion == null
+              ? const Value.absent()
+              : Value(serverVersion)),
+      updatedAt: preservePending
           ? const Value.absent()
-          : Value(serverUpdatedAt.toUtc()),
+          : (serverUpdatedAt == null
+              ? const Value.absent()
+              : Value(serverUpdatedAt.toUtc())),
     );
   }
 
