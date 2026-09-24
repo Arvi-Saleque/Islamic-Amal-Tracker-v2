@@ -1,6 +1,8 @@
 import 'package:adhan/adhan.dart' as adhan;
 import 'package:flutter/material.dart';
+import 'package:timezone/timezone.dart' as tz;
 import 'prayer_time_models.dart';
+import 'prayer_time_zone.dart';
 
 class OfflinePrayerCalculator {
   static adhan.CalculationMethod _mapMethod(PrayerCalculationMethod method) {
@@ -44,7 +46,9 @@ class OfflinePrayerCalculator {
     required PrayerCalculationMethod method,
     required PrayerMadhab madhab,
     required HighLatitudeRule highLatitudeRule,
+    required String timezone,
   }) {
+    final location = resolvePrayerTimeLocation(timezone);
     final coordinates = adhan.Coordinates(latitude, longitude);
     final dateComponents = adhan.DateComponents(
       date.year,
@@ -59,7 +63,7 @@ class OfflinePrayerCalculator {
     final adhanTimes = adhan.PrayerTimes(coordinates, dateComponents, params);
 
     TimeOfDay toTimeOfDay(DateTime utcTime) {
-      final local = utcTime.toLocal();
+      final local = tz.TZDateTime.from(utcTime.toUtc(), location);
       return TimeOfDay(hour: local.hour, minute: local.minute);
     }
 
@@ -71,7 +75,7 @@ class OfflinePrayerCalculator {
       asr: toTimeOfDay(adhanTimes.asr),
       maghrib: toTimeOfDay(adhanTimes.maghrib),
       isha: toTimeOfDay(adhanTimes.isha),
-      timezone: 'Asia/Dhaka',
+      timezone: location.name,
       methodName: method.label,
     );
   }
@@ -82,13 +86,15 @@ class OfflinePrayerCalculator {
     required PrayerCalculationMethod method,
     required PrayerMadhab madhab,
     required HighLatitudeRule highLatitudeRule,
+    required String timezone,
   }) {
     final list = <DailyPrayerTimes>[];
-    final today = DateTime.now();
+    final location = resolvePrayerTimeLocation(timezone);
+    final today = tz.TZDateTime.now(location);
     final startDate = DateTime(today.year, today.month, today.day);
 
     for (int i = 0; i < 180; i++) {
-      final date = startDate.add(Duration(days: i));
+      final date = DateTime(startDate.year, startDate.month, startDate.day + i);
       list.add(
         calculateTimes(
           date: date,
@@ -97,6 +103,7 @@ class OfflinePrayerCalculator {
           method: method,
           madhab: madhab,
           highLatitudeRule: highLatitudeRule,
+          timezone: location.name,
         ),
       );
     }

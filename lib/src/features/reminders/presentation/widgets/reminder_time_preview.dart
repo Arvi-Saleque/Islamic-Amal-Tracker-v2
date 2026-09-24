@@ -9,6 +9,7 @@ import '../../../prayer/data/jamaah_settings_repository.dart';
 import '../../../prayer/data/prayer_time_anchor.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/data/prayer_time_service.dart';
+import '../../../prayer/data/prayer_time_zone.dart';
 import '../controllers/reminder_form_controller.dart';
 import '../models/reminder_mode.dart';
 import 'reminder_schedule_helpers.dart';
@@ -280,6 +281,7 @@ DateTime? _resolvePrayerTrigger({
 }) {
   final TimeOfDay? baseTime;
   var baseDate = date;
+  var baseTimezone = times.timezone;
   if (mode == ReminderMode.beforeJamaah || mode == ReminderMode.afterJamaah) {
     baseTime = jamaahSettings?.getEffectiveTime(date, anchorPrayer);
   } else if (mode == ReminderMode.beforePrayerEnd) {
@@ -290,7 +292,12 @@ DateTime? _resolvePrayerTrigger({
       nextDayPrayerTimes: tomorrowTimes,
     );
     baseTime = prayerEnd?.time;
-    if (prayerEnd != null) baseDate = prayerEnd.date;
+    if (prayerEnd != null) {
+      baseDate = prayerEnd.date;
+      if (!AppDateUtils.isSameDate(baseDate, date) && tomorrowTimes != null) {
+        baseTimezone = tomorrowTimes.timezone;
+      }
+    }
   } else {
     baseTime = switch (anchorPrayer) {
       'fajr' => times.fajr,
@@ -307,13 +314,12 @@ DateTime? _resolvePrayerTrigger({
       mode == ReminderMode.beforePrayerStart ||
       mode == ReminderMode.beforePrayerEnd ||
       mode == ReminderMode.beforeJamaah;
-  return DateTime(
-    baseDate.year,
-    baseDate.month,
-    baseDate.day,
-    baseTime.hour,
-    baseTime.minute,
-  ).add(Duration(minutes: before ? -offsetMinutes : offsetMinutes));
+  return prayerWallClockDateTime(
+    date: baseDate,
+    time: baseTime,
+    timezone: baseTimezone,
+    offsetMinutes: before ? -offsetMinutes : offsetMinutes,
+  );
 }
 
 String _triggerContext(BuildContext context, DateTime now, DateTime triggerAt) {

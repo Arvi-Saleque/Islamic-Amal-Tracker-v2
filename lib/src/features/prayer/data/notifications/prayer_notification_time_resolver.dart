@@ -39,17 +39,16 @@ tz.TZDateTime _tzDateTimeForDay(
   DateTime date,
   int hour,
   int minute, {
+  required String? timezone,
   int offsetMinutes = 0,
 }) {
-  final base = tz.TZDateTime(
-    tz.local,
-    date.year,
-    date.month,
-    date.day,
-    hour,
-    minute,
+  return prayerWallClockDateTime(
+    date: date,
+    time: TimeOfDay(hour: hour, minute: minute),
+    timezone: timezone,
+    offsetMinutes: offsetMinutes,
+    fallback: tz.local,
   );
-  return offsetMinutes == 0 ? base : base.add(Duration(minutes: offsetMinutes));
 }
 
 DateTime _dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);

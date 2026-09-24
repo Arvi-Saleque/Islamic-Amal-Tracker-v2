@@ -21,6 +21,7 @@ import '../jamaah_settings_repository.dart';
 import '../prayer_time_anchor.dart';
 import '../prayer_time_models.dart';
 import '../prayer_time_service.dart';
+import '../prayer_time_zone.dart';
 
 part 'prayer_notification_payload.dart';
 part 'prayer_notification_time_resolver.dart';

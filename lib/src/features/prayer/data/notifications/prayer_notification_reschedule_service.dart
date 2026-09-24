@@ -330,6 +330,7 @@ tz.TZDateTime? resolvePrayerRuleNotifyTime(
 
   TimeOfDay? anchorTime;
   var anchorDate = date;
+  var anchorTimezone = times.timezone;
   if (scheduleType == ReminderScheduleType.beforeJamaah ||
       scheduleType == ReminderScheduleType.afterJamaah ||
       rule.scheduleType == 'before_jamaah' ||
@@ -344,7 +345,12 @@ tz.TZDateTime? resolvePrayerRuleNotifyTime(
       nextDayPrayerTimes: tomorrowTimes,
     );
     anchorTime = prayerEnd?.time;
-    if (prayerEnd != null) anchorDate = prayerEnd.date;
+    if (prayerEnd != null) {
+      anchorDate = prayerEnd.date;
+      if (!AppDateUtils.isSameDate(anchorDate, date) && tomorrowTimes != null) {
+        anchorTimezone = tomorrowTimes.timezone;
+      }
+    }
   } else {
     anchorTime = _prayerTimeForName(anchor, times);
   }
@@ -366,6 +372,7 @@ tz.TZDateTime? resolvePrayerRuleNotifyTime(
     anchorDate,
     anchorTime.hour,
     anchorTime.minute,
+    timezone: anchorTimezone,
     offsetMinutes: minutesDelta,
   );
 }

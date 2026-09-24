@@ -1,11 +1,13 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:location/location.dart' as loc;
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../data/offline_prayer_calculator.dart';
+import '../../data/bangladesh_locations.dart';
 import '../../data/prayer_location_service.dart';
 import '../../data/prayer_notification_scheduler.dart';
 import '../../data/prayer_settings_repository.dart';
@@ -122,6 +124,7 @@ Future<void> handleLocationSetupFlow(
         method: newSettings.calculationMethod,
         madhab: newSettings.madhab,
         highLatitudeRule: newSettings.highLatitudeRule,
+        timezone: (await FlutterTimezone.getLocalTimezone()).identifier,
       );
 
       final markedTimes = calculatedTimes.map((t) {
@@ -205,6 +208,7 @@ void _openLocationSelector(
           method: newSettings.calculationMethod,
           madhab: newSettings.madhab,
           highLatitudeRule: newSettings.highLatitudeRule,
+          timezone: bangladeshTimezone,
         );
 
         // Mark the times as offline calculated by prefixing the methodName with "Offline: "
