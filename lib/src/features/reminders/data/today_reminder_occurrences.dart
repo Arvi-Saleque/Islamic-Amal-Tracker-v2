@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
+import '../../../core/utils/app_date_utils.dart';
 import '../../prayer/data/jamaah_settings_repository.dart';
 import '../../prayer/data/prayer_time_anchor.dart';
 import '../../prayer/data/prayer_time_models.dart';
@@ -64,7 +65,7 @@ TodayReminderOccurrencesResult resolveTodayReminderOccurrences({
 }) {
   final today = DateTime(now.year, now.month, now.day);
   final yesterday = DateTime(today.year, today.month, today.day - 1);
-  final tomorrow = today.add(const Duration(days: 1));
+  final tomorrow = AppDateUtils.addCalendarDays(today, 1);
   final eventsByOccurrence = <String, SmartReminderEvent>{};
   for (final event in events) {
     final ruleId = event.reminderRuleId;

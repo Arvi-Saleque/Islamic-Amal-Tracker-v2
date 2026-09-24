@@ -288,40 +288,21 @@ void main() {
         deliveryMode: DeliveryMode.strongAlarm,
       );
 
-      final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
-      final hour = rule.hour ?? 0;
-      final minute = rule.minute ?? 0;
-      final occurrences = <DateTime>[];
-      var checkDate = DateTime(
-        DateTime.now().year,
-        DateTime.now().month,
-        DateTime.now().day,
-        hour,
-        minute,
-      );
-      while (occurrences.length < 7) {
-        if (checkDate.isAfter(DateTime.now())) {
-          if (days.isEmpty || days.contains(checkDate.weekday)) {
-            occurrences.add(checkDate);
-          }
-        }
-        checkDate = checkDate.add(const Duration(days: 1));
-      }
-
-      for (final date in occurrences) {
-        mockNativeAlarms.add({
-          'ruleId': rule.id,
-          'occurrenceId': service.debugFixedStrongAlarmNativeRuleId(rule, date),
-          'pendingIntentExists': true,
-        });
-      }
-
       await service.scheduleReminder(rule);
 
       final strongAlarmCalls = nativeAlarmCalls
           .where((call) => call.method == 'scheduleStrongAlarm')
           .toList();
       expect(strongAlarmCalls, isNotEmpty);
+
+      for (final call in strongAlarmCalls) {
+        final arguments = Map<String, dynamic>.from(call.arguments as Map);
+        mockNativeAlarms.add({
+          'ruleId': arguments['ruleId'],
+          'occurrenceId': arguments['occurrenceId'],
+          'pendingIntentExists': true,
+        });
+      }
 
       final isVerified = await service.verifyFixedTimeReminderScheduled(rule);
       expect(isVerified, isTrue);

@@ -4,9 +4,33 @@ import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/notifications/prayer_notification_scheduler.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/presentation/providers/reminders_providers.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
 
 void main() {
+  tz_data.initializeTimeZones();
+
   group('prayer reminder window scheduling', () {
+    test('attempts each calendar date once across fall DST', () async {
+      final newYork = tz.getLocation('America/New_York');
+      final attemptedDates = <DateTime>[];
+
+      final result = await runPrayerWindowSchedulingAttempts(
+        from: tz.TZDateTime(newYork, 2026, 10, 31),
+        days: 3,
+        scheduleDay: (date) async => attemptedDates.add(date),
+      );
+
+      expect(attemptedDates.map((date) => (date.month, date.day)).toList(), [
+        (10, 31),
+        (11, 1),
+        (11, 2),
+      ]);
+      expect(result.attemptedDays, 3);
+      expect(result.scheduledDays, 3);
+      expect(result.failedDays, isEmpty);
+    });
+
     test(
       'reports failed days and continues attempting the full window',
       () async {

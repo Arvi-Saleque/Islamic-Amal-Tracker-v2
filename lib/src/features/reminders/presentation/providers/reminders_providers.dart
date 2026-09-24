@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/locale_controller.dart';
+import '../../../../core/utils/app_date_utils.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../prayer/data/prayer_time_cache.dart';
 import '../../../prayer/data/prayer_time_anchor.dart';
@@ -331,7 +332,7 @@ final nextReminderProvider = FutureProvider<ReminderOccurrence?>((ref) async {
   final cacheRepo = ref.read(prayerTimeCacheRepositoryProvider);
   final now = DateTime.now();
   final todayOnly = DateTime(now.year, now.month, now.day);
-  final tomorrowOnly = todayOnly.add(const Duration(days: 1));
+  final tomorrowOnly = AppDateUtils.addCalendarDays(todayOnly, 1);
 
   DailyPrayerTimes? todayTimes;
   DailyPrayerTimes? tomorrowTimes;
@@ -389,7 +390,7 @@ final todayReminderOccurrencesProvider =
       final now = ref.watch(minuteTickerProvider);
       final today = DateTime(now.year, now.month, now.day);
       final yesterday = DateTime(today.year, today.month, today.day - 1);
-      final tomorrow = today.add(const Duration(days: 1));
+      final tomorrow = AppDateUtils.addCalendarDays(today, 1);
       final settings = await ref.watch(prayerTimeSettingsProvider.future);
       final cacheRepo = ref.read(prayerTimeCacheRepositoryProvider);
       final eventRepo = ref.read(smartReminderEventRepositoryProvider);
@@ -445,7 +446,7 @@ final ruleNextOccurrenceProvider =
       final cacheRepo = ref.read(prayerTimeCacheRepositoryProvider);
       final now = ref.watch(minuteTickerProvider);
       final todayOnly = DateTime(now.year, now.month, now.day);
-      final tomorrowOnly = todayOnly.add(const Duration(days: 1));
+      final tomorrowOnly = AppDateUtils.addCalendarDays(todayOnly, 1);
 
       DailyPrayerTimes? todayTimes;
       DailyPrayerTimes? tomorrowTimes;
@@ -509,12 +510,12 @@ DateTime? calculateNextOccurrence({
     var candidate = DateTime(now.year, now.month, now.day, hr, min);
     if (days.isEmpty) {
       if (!candidate.isAfter(now)) {
-        candidate = candidate.add(const Duration(days: 1));
+        candidate = AppDateUtils.addCalendarDays(candidate, 1);
       }
       return candidate;
     } else {
       for (var i = 0; i <= 7; i++) {
-        final testDate = candidate.add(Duration(days: i));
+        final testDate = AppDateUtils.addCalendarDays(candidate, i);
         if (days.contains(testDate.weekday) && testDate.isAfter(now)) {
           return testDate;
         }
@@ -608,7 +609,7 @@ DateTime? calculateNextOccurrence({
   }
 
   final todayOnly = DateTime(now.year, now.month, now.day);
-  final tomorrowOnly = todayOnly.add(const Duration(days: 1));
+  final tomorrowOnly = AppDateUtils.addCalendarDays(todayOnly, 1);
 
   final todayCandidate = evaluateForDate(
     todayTimes,

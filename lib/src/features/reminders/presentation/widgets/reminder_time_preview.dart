@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_date_utils.dart';
 import '../../../prayer/data/jamaah_settings_repository.dart';
 import '../../../prayer/data/prayer_time_anchor.dart';
 import '../../../prayer/data/prayer_time_models.dart';
@@ -64,7 +65,7 @@ class PrayerRelativeTimePreview extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final tomorrow = today.add(const Duration(days: 1));
+    final tomorrow = AppDateUtils.addCalendarDays(today, 1);
     final todayTimes = ref.watch(prayerTimesProvider(today));
     final tomorrowTimes = ref.watch(prayerTimesProvider(tomorrow));
     final jamaahSettings = ref.watch(jamaahSettingsProvider);
@@ -252,7 +253,7 @@ DateTime _nextFixedTrigger(
   Set<int> selectedDays,
 ) {
   for (var daysAhead = 0; daysAhead <= 7; daysAhead++) {
-    final date = now.add(Duration(days: daysAhead));
+    final date = AppDateUtils.addCalendarDays(now, daysAhead);
     if (selectedDays.isNotEmpty && !selectedDays.contains(date.weekday)) {
       continue;
     }
@@ -265,7 +266,7 @@ DateTime _nextFixedTrigger(
     );
     if (triggerAt.isAfter(now)) return triggerAt;
   }
-  return now.add(const Duration(days: 1));
+  return AppDateUtils.addCalendarDays(now, 1);
 }
 
 DateTime? _resolvePrayerTrigger({
@@ -318,7 +319,7 @@ DateTime? _resolvePrayerTrigger({
 String _triggerContext(BuildContext context, DateTime now, DateTime triggerAt) {
   final l10n = AppLocalizations.of(context);
   if (_sameDay(now, triggerAt)) return l10n.today;
-  if (_sameDay(now.add(const Duration(days: 1)), triggerAt)) {
+  if (_sameDay(AppDateUtils.addCalendarDays(now, 1), triggerAt)) {
     return l10n.reminderPreviewTomorrow;
   }
   return reminderWeekdayLabel(context, triggerAt.weekday);

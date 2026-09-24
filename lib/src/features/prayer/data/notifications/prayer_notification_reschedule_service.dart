@@ -118,7 +118,7 @@ extension PrayerNotificationSchedulerRescheduleExtension
     Object? firstError;
     StackTrace? firstStackTrace;
     for (var i = 0; i < daysAhead; i++) {
-      final date = _dateOnly(today.add(Duration(days: i)));
+      final date = _dateOnly(AppDateUtils.addCalendarDays(today, i));
       try {
         final times = await _service.fetchPrayerTimes(
           date: date,
@@ -128,7 +128,7 @@ extension PrayerNotificationSchedulerRescheduleExtension
         DailyPrayerTimes? tomorrowTimes;
         try {
           tomorrowTimes = await _service.fetchPrayerTimes(
-            date: date.add(const Duration(days: 1)),
+            date: AppDateUtils.addCalendarDays(date, 1),
             settings: settings,
           );
         } catch (_) {}
@@ -164,7 +164,9 @@ extension PrayerNotificationSchedulerRescheduleExtension
     await _ensureInitialized();
     final today = DateTime.now();
     for (var i = 0; i < daysAhead; i++) {
-      final dateStr = prayerNotifDateStr(today.add(Duration(days: i)));
+      final dateStr = prayerNotifDateStr(
+        AppDateUtils.addCalendarDays(today, i),
+      );
       await _cancelPrayerRelativeRuleInstance(_plugin, rule, dateStr);
     }
   }
@@ -206,7 +208,7 @@ extension PrayerNotificationSchedulerRescheduleExtension
 
     // 1. Cancel only these specific rules over the rolling window.
     for (var i = 0; i < prayerRelativeScheduleWindowDays; i++) {
-      final date = today.add(Duration(days: i));
+      final date = AppDateUtils.addCalendarDays(today, i);
       final dateStr = prayerNotifDateStr(date);
       for (final rule in affectedRules) {
         await _cancelPrayerRelativeRuleInstance(_plugin, rule, dateStr);
@@ -226,7 +228,7 @@ extension PrayerNotificationSchedulerRescheduleExtension
         DailyPrayerTimes? tomorrowTimes;
         try {
           tomorrowTimes = await _service.fetchPrayerTimes(
-            date: date.add(const Duration(days: 1)),
+            date: AppDateUtils.addCalendarDays(date, 1),
             settings: settings,
           );
         } catch (_) {}
@@ -262,7 +264,7 @@ extension PrayerNotificationSchedulerRescheduleExtension
     final occurrences = <PrayerRelativeReminderOccurrence>[];
 
     for (var i = 0; i < daysAhead; i++) {
-      final date = today.add(Duration(days: i));
+      final date = AppDateUtils.addCalendarDays(today, i);
       try {
         final times = await _service.fetchPrayerTimes(
           date: date,
@@ -272,7 +274,7 @@ extension PrayerNotificationSchedulerRescheduleExtension
         DailyPrayerTimes? tomorrowTimes;
         try {
           tomorrowTimes = await _service.fetchPrayerTimes(
-            date: date.add(const Duration(days: 1)),
+            date: AppDateUtils.addCalendarDays(date, 1),
             settings: settings,
           );
         } catch (_) {}

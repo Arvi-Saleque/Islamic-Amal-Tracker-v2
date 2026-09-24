@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_date_utils.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../prayer/data/prayer_time_anchor.dart';
 import '../../../prayer/data/prayer_time_models.dart';
@@ -43,7 +44,7 @@ class PrayerRelativeReminderSection extends ConsumerWidget {
     final todayKey = DateTime(today.year, today.month, today.day);
     final todayTimes = ref.watch(prayerTimesProvider(todayKey));
 
-    final tomorrow = today.add(const Duration(days: 1));
+    final tomorrow = AppDateUtils.addCalendarDays(today, 1);
     final tomorrowKey = DateTime(tomorrow.year, tomorrow.month, tomorrow.day);
     final tomorrowTimes = ref.watch(prayerTimesProvider(tomorrowKey));
 
