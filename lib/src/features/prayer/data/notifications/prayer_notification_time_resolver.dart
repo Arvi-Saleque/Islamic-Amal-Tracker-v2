@@ -13,21 +13,6 @@ TimeOfDay? _prayerTimeForName(String name, DailyPrayerTimes times) {
   };
 }
 
-TimeOfDay? _prayerEndTimeForName(
-  String name,
-  DailyPrayerTimes times,
-  DailyPrayerTimes? tomorrowTimes,
-) {
-  return switch (name) {
-    'fajr' => times.sunrise,
-    'dhuhr' => times.asr,
-    'asr' => times.maghrib,
-    'maghrib' => times.isha,
-    'isha' => tomorrowTimes?.fajr ?? times.fajr,
-    _ => null,
-  };
-}
-
 TimeOfDay? _jamaahTimeForName(
   String name,
   DateTime date,

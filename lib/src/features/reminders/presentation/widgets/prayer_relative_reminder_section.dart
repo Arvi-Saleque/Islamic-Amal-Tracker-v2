@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../prayer/data/prayer_time_anchor.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/data/prayer_time_service.dart';
 import '../../../prayer/data/jamaah_settings_repository.dart';
@@ -151,14 +152,12 @@ String? _computePreviewTime(
     if (jamaahSettings == null) return null;
     baseTime = jamaahSettings.getEffectiveTime(DateTime.now(), anchorPrayer);
   } else if (mode == ReminderMode.beforePrayerEnd) {
-    baseTime = switch (anchorPrayer) {
-      'fajr' => times.sunrise,
-      'dhuhr' => times.asr,
-      'asr' => times.maghrib,
-      'maghrib' => times.isha,
-      'isha' => tomorrowTimes?.fajr ?? times.fajr,
-      _ => null,
-    };
+    baseTime = resolvePrayerEndAnchor(
+      prayerName: anchorPrayer,
+      prayerDate: DateTime.now(),
+      prayerTimes: times,
+      nextDayPrayerTimes: tomorrowTimes,
+    )?.time;
   } else {
     baseTime = switch (anchorPrayer) {
       'fajr' => times.fajr,

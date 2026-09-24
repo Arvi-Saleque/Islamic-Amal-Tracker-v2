@@ -277,7 +277,7 @@ extension PrayerNotificationSchedulerRescheduleExtension
           );
         } catch (_) {}
 
-        final scheduledAt = _resolveRuleNotifyTime(
+        final scheduledAt = resolvePrayerRuleNotifyTime(
           rule,
           times,
           tomorrowTimes,
@@ -309,7 +309,8 @@ extension PrayerNotificationSchedulerRescheduleExtension
   }
 }
 
-tz.TZDateTime? _resolveRuleNotifyTime(
+/// Resolves the exact local time used by prayer-relative scheduling.
+tz.TZDateTime? resolvePrayerRuleNotifyTime(
   ReminderRule rule,
   DailyPrayerTimes times,
   DailyPrayerTimes? tomorrowTimes,
@@ -326,6 +327,7 @@ tz.TZDateTime? _resolveRuleNotifyTime(
   );
 
   TimeOfDay? anchorTime;
+  var anchorDate = date;
   if (scheduleType == ReminderScheduleType.beforeJamaah ||
       scheduleType == ReminderScheduleType.afterJamaah ||
       rule.scheduleType == 'before_jamaah' ||
@@ -333,7 +335,14 @@ tz.TZDateTime? _resolveRuleNotifyTime(
     anchorTime = _jamaahTimeForName(anchor, date, jamaahSettings);
   } else if (scheduleType == ReminderScheduleType.beforePrayerEnd ||
       rule.scheduleType == 'before_prayer_end') {
-    anchorTime = _prayerEndTimeForName(anchor, times, tomorrowTimes);
+    final prayerEnd = resolvePrayerEndAnchor(
+      prayerName: anchor,
+      prayerDate: date,
+      prayerTimes: times,
+      nextDayPrayerTimes: tomorrowTimes,
+    );
+    anchorTime = prayerEnd?.time;
+    if (prayerEnd != null) anchorDate = prayerEnd.date;
   } else {
     anchorTime = _prayerTimeForName(anchor, times);
   }
@@ -352,7 +361,7 @@ tz.TZDateTime? _resolveRuleNotifyTime(
   };
 
   return _tzDateTimeForDay(
-    date,
+    anchorDate,
     anchorTime.hour,
     anchorTime.minute,
     offsetMinutes: minutesDelta,

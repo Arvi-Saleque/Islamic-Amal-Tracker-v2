@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../prayer/data/jamaah_settings_repository.dart';
+import '../../prayer/data/prayer_time_anchor.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../smart/data/smart_event_types.dart';
 import 'reminder_repository.dart';
@@ -56,11 +57,13 @@ TodayReminderOccurrencesResult resolveTodayReminderOccurrences({
   required List<SmartReminderEvent> events,
   required DateTime now,
   required bool hasPrayerLocation,
+  required DailyPrayerTimes? yesterdayPrayerTimes,
   required DailyPrayerTimes? todayPrayerTimes,
   required DailyPrayerTimes? tomorrowPrayerTimes,
   required JamaahSettings? jamaahSettings,
 }) {
   final today = DateTime(now.year, now.month, now.day);
+  final yesterday = DateTime(today.year, today.month, today.day - 1);
   final tomorrow = today.add(const Duration(days: 1));
   final eventsByOccurrence = <String, SmartReminderEvent>{};
   for (final event in events) {
@@ -77,12 +80,15 @@ TodayReminderOccurrencesResult resolveTodayReminderOccurrences({
   for (final rule in rules) {
     if (!rule.isEnabled || rule.deletedAt != null) continue;
     final isPrayerRelative = isPrayerRelativeReminderRule(rule);
+    final usesPreviousIsha = _isIshaPrayerEndRule(rule);
     final triggerAt = calculateReminderOccurrenceForDate(
       rule: rule,
-      date: today,
+      date: usesPreviousIsha ? yesterday : today,
       hasPrayerLocation: hasPrayerLocation,
-      prayerTimes: todayPrayerTimes,
-      tomorrowPrayerTimes: tomorrowPrayerTimes,
+      prayerTimes: usesPreviousIsha ? yesterdayPrayerTimes : todayPrayerTimes,
+      tomorrowPrayerTimes: usesPreviousIsha
+          ? todayPrayerTimes
+          : tomorrowPrayerTimes,
       jamaahSettings: jamaahSettings,
     );
     if (triggerAt == null) {
@@ -151,22 +157,29 @@ DateTime? calculateReminderOccurrenceForDate({
   final isPrayerEnd =
       type == ReminderScheduleType.beforePrayerEnd.value ||
       type == 'before_prayer_end';
+  final prayerEnd = isPrayerEnd
+      ? resolvePrayerEndAnchor(
+          prayerName: anchor,
+          prayerDate: dateOnly,
+          prayerTimes: prayerTimes,
+          nextDayPrayerTimes: tomorrowPrayerTimes,
+        )
+      : null;
   final baseTime = isJamaah
       ? jamaahSettings?.getEffectiveTime(dateOnly, anchor)
-      : _prayerTimeFor(
-          anchor: anchor,
-          prayerTimes: prayerTimes,
-          tomorrowPrayerTimes: tomorrowPrayerTimes,
-          usePrayerEnd: isPrayerEnd,
-        );
+      : isPrayerEnd
+      ? prayerEnd?.time
+      : _prayerTimeFor(anchor, prayerTimes);
   if (baseTime == null) return null;
+
+  final baseDate = prayerEnd?.date ?? dateOnly;
 
   final offset = rule.offsetMinutes ?? rule.anchorOffset ?? 0;
   final delta = _isBeforeRule(type) ? -offset : offset;
   return DateTime(
-    dateOnly.year,
-    dateOnly.month,
-    dateOnly.day,
+    baseDate.year,
+    baseDate.month,
+    baseDate.day,
     baseTime.hour,
     baseTime.minute,
   ).add(Duration(minutes: delta));
@@ -245,22 +258,14 @@ bool _isJamaahRule(String type) {
       type == 'after_jamaah';
 }
 
-TimeOfDay? _prayerTimeFor({
-  required String anchor,
-  required DailyPrayerTimes prayerTimes,
-  required DailyPrayerTimes? tomorrowPrayerTimes,
-  required bool usePrayerEnd,
-}) {
-  if (usePrayerEnd) {
-    return switch (anchor) {
-      'fajr' => prayerTimes.sunrise,
-      'dhuhr' => prayerTimes.asr,
-      'asr' => prayerTimes.maghrib,
-      'maghrib' => prayerTimes.isha,
-      'isha' => tomorrowPrayerTimes?.fajr,
-      _ => null,
-    };
-  }
+bool _isIshaPrayerEndRule(ReminderRule rule) {
+  final type = rule.scheduleType;
+  return (rule.prayerName ?? rule.anchorPrayer) == 'isha' &&
+      (type == ReminderScheduleType.beforePrayerEnd.value ||
+          type == 'before_prayer_end');
+}
+
+TimeOfDay? _prayerTimeFor(String anchor, DailyPrayerTimes prayerTimes) {
   return switch (anchor) {
     'fajr' => prayerTimes.fajr,
     'sunrise' => prayerTimes.sunrise,

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/locale_controller.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../prayer/data/prayer_time_cache.dart';
+import '../../../prayer/data/prayer_time_anchor.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/data/notifications/prayer_notification_scheduler.dart';
 
@@ -387,14 +388,20 @@ final todayReminderOccurrencesProvider =
       final rules = ref.watch(allRemindersProvider).asData?.value ?? [];
       final now = ref.watch(minuteTickerProvider);
       final today = DateTime(now.year, now.month, now.day);
+      final yesterday = DateTime(today.year, today.month, today.day - 1);
       final tomorrow = today.add(const Duration(days: 1));
       final settings = await ref.watch(prayerTimeSettingsProvider.future);
       final cacheRepo = ref.read(prayerTimeCacheRepositoryProvider);
       final eventRepo = ref.read(smartReminderEventRepositoryProvider);
 
+      DailyPrayerTimes? yesterdayTimes;
       DailyPrayerTimes? todayTimes;
       DailyPrayerTimes? tomorrowTimes;
       if (settings.hasLocation) {
+        yesterdayTimes = await cacheRepo.getCachedPrayerTime(
+          date: yesterday,
+          settings: settings,
+        );
         todayTimes = await cacheRepo.getCachedPrayerTime(
           date: today,
           settings: settings,
@@ -425,6 +432,7 @@ final todayReminderOccurrencesProvider =
         events: events,
         now: now,
         hasPrayerLocation: settings.hasLocation,
+        yesterdayPrayerTimes: yesterdayTimes,
         todayPrayerTimes: todayTimes,
         tomorrowPrayerTimes: tomorrowTimes,
         jamaahSettings: jamaah,
@@ -544,22 +552,27 @@ DateTime? calculateNextOccurrence({
       scheduleType == 'before_prayer_end' ||
       scheduleType == ReminderScheduleType.beforePrayerEnd.value;
 
-  DateTime? evaluateForDate(DailyPrayerTimes? times, DateTime date) {
+  DateTime? evaluateForDate(
+    DailyPrayerTimes? times,
+    DateTime date, {
+    required DailyPrayerTimes? nextDayTimes,
+  }) {
     if (times == null) return null;
     TimeOfDay? baseTime;
+    var baseDate = date;
 
     if (isJamaah) {
       if (jamaahSettings == null) return null;
       baseTime = jamaahSettings.getEffectiveTime(date, anchor);
     } else if (isPrayerEnd) {
-      baseTime = switch (anchor) {
-        'fajr' => times.sunrise,
-        'dhuhr' => times.asr,
-        'asr' => times.maghrib,
-        'maghrib' => times.isha,
-        'isha' => tomorrowTimes?.fajr ?? times.fajr,
-        _ => null,
-      };
+      final prayerEnd = resolvePrayerEndAnchor(
+        prayerName: anchor,
+        prayerDate: date,
+        prayerTimes: times,
+        nextDayPrayerTimes: nextDayTimes,
+      );
+      baseTime = prayerEnd?.time;
+      if (prayerEnd != null) baseDate = prayerEnd.date;
     } else {
       switch (anchor) {
         case 'fajr':
@@ -586,9 +599,9 @@ DateTime? calculateNextOccurrence({
     if (baseTime == null) return null;
     final delta = isBefore ? -offset : offset;
     return DateTime(
-      date.year,
-      date.month,
-      date.day,
+      baseDate.year,
+      baseDate.month,
+      baseDate.day,
       baseTime.hour,
       baseTime.minute,
     ).add(Duration(minutes: delta));
@@ -597,12 +610,16 @@ DateTime? calculateNextOccurrence({
   final todayOnly = DateTime(now.year, now.month, now.day);
   final tomorrowOnly = todayOnly.add(const Duration(days: 1));
 
-  final todayCandidate = evaluateForDate(todayTimes, todayOnly);
+  final todayCandidate = evaluateForDate(
+    todayTimes,
+    todayOnly,
+    nextDayTimes: tomorrowTimes,
+  );
   if (todayCandidate != null && todayCandidate.isAfter(now)) {
     return todayCandidate;
   }
 
-  return evaluateForDate(tomorrowTimes, tomorrowOnly);
+  return evaluateForDate(tomorrowTimes, tomorrowOnly, nextDayTimes: null);
 }
 
 final reminderStartupProvider = FutureProvider<void>((ref) async {
