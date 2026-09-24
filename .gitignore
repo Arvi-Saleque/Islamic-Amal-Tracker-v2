@@ -142,3 +142,8 @@ step4_v1.zip
 # Temporary inspection and backup folders
 *_backup*/
 *_inspection*/
+
+# Agent skills local copies
+.agents/skills/*
+!.agents/skills/supabase/
+!.agents/skills/supabase-postgres-best-practices/
