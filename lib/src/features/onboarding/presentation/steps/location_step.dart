@@ -3,10 +3,12 @@ import 'package:geolocator/geolocator.dart';
 import 'package:location/location.dart' as loc;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../prayer/data/prayer_location_service.dart';
+import '../../../prayer/data/bangladesh_locations.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../prayer/data/prayer_settings_saver.dart';
 import '../../../prayer/data/prayer_time_service.dart';
@@ -191,6 +193,7 @@ class _LocationStepState extends ConsumerState<LocationStep> {
           method: newSettings.calculationMethod,
           madhab: newSettings.madhab,
           highLatitudeRule: newSettings.highLatitudeRule,
+          timezone: (await FlutterTimezone.getLocalTimezone()).identifier,
         );
 
         final markedTimes = calculatedTimes.map((t) {
@@ -270,6 +273,7 @@ class _LocationStepState extends ConsumerState<LocationStep> {
                 method: newSettings.calculationMethod,
                 madhab: newSettings.madhab,
                 highLatitudeRule: newSettings.highLatitudeRule,
+                timezone: bangladeshTimezone,
               );
 
           final markedTimes = calculatedTimes.map((t) {

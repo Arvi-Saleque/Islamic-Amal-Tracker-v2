@@ -6,6 +6,7 @@ import '../../../core/utils/app_date_utils.dart';
 import '../../prayer/data/jamaah_settings_repository.dart';
 import '../../prayer/data/prayer_time_anchor.dart';
 import '../../prayer/data/prayer_time_models.dart';
+import '../../prayer/data/prayer_time_zone.dart';
 import '../../smart/data/smart_event_types.dart';
 import 'reminder_repository.dart';
 import 'reminder_occurrence_metadata.dart';
@@ -174,16 +175,21 @@ DateTime? calculateReminderOccurrenceForDate({
   if (baseTime == null) return null;
 
   final baseDate = prayerEnd?.date ?? dateOnly;
+  final baseTimezone =
+      prayerEnd != null &&
+          !AppDateUtils.isSameDate(baseDate, dateOnly) &&
+          tomorrowPrayerTimes != null
+      ? tomorrowPrayerTimes.timezone
+      : prayerTimes.timezone;
 
   final offset = rule.offsetMinutes ?? rule.anchorOffset ?? 0;
   final delta = _isBeforeRule(type) ? -offset : offset;
-  return DateTime(
-    baseDate.year,
-    baseDate.month,
-    baseDate.day,
-    baseTime.hour,
-    baseTime.minute,
-  ).add(Duration(minutes: delta));
+  return prayerWallClockDateTime(
+    date: baseDate,
+    time: baseTime,
+    timezone: baseTimezone,
+    offsetMinutes: delta,
+  );
 }
 
 bool isPrayerRelativeReminderRule(ReminderRule rule) {

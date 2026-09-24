@@ -13,6 +13,7 @@ void main() {
         method: PrayerCalculationMethod.karachi,
         madhab: PrayerMadhab.hanafi,
         highLatitudeRule: HighLatitudeRule.angleBased,
+        timezone: 'Asia/Dhaka',
       );
 
       expect(times.date.year, equals(2026));
@@ -34,10 +35,27 @@ void main() {
         method: PrayerCalculationMethod.karachi,
         madhab: PrayerMadhab.hanafi,
         highLatitudeRule: HighLatitudeRule.angleBased,
+        timezone: 'Asia/Dhaka',
       );
 
       expect(list.length, equals(180));
       expect(list.first.date.day, equals(DateTime.now().day));
+    });
+
+    test('converts UTC prayer instants into the requested timezone', () {
+      final times = OfflinePrayerCalculator.calculateTimes(
+        date: DateTime(2026, 1, 15),
+        latitude: 40.7128,
+        longitude: -74.0060,
+        method: PrayerCalculationMethod.isna,
+        madhab: PrayerMadhab.standard,
+        highLatitudeRule: HighLatitudeRule.middleOfNight,
+        timezone: 'America/New_York',
+      );
+
+      expect(times.timezone, 'America/New_York');
+      expect(times.dhuhr.hour, anyOf(11, 12, 13));
+      expect(times.maghrib.hour, anyOf(16, 17, 18));
     });
   });
 }

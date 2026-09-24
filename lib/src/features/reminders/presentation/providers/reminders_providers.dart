@@ -9,6 +9,7 @@ import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../prayer/data/prayer_time_cache.dart';
 import '../../../prayer/data/prayer_time_anchor.dart';
 import '../../../prayer/data/prayer_time_models.dart';
+import '../../../prayer/data/prayer_time_zone.dart';
 import '../../../prayer/data/notifications/prayer_notification_scheduler.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -561,6 +562,7 @@ DateTime? calculateNextOccurrence({
     if (times == null) return null;
     TimeOfDay? baseTime;
     var baseDate = date;
+    var baseTimezone = times.timezone;
 
     if (isJamaah) {
       if (jamaahSettings == null) return null;
@@ -573,7 +575,12 @@ DateTime? calculateNextOccurrence({
         nextDayPrayerTimes: nextDayTimes,
       );
       baseTime = prayerEnd?.time;
-      if (prayerEnd != null) baseDate = prayerEnd.date;
+      if (prayerEnd != null) {
+        baseDate = prayerEnd.date;
+        if (!AppDateUtils.isSameDate(baseDate, date) && nextDayTimes != null) {
+          baseTimezone = nextDayTimes.timezone;
+        }
+      }
     } else {
       switch (anchor) {
         case 'fajr':
@@ -599,13 +606,12 @@ DateTime? calculateNextOccurrence({
 
     if (baseTime == null) return null;
     final delta = isBefore ? -offset : offset;
-    return DateTime(
-      baseDate.year,
-      baseDate.month,
-      baseDate.day,
-      baseTime.hour,
-      baseTime.minute,
-    ).add(Duration(minutes: delta));
+    return prayerWallClockDateTime(
+      date: baseDate,
+      time: baseTime,
+      timezone: baseTimezone,
+      offsetMinutes: delta,
+    );
   }
 
   final todayOnly = DateTime(now.year, now.month, now.day);

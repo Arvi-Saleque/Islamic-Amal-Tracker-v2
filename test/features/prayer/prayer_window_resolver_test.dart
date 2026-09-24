@@ -2,12 +2,20 @@ import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/domain/prayer_window_resolver.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
 
 void main() {
   group('PrayerWindowResolver', () {
     late DailyPrayerTimes mockTimes;
+    late tz.Location dhaka;
     const resolver = PrayerWindowResolver();
     final testDate = DateTime(2026, 5, 21);
+
+    setUpAll(() {
+      tz_data.initializeTimeZones();
+      dhaka = tz.getLocation('Asia/Dhaka');
+    });
 
     setUp(() {
       mockTimes = DailyPrayerTimes(
@@ -61,7 +69,7 @@ void main() {
     );
 
     test('resolveCurrentWindow correctly resolves Fajr window', () {
-      final timeDuringFajr = DateTime(2026, 5, 21, 4, 30);
+      final timeDuringFajr = tz.TZDateTime(dhaka, 2026, 5, 21, 4, 30);
       final current = resolver.resolveCurrentWindow(mockTimes, timeDuringFajr);
 
       expect(current, isNotNull);
@@ -73,7 +81,8 @@ void main() {
     test(
       'resolveCurrentWindow correctly resolves Forbidden Sunrise window',
       () {
-        final timeDuringSunrise = DateTime(
+        final timeDuringSunrise = tz.TZDateTime(
+          dhaka,
           2026,
           5,
           21,
@@ -93,7 +102,8 @@ void main() {
     );
 
     test('resolveCurrentWindow correctly resolves Ishraq window', () {
-      final timeDuringIshraq = DateTime(
+      final timeDuringIshraq = tz.TZDateTime(
+        dhaka,
         2026,
         5,
         21,
@@ -112,7 +122,7 @@ void main() {
     });
 
     test('resolveCurrentWindow correctly resolves Dhuhr window', () {
-      final timeDuringDhuhr = DateTime(2026, 5, 21, 13, 0);
+      final timeDuringDhuhr = tz.TZDateTime(dhaka, 2026, 5, 21, 13);
       final current = resolver.resolveCurrentWindow(mockTimes, timeDuringDhuhr);
 
       expect(current, isNotNull);
@@ -123,22 +133,22 @@ void main() {
 
     test('resolveNextFard resolves correct next fard prayer', () {
       // 1. When time is during Fajr, next fard is Dhuhr
-      final timeDuringFajr = DateTime(2026, 5, 21, 4, 30);
+      final timeDuringFajr = tz.TZDateTime(dhaka, 2026, 5, 21, 4, 30);
       final nextFard1 = resolver.resolveNextFard(mockTimes, timeDuringFajr);
       expect(nextFard1!.type, PrayerWindowType.dhuhr);
 
       // 2. When time is during Sunrise (forbidden), next fard is Dhuhr
-      final timeDuringSunrise = DateTime(2026, 5, 21, 5, 20);
+      final timeDuringSunrise = tz.TZDateTime(dhaka, 2026, 5, 21, 5, 20);
       final nextFard2 = resolver.resolveNextFard(mockTimes, timeDuringSunrise);
       expect(nextFard2!.type, PrayerWindowType.dhuhr);
 
       // 3. When time is during Dhuhr, next fard is Asr
-      final timeDuringDhuhr = DateTime(2026, 5, 21, 13, 0);
+      final timeDuringDhuhr = tz.TZDateTime(dhaka, 2026, 5, 21, 13);
       final nextFard3 = resolver.resolveNextFard(mockTimes, timeDuringDhuhr);
       expect(nextFard3!.type, PrayerWindowType.asr);
 
       // 4. When time is after Isha, next fard is tomorrow's Fajr (returns null if tomorrowTimes is omitted, returns Fajr window if tomorrowTimes is provided)
-      final timeAfterIsha = DateTime(2026, 5, 21, 21, 0);
+      final timeAfterIsha = tz.TZDateTime(dhaka, 2026, 5, 21, 21);
       final nextFardNull = resolver.resolveNextFard(mockTimes, timeAfterIsha);
       expect(nextFardNull, isNull);
 
@@ -166,7 +176,7 @@ void main() {
     });
 
     test('resolveCurrentWindow returns null if time is out of bounds', () {
-      final outOfBoundsTime = DateTime(2026, 5, 20, 12, 0);
+      final outOfBoundsTime = tz.TZDateTime(dhaka, 2026, 5, 20, 12);
       final current = resolver.resolveCurrentWindow(mockTimes, outOfBoundsTime);
       expect(current, isNull);
     });
@@ -202,7 +212,7 @@ void main() {
         );
 
         // 1. After Isha, next fard should be tomorrow's Fajr at 03:45 AM
-        final timeAfterIsha = DateTime(2026, 5, 21, 21, 0);
+        final timeAfterIsha = tz.TZDateTime(dhaka, 2026, 5, 21, 21);
         final nextFard = resolver.resolveNextFard(
           mockTimes,
           timeAfterIsha,
@@ -210,15 +220,18 @@ void main() {
         );
         expect(nextFard, isNotNull);
         expect(nextFard!.type, PrayerWindowType.fajr);
-        expect(nextFard.startTime, DateTime(2026, 5, 22, 3, 45));
-        expect(nextFard.endTime, DateTime(2026, 5, 22, 5, 10));
+        expect(nextFard.startTime, tz.TZDateTime(dhaka, 2026, 5, 22, 3, 45));
+        expect(nextFard.endTime, tz.TZDateTime(dhaka, 2026, 5, 22, 5, 10));
 
         // 2. Tahajjud window (after Isha today) should calculate its end time based on tomorrow's Fajr
         final windows = resolver.resolveWindows(mockTimes, tomorrowTimes);
         final tahajjudBestToday = windows.lastWhere(
           (w) => w.type == PrayerWindowType.tahajjudNight,
         );
-        expect(tahajjudBestToday.endTime, DateTime(2026, 5, 22, 3, 45));
+        expect(
+          tahajjudBestToday.endTime,
+          tz.TZDateTime(dhaka, 2026, 5, 22, 3, 45),
+        );
       },
     );
   });

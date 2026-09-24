@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' show TimeOfDay;
 import '../data/prayer_time_models.dart';
+import '../data/prayer_time_zone.dart';
 
 enum PrayerWindowType {
   fajr,
@@ -47,7 +48,11 @@ class PrayerWindowResolver {
 
     DateTime toDateTime(TimeOfDay tod, [DateTime? baseDate]) {
       final base = baseDate ?? d;
-      return DateTime(base.year, base.month, base.day, tod.hour, tod.minute);
+      return prayerWallClockDateTime(
+        date: base,
+        time: tod,
+        timezone: times.timezone,
+      );
     }
 
     final fajrToday = toDateTime(times.fajr);
@@ -68,29 +73,27 @@ class PrayerWindowResolver {
     final DateTime? fajrTomorrow;
     if (tomorrowTimes != null) {
       final tD = tomorrowTimes.date;
-      fajrTomorrow = DateTime(
-        tD.year,
-        tD.month,
-        tD.day,
-        tomorrowTimes.fajr.hour,
-        tomorrowTimes.fajr.minute,
+      fajrTomorrow = prayerWallClockDateTime(
+        date: tD,
+        time: tomorrowTimes.fajr,
+        timezone: tomorrowTimes.timezone,
       );
     } else {
       fajrTomorrow = null;
     }
 
     // Split night at midnight
-    final midnightToday = DateTime(
-      fajrToday.year,
-      fajrToday.month,
-      fajrToday.day,
+    final midnightToday = prayerWallClockDateTime(
+      date: d,
+      time: const TimeOfDay(hour: 0, minute: 0),
+      timezone: times.timezone,
     );
     final DateTime? midnightTonight;
     if (fajrTomorrow != null) {
-      midnightTonight = DateTime(
-        fajrTomorrow.year,
-        fajrTomorrow.month,
-        fajrTomorrow.day,
+      midnightTonight = prayerWallClockDateTime(
+        date: tomorrowTimes!.date,
+        time: const TimeOfDay(hour: 0, minute: 0),
+        timezone: tomorrowTimes.timezone,
       );
     } else {
       midnightTonight = null;
@@ -232,19 +235,15 @@ class PrayerWindowResolver {
     // If no more today, next is tomorrow's Fajr
     if (tomorrowTimes != null) {
       final tD = tomorrowTimes.date;
-      final start = DateTime(
-        tD.year,
-        tD.month,
-        tD.day,
-        tomorrowTimes.fajr.hour,
-        tomorrowTimes.fajr.minute,
+      final start = prayerWallClockDateTime(
+        date: tD,
+        time: tomorrowTimes.fajr,
+        timezone: tomorrowTimes.timezone,
       );
-      final end = DateTime(
-        tD.year,
-        tD.month,
-        tD.day,
-        tomorrowTimes.sunrise.hour,
-        tomorrowTimes.sunrise.minute,
+      final end = prayerWallClockDateTime(
+        date: tD,
+        time: tomorrowTimes.sunrise,
+        timezone: tomorrowTimes.timezone,
       );
 
       return PrayerWindow(
