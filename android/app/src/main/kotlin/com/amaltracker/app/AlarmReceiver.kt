@@ -9,6 +9,7 @@ import android.util.Log
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (NativeAlarmScheduler.isAccountLogoutPending(context)) return
         Log.d("AlarmReceiver", "AlarmReceiver triggered!")
         val payloadObj = StrongAlarmPayload.fromIntent(
             intent,
@@ -16,6 +17,7 @@ class AlarmReceiver : BroadcastReceiver() {
             context.getString(R.string.alarm_action_dismiss),
             context.getString(R.string.alarm_action_snooze)
         )
+        if (!NativeAlarmScheduler.isStrongOccurrenceScheduled(context, payloadObj.ruleId, payloadObj.occurrenceId)) return
 
         if (TerminalOccurrenceLedger.create(context).isTerminal(
                 payloadObj.ruleId,

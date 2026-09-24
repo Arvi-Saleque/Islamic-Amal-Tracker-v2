@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -218,17 +219,81 @@ class ReminderNotificationService with WidgetsBindingObserver {
   ReminderNotificationService({
     FlutterLocalNotificationsPlugin? plugin,
     AppDatabase? database,
+    bool? persistScheduleFence,
   }) : _plugin = plugin ?? sharedPlugin,
-       _database = database;
+       _database = database,
+       _persistScheduleFence = persistScheduleFence ?? Platform.isAndroid;
 
   static final FlutterLocalNotificationsPlugin sharedPlugin =
       FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
   final AppDatabase? _database;
+  final bool _persistScheduleFence;
   bool _initialized = false;
+  bool _schedulingPausedForSignOut = false;
+  int _activePluginSchedules = 0;
+  Completer<void>? _pluginSchedulesDrained;
+  static const _logoutScheduleFenceKey = 'account_reminder_scheduling_blocked';
 
   FlutterLocalNotificationsPlugin get plugin => _plugin;
+
+  Future<void> pauseSchedulingForSignOut() async {
+    _schedulingPausedForSignOut = true;
+    if (_persistScheduleFence) {
+      final prefs = await SharedPreferences.getInstance();
+      if (!await prefs.setBool(_logoutScheduleFenceKey, true)) {
+        throw StateError('Could not persist reminder scheduling fence.');
+      }
+    }
+    if (_activePluginSchedules > 0) {
+      _pluginSchedulesDrained ??= Completer<void>();
+      await _pluginSchedulesDrained!.future;
+    }
+  }
+
+  Future<void> resumeSchedulingAfterSignOutAttempt() async {
+    if (_persistScheduleFence) {
+      final prefs = await SharedPreferences.getInstance();
+      if (!await prefs.setBool(_logoutScheduleFenceKey, false)) {
+        throw StateError('Could not clear reminder scheduling fence.');
+      }
+    }
+    _schedulingPausedForSignOut = false;
+  }
+
+  /// Covers both fixed and prayer-relative plugin scheduling. Work already
+  /// submitted to the platform finishes before logout calls cancelAll.
+  Future<void> schedulePluginNotification(
+    Future<void> Function() schedule,
+  ) async {
+    if (_schedulingPausedForSignOut) return;
+    if (_persistScheduleFence) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      if (_schedulingPausedForSignOut ||
+          (prefs.getBool(_logoutScheduleFenceKey) ?? false)) {
+        return;
+      }
+    }
+    _activePluginSchedules++;
+    try {
+      await schedule();
+    } finally {
+      _activePluginSchedules--;
+      if (_activePluginSchedules == 0) {
+        _pluginSchedulesDrained?.complete();
+        _pluginSchedulesDrained = null;
+      }
+    }
+  }
+
+  Future<void> clearPendingActionsForSignOut() async {
+    final file = await _pendingNotificationActionStore();
+    if (await file.exists()) {
+      await file.delete();
+    }
+  }
 
   static const MethodChannel _nativeAlarmChannel = MethodChannel(
     'iam/native_alarm',
@@ -1702,7 +1767,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       ),
     );
 
-    await _plugin.zonedSchedule(
+    await schedulePluginNotification(() => _plugin.zonedSchedule(
       id: notificationId,
       title: title,
       body: body,
@@ -1720,7 +1785,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       ),
       androidScheduleMode: mode,
       payload: payload,
-    );
+    ));
     return ReminderScheduleResult(
       notificationScheduled: true,
       standardWakeScheduled: wakeSuccess,
@@ -1791,7 +1856,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       notificationId: notificationId,
     );
 
-    await _plugin.zonedSchedule(
+    await schedulePluginNotification(() => _plugin.zonedSchedule(
       id: notificationId,
       title: title,
       body: body,
@@ -1809,7 +1874,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       ),
       androidScheduleMode: mode,
       payload: payload,
-    );
+    ));
     return ReminderScheduleResult(
       notificationScheduled: true,
       standardWakeScheduled: wakeSuccess,
@@ -2258,7 +2323,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final bodyText = resolved.$2;
     final payload = payloadFor(rule, triggerAt: time, notificationId: snoozeId);
 
-    await _plugin.zonedSchedule(
+    await schedulePluginNotification(() => _plugin.zonedSchedule(
       id: snoozeId,
       title: titleText,
       body: bodyText,
@@ -2277,7 +2342,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       androidScheduleMode: mode,
       matchDateTimeComponents: DateTimeComponents.dateAndTime,
       payload: payload,
-    );
+    ));
 
     if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
       final wakeSuccess = await scheduleStandardWakeForRule(
@@ -2315,7 +2380,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       triggerAt: scheduledDate,
       notificationId: notifId,
     );
-    await _plugin.zonedSchedule(
+    await schedulePluginNotification(() => _plugin.zonedSchedule(
       id: _notificationIdFor(rule.id),
       title: titleText,
       body: bodyText,
@@ -2334,7 +2399,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       androidScheduleMode: mode,
       matchDateTimeComponents: DateTimeComponents.time,
       payload: payload,
-    );
+    ));
   }
 
   Future<void> _scheduleWeekly(
@@ -2361,7 +2426,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       triggerAt: scheduledDate,
       notificationId: notifId,
     );
-    await _plugin.zonedSchedule(
+    await schedulePluginNotification(() => _plugin.zonedSchedule(
       id: _notificationIdFor(rule.id) + weekday,
       title: titleText,
       body: bodyText,
@@ -2380,7 +2445,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       androidScheduleMode: mode,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
       payload: payload,
-    );
+    ));
   }
 
   Future<bool> _scheduleFixedStandardWakeWindow({

@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:home_widget/home_widget.dart';
 
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/data/logout_privacy_guard.dart';
+
 import '../core/localization/generated/app_localizations.dart';
 import '../core/localization/locale_controller.dart';
 import '../core/theme/app_theme.dart';
@@ -141,10 +144,14 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
   }
 
   Future<void> _syncHomeWidget() {
+    if (ref.read(logoutPrivacyGuardProvider).asData?.value != false) {
+      return Future<void>.value();
+    }
     return ref.read(homeWidgetUpdateServiceProvider).syncAndRefresh();
   }
 
   Future<void> _syncPartnerStatsSnapshots() async {
+    if (ref.read(logoutPrivacyGuardProvider).asData?.value != false) return;
     try {
       await ref
           .read(partnerStatsSnapshotSyncServiceProvider)
@@ -156,6 +163,30 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
 
   @override
   Widget build(BuildContext context) {
+    final privacyGuard = ref.watch(logoutPrivacyGuardProvider);
+    if (privacyGuard.asData?.value != false) {
+      return MaterialApp(
+        title: 'Amal Tracker',
+        home: Scaffold(
+          body: Center(
+            child: privacyGuard.hasError
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Could not check sign-out safety.'),
+                      TextButton(
+                        onPressed: () => ref.invalidate(logoutPrivacyGuardProvider),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  )
+                : privacyGuard.asData?.value == true
+                ? const _PendingSignOutRecovery()
+                : const CircularProgressIndicator(),
+          ),
+        ),
+      );
+    }
     final selectedTheme = ref.watch(themeControllerProvider);
     final selectedLocale = ref.watch(localeControllerProvider);
     final onboardingCompleted = ref.watch(onboardingCompletedProvider);
@@ -218,6 +249,100 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: const _StartupLoading(),
+      ),
+    );
+  }
+}
+
+class _PendingSignOutRecovery extends ConsumerStatefulWidget {
+  const _PendingSignOutRecovery();
+
+  @override
+  ConsumerState<_PendingSignOutRecovery> createState() =>
+      _PendingSignOutRecoveryState();
+}
+
+class _PendingSignOutRecoveryState
+    extends ConsumerState<_PendingSignOutRecovery> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _busy = false;
+  String? _message;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _retryCleanup() async {
+    setState(() => _busy = true);
+    await ref.read(authNotifierProvider.notifier).retryPendingSignOutCleanup();
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        if (ref.read(logoutPrivacyGuardProvider).asData?.value == true) {
+          _message = 'Changes still need the previous account. Sign in below to recover them.';
+        }
+      });
+    }
+  }
+
+  Future<void> _recover() async {
+    if (_email.text.trim().isEmpty || _password.text.isEmpty) return;
+    setState(() => _busy = true);
+    final recovered = await ref
+        .read(authNotifierProvider.notifier)
+        .recoverPendingSignOut(
+          email: _email.text.trim(),
+          password: _password.text,
+        );
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        if (!recovered) _message = 'Sign in with the previous account to recover its changes.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Finishing sign out to protect your data.'),
+              TextButton(
+                onPressed: _busy ? null : _retryCleanup,
+                child: const Text('Retry cleanup'),
+              ),
+              const SizedBox(height: 16),
+              const Text('If your changes have not synced, sign in with the previous account to recover them.'),
+              TextField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                decoration: const InputDecoration(labelText: 'Email'),
+              ),
+              TextField(
+                controller: _password,
+                obscureText: true,
+                autofillHints: const [AutofillHints.password],
+                decoration: const InputDecoration(labelText: 'Password'),
+              ),
+              if (_message != null) Text(_message!),
+              FilledButton(
+                onPressed: _busy ? null : _recover,
+                child: const Text('Recover previous account'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

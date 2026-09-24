@@ -301,7 +301,7 @@ Future<void> _scheduleDayRule(
     triggerAt: notifyTime,
     notificationId: notifId,
   );
-  await scheduler._plugin.zonedSchedule(
+  await scheduler._notificationService.schedulePluginNotification(() => scheduler._plugin.zonedSchedule(
     id: notifId,
     title: titleText,
     body: bodyText,
@@ -309,7 +309,7 @@ Future<void> _scheduleDayRule(
     notificationDetails: NotificationDetails(android: details),
     androidScheduleMode: mode,
     payload: payload,
-  );
+  ));
 
   if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
     final wakeSuccess = await scheduler._notificationService

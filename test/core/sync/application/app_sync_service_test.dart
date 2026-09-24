@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/data/supabase_auth_repository.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/sync_account_generation.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/phase6_manual_push_controller.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/sync_metadata_repository.dart';
@@ -41,9 +42,10 @@ class FakeSyncMetadataRepository implements SyncMetadataRepository {
 
 class FakeAuthRepository implements SupabaseAuthRepository {
   bool isAuthenticated = true;
+  String userId = 'test_user';
   @override
   auth.AuthUser? get currentUser => isAuthenticated
-      ? const auth.AuthUser(id: 'test_user', email: 'test@example.com')
+      ? auth.AuthUser(id: userId, email: 'test@example.com')
       : null;
 
   @override
@@ -265,6 +267,24 @@ void main() {
     expect(metadataRepo.values['last_auto_pull_error'], isNull);
     expect(metadataRepo.values['last_auto_sync_status'], equals('succeeded'));
     expect(metadataRepo.values['last_auto_sync_error'], isNull);
+  });
+
+  test('account switch during push stops the old automatic sync run', () async {
+    final service = container.read(appSyncServiceProvider);
+    blockPush = Completer<void>();
+
+    final running = service.requestSync();
+    while (pushCallCount == 0) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    authRepo.userId = 'next_user';
+    container.read(syncAccountGenerationProvider).activateUser(authRepo.userId);
+    blockPush!.complete();
+    await running;
+
+    expect(pushCallCount, 1);
+    expect(pullCallCount, 0);
+    expect(metadataRepo.values['last_auto_sync_finished_at'], isNull);
   });
 
   test('Push skippedNoAuth writes skipped status', () async {

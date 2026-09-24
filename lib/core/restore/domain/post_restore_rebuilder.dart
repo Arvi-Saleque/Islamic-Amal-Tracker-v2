@@ -21,6 +21,7 @@ final class PostRestoreRebuildRequest {
     required this.refreshAndroidWidgets,
     required this.reloadProviders,
     required this.reason,
+    this.shouldContinue,
   });
 
   factory PostRestoreRebuildRequest.fullBootstrapRestore() {
@@ -35,8 +36,10 @@ final class PostRestoreRebuildRequest {
     );
   }
 
-  factory PostRestoreRebuildRequest.reminderPullChanges() {
-    return const PostRestoreRebuildRequest(
+  factory PostRestoreRebuildRequest.reminderPullChanges({
+    bool Function()? shouldContinue,
+  }) {
+    return PostRestoreRebuildRequest(
       rebuildDashboardCache: false,
       rebuildHabitInsights: false,
       rescheduleReminders: true,
@@ -44,6 +47,7 @@ final class PostRestoreRebuildRequest {
       refreshAndroidWidgets: true,
       reloadProviders: true,
       reason: 'pull_reminder_changes',
+      shouldContinue: shouldContinue,
     );
   }
 
@@ -54,6 +58,7 @@ final class PostRestoreRebuildRequest {
   final bool refreshAndroidWidgets;
   final bool reloadProviders;
   final String reason;
+  final bool Function()? shouldContinue;
 }
 
 final class PostRestoreRebuildResult {

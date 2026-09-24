@@ -39,8 +39,11 @@ class StandardReminderReceiver : BroadcastReceiver() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (NativeAlarmScheduler.isAccountLogoutPending(context)) return
         Log.d(TAG, "Standard reminder receiver triggered")
         val ruleId = intent.getStringExtra("ruleId") ?: ""
+        val notificationId = intent.getIntExtra("notificationId", 0)
+        if (!NativeAlarmScheduler.isStandardWakeScheduled(context, ruleId, notificationId)) return
         val payload = intent.getStringExtra("payload") ?: ""
         val occurrenceId = intent.getStringExtra("occurrenceId") ?: ""
         if (ruleId.isNotEmpty() && payload.isNotEmpty()) {
@@ -72,7 +75,9 @@ class StandardReminderReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         Handler(Looper.getMainLooper()).postDelayed({
             try {
-                postStandardReminderNotification(context, intent)
+                if (NativeAlarmScheduler.isStandardWakeScheduled(context, ruleId, notificationId)) {
+                    postStandardReminderNotification(context, intent)
+                }
             } finally {
                 pendingResult?.finish()
             }

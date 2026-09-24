@@ -100,6 +100,10 @@ class AlarmForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent == null) return START_NOT_STICKY
+        if (NativeAlarmScheduler.isAccountLogoutPending(this)) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
 
         if (intent.action == ACTION_BEGIN_MISSION || intent.action == ACTION_ENTER_WAKE_UP_DUA) {
             // These intents are no longer used for live command transitions.
@@ -757,6 +761,7 @@ class AlarmForegroundService : Service() {
     internal var onRebuildNotificationAction: () -> Unit = {}
 
     private fun rebuildNotification(payloadObj: StrongAlarmPayload) {
+        if (NativeAlarmScheduler.isAccountLogoutPending(this)) return
         onRebuildNotificationAction()
         val rawSnapshot = AlarmMissionSessionCoordinator.getProtectionSnapshot(this)
         val actualSnapshot = if (rawSnapshot != null && rawSnapshot.ruleId == payloadObj.ruleId && rawSnapshot.occurrenceId == payloadObj.occurrenceId) {
@@ -851,6 +856,7 @@ class AlarmForegroundService : Service() {
 
     private fun playAudio(payloadObj: StrongAlarmPayload) {
         stopAudio()
+        if (NativeAlarmScheduler.isAccountLogoutPending(this)) return
         try {
             val audioResId = when (payloadObj.tone) {
                 "beep" -> R.raw.beep
@@ -868,6 +874,7 @@ class AlarmForegroundService : Service() {
 
     private fun startVibration() {
         stopVibration()
+        if (NativeAlarmScheduler.isAccountLogoutPending(this)) return
         try {
             vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
             val pattern = longArrayOf(0, 800, 800)
@@ -901,6 +908,16 @@ class AlarmForegroundService : Service() {
         } finally {
             vibrator = null
         }
+    }
+
+    /** Stop an alarm that is already ringing before logout reports success. */
+    internal fun stopForSignOut() {
+        stopAudio()
+        stopVibration()
+        cancelWatchdog()
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        manager?.cancel(NOTIFICATION_ID)
+        stopSelf()
     }
 
     override fun onDestroy() {

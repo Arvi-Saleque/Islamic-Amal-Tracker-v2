@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_repository.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_user.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_batcher.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/sync_account_generation.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_connectivity_checker.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_engine.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/phase6_sync_local_applier.dart';
@@ -744,7 +745,10 @@ SyncEngine _buildEngine({
       database: database,
       outboxWriter: SyncOutboxWriter(outboxDao),
     ),
-    postPullChangeHandler: postPullChangeHandler,
+    accountGenerationGuard: SyncAccountGenerationGuard(),
+    postPullChangeHandler: postPullChangeHandler == null
+        ? null
+        : (changes, _) => postPullChangeHandler(changes),
     clock: () => _now,
   );
 }

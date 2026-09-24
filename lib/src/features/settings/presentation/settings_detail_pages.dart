@@ -166,7 +166,7 @@ class ProfileDetailPage extends ConsumerWidget {
 
     // Pop the page automatically if logged out
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
-      if (next is! AuthAuthenticated) {
+      if (next is AuthUnauthenticated) {
         Navigator.of(context).maybePop();
       }
     });
@@ -285,8 +285,28 @@ class ProfileDetailPage extends ConsumerWidget {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: () {
-                    ref.read(authNotifierProvider.notifier).signOut();
+                  onPressed: () async {
+                    final result = await ref
+                        .read(authNotifierProvider.notifier)
+                        .signOut();
+                    if (!context.mounted || result == SignOutResult.signedOut) {
+                      return;
+                    }
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(result == SignOutResult.pendingChanges
+                            ? "Some changes haven't synced yet."
+                            : 'Sign out could not finish. Please retry.'),
+                        action: result == SignOutResult.pendingChanges
+                            ? SnackBarAction(
+                                label: 'Sync now',
+                                onPressed: () => ref
+                                    .read(appSyncServiceProvider)
+                                    .requestSync(),
+                              )
+                            : null,
+                      ),
+                    );
                   },
                   icon: Icon(Icons.logout_rounded, color: colorScheme.error),
                   label: Text(

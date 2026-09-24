@@ -158,6 +158,12 @@ class MainActivity : FlutterActivity() {
                         result.error("INVALID_ARGUMENTS", "ruleId is invalid", null)
                     }
                 }
+                "cancelAllAccountAlarmsForSignOut" -> {
+                    result.success(NativeAlarmScheduler.cancelAllAccountAlarmsForSignOut(this))
+                }
+                "resumeAccountAlarmsForAuthenticatedUser" -> {
+                    result.success(NativeAlarmScheduler.resumeAccountAlarmsForAuthenticatedUser(this))
+                }
                 "cancelStrongAlarmOccurrence" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
                     val occurrenceId = call.argument<String>("occurrenceId") ?: ""

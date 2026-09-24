@@ -39,6 +39,7 @@ enum class SnoozeScheduleStatus {
 
 object NativeAlarmScheduler {
     private const val PREFS_NAME = "iam_native_alarms_prefs"
+    private const val LOGOUT_CLEANUP_PENDING = "account_logout_cleanup_pending"
     private const val LAST_STANDARD_WAKE_SCHEDULED_AT = "lastStandardWakeScheduledAt"
     private const val LAST_STANDARD_WAKE_RULE_ID = "lastStandardWakeRuleId"
     private const val LAST_STANDARD_WAKE_NOTIFICATION_ID = "lastStandardWakeNotificationId"
@@ -55,6 +56,18 @@ object NativeAlarmScheduler {
     private const val STANDARD_WAKE_OCCURRENCE_PREFIX = "standard_wake_occurrence_"
     private const val STANDARD_WAKE_SCHEDULED_TRIGGER_PREFIX = "standard_wake_scheduled_trigger_"
 
+    fun isAccountLogoutPending(context: Context): Boolean =
+        getPrefs(context).getBoolean(LOGOUT_CLEANUP_PENDING, false)
+
+    fun isStrongOccurrenceScheduled(context: Context, ruleId: String, occurrenceId: String): Boolean =
+        !isAccountLogoutPending(context) &&
+            (getPrefs(context).getStringSet("strong_occurrences_$ruleId", emptySet())
+                ?.contains(occurrenceId) == true)
+
+    fun isStandardWakeScheduled(context: Context, ruleId: String, notificationId: Int): Boolean =
+        !isAccountLogoutPending(context) &&
+            getPrefs(context).getString("$STANDARD_WAKE_NOTIFICATION_RULE_PREFIX$notificationId", null) == ruleId
+
     fun strongAlarmRequestCode(ruleId: String, occurrenceId: String): Int {
         val input = "$ruleId:$occurrenceId"
         var hash = 17
@@ -68,6 +81,9 @@ object NativeAlarmScheduler {
         context: Context,
         payloadObj: StrongAlarmPayload
     ): NativeAlarmScheduleResult {
+        if (getPrefs(context).getBoolean(LOGOUT_CLEANUP_PENDING, false)) {
+            return NativeAlarmScheduleResult(false, false, false, "ACCOUNT_LOGOUT_PENDING")
+        }
         val ruleId = payloadObj.ruleId
         val occurrenceId = payloadObj.occurrenceId
         val triggerAtMillis = payloadObj.triggerAtMillis
@@ -151,6 +167,9 @@ object NativeAlarmScheduler {
         context: Context,
         payloadObj: StrongAlarmPayload
     ): NativeAlarmScheduleResult {
+        if (getPrefs(context).getBoolean(LOGOUT_CLEANUP_PENDING, false)) {
+            return NativeAlarmScheduleResult(false, false, false, "ACCOUNT_LOGOUT_PENDING")
+        }
         val scheduleResult = scheduleStrongAlarmOccurrenceOnly(context, payloadObj)
 
         if (!scheduleResult.isSuccess) {
@@ -205,6 +224,52 @@ object NativeAlarmScheduler {
         PendingAlarmQueue.create(context).cancelByRuleId(ruleId, System.currentTimeMillis())
         return success
     }
+
+    /** Cancels this app's reminder alarms before account rows are removed. */
+    fun cancelAllAccountAlarmsForSignOut(context: Context): Boolean {
+        val prefs = getPrefs(context)
+        // Commit before cancelling so a process death cannot let BootReceiver
+        // recreate User A's alarm from metadata that has not been cleared yet.
+        if (!prefs.edit().putBoolean(LOGOUT_CLEANUP_PENDING, true).commit()) return false
+        val queue = PendingAlarmQueue.create(context)
+        val now = System.currentTimeMillis()
+        val queued = queue.readAll(now)
+        var success = true
+
+        val strongRules = prefs.getStringSet("active_strong_rule_ids", emptySet()) ?: emptySet()
+        for (ruleId in strongRules.toList()) {
+            val occurrences = prefs.getStringSet("strong_occurrences_$ruleId", emptySet()) ?: emptySet()
+            for (occurrenceId in occurrences.toList()) {
+                success = cancelStrongAlarmOccurrenceOnly(context, ruleId, occurrenceId) && success
+            }
+        }
+        // An alarm can already be in the pending queue while its scheduled
+        // metadata was consumed. Its PendingIntent must still be cancelled.
+        for (entry in queued) {
+            success = cancelStrongAlarmOccurrenceOnly(context, entry.ruleId, entry.occurrenceId) && success
+        }
+
+        val wakeRules = prefs.getStringSet(ACTIVE_STANDARD_WAKE_RULE_IDS, emptySet()) ?: emptySet()
+        for (ruleId in wakeRules.toList()) {
+            val notificationIds = prefs.getStringSet("$STANDARD_WAKE_IDS_PREFIX$ruleId", emptySet()) ?: emptySet()
+            for (rawId in notificationIds.toList()) {
+                val notificationId = rawId.toIntOrNull() ?: return false
+                success = cancelStandardWake(context, notificationId) && success
+            }
+        }
+        if (!success) return false
+
+        AlarmForegroundService.activeInstance?.stopForSignOut()
+        context.stopService(Intent(context, AlarmForegroundService::class.java))
+        if (!queue.clearForSignOut()) return false
+        if (!AlarmMissionSessionStore.create(context).clearSession()) return false
+        // Synchronous commit makes BootReceiver unable to restore User A's
+        // title, body, or occurrence after a successful return.
+        return prefs.edit().clear().putBoolean(LOGOUT_CLEANUP_PENDING, true).commit()
+    }
+
+    fun resumeAccountAlarmsForAuthenticatedUser(context: Context): Boolean =
+        getPrefs(context).edit().remove(LOGOUT_CLEANUP_PENDING).commit()
 
     internal fun cancelStrongAlarmOccurrenceOnly(context: Context, ruleId: String, occurrenceId: String): Boolean {
         Log.d("NativeAlarmScheduler", "Canceling strong alarm occurrence $occurrenceId for rule $ruleId without metadata removal")
@@ -656,6 +721,7 @@ object NativeAlarmScheduler {
 
     fun rescheduleAllActiveAlarms(context: Context) {
         val prefs = getPrefs(context)
+        if (prefs.getBoolean(LOGOUT_CLEANUP_PENDING, false)) return
         val activeRules = prefs.getStringSet("active_strong_rule_ids", HashSet<String>()) ?: HashSet<String>()
         val now = System.currentTimeMillis()
         for (ruleId in activeRules.toList()) {
@@ -751,6 +817,7 @@ object NativeAlarmScheduler {
         nativeWakeRequestCode: Int,
         fallbackNotificationId: Int = notificationId
     ): Boolean {
+        if (getPrefs(context).getBoolean(LOGOUT_CLEANUP_PENDING, false)) return false
         Log.d("NativeAlarmScheduler", "Scheduling standard wake for rule $ruleId at $triggerAtMillis")
         val requestCode = sanitizeStandardWakeRequestCode(
             nativeWakeRequestCode,

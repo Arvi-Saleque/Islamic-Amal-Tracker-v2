@@ -7,6 +7,7 @@ import '../../sync/data/device_registration_service.dart';
 import '../../sync/data/local_data_adoption_service.dart';
 import '../../sync/data/sync_metadata_repository.dart';
 import '../../sync/application/sync_startup_coordinator.dart';
+import '../../sync/application/sync_account_generation.dart';
 import '../data/supabase_auth_repository.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_user.dart';
@@ -16,6 +17,11 @@ import 'auth_state.dart';
 import '../../utils/log_sanitizer.dart';
 import '../../widgets/home_widget_sign_out_cleanup_service.dart';
 import '../data/local_account_data_cleanup_service.dart';
+import '../data/logout_privacy_guard.dart';
+import '../data/logout_reminder_cleanup.dart';
+import '../data/logout_sync_boundary.dart';
+
+enum SignOutResult { signedOut, pendingChanges, failed }
 
 /// Riverpod provider for [AuthNotifier] and [AuthState].
 final authNotifierProvider = NotifierProvider<AuthNotifier, AuthState>(
@@ -31,7 +37,12 @@ class AuthNotifier extends Notifier<AuthState> {
   late final SyncStartupCoordinatorContract _syncStartupCoordinator;
   late final HomeWidgetSignOutCleanup _homeWidgetSignOutCleanup;
   late final LocalAccountDataCleanup _localAccountDataCleanup;
+  late final LogoutReminderCleanup _logoutReminderCleanup;
+  late final LogoutSyncBoundary _logoutSyncBoundary;
+  late final SyncAccountGenerationGuard _syncAccountGeneration;
   StreamSubscription<AuthUser?>? _subscription;
+  Future<SignOutResult>? _signOutInFlight;
+  bool _signOutActive = false;
   String? _lastAdoptedUserId;
   String? _loginSuccessInFlightUserId;
   Future<void>? _loginSuccessInFlight;
@@ -46,6 +57,9 @@ class AuthNotifier extends Notifier<AuthState> {
     _syncStartupCoordinator = ref.watch(syncStartupCoordinatorProvider);
     _homeWidgetSignOutCleanup = ref.watch(homeWidgetSignOutCleanupProvider);
     _localAccountDataCleanup = ref.watch(localAccountDataCleanupProvider);
+    _logoutReminderCleanup = ref.watch(logoutReminderCleanupProvider);
+    _logoutSyncBoundary = ref.watch(logoutSyncBoundaryProvider);
+    _syncAccountGeneration = ref.watch(syncAccountGenerationProvider);
 
     ref.onDispose(() {
       _subscription?.cancel();
@@ -58,9 +72,20 @@ class AuthNotifier extends Notifier<AuthState> {
 
   Future<void> _init() async {
     try {
-      // Ensure that device_id is generated and stable before anything else
+      // Preserve the existing synchronous startup device identity step.
       await _metadataRepository.ensureDeviceId();
-
+      if (await ref.read(logoutPrivacyGuardProvider.future)) {
+        final pendingUserId = await ref
+            .read(logoutPrivacyGuardProvider.notifier)
+            .pendingUserId();
+        final currentUser = _repository.currentUser;
+        if (currentUser == null || currentUser.id != pendingUserId) {
+          await _localAccountDataCleanup.clearForSignOut();
+        } else {
+          await _logoutReminderCleanup.resumeForAuthenticatedUser();
+        }
+        await ref.read(logoutPrivacyGuardProvider.notifier).setPending(false);
+      }
       // Refresh first so restored app sessions are validated when possible.
       // SupabaseAuthRepository falls back to the local session when offline.
       final user =
@@ -79,6 +104,13 @@ class AuthNotifier extends Notifier<AuthState> {
 
     // Stream state updates
     _subscription = _repository.authStateChanges().listen((user) async {
+      if (user == null) {
+        _syncAccountGeneration.invalidate();
+      } else {
+        _syncAccountGeneration.activateUser(user.id);
+      }
+      if (_signOutActive) return;
+      if (ref.read(logoutPrivacyGuardProvider).asData?.value == true) return;
       try {
         if (user == null) {
           _lastAdoptedUserId = null;
@@ -129,8 +161,10 @@ class AuthNotifier extends Notifier<AuthState> {
     AuthUser user, {
     required bool preferCloudRestoreBeforeAdoption,
   }) async {
+    _syncAccountGeneration.activateUser(user.id);
     // Skip duplicate adoption/registration calls (Requirement 1)
     if (_lastAdoptedUserId == user.id) {
+      await _logoutReminderCleanup.resumeForAuthenticatedUser();
       if (state is! AuthAuthenticated) {
         state = AuthAuthenticated(user);
       }
@@ -153,6 +187,7 @@ class AuthNotifier extends Notifier<AuthState> {
             await _metadataRepository.setAttachedCloudUserId(user.id);
           }
           _lastAdoptedUserId = user.id;
+          await _logoutReminderCleanup.resumeForAuthenticatedUser();
           _startAuthenticatedSideEffects(user);
           state = AuthAuthenticated(
             user,
@@ -168,6 +203,7 @@ class AuthNotifier extends Notifier<AuthState> {
       if (adoptionResult == AdoptionResult.accountMismatch) {
         // Block adoption, sign out from Supabase, clear current_user_id, keep attached_cloud_user_id (Requirement 3)
         _lastAdoptedUserId = null;
+        _syncAccountGeneration.invalidate();
         try {
           await _repository.signOut();
           await _metadataRepository.setCurrentUserId(null);
@@ -184,6 +220,7 @@ class AuthNotifier extends Notifier<AuthState> {
           await _adoptionService.repairMissingDefaultCategories(user.id);
         }
         _lastAdoptedUserId = user.id;
+        await _logoutReminderCleanup.resumeForAuthenticatedUser();
         state = AuthAuthenticated(
           user,
           restoreStatus: AuthRestoreStatus.restoring,
@@ -252,19 +289,147 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   /// Sign out the currently logged-in user.
-  Future<void> signOut() async {
-    state = const AuthLoading();
+  Future<SignOutResult> signOut() {
+    final inFlight = _signOutInFlight;
+    if (inFlight != null) return inFlight;
+    final future = _signOutOnce();
+    _signOutInFlight = future;
+    future.whenComplete(() {
+      if (identical(_signOutInFlight, future)) _signOutInFlight = null;
+    });
+    return future;
+  }
+
+  Future<SignOutResult> _signOutOnce() async {
+    _signOutActive = true;
+    final priorState = state;
+    final accountId =
+        _repository.currentUser?.id ??
+        (priorState is AuthAuthenticated ? priorState.user.id : null);
+    var remoteSignedOut = false;
+    var privacyMarkerWritten = false;
+    var syncPaused = false;
+    _syncAccountGeneration.invalidate();
     try {
-      _lastAdoptedUserId = null;
-      try {
-        await _repository.signOut();
-        await _localAccountDataCleanup.clearForSignOut();
-      } finally {
-        await _clearHomeWidgetsAfterSignOut();
+      await _logoutSyncBoundary.pauseAndDrain();
+      syncPaused = true;
+      if (await _localAccountDataCleanup.hasUnsyncedAccountWork()) {
+        return SignOutResult.pendingChanges;
       }
+
+      await ref
+          .read(logoutPrivacyGuardProvider.notifier)
+          .setPending(true, userId: accountId);
+      privacyMarkerWritten = true;
+      state = const AuthLoading();
+      await _homeWidgetSignOutCleanup.pauseAndDrain();
+      await _logoutReminderCleanup.cancelForSignOut();
+      await _homeWidgetSignOutCleanup.clear();
+      if (await _localAccountDataCleanup.hasUnsyncedAccountWork()) {
+        await _logoutReminderCleanup.resumeForAuthenticatedUser();
+        _homeWidgetSignOutCleanup.resume();
+        await ref.read(logoutPrivacyGuardProvider.notifier).setPending(false);
+        privacyMarkerWritten = false;
+        state = priorState;
+        return SignOutResult.pendingChanges;
+      }
+
+      await _repository.signOut();
+      remoteSignedOut = true;
+      await _localAccountDataCleanup.clearForSignOut();
+      await ref.read(logoutPrivacyGuardProvider.notifier).setPending(false);
+      _lastAdoptedUserId = null;
       state = const AuthUnauthenticated();
+      return SignOutResult.signedOut;
     } catch (e) {
       _logAuthFailure('sign out', e);
+      if (!remoteSignedOut && _repository.currentUser != null) {
+        try {
+          await _logoutReminderCleanup.resumeForAuthenticatedUser();
+          _homeWidgetSignOutCleanup.resume();
+        } catch (resumeError) {
+          _logAuthFailure('restore reminder scheduling', resumeError);
+        }
+        if (privacyMarkerWritten) {
+          try {
+            await ref
+                .read(logoutPrivacyGuardProvider.notifier)
+                .setPending(false);
+          } catch (markerError) {
+            _logAuthFailure('logout privacy marker rollback', markerError);
+          }
+        }
+        state = priorState is AuthAuthenticated
+            ? priorState
+            : AuthAuthenticated(_repository.currentUser!);
+      } else {
+        // A remote sign-out may have succeeded before an exception was raised.
+        // Keep the durable privacy gate until local cleanup can be retried.
+        state = const AuthFailure('Sign-out cleanup needs to finish.');
+      }
+      return SignOutResult.failed;
+    } finally {
+      final currentUser = _repository.currentUser;
+      if (!remoteSignedOut && currentUser != null) {
+        _syncAccountGeneration.activateUser(currentUser.id);
+      }
+      if (syncPaused) _logoutSyncBoundary.resume();
+      _signOutActive = false;
+    }
+  }
+
+  Future<void> retryPendingSignOutCleanup() async {
+    try {
+      final pendingUserId = await ref
+          .read(logoutPrivacyGuardProvider.notifier)
+          .pendingUserId();
+      final currentUser = _repository.currentUser;
+      if (currentUser == null || currentUser.id != pendingUserId) {
+        await _localAccountDataCleanup.clearForSignOut();
+        if (currentUser == null) state = const AuthUnauthenticated();
+      } else {
+        await _logoutReminderCleanup.resumeForAuthenticatedUser();
+      }
+      await ref.read(logoutPrivacyGuardProvider.notifier).setPending(false);
+      if (currentUser != null) await _handleLoginSuccess(currentUser);
+    } catch (e) {
+      _logAuthFailure('retry sign-out cleanup', e);
+      state = const AuthFailure('Sign-out cleanup needs to finish.');
+    }
+  }
+
+  /// Recovers work retained behind the privacy gate after a late local write.
+  /// Only the account that started logout may regain access to those rows.
+  Future<bool> recoverPendingSignOut({
+    required String email,
+    required String password,
+  }) async {
+    if (ref.read(logoutPrivacyGuardProvider).asData?.value != true) {
+      return false;
+    }
+    _signOutActive = true;
+    state = const AuthLoading();
+    try {
+      final pendingUserId = await ref
+          .read(logoutPrivacyGuardProvider.notifier)
+          .pendingUserId();
+      if (pendingUserId == null) {
+        throw StateError('Missing logout account identity.');
+      }
+      final user = await _repository.signIn(email: email, password: password);
+      if (user.id != pendingUserId) {
+        await _repository.signOut();
+        state = const AuthFailure('Sign in with the previous account.');
+        return false;
+      }
+      await retryPendingSignOutCleanup();
+      return state is AuthAuthenticated;
+    } catch (e) {
+      _logAuthFailure('recover sign-out work', e);
+      state = const AuthFailure('Could not recover this account. Try again.');
+      return false;
+    } finally {
+      _signOutActive = false;
     }
   }
 
@@ -296,6 +461,7 @@ class AuthNotifier extends Notifier<AuthState> {
       if (user != null) {
         await _handleLoginSuccess(user);
       } else {
+        _syncAccountGeneration.invalidate();
         _lastAdoptedUserId = null;
         await _metadataRepository.setCurrentUserId(null);
         state = const AuthUnauthenticated();

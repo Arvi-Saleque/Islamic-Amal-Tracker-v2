@@ -5,20 +5,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 
 import 'home_widget_data_contract.dart';
+import '../../src/features/widgets/services/home_widget_update_service.dart';
 
 abstract interface class HomeWidgetSignOutCleanup {
+  Future<void> pauseAndDrain();
+  void resume();
   Future<void> clear();
 }
 
 final homeWidgetSignOutCleanupProvider = Provider<HomeWidgetSignOutCleanup>(
-  (ref) => const PlatformHomeWidgetSignOutCleanup(),
+  (ref) => PlatformHomeWidgetSignOutCleanup(
+    ref.read(homeWidgetUpdateServiceProvider),
+  ),
 );
 
 class PlatformHomeWidgetSignOutCleanup implements HomeWidgetSignOutCleanup {
-  const PlatformHomeWidgetSignOutCleanup();
+  const PlatformHomeWidgetSignOutCleanup(this._updateService);
+
+  final HomeWidgetUpdateService _updateService;
 
   static const _channel = MethodChannel('iam/prayer_widget');
   static const dataKeys = HomeWidgetDataContract.privateDataKeys;
+
+  @override
+  Future<void> pauseAndDrain() => _updateService.pauseForSignOut();
+
+  @override
+  void resume() => _updateService.resumeAfterSignOutAttempt();
 
   @override
   Future<void> clear() async {
