@@ -330,4 +330,74 @@ class SyncOutboxDao {
       ),
     );
   }
+
+  /// Checks if there are active pending or syncing operations for the given record.
+  Future<bool> hasPendingOperationsForRecord({
+    required String tableName,
+    required String recordRemoteId,
+    String? alternateRemoteId,
+    String? excludeOperationId,
+  }) async {
+    final query = _database.select(_database.syncOutbox)
+      ..where((tbl) {
+        Expression<bool> predicate = tbl.recordTableName.equals(tableName) &
+            (tbl.status.equals(SyncOutboxStatuses.pending) |
+                tbl.status.equals(SyncOutboxStatuses.syncing));
+
+        if (alternateRemoteId != null && alternateRemoteId != recordRemoteId) {
+          predicate = predicate &
+              (tbl.recordRemoteId.equals(recordRemoteId) |
+                  tbl.recordRemoteId.equals(alternateRemoteId));
+        } else {
+          predicate = predicate & tbl.recordRemoteId.equals(recordRemoteId);
+        }
+
+        if (excludeOperationId != null) {
+          predicate =
+              predicate & tbl.operationId.equals(excludeOperationId).not();
+        }
+
+        return predicate;
+      });
+
+    final rows = await query.get();
+    return rows.isNotEmpty;
+  }
+
+  /// Rebases the baseVersion of pending operations for a record when an earlier operation succeeds.
+  Future<void> rebasePendingOperationsBaseVersion({
+    required String tableName,
+    required String recordRemoteId,
+    String? alternateRemoteId,
+    required int newBaseVersion,
+    String? excludeOperationId,
+  }) async {
+    final query = _database.update(_database.syncOutbox)
+      ..where((tbl) {
+        Expression<bool> predicate = tbl.recordTableName.equals(tableName) &
+            (tbl.status.equals(SyncOutboxStatuses.pending) |
+                tbl.status.equals(SyncOutboxStatuses.syncing));
+
+        if (alternateRemoteId != null && alternateRemoteId != recordRemoteId) {
+          predicate = predicate &
+              (tbl.recordRemoteId.equals(recordRemoteId) |
+                  tbl.recordRemoteId.equals(alternateRemoteId));
+        } else {
+          predicate = predicate & tbl.recordRemoteId.equals(recordRemoteId);
+        }
+
+        if (excludeOperationId != null) {
+          predicate =
+              predicate & tbl.operationId.equals(excludeOperationId).not();
+        }
+
+        return predicate;
+      });
+
+    await query.write(
+      SyncOutboxCompanion(
+        baseVersion: Value(newBaseVersion),
+      ),
+    );
+  }
 }

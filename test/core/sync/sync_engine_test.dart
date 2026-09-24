@@ -852,6 +852,114 @@ void main() {
         expect(pendingAfterSecond, 0);
       },
     );
+
+    test(
+      'interleaved local edit during push preserves row pending status and rebases newer operation',
+      () async {
+        await _persistDeviceId(metadataRepository);
+        // 1. Initial setting created and Op 1 queued
+        await _insertSetting(database, index: 1);
+        await _insertOutboxOperation(database, index: 1);
+
+        pushClient.entered = Completer<void>();
+        pushClient.gate = Completer<void>();
+        final serverUpdatedOp1 = DateTime.utc(2026, 6, 2, 11, 59);
+        pushClient.response = SyncPushResponse(
+          accepted: [
+            SyncPushAccepted(
+              operationId: _operationId(1),
+              tableName: SyncTableNames.appSettings,
+              recordRemoteId: _recordRemoteId(1),
+              serverVersion: 1,
+              serverUpdatedAt: serverUpdatedOp1,
+            ),
+          ],
+          conflicts: const [],
+          rejected: const [],
+        );
+
+        // 2. Start push (Op 1 enters pushClient)
+        final pushFuture = engine.runPushOnce();
+        await pushClient.entered!.future;
+
+        // 3. User edits the same setting locally while push is in flight
+        final localEditTimestamp = DateTime.utc(2026, 6, 2, 12, 5);
+        await (database.update(database.appSettings)
+              ..where((row) => row.remoteId.equals(_recordRemoteId(1))))
+            .write(
+          AppSettingsCompanion(
+            value: const Value('newer_local_value'),
+            syncStatus: const Value(SyncRecordStatuses.pending),
+            updatedAt: Value(localEditTimestamp),
+            version: const Value(2),
+          ),
+        );
+
+        // Enqueue Op 2 for this second edit (index: 2, same recordRemoteId)
+        await database.into(database.syncOutbox).insert(
+              SyncOutboxCompanion.insert(
+                id: Value(_rowId(2)),
+                operationId: Value(_operationId(2)),
+                recordTableName: SyncTableNames.appSettings,
+                recordRemoteId: _recordRemoteId(1),
+                operationType: SyncOperationTypes.upsert,
+                payloadJson:
+                    '{"key":"app.setting.1","value":"newer_local_value"}',
+                baseVersion: const Value(0),
+                createdAt: Value(localEditTimestamp),
+                status: const Value(SyncOutboxStatuses.pending),
+              ),
+            );
+
+        // 4. Release Op 1 push response
+        pushClient.gate!.complete();
+        final firstResult = await pushFuture;
+        expect(firstResult.status, SyncPushRunStatus.pushed);
+
+        // Op 1 is now marked synced in outbox
+        final op1 = await _operation(database, 1);
+        expect(op1.status, SyncOutboxStatuses.synced);
+
+        // Op 2 has its baseVersion rebased to Op 1's serverVersion (1)
+        final op2 = await _operation(database, 2);
+        expect(op2.status, SyncOutboxStatuses.pending);
+        expect(op2.baseVersion, 1);
+
+        // The local row MUST still be pending with its newer local value and timestamp!
+        final settingAfterOp1 = await _setting(database, 1);
+        expect(settingAfterOp1.syncStatus, SyncRecordStatuses.pending);
+        expect(settingAfterOp1.value, 'newer_local_value');
+        expect(settingAfterOp1.updatedAt.toUtc(), localEditTimestamp);
+
+        // 5. Subsequent push runs Op 2
+        pushClient.entered = null;
+        pushClient.gate = null;
+        pushClient.response = SyncPushResponse(
+          accepted: [
+            SyncPushAccepted(
+              operationId: _operationId(2),
+              tableName: SyncTableNames.appSettings,
+              recordRemoteId: _recordRemoteId(1),
+              serverVersion: 2,
+              serverUpdatedAt: DateTime.utc(2026, 6, 2, 12, 6),
+            ),
+          ],
+          conflicts: const [],
+          rejected: const [],
+        );
+
+        final secondResult = await engine.runPushOnce();
+        expect(secondResult.status, SyncPushRunStatus.pushed);
+
+        // Now both ops are synced and local row is finally synced!
+        final op2After = await _operation(database, 2);
+        expect(op2After.status, SyncOutboxStatuses.synced);
+
+        final settingAfterOp2 = await _setting(database, 1);
+        expect(settingAfterOp2.syncStatus, SyncRecordStatuses.synced);
+        expect(settingAfterOp2.version, 2);
+      },
+    );
   });
 
   group('SyncEngine.runPullOnce', () {
