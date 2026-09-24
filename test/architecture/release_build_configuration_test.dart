@@ -48,11 +48,24 @@ void main() {
     });
 
     test('key.properties is not tracked by git', () {
-      final keyPropsFile = File('android/key.properties');
+      final gitignoreFile = File('.gitignore');
+      expect(gitignoreFile.existsSync(), isTrue);
+      final gitignoreContent = gitignoreFile.readAsStringSync();
       expect(
-        keyPropsFile.existsSync(),
-        isFalse,
-        reason: 'android/key.properties must not exist in repository git tree',
+        gitignoreContent.contains('key.properties'),
+        isTrue,
+        reason: 'key.properties must be in .gitignore',
+      );
+
+      final gitResult = Process.runSync('git', [
+        'ls-files',
+        '--error-unmatch',
+        'android/key.properties',
+      ]);
+      expect(
+        gitResult.exitCode,
+        isNot(0),
+        reason: 'android/key.properties must not be tracked in git repository',
       );
     });
 
