@@ -503,7 +503,7 @@ class SyncConflictResolver {
         final companion = const DailyAmalSyncMapper()
             .payloadToCompanion(
               effectivePayload,
-              trackerItemLocalId: trackerItemLocalId ?? '',
+              trackerItemLocalId: trackerItemLocalId ?? existing?.trackerItemId ?? '',
             )
             .copyWith(id: Value(localId));
         await database
@@ -530,7 +530,7 @@ class SyncConflictResolver {
         final companion = const DhikrSyncMapper()
             .payloadToCompanion(
               effectivePayload,
-              trackerItemLocalId: trackerItemLocalId ?? '',
+              trackerItemLocalId: trackerItemLocalId ?? existing?.trackerItemId ?? '',
             )
             .copyWith(id: Value(localId));
         await database
@@ -557,7 +557,7 @@ class SyncConflictResolver {
         final companion = const ReadingSyncMapper()
             .payloadToCompanion(
               effectivePayload,
-              trackerItemLocalId: trackerItemLocalId ?? '',
+              trackerItemLocalId: trackerItemLocalId ?? existing?.trackerItemId ?? '',
             )
             .copyWith(id: Value(localId));
         await database
@@ -593,7 +593,7 @@ class SyncConflictResolver {
         final companion = const ReflectionSyncMapper()
             .payloadToCompanion(
               effectivePayload,
-              trackerItemLocalId: trackerItemLocalId ?? '',
+              trackerItemLocalId: trackerItemLocalId ?? existing?.trackerItemId ?? '',
             )
             .copyWith(id: Value(localId));
         await database
@@ -958,28 +958,31 @@ class SyncConflictResolver {
     final localDateStr =
         payload['local_date']?.toString() ?? payload['prayer_date']?.toString();
     final localDate = localDateStr != null
-        ? DateTime.parse(localDateStr)
+        ? DateTime.tryParse(localDateStr) ?? DateTime.now().toUtc()
         : DateTime.now().toUtc();
+    final createdAtStr = payload['created_at']?.toString();
+    final updatedAtStr = payload['updated_at']?.toString();
+    final deletedAtStr = payload['deleted_at']?.toString();
+    final lastSyncedAtStr = payload['last_synced_at']?.toString();
+
     return PrayerLogsCompanion(
       id: Value(localId),
       remoteId: Value(remoteId),
       userId: Value(payload['user_id']?.toString()),
       createdAt: Value(
-        payload['created_at'] != null
-            ? DateTime.parse(payload['created_at'].toString())
+        createdAtStr != null
+            ? DateTime.tryParse(createdAtStr) ?? DateTime.now().toUtc()
             : DateTime.now().toUtc(),
       ),
       updatedAt: Value(
-        payload['updated_at'] != null
-            ? DateTime.parse(payload['updated_at'].toString())
+        updatedAtStr != null
+            ? DateTime.tryParse(updatedAtStr) ?? DateTime.now().toUtc()
             : DateTime.now().toUtc(),
       ),
       deletedAt: Value(
-        payload['deleted_at'] != null
-            ? DateTime.parse(payload['deleted_at'].toString())
-            : null,
+        deletedAtStr != null ? DateTime.tryParse(deletedAtStr) : null,
       ),
-      version: Value(payload['version'] as int? ?? 1),
+      version: Value((payload['version'] as num?)?.toInt() ?? 1),
       sourceDeviceId: Value(payload['source_device_id']?.toString()),
       prayerDate: Value(localDate),
       prayerName: Value(
@@ -987,29 +990,29 @@ class SyncConflictResolver {
             payload['prayer_name']?.toString() ??
             'fajr',
       ),
-      fardRakat: Value(payload['fard_rakat'] as int? ?? 2),
+      fardRakat: Value((payload['fard_rakat'] as num?)?.toInt() ?? 2),
       fardStatus: Value(payload['fard_status']?.toString() ?? 'not_marked'),
       punctualityStatus: Value(
         payload['punctuality_status']?.toString() ?? 'not_marked',
       ),
       jamaatStatus: Value(payload['jamaat_status']?.toString() ?? 'not_marked'),
-      sunnahBeforeRakat: Value(payload['sunnah_before_rakat'] as int? ?? 0),
+      sunnahBeforeRakat: Value((payload['sunnah_before_rakat'] as num?)?.toInt() ?? 0),
       sunnahBeforeStatus: Value(
         payload['sunnah_before_status']?.toString() ?? 'not_marked',
       ),
-      sunnahAfterRakat: Value(payload['sunnah_after_rakat'] as int? ?? 0),
+      sunnahAfterRakat: Value((payload['sunnah_after_rakat'] as num?)?.toInt() ?? 0),
       sunnahAfterStatus: Value(
         payload['sunnah_after_status']?.toString() ?? 'not_marked',
       ),
-      witrRakat: Value(payload['witr_rakat'] as int? ?? 0),
+      witrRakat: Value((payload['witr_rakat'] as num?)?.toInt() ?? 0),
       witrStatus: Value(payload['witr_status']?.toString() ?? 'not_marked'),
-      isJumuah: Value(payload['is_jumuah'] as bool? ?? false),
+      isJumuah: Value(
+        payload['is_jumuah'] == true || payload['is_jumuah'] == 'true',
+      ),
       note: Value(payload['note']?.toString()),
       syncStatus: Value(syncStatus),
       lastSyncedAt: Value(
-        payload['last_synced_at'] != null
-            ? DateTime.parse(payload['last_synced_at'].toString())
-            : null,
+        lastSyncedAtStr != null ? DateTime.tryParse(lastSyncedAtStr) : null,
       ),
     );
   }

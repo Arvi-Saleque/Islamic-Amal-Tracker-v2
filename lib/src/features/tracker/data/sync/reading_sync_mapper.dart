@@ -43,49 +43,86 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
     Map<String, dynamic> payload, {
     required String trackerItemLocalId,
   }) {
-    final remoteId = (payload['remote_id'] ?? payload['id']) as String?;
+    final remoteId = (payload['remote_id'] ?? payload['id'])?.toString();
     if (remoteId == null) {
       throw FormatException(
         'Reading log payload requires "remote_id" or "id".',
         payload,
       );
     }
+    final logDateStr =
+        (payload['log_date'] ?? payload['local_date'])?.toString();
+    if (logDateStr == null) {
+      throw FormatException(
+        'Reading log payload requires "log_date" or "local_date".',
+        payload,
+      );
+    }
+
+    final createdAtStr =
+        (payload['created_at'] ?? payload['createdAt'])?.toString();
+    final updatedAtStr =
+        (payload['updated_at'] ?? payload['updatedAt'])?.toString();
+    final loggedAtStr =
+        (payload['logged_at'] ?? payload['loggedAt'])?.toString();
+    final completedAtStr =
+        (payload['completed_at'] ?? payload['completedAt'])?.toString();
+    final deletedAtStr =
+        (payload['deleted_at'] ?? payload['deletedAt'])?.toString();
+
+    final createdAt = createdAtStr != null
+        ? DateTime.tryParse(createdAtStr)?.toUtc() ?? DateTime.now().toUtc()
+        : DateTime.now().toUtc();
+    final updatedAt = updatedAtStr != null
+        ? DateTime.tryParse(updatedAtStr)?.toUtc() ?? DateTime.now().toUtc()
+        : DateTime.now().toUtc();
+    final loggedAt =
+        loggedAtStr != null ? DateTime.tryParse(loggedAtStr)?.toUtc() : null;
+    final completedAt = completedAtStr != null
+        ? DateTime.tryParse(completedAtStr)?.toUtc()
+        : null;
+    final deletedAt =
+        deletedAtStr != null ? DateTime.tryParse(deletedAtStr)?.toUtc() : null;
+
+    final targetValue = (payload['target_value'] as num?)?.toDouble();
+    final completedValue = (payload['completed_value'] as num?)?.toDouble();
+    final durationMinutes = (payload['duration_minutes'] as num?)?.toInt();
+    final rawVersion = payload['version'];
+    final version = rawVersion is num
+        ? rawVersion.toInt()
+        : (rawVersion is String ? (int.tryParse(rawVersion) ?? 1) : 1);
+
     return ReadingLogsCompanion.insert(
       id: '', // Will be assigned by applier if new
       remoteId: Value(remoteId),
-      userId: Value(payload['user_id'] as String?),
+      userId: Value(payload['user_id']?.toString()),
       trackerItemId: trackerItemLocalId,
-      logDate: parseLocalDateOnly(payload['log_date'] as String),
-      loggedAt: payload['logged_at'] != null
-          ? Value(DateTime.parse(payload['logged_at'] as String))
-          : const Value.absent(),
-      completedAt: payload['completed_at'] != null
-          ? Value(DateTime.parse(payload['completed_at'] as String))
-          : const Value.absent(),
+      logDate: parseLocalDateOnly(logDateStr),
+      loggedAt: loggedAt != null ? Value(loggedAt) : const Value.absent(),
+      completedAt:
+          completedAt != null ? Value(completedAt) : const Value.absent(),
       readingType: payload['reading_type'] != null
-          ? Value(payload['reading_type'] as String)
+          ? Value(payload['reading_type'].toString())
           : const Value.absent(),
-      targetValue: Value(payload['target_value'] as double?),
-      completedValue: payload['completed_value'] != null
-          ? Value((payload['completed_value'] as num).toDouble())
+      targetValue: Value(targetValue),
+      completedValue: completedValue != null
+          ? Value(completedValue)
           : const Value.absent(),
       unit: payload['unit'] != null
-          ? Value(payload['unit'] as String)
+          ? Value(payload['unit'].toString())
           : const Value.absent(),
-      sourceName: Value(payload['source_name'] as String?),
-      startReference: Value(payload['start_reference'] as String?),
-      endReference: Value(payload['end_reference'] as String?),
-      durationMinutes: Value(payload['duration_minutes'] as int?),
-      sessionValuesJson: Value(payload['session_values_json'] as String?),
-      note: Value(payload['note'] as String?),
+      sourceName: Value(payload['source_name']?.toString()),
+      startReference: Value(payload['start_reference']?.toString()),
+      endReference: Value(payload['end_reference']?.toString()),
+      durationMinutes: Value(durationMinutes),
+      sessionValuesJson: Value(payload['session_values_json']?.toString()),
+      note: Value(payload['note']?.toString()),
       syncStatus: const Value('synced'),
-      createdAt: Value(DateTime.parse(payload['created_at'] as String)),
-      updatedAt: Value(DateTime.parse(payload['updated_at'] as String)),
-      deletedAt: payload['deleted_at'] != null
-          ? Value(DateTime.parse(payload['deleted_at'] as String))
-          : const Value.absent(),
-      version: Value(payload['version'] as int),
-      sourceDeviceId: Value(payload['source_device_id'] as String?),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt != null ? Value(deletedAt) : const Value.absent(),
+      version: Value(version),
+      sourceDeviceId: Value(payload['source_device_id']?.toString()),
     );
   }
 
@@ -134,8 +171,9 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
   }
 
   dynamic _decodeSchedule(String? jsonString) {
-    if (jsonString == null || jsonString.trim().isEmpty)
+    if (jsonString == null || jsonString.trim().isEmpty) {
       return <String, dynamic>{};
+    }
     try {
       final decoded = jsonDecode(jsonString) as Map<String, dynamic>;
       return decoded['schedule_json'] ?? <String, dynamic>{};

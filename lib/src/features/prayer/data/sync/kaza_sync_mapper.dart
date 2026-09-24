@@ -40,6 +40,8 @@ class KazaSyncMapper {
     Map<String, dynamic> payload,
   ) {
     final deletedAtStr = _stringValue(payload, 'deleted_at');
+    final createdAtStr = _stringValue(payload, 'created_at');
+    final updatedAtStr = _stringValue(payload, 'updated_at');
     final remoteId =
         _stringValue(payload, 'remote_id') ?? _stringValue(payload, 'id');
     if (remoteId == null) {
@@ -49,28 +51,49 @@ class KazaSyncMapper {
       );
     }
 
+    final createdAt = createdAtStr != null
+        ? DateTime.tryParse(createdAtStr)?.toUtc() ?? DateTime.now().toUtc()
+        : DateTime.now().toUtc();
+    final updatedAt = updatedAtStr != null
+        ? DateTime.tryParse(updatedAtStr)?.toUtc() ?? DateTime.now().toUtc()
+        : DateTime.now().toUtc();
+    final deletedAt = deletedAtStr != null
+        ? DateTime.tryParse(deletedAtStr)?.toUtc()
+        : null;
+    final prayerName = _stringValue(payload, 'prayer_name') ??
+        _stringValue(payload, 'prayer_key') ??
+        'fajr';
+
     return KazaTrackersCompanion(
       id: Value(remoteId),
       remoteId: Value(remoteId),
-      userId: Value(_stringValue(payload, 'user_id')!),
-      createdAt: Value(DateTime.parse(_stringValue(payload, 'created_at')!)),
-      updatedAt: Value(DateTime.parse(_stringValue(payload, 'updated_at')!)),
-      version: Value(_intValue(payload, 'version')!),
-      sourceDeviceId: Value(_stringValue(payload, 'source_device_id')!),
-      prayerName: Value(_stringValue(payload, 'prayer_name')!),
-      pendingCount: Value(_intValue(payload, 'pending_count')!),
-      completedCount: Value(_intValue(payload, 'completed_count')!),
+      userId: Value(_stringValue(payload, 'user_id')),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      version: Value(_intValue(payload, 'version') ?? 1),
+      sourceDeviceId: Value(_stringValue(payload, 'source_device_id')),
+      prayerName: Value(prayerName),
+      pendingCount: Value(_intValue(payload, 'pending_count') ?? 0),
+      completedCount: Value(_intValue(payload, 'completed_count') ?? 0),
       dailyTarget: Value(_intValue(payload, 'daily_target')),
-      deletedAt: Value(
-        deletedAtStr != null ? DateTime.parse(deletedAtStr) : null,
-      ),
+      deletedAt: Value(deletedAt),
     );
   }
 
   KazaLogsCompanion logPayloadToCompanion(Map<String, dynamic> payload) {
     final deletedAtStr = _stringValue(payload, 'deleted_at');
     final loggedAtStr = _stringValue(payload, 'logged_at');
-    final logDateStr = _stringValue(payload, 'log_date')!;
+    final createdAtStr = _stringValue(payload, 'created_at');
+    final updatedAtStr = _stringValue(payload, 'updated_at');
+
+    final logDateStr =
+        _stringValue(payload, 'log_date') ?? _stringValue(payload, 'local_date');
+    if (logDateStr == null) {
+      throw FormatException(
+        'Kaza log payload requires "log_date" or "local_date".',
+        payload,
+      );
+    }
     final remoteId =
         _stringValue(payload, 'remote_id') ?? _stringValue(payload, 'id');
     if (remoteId == null) {
@@ -80,22 +103,36 @@ class KazaSyncMapper {
       );
     }
 
+    final createdAt = createdAtStr != null
+        ? DateTime.tryParse(createdAtStr)?.toUtc() ?? DateTime.now().toUtc()
+        : DateTime.now().toUtc();
+    final updatedAt = updatedAtStr != null
+        ? DateTime.tryParse(updatedAtStr)?.toUtc() ?? DateTime.now().toUtc()
+        : DateTime.now().toUtc();
+    final deletedAt = deletedAtStr != null
+        ? DateTime.tryParse(deletedAtStr)?.toUtc()
+        : null;
+    final loggedAt = loggedAtStr != null
+        ? DateTime.tryParse(loggedAtStr)?.toUtc()
+        : null;
+    final prayerName = _stringValue(payload, 'prayer_name') ??
+        _stringValue(payload, 'prayer_key') ??
+        'fajr';
+
     return KazaLogsCompanion(
       id: Value(remoteId),
       remoteId: Value(remoteId),
-      userId: Value(_stringValue(payload, 'user_id')!),
-      createdAt: Value(DateTime.parse(_stringValue(payload, 'created_at')!)),
-      updatedAt: Value(DateTime.parse(_stringValue(payload, 'updated_at')!)),
-      version: Value(_intValue(payload, 'version')!),
-      sourceDeviceId: Value(_stringValue(payload, 'source_device_id')!),
-      prayerName: Value(_stringValue(payload, 'prayer_name')!),
+      userId: Value(_stringValue(payload, 'user_id')),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      version: Value(_intValue(payload, 'version') ?? 1),
+      sourceDeviceId: Value(_stringValue(payload, 'source_device_id')),
+      prayerName: Value(prayerName),
       logDate: Value(parseLocalDateOnly(logDateStr)),
-      count: Value(_intValue(payload, 'count')!),
+      count: Value(_intValue(payload, 'count') ?? 0),
       note: Value(_stringValue(payload, 'note')),
-      deletedAt: Value(
-        deletedAtStr != null ? DateTime.parse(deletedAtStr) : null,
-      ),
-      loggedAt: Value(loggedAtStr != null ? DateTime.parse(loggedAtStr) : null),
+      deletedAt: Value(deletedAt),
+      loggedAt: Value(loggedAt),
     );
   }
 
