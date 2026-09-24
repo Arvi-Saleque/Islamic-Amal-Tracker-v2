@@ -8586,4 +8586,25 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get onboardingExitConfirmCancel => 'Continue';
+
+  @override
+  String get splashAppTitle => 'ইসলামিক আমল ট্র্যাকার';
+
+  @override
+  String get splashTagline => 'আপনার দৈনন্দিন ইবাদতকে সমৃদ্ধ করুন';
+
+  @override
+  String get splashCreateAccount => 'অ্যাকাউন্ট তৈরি করুন';
+
+  @override
+  String get splashAlreadyHaveAccount => 'ইতিমধ্যে অ্যাকাউন্ট আছে?';
+
+  @override
+  String get splashSignIn => 'সাইন ইন';
+
+  @override
+  String get splashContinueOfflinePrompt => 'অফলাইন মোডে চালিয়ে যান';
+
+  @override
+  String get splashStartOffline => 'অফলাইনে শুরু করুন';
 }

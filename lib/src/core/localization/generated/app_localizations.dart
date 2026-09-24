@@ -15329,6 +15329,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get onboardingExitConfirmCancel;
+
+  /// No description provided for @splashAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic Amal Tracker'**
+  String get splashAppTitle;
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevate your daily worship'**
+  String get splashTagline;
+
+  /// No description provided for @splashCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get splashCreateAccount;
+
+  /// No description provided for @splashAlreadyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get splashAlreadyHaveAccount;
+
+  /// No description provided for @splashSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get splashSignIn;
+
+  /// No description provided for @splashContinueOfflinePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue in offline mode'**
+  String get splashContinueOfflinePrompt;
+
+  /// No description provided for @splashStartOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Offline'**
+  String get splashStartOffline;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
+import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/theme/app_theme_tokens.dart';
@@ -73,6 +74,7 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
           child: Builder(
             builder: (context) {
               final tokens = Theme.of(context).extension<AppThemeTokens>()!;
+              final l10n = AppLocalizations.of(context);
 
               return SingleChildScrollView(
                 child: Padding(
@@ -94,15 +96,17 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                                 ),
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(
-                                Icons.mosque_rounded,
-                                size: 80,
-                                color: tokens.primaryAccent,
+                              child: ExcludeSemantics(
+                                child: Icon(
+                                  Icons.mosque_rounded,
+                                  size: 80,
+                                  color: tokens.primaryAccent,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 24),
                             Text(
-                              'Islamic Amal Tracker',
+                              l10n.splashAppTitle,
                               style: theme.textTheme.headlineMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: theme.colorScheme.onSurface,
@@ -112,7 +116,7 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Elevate your daily worship',
+                              l10n.splashTagline,
                               style: theme.textTheme.bodyLarge?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant
                                     .withValues(alpha: 0.8),
@@ -133,7 +137,7 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               PremiumPillButton(
-                                label: 'Create Account',
+                                label: l10n.splashCreateAccount,
                                 onPressed: () => context.push('/auth/signup'),
                                 accentColor: tokens.primaryAccent,
                               ),
@@ -142,7 +146,7 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text(
-                                    'Already have an account?',
+                                    l10n.splashAlreadyHaveAccount,
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       color: tokens.textSecondary,
                                     ),
@@ -151,7 +155,7 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                                     onPressed: () =>
                                         context.push('/auth/signin'),
                                     child: Text(
-                                      'Sign In',
+                                      l10n.splashSignIn,
                                       style: TextStyle(
                                         color: tokens.primaryAccent,
                                         fontWeight: FontWeight.bold,
@@ -162,7 +166,7 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                               ),
                               const SizedBox(height: 32),
                               Text(
-                                'Continue in offline mode',
+                                l10n.splashContinueOfflinePrompt,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: tokens.textSecondary,
@@ -186,8 +190,8 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Flexible(
-                                      child: const Text(
-                                        'Start Offline',
+                                      child: Text(
+                                        l10n.splashStartOffline,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),

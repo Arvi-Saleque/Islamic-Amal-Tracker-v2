@@ -8589,4 +8589,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingExitConfirmCancel => 'Continue';
+
+  @override
+  String get splashAppTitle => 'Islamic Amal Tracker';
+
+  @override
+  String get splashTagline => 'Elevate your daily worship';
+
+  @override
+  String get splashCreateAccount => 'Create Account';
+
+  @override
+  String get splashAlreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get splashSignIn => 'Sign In';
+
+  @override
+  String get splashContinueOfflinePrompt => 'Continue in offline mode';
+
+  @override
+  String get splashStartOffline => 'Start Offline';
 }
