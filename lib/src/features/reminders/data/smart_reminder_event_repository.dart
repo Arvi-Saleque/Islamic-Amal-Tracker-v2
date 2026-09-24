@@ -185,9 +185,10 @@ class SmartReminderEventRepository {
   }) {
     _validateRange(startDate, endDate);
     final start = AppDateUtils.dateOnly(startDate);
-    final endExclusive = AppDateUtils.dateOnly(
-      endDate,
-    ).add(const Duration(days: 1));
+    final endExclusive = AppDateUtils.addCalendarDays(
+      AppDateUtils.dateOnly(endDate),
+      1,
+    );
     final query = _database.select(_database.smartReminderEvents)
       ..where(
         (table) =>
@@ -441,9 +442,10 @@ class SmartReminderEventRepository {
   }) {
     _validateRange(startDate, endDate);
     final start = AppDateUtils.dateOnly(startDate);
-    final endExclusive = AppDateUtils.dateOnly(
-      endDate,
-    ).add(const Duration(days: 1));
+    final endExclusive = AppDateUtils.addCalendarDays(
+      AppDateUtils.dateOnly(endDate),
+      1,
+    );
     final clauses = <String>[
       'deleted_at IS NULL',
       'scheduled_for >= ?',

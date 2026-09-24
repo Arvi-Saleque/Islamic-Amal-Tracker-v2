@@ -28,6 +28,7 @@ import 'models/native_strong_alarm_session.dart';
 import 'reminder_occurrence_metadata.dart';
 import 'reminder_repository.dart';
 import 'reminder_rule_id_utils.dart';
+import 'reminder_schedule_time_resolver.dart';
 import 'reminder_snooze_utils.dart';
 import 'smart_reminder_event_repository.dart';
 
@@ -1882,8 +1883,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
     );
   }
 
-  List<DateTime> debugNextFixedReminderOccurrences(ReminderRule rule) {
-    return _nextFixedReminderOccurrences(rule);
+  List<DateTime> debugNextFixedReminderOccurrences(
+    ReminderRule rule, {
+    tz.TZDateTime? now,
+  }) {
+    return _nextFixedReminderOccurrences(rule, now: now);
   }
 
   int debugFixedStandardWakeNotificationId(ReminderRule rule, DateTime date) {
@@ -2125,27 +2129,18 @@ class ReminderNotificationService with WidgetsBindingObserver {
   List<DateTime> _nextFixedReminderOccurrences(
     ReminderRule rule, {
     int maxOccurrences = fixedStrongAlarmScheduleWindowOccurrences,
+    tz.TZDateTime? now,
   }) {
     final (hour, minute) = _fixedReminderTime(rule);
     final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
-    final occurrences = <DateTime>[];
-    var checkDate = DateTime(
-      DateTime.now().year,
-      DateTime.now().month,
-      DateTime.now().day,
-      hour,
-      minute,
+    return nextFixedReminderOccurrences(
+      location: now?.location ?? tz.local,
+      now: now ?? tz.TZDateTime.now(tz.local),
+      hour: hour,
+      minute: minute,
+      weekdays: days.toSet(),
+      maxOccurrences: maxOccurrences,
     );
-
-    while (occurrences.length < maxOccurrences) {
-      if (checkDate.isAfter(DateTime.now())) {
-        if (days.isEmpty || days.contains(checkDate.weekday)) {
-          occurrences.add(checkDate);
-        }
-      }
-      checkDate = checkDate.add(const Duration(days: 1));
-    }
-    return occurrences;
   }
 
   Future<bool> isNativeAlarmActive() async {
@@ -2674,26 +2669,22 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
 tz.TZDateTime _nextTime(int hour, int minute) {
   final now = tz.TZDateTime.now(tz.local);
-  var scheduled = tz.TZDateTime(
-    tz.local,
-    now.year,
-    now.month,
-    now.day,
-    hour,
-    minute,
+  return nextReminderWallClockTime(
+    location: tz.local,
+    now: now,
+    hour: hour,
+    minute: minute,
   );
-  if (!scheduled.isAfter(now)) {
-    scheduled = scheduled.add(const Duration(days: 1));
-  }
-  return scheduled;
 }
 
 tz.TZDateTime _nextWeekdayTime(int weekday, int hour, int minute) {
-  var scheduled = _nextTime(hour, minute);
-  while (scheduled.weekday != weekday) {
-    scheduled = scheduled.add(const Duration(days: 1));
-  }
-  return scheduled;
+  return nextReminderWeekdayWallClockTime(
+    location: tz.local,
+    now: tz.TZDateTime.now(tz.local),
+    weekday: weekday,
+    hour: hour,
+    minute: minute,
+  );
 }
 
 int _notificationIdFor(String id) {

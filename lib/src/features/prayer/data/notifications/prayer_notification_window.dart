@@ -91,7 +91,7 @@ Future<PrayerWindowScheduleResult> _scheduleWindow(
       DailyPrayerTimes? tomorrowTimes;
       try {
         tomorrowTimes = await scheduler._service.fetchPrayerTimes(
-          date: date.add(const Duration(days: 1)),
+          date: AppDateUtils.addCalendarDays(date, 1),
           settings: settings,
         );
       } catch (_) {}
@@ -119,7 +119,7 @@ Future<PrayerWindowScheduleResult> runPrayerWindowSchedulingAttempts({
   var scheduledDays = 0;
 
   for (var i = 0; i < days; i++) {
-    final date = _dateOnly(from.add(Duration(days: i)));
+    final date = _dateOnly(AppDateUtils.addCalendarDays(from, i));
     try {
       await scheduleDay(date);
       scheduledDays++;
@@ -146,7 +146,7 @@ Future<void> _cancelWindow(
   List<ReminderRule> rules,
 ) async {
   for (var i = 0; i < prayerRelativeScheduleWindowDays; i++) {
-    final date = windowStart.add(Duration(days: i));
+    final date = AppDateUtils.addCalendarDays(windowStart, i);
     final dateStr = prayerNotifDateStr(date);
 
     // Legacy default notification cancellation (for users upgrading to smart reminders)

@@ -2,6 +2,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/app_date_utils.dart';
 
 void main() {
+  group('AppDateUtils.addCalendarDays', () {
+    test('preserves wall-clock components across month and year rollover', () {
+      final result = AppDateUtils.addCalendarDays(
+        DateTime(2025, 12, 31, 23, 45, 12, 345, 678),
+        1,
+      );
+
+      expect(result, DateTime(2026, 1, 1, 23, 45, 12, 345, 678));
+    });
+
+    test('preserves UTC and supports moving backwards', () {
+      final result = AppDateUtils.addCalendarDays(
+        DateTime.utc(2026, 1, 1, 6, 30),
+        -1,
+      );
+
+      expect(result, DateTime.utc(2025, 12, 31, 6, 30));
+      expect(result.isUtc, isTrue);
+    });
+  });
+
   group('AppDateUtils.consecutiveCalendarMonths', () {
     test('returns empty list for zero or negative count', () {
       final baseDate = DateTime(2023, 1, 1);
