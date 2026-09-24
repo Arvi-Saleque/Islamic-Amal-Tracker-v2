@@ -151,6 +151,9 @@ class AppSyncService with WidgetsBindingObserver {
           errorMessage,
         );
         await _safeSetMetadata(SyncMetadataKeys.lastPushError, errorMessage);
+        if (result.hasMore) {
+          scheduleDebouncedSync();
+        }
         if (result.status == SyncPushRunStatus.failed) {
           await _recordAutoSyncFailure(
             errorMessage ?? 'Cloud sync failed during push.',
@@ -213,6 +216,7 @@ class AppSyncService with WidgetsBindingObserver {
     SyncPullRunStatus? pullStatus;
     String? pushError;
     String? pullError;
+    bool hasMoreWork = false;
 
     try {
       if (!_isCurrent(account)) return;
@@ -222,6 +226,9 @@ class AppSyncService with WidgetsBindingObserver {
         if (!_isCurrent(account)) return;
         pushStatus = pushResult.status;
         pushError = _safeErrorMessageOrNull(pushResult.errorMessage);
+        if (pushResult.hasMore) {
+          hasMoreWork = true;
+        }
         await _safeSetMetadata(
           SyncMetadataKeys.lastAutoPushStatus,
           pushResult.status.name,
@@ -260,6 +267,9 @@ class AppSyncService with WidgetsBindingObserver {
         if (!_isCurrent(account)) return;
         pullStatus = pullResult.status;
         pullError = _safeErrorMessageOrNull(pullResult.errorMessage);
+        if (pullResult.hasMore) {
+          hasMoreWork = true;
+        }
         await _safeSetMetadata(
           SyncMetadataKeys.lastAutoPullStatus,
           pullResult.status.name,
@@ -296,6 +306,9 @@ class AppSyncService with WidgetsBindingObserver {
         SyncMetadataKeys.lastAutoSyncError,
         health.errorMessage,
       );
+      if (hasMoreWork) {
+        scheduleDebouncedSync();
+      }
     } finally {
       if (_isCurrent(account)) {
         final finishedAt = DateTime.now().toUtc().toIso8601String();

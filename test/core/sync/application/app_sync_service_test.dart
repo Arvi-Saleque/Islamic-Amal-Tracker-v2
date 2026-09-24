@@ -467,4 +467,38 @@ void main() {
       contains('push unavailable'),
     );
   });
+
+  test('hasMore push result triggers debounced continuation sync', () async {
+    int calls = 0;
+    container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+        syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
+        syncMetadataRepositoryProvider.overrideWithValue(
+          metadataRepo as dynamic,
+        ),
+        syncRunPushOnceProvider.overrideWithValue(() async {
+          calls++;
+          return SyncPushRunResult(
+            status: SyncPushRunStatus.pushed,
+            selectedCount: 50,
+            acceptedCount: 50,
+            conflictCount: 0,
+            rejectedCount: 0,
+            hasMore: calls == 1,
+          );
+        }),
+        syncRunPullOnceProvider.overrideWithValue(() async {
+          return const SyncPullRunResult.noOp(serverCursor: 'cursor');
+        }),
+      ],
+    );
+
+    final service = container.read(appSyncServiceProvider);
+    await service.requestSync();
+    expect(calls, 1);
+
+    await Future.delayed(const Duration(seconds: 4));
+    expect(calls, 2);
+  });
 }

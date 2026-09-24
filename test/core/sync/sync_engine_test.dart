@@ -13,6 +13,7 @@ import 'package:islamic_amal_tracker_v2/core/sync/application/sync_engine.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/phase6_sync_local_applier.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/phase7_sync_remote_applier.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/sync_metadata_repository.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_limits.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_pull_client.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_pull_models.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_push_client.dart';
@@ -807,6 +808,50 @@ void main() {
       await pull;
       expect(pullClient.requests, hasLength(1));
     });
+
+    test(
+      'hitting max push loop limit with remaining operations reports pushed with hasMore true',
+      () async {
+        await _persistDeviceId(metadataRepository);
+        final totalOps = (SyncLimits.maxPushBatchesPerRun + 1) * 50;
+        for (int i = 0; i < totalOps; i++) {
+          await _insertSetting(database, index: i);
+          await _insertOutboxOperation(database, index: i);
+        }
+
+        pushClient.responseFactory = (request) {
+          return SyncPushResponse(
+            accepted: request.operations
+                .map((op) => SyncPushAccepted(operationId: op.operationId))
+                .toList(),
+            conflicts: const [],
+            rejected: const [],
+          );
+        };
+
+        final firstResult = await engine.runPushOnce();
+
+        expect(firstResult.status, SyncPushRunStatus.pushed);
+        expect(firstResult.selectedCount, 1000);
+        expect(firstResult.acceptedCount, 1000);
+        expect(firstResult.hasMore, isTrue);
+        expect(firstResult.hasMoreWork, isTrue);
+        expect(pushClient.requests, hasLength(20));
+
+        final pendingAfterFirst = await outboxDao.countPendingOperations();
+        expect(pendingAfterFirst, 50);
+
+        final secondResult = await engine.runPushOnce();
+        expect(secondResult.status, SyncPushRunStatus.pushed);
+        expect(secondResult.selectedCount, 50);
+        expect(secondResult.acceptedCount, 50);
+        expect(secondResult.hasMore, isFalse);
+        expect(secondResult.hasMoreWork, isFalse);
+
+        final pendingAfterSecond = await outboxDao.countPendingOperations();
+        expect(pendingAfterSecond, 0);
+      },
+    );
   });
 
   group('SyncEngine.runPullOnce', () {
@@ -1110,6 +1155,56 @@ void main() {
         expect(await metadataRepository.getLastPullCursor(), 'safe_cursor');
         expect(await database.select(database.appSettings).get(), isEmpty);
         expect(sideEffectCalled, isFalse);
+      },
+    );
+
+    test(
+      'hitting max pull loop limit with hasMore true reports pulled with hasMore true',
+      () async {
+        await _persistDeviceId(metadataRepository);
+        var pageCount = 0;
+
+        pullClient.responseFactory = (request) {
+          pageCount++;
+          final hasMore = pageCount < 25;
+          return SyncPullResponse(
+            serverCursor: 'cursor_page_$pageCount',
+            changes: [
+              SyncPullChange(
+                tableName: SyncTableNames.appSettings,
+                remoteId: 'remote_$pageCount',
+                operation: SyncOperationType.upsert,
+                serverVersion: 1,
+                version: 1,
+                deletedAt: null,
+                payload: {
+                  'key': 'k_$pageCount',
+                  'value': 'v_$pageCount',
+                  'created_at': '2026-06-01T00:00:00Z',
+                  'updated_at': '2026-06-01T00:00:00Z',
+                  'user_id': _userId,
+                },
+              ),
+            ],
+            hasMore: hasMore,
+          );
+        };
+
+        final firstResult = await engine.runPullOnce();
+
+        expect(firstResult.status, SyncPullRunStatus.pulled);
+        expect(firstResult.changeCount, 20);
+        expect(firstResult.hasMore, isTrue);
+        expect(firstResult.hasMoreWork, isTrue);
+        expect(firstResult.serverCursor, 'cursor_page_20');
+        expect(pullClient.requests, hasLength(20));
+
+        final secondResult = await engine.runPullOnce();
+        expect(secondResult.status, SyncPullRunStatus.pulled);
+        expect(secondResult.changeCount, 5);
+        expect(secondResult.hasMore, isFalse);
+        expect(secondResult.hasMoreWork, isFalse);
+        expect(secondResult.serverCursor, 'cursor_page_25');
       },
     );
   });
