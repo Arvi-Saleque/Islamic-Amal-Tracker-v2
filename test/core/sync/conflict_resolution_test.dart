@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_enums.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_push_models.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/sync_conflict_resolver.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
@@ -697,61 +698,128 @@ void main() {
   });
 
   group('SyncConflictResolver - Daily Amal Logs', () {
-    test('completed true is not lost when server has false', () async {
-      const remoteId = '11111111-1111-4111-a111-111111111111';
-      final now = DateTime.now().toUtc();
-
-      await database
-          .into(database.dailyAmalLogs)
-          .insert(
-            DailyAmalLogsCompanion.insert(
-              id: 'local-id',
-              trackerItemId: 'item-1',
-              logDate: now,
-            ).copyWith(
-              remoteId: const Value(remoteId),
-              isCompleted: const Value(true),
-              syncStatus: const Value(SyncRecordStatuses.conflict),
-              updatedAt: Value(now),
-            ),
-          );
-
-      await outboxDao.insertOperation(
-        tableName: 'daily_amal_logs',
-        recordRemoteId: remoteId,
-        operationType: SyncOperationTypes.upsert,
-        payloadJson: '{}',
-        baseVersion: 1,
+    test('keeps larger local progress and rebases the retry payload', () async {
+      final fixture = await _seedDailyAmalConflict(
+        database: database,
+        outboxDao: outboxDao,
+        localProgress: 5,
+        serverProgress: 4,
       );
 
-      final op = (await database.select(database.syncOutbox).get()).first;
+      final status = await resolver.resolveConflict(fixture.conflict);
 
-      final conflict = SyncPushConflict(
-        operationId: op.operationId,
-        tableName: 'daily_amal_logs',
-        recordRemoteId: remoteId,
-        operationType: SyncOperationType.upsert,
-        baseVersion: 1,
-        serverVersion: 2,
-        localPayload: {'is_completed': true},
-        serverPayload: {
-          'is_completed': false,
-          'tracker_item_id': 'item-1',
-          'log_date': now.toIso8601String(),
-          'version': 2,
-          'updated_at': now.toIso8601String(),
-          'created_at': now.toIso8601String(),
-        },
-        resolutionHint: 'version_mismatch',
-      );
-
-      await resolver.resolveConflict(conflict);
-
-      final log = await (database.select(
-        database.dailyAmalLogs,
-      )..where((row) => row.remoteId.equals(remoteId))).getSingle();
-      expect(log.isCompleted, isTrue);
+      final log = await _dailyAmalLog(database, fixture.remoteId);
+      expect(status, SyncConflictResolutionStatus.autoResolved);
+      expect(log.completedValue, 5);
+      expect(log.isCompleted, isFalse);
+      expect(log.note, 'server note');
       expect(log.syncStatus, SyncRecordStatuses.pending);
+      expect(log.version, 2);
+      expect(
+        log.updatedAt.toUtc(),
+        _sqliteStoredTimestamp(fixture.serverUpdatedAt),
+      );
+
+      final retry = await _outboxOperation(database, fixture.operationId);
+      final retryPayload =
+          jsonDecode(retry.payloadJson) as Map<String, dynamic>;
+      expect(retry.status, SyncOutboxStatuses.pending);
+      expect(retry.baseVersion, 2);
+      expect(retryPayload['completed_value'], 5);
+      expect(retryPayload['is_completed'], isFalse);
+      expect(retryPayload['note'], 'server note');
+      expect(retryPayload, isNot(contains('server_version')));
+      expect(retryPayload, isNot(contains('source_device_id')));
+    });
+
+    test(
+      'keeps completion and its timestamp when local completed progress wins',
+      () async {
+        final localCompletedAt = DateTime.utc(2026, 6, 2, 10, 30);
+        final fixture = await _seedDailyAmalConflict(
+          database: database,
+          outboxDao: outboxDao,
+          localProgress: 5,
+          serverProgress: 4,
+          localCompleted: true,
+          localCompletedAt: localCompletedAt,
+        );
+
+        await resolver.resolveConflict(fixture.conflict);
+
+        final log = await _dailyAmalLog(database, fixture.remoteId);
+        expect(log.completedValue, 5);
+        expect(log.isCompleted, isTrue);
+        expect(
+          log.completedAt?.toUtc(),
+          _sqliteStoredTimestamp(localCompletedAt),
+        );
+
+        final retry = await _outboxOperation(database, fixture.operationId);
+        final retryPayload =
+            jsonDecode(retry.payloadJson) as Map<String, dynamic>;
+        expect(retryPayload['completed_value'], 5);
+        expect(retryPayload['is_completed'], isTrue);
+        expect(
+          DateTime.parse(retryPayload['completed_at'] as String).toUtc(),
+          localCompletedAt,
+        );
+      },
+    );
+
+    test('a lower local reset cannot erase larger server progress', () async {
+      final serverCompletedAt = DateTime.utc(2026, 6, 2, 11, 15);
+      final fixture = await _seedDailyAmalConflict(
+        database: database,
+        outboxDao: outboxDao,
+        localProgress: 0,
+        serverProgress: 7,
+        serverCompleted: true,
+        serverCompletedAt: serverCompletedAt,
+      );
+
+      await resolver.resolveConflict(fixture.conflict);
+
+      final log = await _dailyAmalLog(database, fixture.remoteId);
+      expect(log.completedValue, 7);
+      expect(log.isCompleted, isTrue);
+      expect(log.note, 'server note');
+      expect(
+        log.completedAt?.toUtc(),
+        _sqliteStoredTimestamp(serverCompletedAt),
+      );
+
+      final retry = await _outboxOperation(database, fixture.operationId);
+      final retryPayload =
+          jsonDecode(retry.payloadJson) as Map<String, dynamic>;
+      expect(retry.status, SyncOutboxStatuses.pending);
+      expect(retryPayload['completed_value'], 7);
+      expect(retryPayload['is_completed'], isTrue);
+      expect(retryPayload['note'], 'server note');
+    });
+
+    test('resolving the same conflict twice is idempotent', () async {
+      final fixture = await _seedDailyAmalConflict(
+        database: database,
+        outboxDao: outboxDao,
+        localProgress: 8,
+        serverProgress: 3,
+        localCompleted: true,
+        localCompletedAt: DateTime.utc(2026, 6, 2, 10, 45),
+      );
+
+      await resolver.resolveConflict(fixture.conflict);
+      final firstRetry = await _outboxOperation(database, fixture.operationId);
+      final firstPayload = jsonDecode(firstRetry.payloadJson);
+
+      await resolver.resolveConflict(fixture.conflict);
+
+      final log = await _dailyAmalLog(database, fixture.remoteId);
+      final secondRetry = await _outboxOperation(database, fixture.operationId);
+      expect(log.completedValue, 8);
+      expect(log.isCompleted, isTrue);
+      expect(jsonDecode(secondRetry.payloadJson), firstPayload);
+      expect(await database.select(database.syncOutbox).get(), hasLength(1));
     });
   });
 
@@ -1030,4 +1098,134 @@ DateTime _sqliteStoredTimestamp(DateTime value) {
     (utc.millisecondsSinceEpoch ~/ 1000) * 1000,
     isUtc: true,
   );
+}
+
+Future<_DailyAmalConflictFixture> _seedDailyAmalConflict({
+  required AppDatabase database,
+  required SyncOutboxDao outboxDao,
+  required double localProgress,
+  required double serverProgress,
+  bool localCompleted = false,
+  bool serverCompleted = false,
+  DateTime? localCompletedAt,
+  DateTime? serverCompletedAt,
+}) async {
+  const remoteId = '11111111-1111-4111-a111-111111111111';
+  final createdAt = DateTime.utc(2026, 6, 2, 8);
+  final localUpdatedAt = DateTime.utc(2026, 6, 2, 10);
+  final serverUpdatedAt = DateTime.utc(2026, 6, 2, 12);
+  final logDate = DateTime(2026, 6, 2);
+
+  await database
+      .into(database.dailyAmalLogs)
+      .insert(
+        DailyAmalLogsCompanion.insert(
+          id: 'local-id',
+          trackerItemId: 'item-1',
+          logDate: logDate,
+        ).copyWith(
+          remoteId: const Value(remoteId),
+          completedValue: Value(localProgress),
+          isCompleted: Value(localCompleted),
+          completedAt: Value(localCompletedAt),
+          loggedAt: Value(localUpdatedAt),
+          note: const Value('local note'),
+          syncStatus: const Value(SyncRecordStatuses.conflict),
+          createdAt: Value(createdAt),
+          updatedAt: Value(localUpdatedAt),
+          version: const Value(1),
+        ),
+      );
+
+  await outboxDao.insertOperation(
+    tableName: SyncTableNames.dailyAmalLogs,
+    recordRemoteId: remoteId,
+    operationType: SyncOperationTypes.upsert,
+    payloadJson: jsonEncode({
+      'remote_id': remoteId,
+      'tracker_item_id': 'item-1',
+      'local_date': '2026-06-02',
+      'completed_value': localProgress,
+      'is_completed': localCompleted,
+      'completed_at': localCompletedAt?.toIso8601String(),
+      'logged_at': localUpdatedAt.toIso8601String(),
+      'note': 'local note',
+      'created_at': createdAt.toIso8601String(),
+      'updated_at': localUpdatedAt.toIso8601String(),
+    }),
+    baseVersion: 1,
+  );
+  final operation = (await database.select(database.syncOutbox).get()).single;
+
+  return _DailyAmalConflictFixture(
+    remoteId: remoteId,
+    operationId: operation.operationId,
+    serverUpdatedAt: serverUpdatedAt,
+    conflict: SyncPushConflict(
+      operationId: operation.operationId,
+      tableName: SyncTableNames.dailyAmalLogs,
+      recordRemoteId: remoteId,
+      operationType: SyncOperationType.upsert,
+      baseVersion: 1,
+      serverVersion: 2,
+      serverUpdatedAt: serverUpdatedAt,
+      localPayload: {
+        'remote_id': remoteId,
+        'tracker_item_id': 'item-1',
+        'local_date': '2026-06-02',
+        'completed_value': localProgress,
+        'is_completed': localCompleted,
+        'completed_at': localCompletedAt?.toIso8601String(),
+        'logged_at': localUpdatedAt.toIso8601String(),
+        'note': 'local note',
+        'created_at': createdAt.toIso8601String(),
+        'updated_at': localUpdatedAt.toIso8601String(),
+      },
+      serverPayload: {
+        'remote_id': remoteId,
+        'tracker_item_id': 'item-1',
+        'local_date': '2026-06-02',
+        'completed_value': serverProgress,
+        'is_completed': serverCompleted,
+        'completed_at': serverCompletedAt?.toIso8601String(),
+        'logged_at': serverUpdatedAt.toIso8601String(),
+        'note': 'server note',
+        'created_at': createdAt.toIso8601String(),
+        'updated_at': serverUpdatedAt.toIso8601String(),
+        'version': 2,
+        'server_version': 2,
+        'source_device_id': 'server-device',
+      },
+      resolutionHint: 'version_mismatch',
+    ),
+  );
+}
+
+Future<DailyAmalLog> _dailyAmalLog(AppDatabase database, String remoteId) {
+  return (database.select(
+    database.dailyAmalLogs,
+  )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+}
+
+Future<SyncOutboxData> _outboxOperation(
+  AppDatabase database,
+  String operationId,
+) {
+  return (database.select(
+    database.syncOutbox,
+  )..where((row) => row.operationId.equals(operationId))).getSingle();
+}
+
+final class _DailyAmalConflictFixture {
+  const _DailyAmalConflictFixture({
+    required this.remoteId,
+    required this.operationId,
+    required this.serverUpdatedAt,
+    required this.conflict,
+  });
+
+  final String remoteId;
+  final String operationId;
+  final DateTime serverUpdatedAt;
+  final SyncPushConflict conflict;
 }

@@ -271,6 +271,112 @@ void main() {
       );
     });
 
+    test(
+      'daily amal conflict retries merged maximum progress and syncs it',
+      () async {
+        await _persistDeviceId(metadataRepository);
+        await _insertDailyAmalSyncFixture(database, localProgress: 5);
+
+        final serverUpdatedAt = DateTime.utc(2026, 6, 2, 12, 1);
+        pushClient.responseFactory = (request) {
+          final operation = request.operations.single;
+          if (pushClient.requests.length == 1) {
+            return SyncPushResponse(
+              accepted: const [],
+              conflicts: [
+                SyncPushConflict(
+                  operationId: operation.operationId,
+                  tableName: SyncTableNames.dailyAmalLogs,
+                  recordRemoteId: operation.recordRemoteId,
+                  operationType: SyncOperationType.upsert,
+                  baseVersion: 1,
+                  serverVersion: 2,
+                  serverUpdatedAt: serverUpdatedAt,
+                  localPayload:
+                      jsonDecode(operation.payloadJson) as Map<String, dynamic>,
+                  serverPayload: {
+                    'remote_id': operation.recordRemoteId,
+                    'tracker_item_id': _dailyAmalItemRemoteId,
+                    'local_date': '2026-06-02',
+                    'completed_value': 4,
+                    'is_completed': false,
+                    'completed_at': null,
+                    'logged_at': '2026-06-02T11:00:00.000Z',
+                    'note': 'server note',
+                    'created_at': '2026-06-02T08:00:00.000Z',
+                    'updated_at': '2026-06-02T11:00:00.000Z',
+                    'version': 2,
+                    'server_version': 2,
+                    'source_device_id': 'server-device',
+                  },
+                  resolutionHint: 'version_mismatch',
+                ),
+              ],
+              rejected: const [],
+            );
+          }
+          return SyncPushResponse(
+            accepted: [
+              SyncPushAccepted(
+                operationId: operation.operationId,
+                tableName: SyncTableNames.dailyAmalLogs,
+                recordRemoteId: operation.recordRemoteId,
+                serverVersion: 3,
+                serverUpdatedAt: DateTime.utc(2026, 6, 2, 12, 2),
+              ),
+            ],
+            conflicts: const [],
+            rejected: const [],
+          );
+        };
+
+        final conflictResult = await engine.runPushOnce();
+
+        expect(conflictResult.conflictCount, 1);
+        final pendingRetry = await _operation(database, 1);
+        final pendingPayload =
+            jsonDecode(pendingRetry.payloadJson) as Map<String, dynamic>;
+        expect(pendingRetry.status, SyncOutboxStatuses.pending);
+        expect(pendingRetry.baseVersion, 2);
+        expect(pendingPayload['completed_value'], 5);
+        expect(pendingPayload['is_completed'], isFalse);
+        expect(pendingPayload, isNot(contains('isCompleted')));
+        expect(pendingPayload, isNot(contains('server_version')));
+
+        final retryEngine = _buildEngine(
+          database: database,
+          outboxDao: outboxDao,
+          metadataRepository: metadataRepository,
+          authRepository: authRepository,
+          connectivityChecker: connectivityChecker,
+          pushClient: pushClient,
+          accountGenerationGuard: accountGenerationGuard,
+          clock: () => _now.add(const Duration(seconds: 11)),
+        );
+        final retryResult = await retryEngine.runPushOnce();
+
+        expect(retryResult.acceptedCount, 1);
+        expect(pushClient.requests, hasLength(2));
+        final sentRetryPayload =
+            jsonDecode(pushClient.requests.last.operations.single.payloadJson)
+                as Map<String, dynamic>;
+        expect(sentRetryPayload['completed_value'], 5);
+        expect(sentRetryPayload['is_completed'], isFalse);
+        expect(sentRetryPayload, isNot(contains('isCompleted')));
+
+        final syncedOperation = await _operation(database, 1);
+        final syncedLog = await (database.select(
+          database.dailyAmalLogs,
+        )..where((row) => row.remoteId.equals(_recordRemoteId(1)))).getSingle();
+        expect(syncedOperation.status, SyncOutboxStatuses.synced);
+        expect(syncedOperation.attemptCount, 2);
+        expect(syncedLog.completedValue, 5);
+        expect(syncedLog.syncStatus, SyncRecordStatuses.synced);
+        expect(syncedLog.version, 3);
+        expect(syncedLog.updatedAt.toUtc(), DateTime.utc(2026, 6, 2, 12, 2));
+      },
+    );
+
     test('transient error preserves retryable operation payload', () async {
       await _persistDeviceId(metadataRepository);
       await _insertSetting(database, index: 1);
@@ -1011,6 +1117,10 @@ void main() {
 
 const _userId = '123e4567-e89b-42d3-a456-426614174099';
 const _operationIdOne = '20000000-0000-4000-8000-000000000001';
+const _dailyAmalCategoryLocalId = 'daily-amal-category-local';
+const _dailyAmalCategoryRemoteId = '40000000-0000-4000-8000-000000000001';
+const _dailyAmalItemLocalId = 'daily-amal-item-local';
+const _dailyAmalItemRemoteId = '50000000-0000-4000-8000-000000000001';
 final _now = DateTime.utc(2026, 6, 2, 12);
 const _authUser = AuthUser(id: _userId, email: 'test@example.com');
 
@@ -1067,6 +1177,90 @@ Future<void> _insertSetting(AppDatabase database, {required int index}) {
           value: 'value-$index',
           syncStatus: const Value(SyncRecordStatuses.pending),
           version: const Value(1),
+        ),
+      );
+}
+
+Future<void> _insertDailyAmalSyncFixture(
+  AppDatabase database, {
+  required double localProgress,
+}) async {
+  await database
+      .into(database.trackerCategories)
+      .insert(
+        TrackerCategoriesCompanion.insert(
+          id: _dailyAmalCategoryLocalId,
+          remoteId: const Value(_dailyAmalCategoryRemoteId),
+          userId: const Value(_userId),
+          section: TrackerSection.dailyAmal.value,
+          name: 'Daily Amal',
+          iconKey: 'checklist',
+          colorToken: 'amal',
+          sortOrder: 1,
+          syncStatus: const Value(SyncRecordStatuses.synced),
+        ),
+      );
+  await database
+      .into(database.trackerItems)
+      .insert(
+        TrackerItemsCompanion.insert(
+          id: _dailyAmalItemLocalId,
+          remoteId: const Value(_dailyAmalItemRemoteId),
+          userId: const Value(_userId),
+          section: TrackerSection.dailyAmal.value,
+          categoryId: _dailyAmalCategoryLocalId,
+          title: 'Quran pages',
+          trackerType: TrackerType.counter.value,
+          targetValue: const Value(10),
+          iconKey: 'book',
+          colorToken: 'amal',
+          sortOrder: 1,
+          syncStatus: const Value(SyncRecordStatuses.synced),
+        ),
+      );
+  await database
+      .into(database.dailyAmalLogs)
+      .insert(
+        DailyAmalLogsCompanion.insert(
+          id: 'daily-amal-log-local',
+          remoteId: Value(_recordRemoteId(1)),
+          userId: const Value(_userId),
+          trackerItemId: _dailyAmalItemLocalId,
+          logDate: DateTime(2026, 6, 2),
+          completedValue: Value(localProgress),
+          isCompleted: const Value(false),
+          note: const Value('local note'),
+          loggedAt: const Value(null),
+          syncStatus: const Value(SyncRecordStatuses.pending),
+          createdAt: Value(DateTime.utc(2026, 6, 2, 8)),
+          updatedAt: Value(DateTime.utc(2026, 6, 2, 10)),
+          version: const Value(1),
+        ),
+      );
+  await database
+      .into(database.syncOutbox)
+      .insert(
+        SyncOutboxCompanion.insert(
+          id: Value(_rowId(1)),
+          operationId: Value(_operationId(1)),
+          recordTableName: SyncTableNames.dailyAmalLogs,
+          recordRemoteId: _recordRemoteId(1),
+          operationType: SyncOperationTypes.upsert,
+          payloadJson: jsonEncode({
+            'remote_id': _recordRemoteId(1),
+            'tracker_item_id': _dailyAmalItemRemoteId,
+            'local_date': '2026-06-02',
+            'completed_value': localProgress,
+            'is_completed': false,
+            'completed_at': null,
+            'logged_at': '2026-06-02T10:00:00.000Z',
+            'note': 'local note',
+            'created_at': '2026-06-02T08:00:00.000Z',
+            'updated_at': '2026-06-02T10:00:00.000Z',
+          }),
+          baseVersion: const Value(1),
+          createdAt: Value(DateTime.utc(2026, 6, 2, 10)),
+          status: const Value(SyncOutboxStatuses.pending),
         ),
       );
 }
