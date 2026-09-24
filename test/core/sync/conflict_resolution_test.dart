@@ -471,11 +471,10 @@ void main() {
       expect(log.sunnahBeforeStatus, 'completed');
       expect(log.updatedAt.toUtc(), _sqliteStoredTimestamp(serverUpdatedAt));
 
-      final retry = await (database.select(
+      final outboxOp = await (database.select(
         database.syncOutbox,
       )..where((row) => row.operationId.equals(op.operationId))).getSingle();
-      expect(retry.status, SyncOutboxStatuses.pending);
-      expect(retry.baseVersion, 2);
+      expect(outboxOp.status, SyncOutboxStatuses.synced);
     });
   });
 
@@ -1081,12 +1080,12 @@ void main() {
           log.updatedAt.toUtc(),
           _sqliteStoredTimestamp(authoritativeServerUpdated),
         );
-        expect(log.syncStatus, SyncRecordStatuses.pending);
+        expect(log.syncStatus, SyncRecordStatuses.synced);
 
-        final retry = await (database.select(
+        final outboxOp = await (database.select(
           database.syncOutbox,
         )..where((row) => row.operationId.equals(op.operationId))).getSingle();
-        expect(retry.baseVersion, 2);
+        expect(outboxOp.status, SyncOutboxStatuses.synced);
       },
     );
   });

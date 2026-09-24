@@ -6,6 +6,7 @@ Desktop.ini
 *.swo
 *.tmp
 *.temp
+*.bak
 /sync/
 onboarding_replay_patch*.zip
 
