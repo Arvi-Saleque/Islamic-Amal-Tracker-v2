@@ -46,31 +46,52 @@ final class SyncPullRunResult {
     required this.changeCount,
     this.serverCursor,
     this.errorMessage,
+    this.hasMore = false,
   });
 
   const SyncPullRunResult.skippedNoAuth()
-    : this(status: SyncPullRunStatus.skippedNoAuth, changeCount: 0);
+    : this(
+        status: SyncPullRunStatus.skippedNoAuth,
+        changeCount: 0,
+        hasMore: false,
+      );
 
   const SyncPullRunResult.skippedNoDeviceId()
-    : this(status: SyncPullRunStatus.skippedNoDeviceId, changeCount: 0);
+    : this(
+        status: SyncPullRunStatus.skippedNoDeviceId,
+        changeCount: 0,
+        hasMore: false,
+      );
 
   const SyncPullRunResult.skippedOffline()
-    : this(status: SyncPullRunStatus.skippedOffline, changeCount: 0);
+    : this(
+        status: SyncPullRunStatus.skippedOffline,
+        changeCount: 0,
+        hasMore: false,
+      );
 
   const SyncPullRunResult.skippedStaleAccount()
-    : this(status: SyncPullRunStatus.skippedStaleAccount, changeCount: 0);
+    : this(
+        status: SyncPullRunStatus.skippedStaleAccount,
+        changeCount: 0,
+        hasMore: false,
+      );
 
   const SyncPullRunResult.noOp({required String serverCursor})
     : this(
         status: SyncPullRunStatus.noOp,
         changeCount: 0,
         serverCursor: serverCursor,
+        hasMore: false,
       );
 
   final SyncPullRunStatus status;
   final int changeCount;
   final String? serverCursor;
   final String? errorMessage;
+  final bool hasMore;
+
+  bool get hasMoreWork => hasMore;
 }
 
 final class SyncPushRunResult {
@@ -81,6 +102,7 @@ final class SyncPushRunResult {
     required this.conflictCount,
     required this.rejectedCount,
     this.errorMessage,
+    this.hasMore = false,
   });
 
   const SyncPushRunResult.skippedNoAuth()
@@ -90,6 +112,7 @@ final class SyncPushRunResult {
         acceptedCount: 0,
         conflictCount: 0,
         rejectedCount: 0,
+        hasMore: false,
       );
 
   const SyncPushRunResult.skippedNoDeviceId()
@@ -99,6 +122,7 @@ final class SyncPushRunResult {
         acceptedCount: 0,
         conflictCount: 0,
         rejectedCount: 0,
+        hasMore: false,
       );
 
   const SyncPushRunResult.skippedOffline()
@@ -108,6 +132,7 @@ final class SyncPushRunResult {
         acceptedCount: 0,
         conflictCount: 0,
         rejectedCount: 0,
+        hasMore: false,
       );
 
   const SyncPushRunResult.skippedStaleAccount()
@@ -117,6 +142,7 @@ final class SyncPushRunResult {
         acceptedCount: 0,
         conflictCount: 0,
         rejectedCount: 0,
+        hasMore: false,
       );
 
   const SyncPushRunResult.noOp()
@@ -126,6 +152,7 @@ final class SyncPushRunResult {
         acceptedCount: 0,
         conflictCount: 0,
         rejectedCount: 0,
+        hasMore: false,
       );
 
   final SyncPushRunStatus status;
@@ -134,6 +161,9 @@ final class SyncPushRunResult {
   final int conflictCount;
   final int rejectedCount;
   final String? errorMessage;
+  final bool hasMore;
+
+  bool get hasMoreWork => hasMore;
 }
 
 final class SyncEngine {
@@ -293,7 +323,8 @@ final class SyncEngine {
     String? lastErrorMessage;
 
     int loopCount = 0;
-    const int maxLoops = 20;
+    final int maxLoops = SyncLimits.maxPushBatchesPerRun;
+    bool hasMore = false;
 
     while (loopCount < maxLoops) {
       loopCount++;
@@ -307,6 +338,7 @@ final class SyncEngine {
         } else {
           finalStatus = SyncPushRunStatus.pushed;
         }
+        hasMore = false;
         break;
       }
 
@@ -380,7 +412,19 @@ final class SyncEngine {
 
       if (request.operations.length < _batcher.batchSize) {
         finalStatus = SyncPushRunStatus.pushed;
+        hasMore = false;
         break;
+      }
+    }
+
+    if (loopCount >= maxLoops && finalStatus == SyncPushRunStatus.noOp) {
+      if (totalSelected > 0) {
+        finalStatus = SyncPushRunStatus.pushed;
+        if (!_isCurrent(account)) {
+          return const SyncPushRunResult.skippedStaleAccount();
+        }
+        final remainingPending = await _outboxDao.countPendingOperations();
+        hasMore = remainingPending > 0;
       }
     }
 
@@ -416,6 +460,7 @@ final class SyncEngine {
       conflictCount: totalConflict,
       rejectedCount: totalRejected,
       errorMessage: lastErrorMessage,
+      hasMore: hasMore,
     );
   }
 
@@ -475,9 +520,10 @@ final class SyncEngine {
     SyncPullRunStatus finalStatus = SyncPullRunStatus.noOp;
     String? lastErrorMessage;
     int pagesPulled = 0;
+    bool hasMore = false;
 
     int loopCount = 0;
-    const int maxLoops = 20;
+    final int maxLoops = SyncLimits.maxPullPagesPerRun;
 
     while (loopCount < maxLoops) {
       loopCount++;
@@ -551,6 +597,7 @@ final class SyncEngine {
           finalStatus = SyncPullRunStatus.pulled;
         }
         lastServerCursor = response.serverCursor;
+        hasMore = false;
         break;
       }
 
@@ -578,7 +625,15 @@ final class SyncEngine {
 
       if (!response.hasMore) {
         finalStatus = SyncPullRunStatus.pulled;
+        hasMore = false;
         break;
+      }
+    }
+
+    if (loopCount >= maxLoops && finalStatus == SyncPullRunStatus.noOp) {
+      if (totalChanges > 0) {
+        finalStatus = SyncPullRunStatus.pulled;
+        hasMore = true;
       }
     }
 
@@ -607,6 +662,7 @@ final class SyncEngine {
       changeCount: totalChanges,
       serverCursor: lastServerCursor,
       errorMessage: lastErrorMessage,
+      hasMore: hasMore,
     );
   }
 
