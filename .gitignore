@@ -137,3 +137,8 @@ step4_v1.zip
 
 # Local extracted showcase scratch package
 /friend_sharing_showcase_fixed_extracted/
+
+# Agent skills local copies
+.agents/skills/*
+!.agents/skills/supabase/
+!.agents/skills/supabase-postgres-best-practices/
