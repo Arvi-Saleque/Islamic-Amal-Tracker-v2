@@ -236,35 +236,69 @@ class SyncConflictResolver {
     Map<String, dynamic> local,
     Map<String, dynamic> server,
   ) async {
+    final localProgress = _nonNegativeDouble(
+      local['completed_value'] ?? local['completedValue'],
+    );
+    final serverProgress = _nonNegativeDouble(
+      server['completed_value'] ?? server['completedValue'],
+    );
     final bool localCompleted =
         local['is_completed'] == true || local['isCompleted'] == true;
     final bool serverCompleted =
         server['is_completed'] == true || server['isCompleted'] == true;
+    final mergedCompleted = localCompleted || serverCompleted;
+    final localProgressWins = localProgress > serverProgress;
 
-    if (localCompleted || serverCompleted) {
-      final merged = _withAuthoritativeServerUpdatedAt(conflict, server);
-      merged['is_completed'] = true;
-      merged['isCompleted'] = true;
+    final merged = _withAuthoritativeServerUpdatedAt(conflict, server);
+    merged['completed_value'] = localProgressWins
+        ? localProgress
+        : serverProgress;
+    merged['is_completed'] = mergedCompleted;
 
-      await _applyServerPayload(
-        conflict.tableName,
-        conflict.recordRemoteId,
-        merged,
-        conflict.serverVersion,
-      );
-      await _updateOutboxPayloadAndSetPending(
-        conflict.operationId,
-        merged,
-        conflict.serverVersion,
-      );
-      await _updateLocalRowSyncStatus(
-        conflict.tableName,
-        conflict.recordRemoteId,
-        SyncRecordStatuses.pending,
-      );
-    } else {
-      await _resolveSettings(conflict, server);
+    // Keep the event metadata that belongs to progress retained from the
+    // local operation. Server scalar fields otherwise remain authoritative.
+    if (localProgressWins) {
+      final localLoggedAt = local['logged_at'] ?? local['loggedAt'];
+      if (localLoggedAt != null) {
+        merged['logged_at'] = _wireDateTimeValue(localLoggedAt);
+      }
     }
+
+    if (mergedCompleted) {
+      final serverCompletedAt = server['completed_at'] ?? server['completedAt'];
+      final localCompletedAt = local['completed_at'] ?? local['completedAt'];
+      final completedAt = serverCompleted
+          ? serverCompletedAt ?? localCompletedAt
+          : localCompletedAt ?? serverCompletedAt;
+      if (completedAt != null) {
+        merged['completed_at'] = _wireDateTimeValue(completedAt);
+      }
+    } else {
+      merged['completed_at'] = null;
+    }
+
+    // Retry payloads use the backend's canonical snake_case contract.
+    merged.remove('completedValue');
+    merged.remove('isCompleted');
+    merged.remove('loggedAt');
+    merged.remove('completedAt');
+
+    await _applyServerPayload(
+      conflict.tableName,
+      conflict.recordRemoteId,
+      merged,
+      conflict.serverVersion,
+    );
+    await _updateOutboxPayloadAndSetPending(
+      conflict.operationId,
+      merged,
+      conflict.serverVersion,
+    );
+    await _updateLocalRowSyncStatus(
+      conflict.tableName,
+      conflict.recordRemoteId,
+      SyncRecordStatuses.pending,
+    );
   }
 
   Future<void> _resolveDhikrLogs(
@@ -863,6 +897,21 @@ class SyncConflictResolver {
   DateTime? _tryParseDateTime(dynamic value) {
     if (value == null) return null;
     return DateTime.tryParse(value.toString());
+  }
+
+  double _nonNegativeDouble(dynamic value) {
+    final parsed = switch (value) {
+      num number => number.toDouble(),
+      String text => double.tryParse(text),
+      _ => null,
+    };
+    if (parsed == null || !parsed.isFinite || parsed < 0) return 0;
+    return parsed;
+  }
+
+  String _wireDateTimeValue(dynamic value) {
+    if (value is DateTime) return value.toUtc().toIso8601String();
+    return value.toString();
   }
 
   Map<String, dynamic> _retryPayload(Map<String, dynamic> mergedPayload) {
