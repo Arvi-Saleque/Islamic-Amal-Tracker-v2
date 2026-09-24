@@ -75,7 +75,7 @@ class SyncConflictResolver {
             isAutoResolved = true;
             break;
           case 'prayer_logs':
-            await _resolvePrayerLogs(conflict, local, server);
+            await _resolvePrayerLogs(conflict, server);
             isAutoResolved = true;
             break;
           case 'daily_amal_logs':
@@ -197,38 +197,11 @@ class SyncConflictResolver {
 
   Future<void> _resolvePrayerLogs(
     SyncPushConflict conflict,
-    Map<String, dynamic> local,
     Map<String, dynamic> server,
   ) async {
-    final changedFieldsList = local['changedFields'];
-    if (changedFieldsList is List && changedFieldsList.isNotEmpty) {
-      // A version mismatch proves the server row changed after the client's
-      // baseVersion. Device-clock timestamps are not trustworthy enough to
-      // choose a same-field winner, so server state is authoritative here.
-      final merged = _withAuthoritativeServerUpdatedAt(conflict, server);
-
-      await _applyServerPayload(
-        conflict.tableName,
-        conflict.recordRemoteId,
-        merged,
-        conflict.serverVersion,
-      );
-
-      // Preserve the existing prayer retry contract, but rebase it on the
-      // authoritative server version instead of a client clock comparison.
-      await _updateOutboxPayloadAndSetPending(
-        conflict.operationId,
-        merged,
-        conflict.serverVersion,
-      );
-      await _updateLocalRowSyncStatus(
-        conflict.tableName,
-        conflict.recordRemoteId,
-        SyncRecordStatuses.pending,
-      );
-    } else {
-      await _resolveSettings(conflict, server);
-    }
+    // In production RPC pushes, changedFields is stripped before transmission (toJson).
+    // Version mismatch conflicts on prayer_logs resolve authoritatively to the server state.
+    await _resolveSettings(conflict, server);
   }
 
   Future<void> _resolveDailyAmalLogs(
