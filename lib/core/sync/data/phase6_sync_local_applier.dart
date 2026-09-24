@@ -157,6 +157,21 @@ final class Phase6SyncLocalApplier {
                 updatedAt: updatedAt,
               ),
             ),
+      SyncTableNames.reflectionLogs =>
+        (_database.update(_database.gunahLogs)..where(
+              (row) =>
+                  row.remoteId.equals(originalRemoteId) |
+                  row.remoteId.equals(recordRemoteId),
+            ))
+            .write(
+              GunahLogsCompanion(
+                remoteId: Value(recordRemoteId),
+                syncStatus: Value(syncStatus),
+                lastSyncedAt: lastSyncedAt,
+                version: version,
+                updatedAt: updatedAt,
+              ),
+            ),
       SyncTableNames.prayerLogs =>
         (_database.update(_database.prayerLogs)..where(
               (row) =>

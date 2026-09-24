@@ -40,7 +40,17 @@ class PrayerSyncMapper implements SyncPayloadMapper<PrayerLog> {
     final deletedAtStr = _stringValue(payload, 'deleted_at');
     final loggedAtStr = _stringValue(payload, 'logged_at');
     final completedAtStr = _stringValue(payload, 'completed_at');
-    final localDateStr = _stringValue(payload, 'local_date')!;
+    final createdAtStr = _stringValue(payload, 'created_at');
+    final updatedAtStr = _stringValue(payload, 'updated_at');
+
+    final localDateStr =
+        _stringValue(payload, 'local_date') ?? _stringValue(payload, 'prayer_date');
+    if (localDateStr == null) {
+      throw FormatException(
+        'Prayer log payload requires "local_date" or "prayer_date".',
+        payload,
+      );
+    }
     final remoteId =
         _stringValue(payload, 'remote_id') ?? _stringValue(payload, 'id');
     if (remoteId == null) {
@@ -50,39 +60,70 @@ class PrayerSyncMapper implements SyncPayloadMapper<PrayerLog> {
       );
     }
 
+    final createdAt = createdAtStr != null
+        ? DateTime.tryParse(createdAtStr)?.toUtc() ?? DateTime.now().toUtc()
+        : DateTime.now().toUtc();
+    final updatedAt = updatedAtStr != null
+        ? DateTime.tryParse(updatedAtStr)?.toUtc() ?? DateTime.now().toUtc()
+        : DateTime.now().toUtc();
+    final deletedAt = deletedAtStr != null
+        ? DateTime.tryParse(deletedAtStr)?.toUtc()
+        : null;
+    final loggedAt = loggedAtStr != null
+        ? DateTime.tryParse(loggedAtStr)?.toUtc()
+        : null;
+    final completedAt = completedAtStr != null
+        ? DateTime.tryParse(completedAtStr)?.toUtc()
+        : null;
+
+    final prayerKey = _stringValue(payload, 'prayer_key') ??
+        _stringValue(payload, 'prayer_name') ??
+        'fajr';
+    final fardRakat = _intValue(payload, 'fard_rakat') ?? 2;
+    final fardStatus = _stringValue(payload, 'fard_status') ?? 'not_marked';
+    final punctualityStatus =
+        _stringValue(payload, 'punctuality_status') ?? 'not_applicable';
+    final jamaatStatus =
+        _stringValue(payload, 'jamaat_status') ?? 'not_applicable';
+    final sunnahBeforeRakat = _intValue(payload, 'sunnah_before_rakat') ?? 0;
+    final sunnahBeforeStatus =
+        _stringValue(payload, 'sunnah_before_status') ?? 'not_applicable';
+    final sunnahAfterRakat = _intValue(payload, 'sunnah_after_rakat') ?? 0;
+    final sunnahAfterStatus =
+        _stringValue(payload, 'sunnah_after_status') ?? 'not_applicable';
+    final witrRakat = _intValue(payload, 'witr_rakat') ?? 0;
+    final witrStatus =
+        _stringValue(payload, 'witr_status') ?? 'not_applicable';
+
     return PrayerLogsCompanion(
       id: Value(remoteId),
       remoteId: Value(remoteId),
-      userId: Value(_stringValue(payload, 'user_id')!),
-      createdAt: Value(DateTime.parse(_stringValue(payload, 'created_at')!)),
-      updatedAt: Value(DateTime.parse(_stringValue(payload, 'updated_at')!)),
-      version: Value(_intValue(payload, 'version')!),
-      sourceDeviceId: Value(_stringValue(payload, 'source_device_id')!),
+      userId: Value(_stringValue(payload, 'user_id')),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      version: Value(_intValue(payload, 'version') ?? 1),
+      sourceDeviceId: Value(_stringValue(payload, 'source_device_id')),
       prayerDate: Value(parseLocalDateOnly(localDateStr)),
-      prayerName: Value(_stringValue(payload, 'prayer_key')!),
-      fardRakat: Value(_intValue(payload, 'fard_rakat')!),
-      fardStatus: Value(_stringValue(payload, 'fard_status')!),
-      punctualityStatus: Value(_stringValue(payload, 'punctuality_status')!),
-      jamaatStatus: Value(_stringValue(payload, 'jamaat_status')!),
-      sunnahBeforeRakat: Value(_intValue(payload, 'sunnah_before_rakat')!),
-      sunnahBeforeStatus: Value(_stringValue(payload, 'sunnah_before_status')!),
-      sunnahAfterRakat: Value(_intValue(payload, 'sunnah_after_rakat')!),
-      sunnahAfterStatus: Value(_stringValue(payload, 'sunnah_after_status')!),
-      witrRakat: Value(_intValue(payload, 'witr_rakat')!),
-      witrStatus: Value(_stringValue(payload, 'witr_status')!),
+      prayerName: Value(prayerKey),
+      fardRakat: Value(fardRakat),
+      fardStatus: Value(fardStatus),
+      punctualityStatus: Value(punctualityStatus),
+      jamaatStatus: Value(jamaatStatus),
+      sunnahBeforeRakat: Value(sunnahBeforeRakat),
+      sunnahBeforeStatus: Value(sunnahBeforeStatus),
+      sunnahAfterRakat: Value(sunnahAfterRakat),
+      sunnahAfterStatus: Value(sunnahAfterStatus),
+      witrRakat: Value(witrRakat),
+      witrStatus: Value(witrStatus),
       isJumuah: Value(_boolValue(payload, 'is_jumuah') ?? false),
       jumuahStatus: Value(
         _stringValue(payload, 'jumuah_status') ?? 'not_marked',
       ),
       isArchived: Value(_boolValue(payload, 'is_archived') ?? false),
       note: Value(_stringValue(payload, 'note')),
-      deletedAt: Value(
-        deletedAtStr != null ? DateTime.parse(deletedAtStr) : null,
-      ),
-      loggedAt: Value(loggedAtStr != null ? DateTime.parse(loggedAtStr) : null),
-      completedAt: Value(
-        completedAtStr != null ? DateTime.parse(completedAtStr) : null,
-      ),
+      deletedAt: Value(deletedAt),
+      loggedAt: Value(loggedAt),
+      completedAt: Value(completedAt),
     );
   }
 
