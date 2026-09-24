@@ -10,6 +10,9 @@ import 'package:supabase_flutter/supabase_flutter.dart'
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/data/supabase_auth_repository.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/data/local_account_data_cleanup_service.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/data/logout_reminder_cleanup.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/data/logout_privacy_guard.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/data/logout_sync_boundary.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_repository.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_user.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/device_registration_service.dart';
@@ -18,6 +21,7 @@ import 'package:islamic_amal_tracker_v2/core/sync/data/sync_metadata_repository.
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_startup_coordinator.dart';
 import 'package:islamic_amal_tracker_v2/core/restore/application/bootstrap_restore_gate.dart';
 import 'package:islamic_amal_tracker_v2/core/widgets/home_widget_sign_out_cleanup_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   late MockAuthRepository authRepo;
@@ -27,8 +31,13 @@ void main() {
   late MockSyncStartupCoordinator syncStartupCoordinator;
   late MockHomeWidgetSignOutCleanup homeWidgetSignOutCleanup;
   late MockLocalAccountDataCleanup localAccountDataCleanup;
+  late MockLogoutReminderCleanup logoutReminderCleanup;
+  late MockLogoutSyncBoundary logoutSyncBoundary;
+  late List<String> logoutSteps;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    logoutSteps = [];
     authRepo = MockAuthRepository();
     adoptionService = MockLocalDataAdoptionService();
     registrationService = MockDeviceRegistrationService();
@@ -36,6 +45,11 @@ void main() {
     syncStartupCoordinator = MockSyncStartupCoordinator();
     homeWidgetSignOutCleanup = MockHomeWidgetSignOutCleanup();
     localAccountDataCleanup = MockLocalAccountDataCleanup();
+    logoutReminderCleanup = MockLogoutReminderCleanup(logoutSteps);
+    logoutSyncBoundary = MockLogoutSyncBoundary(logoutSteps);
+    localAccountDataCleanup.steps = logoutSteps;
+    authRepo.logoutSteps = logoutSteps;
+    homeWidgetSignOutCleanup.steps = logoutSteps;
   });
 
   ProviderContainer createContainer() {
@@ -56,6 +70,9 @@ void main() {
         localAccountDataCleanupProvider.overrideWithValue(
           localAccountDataCleanup,
         ),
+        logoutReminderCleanupProvider.overrideWithValue(logoutReminderCleanup),
+        logoutSyncBoundaryProvider.overrideWithValue(logoutSyncBoundary),
+        logoutPrivacyGuardProvider.overrideWith(MockLogoutPrivacyGuard.new),
       ],
     );
   }
@@ -371,15 +388,201 @@ void main() {
       expect(authRepo.signOutCalled, isTrue);
       expect(localAccountDataCleanup.clearCalled, isTrue);
       expect(homeWidgetSignOutCleanup.clearCalled, isTrue);
+      expect(
+        logoutSteps,
+        containsAllInOrder([
+          'pause sync',
+          'inspect work',
+          'cancel reminders',
+          'clear widgets',
+          'remote signout',
+          'clear local data',
+        ]),
+      );
     },
   );
 
   test(
-    'signOut still clears private widget data when auth sign-out fails',
+    'pending work blocks normal logout before private data is touched',
+    () async {
+      localAccountDataCleanup.hasUnsyncedWork = true;
+      final container = createContainer();
+      addTearDown(container.dispose);
+      container.read(authNotifierProvider);
+      await Future<void>.delayed(Duration.zero);
+      authRepo.emit(const AuthUser(id: 'mock_uid', email: 'a@example.com'));
+      await Future<void>.delayed(Duration.zero);
+
+      final result = await container
+          .read(authNotifierProvider.notifier)
+          .signOut();
+
+      expect(result, SignOutResult.pendingChanges);
+      expect(authRepo.signOutCalled, isFalse);
+      expect(localAccountDataCleanup.clearCalled, isFalse);
+      expect(logoutReminderCleanup.cancelCalled, isFalse);
+      expect(container.read(authNotifierProvider), isA<AuthAuthenticated>());
+    },
+  );
+
+  test(
+    'reminder cancellation failure leaves session and local rows intact',
+    () async {
+      logoutReminderCleanup.shouldThrow = true;
+      final container = createContainer();
+      addTearDown(container.dispose);
+      container.read(authNotifierProvider);
+      await Future<void>.delayed(Duration.zero);
+      authRepo.emit(const AuthUser(id: 'mock_uid', email: 'a@example.com'));
+      await Future<void>.delayed(Duration.zero);
+
+      final result = await container
+          .read(authNotifierProvider.notifier)
+          .signOut();
+
+      expect(result, SignOutResult.failed);
+      expect(authRepo.signOutCalled, isFalse);
+      expect(localAccountDataCleanup.clearCalled, isFalse);
+      expect(container.read(authNotifierProvider), isA<AuthAuthenticated>());
+    },
+  );
+
+  test('two rapid logout requests share one remote sign-out', () async {
+    authRepo.signOutGate = Completer<void>();
+    final container = createContainer();
+    addTearDown(container.dispose);
+    container.read(authNotifierProvider);
+    await Future<void>.delayed(Duration.zero);
+    authRepo.emit(const AuthUser(id: 'mock_uid', email: 'a@example.com'));
+    await Future<void>.delayed(Duration.zero);
+
+    final notifier = container.read(authNotifierProvider.notifier);
+    final first = notifier.signOut();
+    final second = notifier.signOut();
+    authRepo.signOutGate!.complete();
+    expect(await first, SignOutResult.signedOut);
+    expect(await second, SignOutResult.signedOut);
+    expect(authRepo.signOutCalls, 1);
+    expect(localAccountDataCleanup.clearCalls, 1);
+  });
+
+  test(
+    'failed local cleanup keeps privacy gate until retry succeeds',
+    () async {
+      localAccountDataCleanup.shouldThrow = true;
+      final container = createContainer();
+      addTearDown(container.dispose);
+      container.read(authNotifierProvider);
+      await Future<void>.delayed(Duration.zero);
+      authRepo.emit(const AuthUser(id: 'mock_uid', email: 'a@example.com'));
+      await Future<void>.delayed(Duration.zero);
+
+      final notifier = container.read(authNotifierProvider.notifier);
+      expect(await notifier.signOut(), SignOutResult.failed);
+      expect(authRepo.currentUser, isNull);
+      expect(container.read(authNotifierProvider), isNot(isA<AuthLoading>()));
+      expect(container.read(logoutPrivacyGuardProvider).asData?.value, isTrue);
+
+      localAccountDataCleanup.shouldThrow = false;
+      await notifier.retryPendingSignOutCleanup();
+      expect(localAccountDataCleanup.clearCalls, 2);
+      expect(container.read(logoutPrivacyGuardProvider).asData?.value, isFalse);
+      expect(container.read(authNotifierProvider), isA<AuthUnauthenticated>());
+    },
+  );
+
+  test('a different signed-in user cannot bypass pending A cleanup', () async {
+    localAccountDataCleanup.shouldThrow = true;
+    final container = createContainer();
+    addTearDown(container.dispose);
+    container.read(authNotifierProvider);
+    await Future<void>.delayed(Duration.zero);
+    authRepo.emit(const AuthUser(id: 'user-a', email: 'a@example.com'));
+    await Future<void>.delayed(Duration.zero);
+
+    final notifier = container.read(authNotifierProvider.notifier);
+    expect(await notifier.signOut(), SignOutResult.failed);
+    expect(container.read(logoutPrivacyGuardProvider).asData?.value, isTrue);
+
+    authRepo.emit(const AuthUser(id: 'user-b', email: 'b@example.com'));
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      container.read(authNotifierProvider),
+      isNot(isA<AuthAuthenticated>()),
+    );
+    await notifier.retryPendingSignOutCleanup();
+    expect(container.read(logoutPrivacyGuardProvider).asData?.value, isTrue);
+    expect(adoptionService.adoptCalledWith, isNot('user-b'));
+
+    localAccountDataCleanup.shouldThrow = false;
+    await notifier.retryPendingSignOutCleanup();
+    expect(container.read(logoutPrivacyGuardProvider).asData?.value, isFalse);
+    expect(adoptionService.adoptCalledWith, 'user-b');
+  });
+
+  test('late work can be recovered only by the original account', () async {
+    localAccountDataCleanup.shouldThrow = true;
+    final container = createContainer();
+    addTearDown(container.dispose);
+    container.read(authNotifierProvider);
+    await Future<void>.delayed(Duration.zero);
+    authRepo.emit(const AuthUser(id: 'mock_uid', email: 'a@example.com'));
+    await Future<void>.delayed(Duration.zero);
+
+    final notifier = container.read(authNotifierProvider.notifier);
+    expect(await notifier.signOut(), SignOutResult.failed);
+    expect(container.read(logoutPrivacyGuardProvider).asData?.value, isTrue);
+
+    authRepo.signInUserId = 'user-b';
+    expect(
+      await notifier.recoverPendingSignOut(
+        email: 'b@example.com',
+        password: 'password',
+      ),
+      isFalse,
+    );
+    expect(container.read(logoutPrivacyGuardProvider).asData?.value, isTrue);
+
+    authRepo.signInUserId = 'mock_uid';
+    expect(
+      await notifier.recoverPendingSignOut(
+        email: 'a@example.com',
+        password: 'password',
+      ),
+      isTrue,
+    );
+    expect(container.read(logoutPrivacyGuardProvider).asData?.value, isFalse);
+    expect(localAccountDataCleanup.clearCalls, 1);
+    expect(container.read(authNotifierProvider), isA<AuthAuthenticated>());
+  });
+
+  test('widget cleanup failure aborts before remote sign-out', () async {
+    homeWidgetSignOutCleanup.shouldThrow = true;
+    final container = createContainer();
+    addTearDown(container.dispose);
+    container.read(authNotifierProvider);
+    await Future<void>.delayed(Duration.zero);
+    authRepo.emit(const AuthUser(id: 'mock_uid', email: 'a@example.com'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(
+      await container.read(authNotifierProvider.notifier).signOut(),
+      SignOutResult.failed,
+    );
+    expect(authRepo.signOutCalled, isFalse);
+    expect(localAccountDataCleanup.clearCalled, isFalse);
+    expect(container.read(authNotifierProvider), isA<AuthAuthenticated>());
+    expect(container.read(logoutPrivacyGuardProvider).asData?.value, isFalse);
+  });
+
+  test(
+    'failed Supabase sign-out settles in authenticated state for retry',
     () async {
       final container = createContainer();
       addTearDown(container.dispose);
 
+      await Future<void>.delayed(Duration.zero);
+      authRepo.emit(const AuthUser(id: 'mock_uid', email: 'arvi@example.com'));
       await Future<void>.delayed(Duration.zero);
       authRepo.shouldThrowOnSignOut = true;
 
@@ -388,6 +591,8 @@ void main() {
       expect(authRepo.signOutCalled, isTrue);
       expect(localAccountDataCleanup.clearCalled, isFalse);
       expect(homeWidgetSignOutCleanup.clearCalled, isTrue);
+      expect(container.read(authNotifierProvider), isA<AuthAuthenticated>());
+      expect(authRepo.currentUser?.id, 'mock_uid');
     },
   );
 
@@ -835,17 +1040,35 @@ void main() {
 
 class MockHomeWidgetSignOutCleanup implements HomeWidgetSignOutCleanup {
   bool clearCalled = false;
+  bool shouldThrow = false;
+  List<String>? steps;
+
+  @override
+  Future<void> pauseAndDrain() async {
+    steps?.add('pause widgets');
+  }
+
+  @override
+  void resume() {
+    steps?.add('resume widgets');
+  }
 
   @override
   Future<void> clear() async {
+    steps?.add('clear widgets');
     clearCalled = true;
+    if (shouldThrow) throw StateError('widget host unavailable');
   }
 }
 
 class MockAuthRepository implements AuthRepository {
   AuthUser? mockUser;
+  String? signInUserId;
   final _controller = StreamController<AuthUser?>.broadcast();
   bool signOutCalled = false;
+  int signOutCalls = 0;
+  Completer<void>? signOutGate;
+  List<String>? logoutSteps;
   bool shouldThrowOnSignOut = false;
   bool shouldThrowAuthException = false;
   bool shouldThrowBadState = false;
@@ -886,7 +1109,7 @@ class MockAuthRepository implements AuthRepository {
     if (email == 'error@example.com') {
       throw Exception('Invalid credentials');
     }
-    final user = AuthUser(id: 'mock_uid', email: email);
+    final user = AuthUser(id: signInUserId ?? 'mock_uid', email: email);
     emit(user);
     if (yieldAfterSignInEmit) {
       await Future<void>.delayed(Duration.zero);
@@ -921,6 +1144,9 @@ class MockAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async {
     signOutCalled = true;
+    signOutCalls += 1;
+    logoutSteps?.add('remote signout');
+    await signOutGate?.future;
     if (shouldThrowOnSignOut) {
       throw StateError('mock sign-out failure');
     }
@@ -967,10 +1193,75 @@ class MockLocalDataAdoptionService implements LocalDataAdoptionService {
 
 class MockLocalAccountDataCleanup implements LocalAccountDataCleanup {
   bool clearCalled = false;
+  int clearCalls = 0;
+  bool hasUnsyncedWork = false;
+  bool shouldThrow = false;
+  List<String>? steps;
+
+  @override
+  Future<bool> hasUnsyncedAccountWork() async {
+    steps?.add('inspect work');
+    return hasUnsyncedWork;
+  }
 
   @override
   Future<void> clearForSignOut() async {
+    steps?.add('clear local data');
     clearCalled = true;
+    clearCalls += 1;
+    if (shouldThrow) throw StateError('database cleanup failed');
+  }
+}
+
+class MockLogoutReminderCleanup implements LogoutReminderCleanup {
+  MockLogoutReminderCleanup(this.steps);
+
+  final List<String> steps;
+  bool cancelCalled = false;
+  bool shouldThrow = false;
+
+  @override
+  Future<void> cancelForSignOut() async {
+    steps.add('cancel reminders');
+    cancelCalled = true;
+    if (shouldThrow) throw StateError('native cancellation failed');
+  }
+
+  @override
+  Future<void> resumeForAuthenticatedUser() async {
+    steps.add('resume reminders');
+  }
+}
+
+class MockLogoutSyncBoundary implements LogoutSyncBoundary {
+  MockLogoutSyncBoundary(this.steps);
+
+  final List<String> steps;
+
+  @override
+  Future<void> pauseAndDrain() async {
+    steps.add('pause sync');
+  }
+
+  @override
+  void resume() {
+    steps.add('resume sync');
+  }
+}
+
+class MockLogoutPrivacyGuard extends LogoutPrivacyGuard {
+  String? accountId;
+
+  @override
+  Future<bool> build() async => false;
+
+  @override
+  Future<String?> pendingUserId() async => accountId;
+
+  @override
+  Future<void> setPending(bool pending, {String? userId}) async {
+    accountId = pending ? userId : null;
+    state = AsyncData(pending);
   }
 }
 

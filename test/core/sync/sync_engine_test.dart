@@ -94,6 +94,29 @@ void main() {
       expect(operation.attemptCount, 0);
     });
 
+    test('logout pause drains a running push and skips new engine work', () async {
+      await _persistDeviceId(metadataRepository);
+      connectivityChecker.onlineEntered = Completer<void>();
+      connectivityChecker.onlineGate = Completer<void>();
+
+      final running = engine.runPushOnce();
+      await connectivityChecker.onlineEntered!.future;
+      var drained = false;
+      final pause = engine.pauseForSignOut().then((_) => drained = true);
+      expect(
+        (await engine.runPullOnce()).status,
+        SyncPullRunStatus.skippedNoAuth,
+      );
+      expect(drained, isFalse);
+
+      connectivityChecker.onlineGate!.complete();
+      await running;
+      await pause;
+      expect(drained, isTrue);
+      engine.resumeAfterSignOutAttempt();
+      expect((await engine.runPushOnce()).status, SyncPushRunStatus.noOp);
+    });
+
     test('empty batch returns clean no-op result', () async {
       await _persistDeviceId(metadataRepository);
 
@@ -952,9 +975,16 @@ final class _FakeConnectivityChecker implements SyncConnectivityChecker {
   _FakeConnectivityChecker({required this.isOnlineValue});
 
   bool isOnlineValue;
+  Completer<void>? onlineGate;
+  Completer<void>? onlineEntered;
 
   @override
-  Future<bool> isOnline() async => isOnlineValue;
+  Future<bool> isOnline() async {
+    final entered = onlineEntered;
+    if (entered != null && !entered.isCompleted) entered.complete();
+    await onlineGate?.future;
+    return isOnlineValue;
+  }
 }
 
 final class _FakeSyncPushClient implements SyncPushClient {

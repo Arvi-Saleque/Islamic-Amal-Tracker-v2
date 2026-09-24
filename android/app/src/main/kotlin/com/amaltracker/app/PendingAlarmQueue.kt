@@ -276,6 +276,10 @@ open class PendingAlarmQueue(private val prefs: SharedPreferences) {
         }
     }
 
+    open fun clearForSignOut(): Boolean = synchronized(QUEUE_LOCK) {
+        writeEntries(emptyList())
+    }
+
     open fun readAll(nowMillis: Long): List<PendingAlarmEntry> {
         synchronized(QUEUE_LOCK) {
             return readEntriesInternal(nowMillis)

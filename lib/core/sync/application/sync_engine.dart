@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:drift/drift.dart' show Value, DoUpdate;
 
@@ -163,11 +164,46 @@ final class SyncEngine {
   final Future<void> Function(List<SyncPullChange> changes)?
   _postPullChangeHandler;
   final DateTime Function() _clock;
+  bool _pausedForSignOut = false;
+  int _activeRuns = 0;
+  Completer<void>? _drained;
+
+  Future<void> pauseForSignOut() async {
+    _pausedForSignOut = true;
+    if (_activeRuns > 0) {
+      _drained ??= Completer<void>();
+      await _drained!.future;
+    }
+  }
+
+  void resumeAfterSignOutAttempt() {
+    _pausedForSignOut = false;
+  }
+
+  Future<T> _trackRun<T>(Future<T> Function() run) async {
+    _activeRuns++;
+    try {
+      return await run();
+    } finally {
+      _activeRuns--;
+      if (_activeRuns == 0) {
+        _drained?.complete();
+        _drained = null;
+      }
+    }
+  }
 
   static const omittedOperationResultMessage =
       'Backend response omitted the operation result.';
 
-  Future<SyncPushRunResult> runPushOnce() async {
+  Future<SyncPushRunResult> runPushOnce() {
+    if (_pausedForSignOut) {
+      return Future.value(const SyncPushRunResult.skippedNoAuth());
+    }
+    return _trackRun(_runPushOnce);
+  }
+
+  Future<SyncPushRunResult> _runPushOnce() async {
     final stopwatch = Stopwatch()..start();
     final user =
         _authRepository.currentUser ?? await _authRepository.refreshSession();
@@ -279,7 +315,14 @@ final class SyncEngine {
     );
   }
 
-  Future<SyncPullRunResult> runPullOnce() async {
+  Future<SyncPullRunResult> runPullOnce() {
+    if (_pausedForSignOut) {
+      return Future.value(const SyncPullRunResult.skippedNoAuth());
+    }
+    return _trackRun(_runPullOnce);
+  }
+
+  Future<SyncPullRunResult> _runPullOnce() async {
     final stopwatch = Stopwatch()..start();
     final user =
         _authRepository.currentUser ?? await _authRepository.refreshSession();

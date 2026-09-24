@@ -91,8 +91,28 @@ class CloudSyncAuthCard extends ConsumerWidget {
                           child: Text(l10n.cloudRetryBtn),
                         ),
                       TextButton(
-                        onPressed: () {
-                          ref.read(authNotifierProvider.notifier).signOut();
+                        onPressed: () async {
+                          final result = await ref
+                              .read(authNotifierProvider.notifier)
+                              .signOut();
+                          if (!context.mounted || result == SignOutResult.signedOut) {
+                            return;
+                          }
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(result == SignOutResult.pendingChanges
+                                  ? "Some changes haven't synced yet."
+                                  : 'Sign out could not finish. Please retry.'),
+                              action: result == SignOutResult.pendingChanges
+                                  ? SnackBarAction(
+                                      label: 'Sync now',
+                                      onPressed: () => ref
+                                          .read(appSyncServiceProvider)
+                                          .requestSync(),
+                                    )
+                                  : null,
+                            ),
+                          );
                         },
                         child: Text(
                           l10n.signOut,

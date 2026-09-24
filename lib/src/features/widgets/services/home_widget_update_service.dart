@@ -55,8 +55,19 @@ class HomeWidgetUpdateService {
   final Ref _ref;
   Future<void>? _inFlight;
   String? _lastScheduleSignature;
+  bool _pausedForSignOut = false;
+
+  Future<void> pauseForSignOut() async {
+    _pausedForSignOut = true;
+    await _inFlight;
+  }
+
+  void resumeAfterSignOutAttempt() {
+    _pausedForSignOut = false;
+  }
 
   Future<void> syncAndRefresh() {
+    if (_pausedForSignOut) return Future.value();
     final current = _inFlight;
     if (current != null) return current;
 

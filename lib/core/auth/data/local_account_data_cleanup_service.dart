@@ -15,7 +15,12 @@ final localAccountDataCleanupProvider = Provider<LocalAccountDataCleanup>((
 });
 
 abstract interface class LocalAccountDataCleanup {
+  Future<bool> hasUnsyncedAccountWork();
   Future<void> clearForSignOut();
+}
+
+class UnsyncedAccountWorkException implements Exception {
+  const UnsyncedAccountWorkException();
 }
 
 /// Removes account-owned local state after a successful authentication sign-out.
@@ -31,8 +36,47 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
   final AppDatabase _database;
 
   @override
+  Future<bool> hasUnsyncedAccountWork() async {
+    final outbox = await (_database.select(_database.syncOutbox)
+          ..where((row) => row.status.isIn(const [
+            SyncOutboxStatuses.pending,
+            SyncOutboxStatuses.syncing,
+            SyncOutboxStatuses.failed,
+            SyncOutboxStatuses.conflict,
+          ]))
+          ..limit(1))
+        .get();
+    if (outbox.isNotEmpty) return true;
+
+    final conflicts = await (_database.select(_database.syncConflicts)
+          ..where((row) => row.resolutionStatus.isIn(const [
+            'pending',
+            'manual_required',
+            'failed_resolution',
+          ]))
+          ..limit(1))
+        .get();
+    if (conflicts.isNotEmpty) return true;
+
+    // A failed write may have marked its local row before the outbox insert.
+    // Guard those rows as well instead of treating a missing outbox as synced.
+    for (final table in _syncableAccountTables) {
+      final rows = await _database.customSelect(
+        "SELECT 1 FROM $table WHERE user_id IS NOT NULL AND sync_status IN "
+        "('pending', 'pending_create', 'pending_update', 'pending_delete', "
+        "'syncing', 'failed', 'conflict') LIMIT 1",
+      ).get();
+      if (rows.isNotEmpty) return true;
+    }
+    return false;
+  }
+
+  @override
   Future<void> clearForSignOut() async {
     await _database.transaction(() async {
+      if (await hasUnsyncedAccountWork()) {
+        throw const UnsyncedAccountWorkException();
+      }
       // Delete children before parents. This stays explicit so adding a new
       // account-owned table requires a deliberate logout-privacy decision.
       await _database.delete(_database.smartReminderEvents).go();
@@ -65,8 +109,26 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
       await (_database.delete(
         _database.syncMetadata,
       )..where((row) => row.key.equals(SyncMetadataKeys.deviceId).not())).go();
-    });
 
-    await _database.seedInitialData();
+      // Keep purge and anonymous reseed atomic. A failed seed must not leave
+      // an empty or half-cleaned account database behind.
+      await _database.seedInitialData();
+    });
   }
 }
+
+const _syncableAccountTables = <String>[
+  'app_settings',
+  'tracker_categories',
+  'tracker_items',
+  'daily_amal_logs',
+  'dhikr_logs',
+  'reading_logs',
+  'gunah_logs',
+  'prayer_logs',
+  'kaza_trackers',
+  'kaza_logs',
+  'reminder_categories',
+  'reminder_rules',
+  'dua_user_states',
+];

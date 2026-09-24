@@ -72,7 +72,20 @@ class AppSyncService with WidgetsBindingObserver {
   StreamSubscription? _outboxSubscription;
   Timer? _debounceTimer;
   bool _isSyncing = false;
+  bool _pausedForSignOut = false;
   Completer<void>? _syncCompleter;
+
+  Future<void> pauseForSignOut() async {
+    _pausedForSignOut = true;
+    _debounceTimer?.cancel();
+    while (_isSyncing) {
+      await _syncCompleter?.future;
+    }
+  }
+
+  void resumeAfterSignOutAttempt() {
+    _pausedForSignOut = false;
+  }
 
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -92,6 +105,7 @@ class AppSyncService with WidgetsBindingObserver {
   }
 
   void scheduleDebouncedSync() {
+    if (_pausedForSignOut) return;
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(seconds: 3), () {
       requestSync();
@@ -99,7 +113,7 @@ class AppSyncService with WidgetsBindingObserver {
   }
 
   Future<void> _quickPushIfPending() async {
-    if (_isSyncing) return;
+    if (_isSyncing || _pausedForSignOut) return;
 
     final currentUser = _ref.read(authRepositoryProvider).currentUser;
     if (currentUser == null) return;
@@ -114,9 +128,10 @@ class AppSyncService with WidgetsBindingObserver {
       if (!connectivityResult.any((r) => r != ConnectivityResult.none)) return;
 
       // Re-check after awaits
-      if (_isSyncing) return;
+      if (_isSyncing || _pausedForSignOut) return;
 
       _isSyncing = true;
+      _syncCompleter = Completer<void>();
       try {
         final result = await _ref.read(syncRunPushOnceProvider)();
         final errorMessage = _safeErrorMessageOrNull(result.errorMessage);
@@ -141,6 +156,8 @@ class AppSyncService with WidgetsBindingObserver {
         }
       } finally {
         _isSyncing = false;
+        _syncCompleter?.complete();
+        _syncCompleter = null;
       }
     } catch (e) {
       final message = _safeErrorMessage(e);
@@ -164,6 +181,7 @@ class AppSyncService with WidgetsBindingObserver {
   }
 
   Future<void> requestSync() async {
+    if (_pausedForSignOut) return;
     if (_isSyncing) {
       return _syncCompleter?.future;
     }
