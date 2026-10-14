@@ -116,6 +116,11 @@ class OfflinePrayerCalculator {
         utcOffset ?? DateTime(day.year, day.month, day.day, 12).timeZoneOffset;
 
     final params = _parametersFor(method)
+      // Interval-based presets (Umm al-Qura, Qatar) define no Isha angle, and
+      // the Dart port then throws under the angle-based high-latitude rule.
+      // adhan-java treats the missing angle as 0 — Isha still comes from the
+      // interval — so do the same.
+      ..ishaAngle ??= 0
       ..madhab = _mapMadhab(madhab)
       ..highLatitudeRule = _mapHighLatitudeRule(highLatitudeRule)
       ..adjustments = adhan.PrayerAdjustments(

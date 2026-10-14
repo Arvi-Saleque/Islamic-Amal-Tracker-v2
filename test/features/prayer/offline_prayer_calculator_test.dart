@@ -137,6 +137,33 @@ void main() {
       expect(_minutes(t.isha) - _minutes(t.maghrib), 90);
     });
 
+    test('interval-based methods work with every high-latitude rule', () {
+      // Umm al-Qura and Qatar define no Isha angle; the default angle-based
+      // rule used to throw for them.
+      for (final method in [
+        PrayerCalculationMethod.ummAlQura,
+        PrayerCalculationMethod.qatar,
+      ]) {
+        for (final rule in HighLatitudeRule.values) {
+          final t = OfflinePrayerCalculator.forSettings(
+            PrayerTimeSettings(
+              latitude: _dhakaLat,
+              longitude: _dhakaLng,
+              calculationMethod: method,
+              highLatitudeRule: rule,
+              offsets: PrayerTimeOffsets.none,
+            ),
+            DateTime(2026, 10, 14),
+          );
+          expect(
+            _minutes(t.isha) - _minutes(t.maghrib),
+            90,
+            reason: '${method.name} / ${rule.name}',
+          );
+        }
+      }
+    });
+
     test('forSettings applies saved offsets and requires a location', () {
       const settings = PrayerTimeSettings(
         latitude: _dhakaLat,
