@@ -72,6 +72,11 @@ class PrayerRepository {
   final TrackerActionEventRepository _actionEventRepository;
   static const _syncMapper = PrayerSyncMapper();
 
+  /// Rakat counts used for Friday Dhuhr when Jumu'ah tracking is enabled.
+  static const jumuahFardRakat = 2;
+  static const jumuahSunnahBeforeRakat = 4;
+  static const jumuahSunnahAfterRakat = 4;
+
   Future<void> _enqueuePrayerLogUpsert(
     PrayerLog log, {
     required int baseVersion,
@@ -206,6 +211,13 @@ class PrayerRepository {
     });
   }
 
+  Future<List<PrayerDefinition>> getActivePrayerDefinitions() {
+    final query = _database.select(_database.prayerDefinitions)
+      ..where((definition) => definition.isActive.equals(true))
+      ..orderBy([(definition) => OrderingTerm.asc(definition.displayOrder)]);
+    return query.get();
+  }
+
   Stream<List<PrayerDefinition>> watchPrayerDefinitions() {
     final query = _database.select(_database.prayerDefinitions)
       ..where((definition) => definition.isActive.equals(true))
@@ -317,7 +329,9 @@ class PrayerRepository {
 
             final updated = _withPendingSyncMetadata(
               existingLog.copyWith(
-                fardRakat: shouldUseJumuah ? 2 : definition.fardRakat,
+                fardRakat: shouldUseJumuah
+                    ? jumuahFardRakat
+                    : definition.fardRakat,
                 fardStatus: newFardStatus,
                 punctualityStatus:
                     !shouldUseJumuah &&
@@ -338,14 +352,14 @@ class PrayerRepository {
                           ? JamaatStatus.notApplicable.value
                           : existingLog.jamaatStatus),
                 sunnahBeforeRakat: shouldUseJumuah
-                    ? 4
+                    ? jumuahSunnahBeforeRakat
                     : definition.sunnahBeforeRakat,
                 sunnahBeforeStatus:
                     (!shouldUseJumuah && definition.sunnahBeforeRakat == 0)
                     ? SunnahStatus.notApplicable.value
                     : existingLog.sunnahBeforeStatus,
                 sunnahAfterRakat: shouldUseJumuah
-                    ? 4
+                    ? jumuahSunnahAfterRakat
                     : definition.sunnahAfterRakat,
                 sunnahAfterStatus:
                     (!shouldUseJumuah && definition.sunnahAfterRakat == 0)
@@ -394,9 +408,13 @@ class PrayerRepository {
                 prayerDate: prayerDate,
                 prayerName: definition.prayerName,
                 userId: Value(identityToUse.userId),
-                fardRakat: shouldUseJumuah ? 2 : definition.fardRakat,
+                fardRakat: shouldUseJumuah
+                    ? jumuahFardRakat
+                    : definition.fardRakat,
                 sunnahBeforeRakat: Value(
-                  shouldUseJumuah ? 4 : definition.sunnahBeforeRakat,
+                  shouldUseJumuah
+                      ? jumuahSunnahBeforeRakat
+                      : definition.sunnahBeforeRakat,
                 ),
                 sunnahBeforeStatus: Value(
                   (!shouldUseJumuah && definition.sunnahBeforeRakat == 0)
@@ -404,7 +422,9 @@ class PrayerRepository {
                       : SunnahStatus.notMarked.value,
                 ),
                 sunnahAfterRakat: Value(
-                  shouldUseJumuah ? 4 : definition.sunnahAfterRakat,
+                  shouldUseJumuah
+                      ? jumuahSunnahAfterRakat
+                      : definition.sunnahAfterRakat,
                 ),
                 sunnahAfterStatus: Value(
                   (!shouldUseJumuah && definition.sunnahAfterRakat == 0)

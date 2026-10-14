@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
@@ -13,6 +12,7 @@ import '../../home/presentation/providers/today_dashboard_providers.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_service.dart';
 import '../../prayer/data/prayer_time_models.dart';
+import '../../prayer/domain/prayer_window_resolver.dart';
 import 'amal_widget_snapshot_service.dart';
 import 'dhikir_widget_snapshot_service.dart';
 import 'prayer_widget_snapshot_service.dart';
@@ -95,15 +95,23 @@ class HomeWidgetUpdateService {
 
     try {
       final today = AppDateUtils.dateOnly(DateTime.now());
+      final tomorrow = DateTime(today.year, today.month, today.day + 1);
       final result = await _ref.read(prayerTimesProvider(today).future);
       final times = result?.times;
+      final tomorrowTimes = (await _ref.read(
+        prayerTimesProvider(tomorrow).future,
+      ))?.times;
       if (times == null) {
         await _channel.invokeMethod<void>('cancelPrayerWidgetRefreshes');
         _lastScheduleSignature = null;
         return;
       }
 
-      final transitionTimes = _transitionTimesMillis(times);
+      final transitionTimes = prayerWidgetTransitionTimesMillis(
+        times,
+        tomorrowTimes,
+        DateTime.now(),
+      );
       final signature = transitionTimes.join(',');
       if (signature == _lastScheduleSignature) return;
 
@@ -117,26 +125,31 @@ class HomeWidgetUpdateService {
   }
 }
 
-List<int> _transitionTimesMillis(DailyPrayerTimes times) {
-  final now = DateTime.now();
+/// Moments the prayer widget's content changes: the start of every prayer
+/// window (including the forbidden, Ishraq, Chasht and night windows) plus the
+/// next midnight. The widget is refreshed at each of them, so it switches
+/// state on time even while the app is closed. Mirrors what the native engine
+/// schedules for days it calculates itself.
+List<int> prayerWidgetTransitionTimesMillis(
+  DailyPrayerTimes times,
+  DailyPrayerTimes? tomorrowTimes,
+  DateTime now,
+) {
   final date = AppDateUtils.dateOnly(times.date);
-
-  DateTime at(TimeOfDay tod) {
-    return DateTime(date.year, date.month, date.day, tod.hour, tod.minute);
-  }
+  final nextMidnight = DateTime(date.year, date.month, date.day + 1);
+  final threshold = now.add(const Duration(seconds: 30));
 
   final transitions = <DateTime>[
-    at(times.fajr),
-    at(times.sunrise),
-    at(times.dhuhr),
-    at(times.asr),
-    at(times.maghrib),
-    at(times.isha),
-    date.add(const Duration(days: 1)),
+    for (final window in const PrayerWindowResolver().resolveWindows(
+      times,
+      tomorrowTimes,
+    ))
+      window.startTime,
+    nextMidnight,
   ];
 
   return transitions
-      .where((time) => time.isAfter(now.add(const Duration(seconds: 30))))
+      .where((time) => time.isAfter(threshold) && !time.isAfter(nextMidnight))
       .map((time) => time.millisecondsSinceEpoch)
       .toSet()
       .toList()

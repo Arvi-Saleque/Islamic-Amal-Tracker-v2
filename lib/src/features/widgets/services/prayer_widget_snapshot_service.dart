@@ -23,6 +23,7 @@ import '../../prayer/data/prayer_time_service.dart';
 import '../../prayer/domain/prayer_window_resolver.dart';
 import '../../prayer/presentation/widgets/prayer_helpers.dart';
 import '../models/prayer_widget_snapshot.dart';
+import 'prayer_widget_engine_config.dart';
 
 final prayerWidgetSnapshotServiceProvider =
     Provider<PrayerWidgetSnapshotService>(
@@ -66,6 +67,7 @@ class PrayerWidgetSnapshotService {
           );
 
       if (!settings.hasLocation) {
+        await _saveEngineConfig(null);
         await _saveSnapshot(
           _fallbackSnapshot(
             l10n: l10n,
@@ -98,11 +100,33 @@ class PrayerWidgetSnapshotService {
         return;
       }
 
-      final tomorrow = today.add(const Duration(days: 1));
+      final repository = _ref.read(prayerRepositoryProvider);
+      final tomorrow = DateTime(today.year, today.month, today.day + 1);
+      final yesterday = DateTime(today.year, today.month, today.day - 1);
       final tomorrowTimes = await _readTomorrowTimes(tomorrow);
-      final logs = await _ref
-          .read(prayerRepositoryProvider)
-          .getPrayerLogsForDate(today);
+      final logs = await repository.getPrayerLogsForDate(today);
+      final yesterdayLogs = await repository.getPrayerLogsForDate(yesterday);
+
+      // Lets the widget keep calculating and drawing prayer windows by
+      // itself on days the app is not opened.
+      await _saveEngineConfig(
+        buildPrayerWidgetEngineConfig(
+          settings: settings,
+          l10n: l10n,
+          localeCode: localeCode,
+          snapshotTemplate: _fallbackSnapshot(
+            l10n: l10n,
+            localeCode: localeCode,
+            themeMode: themeMode,
+            tokens: tokens,
+            isDark: isDark,
+            now: now,
+            message: '',
+          ),
+          definitions: await repository.getActivePrayerDefinitions(),
+          jumuahTrackingEnabled: jumuahTrackingEnabled,
+        ),
+      );
 
       await _saveSnapshot(
         _buildSnapshot(
@@ -115,6 +139,8 @@ class PrayerWidgetSnapshotService {
           times: todayTimesResult.times,
           tomorrowTimes: tomorrowTimes,
           logs: logs,
+          previousDayLogs: yesterdayLogs,
+          previousDateIso: _dateIso(yesterday),
         ),
       );
     } catch (_) {
@@ -151,6 +177,8 @@ class PrayerWidgetSnapshotService {
     required DailyPrayerTimes times,
     required DailyPrayerTimes? tomorrowTimes,
     required List<PrayerLog> logs,
+    required List<PrayerLog> previousDayLogs,
+    required String previousDateIso,
   }) {
     const resolver = PrayerWindowResolver();
     final currentWindow = resolver.resolveCurrentWindow(
@@ -174,7 +202,7 @@ class PrayerWidgetSnapshotService {
         '';
     final displayLabel = activeLog?.isJumuah == true
         ? l10n.jumuah
-        : _windowLabel(l10n, displayWindow?.type, displayKey);
+        : prayerWidgetWindowLabel(l10n, displayWindow?.type, displayKey);
     String displayStart = '--';
     String displayEnd = '';
 
@@ -202,6 +230,8 @@ class PrayerWidgetSnapshotService {
       times: times,
       tomorrowTimes: tomorrowTimes,
       logs: logs,
+      previousDayLogs: previousDayLogs,
+      previousDateIso: previousDateIso,
     );
     final parts = activeFardWindow == null || activeLog == null
         ? <PrayerWidgetPartSnapshot>[]
@@ -212,7 +242,7 @@ class PrayerWidgetSnapshotService {
             isCurrentFardActive: true,
           );
 
-    final nextPrayerLabel = _windowLabel(l10n, nextFard?.type, '');
+    final nextPrayerLabel = prayerWidgetWindowLabel(l10n, nextFard?.type, '');
     final nextPrayerTimeText = nextFard == null
         ? ''
         : AppTimeFormatter.formatDateTime(nextFard.startTime, localeCode);
@@ -231,7 +261,7 @@ class PrayerWidgetSnapshotService {
         isMissed = log.fardStatus == 'missed';
       }
       if (isMissed) {
-        final label = _windowLabel(
+        final label = prayerWidgetWindowLabel(
           l10n,
           _windowTypeFromName(log.prayerName),
           log.prayerName,
@@ -365,6 +395,13 @@ class PrayerWidgetSnapshotService {
     );
   }
 
+  Future<void> _saveEngineConfig(Map<String, Object?>? config) {
+    return HomeWidget.saveWidgetData<String?>(
+      HomeWidgetDataContract.prayerEngineConfigKey,
+      config == null ? null : jsonEncode(config),
+    );
+  }
+
   Future<void> _saveSnapshot(PrayerWidgetSnapshot snapshot) async {
     await HomeWidget.saveWidgetData<String>(
       snapshotKey,
@@ -394,133 +431,171 @@ String _compactPrayerPartLabel(
   }
 }
 
-List<PrayerWidgetPartSnapshot> buildCurrentPrayerParts({
-  required AppLocalizations l10n,
-  required String prayerLabel,
-  required PrayerLog log,
-  required bool isCurrentFardActive,
-}) {
-  final prayerKey = log.prayerName;
-  final parts = <PrayerWidgetPartSnapshot>[];
+/// Label of the night window when it carries Isha's actions: Isha (and Witr)
+/// stay valid until Fajr, so they can still be marked during Tahajjud.
+String prayerWidgetNightIshaLabel(AppLocalizations l10n) =>
+    '${l10n.prayerWindowTahajjudNight} · ${l10n.prayerIsha}';
 
-  if (log.sunnahBeforeRakat > 0) {
-    final label = _partLabel(l10n, 'sunnah_before', log.sunnahBeforeRakat);
-    parts.add(
-      PrayerWidgetPartSnapshot(
-        id: '${prayerKey}_sunnah_before',
-        prayerKey: prayerKey,
-        type: 'sunnah_before',
-        label: label,
-        rakat: log.sunnahBeforeRakat,
-        status: log.sunnahBeforeStatus,
-        compactActionLabel: _compactPrayerPartLabel(
-          l10n,
-          'sunnah_before',
-          false,
-        ),
-        compactCompletedLabel: _compactPrayerPartLabel(
-          l10n,
-          'sunnah_before',
-          true,
-        ),
-        actionLabel: label,
-        completedActionLabel: '$label ✓',
-        isPrimary: false,
-        isActionEnabled:
-            isCurrentFardActive &&
-            log.sunnahBeforeStatus != SunnahStatus.prayed.value,
-      ),
+/// Id prefix for parts that belong to the previous prayer day (yesterday's
+/// Isha/Witr shown between midnight and Fajr).
+const prayerWidgetPreviousDayPartPrefix = 'prev_';
+
+/// The actionable parts of one prayer in display order (Sunnah before, Fard,
+/// Sunnah after, Witr), without any status.
+///
+/// Shared by the Dart snapshot (which overlays the prayer log's statuses) and
+/// the native widget engine config, so both render identical labels.
+List<PrayerWidgetPartSnapshot> prayerPartTemplates({
+  required AppLocalizations l10n,
+  required String prayerKey,
+  required String prayerLabel,
+  required bool isJumuah,
+  required int fardRakat,
+  required int sunnahBeforeRakat,
+  required int sunnahAfterRakat,
+  required int witrRakat,
+  String idPrefix = '',
+  String? dateIso,
+}) {
+  PrayerWidgetPartSnapshot extra(String type, int rakat) {
+    final label = _partLabel(l10n, type, rakat);
+    return PrayerWidgetPartSnapshot(
+      id: '$idPrefix${prayerKey}_$type',
+      prayerKey: prayerKey,
+      type: type,
+      label: label,
+      rakat: rakat,
+      status: SunnahStatus.notMarked.value,
+      compactActionLabel: _compactPrayerPartLabel(l10n, type, false),
+      compactCompletedLabel: _compactPrayerPartLabel(l10n, type, true),
+      actionLabel: label,
+      completedActionLabel: '$label ✓',
+      isPrimary: false,
+      isActionEnabled: true,
+      dateIso: dateIso,
     );
   }
 
-  parts.add(
+  return [
+    if (sunnahBeforeRakat > 0) extra('sunnah_before', sunnahBeforeRakat),
     PrayerWidgetPartSnapshot(
-      id: '${prayerKey}_fard',
+      id: '$idPrefix${prayerKey}_fard',
       prayerKey: prayerKey,
       type: 'fard',
-      label: log.isJumuah ? l10n.jumuah : l10n.fard,
-      rakat: log.fardRakat,
-      status: _fardPartStatus(log),
+      label: isJumuah ? l10n.jumuah : l10n.fard,
+      rakat: fardRakat,
+      status: FardStatus.notMarked.value,
       compactActionLabel: l10n.widgetMarkFard,
       compactCompletedLabel: l10n.widgetFardDone,
       actionLabel: '${l10n.prayed} $prayerLabel',
       completedActionLabel: '$prayerLabel ✓',
       isPrimary: true,
-      isActionEnabled: isCurrentFardActive && !_isFardComplete(log),
+      isActionEnabled: true,
+      dateIso: dateIso,
     ),
-  );
-
-  if (log.sunnahAfterRakat > 0) {
-    final label = _partLabel(l10n, 'sunnah_after', log.sunnahAfterRakat);
-    parts.add(
-      PrayerWidgetPartSnapshot(
-        id: '${prayerKey}_sunnah_after',
-        prayerKey: prayerKey,
-        type: 'sunnah_after',
-        label: label,
-        rakat: log.sunnahAfterRakat,
-        status: log.sunnahAfterStatus,
-        compactActionLabel: _compactPrayerPartLabel(
-          l10n,
-          'sunnah_after',
-          false,
-        ),
-        compactCompletedLabel: _compactPrayerPartLabel(
-          l10n,
-          'sunnah_after',
-          true,
-        ),
-        actionLabel: label,
-        completedActionLabel: '$label ✓',
-        isPrimary: false,
-        isActionEnabled:
-            isCurrentFardActive &&
-            log.sunnahAfterStatus != SunnahStatus.prayed.value,
-      ),
-    );
-  }
-
-  if (log.witrRakat > 0) {
-    final label = _partLabel(l10n, 'witr', log.witrRakat);
-    parts.add(
-      PrayerWidgetPartSnapshot(
-        id: '${prayerKey}_witr',
-        prayerKey: prayerKey,
-        type: 'witr',
-        label: label,
-        rakat: log.witrRakat,
-        status: log.witrStatus,
-        compactActionLabel: _compactPrayerPartLabel(l10n, 'witr', false),
-        compactCompletedLabel: _compactPrayerPartLabel(l10n, 'witr', true),
-        actionLabel: label,
-        completedActionLabel: '$label ✓',
-        isPrimary: false,
-        isActionEnabled:
-            isCurrentFardActive && log.witrStatus != WitrStatus.prayed.value,
-      ),
-    );
-  }
-
-  return parts;
+    if (sunnahAfterRakat > 0) extra('sunnah_after', sunnahAfterRakat),
+    if (witrRakat > 0) extra('witr', witrRakat),
+  ];
 }
 
+List<PrayerWidgetPartSnapshot> buildCurrentPrayerParts({
+  required AppLocalizations l10n,
+  required String prayerLabel,
+  required PrayerLog log,
+  required bool isCurrentFardActive,
+  String idPrefix = '',
+  String? dateIso,
+}) {
+  final templates = prayerPartTemplates(
+    l10n: l10n,
+    prayerKey: log.prayerName,
+    prayerLabel: prayerLabel,
+    isJumuah: log.isJumuah,
+    fardRakat: log.fardRakat,
+    sunnahBeforeRakat: log.sunnahBeforeRakat,
+    sunnahAfterRakat: log.sunnahAfterRakat,
+    witrRakat: log.witrRakat,
+    idPrefix: idPrefix,
+    dateIso: dateIso,
+  );
+
+  return [
+    for (final part in templates)
+      switch (part.type) {
+        'fard' => part.copyWith(
+          status: _fardPartStatus(log),
+          isActionEnabled: isCurrentFardActive && !_isFardComplete(log),
+        ),
+        'sunnah_before' => part.copyWith(
+          status: log.sunnahBeforeStatus,
+          isActionEnabled:
+              isCurrentFardActive &&
+              log.sunnahBeforeStatus != SunnahStatus.prayed.value,
+        ),
+        'sunnah_after' => part.copyWith(
+          status: log.sunnahAfterStatus,
+          isActionEnabled:
+              isCurrentFardActive &&
+              log.sunnahAfterStatus != SunnahStatus.prayed.value,
+        ),
+        'witr' => part.copyWith(
+          status: log.witrStatus,
+          isActionEnabled:
+              isCurrentFardActive && log.witrStatus != WitrStatus.prayed.value,
+        ),
+        _ => part,
+      },
+  ];
+}
+
+/// One entry per prayer window of [times]' day, each with the actions that
+/// can be marked during it.
+///
+/// The night windows carry Isha's actions because Isha and Witr remain valid
+/// until Fajr: the evening one (after the Islamic midnight) today's Isha, and
+/// the early-morning one (midnight until Fajr) the previous day's Isha from
+/// [previousDayLogs], tagged with [previousDateIso].
 List<PrayerWidgetPrayerSnapshot> buildPrayerDaySnapshots({
   required AppLocalizations l10n,
   required String localeCode,
   required DailyPrayerTimes times,
   required DailyPrayerTimes? tomorrowTimes,
   required List<PrayerLog> logs,
+  List<PrayerLog> previousDayLogs = const [],
+  String? previousDateIso,
 }) {
   final windows = const PrayerWindowResolver()
       .resolveWindows(times, tomorrowTimes)
       .toList();
+  final midnight = AppDateUtils.dateOnly(times.date);
 
   return windows.map((window) {
     final prayerKey = window.type.name;
-    final log = _logForPrayer(logs, prayerKey);
-    final prayerLabel = log?.isJumuah == true
+    var log = _logForPrayer(logs, prayerKey);
+    var prayerLabel = log?.isJumuah == true
         ? l10n.jumuah
-        : _windowLabel(l10n, window.type, prayerKey);
+        : prayerWidgetWindowLabel(l10n, window.type, prayerKey);
+    var partsLabel = prayerLabel;
+    var idPrefix = '';
+    String? partsDateIso;
+
+    if (window.type == PrayerWindowType.tahajjudNight) {
+      final isEarlyMorning = window.startTime == midnight;
+      final ishaLog = isEarlyMorning
+          ? (previousDateIso == null
+                ? null
+                : _logForPrayer(previousDayLogs, PrayerWindowType.isha.name))
+          : _logForPrayer(logs, PrayerWindowType.isha.name);
+      if (ishaLog != null) {
+        log = ishaLog;
+        prayerLabel = prayerWidgetNightIshaLabel(l10n);
+        partsLabel = l10n.prayerIsha;
+        if (isEarlyMorning) {
+          idPrefix = prayerWidgetPreviousDayPartPrefix;
+          partsDateIso = previousDateIso;
+        }
+      }
+    }
 
     return PrayerWidgetPrayerSnapshot(
       prayerKey: prayerKey,
@@ -534,9 +609,11 @@ List<PrayerWidgetPrayerSnapshot> buildPrayerDaySnapshots({
           ? const []
           : buildCurrentPrayerParts(
               l10n: l10n,
-              prayerLabel: prayerLabel,
+              prayerLabel: partsLabel,
               log: log,
               isCurrentFardActive: true,
+              idPrefix: idPrefix,
+              dateIso: partsDateIso,
             ),
     );
   }).toList();
@@ -651,7 +728,7 @@ String _fardActionLabel({
   return '${l10n.prayed} $displayLabel';
 }
 
-String _windowLabel(
+String prayerWidgetWindowLabel(
   AppLocalizations l10n,
   PrayerWindowType? type,
   String fallbackKey,

@@ -215,6 +215,7 @@ class PrayerWidgetPartSnapshot {
     required this.completedActionLabel,
     required this.isPrimary,
     required this.isActionEnabled,
+    this.dateIso,
   });
 
   final String id;
@@ -228,10 +229,35 @@ class PrayerWidgetPartSnapshot {
   final bool isPrimary;
   final bool isActionEnabled;
 
+  /// Prayer day this part belongs to (`yyyy-MM-dd`) when it differs from the
+  /// snapshot's own date — e.g. yesterday's Isha/Witr shown in the early
+  /// morning, which are still valid until Fajr. `null` means the snapshot
+  /// date.
+  final String? dateIso;
+
+  PrayerWidgetPartSnapshot copyWith({String? status, bool? isActionEnabled}) {
+    return PrayerWidgetPartSnapshot(
+      id: id,
+      prayerKey: prayerKey,
+      type: type,
+      label: label,
+      rakat: rakat,
+      status: status ?? this.status,
+      compactActionLabel: compactActionLabel,
+      compactCompletedLabel: compactCompletedLabel,
+      actionLabel: actionLabel,
+      completedActionLabel: completedActionLabel,
+      isPrimary: isPrimary,
+      isActionEnabled: isActionEnabled ?? this.isActionEnabled,
+      dateIso: dateIso,
+    );
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,
       'prayerKey': prayerKey,
+      if (dateIso != null) 'dateIso': dateIso,
       'type': type,
       'label': label,
       'rakat': rakat,
@@ -269,6 +295,7 @@ class PrayerWidgetPartSnapshot {
           '',
       isPrimary: json['isPrimary'] as bool? ?? false,
       isActionEnabled: json['isActionEnabled'] as bool? ?? false,
+      dateIso: json['dateIso'] as String?,
     );
   }
 }

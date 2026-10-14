@@ -63,6 +63,83 @@ class OfflinePrayerCalculator {
     };
   }
 
+  static adhan.CalculationParameters _buildParameters({
+    required PrayerCalculationMethod method,
+    required PrayerMadhab madhab,
+    required HighLatitudeRule highLatitudeRule,
+    required PrayerTimeOffsets offsets,
+  }) {
+    return _parametersFor(method)
+      // Interval-based presets (Umm al-Qura, Qatar) define no Isha angle, and
+      // the Dart port then throws under the angle-based high-latitude rule.
+      // adhan-java treats the missing angle as 0 — Isha still comes from the
+      // interval — so do the same.
+      ..ishaAngle ??= 0
+      ..madhab = _mapMadhab(madhab)
+      ..highLatitudeRule = _mapHighLatitudeRule(highLatitudeRule)
+      ..adjustments = adhan.PrayerAdjustments(
+        fajr: offsets.fajr,
+        sunrise: offsets.sunrise,
+        dhuhr: offsets.dhuhr,
+        asr: offsets.asr,
+        maghrib: offsets.maghrib,
+        isha: offsets.isha,
+      );
+  }
+
+  /// The fully resolved calculation input for [settings], in a portable form
+  /// for the native home-screen widget (which runs the Java build of the
+  /// same `adhan` library).
+  ///
+  /// Method presets are resolved here, so the widget never needs its own
+  /// method table: angles and the method's built-in minute adjustments are
+  /// exported as plain numbers, with the user's precaution minutes already
+  /// added in. Feeding these values to adhan-java yields exactly the times
+  /// this calculator produces.
+  ///
+  /// Throws a [StateError] when the settings have no location.
+  static Map<String, Object> engineParameters(PrayerTimeSettings settings) {
+    final latitude = settings.latitude;
+    final longitude = settings.longitude;
+    if (latitude == null || longitude == null) {
+      throw StateError('Prayer location is not configured.');
+    }
+
+    final params = _buildParameters(
+      method: settings.calculationMethod,
+      madhab: settings.madhab,
+      highLatitudeRule: settings.highLatitudeRule,
+      offsets: settings.offsets,
+    );
+    final user = params.adjustments;
+    final preset = params.methodAdjustments;
+
+    return {
+      'latitude': latitude,
+      'longitude': longitude,
+      'fajrAngle': params.fajrAngle,
+      'ishaAngle': params.ishaAngle!,
+      'ishaInterval': params.ishaInterval,
+      'madhab': switch (settings.madhab) {
+        PrayerMadhab.standard => 'shafi',
+        PrayerMadhab.hanafi => 'hanafi',
+      },
+      'highLatitudeRule': switch (settings.highLatitudeRule) {
+        HighLatitudeRule.middleOfNight => 'middle_of_the_night',
+        HighLatitudeRule.oneSeventh => 'seventh_of_the_night',
+        HighLatitudeRule.angleBased => 'twilight_angle',
+      },
+      'adjustments': {
+        'fajr': user.fajr + preset.fajr,
+        'sunrise': user.sunrise + preset.sunrise,
+        'dhuhr': user.dhuhr + preset.dhuhr,
+        'asr': user.asr + preset.asr,
+        'maghrib': user.maghrib + preset.maghrib,
+        'isha': user.isha + preset.isha,
+      },
+    };
+  }
+
   /// Times for [date] using the saved [settings].
   ///
   /// Throws a [StateError] when the settings have no location.
@@ -115,22 +192,12 @@ class OfflinePrayerCalculator {
     final offset =
         utcOffset ?? DateTime(day.year, day.month, day.day, 12).timeZoneOffset;
 
-    final params = _parametersFor(method)
-      // Interval-based presets (Umm al-Qura, Qatar) define no Isha angle, and
-      // the Dart port then throws under the angle-based high-latitude rule.
-      // adhan-java treats the missing angle as 0 — Isha still comes from the
-      // interval — so do the same.
-      ..ishaAngle ??= 0
-      ..madhab = _mapMadhab(madhab)
-      ..highLatitudeRule = _mapHighLatitudeRule(highLatitudeRule)
-      ..adjustments = adhan.PrayerAdjustments(
-        fajr: offsets.fajr,
-        sunrise: offsets.sunrise,
-        dhuhr: offsets.dhuhr,
-        asr: offsets.asr,
-        maghrib: offsets.maghrib,
-        isha: offsets.isha,
-      );
+    final params = _buildParameters(
+      method: method,
+      madhab: madhab,
+      highLatitudeRule: highLatitudeRule,
+      offsets: offsets,
+    );
 
     final times = adhan.PrayerTimes(
       adhan.Coordinates(latitude, longitude),

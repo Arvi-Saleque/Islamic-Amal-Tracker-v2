@@ -26,7 +26,9 @@ class PrayerWidgetActionReceiver : BroadcastReceiver() {
             prayerKey = prayerKey,
             partId = partId,
             partType = partType,
-            dateIso = LocalDate.now().toString(),
+            // The prayer day the tapped part belongs to (yesterday's Isha can
+            // still be marked after midnight); older widgets send no date.
+            dateIso = intent.getStringExtra(EXTRA_DATE_ISO) ?: LocalDate.now().toString(),
             createdAtIso = OffsetDateTime.now().toString()
         )
 
@@ -62,5 +64,6 @@ class PrayerWidgetActionReceiver : BroadcastReceiver() {
         const val EXTRA_PRAYER_KEY = "extra_prayer_key"
         const val EXTRA_PART_ID = "extra_part_id"
         const val EXTRA_PART_TYPE = "extra_part_type"
+        const val EXTRA_DATE_ISO = "extra_date_iso"
     }
 }
