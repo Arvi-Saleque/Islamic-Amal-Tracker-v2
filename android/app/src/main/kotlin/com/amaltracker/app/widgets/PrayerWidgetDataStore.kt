@@ -1,6 +1,12 @@
 package com.amaltracker.app.widgets
 
 import android.content.Context
+import android.util.Log
+import com.amaltracker.app.widgets.prayer.NativePrayerDay
+import com.amaltracker.app.widgets.prayer.NativePrayerSnapshotBuilder
+import com.amaltracker.app.widgets.prayer.PrayerEngineConfig
+import com.amaltracker.app.widgets.prayer.PrayerStatuses
+import java.time.ZonedDateTime
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -38,7 +44,19 @@ data class PrayerWidgetSnapshot(
     val prayers: List<PrayerWidgetPrayerSnapshot>,
     val todayFardStatuses: List<PrayerFardStatusSnapshot>,
     val missedPrayersText: String,
-    val snapshotDateIso: String
+    val snapshotDateIso: String,
+    /** Present on snapshots calculated by the widget itself (see [MissedTracking]). */
+    val missedTracking: MissedTracking? = null
+)
+
+/**
+ * Lets the renderer list missed prayers live on widget-calculated days: a
+ * fard is missed once its deadline passed without being marked.
+ */
+data class MissedTracking(
+    val deadlinesMillis: Map<String, Long>,
+    val labels: Map<String, String>,
+    val noneLabel: String
 )
 
 data class PrayerWidgetPrayerSnapshot(
@@ -64,7 +82,9 @@ data class PrayerWidgetPartSnapshot(
     val actionLabel: String,
     val completedActionLabel: String,
     val isPrimary: Boolean,
-    val isActionEnabled: Boolean
+    val isActionEnabled: Boolean,
+    /** Prayer day of this part when it is not the snapshot's own date. */
+    val dateIso: String? = null
 )
 
 data class PrayerFardStatusSnapshot(
@@ -102,10 +122,17 @@ data class WidgetActionEvent(
 object PrayerWidgetDataStore {
     private const val PREFERENCES_NAME = "HomeWidgetPreferences"
     private const val LAST_OPTIMISTIC_SNAPSHOT_KEY = "last_prayer_widget_optimistic_snapshot_json"
-    private const val MAX_PENDING_ACTIONS = 100
+    private const val TAG = "PrayerWidgetDataStore"
+
+    /**
+     * Marks wait here until the app applies them. Generous, because the
+     * widget keeps working for weeks without the app being opened.
+     */
+    private const val MAX_PENDING_ACTIONS = 1000
 
     const val SNAPSHOT_KEY = "current_prayer_widget_snapshot_json"
     const val PENDING_ACTIONS_KEY = "pending_prayer_widget_actions_json"
+    const val ENGINE_CONFIG_KEY = "prayer_widget_engine_config_json"
 
     private val lock = Any()
 
@@ -116,6 +143,103 @@ object PrayerWidgetDataStore {
         } catch (_: Exception) {
             null
         }
+    }
+
+    /**
+     * The snapshot to draw now.
+     *
+     * The app's snapshot is used while it is for today (it reflects the
+     * database). Once the date moves on and the app has not refreshed it, a
+     * snapshot for today is calculated here from the engine config, saved in
+     * its place (so marking and undo keep working unchanged) and the next
+     * refreshes are scheduled. Returns the stored snapshot — possibly stale,
+     * which the renderer shows as "open app" — when no config exists.
+     */
+    fun resolveSnapshot(context: Context, now: ZonedDateTime = ZonedDateTime.now()): PrayerWidgetSnapshot? {
+        val resolution = synchronized(lock) {
+            val preferences = prefs(context)
+            val resolution = resolveSnapshotJson(
+                storedRaw = preferences.getString(SNAPSHOT_KEY, null),
+                configRaw = preferences.getString(ENGINE_CONFIG_KEY, null),
+                pendingRaw = preferences.getString(PENDING_ACTIONS_KEY, null),
+                now = now
+            )
+            if (resolution is SnapshotResolution.Generated) {
+                preferences.edit()
+                    .putString(SNAPSHOT_KEY, resolution.day.snapshot.toString())
+                    // An undo must never bring back a previous day's snapshot.
+                    .remove(LAST_OPTIMISTIC_SNAPSHOT_KEY)
+                    .commit()
+            }
+            resolution
+        }
+
+        return when (resolution) {
+            is SnapshotResolution.Stored -> resolution.json?.let(::parseSnapshotOrNull)
+            is SnapshotResolution.Generated -> {
+                PrayerWidgetRefreshScheduler.scheduleRefreshes(context, resolution.day.transitionMillis)
+                parseSnapshotOrNull(resolution.day.snapshot)
+            }
+        }
+    }
+
+    /** Outcome of [resolveSnapshotJson]. */
+    sealed class SnapshotResolution {
+        /** Keep using the stored snapshot (current, or nothing better exists). */
+        data class Stored(val json: JSONObject?) : SnapshotResolution()
+
+        /** A snapshot for today calculated by the widget engine. */
+        data class Generated(val day: NativePrayerDay) : SnapshotResolution()
+    }
+
+    /** Pure decision behind [resolveSnapshot]; see there. */
+    internal fun resolveSnapshotJson(
+        storedRaw: String?,
+        configRaw: String?,
+        pendingRaw: String?,
+        now: ZonedDateTime
+    ): SnapshotResolution {
+        val stored = storedRaw?.let(::parseJsonOrNull)
+        val today = now.toLocalDate()
+        if (stored != null && stored.optString("snapshotDateIso") == today.toString()) {
+            return SnapshotResolution.Stored(stored)
+        }
+
+        val config = PrayerEngineConfig.parse(configRaw) ?: return SnapshotResolution.Stored(stored)
+        return try {
+            SnapshotResolution.Generated(
+                NativePrayerSnapshotBuilder.build(
+                    config = config,
+                    date = today,
+                    // Prayer times follow the location's zone, like the app.
+                    zone = config.zoneId ?: now.zone,
+                    now = now,
+                    previousSnapshot = stored,
+                    pendingActions = pendingRaw?.let(::parseJsonArrayOrNull)
+                )
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not calculate today's prayer widget snapshot", e)
+            SnapshotResolution.Stored(stored)
+        }
+    }
+
+    private fun parseJsonArrayOrNull(raw: String): JSONArray? = try {
+        JSONArray(raw)
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun parseJsonOrNull(raw: String): JSONObject? = try {
+        JSONObject(raw)
+    } catch (_: Exception) {
+        null
+    }
+
+    internal fun parseSnapshotOrNull(json: JSONObject): PrayerWidgetSnapshot? = try {
+        parseSnapshot(json)
+    } catch (_: Exception) {
+        null
     }
 
     fun isPartCompleted(context: Context, partId: String): Boolean {
@@ -166,12 +290,7 @@ object PrayerWidgetDataStore {
 
             preferences.edit().putString(LAST_OPTIMISTIC_SNAPSHOT_KEY, raw).commit()
 
-            val targetStatus = when (partType) {
-                "fard_jamaah" -> "jamaah"
-                "fard_awal" -> "awal"
-                "fard_late" -> "late"
-                else -> "prayed"
-            }
+            val targetStatus = PrayerStatuses.markedStatus(partType)
 
             val completedLabel = markPartCompleted(json, partId, targetStatus) ?: return
             json.put("fardActionLabel", completedLabel.takeIf { it.isNotBlank() }
@@ -203,9 +322,12 @@ object PrayerWidgetDataStore {
             )
         }
 
-        val prayerKey = findPart(json, partId)?.optString("prayerKey")
-        val partType = findPart(json, partId)?.optString("type")
-        if (partType == "fard" && !prayerKey.isNullOrBlank()) {
+        val part = findPart(json, partId)
+        val prayerKey = part?.optString("prayerKey")
+        val partType = part?.optString("type")
+        // Parts of another day (yesterday's Isha) must not touch today's row.
+        val isOtherDay = !part?.optString("dateIso").isNullOrEmpty()
+        if (partType == "fard" && !prayerKey.isNullOrBlank() && !isOtherDay) {
             val statuses = json.optJSONArray("todayFardStatuses")
             if (statuses != null) {
                 for (i in 0 until statuses.length()) {
@@ -303,8 +425,19 @@ object PrayerWidgetDataStore {
             prayers = parsePrayers(json.optJSONArray("prayers")),
             todayFardStatuses = parseStatuses(json.optJSONArray("todayFardStatuses")),
             missedPrayersText = json.optString("missedPrayersText", ""),
-            snapshotDateIso = json.optString("snapshotDateIso")
+            snapshotDateIso = json.optString("snapshotDateIso"),
+            missedTracking = json.optJSONObject("missedTracking")?.let(::parseMissedTracking)
         )
+    }
+
+    private fun parseMissedTracking(json: JSONObject): MissedTracking {
+        val deadlines = LinkedHashMap<String, Long>()
+        val deadlineJson = json.optJSONObject("deadlines") ?: JSONObject()
+        for (key in deadlineJson.keys()) deadlines[key] = deadlineJson.optLong(key)
+        val labels = HashMap<String, String>()
+        val labelJson = json.optJSONObject("labels") ?: JSONObject()
+        for (key in labelJson.keys()) labels[key] = labelJson.optString(key)
+        return MissedTracking(deadlines, labels, json.optString("none", ""))
     }
 
     private fun parsePrayers(json: JSONArray?): List<PrayerWidgetPrayerSnapshot> {
@@ -349,7 +482,8 @@ object PrayerWidgetDataStore {
                         part.optString("actionLabel", part.optString("label"))
                     ),
                     isPrimary = part.optBoolean("isPrimary"),
-                    isActionEnabled = part.optBoolean("isActionEnabled")
+                    isActionEnabled = part.optBoolean("isActionEnabled"),
+                    dateIso = part.optString("dateIso").ifEmpty { null }
                 )
             )
         }
@@ -373,18 +507,7 @@ object PrayerWidgetDataStore {
         return statuses
     }
 
-    private fun isCompletedStatus(status: String): Boolean {
-        return status == "prayed" ||
-            status == "on_time" ||
-            status == "completed_on_time" ||
-            status == "late_within_time" ||
-            status == "kaza" ||
-            status == "kaza_completed" ||
-            status == "excused" ||
-            status == "jamaah" ||
-            status == "awal" ||
-            status == "late"
-    }
+    private fun isCompletedStatus(status: String): Boolean = PrayerStatuses.isCompleted(status)
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)

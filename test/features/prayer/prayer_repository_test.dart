@@ -783,6 +783,64 @@ void main() {
     expect(isha.witrStatus, WitrStatus.missed.value);
   });
 
+  test(
+    'Asr stays valid until sunset and Isha/Witr until the next Fajr',
+    () async {
+      final date = DateTime(2026, 5, 16);
+      final tomorrow = DateTime(2026, 5, 17);
+      DailyPrayerTimes timesFor(DateTime d) => DailyPrayerTimes(
+        date: d,
+        fajr: const TimeOfDay(hour: 5, minute: 0),
+        sunrise: const TimeOfDay(hour: 6, minute: 0),
+        dhuhr: const TimeOfDay(hour: 12, minute: 0),
+        asr: const TimeOfDay(hour: 15, minute: 0),
+        maghrib: const TimeOfDay(hour: 18, minute: 0),
+        isha: const TimeOfDay(hour: 20, minute: 0),
+        timezone: 'Asia/Dhaka',
+        methodName: 'Test',
+      );
+
+      await repository.ensurePrayerLogsForDate(date);
+
+      Future<PrayerLog> logOf(PrayerName prayer) async {
+        final logs = await repository.getPrayerLogsForDate(date);
+        return logs.singleWhere((log) => log.prayerName == prayer.value);
+      }
+
+      Future<void> syncAt(DateTime now) {
+        return repository.markElapsedPendingPrayerPartsMissed(
+          date: date,
+          times: timesFor(date),
+          tomorrowTimes: timesFor(tomorrow),
+          now: now,
+        );
+      }
+
+      // 17:50 is inside the makruh sunset window, but Asr is still valid.
+      await syncAt(DateTime(2026, 5, 16, 17, 50));
+      expect(
+        (await logOf(PrayerName.asr)).fardStatus,
+        FardStatus.notMarked.value,
+      );
+
+      await syncAt(DateTime(2026, 5, 16, 18, 0));
+      expect((await logOf(PrayerName.asr)).fardStatus, FardStatus.missed.value);
+
+      // Clock midnight and after: Isha and Witr are still valid.
+      await syncAt(DateTime(2026, 5, 16, 23, 59));
+      await syncAt(DateTime(2026, 5, 17, 0, 30));
+      final ishaAtNight = await logOf(PrayerName.isha);
+      expect(ishaAtNight.fardStatus, FardStatus.notMarked.value);
+      expect(ishaAtNight.witrStatus, WitrStatus.notMarked.value);
+
+      // Next Fajr: now they are qaza.
+      await syncAt(DateTime(2026, 5, 17, 5, 0));
+      final ishaAtFajr = await logOf(PrayerName.isha);
+      expect(ishaAtFajr.fardStatus, FardStatus.missed.value);
+      expect(ishaAtFajr.witrStatus, WitrStatus.missed.value);
+    },
+  );
+
   test('updates sunnah, witr, and note fields', () async {
     final date = DateTime(2026, 5, 16);
 

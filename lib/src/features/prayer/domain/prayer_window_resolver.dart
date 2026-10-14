@@ -47,9 +47,8 @@ class PrayerWindowResolver {
     final d = times.date;
 
     DateTime toDateTime(TimeOfDay tod, [DateTime? baseDate]) {
-      final base = baseDate ?? d;
       return prayerWallClockDateTime(
-        date: base,
+        date: baseDate ?? d,
         time: tod,
         timezone: times.timezone,
       );
@@ -82,22 +81,17 @@ class PrayerWindowResolver {
       fajrTomorrow = null;
     }
 
-    // Split night at midnight
-    final midnightToday = prayerWallClockDateTime(
-      date: d,
-      time: const TimeOfDay(hour: 0, minute: 0),
-      timezone: times.timezone,
+    // Night split at the Islamic (shar'i) midnight, i.e. halfway between
+    // Maghrib and the next Fajr — not at 12:00 AM on the clock. Delaying Isha
+    // past this point is makruh, but Isha itself stays valid until Fajr
+    // (see [resolveFardDeadlines]).
+    final midnightToday = toDateTime(const TimeOfDay(hour: 0, minute: 0));
+    final nextFajr = fajrTomorrow ?? _approximateNextFajr(times);
+    final ishaPreferredEnd = _islamicMidnight(
+      maghrib: maghribToday,
+      isha: ishaToday,
+      nextFajr: nextFajr,
     );
-    final DateTime? midnightTonight;
-    if (fajrTomorrow != null) {
-      midnightTonight = prayerWallClockDateTime(
-        date: tomorrowTimes!.date,
-        time: const TimeOfDay(hour: 0, minute: 0),
-        timezone: tomorrowTimes.timezone,
-      );
-    } else {
-      midnightTonight = null;
-    }
 
     return [
       // Tahajjud / Night split for yesterday's night (Midnight to Fajr today)
@@ -172,24 +166,112 @@ class PrayerWindowResolver {
         isForbidden: false,
         isFard: true,
       ),
-      // Today's Isha onwards
+      // Today's Isha: its preferred time runs until the Islamic midnight.
       PrayerWindow(
         type: PrayerWindowType.isha,
         startTime: ishaToday,
-        endTime: midnightTonight ?? ishaToday.add(const Duration(hours: 4)),
+        endTime: ishaPreferredEnd,
         isForbidden: false,
         isFard: true,
       ),
-      if (fajrTomorrow != null && midnightTonight != null) ...[
-        PrayerWindow(
-          type: PrayerWindowType.tahajjudNight,
-          startTime: midnightTonight,
-          endTime: fajrTomorrow,
-          isForbidden: false,
-          isFard: false,
-        ),
-      ],
+      // Rest of the night until the next Fajr (approximated from today's Fajr
+      // when tomorrow's times are not given), so there is never a gap
+      // between the Islamic midnight and 12:00 AM.
+      PrayerWindow(
+        type: PrayerWindowType.tahajjudNight,
+        startTime: ishaPreferredEnd,
+        endTime: nextFajr,
+        isForbidden: false,
+        isFard: false,
+      ),
     ];
+  }
+
+  /// When each fard prayer of [times]' date becomes qaza (its valid time
+  /// ends), following the Hanafi rulings used in Bangladesh:
+  ///
+  /// * Fajr until sunrise
+  /// * Dhuhr until Asr begins
+  /// * Asr until sunset (Maghrib) — the last part is makruh but still valid
+  /// * Maghrib until Isha begins
+  /// * Isha (and Witr) until the next day's Fajr
+  ///
+  /// Isha is only included when [tomorrowTimes] is known.
+  Map<String, DateTime> resolveFardDeadlines(
+    DailyPrayerTimes times, [
+    DailyPrayerTimes? tomorrowTimes,
+  ]) {
+    DateTime at(DailyPrayerTimes day, TimeOfDay tod) => prayerWallClockDateTime(
+      date: day.date,
+      time: tod,
+      timezone: day.timezone,
+    );
+
+    return {
+      PrayerWindowType.fajr.name: at(times, times.sunrise),
+      PrayerWindowType.dhuhr.name: at(times, times.asr),
+      PrayerWindowType.asr.name: at(times, times.maghrib),
+      PrayerWindowType.maghrib.name: at(times, times.isha),
+      if (tomorrowTimes != null)
+        PrayerWindowType.isha.name: at(tomorrowTimes, tomorrowTimes.fajr),
+    };
+  }
+
+  /// The Islamic midnight for [times]' night: halfway between Maghrib and the
+  /// next Fajr. Without [tomorrowTimes] the next Fajr is approximated from
+  /// today's (they differ by about a minute).
+  DateTime islamicMidnight(
+    DailyPrayerTimes times, [
+    DailyPrayerTimes? tomorrowTimes,
+  ]) {
+    DateTime at(DailyPrayerTimes day, TimeOfDay tod) => prayerWallClockDateTime(
+      date: day.date,
+      time: tod,
+      timezone: day.timezone,
+    );
+    return _islamicMidnight(
+      maghrib: at(times, times.maghrib),
+      isha: at(times, times.isha),
+      nextFajr: tomorrowTimes == null
+          ? _approximateNextFajr(times)
+          : at(tomorrowTimes, tomorrowTimes.fajr),
+    );
+  }
+
+  /// Today's Fajr clock time on the next date — used when tomorrow's times
+  /// are unknown (consecutive Fajr times differ by about a minute).
+  static DateTime _approximateNextFajr(DailyPrayerTimes times) {
+    final d = times.date;
+    return prayerWallClockDateTime(
+      date: DateTime(d.year, d.month, d.day + 1),
+      time: times.fajr,
+      timezone: times.timezone,
+    );
+  }
+
+  static DateTime _islamicMidnight({
+    required DateTime maghrib,
+    required DateTime isha,
+    required DateTime nextFajr,
+  }) {
+    final night = nextFajr.difference(maghrib);
+    final midpoint = maghrib.add(Duration(seconds: night.inSeconds ~/ 2));
+    // Truncate to the minute like every other prayer time (on the instant
+    // timeline, so it holds in any timezone).
+    final rounded = midpoint.subtract(
+      Duration(
+        seconds: midpoint.second,
+        milliseconds: midpoint.millisecond,
+        microseconds: midpoint.microsecond,
+      ),
+    );
+    // Extreme latitudes: never end the Isha window before it starts.
+    if (!rounded.isAfter(isha)) {
+      return nextFajr.isAfter(isha)
+          ? nextFajr
+          : isha.add(const Duration(hours: 1));
+    }
+    return rounded;
   }
 
   PrayerWindow? resolveCurrentWindow(

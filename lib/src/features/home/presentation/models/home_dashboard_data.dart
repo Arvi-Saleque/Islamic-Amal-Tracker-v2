@@ -89,13 +89,7 @@ enum HomePrayerHeroStatus {
   noInternet,
 }
 
-enum HomePrayerHeroError {
-  locationTimeout,
-  dbError,
-  networkError,
-  settingsChangeRequired,
-  unknown,
-}
+enum HomePrayerHeroError { locationTimeout, dbError, networkError, unknown }
 
 class HomePrayerHeroState {
   const HomePrayerHeroState({
@@ -110,7 +104,6 @@ class HomePrayerHeroState {
     this.currentWindowProgress,
     this.times,
     this.errorType,
-    this.isOfflineCache = false,
   });
 
   final HomePrayerHeroStatus status;
@@ -124,7 +117,6 @@ class HomePrayerHeroState {
   final double? currentWindowProgress;
   final DailyPrayerTimes? times;
   final HomePrayerHeroError? errorType;
-  final bool isOfflineCache;
 
   bool get hasNextPrayer => nextWindowType != null && nextPrayerTime != null;
 }

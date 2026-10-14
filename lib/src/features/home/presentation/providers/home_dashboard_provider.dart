@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -7,9 +7,9 @@ import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/utils/app_date_utils.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../prayer/data/prayer_elapsed_sync_provider.dart';
-import '../../../prayer/data/prayer_time_cache.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/data/prayer_time_service.dart';
+import '../../../prayer/data/prayer_time_zone.dart';
 import '../../../prayer/data/prayer_settings_saver.dart';
 import '../../../prayer/presentation/widgets/prayer_helpers.dart';
 import '../../../prayer/domain/prayer_window_resolver.dart';
@@ -25,6 +25,8 @@ import '../../../../core/database/database_enums.dart';
 import '../../../tracker/presentation/daily_amal/providers/amal_daily_progress_provider.dart';
 import '../../../tracker/presentation/dhikr/providers/dhikr_daily_progress_provider.dart';
 import '../../../prayer/data/prayer_repository.dart';
+import '../../../prayer/data/notifications/prayer_notification_scheduler.dart';
+import '../../../reminders/data/reminder_repository.dart';
 
 // ─── Prayer summary ───────────────────────────────────────────────────────────
 
@@ -55,11 +57,6 @@ final homePrayerSummaryProvider = Provider<AsyncValue<HomePrayerSummary>>((
   return ref.watch(prayerSummaryForDateProvider(today));
 });
 
-final hasAnyCachedTimesProvider = FutureProvider<bool>((ref) {
-  final cache = ref.watch(prayerTimeCacheRepositoryProvider);
-  return cache.hasAnyCachedTimes();
-});
-
 final homePrayerHeroProvider =
     NotifierProvider<HomePrayerHeroNotifier, HomePrayerHeroState>(() {
       return HomePrayerHeroNotifier();
@@ -67,9 +64,6 @@ final homePrayerHeroProvider =
 
 class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
   bool _isFetchingLocation = false;
-  bool _isOffline = false;
-  bool _isCheckingOffline = false;
-  bool _isPrefetching = false;
 
   @override
   HomePrayerHeroState build() {
@@ -105,29 +99,16 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
       );
     }
 
-    final hasAnyCacheAsync = ref.watch(hasAnyCachedTimesProvider);
-
     final today = ref.watch(todayDateProvider);
     final timesAsync = ref.watch(prayerTimesProvider(today));
 
+    // Prayer times are calculated on the device, so an error here can only
+    // mean unusable settings — never a network problem.
     if (timesAsync.hasError) {
-      final error = timesAsync.error;
-      final status = _isNetworkError(error)
-          ? HomePrayerHeroStatus.noInternet
-          : HomePrayerHeroStatus.error;
-      final HomePrayerHeroError errorType;
-      if (_isNetworkError(error)) {
-        final hasAnyCached = hasAnyCacheAsync.value ?? false;
-        errorType = hasAnyCached
-            ? HomePrayerHeroError.settingsChangeRequired
-            : HomePrayerHeroError.networkError;
-      } else {
-        errorType = HomePrayerHeroError.unknown;
-      }
       return HomePrayerHeroState(
-        status: status,
+        status: HomePrayerHeroStatus.error,
         summary: summary,
-        errorType: errorType,
+        errorType: HomePrayerHeroError.unknown,
       );
     }
     if (!timesAsync.hasValue) {
@@ -168,16 +149,10 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
         );
       }
       if (tomorrowTimesAsync.hasError) {
-        final error = tomorrowTimesAsync.error;
-        final status = _isNetworkError(error)
-            ? HomePrayerHeroStatus.noInternet
-            : HomePrayerHeroStatus.error;
         return HomePrayerHeroState(
-          status: status,
+          status: HomePrayerHeroStatus.error,
           summary: summary,
-          errorType: _isNetworkError(error)
-              ? HomePrayerHeroError.networkError
-              : HomePrayerHeroError.unknown,
+          errorType: HomePrayerHeroError.unknown,
         );
       }
       if (!tomorrowTimesAsync.hasValue || tomorrowTimesAsync.value == null) {
@@ -226,8 +201,13 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
           latitude: result.position.latitude,
           longitude: result.position.longitude,
           locationLabel: result.locationName ?? '',
+          timezone: await currentDeviceTimeZone(),
         );
         _isFetchingLocation = false;
+
+        // The location changed, so today's reminders must move too. The
+        // normal window refresh runs only once a day, hence `force`.
+        await _rescheduleRemindersForNewLocation();
       } catch (e) {
         _isFetchingLocation = false;
         var status = HomePrayerHeroStatus.error;
@@ -263,6 +243,30 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
     });
   }
 
+  Future<void> _rescheduleRemindersForNewLocation() async {
+    final outcome = await runPrayerWindowReschedule(() async {
+      final settings = await ref
+          .read(prayerSettingsRepositoryProvider)
+          .getPrayerTimeSettings();
+      final rules = await ref
+          .read(reminderRepositoryProvider)
+          .getPrayerRelativeRules();
+      return ref
+          .read(prayerNotificationSchedulerProvider)
+          .scheduleIfNeeded(
+            settings: settings,
+            prayerRelativeRules: rules,
+            force: true,
+          );
+    });
+    if (outcome.hasPartialFailure) {
+      debugPrint(
+        'Prayer reminders could not be fully rescheduled after a home '
+        'location refresh: ${outcome.error}',
+      );
+    }
+  }
+
   bool _isNetworkError(Object? error) {
     if (error == null) return false;
     final str = error.toString().toLowerCase();
@@ -271,108 +275,6 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
         str.contains('network') ||
         str.contains('handshake') ||
         str.contains('failed host lookup');
-  }
-
-  Future<bool> _checkIsOffline() async {
-    try {
-      final result = await InternetAddress.lookup(
-        'api.aladhan.com',
-      ).timeout(const Duration(seconds: 2));
-      return result.isEmpty || result.first.address.isEmpty;
-    } catch (_) {
-      return true;
-    }
-  }
-
-  void _checkOfflineState() {
-    if (_isCheckingOffline) return;
-    _isCheckingOffline = true;
-
-    Future.microtask(() async {
-      try {
-        final offline = await _checkIsOffline();
-        if (offline != _isOffline) {
-          _isOffline = offline;
-          state = HomePrayerHeroState(
-            status: state.status,
-            summary: state.summary,
-            nextWindowType: state.nextWindowType,
-            nextPrayerTime: state.nextPrayerTime,
-            currentWindowType: state.currentWindowType,
-            currentPrayerRange: state.currentPrayerRange,
-            currentWindowStart: state.currentWindowStart,
-            currentWindowEnd: state.currentWindowEnd,
-            currentWindowProgress: state.currentWindowProgress,
-            times: state.times,
-            errorType: state.errorType,
-            isOfflineCache: _isOffline && state.times != null,
-          );
-        }
-      } catch (_) {
-        // Ignore
-      } finally {
-        _isCheckingOffline = false;
-      }
-    });
-  }
-
-  void _checkRollingPrefetch(PrayerTimeSettings settings) {
-    if (_isPrefetching) return;
-    _isPrefetching = true;
-
-    Future.microtask(() async {
-      try {
-        final offline = await _checkIsOffline();
-        if (offline) {
-          _isPrefetching = false;
-          return;
-        }
-
-        final cache = ref.read(prayerTimeCacheRepositoryProvider);
-        final today = ref.read(todayDateProvider);
-
-        final count = await cache.getFutureCachedDaysCount(
-          fromDate: today.add(const Duration(days: 1)),
-          settings: settings,
-        );
-
-        if (count < 15) {
-          await _performRollingPrefetch(settings, today);
-        }
-      } catch (_) {
-        // Ignore
-      } finally {
-        _isPrefetching = false;
-      }
-    });
-  }
-
-  Future<void> _performRollingPrefetch(
-    PrayerTimeSettings settings,
-    DateTime baseDate,
-  ) async {
-    final service = ref.read(prayerTimeServiceProvider);
-    final cache = ref.read(prayerTimeCacheRepositoryProvider);
-
-    final monthsToFetch = AppDateUtils.consecutiveCalendarMonths(baseDate, 6);
-
-    final allFetchedTimes = <DailyPrayerTimes>[];
-    for (final (year, month) in monthsToFetch) {
-      try {
-        final monthTimes = await service.fetchMonthPrayerTimes(
-          year: year,
-          month: month,
-          settings: settings,
-        );
-        allFetchedTimes.addAll(monthTimes);
-      } catch (_) {
-        // Graceful error handling per month
-      }
-    }
-
-    if (allFetchedTimes.isNotEmpty) {
-      await cache.savePrayerTimes(allFetchedTimes, settings);
-    }
   }
 
   HomePrayerHeroState _calculateDynamicState(
@@ -390,12 +292,6 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
       tomorrowTimes,
     );
     final nextFardWindow = resolver.resolveNextFard(times, now, tomorrowTimes);
-
-    _checkOfflineState();
-    final settingsAsync = ref.read(prayerTimeSettingsProvider);
-    if (settingsAsync.hasValue && settingsAsync.value != null) {
-      _checkRollingPrefetch(settingsAsync.value!);
-    }
 
     double? currentWindowProgress;
     if (currentWindow != null) {
@@ -435,7 +331,6 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
       currentWindowEnd: currentWindow.endTime,
       currentWindowProgress: currentWindowProgress,
       times: times,
-      isOfflineCache: _isOffline,
     );
   }
 }

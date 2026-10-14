@@ -1,9 +1,7 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:location/location.dart' as loc;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
@@ -12,8 +10,7 @@ import '../../../prayer/data/bangladesh_locations.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../prayer/data/prayer_settings_saver.dart';
 import '../../../prayer/data/prayer_time_service.dart';
-import '../../../prayer/data/prayer_time_models.dart';
-import '../../../prayer/data/offline_prayer_calculator.dart';
+import '../../../prayer/data/prayer_time_zone.dart';
 import '../../../prayer/presentation/sheets/bd_location_selector_sheet.dart';
 import '../models/onboarding_prayer_setup_mode.dart';
 import '../widgets/onboarding_choice_card.dart';
@@ -173,45 +170,11 @@ class _LocationStepState extends ConsumerState<LocationStep> {
         latitude: result.position.latitude,
         longitude: result.position.longitude,
         locationLabel: result.locationName ?? 'Current Location',
+        timezone: await currentDeviceTimeZone(),
       );
 
-      // Check connectivity
-      final connectivityResults = await Connectivity().checkConnectivity();
-      final hasInternet = connectivityResults.any(
-        (result) => result != ConnectivityResult.none,
-      );
-
-      final saver = ref.read(prayerSettingsSaverProvider);
-
-      if (hasInternet) {
-        await saver.saveSettings(newSettings);
-      } else {
-        // Generate 6 months of prayer times locally offline using the adhan library
-        final calculatedTimes = OfflinePrayerCalculator.calculateSixMonthsTimes(
-          latitude: result.position.latitude,
-          longitude: result.position.longitude,
-          method: newSettings.calculationMethod,
-          madhab: newSettings.madhab,
-          highLatitudeRule: newSettings.highLatitudeRule,
-          timezone: (await FlutterTimezone.getLocalTimezone()).identifier,
-        );
-
-        final markedTimes = calculatedTimes.map((t) {
-          return DailyPrayerTimes(
-            date: t.date,
-            fajr: t.fajr,
-            sunrise: t.sunrise,
-            dhuhr: t.dhuhr,
-            asr: t.asr,
-            maghrib: t.maghrib,
-            isha: t.isha,
-            timezone: t.timezone,
-            methodName: 'Offline: ${t.methodName}',
-          );
-        }).toList();
-
-        await saver.saveSettingsOffline(newSettings, markedTimes);
-      }
+      // Prayer times are calculated on the device, so no internet needed.
+      await ref.read(prayerSettingsSaverProvider).saveSettings(newSettings);
 
       // Invalidate settings and times providers so the changes propagate immediately
       ref.invalidate(prayerTimeSettingsProvider);
@@ -252,46 +215,11 @@ class _LocationStepState extends ConsumerState<LocationStep> {
           latitude: selectedCity.latitude,
           longitude: selectedCity.longitude,
           locationLabel: selectedCity.name,
+          timezone: bangladeshTimezone,
         );
 
-        // Check connectivity
-        final connectivityResults = await Connectivity().checkConnectivity();
-        final hasInternet = connectivityResults.any(
-          (result) => result != ConnectivityResult.none,
-        );
-
-        final saver = ref.read(prayerSettingsSaverProvider);
-
-        if (hasInternet) {
-          await saver.saveSettings(newSettings);
-        } else {
-          // Generate 6 months of prayer times locally offline using the adhan library
-          final calculatedTimes =
-              OfflinePrayerCalculator.calculateSixMonthsTimes(
-                latitude: selectedCity.latitude,
-                longitude: selectedCity.longitude,
-                method: newSettings.calculationMethod,
-                madhab: newSettings.madhab,
-                highLatitudeRule: newSettings.highLatitudeRule,
-                timezone: bangladeshTimezone,
-              );
-
-          final markedTimes = calculatedTimes.map((t) {
-            return DailyPrayerTimes(
-              date: t.date,
-              fajr: t.fajr,
-              sunrise: t.sunrise,
-              dhuhr: t.dhuhr,
-              asr: t.asr,
-              maghrib: t.maghrib,
-              isha: t.isha,
-              timezone: t.timezone,
-              methodName: 'Offline: ${t.methodName}',
-            );
-          }).toList();
-
-          await saver.saveSettingsOffline(newSettings, markedTimes);
-        }
+        // Prayer times are calculated on the device, so no internet needed.
+        await ref.read(prayerSettingsSaverProvider).saveSettings(newSettings);
 
         // Invalidate settings and times providers so the changes propagate immediately
         ref.invalidate(prayerTimeSettingsProvider);
@@ -306,9 +234,7 @@ class _LocationStepState extends ConsumerState<LocationStep> {
       } catch (e) {
         if (!mounted) return;
         setState(() {
-          _status = _LocationStatus.denied(
-            '${l10n.failedToConfigureLocationOffline}: $e',
-          );
+          _status = _LocationStatus.denied('${l10n.locationError}: $e');
         });
       } finally {
         if (mounted) {

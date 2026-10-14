@@ -67,8 +67,13 @@ class PrayerRelativeTimePreview extends ConsumerWidget {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final tomorrow = AppDateUtils.addCalendarDays(today, 1);
+    final dayAfterTomorrow = AppDateUtils.addCalendarDays(today, 2);
     final todayTimes = ref.watch(prayerTimesProvider(today));
     final tomorrowTimes = ref.watch(prayerTimesProvider(tomorrow));
+    // Tomorrow's Isha ends at the next day's Fajr.
+    final dayAfterTomorrowTimes = ref.watch(
+      prayerTimesProvider(dayAfterTomorrow),
+    );
     final jamaahSettings = ref.watch(jamaahSettingsProvider);
     final tokens = context.tokens;
 
@@ -78,14 +83,18 @@ class PrayerRelativeTimePreview extends ConsumerWidget {
       color: tokens.warningColor,
     );
 
-    if (todayTimes.isLoading || tomorrowTimes.isLoading) {
+    if (todayTimes.isLoading ||
+        tomorrowTimes.isLoading ||
+        dayAfterTomorrowTimes.isLoading) {
       return _PreviewNotice(
         icon: Icons.schedule_rounded,
         text: l10n.reminderPreviewLoading,
         color: accentColor,
       );
     }
-    if (todayTimes.hasError || tomorrowTimes.hasError) {
+    if (todayTimes.hasError ||
+        tomorrowTimes.hasError ||
+        dayAfterTomorrowTimes.hasError) {
       return warning(l10n.reminderPrayerPreviewUnavailable);
     }
     if (todayTimes.value == null || tomorrowTimes.value == null) {
@@ -110,7 +119,7 @@ class PrayerRelativeTimePreview extends ConsumerWidget {
     final tomorrowTrigger = _resolvePrayerTrigger(
       date: tomorrow,
       times: tomorrowTimes.value!.times,
-      tomorrowTimes: null,
+      tomorrowTimes: dayAfterTomorrowTimes.value?.times,
       mode: mode,
       anchorPrayer: anchorPrayer,
       offsetMinutes: offsetMinutes,

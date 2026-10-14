@@ -8,9 +8,10 @@ class PrayerTimeSettingsFormController extends ChangeNotifier {
   double? latitude;
   double? longitude;
 
-  PrayerCalculationMethod method = PrayerCalculationMethod.muslimWorldLeague;
+  PrayerCalculationMethod method = PrayerCalculationMethod.karachi;
   PrayerMadhab madhab = PrayerMadhab.hanafi;
   HighLatitudeRule highLatitudeRule = HighLatitudeRule.angleBased;
+  PrayerTimeOffsets offsets = PrayerTimeOffsets.defaults;
   String? _settingsSignature;
   bool saving = false;
   bool locating = false;
@@ -23,6 +24,7 @@ class PrayerTimeSettingsFormController extends ChangeNotifier {
       settings.calculationMethod.name,
       settings.madhab.name,
       settings.highLatitudeRule.name,
+      settings.offsets.toString(),
     ].join('|');
 
     if (_settingsSignature == signature) {
@@ -36,6 +38,7 @@ class PrayerTimeSettingsFormController extends ChangeNotifier {
     method = settings.calculationMethod;
     madhab = settings.madhab;
     highLatitudeRule = settings.highLatitudeRule;
+    offsets = settings.offsets;
   }
 
   void setMethod(PrayerCalculationMethod value) {
@@ -45,6 +48,11 @@ class PrayerTimeSettingsFormController extends ChangeNotifier {
 
   void setMadhab(PrayerMadhab value) {
     madhab = value;
+    notifyListeners();
+  }
+
+  void setOffsets(PrayerTimeOffsets value) {
+    offsets = value;
     notifyListeners();
   }
 
@@ -82,6 +90,7 @@ class PrayerTimeSettingsFormController extends ChangeNotifier {
       calculationMethod: method,
       madhab: madhab,
       highLatitudeRule: highLatitudeRule,
+      offsets: offsets,
     );
   }
 

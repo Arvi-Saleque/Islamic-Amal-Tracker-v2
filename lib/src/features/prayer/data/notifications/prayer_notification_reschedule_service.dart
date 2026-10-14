@@ -89,6 +89,19 @@ extension PrayerNotificationSchedulerRescheduleExtension
       result: result,
     );
 
+    // Warn on the last scheduled day in case the app is not opened again;
+    // every reschedule moves the notice forward.
+    try {
+      if (result.scheduledDays > 0) {
+        await _scheduleWindowExpiryNotice(this, today);
+      } else if (prayerRelativeRules.isEmpty) {
+        // No prayer reminders left to keep alive.
+        await _plugin.cancel(id: prayerWindowExpiryNoticeId);
+      }
+    } catch (error) {
+      debugPrint('Prayer reminder expiry notice update failed: $error');
+    }
+
     if (!result.isComplete) {
       debugPrint(
         'Prayer reminder window remains incomplete; '
@@ -120,18 +133,11 @@ extension PrayerNotificationSchedulerRescheduleExtension
     for (var i = 0; i < daysAhead; i++) {
       final date = _dateOnly(AppDateUtils.addCalendarDays(today, i));
       try {
-        final times = await _service.fetchPrayerTimes(
-          date: date,
-          settings: settings,
+        final times = _calculateTimes(settings, date);
+        final tomorrowTimes = _calculateTimes(
+          settings,
+          AppDateUtils.addCalendarDays(date, 1),
         );
-
-        DailyPrayerTimes? tomorrowTimes;
-        try {
-          tomorrowTimes = await _service.fetchPrayerTimes(
-            date: AppDateUtils.addCalendarDays(date, 1),
-            settings: settings,
-          );
-        } catch (_) {}
 
         await _scheduleDayRule(
           this,
@@ -220,18 +226,11 @@ extension PrayerNotificationSchedulerRescheduleExtension
     return runPrayerWindowSchedulingAttempts(
       from: today,
       scheduleDay: (date) async {
-        final times = await _service.fetchPrayerTimes(
-          date: date,
-          settings: settings,
+        final times = _calculateTimes(settings, date);
+        final tomorrowTimes = _calculateTimes(
+          settings,
+          AppDateUtils.addCalendarDays(date, 1),
         );
-
-        DailyPrayerTimes? tomorrowTimes;
-        try {
-          tomorrowTimes = await _service.fetchPrayerTimes(
-            date: AppDateUtils.addCalendarDays(date, 1),
-            settings: settings,
-          );
-        } catch (_) {}
 
         for (final rule in affectedRules) {
           await _scheduleDayRule(
@@ -266,18 +265,11 @@ extension PrayerNotificationSchedulerRescheduleExtension
     for (var i = 0; i < daysAhead; i++) {
       final date = AppDateUtils.addCalendarDays(today, i);
       try {
-        final times = await _service.fetchPrayerTimes(
-          date: date,
-          settings: settings,
+        final times = _calculateTimes(settings, date);
+        final tomorrowTimes = _calculateTimes(
+          settings,
+          AppDateUtils.addCalendarDays(date, 1),
         );
-
-        DailyPrayerTimes? tomorrowTimes;
-        try {
-          tomorrowTimes = await _service.fetchPrayerTimes(
-            date: AppDateUtils.addCalendarDays(date, 1),
-            settings: settings,
-          );
-        } catch (_) {}
 
         final scheduledAt = resolvePrayerRuleNotifyTime(
           rule,
