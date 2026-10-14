@@ -129,11 +129,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
         // 2. Main Content based on Settings state
         settingsAsync.when(
           data: (settings) {
-            Widget buildContent({
-              DailyPrayerTimes? times,
-              bool isCached = false,
-              bool isOffline = false,
-            }) {
+            Widget buildContent({DailyPrayerTimes? times}) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -145,9 +141,6 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                       borderRadius: BorderRadius.circular(24),
                       child: const _PrayerScreenSetupCard(),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
-                  ] else if (isOffline) ...[
-                    const _PrayerScreenOfflineCard(),
                     const SizedBox(height: AppSpacing.lg),
                   ] else if (times != null) ...[
                     PrayerShowcase.buildTarget(
@@ -201,20 +194,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
 
             // Location exists, now load times for the selected date
             return timesAsync.when(
-              data: (loadResult) {
-                if (loadResult == null) {
-                  return buildContent(isOffline: true);
-                }
-
-                final isCached =
-                    loadResult.source == PrayerTimesSource.cache &&
-                    loadResult.isOfflineFallback;
-
-                return buildContent(
-                  times: loadResult.times,
-                  isCached: isCached,
-                );
-              },
+              // Calculated on the device: null only without a location,
+              // which is handled above.
+              data: (loadResult) => buildContent(times: loadResult?.times),
               error: (error, _) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -290,72 +272,6 @@ class _PrayerScreenSetupCard extends ConsumerWidget {
               onPressed: () => handleLocationSetupFlow(context, ref),
               accentColor: tokens.prayer,
               leadingIcon: Icons.my_location_rounded,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PrayerScreenOfflineCard extends ConsumerWidget {
-  const _PrayerScreenOfflineCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final tokens = context.tokens;
-
-    return PremiumCard(
-      accent: tokens.dangerColor,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              PremiumRoundIconBadge(
-                icon: Icons.cloud_off_outlined,
-                accent: tokens.dangerColor,
-                size: AppIconSizes.badge,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.homePrayerTimesOfflineUnavailable,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.homePrayerTimesNoInternetSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: tokens.textSecondary,
-                        height: AppLineHeights.normal,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: PremiumPillButton(
-              label: l10n.homePrayerTimesNoInternetRetry,
-              onPressed: () {
-                final date = ref.read(selectedPrayerDateProvider);
-                ref.invalidate(prayerTimesProvider(date));
-              },
-              accentColor: tokens.prayer,
-              leadingIcon: Icons.refresh_rounded,
             ),
           ),
         ],

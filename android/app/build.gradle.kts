@@ -75,6 +75,10 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Prayer-time calculation for the home-screen widget. The app's Dart
+    // `adhan` package is a port of this library, so both agree to the minute
+    // (see PrayerWidgetParityTest). ~28 KB, no transitive dependencies.
+    implementation("com.batoulapps.adhan:adhan:1.2.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20210307")
     testImplementation("org.mockito:mockito-core:4.11.0")

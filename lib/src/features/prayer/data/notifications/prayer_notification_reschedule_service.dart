@@ -89,6 +89,17 @@ extension PrayerNotificationSchedulerRescheduleExtension
       result: result,
     );
 
+    try {
+      if (result.scheduledDays > 0) {
+        await _scheduleWindowExpiryNotice(this, today);
+      } else if (prayerRelativeRules.isEmpty) {
+        // No prayer reminders left to keep alive.
+        await _plugin.cancel(id: prayerWindowExpiryNoticeId);
+      }
+    } catch (error) {
+      debugPrint('Prayer reminder expiry notice update failed: $error');
+    }
+
     if (!result.isComplete) {
       debugPrint(
         'Prayer reminder window remains incomplete; '
@@ -118,20 +129,13 @@ extension PrayerNotificationSchedulerRescheduleExtension
     Object? firstError;
     StackTrace? firstStackTrace;
     for (var i = 0; i < daysAhead; i++) {
-      final date = _dateOnly(today.add(Duration(days: i)));
+      final date = DateTime(today.year, today.month, today.day + i);
       try {
-        final times = await _service.fetchPrayerTimes(
-          date: date,
-          settings: settings,
+        final times = _calculateTimes(settings, date);
+        final tomorrowTimes = _calculateTimes(
+          settings,
+          DateTime(date.year, date.month, date.day + 1),
         );
-
-        DailyPrayerTimes? tomorrowTimes;
-        try {
-          tomorrowTimes = await _service.fetchPrayerTimes(
-            date: date.add(const Duration(days: 1)),
-            settings: settings,
-          );
-        } catch (_) {}
 
         await _scheduleDayRule(
           this,
@@ -164,7 +168,9 @@ extension PrayerNotificationSchedulerRescheduleExtension
     await _ensureInitialized();
     final today = DateTime.now();
     for (var i = 0; i < daysAhead; i++) {
-      final dateStr = prayerNotifDateStr(today.add(Duration(days: i)));
+      final dateStr = prayerNotifDateStr(
+        DateTime(today.year, today.month, today.day + i),
+      );
       await _cancelPrayerRelativeRuleInstance(_plugin, rule, dateStr);
     }
   }
@@ -206,7 +212,7 @@ extension PrayerNotificationSchedulerRescheduleExtension
 
     // 1. Cancel only these specific rules over the rolling window.
     for (var i = 0; i < prayerRelativeScheduleWindowDays; i++) {
-      final date = today.add(Duration(days: i));
+      final date = DateTime(today.year, today.month, today.day + i);
       final dateStr = prayerNotifDateStr(date);
       for (final rule in affectedRules) {
         await _cancelPrayerRelativeRuleInstance(_plugin, rule, dateStr);
@@ -218,18 +224,11 @@ extension PrayerNotificationSchedulerRescheduleExtension
     return runPrayerWindowSchedulingAttempts(
       from: today,
       scheduleDay: (date) async {
-        final times = await _service.fetchPrayerTimes(
-          date: date,
-          settings: settings,
+        final times = _calculateTimes(settings, date);
+        final tomorrowTimes = _calculateTimes(
+          settings,
+          DateTime(date.year, date.month, date.day + 1),
         );
-
-        DailyPrayerTimes? tomorrowTimes;
-        try {
-          tomorrowTimes = await _service.fetchPrayerTimes(
-            date: date.add(const Duration(days: 1)),
-            settings: settings,
-          );
-        } catch (_) {}
 
         for (final rule in affectedRules) {
           await _scheduleDayRule(
@@ -262,20 +261,13 @@ extension PrayerNotificationSchedulerRescheduleExtension
     final occurrences = <PrayerRelativeReminderOccurrence>[];
 
     for (var i = 0; i < daysAhead; i++) {
-      final date = today.add(Duration(days: i));
+      final date = DateTime(today.year, today.month, today.day + i);
       try {
-        final times = await _service.fetchPrayerTimes(
-          date: date,
-          settings: settings,
+        final times = _calculateTimes(settings, date);
+        final tomorrowTimes = _calculateTimes(
+          settings,
+          DateTime(date.year, date.month, date.day + 1),
         );
-
-        DailyPrayerTimes? tomorrowTimes;
-        try {
-          tomorrowTimes = await _service.fetchPrayerTimes(
-            date: date.add(const Duration(days: 1)),
-            settings: settings,
-          );
-        } catch (_) {}
 
         final scheduledAt = _resolveRuleNotifyTime(
           rule,
@@ -325,20 +317,34 @@ tz.TZDateTime? _resolveRuleNotifyTime(
     orElse: () => ReminderScheduleType.afterPrayer,
   );
 
-  TimeOfDay? anchorTime;
+  final DateTime? anchorAt;
   if (scheduleType == ReminderScheduleType.beforeJamaah ||
       scheduleType == ReminderScheduleType.afterJamaah ||
       rule.scheduleType == 'before_jamaah' ||
       rule.scheduleType == 'after_jamaah') {
-    anchorTime = _jamaahTimeForName(anchor, date, jamaahSettings);
-  } else if (scheduleType == ReminderScheduleType.beforePrayerEnd ||
-      rule.scheduleType == 'before_prayer_end') {
-    anchorTime = _prayerEndTimeForName(anchor, times, tomorrowTimes);
+    final jamaahTime = _jamaahTimeForName(anchor, date, jamaahSettings);
+    anchorAt = jamaahTime == null
+        ? null
+        : DateTime(
+            date.year,
+            date.month,
+            date.day,
+            jamaahTime.hour,
+            jamaahTime.minute,
+          );
   } else {
-    anchorTime = _prayerTimeForName(anchor, times);
+    anchorAt = resolvePrayerAnchorDateTime(
+      anchor: anchor,
+      date: date,
+      times: times,
+      tomorrowTimes: tomorrowTimes,
+      atPrayerEnd:
+          scheduleType == ReminderScheduleType.beforePrayerEnd ||
+          rule.scheduleType == 'before_prayer_end',
+    );
   }
 
-  if (anchorTime == null) return null;
+  if (anchorAt == null) return null;
 
   final minutesDelta = switch (scheduleType) {
     ReminderScheduleType.beforePrayer => -offset,
@@ -352,9 +358,9 @@ tz.TZDateTime? _resolveRuleNotifyTime(
   };
 
   return _tzDateTimeForDay(
-    date,
-    anchorTime.hour,
-    anchorTime.minute,
+    anchorAt,
+    anchorAt.hour,
+    anchorAt.minute,
     offsetMinutes: minutesDelta,
   );
 }

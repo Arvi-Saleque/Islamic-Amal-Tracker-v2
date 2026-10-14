@@ -11,6 +11,8 @@ void main() {
       'pending_amal_widget_actions_json',
       'pending_dhikir_widget_actions_json',
       'last_prayer_widget_optimistic_snapshot_json',
+      // Holds the prayer location, so it must not survive sign-out.
+      'prayer_widget_engine_config_json',
     });
   });
 }

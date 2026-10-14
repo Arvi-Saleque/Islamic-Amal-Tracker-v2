@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../prayer/data/jamaah_settings_repository.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/data/prayer_time_service.dart';
+import '../../../prayer/domain/prayer_anchor_time.dart';
 import '../controllers/reminder_form_controller.dart';
 import '../models/reminder_mode.dart';
 import 'reminder_schedule_helpers.dart';
@@ -63,9 +64,13 @@ class PrayerRelativeTimePreview extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final tomorrow = today.add(const Duration(days: 1));
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final dayAfterTomorrow = DateTime(now.year, now.month, now.day + 2);
     final todayTimes = ref.watch(prayerTimesProvider(today));
     final tomorrowTimes = ref.watch(prayerTimesProvider(tomorrow));
+    final dayAfterTomorrowTimes = ref.watch(
+      prayerTimesProvider(dayAfterTomorrow),
+    );
     final jamaahSettings = ref.watch(jamaahSettingsProvider);
     final tokens = context.tokens;
 
@@ -75,17 +80,23 @@ class PrayerRelativeTimePreview extends ConsumerWidget {
       color: tokens.warningColor,
     );
 
-    if (todayTimes.isLoading || tomorrowTimes.isLoading) {
+    if (todayTimes.isLoading ||
+        tomorrowTimes.isLoading ||
+        dayAfterTomorrowTimes.isLoading) {
       return _PreviewNotice(
         icon: Icons.schedule_rounded,
         text: l10n.reminderPreviewLoading,
         color: accentColor,
       );
     }
-    if (todayTimes.hasError || tomorrowTimes.hasError) {
+    if (todayTimes.hasError ||
+        tomorrowTimes.hasError ||
+        dayAfterTomorrowTimes.hasError) {
       return warning(l10n.reminderPrayerPreviewUnavailable);
     }
-    if (todayTimes.value == null || tomorrowTimes.value == null) {
+    if (todayTimes.value == null ||
+        tomorrowTimes.value == null ||
+        dayAfterTomorrowTimes.value == null) {
       return warning(l10n.reminderPrayerLocationWarning);
     }
 
@@ -107,7 +118,7 @@ class PrayerRelativeTimePreview extends ConsumerWidget {
     final tomorrowTrigger = _resolvePrayerTrigger(
       date: tomorrow,
       times: tomorrowTimes.value!.times,
-      tomorrowTimes: tomorrowTimes.value!.times,
+      tomorrowTimes: dayAfterTomorrowTimes.value!.times,
       mode: mode,
       anchorPrayer: anchorPrayer,
       offsetMinutes: offsetMinutes,
@@ -276,41 +287,36 @@ DateTime? _resolvePrayerTrigger({
   required int offsetMinutes,
   required JamaahSettings? jamaahSettings,
 }) {
-  final TimeOfDay? baseTime;
+  final DateTime? anchorAt;
   if (mode == ReminderMode.beforeJamaah || mode == ReminderMode.afterJamaah) {
-    baseTime = jamaahSettings?.getEffectiveTime(date, anchorPrayer);
-  } else if (mode == ReminderMode.beforePrayerEnd) {
-    baseTime = switch (anchorPrayer) {
-      'fajr' => times.sunrise,
-      'dhuhr' => times.asr,
-      'asr' => times.maghrib,
-      'maghrib' => times.isha,
-      'isha' => tomorrowTimes.fajr,
-      _ => null,
-    };
+    final jamaahTime = jamaahSettings?.getEffectiveTime(date, anchorPrayer);
+    anchorAt = jamaahTime == null
+        ? null
+        : DateTime(
+            date.year,
+            date.month,
+            date.day,
+            jamaahTime.hour,
+            jamaahTime.minute,
+          );
   } else {
-    baseTime = switch (anchorPrayer) {
-      'fajr' => times.fajr,
-      'sunrise' => times.sunrise,
-      'dhuhr' => times.dhuhr,
-      'asr' => times.asr,
-      'maghrib' => times.maghrib,
-      'isha' => times.isha,
-      _ => null,
-    };
+    // Isha's end (next day's Fajr) is resolved on date + 1.
+    anchorAt = resolvePrayerAnchorDateTime(
+      anchor: anchorPrayer,
+      date: date,
+      times: times,
+      tomorrowTimes: tomorrowTimes,
+      atPrayerEnd: mode == ReminderMode.beforePrayerEnd,
+    );
   }
-  if (baseTime == null) return null;
+  if (anchorAt == null) return null;
   final before =
       mode == ReminderMode.beforePrayerStart ||
       mode == ReminderMode.beforePrayerEnd ||
       mode == ReminderMode.beforeJamaah;
-  return DateTime(
-    date.year,
-    date.month,
-    date.day,
-    baseTime.hour,
-    baseTime.minute,
-  ).add(Duration(minutes: before ? -offsetMinutes : offsetMinutes));
+  return anchorAt.add(
+    Duration(minutes: before ? -offsetMinutes : offsetMinutes),
+  );
 }
 
 String _triggerContext(BuildContext context, DateTime now, DateTime triggerAt) {

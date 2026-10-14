@@ -27,7 +27,13 @@ void main() {
       'resolveWindows returns exactly the configured windows in correct order',
       () {
         final windowsWithoutTomorrow = resolver.resolveWindows(mockTimes);
-        expect(windowsWithoutTomorrow, hasLength(11));
+        // The night after Isha is always covered (until an approximated
+        // next Fajr when tomorrow's times are not given).
+        expect(windowsWithoutTomorrow, hasLength(12));
+        expect(
+          windowsWithoutTomorrow.last.type,
+          PrayerWindowType.tahajjudNight,
+        );
         expect(windowsWithoutTomorrow[1].type, PrayerWindowType.fajr);
 
         final tomorrowTimes = DailyPrayerTimes(
@@ -221,5 +227,64 @@ void main() {
         expect(tahajjudBestToday.endTime, DateTime(2026, 5, 22, 3, 45));
       },
     );
+    group('Islamic midnight and fard deadlines', () {
+      // maghrib 18:45 today, fajr 03:45 tomorrow -> night 9h -> midpoint 23:15
+      final tomorrowTimes = DailyPrayerTimes(
+        date: DateTime(2026, 5, 22),
+        fajr: const TimeOfDay(hour: 3, minute: 45),
+        sunrise: const TimeOfDay(hour: 5, minute: 10),
+        dhuhr: const TimeOfDay(hour: 12, minute: 1),
+        asr: const TimeOfDay(hour: 15, minute: 31),
+        maghrib: const TimeOfDay(hour: 18, minute: 46),
+        isha: const TimeOfDay(hour: 20, minute: 5),
+        timezone: 'Asia/Dhaka',
+        methodName: 'Test',
+      );
+
+      test('Isha window ends at the Islamic midnight, not 12:00 AM', () {
+        final windows = resolver.resolveWindows(mockTimes, tomorrowTimes);
+        final isha = windows.singleWhere(
+          (w) => w.type == PrayerWindowType.isha,
+        );
+        expect(isha.startTime, DateTime(2026, 5, 21, 20, 0));
+        expect(isha.endTime, DateTime(2026, 5, 21, 23, 15));
+        expect(
+          resolver.islamicMidnight(mockTimes, tomorrowTimes),
+          DateTime(2026, 5, 21, 23, 15),
+        );
+
+        final tahajjud = windows.last;
+        expect(tahajjud.type, PrayerWindowType.tahajjudNight);
+        expect(tahajjud.startTime, DateTime(2026, 5, 21, 23, 15));
+        expect(tahajjud.endTime, DateTime(2026, 5, 22, 3, 45));
+      });
+
+      test('without tomorrow, midnight is approximated from today', () {
+        // maghrib 18:45, approx next fajr 04:00 -> midpoint 23:22
+        final isha = resolver
+            .resolveWindows(mockTimes)
+            .singleWhere((w) => w.type == PrayerWindowType.isha);
+        expect(isha.endTime, DateTime(2026, 5, 21, 23, 22));
+      });
+
+      test('deadlines follow the valid time of each fard', () {
+        final deadlines = resolver.resolveFardDeadlines(
+          mockTimes,
+          tomorrowTimes,
+        );
+        expect(deadlines['fajr'], DateTime(2026, 5, 21, 5, 15));
+        expect(deadlines['dhuhr'], DateTime(2026, 5, 21, 15, 30));
+        // Asr is valid until sunset even though 15 min before is makruh.
+        expect(deadlines['asr'], DateTime(2026, 5, 21, 18, 45));
+        expect(deadlines['maghrib'], DateTime(2026, 5, 21, 20, 0));
+        // Isha (and Witr) are valid until the next Fajr.
+        expect(deadlines['isha'], DateTime(2026, 5, 22, 3, 45));
+
+        expect(
+          resolver.resolveFardDeadlines(mockTimes).containsKey('isha'),
+          isFalse,
+        );
+      });
+    });
   });
 }

@@ -18,6 +18,7 @@ import '../../../reminders/data/reminder_snooze_utils.dart';
 import '../prayer_settings_repository.dart';
 import '../jamaah_settings_repository.dart';
 import '../prayer_time_models.dart';
+import '../../domain/prayer_anchor_time.dart';
 import '../prayer_time_service.dart';
 
 part 'prayer_notification_payload.dart';
@@ -30,7 +31,6 @@ final prayerNotificationSchedulerProvider =
     Provider<PrayerNotificationScheduler>((ref) {
       return PrayerNotificationScheduler(
         database: ref.read(appDatabaseProvider),
-        prayerTimeService: ref.read(prayerTimeServiceProvider),
         notificationService: ref.read(reminderNotificationServiceProvider),
       );
     });
@@ -64,14 +64,17 @@ class PrayerNotificationScheduler {
   PrayerNotificationScheduler({
     required AppDatabase database,
     required ReminderNotificationService notificationService,
-    PrayerTimeService? prayerTimeService,
+    PrayerTimesCalculator? prayerTimesCalculator,
   }) : _database = database,
-       _service = prayerTimeService ?? PrayerTimeService(),
+       _calculateTimes = prayerTimesCalculator ?? calculatePrayerTimes,
        _notificationService = notificationService,
        _plugin = notificationService.plugin;
 
   final AppDatabase _database;
-  final PrayerTimeService _service;
+
+  /// Prayer times come from the same on-device calculation the screens use,
+  /// so reminders are scheduled correctly offline and always match the UI.
+  final PrayerTimesCalculator _calculateTimes;
   final ReminderNotificationService _notificationService;
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;

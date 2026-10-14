@@ -1,33 +1,5 @@
 part of 'prayer_notification_scheduler.dart';
 
-TimeOfDay? _prayerTimeForName(String name, DailyPrayerTimes times) {
-  return switch (name) {
-    'fajr' => times.fajr,
-    'sunrise' => times.sunrise,
-    'dhuhr' => times.dhuhr,
-    'asr' => times.asr,
-    'sunset' => times.maghrib,
-    'maghrib' => times.maghrib,
-    'isha' => times.isha,
-    _ => null,
-  };
-}
-
-TimeOfDay? _prayerEndTimeForName(
-  String name,
-  DailyPrayerTimes times,
-  DailyPrayerTimes? tomorrowTimes,
-) {
-  return switch (name) {
-    'fajr' => times.sunrise,
-    'dhuhr' => times.asr,
-    'asr' => times.maghrib,
-    'maghrib' => times.isha,
-    'isha' => tomorrowTimes?.fajr ?? times.fajr,
-    _ => null,
-  };
-}
-
 TimeOfDay? _jamaahTimeForName(
   String name,
   DateTime date,

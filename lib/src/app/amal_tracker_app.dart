@@ -15,6 +15,8 @@ import '../features/partner_sharing/application/partner_stats_snapshot_sync_serv
 import '../features/reminders/application/strong_alarm_readiness_controller.dart';
 import '../features/reminders/presentation/alarm_ring_screen.dart';
 import '../features/reminders/presentation/providers/reminders_providers.dart';
+import '../features/prayer/data/prayer_missed_days_backfill.dart';
+import '../features/prayer/data/prayer_time_cache.dart';
 import '../features/stats/data/stats_repository_provider.dart';
 import '../features/widgets/services/home_widget_update_service.dart';
 import '../features/tracker/presentation/dhikr/providers/pending_dhikr_input_provider.dart';
@@ -164,6 +166,9 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     // Run reminder verification, channel migration, and rolling-window prayer
     // scheduling globally without waiting for the Reminders screen to open.
     ref.watch(reminderStartupProvider);
+    ref.watch(prayerReminderWindowAutoRefreshProvider);
+    ref.watch(legacyPrayerTimeCacheCleanupProvider);
+    ref.watch(prayerMissedDaysBackfillProvider);
     ref.watch(localeReminderRescheduleProvider);
     ref.watch(strongAlarmReadinessProvider);
     ref.watch(statsSnapshotBackfillProvider);

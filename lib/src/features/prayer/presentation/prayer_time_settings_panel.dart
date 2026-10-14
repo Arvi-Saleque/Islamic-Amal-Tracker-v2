@@ -14,6 +14,7 @@ import 'widgets/prayer_time_settings/prayer_calculation_method_section.dart';
 import 'widgets/prayer_time_settings/prayer_settings_action_buttons.dart';
 import 'widgets/prayer_time_settings/prayer_settings_error_card.dart';
 import 'widgets/prayer_time_settings/prayer_settings_loading_card.dart';
+import 'widgets/prayer_time_settings/prayer_time_offsets_section.dart';
 import 'widgets/prayer_time_settings/prayer_time_settings_header.dart';
 
 class PrayerTimeSettingsPanel extends ConsumerStatefulWidget {
@@ -64,6 +65,11 @@ class _PrayerTimeSettingsPanelState
                     madhab: _formController.madhab,
                     onMethodChanged: _formController.setMethod,
                     onMadhabChanged: _formController.setMadhab,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  PrayerTimeOffsetsSection(
+                    offsets: _formController.offsets,
+                    onChanged: _formController.setOffsets,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   PrayerSettingsActionButtons(

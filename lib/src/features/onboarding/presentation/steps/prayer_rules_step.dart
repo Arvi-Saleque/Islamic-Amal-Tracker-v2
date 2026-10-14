@@ -110,11 +110,10 @@ class _PrayerRulesStepState extends ConsumerState<PrayerRulesStep> {
           }
         });
 
-        final message = e.toString();
-        final warningStr = message.contains('Internet required')
-            ? AppLocalizations.of(
-                context,
-              ).homePrayerTimesOfflineSettingsChangeRequired
+        // Saving is fully offline now; the only failure left is settings
+        // that cannot produce prayer times.
+        final warningStr = e is PrayerSettingsException
+            ? PrayerSettingsLocalizer.errorLabel(context, e.type)
             : AppLocalizations.of(context).locationError;
 
         ScaffoldMessenger.of(

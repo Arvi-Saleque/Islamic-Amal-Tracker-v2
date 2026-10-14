@@ -1,0 +1,1585 @@
+{
+  "generatedBy": "test/features/widgets/prayer_widget_parity_fixture_test.dart",
+  "cases": [
+    {
+      "name": "dhaka_karachi_hanafi_bangladesh_offsets_2026-03-20",
+      "zoneId": "Asia/Dhaka",
+      "date": "2026-03-20",
+      "calculation": {
+        "latitude": 23.8103,
+        "longitude": 90.4125,
+        "fajrAngle": 18.0,
+        "ishaAngle": 18.0,
+        "ishaInterval": 0,
+        "madhab": "hanafi",
+        "highLatitudeRule": "twilight_angle",
+        "adjustments": {
+          "fajr": 2,
+          "sunrise": -1,
+          "dhuhr": 4,
+          "asr": 0,
+          "maghrib": 4,
+          "isha": 2
+        }
+      },
+      "times": {
+        "fajr": "04:49",
+        "sunrise": "06:02",
+        "dhuhr": "12:10",
+        "asr": "16:28",
+        "maghrib": "18:13",
+        "isha": "19:27"
+      },
+      "windows": [
+        {
+          "type": "tahajjudNight",
+          "start": "2026-03-20T00:00",
+          "end": "2026-03-20T04:49"
+        },
+        {
+          "type": "fajr",
+          "start": "2026-03-20T04:49",
+          "end": "2026-03-20T06:02"
+        },
+        {
+          "type": "forbiddenSunrise",
+          "start": "2026-03-20T06:02",
+          "end": "2026-03-20T06:17"
+        },
+        {
+          "type": "ishraq",
+          "start": "2026-03-20T06:17",
+          "end": "2026-03-20T06:47"
+        },
+        {
+          "type": "chasht",
+          "start": "2026-03-20T06:47",
+          "end": "2026-03-20T12:00"
+        },
+        {
+          "type": "forbiddenZawal",
+          "start": "2026-03-20T12:00",
+          "end": "2026-03-20T12:10"
+        },
+        {
+          "type": "dhuhr",
+          "start": "2026-03-20T12:10",
+          "end": "2026-03-20T16:28"
+        },
+        {
+          "type": "asr",
+          "start": "2026-03-20T16:28",
+          "end": "2026-03-20T17:58"
+        },
+        {
+          "type": "forbiddenSunset",
+          "start": "2026-03-20T17:58",
+          "end": "2026-03-20T18:13"
+        },
+        {
+          "type": "maghrib",
+          "start": "2026-03-20T18:13",
+          "end": "2026-03-20T19:27"
+        },
+        {
+          "type": "isha",
+          "start": "2026-03-20T19:27",
+          "end": "2026-03-20T23:30"
+        },
+        {
+          "type": "tahajjudNight",
+          "start": "2026-03-20T23:30",
+          "end": "2026-03-21T04:48"
+        }
+      ],
+      "deadlines": {
+        "fajr": "2026-03-20T06:02",
+        "dhuhr": "2026-03-20T16:28",
+        "asr": "2026-03-20T18:13",
+        "maghrib": "2026-03-20T19:27",
+        "isha": "2026-03-21T04:48"
+      }
+    },
+    {
+      "name": "dhaka_karachi_hanafi_bangladesh_offsets_2026-06-21",
+      "zoneId": "Asia/Dhaka",
+      "date": "2026-06-21",
+      "calculation": {
+        "latitude": 23.8103,
+        "longitude": 90.4125,
+        "fajrAngle": 18.0,
+        "ishaAngle": 18.0,
+        "ishaInterval": 0,
+        "madhab": "hanafi",
+        "highLatitudeRule": "twilight_angle",
+        "adjustments": {
+          "fajr": 2,
+          "sunrise": -1,
+          "dhuhr": 4,
+          "asr": 0,
+          "maghrib": 4,
+          "isha": 2
+        }
+      },
+      "times": {
+        "fajr": "03:46",
+        "sunrise": "05:11",
+        "dhuhr": "12:04",
+        "asr": "16:41",
+        "maghrib": "18:52",
+        "isha": "20:18"
+      },
+      "windows": [
+        {
+          "type": "tahajjudNight",
+          "start": "2026-06-21T00:00",
+          "end": "2026-06-21T03:46"
+        },
+        {
+          "type": "fajr",
+          "start": "2026-06-21T03:46",
+          "end": "2026-06-21T05:11"
+        },
+        {
+          "type": "forbiddenSunrise",
+          "start": "2026-06-21T05:11",
+          "end": "2026-06-21T05:26"
+        },
+        {
+          "type": "ishraq",
+          "start": "2026-06-21T05:26",
+          "end": "2026-06-21T05:56"
+        },
+        {
+          "type": "chasht",
+          "start": "2026-06-21T05:56",
+          "end": "2026-06-21T11:54"
+        },
+        {
+          "type": "forbiddenZawal",
+          "start": "2026-06-21T11:54",
+          "end": "2026-06-21T12:04"
+        },
+        {
+          "type": "dhuhr",
+          "start": "2026-06-21T12:04",
+          "end": "2026-06-21T16:41"
+        },
+        {
+          "type": "asr",
+          "start": "2026-06-21T16:41",
+          "end": "2026-06-21T18:37"
+        },
+        {
+          "type": "forbiddenSunset",
+          "start": "2026-06-21T18:37",
+          "end": "2026-06-21T18:52"
+        },
+        {
+          "type": "maghrib",
+          "start": "2026-06-21T18:52",
+          "end": "2026-06-21T20:18"
+        },
+        {
+          "type": "isha",
+          "start": "2026-06-21T20:18",
+          "end": "2026-06-21T23:19"
+        },
+        {
+          "type": "tahajjudNight",
+          "start": "2026-06-21T23:19",
+          "end": "2026-06-22T03:46"
+        }
+      ],
+      "deadlines": {
+        "fajr": "2026-06-21T05:11",
+        "dhuhr": "2026-06-21T16:41",
+        "asr": "2026-06-21T18:52",
+        "maghrib": "2026-06-21T20:18",
+        "isha": "2026-06-22T03:46"
+      }
+    },
+    {
+      "name": "dhaka_karachi_hanafi_bangladesh_offsets_2026-10-14",
+      "zoneId": "Asia/Dhaka",
+      "date": "2026-10-14",
+      "calculation": {
+        "latitude": 23.8103,
+        "longitude": 90.4125,
+        "fajrAngle": 18.0,
+        "ishaAngle": 18.0,
+        "ishaInterval": 0,
+        "madhab": "hanafi",
+        "highLatitudeRule": "twilight_angle",
+        "adjustments": {
+          "fajr": 2,
+          "sunrise": -1,
+          "dhuhr": 4,
+          "asr": 0,
+          "maghrib": 4,
+          "isha": 2
+        }
+      },
+      "times": {
+        "fajr": "04:42",
+        "sunrise": "05:54",
+        "dhuhr": "11:48",
+        "asr": "15:55",
+        "maghrib": "17:37",
+        "isha": "18:51"
+      },
+      "windows": [
+        {
+          "type": "tahajjudNight",
+          "start": "2026-10-14T00:00",
+          "end": "2026-10-14T04:42"
+        },
+        {
+          "type": "fajr",
+          "start": "2026-10-14T04:42",
+          "end": "2026-10-14T05:54"
+        },
+        {
+          "type": "forbiddenSunrise",
+          "start": "2026-10-14T05:54",
+          "end": "2026-10-14T06:09"
+        },
+        {
+          "type": "ishraq",
+          "start": "2026-10-14T06:09",
+          "end": "2026-10-14T06:39"
+        },
+        {
+          "type": "chasht",
+          "start": "2026-10-14T06:39",
+          "end": "2026-10-14T11:38"
+        },
+        {
+          "type": "forbiddenZawal",
+          "start": "2026-10-14T11:38",
+          "end": "2026-10-14T11:48"
+        },
+        {
+          "type": "dhuhr",
+          "start": "2026-10-14T11:48",
+          "end": "2026-10-14T15:55"
+        },
+        {
+          "type": "asr",
+          "start": "2026-10-14T15:55",
+          "end": "2026-10-14T17:22"
+        },
+        {
+          "type": "forbiddenSunset",
+          "start": "2026-10-14T17:22",
+          "end": "2026-10-14T17:37"
+        },
+        {
+          "type": "maghrib",
+          "start": "2026-10-14T17:37",
+          "end": "2026-10-14T18:51"
+        },
+        {
+          "type": "isha",
+          "start": "2026-10-14T18:51",
+          "end": "2026-10-14T23:09"
+        },
+        {
+          "type": "tahajjudNight",
+          "start": "2026-10-14T23:09",
+          "end": "2026-10-15T04:42"
+        }
+      ],
+      "deadlines": {
+        "fajr": "2026-10-14T05:54",
+        "dhuhr": "2026-10-14T15:55",
+        "asr": "2026-10-14T17:37",
+        "maghrib": "2026-10-14T18:51",
+        "isha": "2026-10-15T04:42"
+      }
+    },
+    {
+      "name": "dhaka_karachi_hanafi_bangladesh_offsets_2026-12-21",
+      "zoneId": "Asia/Dhaka",
+      "date": "2026-12-21",
+      "calculation": {
+        "latitude": 23.8103,
+        "longitude": 90.4125,
+        "fajrAngle": 18.0,
+        "ishaAngle": 18.0,
+        "ishaInterval": 0,
+        "madhab": "hanafi",
+        "highLatitudeRule": "twilight_angle",
+        "adjustments": {
+          "fajr": 2,
+          "sunrise": -1,
+          "dhuhr": 4,
+          "asr": 0,
+          "maghrib": 4,
+          "isha": 2
+        }
+      },
+      "times": {
+        "fajr": "05:17",
+        "sunrise": "06:35",
+        "dhuhr": "12:00",
+        "asr": "15:40",
+        "maghrib": "17:20",
+        "isha": "18:39"
+      },
+      "windows": [
+        {
+          "type": "tahajjudNight",
+          "start": "2026-12-21T00:00",
+          "end": "2026-12-21T05:17"
+        },
+        {
+          "type": "fajr",
+          "start": "2026-12-21T05:17",
+          "end": "2026-12-21T06:35"
+        },
+        {
+          "type": "forbiddenSunrise",
+          "start": "2026-12-21T06:35",
+          "end": "2026-12-21T06:50"
+        },
+        {
+          "type": "ishraq",
+          "start": "2026-12-21T06:50",
+          "end": "2026-12-21T07:20"
+        },
+        {
+          "type": "chasht",
+          "start": "2026-12-21T07:20",
+          "end": "2026-12-21T11:50"
+        },
+        {
+          "type": "forbiddenZawal",
+          "start": "2026-12-21T11:50",
+          "end": "2026-12-21T12:00"
+        },
+        {
+          "type": "dhuhr",
+          "start": "2026-12-21T12:00",
+          "end": "2026-12-21T15:40"
+        },
+        {
+          "type": "asr",
+          "start": "2026-12-21T15:40",
+          "end": "2026-12-21T17:05"
+        },
+        {
+          "type": "forbiddenSunset",
+          "start": "2026-12-21T17:05",
+          "end": "2026-12-21T17:20"
+        },
+        {
+          "type": "maghrib",
+          "start": "2026-12-21T17:20",
+          "end": "2026-12-21T18:39"
+        },
+        {
+          "type": "isha",
+          "start": "2026-12-21T18:39",
+          "end": "2026-12-21T23:19"
+        },
+        {
+          "type": "tahajjudNight",
+          "start": "2026-12-21T23:19",
+          "end": "2026-12-22T05:18"
+        }
+      ],
+      "deadlines": {
+        "fajr": "2026-12-21T06:35",
+        "dhuhr": "2026-12-21T15:40",
+        "asr": "2026-12-21T17:20",
+        "maghrib": "2026-12-21T18:39",
+        "isha": "2026-12-22T05:18"
+      }
+    },
+    {
+      "name": "riyadh_umm_al_qura_standard_2026-01-15",
+      "zoneId": "Asia/Riyadh",
+      "date": "2026-01-15",
+      "calculation": {
+        "latitude": 24.7136,
+        "longitude": 46.6753,
+        "fajrAngle": 18.5,
+        "ishaAngle": 0.0,
+        "ishaInterval": 90,
+        "madhab": "shafi",
+        "highLatitudeRule": "twilight_angle",
+        "adjustments": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        }
+      },
+      "times": {
+        "fajr": "05:17",
+        "sunrise": "06:40",
+        "dhuhr": "12:03",
+        "asr": "15:06",
+        "maghrib": "17:26",
+        "isha": "18:56"
+      },
+      "windows": [
+        {
+          "type": "tahajjudNight",
+          "start": "2026-01-15T00:00",
+          "end": "2026-01-15T05:17"
+        },
+        {
+          "type": "fajr",
+          "start": "2026-01-15T05:17",
+          "end": "2026-01-15T06:40"
+        },
+        {
+          "type": "forbiddenSunrise",
+          "start": "2026-01-15T06:40",
+          "end": "2026-01-15T06:55"
+        },
+        {
+          "type": "ishraq",
+          "start": "2026-01-15T06:55",
+          "end": "2026-01-15T07:25"
+        },
+        {
+          "type": "chasht",
+          "start": "2026-01-15T07:25",
+          "end": "2026-01-15T11:53"
+        },
+        {
+          "type": "forbiddenZawal",
+          "start": "2026-01-15T11:53",
+          "end": "2026-01-15T12:03"
+        },
+        {
+          "type": "dhuhr",
+          "start": "2026-01-15T12:03",
+          "end": "2026-01-15T15:06"
+        },
+        {
+          "type": "asr",
+          "start": "2026-01-15T15:06",
+          "end": "2026-01-15T17:11"
+        },
+        {
+          "type": "forbiddenSunset",
+          "start": "2026-01-15T17:11",
+          "end": "2026-01-15T17:26"
+        },
+        {
+          "type": "maghrib",
+          "start": "2026-01-15T17:26",
+          "end": "2026-01-15T18:56"
+        },
+        {
+          "type": "isha",
+          "start": "2026-01-15T18:56",
+          "end": "2026-01-15T23:21"
+        },
+        {
+          "type": "tahajjudNight",
+          "start": "2026-01-15T23:21",
+          "end": "2026-01-16T05:17"
+        }
+      ],
+      "deadlines": {
+        "fajr": "2026-01-15T06:40",
+        "dhuhr": "2026-01-15T15:06",
+        "asr": "2026-01-15T17:26",
+        "maghrib": "2026-01-15T18:56",
+        "isha": "2026-01-16T05:17"
+      }
+    },
+    {
+      "name": "riyadh_umm_al_qura_standard_2026-07-15",
+      "zoneId": "Asia/Riyadh",
+      "date": "2026-07-15",
+      "calculation": {
+        "latitude": 24.7136,
+        "longitude": 46.6753,
+        "fajrAngle": 18.5,
+        "ishaAngle": 0.0,
+        "ishaInterval": 90,
+        "madhab": "shafi",
+        "highLatitudeRule": "twilight_angle",
+        "adjustments": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        }
+      },
+      "times": {
+        "fajr": "03:44",
+        "sunrise": "05:13",
+        "dhuhr": "11:59",
+        "asr": "15:22",
+        "maghrib": "18:45",
+        "isha": "20:15"
+      },
+      "windows": [
+        {
+          "type": "tahajjudNight",
+          "start": "2026-07-15T00:00",
+          "end": "2026-07-15T03:44"
+        },
+        {
+          "type": "fajr",
+          "start": "2026-07-15T03:44",
+          "end": "2026-07-15T05:13"
+        },
+        {
+          "type": "forbiddenSunrise",
+          "start": "2026-07-15T05:13",
+          "end": "2026-07-15T05:28"
+        },
+        {
+          "type": "ishraq",
+          "start": "2026-07-15T05:28",
+          "end": "2026-07-15T05:58"
+        },
+        {
+          "type": "chasht",
+          "start": "2026-07-15T05:58",
+          "end": "2026-07-15T11:49"
+        },
+        {
+          "type": "forbiddenZawal",
+          "start": "2026-07-15T11:49",
+          "end": "2026-07-15T11:59"
+        },
+        {
+          "type": "dhuhr",
+          "start": "2026-07-15T11:59",
+          "end": "2026-07-15T15:22"
+        },
+        {
+          "type": "asr",
+          "start": "2026-07-15T15:22",
+          "end": "2026-07-15T18:30"
+        },
+        {
+          "type": "forbiddenSunset",
+          "start": "2026-07-15T18:30",
+          "end": "2026-07-15T18:45"
+        },
+        {
+          "type": "maghrib",
+          "start": "2026-07-15T18:45",
+          "end": "2026-07-15T20:15"
+        },
+        {
+          "type": "isha",
+          "start": "2026-07-15T20:15",
+          "end": "2026-07-15T23:14"
+        },
+        {
+          "type": "tahajjudNight",
+          "start": "2026-07-15T23:14",
+          "end": "2026-07-16T03:44"
+        }
+      ],
+      "deadlines": {
+        "fajr": "2026-07-15T05:13",
+        "dhuhr": "2026-07-15T15:22",
+        "asr": "2026-07-15T18:45",
+        "maghrib": "2026-07-15T20:15",
+        "isha": "2026-07-16T03:44"
+      }
+    },
+    {
+      "name": "doha_qatar_angle_based_2026-04-10",
+      "zoneId": "Asia/Qatar",
+      "date": "2026-04-10",
+      "calculation": {
+        "latitude": 25.2854,
+        "longitude": 51.531,
+        "fajrAngle": 18.0,
+        "ishaAngle": 0.0,
+        "ishaInterval": 90,
+        "madhab": "shafi",
+        "highLatitudeRule": "twilight_angle",
+        "adjustments": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        }
+      },
+      "times": {
+        "fajr": "03:58",
+        "sunrise": "05:17",
+        "dhuhr": "11:35",
+        "asr": "15:05",
+        "maghrib": "17:54",
+        "isha": "19:24"
+      },
+      "windows": [
+        {
+          "type": "tahajjudNight",
+          "start": "2026-04-10T00:00",
+          "end": "2026-04-10T03:58"
+        },
+        {
+          "type": "fajr",
+          "start": "2026-04-10T03:58",
+          "end": "2026-04-10T05:17"
+        },
+        {
+          "type": "forbiddenSunrise",
+          "start": "2026-04-10T05:17",
+          "end": "2026-04-10T05:32"
+        },
+        {
+          "type": "ishraq",
+          "start": "2026-04-10T05:32",
+          "end": "2026-04-10T06:02"
+        },
+        {
+          "type": "chasht",
+          "start": "2026-04-10T06:02",
+          "end": "2026-04-10T11:25"
+        },
+        {
+          "type": "forbiddenZawal",
+          "start": "2026-04-10T11:25",
+          "end": "2026-04-10T11:35"
+        },
+        {
+          "type": "dhuhr",
+          "start": "2026-04-10T11:35",
+          "end": "2026-04-10T15:05"
+        },
+        {
+          "type": "asr",
+          "start": "2026-04-10T15:05",
+          "end": "2026-04-10T17:39"
+        },
+        {
+          "type": "forbiddenSunset",
+          "start": "2026-04-10T17:39",
+          "end": "2026-04-10T17:54"
+        },
+        {
+          "type": "maghrib",
+          "start": "2026-04-10T17:54",
+          "end": "2026-04-10T19:24"
+        },
+        {
+          "type": "isha",
+          "start": "2026-04-10T19:24",
+          "end": "2026-04-10T22:55"
+        },
+        {
+          "type": "tahajjudNight",
+          "start": "2026-04-10T22:55",
+          "end": "2026-04-11T03:57"
+        }
+      ],
+      "deadlines": {
+        "fajr": "2026-04-10T05:17",
+        "dhuhr": "2026-04-10T15:05",
+        "asr": "2026-04-10T17:54",
+        "maghrib": "2026-04-10T19:24",
+        "isha": "2026-04-11T03:57"
+      }
+    },
+    {
+      "name": "moscow_mwl_high_latitude_seventh_2026-06-21",
+      "zoneId": "Europe/Moscow",
+      "date": "2026-06-21",
+      "calculation": {
+        "latitude": 55.7558,
+        "longitude": 37.6173,
+        "fajrAngle": 18.0,
+        "ishaAngle": 17.0,
+        "ishaInterval": 0,
+        "madhab": "shafi",
+        "highLatitudeRule": "seventh_of_the_night",
+        "adjustments": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 1,
+          "asr": 0,
+          "maghrib": 3,
+          "isha": -2
+        }
+      },
+      "times": {
+        "fajr": "02:49",
+        "sunrise": "03:45",
+        "dhuhr": "12:32",
+        "asr": "17:03",
+        "maghrib": "21:21",
+        "isha": "22:11"
+      },
+      "windows": [
+        {
+          "type": "tahajjudNight",
+          "start": "2026-06-21T00:00",
+          "end": "2026-06-21T02:49"
+        },
+        {
+          "type": "fajr",
+          "start": "2026-06-21T02:49",
+          "end": "2026-06-21T03:45"
+        },
+        {
+          "type": "forbiddenSunrise",
+          "start": "2026-06-21T03:45",
+          "end": "2026-06-21T04:00"
+        },
+        {
+          "type": "ishraq",
+          "start": "2026-06-21T04:00",
+          "end": "2026-06-21T04:30"
+        },
+        {
+          "type": "chasht",
+          "start": "2026-06-21T04:30",
+          "end": "2026-06-21T12:22"
+        },
+        {
+          "type": "forbiddenZawal",
+          "start": "2026-06-21T12:22",
+          "end": "2026-06-21T12:32"
+        },
+        {
+          "type": "dhuhr",
+          "start": "2026-06-21T12:32",
+          "end": "2026-06-21T17:03"
+        },
+        {
+          "type": "asr",
+          "start": "2026-06-21T17:03",
+          "end": "2026-06-21T21:06"
+        },
+        {
+          "type": "forbiddenSunset",
+          "start": "2026-06-21T21:06",
+          "end": "2026-06-21T21:21"
+        },
+        {
+          "type": "maghrib",
+          "start": "2026-06-21T21:21",
+          "end": "2026-06-21T22:11"
+        },
+        {
+          "type": "isha",
+          "start": "2026-06-21T22:11",
+          "end": "2026-06-22T00:05"
+        },
+        {
+          "type": "tahajjudNight",
+          "start": "2026-06-22T00:05",
+          "end": "2026-06-22T02:50"
+        }
+      ],
+      "deadlines": {
+        "fajr": "2026-06-21T03:45",
+        "dhuhr": "2026-06-21T17:03",
+        "asr": "2026-06-21T21:21",
+        "maghrib": "2026-06-21T22:11",
+        "isha": "2026-06-22T02:50"
+      }
+    },
+    {
+      "name": "moscow_mwl_high_latitude_seventh_2026-12-21",
+      "zoneId": "Europe/Moscow",
+      "date": "2026-12-21",
+      "calculation": {
+        "latitude": 55.7558,
+        "longitude": 37.6173,
+        "fajrAngle": 18.0,
+        "ishaAngle": 17.0,
+        "ishaInterval": 0,
+        "madhab": "shafi",
+        "highLatitudeRule": "seventh_of_the_night",
+        "adjustments": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 1,
+          "asr": 0,
+          "maghrib": 3,
+          "isha": -2
+        }
+      },
+      "times": {
+        "fajr": "06:36",
+        "sunrise": "08:57",
+        "dhuhr": "12:29",
+        "asr": "13:45",
+        "maghrib": "16:01",
+        "isha": "18:09"
+      },
+      "windows": [
+        {
+          "type": "tahajjudNight",
+          "start": "2026-12-21T00:00",
+          "end": "2026-12-21T06:36"
+        },
+        {
+          "type": "fajr",
+          "start": "2026-12-21T06:36",
+          "end": "2026-12-21T08:57"
+        },
+        {
+          "type": "forbiddenSunrise",
+          "start": "2026-12-21T08:57",
+          "end": "2026-12-21T09:12"
+        },
+        {
+          "type": "ishraq",
+          "start": "2026-12-21T09:12",
+          "end": "2026-12-21T09:42"
+        },
+        {
+          "type": "chasht",
+          "start": "2026-12-21T09:42",
+          "end": "2026-12-21T12:19"
+        },
+        {
+          "type": "forbiddenZawal",
+          "start": "2026-12-21T12:19",
+          "end": "2026-12-21T12:29"
+        },
+        {
+          "type": "dhuhr",
+          "start": "2026-12-21T12:29",
+          "end": "2026-12-21T13:45"
+        },
+        {
+          "type": "asr",
+          "start": "2026-12-21T13:45",
+          "end": "2026-12-21T15:46"
+        },
+        {
+          "type": "forbiddenSunset",
+          "start": "2026-12-21T15:46",
+          "end": "2026-12-21T16:01"
+        },
+        {
+          "type": "maghrib",
+          "start": "2026-12-21T16:01",
+          "end": "2026-12-21T18:09"
+        },
+        {
+          "type": "isha",
+          "start": "2026-12-21T18:09",
+          "end": "2026-12-21T23:19"
+        },
+        {
+          "type": "tahajjudNight",
+          "start": "2026-12-21T23:19",
+          "end": "2026-12-22T06:37"
+        }
+      ],
+      "deadlines": {
+        "fajr": "2026-12-21T08:57",
+        "dhuhr": "2026-12-21T13:45",
+        "asr": "2026-12-21T16:01",
+        "maghrib": "2026-12-21T18:09",
+        "isha": "2026-12-22T06:37"
+      }
+    },
+    {
+      "name": "moscow_isna_angle_based_2026-06-21",
+      "zoneId": "Europe/Moscow",
+      "date": "2026-06-21",
+      "calculation": {
+        "latitude": 55.7558,
+        "longitude": 37.6173,
+        "fajrAngle": 15.0,
+        "ishaAngle": 15.0,
+        "ishaInterval": 0,
+        "madhab": "hanafi",
+        "highLatitudeRule": "twilight_angle",
+        "adjustments": {
+          "fajr": 2,
+          "sunrise": -1,
+          "dhuhr": 4,
+          "asr": 0,
+          "maghrib": 4,
+          "isha": 2
+        }
+      },
+      "times": {
+        "fajr": "02:10",
+        "sunrise": "03:44",
+        "dhuhr": "12:35",
+        "asr": "18:20",
+        "maghrib": "21:22",
+        "isha": "22:57"
+      },
+      "windows": [
+        {
+          "type": "tahajjudNight",
+          "start": "2026-06-21T00:00",
+          "end": "2026-06-21T02:10"
+        },
+        {
+          "type": "fajr",
+          "start": "2026-06-21T02:10",
+          "end": "2026-06-21T03:44"
+        },
+        {
+          "type": "forbiddenSunrise",
+          "start": "2026-06-21T03:44",
+          "end": "2026-06-21T03:59"
+        },
+        {
+          "type": "ishraq",
+          "start": "2026-06-21T03:59",
+          "end": "2026-06-21T04:29"
+        },
+        {
+          "type": "chasht",
+          "start": "2026-06-21T04:29",
+          "end": "2026-06-21T12:25"
+        },
+        {
+          "type": "forbiddenZawal",
+          "start": "2026-06-21T12:25",
+          "end": "2026-06-21T12:35"
+        },
+        {
+          "type": "dhuhr",
+          "start": "2026-06-21T12:35",
+          "end": "2026-06-21T18:20"
+        },
+        {
+          "type": "asr",
+          "start": "2026-06-21T18:20",
+          "end": "2026-06-21T21:07"
+        },
+        {
+          "type": "forbiddenSunset",
+          "start": "2026-06-21T21:07",
+          "end": "2026-06-21T21:22"
+        },
+        {
+          "type": "maghrib",
+          "start": "2026-06-21T21:22",
+          "end": "2026-06-21T22:57"
+        },
+        {
+          "type": "isha",
+          "start": "2026-06-21T22:57",
+          "end": "2026-06-21T23:46"
+        },
+        {
+          "type": "tahajjudNight",
+          "start": "2026-06-21T23:46",
+          "end": "2026-06-22T02:10"
+        }
+      ],
+      "deadlines": {
+        "fajr": "2026-06-21T03:44",
+        "dhuhr": "2026-06-21T18:20",
+        "asr": "2026-06-21T21:22",
+        "maghrib": "2026-06-21T22:57",
+        "isha": "2026-06-22T02:10"
+      }
+    },
+    {
+      "name": "sao_paulo_gulf_interval_2026-02-01",
+      "zoneId": "America/Sao_Paulo",
+      "date": "2026-02-01",
+      "calculation": {
+        "latitude": -23.5505,
+        "longitude": -46.6333,
+        "fajrAngle": 19.5,
+        "ishaAngle": 0.0,
+        "ishaInterval": 90,
+        "madhab": "hanafi",
+        "highLatitudeRule": "middle_of_the_night",
+        "adjustments": {
+          "fajr": 2,
+          "sunrise": -1,
+          "dhuhr": 3,
+          "asr": 0,
+          "maghrib": 4,
+          "isha": 2
+        }
+      },
+      "times": {
+        "fajr": "04:18",
+        "sunrise": "05:44",
+        "dhuhr": "12:23",
+        "asr": "16:57",
+        "maghrib": "18:58",
+        "isha": "20:26"
+      },
+      "windows": [
+        {
+          "type": "tahajjudNight",
+          "start": "2026-02-01T00:00",
+          "end": "2026-02-01T04:18"
+        },
+        {
+          "type": "fajr",
+          "start": "2026-02-01T04:18",
+          "end": "2026-02-01T05:44"
+        },
+        {
+          "type": "forbiddenSunrise",
+          "start": "2026-02-01T05:44",
+          "end": "2026-02-01T05:59"
+        },
+        {
+          "type": "ishraq",
+          "start": "2026-02-01T05:59",
+          "end": "2026-02-01T06:29"
+        },
+        {
+          "type": "chasht",
+          "start": "2026-02-01T06:29",
+          "end": "2026-02-01T12:13"
+        },
+        {
+          "type": "forbiddenZawal",
+          "start": "2026-02-01T12:13",
+          "end": "2026-02-01T12:23"
+        },
+        {
+          "type": "dhuhr",
+          "start": "2026-02-01T12:23",
+          "end": "2026-02-01T16:57"
+        },
+        {
+          "type": "asr",
+          "start": "2026-02-01T16:57",
+          "end": "2026-02-01T18:43"
+        },
+        {
+          "type": "forbiddenSunset",
+          "start": "2026-02-01T18:43",
+          "end": "2026-02-01T18:58"
+        },
+        {
+          "type": "maghrib",
+          "start": "2026-02-01T18:58",
+          "end": "2026-02-01T20:26"
+        },
+        {
+          "type": "isha",
+          "start": "2026-02-01T20:26",
+          "end": "2026-02-01T23:38"
+        },
+        {
+          "type": "tahajjudNight",
+          "start": "2026-02-01T23:38",
+          "end": "2026-02-02T04:19"
+        }
+      ],
+      "deadlines": {
+        "fajr": "2026-02-01T05:44",
+        "dhuhr": "2026-02-01T16:57",
+        "asr": "2026-02-01T18:58",
+        "maghrib": "2026-02-01T20:26",
+        "isha": "2026-02-02T04:19"
+      }
+    },
+    {
+      "name": "sao_paulo_gulf_interval_2026-08-01",
+      "zoneId": "America/Sao_Paulo",
+      "date": "2026-08-01",
+      "calculation": {
+        "latitude": -23.5505,
+        "longitude": -46.6333,
+        "fajrAngle": 19.5,
+        "ishaAngle": 0.0,
+        "ishaInterval": 90,
+        "madhab": "hanafi",
+        "highLatitudeRule": "middle_of_the_night",
+        "adjustments": {
+          "fajr": 2,
+          "sunrise": -1,
+          "dhuhr": 3,
+          "asr": 0,
+          "maghrib": 4,
+          "isha": 2
+        }
+      },
+      "times": {
+        "fajr": "05:19",
+        "sunrise": "06:41",
+        "dhuhr": "12:16",
+        "asr": "16:09",
+        "maghrib": "17:48",
+        "isha": "19:16"
+      },
+      "windows": [
+        {
+          "type": "tahajjudNight",
+          "start": "2026-08-01T00:00",
+          "end": "2026-08-01T05:19"
+        },
+        {
+          "type": "fajr",
+          "start": "2026-08-01T05:19",
+          "end": "2026-08-01T06:41"
+        },
+        {
+          "type": "forbiddenSunrise",
+          "start": "2026-08-01T06:41",
+          "end": "2026-08-01T06:56"
+        },
+        {
+          "type": "ishraq",
+          "start": "2026-08-01T06:56",
+          "end": "2026-08-01T07:26"
+        },
+        {
+          "type": "chasht",
+          "start": "2026-08-01T07:26",
+          "end": "2026-08-01T12:06"
+        },
+        {
+          "type": "forbiddenZawal",
+          "start": "2026-08-01T12:06",
+          "end": "2026-08-01T12:16"
+        },
+        {
+          "type": "dhuhr",
+          "start": "2026-08-01T12:16",
+          "end": "2026-08-01T16:09"
+        },
+        {
+          "type": "asr",
+          "start": "2026-08-01T16:09",
+          "end": "2026-08-01T17:33"
+        },
+        {
+          "type": "forbiddenSunset",
+          "start": "2026-08-01T17:33",
+          "end": "2026-08-01T17:48"
+        },
+        {
+          "type": "maghrib",
+          "start": "2026-08-01T17:48",
+          "end": "2026-08-01T19:16"
+        },
+        {
+          "type": "isha",
+          "start": "2026-08-01T19:16",
+          "end": "2026-08-01T23:33"
+        },
+        {
+          "type": "tahajjudNight",
+          "start": "2026-08-01T23:33",
+          "end": "2026-08-02T05:19"
+        }
+      ],
+      "deadlines": {
+        "fajr": "2026-08-01T06:41",
+        "dhuhr": "2026-08-01T16:09",
+        "asr": "2026-08-01T17:48",
+        "maghrib": "2026-08-01T19:16",
+        "isha": "2026-08-02T05:19"
+      }
+    }
+  ],
+  "timeFormats": [
+    {
+      "locale": "en",
+      "format": {
+        "pattern": "h:mm a",
+        "amMarker": "AM",
+        "pmMarker": "PM",
+        "digits": "0123456789"
+      },
+      "samples": [
+        {
+          "time": "00:05",
+          "formatted": "12:05 AM"
+        },
+        {
+          "time": "04:42",
+          "formatted": "4:42 AM"
+        },
+        {
+          "time": "12:00",
+          "formatted": "12:00 PM"
+        },
+        {
+          "time": "17:37",
+          "formatted": "5:37 PM"
+        },
+        {
+          "time": "23:59",
+          "formatted": "11:59 PM"
+        }
+      ]
+    },
+    {
+      "locale": "bn",
+      "format": {
+        "pattern": "h:mm a",
+        "amMarker": "AM",
+        "pmMarker": "PM",
+        "digits": "০১২৩৪৫৬৭৮৯"
+      },
+      "samples": [
+        {
+          "time": "00:05",
+          "formatted": "১২:০৫ AM"
+        },
+        {
+          "time": "04:42",
+          "formatted": "৪:৪২ AM"
+        },
+        {
+          "time": "12:00",
+          "formatted": "১২:০০ PM"
+        },
+        {
+          "time": "17:37",
+          "formatted": "৫:৩৭ PM"
+        },
+        {
+          "time": "23:59",
+          "formatted": "১১:৫৯ PM"
+        }
+      ]
+    }
+  ],
+  "sampleEngineConfig": {
+    "schemaVersion": 1,
+    "calculation": {
+      "latitude": 23.8103,
+      "longitude": 90.4125,
+      "fajrAngle": 18.0,
+      "ishaAngle": 18.0,
+      "ishaInterval": 0,
+      "madhab": "hanafi",
+      "highLatitudeRule": "twilight_angle",
+      "adjustments": {
+        "fajr": 2,
+        "sunrise": -1,
+        "dhuhr": 4,
+        "asr": 0,
+        "maghrib": 4,
+        "isha": 2
+      }
+    },
+    "windowRules": {
+      "sunriseForbiddenMinutes": 15,
+      "ishraqMinutesAfterSunrise": 45,
+      "zawalMinutesBeforeDhuhr": 10,
+      "sunsetForbiddenMinutes": 15
+    },
+    "timeFormat": {
+      "pattern": "h:mm a",
+      "amMarker": "AM",
+      "pmMarker": "PM",
+      "digits": "০১২৩৪৫৬৭৮৯"
+    },
+    "labels": {
+      "fajr": "ফজর",
+      "forbiddenSunrise": "নিষিদ্ধ সূর্যোদয়",
+      "ishraq": "ইশরাক / নফল",
+      "chasht": "চাশত / দুহা",
+      "forbiddenZawal": "নিষিদ্ধ জাওয়াল",
+      "dhuhr": "যোহর",
+      "asr": "আসর",
+      "forbiddenSunset": "নিষিদ্ধ সূর্যাস্ত",
+      "maghrib": "মাগরিব",
+      "isha": "ইশা",
+      "tahajjudNight": "তাহাজ্জুদ",
+      "nightIsha": "তাহাজ্জুদ · ইশা",
+      "none": "নেই",
+      "shortLabels": {
+        "fajr": "ফ",
+        "dhuhr": "য",
+        "asr": "আ",
+        "maghrib": "মা",
+        "isha": "ই"
+      }
+    },
+    "jumuahTrackingEnabled": true,
+    "prayers": {
+      "fajr": {
+        "label": "ফজর",
+        "isJumuah": false,
+        "parts": [
+          {
+            "id": "fajr_sunnah_before",
+            "prayerKey": "fajr",
+            "type": "sunnah_before",
+            "label": "আগের সুন্নাহ: 2 রাকাত",
+            "rakat": 2,
+            "status": "not_marked",
+            "actionLabel": "আগের সুন্নাহ: 2 রাকাত",
+            "completedActionLabel": "আগের সুন্নাহ: 2 রাকাত ✓",
+            "compactActionLabel": "আগে ○",
+            "compactCompletedLabel": "আগে ✓",
+            "isPrimary": false,
+            "isActionEnabled": true
+          },
+          {
+            "id": "fajr_fard",
+            "prayerKey": "fajr",
+            "type": "fard",
+            "label": "ফরজ",
+            "rakat": 2,
+            "status": "not_marked",
+            "actionLabel": "পড়া হয়েছে ফজর",
+            "completedActionLabel": "ফজর ✓",
+            "compactActionLabel": "ফরজ পড়েছি",
+            "compactCompletedLabel": "ফরজ ✓",
+            "isPrimary": true,
+            "isActionEnabled": true
+          }
+        ]
+      },
+      "dhuhr": {
+        "label": "যোহর",
+        "isJumuah": false,
+        "parts": [
+          {
+            "id": "dhuhr_sunnah_before",
+            "prayerKey": "dhuhr",
+            "type": "sunnah_before",
+            "label": "আগের সুন্নাহ: 4 রাকাত",
+            "rakat": 4,
+            "status": "not_marked",
+            "actionLabel": "আগের সুন্নাহ: 4 রাকাত",
+            "completedActionLabel": "আগের সুন্নাহ: 4 রাকাত ✓",
+            "compactActionLabel": "আগে ○",
+            "compactCompletedLabel": "আগে ✓",
+            "isPrimary": false,
+            "isActionEnabled": true
+          },
+          {
+            "id": "dhuhr_fard",
+            "prayerKey": "dhuhr",
+            "type": "fard",
+            "label": "ফরজ",
+            "rakat": 4,
+            "status": "not_marked",
+            "actionLabel": "পড়া হয়েছে যোহর",
+            "completedActionLabel": "যোহর ✓",
+            "compactActionLabel": "ফরজ পড়েছি",
+            "compactCompletedLabel": "ফরজ ✓",
+            "isPrimary": true,
+            "isActionEnabled": true
+          },
+          {
+            "id": "dhuhr_sunnah_after",
+            "prayerKey": "dhuhr",
+            "type": "sunnah_after",
+            "label": "পরের সুন্নাহ: 2 রাকাত",
+            "rakat": 2,
+            "status": "not_marked",
+            "actionLabel": "পরের সুন্নাহ: 2 রাকাত",
+            "completedActionLabel": "পরের সুন্নাহ: 2 রাকাত ✓",
+            "compactActionLabel": "পরে ○",
+            "compactCompletedLabel": "পরে ✓",
+            "isPrimary": false,
+            "isActionEnabled": true
+          }
+        ]
+      },
+      "asr": {
+        "label": "আসর",
+        "isJumuah": false,
+        "parts": [
+          {
+            "id": "asr_fard",
+            "prayerKey": "asr",
+            "type": "fard",
+            "label": "ফরজ",
+            "rakat": 4,
+            "status": "not_marked",
+            "actionLabel": "পড়া হয়েছে আসর",
+            "completedActionLabel": "আসর ✓",
+            "compactActionLabel": "ফরজ পড়েছি",
+            "compactCompletedLabel": "ফরজ ✓",
+            "isPrimary": true,
+            "isActionEnabled": true
+          }
+        ]
+      },
+      "maghrib": {
+        "label": "মাগরিব",
+        "isJumuah": false,
+        "parts": [
+          {
+            "id": "maghrib_fard",
+            "prayerKey": "maghrib",
+            "type": "fard",
+            "label": "ফরজ",
+            "rakat": 3,
+            "status": "not_marked",
+            "actionLabel": "পড়া হয়েছে মাগরিব",
+            "completedActionLabel": "মাগরিব ✓",
+            "compactActionLabel": "ফরজ পড়েছি",
+            "compactCompletedLabel": "ফরজ ✓",
+            "isPrimary": true,
+            "isActionEnabled": true
+          },
+          {
+            "id": "maghrib_sunnah_after",
+            "prayerKey": "maghrib",
+            "type": "sunnah_after",
+            "label": "পরের সুন্নাহ: 2 রাকাত",
+            "rakat": 2,
+            "status": "not_marked",
+            "actionLabel": "পরের সুন্নাহ: 2 রাকাত",
+            "completedActionLabel": "পরের সুন্নাহ: 2 রাকাত ✓",
+            "compactActionLabel": "পরে ○",
+            "compactCompletedLabel": "পরে ✓",
+            "isPrimary": false,
+            "isActionEnabled": true
+          }
+        ]
+      },
+      "isha": {
+        "label": "ইশা",
+        "isJumuah": false,
+        "parts": [
+          {
+            "id": "isha_fard",
+            "prayerKey": "isha",
+            "type": "fard",
+            "label": "ফরজ",
+            "rakat": 4,
+            "status": "not_marked",
+            "actionLabel": "পড়া হয়েছে ইশা",
+            "completedActionLabel": "ইশা ✓",
+            "compactActionLabel": "ফরজ পড়েছি",
+            "compactCompletedLabel": "ফরজ ✓",
+            "isPrimary": true,
+            "isActionEnabled": true
+          },
+          {
+            "id": "isha_sunnah_after",
+            "prayerKey": "isha",
+            "type": "sunnah_after",
+            "label": "পরের সুন্নাহ: 2 রাকাত",
+            "rakat": 2,
+            "status": "not_marked",
+            "actionLabel": "পরের সুন্নাহ: 2 রাকাত",
+            "completedActionLabel": "পরের সুন্নাহ: 2 রাকাত ✓",
+            "compactActionLabel": "পরে ○",
+            "compactCompletedLabel": "পরে ✓",
+            "isPrimary": false,
+            "isActionEnabled": true
+          },
+          {
+            "id": "isha_witr",
+            "prayerKey": "isha",
+            "type": "witr",
+            "label": "বিতর: 3 রাকাত",
+            "rakat": 3,
+            "status": "not_marked",
+            "actionLabel": "বিতর: 3 রাকাত",
+            "completedActionLabel": "বিতর: 3 রাকাত ✓",
+            "compactActionLabel": "বিতর ○",
+            "compactCompletedLabel": "বিতর ✓",
+            "isPrimary": false,
+            "isActionEnabled": true
+          }
+        ]
+      }
+    },
+    "jumuah": {
+      "label": "জুমুয়া",
+      "isJumuah": true,
+      "parts": [
+        {
+          "id": "dhuhr_sunnah_before",
+          "prayerKey": "dhuhr",
+          "type": "sunnah_before",
+          "label": "আগের সুন্নাহ: 4 রাকাত",
+          "rakat": 4,
+          "status": "not_marked",
+          "actionLabel": "আগের সুন্নাহ: 4 রাকাত",
+          "completedActionLabel": "আগের সুন্নাহ: 4 রাকাত ✓",
+          "compactActionLabel": "আগে ○",
+          "compactCompletedLabel": "আগে ✓",
+          "isPrimary": false,
+          "isActionEnabled": true
+        },
+        {
+          "id": "dhuhr_fard",
+          "prayerKey": "dhuhr",
+          "type": "fard",
+          "label": "জুমুয়া",
+          "rakat": 2,
+          "status": "not_marked",
+          "actionLabel": "পড়া হয়েছে জুমুয়া",
+          "completedActionLabel": "জুমুয়া ✓",
+          "compactActionLabel": "ফরজ পড়েছি",
+          "compactCompletedLabel": "ফরজ ✓",
+          "isPrimary": true,
+          "isActionEnabled": true
+        },
+        {
+          "id": "dhuhr_sunnah_after",
+          "prayerKey": "dhuhr",
+          "type": "sunnah_after",
+          "label": "পরের সুন্নাহ: 4 রাকাত",
+          "rakat": 4,
+          "status": "not_marked",
+          "actionLabel": "পরের সুন্নাহ: 4 রাকাত",
+          "completedActionLabel": "পরের সুন্নাহ: 4 রাকাত ✓",
+          "compactActionLabel": "পরে ○",
+          "compactCompletedLabel": "পরে ✓",
+          "isPrimary": false,
+          "isActionEnabled": true
+        }
+      ]
+    },
+    "snapshotTemplate": {
+      "localeCode": "bn",
+      "themeMode": "iamDark",
+      "backgroundColor": "#161410",
+      "primaryTextColor": "#F8F4E8",
+      "secondaryTextColor": "#C8BFB0",
+      "accentColor": "#D4AF37",
+      "borderColor": "#2C2415",
+      "secondarySurfaceColor": "#1E1A14",
+      "inverseTextColor": "#1A101E",
+      "disabledColor": "#A08D9E",
+      "progressTrackColor": "#2C2415",
+      "dangerColor": "#EF4444",
+      "isDark": true,
+      "isCurrentFardActive": false,
+      "currentPrayerKey": "",
+      "currentPrayerLabel": "Prayer",
+      "currentPrayerStartText": "--",
+      "currentPrayerEndText": "--",
+      "nextPrayerKey": "",
+      "nextPrayerLabel": "",
+      "nextPrayerTimeText": "",
+      "nextPrayerPrefix": "Next prayer",
+      "nextPrayerText": "",
+      "fardActionLabel": "Open prayer",
+      "fardCompactActionLabel": "I prayed",
+      "fardCompactCompletedLabel": "Fard ✓",
+      "openPrayerCompactLabel": "Open Prayer",
+      "nextPrayerCompactPrefix": "Next",
+      "timeRemainingPrefix": "Remaining",
+      "undoLabel": "Undo",
+      "openAppLabel": "Open prayer",
+      "currentParts": [],
+      "prayers": [],
+      "todayFardStatuses": [],
+      "missedPrayersText": "",
+      "snapshotDateIso": "2026-10-14",
+      "lastUpdatedIso": "2026-10-14T09:00:00.000"
+    }
+  }
+}

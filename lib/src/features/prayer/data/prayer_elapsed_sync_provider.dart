@@ -22,9 +22,13 @@ final prayerLogsForDateBootstrapProvider =
           );
     });
 
-/// Marks elapsed pending prayer parts for a selected day exactly once per
-/// dependency change. Repository updates are idempotent, so multiple consumers
-/// can safely share this provider.
+/// Marks pending prayer parts as missed once their valid time is over.
+///
+/// Runs for the selected day and, when that day is today, also for
+/// yesterday — Isha and Witr stay valid until today's Fajr, so yesterday's
+/// night can only be settled after the date has already changed. Repository
+/// updates are idempotent, so multiple consumers can safely share this
+/// provider.
 final prayerElapsedPendingSyncProvider = FutureProvider.family<void, DateTime>((
   ref,
   date,
@@ -36,16 +40,39 @@ final prayerElapsedPendingSyncProvider = FutureProvider.family<void, DateTime>((
   final timesResult = await ref.watch(prayerTimesProvider(prayerDate).future);
   if (timesResult == null) return;
 
-  final tomorrow = prayerDate.add(const Duration(days: 1));
+  final tomorrow = DateTime(
+    prayerDate.year,
+    prayerDate.month,
+    prayerDate.day + 1,
+  );
+  // Calculated on the device, so tomorrow's times are always available and
+  // Isha can be settled at the next Fajr.
   final tomorrowResult = await ref.watch(prayerTimesProvider(tomorrow).future);
-  final tomorrowTimes = tomorrowResult?.times;
 
-  await ref
-      .watch(prayerRepositoryProvider)
-      .markElapsedPendingPrayerPartsMissed(
-        date: prayerDate,
-        times: timesResult.times,
-        tomorrowTimes: tomorrowTimes,
+  final repository = ref.watch(prayerRepositoryProvider);
+  await repository.markElapsedPendingPrayerPartsMissed(
+    date: prayerDate,
+    times: timesResult.times,
+    tomorrowTimes: tomorrowResult?.times,
+    now: now,
+  );
+
+  if (prayerDate == AppDateUtils.dateOnly(now)) {
+    final yesterday = DateTime(
+      prayerDate.year,
+      prayerDate.month,
+      prayerDate.day - 1,
+    );
+    final yesterdayResult = await ref.watch(
+      prayerTimesProvider(yesterday).future,
+    );
+    if (yesterdayResult != null) {
+      await repository.markElapsedPendingPrayerPartsMissed(
+        date: yesterday,
+        times: yesterdayResult.times,
+        tomorrowTimes: timesResult.times,
         now: now,
       );
+    }
+  }
 });
