@@ -232,6 +232,21 @@ class PrayerRepository {
     return query.get();
   }
 
+  /// The most recent day before [date] that has any (non-deleted) prayer
+  /// log, or `null` when the user has no earlier logs at all.
+  Future<DateTime?> latestPrayerLogDateBefore(DateTime date) async {
+    final before = AppDateUtils.dateOnly(date);
+    final latest = _database.prayerLogs.prayerDate.max();
+    final query = _database.selectOnly(_database.prayerLogs)
+      ..addColumns([latest])
+      ..where(
+        _database.prayerLogs.prayerDate.isSmallerThanValue(before) &
+            _database.prayerLogs.deletedAt.isNull(),
+      );
+    final value = await query.map((row) => row.read(latest)).getSingleOrNull();
+    return value == null ? null : AppDateUtils.dateOnly(value);
+  }
+
   Future<void> ensurePrayerLogsForDate(
     DateTime date, {
     bool jumuahTrackingEnabled = false,
