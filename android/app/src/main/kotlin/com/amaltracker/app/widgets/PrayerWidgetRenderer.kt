@@ -11,13 +11,16 @@ import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import com.amaltracker.app.MainActivity
 import com.amaltracker.app.R
+import com.amaltracker.app.widgets.prayer.PrayerStatuses
 import java.time.LocalDate
 
 object PrayerWidgetRenderer {
 
     fun render(context: Context, widgetId: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_current_prayer)
-        val snapshot = PrayerWidgetDataStore.readSnapshot(context)
+        // Today's snapshot from the app, or one the widget calculates itself
+        // when the app has not been opened today.
+        val snapshot = PrayerWidgetDataStore.resolveSnapshot(context)
 
         if (snapshot == null) {
             renderFallback(context, views, widgetId)
@@ -121,7 +124,7 @@ object PrayerWidgetRenderer {
             renderSecondaryParts(context, views, widgetId, activePrayer.parts, true, snapshot, isDark)
 
             // Missed prayers rendering
-            views.setTextViewText(R.id.tv_missed_prayers, snapshot.missedPrayersText.ifBlank { "None" })
+            views.setTextViewText(R.id.tv_missed_prayers, missedPrayersText(snapshot).ifBlank { "None" })
         } else {
             // ----- FALLBACK / NON-ACTIVE LAYOUT -----
             views.setViewVisibility(R.id.active_controls_container, View.GONE)
@@ -137,7 +140,7 @@ object PrayerWidgetRenderer {
             views.setTextViewText(R.id.tv_time_range, nextPrayerTimeText(snapshot))
 
             // Fallback Missed row & action button
-            views.setTextViewText(R.id.tv_missed_prayers_fallback, snapshot.missedPrayersText.ifBlank { "None" })
+            views.setTextViewText(R.id.tv_missed_prayers_fallback, missedPrayersText(snapshot).ifBlank { "None" })
 
             val primaryBtnBg = if (isDark) R.drawable.widget_action_button_primary_dark else R.drawable.widget_action_button_primary_light
             views.setInt(R.id.btn_fallback_action, "setBackgroundResource", primaryBtnBg)
@@ -227,9 +230,10 @@ object PrayerWidgetRenderer {
             styleButton(R.id.btn_fard_l, false, isEnabled)
 
             if (isEnabled) {
-                views.setOnClickPendingIntent(R.id.btn_fard_j, markFardPendingIntent(context, widgetId, fardPart.prayerKey, fardPart.id, "fard_jamaah"))
-                views.setOnClickPendingIntent(R.id.btn_fard_a, markFardPendingIntent(context, widgetId, fardPart.prayerKey, fardPart.id, "fard_awal"))
-                views.setOnClickPendingIntent(R.id.btn_fard_l, markFardPendingIntent(context, widgetId, fardPart.prayerKey, fardPart.id, "fard_late"))
+                val dateIso = fardPart.dateIso ?: snapshot.snapshotDateIso
+                views.setOnClickPendingIntent(R.id.btn_fard_j, markFardPendingIntent(context, widgetId, fardPart.prayerKey, fardPart.id, "fard_jamaah", dateIso))
+                views.setOnClickPendingIntent(R.id.btn_fard_a, markFardPendingIntent(context, widgetId, fardPart.prayerKey, fardPart.id, "fard_awal", dateIso))
+                views.setOnClickPendingIntent(R.id.btn_fard_l, markFardPendingIntent(context, widgetId, fardPart.prayerKey, fardPart.id, "fard_late", dateIso))
             } else {
                 val noOp = noOpPendingIntent(context, widgetId + 7101)
                 views.setOnClickPendingIntent(R.id.btn_fard_j, noOp)
@@ -360,7 +364,10 @@ object PrayerWidgetRenderer {
             if (isCompleted) {
                 views.setOnClickPendingIntent(buttonId, noOpPendingIntent(context, widgetId + 8000 + index))
             } else if (part.isActionEnabled) {
-                views.setOnClickPendingIntent(buttonId, markPartPendingIntent(context, widgetId + index + 1, part))
+                views.setOnClickPendingIntent(
+                    buttonId,
+                    markPartPendingIntent(context, widgetId + index + 1, part, part.dateIso ?: snapshot.snapshotDateIso)
+                )
             } else {
                 views.setOnClickPendingIntent(buttonId, noOpPendingIntent(context, widgetId + 8100 + index))
             }
@@ -370,13 +377,15 @@ object PrayerWidgetRenderer {
     private fun markPartPendingIntent(
         context: Context,
         widgetId: Int,
-        part: PrayerWidgetPartSnapshot
+        part: PrayerWidgetPartSnapshot,
+        dateIso: String
     ): PendingIntent {
         val intent = Intent(context, PrayerWidgetActionReceiver::class.java).apply {
             action = PrayerWidgetActionReceiver.ACTION_MARK_PRAYER_PART
             putExtra(PrayerWidgetActionReceiver.EXTRA_PRAYER_KEY, part.prayerKey)
             putExtra(PrayerWidgetActionReceiver.EXTRA_PART_ID, part.id)
             putExtra(PrayerWidgetActionReceiver.EXTRA_PART_TYPE, part.type)
+            putExtra(PrayerWidgetActionReceiver.EXTRA_DATE_ISO, dateIso)
         }
 
         return PendingIntent.getBroadcast(
@@ -392,13 +401,15 @@ object PrayerWidgetRenderer {
         widgetId: Int,
         prayerKey: String,
         fardPartId: String,
-        fardPartType: String // e.g. "fard_jamaah", "fard_awal", "fard_late"
+        fardPartType: String, // e.g. "fard_jamaah", "fard_awal", "fard_late"
+        dateIso: String
     ): PendingIntent {
         val intent = Intent(context, PrayerWidgetActionReceiver::class.java).apply {
             action = PrayerWidgetActionReceiver.ACTION_MARK_PRAYER_PART
             putExtra(PrayerWidgetActionReceiver.EXTRA_PRAYER_KEY, prayerKey)
             putExtra(PrayerWidgetActionReceiver.EXTRA_PART_ID, fardPartId)
             putExtra(PrayerWidgetActionReceiver.EXTRA_PART_TYPE, fardPartType)
+            putExtra(PrayerWidgetActionReceiver.EXTRA_DATE_ISO, dateIso)
         }
 
         return PendingIntent.getBroadcast(
@@ -436,16 +447,30 @@ object PrayerWidgetRenderer {
         )
     }
 
-    private fun isCompletedStatus(status: String): Boolean {
-        return status == "prayed" ||
-            status == "on_time" ||
-            status == "completed_on_time" ||
-            status == "late_within_time" ||
-            status == "kaza" ||
-            status == "kaza_completed" ||
-            status == "excused" ||
-            status == "jamaah" ||
-            status == "awal" ||
-            status == "late"
+    private fun isCompletedStatus(status: String): Boolean = PrayerStatuses.isCompleted(status)
+
+    /**
+     * Missed fard prayers to show. Widget-calculated days work it out live
+     * from each prayer's deadline and the widget's own marks; the app's
+     * snapshots carry the list from the database.
+     */
+    internal fun missedPrayersText(
+        snapshot: PrayerWidgetSnapshot,
+        nowMillis: Long = System.currentTimeMillis()
+    ): String {
+        val tracking = snapshot.missedTracking ?: return snapshot.missedPrayersText
+        val fardStatus = HashMap<String, String>()
+        for (prayer in snapshot.prayers) {
+            for (part in prayer.parts) {
+                if (part.isPrimary && part.dateIso == null) fardStatus[part.prayerKey] = part.status
+            }
+        }
+        val missed = tracking.deadlinesMillis.entries
+            .filter { (key, deadline) ->
+                nowMillis >= deadline && !isCompletedStatus(fardStatus[key] ?: "not_marked")
+            }
+            .sortedBy { it.value }
+            .map { (key, _) -> tracking.labels[key] ?: key }
+        return if (missed.isEmpty()) tracking.noneLabel else missed.joinToString(", ")
     }
 }

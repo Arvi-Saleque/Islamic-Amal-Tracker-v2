@@ -9,6 +9,11 @@ abstract final class HomeWidgetDataContract {
   static const optimisticPrayerSnapshotKey =
       'last_prayer_widget_optimistic_snapshot_json';
 
+  /// Inputs the native prayer widget uses to calculate any day's prayer
+  /// windows by itself (location, resolved calculation parameters, labels,
+  /// theme). Contains the prayer location, so it is private data.
+  static const prayerEngineConfigKey = 'prayer_widget_engine_config_json';
+
   static const prayerAndroidWidgetQualifiedName =
       'com.amaltracker.app.widgets.CurrentPrayerWidgetProvider';
   static const amalAndroidWidgetQualifiedName =
@@ -24,5 +29,6 @@ abstract final class HomeWidgetDataContract {
     pendingAmalActionsKey,
     pendingDhikirActionsKey,
     optimisticPrayerSnapshotKey,
+    prayerEngineConfigKey,
   ];
 }

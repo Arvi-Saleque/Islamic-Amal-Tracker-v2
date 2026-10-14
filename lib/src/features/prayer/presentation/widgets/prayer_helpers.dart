@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
 
@@ -7,12 +5,10 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../core/utils/prayer_settings_localizer.dart';
 import '../../data/prayer_location_service.dart';
 import '../../data/prayer_settings_saver.dart';
-import '../../data/prayer_time_service.dart';
 
 int prayerOrder(String prayerName) {
   return switch (prayerName) {
@@ -216,19 +212,14 @@ String getLocalizedError(BuildContext context, Object error) {
       case PrayerLocationError.locationServicesDisabled:
         return l10n.locationServicesDisabled;
       case PrayerLocationError.permissionDenied:
+        return l10n.locationPermissionDenied;
       case PrayerLocationError.permissionDeniedForever:
-        return l10n.prayerTimesErrorGeneric; // fallback
+        return l10n.locationPermissionDeniedForever;
       case PrayerLocationError.locationTimeout:
-        return l10n.homePrayerTimesNoInternetSubtitle; // fallback for timeout
+        // A GPS timeout has nothing to do with internet; prayer times are
+        // calculated on the device.
+        return l10n.locationTimeout;
     }
-  }
-
-  if (error is PrayerTimeException) {
-    return l10n.prayerTimesErrorGeneric;
-  }
-
-  if (error is SocketException) {
-    return l10n.homePrayerTimesNoInternetSubtitle;
   }
 
   return l10n.prayerTimesErrorGeneric;

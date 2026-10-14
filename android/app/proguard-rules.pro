@@ -10,6 +10,10 @@
 -keep class com.amaltracker.app.** { *; }
 -keepclassmembers class com.amaltracker.app.** { *; }
 
+# adhan-java (prayer-time engine of the home-screen widget). Small library,
+# kept intact so the widget's calculation matches the tested build exactly.
+-keep class com.batoulapps.adhan.** { *; }
+
 # Flutter Local Notifications
 -keep class com.dexterous.flutterlocalnotifications.** { *; }
 -keepclassmembers class com.dexterous.flutterlocalnotifications.** { *; }

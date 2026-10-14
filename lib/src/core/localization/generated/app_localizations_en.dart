@@ -1136,8 +1136,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fetchingLocation => 'Fetching location…';
 
   @override
-  String get prayerTimeApiSource =>
-      'Live prayer times are fetched from AlAdhan using your selected location and calculation rules.';
+  String get prayerTimeOffsetsTitle => 'Time adjustment (precaution)';
+
+  @override
+  String get prayerSettingsErrorInvalidLocation =>
+      'Prayer times could not be calculated for this location. Please choose a valid location.';
+
+  @override
+  String get prayerTimeOffsetsDescription =>
+      'Minutes added to each calculated time. The Bangladesh preset matches the Islamic Foundation timetable.';
+
+  @override
+  String get prayerOffsetPresetBangladesh => 'Bangladesh (Islamic Foundation)';
+
+  @override
+  String get prayerOffsetPresetNone => 'No adjustment';
+
+  @override
+  String prayerOffsetMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get prayerOffsetSunriseHint =>
+      'Sunrise ends Fajr, so keeping it earlier is the safer side.';
+
+  @override
+  String get prayerOffsetDecrease => 'Decrease';
+
+  @override
+  String get prayerOffsetIncrease => 'Increase';
+
+  @override
+  String get prayerReminderWindowExpiringTitle => 'Keep prayer reminders on';
+
+  @override
+  String get prayerReminderWindowExpiringBody =>
+      'Open the app once so the next days\' prayer reminders can be scheduled.';
 
   @override
   String get note => 'Note';
@@ -3112,7 +3147,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homePrayerTimesCheckConnectionSettings =>
-      'Check your internet or prayer settings.';
+      'Check your prayer location and settings.';
 
   @override
   String get homePrayerTimesRetry => 'Retry';
@@ -3681,14 +3716,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homePrayerTimesNoInternetSubtitle =>
-      'Dynamic calculations require an active connection. Check your network.';
+      'Couldn\'t reach the network while finding your location. Check your connection and try again.';
 
   @override
   String get homePrayerTimesNoInternetRetry => 'Retry Connection';
-
-  @override
-  String get homePrayerTimesOfflineSaved =>
-      'Offline · using saved prayer times';
 
   @override
   String get division => 'Division';
@@ -3710,38 +3741,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose your division, district, and city to calculate offline prayer times.';
 
   @override
-  String get settingUpLocationFeedback =>
-      'Setting up location & fetching 6-month times...';
-
-  @override
-  String get failedToConfigureLocationOffline =>
-      'Failed to configure location offline.';
-
-  @override
-  String get homePrayerTimesOfflineUnavailable =>
-      'Prayer times unavailable offline';
-
-  @override
-  String get homePrayerTimesOfflineSettingsChangeRequired =>
-      'Internet required to update prayer times for this location/method.';
+  String get settingUpLocationFeedback => 'Setting up location…';
 
   @override
   String get homePrayerTimesUpdateLocation => 'Update Location';
 
   @override
   String get prayerSeeAllTimes => 'See all prayer times';
-
-  @override
-  String get prayerSettingsErrorInternetRequired =>
-      'Internet required to update prayer times for this location/method.';
-
-  @override
-  String get prayerSettingsErrorPrefetchFailed =>
-      'Failed to prefetch prayer times. Please check your internet connection.';
-
-  @override
-  String get prayerSettingsErrorUnknown =>
-      'An unknown error occurred while saving settings.';
 
   @override
   String get prayerMethodKarachi => 'University of Islamic Sciences, Karachi';
@@ -3790,9 +3796,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerRuleAngleBased => 'Angle based';
-
-  @override
-  String get prayerOfflineBadge => 'Offline · using saved prayer times';
 
   @override
   String get quickReport => 'Quick Report';

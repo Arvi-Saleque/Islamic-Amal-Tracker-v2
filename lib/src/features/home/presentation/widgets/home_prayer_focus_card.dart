@@ -384,14 +384,9 @@ class _PrayerTimesErrorPanel extends StatelessWidget {
       errorMessage = l10n.locationTimeout;
     } else if (errorType == HomePrayerHeroError.networkError) {
       errorMessage = l10n.homePrayerTimesNoInternetSubtitle;
-    } else if (errorType == HomePrayerHeroError.settingsChangeRequired) {
-      errorMessage = l10n.homePrayerTimesOfflineSettingsChangeRequired;
     } else {
       errorMessage = l10n.homePrayerTimesCheckConnectionSettings;
     }
-
-    final isSettingsChange =
-        errorType == HomePrayerHeroError.settingsChangeRequired;
 
     return Column(
       key: const Key('home-prayer-error-panel'),
@@ -404,9 +399,7 @@ class _PrayerTimesErrorPanel extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          isSettingsChange
-              ? l10n.homePrayerTimesOfflineUnavailable
-              : l10n.homePrayerTimesUnableToLoad,
+          l10n.homePrayerTimesUnableToLoad,
           style: TextStyle(
             color: tokens.homePrayerCardText,
             fontWeight: FontWeight.w700,
@@ -738,13 +731,8 @@ class _NoInternetPanel extends StatelessWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
 
-    final title = errorType == HomePrayerHeroError.settingsChangeRequired
-        ? l10n.homePrayerTimesOfflineUnavailable
-        : l10n.homePrayerTimesNoInternetTitle;
-
-    final subtitle = errorType == HomePrayerHeroError.settingsChangeRequired
-        ? l10n.homePrayerTimesOfflineSettingsChangeRequired
-        : l10n.homePrayerTimesNoInternetSubtitle;
+    final title = l10n.homePrayerTimesNoInternetTitle;
+    final subtitle = l10n.homePrayerTimesNoInternetSubtitle;
 
     return Column(
       key: const Key('home-prayer-no-internet-panel'),

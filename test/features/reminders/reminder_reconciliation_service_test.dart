@@ -15,7 +15,6 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dar
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
-import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/notifications/prayer_notification_scheduler.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_notification_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_repository.dart';
@@ -57,24 +56,18 @@ class FakeFlutterLocalNotificationsPlugin
   }
 }
 
-class FakePrayerTimeService extends PrayerTimeService {
-  @override
-  Future<DailyPrayerTimes> fetchPrayerTimes({
-    required DateTime date,
-    required PrayerTimeSettings settings,
-  }) async {
-    return DailyPrayerTimes(
-      date: date,
-      fajr: TimeOfDay(hour: 5, minute: 0),
-      sunrise: TimeOfDay(hour: 6, minute: 0),
-      dhuhr: TimeOfDay(hour: 12, minute: 0),
-      asr: TimeOfDay(hour: 15, minute: 0),
-      maghrib: TimeOfDay(hour: 18, minute: 0),
-      isha: TimeOfDay(hour: 19, minute: 0),
-      timezone: 'UTC',
-      methodName: 'Test',
-    );
-  }
+DailyPrayerTimes fakePrayerTimes(PrayerTimeSettings settings, DateTime date) {
+  return DailyPrayerTimes(
+    date: date,
+    fajr: TimeOfDay(hour: 5, minute: 0),
+    sunrise: TimeOfDay(hour: 6, minute: 0),
+    dhuhr: TimeOfDay(hour: 12, minute: 0),
+    asr: TimeOfDay(hour: 15, minute: 0),
+    maghrib: TimeOfDay(hour: 18, minute: 0),
+    isha: TimeOfDay(hour: 19, minute: 0),
+    timezone: 'UTC',
+    methodName: 'Test',
+  );
 }
 
 class FakeReminderNotificationService extends ReminderNotificationService {
@@ -155,7 +148,7 @@ void main() {
       realPrayerScheduler = PrayerNotificationScheduler(
         database: database,
         notificationService: fakeNotificationService,
-        prayerTimeService: FakePrayerTimeService(),
+        prayerTimesCalculator: fakePrayerTimes,
       );
     });
 

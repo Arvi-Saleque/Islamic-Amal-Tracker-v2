@@ -66,12 +66,8 @@ class PrayerSettingsLocalizer {
   ) {
     final l10n = AppLocalizations.of(context);
     switch (errorType) {
-      case PrayerSettingsSaveErrorType.internetRequired:
-        return l10n.prayerSettingsErrorInternetRequired;
-      case PrayerSettingsSaveErrorType.prefetchFailed:
-        return l10n.prayerSettingsErrorPrefetchFailed;
-      case PrayerSettingsSaveErrorType.unknown:
-        return l10n.prayerSettingsErrorUnknown;
+      case PrayerSettingsSaveErrorType.invalidSettings:
+        return l10n.prayerSettingsErrorInvalidLocation;
     }
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/prayer_location_service.dart';
 import '../../data/prayer_settings_saver.dart';
 import '../../data/prayer_time_service.dart';
+import '../../data/prayer_time_zone.dart';
 import 'selected_prayer_date_controller.dart';
 
 final prayerLocationControllerProvider =
@@ -26,6 +27,7 @@ class PrayerLocationController extends Notifier<bool> {
         latitude: result.position.latitude,
         longitude: result.position.longitude,
         locationLabel: result.locationName ?? '',
+        timezone: await currentDeviceTimeZone(),
       );
 
       final date = ref.read(selectedPrayerDateProvider);

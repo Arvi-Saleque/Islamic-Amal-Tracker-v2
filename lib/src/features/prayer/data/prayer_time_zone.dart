@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -44,6 +45,10 @@ tz.Location resolvePrayerTimeLocation(
 }
 
 /// Builds the absolute instant represented by a prayer wall-clock time.
+///
+/// An empty [timezone] means the times follow the device clock (no location
+/// zone was saved), so the instant is taken from the device-local wall clock;
+/// this stays correct even before `tz.local` has been set up.
 tz.TZDateTime prayerWallClockDateTime({
   required DateTime date,
   required TimeOfDay time,
@@ -51,6 +56,17 @@ tz.TZDateTime prayerWallClockDateTime({
   int offsetMinutes = 0,
   tz.Location? fallback,
 }) {
+  if ((timezone?.trim() ?? '').isEmpty) {
+    ensurePrayerTimeZonesInitialized();
+    final deviceLocal = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    ).add(Duration(minutes: offsetMinutes));
+    return tz.TZDateTime.from(deviceLocal, fallback ?? tz.local);
+  }
   final location = resolvePrayerTimeLocation(timezone, fallback: fallback);
   final base = tz.TZDateTime(
     location,
@@ -61,4 +77,29 @@ tz.TZDateTime prayerWallClockDateTime({
     time.minute,
   );
   return offsetMinutes == 0 ? base : base.add(Duration(minutes: offsetMinutes));
+}
+
+/// The device's IANA timezone, or `null` when it cannot be read.
+///
+/// Saved with a GPS location so prayer times stay in that location's zone.
+Future<String?> currentDeviceTimeZone() async {
+  try {
+    final identifier = (await FlutterTimezone.getLocalTimezone()).identifier;
+    return identifier.trim().isEmpty ? null : identifier;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Whether [timezone] is a known IANA zone name.
+bool isKnownPrayerTimeZone(String? timezone) {
+  final identifier = timezone?.trim() ?? '';
+  if (identifier.isEmpty) return false;
+  ensurePrayerTimeZonesInitialized();
+  try {
+    tz.getLocation(identifier);
+    return true;
+  } catch (_) {
+    return false;
+  }
 }

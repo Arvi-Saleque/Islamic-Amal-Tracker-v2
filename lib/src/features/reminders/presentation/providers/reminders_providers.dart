@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/utils/app_date_utils.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
-import '../../../prayer/data/prayer_time_cache.dart';
+import '../../../prayer/data/prayer_time_service.dart';
 import '../../../prayer/data/prayer_time_anchor.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/data/prayer_time_zone.dart';
@@ -330,23 +330,21 @@ final nextReminderProvider = FutureProvider<ReminderOccurrence?>((ref) async {
   if (activeRules.isEmpty) return null;
 
   final settings = await ref.watch(prayerTimeSettingsProvider.future);
-  final cacheRepo = ref.read(prayerTimeCacheRepositoryProvider);
   final now = DateTime.now();
   final todayOnly = DateTime(now.year, now.month, now.day);
   final tomorrowOnly = AppDateUtils.addCalendarDays(todayOnly, 1);
 
   DailyPrayerTimes? todayTimes;
   DailyPrayerTimes? tomorrowTimes;
+  DailyPrayerTimes? dayAfterTomorrowTimes;
   JamaahSettings? jamaah;
 
   if (settings.hasLocation) {
-    todayTimes = await cacheRepo.getCachedPrayerTime(
-      date: todayOnly,
-      settings: settings,
-    );
-    tomorrowTimes = await cacheRepo.getCachedPrayerTime(
-      date: tomorrowOnly,
-      settings: settings,
+    todayTimes = calculatePrayerTimes(settings, todayOnly);
+    tomorrowTimes = calculatePrayerTimes(settings, tomorrowOnly);
+    dayAfterTomorrowTimes = calculatePrayerTimes(
+      settings,
+      AppDateUtils.addCalendarDays(todayOnly, 2),
     );
   }
 
@@ -371,6 +369,7 @@ final nextReminderProvider = FutureProvider<ReminderOccurrence?>((ref) async {
       hasLocation: settings.hasLocation,
       todayTimes: todayTimes,
       tomorrowTimes: tomorrowTimes,
+      dayAfterTomorrowTimes: dayAfterTomorrowTimes,
       jamaahSettings: jamaah,
     );
 
@@ -393,25 +392,15 @@ final todayReminderOccurrencesProvider =
       final yesterday = DateTime(today.year, today.month, today.day - 1);
       final tomorrow = AppDateUtils.addCalendarDays(today, 1);
       final settings = await ref.watch(prayerTimeSettingsProvider.future);
-      final cacheRepo = ref.read(prayerTimeCacheRepositoryProvider);
       final eventRepo = ref.read(smartReminderEventRepositoryProvider);
 
       DailyPrayerTimes? yesterdayTimes;
       DailyPrayerTimes? todayTimes;
       DailyPrayerTimes? tomorrowTimes;
       if (settings.hasLocation) {
-        yesterdayTimes = await cacheRepo.getCachedPrayerTime(
-          date: yesterday,
-          settings: settings,
-        );
-        todayTimes = await cacheRepo.getCachedPrayerTime(
-          date: today,
-          settings: settings,
-        );
-        tomorrowTimes = await cacheRepo.getCachedPrayerTime(
-          date: tomorrow,
-          settings: settings,
-        );
+        yesterdayTimes = calculatePrayerTimes(settings, yesterday);
+        todayTimes = calculatePrayerTimes(settings, today);
+        tomorrowTimes = calculatePrayerTimes(settings, tomorrow);
       }
 
       final hasJamaahRules = rules.any((rule) {
@@ -444,23 +433,21 @@ final todayReminderOccurrencesProvider =
 final ruleNextOccurrenceProvider =
     FutureProvider.family<DateTime?, ReminderRule>((ref, rule) async {
       final settings = await ref.watch(prayerTimeSettingsProvider.future);
-      final cacheRepo = ref.read(prayerTimeCacheRepositoryProvider);
       final now = ref.watch(minuteTickerProvider);
       final todayOnly = DateTime(now.year, now.month, now.day);
       final tomorrowOnly = AppDateUtils.addCalendarDays(todayOnly, 1);
 
       DailyPrayerTimes? todayTimes;
       DailyPrayerTimes? tomorrowTimes;
+      DailyPrayerTimes? dayAfterTomorrowTimes;
       JamaahSettings? jamaah;
 
       if (settings.hasLocation) {
-        todayTimes = await cacheRepo.getCachedPrayerTime(
-          date: todayOnly,
-          settings: settings,
-        );
-        tomorrowTimes = await cacheRepo.getCachedPrayerTime(
-          date: tomorrowOnly,
-          settings: settings,
+        todayTimes = calculatePrayerTimes(settings, todayOnly);
+        tomorrowTimes = calculatePrayerTimes(settings, tomorrowOnly);
+        dayAfterTomorrowTimes = calculatePrayerTimes(
+          settings,
+          AppDateUtils.addCalendarDays(todayOnly, 2),
         );
       }
 
@@ -481,6 +468,7 @@ final ruleNextOccurrenceProvider =
         hasLocation: settings.hasLocation,
         todayTimes: todayTimes,
         tomorrowTimes: tomorrowTimes,
+        dayAfterTomorrowTimes: dayAfterTomorrowTimes,
         jamaahSettings: jamaah,
       );
     });
@@ -492,6 +480,8 @@ DateTime? calculateNextOccurrence({
   required DailyPrayerTimes? todayTimes,
   required DailyPrayerTimes? tomorrowTimes,
   required JamaahSettings? jamaahSettings,
+  // Tomorrow's Isha ends at the following day's Fajr.
+  DailyPrayerTimes? dayAfterTomorrowTimes,
 }) {
   // Handle fixed-time first
   final isFixedTime =
@@ -626,7 +616,46 @@ DateTime? calculateNextOccurrence({
     return todayCandidate;
   }
 
-  return evaluateForDate(tomorrowTimes, tomorrowOnly, nextDayTimes: null);
+  return evaluateForDate(
+    tomorrowTimes,
+    tomorrowOnly,
+    nextDayTimes: dayAfterTomorrowTimes,
+  );
+}
+
+/// Tops up the rolling prayer-reminder window whenever the calendar day
+/// changes while the app is running or is brought back from the background
+/// (the minute ticker refreshes on resume). [reminderStartupProvider] only
+/// runs once per process, so without this a phone that keeps the app in
+/// memory for a week would run out of scheduled prayer reminders.
+/// `scheduleIfNeeded` is guarded to once per day, so this is cheap.
+final prayerReminderWindowAutoRefreshProvider = Provider<void>((ref) {
+  ref.listen<DateTime>(
+    minuteTickerProvider.select(
+      (now) => DateTime(now.year, now.month, now.day),
+    ),
+    (previous, next) {
+      if (previous == null || previous == next) return;
+      unawaited(_refreshPrayerReminderWindow(ref));
+    },
+  );
+});
+
+Future<void> _refreshPrayerReminderWindow(Ref ref) async {
+  try {
+    final settings = await ref.read(prayerTimeSettingsProvider.future);
+    if (!settings.hasLocation) return;
+    final rules = await ref
+        .read(reminderRepositoryProvider)
+        .getPrayerRelativeRules();
+    if (rules.isEmpty) return;
+    await ref
+        .read(prayerNotificationSchedulerProvider)
+        .scheduleIfNeeded(settings: settings, prayerRelativeRules: rules);
+  } catch (error, stackTrace) {
+    debugPrint('Prayer reminder window auto-refresh failed: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
 }
 
 final reminderStartupProvider = FutureProvider<void>((ref) async {

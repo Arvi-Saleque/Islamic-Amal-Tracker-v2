@@ -82,19 +82,12 @@ Future<PrayerWindowScheduleResult> _scheduleWindow(
   return runPrayerWindowSchedulingAttempts(
     from: from,
     scheduleDay: (date) async {
-      final times = await scheduler._service.fetchPrayerTimes(
-        date: date,
-        settings: settings,
+      final times = scheduler._calculateTimes(settings, date);
+      // Tomorrow's Fajr is the end of tonight's Isha (before_prayer_end).
+      final tomorrowTimes = scheduler._calculateTimes(
+        settings,
+        AppDateUtils.addCalendarDays(date, 1),
       );
-
-      // Best effort tomorrow times for before_prayer_end calculation
-      DailyPrayerTimes? tomorrowTimes;
-      try {
-        tomorrowTimes = await scheduler._service.fetchPrayerTimes(
-          date: AppDateUtils.addCalendarDays(date, 1),
-          settings: settings,
-        );
-      } catch (_) {}
 
       for (final rule in prayerRelativeRules) {
         await _scheduleDayRule(
@@ -107,6 +100,52 @@ Future<PrayerWindowScheduleResult> _scheduleWindow(
         );
       }
     },
+  );
+}
+
+/// Prayer reminders are scheduled [prayerRelativeScheduleWindowDays] ahead and
+/// topped up every time the app runs (start-up, resume, day change). Android
+/// cannot run that top-up while the app stays closed, so on the window's last
+/// evening this notice asks the user to open the app once; otherwise the
+/// reminders would silently stop. Every reschedule moves the notice forward,
+/// so people who open the app regularly never see it.
+final int prayerWindowExpiryNoticeId = _hashNotifId(
+  'prayer_window_expiry_notice',
+);
+
+Future<void> _scheduleWindowExpiryNotice(
+  PrayerNotificationScheduler scheduler,
+  DateTime windowStart,
+) async {
+  final lastDay = DateTime(
+    windowStart.year,
+    windowStart.month,
+    windowStart.day + prayerRelativeScheduleWindowDays - 1,
+  );
+  final at = tz.TZDateTime(
+    tz.local,
+    lastDay.year,
+    lastDay.month,
+    lastDay.day,
+    21,
+  );
+  if (!at.isAfter(tz.TZDateTime.now(tz.local))) return;
+
+  final l10n = await _loadL10n(scheduler._database);
+  await scheduler._plugin.zonedSchedule(
+    id: prayerWindowExpiryNoticeId,
+    title: l10n.prayerReminderWindowExpiringTitle,
+    body: l10n.prayerReminderWindowExpiringBody,
+    scheduledDate: at,
+    notificationDetails: NotificationDetails(
+      android: AndroidNotificationDetails(
+        ReminderNotificationService.channelSoft,
+        l10n.reminderChannelSoftName,
+        importance: Importance.defaultImportance,
+        priority: Priority.defaultPriority,
+      ),
+    ),
+    androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
   );
 }
 

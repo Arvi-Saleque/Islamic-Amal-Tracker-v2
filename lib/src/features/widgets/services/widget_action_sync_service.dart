@@ -252,19 +252,20 @@ class WidgetActionSyncService {
 
     final date = AppDateUtils.dateOnly(log.prayerDate);
     final times = await _readTimes(date);
-    final tomorrowTimes = await _readTimes(date.add(const Duration(days: 1)));
-    final window = times == null
+    final tomorrowTimes = await _readTimes(
+      DateTime(date.year, date.month, date.day + 1),
+    );
+    // Qaza only once the prayer's *valid* time is over (Asr at sunset,
+    // Isha at the next Fajr) — not when its preferred window ends.
+    final deadline = times == null
         ? null
-        : const PrayerWindowResolver()
-              .resolveWindows(times, tomorrowTimes)
-              .where(
-                (window) => window.isFard && window.type.name == log.prayerName,
-              )
-              .firstOrNull;
+        : const PrayerWindowResolver().resolveFardDeadlines(
+            times,
+            tomorrowTimes,
+          )[log.prayerName];
 
-    final isAfterWindow =
-        window != null && !actionTime.isBefore(window.endTime);
-    if (isAfterWindow) {
+    final isAfterDeadline = deadline != null && !actionTime.isBefore(deadline);
+    if (isAfterDeadline) {
       await _ref
           .read(prayerRepositoryProvider)
           .updateFardStatus(
