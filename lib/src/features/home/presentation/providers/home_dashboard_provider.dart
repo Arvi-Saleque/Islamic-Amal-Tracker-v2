@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -23,6 +24,8 @@ import '../../../../core/database/database_enums.dart';
 import '../../../tracker/presentation/daily_amal/providers/amal_daily_progress_provider.dart';
 import '../../../tracker/presentation/dhikr/providers/dhikr_daily_progress_provider.dart';
 import '../../../prayer/data/prayer_repository.dart';
+import '../../../prayer/data/notifications/prayer_notification_scheduler.dart';
+import '../../../reminders/data/reminder_repository.dart';
 
 // ─── Prayer summary ───────────────────────────────────────────────────────────
 
@@ -199,6 +202,10 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
           locationLabel: result.locationName ?? '',
         );
         _isFetchingLocation = false;
+
+        // The location changed, so today's reminders must move too. The
+        // normal window refresh runs only once a day, hence `force`.
+        await _rescheduleRemindersForNewLocation();
       } catch (e) {
         _isFetchingLocation = false;
         var status = HomePrayerHeroStatus.error;
@@ -232,6 +239,30 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
         );
       }
     });
+  }
+
+  Future<void> _rescheduleRemindersForNewLocation() async {
+    final outcome = await runPrayerWindowReschedule(() async {
+      final settings = await ref
+          .read(prayerSettingsRepositoryProvider)
+          .getPrayerTimeSettings();
+      final rules = await ref
+          .read(reminderRepositoryProvider)
+          .getPrayerRelativeRules();
+      return ref
+          .read(prayerNotificationSchedulerProvider)
+          .scheduleIfNeeded(
+            settings: settings,
+            prayerRelativeRules: rules,
+            force: true,
+          );
+    });
+    if (outcome.hasPartialFailure) {
+      debugPrint(
+        'Prayer reminders could not be fully rescheduled after a home '
+        'location refresh: ${outcome.error}',
+      );
+    }
   }
 
   bool _isNetworkError(Object? error) {

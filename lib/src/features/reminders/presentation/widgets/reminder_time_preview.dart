@@ -80,17 +80,23 @@ class PrayerRelativeTimePreview extends ConsumerWidget {
       color: tokens.warningColor,
     );
 
-    if (todayTimes.isLoading || tomorrowTimes.isLoading) {
+    if (todayTimes.isLoading ||
+        tomorrowTimes.isLoading ||
+        dayAfterTomorrowTimes.isLoading) {
       return _PreviewNotice(
         icon: Icons.schedule_rounded,
         text: l10n.reminderPreviewLoading,
         color: accentColor,
       );
     }
-    if (todayTimes.hasError || tomorrowTimes.hasError) {
+    if (todayTimes.hasError ||
+        tomorrowTimes.hasError ||
+        dayAfterTomorrowTimes.hasError) {
       return warning(l10n.reminderPrayerPreviewUnavailable);
     }
-    if (todayTimes.value == null || tomorrowTimes.value == null) {
+    if (todayTimes.value == null ||
+        tomorrowTimes.value == null ||
+        dayAfterTomorrowTimes.value == null) {
       return warning(l10n.reminderPrayerLocationWarning);
     }
 
@@ -112,8 +118,7 @@ class PrayerRelativeTimePreview extends ConsumerWidget {
     final tomorrowTrigger = _resolvePrayerTrigger(
       date: tomorrow,
       times: tomorrowTimes.value!.times,
-      tomorrowTimes:
-          dayAfterTomorrowTimes.value?.times ?? tomorrowTimes.value!.times,
+      tomorrowTimes: dayAfterTomorrowTimes.value!.times,
       mode: mode,
       anchorPrayer: anchorPrayer,
       offsetMinutes: offsetMinutes,

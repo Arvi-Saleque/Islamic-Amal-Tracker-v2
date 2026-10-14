@@ -265,24 +265,13 @@ class PrayerTimeEntry {
 }
 
 enum PrayerTimesSource {
-  /// Legacy: read from the old prayer_time_caches table.
-  cache,
-
-  /// Legacy: fetched from the AlAdhan API.
-  api,
-
-  /// Calculated on the device from the saved settings (current behaviour).
+  /// Calculated on the device from the saved settings.
   calculated,
 }
 
 class PrayerTimesLoadResult {
-  const PrayerTimesLoadResult({
-    required this.times,
-    required this.source,
-    this.isOfflineFallback = false,
-  });
+  const PrayerTimesLoadResult({required this.times, required this.source});
 
   final DailyPrayerTimes times;
   final PrayerTimesSource source;
-  final bool isOfflineFallback;
 }

@@ -5,16 +5,10 @@ import 'prayer_settings_repository.dart';
 import 'prayer_time_models.dart';
 
 enum PrayerSettingsSaveErrorType {
-  /// Kept for backwards compatibility with older UI strings. Prayer times are
-  /// calculated on the device now, so saving never needs internet.
-  internetRequired,
-
-  /// Kept for backwards compatibility; no longer thrown.
-  prefetchFailed,
-
   /// The settings could not be used to calculate prayer times
-  /// (e.g. invalid coordinates).
-  unknown,
+  /// (e.g. invalid coordinates). Saving never needs internet, because prayer
+  /// times are calculated on the device.
+  invalidSettings,
 }
 
 class PrayerSettingsException implements Exception {
@@ -78,7 +72,7 @@ class PrayerSettingsSaver {
       OfflinePrayerCalculator.forSettings(settings, DateTime.now());
     } catch (e) {
       throw PrayerSettingsException(
-        PrayerSettingsSaveErrorType.unknown,
+        PrayerSettingsSaveErrorType.invalidSettings,
         'Prayer times could not be calculated for this location: $e',
       );
     }

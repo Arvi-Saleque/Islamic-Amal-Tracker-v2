@@ -1143,11 +1143,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get fetchingLocation => 'লোকেশন আনা হচ্ছে…';
 
   @override
-  String get prayerTimeApiSource =>
-      'আপনার লোকেশন ও হিসাবের নিয়ম দিয়ে নামাজের সময় ফোনেই হিসাব করা হয়, তাই ইন্টারনেট ছাড়াও কাজ করে।';
+  String get prayerTimeOffsetsTitle => 'সময় সমন্বয় (ইহতিয়াত)';
 
   @override
-  String get prayerTimeOffsetsTitle => 'সময় সমন্বয় (ইহতিয়াত)';
+  String get prayerSettingsErrorInvalidLocation =>
+      'এই লোকেশনের জন্য নামাজের সময় হিসাব করা যায়নি। সঠিক একটি লোকেশন বেছে নিন।';
 
   @override
   String get prayerTimeOffsetsDescription =>
@@ -3116,7 +3116,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homePrayerTimesCheckConnectionSettings =>
-      'আপনার ইন্টারনেট বা নামাজ সেটিংস দেখুন।';
+      'নামাজের লোকেশন ও সেটিংস দেখুন।';
 
   @override
   String get homePrayerTimesRetry => 'আবার চেষ্টা করুন';
@@ -3689,14 +3689,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homePrayerTimesNoInternetSubtitle =>
-      'ডাইনামিক হিসাবের জন্য একটি সক্রিয় সংযোগ প্রয়োজন। আপনার নেটওয়ার্ক চেক করুন।';
+      'লোকেশন খুঁজতে নেটওয়ার্কে সংযোগ করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।';
 
   @override
   String get homePrayerTimesNoInternetRetry => 'সংযোগ পুনরায় চেষ্টা করুন';
-
-  @override
-  String get homePrayerTimesOfflineSaved =>
-      'অফলাইন · সংরক্ষিত নামাজের সময় ব্যবহার করা হচ্ছে';
 
   @override
   String get division => 'বিভাগ';
@@ -3718,38 +3714,13 @@ class AppLocalizationsBn extends AppLocalizations {
       'অফলাইনে নামাজের সময় হিসাব করার জন্য আপনার বিভাগ, জেলা এবং শহর নির্ধারণ করুন।';
 
   @override
-  String get settingUpLocationFeedback =>
-      'লোকেশন সেট করা হচ্ছে এবং ৬ মাসের সময় সংগ্রহ করা হচ্ছে...';
-
-  @override
-  String get failedToConfigureLocationOffline =>
-      'অফলাইনে লোকেশন কনফিগার করা ব্যর্থ হয়েছে।';
-
-  @override
-  String get homePrayerTimesOfflineUnavailable =>
-      'নামাজের সময় অফলাইনে পাওয়া যাচ্ছে না';
-
-  @override
-  String get homePrayerTimesOfflineSettingsChangeRequired =>
-      'এই অবস্থান/পদ্ধতির নামাজের সময় আপডেট করতে ইন্টারনেট প্রয়োজন।';
+  String get settingUpLocationFeedback => 'লোকেশন সেট করা হচ্ছে…';
 
   @override
   String get homePrayerTimesUpdateLocation => 'অবস্থান আপডেট করুন';
 
   @override
   String get prayerSeeAllTimes => 'সব নামাজের সময় দেখুন';
-
-  @override
-  String get prayerSettingsErrorInternetRequired =>
-      'এই অবস্থান বা পদ্ধতি আপডেট করতে ইন্টারনেট সংযোগের প্রয়োজন।';
-
-  @override
-  String get prayerSettingsErrorPrefetchFailed =>
-      'নামাজের সময় ডাউনলোডে ব্যর্থ হয়েছে। আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন।';
-
-  @override
-  String get prayerSettingsErrorUnknown =>
-      'সেটিংস সংরক্ষণ করার সময় একটি অজানা ত্রুটি ঘটেছে।';
 
   @override
   String get prayerMethodKarachi => 'করাচি ইউনিভার্সিটি অব ইসলামিক সায়েন্সেস';
@@ -3798,10 +3769,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get prayerRuleAngleBased => 'কোণ ভিত্তিক (Angle based)';
-
-  @override
-  String get prayerOfflineBadge =>
-      'অফলাইন · সংরক্ষিত সময়সূচী ব্যবহার করা হচ্ছে';
 
   @override
   String get quickReport => 'দ্রুত রিপোর্ট';

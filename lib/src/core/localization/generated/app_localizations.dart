@@ -2136,17 +2136,17 @@ abstract class AppLocalizations {
   /// **'Fetching location…'**
   String get fetchingLocation;
 
-  /// No description provided for @prayerTimeApiSource.
-  ///
-  /// In en, this message translates to:
-  /// **'Prayer times are calculated on your device from your location and calculation rules, so they work without internet.'**
-  String get prayerTimeApiSource;
-
   /// No description provided for @prayerTimeOffsetsTitle.
   ///
   /// In en, this message translates to:
   /// **'Time adjustment (precaution)'**
   String get prayerTimeOffsetsTitle;
+
+  /// No description provided for @prayerSettingsErrorInvalidLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times could not be calculated for this location. Please choose a valid location.'**
+  String get prayerSettingsErrorInvalidLocation;
 
   /// No description provided for @prayerTimeOffsetsDescription.
   ///
@@ -5661,7 +5661,7 @@ abstract class AppLocalizations {
   /// No description provided for @homePrayerTimesCheckConnectionSettings.
   ///
   /// In en, this message translates to:
-  /// **'Check your internet or prayer settings.'**
+  /// **'Check your prayer location and settings.'**
   String get homePrayerTimesCheckConnectionSettings;
 
   /// No description provided for @homePrayerTimesRetry.
@@ -6639,7 +6639,7 @@ abstract class AppLocalizations {
   /// No description provided for @homePrayerTimesNoInternetSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Dynamic calculations require an active connection. Check your network.'**
+  /// **'Couldn\'t reach the network while finding your location. Check your connection and try again.'**
   String get homePrayerTimesNoInternetSubtitle;
 
   /// No description provided for @homePrayerTimesNoInternetRetry.
@@ -6647,12 +6647,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry Connection'**
   String get homePrayerTimesNoInternetRetry;
-
-  /// No description provided for @homePrayerTimesOfflineSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Offline · using saved prayer times'**
-  String get homePrayerTimesOfflineSaved;
 
   /// No description provided for @division.
   ///
@@ -6693,26 +6687,8 @@ abstract class AppLocalizations {
   /// No description provided for @settingUpLocationFeedback.
   ///
   /// In en, this message translates to:
-  /// **'Setting up location & fetching 6-month times...'**
+  /// **'Setting up location…'**
   String get settingUpLocationFeedback;
-
-  /// No description provided for @failedToConfigureLocationOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to configure location offline.'**
-  String get failedToConfigureLocationOffline;
-
-  /// No description provided for @homePrayerTimesOfflineUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Prayer times unavailable offline'**
-  String get homePrayerTimesOfflineUnavailable;
-
-  /// No description provided for @homePrayerTimesOfflineSettingsChangeRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Internet required to update prayer times for this location/method.'**
-  String get homePrayerTimesOfflineSettingsChangeRequired;
 
   /// No description provided for @homePrayerTimesUpdateLocation.
   ///
@@ -6725,24 +6701,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See all prayer times'**
   String get prayerSeeAllTimes;
-
-  /// No description provided for @prayerSettingsErrorInternetRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Internet required to update prayer times for this location/method.'**
-  String get prayerSettingsErrorInternetRequired;
-
-  /// No description provided for @prayerSettingsErrorPrefetchFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to prefetch prayer times. Please check your internet connection.'**
-  String get prayerSettingsErrorPrefetchFailed;
-
-  /// No description provided for @prayerSettingsErrorUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'An unknown error occurred while saving settings.'**
-  String get prayerSettingsErrorUnknown;
 
   /// No description provided for @prayerMethodKarachi.
   ///
@@ -6839,12 +6797,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Angle based'**
   String get prayerRuleAngleBased;
-
-  /// No description provided for @prayerOfflineBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Offline · using saved prayer times'**
-  String get prayerOfflineBadge;
 
   /// No description provided for @quickReport.
   ///

@@ -36,12 +36,3 @@ final prayerTimesProvider =
         source: PrayerTimesSource.calculated,
       );
     });
-
-class PrayerTimeException implements Exception {
-  const PrayerTimeException(this.message);
-
-  final String message;
-
-  @override
-  String toString() => message;
-}

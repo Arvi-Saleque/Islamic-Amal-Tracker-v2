@@ -230,9 +230,7 @@ class _LocationStepState extends ConsumerState<LocationStep> {
       } catch (e) {
         if (!mounted) return;
         setState(() {
-          _status = _LocationStatus.denied(
-            '${l10n.failedToConfigureLocationOffline}: $e',
-          );
+          _status = _LocationStatus.denied('${l10n.locationError}: $e');
         });
       } finally {
         if (mounted) {

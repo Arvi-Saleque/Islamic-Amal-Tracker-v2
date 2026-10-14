@@ -92,7 +92,7 @@ class PrayerWidgetSnapshotService {
             tokens: tokens,
             isDark: isDark,
             now: now,
-            message: l10n.homePrayerTimesOfflineUnavailable,
+            message: l10n.prayerTimesNotConfiguredTitle,
           ),
         );
         return;

@@ -71,7 +71,6 @@ void main() {
 
     expect(result, isNotNull);
     expect(result!.source, PrayerTimesSource.calculated);
-    expect(result.isOfflineFallback, isFalse);
 
     final expected = OfflinePrayerCalculator.forSettings(settings, date);
     expect(result.times.fajr, expected.fajr);

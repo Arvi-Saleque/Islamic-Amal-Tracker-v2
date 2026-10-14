@@ -31,7 +31,7 @@ void main() {
           prayerTimesProvider.overrideWith((ref, date) async {
             return PrayerTimesLoadResult(
               times: _timesFor(date),
-              source: PrayerTimesSource.cache,
+              source: PrayerTimesSource.calculated,
             );
           }),
         ],
