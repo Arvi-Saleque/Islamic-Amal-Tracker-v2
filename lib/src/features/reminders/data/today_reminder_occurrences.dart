@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
-
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../prayer/data/jamaah_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
+import '../../prayer/domain/prayer_anchor_time.dart';
 import '../../smart/data/smart_event_types.dart';
 import 'reminder_repository.dart';
 import 'reminder_occurrence_metadata.dart';
@@ -151,25 +150,33 @@ DateTime? calculateReminderOccurrenceForDate({
   final isPrayerEnd =
       type == ReminderScheduleType.beforePrayerEnd.value ||
       type == 'before_prayer_end';
-  final baseTime = isJamaah
-      ? jamaahSettings?.getEffectiveTime(dateOnly, anchor)
-      : _prayerTimeFor(
-          anchor: anchor,
-          prayerTimes: prayerTimes,
-          tomorrowPrayerTimes: tomorrowPrayerTimes,
-          usePrayerEnd: isPrayerEnd,
-        );
-  if (baseTime == null) return null;
+  final DateTime? anchorAt;
+  if (isJamaah) {
+    final jamaahTime = jamaahSettings?.getEffectiveTime(dateOnly, anchor);
+    anchorAt = jamaahTime == null
+        ? null
+        : DateTime(
+            dateOnly.year,
+            dateOnly.month,
+            dateOnly.day,
+            jamaahTime.hour,
+            jamaahTime.minute,
+          );
+  } else {
+    // Isha's end (next day's Fajr) is resolved on dateOnly + 1.
+    anchorAt = resolvePrayerAnchorDateTime(
+      anchor: anchor,
+      date: dateOnly,
+      times: prayerTimes,
+      tomorrowTimes: tomorrowPrayerTimes,
+      atPrayerEnd: isPrayerEnd,
+    );
+  }
+  if (anchorAt == null) return null;
 
   final offset = rule.offsetMinutes ?? rule.anchorOffset ?? 0;
   final delta = _isBeforeRule(type) ? -offset : offset;
-  return DateTime(
-    dateOnly.year,
-    dateOnly.month,
-    dateOnly.day,
-    baseTime.hour,
-    baseTime.minute,
-  ).add(Duration(minutes: delta));
+  return anchorAt.add(Duration(minutes: delta));
 }
 
 bool isPrayerRelativeReminderRule(ReminderRule rule) {
@@ -240,33 +247,6 @@ bool _isJamaahRule(String type) {
       type == ReminderScheduleType.afterJamaah.value ||
       type == 'before_jamaah' ||
       type == 'after_jamaah';
-}
-
-TimeOfDay? _prayerTimeFor({
-  required String anchor,
-  required DailyPrayerTimes prayerTimes,
-  required DailyPrayerTimes? tomorrowPrayerTimes,
-  required bool usePrayerEnd,
-}) {
-  if (usePrayerEnd) {
-    return switch (anchor) {
-      'fajr' => prayerTimes.sunrise,
-      'dhuhr' => prayerTimes.asr,
-      'asr' => prayerTimes.maghrib,
-      'maghrib' => prayerTimes.isha,
-      'isha' => tomorrowPrayerTimes?.fajr,
-      _ => null,
-    };
-  }
-  return switch (anchor) {
-    'fajr' => prayerTimes.fajr,
-    'sunrise' => prayerTimes.sunrise,
-    'dhuhr' => prayerTimes.dhuhr,
-    'asr' => prayerTimes.asr,
-    'maghrib' => prayerTimes.maghrib,
-    'isha' => prayerTimes.isha,
-    _ => null,
-  };
 }
 
 int? _hourFromMinutes(int? minutes) => minutes == null ? null : minutes ~/ 60;

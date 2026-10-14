@@ -471,16 +471,16 @@ class PrayerRepository {
     final prayerDate = AppDateUtils.dateOnly(date);
     if (AppDateUtils.dateOnly(now).isBefore(prayerDate)) return;
 
-    final windows = const PrayerWindowResolver()
-        .resolveWindows(times, tomorrowTimes)
-        .where(
-          (window) =>
-              window.isFard &&
-              (window.type != PrayerWindowType.isha || tomorrowTimes != null) &&
-              !now.isBefore(window.endTime),
-        );
-    final elapsedPrayerNames = windows
-        .map((window) => window.type.name)
+    // A prayer only becomes missed when its *valid* time is over (Asr at
+    // sunset, Isha/Witr at the next Fajr), not when the UI window that
+    // highlights the preferred time ends.
+    final deadlines = const PrayerWindowResolver().resolveFardDeadlines(
+      times,
+      tomorrowTimes,
+    );
+    final elapsedPrayerNames = deadlines.entries
+        .where((entry) => !now.isBefore(entry.value))
+        .map((entry) => entry.key)
         .toSet();
     if (elapsedPrayerNames.isEmpty) return;
 

@@ -1137,7 +1137,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerTimeApiSource =>
-      'Live prayer times are fetched from AlAdhan using your selected location and calculation rules.';
+      'Prayer times are calculated on your device from your location and calculation rules, so they work without internet.';
+
+  @override
+  String get prayerTimeOffsetsTitle => 'Time adjustment (precaution)';
+
+  @override
+  String get prayerTimeOffsetsDescription =>
+      'Minutes added to each calculated time. The Bangladesh preset matches the Islamic Foundation timetable.';
+
+  @override
+  String get prayerOffsetPresetBangladesh => 'Bangladesh (Islamic Foundation)';
+
+  @override
+  String get prayerOffsetPresetNone => 'No adjustment';
+
+  @override
+  String prayerOffsetMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get prayerOffsetSunriseHint =>
+      'Sunrise ends Fajr, so keeping it earlier is the safer side.';
+
+  @override
+  String get prayerOffsetDecrease => 'Decrease';
+
+  @override
+  String get prayerOffsetIncrease => 'Increase';
+
+  @override
+  String get prayerReminderWindowExpiringTitle => 'Keep prayer reminders on';
+
+  @override
+  String get prayerReminderWindowExpiringBody =>
+      'Open the app once so the next days\' prayer reminders can be scheduled.';
 
   @override
   String get note => 'Note';

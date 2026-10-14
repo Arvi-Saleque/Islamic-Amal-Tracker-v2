@@ -473,7 +473,24 @@
   "locationTimeout": "লোকেশন আনতে সময় লেগে গেছে। আবার চেষ্টা করুন।",
   "locationError": "লোকেশন আনা যায়নি।",
   "fetchingLocation": "লোকেশন আনা হচ্ছে…",
-  "prayerTimeApiSource": "আপনার নির্বাচিত লোকেশন ও হিসাবের নিয়ম দিয়ে AlAdhan থেকে লাইভ নামাজের সময় আনা হয়।",
+  "prayerTimeApiSource": "আপনার লোকেশন ও হিসাবের নিয়ম দিয়ে নামাজের সময় ফোনেই হিসাব করা হয়, তাই ইন্টারনেট ছাড়াও কাজ করে।",
+  "prayerTimeOffsetsTitle": "সময় সমন্বয় (ইহতিয়াত)",
+  "prayerTimeOffsetsDescription": "হিসাব করা প্রতিটি সময়ের সাথে কত মিনিট যোগ হবে। বাংলাদেশ প্রিসেট ইসলামিক ফাউন্ডেশনের সময়সূচির সাথে মিলিয়ে ঠিক করা।",
+  "prayerOffsetPresetBangladesh": "বাংলাদেশ (ইসলামিক ফাউন্ডেশন)",
+  "prayerOffsetPresetNone": "কোনো সমন্বয় নয়",
+  "prayerOffsetMinutes": "{minutes} মিনিট",
+  "@prayerOffsetMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerOffsetSunriseHint": "সূর্যোদয়ে ফজর শেষ হয়, তাই এটি আগে রাখাই নিরাপদ।",
+  "prayerOffsetDecrease": "কমান",
+  "prayerOffsetIncrease": "বাড়ান",
+  "prayerReminderWindowExpiringTitle": "নামাজের রিমাইন্ডার চালু রাখুন",
+  "prayerReminderWindowExpiringBody": "পরের দিনগুলোর নামাজের রিমাইন্ডার সেট করতে একবার অ্যাপটি খুলুন।",
   "note": "নোট",
   "prayerNoteTitle": "{prayerName} নোট",
   "@prayerNoteTitle": {

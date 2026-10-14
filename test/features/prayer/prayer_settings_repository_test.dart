@@ -83,7 +83,8 @@ void main() {
       );
 
       final ops = await outboxDao.getPendingOperations();
-      expect(ops, hasLength(6));
+      // 6 core keys + 6 per-prayer offset keys.
+      expect(ops, hasLength(12));
       expect(ops.map((op) => op.operationType), everyElement('upsert'));
 
       final keys = ops
@@ -99,10 +100,41 @@ void main() {
           'prayer.time.calculation_method',
           'prayer.time.madhab',
           'prayer.time.high_latitude_rule',
+          'prayer.time.offset.fajr',
+          'prayer.time.offset.sunrise',
+          'prayer.time.offset.dhuhr',
+          'prayer.time.offset.asr',
+          'prayer.time.offset.maghrib',
+          'prayer.time.offset.isha',
         }),
       );
     },
   );
+
+  test('offsets round-trip and default to the Bangladesh preset', () async {
+    final initial = await repository.getPrayerTimeSettings();
+    expect(initial.offsets, PrayerTimeOffsets.bangladesh);
+    expect(initial.calculationMethod, PrayerCalculationMethod.karachi);
+
+    const custom = PrayerTimeOffsets(
+      fajr: 1,
+      sunrise: -2,
+      dhuhr: 3,
+      asr: 4,
+      maghrib: 5,
+      isha: 6,
+    );
+    await repository.savePrayerTimeSettings(
+      const PrayerTimeSettings(
+        latitude: 23.8103,
+        longitude: 90.4125,
+        offsets: custom,
+      ),
+    );
+
+    final saved = await repository.getPrayerTimeSettings();
+    expect(saved.offsets, custom);
+  });
 
   test('jamaah settings write enqueues outbox', () async {
     await jamaahRepository.saveRegularTime(

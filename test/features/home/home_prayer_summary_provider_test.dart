@@ -49,8 +49,20 @@ void main() {
 
       expect(container.read(homePrayerSummaryProvider).isLoading, isTrue);
 
-      await container.read(prayerElapsedPendingSyncProvider(today).future);
-      await container.read(todayPrayerLogsProvider.future);
+      // Riverpod 3 pauses providers without listeners, so listen while
+      // awaiting instead of a bare read().
+      final syncSub = container.listen(
+        prayerElapsedPendingSyncProvider(today).future,
+        (_, _) {},
+      );
+      addTearDown(syncSub.close);
+      await syncSub.read();
+      final logsSub = container.listen(
+        todayPrayerLogsProvider.future,
+        (_, _) {},
+      );
+      addTearDown(logsSub.close);
+      await logsSub.read();
       await Future<void>.delayed(Duration.zero);
 
       final summary = container.read(homePrayerSummaryProvider).requireValue;

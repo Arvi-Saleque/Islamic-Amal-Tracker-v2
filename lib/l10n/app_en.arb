@@ -459,7 +459,24 @@
   "locationTimeout": "Location request timed out. Please try again.",
   "locationError": "Could not fetch location.",
   "fetchingLocation": "Fetching location…",
-  "prayerTimeApiSource": "Live prayer times are fetched from AlAdhan using your selected location and calculation rules.",
+  "prayerTimeApiSource": "Prayer times are calculated on your device from your location and calculation rules, so they work without internet.",
+  "prayerTimeOffsetsTitle": "Time adjustment (precaution)",
+  "prayerTimeOffsetsDescription": "Minutes added to each calculated time. The Bangladesh preset matches the Islamic Foundation timetable.",
+  "prayerOffsetPresetBangladesh": "Bangladesh (Islamic Foundation)",
+  "prayerOffsetPresetNone": "No adjustment",
+  "prayerOffsetMinutes": "{minutes} min",
+  "@prayerOffsetMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerOffsetSunriseHint": "Sunrise ends Fajr, so keeping it earlier is the safer side.",
+  "prayerOffsetDecrease": "Decrease",
+  "prayerOffsetIncrease": "Increase",
+  "prayerReminderWindowExpiringTitle": "Keep prayer reminders on",
+  "prayerReminderWindowExpiringBody": "Open the app once so the next days' prayer reminders can be scheduled.",
   "note": "Note",
   "prayerNoteTitle": "{prayerName} note",
   "@prayerNoteTitle": {

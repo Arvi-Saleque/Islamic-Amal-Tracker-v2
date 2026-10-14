@@ -164,6 +164,7 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     // Run reminder verification, channel migration, and rolling-window prayer
     // scheduling globally without waiting for the Reminders screen to open.
     ref.watch(reminderStartupProvider);
+    ref.watch(prayerReminderWindowAutoRefreshProvider);
     ref.watch(localeReminderRescheduleProvider);
     ref.watch(strongAlarmReadinessProvider);
     ref.watch(statsSnapshotBackfillProvider);

@@ -1144,7 +1144,43 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get prayerTimeApiSource =>
-      'আপনার নির্বাচিত লোকেশন ও হিসাবের নিয়ম দিয়ে AlAdhan থেকে লাইভ নামাজের সময় আনা হয়।';
+      'আপনার লোকেশন ও হিসাবের নিয়ম দিয়ে নামাজের সময় ফোনেই হিসাব করা হয়, তাই ইন্টারনেট ছাড়াও কাজ করে।';
+
+  @override
+  String get prayerTimeOffsetsTitle => 'সময় সমন্বয় (ইহতিয়াত)';
+
+  @override
+  String get prayerTimeOffsetsDescription =>
+      'হিসাব করা প্রতিটি সময়ের সাথে কত মিনিট যোগ হবে। বাংলাদেশ প্রিসেট ইসলামিক ফাউন্ডেশনের সময়সূচির সাথে মিলিয়ে ঠিক করা।';
+
+  @override
+  String get prayerOffsetPresetBangladesh => 'বাংলাদেশ (ইসলামিক ফাউন্ডেশন)';
+
+  @override
+  String get prayerOffsetPresetNone => 'কোনো সমন্বয় নয়';
+
+  @override
+  String prayerOffsetMinutes(String minutes) {
+    return '$minutes মিনিট';
+  }
+
+  @override
+  String get prayerOffsetSunriseHint =>
+      'সূর্যোদয়ে ফজর শেষ হয়, তাই এটি আগে রাখাই নিরাপদ।';
+
+  @override
+  String get prayerOffsetDecrease => 'কমান';
+
+  @override
+  String get prayerOffsetIncrease => 'বাড়ান';
+
+  @override
+  String get prayerReminderWindowExpiringTitle =>
+      'নামাজের রিমাইন্ডার চালু রাখুন';
+
+  @override
+  String get prayerReminderWindowExpiringBody =>
+      'পরের দিনগুলোর নামাজের রিমাইন্ডার সেট করতে একবার অ্যাপটি খুলুন।';
 
   @override
   String get note => 'নোট';

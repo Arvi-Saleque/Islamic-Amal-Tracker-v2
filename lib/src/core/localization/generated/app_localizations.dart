@@ -2139,8 +2139,68 @@ abstract class AppLocalizations {
   /// No description provided for @prayerTimeApiSource.
   ///
   /// In en, this message translates to:
-  /// **'Live prayer times are fetched from AlAdhan using your selected location and calculation rules.'**
+  /// **'Prayer times are calculated on your device from your location and calculation rules, so they work without internet.'**
   String get prayerTimeApiSource;
+
+  /// No description provided for @prayerTimeOffsetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time adjustment (precaution)'**
+  String get prayerTimeOffsetsTitle;
+
+  /// No description provided for @prayerTimeOffsetsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes added to each calculated time. The Bangladesh preset matches the Islamic Foundation timetable.'**
+  String get prayerTimeOffsetsDescription;
+
+  /// No description provided for @prayerOffsetPresetBangladesh.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangladesh (Islamic Foundation)'**
+  String get prayerOffsetPresetBangladesh;
+
+  /// No description provided for @prayerOffsetPresetNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No adjustment'**
+  String get prayerOffsetPresetNone;
+
+  /// No description provided for @prayerOffsetMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String prayerOffsetMinutes(String minutes);
+
+  /// No description provided for @prayerOffsetSunriseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise ends Fajr, so keeping it earlier is the safer side.'**
+  String get prayerOffsetSunriseHint;
+
+  /// No description provided for @prayerOffsetDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get prayerOffsetDecrease;
+
+  /// No description provided for @prayerOffsetIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get prayerOffsetIncrease;
+
+  /// No description provided for @prayerReminderWindowExpiringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep prayer reminders on'**
+  String get prayerReminderWindowExpiringTitle;
+
+  /// No description provided for @prayerReminderWindowExpiringBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app once so the next days\' prayer reminders can be scheduled.'**
+  String get prayerReminderWindowExpiringBody;
 
   /// No description provided for @note.
   ///

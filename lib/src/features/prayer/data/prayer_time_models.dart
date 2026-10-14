@@ -21,7 +21,7 @@ enum PrayerCalculationMethod {
   static PrayerCalculationMethod fromName(String? name) {
     return PrayerCalculationMethod.values.firstWhere(
       (method) => method.name == name,
-      orElse: () => PrayerCalculationMethod.muslimWorldLeague,
+      orElse: () => PrayerCalculationMethod.karachi,
     );
   }
 }
@@ -61,14 +61,112 @@ enum HighLatitudeRule {
   }
 }
 
+/// Per-prayer minute adjustments (ihtiyat / precaution) applied on top of the
+/// astronomical calculation.
+///
+/// Positive values move a time later, negative values earlier. Sunrise is the
+/// end of Fajr, so moving it earlier is the safe direction for that value.
+class PrayerTimeOffsets {
+  const PrayerTimeOffsets({
+    this.fajr = 0,
+    this.sunrise = 0,
+    this.dhuhr = 0,
+    this.asr = 0,
+    this.maghrib = 0,
+    this.isha = 0,
+  });
+
+  /// Pure astronomical times, no precaution minutes.
+  static const none = PrayerTimeOffsets();
+
+  /// Calibrated against the Islamic Foundation Bangladesh permanent timetable
+  /// (Dhaka) on top of the Karachi + Hanafi calculation: every start time
+  /// lands on, or at most one minute after, the published time, and sunrise
+  /// on, or at most one minute before, it.
+  static const bangladesh = PrayerTimeOffsets(
+    fajr: 2,
+    sunrise: -1,
+    dhuhr: 3,
+    asr: 0,
+    maghrib: 4,
+    isha: 2,
+  );
+
+  /// Default for new installs and for users who never changed the values.
+  static const defaults = bangladesh;
+
+  static const int minMinutes = -30;
+  static const int maxMinutes = 30;
+
+  static const prayerKeys = <String>[
+    'fajr',
+    'sunrise',
+    'dhuhr',
+    'asr',
+    'maghrib',
+    'isha',
+  ];
+
+  final int fajr;
+  final int sunrise;
+  final int dhuhr;
+  final int asr;
+  final int maghrib;
+  final int isha;
+
+  int valueFor(String prayer) {
+    return switch (prayer) {
+      'fajr' => fajr,
+      'sunrise' => sunrise,
+      'dhuhr' => dhuhr,
+      'asr' => asr,
+      'maghrib' => maghrib,
+      'isha' => isha,
+      _ => 0,
+    };
+  }
+
+  PrayerTimeOffsets withValue(String prayer, int minutes) {
+    final value = minutes.clamp(minMinutes, maxMinutes);
+    return PrayerTimeOffsets(
+      fajr: prayer == 'fajr' ? value : fajr,
+      sunrise: prayer == 'sunrise' ? value : sunrise,
+      dhuhr: prayer == 'dhuhr' ? value : dhuhr,
+      asr: prayer == 'asr' ? value : asr,
+      maghrib: prayer == 'maghrib' ? value : maghrib,
+      isha: prayer == 'isha' ? value : isha,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is PrayerTimeOffsets &&
+        other.fajr == fajr &&
+        other.sunrise == sunrise &&
+        other.dhuhr == dhuhr &&
+        other.asr == asr &&
+        other.maghrib == maghrib &&
+        other.isha == isha;
+  }
+
+  @override
+  int get hashCode => Object.hash(fajr, sunrise, dhuhr, asr, maghrib, isha);
+
+  @override
+  String toString() =>
+      'PrayerTimeOffsets(fajr: $fajr, sunrise: $sunrise, dhuhr: $dhuhr, '
+      'asr: $asr, maghrib: $maghrib, isha: $isha)';
+}
+
 class PrayerTimeSettings {
   const PrayerTimeSettings({
     this.latitude,
     this.longitude,
     this.locationLabel,
-    this.calculationMethod = PrayerCalculationMethod.muslimWorldLeague,
+    this.calculationMethod = PrayerCalculationMethod.karachi,
     this.madhab = PrayerMadhab.hanafi,
     this.highLatitudeRule = HighLatitudeRule.angleBased,
+    this.offsets = PrayerTimeOffsets.defaults,
   });
 
   final double? latitude;
@@ -77,6 +175,7 @@ class PrayerTimeSettings {
   final PrayerCalculationMethod calculationMethod;
   final PrayerMadhab madhab;
   final HighLatitudeRule highLatitudeRule;
+  final PrayerTimeOffsets offsets;
 
   bool get hasLocation => latitude != null && longitude != null;
 
@@ -87,6 +186,7 @@ class PrayerTimeSettings {
     PrayerCalculationMethod? calculationMethod,
     PrayerMadhab? madhab,
     HighLatitudeRule? highLatitudeRule,
+    PrayerTimeOffsets? offsets,
   }) {
     return PrayerTimeSettings(
       latitude: latitude ?? this.latitude,
@@ -95,8 +195,32 @@ class PrayerTimeSettings {
       calculationMethod: calculationMethod ?? this.calculationMethod,
       madhab: madhab ?? this.madhab,
       highLatitudeRule: highLatitudeRule ?? this.highLatitudeRule,
+      offsets: offsets ?? this.offsets,
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    return other is PrayerTimeSettings &&
+        other.latitude == latitude &&
+        other.longitude == longitude &&
+        other.locationLabel == locationLabel &&
+        other.calculationMethod == calculationMethod &&
+        other.madhab == madhab &&
+        other.highLatitudeRule == highLatitudeRule &&
+        other.offsets == offsets;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    latitude,
+    longitude,
+    locationLabel,
+    calculationMethod,
+    madhab,
+    highLatitudeRule,
+    offsets,
+  );
 }
 
 class DailyPrayerTimes {
@@ -140,7 +264,16 @@ class PrayerTimeEntry {
   final TimeOfDay time;
 }
 
-enum PrayerTimesSource { cache, api }
+enum PrayerTimesSource {
+  /// Legacy: read from the old prayer_time_caches table.
+  cache,
+
+  /// Legacy: fetched from the AlAdhan API.
+  api,
+
+  /// Calculated on the device from the saved settings (current behaviour).
+  calculated,
+}
 
 class PrayerTimesLoadResult {
   const PrayerTimesLoadResult({
