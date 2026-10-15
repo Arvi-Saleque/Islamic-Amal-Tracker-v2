@@ -24,6 +24,34 @@ object PrayerWidgetRefreshScheduler {
         scheduleRefreshesInternal(context, transitions)
     }
 
+    /**
+     * Schedules refreshes at every remaining window boundary of [snapshot]
+     * and the next midnight. Called on each render, so the schedule heals
+     * itself whenever the widget is drawn for any reason.
+     */
+    fun ensureScheduled(context: Context, snapshot: PrayerWidgetSnapshot) {
+        val now = System.currentTimeMillis()
+        try {
+            scheduleRefreshes(context, upcomingRefreshTimes(snapshot, now))
+            scheduleMidnightRefresh(context)
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not re-arm prayer widget refreshes", e)
+        }
+    }
+
+    /** Window starts and ends still ahead of [nowMillis], plus the next midnight. */
+    internal fun upcomingRefreshTimes(
+        snapshot: PrayerWidgetSnapshot,
+        nowMillis: Long,
+        nextMidnightMillis: Long = WidgetSnapshotDate.nextMidnightMillis(nowMillis)
+    ): List<Long> {
+        val boundaries = snapshot.prayers.flatMap { listOf(it.startMillis, it.endMillis) }
+        return (boundaries + nextMidnightMillis)
+            .filter { it > nowMillis }
+            .distinct()
+            .sorted()
+    }
+
     fun rescheduleStoredRefreshes(context: Context) {
         val transitions = readStoredRefreshes(context)
         if (transitions.isNotEmpty()) {

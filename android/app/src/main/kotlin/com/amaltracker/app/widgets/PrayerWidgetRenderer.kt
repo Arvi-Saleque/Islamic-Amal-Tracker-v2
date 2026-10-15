@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
+import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -26,6 +27,11 @@ object PrayerWidgetRenderer {
             renderFallback(context, views, widgetId)
             return views
         }
+
+        // Re-arm the refresh alarms on every render, so alarms the system
+        // dropped or delayed (battery savers, app not opened for days) are
+        // restored by the next redraw of any kind.
+        PrayerWidgetRefreshScheduler.ensureScheduled(context, snapshot)
 
         // ----- THEME SYNC LOGIC -----
         val isDark = snapshot.isDark
@@ -68,6 +74,7 @@ object PrayerWidgetRenderer {
 
         views.setTextColor(R.id.tv_current_prayer, primaryTextColorVal)
         views.setTextColor(R.id.tv_time_range, secondaryTextColorVal)
+        views.setTextColor(R.id.ch_time_remaining, secondaryTextColorVal)
 
         // Theme new label texts
         views.setTextColor(R.id.tv_fard_label, primaryTextColorVal)
@@ -98,18 +105,12 @@ object PrayerWidgetRenderer {
             views.setProgressBar(R.id.pb_prayer_progress, 100, progress, false)
             WidgetThemeUtils.applyProgressTint(views, R.id.pb_prayer_progress, accentColorVal, progressTrackColorVal)
 
-            // Dynamic remaining time text
-            val diffMs = activePrayer.endMillis - nowMs
-            val timeStr = if (diffMs > 0) {
-                val hours = diffMs / (1000 * 60 * 60)
-                val minutes = (diffMs / (1000 * 60)) % 60
-                if (hours > 0) "${hours}h ${minutes}m" else "${minutes}m"
-            } else {
-                "0m"
-            }
+            // Remaining time as a live countdown: the launcher ticks it, so
+            // it stays correct between refreshes even while the app is closed.
+            val remainingMs = (activePrayer.endMillis - nowMs).coerceAtLeast(0L)
             val remainingPrefix = snapshot.timeRemainingPrefix.ifBlank { "Remaining" }
             views.setTextViewText(R.id.tv_current_prayer, activePrayer.prayerLabel)
-            views.setTextViewText(R.id.tv_time_range, "$remainingPrefix: $timeStr")
+            showCountdown(views, "$remainingPrefix: %s", remainingMs)
 
             if (activePrayer.prayerKey.startsWith("forbidden", ignoreCase = true)) {
                 views.setTextColor(R.id.tv_current_prayer, dangerColorVal)
@@ -137,6 +138,7 @@ object PrayerWidgetRenderer {
                 snapshot.openPrayerCompactLabel.ifBlank { "Open Prayer" }
             }
             views.setTextViewText(R.id.tv_current_prayer, displayLabel)
+            hideCountdown(views)
             views.setTextViewText(R.id.tv_time_range, nextPrayerTimeText(snapshot))
 
             // Fallback Missed row & action button
@@ -249,6 +251,7 @@ object PrayerWidgetRenderer {
             R.id.tv_current_prayer,
             context.getString(R.string.widget_prayer_title).uppercase()
         )
+        hideCountdown(views)
         views.setTextViewText(R.id.tv_time_range, "--")
         views.setViewVisibility(R.id.pb_prayer_progress, View.GONE)
         views.setViewVisibility(R.id.active_controls_container, View.GONE)
@@ -472,5 +475,23 @@ object PrayerWidgetRenderer {
             .sortedBy { it.value }
             .map { (key, _) -> tracking.labels[key] ?: key }
         return if (missed.isEmpty()) tracking.noneLabel else missed.joinToString(", ")
+    }
+
+    private fun showCountdown(views: RemoteViews, format: String, remainingMs: Long) {
+        views.setViewVisibility(R.id.tv_time_range, View.GONE)
+        views.setViewVisibility(R.id.ch_time_remaining, View.VISIBLE)
+        views.setChronometerCountDown(R.id.ch_time_remaining, true)
+        views.setChronometer(
+            R.id.ch_time_remaining,
+            SystemClock.elapsedRealtime() + remainingMs,
+            format,
+            true
+        )
+    }
+
+    private fun hideCountdown(views: RemoteViews) {
+        views.setChronometer(R.id.ch_time_remaining, SystemClock.elapsedRealtime(), null, false)
+        views.setViewVisibility(R.id.ch_time_remaining, View.GONE)
+        views.setViewVisibility(R.id.tv_time_range, View.VISIBLE)
     }
 }
