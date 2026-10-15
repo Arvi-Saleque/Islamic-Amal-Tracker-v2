@@ -8613,4 +8613,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splashStartOffline => 'Start Offline';
+
+  @override
+  String get reliabilityPromptTitle => 'Keep prayer times on time';
+
+  @override
+  String get reliabilityPromptBody =>
+      'To save battery, your phone can delay the widget and prayer reminders while the app is closed. Turn these on once and everything stays on time.';
+
+  @override
+  String get reliabilityPromptExactTitle => 'Alarms & reminders';
+
+  @override
+  String get reliabilityPromptExactDesc =>
+      'The widget changes the moment a prayer time starts.';
+
+  @override
+  String get reliabilityPromptBatteryTitle => 'No battery restriction';
+
+  @override
+  String get reliabilityPromptBatteryDesc =>
+      'Keeps the phone from pausing the app in the background.';
+
+  @override
+  String get reliabilityPromptAutoStartTitle => 'Auto-start';
+
+  @override
+  String reliabilityPromptAutoStartDesc(String brand) {
+    return 'On $brand phones, also allow Auto-start / background activity for this app.';
+  }
+
+  @override
+  String get reliabilityPromptEnable => 'Turn on';
+
+  @override
+  String get reliabilityPromptAllow => 'Allow';
+
+  @override
+  String get reliabilityPromptOpen => 'Open';
+
+  @override
+  String get reliabilityPromptDoneIt => 'Done';
+
+  @override
+  String get reliabilityPromptAllSet => 'All set';
+
+  @override
+  String get reliabilityPromptClose => 'Close';
+
+  @override
+  String get reliabilityPromptLater => 'Later';
+
+  @override
+  String get reliabilityPromptNeverAgain => 'Don\'t show again';
+
+  @override
+  String get widgetReliabilityStatusTitle => 'On-time updates';
+
+  @override
+  String get widgetReliabilityStatusOk =>
+      'Set up — the widget updates on time.';
+
+  @override
+  String get widgetReliabilityStatusFix =>
+      'Needs setup — tap to fix late updates.';
 }

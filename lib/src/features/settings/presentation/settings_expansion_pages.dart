@@ -20,6 +20,8 @@ import '../../reminders/presentation/widgets/strong_alarm_readiness_card.dart';
 import '../../widgets/services/amal_widget_snapshot_service.dart';
 import '../../widgets/services/dhikir_widget_snapshot_service.dart';
 import '../../widgets/services/home_widget_update_service.dart';
+import '../../widgets/application/reliability_prompt.dart';
+import '../../widgets/presentation/reliability_prompt_sheet.dart';
 import '../../widgets/services/prayer_widget_snapshot_service.dart';
 import 'widgets/privacy_data_card.dart';
 import 'widgets/settings_action_tile.dart';
@@ -98,6 +100,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
   bool _pinSupported = false;
   String? _pinningQualifiedName;
   Set<String> _installedAndroidClassNames = const {};
+  bool _pinStatusLoaded = false;
 
   @override
   void initState() {
@@ -131,11 +134,19 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
         return;
       }
 
+      final prayerWidget =
+          PrayerWidgetSnapshotService.androidWidgetQualifiedName;
+      final hadPrayerWidget = _isInstalled(prayerWidget);
+      final wasLoaded = _pinStatusLoaded;
       setState(() {
         _pinSupported = supported;
         _installedAndroidClassNames = installed.toSet();
         _checkingPinStatus = false;
+        _pinStatusLoaded = true;
       });
+      if (wasLoaded && !hadPrayerWidget && _isInstalled(prayerWidget)) {
+        unawaited(_onPrayerWidgetAdded());
+      }
     } catch (_) {
       if (!mounted) {
         return;
@@ -153,6 +164,16 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
         );
       }
     }
+  }
+
+  /// The prayer widget was just added: ask for the settings that keep it
+  /// updating on time while the app is closed (only if any are missing).
+  Future<void> _onPrayerWidgetAdded() async {
+    final show = await ref
+        .read(reliabilityPromptCoordinatorProvider)
+        .shouldShow(ReliabilityPromptTrigger.widgetAdded);
+    if (!show || !mounted) return;
+    await showReliabilityPromptSheet(context, ref);
   }
 
   Future<void> _refreshWidgets() async {
@@ -544,6 +565,12 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
                     ? 'এই phone launcher direct widget pinning support করে না। নিচের manual setup ব্যবহার করুন।'
                     : 'This phone launcher does not support direct widget pinning. Use the manual setup below.'),
         ),
+        if (_isInstalled(
+          PrayerWidgetSnapshotService.androidWidgetQualifiedName,
+        )) ...[
+          const SizedBox(height: AppSpacing.md),
+          const _WidgetReliabilityStatusTile(),
+        ],
         const SizedBox(height: AppSpacing.lg),
         SettingsSectionCard(
           title: 'Available Widgets',
@@ -2017,6 +2044,70 @@ class _NumberedInstruction extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Whether the prayer widget can update on time while the app is closed;
+/// tapping opens the setup sheet.
+class _WidgetReliabilityStatusTile extends ConsumerWidget {
+  const _WidgetReliabilityStatusTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final status = ref.watch(reminderReliabilityStatusProvider).asData?.value;
+    if (status == null) return const SizedBox.shrink();
+    final ok = status.exactAlarmAllowed && status.batteryOptimizationIgnored;
+    final accent = ok ? tokens.successColor : tokens.warningColor;
+
+    return Material(
+      color: accent.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(tokens.cardRadius),
+      child: InkWell(
+        key: const ValueKey('widget-reliability-status'),
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        onTap: () =>
+            showReliabilityPromptSheet(context, ref, fromSettings: true),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              Icon(
+                ok ? Icons.check_circle_rounded : Icons.schedule_rounded,
+                color: accent,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.widgetReliabilityStatusTitle,
+                      style: TextStyle(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      ok
+                          ? l10n.widgetReliabilityStatusOk
+                          : l10n.widgetReliabilityStatusFix,
+                      style: TextStyle(
+                        color: tokens.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: tokens.textMuted),
+            ],
+          ),
+        ),
       ),
     );
   }
