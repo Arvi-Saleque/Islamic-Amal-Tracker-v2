@@ -15383,6 +15383,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start Offline'**
   String get splashStartOffline;
+
+  /// No description provided for @reliabilityPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep prayer times on time'**
+  String get reliabilityPromptTitle;
+
+  /// No description provided for @reliabilityPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To save battery, your phone can delay the widget and prayer reminders while the app is closed. Turn these on once and everything stays on time.'**
+  String get reliabilityPromptBody;
+
+  /// No description provided for @reliabilityPromptExactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms & reminders'**
+  String get reliabilityPromptExactTitle;
+
+  /// No description provided for @reliabilityPromptExactDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The widget changes the moment a prayer time starts.'**
+  String get reliabilityPromptExactDesc;
+
+  /// No description provided for @reliabilityPromptBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No battery restriction'**
+  String get reliabilityPromptBatteryTitle;
+
+  /// No description provided for @reliabilityPromptBatteryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the phone from pausing the app in the background.'**
+  String get reliabilityPromptBatteryDesc;
+
+  /// No description provided for @reliabilityPromptAutoStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-start'**
+  String get reliabilityPromptAutoStartTitle;
+
+  /// No description provided for @reliabilityPromptAutoStartDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'On {brand} phones, also allow Auto-start / background activity for this app.'**
+  String reliabilityPromptAutoStartDesc(String brand);
+
+  /// No description provided for @reliabilityPromptEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get reliabilityPromptEnable;
+
+  /// No description provided for @reliabilityPromptAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get reliabilityPromptAllow;
+
+  /// No description provided for @reliabilityPromptOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get reliabilityPromptOpen;
+
+  /// No description provided for @reliabilityPromptDoneIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get reliabilityPromptDoneIt;
+
+  /// No description provided for @reliabilityPromptAllSet.
+  ///
+  /// In en, this message translates to:
+  /// **'All set'**
+  String get reliabilityPromptAllSet;
+
+  /// No description provided for @reliabilityPromptClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get reliabilityPromptClose;
+
+  /// No description provided for @reliabilityPromptLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get reliabilityPromptLater;
+
+  /// No description provided for @reliabilityPromptNeverAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show again'**
+  String get reliabilityPromptNeverAgain;
+
+  /// No description provided for @widgetReliabilityStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On-time updates'**
+  String get widgetReliabilityStatusTitle;
+
+  /// No description provided for @widgetReliabilityStatusOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up — the widget updates on time.'**
+  String get widgetReliabilityStatusOk;
+
+  /// No description provided for @widgetReliabilityStatusFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs setup — tap to fix late updates.'**
+  String get widgetReliabilityStatusFix;
 }
 
 class _AppLocalizationsDelegate

@@ -308,9 +308,10 @@ class _PendingSignOutRecoveryState
     if (mounted) {
       setState(() {
         _busy = false;
-        if (!recovered)
+        if (!recovered) {
           _message =
               'Sign in with the previous account to recover its changes.';
+        }
       });
     }
   }

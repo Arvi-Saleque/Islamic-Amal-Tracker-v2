@@ -8610,4 +8610,67 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get splashStartOffline => 'অফলাইনে শুরু করুন';
+
+  @override
+  String get reliabilityPromptTitle => 'নামাজের সময় ঠিক মিনিটে রাখুন';
+
+  @override
+  String get reliabilityPromptBody =>
+      'ব্যাটারি বাঁচাতে আপনার ফোন অ্যাপ বন্ধ থাকলে উইজেট ও নামাজের রিমাইন্ডার দেরিতে আপডেট করতে পারে। নিচের সেটিংগুলো একবার চালু করলেই সব ঠিক সময়ে চলবে।';
+
+  @override
+  String get reliabilityPromptExactTitle => 'অ্যালার্ম ও রিমাইন্ডার';
+
+  @override
+  String get reliabilityPromptExactDesc =>
+      'ওয়াক্ত শুরু হওয়ার সাথে সাথেই উইজেট বদলাবে।';
+
+  @override
+  String get reliabilityPromptBatteryTitle => 'ব্যাটারি সীমাবদ্ধতা বন্ধ';
+
+  @override
+  String get reliabilityPromptBatteryDesc =>
+      'ফোন যেন অ্যাপকে ব্যাকগ্রাউন্ডে থামিয়ে না দেয়।';
+
+  @override
+  String get reliabilityPromptAutoStartTitle => 'অটো-স্টার্ট';
+
+  @override
+  String reliabilityPromptAutoStartDesc(String brand) {
+    return '$brand ফোনে এই অ্যাপের জন্য Auto-start / ব্যাকগ্রাউন্ড অ্যাক্টিভিটিও চালু করুন।';
+  }
+
+  @override
+  String get reliabilityPromptEnable => 'চালু করুন';
+
+  @override
+  String get reliabilityPromptAllow => 'অনুমতি দিন';
+
+  @override
+  String get reliabilityPromptOpen => 'খুলুন';
+
+  @override
+  String get reliabilityPromptDoneIt => 'করেছি';
+
+  @override
+  String get reliabilityPromptAllSet => 'সব ঠিক আছে';
+
+  @override
+  String get reliabilityPromptClose => 'বন্ধ করুন';
+
+  @override
+  String get reliabilityPromptLater => 'পরে';
+
+  @override
+  String get reliabilityPromptNeverAgain => 'আর দেখাবেন না';
+
+  @override
+  String get widgetReliabilityStatusTitle => 'ঠিক সময়ে আপডেট';
+
+  @override
+  String get widgetReliabilityStatusOk => 'চালু আছে — উইজেট ঠিক সময়ে বদলাবে।';
+
+  @override
+  String get widgetReliabilityStatusFix =>
+      'সেটআপ বাকি — দেরিতে আপডেট ঠিক করতে চাপুন।';
 }

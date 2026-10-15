@@ -2,6 +2,7 @@ package com.amaltracker.app.widgets.prayer
 
 import com.amaltracker.app.widgets.PrayerWidgetDataStore
 import com.amaltracker.app.widgets.PrayerWidgetDataStore.SnapshotResolution
+import com.amaltracker.app.widgets.PrayerWidgetRefreshScheduler
 import com.amaltracker.app.widgets.PrayerWidgetRenderer
 import java.time.LocalDate
 import java.time.ZoneId
@@ -236,6 +237,25 @@ class NativePrayerSnapshotBuilderTest {
             listOf("dhuhr", "asr", "maghrib").joinToString(", ") { config.templateFor(it, false)!!.label },
             PrayerWidgetRenderer.missedPrayersText(snapshot, times.isha.plusMinutes(1).millis())
         )
+    }
+
+    @Test
+    fun `refreshes cover every remaining window boundary and midnight`() {
+        val day = NativePrayerSnapshotBuilder.build(config, wednesday, dhaka, noon(wednesday), null, null)
+        val snapshot = PrayerWidgetDataStore.parseSnapshotOrNull(day.snapshot)!!
+        val now = noon(wednesday).millis()
+        val midnight = wednesday.plusDays(1).atStartOfDay(dhaka).millis()
+
+        val times = PrayerWidgetRefreshScheduler.upcomingRefreshTimes(snapshot, now, midnight)
+
+        assertEquals(times.sorted(), times)
+        assertTrue(times.all { it > now })
+        assertTrue(midnight in times)
+        val maghrib = snapshot.prayers.first { it.prayerKey == "maghrib" }
+        assertTrue("Maghrib start is refreshed", maghrib.startMillis in times)
+        val upcomingStarts = snapshot.prayers.map { it.startMillis }.filter { it > now }
+        assertTrue(times.containsAll(upcomingStarts))
+        assertTrue("fits the alarm budget", times.size <= 16)
     }
 
     // --- Snapshot resolution ----------------------------------------------

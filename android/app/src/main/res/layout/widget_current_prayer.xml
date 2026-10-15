@@ -38,6 +38,18 @@
             android:text="Remaining: 1h 25m"
             android:textColor="@color/iam_widget_secondary_text_light"
             android:textSize="12sp" />
+
+        <!-- Live countdown of the current window, ticked by the launcher
+             itself so it stays correct without waking the app. -->
+        <Chronometer
+            android:id="@+id/ch_time_remaining"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:maxLines="1"
+            android:textColor="@color/iam_widget_secondary_text_light"
+            android:textSize="12sp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Progress Bar Section (Slimmer) -->

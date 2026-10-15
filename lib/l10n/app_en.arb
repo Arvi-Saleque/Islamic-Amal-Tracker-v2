@@ -3885,5 +3885,29 @@
   "splashContinueOfflinePrompt": "Continue in offline mode",
   "@splashContinueOfflinePrompt": {},
   "splashStartOffline": "Start Offline",
-  "@splashStartOffline": {}
+  "@splashStartOffline": {},
+  "reliabilityPromptTitle": "Keep prayer times on time",
+  "reliabilityPromptBody": "To save battery, your phone can delay the widget and prayer reminders while the app is closed. Turn these on once and everything stays on time.",
+  "reliabilityPromptExactTitle": "Alarms & reminders",
+  "reliabilityPromptExactDesc": "The widget changes the moment a prayer time starts.",
+  "reliabilityPromptBatteryTitle": "No battery restriction",
+  "reliabilityPromptBatteryDesc": "Keeps the phone from pausing the app in the background.",
+  "reliabilityPromptAutoStartTitle": "Auto-start",
+  "reliabilityPromptAutoStartDesc": "On {brand} phones, also allow Auto-start / background activity for this app.",
+  "@reliabilityPromptAutoStartDesc": {
+    "placeholders": {
+      "brand": {"type": "String"}
+    }
+  },
+  "reliabilityPromptEnable": "Turn on",
+  "reliabilityPromptAllow": "Allow",
+  "reliabilityPromptOpen": "Open",
+  "reliabilityPromptDoneIt": "Done",
+  "reliabilityPromptAllSet": "All set",
+  "reliabilityPromptClose": "Close",
+  "reliabilityPromptLater": "Later",
+  "reliabilityPromptNeverAgain": "Don't show again",
+  "widgetReliabilityStatusTitle": "On-time updates",
+  "widgetReliabilityStatusOk": "Set up — the widget updates on time.",
+  "widgetReliabilityStatusFix": "Needs setup — tap to fix late updates."
 }

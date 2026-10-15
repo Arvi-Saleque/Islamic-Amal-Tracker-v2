@@ -10,6 +10,8 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import '../../widgets/application/reliability_prompt.dart';
+import '../../widgets/presentation/reliability_prompt_sheet.dart';
 import 'home_showcase.dart';
 import 'widgets/home_continue_today_card.dart';
 import 'widgets/home_header.dart';
@@ -33,7 +35,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _handleHomeShowcaseStart();
+      _maybeShowReliabilityPrompt();
     });
+  }
+
+  /// Once per installed version (and after a "Later" snooze runs out), asks
+  /// widget and prayer-reminder users for the settings that keep them on
+  /// time while the app is closed. Waits until the home tour is done so the
+  /// two never overlap.
+  Future<void> _maybeShowReliabilityPrompt() async {
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    if (!mounted) return;
+    final tourDone = await ref
+        .read(showcaseTourControllerProvider)
+        .storage
+        .isTourCompleted(ShowcaseTourId.home);
+    if (!tourDone || !mounted) return;
+    final show = await ref
+        .read(reliabilityPromptCoordinatorProvider)
+        .shouldShow(ReliabilityPromptTrigger.appStart);
+    if (!show || !mounted) return;
+    await showReliabilityPromptSheet(context, ref);
   }
 
   void _handleHomeShowcaseStart() {
