@@ -141,6 +141,10 @@ class HomeWidgetUpdateService {
 /// next midnight. The widget is refreshed at each of them, so it switches
 /// state on time even while the app is closed. Mirrors what the native engine
 /// schedules for days it calculates itself.
+///
+/// Every moment still ahead of [now] is kept, however close: native code
+/// replaces the whole alarm set with this list, so a boundary left out here
+/// would get no refresh at all.
 List<int> prayerWidgetTransitionTimesMillis(
   DailyPrayerTimes times,
   DailyPrayerTimes? tomorrowTimes,
@@ -148,7 +152,6 @@ List<int> prayerWidgetTransitionTimesMillis(
 ) {
   final date = AppDateUtils.dateOnly(times.date);
   final nextMidnight = DateTime(date.year, date.month, date.day + 1);
-  final threshold = now.add(const Duration(seconds: 30));
 
   final transitions = <DateTime>[
     for (final window in const PrayerWindowResolver().resolveWindows(
@@ -160,7 +163,7 @@ List<int> prayerWidgetTransitionTimesMillis(
   ];
 
   return transitions
-      .where((time) => time.isAfter(threshold) && !time.isAfter(nextMidnight))
+      .where((time) => time.isAfter(now) && !time.isAfter(nextMidnight))
       .map((time) => time.millisecondsSinceEpoch)
       .toSet()
       .toList()

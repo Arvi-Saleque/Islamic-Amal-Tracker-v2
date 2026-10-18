@@ -83,10 +83,7 @@ object PrayerWidgetRefreshScheduler {
         cancelScheduledAlarms(context)
 
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val now = System.currentTimeMillis()
-        transitionTimesMillis
-            .filter { it > now + 30_000L }
-            .take(MAX_REFRESH_ALARMS)
+        alarmTimes(transitionTimesMillis, System.currentTimeMillis())
             .forEachIndexed { index, triggerAtMillis ->
                 scheduleAlarm(
                     alarmManager = alarmManager,
@@ -94,6 +91,18 @@ object PrayerWidgetRefreshScheduler {
                     pendingIntent = pendingIntent(context, index)
                 )
             }
+    }
+
+    /**
+     * The refresh times that get an alarm: every one still ahead of
+     * [nowMillis], however close. All alarms are cancelled before these are
+     * set, so skipping a near boundary would leave it with no refresh at all
+     * (the widget then shows the old prayer until the next one).
+     */
+    internal fun alarmTimes(transitionTimesMillis: List<Long>, nowMillis: Long): List<Long> {
+        return transitionTimesMillis
+            .filter { it > nowMillis }
+            .take(MAX_REFRESH_ALARMS)
     }
 
     private fun scheduleAlarm(
