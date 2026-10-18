@@ -258,6 +258,32 @@ class NativePrayerSnapshotBuilderTest {
         assertTrue("fits the alarm budget", times.size <= 16)
     }
 
+    @Test
+    fun `a boundary only seconds away still gets its refresh alarm`() {
+        val day = NativePrayerSnapshotBuilder.build(config, wednesday, dhaka, noon(wednesday), null, null)
+        val snapshot = PrayerWidgetDataStore.parseSnapshotOrNull(day.snapshot)!!
+        val maghrib = snapshot.prayers.first { it.prayerKey == "maghrib" }.startMillis
+        val midnight = wednesday.plusDays(1).atStartOfDay(dhaka).millis()
+
+        for (secondsBefore in listOf(1L, 10L, 29L, 30L, 31L)) {
+            val now = maghrib - secondsBefore * 1_000L
+            val upcoming = PrayerWidgetRefreshScheduler.upcomingRefreshTimes(snapshot, now, midnight)
+            val alarms = PrayerWidgetRefreshScheduler.alarmTimes(upcoming, now)
+            assertTrue("Maghrib refresh kept ${secondsBefore}s before", maghrib in alarms)
+        }
+
+        val atMaghrib = PrayerWidgetRefreshScheduler.alarmTimes(listOf(maghrib, midnight), maghrib)
+        assertEquals("a boundary that has arrived is not re-armed", listOf(midnight), atMaghrib)
+    }
+
+    @Test
+    fun `alarm times stay within the alarm budget`() {
+        val now = noon(wednesday).millis()
+        val many = (1..40).map { now + it * 60_000L }
+        val alarms = PrayerWidgetRefreshScheduler.alarmTimes(listOf(now - 1L) + many, now)
+        assertEquals(many.take(16), alarms)
+    }
+
     // --- Snapshot resolution ----------------------------------------------
 
     @Test
