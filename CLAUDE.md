@@ -1,8 +1,8 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-10-19, night
-(main at `3e7f179`, PR #48).
+user likes to work, and what is still open. Last updated: 2026-10-19, late night
+(main at `fcc1393`, PR #52).
 
 The full work log (research, every issue found, test history, decisions) is in
 `docs/notes/claude-work-log-2026-10.md` (Bangla), and a copy is in the claude.ai
@@ -37,8 +37,8 @@ project docs as `claude/claude-work-log-2026-10.md`.
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.4+41**. Bump the build number (+42, …)
-  for every Play upload.
+- Version in `pubspec.yaml`: **2.0.4+42** (bumped 2026-10-19, not uploaded
+  to Play yet). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,
   stats, tracker, widgets.
@@ -157,31 +157,42 @@ Full write-up (Bangla) lives in the claude.ai project docs
   changed files, debug APK builds. No Kotlin change.
 - Not released yet; ships with +42 together with #45.
 
+### 7. Night Isha in the app's widget snapshot (PR #51, 2026-10-19)
+- `buildPrayerDaySnapshots` (`prayer_widget_snapshot_service.dart`) never
+  recognised the early-morning night window (12:00 AM → Fajr): it compared the
+  window start (a `TZDateTime`) to a plain `DateTime` with `==`, which is
+  always false. So after midnight, whenever the app had written the snapshot,
+  that window offered **today's** Isha/Witr instead of yesterday's, and a
+  widget mark there landed on the wrong day. All users were affected; the
+  native (Kotlin) snapshot was already right. Fix: compare instants with
+  00:00 on the location's clock. Test:
+  `test/features/widgets/prayer_widget_night_isha_test.dart` (empty zone and
+  `Asia/Dhaka`). Laptop: `flutter test` 1204/1204.
+- Lesson: never compare `TZDateTime` and `DateTime` with `==`; use
+  `isAtSameMomentAs`.
+- Widget timezone (device zone ≠ location zone), re-checked and closed: the
+  window midnight is the location's 00:00 on both sides (Dart resolver and
+  Kotlin `PrayerWindowResolver`), so they agree. The earlier idea of moving
+  the native midnight to the device zone was wrong and is dropped. The only
+  difference left is the cut-off of the refresh list (Dart: device midnight,
+  native: location midnight); harmless, because `PrayerWidgetRefreshScheduler`
+  always adds the device midnight too.
+- #50 and #52 are empty duplicate merges of #49 and #51 (no file changes).
+
 ## Open items (in priority order)
 
-1. **Widget timezone (device zone ≠ location zone): needs the user's decision,
-   don't just "fix" Kotlin.** On review, the three Kotlin spots (device-zone
-   "today", `isSnapshotFromToday`, `WidgetSnapshotDate.nextMidnightMillis`)
-   match the Dart app, which also keys the prayer day to the **device** date
-   (`AppDateUtils.dateOnly(DateTime.now())`, `snapshotDateIso`, the midnight in
-   `prayerWidgetTransitionTimesMillis`). Moving only Kotlin to the location
-   zone would make widget and app disagree on the date. The real inconsistency
-   is inside `NativePrayerSnapshotBuilder`: it picks the device date but takes
-   midnight (`date.atStartOfDay(zone)`, `nextMidnight`) in the **location**
-   zone. Options: (a) small: native midnight in the device zone, like Dart;
-   (b) big: the whole app uses the location's date. Recommended: (a). Rare for
-   BD users (device and location are both Asia/Dhaka).
-2. **Device test (24–48 h, app closed):**
+1. **Device test (24–48 h, app closed):**
    - Check the boundaries Fajr→sunrise, Dhuhr→Asr, Maghrib→Isha and midnight.
    - Test once with battery unrestricted and exact alarm allowed, and once
      without.
    - Check widget marks while the app is closed, then open the app and check
      sync and kaza.
-3. Next release: bump to 2.0.4+42, build the AAB, internal testing, then
-   production.
-4. Later: bring `wip/full-screen-reminder-20260920` and the Hafs font branch
+2. Next release 2.0.4+42 (ships #45, #46, #47 and #51): version is already
+   bumped. Still to do (the user does it later): build the AAB with the
+   Supabase dart-defines, internal testing, then production.
+3. Later: bring `wip/full-screen-reminder-20260920` and the Hafs font branch
    up to date with `main` (remove the demo duas first).
-5. Known and accepted, don't "fix" without asking:
+4. Known and accepted, don't "fix" without asking:
    - Kotlin `nextPrayerLabel()` picks any window type, while Dart picks fard
      only. Unreachable in practice.
    - A reminder that isn't opened for 8+ days stops (an Android limit; the
