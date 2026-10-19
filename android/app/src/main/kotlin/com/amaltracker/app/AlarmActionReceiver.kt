@@ -9,6 +9,17 @@ class AlarmActionReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_DISMISS = "com.amaltracker.app.ACTION_DISMISS"
         const val ACTION_SNOOZE = "com.amaltracker.app.ACTION_SNOOZE"
+
+        /**
+         * Name stored in [NativeReminderEventStore] for a notification action.
+         * Flutter only reads "DISMISS" and "SNOOZE"; the raw intent action was
+         * stored before, so these events were dropped on the Dart side.
+         */
+        internal fun eventNameFor(action: String): String = when (action) {
+            ACTION_DISMISS -> "DISMISS"
+            ACTION_SNOOZE -> "SNOOZE"
+            else -> action
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -101,7 +112,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
                         context,
                         rId,
                         oId,
-                        action,
+                        eventNameFor(action),
                         payload,
                         snoozeMinutes = snoozeMinutes,
                         snoozedUntilMillis = System.currentTimeMillis() + snoozeMinutes.toLong() * 60L * 1000L
@@ -149,7 +160,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
                     context,
                     rId,
                     oId,
-                    action,
+                    eventNameFor(action),
                     payload
                 )
                 context.stopService(
