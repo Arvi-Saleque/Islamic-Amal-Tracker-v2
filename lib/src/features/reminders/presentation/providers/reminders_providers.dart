@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/utils/app_date_utils.dart';
@@ -111,18 +112,102 @@ class ExactAlarmPermissionNotifier extends Notifier<bool>
     state = await service.canScheduleExactAlarms();
   }
 
+  /// Opens the system page for exact alarms. That call returns before the
+  /// user decides, so rescheduling here would still be inexact; the
+  /// app-wide [exactAlarmGrantRescheduleProvider] reschedules everything once
+  /// the app resumes with the permission granted.
   Future<void> requestPermission() async {
     final service = ref.read(reminderNotificationServiceProvider);
     await service.openExactAlarmSettings();
     state = await service.canScheduleExactAlarms();
+  }
+}
 
-    // Trigger window scheduling update
-    ref.invalidate(prayerWindowScheduleProvider);
+/// Notices when exact alarms become allowed and then schedules every reminder
+/// again. Reminders scheduled while the permission was missing stay inexact
+/// (strong alarms fall back to an inexact alarm) until they are scheduled
+/// again, and the user grants the permission in system settings, so the change
+/// is checked whenever the app resumes.
+///
+/// The last seen value is also stored ([readLastKnown]/[writeLastKnown]), so a
+/// permission granted while the app was closed is noticed on the next start.
+class ExactAlarmGrantWatcher {
+  ExactAlarmGrantWatcher({
+    required Future<bool> Function() canScheduleExactAlarms,
+    required Future<void> Function() rescheduleAll,
+    Future<bool?> Function()? readLastKnown,
+    Future<void> Function(bool allowed)? writeLastKnown,
+  }) : _canScheduleExactAlarms = canScheduleExactAlarms,
+       _rescheduleAll = rescheduleAll,
+       _readLastKnown = readLastKnown,
+       _writeLastKnown = writeLastKnown;
 
-    // Also trigger fixed time reschedule
-    final serviceNotification = ref.read(reminderNotificationServiceProvider);
-    final allRules = ref.read(allRemindersProvider).asData?.value ?? [];
-    await serviceNotification.rescheduleAllActiveReminders(allRules);
+  final Future<bool> Function() _canScheduleExactAlarms;
+  final Future<void> Function() _rescheduleAll;
+  final Future<bool?> Function()? _readLastKnown;
+  final Future<void> Function(bool allowed)? _writeLastKnown;
+  bool? _lastKnown;
+  bool _loadedLastKnown = false;
+
+  /// Reads the permission and reschedules when it went from denied to
+  /// allowed since the previous check. With nothing stored yet, the first
+  /// check only records the starting state. Returns whether it rescheduled.
+  Future<bool> check() async {
+    if (!_loadedLastKnown) {
+      _loadedLastKnown = true;
+      _lastKnown ??= await _readLastKnown?.call();
+    }
+    final allowed = await _canScheduleExactAlarms();
+    final wasAllowed = _lastKnown;
+    _lastKnown = allowed;
+    if (wasAllowed != allowed) await _writeLastKnown?.call(allowed);
+    if (wasAllowed == false && allowed) {
+      await _rescheduleAll();
+      return true;
+    }
+    return false;
+  }
+}
+
+const _exactAlarmLastKnownKey = 'reminders.exact_alarm_allowed_last_known';
+
+final exactAlarmGrantRescheduleProvider = Provider<void>((ref) {
+  final watcher = ExactAlarmGrantWatcher(
+    canScheduleExactAlarms: () =>
+        ref.read(reminderNotificationServiceProvider).canScheduleExactAlarms(),
+    rescheduleAll: () => _rescheduleAllReminders(ref),
+    readLastKnown: () async {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(_exactAlarmLastKnownKey);
+    },
+    writeLastKnown: (allowed) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_exactAlarmLastKnownKey, allowed);
+    },
+  );
+
+  Future<void> check() async {
+    try {
+      await watcher.check();
+    } catch (error) {
+      debugPrint('Exact alarm permission check failed: $error');
+    }
+  }
+
+  final observer = _AppResumeObserver(() => unawaited(check()));
+  WidgetsBinding.instance.addObserver(observer);
+  ref.onDispose(() => WidgetsBinding.instance.removeObserver(observer));
+  unawaited(check());
+});
+
+class _AppResumeObserver with WidgetsBindingObserver {
+  _AppResumeObserver(this._onResumed);
+
+  final VoidCallback _onResumed;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _onResumed();
   }
 }
 
@@ -941,7 +1026,12 @@ final localeReminderRescheduleProvider = Provider<void>((ref) {
   });
 });
 
-Future<void> _rescheduleNotificationsAfterLocaleChange(Ref ref) async {
+Future<void> _rescheduleNotificationsAfterLocaleChange(Ref ref) =>
+    _rescheduleAllReminders(ref);
+
+/// Schedules every enabled fixed-time reminder and the prayer-linked window
+/// again, e.g. after a locale change or once exact alarms become allowed.
+Future<void> _rescheduleAllReminders(Ref ref) async {
   try {
     final service = ref.read(reminderNotificationServiceProvider);
     final rules = await ref
@@ -962,6 +1052,6 @@ Future<void> _rescheduleNotificationsAfterLocaleChange(Ref ref) async {
       );
     }
   } catch (e) {
-    debugPrint('Error rescheduling notifications after locale change: $e');
+    debugPrint('Error rescheduling reminders: $e');
   }
 }
