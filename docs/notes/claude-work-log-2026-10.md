@@ -1,6 +1,6 @@
 # Islamic Amal Tracker v2: পুরো কাজের লগ (Claude, অক্টোবর ২০২৬)
 
-শেষ হালনাগাদ: ১৯ অক্টোবর ২০২৬ (সন্ধ্যা, laptop) · `main` = `62adeeb` (PR #45) · version `2.0.4+41` · merge বাকি: `fix/widget-schedule-retry`, `fix/font-path-case`
+শেষ হালনাগাদ: ১৯ অক্টোবর ২০২৬ (রাত, laptop) · `main` = `3e7f179` (PR #48) · version `2.0.4+41`
 
 এই file-এ একসাথে আছে: কী research করা হয়েছে, কোথায় কোন সমস্যা পাওয়া গেছে, কোন test fail করছিল, কী fix হয়েছে আর কী বাকি। ছোট সারাংশ আর কাজের নিয়ম আছে root-এর `CLAUDE.md`-এ। প্রথম audit আর fix-এর বিস্তারিত (line number সহ) আছে claude.ai project-এর `prayer-time-audit.md` আর `prayer-time-fix-report.md`-এ।
 
@@ -20,7 +20,7 @@
 | ১৮ অক্টো | Repo cleanup, version 2.0.4+41, GitHub-এর পুরোনো ১৭টা branch মোছা | PR #43 |
 | ১৮ অক্টো | অন্য AI-এর review যাচাই, ৩০ সেকেন্ডের gap fix | PR #45 |
 | ১৯ অক্টো | Laptop-এ নেওয়ার জন্য `CLAUDE.md` আর এই log | `chore/claude-context` |
-| ১৯ অক্টো | Laptop setup ও পুরো যাচাই, Dart retry fix, font path fix, timezone-এর বিশ্লেষণ | `fix/widget-schedule-retry`, `fix/font-path-case` |
+| ১৯ অক্টো | Laptop setup ও পুরো যাচাই, Dart retry fix, font path fix, timezone-এর বিশ্লেষণ | PR #46, #47, #48 |
 
 ---
 
@@ -103,10 +103,10 @@
 | পুরোনো AlAdhan cache-এর row DB-তে থেকে যেত | `prayer_time_caches` | ✅ app চালু হলে মোছে, table রেখে দেওয়া (migration এড়াতে) |
 | **App বন্ধ থাকলে widget ওয়াক্ত বদলের সময় আপডেট হতো না** (screenshot: ৫:৪৬-এ তখনো "নিষিদ্ধ সূর্যাস্ত") | `PrayerWidgetRefreshScheduler.kt`, `CurrentPrayerWidgetProvider` | ✅ v2.0.4 |
 | **৩০ সেকেন্ডের gap:** সব alarm বাতিলের পর ৩০ সেকেন্ডের কম দূরের boundary বাদ পড়ত | `PrayerWidgetRefreshScheduler.kt`, `home_widget_update_service.dart` | ✅ PR #45 |
-| **Dart scheduling retry:** native call fail করলেও signature আগেই save হয়ে যেত, তাই আর retry হতো না | `home_widget_update_service.dart` → `schedulePrayerWidgetRefreshes` | ✅ `fix/widget-schedule-retry` (merge বাকি) |
+| **Dart scheduling retry:** native call fail করলেও signature আগেই save হয়ে যেত, তাই আর retry হতো না | `home_widget_update_service.dart` → `schedulePrayerWidgetRefreshes` | ✅ PR #46 |
 | **Widget-এ timezone মেলে না:** location-এর zone আর device-এর zone আলাদা হলে "আজ", "snapshot আজকের কিনা" আর রাত ১২টা ধরা হয় device-এর zone দিয়ে | `PrayerWidgetDataStore.resolveSnapshotJson`, `PrayerWidgetRenderer` (`isSnapshotFromToday`), `WidgetSnapshotDate.nextMidnightMillis` | ⚪ সিদ্ধান্ত দরকার। এই তিন জায়গা আসলে Dart-এর সাথে মেলে, আসল অমিল `NativePrayerSnapshotBuilder`-এ (দেখুন ৮) |
 | Kotlin `nextPrayerLabel()` যেকোনো window নেয়, Dart শুধু ফরজ | `PrayerWidgetRenderer.kt` | ⚪ বাস্তবে এই অবস্থা আসে না |
-| Font path-এ বড়-ছোট হাতের অক্ষরের অমিল: `pubspec.yaml`-এ `assets/fonts/arabic/...`, git-এ folder `assets/fonts/Arabic` | `pubspec.yaml` | ✅ `fix/font-path-case` (merge বাকি) |
+| Font path-এ বড়-ছোট হাতের অক্ষরের অমিল: `pubspec.yaml`-এ `assets/fonts/arabic/...`, git-এ folder `assets/fonts/Arabic` | `pubspec.yaml` | ✅ PR #47 |
 | হিজরি তারিখ হিসাব দিয়ে বের হয়, কিন্তু বাংলাদেশে মাস শুরু হয় চাঁদ দেখে, তাই ±১–২ দিন সরে যেতে পারে | home, smart reminder | 🟡 audit করা হয়নি |
 | ইহতিয়াতের মিনিট শুধু অক্টোবরের data দিয়ে মাপা | BD preset | 🟡 জুন আর ডিসেম্বরের ইফা সময়সূচি দিয়ে মিলিয়ে দেখা দরকার |
 | নিষিদ্ধ সময়: app ধরে ১৫ মিনিট, ইফার সূত্রে প্রায় ২৩–২৪ মিনিট | `prayer_window_resolver.dart` | ⚪ user-এর সিদ্ধান্ত ১৫ মিনিট |
@@ -200,9 +200,9 @@
 
 ## ৭. বাকি কাজ (অগ্রাধিকার অনুযায়ী)
 
-1. **Dart retry fix:** ✅ করা হয়েছে, branch `fix/widget-schedule-retry`। Laptop-এ test চালিয়ে merge বাকি।
+1. **Dart retry fix:** ✅ PR #46 (release +42-এ যাবে)।
 2. **Widget timezone:** ⚪ user-এর সিদ্ধান্ত দরকার (বিস্তারিত ৮-এ)। প্রস্তাব: শুধু native builder-এর midnight device-এর zone-এ আনা।
-3. **Font path:** ✅ করা হয়েছে, branch `fix/font-path-case`। Merge বাকি।
+3. **Font path:** ✅ PR #47 (release +42-এ যাবে)।
 4. **Device test (২৪–৪৮ ঘণ্টা, app বন্ধ রেখে):**
    - ফজর→সূর্যোদয়, যোহর→আসর, মাগরিব→ইশা আর রাত ১২টার সময় widget ঠিকমতো বদলায় কিনা।
    - অনুমতি দিয়ে আর না দিয়ে দুইভাবেই।
