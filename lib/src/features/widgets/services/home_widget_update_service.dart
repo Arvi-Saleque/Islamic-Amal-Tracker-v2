@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
@@ -48,11 +49,13 @@ final homeWidgetRefreshBindingsProvider = Provider<void>((ref) {
 });
 
 class HomeWidgetUpdateService {
-  HomeWidgetUpdateService(this._ref);
+  HomeWidgetUpdateService(this._ref, {@visibleForTesting bool? isAndroid})
+    : _isAndroid = isAndroid ?? Platform.isAndroid;
 
   static const _channel = MethodChannel('iam/prayer_widget');
 
   final Ref _ref;
+  final bool _isAndroid;
   Future<void>? _inFlight;
   String? _lastScheduleSignature;
   bool _pausedForSignOut = false;
@@ -77,14 +80,14 @@ class HomeWidgetUpdateService {
   }
 
   Future<void> _syncAndRefresh() async {
-    if (!Platform.isAndroid) return;
+    if (!_isAndroid) return;
     await _ref.read(widgetActionSyncServiceProvider).syncPendingWidgetActions();
     await scheduleHomeWidgetMidnightRefresh();
     await schedulePrayerWidgetRefreshes();
   }
 
   Future<void> refreshOnly() async {
-    if (!Platform.isAndroid) return;
+    if (!_isAndroid) return;
     await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
     await _ref.read(amalWidgetSnapshotServiceProvider).refreshSnapshot();
     await _ref.read(dhikirWidgetSnapshotServiceProvider).refreshSnapshot();
@@ -93,7 +96,7 @@ class HomeWidgetUpdateService {
   }
 
   Future<void> scheduleHomeWidgetMidnightRefresh() async {
-    if (!Platform.isAndroid) return;
+    if (!_isAndroid) return;
     try {
       await _channel.invokeMethod<void>('scheduleHomeWidgetMidnightRefresh');
     } catch (_) {
@@ -102,7 +105,7 @@ class HomeWidgetUpdateService {
   }
 
   Future<void> schedulePrayerWidgetRefreshes() async {
-    if (!Platform.isAndroid) return;
+    if (!_isAndroid) return;
 
     try {
       final today = AppDateUtils.dateOnly(DateTime.now());
@@ -113,8 +116,10 @@ class HomeWidgetUpdateService {
         prayerTimesProvider(tomorrow).future,
       ))?.times;
       if (times == null) {
-        await _channel.invokeMethod<void>('cancelPrayerWidgetRefreshes');
+        // Clear first, so a failed cancel can't make a later schedule look
+        // like a repeat.
         _lastScheduleSignature = null;
+        await _channel.invokeMethod<void>('cancelPrayerWidgetRefreshes');
         return;
       }
 
@@ -126,10 +131,12 @@ class HomeWidgetUpdateService {
       final signature = transitionTimes.join(',');
       if (signature == _lastScheduleSignature) return;
 
-      _lastScheduleSignature = signature;
       await _channel.invokeMethod<void>('schedulePrayerWidgetRefreshes', {
         'transitionTimesMillis': transitionTimes,
       });
+      // Remember the set only once native code has accepted it, so a failed
+      // call is retried on the next refresh instead of being skipped.
+      _lastScheduleSignature = signature;
     } catch (_) {
       // Widget refresh alarms are best-effort; normal app use still refreshes.
     }
