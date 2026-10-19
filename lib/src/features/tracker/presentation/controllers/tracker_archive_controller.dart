@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../prayer/data/prayer_notification_scheduler.dart';
 import '../../../reminders/data/reminder_notification_service.dart';
+import '../../../reminders/data/today_reminder_occurrences.dart';
 import '../../data/tracker_repository.dart';
 
 typedef TrackerArchiveOperation =
@@ -13,11 +15,14 @@ final trackerArchiveControllerProvider = Provider<TrackerArchiveController>((
 ) {
   final trackerRepository = ref.watch(trackerRepositoryProvider);
   final notificationService = ref.watch(reminderNotificationServiceProvider);
+  final prayerScheduler = ref.watch(prayerNotificationSchedulerProvider);
 
   return TrackerArchiveController(
     archiveTrackerItem: trackerRepository.archiveTrackerItem,
     archiveCategory: trackerRepository.archiveCategory,
     cancelReminder: notificationService.cancelReminder,
+    cancelPrayerRelativeReminder: (rule) =>
+        prayerScheduler.cancelPrayerRelativeRuleForDays(rule),
   );
 });
 
@@ -26,13 +31,21 @@ class TrackerArchiveController {
     required TrackerArchiveOperation archiveTrackerItem,
     required TrackerArchiveOperation archiveCategory,
     required ReminderCancellation cancelReminder,
+    required ReminderCancellation cancelPrayerRelativeReminder,
   }) : _archiveTrackerItem = archiveTrackerItem,
        _archiveCategory = archiveCategory,
-       _cancelReminder = cancelReminder;
+       _cancelReminder = cancelReminder,
+       _cancelPrayerRelativeReminder = cancelPrayerRelativeReminder;
 
   final TrackerArchiveOperation _archiveTrackerItem;
   final TrackerArchiveOperation _archiveCategory;
+
+  /// Cancels fixed-time notifications and every strong-alarm occurrence.
   final ReminderCancellation _cancelReminder;
+
+  /// Cancels the rolling-window notifications of a prayer-relative rule,
+  /// which use per-day ids that [_cancelReminder] does not know about.
+  final ReminderCancellation _cancelPrayerRelativeReminder;
 
   Future<void> archiveTrackerItem(String trackerItemId) async {
     final linkedRules = await _archiveTrackerItem(trackerItemId);
@@ -51,6 +64,13 @@ class TrackerArchiveController {
     for (final rule in rules) {
       try {
         await _cancelReminder(rule);
+      } catch (error, stackTrace) {
+        firstError ??= error;
+        firstStackTrace ??= stackTrace;
+      }
+      if (!isPrayerRelativeReminderRule(rule)) continue;
+      try {
+        await _cancelPrayerRelativeReminder(rule);
       } catch (error, stackTrace) {
         firstError ??= error;
         firstStackTrace ??= stackTrace;

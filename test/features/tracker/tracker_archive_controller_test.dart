@@ -19,6 +19,9 @@ void main() {
         cancelReminder: (rule) async {
           events.add('cancel:${rule.id}');
         },
+        cancelPrayerRelativeReminder: (rule) async {
+          events.add('cancel-prayer:${rule.id}');
+        },
       );
 
       await controller.archiveTrackerItem('item-1');
@@ -43,6 +46,7 @@ void main() {
         cancelReminder: (rule) async {
           cancelledRuleIds.add(rule.id);
         },
+        cancelPrayerRelativeReminder: (_) async => fail('fixed-time only'),
       );
 
       await controller.archiveCategory('category-1');
@@ -67,6 +71,7 @@ void main() {
             throw StateError('Cancellation failed');
           }
         },
+        cancelPrayerRelativeReminder: (_) async => fail('fixed-time only'),
       );
 
       await expectLater(
@@ -76,9 +81,63 @@ void main() {
       expect(attemptedRuleIds, ['rule-1', 'rule-2']);
     },
   );
+
+  test(
+    'prayer-relative reminders also cancel their rolling-window notifications',
+    () async {
+      final fixedRule = _rule('rule-fixed');
+      final prayerRule = _rule('rule-prayer', scheduleType: 'after_prayer_start');
+      final events = <String>[];
+
+      final controller = TrackerArchiveController(
+        archiveTrackerItem: (_) async => [fixedRule, prayerRule],
+        archiveCategory: (_) async => const <ReminderRule>[],
+        cancelReminder: (rule) async {
+          events.add('cancel:${rule.id}');
+        },
+        cancelPrayerRelativeReminder: (rule) async {
+          events.add('cancel-prayer:${rule.id}');
+        },
+      );
+
+      await controller.archiveTrackerItem('item-1');
+
+      expect(events, [
+        'cancel:rule-fixed',
+        'cancel:rule-prayer',
+        'cancel-prayer:rule-prayer',
+      ]);
+    },
+  );
+
+  test(
+    'a failed prayer-relative cancellation is reported after the rest ran',
+    () async {
+      final prayerRule = _rule('rule-prayer', scheduleType: 'before_prayer_end');
+      final secondRule = _rule('rule-2');
+      final events = <String>[];
+
+      final controller = TrackerArchiveController(
+        archiveTrackerItem: (_) async => [prayerRule, secondRule],
+        archiveCategory: (_) async => const <ReminderRule>[],
+        cancelReminder: (rule) async {
+          events.add('cancel:${rule.id}');
+        },
+        cancelPrayerRelativeReminder: (rule) async {
+          throw StateError('Prayer cancellation failed');
+        },
+      );
+
+      await expectLater(
+        controller.archiveTrackerItem('item-1'),
+        throwsA(isA<StateError>()),
+      );
+      expect(events, ['cancel:rule-prayer', 'cancel:rule-2']);
+    },
+  );
 }
 
-ReminderRule _rule(String id) {
+ReminderRule _rule(String id, {String scheduleType = 'fixed_time'}) {
   final now = DateTime.utc(2026, 8, 26);
   return ReminderRule(
     id: id,
@@ -91,7 +150,7 @@ ReminderRule _rule(String id) {
     deliveryMode: 'standard',
     snoozePolicy: 'enabled',
     vibrationEnabled: true,
-    scheduleType: 'fixed_time',
+    scheduleType: scheduleType,
     tone: 'default',
     isEnabled: true,
     syncStatus: 'synced',
