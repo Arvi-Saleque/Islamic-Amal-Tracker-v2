@@ -726,6 +726,13 @@ object NativeAlarmScheduler {
         val now = System.currentTimeMillis()
         for (ruleId in activeRules.toList()) {
             val occurrences = prefs.getStringSet("strong_occurrences_$ruleId", HashSet<String>()) ?: HashSet<String>()
+            // Alarms missed while the phone was off: at most one per rule rings
+            // now, and only if it is not too late (see MissedAlarmRecoveryPolicy).
+            val pastDue = occurrences.mapNotNull { id ->
+                val time = prefs.getLong("strong_alarm_${ruleId}_${id}_time", 0L)
+                if (time <= now) id to time else null
+            }
+            val occurrenceToRing = MissedAlarmRecoveryPolicy.occurrenceToRing(pastDue, now)
             for (occurrenceId in occurrences.toList()) {
                 val title = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_title", null) ?: context.getString(R.string.alarm_fallback_title)
                 val body = prefs.getString("strong_alarm_${ruleId}_${occurrenceId}_body", "") ?: ""
@@ -758,6 +765,14 @@ object NativeAlarmScheduler {
 
                 if (time > now) {
                     scheduleStrongAlarm(context, payloadObj)
+                } else if (occurrenceId != occurrenceToRing) {
+                    // Too late, or an older miss of the same rule: drop it
+                    // silently instead of ringing hours after its time.
+                    val ledger = TerminalOccurrenceLedger.create(context)
+                    if (!ledger.isTerminal(ruleId, occurrenceId)) {
+                        ledger.recordTerminalState(ruleId, occurrenceId, TerminalOccurrenceState.STALE, now)
+                    }
+                    removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
                 } else {
                     // Requirement 8: Repair Boot Recovery (Enqueue past-due occurrences)
                     val ledger = TerminalOccurrenceLedger.create(context)
