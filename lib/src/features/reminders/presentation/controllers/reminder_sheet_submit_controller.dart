@@ -205,29 +205,33 @@ Expected ID: $expectedIdStr
 
   Future<void> toggleEnabled(ReminderRule rule, bool isEnabled) async {
     final repository = _ref.read(reminderRepositoryProvider);
-    await repository.toggleReminderEnabled(rule.id, isEnabled);
+    final updated = await repository.toggleReminderEnabled(rule.id, isEnabled);
 
     if (isEnabled) {
+      // Schedule the rule as stored now. The caller's [rule] still says
+      // isEnabled == false, and both schedulers skip disabled rules, so
+      // scheduling it would silently do nothing.
+      if (updated == null) return;
       final service = _ref.read(reminderNotificationServiceProvider);
       try {
         final permissionGranted = await service.requestNotificationPermission();
         if (permissionGranted) {
-          if (_isPrayerRelativeReminder(rule)) {
+          if (_isPrayerRelativeReminder(updated)) {
             final settings = await _ref.read(prayerTimeSettingsProvider.future);
             if (settings.hasLocation) {
               await _ref
                   .read(prayerNotificationSchedulerProvider)
-                  .scheduleRuleForDays(rule, settings);
+                  .scheduleRuleForDays(updated, settings);
             }
           } else {
-            await service.scheduleReminder(rule);
+            await service.scheduleReminder(updated);
           }
         }
       } catch (e) {
         debugPrint('Error re-scheduling toggled reminder: $e');
       }
     } else {
-      await _cancelScheduledInstances(rule);
+      await _cancelScheduledInstances(updated ?? rule);
     }
   }
 

@@ -58,23 +58,29 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
     });
   }
 
-  Future<void> toggleReminderEnabled(String ruleId, bool isEnabled) async {
+  /// Returns the rule as stored after the change, or `null` when no rule has
+  /// [ruleId]. Callers must schedule that returned rule: their own copy still
+  /// carries the old `isEnabled`, and the schedulers skip disabled rules.
+  Future<ReminderRule?> toggleReminderEnabled(
+    String ruleId,
+    bool isEnabled,
+  ) async {
     final syncIdentity = await _syncIdentity();
     final now = DateTime.now().toUtc();
     final rule = await _getReminderRule(ruleId);
-    if (rule == null) return;
+    if (rule == null) return null;
 
+    final updated = rule.copyWith(
+      isEnabled: isEnabled,
+      userId: Value(rule.userId ?? syncIdentity.userId),
+      syncStatus: syncIdentity.shouldEnqueueSync
+          ? SyncRecordStatuses.pending
+          : SyncRecordStatuses.localOnly,
+      updatedAt: now,
+      version: rule.version + 1,
+      sourceDeviceId: Value(syncIdentity.deviceId),
+    );
     await _syncTransaction.runSyncWrite(() async {
-      final updated = rule.copyWith(
-        isEnabled: isEnabled,
-        userId: Value(rule.userId ?? syncIdentity.userId),
-        syncStatus: syncIdentity.shouldEnqueueSync
-            ? SyncRecordStatuses.pending
-            : SyncRecordStatuses.localOnly,
-        updatedAt: now,
-        version: rule.version + 1,
-        sourceDeviceId: Value(syncIdentity.deviceId),
-      );
       await _database
           .into(_database.reminderRules)
           .insertOnConflictUpdate(updated);
@@ -85,6 +91,7 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
         );
       }
     });
+    return updated;
   }
 
   Future<int> repairDuplicateReminderRules() async {
