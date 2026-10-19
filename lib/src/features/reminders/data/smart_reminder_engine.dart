@@ -200,24 +200,16 @@ class SmartReminderEngine {
                 colorToken: 'amal',
                 ruleType: 'late_completion',
                 onAccept: () async {
-                  final repo = _ref.read(reminderRepositoryProvider);
-                  await repo.saveFixedTimeReminder(
-                    targetType: ReminderTargetType.values.firstWhere(
-                      (e) => e.value == rule.targetType,
-                    ),
-                    targetId: rule.targetId,
-                    title: rule.title,
-                    hour: newHour,
-                    minute: newMinute,
-                    daysOfWeek: decodeReminderDaysOfWeek(rule.daysOfWeek),
-                    note: rule.note,
-                    categoryId: rule.categoryId,
-                  );
-                  // Reschedule alarm
-                  final allLatestRules = await repo.watchEnabledRules().first;
-                  final updatedRule = allLatestRules.firstWhere(
-                    (r) => r.targetId == rule.targetId,
-                  );
+                  // Only the time changes; tone, mission, days and the
+                  // translated title stay as the user set them.
+                  final updatedRule = await _ref
+                      .read(reminderRepositoryProvider)
+                      .updateFixedTimeReminderTime(
+                        ruleId: rule.id,
+                        hour: newHour,
+                        minute: newMinute,
+                      );
+                  if (updatedRule == null) return;
                   await _ref
                       .read(reminderNotificationServiceProvider)
                       .scheduleReminder(updatedRule);
@@ -283,23 +275,17 @@ class SmartReminderEngine {
                   final service = _ref.read(
                     reminderNotificationServiceProvider,
                   );
+                  // Only the time changes; every other setting is kept.
                   for (final rule in cluster) {
-                    await repo.saveFixedTimeReminder(
-                      targetType: ReminderTargetType.values.firstWhere(
-                        (e) => e.value == rule.targetType,
-                      ),
-                      targetId: rule.targetId,
-                      title: rule.title,
+                    final updatedRule = await repo.updateFixedTimeReminderTime(
+                      ruleId: rule.id,
                       hour: t1 ~/ 60,
                       minute: t1 % 60,
-                      daysOfWeek: decodeReminderDaysOfWeek(rule.daysOfWeek),
-                      note: rule.note,
-                      categoryId: rule.categoryId,
                     );
+                    if (updatedRule != null) {
+                      await service.scheduleReminder(updatedRule);
+                    }
                   }
-                  // Reschedule all
-                  final allLatestRules = await repo.watchEnabledRules().first;
-                  await service.rescheduleAllActiveReminders(allLatestRules);
                 },
               ),
             );
