@@ -1,0 +1,188 @@
+# Islamic Amal Tracker v2: context for Claude
+
+Read this first in every new session. It sums up the work done so far, how the
+user likes to work, and what is still open. Last updated: 2026-10-19, evening
+(main at `62adeeb`, PR #45; two fixes waiting on branches, see Open items).
+
+The full work log (research, every issue found, test history, decisions) is in
+`docs/notes/claude-work-log-2026-10.md` (Bangla), and a copy is in the claude.ai
+project docs as `claude/claude-work-log-2026-10.md`.
+
+## Working with the user
+
+- **Language:** always reply in **Bangla, in Bengali script** (not Banglish).
+  English technical terms are fine. Code, commits and code comments stay in English.
+- The user is the app's owner and the only developer. They work on two machines
+  (their PC and another laptop) from the same repo.
+- **Git:** do **not** commit, push, open PRs or delete branches unless the user
+  asks. Usually the user runs `git push` and merges PRs themselves on GitHub
+  (squash merge). Make a branch off `main` per fix
+  (`fix/...`, `feat/...`, `chore/...`), then give the user the exact commands to run.
+- **Never** copy, print, commit or upload `android/key.properties`,
+  `android/app/upload-keystore.jks`, `local.properties` or the Supabase keys.
+- Do not delete files unless asked.
+- If the user says "just review", only review. Change nothing.
+- UX preference: as little nagging as possible (few prompts, sensible snoozes).
+- `.agents/AGENTS.md` says "always make a zip at the end of a task". That rule
+  comes from an older workflow and the user hasn't used it lately. Ask before
+  following it.
+- `CLAUDE.local.md` is an old, one-off audit prompt. It is not current
+  instructions.
+
+## The project
+
+- Flutter **3.41.1**, Dart, Riverpod 3, Drift/SQLite (local DB is the source
+  of truth, offline-first), Supabase for cloud backup/sync. Android-first app
+  on Google Play.
+- Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
+  (release), `wip/full-screen-reminder-20260920` and
+  `feature/update-arabic-font-hafs` (old work, not in releases yet).
+- Version in `pubspec.yaml`: **2.0.4+41**. Bump the build number (+42, …)
+  for every Play upload.
+- Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
+  partner_sharing, prayer, profile, reminders, routines, settings, smart,
+  stats, tracker, widgets.
+- Android native code: `android/app/src/main/kotlin/com/amaltracker/app/`
+  (alarms, reminders, home-screen widgets in `widgets/`).
+- The Windows checkout has CRLF line endings. Use `git -c core.autocrlf=true …`
+  when running git from a Linux shell over the same folder.
+- Second machine (laptop, set up 2026-10-19): toolchain lives on `D:\tools`
+  (Flutter 3.41.1 git clone, JDK 17 Temurin, Android cmdline-tools SDK, no
+  Android Studio; `GRADLE_USER_HOME` and `PUB_CACHE` also on D:). Full suite
+  there: Flutter 1199/1199, Android 319/319, debug APK builds. Claude's Linux
+  shell on that machine has no Flutter, so the user runs flutter/gradle in
+  PowerShell and Claude reads the log.
+
+### Build, run, test
+
+```
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs   # if DB/models changed
+flutter gen-l10n                                           # if .arb files changed
+flutter test                                               # full suite is green on main
+flutter analyze
+cd android && ./gradlew :app:testDebugUnitTest             # Android/Kotlin unit tests
+```
+
+Release (the Supabase values come from the user, never hard-code them):
+
+```
+flutter build appbundle --release --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+```
+
+→ `build/app/outputs/bundle/release/app-release.aab` → Play Console internal
+testing → production. Signing uses `android/key.properties` +
+`android/app/upload-keystore.jks` (local only). The user's test phone has
+several Google accounts. The tester account must be the one used in the Play
+Store to get internal-test builds.
+
+## What has been done (Oct 2026)
+
+Full write-up (Bangla) lives in the claude.ai project docs
+`prayer-time-fix-report.md` and `prayer-time-audit.md`. Short version:
+
+### 1. Prayer times: one offline source (PR #40, v2.0.3+39)
+- AlAdhan API and the 6-month cache are gone. Every screen, reminder, widget
+  and auto-missed check uses `OfflinePrayerCalculator.forSettings`
+  (`lib/src/features/prayer/data/offline_prayer_calculator.dart`, Dart `adhan`).
+- Default: Karachi + Hanafi, with the **Bangladesh ihtiyat preset**: Fajr +2,
+  Sunrise −1, Dhuhr +3, Asr 0, Maghrib +4, Isha +2. It matches the Islamic
+  Foundation Dhaka timetable within +1 min (golden test in
+  `test/features/prayer/offline_prayer_calculator_test.dart`). Users can
+  change the offsets in settings.
+- Window/fiqh rules (`prayer/domain/prayer_window_resolver.dart`):
+  - Isha window ends at the Islamic midnight, then Tahajjud runs until Fajr.
+  - Fard deadlines: Fajr→sunrise, Dhuhr→Asr, Asr→Maghrib, Maghrib→Isha,
+    Isha/Witr→next Fajr.
+  - Forbidden times are 15 min (the user's decision).
+- `prayer_anchor_time.dart`: one helper for reminder anchors ("Isha end" =
+  next date's Fajr).
+- Timezone contract: `PrayerTimeSettings.timezone` /
+  `DailyPrayerTimes.timezone` hold an IANA name. Empty means the device clock.
+  Use `prayerWallClockDateTime` for conversions.
+- Reminders: a 7-day window, refreshed on app start, day change and resume.
+  On the last day at 9 pm a soft "open the app once" notification fires.
+- Days the app wasn't opened are back-filled as missed (kaza), max 90 days
+  (`prayer_missed_days_backfill.dart`).
+- Bug fixed: Umm al-Qura/Qatar have no Isha angle, which crashed the calc
+  (`ishaAngle ??= 0`).
+
+### 2. Prayer widget calculates by itself (option B)
+- Android uses `adhan-java 1.2.1`. The app writes an "engine config" JSON
+  (`HomeWidgetDataContract.prayerEngineConfigKey`, a private key, cleared on
+  sign-out). From then on the widget builds each day's snapshot natively,
+  even if the app is never opened. Kotlin code is in `widgets/prayer/`
+  (`PrayerTimeEngine`, `PrayerWindowResolver`, `NativePrayerSnapshotBuilder`,
+  `PrayerEngineConfig`, `ClockFormat`).
+- **Parity test:** after changing prayer calculation or window rules,
+  regenerate the fixture and run both sides:
+  `UPDATE_PRAYER_PARITY_FIXTURE=1 flutter test test/features/widgets/prayer_widget_parity_fixture_test.dart`,
+  then the Kotlin `PrayerWidgetParityTest`.
+
+### 3. Widget stays current while the app is closed (PR #41/#42, v2.0.4+40)
+- The "remaining" countdown is a `Chronometer` (the launcher ticks it).
+- Refresh alarms are re-armed on every render
+  (`PrayerWidgetRefreshScheduler.ensureScheduled`).
+- `updatePeriodMillis = 30 min` fallback.
+- The receiver handles TIME_SET, TIMEZONE_CHANGED and
+  SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED.
+- **Reliability prompt** (`widgets/application/reliability_prompt.dart`,
+  `presentation/reliability_prompt_sheet.dart`): asks for exact alarm,
+  battery unrestricted, and auto-start on aggressive brands.
+  - Shown only to users with the prayer widget or prayer reminders.
+  - Shown once per installed build, and right when the widget is added.
+  - "Later" snoozes for 7 days, at most 3 times. "Don't show again" is final.
+  - Also reachable from Settings.
+
+### 4. Repo cleanup (PR #43, 2.0.4+41)
+- Old notes moved to `docs/notes/`, stale files removed, `.gitignore`
+  tightened, and the old remote branches deleted.
+
+### 5. 30-second refresh gap fixed (PR #45)
+- Native and Dart used to drop refresh times less than 30 s away, right after
+  cancelling all alarms. So a render just before a boundary left it with no
+  refresh. Now every time `> now` is kept (`alarmTimes()` in Kotlin, plus
+  `prayerWidgetTransitionTimesMillis` in Dart), with tests on both sides.
+- Not released yet. It ships with the next build (+42).
+
+## Open items (in priority order)
+
+1. **Done on branches, not merged yet (2026-10-19, laptop):**
+   - `fix/widget-schedule-retry`: `_lastScheduleSignature` is now set only
+     after `invokeMethod` succeeds (and cleared before a cancel), so a failed
+     native call is retried. `HomeWidgetUpdateService` takes an optional
+     `isAndroid` for tests. New test:
+     `test/features/widgets/home_widget_schedule_retry_test.dart`.
+   - `fix/font-path-case`: `pubspec.yaml` used `assets/fonts/arabic/...` for 4
+     fonts while git has `assets/fonts/Arabic/`. Worked on Windows only.
+   - Verified on the laptop with both changes: `flutter analyze` on the
+     changed files clean, `flutter test` 1202/1202 (1199 + 3 new), debug APK
+     builds. No Kotlin change, so the Android suite was not rerun.
+2. **Widget timezone (device zone ≠ location zone): needs the user's decision,
+   don't just "fix" Kotlin.** On review, the three Kotlin spots (device-zone
+   "today", `isSnapshotFromToday`, `WidgetSnapshotDate.nextMidnightMillis`)
+   match the Dart app, which also keys the prayer day to the **device** date
+   (`AppDateUtils.dateOnly(DateTime.now())`, `snapshotDateIso`, the midnight in
+   `prayerWidgetTransitionTimesMillis`). Moving only Kotlin to the location
+   zone would make widget and app disagree on the date. The real inconsistency
+   is inside `NativePrayerSnapshotBuilder`: it picks the device date but takes
+   midnight (`date.atStartOfDay(zone)`, `nextMidnight`) in the **location**
+   zone. Options: (a) small: native midnight in the device zone, like Dart;
+   (b) big: the whole app uses the location's date. Recommended: (a). Rare for
+   BD users (device and location are both Asia/Dhaka).
+3. **Device test (24–48 h, app closed):**
+   - Check the boundaries Fajr→sunrise, Dhuhr→Asr, Maghrib→Isha and midnight.
+   - Test once with battery unrestricted and exact alarm allowed, and once
+     without.
+   - Check widget marks while the app is closed, then open the app and check
+     sync and kaza.
+4. Next release: bump to 2.0.4+42, build the AAB, internal testing, then
+   production.
+5. Later: bring `wip/full-screen-reminder-20260920` and the Hafs font branch
+   up to date with `main` (remove the demo duas first).
+6. Known and accepted, don't "fix" without asking:
+   - Kotlin `nextPrayerLabel()` picks any window type, while Dart picks fard
+     only. Unreachable in practice.
+   - A reminder that isn't opened for 8+ days stops (an Android limit; the
+     day-7 warning is the chosen answer).
+   - The unused `prayer_time_caches` table is kept to avoid a migration.
