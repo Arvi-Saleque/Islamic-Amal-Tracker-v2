@@ -1,8 +1,8 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-10-19, evening
-(main at `62adeeb`, PR #45; two fixes waiting on branches, see Open items).
+user likes to work, and what is still open. Last updated: 2026-10-19, night
+(main at `3e7f179`, PR #48).
 
 The full work log (research, every issue found, test history, decisions) is in
 `docs/notes/claude-work-log-2026-10.md` (Bangla), and a copy is in the claude.ai
@@ -145,20 +145,21 @@ Full write-up (Bangla) lives in the claude.ai project docs
   `prayerWidgetTransitionTimesMillis` in Dart), with tests on both sides.
 - Not released yet. It ships with the next build (+42).
 
+### 6. Laptop fixes (PR #46, #47, #48; 2026-10-19)
+- #46 `fix(widget)`: `_lastScheduleSignature` is set only after
+  `invokeMethod` succeeds (and cleared before a cancel), so a failed native
+  call is retried. `HomeWidgetUpdateService` takes an optional `isAndroid`
+  for tests. Test: `test/features/widgets/home_widget_schedule_retry_test.dart`.
+- #47 `fix(fonts)`: `pubspec.yaml` used `assets/fonts/arabic/...` for 4 fonts
+  while git has `assets/fonts/Arabic/` (worked on Windows only).
+- #48: this file and `docs/notes/claude-work-log-2026-10.md`.
+- Verified on the laptop: `flutter test` 1202/1202, analyze clean on the
+  changed files, debug APK builds. No Kotlin change.
+- Not released yet; ships with +42 together with #45.
+
 ## Open items (in priority order)
 
-1. **Done on branches, not merged yet (2026-10-19, laptop):**
-   - `fix/widget-schedule-retry`: `_lastScheduleSignature` is now set only
-     after `invokeMethod` succeeds (and cleared before a cancel), so a failed
-     native call is retried. `HomeWidgetUpdateService` takes an optional
-     `isAndroid` for tests. New test:
-     `test/features/widgets/home_widget_schedule_retry_test.dart`.
-   - `fix/font-path-case`: `pubspec.yaml` used `assets/fonts/arabic/...` for 4
-     fonts while git has `assets/fonts/Arabic/`. Worked on Windows only.
-   - Verified on the laptop with both changes: `flutter analyze` on the
-     changed files clean, `flutter test` 1202/1202 (1199 + 3 new), debug APK
-     builds. No Kotlin change, so the Android suite was not rerun.
-2. **Widget timezone (device zone ≠ location zone): needs the user's decision,
+1. **Widget timezone (device zone ≠ location zone): needs the user's decision,
    don't just "fix" Kotlin.** On review, the three Kotlin spots (device-zone
    "today", `isSnapshotFromToday`, `WidgetSnapshotDate.nextMidnightMillis`)
    match the Dart app, which also keys the prayer day to the **device** date
@@ -170,17 +171,17 @@ Full write-up (Bangla) lives in the claude.ai project docs
    zone. Options: (a) small: native midnight in the device zone, like Dart;
    (b) big: the whole app uses the location's date. Recommended: (a). Rare for
    BD users (device and location are both Asia/Dhaka).
-3. **Device test (24–48 h, app closed):**
+2. **Device test (24–48 h, app closed):**
    - Check the boundaries Fajr→sunrise, Dhuhr→Asr, Maghrib→Isha and midnight.
    - Test once with battery unrestricted and exact alarm allowed, and once
      without.
    - Check widget marks while the app is closed, then open the app and check
      sync and kaza.
-4. Next release: bump to 2.0.4+42, build the AAB, internal testing, then
+3. Next release: bump to 2.0.4+42, build the AAB, internal testing, then
    production.
-5. Later: bring `wip/full-screen-reminder-20260920` and the Hafs font branch
+4. Later: bring `wip/full-screen-reminder-20260920` and the Hafs font branch
    up to date with `main` (remove the demo duas first).
-6. Known and accepted, don't "fix" without asking:
+5. Known and accepted, don't "fix" without asking:
    - Kotlin `nextPrayerLabel()` picks any window type, while Dart picks fard
      only. Unreachable in practice.
    - A reminder that isn't opened for 8+ days stops (an Android limit; the
