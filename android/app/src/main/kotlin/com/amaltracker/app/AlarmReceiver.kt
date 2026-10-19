@@ -32,6 +32,14 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
 
+        // Fixed-time alarms schedule next week's occurrence themselves, so they
+        // keep going even if the app is never opened again.
+        try {
+            NativeAlarmScheduler.scheduleNextWeekOccurrence(context, payloadObj)
+        } catch (e: Exception) {
+            Log.e("AlarmReceiver", "Could not schedule next week's occurrence", e)
+        }
+
         val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
         val wakeLock = pm?.newWakeLock(
             PowerManager.PARTIAL_WAKE_LOCK,
