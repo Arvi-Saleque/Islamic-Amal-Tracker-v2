@@ -212,6 +212,45 @@ object NativeAlarmScheduler {
         return scheduleResult
     }
 
+    /**
+     * Schedules the same wall-clock time one week after [fired] when it is a
+     * fixed-time strong alarm (see [FixedStrongAlarmRollover]), so the alarm
+     * keeps ringing even if the app is never opened. Title, labels, tone and
+     * mission are copied from [fired]. Does nothing for other alarms or when
+     * that occurrence is already scheduled.
+     */
+    fun scheduleNextWeekOccurrence(
+        context: Context,
+        fired: StrongAlarmPayload,
+        nowMillis: Long = System.currentTimeMillis()
+    ) {
+        val next = FixedStrongAlarmRollover.next(
+            ruleId = fired.ruleId,
+            occurrenceId = fired.occurrenceId,
+            scheduleType = FixedStrongAlarmRollover.scheduleTypeOf(fired.payload),
+            nowMillis = nowMillis,
+            zone = java.time.ZoneId.systemDefault()
+        ) ?: return
+        if (isStrongOccurrenceScheduled(context, fired.ruleId, next.occurrenceId)) return
+
+        val nextPayload = fired.copy(
+            occurrenceId = next.occurrenceId,
+            triggerAtMillis = next.triggerAtMillis,
+            payload = NativeReminderEventStore.payloadForTrigger(
+                fired.payload,
+                next.triggerAtMillis,
+                next.occurrenceId
+            )
+        )
+        val result = scheduleStrongAlarm(context, nextPayload)
+        if (!result.isSuccess) {
+            Log.w(
+                "NativeAlarmScheduler",
+                "Could not roll strong alarm ${fired.occurrenceId} over to ${next.occurrenceId}: ${result.failureReason}"
+            )
+        }
+    }
+
     fun cancelStrongAlarm(context: Context, ruleId: String): Boolean {
         Log.d("NativeAlarmScheduler", "Canceling all occurrences for strong alarm rule $ruleId")
         val prefs = getPrefs(context)
@@ -773,7 +812,10 @@ object NativeAlarmScheduler {
                         ledger.recordTerminalState(ruleId, occurrenceId, TerminalOccurrenceState.STALE, now)
                     }
                     removeAlarmOccurrenceMetadata(context, ruleId, occurrenceId)
+                    // It never fired, so nothing rolled it over yet.
+                    scheduleNextWeekOccurrence(context, payloadObj, now)
                 } else {
+                    scheduleNextWeekOccurrence(context, payloadObj, now)
                     // Requirement 8: Repair Boot Recovery (Enqueue past-due occurrences)
                     val ledger = TerminalOccurrenceLedger.create(context)
                     if (!ledger.isTerminal(ruleId, occurrenceId)) {

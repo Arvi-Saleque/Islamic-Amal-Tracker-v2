@@ -1,8 +1,8 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-10-19, late night
-(main at `1cff1df`, PR #65).
+user likes to work, and what is still open. Last updated: 2026-10-20
+(main at `17379ab`, PR #69).
 
 The full work log (research, every issue found, test history, decisions) is in
 `docs/notes/claude-work-log-2026-10.md` (Bangla), and a copy is in the claude.ai
@@ -225,20 +225,31 @@ Audit report: project doc `claude/reminder-audit-2026-10.md`. Fixed:
   `MissedAlarmRecoveryPolicyTest`. Dropped alarms are not recorded in the
   smart statistics (there is no "missed" lifecycle type yet).
 
+- Merged as PR #66 (exact alarm) and #67 (boot limit); #68/#69 are empty
+  duplicates.
+
+### 10. Fixed-time strong alarms roll forward by themselves (2026-10-20)
+- Audit #2, the user's idea. Before, Flutter scheduled 7 occurrences and only
+  refilled them on a cold start or an in-app dismiss, so a daily strong alarm
+  could stop after a week.
+- Now every time a fixed-time strong alarm fires (`AlarmReceiver`), or is
+  found missed after a reboot (`rescheduleAllActiveAlarms`), native code
+  schedules the same wall-clock time one week later
+  (`FixedStrongAlarmRollover` + `NativeAlarmScheduler.scheduleNextWeekOccurrence`),
+  copying title, labels, tone and mission. Only payloads with
+  `scheduleType == fixed_time` and ids `<ruleId>_<yyyy-MM-dd>_<HH-mm>` roll;
+  prayer-relative, snoozed and test alarms don't. A cancelled rule can't come
+  back: the receiver only fires for occurrences still scheduled, and
+  `cancelStrongAlarm` removes every occurrence including the rolled ones.
+- Flutter schedules strong alarms for the next 7 days
+  (`fixedStrongAlarmScheduleWindowDays`,
+  `nextFixedReminderOccurrencesWithinDays`) instead of 7 occurrences, so
+  daily and weekly rules both keep exactly one week ahead.
+- Tests: `FixedStrongAlarmRolloverTest`, `strong_alarm_window_test.dart`.
+
 ## Open items (in priority order)
 
 0. **Rest of the reminder audit** (`claude/reminder-audit-2026-10.md`):
-   - Audit #2: fixed-time strong alarms schedule only 7 occurrences and refill
-     only on cold start or an in-app dismiss, so a daily strong alarm can stop
-     after a week. The user's idea, agreed design: let native code keep the
-     alarm going by itself. When a fixed-time strong occurrence fires (or is
-     dropped after boot), native schedules the same wall-clock time 7 days
-     later, copying title, mission and labels from the fired payload
-     (`NativeReminderEventStore.payloadForTrigger` for the new occurrence id).
-     Dart's window becomes "the next 7 days" instead of "7 occurrences", so
-     daily and weekly rules both roll forward forever. Prayer-relative and
-     snoozed occurrences are excluded (prayer times move daily; they keep the
-     7-day window and the day-7 notice).
    - Low/latent: #8 standard snooze (`dateAndTime` repeats yearly), #9
      fallback notification buttons, #10 `;` separator in native events, #11
      standard wakes not restored on boot, #12 repeating payload occurrenceId.

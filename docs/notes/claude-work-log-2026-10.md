@@ -304,3 +304,14 @@
 - Dart-এর window হবে "সামনের ৭ দিন", এখনকার মতো "৭টা occurrence" না।
 - Daily আর weekly দুই ধরনই চিরকাল সামনে এগোবে।
 - নামাজ-ভিত্তিক আর snooze করা alarm এর বাইরে থাকবে।
+
+---
+
+## ১২. ২০ অক্টোবর: strong alarm নিজে থেকে সামনে এগোয় (audit #২)
+
+- **আইডিয়া user-এর:** fixed-time strong alarm বাজলেই phone নিজে (app ছাড়াই) ঠিক ৭ দিন পরের একই সময়ের alarm বসিয়ে দেয়।
+- **boot-এর পরেও:** phone বন্ধ থাকায় যে alarm মিস হয়েছে, সেটারও পরের সপ্তাহেরটা বসানো হয়।
+- **কোন alarm এগোয়:** শুধু `scheduleType == fixed_time`। নামাজ-ভিত্তিক, snooze আর test alarm এগোয় না।
+- **Dart-এর দিকে:** এখন "৭টা alarm"-এর বদলে "সামনের ৭ দিনের alarm" বসানো হয়। ফলে daily আর weekly দুই ধরনেই সবসময় এক সপ্তাহ সামনে পর্যন্ত alarm বসানো থাকে।
+- **বন্ধ করা reminder ফিরে আসে না:** receiver শুধু তখনই চলে যখন occurrence-টা এখনো বসানো আছে। আর `cancelStrongAlarm` নতুন বসানো occurrence-সহ সবগুলো মুছে দেয়।
+- **Test:** Kotlin `FixedStrongAlarmRolloverTest`, Dart `strong_alarm_window_test.dart`।

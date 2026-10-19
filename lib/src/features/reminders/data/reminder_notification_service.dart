@@ -53,6 +53,11 @@ const _snoozeActionId = 'snooze';
 const _androidNotificationIcon = 'ic_stat_notification';
 const _pendingNotificationActionFile = 'pending_reminder_actions.jsonl';
 const int fixedStrongAlarmScheduleWindowOccurrences = 7;
+
+/// Fixed-time strong alarms are scheduled for this many days ahead. Native
+/// code adds the same time one week later whenever one fires
+/// (`FixedStrongAlarmRollover`), so the window never runs out.
+const int fixedStrongAlarmScheduleWindowDays = 7;
 const int fixedStandardWakeScheduleWindowOccurrences = 7;
 const _beepChannelMigrationV5SettingKey =
     'reminder_beep_channel_migration_v5_done';
@@ -1453,7 +1458,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
 
     if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
-      final occurrences = _nextFixedReminderOccurrences(rule);
+      final occurrences = _scheduledFixedOccurrences(rule);
 
       if (occurrences.isNotEmpty) {
         final resolved = await resolveTitleAndBody(rule);
@@ -1593,7 +1598,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     await initialize();
     if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
       try {
-        final occurrences = _nextFixedReminderOccurrences(rule);
+        final occurrences = _scheduledFixedOccurrences(rule);
         if (occurrences.isEmpty) return true;
 
         final raw = await _nativeAlarmChannel.invokeMethod<List<dynamic>>(
@@ -1887,7 +1892,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     ReminderRule rule, {
     tz.TZDateTime? now,
   }) {
-    return _nextFixedReminderOccurrences(rule, now: now);
+    return _scheduledFixedOccurrences(rule, now: now);
   }
 
   int debugFixedStandardWakeNotificationId(ReminderRule rule, DateTime date) {
@@ -2124,6 +2129,33 @@ class ReminderNotificationService with WidgetsBindingObserver {
         rule.minute ??
         (rule.fixedTimeMinutes != null ? rule.fixedTimeMinutes! % 60 : 0);
     return (hour, minute);
+  }
+
+  /// The occurrences [scheduleReminder] puts in place: strong alarms for the
+  /// next [fixedStrongAlarmScheduleWindowDays] days (native code rolls them
+  /// forward), other modes their [fixedStandardWakeScheduleWindowOccurrences]
+  /// wake-ups.
+  List<DateTime> _scheduledFixedOccurrences(
+    ReminderRule rule, {
+    tz.TZDateTime? now,
+  }) {
+    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+      return _nextFixedReminderOccurrences(
+        rule,
+        maxOccurrences: fixedStandardWakeScheduleWindowOccurrences,
+        now: now,
+      );
+    }
+    final (hour, minute) = _fixedReminderTime(rule);
+    final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
+    return nextFixedReminderOccurrencesWithinDays(
+      location: now?.location ?? tz.local,
+      now: now ?? tz.TZDateTime.now(tz.local),
+      hour: hour,
+      minute: minute,
+      weekdays: days.toSet(),
+      days: fixedStrongAlarmScheduleWindowDays,
+    );
   }
 
   List<DateTime> _nextFixedReminderOccurrences(
