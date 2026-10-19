@@ -2,11 +2,13 @@
 
 Read this first in every new session. It sums up the work done so far, how the
 user likes to work, and what is still open. Last updated: 2026-10-19, late night
-(main at `fcc1393`, PR #52).
+(main at `1cff1df`, PR #65).
 
 The full work log (research, every issue found, test history, decisions) is in
 `docs/notes/claude-work-log-2026-10.md` (Bangla), and a copy is in the claude.ai
-project docs as `claude/claude-work-log-2026-10.md`.
+project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
+(12 findings, file:line, fixes) is in the project docs as
+`claude/reminder-audit-2026-10.md`.
 
 ## Working with the user
 
@@ -179,7 +181,67 @@ Full write-up (Bangla) lives in the claude.ai project docs
   always adds the device midnight too.
 - #50 and #52 are empty duplicate merges of #49 and #51 (no file changes).
 
+### 8. Reminder audit fixes (PR #54–#57, 2026-10-19)
+Audit report: project doc `claude/reminder-audit-2026-10.md`. Fixed:
+- #54 (audit #1): switching a disabled reminder back on scheduled nothing,
+  because the list's old rule (`isEnabled == false`) was passed to the
+  schedulers. `toggleReminderEnabled` now returns the stored rule and the
+  controller schedules that. Test: `reminder_toggle_schedule_test.dart`.
+- #55 (audit #3): Dismiss/Snooze on the strong alarm's notification buttons
+  were stored as `com.amaltracker.app.ACTION_DISMISS/SNOOZE`, which Dart
+  dropped, so they counted as "ignored". Kotlin now stores DISMISS/SNOOZE
+  (`AlarmActionReceiver.eventNameFor`), and Dart also accepts the old names.
+  Tests: `native_action_event_names_test.dart`,
+  `AlarmActionReceiverEventNameTest`.
+- #56 (audit #4): accepting a smart suggestion (late completion, bundling)
+  reset tone, mission and title keys. New
+  `ReminderRepository.updateFixedTimeReminderTime` changes only the time.
+  Test: `reminder_update_time_test.dart`.
+- #57 (audit #6): archiving a tracker item left its prayer-relative
+  (gentle/silent) notifications for up to 7 days. The archive controller now
+  also calls `cancelPrayerRelativeRuleForDays`.
+- Laptop: Flutter 1214/1214, Kotlin 321/321, analyze 0 errors.
+- #58–#65 are empty duplicate merges (the compare link was opened again after
+  a squash merge). Harmless. After merging, delete the branch and don't
+  reopen its compare link.
+- Not released yet; ships with the next build.
+
+### 9. Exact-alarm grant and missed alarms after boot (2026-10-19)
+- Audit #5: `ExactAlarmGrantWatcher` + app-wide
+  `exactAlarmGrantRescheduleProvider` (`reminders_providers.dart`, watched in
+  `amal_tracker_app.dart`). On every resume it reads the exact-alarm
+  permission; when it went from denied to allowed it reschedules all fixed
+  reminders and forces the prayer window. The last value is kept in
+  SharedPreferences (`reminders.exact_alarm_allowed_last_known`), so a grant
+  made while the app was closed is noticed on the next start.
+  `ExactAlarmPermissionNotifier.requestPermission` no longer reschedules (it
+  ran before the user had decided). Test:
+  `exact_alarm_grant_watcher_test.dart`.
+- Audit #7 (user's decision): after boot, a missed strong alarm rings only if
+  it is at most 60 minutes late, and only the latest one per rule. Older or
+  later misses are marked STALE in the ledger and dropped
+  (`MissedAlarmRecoveryPolicy`, used in
+  `NativeAlarmScheduler.rescheduleAllActiveAlarms`). Test:
+  `MissedAlarmRecoveryPolicyTest`. Dropped alarms are not recorded in the
+  smart statistics (there is no "missed" lifecycle type yet).
+
 ## Open items (in priority order)
+
+0. **Rest of the reminder audit** (`claude/reminder-audit-2026-10.md`):
+   - Audit #2: fixed-time strong alarms schedule only 7 occurrences and refill
+     only on cold start or an in-app dismiss, so a daily strong alarm can stop
+     after a week. The user's idea, agreed design: let native code keep the
+     alarm going by itself. When a fixed-time strong occurrence fires (or is
+     dropped after boot), native schedules the same wall-clock time 7 days
+     later, copying title, mission and labels from the fired payload
+     (`NativeReminderEventStore.payloadForTrigger` for the new occurrence id).
+     Dart's window becomes "the next 7 days" instead of "7 occurrences", so
+     daily and weekly rules both roll forward forever. Prayer-relative and
+     snoozed occurrences are excluded (prayer times move daily; they keep the
+     7-day window and the day-7 notice).
+   - Low/latent: #8 standard snooze (`dateAndTime` repeats yearly), #9
+     fallback notification buttons, #10 `;` separator in native events, #11
+     standard wakes not restored on boot, #12 repeating payload occurrenceId.
 
 1. **Device test (24–48 h, app closed):**
    - Check the boundaries Fajr→sunrise, Dhuhr→Asr, Maghrib→Isha and midnight.

@@ -1,6 +1,6 @@
 # Islamic Amal Tracker v2: পুরো কাজের লগ (Claude, অক্টোবর ২০২৬)
 
-শেষ হালনাগাদ: ১৯ অক্টোবর ২০২৬ (গভীর রাত, laptop) · `main` = `fcc1393` (PR #52) · version `2.0.4+42` (bump-এর PR বাকি, AAB এখনো build হয়নি)
+শেষ হালনাগাদ: ১৯ অক্টোবর ২০২৬ (গভীর রাত, laptop) · `main` = `1cff1df` (PR #65) · version `2.0.4+42` (AAB এখনো build হয়নি)
 
 এই file-এ একসাথে আছে: কী research করা হয়েছে, কোথায় কোন সমস্যা পাওয়া গেছে, কোন test fail করছিল, কী fix হয়েছে আর কী বাকি। ছোট সারাংশ আর কাজের নিয়ম আছে root-এর `CLAUDE.md`-এ। প্রথম audit আর fix-এর বিস্তারিত (line number সহ) আছে claude.ai project-এর `prayer-time-audit.md` আর `prayer-time-fix-report.md`-এ।
 
@@ -260,3 +260,47 @@
 - আগে লিখেছিলাম native-এর midnight device-এর zone-এ আনতে হবে। এটা ভুল ছিল।
 - Dart resolver আর Kotlin `PrayerWindowResolver` দুটোই window-এর midnight ধরে location-এর রাত ১২টায়, তাই কোনো অমিল নেই। ওই পরিবর্তন করলে উল্টো native-এর "গতকালের ইশা" চেনা ভেঙে যেত।
 - একমাত্র পার্থক্য refresh তালিকার শেষ সীমায় (Dart ধরে device-এর midnight, native ধরে location-এর)। এতে ক্ষতি নেই, কারণ scheduler সবসময় device-এর midnight-ও যোগ করে।
+
+---
+
+## ১০. ১৯ অক্টোবর রাত: reminder audit আর প্রথম চারটা fix
+
+**Audit:**
+- পুরো reminder-এর logic পড়ে দেখা হয়েছে, Dart আর Kotlin দুই দিকেই। মোট ১২টা সমস্যা পাওয়া গেছে।
+- রিপোর্ট আছে claude.ai project docs-এ: `claude/reminder-audit-2026-10.md`।
+
+**ঠিক করা হয়েছে (PR #54–#57):**
+- **#54 (audit #১):** বন্ধ reminder আবার switch দিয়ে চালু করলে কিছুই schedule হতো না, কারণ list-এর পুরোনো (বন্ধ) rule পাঠানো হতো। এখন DB-তে সেভ হওয়া নতুন rule দিয়ে schedule হয়।
+- **#55 (audit #৩):** strong alarm-এর notification বোতামের dismiss/snooze Dart বাদ দিয়ে দিত, তাই ওগুলো "ignored" গোনা হতো। এখন Kotlin `DISMISS`/`SNOOZE` লেখে, আর Dart পুরোনো নামও মানে।
+- **#56 (audit #৪):** smart suggestion accept করলে tone, mission আর অনুবাদ-key মুছে যেত। এখন শুধু সময় বদলায় (`updateFixedTimeReminderTime`)।
+- **#57 (audit #৬):** tracker item archive করলে তার prayer-relative notification ৭ দিন পর্যন্ত থেকে যেত। এখন সেগুলোও বাতিল হয়।
+
+**যাচাই (laptop):** Flutter ১২১৪/১২১৪, Kotlin ৩২১/৩২১, analyze-এ ০ error।
+
+**খালি duplicate merge:** #৫৮–#৬৫-এ কোনো file বদলায়নি। Squash merge-এর পরে একই compare link আবার খোলায় এগুলো তৈরি হয়েছে। কোনো ক্ষতি নেই।
+
+**বাকি:**
+- audit #৫: exact permission দেওয়ার পরে reschedule হয় না।
+- audit #২: strong alarm-এর ৭টা occurrence-এর window আবার ভরা হয় না।
+- audit #৭: boot-এর পরে কত দেরি পর্যন্ত alarm বাজবে, সেটা user-এর সিদ্ধান্ত।
+- ছোট সমস্যা: audit #৮–#১২।
+
+---
+
+## ১১. ১৯ অক্টোবর রাত: exact alarm-এর permission আর boot-এর পরে মিস হওয়া alarm
+
+**Exact alarm (audit #৫):**
+- App-এ ফিরলে প্রতিবার দেখা হয় "Alarms & reminders" permission বন্ধ থেকে চালু হয়েছে কিনা। হয়ে থাকলে সব fixed reminder আর নামাজের window নতুন করে বসানো হয়।
+- শেষ মানটা SharedPreferences-এ রাখা হয়, তাই app বন্ধ থাকার সময় permission দিলেও পরের বার app খোলার সময় ধরা পড়ে।
+- আগে settings খোলার সাথে সাথেই reschedule হতো, user permission দেওয়ার আগেই। সেটা সরানো হয়েছে।
+
+**Boot-এর পরে মিস হওয়া alarm (audit #৭, user-এর সিদ্ধান্ত):**
+- নির্ধারিত সময়ের পর ৬০ মিনিটের বেশি পেরিয়ে গেলে alarm আর বাজে না।
+- কয়েকটা জমে থাকলে প্রতিটা rule-এর শুধু শেষেরটা বিবেচনা করা হয়।
+- বাদ পড়াগুলো ledger-এ STALE হিসেবে লেখা হয়। Smart পরিসংখ্যানে "মিস" হিসেবে ওঠে না, কারণ এর জন্য এখনো কোনো আলাদা ধরন নেই।
+
+**Strong alarm-এর ৭ দিনের সীমা (audit #২), user-এর প্রস্তাবে ঠিক করা নকশা:**
+- Fixed-time strong alarm বাজলে native code নিজেই ঠিক ৭ দিন পরের একই সময়ে পরের alarm বসাবে। তাই app না খুললেও alarm চলতে থাকবে।
+- Dart-এর window হবে "সামনের ৭ দিন", এখনকার মতো "৭টা occurrence" না।
+- Daily আর weekly দুই ধরনই চিরকাল সামনে এগোবে।
+- নামাজ-ভিত্তিক আর snooze করা alarm এর বাইরে থাকবে।
