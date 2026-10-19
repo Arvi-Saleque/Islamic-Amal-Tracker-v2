@@ -174,6 +174,54 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
   }
 }
 
+extension ReminderRepositoryUpdateFixedTimeExtension on ReminderRepository {
+  /// Moves an existing fixed-time reminder to [hour]:[minute] and keeps every
+  /// other setting (tone, delivery mode, snooze, vibration, mission, days,
+  /// title and description keys). Returns the stored rule, or `null` when
+  /// there is no live rule with [ruleId].
+  ///
+  /// Use this for "change only the time" flows (smart suggestions): calling
+  /// [ReminderRepositorySaveFixedTimeExtension.saveFixedTimeReminder] with a
+  /// partial set of arguments resets the fields it is not given.
+  Future<ReminderRule?> updateFixedTimeReminderTime({
+    required String ruleId,
+    required int hour,
+    required int minute,
+  }) async {
+    _validateFixedTime(hour: hour, minute: minute, daysOfWeek: const []);
+
+    final syncIdentity = await _syncIdentity();
+    final now = DateTime.now().toUtc();
+    final rule = await _getReminderRule(ruleId);
+    if (rule == null || rule.deletedAt != null) return null;
+
+    final updated = rule.copyWith(
+      hour: Value(hour),
+      minute: Value(minute),
+      fixedTimeMinutes: Value(hour * 60 + minute),
+      userId: Value(rule.userId ?? syncIdentity.userId),
+      syncStatus: syncIdentity.shouldEnqueueSync
+          ? SyncRecordStatuses.pending
+          : SyncRecordStatuses.localOnly,
+      updatedAt: now,
+      version: rule.version + 1,
+      sourceDeviceId: Value(syncIdentity.deviceId),
+    );
+    await _syncTransaction.runSyncWrite(() async {
+      await _database
+          .into(_database.reminderRules)
+          .insertOnConflictUpdate(updated);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueReminderRuleUpsert(
+          updated,
+          baseVersion: _baseVersionForLocalReminderRule(rule),
+        );
+      }
+    });
+    return updated;
+  }
+}
+
 String? _encodeDaysOfWeek(List<int> daysOfWeek) {
   final uniqueDays =
       daysOfWeek
