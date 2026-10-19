@@ -2838,8 +2838,12 @@ class _NativePendingAction {
   static _NativePendingActionType? _parseAction(Object? value) {
     return switch ('$value'.toUpperCase()) {
       'FIRED' => _NativePendingActionType.fired,
-      'DISMISS' => _NativePendingActionType.dismiss,
-      'SNOOZE' => _NativePendingActionType.snooze,
+      // Older native builds stored the notification button's intent action
+      // instead of DISMISS/SNOOZE; accept those so queued events still count.
+      'DISMISS' ||
+      'COM.AMALTRACKER.APP.ACTION_DISMISS' => _NativePendingActionType.dismiss,
+      'SNOOZE' ||
+      'COM.AMALTRACKER.APP.ACTION_SNOOZE' => _NativePendingActionType.snooze,
       _ => null,
     };
   }
