@@ -1,8 +1,12 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-10-19 (main at
-`62adeeb`, PR #45).
+user likes to work, and what is still open. Last updated: 2026-10-19, evening
+(main at `62adeeb`, PR #45; two fixes waiting on branches, see Open items).
+
+The full work log (research, every issue found, test history, decisions) is in
+`docs/notes/claude-work-log-2026-10.md` (Bangla), and a copy is in the claude.ai
+project docs as `claude/claude-work-log-2026-10.md`.
 
 ## Working with the user
 
@@ -42,6 +46,12 @@ user likes to work, and what is still open. Last updated: 2026-10-19 (main at
   (alarms, reminders, home-screen widgets in `widgets/`).
 - The Windows checkout has CRLF line endings. Use `git -c core.autocrlf=true …`
   when running git from a Linux shell over the same folder.
+- Second machine (laptop, set up 2026-10-19): toolchain lives on `D:\tools`
+  (Flutter 3.41.1 git clone, JDK 17 Temurin, Android cmdline-tools SDK, no
+  Android Studio; `GRADLE_USER_HOME` and `PUB_CACHE` also on D:). Full suite
+  there: Flutter 1199/1199, Android 319/319, debug APK builds. Claude's Linux
+  shell on that machine has no Flutter, so the user runs flutter/gradle in
+  PowerShell and Claude reads the log.
 
 ### Build, run, test
 
@@ -137,21 +147,29 @@ Full write-up (Bangla) lives in the claude.ai project docs
 
 ## Open items (in priority order)
 
-1. **Dart scheduling retry:** in
-   `lib/src/features/widgets/services/home_widget_update_service.dart`
-   (`schedulePrayerWidgetRefreshes`), `_lastScheduleSignature` is set
-   *before* `invokeMethod`. If the native call fails, the same times are never
-   retried. Fix: set it only after success, and add a test. Small, low risk.
-   Native `ensureScheduled` already limits the damage.
-2. **Timezone mismatch in the widget:** when the saved location zone differs
-   from the device zone, Kotlin uses the device zone for "today", while the
-   times use `config.zoneId`. Affected spots:
-   - `PrayerWidgetDataStore.resolveSnapshotJson`: `now.toLocalDate()`
-   - `PrayerWidgetRenderer` `isSnapshotFromToday`: `LocalDate.now()`
-   - `WidgetSnapshotDate.nextMidnightMillis`
-
-   Fix: use the location zone in all three, and add tests. A rare edge case
-   for BD users.
+1. **Done on branches, not merged yet (2026-10-19, laptop):**
+   - `fix/widget-schedule-retry`: `_lastScheduleSignature` is now set only
+     after `invokeMethod` succeeds (and cleared before a cancel), so a failed
+     native call is retried. `HomeWidgetUpdateService` takes an optional
+     `isAndroid` for tests. New test:
+     `test/features/widgets/home_widget_schedule_retry_test.dart`.
+   - `fix/font-path-case`: `pubspec.yaml` used `assets/fonts/arabic/...` for 4
+     fonts while git has `assets/fonts/Arabic/`. Worked on Windows only.
+   - Verified on the laptop with both changes: `flutter analyze` on the
+     changed files clean, `flutter test` 1202/1202 (1199 + 3 new), debug APK
+     builds. No Kotlin change, so the Android suite was not rerun.
+2. **Widget timezone (device zone ≠ location zone): needs the user's decision,
+   don't just "fix" Kotlin.** On review, the three Kotlin spots (device-zone
+   "today", `isSnapshotFromToday`, `WidgetSnapshotDate.nextMidnightMillis`)
+   match the Dart app, which also keys the prayer day to the **device** date
+   (`AppDateUtils.dateOnly(DateTime.now())`, `snapshotDateIso`, the midnight in
+   `prayerWidgetTransitionTimesMillis`). Moving only Kotlin to the location
+   zone would make widget and app disagree on the date. The real inconsistency
+   is inside `NativePrayerSnapshotBuilder`: it picks the device date but takes
+   midnight (`date.atStartOfDay(zone)`, `nextMidnight`) in the **location**
+   zone. Options: (a) small: native midnight in the device zone, like Dart;
+   (b) big: the whole app uses the location's date. Recommended: (a). Rare for
+   BD users (device and location are both Asia/Dhaka).
 3. **Device test (24–48 h, app closed):**
    - Check the boundaries Fajr→sunrise, Dhuhr→Asr, Maghrib→Isha and midnight.
    - Test once with battery unrestricted and exact alarm allowed, and once
