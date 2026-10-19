@@ -20,6 +20,7 @@ import '../../prayer/data/prayer_repository.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../prayer/data/prayer_time_service.dart';
+import '../../prayer/data/prayer_time_zone.dart';
 import '../../prayer/domain/prayer_window_resolver.dart';
 import '../../prayer/presentation/widgets/prayer_helpers.dart';
 import '../models/prayer_widget_snapshot.dart';
@@ -567,7 +568,14 @@ List<PrayerWidgetPrayerSnapshot> buildPrayerDaySnapshots({
   final windows = const PrayerWindowResolver()
       .resolveWindows(times, tomorrowTimes)
       .toList();
-  final midnight = AppDateUtils.dateOnly(times.date);
+  // The resolver starts the early-morning night window at 00:00 on the prayer
+  // location's clock, as a TZDateTime. Compare instants: a TZDateTime is never
+  // `==` to a plain DateTime, so `==` here never matched.
+  final midnight = prayerWallClockDateTime(
+    date: AppDateUtils.dateOnly(times.date),
+    time: const TimeOfDay(hour: 0, minute: 0),
+    timezone: times.timezone,
+  );
 
   return windows.map((window) {
     final prayerKey = window.type.name;
@@ -580,7 +588,7 @@ List<PrayerWidgetPrayerSnapshot> buildPrayerDaySnapshots({
     String? partsDateIso;
 
     if (window.type == PrayerWindowType.tahajjudNight) {
-      final isEarlyMorning = window.startTime == midnight;
+      final isEarlyMorning = window.startTime.isAtSameMomentAs(midnight);
       final ishaLog = isEarlyMorning
           ? (previousDateIso == null
                 ? null
