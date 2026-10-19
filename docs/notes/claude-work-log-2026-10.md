@@ -1,6 +1,6 @@
 # Islamic Amal Tracker v2: পুরো কাজের লগ (Claude, অক্টোবর ২০২৬)
 
-শেষ হালনাগাদ: ১৯ অক্টোবর ২০২৬ (রাত, laptop) · `main` = `3e7f179` (PR #48) · version `2.0.4+41`
+শেষ হালনাগাদ: ১৯ অক্টোবর ২০২৬ (গভীর রাত, laptop) · `main` = `fcc1393` (PR #52) · version `2.0.4+42` (bump-এর PR বাকি, AAB এখনো build হয়নি)
 
 এই file-এ একসাথে আছে: কী research করা হয়েছে, কোথায় কোন সমস্যা পাওয়া গেছে, কোন test fail করছিল, কী fix হয়েছে আর কী বাকি। ছোট সারাংশ আর কাজের নিয়ম আছে root-এর `CLAUDE.md`-এ। প্রথম audit আর fix-এর বিস্তারিত (line number সহ) আছে claude.ai project-এর `prayer-time-audit.md` আর `prayer-time-fix-report.md`-এ।
 
@@ -104,7 +104,7 @@
 | **App বন্ধ থাকলে widget ওয়াক্ত বদলের সময় আপডেট হতো না** (screenshot: ৫:৪৬-এ তখনো "নিষিদ্ধ সূর্যাস্ত") | `PrayerWidgetRefreshScheduler.kt`, `CurrentPrayerWidgetProvider` | ✅ v2.0.4 |
 | **৩০ সেকেন্ডের gap:** সব alarm বাতিলের পর ৩০ সেকেন্ডের কম দূরের boundary বাদ পড়ত | `PrayerWidgetRefreshScheduler.kt`, `home_widget_update_service.dart` | ✅ PR #45 |
 | **Dart scheduling retry:** native call fail করলেও signature আগেই save হয়ে যেত, তাই আর retry হতো না | `home_widget_update_service.dart` → `schedulePrayerWidgetRefreshes` | ✅ PR #46 |
-| **Widget-এ timezone মেলে না:** location-এর zone আর device-এর zone আলাদা হলে "আজ", "snapshot আজকের কিনা" আর রাত ১২টা ধরা হয় device-এর zone দিয়ে | `PrayerWidgetDataStore.resolveSnapshotJson`, `PrayerWidgetRenderer` (`isSnapshotFromToday`), `WidgetSnapshotDate.nextMidnightMillis` | ⚪ সিদ্ধান্ত দরকার। এই তিন জায়গা আসলে Dart-এর সাথে মেলে, আসল অমিল `NativePrayerSnapshotBuilder`-এ (দেখুন ৮) |
+| **Widget-এ timezone মেলে না:** location-এর zone আর device-এর zone আলাদা হলে "আজ", "snapshot আজকের কিনা" আর রাত ১২টা ধরা হয় device-এর zone দিয়ে | `PrayerWidgetDataStore.resolveSnapshotJson`, `PrayerWidgetRenderer` (`isSnapshotFromToday`), `WidgetSnapshotDate.nextMidnightMillis` | ⚪ বন্ধ: দুই দিকের midnight একই, কিছু করার নেই (দেখুন ৯) |
 | Kotlin `nextPrayerLabel()` যেকোনো window নেয়, Dart শুধু ফরজ | `PrayerWidgetRenderer.kt` | ⚪ বাস্তবে এই অবস্থা আসে না |
 | Font path-এ বড়-ছোট হাতের অক্ষরের অমিল: `pubspec.yaml`-এ `assets/fonts/arabic/...`, git-এ folder `assets/fonts/Arabic` | `pubspec.yaml` | ✅ PR #47 |
 | হিজরি তারিখ হিসাব দিয়ে বের হয়, কিন্তু বাংলাদেশে মাস শুরু হয় চাঁদ দেখে, তাই ±১–২ দিন সরে যেতে পারে | home, smart reminder | 🟡 audit করা হয়নি |
@@ -201,7 +201,7 @@
 ## ৭. বাকি কাজ (অগ্রাধিকার অনুযায়ী)
 
 1. **Dart retry fix:** ✅ PR #46 (release +42-এ যাবে)।
-2. **Widget timezone:** ⚪ user-এর সিদ্ধান্ত দরকার (বিস্তারিত ৮-এ)। প্রস্তাব: শুধু native builder-এর midnight device-এর zone-এ আনা।
+2. **Widget timezone:** ⚪ বন্ধ। আগের প্রস্তাব ভুল ছিল (৯ দেখুন)। এর বদলে পাওয়া "রাতের ইশা" bug ✅ PR #51।
 3. **Font path:** ✅ PR #47 (release +42-এ যাবে)।
 4. **Device test (২৪–৪৮ ঘণ্টা, app বন্ধ রেখে):**
    - ফজর→সূর্যোদয়, যোহর→আসর, মাগরিব→ইশা আর রাত ১২টার সময় widget ঠিকমতো বদলায় কিনা।
@@ -210,7 +210,7 @@
    - "ইশা শেষের আগে" reminder।
    - ৭ম দিনের notification।
    - Settings-এর ইহতিয়াত অংশ।
-5. **পরের release:** 2.0.4+42 → AAB → internal testing → production (#45 আর উপরের fix-গুলো সহ)।
+5. **পরের release:** version 2.0.4+42 করা হয়েছে (এতে যাবে #45, #46, #47, #51)। বাকি: AAB → internal testing → production।
 6. **ইহতিয়াত যাচাই:** জুন আর ডিসেম্বরের ইফা সময়সূচি দিয়ে, আর অন্তত একটা অন্য জেলা দিয়ে।
 7. **হিজরি তারিখের audit**, চাঁদ দেখার সাথে মিলিয়ে।
 8. **`wip` আর Hafs branch `main`-এর সাথে মেলানো:** demo dua সরানো। `wip`-এর ৫৬টা fail করা test হয় ঠিক করা, নয়তো ওই branch বাদ দেওয়া।
@@ -243,3 +243,20 @@
   - (ক) ছোট: native-এর midnight device-এর zone-এ আনা, Dart-এর মতো।
   - (খ) বড়: পুরো app location-এর তারিখ ধরে চলবে।
 - প্রস্তাব: (ক)। বাংলাদেশের user-দের device আর location দুটোই Asia/Dhaka, তাই তাদের ওপর এর প্রভাব নেই।
+
+---
+
+## ৯. ১৯ অক্টোবর গভীর রাত: "রাতের ইশা" bug (PR #51) আর timezone-এর সংশোধন
+
+**পাওয়া bug (সব user-এর জন্য):**
+- App নিজে widget-এর যে snapshot লেখে (`buildPrayerDaySnapshots`), সেখানে রাত ১২টা থেকে ফজর পর্যন্ত window চেনা হতো `window.startTime == midnight` দিয়ে।
+- `startTime` আসলে `TZDateTime`, আর `midnight` সাধারণ `DateTime`। `timezone` package-এ `TZDateTime`-এর `==` শুধু আরেকটা `TZDateTime`-এর সাথে মেলে, তাই এই তুলনা সবসময় false হতো।
+- ফল: রাত ১২টার পরে app খোলা হলে widget-এর ওই window-এ গতকালের বদলে **আজকের** ইশা/বিতর দেখাত। Widget থেকে mark করলে সেটা ভুল দিনে বসত। Native (Kotlin) snapshot আগে থেকেই ঠিক ছিল।
+- Fix: location-এর ঘড়ির রাত ১২টা `prayerWallClockDateTime` দিয়ে বানিয়ে `isAtSameMomentAs` দিয়ে তুলনা।
+- নতুন test: `test/features/widgets/prayer_widget_night_isha_test.dart` (timezone ফাঁকা আর `Asia/Dhaka`)। প্রথমবার test নিজেই fail করেছিল, কারণ `initializeDateFormatting('en')` দেওয়া ছিল না। ঠিক করার পর laptop-এ ১২০৪/১২০৪ pass।
+- #50 আর #52 হলো #49 আর #51-এর খালি duplicate merge, এগুলোতে কোনো file বদলায়নি।
+
+**Timezone নিয়ে আগের বিশ্লেষণ সংশোধন (৮ নম্বরের প্রস্তাব বাতিল):**
+- আগে লিখেছিলাম native-এর midnight device-এর zone-এ আনতে হবে। এটা ভুল ছিল।
+- Dart resolver আর Kotlin `PrayerWindowResolver` দুটোই window-এর midnight ধরে location-এর রাত ১২টায়, তাই কোনো অমিল নেই। ওই পরিবর্তন করলে উল্টো native-এর "গতকালের ইশা" চেনা ভেঙে যেত।
+- একমাত্র পার্থক্য refresh তালিকার শেষ সীমায় (Dart ধরে device-এর midnight, native ধরে location-এর)। এতে ক্ষতি নেই, কারণ scheduler সবসময় device-এর midnight-ও যোগ করে।
