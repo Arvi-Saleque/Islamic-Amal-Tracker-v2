@@ -39,7 +39,7 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.4+45** (+45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.0.4+46** (+46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,
@@ -365,12 +365,42 @@ Audit report: project doc `claude/reminder-audit-2026-10.md`. Fixed:
   `dhikr_quran_surah`); `OnboardingPresetService` no longer needs the
   reminder repository. The Daily Amal surah pack in the tracker is unchanged.
 
+### 16. Reminder audit #8–#12 (2026-10-20, branch fix/reminder-audit-low, 2.0.4+46)
+All 12 audit findings are now fixed. Laptop: Flutter 1268/1268, Kotlin 345/345.
+- #8 Standard snooze rings once (no `matchDateTimeComponents`). Rescheduling
+  an enabled rule (`_scheduleReminderOnly` → `_cancelReminderOnly(keepSnooze:)`)
+  keeps a pending snooze: plugin id baseId+999, its standard wake
+  (`cancelStandardWakesForRule` `keepNotificationId`) and full-screen snoozes
+  (`cancelFullScreenReminder` `keepSnoozed`; snooze occurrence ids are
+  `<ruleId>:<millis>`, `NativeFullScreenReminderScheduler.isSnoozeOccurrence`).
+  Disable, delete, archive and edit still drop it.
+- #9 The strong-mode plugin fallback notification has no Dismiss/Snooze
+  buttons (native has nothing to act on then); tapping opens the app. Button
+  taps from old notifications are still handled.
+- #10 Native events are one JSON per line (`NativeReminderEventStore.joinEvents`,
+  `remainingAfterAcknowledged`). Dart `splitNativePendingEvents`
+  (`native_pending_events.dart`) also reads old `;`-joined strings and glues
+  back a `;` inside mission text.
+- #11 Standard wakes store a `StandardWakeSpec` (JSON per notification id);
+  `BootReceiver` calls `NativeAlarmScheduler.rescheduleStandardWakes`
+  (future ones re-armed, past ones dropped). Device timezone change:
+  `DeviceTimeZoneChangeWatcher` + `deviceTimeZoneRescheduleProvider` (watched
+  in `amal_tracker_app.dart`, last zone in SharedPreferences
+  `reminders.device_timezone_last_known`) sets `tz.local` and reschedules all
+  reminders. A manual clock change needs nothing (alarms are absolute).
+- #12 Daily/weekly plugin payloads carry `repeat` (`reminderRepeatDaily` /
+  `reminderRepeatWeekly`); `_recordLifecycleForMetadata` files events under
+  `forLatestRepeatAtOrBefore(eventAt)`.
+- Tests: `reminder_audit_low_test.dart`, `native_pending_events_test.dart`,
+  `reminder_repeat_occurrence_test.dart`,
+  `device_timezone_change_watcher_test.dart`; Kotlin
+  `NativeReminderEventStoreTest`, `StandardWakeSpecTest`.
+
 ## Open items (in priority order)
 
-0. **Rest of the reminder audit** (`claude/reminder-audit-2026-10.md`):
-   - Low/latent: #8 standard snooze (`dateAndTime` repeats yearly), #9
-     fallback notification buttons, #10 `;` separator in native events, #11
-     standard wakes not restored on boot, #12 repeating payload occurrenceId.
+0. **Reminder audit:** all 12 fixed (see 16). Device check after the next
+   build: snooze a gentle/full-screen reminder, reopen the app, the snooze
+   still rings; reboot and a gentle reminder still wakes the screen.
 
 0b. **Flaky tests between local midnight and 06:00 (Dhaka):** the test and
    the code use different clocks (device-local `DateTime` vs `tz.local`,

@@ -142,8 +142,13 @@ class MainActivity : FlutterActivity() {
                 }
                 "cancelStandardWakesForRule" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
+                    val keepNotificationId = call.argument<Int>("keepNotificationId")
                     if (ruleId.isNotEmpty()) {
-                        val success = NativeAlarmScheduler.cancelStandardWakesForRule(this, ruleId)
+                        val success = NativeAlarmScheduler.cancelStandardWakesForRule(
+                            this,
+                            ruleId,
+                            keepNotificationId
+                        )
                         result.success(success)
                     } else {
                         result.error("INVALID_ARGUMENTS", "ruleId is invalid", null)
@@ -212,9 +217,14 @@ class MainActivity : FlutterActivity() {
                 }
                 "cancelFullScreenReminder" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
+                    val keepSnoozed = call.argument<Boolean>("keepSnoozed") == true
                     if (ruleId.isNotBlank()) {
                         result.success(
-                            NativeFullScreenReminderScheduler.cancelRule(this, ruleId)
+                            NativeFullScreenReminderScheduler.cancelRule(
+                                this,
+                                ruleId,
+                                keepSnoozed
+                            )
                         )
                     } else {
                         result.error("INVALID_ARGUMENTS", "ruleId is invalid", null)
@@ -647,12 +657,10 @@ class MainActivity : FlutterActivity() {
                     val prefs = getSharedPreferences("iam_native_alarms_prefs", Context.MODE_PRIVATE)
                     val acknowledged = call.argument<String>("pending") ?: ""
                     val current = prefs.getString("pending_actions", "") ?: ""
-                    val remaining = when {
-                        acknowledged.isEmpty() -> current
-                        current == acknowledged -> ""
-                        current.startsWith("$acknowledged;") -> current.removePrefix("$acknowledged;")
-                        else -> current
-                    }
+                    val remaining = NativeReminderEventStore.remainingAfterAcknowledged(
+                        current,
+                        acknowledged
+                    )
                     prefs.edit().putString("pending_actions", remaining).apply()
                     result.success(true)
                 }

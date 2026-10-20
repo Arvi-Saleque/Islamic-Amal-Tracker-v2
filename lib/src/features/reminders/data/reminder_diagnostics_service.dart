@@ -10,6 +10,7 @@ import '../../../core/database/database_provider.dart';
 import '../../prayer/data/prayer_notification_scheduler.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
+import 'native_pending_events.dart';
 import 'reminder_notification_service.dart';
 import 'reminder_repository.dart';
 import 'reminder_rule_id_utils.dart';
@@ -811,10 +812,7 @@ class NativePendingActionDiagnostic {
   final String raw;
 
   static List<NativePendingActionDiagnostic> parseMany(String pending) {
-    return pending
-        .split(';')
-        .map((entry) => entry.trim())
-        .where((entry) => entry.isNotEmpty)
+    return splitNativePendingEvents(pending)
         .map(NativePendingActionDiagnostic.parse)
         .toList(growable: false);
   }

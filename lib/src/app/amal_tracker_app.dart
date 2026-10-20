@@ -207,6 +207,7 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     ref.watch(partnerStatsSnapshotSyncBindingsProvider);
     ref.watch(homeWidgetRefreshBindingsProvider);
     ref.watch(exactAlarmGrantRescheduleProvider);
+    ref.watch(deviceTimeZoneRescheduleProvider);
 
     return onboardingCompleted.when(
       data: (completed) {

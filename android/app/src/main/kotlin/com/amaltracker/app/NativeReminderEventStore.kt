@@ -32,8 +32,35 @@ object NativeReminderEventStore {
             if (isReliabilityTest) put("isReliabilityTest", true)
         }.toString()
         prefs.edit()
-            .putString(PENDING_EVENTS_KEY, if (pending.isEmpty()) entry else "$pending;$entry")
+            .putString(PENDING_EVENTS_KEY, joinEvents(pending, entry))
             .apply()
+    }
+
+    /**
+     * Events are one JSON object per line. JSONObject escapes line breaks
+     * inside strings, so a newline never appears within an event, unlike ';'
+     * which a dhikr mission text may contain. Older builds joined with ';';
+     * Dart still reads those.
+     */
+    const val EVENT_SEPARATOR = "\n"
+
+    fun joinEvents(pending: String, entry: String): String =
+        if (pending.isEmpty()) entry else "$pending$EVENT_SEPARATOR$entry"
+
+    /**
+     * What is left after Dart acknowledged [acknowledged], which was the whole
+     * stored string when it was read. Events appended since then stay.
+     */
+    fun remainingAfterAcknowledged(current: String, acknowledged: String): String {
+        if (acknowledged.isEmpty()) return current
+        if (current == acknowledged) return ""
+        if (current.length > acknowledged.length && current.startsWith(acknowledged)) {
+            val separator = current[acknowledged.length]
+            if (separator == '\n' || separator == ';') {
+                return current.substring(acknowledged.length + 1)
+            }
+        }
+        return current
     }
 
     fun payloadForTrigger(payload: String, triggerAtMillis: Long, occurrenceId: String): String {

@@ -28,6 +28,7 @@ import 'models/native_strong_alarm_session.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../prayer/data/prayer_time_service.dart';
+import 'native_pending_events.dart';
 import 'reminder_message_text.dart';
 import 'reminder_occurrence_metadata.dart';
 import 'reminder_repository.dart';
@@ -1176,10 +1177,14 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
-  Future<void> cancelStandardWakesForRule({required String ruleId}) async {
+  Future<void> cancelStandardWakesForRule({
+    required String ruleId,
+    int? keepNotificationId,
+  }) async {
     try {
       await _nativeAlarmChannel.invokeMethod('cancelStandardWakesForRule', {
         'ruleId': ruleId,
+        'keepNotificationId': ?keepNotificationId,
       });
     } catch (e) {
       debugPrint('Error canceling standard wakes for rule $ruleId: $e');
@@ -1393,6 +1398,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     int? notificationId,
     String? nativeAlarmId,
     String? occurrenceId,
+    String? repeat,
   }) {
     return ReminderOccurrenceMetadata.forRule(
       rule: rule,
@@ -1400,6 +1406,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       notificationId: notificationId,
       nativeAlarmId: nativeAlarmId,
       occurrenceId: occurrenceId,
+      repeat: repeat,
     ).encodePayload();
   }
 
@@ -1451,21 +1458,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
                       )
                     : null));
 
-    final actions = mode.isStrong
-        ? [
-            AndroidNotificationAction(
-              _dismissActionId,
-              l10n.dismissAction,
-              showsUserInterface: false,
-            ),
-            AndroidNotificationAction(
-              _snoozeActionId,
-              l10n.snoozeAction,
-              showsUserInterface: false,
-            ),
-          ]
-        : null;
-
     final isAlarm = mode.isStrong;
     final onlyAlertOnce =
         channelId == channelSoft ||
@@ -1488,7 +1480,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
           ? null
           : _standardReminderVibrationPattern,
       fullScreenIntent: isAlarm && exactAlarmAllowed,
-      actions: actions,
+      // No action buttons. A plugin notification in strong mode only appears
+      // when native scheduling failed; native then has no alarm to dismiss or
+      // snooze, so Dismiss/Snooze would do nothing. Tapping opens the app.
+      // Button taps from notifications shown by older builds are still handled.
       onlyAlertOnce: onlyAlertOnce,
       category: isAlarm
           ? AndroidNotificationCategory.alarm
@@ -1657,10 +1652,14 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
-  Future<void> cancelFullScreenRemindersForRule(String ruleId) async {
+  Future<void> cancelFullScreenRemindersForRule(
+    String ruleId, {
+    bool keepSnoozed = false,
+  }) async {
     try {
       await _nativeAlarmChannel.invokeMethod('cancelFullScreenReminder', {
         'ruleId': ruleId,
+        if (keepSnoozed) 'keepSnoozed': true,
       });
     } catch (error) {
       debugPrint('Error canceling full-screen reminders for $ruleId: $error');
@@ -1698,7 +1697,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
     List<ReminderRule>? sameMinuteView,
   }) async {
     await initialize();
-    await _cancelReminderOnly(original);
+    // Rescheduling an enabled rule (app start, locale change, ...) keeps a
+    // pending snooze; disabling the rule drops it.
+    await _cancelReminderOnly(original, keepSnooze: original.isEnabled);
 
     if (!original.isEnabled) return;
     if (original.scheduleType != ReminderScheduleType.fixedTime.value) return;
@@ -1952,7 +1953,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _cancelReminderOnly(ReminderRule rule) async {
+  Future<void> _cancelReminderOnly(
+    ReminderRule rule, {
+    bool keepSnooze = false,
+  }) async {
     await initialize();
     try {
       await _nativeAlarmChannel.invokeMethod('cancelStrongAlarm', {
@@ -1963,9 +1967,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
         'Error canceling Strong Alarm instances for ${rule.id}: $error',
       );
     }
-    await cancelFullScreenRemindersForRule(rule.id);
     final baseId = _notificationIdFor(rule.id);
-    await cancelStandardWakesForRule(ruleId: rule.id);
+    await cancelFullScreenRemindersForRule(rule.id, keepSnoozed: keepSnooze);
+    await cancelStandardWakesForRule(
+      ruleId: rule.id,
+      keepNotificationId: keepSnooze ? baseId + 999 : null,
+    );
     for (final date in _nextFixedReminderOccurrences(
       rule,
       maxOccurrences: fixedStandardWakeScheduleWindowOccurrences,
@@ -1976,8 +1983,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
     await _plugin.cancel(id: baseId);
     await cancelStandardWake(notificationId: baseId);
-    await _plugin.cancel(id: baseId + 999); // Cancel snooze
-    await cancelStandardWake(notificationId: baseId + 999);
+    if (!keepSnooze) {
+      await _plugin.cancel(id: baseId + 999); // Cancel snooze
+      await cancelStandardWake(notificationId: baseId + 999);
+    }
     for (var weekday = DateTime.monday; weekday <= DateTime.sunday; weekday++) {
       await _plugin.cancel(id: baseId + weekday);
       await cancelStandardWake(notificationId: baseId + weekday);
@@ -2836,20 +2845,24 @@ class ReminderNotificationService with WidgetsBindingObserver {
     if (db == null || metadata == null || metadata.diagnostic) return;
     final rule = await _ruleForId(metadata.ruleId);
     if (rule == null) return;
+    // Daily/weekly notifications keep their first occurrence in the payload.
+    final occurrence = metadata.forLatestRepeatAtOrBefore(
+      eventAt ?? DateTime.now(),
+    );
 
     await SmartReminderEventRepository(
       database: db,
       idGenerator: IdGenerator(),
     ).recordLifecycle(
-      occurrenceId: metadata.occurrenceId,
-      reminderRuleId: metadata.ruleId,
+      occurrenceId: occurrence.occurrenceId,
+      reminderRuleId: occurrence.ruleId,
       targetType: _smartItemTypeFor(rule.targetType),
       targetId: rule.targetId,
       reminderType: _smartReminderTypeFor(rule.scheduleType),
-      scheduledFor: metadata.scheduledTrigger,
+      scheduledFor: occurrence.scheduledTrigger,
       lifecycleType: lifecycleType,
       eventAt: eventAt,
-      metadataJson: jsonEncode(metadata.toJson()),
+      metadataJson: jsonEncode(occurrence.toJson()),
     );
   }
 
@@ -2944,7 +2957,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
         ),
       ),
       androidScheduleMode: mode,
-      matchDateTimeComponents: DateTimeComponents.dateAndTime,
+      // A snooze rings once; no matchDateTimeComponents (dateAndTime would
+      // repeat it every year).
       payload: payload,
     ));
 
@@ -2983,6 +2997,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       rule,
       triggerAt: scheduledDate,
       notificationId: notifId,
+      repeat: reminderRepeatDaily,
     );
     await schedulePluginNotification(() => _plugin.zonedSchedule(
       id: _notificationIdFor(rule.id),
@@ -3029,6 +3044,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       rule,
       triggerAt: scheduledDate,
       notificationId: notifId,
+      repeat: reminderRepeatWeekly,
     );
     await schedulePluginNotification(() => _plugin.zonedSchedule(
       id: _notificationIdFor(rule.id) + weekday,
@@ -3404,10 +3420,7 @@ class _NativePendingAction {
   }
 
   static List<_NativePendingAction> parseMany(String pending) {
-    return pending
-        .split(';')
-        .map((entry) => entry.trim())
-        .where((entry) => entry.isNotEmpty)
+    return splitNativePendingEvents(pending)
         .map(_NativePendingAction.parse)
         .whereType<_NativePendingAction>()
         .toList(growable: false);

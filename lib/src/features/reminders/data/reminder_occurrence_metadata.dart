@@ -7,6 +7,14 @@ String reminderOccurrenceId(String ruleId, DateTime triggerAt) {
   return '$ruleId:${triggerAt.millisecondsSinceEpoch}';
 }
 
+/// [ReminderOccurrenceMetadata.repeat] of a plugin notification that repeats
+/// every day at the same time.
+const reminderRepeatDaily = 'daily';
+
+/// [ReminderOccurrenceMetadata.repeat] of a plugin notification that repeats
+/// every week on the same weekday and time.
+const reminderRepeatWeekly = 'weekly';
+
 class ReminderOccurrenceMetadata {
   const ReminderOccurrenceMetadata({
     required this.ruleId,
@@ -26,6 +34,7 @@ class ReminderOccurrenceMetadata {
     this.missionInactivityTimeoutSeconds = 10,
     this.snoozeAllowed = true,
     this.maxSnoozeCount = 2,
+    this.repeat,
   });
 
   factory ReminderOccurrenceMetadata.forRule({
@@ -34,6 +43,7 @@ class ReminderOccurrenceMetadata {
     int? notificationId,
     String? nativeAlarmId,
     String? occurrenceId,
+    String? repeat,
   }) {
     final deliveryMode = deliveryModeFromValue(rule.deliveryMode);
     return ReminderOccurrenceMetadata(
@@ -56,6 +66,7 @@ class ReminderOccurrenceMetadata {
       missionInactivityTimeoutSeconds: 10,
       snoozeAllowed: rule.snoozePolicy != 'disabled',
       maxSnoozeCount: 2,
+      repeat: repeat,
     );
   }
 
@@ -79,6 +90,7 @@ class ReminderOccurrenceMetadata {
           (json['missionInactivityTimeoutSeconds'] as num?)?.toInt() ?? 10,
       snoozeAllowed: json['snoozeAllowed'] as bool? ?? true,
       maxSnoozeCount: (json['maxSnoozeCount'] as num?)?.toInt() ?? 2,
+      repeat: json['repeat'] as String?,
     );
   }
 
@@ -100,8 +112,61 @@ class ReminderOccurrenceMetadata {
   final bool snoozeAllowed;
   final int maxSnoozeCount;
 
+  /// [reminderRepeatDaily] or [reminderRepeatWeekly] when one scheduled
+  /// notification repeats by itself; `null` for a single occurrence.
+  final String? repeat;
+
   DateTime get scheduledTrigger =>
       DateTime.fromMillisecondsSinceEpoch(scheduledTriggerMillis);
+
+  /// A repeating notification is scheduled once, so its payload always holds
+  /// the first occurrence. This returns the metadata of the latest repeat at
+  /// or before [at] (same wall-clock time), so an event is filed under the
+  /// day it really happened. Single occurrences are returned unchanged.
+  ReminderOccurrenceMetadata forLatestRepeatAtOrBefore(DateTime at) {
+    final stepDays = switch (repeat) {
+      reminderRepeatDaily => 1,
+      reminderRepeatWeekly => 7,
+      _ => 0,
+    };
+    if (stepDays == 0) return this;
+    final first = scheduledTrigger;
+    if (!at.isAfter(first)) return this;
+    DateTime nth(int n) => DateTime(
+      first.year,
+      first.month,
+      first.day + n * stepDays,
+      first.hour,
+      first.minute,
+      first.second,
+    );
+    var n = at.difference(first).inDays ~/ stepDays + 1;
+    while (n > 0 && nth(n).isAfter(at)) {
+      n--;
+    }
+    if (n == 0) return this;
+    final trigger = nth(n);
+    return ReminderOccurrenceMetadata(
+      ruleId: ruleId,
+      occurrenceId: reminderOccurrenceId(ruleId, trigger),
+      scheduledTriggerMillis: trigger.millisecondsSinceEpoch,
+      deliveryMode: deliveryMode,
+      scheduleType: scheduleType,
+      targetType: targetType,
+      targetId: targetId,
+      notificationId: notificationId,
+      nativeAlarmId: nativeAlarmId,
+      diagnostic: diagnostic,
+      missionRequired: missionRequired,
+      missionType: missionType,
+      missionTarget: missionTarget,
+      missionDhikrText: missionDhikrText,
+      missionInactivityTimeoutSeconds: missionInactivityTimeoutSeconds,
+      snoozeAllowed: snoozeAllowed,
+      maxSnoozeCount: maxSnoozeCount,
+      repeat: repeat,
+    );
+  }
 
   Map<String, Object?> toJson() => {
     'ruleId': ruleId,
@@ -121,6 +186,7 @@ class ReminderOccurrenceMetadata {
     'missionInactivityTimeoutSeconds': missionInactivityTimeoutSeconds,
     'snoozeAllowed': snoozeAllowed,
     'maxSnoozeCount': maxSnoozeCount,
+    if (repeat != null) 'repeat': repeat,
   };
 
   String encodePayload() => jsonEncode({'kind': 'reminder', ...toJson()});

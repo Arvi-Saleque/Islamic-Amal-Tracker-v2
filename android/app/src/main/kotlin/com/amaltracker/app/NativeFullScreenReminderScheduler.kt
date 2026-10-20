@@ -131,7 +131,16 @@ object NativeFullScreenReminderScheduler {
         return result
     }
 
-    fun cancelRule(context: Context, ruleId: String): Boolean {
+    /**
+     * Cancels every stored occurrence of [ruleId]. With [keepSnoozed] a pending
+     * snooze survives, so rescheduling a still-enabled rule (app start, locale
+     * change, ...) does not swallow a snooze the user just chose.
+     */
+    fun cancelRule(
+        context: Context,
+        ruleId: String,
+        keepSnoozed: Boolean = false
+    ): Boolean {
         if (ruleId.isBlank()) return false
         val prefs = prefs(context)
         val occurrenceIds = prefs.getStringSet(
@@ -139,12 +148,24 @@ object NativeFullScreenReminderScheduler {
             emptySet()
         ) ?: emptySet()
         var success = true
+        var keptAny = false
         for (occurrenceId in occurrenceIds.toList()) {
+            if (keepSnoozed && isSnoozeOccurrence(ruleId, occurrenceId)) {
+                keptAny = true
+                continue
+            }
             success = cancelOccurrence(context, ruleId, occurrenceId) && success
         }
-        removeRule(context, ruleId)
+        if (!keptAny) removeRule(context, ruleId)
         return success
     }
+
+    /**
+     * Snoozes (native and Dart) use "<ruleId>:<triggerMillis>"; scheduled
+     * occurrences use "<ruleId>_<date>_...".
+     */
+    fun isSnoozeOccurrence(ruleId: String, occurrenceId: String): Boolean =
+        ruleId.isNotBlank() && occurrenceId.startsWith("$ruleId:")
 
     /** Cancels every stored full-screen reminder (used on sign-out). */
     fun cancelAll(context: Context): Boolean {
