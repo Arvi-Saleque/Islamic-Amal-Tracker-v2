@@ -739,6 +739,7 @@ const _allowedReminderMutationPaths = <String>{
   'lib/src/features/reminders/data/reminder_category_repository.dart',
   'lib/src/features/reminders/data/reminder_repository.dart',
   'lib/src/features/reminders/data/reminder_repository_core_repair.dart',
+  'lib/src/features/reminders/data/reminder_repository_core_defaults.dart',
   'lib/src/features/reminders/data/reminder_repository_disable.dart',
   'lib/src/features/reminders/data/reminder_repository_save_fixed_time.dart',
   'lib/src/features/reminders/data/reminder_repository_save_prayer_relative.dart',

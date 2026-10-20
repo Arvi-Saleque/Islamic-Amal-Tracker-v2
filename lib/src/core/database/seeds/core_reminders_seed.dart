@@ -25,7 +25,7 @@ extension CoreRemindersSeed on AppDatabase {
         createdAt: Value(now),
         updatedAt: Value(now),
       ),
-      // 2. Dhuhr: fixed 2:00 PM
+      // 2. Dhuhr: fixed 1:00 PM
       ReminderRulesCompanion.insert(
         id: 'core_prayer_dhuhr',
         targetType: ReminderTargetType.prayer.value,
@@ -35,7 +35,7 @@ extension CoreRemindersSeed on AppDatabase {
         scheduleType: const Value(
           'fixed_time',
         ), // ReminderScheduleType.fixedTime.value
-        fixedTimeMinutes: const Value(14 * 60), // 2:00 PM
+        fixedTimeMinutes: const Value(13 * 60), // 1:00 PM
         isCore: const Value(true),
         canDisable: const Value(false),
         isEnabled: const Value(true),
@@ -62,7 +62,7 @@ extension CoreRemindersSeed on AppDatabase {
         createdAt: Value(now),
         updatedAt: Value(now),
       ),
-      // 4. Maghrib: 10 minutes after Maghrib start
+      // 4. Maghrib: 5 minutes after Maghrib start
       ReminderRulesCompanion.insert(
         id: 'core_prayer_maghrib',
         targetType: ReminderTargetType.prayer.value,
@@ -71,7 +71,7 @@ extension CoreRemindersSeed on AppDatabase {
         titleKey: const Value('core_reminder_maghrib'),
         scheduleType: const Value('after_prayer_start'),
         prayerName: const Value('maghrib'),
-        offsetMinutes: const Value(10),
+        offsetMinutes: const Value(5),
         isCore: const Value(true),
         canDisable: const Value(false),
         isEnabled: const Value(true),

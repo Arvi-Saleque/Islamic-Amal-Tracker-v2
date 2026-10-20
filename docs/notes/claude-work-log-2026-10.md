@@ -315,3 +315,11 @@
 - **Dart-এর দিকে:** এখন "৭টা alarm"-এর বদলে "সামনের ৭ দিনের alarm" বসানো হয়। ফলে daily আর weekly দুই ধরনেই সবসময় এক সপ্তাহ সামনে পর্যন্ত alarm বসানো থাকে।
 - **বন্ধ করা reminder ফিরে আসে না:** receiver শুধু তখনই চলে যখন occurrence-টা এখনো বসানো আছে। আর `cancelStrongAlarm` নতুন বসানো occurrence-সহ সবগুলো মুছে দেয়।
 - **Test:** Kotlin `FixedStrongAlarmRolloverTest`, Dart `strong_alarm_window_test.dart`।
+
+**PR #70-এর যাচাই:**
+- রাত ০০:১৮-তে চালানো run-এ ২টা test fail করেছিল:
+  - `reminder_reconciliation_service_test`-এর Test H
+  - `bootstrap_restore_audit_test`
+- কারণ: test আর code দুই রকম ঘড়ি দিয়ে "আজ" হিসাব করে। Test ধরে device-এর ঘড়ি, আর test-এর ভেতরে code চলে UTC-তে। মাঝরাতের পরে ঢাকায় তারিখ বদলে যায়, কিন্তু UTC-তে তখনো আগের দিন থাকে, তাই দুই দিকের তারিখ মেলেনি।
+- দিনের বেলায় আবার চালালে সব pass করেছে (১৬/১৬)। Code-এ কোনো সমস্যা নেই। Test দুটোর ঘড়ি নির্দিষ্ট করে দেওয়া বাকি।
+- Kotlin ৩৩৩/৩৩৩ pass।

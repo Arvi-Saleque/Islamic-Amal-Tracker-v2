@@ -25,6 +25,7 @@ part 'reminder_repository_disable.dart';
 part 'reminder_repository_tracker_flags.dart';
 part 'reminder_repository_target_key.dart';
 part 'reminder_repository_core_repair.dart';
+part 'reminder_repository_core_defaults.dart';
 
 final reminderRepositoryProvider = Provider<ReminderRepository>((ref) {
   final database = ref.watch(appDatabaseProvider);
