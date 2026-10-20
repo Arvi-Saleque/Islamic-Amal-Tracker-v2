@@ -39,8 +39,8 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.4+42** (bumped 2026-10-19, not uploaded
-  to Play yet). Bump the build number (+43, …) for every Play upload.
+- Version in `pubspec.yaml`: **2.0.4+43** (+42 went to internal testing on
+  2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,
   stats, tracker, widgets.
@@ -71,6 +71,10 @@ Release (the Supabase values come from the user, never hard-code them):
 ```
 flutter build appbundle --release --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
 ```
+
+Shortcut (laptop): the two values live in `.env.release` in the repo root
+(ignored by `.env.*` in `.gitignore`, never commit or print it), so the build
+is `flutter build appbundle --release --dart-define-from-file=.env.release`.
 
 → `build/app/outputs/bundle/release/app-release.aab` → Play Console internal
 testing → production. Signing uses `android/key.properties` +

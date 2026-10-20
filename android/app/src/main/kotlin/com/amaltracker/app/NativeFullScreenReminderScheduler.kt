@@ -67,18 +67,36 @@ object NativeFullScreenReminderScheduler {
 
         try {
             if (exactAvailable) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    alarmManager.setExactAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        reminder.triggerAtMillis,
+                // Same as standard wakes and strong alarms: an alarm clock is
+                // delivered on time even in deep Doze and after the app was
+                // swiped away from recents. Falls back to exact/inexact below.
+                val scheduledAsAlarmClock = try {
+                    alarmManager.setAlarmClock(
+                        AlarmManager.AlarmClockInfo(
+                            reminder.triggerAtMillis,
+                            showAppPendingIntent(context, reminder)
+                        ),
                         pendingIntent
                     )
-                } else {
-                    alarmManager.setExact(
-                        AlarmManager.RTC_WAKEUP,
-                        reminder.triggerAtMillis,
-                        pendingIntent
-                    )
+                    true
+                } catch (alarmClockError: Exception) {
+                    Log.w(TAG, "setAlarmClock failed, using exact alarm", alarmClockError)
+                    false
+                }
+                if (!scheduledAsAlarmClock) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        alarmManager.setExactAndAllowWhileIdle(
+                            AlarmManager.RTC_WAKEUP,
+                            reminder.triggerAtMillis,
+                            pendingIntent
+                        )
+                    } else {
+                        alarmManager.setExact(
+                            AlarmManager.RTC_WAKEUP,
+                            reminder.triggerAtMillis,
+                            pendingIntent
+                        )
+                    }
                 }
                 exactScheduled = true
             } else {
@@ -267,6 +285,22 @@ object NativeFullScreenReminderScheduler {
             requestCode(reminder.ruleId, reminder.occurrenceId),
             intent,
             flags
+        )
+    }
+
+    /** Opened when the user taps the upcoming-alarm entry in the system UI. */
+    private fun showAppPendingIntent(
+        context: Context,
+        reminder: FullScreenReminderPayload
+    ): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        return PendingIntent.getActivity(
+            context,
+            requestCode(reminder.ruleId, reminder.occurrenceId) xor 0x5A0C,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
 
