@@ -179,7 +179,9 @@ class MainActivity : FlutterActivity() {
                         snoozeMinutes = call.argument<Number>("snoozeMinutes")
                             ?.toInt() ?: 10,
                         isReliabilityTest = call.argument<Boolean>("isReliabilityTest")
-                            ?: false
+                            ?: false,
+                        windowEndMillis = call.argument<Number>("windowEndMillis")
+                            ?.toLong() ?: 0L
                     )
                     if (!reminder.isValid()) {
                         result.success(

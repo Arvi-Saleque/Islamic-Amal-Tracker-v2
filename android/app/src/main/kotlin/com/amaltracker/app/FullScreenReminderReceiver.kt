@@ -148,6 +148,16 @@ class FullScreenReminderReceiver : BroadcastReceiver() {
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(reminder.body))
         }
 
+        // Prayer reminders: live countdown to the end of the prayer window,
+        // and the notification goes away when the window ends.
+        val now = System.currentTimeMillis()
+        if (reminder.windowEndMillis > now) {
+            builder.setWhen(reminder.windowEndMillis)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
+                .setTimeoutAfter(reminder.windowEndMillis - now)
+        }
+
         // Never replace an active Strong Alarm screen. The persistent reminder
         // notification remains available and can be opened after the alarm ends.
         if (!AlarmForegroundService.isRinging) {
@@ -206,6 +216,13 @@ class FullScreenReminderReceiver : BroadcastReceiver() {
                 next.occurrenceId
             ),
             triggerAtMillis = next.triggerAtMillis,
+            // Prayer windows move only a few minutes a week; the app refreshes
+            // the exact value whenever it is opened.
+            windowEndMillis = if (reminder.windowEndMillis > 0L) {
+                reminder.windowEndMillis + (next.triggerAtMillis - reminder.triggerAtMillis)
+            } else {
+                0L
+            },
             payload = NativeReminderEventStore.payloadForTrigger(
                 reminder.payload,
                 next.triggerAtMillis,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/database/database_provider.dart';
+import '../../../../core/localization/background_l10n_loader.dart';
 import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/theme/theme_controller.dart';
 import '../../data/onboarding_preset_service.dart';
@@ -183,9 +185,14 @@ class OnboardingController extends Notifier<OnboardingFormState> {
 
         // Normal First-Run Completion Mode:
         if (effectiveMode == OnboardingMode.guided) {
+          // Item names in the language chosen during onboarding (or the
+          // device language when "system" was picked).
+          final l10n = await loadBackgroundL10n(
+            ref.read(appDatabaseProvider),
+          );
           await ref
               .read(onboardingPresetServiceProvider)
-              .applyPreset(state.starterPreset);
+              .applyPreset(state.starterPreset, l10n: l10n);
         }
 
         await repository.setSetupMode(setupMode);

@@ -272,9 +272,27 @@ Future<AppLocalizations> _loadL10n(AppDatabase db) async {
 
 Future<(String, String)> _resolveTitleAndBody(
   PrayerNotificationScheduler scheduler,
-  ReminderRule rule,
-) async {
-  return await scheduler._notificationService.resolveTitleAndBody(rule);
+  ReminderRule rule, {
+  DateTime? notifyAt,
+  DateTime? windowEnd,
+  DateTime? jamaahAt,
+}) async {
+  return await scheduler._notificationService.resolveTitleAndBody(
+    rule,
+    notifyAt: notifyAt,
+    windowEnd: windowEnd,
+    jamaahAt: jamaahAt,
+  );
+}
+
+/// Jamaah time a before/after-jamaah reminder refers to.
+DateTime? _jamaahTimeForRule(ReminderRule rule, DateTime notifyTime) {
+  final offset = rule.offsetMinutes ?? rule.anchorOffset ?? 0;
+  return switch (rule.scheduleType) {
+    'before_jamaah' => notifyTime.add(Duration(minutes: offset)),
+    'after_jamaah' => notifyTime.subtract(Duration(minutes: offset)),
+    _ => null,
+  };
 }
 
 Future<void> _scheduleDayRule(
@@ -304,7 +322,19 @@ Future<void> _scheduleDayRule(
       : AndroidScheduleMode.inexactAllowWhileIdle;
 
   final l10n = await _loadL10n(scheduler._database);
-  final resolved = await _resolveTitleAndBody(scheduler, rule);
+  // Core prayer reminders (not Isha) say how long the prayer window has left
+  // and count down to its end.
+  final countdownPrayer = countdownPrayerFor(rule);
+  final windowEnd = countdownPrayer == null
+      ? null
+      : prayerWindowEndAt(prayerName: countdownPrayer, date: date, times: times);
+  final resolved = await _resolveTitleAndBody(
+    scheduler,
+    rule,
+    notifyAt: notifyTime,
+    windowEnd: windowEnd,
+    jamaahAt: _jamaahTimeForRule(rule, notifyTime),
+  );
   final titleText = resolved.$1;
   final bodyText = resolved.$2;
 
@@ -320,6 +350,8 @@ Future<void> _scheduleDayRule(
     categoryId: rule.categoryId,
     l10n: l10n,
     exactAlarmAllowed: hasExact,
+    countdownTo: windowEnd,
+    notifyAt: notifyTime,
   );
 
   if (deliveryMode.isFullScreen) {
@@ -341,6 +373,7 @@ Future<void> _scheduleDayRule(
           body: bodyText,
           payload: payload,
           l10n: l10n,
+          windowEnd: windowEnd,
         );
     if (success) return;
     debugPrint(

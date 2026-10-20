@@ -1015,7 +1015,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                       ),
                                 )
                               : DhikrTasbihCounter(
-                                  title: 'Mission',
+                                  title: l10n.alarmMissionLabel,
                                   subtitle: rule?.missionDhikrText ?? 'Dhikr',
                                   completed: _missionProgress,
                                   target: rule?.missionTarget ?? 10,

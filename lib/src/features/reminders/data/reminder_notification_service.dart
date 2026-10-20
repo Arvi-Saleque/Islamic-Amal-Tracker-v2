@@ -25,6 +25,10 @@ import '../../../core/utils/id_generator.dart';
 import '../../smart/data/smart_event_types.dart';
 import 'models/active_strong_alarm_ui_state.dart';
 import 'models/native_strong_alarm_session.dart';
+import '../../prayer/data/prayer_settings_repository.dart';
+import '../../prayer/data/prayer_time_models.dart';
+import '../../prayer/data/prayer_time_service.dart';
+import 'reminder_message_text.dart';
 import 'reminder_occurrence_metadata.dart';
 import 'reminder_repository.dart';
 import 'reminder_rule_id_utils.dart';
@@ -38,6 +42,8 @@ final reminderNotificationServiceProvider =
       return ReminderNotificationService(
         plugin: ReminderNotificationService.sharedPlugin,
         database: ref.watch(appDatabaseProvider),
+        prayerSettingsReader: () =>
+            ref.read(prayerSettingsRepositoryProvider).getPrayerTimeSettings(),
       );
     });
 
@@ -250,8 +256,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
     FlutterLocalNotificationsPlugin? plugin,
     AppDatabase? database,
     bool? persistScheduleFence,
+    Future<PrayerTimeSettings> Function()? prayerSettingsReader,
   }) : _plugin = plugin ?? sharedPlugin,
        _database = database,
+       _prayerSettingsReader = prayerSettingsReader,
        _persistScheduleFence = persistScheduleFence ?? Platform.isAndroid;
 
   static final FlutterLocalNotificationsPlugin sharedPlugin =
@@ -260,6 +268,35 @@ class ReminderNotificationService with WidgetsBindingObserver {
   final FlutterLocalNotificationsPlugin _plugin;
   final AppDatabase? _database;
   final bool _persistScheduleFence;
+
+  /// Reads prayer settings to work out the time left in a prayer window for
+  /// fixed-time core prayer reminders (Dhuhr). Absent in background helpers.
+  final Future<PrayerTimeSettings> Function()? _prayerSettingsReader;
+
+  /// End of the prayer window for each occurrence of a fixed-time core prayer
+  /// reminder; `null` for other rules or when prayer times are unknown.
+  Future<DateTime? Function(DateTime occurrence)> _windowEndResolverFor(
+    ReminderRule rule,
+  ) async {
+    final prayer = countdownPrayerFor(rule);
+    final reader = _prayerSettingsReader;
+    if (prayer == null || reader == null) return (_) => null;
+    try {
+      final settings = await reader();
+      if (!settings.hasLocation) return (_) => null;
+      return (occurrence) {
+        final date = DateTime(occurrence.year, occurrence.month, occurrence.day);
+        return prayerWindowEndAt(
+          prayerName: prayer,
+          date: date,
+          times: calculatePrayerTimes(settings, date),
+        );
+      };
+    } catch (error) {
+      debugPrint('Prayer window lookup failed for ${rule.id}: $error');
+      return (_) => null;
+    }
+  }
   bool _initialized = false;
   bool _schedulingPausedForSignOut = false;
   int _activePluginSchedules = 0;
@@ -1374,8 +1411,16 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String? categoryId,
     required AppLocalizations l10n,
     bool exactAlarmAllowed = true,
+    DateTime? countdownTo,
+    DateTime? notifyAt,
   }) {
     final mode = deliveryModeFromValue(deliveryMode);
+    // Prayer reminders: a live countdown to the end of the prayer window, and
+    // the notification goes away when the window ends.
+    final hasCountdown =
+        countdownTo != null &&
+        notifyAt != null &&
+        countdownTo.isAfter(notifyAt);
     final channelId = getChannelId(
       deliveryMode: deliveryMode,
       targetType: targetType,
@@ -1449,6 +1494,13 @@ class ReminderNotificationService with WidgetsBindingObserver {
           ? AndroidNotificationCategory.alarm
           : AndroidNotificationCategory.reminder,
       visibility: isAlarm ? null : NotificationVisibility.public,
+      when: hasCountdown ? countdownTo!.millisecondsSinceEpoch : null,
+      showWhen: true,
+      usesChronometer: hasCountdown,
+      chronometerCountDown: hasCountdown,
+      timeoutAfter: hasCountdown
+          ? countdownTo!.difference(notifyAt!).inMilliseconds
+          : null,
     );
   }
 
@@ -1523,6 +1575,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String snoozeLabel,
     required String openLabel,
     bool isReliabilityTest = false,
+    int windowEndMillis = 0,
   }) {
     final mode = deliveryModeFromValue(rule.deliveryMode);
     if (!mode.isFullScreen) {
@@ -1553,6 +1606,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       'openLabel': openLabel,
       'snoozeMinutes': 10,
       'isReliabilityTest': isReliabilityTest,
+      'windowEndMillis': windowEndMillis,
     };
   }
 
@@ -1566,6 +1620,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String payload,
     required AppLocalizations l10n,
     bool isReliabilityTest = false,
+    DateTime? windowEnd,
   }) async {
     try {
       final response = await _nativeAlarmChannel
@@ -1583,6 +1638,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
               snoozeLabel: l10n.reminderFullScreenSnoozeAction,
               openLabel: l10n.reminderFullScreenOpenAppAction,
               isReliabilityTest: isReliabilityTest,
+              windowEndMillis: windowEnd != null && windowEnd.isAfter(triggerAt)
+                  ? windowEnd.millisecondsSinceEpoch
+                  : 0,
             ),
           );
       final success = response?['success'] == true;
@@ -1655,12 +1713,18 @@ class ReminderNotificationService with WidgetsBindingObserver {
       // occurrence one week forward when it fires.
       final occurrences = _scheduledFixedOccurrences(rule);
       if (occurrences.isNotEmpty) {
-        final resolved = await resolveTitleAndBody(rule);
         final l10n = await loadL10n();
+        final windowEndFor = await _windowEndResolverFor(rule);
         var allSuccess = true;
         final scheduledOccurrenceIds = <String>[];
 
         for (final date in occurrences) {
+          final windowEnd = windowEndFor(date);
+          final resolved = await resolveTitleAndBody(
+            rule,
+            notifyAt: date,
+            windowEnd: windowEnd,
+          );
           final occurrenceId = _fixedStrongAlarmNativeRuleId(rule, date);
           final notificationId = _fixedStandardWakeNotificationId(rule, date);
           final payload = payloadFor(
@@ -1679,6 +1743,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
             body: resolved.$2,
             payload: payload,
             l10n: l10n,
+            windowEnd: windowEnd,
           );
           if (success) {
             scheduledOccurrenceIds.add(occurrenceId);
@@ -2832,7 +2897,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final deliveryMode = deliveryModeFromValue(rule.deliveryMode);
     final resolved = await resolveTitleAndBody(rule);
     final l10n = await loadL10n();
-    final titleText = '[${l10n.snoozeAction}] ${resolved.$1}';
+    final titleText = l10n.snoozeReminderTitle(resolved.$1);
     final bodyText = resolved.$2;
     final occurrenceId = reminderOccurrenceId(rule.id, time);
     final payload = payloadFor(
@@ -3146,7 +3211,18 @@ class ReminderNotificationService with WidgetsBindingObserver {
     return loadBackgroundL10n(_database);
   }
 
-  Future<(String, String)> resolveTitleAndBody(ReminderRule rule) async {
+  /// Title and body a reminder notification shows, in the app language.
+  ///
+  /// The body is, in order: the user's own note, a preset's text, the core
+  /// reminder text (prayer ones with the time left until [windowEnd] at
+  /// [notifyAt]), the jamaah time for jamaah reminders ([jamaahAt]), and a
+  /// short default for the user's own reminders.
+  Future<(String, String)> resolveTitleAndBody(
+    ReminderRule rule, {
+    DateTime? notifyAt,
+    DateTime? windowEnd,
+    DateTime? jamaahAt,
+  }) async {
     try {
       final l10n = await loadL10n();
 
@@ -3155,9 +3231,27 @@ class ReminderNotificationService with WidgetsBindingObserver {
         title = resolveTitleFromKey(l10n, rule.titleKey!, rule.title);
       }
 
-      String body = rule.note ?? '';
-      if (rule.descriptionKey != null && rule.descriptionKey!.isNotEmpty) {
-        body = resolveNoteFromKey(l10n, rule.descriptionKey!, rule.note ?? '');
+      String body = rule.note?.trim() ?? '';
+      if (body.isEmpty &&
+          rule.descriptionKey != null &&
+          rule.descriptionKey!.isNotEmpty) {
+        body = resolveNoteFromKey(l10n, rule.descriptionKey!, '');
+      }
+      if (body.isEmpty) {
+        body =
+            coreReminderBody(
+              l10n,
+              rule.titleKey,
+              notifyAt: notifyAt,
+              windowEnd: windowEnd,
+            ) ??
+            '';
+      }
+      if (body.isEmpty && jamaahAt != null) {
+        body = jamaahReminderBodyText(l10n, jamaahAt);
+      }
+      if (body.isEmpty && !rule.isCore) {
+        body = l10n.reminderDefaultBody;
       }
 
       return (title, body);
@@ -3190,6 +3284,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
       'jumuahPrepPreset' => l10n.jumuahPrepPreset,
       'sleepReminderFajrPreset' => l10n.sleepReminderFajrPreset,
       'streakProtectionPreset' => l10n.streakProtectionPreset,
+      'presetSurahYasin' => l10n.presetSurahYasin,
+      'presetSurahWaqiah' => l10n.presetSurahWaqiah,
+      'presetReadSurahMulk' => l10n.presetReadSurahMulk,
       _ => fallback,
     };
   }
@@ -3206,6 +3303,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
       'jumuahPrepPresetNote' => l10n.jumuahPrepPresetNote,
       'sleepReminderFajrPresetNote' => l10n.sleepReminderFajrPresetNote,
       'streakProtectionPresetNote' => l10n.streakProtectionPresetNote,
+      'presetSurahYasinNote' => l10n.presetSurahYasinNote,
+      'presetSurahWaqiahNote' => l10n.presetSurahWaqiahNote,
+      'presetSurahMulkNote' => l10n.presetSurahMulkNote,
       _ => fallback,
     };
   }

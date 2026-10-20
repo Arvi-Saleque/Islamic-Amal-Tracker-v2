@@ -409,11 +409,66 @@ class AppLocalizationsEn extends AppLocalizations {
       'Focus first on prayer consistency, sunnah and kaza tracking.';
 
   @override
-  String get onboardingPresetDhikrQuran => 'Dhikr & Quran Preset';
+  String get onboardingPresetDhikrQuran => 'Dhikr & Quran';
 
   @override
   String get onboardingPresetDhikrQuranDescription =>
-      'Start with dhikr counters and reading habits.';
+      'Start with tasbih, istighfar, durood, Quran, hadith, tafsir and three surahs.';
+
+  @override
+  String get onboardingItemSubhanallah => 'SubhanAllah';
+
+  @override
+  String get onboardingItemAlhamdulillah => 'Alhamdulillah';
+
+  @override
+  String get onboardingItemAllahuAkbar => 'Allahu Akbar';
+
+  @override
+  String get onboardingItemAstaghfirullah => 'Astaghfirullah';
+
+  @override
+  String get onboardingItemDurood => 'Durood';
+
+  @override
+  String get onboardingItemQuran10 => 'Quran 10 minutes';
+
+  @override
+  String get onboardingItemHadith => 'Hadith 1–2';
+
+  @override
+  String get onboardingItemTafsir10 => 'Tafsir 10 minutes';
+
+  @override
+  String get onboardingStarterChoiceTitle => 'How do you want to start?';
+
+  @override
+  String get onboardingStarterManualTitle => 'I\'ll set it up myself';
+
+  @override
+  String get onboardingStarterManualDescription =>
+      'Start with an empty tracker and add your own amal later.';
+
+  @override
+  String get onboardingPresetPreviewTitle => 'This preset adds';
+
+  @override
+  String get onboardingPresetGroupDhikr => 'Dhikr';
+
+  @override
+  String get onboardingPresetGroupReading => 'Quran & reading';
+
+  @override
+  String get onboardingPresetGroupSurah => 'Surahs';
+
+  @override
+  String onboardingPresetTimes(String count) {
+    return '$count times';
+  }
+
+  @override
+  String get onboardingPresetNoReminders =>
+      'No extra reminders are added. You can turn one on for any amal later.';
 
   @override
   String get onboardingPresetStudentBusy => 'Student / Busy Routine';
@@ -810,10 +865,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetAyatulKursiIsha => 'Ayatul Kursi (Isha)';
 
   @override
-  String get presetSurahYasin => 'Surah Yasin Reminder';
+  String get presetSurahYasin => 'Surah Yasin';
 
   @override
-  String get presetSurahWaqiah => 'Surah Waqiah Reminder';
+  String get presetSurahWaqiah => 'Surah Waqiah';
 
   @override
   String get presetGiveCharity => 'Give Charity';
@@ -828,7 +883,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetCategoryMiswak => 'Miswak';
 
   @override
-  String get presetReadSurahMulk => 'Read Surah Mulk';
+  String get presetReadSurahMulk => 'Surah Mulk';
 
   @override
   String get presetCategoryQuran => 'Quran';
@@ -3954,6 +4009,48 @@ class AppLocalizationsEn extends AppLocalizations {
       'Log today\'s amal in the tracker before sleeping. Make wudu with miswak and read the bedtime azkar.';
 
   @override
+  String get core_reminder_fajr_body_plain =>
+      'Pray Fajr now. Don\'t forget miswak during wudu.';
+
+  @override
+  String get core_reminder_dhuhr_body_plain =>
+      'Pray Dhuhr now. Don\'t forget miswak during wudu.';
+
+  @override
+  String get core_reminder_asr_body_plain =>
+      'Pray Asr now. Don\'t forget miswak during wudu.';
+
+  @override
+  String get core_reminder_maghrib_body_plain =>
+      'Pray Maghrib now. Don\'t forget miswak during wudu.';
+
+  @override
+  String get reminderDefaultBody =>
+      'It\'s time. Mark it in the tracker when done.';
+
+  @override
+  String jamaahReminderBody(String time) {
+    return 'Jama\'ah at $time, get ready.';
+  }
+
+  @override
+  String snoozeReminderTitle(String title) {
+    return 'Reminder again: $title';
+  }
+
+  @override
+  String get alarmMissionLabel => 'Mission';
+
+  @override
+  String get presetSurahYasinNote => 'Read Surah Yasin this morning.';
+
+  @override
+  String get presetSurahWaqiahNote => 'Read Surah Waqiah.';
+
+  @override
+  String get presetSurahMulkNote => 'Read Surah Mulk before sleeping.';
+
+  @override
   String reminderRemainingHoursMinutes(String hours, String minutes) {
     return '$hours h $minutes min';
   }
@@ -4030,7 +4127,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get none => 'None';
 
   @override
-  String get tahajjudWakeupPreset => 'Tahajjud Wake-up';
+  String get tahajjudWakeupPreset => 'Tahajjud';
 
   @override
   String get tahajjudWakeupPresetSubtitle => 'End of night wake-up call';
@@ -4040,7 +4137,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Wake up gently, make wudu, and pray Tahajjud before Fajr.';
 
   @override
-  String get suhurReminderPreset => 'Suhur Reminder';
+  String get suhurReminderPreset => 'Suhur';
 
   @override
   String get suhurReminderPresetSubtitle => 'Pre-dawn meal wake-up';
@@ -4050,14 +4147,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Eat Suhur to prepare for the fast with blessings.';
 
   @override
-  String get surahKahfFridayPreset => 'Surah Al-Kahf Friday';
+  String get surahKahfFridayPreset => 'Surah Kahf';
 
   @override
   String get surahKahfFridayPresetSubtitle => 'Friday recitation';
 
   @override
-  String get surahKahfFridayPresetNote =>
-      'Read Surah Al-Kahf to illuminate your week from one Friday to the next.';
+  String get surahKahfFridayPresetNote => 'It\'s Jumu\'ah, read Surah Kahf.';
 
   @override
   String get jumuahPrepPreset => 'Jumu\'ah Prep';
@@ -4067,7 +4163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jumuahPrepPresetNote =>
-      'Perform ghusl, wear clean clothes, and head early to the mosque.';
+      'Take ghusl, wear clean clothes and go to the mosque early.';
 
   @override
   String get sleepReminderFajrPreset => 'Sleep for Fajr';
@@ -4739,18 +4835,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderReliabilityRequestPermission => 'Allow';
 
   @override
-  String get testSilentReminder => 'Test Silent Reminder';
+  String get testSilentReminder => 'Silent reminder test';
 
   @override
-  String get testSilentReminderBody =>
-      'Silent test reminder is active. If your screen is off, it should wake the screen.';
+  String get testSilentReminderBody => 'Test passed — silent reminders work.';
 
   @override
-  String get testGentleReminder => 'Test Gentle Reminder';
+  String get testGentleReminder => 'Gentle reminder test';
 
   @override
-  String get testGentleReminderBody =>
-      'Gentle test reminder is active. Plays default device sound and wakes screen if locked.';
+  String get testGentleReminderBody => 'Test passed — gentle reminders work.';
 
   @override
   String get testStrongAlarm => 'Test Strong Alarm';
@@ -5301,8 +5395,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderAlarmFallbackTitle => 'Reminder';
 
   @override
-  String get reminderAlarmFallbackMessage =>
-      'This alarm is ringing, but its reminder details are unavailable.';
+  String get reminderAlarmFallbackMessage => 'It\'s time for a reminder.';
 
   @override
   String get reminderAlarmDismiss => 'Dismiss Alarm';

@@ -376,6 +376,9 @@ String getLocalizedReminderTitle(
     'jumuahPrepPreset' => l10n.jumuahPrepPreset,
     'sleepReminderFajrPreset' => l10n.sleepReminderFajrPreset,
     'streakProtectionPreset' => l10n.streakProtectionPreset,
+    'presetSurahYasin' => l10n.presetSurahYasin,
+    'presetSurahWaqiah' => l10n.presetSurahWaqiah,
+    'presetReadSurahMulk' => l10n.presetReadSurahMulk,
     _ => fallbackTitle,
   };
 }

@@ -39,7 +39,7 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.4+44** (+44 = same-minute reminders; was **2.0.4+43**) (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.0.4+45** (+45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,
@@ -325,6 +325,45 @@ Audit report: project doc `claude/reminder-audit-2026-10.md`. Fixed:
 - Test: `reminder_same_minute_policy_test.dart`.
 - Notification texts decided by the user: project doc
   `claude/notification-texts-decisions.md` (to implement next).
+
+### 14. Reminder texts (2026-10-20, branch feat/reminder-messages)
+- Texts decided by the user: project doc `claude/notification-texts-decisions.md`
+  (Bangla; English written by Claude). Spelling: ইশা, আযকার, যিকির, জামাত,
+  যোহর, জুমু'আ.
+- `reminder_message_text.dart`: `coreReminderBody` (Fajr/Dhuhr/Asr/Maghrib
+  bodies end with "ওয়াক্ত শেষ হতে বাকি {remaining}" when the window end is
+  known, else a plain variant; Isha has none), `formatReminderRemaining`,
+  `prayerWindowEndAt`, `jamaahReminderBodyText`, `countdownPrayerFor`.
+- `resolveTitleAndBody(rule, notifyAt:, windowEnd:, jamaahAt:)`: body order =
+  user note, preset text (descriptionKey), core text, jamaah time, default
+  "সময় হয়েছে, সম্পন্ন হলে ট্র্যাকারে চিহ্ন দিন।" for the user's own reminders.
+- Countdown: flutter notifications get a chronometer + `timeoutAfter`
+  (`detailsForMode(countdownTo:, notifyAt:)`); native full-screen gets
+  `windowEndMillis` (notification chronometer + timeout, big countdown on
+  the screen; rolled weekly occurrences shift it by a week). Fixed-time Dhuhr
+  reads prayer settings through `prayerSettingsReader` (provider-injected).
+- Onboarding Balanced and Daily Amal pack reminders now store titleKey /
+  descriptionKey so their texts follow the app language (new rules only).
+- Snooze title "আবার মনে করিয়ে দিচ্ছি: {title}"; strong-alarm mission label
+  localized.
+- Test: `reminder_message_text_test.dart`.
+
+### 15. Onboarding preset reworked (2026-10-20, same branch)
+- Before: no preset choice on screen; every guided onboarding silently
+  applied "Balanced" (14 English-named items, 7 fixed-time reminders, fake
+  progress, Masnun duas in routines).
+- User's decisions: ONE preset ("যিকির ও কুরআন": SubhanAllah 33,
+  Alhamdulillah 33, Allahu Akbar 34, Astaghfirullah 100, Durood 100, Quran
+  10 min, Hadith 1-2, Tafsir 10 min, Surah Yasin after Fajr, Waqiah after
+  Maghrib, Mulk before sleep), **no reminders**, no pre-filled progress,
+  names in the app language (`onboardingPresetItems(preset, l10n)`), nothing
+  done for existing users. The 8 core reminders are the only defaults.
+- Finish step: "কীভাবে শুরু করবেন?" with the preset card (full preview of
+  what it adds) and "নিজে সাজাব" (manual, adds nothing). Preset is
+  pre-selected.
+- `OnboardingStarterPreset` has one value (`dhikrQuran`, setting value
+  `dhikr_quran_surah`); `OnboardingPresetService` no longer needs the
+  reminder repository. The Daily Amal surah pack in the tracker is unchanged.
 
 ## Open items (in priority order)
 

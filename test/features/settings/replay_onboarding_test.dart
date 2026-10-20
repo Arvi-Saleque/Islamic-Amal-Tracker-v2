@@ -32,15 +32,12 @@ class FakeOnboardingPresetService extends OnboardingPresetService {
   FakeOnboardingPresetService(
     TrackerRepository trackerRepository,
     ReminderRepository reminderRepository,
-  ) : super(
-        trackerRepository: trackerRepository,
-        reminderRepository: reminderRepository,
-      );
+  ) : super(trackerRepository: trackerRepository);
 
   int applyCount = 0;
 
   @override
-  Future<void> applyPreset(dynamic preset) async {
+  Future<void> applyPreset(dynamic preset, {dynamic l10n}) async {
     applyCount += 1;
   }
 }

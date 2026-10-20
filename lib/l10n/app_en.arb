@@ -173,8 +173,32 @@
   "onboardingPresetFocusedDescription": "A stronger setup for users who already have a daily rhythm.",
   "onboardingPresetPrayerFocused": "Prayer-Focused Preset",
   "onboardingPresetPrayerFocusedDescription": "Focus first on prayer consistency, sunnah and kaza tracking.",
-  "onboardingPresetDhikrQuran": "Dhikr & Quran Preset",
-  "onboardingPresetDhikrQuranDescription": "Start with dhikr counters and reading habits.",
+  "onboardingPresetDhikrQuran": "Dhikr & Quran",
+  "onboardingPresetDhikrQuranDescription": "Start with tasbih, istighfar, durood, Quran, hadith, tafsir and three surahs.",
+  "onboardingItemSubhanallah": "SubhanAllah",
+  "onboardingItemAlhamdulillah": "Alhamdulillah",
+  "onboardingItemAllahuAkbar": "Allahu Akbar",
+  "onboardingItemAstaghfirullah": "Astaghfirullah",
+  "onboardingItemDurood": "Durood",
+  "onboardingItemQuran10": "Quran 10 minutes",
+  "onboardingItemHadith": "Hadith 1–2",
+  "onboardingItemTafsir10": "Tafsir 10 minutes",
+  "onboardingStarterChoiceTitle": "How do you want to start?",
+  "onboardingStarterManualTitle": "I'll set it up myself",
+  "onboardingStarterManualDescription": "Start with an empty tracker and add your own amal later.",
+  "onboardingPresetPreviewTitle": "This preset adds",
+  "onboardingPresetGroupDhikr": "Dhikr",
+  "onboardingPresetGroupReading": "Quran & reading",
+  "onboardingPresetGroupSurah": "Surahs",
+  "onboardingPresetTimes": "{count} times",
+  "@onboardingPresetTimes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPresetNoReminders": "No extra reminders are added. You can turn one on for any amal later.",
   "onboardingPresetStudentBusy": "Student / Busy Routine",
   "onboardingPresetStudentBusyDescription": "Start with a light routine that is easy to maintain.",
   "onboardingNotificationsTitle": "Reminders stay under your control",
@@ -310,13 +334,13 @@
   "presetAyatulKursiAsr": "Ayatul Kursi (Asr)",
   "presetAyatulKursiMaghrib": "Ayatul Kursi (Maghrib)",
   "presetAyatulKursiIsha": "Ayatul Kursi (Isha)",
-  "presetSurahYasin": "Surah Yasin Reminder",
-  "presetSurahWaqiah": "Surah Waqiah Reminder",
+  "presetSurahYasin": "Surah Yasin",
+  "presetSurahWaqiah": "Surah Waqiah",
   "presetGiveCharity": "Give Charity",
   "presetHelpSomeone": "Help Someone",
   "presetUseMiswak": "Use miswak",
   "presetCategoryMiswak": "Miswak",
-  "presetReadSurahMulk": "Read Surah Mulk",
+  "presetReadSurahMulk": "Surah Mulk",
   "presetCategoryQuran": "Quran",
   "presetMakeDuaForParents": "Make dua for parents",
   "presetCategoryDua": "Dua",
@@ -2043,6 +2067,31 @@
   "core_reminder_morning_azkar_body": "Read the masnun dhikr and duas after Fajr.",
   "core_reminder_evening_azkar_body": "Read the masnun dhikr and duas after Maghrib.",
   "core_reminder_night_amal_body": "Log today's amal in the tracker before sleeping. Make wudu with miswak and read the bedtime azkar.",
+  "core_reminder_fajr_body_plain": "Pray Fajr now. Don't forget miswak during wudu.",
+  "core_reminder_dhuhr_body_plain": "Pray Dhuhr now. Don't forget miswak during wudu.",
+  "core_reminder_asr_body_plain": "Pray Asr now. Don't forget miswak during wudu.",
+  "core_reminder_maghrib_body_plain": "Pray Maghrib now. Don't forget miswak during wudu.",
+  "reminderDefaultBody": "It's time. Mark it in the tracker when done.",
+  "jamaahReminderBody": "Jama'ah at {time}, get ready.",
+  "@jamaahReminderBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "snoozeReminderTitle": "Reminder again: {title}",
+  "@snoozeReminderTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmMissionLabel": "Mission",
+  "presetSurahYasinNote": "Read Surah Yasin this morning.",
+  "presetSurahWaqiahNote": "Read Surah Waqiah.",
+  "presetSurahMulkNote": "Read Surah Mulk before sleeping.",
   "reminderRemainingHoursMinutes": "{hours} h {minutes} min",
   "@reminderRemainingHoursMinutes": {
     "placeholders": {
@@ -2089,18 +2138,18 @@
   "deliveryMode": "Alert style",
   "todayOverride": "Today's Override",
   "none": "None",
-  "tahajjudWakeupPreset": "Tahajjud Wake-up",
+  "tahajjudWakeupPreset": "Tahajjud",
   "tahajjudWakeupPresetSubtitle": "End of night wake-up call",
   "tahajjudWakeupPresetNote": "Wake up gently, make wudu, and pray Tahajjud before Fajr.",
-  "suhurReminderPreset": "Suhur Reminder",
+  "suhurReminderPreset": "Suhur",
   "suhurReminderPresetSubtitle": "Pre-dawn meal wake-up",
   "suhurReminderPresetNote": "Eat Suhur to prepare for the fast with blessings.",
-  "surahKahfFridayPreset": "Surah Al-Kahf Friday",
+  "surahKahfFridayPreset": "Surah Kahf",
   "surahKahfFridayPresetSubtitle": "Friday recitation",
-  "surahKahfFridayPresetNote": "Read Surah Al-Kahf to illuminate your week from one Friday to the next.",
+  "surahKahfFridayPresetNote": "It's Jumu'ah, read Surah Kahf.",
   "jumuahPrepPreset": "Jumu'ah Prep",
   "jumuahPrepPresetSubtitle": "Friday congregational prayer prep",
-  "jumuahPrepPresetNote": "Perform ghusl, wear clean clothes, and head early to the mosque.",
+  "jumuahPrepPresetNote": "Take ghusl, wear clean clothes and go to the mosque early.",
   "sleepReminderFajrPreset": "Sleep for Fajr",
   "sleepReminderFajrPresetSubtitle": "Wind down early for Fajr",
   "sleepReminderFajrPresetNote": "Wind down now to wake up easily for Fajr prayer.",
@@ -2374,10 +2423,10 @@
   "reminderReliabilityNativeBridgeMessage": "The Android alarm bridge did not respond, so strong alarms may not be available.",
   "reminderReliabilityOpenSettings": "Open settings",
   "reminderReliabilityRequestPermission": "Allow",
-  "testSilentReminder": "Test Silent Reminder",
-  "testSilentReminderBody": "Silent test reminder is active. If your screen is off, it should wake the screen.",
-  "testGentleReminder": "Test Gentle Reminder",
-  "testGentleReminderBody": "Gentle test reminder is active. Plays default device sound and wakes screen if locked.",
+  "testSilentReminder": "Silent reminder test",
+  "testSilentReminderBody": "Test passed — silent reminders work.",
+  "testGentleReminder": "Gentle reminder test",
+  "testGentleReminderBody": "Test passed — gentle reminders work.",
   "testStrongAlarm": "Test Strong Alarm",
   "testSilentReminderScheduled": "Silent test reminder scheduled for 20 seconds from now.",
   "testGentleReminderScheduled": "Gentle test reminder scheduled for 20 seconds from now.",
@@ -2641,7 +2690,7 @@
   "passwordUpdatedSubtitle": "Your password has been changed successfully.",
   "authErrorPasswordsDoNotMatch": "Passwords do not match.",
   "reminderAlarmFallbackTitle": "Reminder",
-  "reminderAlarmFallbackMessage": "This alarm is ringing, but its reminder details are unavailable.",
+  "reminderAlarmFallbackMessage": "It's time for a reminder.",
   "reminderAlarmDismiss": "Dismiss Alarm",
   "reminderAlarmSnooze": "Snooze Alarm",
   "widgetFardCompactAction": "I prayed",

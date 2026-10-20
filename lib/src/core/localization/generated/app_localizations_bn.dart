@@ -413,11 +413,66 @@ class AppLocalizationsBn extends AppLocalizations {
       'প্রথমে নামাজের ধারাবাহিকতা, সুন্নাহ এবং কাজা ট্র্যাকিংয়ে ফোকাস করুন।';
 
   @override
-  String get onboardingPresetDhikrQuran => 'যিকির ও কুরআন প্রিসেট';
+  String get onboardingPresetDhikrQuran => 'যিকির ও কুরআন';
 
   @override
   String get onboardingPresetDhikrQuranDescription =>
-      'যিকির কাউন্টার এবং পাঠের অভ্যাস দিয়ে শুরু করুন।';
+      'তাসবিহ, ইস্তিগফার, দরূদ, কুরআন-হাদিস-তাফসীর আর তিনটি সূরা দিয়ে শুরু করুন।';
+
+  @override
+  String get onboardingItemSubhanallah => 'সুবহানাল্লাহ';
+
+  @override
+  String get onboardingItemAlhamdulillah => 'আলহামদুলিল্লাহ';
+
+  @override
+  String get onboardingItemAllahuAkbar => 'আল্লাহু আকবার';
+
+  @override
+  String get onboardingItemAstaghfirullah => 'আস্তাগফিরুল্লাহ';
+
+  @override
+  String get onboardingItemDurood => 'দরূদ';
+
+  @override
+  String get onboardingItemQuran10 => 'কুরআন ১০ মিনিট';
+
+  @override
+  String get onboardingItemHadith => 'হাদিস ১–২টি';
+
+  @override
+  String get onboardingItemTafsir10 => 'তাফসীর ১০ মিনিট';
+
+  @override
+  String get onboardingStarterChoiceTitle => 'কীভাবে শুরু করবেন?';
+
+  @override
+  String get onboardingStarterManualTitle => 'নিজে সাজাব';
+
+  @override
+  String get onboardingStarterManualDescription =>
+      'খালি ট্র্যাকার দিয়ে শুরু করুন, পরে নিজের মতো আমল যোগ করবেন।';
+
+  @override
+  String get onboardingPresetPreviewTitle => 'এই প্রিসেট যা যোগ করবে';
+
+  @override
+  String get onboardingPresetGroupDhikr => 'যিকির';
+
+  @override
+  String get onboardingPresetGroupReading => 'কুরআন ও পড়া';
+
+  @override
+  String get onboardingPresetGroupSurah => 'সূরা';
+
+  @override
+  String onboardingPresetTimes(String count) {
+    return '$count বার';
+  }
+
+  @override
+  String get onboardingPresetNoReminders =>
+      'কোনো বাড়তি রিমাইন্ডার যোগ হবে না। দরকার হলে পরে যেকোনো আমলে নিজে রিমাইন্ডার চালু করতে পারবেন।';
 
   @override
   String get onboardingPresetStudentBusy => 'শিক্ষার্থী / ব্যস্ত রুটিন';
@@ -803,7 +858,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetAyatulKursiFajr => 'আয়াতুল কুরসি (ফজর)';
 
   @override
-  String get presetAyatulKursiDhuhr => 'আয়াতুল কুরসি (জোহর)';
+  String get presetAyatulKursiDhuhr => 'আয়াতুল কুরসি (যোহর)';
 
   @override
   String get presetAyatulKursiAsr => 'আয়াতুল কুরসি (আসর)';
@@ -812,13 +867,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetAyatulKursiMaghrib => 'আয়াতুল কুরসি (মাগরিব)';
 
   @override
-  String get presetAyatulKursiIsha => 'আয়াতুল কুরসি (এশা)';
+  String get presetAyatulKursiIsha => 'আয়াতুল কুরসি (ইশা)';
 
   @override
-  String get presetSurahYasin => 'সূরা ইয়াসিন রিমাইন্ডার';
+  String get presetSurahYasin => 'সূরা ইয়াসিন';
 
   @override
-  String get presetSurahWaqiah => 'সূরা ওয়াকিয়াহ রিমাইন্ডার';
+  String get presetSurahWaqiah => 'সূরা ওয়াকিয়াহ';
 
   @override
   String get presetGiveCharity => 'দান-সদকা করা';
@@ -833,7 +888,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetCategoryMiswak => 'মিসওয়াক';
 
   @override
-  String get presetReadSurahMulk => 'সূরা মুলক পড়া';
+  String get presetReadSurahMulk => 'সূরা মুলক';
 
   @override
   String get presetCategoryQuran => 'কুরআন';
@@ -3927,6 +3982,48 @@ class AppLocalizationsBn extends AppLocalizations {
       'ঘুমানোর আগে আজকের আমলগুলো ট্র্যাকারে লিখে রাখুন। মিসওয়াকের সাথে অজু করুন এবং ঘুমানোর আগের আযকার পড়ে ঘুমান।';
 
   @override
+  String get core_reminder_fajr_body_plain =>
+      'ফজরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+
+  @override
+  String get core_reminder_dhuhr_body_plain =>
+      'যোহরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+
+  @override
+  String get core_reminder_asr_body_plain =>
+      'আসরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+
+  @override
+  String get core_reminder_maghrib_body_plain =>
+      'মাগরিবের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+
+  @override
+  String get reminderDefaultBody =>
+      'সময় হয়েছে, সম্পন্ন হলে ট্র্যাকারে চিহ্ন দিন।';
+
+  @override
+  String jamaahReminderBody(String time) {
+    return 'জামাত $time-এ, প্রস্তুতি নিন।';
+  }
+
+  @override
+  String snoozeReminderTitle(String title) {
+    return 'আবার মনে করিয়ে দিচ্ছি: $title';
+  }
+
+  @override
+  String get alarmMissionLabel => 'মিশন';
+
+  @override
+  String get presetSurahYasinNote => 'সকালে সূরা ইয়াসিন তিলাওয়াত করুন।';
+
+  @override
+  String get presetSurahWaqiahNote => 'সূরা ওয়াকিয়াহ তিলাওয়াত করুন।';
+
+  @override
+  String get presetSurahMulkNote => 'ঘুমানোর আগে সূরা মুলক তিলাওয়াত করুন।';
+
+  @override
   String reminderRemainingHoursMinutes(String hours, String minutes) {
     return '$hours ঘণ্টা $minutes মিনিট';
   }
@@ -4003,7 +4100,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get none => 'নেই';
 
   @override
-  String get tahajjudWakeupPreset => 'তাহাজ্জুদ জাগরণ';
+  String get tahajjudWakeupPreset => 'তাহাজ্জুদ';
 
   @override
   String get tahajjudWakeupPresetSubtitle =>
@@ -4011,10 +4108,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tahajjudWakeupPresetNote =>
-      'ধীরে উঠুন, অজু করুন এবং ফজরের আগে তাহাজ্জুদের নামাজ আদায় করুন।';
+      'ধীরে উঠুন, অজু করুন এবং ফজরের আগে তাহাজ্জুদ আদায় করুন।';
 
   @override
-  String get suhurReminderPreset => 'সেহরি রিমাইন্ডার';
+  String get suhurReminderPreset => 'সেহরি';
 
   @override
   String get suhurReminderPresetSubtitle => 'সেহরি খাওয়ার রিমাইন্ডার';
@@ -4024,24 +4121,24 @@ class AppLocalizationsBn extends AppLocalizations {
       'বরকতময় সেহরি খেয়ে রোযার প্রস্তুতি নিন।';
 
   @override
-  String get surahKahfFridayPreset => 'শুক্রবার সূরা আল-কাহফ';
+  String get surahKahfFridayPreset => 'সূরা কাহফ';
 
   @override
   String get surahKahfFridayPresetSubtitle => 'শুক্রবারের তিলাওয়াত';
 
   @override
   String get surahKahfFridayPresetNote =>
-      'দুই জুমু‘আর মধ্যবর্তী সময়কে আলোকিত করতে জুমু‘আহ-তে সূরা আল-কাহফ তিলাওয়াত করুন।';
+      'আজ জুমু\'আর দিন, সূরা কাহফ তিলাওয়াত করুন।';
 
   @override
-  String get jumuahPrepPreset => 'জুমু‘আর প্রস্তুতি';
+  String get jumuahPrepPreset => 'জুমু\'আর প্রস্তুতি';
 
   @override
   String get jumuahPrepPresetSubtitle => 'শুক্রবার জুমু‘আর নামাজের প্রস্তুতি';
 
   @override
   String get jumuahPrepPresetNote =>
-      'গোসল করুন, পরিষ্কার পোশাক পরিধান করুন এবং আগেভাগে মসজিদের উদ্দেশ্যে রওনা হোন।';
+      'গোসল করে পরিষ্কার কাপড় পরে আগেভাগে মসজিদে যান।';
 
   @override
   String get sleepReminderFajrPreset => 'ফজরের জন্য ঘুম';
@@ -4051,7 +4148,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get sleepReminderFajrPresetNote =>
-      'ফজরের নামাজে সহজে জাগ্রত হতে এখন বিশ্রামের প্রস্তুতি নিন।';
+      'ফজরে সহজে উঠতে এখন ঘুমের প্রস্তুতি নিন।';
 
   @override
   String get streakProtectionPreset => 'স্ট্রিক সুরক্ষা';
@@ -4061,7 +4158,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get streakProtectionPresetNote =>
-      'ঘুমানোর আগে আজকের নামাজ এবং আমলগুলো রেকর্ড করেছেন কিনা তা নিশ্চিত করুন।';
+      'ঘুমানোর আগে আজকের নামাজ আর আমলগুলো লিখে রাখুন।';
 
   @override
   String get accept => 'গ্রহণ করুন';
@@ -4723,18 +4820,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reminderReliabilityRequestPermission => 'অনুমতি দিন';
 
   @override
-  String get testSilentReminder => 'নীরব রিমাইন্ডার পরীক্ষা করুন';
+  String get testSilentReminder => 'নীরব রিমাইন্ডারের টেস্ট';
 
   @override
-  String get testSilentReminderBody =>
-      'নীরব টেস্ট রিমাইন্ডার সক্রিয় আছে। আপনার স্ক্রিন বন্ধ থাকলে এটি স্ক্রিন চালু করবে।';
+  String get testSilentReminderBody => 'টেস্ট সফল — নীরব রিমাইন্ডার কাজ করছে।';
 
   @override
-  String get testGentleReminder => 'মৃদু রিমাইন্ডার পরীক্ষা করুন';
+  String get testGentleReminder => 'মৃদু রিমাইন্ডারের টেস্ট';
 
   @override
-  String get testGentleReminderBody =>
-      'মৃদু টেস্ট রিমাইন্ডার সক্রিয় আছে। এটি ডিভাইসের ডিফল্ট সাউন্ড বাজাবে এবং স্ক্রিন লক থাকলে তা চালু করবে।';
+  String get testGentleReminderBody => 'টেস্ট সফল — মৃদু রিমাইন্ডার কাজ করছে।';
 
   @override
   String get testStrongAlarm => 'তীব্র অ্যালার্ম পরীক্ষা করুন';
@@ -5290,8 +5385,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reminderAlarmFallbackTitle => 'রিমাইন্ডার';
 
   @override
-  String get reminderAlarmFallbackMessage =>
-      'এই অ্যালার্মটি বাজছে, কিন্তু এর রিমাইন্ডার বিশদ উপলব্ধ নেই।';
+  String get reminderAlarmFallbackMessage => 'একটি রিমাইন্ডারের সময় হয়েছে।';
 
   @override
   String get reminderAlarmDismiss => 'অ্যালার্ম বন্ধ করুন';
@@ -5495,14 +5589,14 @@ class AppLocalizationsBn extends AppLocalizations {
       'নেটিভ স্ট্রং অ্যালার্ম ব্যবহার করা না গেলে শব্দযুক্ত ফলব্যাক নোটিফিকেশন।';
 
   @override
-  String get reminderChannelAzkarName => 'আজকার রিমাইন্ডার';
+  String get reminderChannelAzkarName => 'আযকার রিমাইন্ডার';
 
   @override
   String get reminderChannelAzkarDescription =>
       'ডিভাইসের নোটিফিকেশন শব্দসহ আজকার রিমাইন্ডার নোটিফিকেশন।';
 
   @override
-  String get reminderChannelJamaahName => 'জামাআত অ্যালার্ট';
+  String get reminderChannelJamaahName => 'জামাত অ্যালার্ট';
 
   @override
   String get reminderChannelJamaahDescription =>
