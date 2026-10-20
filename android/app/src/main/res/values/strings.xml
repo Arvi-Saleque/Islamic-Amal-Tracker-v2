@@ -37,4 +37,5 @@
     <string name="fullscreen_reminder_snooze">Remind in 10 minutes</string>
     <string name="fullscreen_reminder_open_app">Open app</string>
     <string name="fullscreen_reminder_more_waiting">%1$d more reminder(s) after this</string>
+    <string name="fullscreen_reminder_time_left">Time left in this prayer</string>
 </resources>

@@ -12,7 +12,7 @@ class OnboardingFormState {
     this.selectedLocaleCode,
     this.selectedTheme = AppThemePreset.minimalWhite,
     this.prayerSetupMode = OnboardingPrayerSetupMode.skip,
-    this.starterPreset = OnboardingStarterPreset.balanced,
+    this.starterPreset = OnboardingStarterPreset.dhikrQuran,
     this.notificationsEnabled = false,
     this.notificationPermissionRequested = false,
     this.notificationPermissionGranted = false,

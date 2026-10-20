@@ -6,8 +6,14 @@ import '../../../../core/theme/app_theme_preset.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/prayer_settings_localizer.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
+import '../../../../core/database/database_enums.dart';
+import '../../../../core/utils/app_time_formatter.dart';
+import '../../data/onboarding_preset_service.dart';
 import '../models/onboarding_mode.dart';
+import '../models/onboarding_starter_preset.dart';
+import '../providers/onboarding_controller.dart';
 import '../providers/onboarding_form_state.dart';
+import '../widgets/onboarding_choice_card.dart';
 
 class FinishStep extends ConsumerWidget {
   const FinishStep({
@@ -94,15 +100,6 @@ class FinishStep extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         _SummaryTile(
-          icon: Icons.checklist_rounded,
-          title: l10n.onboardingSummarySetupMode,
-          value: formState.mode == OnboardingMode.manual
-              ? l10n.onboardingSummaryManual
-              : formState.starterPreset.label(l10n),
-          accent: tokens.amalAccent,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        _SummaryTile(
           icon: Icons.notifications_active_outlined,
           title: l10n.onboardingSummaryNotifications,
           value: formState.notificationsEnabled
@@ -110,7 +107,185 @@ class FinishStep extends ConsumerWidget {
               : l10n.onboardingNotNow,
           accent: tokens.warningColor,
         ),
+        const SizedBox(height: AppSpacing.xl),
+        _StarterChoice(formState: formState),
       ],
+    );
+  }
+}
+
+/// Start with the preset (shown in full, exactly what will be added) or with
+/// an empty tracker.
+class _StarterChoice extends ConsumerWidget {
+  const _StarterChoice({required this.formState});
+
+  final OnboardingFormState formState;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final controller = ref.read(onboardingControllerProvider.notifier);
+    final presetSelected = formState.mode != OnboardingMode.manual;
+    final preset = formState.starterPreset;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.onboardingStarterChoiceTitle,
+          style: textTheme.titleMedium?.copyWith(
+            color: tokens.textPrimary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        OnboardingChoiceCard(
+          key: const ValueKey('onboarding-starter-preset'),
+          icon: Icons.auto_awesome_rounded,
+          title: preset.label(l10n),
+          description: preset.description(l10n),
+          selected: presetSelected,
+          onTap: () => controller.selectStarterPreset(preset),
+          accent: tokens.amalAccent,
+        ),
+        if (presetSelected) ...[
+          const SizedBox(height: AppSpacing.sm),
+          _PresetPreview(preset: preset),
+        ],
+        const SizedBox(height: AppSpacing.md),
+        OnboardingChoiceCard(
+          key: const ValueKey('onboarding-starter-manual'),
+          icon: Icons.edit_note_rounded,
+          title: l10n.onboardingStarterManualTitle,
+          description: l10n.onboardingStarterManualDescription,
+          selected: !presetSelected,
+          onTap: () => controller.selectMode(OnboardingMode.manual),
+          accent: tokens.settingsAccent,
+        ),
+      ],
+    );
+  }
+}
+
+class _PresetPreview extends StatelessWidget {
+  const _PresetPreview({required this.preset});
+
+  final OnboardingStarterPreset preset;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final items = onboardingPresetItems(preset, l10n);
+
+    String detail(OnboardingPresetItem item) {
+      if (item.section == TrackerSection.dhikr && item.targetValue != null) {
+        return l10n.onboardingPresetTimes(
+          AppTimeFormatter.localizeDigits(
+            item.targetValue!.round().toString(),
+            l10n.localeName,
+          ),
+        );
+      }
+      final slot = item.routineSlots?.firstOrNull;
+      return switch (slot) {
+        RoutineSlot.afterFajr => l10n.routineSlotAfterFajr,
+        RoutineSlot.afterMaghrib => l10n.routineSlotAfterMaghrib,
+        RoutineSlot.beforeSleep => l10n.routineSlotBeforeSleep,
+        _ => '',
+      };
+    }
+
+    Widget group(String title, Iterable<OnboardingPresetItem> groupItems) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: textTheme.bodySmall?.copyWith(
+                color: tokens.textSecondary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            for (final item in groupItems)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: 16,
+                      color: tokens.amalAccent,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        item.title,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: tokens.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      detail(item),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: tokens.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      key: const ValueKey('onboarding-preset-preview'),
+      padding: EdgeInsets.all(tokens.cardPadding),
+      decoration: BoxDecoration(
+        color: tokens.cardBackground,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: tokens.borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.onboardingPresetPreviewTitle,
+            style: textTheme.titleSmall?.copyWith(
+              color: tokens.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          group(
+            l10n.onboardingPresetGroupDhikr,
+            items.where((item) => item.section == TrackerSection.dhikr),
+          ),
+          group(
+            l10n.onboardingPresetGroupReading,
+            items.where((item) => item.section == TrackerSection.reading),
+          ),
+          group(
+            l10n.onboardingPresetGroupSurah,
+            items.where((item) => item.section == TrackerSection.dailyAmal),
+          ),
+          Text(
+            l10n.onboardingPresetNoReminders,
+            style: textTheme.bodySmall?.copyWith(
+              color: tokens.textSecondary,
+              height: AppLineHeights.normal,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

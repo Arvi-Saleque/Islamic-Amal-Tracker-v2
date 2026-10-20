@@ -13,7 +13,9 @@ import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.os.SystemClock
 import android.widget.Button
+import android.widget.Chronometer
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -191,6 +193,31 @@ class FullScreenReminderActivity : Activity() {
                 gravity = Gravity.CENTER
                 setLineSpacing(0f, 1.15f)
                 setPadding(0, 0, 0, dp(20))
+            })
+        }
+        // Big live countdown to the end of the prayer window.
+        val leftMillis = value.windowEndMillis - System.currentTimeMillis()
+        if (value.windowEndMillis > 0L && leftMillis > 0L &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+        ) {
+            root.addView(TextView(this).apply {
+                text = getString(R.string.fullscreen_reminder_time_left)
+                setTextColor(Color.rgb(176, 205, 201))
+                textSize = 13f
+                gravity = Gravity.CENTER
+            })
+            root.addView(Chronometer(this).apply {
+                isCountDown = true
+                base = SystemClock.elapsedRealtime() + leftMillis
+                setTextColor(Color.rgb(235, 198, 105))
+                textSize = 40f
+                typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+                setPadding(0, 0, 0, dp(20))
+                setOnChronometerTickListener { chronometer ->
+                    if (chronometer.base <= SystemClock.elapsedRealtime()) chronometer.stop()
+                }
+                start()
             })
         }
         root.addView(TextView(this).apply {

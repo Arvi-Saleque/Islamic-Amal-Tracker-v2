@@ -17,8 +17,12 @@ data class FullScreenReminderPayload(
     val snoozeMinutes: Int = 10,
     val isReliabilityTest: Boolean = false,
     /** In-app preview: same screen, buttons only close it, nothing recorded. */
-    val isPreview: Boolean = false
+    val isPreview: Boolean = false,
+    /** End of the prayer window to count down to; 0 = no countdown. */
+    val windowEndMillis: Long = 0L
 ) {
+    val hasCountdown: Boolean get() = windowEndMillis > triggerAtMillis
+
     val isSilent: Boolean get() = deliveryMode == SILENT_MODE
 
     fun isValid(): Boolean =
@@ -43,6 +47,7 @@ data class FullScreenReminderPayload(
         intent.putExtra(EXTRA_SNOOZE_MINUTES, snoozeMinutes)
         intent.putExtra(EXTRA_IS_RELIABILITY_TEST, isReliabilityTest)
         intent.putExtra(EXTRA_IS_PREVIEW, isPreview)
+        intent.putExtra(EXTRA_WINDOW_END_MILLIS, windowEndMillis)
         intent.putExtra("isStrongAlarm", false)
     }
 
@@ -65,6 +70,7 @@ data class FullScreenReminderPayload(
         const val EXTRA_SNOOZE_MINUTES = "snoozeMinutes"
         const val EXTRA_IS_RELIABILITY_TEST = "isReliabilityTest"
         const val EXTRA_IS_PREVIEW = "isFullScreenPreview"
+        const val EXTRA_WINDOW_END_MILLIS = "windowEndMillis"
 
         fun fromIntent(intent: Intent): FullScreenReminderPayload {
             return FullScreenReminderPayload(
@@ -85,7 +91,8 @@ data class FullScreenReminderPayload(
                     EXTRA_IS_RELIABILITY_TEST,
                     false
                 ),
-                isPreview = intent.getBooleanExtra(EXTRA_IS_PREVIEW, false)
+                isPreview = intent.getBooleanExtra(EXTRA_IS_PREVIEW, false),
+                windowEndMillis = intent.getLongExtra(EXTRA_WINDOW_END_MILLIS, 0L)
             )
         }
     }

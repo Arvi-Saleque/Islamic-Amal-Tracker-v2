@@ -795,14 +795,116 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPresetDhikrQuran.
   ///
   /// In en, this message translates to:
-  /// **'Dhikr & Quran Preset'**
+  /// **'Dhikr & Quran'**
   String get onboardingPresetDhikrQuran;
 
   /// No description provided for @onboardingPresetDhikrQuranDescription.
   ///
   /// In en, this message translates to:
-  /// **'Start with dhikr counters and reading habits.'**
+  /// **'Start with tasbih, istighfar, durood, Quran, hadith, tafsir and three surahs.'**
   String get onboardingPresetDhikrQuranDescription;
+
+  /// No description provided for @onboardingItemSubhanallah.
+  ///
+  /// In en, this message translates to:
+  /// **'SubhanAllah'**
+  String get onboardingItemSubhanallah;
+
+  /// No description provided for @onboardingItemAlhamdulillah.
+  ///
+  /// In en, this message translates to:
+  /// **'Alhamdulillah'**
+  String get onboardingItemAlhamdulillah;
+
+  /// No description provided for @onboardingItemAllahuAkbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Allahu Akbar'**
+  String get onboardingItemAllahuAkbar;
+
+  /// No description provided for @onboardingItemAstaghfirullah.
+  ///
+  /// In en, this message translates to:
+  /// **'Astaghfirullah'**
+  String get onboardingItemAstaghfirullah;
+
+  /// No description provided for @onboardingItemDurood.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood'**
+  String get onboardingItemDurood;
+
+  /// No description provided for @onboardingItemQuran10.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran 10 minutes'**
+  String get onboardingItemQuran10;
+
+  /// No description provided for @onboardingItemHadith.
+  ///
+  /// In en, this message translates to:
+  /// **'Hadith 1–2'**
+  String get onboardingItemHadith;
+
+  /// No description provided for @onboardingItemTafsir10.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir 10 minutes'**
+  String get onboardingItemTafsir10;
+
+  /// No description provided for @onboardingStarterChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to start?'**
+  String get onboardingStarterChoiceTitle;
+
+  /// No description provided for @onboardingStarterManualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll set it up myself'**
+  String get onboardingStarterManualTitle;
+
+  /// No description provided for @onboardingStarterManualDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with an empty tracker and add your own amal later.'**
+  String get onboardingStarterManualDescription;
+
+  /// No description provided for @onboardingPresetPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This preset adds'**
+  String get onboardingPresetPreviewTitle;
+
+  /// No description provided for @onboardingPresetGroupDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr'**
+  String get onboardingPresetGroupDhikr;
+
+  /// No description provided for @onboardingPresetGroupReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran & reading'**
+  String get onboardingPresetGroupReading;
+
+  /// No description provided for @onboardingPresetGroupSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Surahs'**
+  String get onboardingPresetGroupSurah;
+
+  /// No description provided for @onboardingPresetTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times'**
+  String onboardingPresetTimes(String count);
+
+  /// No description provided for @onboardingPresetNoReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'No extra reminders are added. You can turn one on for any amal later.'**
+  String get onboardingPresetNoReminders;
 
   /// No description provided for @onboardingPresetStudentBusy.
   ///
@@ -1533,13 +1635,13 @@ abstract class AppLocalizations {
   /// No description provided for @presetSurahYasin.
   ///
   /// In en, this message translates to:
-  /// **'Surah Yasin Reminder'**
+  /// **'Surah Yasin'**
   String get presetSurahYasin;
 
   /// No description provided for @presetSurahWaqiah.
   ///
   /// In en, this message translates to:
-  /// **'Surah Waqiah Reminder'**
+  /// **'Surah Waqiah'**
   String get presetSurahWaqiah;
 
   /// No description provided for @presetGiveCharity.
@@ -1569,7 +1671,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetReadSurahMulk.
   ///
   /// In en, this message translates to:
-  /// **'Read Surah Mulk'**
+  /// **'Surah Mulk'**
   String get presetReadSurahMulk;
 
   /// No description provided for @presetCategoryQuran.
@@ -7062,6 +7164,72 @@ abstract class AppLocalizations {
   /// **'Log today\'s amal in the tracker before sleeping. Make wudu with miswak and read the bedtime azkar.'**
   String get core_reminder_night_amal_body;
 
+  /// No description provided for @core_reminder_fajr_body_plain.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray Fajr now. Don\'t forget miswak during wudu.'**
+  String get core_reminder_fajr_body_plain;
+
+  /// No description provided for @core_reminder_dhuhr_body_plain.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray Dhuhr now. Don\'t forget miswak during wudu.'**
+  String get core_reminder_dhuhr_body_plain;
+
+  /// No description provided for @core_reminder_asr_body_plain.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray Asr now. Don\'t forget miswak during wudu.'**
+  String get core_reminder_asr_body_plain;
+
+  /// No description provided for @core_reminder_maghrib_body_plain.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray Maghrib now. Don\'t forget miswak during wudu.'**
+  String get core_reminder_maghrib_body_plain;
+
+  /// No description provided for @reminderDefaultBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s time. Mark it in the tracker when done.'**
+  String get reminderDefaultBody;
+
+  /// No description provided for @jamaahReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Jama\'ah at {time}, get ready.'**
+  String jamaahReminderBody(String time);
+
+  /// No description provided for @snoozeReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder again: {title}'**
+  String snoozeReminderTitle(String title);
+
+  /// No description provided for @alarmMissionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission'**
+  String get alarmMissionLabel;
+
+  /// No description provided for @presetSurahYasinNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Surah Yasin this morning.'**
+  String get presetSurahYasinNote;
+
+  /// No description provided for @presetSurahWaqiahNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Surah Waqiah.'**
+  String get presetSurahWaqiahNote;
+
+  /// No description provided for @presetSurahMulkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Surah Mulk before sleeping.'**
+  String get presetSurahMulkNote;
+
   /// No description provided for @reminderRemainingHoursMinutes.
   ///
   /// In en, this message translates to:
@@ -7197,7 +7365,7 @@ abstract class AppLocalizations {
   /// No description provided for @tahajjudWakeupPreset.
   ///
   /// In en, this message translates to:
-  /// **'Tahajjud Wake-up'**
+  /// **'Tahajjud'**
   String get tahajjudWakeupPreset;
 
   /// No description provided for @tahajjudWakeupPresetSubtitle.
@@ -7215,7 +7383,7 @@ abstract class AppLocalizations {
   /// No description provided for @suhurReminderPreset.
   ///
   /// In en, this message translates to:
-  /// **'Suhur Reminder'**
+  /// **'Suhur'**
   String get suhurReminderPreset;
 
   /// No description provided for @suhurReminderPresetSubtitle.
@@ -7233,7 +7401,7 @@ abstract class AppLocalizations {
   /// No description provided for @surahKahfFridayPreset.
   ///
   /// In en, this message translates to:
-  /// **'Surah Al-Kahf Friday'**
+  /// **'Surah Kahf'**
   String get surahKahfFridayPreset;
 
   /// No description provided for @surahKahfFridayPresetSubtitle.
@@ -7245,7 +7413,7 @@ abstract class AppLocalizations {
   /// No description provided for @surahKahfFridayPresetNote.
   ///
   /// In en, this message translates to:
-  /// **'Read Surah Al-Kahf to illuminate your week from one Friday to the next.'**
+  /// **'It\'s Jumu\'ah, read Surah Kahf.'**
   String get surahKahfFridayPresetNote;
 
   /// No description provided for @jumuahPrepPreset.
@@ -7263,7 +7431,7 @@ abstract class AppLocalizations {
   /// No description provided for @jumuahPrepPresetNote.
   ///
   /// In en, this message translates to:
-  /// **'Perform ghusl, wear clean clothes, and head early to the mosque.'**
+  /// **'Take ghusl, wear clean clothes and go to the mosque early.'**
   String get jumuahPrepPresetNote;
 
   /// No description provided for @sleepReminderFajrPreset.
@@ -8427,25 +8595,25 @@ abstract class AppLocalizations {
   /// No description provided for @testSilentReminder.
   ///
   /// In en, this message translates to:
-  /// **'Test Silent Reminder'**
+  /// **'Silent reminder test'**
   String get testSilentReminder;
 
   /// No description provided for @testSilentReminderBody.
   ///
   /// In en, this message translates to:
-  /// **'Silent test reminder is active. If your screen is off, it should wake the screen.'**
+  /// **'Test passed — silent reminders work.'**
   String get testSilentReminderBody;
 
   /// No description provided for @testGentleReminder.
   ///
   /// In en, this message translates to:
-  /// **'Test Gentle Reminder'**
+  /// **'Gentle reminder test'**
   String get testGentleReminder;
 
   /// No description provided for @testGentleReminderBody.
   ///
   /// In en, this message translates to:
-  /// **'Gentle test reminder is active. Plays default device sound and wakes screen if locked.'**
+  /// **'Test passed — gentle reminders work.'**
   String get testGentleReminderBody;
 
   /// No description provided for @testStrongAlarm.
@@ -9411,7 +9579,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderAlarmFallbackMessage.
   ///
   /// In en, this message translates to:
-  /// **'This alarm is ringing, but its reminder details are unavailable.'**
+  /// **'It\'s time for a reminder.'**
   String get reminderAlarmFallbackMessage;
 
   /// No description provided for @reminderAlarmDismiss.
