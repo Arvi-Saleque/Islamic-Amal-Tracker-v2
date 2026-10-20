@@ -239,5 +239,6 @@ DhikrIntervalNativeLabels dhikrIntervalNativeLabels(
     channelDurood: l10n.dhikrIntervalChannelDurood,
     channelIstighfar: l10n.dhikrIntervalChannelIstighfar,
     channelDescription: l10n.dhikrIntervalChannelDescription,
+    close: l10n.dhikrIntervalNotifClose,
   );
 }

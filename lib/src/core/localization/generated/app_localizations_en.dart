@@ -9090,4 +9090,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dhikrIntervalCountInvalid => 'Enter a number from 1 to 1000';
+
+  @override
+  String get dhikrIntervalFullScreen => 'Full screen on the lock screen';
+
+  @override
+  String get dhikrIntervalFullScreenDesc =>
+      'When the phone is locked it covers the screen. While you use the phone it appears as a banner at the top.';
+
+  @override
+  String get dhikrIntervalNotifClose => 'Close';
 }

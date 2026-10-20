@@ -14,7 +14,7 @@ class DhikrIntervalConfigTest {
          "rules":[
            {"kind":"durood","enabled":true,"intervalMinutes":90,"endMinute":1320,
             "quietSlots":[{"start":840,"end":1020}],"audio":false,"countPerTap":11,
-            "trackerItemId":"item-d"},
+            "trackerItemId":"item-d","fullScreen":true},
            {"kind":"istighfar","enabled":false},
            {"kind":"unknown","enabled":true}
          ],
@@ -31,11 +31,14 @@ class DhikrIntervalConfigTest {
         assertEquals(listOf(DhikrQuietSlot(840, 1020)), durood.quietSlots)
         assertFalse(durood.audio)
         assertEquals("item-d", durood.trackerItemId)
+        assertTrue(durood.fullScreen)
         val istighfar = config.rule(DhikrIntervalKind.ISTIGHFAR)!!
         assertFalse(istighfar.enabled)
         assertEquals(60, istighfar.intervalMinutes)
         assertEquals(11, istighfar.countPerTap)
         assertNull(istighfar.trackerItemId)
+        assertFalse(istighfar.fullScreen)
+        assertEquals("Close", config.labels.close)
         assertTrue(config.anyEnabled)
 
         assertEquals("দরুদ শরীফ", config.labels.title(listOf(DhikrIntervalKind.DUROOD)))

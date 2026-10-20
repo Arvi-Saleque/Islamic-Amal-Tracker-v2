@@ -39,6 +39,7 @@ class DhikrIntervalReceiver : BroadcastReceiver() {
                 System.currentTimeMillis() - triggerAt > DhikrIntervalScheduler.MAX_LATE_MILLIS
             if (kinds.isNotEmpty() && !late) {
                 DhikrIntervalScheduler.postNotification(context, config, kinds, windowDate)
+                DhikrIntervalActivity.refreshIfShowing()
             }
         } finally {
             DhikrIntervalScheduler.reschedule(context, notBeforeMillis = triggerAt + 1_000L)
@@ -73,6 +74,7 @@ class DhikrIntervalReceiver : BroadcastReceiver() {
             DhikrIntervalScheduler.cancelNotification(context)
         } else {
             DhikrIntervalScheduler.postNotification(context, config, remaining, windowDate, alert = false)
+            DhikrIntervalActivity.refreshIfShowing()
         }
     }
 

@@ -9,6 +9,7 @@ import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../reminders/data/dhikr_interval_service.dart';
 import '../../../reminders/data/dhikr_interval_settings.dart';
 import '../../../reminders/data/reminder_message_text.dart';
+import '../../../reminders/data/reminder_reliability_service.dart';
 import '../../../reminders/presentation/providers/dhikr_interval_providers.dart';
 import 'settings_section_card.dart';
 
@@ -80,6 +81,13 @@ class _KindSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final settings = ref.watch(dhikrIntervalSettingsProvider(kind)).asData?.value;
+    final fullScreenAllowed =
+        ref
+            .watch(reminderReliabilityStatusProvider)
+            .asData
+            ?.value
+            .fullScreenIntentLikelyAllowed ??
+        true;
     final name = kind == DhikrIntervalKind.durood
         ? l10n.dhikrIntervalKindDurood
         : l10n.dhikrIntervalKindIstighfar;
@@ -233,6 +241,50 @@ class _KindSection extends ConsumerWidget {
               onSelectionChanged: (value) =>
                   save(settings.copyWith(audio: value.first)),
             ),
+            const SizedBox(height: AppSpacing.xs),
+            SwitchListTile(
+              key: ValueKey('dhikr-interval-${kind.id}-full-screen'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                l10n.dhikrIntervalFullScreen,
+                style: TextStyle(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+              subtitle: Text(
+                l10n.dhikrIntervalFullScreenDesc,
+                style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+              ),
+              value: settings.fullScreen,
+              onChanged: (value) => save(settings.copyWith(fullScreen: value)),
+            ),
+            if (settings.fullScreen && !fullScreenAllowed)
+              Row(
+                children: [
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: tokens.warningColor,
+                    size: 18,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      l10n.fullScreenPermissionOff,
+                      style: TextStyle(color: tokens.textPrimary, fontSize: 12),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => ref
+                        .read(reminderReliabilityStatusProvider.notifier)
+                        .openAction(
+                          ReminderReliabilityAction.openFullScreenIntentSettings,
+                        ),
+                    child: Text(l10n.fullScreenPermissionOpenSettings),
+                  ),
+                ],
+              ),
             const SizedBox(height: AppSpacing.sm),
             _Label(l10n.dhikrIntervalQuietSlots),
             Text(

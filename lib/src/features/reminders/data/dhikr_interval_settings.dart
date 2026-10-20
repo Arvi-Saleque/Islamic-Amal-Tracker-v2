@@ -55,6 +55,7 @@ class DhikrIntervalSettings {
     this.endMinute = defaultEndMinute,
     this.quietSlots = const [],
     this.audio = true,
+    this.fullScreen = false,
     this.countPerTap = defaultCountPerTap,
     this.trackerItemId,
   });
@@ -77,6 +78,10 @@ class DhikrIntervalSettings {
   /// `true` plays the kind's sound; `false` is a silent notification.
   final bool audio;
 
+  /// Cover the lock screen like a full-screen reminder. While the phone is
+  /// in use Android shows a banner at the top either way.
+  final bool fullScreen;
+
   /// What one tap on "Recited" adds to the tracker.
   final int countPerTap;
 
@@ -89,6 +94,7 @@ class DhikrIntervalSettings {
     int? endMinute,
     List<DhikrQuietSlot>? quietSlots,
     bool? audio,
+    bool? fullScreen,
     int? countPerTap,
     String? trackerItemId,
   }) {
@@ -99,6 +105,7 @@ class DhikrIntervalSettings {
       endMinute: endMinute ?? this.endMinute,
       quietSlots: quietSlots ?? this.quietSlots,
       audio: audio ?? this.audio,
+      fullScreen: fullScreen ?? this.fullScreen,
       countPerTap: clampCount(countPerTap ?? this.countPerTap),
       trackerItemId: trackerItemId ?? this.trackerItemId,
     );
@@ -115,6 +122,7 @@ class DhikrIntervalSettings {
     'endMinute': endMinute,
     'quietSlots': [for (final slot in quietSlots) slot.toJson()],
     'audio': audio,
+    'fullScreen': fullScreen,
     'countPerTap': countPerTap,
     if (trackerItemId != null) 'trackerItemId': trackerItemId,
   };
@@ -151,6 +159,7 @@ class DhikrIntervalSettings {
         endMinute: end >= 0 && end < 24 * 60 ? end : defaultEndMinute,
         quietSlots: slots.take(maxQuietSlots).toList(growable: false),
         audio: json['audio'] != false,
+        fullScreen: json['fullScreen'] == true,
         countPerTap: clampCount(intOr('countPerTap', defaultCountPerTap)),
         trackerItemId: trackerItemId is String && trackerItemId.isNotEmpty
             ? trackerItemId
@@ -181,6 +190,7 @@ class DhikrIntervalNativeLabels {
     required this.channelDurood,
     required this.channelIstighfar,
     required this.channelDescription,
+    required this.close,
   });
 
   final String duroodTitle;
@@ -198,6 +208,7 @@ class DhikrIntervalNativeLabels {
   final String channelDurood;
   final String channelIstighfar;
   final String channelDescription;
+  final String close;
 
   Map<String, Object?> toJson() => {
     'duroodTitle': duroodTitle,
@@ -215,6 +226,7 @@ class DhikrIntervalNativeLabels {
     'channelDurood': channelDurood,
     'channelIstighfar': channelIstighfar,
     'channelDescription': channelDescription,
+    'close': close,
   };
 }
 

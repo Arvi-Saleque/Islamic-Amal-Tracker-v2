@@ -13,6 +13,7 @@ void main() {
     expect(s.intervalMinutes, 60);
     expect(s.endMinute, 22 * 60);
     expect(s.audio, isTrue);
+    expect(s.fullScreen, isFalse);
     expect(s.countPerTap, 11);
     expect(s.quietSlots, isEmpty);
     expect(kind.settingKey, 'dhikr_interval.durood');
@@ -28,6 +29,7 @@ void main() {
         DhikrQuietSlot(startMinute: 14 * 60, endMinute: 17 * 60),
       ],
       audio: false,
+      fullScreen: true,
       countPerTap: 33,
       trackerItemId: 'item-1',
     );
@@ -37,6 +39,7 @@ void main() {
     expect(back.endMinute, 30);
     expect(back.quietSlots, s.quietSlots);
     expect(back.audio, isFalse);
+    expect(back.fullScreen, isTrue);
     expect(back.countPerTap, 33);
     expect(back.trackerItemId, 'item-1');
   });
@@ -84,6 +87,7 @@ void main() {
       channelDurood: 'cd',
       channelIstighfar: 'ci',
       channelDescription: 'cx',
+      close: 'cl',
     );
     final json =
         jsonDecode(
@@ -102,6 +106,8 @@ void main() {
     expect(rules.first['enabled'], isTrue);
     expect(rules.first['countPerTap'], 11);
     expect((json['labels'] as Map)['notToday'], 'nt');
+    expect((json['labels'] as Map)['close'], 'cl');
+    expect(rules.first['fullScreen'], isFalse);
   });
 
   test('number input accepts Bangla digits', () {

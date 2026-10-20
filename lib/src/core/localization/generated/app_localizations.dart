@@ -16181,6 +16181,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a number from 1 to 1000'**
   String get dhikrIntervalCountInvalid;
+
+  /// No description provided for @dhikrIntervalFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen on the lock screen'**
+  String get dhikrIntervalFullScreen;
+
+  /// No description provided for @dhikrIntervalFullScreenDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When the phone is locked it covers the screen. While you use the phone it appears as a banner at the top.'**
+  String get dhikrIntervalFullScreenDesc;
+
+  /// No description provided for @dhikrIntervalNotifClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get dhikrIntervalNotifClose;
 }
 
 class _AppLocalizationsDelegate

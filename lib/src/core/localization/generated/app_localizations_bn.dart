@@ -9090,4 +9090,14 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get dhikrIntervalCountInvalid =>
       '১ থেকে ১০০০-এর মধ্যে একটা সংখ্যা দিন';
+
+  @override
+  String get dhikrIntervalFullScreen => 'লক স্ক্রিনে পুরো স্ক্রিনে দেখাও';
+
+  @override
+  String get dhikrIntervalFullScreenDesc =>
+      'ফোন লক থাকলে পুরো স্ক্রিন জুড়ে আসবে। ফোন ব্যবহারের সময় উপরে banner হিসেবে আসবে।';
+
+  @override
+  String get dhikrIntervalNotifClose => 'বন্ধ করুন';
 }

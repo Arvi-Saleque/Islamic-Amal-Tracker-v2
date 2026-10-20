@@ -239,6 +239,7 @@ object DhikrIntervalScheduler {
             )
         }
 
+        // High importance: a banner at the top while the phone is in use.
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_notification)
             .setContentTitle(labels.title(kinds))
@@ -246,10 +247,18 @@ object DhikrIntervalScheduler {
             .setStyle(NotificationCompat.BigTextStyle().bigText(labels.body(kinds)))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setOnlyAlertOnce(!alert)
         if (contentIntent != null) builder.setContentIntent(contentIntent)
+
+        // Full screen (user's choice) covers the lock screen; Android shows a
+        // banner instead while the phone is unlocked. Never over a ringing
+        // Strong Alarm.
+        val wantsFullScreen = kinds.any { config.rule(it)?.fullScreen == true }
+        if (alert && wantsFullScreen && !AlarmForegroundService.isRinging) {
+            builder.setFullScreenIntent(screenPendingIntent(context), true)
+        }
 
         for (kind in kinds) {
             if (config.rule(kind)?.trackerItemId == null) continue
@@ -265,9 +274,7 @@ object DhikrIntervalScheduler {
             actionPendingIntent(context, DhikrIntervalReceiver.ACTION_NOT_TODAY, null, windowDate)
         )
 
-        if (!alert || audioKind == null) {
-            builder.setSilent(true)
-        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+        if (alert && audioKind != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             builder.setSound(soundUri(context, audioKind))
         }
 
@@ -281,7 +288,26 @@ object DhikrIntervalScheduler {
     fun cancelNotification(context: Context) {
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
         prefs(context).edit().remove(SHOWN_KINDS_KEY).remove(SHOWN_WINDOW_KEY).apply()
+        DhikrIntervalActivity.refreshIfShowing()
     }
+
+    fun screenIntent(context: Context): Intent =
+        Intent(context, DhikrIntervalActivity::class.java).apply {
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+            )
+        }
+
+    private fun screenPendingIntent(context: Context): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            ALARM_REQUEST_CODE xor 0xF511,
+            screenIntent(context),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
     private fun actionPendingIntent(
         context: Context,
@@ -306,9 +332,15 @@ object DhikrIntervalScheduler {
 
     // Channel ids carry a version: Android keeps a channel's sound forever,
     // so a new sound file needs a new id.
-    const val CHANNEL_SILENT = "iam_dhikr_silent_v1"
-    private const val CHANNEL_DUROOD = "iam_dhikr_durood_v1"
-    private const val CHANNEL_ISTIGHFAR = "iam_dhikr_istighfar_v1"
+    // v2: high importance (banner while the phone is in use).
+    const val CHANNEL_SILENT = "iam_dhikr_silent_v2"
+    private const val CHANNEL_DUROOD = "iam_dhikr_durood_v2"
+    private const val CHANNEL_ISTIGHFAR = "iam_dhikr_istighfar_v2"
+    private val OLD_CHANNELS = listOf(
+        "iam_dhikr_silent_v1",
+        "iam_dhikr_durood_v1",
+        "iam_dhikr_istighfar_v1"
+    )
 
     private fun audioChannelId(kind: DhikrIntervalKind) =
         if (kind == DhikrIntervalKind.ISTIGHFAR) CHANNEL_ISTIGHFAR else CHANNEL_DUROOD
@@ -329,9 +361,12 @@ object DhikrIntervalScheduler {
     private fun ensureChannels(context: Context, labels: DhikrIntervalLabels) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        for (old in OLD_CHANNELS) {
+            if (manager.getNotificationChannel(old) != null) manager.deleteNotificationChannel(old)
+        }
         // Re-creating an existing channel only updates its name/description.
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_SILENT, labels.channelSilent, NotificationManager.IMPORTANCE_DEFAULT).apply {
+            NotificationChannel(CHANNEL_SILENT, labels.channelSilent, NotificationManager.IMPORTANCE_HIGH).apply {
                 description = labels.channelDescription
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                 enableVibration(false)
@@ -341,7 +376,7 @@ object DhikrIntervalScheduler {
         for (kind in DhikrIntervalKind.entries) {
             val name = if (kind == DhikrIntervalKind.ISTIGHFAR) labels.channelIstighfar else labels.channelDurood
             manager.createNotificationChannel(
-                NotificationChannel(audioChannelId(kind), name, NotificationManager.IMPORTANCE_DEFAULT).apply {
+                NotificationChannel(audioChannelId(kind), name, NotificationManager.IMPORTANCE_HIGH).apply {
                     description = labels.channelDescription
                     lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                     enableVibration(true)

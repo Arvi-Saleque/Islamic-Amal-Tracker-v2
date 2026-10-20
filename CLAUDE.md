@@ -39,7 +39,7 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.4+47** (+47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.0.4+48** (+48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,
@@ -423,6 +423,12 @@ a prayer start. Default off.
   `dhikr_interval_providers.dart` (`dhikrIntervalNativeSyncProvider`, watched
   in `amal_tracker_app.dart`: pushes on settings change, sync, locale,
   resume), UI `DhikrIntervalSettingsCard` in Settings → রিমাইন্ডার সেটিংস.
+- Shown as a banner (high-importance channels `_v2`; the old `_v1` ones are
+  deleted) while the phone is in use. Optional per kind "full screen on the
+  lock screen" (`fullScreen`): `setFullScreenIntent` → `DhikrIntervalActivity`
+  (buttons Recited / Not today / Close; wakes the screen per
+  `FullScreenReminderSettings`). The preview opens the screen directly.
+  Added in 2.0.4+48 after the user tested +47.
 - Audio: both kinds use `gentle_beep_once` until the user's files arrive. To
   add them: put `durood_reminder.*` / `istighfar_reminder.*` in `res/raw`,
   change `DhikrIntervalScheduler.soundRes`, bump the two audio channel ids.

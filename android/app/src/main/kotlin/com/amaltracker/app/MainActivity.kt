@@ -311,6 +311,11 @@ class MainActivity : FlutterActivity() {
                             listOf(kind),
                             java.time.LocalDate.now()
                         )
+                        // The app is open, so a full-screen choice is shown
+                        // directly (Android would only show a banner now).
+                        if (config.rule(kind)?.fullScreen == true) {
+                            startActivity(DhikrIntervalScheduler.screenIntent(this))
+                        }
                         result.success(true)
                     }
                 }

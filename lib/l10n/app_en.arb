@@ -4165,5 +4165,8 @@
   "dhikrIntervalChannelDurood": "Durood reminders",
   "dhikrIntervalChannelIstighfar": "Istighfar reminders",
   "dhikrIntervalChannelDescription": "Reminders for durood and istighfar during the day",
-  "dhikrIntervalCountInvalid": "Enter a number from 1 to 1000"
+  "dhikrIntervalCountInvalid": "Enter a number from 1 to 1000",
+  "dhikrIntervalFullScreen": "Full screen on the lock screen",
+  "dhikrIntervalFullScreenDesc": "When the phone is locked it covers the screen. While you use the phone it appears as a banner at the top.",
+  "dhikrIntervalNotifClose": "Close"
 }

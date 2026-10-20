@@ -12,7 +12,9 @@ data class DhikrIntervalKindConfig(
     val quietSlots: List<DhikrQuietSlot>,
     val audio: Boolean,
     val countPerTap: Int,
-    val trackerItemId: String?
+    val trackerItemId: String?,
+    /** Cover the lock screen; a banner while the phone is in use. */
+    val fullScreen: Boolean = false
 ) {
     fun toPlannerRule(pausedDate: LocalDate?): DhikrIntervalRule = DhikrIntervalRule(
         kind = kind,
@@ -40,7 +42,8 @@ data class DhikrIntervalLabels(
     val channelSilent: String,
     val channelDurood: String,
     val channelIstighfar: String,
-    val channelDescription: String
+    val channelDescription: String,
+    val close: String
 ) {
     fun title(kinds: List<DhikrIntervalKind>): String = when {
         kinds.size > 1 -> bothTitle
@@ -76,7 +79,8 @@ data class DhikrIntervalLabels(
             channelSilent = "Durood & Istighfar (silent)",
             channelDurood = "Durood",
             channelIstighfar = "Istighfar",
-            channelDescription = "Durood and istighfar reminders"
+            channelDescription = "Durood and istighfar reminders",
+            close = "Close"
         )
     }
 }
@@ -121,7 +125,8 @@ data class DhikrIntervalConfig(
                                 quietSlots = slots,
                                 audio = item.optBoolean("audio", true),
                                 countPerTap = item.optInt("countPerTap", 11).coerceAtLeast(1),
-                                trackerItemId = item.optString("trackerItemId").takeIf { it.isNotBlank() }
+                                trackerItemId = item.optString("trackerItemId").takeIf { it.isNotBlank() },
+                                fullScreen = item.optBoolean("fullScreen", false)
                             )
                         )
                     }
@@ -152,7 +157,8 @@ data class DhikrIntervalConfig(
                 channelSilent = s("channelSilent", f.channelSilent),
                 channelDurood = s("channelDurood", f.channelDurood),
                 channelIstighfar = s("channelIstighfar", f.channelIstighfar),
-                channelDescription = s("channelDescription", f.channelDescription)
+                channelDescription = s("channelDescription", f.channelDescription),
+                close = s("close", f.close)
             )
         }
     }
