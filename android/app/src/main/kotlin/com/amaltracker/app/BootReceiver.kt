@@ -19,6 +19,7 @@ class BootReceiver : BroadcastReceiver() {
             action == Intent.ACTION_MY_PACKAGE_REPLACED
         ) {
             NativeAlarmScheduler.rescheduleAllActiveAlarms(context)
+            NativeFullScreenReminderScheduler.rescheduleAll(context)
             PrayerWidgetRefreshScheduler.rescheduleStoredRefreshes(context)
             PrayerWidgetRefreshScheduler.scheduleMidnightRefresh(context)
             CurrentPrayerWidgetProvider.updateAll(context)

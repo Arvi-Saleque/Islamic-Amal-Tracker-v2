@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
@@ -139,5 +140,28 @@ void main() {
 
     expect(await repository.migrateLegacyCoreReminderDefaults(), isEmpty);
     expect((await stored('core_prayer_dhuhr')).hour, 14);
+  });
+
+  test('fresh install seed: prayers Gentle full-screen, Dhuhr 13:00, '
+      'Maghrib +5', () async {
+    await database.seedInitialData();
+
+    for (final prayer in ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+      expect(
+        (await stored('core_prayer_$prayer')).deliveryMode,
+        DeliveryMode.gentleFullScreen.value,
+        reason: prayer,
+      );
+    }
+    for (final id in ['core_azkar_morning', 'core_azkar_evening',
+        'core_night_amal']) {
+      expect(
+        (await stored(id)).deliveryMode,
+        DeliveryMode.silentNotification.value,
+        reason: id,
+      );
+    }
+    expect((await stored('core_prayer_dhuhr')).fixedTimeMinutes, 13 * 60);
+    expect((await stored('core_prayer_maghrib')).offsetMinutes, 5);
   });
 }

@@ -49,6 +49,8 @@ class NextReminderFocusCard extends StatelessWidget {
     final Color badgeColor = switch (next.deliveryMode) {
       DeliveryMode.silentNotification => tokens.textSecondary,
       DeliveryMode.gentleBeep => tokens.warningColor,
+      DeliveryMode.silentFullScreen => tokens.warningColor,
+      DeliveryMode.gentleFullScreen => tokens.warningColor,
       DeliveryMode.strongAlarm => tokens.dangerColor,
     };
 

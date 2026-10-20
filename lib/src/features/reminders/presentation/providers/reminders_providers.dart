@@ -373,7 +373,8 @@ final filteredRemindersProvider = Provider<List<ReminderRule>>((ref) {
       case RemindersFilter.custom:
         return rule.targetType == ReminderTargetType.custom.value;
       case RemindersFilter.alarm:
-        return rule.deliveryMode == DeliveryMode.strongAlarm.value;
+        final mode = deliveryModeFromValue(rule.deliveryMode);
+        return mode.isStrong || mode.isFullScreen;
     }
   }).toList();
 });

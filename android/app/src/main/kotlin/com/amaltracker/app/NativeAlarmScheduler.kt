@@ -288,6 +288,8 @@ object NativeAlarmScheduler {
             success = cancelStrongAlarmOccurrenceOnly(context, entry.ruleId, entry.occurrenceId) && success
         }
 
+        success = NativeFullScreenReminderScheduler.cancelAll(context) && success
+
         val wakeRules = prefs.getStringSet(ACTIVE_STANDARD_WAKE_RULE_IDS, emptySet()) ?: emptySet()
         for (ruleId in wakeRules.toList()) {
             val notificationIds = prefs.getStringSet("$STANDARD_WAKE_IDS_PREFIX$ruleId", emptySet()) ?: emptySet()

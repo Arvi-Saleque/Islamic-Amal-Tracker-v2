@@ -267,6 +267,40 @@ Audit report: project doc `claude/reminder-audit-2026-10.md`. Fixed:
   collisions (Android notification group + a warning in the reminder sheet,
   strong alarm wins). Presets are reworked later, one by one, with the user.
 
+### 12. Silent/Gentle full-screen reminders (2026-10-20, user feedback)
+- New delivery modes `silent_full_screen` / `gentle_full_screen`
+  (`DeliveryModeCapabilities`, `deliveryModeFromValue` in
+  `database_enums.dart`). In the reminder sheet they are a "full-screen"
+  switch on top of Silent/Gentle. Ported from the old
+  `wip/full-screen-reminder-20260920` branch (native files almost as is, Dart
+  rewritten on current main; that branch is otherwise not merged).
+- Native: `NativeFullScreenReminderScheduler` (own AlarmManager alarms,
+  persisted, restored on boot; past-due <= 60 min fires, older dropped;
+  cancelled on sign-out), `FullScreenReminderReceiver` (posts a notification
+  with a full-screen intent; fixed-time occurrences roll one week forward via
+  `FixedStrongAlarmRollover`), `FullScreenReminderActivity` (over the lock
+  screen; Back only closes it), `FullScreenReminderActionReceiver`
+  (dismiss/snooze 10 min/open -> `NativeReminderEventStore`, Dart records
+  lifecycle only). Flutter local notifications are only a fallback when
+  native scheduling fails.
+- User setting "screen turns on / stays off" (`FullScreenReminderSettings`,
+  native prefs, method channel `get/setFullScreenWakeScreen`), card
+  `FullScreenReminderSettingsCard` on the Reminders settings page with a
+  20-second preview. Reliability prompt asks for the Android 14+
+  full-screen permission when a full-screen reminder is in use.
+- New installs: the 5 core prayer reminders default to Gentle full-screen
+  (seed + `verifyCoreReminders`); existing users keep their mode.
+- **Server:** `supabase/migrations/0058_full_screen_reminder_delivery_modes.sql`
+  adds the two values to `sync_push_v1`'s delivery_mode allowlist. Apply it on
+  Supabase before releasing a build with this feature, otherwise pushes of
+  these rules are rejected (`invalid_enum`).
+  **Applied on 2026-10-20** to the "Amal Tracker" project (ref
+  `xwrbmnsswxaytatzvhnh`) with `npx supabase db push --linked` from the
+  laptop (Supabase CLI runs through `npx` there; remote history 0001-0058).
+- Tests: `full_screen_delivery_mode_test.dart`, seed check in
+  `core_reminder_defaults_migration_test.dart`, Kotlin
+  `FullScreenReminderPayloadTest`.
+
 ## Open items (in priority order)
 
 0. **Rest of the reminder audit** (`claude/reminder-audit-2026-10.md`):

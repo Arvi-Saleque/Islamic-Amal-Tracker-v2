@@ -26,4 +26,14 @@
     <string name="azkar_reminder_channel_description">Azkar reminder notifications with device sound and vibration.</string>
     <string name="jamaah_reminder_channel_name">Jama\'ah Alerts</string>
     <string name="jamaah_reminder_channel_description">Jama\'ah reminder notifications with device sound and vibration.</string>
+    <string name="fullscreen_silent_channel_name">Full-Screen Silent Reminders</string>
+    <string name="fullscreen_silent_channel_description">Full-screen reminders without sound or vibration.</string>
+    <string name="fullscreen_gentle_channel_name">Full-Screen Gentle Reminders</string>
+    <string name="fullscreen_gentle_channel_description">Full-screen reminders with one short sound.</string>
+    <string name="fullscreen_reminder_badge">AMAL TRACKER REMINDER</string>
+    <string name="fullscreen_reminder_fallback_title">Reminder</string>
+    <string name="fullscreen_reminder_silent_badge">Silent · No sound or vibration</string>
+    <string name="fullscreen_reminder_gentle_badge">Gentle · One short sound</string>
+    <string name="fullscreen_reminder_snooze">Remind in 10 minutes</string>
+    <string name="fullscreen_reminder_open_app">Open app</string>
 </resources>

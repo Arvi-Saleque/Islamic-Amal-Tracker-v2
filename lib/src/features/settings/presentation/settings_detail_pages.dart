@@ -21,6 +21,7 @@ import 'widgets/debug_data_card.dart';
 import 'widgets/force_repair_sync_card.dart';
 import 'widgets/language_settings_card.dart';
 import 'widgets/notification_settings_card.dart';
+import 'widgets/full_screen_reminder_settings_card.dart';
 import 'widgets/prayer_settings_summary_card.dart';
 import 'widgets/privacy_data_card.dart';
 import 'widgets/settings_detail_scaffold.dart';
@@ -129,7 +130,11 @@ class RemindersSettingsPage extends StatelessWidget {
       subtitle: l10n.settingsRemindersSubtitle,
       icon: Icons.notifications_active_rounded,
       accent: tokens.warningColor,
-      children: const [NotificationSettingsCard()],
+      children: const [
+        NotificationSettingsCard(),
+        SizedBox(height: AppSpacing.lg),
+        FullScreenReminderSettingsCard(),
+      ],
     );
   }
 }

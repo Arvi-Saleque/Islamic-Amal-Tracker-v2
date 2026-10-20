@@ -158,6 +158,96 @@ class MainActivity : FlutterActivity() {
                         result.error("INVALID_ARGUMENTS", "ruleId is invalid", null)
                     }
                 }
+                "scheduleFullScreenReminder" -> {
+                    val reminder = FullScreenReminderPayload(
+                        ruleId = call.argument<String>("ruleId") ?: "",
+                        occurrenceId = call.argument<String>("occurrenceId") ?: "",
+                        notificationId = call.argument<Number>("notificationId")
+                            ?.toInt() ?: 0,
+                        title = call.argument<String>("title") ?: "",
+                        body = call.argument<String>("body") ?: "",
+                        triggerAtMillis = call.argument<Number>("triggerAtMillis")
+                            ?.toLong() ?: 0L,
+                        payload = call.argument<String>("payload") ?: "",
+                        deliveryMode = call.argument<String>("deliveryMode") ?: "",
+                        dismissLabel = call.argument<String>("dismissLabel")
+                            ?: getString(R.string.alarm_action_dismiss),
+                        snoozeLabel = call.argument<String>("snoozeLabel")
+                            ?: getString(R.string.fullscreen_reminder_snooze),
+                        openLabel = call.argument<String>("openLabel")
+                            ?: getString(R.string.fullscreen_reminder_open_app),
+                        snoozeMinutes = call.argument<Number>("snoozeMinutes")
+                            ?.toInt() ?: 10,
+                        isReliabilityTest = call.argument<Boolean>("isReliabilityTest")
+                            ?: false
+                    )
+                    if (!reminder.isValid()) {
+                        result.success(
+                            mapOf(
+                                "success" to false,
+                                "errorCode" to "INVALID_ARGUMENTS",
+                                "errorMessage" to "Invalid full-screen reminder payload"
+                            )
+                        )
+                        return@setMethodCallHandler
+                    }
+                    val scheduleResult = NativeFullScreenReminderScheduler.schedule(
+                        this,
+                        reminder
+                    )
+                    result.success(
+                        mapOf(
+                            "success" to scheduleResult.isSuccess,
+                            "exactAlarmScheduled" to scheduleResult.exactAlarmScheduled,
+                            "fallbackScheduled" to scheduleResult.fallbackScheduled,
+                            "exactAlarmPermissionAvailable" to
+                                scheduleResult.exactAlarmPermissionAvailable,
+                            "errorCode" to if (scheduleResult.isSuccess) null
+                                else "SCHEDULING_FAILED",
+                            "errorMessage" to scheduleResult.failureReason
+                        )
+                    )
+                }
+                "cancelFullScreenReminder" -> {
+                    val ruleId = call.argument<String>("ruleId") ?: ""
+                    if (ruleId.isNotBlank()) {
+                        result.success(
+                            NativeFullScreenReminderScheduler.cancelRule(this, ruleId)
+                        )
+                    } else {
+                        result.error("INVALID_ARGUMENTS", "ruleId is invalid", null)
+                    }
+                }
+                "cancelFullScreenReminderOccurrence" -> {
+                    val ruleId = call.argument<String>("ruleId") ?: ""
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ""
+                    if (ruleId.isNotBlank() && occurrenceId.isNotBlank()) {
+                        result.success(
+                            NativeFullScreenReminderScheduler.cancelOccurrence(
+                                this,
+                                ruleId,
+                                occurrenceId
+                            )
+                        )
+                    } else {
+                        result.error(
+                            "INVALID_ARGUMENTS",
+                            "ruleId or occurrenceId is invalid",
+                            null
+                        )
+                    }
+                }
+                "getFullScreenReminderDiagnostics" -> {
+                    result.success(NativeFullScreenReminderScheduler.diagnostics(this))
+                }
+                "getFullScreenWakeScreen" -> {
+                    result.success(FullScreenReminderSettings.wakeScreen(this))
+                }
+                "setFullScreenWakeScreen" -> {
+                    val value = call.argument<Boolean>("wakeScreen")
+                        ?: FullScreenReminderSettings.DEFAULT_WAKE_SCREEN
+                    result.success(FullScreenReminderSettings.setWakeScreen(this, value))
+                }
                 "cancelAllAccountAlarmsForSignOut" -> {
                     result.success(NativeAlarmScheduler.cancelAllAccountAlarmsForSignOut(this))
                 }

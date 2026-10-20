@@ -1,0 +1,225 @@
+package com.amaltracker.app
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.os.Bundle
+import android.text.format.DateFormat
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import java.lang.ref.WeakReference
+import java.util.Date
+
+class FullScreenReminderActivity : Activity() {
+    private var reminder: FullScreenReminderPayload? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupWindow()
+        activeActivity = WeakReference(this)
+        present(FullScreenReminderPayload.fromIntent(intent))
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        setupWindow()
+        present(FullScreenReminderPayload.fromIntent(intent))
+    }
+
+    // Back only closes the screen. The notification stays, so the reminder
+    // is still reachable and nothing is recorded as dismissed.
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        finish()
+    }
+
+    override fun onDestroy() {
+        if (activeActivity?.get() === this) activeActivity = null
+        super.onDestroy()
+    }
+
+    private fun setupWindow() {
+        // No FLAG_KEEP_SCREEN_ON: the screen times out as usual and the
+        // reminder is still there over the lock screen next time.
+        val wakeScreen = FullScreenReminderSettings.wakeScreen(this)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(wakeScreen)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
+            if (wakeScreen) {
+                @Suppress("DEPRECATION")
+                window.addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
+            }
+        }
+        window.statusBarColor = Color.rgb(8, 35, 38)
+        window.navigationBarColor = Color.rgb(8, 35, 38)
+    }
+
+    private fun present(value: FullScreenReminderPayload) {
+        if (!value.isValid()) {
+            finish()
+            return
+        }
+        reminder = value
+        setContentView(buildContent(value))
+    }
+
+    private fun buildContent(value: FullScreenReminderPayload): View {
+        val density = resources.displayMetrics.density
+        fun dp(size: Int): Int = (size * density).toInt()
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(24), dp(48), dp(24), dp(32))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    Color.rgb(8, 35, 38),
+                    Color.rgb(15, 67, 64),
+                    Color.rgb(8, 35, 38)
+                )
+            )
+        }
+
+        root.addView(TextView(this).apply {
+            text = getString(R.string.fullscreen_reminder_badge)
+            setTextColor(Color.rgb(212, 174, 82))
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            letterSpacing = 0.12f
+            gravity = Gravity.CENTER
+        })
+        root.addView(TextView(this).apply {
+            text = DateFormat.getTimeFormat(this@FullScreenReminderActivity)
+                .format(Date(value.triggerAtMillis))
+            setTextColor(Color.WHITE)
+            textSize = 34f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setPadding(0, dp(18), 0, dp(12))
+        })
+        root.addView(TextView(this).apply {
+            text = value.title.ifBlank {
+                getString(R.string.fullscreen_reminder_fallback_title)
+            }
+            setTextColor(Color.WHITE)
+            textSize = 26f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, dp(12))
+        })
+        if (value.body.isNotBlank()) {
+            root.addView(TextView(this).apply {
+                text = value.body
+                setTextColor(Color.rgb(220, 232, 230))
+                textSize = 16f
+                gravity = Gravity.CENTER
+                setLineSpacing(0f, 1.15f)
+                setPadding(0, 0, 0, dp(20))
+            })
+        }
+        root.addView(TextView(this).apply {
+            text = getString(
+                if (value.isSilent) {
+                    R.string.fullscreen_reminder_silent_badge
+                } else {
+                    R.string.fullscreen_reminder_gentle_badge
+                }
+            )
+            setTextColor(Color.rgb(176, 205, 201))
+            textSize = 13f
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, dp(28))
+        })
+
+        root.addView(actionButton(
+            value.dismissLabel.ifBlank { getString(R.string.alarm_action_dismiss) },
+            primary = true
+        ) { sendAction(FullScreenReminderActionReceiver.ACTION_DISMISS) })
+        root.addView(actionButton(
+            value.snoozeLabel.ifBlank { getString(R.string.fullscreen_reminder_snooze) },
+            primary = false
+        ) { sendAction(FullScreenReminderActionReceiver.ACTION_SNOOZE) })
+        root.addView(actionButton(
+            value.openLabel.ifBlank { getString(R.string.fullscreen_reminder_open_app) },
+            primary = false
+        ) { sendAction(FullScreenReminderActionReceiver.ACTION_OPEN) })
+
+        return ScrollView(this).apply {
+            isFillViewport = true
+            addView(
+                root,
+                android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+                )
+            )
+        }
+    }
+
+    private fun actionButton(
+        label: String,
+        primary: Boolean,
+        onClick: () -> Unit
+    ): Button {
+        val density = resources.displayMetrics.density
+        fun dp(size: Int): Int = (size * density).toInt()
+        return Button(this).apply {
+            text = label
+            isAllCaps = false
+            textSize = 16f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(if (primary) Color.rgb(8, 35, 38) else Color.WHITE)
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                if (primary) {
+                    setColor(Color.rgb(235, 198, 105))
+                } else {
+                    setColor(Color.TRANSPARENT)
+                    setStroke(dp(1), Color.rgb(125, 171, 165))
+                }
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(54)
+            ).apply {
+                bottomMargin = dp(12)
+            }
+            setOnClickListener { onClick() }
+        }
+    }
+
+    private fun sendAction(actionName: String) {
+        val value = reminder ?: return
+        val actionIntent = Intent(this, FullScreenReminderActionReceiver::class.java).apply {
+            action = actionName
+            value.toIntentExtras(this)
+        }
+        sendBroadcast(actionIntent)
+    }
+
+    companion object {
+        private var activeActivity: WeakReference<FullScreenReminderActivity>? = null
+
+        fun finishIfShowing(ruleId: String, occurrenceId: String) {
+            val activity = activeActivity?.get() ?: return
+            val current = activity.reminder ?: return
+            if (current.ruleId != ruleId || current.occurrenceId != occurrenceId) return
+            activity.runOnUiThread {
+                activity.finishAndRemoveTask()
+            }
+        }
+    }
+}

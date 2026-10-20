@@ -78,6 +78,7 @@ class _ReliabilityPromptSheetState
 
     final exactOk = status?.exactAlarmAllowed ?? false;
     final batteryOk = status?.batteryOptimizationIgnored ?? false;
+    final fullScreenOk = status?.fullScreenIntentLikelyAllowed ?? true;
     final manufacturer = status?.manufacturer;
     final showAutoStart = isAggressiveBatteryBrand(manufacturer);
     final canOpenAutoStart = status?.canOpenManufacturerSettings ?? false;
@@ -85,6 +86,7 @@ class _ReliabilityPromptSheetState
         status != null &&
         exactOk &&
         batteryOk &&
+        fullScreenOk &&
         (!showAutoStart || _autoStartAcknowledged);
 
     return Container(
@@ -173,6 +175,18 @@ class _ReliabilityPromptSheetState
                   ReminderReliabilityAction.requestIgnoreBatteryOptimizations,
                 ),
               ),
+              if (!fullScreenOk)
+                _StepRow(
+                  key: const ValueKey('reliability.fullscreen'),
+                  icon: Icons.fullscreen_rounded,
+                  title: l10n.reliabilityPromptFullScreenTitle,
+                  description: l10n.reliabilityPromptFullScreenDesc,
+                  done: false,
+                  actionLabel: l10n.reliabilityPromptAllow,
+                  onAction: () => _open(
+                    ReminderReliabilityAction.openFullScreenIntentSettings,
+                  ),
+                ),
               if (showAutoStart)
                 _StepRow(
                   key: const ValueKey('reliability.autostart'),
