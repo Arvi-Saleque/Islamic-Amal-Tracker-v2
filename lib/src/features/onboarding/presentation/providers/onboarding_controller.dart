@@ -149,6 +149,21 @@ class OnboardingController extends Notifier<OnboardingFormState> {
     );
   }
 
+  Future<void> _scheduleFixedTimeReminders() async {
+    try {
+      final rules = await ref
+          .read(reminderRepositoryProvider)
+          .watchEnabledRules()
+          .first;
+      await ref
+          .read(reminderNotificationServiceProvider)
+          .rescheduleAllActiveReminders(rules);
+    } catch (error, stackTrace) {
+      debugPrint('Scheduling onboarding reminders failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
+
   Future<void> complete({OnboardingMode? mode}) async {
     final effectiveMode = mode ?? state.mode;
     final setupMode = effectiveMode == OnboardingMode.manual
@@ -175,6 +190,13 @@ class OnboardingController extends Notifier<OnboardingFormState> {
 
         await repository.setSetupMode(setupMode);
         await repository.setCompleted(true);
+
+        // The preset only writes fixed-time reminder rules to the database.
+        // Schedule them now, otherwise they stay silent until the next cold
+        // start.
+        if (effectiveMode == OnboardingMode.guided) {
+          await _scheduleFixedTimeReminders();
+        }
 
         // Reschedule notifications if location and notifications are enabled
         final settings = await ref

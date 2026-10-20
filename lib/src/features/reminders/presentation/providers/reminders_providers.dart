@@ -743,6 +743,29 @@ Future<void> _refreshPrayerReminderWindow(Ref ref) async {
   }
 }
 
+/// Moves core reminders that still have the old defaults (Dhuhr 14:00,
+/// Maghrib +10) to the new ones once, and cancels what was scheduled for the
+/// old values. Returns true when a rule changed, so the prayer window is
+/// rebuilt.
+Future<bool> _migrateLegacyCoreReminderDefaults(
+  ReminderRepository repository,
+  ReminderNotificationService service,
+) async {
+  try {
+    final previous = await repository.migrateLegacyCoreReminderDefaults();
+    for (final rule in previous) {
+      if (rule.scheduleType == ReminderScheduleType.fixedTime.value) {
+        await service.cancelReminder(rule);
+      }
+    }
+    return previous.isNotEmpty;
+  } catch (error, stackTrace) {
+    debugPrint('Core reminder defaults migration failed: $error');
+    debugPrintStack(stackTrace: stackTrace);
+    return false;
+  }
+}
+
 final reminderStartupProvider = FutureProvider<void>((ref) async {
   final reminderRepository = ref.read(reminderRepositoryProvider);
 
@@ -758,6 +781,9 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
   if (!hasRemoteRules) {
     didChange = await service.verifyCoreReminders(reminderRepository);
   }
+  didChange =
+      await _migrateLegacyCoreReminderDefaults(reminderRepository, service) ||
+      didChange;
   await _repairDuplicateReminderRulesOnStartup(ref);
 
   // 3. load active reminders

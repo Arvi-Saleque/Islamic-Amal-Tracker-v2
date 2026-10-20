@@ -2,7 +2,7 @@
 
 Read this first in every new session. It sums up the work done so far, how the
 user likes to work, and what is still open. Last updated: 2026-10-20
-(main at `17379ab`, PR #69).
+(main at `3de2bf0`, PR #70).
 
 The full work log (research, every issue found, test history, decisions) is in
 `docs/notes/claude-work-log-2026-10.md` (Bangla), and a copy is in the claude.ai
@@ -246,6 +246,26 @@ Audit report: project doc `claude/reminder-audit-2026-10.md`. Fixed:
   `nextFixedReminderOccurrencesWithinDays`) instead of 7 occurrences, so
   daily and weekly rules both keep exactly one week ahead.
 - Tests: `FixedStrongAlarmRolloverTest`, `strong_alarm_window_test.dart`.
+- Merged as PR #70. Laptop: Kotlin 333/333; Flutter 1222/1224 at 00:18 local
+  (two time-of-day flaky tests, see Open items), all green when rerun by day.
+
+### 11. Core reminder defaults and onboarding scheduling (2026-10-20)
+- User's decisions: core Dhuhr is fixed **13:00** (was 14:00), core Maghrib is
+  **+5 min** after start (was +10). The 8 core reminders stay always on and
+  can't be disabled (intended). Spelling in Bangla: "ইশা", "আযকার".
+- Constants in `reminder_repository_core_defaults.dart`. A one-time migration
+  (`migrateLegacyCoreReminderDefaults`, flag
+  `reminders.core_defaults_v2_migrated` in sync metadata) moves rules that
+  still carry the exact old default; other values are untouched. Called from
+  `reminderStartupProvider`, which also cancels the old 14:00 notifications.
+- Onboarding (guided) now schedules the preset's fixed-time reminders right
+  away (`OnboardingController._scheduleFixedTimeReminders`); before, they
+  waited for the next cold start.
+- Test: `core_reminder_defaults_migration_test.dart`.
+- Next (planned): reminder titles/bodies in bn+en with the day's prayer
+  times, snooze title, reschedule on language change; then same-minute
+  collisions (Android notification group + a warning in the reminder sheet,
+  strong alarm wins). Presets are reworked later, one by one, with the user.
 
 ## Open items (in priority order)
 
@@ -254,12 +274,24 @@ Audit report: project doc `claude/reminder-audit-2026-10.md`. Fixed:
      fallback notification buttons, #10 `;` separator in native events, #11
      standard wakes not restored on boot, #12 repeating payload occurrenceId.
 
+0b. **Flaky tests between local midnight and 06:00 (Dhaka):** the test and
+   the code use different clocks (device-local `DateTime` vs `tz.local`,
+   which is UTC in tests), so right after local midnight they disagree on
+   "today". Seen 2026-10-20 00:18:
+   - `reminder_reconciliation_service_test.dart` Test H
+     (`verifyFixedTimeReminderScheduled`): builds expected ids from
+     `DateTime.now()`.
+   - `bootstrap_restore_audit_test.dart` (`todayCount`).
+   Fix: pin the clock/zone in those tests. Code is fine.
+
 1. **Device test (24–48 h, app closed):**
    - Check the boundaries Fajr→sunrise, Dhuhr→Asr, Maghrib→Isha and midnight.
    - Test once with battery unrestricted and exact alarm allowed, and once
      without.
    - Check widget marks while the app is closed, then open the app and check
      sync and kaza.
+   - Strong alarm rollover: set a fixed-time strong alarm a few minutes ahead,
+     let it ring, then check reminder diagnostics for next week's occurrence.
 2. Next release 2.0.4+42 (ships #45, #46, #47 and #51): version is already
    bumped. Still to do (the user does it later): build the AAB with the
    Supabase dart-defines, internal testing, then production.

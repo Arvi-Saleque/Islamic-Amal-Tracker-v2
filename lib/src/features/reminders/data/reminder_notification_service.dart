@@ -2555,9 +2555,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
         title: 'Dhuhr Prayer',
         titleKey: 'core_reminder_dhuhr',
         scheduleType: 'fixed_time',
-        fixedTimeMinutes: 14 * 60,
-        hour: 14,
-        minute: 0,
+        fixedTimeMinutes: coreDhuhrFixedTimeMinutes,
+        hour: coreDhuhrFixedTimeMinutes ~/ 60,
+        minute: coreDhuhrFixedTimeMinutes % 60,
         deliveryMode: DeliveryMode.gentleBeep.value,
       ),
       ReminderCoreDefinition(
@@ -2579,7 +2579,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         titleKey: 'core_reminder_maghrib',
         scheduleType: 'after_prayer_start',
         prayerName: 'maghrib',
-        offsetMinutes: 10,
+        offsetMinutes: coreMaghribOffsetMinutes,
         deliveryMode: DeliveryMode.gentleBeep.value,
       ),
       ReminderCoreDefinition(
