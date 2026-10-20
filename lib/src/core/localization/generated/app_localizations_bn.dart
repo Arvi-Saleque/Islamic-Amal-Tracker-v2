@@ -3867,28 +3867,79 @@ class AppLocalizationsBn extends AppLocalizations {
   String get exactAlarmPermissionGrant => 'নির্ভুল অ্যালার্ম চালু করুন';
 
   @override
-  String get core_reminder_fajr => 'ফজর নামাজ';
+  String get core_reminder_fajr => 'ফজরের নামাজ';
 
   @override
-  String get core_reminder_dhuhr => 'যোহর নামাজ';
+  String get core_reminder_dhuhr => 'যোহরের নামাজ';
 
   @override
-  String get core_reminder_asr => 'আসর নামাজ';
+  String get core_reminder_asr => 'আসরের নামাজ';
 
   @override
-  String get core_reminder_maghrib => 'মাগরিব নামাজ';
+  String get core_reminder_maghrib => 'মাগরিবের নামাজ';
 
   @override
-  String get core_reminder_isha => 'এশা নামাজ';
+  String get core_reminder_isha => 'ইশার নামাজ';
 
   @override
-  String get core_reminder_morning_azkar => 'সকালের আজকার';
+  String get core_reminder_morning_azkar => 'সকালের আযকার';
 
   @override
-  String get core_reminder_evening_azkar => 'সন্ধ্যার জিকর';
+  String get core_reminder_evening_azkar => 'সন্ধ্যার আযকার';
 
   @override
-  String get core_reminder_night_amal => 'রাতের আমল';
+  String get core_reminder_night_amal => 'ঘুমের আগে করণীয়';
+
+  @override
+  String core_reminder_fajr_body(String remaining) {
+    return 'ফজরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
+  }
+
+  @override
+  String core_reminder_dhuhr_body(String remaining) {
+    return 'যোহরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
+  }
+
+  @override
+  String core_reminder_asr_body(String remaining) {
+    return 'আসরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
+  }
+
+  @override
+  String core_reminder_maghrib_body(String remaining) {
+    return 'মাগরিবের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
+  }
+
+  @override
+  String get core_reminder_isha_body =>
+      'ইশার সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+
+  @override
+  String get core_reminder_morning_azkar_body =>
+      'ফজরের সালাতের পরের মাসনুন যিকির ও দোয়াগুলো পড়ে নিন।';
+
+  @override
+  String get core_reminder_evening_azkar_body =>
+      'মাগরিবের সালাতের পরের মাসনুন যিকির ও দোয়াগুলো পড়ে নিন।';
+
+  @override
+  String get core_reminder_night_amal_body =>
+      'ঘুমানোর আগে আজকের আমলগুলো ট্র্যাকারে লিখে রাখুন। মিসওয়াকের সাথে অজু করুন এবং ঘুমানোর আগের আযকার পড়ে ঘুমান।';
+
+  @override
+  String reminderRemainingHoursMinutes(String hours, String minutes) {
+    return '$hours ঘণ্টা $minutes মিনিট';
+  }
+
+  @override
+  String reminderRemainingHours(String hours) {
+    return '$hours ঘণ্টা';
+  }
+
+  @override
+  String reminderRemainingMinutes(String minutes) {
+    return '$minutes মিনিট';
+  }
 
   @override
   String get jumuahPrepReminder => 'জুমু‘আর প্রস্তুতি';
@@ -5065,6 +5116,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderFullScreenPreviewFailed => 'প্রিভিউ খোলা যায়নি।';
+
+  @override
+  String reminderSameMinuteWarning(String names) {
+    return 'এই সময়ে আরেকটা রিমাইন্ডার আছে: $names। শব্দ বাজবে শুধু একটাতে।';
+  }
+
+  @override
+  String get reminderSameMinuteMoveFive => '৫ মিনিট পরে দিন';
 
   @override
   String get reminderFullScreenTestScheduled =>

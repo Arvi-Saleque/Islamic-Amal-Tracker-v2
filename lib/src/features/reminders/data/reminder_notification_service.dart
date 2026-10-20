@@ -28,6 +28,7 @@ import 'models/native_strong_alarm_session.dart';
 import 'reminder_occurrence_metadata.dart';
 import 'reminder_repository.dart';
 import 'reminder_rule_id_utils.dart';
+import 'reminder_same_minute_policy.dart';
 import 'reminder_schedule_time_resolver.dart';
 import 'reminder_snooze_utils.dart';
 import 'smart_reminder_event_repository.dart';
@@ -1625,12 +1626,26 @@ class ReminderNotificationService with WidgetsBindingObserver {
   }
 
   Future<void> scheduleReminder(ReminderRule rule) async {
+    try {
+      await _scheduleReminderOnly(rule);
+    } finally {
+      await _refreshSameMinuteCompanions(rule);
+    }
+  }
+
+  /// Schedules one rule. When a louder fixed-time reminder rings at the same
+  /// minute, this one is scheduled quietly (see reminder_same_minute_policy).
+  Future<void> _scheduleReminderOnly(
+    ReminderRule original, {
+    List<ReminderRule>? sameMinuteView,
+  }) async {
     await initialize();
-    await cancelReminder(rule);
+    await _cancelReminderOnly(original);
 
-    if (!rule.isEnabled) return;
-    if (rule.scheduleType != ReminderScheduleType.fixedTime.value) return;
+    if (!original.isEnabled) return;
+    if (original.scheduleType != ReminderScheduleType.fixedTime.value) return;
 
+    final rule = await _withSameMinuteSound(original, view: sameMinuteView);
     final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
 
     final deliveryMode = deliveryModeFromValue(rule.deliveryMode);
@@ -1793,6 +1808,86 @@ class ReminderNotificationService with WidgetsBindingObserver {
   }
 
   Future<void> cancelReminder(ReminderRule rule) async {
+    await _cancelReminderOnly(rule);
+    // A quieted reminder at the same minute may now have to ring itself.
+    await _refreshSameMinuteCompanions(rule, removed: true);
+  }
+
+  final Set<String> _sameMinuteQuietedRuleIds = <String>{};
+
+  Future<List<ReminderRule>> _activeFixedRules() async {
+    final db = _database;
+    if (db == null) return const [];
+    final rules = await (db.select(
+      db.reminderRules,
+    )..where((r) => r.isEnabled.equals(true))).get();
+    return rules
+        .where(
+          (rule) =>
+              rule.deletedAt == null &&
+              rule.scheduleType == ReminderScheduleType.fixedTime.value,
+        )
+        .toList();
+  }
+
+  Future<ReminderRule> _withSameMinuteSound(
+    ReminderRule rule, {
+    List<ReminderRule>? view,
+  }) async {
+    try {
+      final quiet = sameMinuteQuietModeFor(
+        rule,
+        view ?? await _activeFixedRules(),
+      );
+      if (quiet == null) {
+        _sameMinuteQuietedRuleIds.remove(rule.id);
+        return rule;
+      }
+      _sameMinuteQuietedRuleIds.add(rule.id);
+      return rule.copyWith(deliveryMode: quiet.value);
+    } catch (error) {
+      debugPrint('Same-minute check failed for ${rule.id}: $error');
+      return rule;
+    }
+  }
+
+  /// Re-schedules fixed-time reminders whose "who makes the sound" status
+  /// changed because [changed] was scheduled, moved or removed.
+  Future<void> _refreshSameMinuteCompanions(
+    ReminderRule changed, {
+    bool removed = false,
+  }) async {
+    try {
+      final isRemoved =
+          removed || !changed.isEnabled || changed.deletedAt != null;
+      final stored = await _activeFixedRules();
+      // The caller's copy of [changed] wins; the database may lag behind.
+      final view = <ReminderRule>[
+        for (final rule in stored)
+          if (rule.id != changed.id) rule,
+        if (!isRemoved &&
+            changed.scheduleType == ReminderScheduleType.fixedTime.value)
+          changed,
+      ];
+      final minute = fixedReminderMinuteOf(changed);
+      for (final rule in view) {
+        if (rule.id == changed.id) continue;
+        final related =
+            (minute != null && fixedReminderMinuteOf(rule) == minute) ||
+            _sameMinuteQuietedRuleIds.contains(rule.id);
+        if (!related) continue;
+        final shouldBeQuiet = sameMinuteQuietModeFor(rule, view) != null;
+        if (shouldBeQuiet == _sameMinuteQuietedRuleIds.contains(rule.id)) {
+          continue;
+        }
+        await _scheduleReminderOnly(rule, sameMinuteView: view);
+      }
+    } catch (error) {
+      debugPrint('Same-minute refresh failed after ${changed.id}: $error');
+    }
+  }
+
+  Future<void> _cancelReminderOnly(ReminderRule rule) async {
     await initialize();
     try {
       await _nativeAlarmChannel.invokeMethod('cancelStrongAlarm', {
@@ -1974,7 +2069,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
   ) async {
     for (final rule in activeRules) {
       if (rule.scheduleType == ReminderScheduleType.fixedTime.value) {
-        await cancelReminder(rule);
+        // Everything is rescheduled right after, so no same-minute refresh.
+        await _cancelReminderOnly(rule);
       }
     }
   }

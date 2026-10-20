@@ -20,6 +20,8 @@ import 'widgets/reminder_weekday_selector.dart';
 import 'widgets/reminder_reliability_card.dart';
 import '../application/strong_alarm_readiness_controller.dart';
 import '../data/reminder_notification_service.dart';
+import '../data/reminder_same_minute_policy.dart';
+import 'providers/reminders_providers.dart';
 import 'alarm_ring_screen.dart';
 
 class ReminderSheet extends ConsumerStatefulWidget {
@@ -558,6 +560,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                             ],
                           ),
                         ),
+                        if (form.mode == ReminderMode.fixedTime)
+                          _buildSameMinuteWarning(form, isWeekly, tokens, l10n),
                         const SizedBox(height: AppSpacing.lg),
 
                         // STEP 3: ALERT STYLE
@@ -1330,6 +1334,67 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Other fixed-time reminders at the chosen minute. Only a hint: saving is
+  /// never blocked, and the louder one makes the sound
+  /// (reminder_same_minute_policy).
+  Widget _buildSameMinuteWarning(
+    ReminderFormState form,
+    bool isWeekly,
+    AppThemeTokens tokens,
+    AppLocalizations l10n,
+  ) {
+    final rules = ref.watch(allRemindersProvider).asData?.value;
+    if (rules == null) return const SizedBox.shrink();
+    final clashes = sameMinuteFixedReminders(
+      rules: rules,
+      hour: form.selectedTime.hour,
+      minute: form.selectedTime.minute,
+      days: isWeekly ? form.selectedDays.toList() : const <int>[],
+      excludeRuleId: widget.reminder?.id,
+    );
+    if (clashes.isEmpty) return const SizedBox.shrink();
+    final names = clashes
+        .map(
+          (rule) => getLocalizedReminderTitle(context, rule.titleKey, rule.title),
+        )
+        .join(', ');
+    return Padding(
+      key: const ValueKey('reminder-same-minute-warning'),
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: tokens.warningColor.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
+          border: Border.all(color: tokens.warningColor.withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.schedule_rounded, color: tokens.warningColor, size: 18),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                l10n.reminderSameMinuteWarning(names),
+                style: TextStyle(color: tokens.textPrimary, fontSize: 12),
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                final moved = form.selectedTime.hour * 60 +
+                    form.selectedTime.minute +
+                    5;
+                _formController.setTime(
+                  TimeOfDay(hour: (moved ~/ 60) % 24, minute: moved % 60),
+                );
+              },
+              child: Text(l10n.reminderSameMinuteMoveFive),
+            ),
+          ],
         ),
       ),
     );

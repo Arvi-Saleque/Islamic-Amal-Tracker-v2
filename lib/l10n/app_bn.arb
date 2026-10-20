@@ -1961,14 +1961,77 @@
   "exactAlarmPermissionTitle": "নির্ভুল অ্যালার্ম বন্ধ আছে",
   "exactAlarmPermissionSubtitle": "নামাজ ও আজকারের সঠিক সময়ে অ্যালার্ম পেতে সেটিংসে নির্ভুল অ্যালার্মের অনুমতি দিন।",
   "exactAlarmPermissionGrant": "নির্ভুল অ্যালার্ম চালু করুন",
-  "core_reminder_fajr": "ফজর নামাজ",
-  "core_reminder_dhuhr": "যোহর নামাজ",
-  "core_reminder_asr": "আসর নামাজ",
-  "core_reminder_maghrib": "মাগরিব নামাজ",
-  "core_reminder_isha": "এশা নামাজ",
-  "core_reminder_morning_azkar": "সকালের আজকার",
-  "core_reminder_evening_azkar": "সন্ধ্যার জিকর",
-  "core_reminder_night_amal": "রাতের আমল",
+  "core_reminder_fajr": "ফজরের নামাজ",
+  "core_reminder_dhuhr": "যোহরের নামাজ",
+  "core_reminder_asr": "আসরের নামাজ",
+  "core_reminder_maghrib": "মাগরিবের নামাজ",
+  "core_reminder_isha": "ইশার নামাজ",
+  "core_reminder_morning_azkar": "সকালের আযকার",
+  "core_reminder_evening_azkar": "সন্ধ্যার আযকার",
+  "core_reminder_night_amal": "ঘুমের আগে করণীয়",
+  "core_reminder_fajr_body": "ফজরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
+  "@core_reminder_fajr_body": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "core_reminder_dhuhr_body": "যোহরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
+  "@core_reminder_dhuhr_body": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "core_reminder_asr_body": "আসরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
+  "@core_reminder_asr_body": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "core_reminder_maghrib_body": "মাগরিবের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
+  "@core_reminder_maghrib_body": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "core_reminder_isha_body": "ইশার সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
+  "core_reminder_morning_azkar_body": "ফজরের সালাতের পরের মাসনুন যিকির ও দোয়াগুলো পড়ে নিন।",
+  "core_reminder_evening_azkar_body": "মাগরিবের সালাতের পরের মাসনুন যিকির ও দোয়াগুলো পড়ে নিন।",
+  "core_reminder_night_amal_body": "ঘুমানোর আগে আজকের আমলগুলো ট্র্যাকারে লিখে রাখুন। মিসওয়াকের সাথে অজু করুন এবং ঘুমানোর আগের আযকার পড়ে ঘুমান।",
+  "reminderRemainingHoursMinutes": "{hours} ঘণ্টা {minutes} মিনিট",
+  "@reminderRemainingHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderRemainingHours": "{hours} ঘণ্টা",
+  "@reminderRemainingHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderRemainingMinutes": "{minutes} মিনিট",
+  "@reminderRemainingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "jumuahPrepReminder": "জুমু‘আর প্রস্তুতি",
   "jumuahPrepReminderSubtitle": "জুমু‘আর নামাজের প্রস্তুতি",
   "jumuahPrepReminderNote": "গোসল করুন, পরিষ্কার পোশাক পরুন, আতর লাগান এবং আগেভাগে মসজিদের উদ্দেশ্যে রওনা হোন।",
@@ -2507,6 +2570,15 @@
   "reminderFullScreenTestButton": "লক-স্ক্রিনে পরীক্ষা করুন (২০ সেকেন্ড পরে)",
   "reminderFullScreenPreviewButton": "ফুল-স্ক্রিন প্রিভিউ দেখুন",
   "reminderFullScreenPreviewFailed": "প্রিভিউ খোলা যায়নি।",
+  "reminderSameMinuteWarning": "এই সময়ে আরেকটা রিমাইন্ডার আছে: {names}। শব্দ বাজবে শুধু একটাতে।",
+  "@reminderSameMinuteWarning": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSameMinuteMoveFive": "৫ মিনিট পরে দিন",
   "reminderFullScreenTestScheduled": "২০ সেকেন্ড পরের জন্য টেস্ট সেট হয়েছে। ফোন লক করে স্ক্রিন বন্ধ করে দিন।",
   "reminderFullScreenTestFailed": "ফুল-স্ক্রিন টেস্ট সেট করা যায়নি। নোটিফিকেশনের অনুমতি দেখুন।",
   "reminderFullScreenSnoozeAction": "১০ মিনিট পরে মনে করান",

@@ -3912,10 +3912,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get core_reminder_morning_azkar => 'Morning Azkar';
 
   @override
-  String get core_reminder_evening_azkar => 'Evening Dhikr';
+  String get core_reminder_evening_azkar => 'Evening Azkar';
 
   @override
-  String get core_reminder_night_amal => 'Night Amal';
+  String get core_reminder_night_amal => 'Before Sleep';
+
+  @override
+  String core_reminder_fajr_body(String remaining) {
+    return 'Pray Fajr now. Don\'t forget miswak during wudu. Time left in this prayer: $remaining.';
+  }
+
+  @override
+  String core_reminder_dhuhr_body(String remaining) {
+    return 'Pray Dhuhr now. Don\'t forget miswak during wudu. Time left in this prayer: $remaining.';
+  }
+
+  @override
+  String core_reminder_asr_body(String remaining) {
+    return 'Pray Asr now. Don\'t forget miswak during wudu. Time left in this prayer: $remaining.';
+  }
+
+  @override
+  String core_reminder_maghrib_body(String remaining) {
+    return 'Pray Maghrib now. Don\'t forget miswak during wudu. Time left in this prayer: $remaining.';
+  }
+
+  @override
+  String get core_reminder_isha_body =>
+      'Pray Isha now. Don\'t forget miswak during wudu.';
+
+  @override
+  String get core_reminder_morning_azkar_body =>
+      'Read the masnun dhikr and duas after Fajr.';
+
+  @override
+  String get core_reminder_evening_azkar_body =>
+      'Read the masnun dhikr and duas after Maghrib.';
+
+  @override
+  String get core_reminder_night_amal_body =>
+      'Log today\'s amal in the tracker before sleeping. Make wudu with miswak and read the bedtime azkar.';
+
+  @override
+  String reminderRemainingHoursMinutes(String hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String reminderRemainingHours(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String reminderRemainingMinutes(String minutes) {
+    return '$minutes min';
+  }
 
   @override
   String get jumuahPrepReminder => 'Jumu\'ah Preparation';
@@ -5076,6 +5127,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderFullScreenPreviewFailed =>
       'The preview could not be opened.';
+
+  @override
+  String reminderSameMinuteWarning(String names) {
+    return 'Another reminder is set for this time: $names. Only one of them will make a sound.';
+  }
+
+  @override
+  String get reminderSameMinuteMoveFive => '5 min later';
 
   @override
   String get reminderFullScreenTestScheduled =>
