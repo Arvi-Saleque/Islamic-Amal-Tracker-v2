@@ -8982,6 +8982,144 @@ abstract class AppLocalizations {
   /// **'Default notification sound.'**
   String get reminderDeliveryGentleDescription;
 
+  /// No description provided for @reminderDeliveryFullScreenOptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as a full-screen alert'**
+  String get reminderDeliveryFullScreenOptionTitle;
+
+  /// No description provided for @reminderDeliveryFullScreenOptionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows over the lock screen. Whether the screen turns on is set in Settings.'**
+  String get reminderDeliveryFullScreenOptionDesc;
+
+  /// No description provided for @reminderDeliveryFullScreenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{style} · Full screen'**
+  String reminderDeliveryFullScreenLabel(String style);
+
+  /// No description provided for @reminderFullScreenSilentDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows over the lock screen without sound or vibration.'**
+  String get reminderFullScreenSilentDescription;
+
+  /// No description provided for @reminderFullScreenGentleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows over the lock screen with one short sound.'**
+  String get reminderFullScreenGentleDescription;
+
+  /// No description provided for @reminderFullScreenPermissionWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen alert permission is off. A normal notification will be shown instead.'**
+  String get reminderFullScreenPermissionWarning;
+
+  /// No description provided for @reminderFullScreenTestButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Try on the lock screen (in 20 seconds)'**
+  String get reminderFullScreenTestButton;
+
+  /// No description provided for @reminderFullScreenPreviewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'See full-screen preview'**
+  String get reminderFullScreenPreviewButton;
+
+  /// No description provided for @reminderFullScreenPreviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The preview could not be opened.'**
+  String get reminderFullScreenPreviewFailed;
+
+  /// No description provided for @reminderFullScreenTestScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Test set for 20 seconds from now. Lock the phone and turn the screen off.'**
+  String get reminderFullScreenTestScheduled;
+
+  /// No description provided for @reminderFullScreenTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The full-screen test could not be set. Check notification permission.'**
+  String get reminderFullScreenTestFailed;
+
+  /// No description provided for @reminderFullScreenSnoozeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind in 10 minutes'**
+  String get reminderFullScreenSnoozeAction;
+
+  /// No description provided for @reminderFullScreenOpenAppAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app'**
+  String get reminderFullScreenOpenAppAction;
+
+  /// No description provided for @fullScreenReminderSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen reminders'**
+  String get fullScreenReminderSettingsTitle;
+
+  /// No description provided for @fullScreenReminderSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How Silent/Gentle full-screen reminders appear on the lock screen.'**
+  String get fullScreenReminderSettingsSubtitle;
+
+  /// No description provided for @fullScreenWakeScreenOnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the screen on'**
+  String get fullScreenWakeScreenOnTitle;
+
+  /// No description provided for @fullScreenWakeScreenOnDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'At reminder time the screen turns on by itself and shows the reminder over the lock screen.'**
+  String get fullScreenWakeScreenOnDesc;
+
+  /// No description provided for @fullScreenWakeScreenOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the screen off'**
+  String get fullScreenWakeScreenOffTitle;
+
+  /// No description provided for @fullScreenWakeScreenOffDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen stays off. The reminder is waiting the next time you turn the screen on.'**
+  String get fullScreenWakeScreenOffDesc;
+
+  /// No description provided for @fullScreenPermissionOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen permission is off. Reminders will come as normal notifications.'**
+  String get fullScreenPermissionOff;
+
+  /// No description provided for @fullScreenPermissionOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get fullScreenPermissionOpenSettings;
+
+  /// No description provided for @fullScreenTestReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test reminder'**
+  String get fullScreenTestReminderTitle;
+
+  /// No description provided for @fullScreenTestReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how a full-screen reminder looks.'**
+  String get fullScreenTestReminderBody;
+
   /// No description provided for @reminderDeliveryStrongTitle.
   ///
   /// In en, this message translates to:
@@ -9461,6 +9599,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Daily reminders with the device notification sound.'**
   String get reminderChannelGentleDescription;
+
+  /// No description provided for @reminderChannelFullScreenSilentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent Full-Screen Reminders'**
+  String get reminderChannelFullScreenSilentName;
+
+  /// No description provided for @reminderChannelFullScreenSilentDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock-screen reminders without sound or vibration.'**
+  String get reminderChannelFullScreenSilentDescription;
+
+  /// No description provided for @reminderChannelFullScreenGentleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle Full-Screen Reminders'**
+  String get reminderChannelFullScreenGentleName;
+
+  /// No description provided for @reminderChannelFullScreenGentleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock-screen reminders with one short sound.'**
+  String get reminderChannelFullScreenGentleDescription;
 
   /// No description provided for @reminderChannelPrayerName.
   ///
@@ -15419,6 +15581,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keeps the phone from pausing the app in the background.'**
   String get reliabilityPromptBatteryDesc;
+
+  /// No description provided for @reliabilityPromptFullScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen reminders'**
+  String get reliabilityPromptFullScreenTitle;
+
+  /// No description provided for @reliabilityPromptFullScreenDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets prayer reminders show over the lock screen.'**
+  String get reliabilityPromptFullScreenDesc;
 
   /// No description provided for @reliabilityPromptAutoStartTitle.
   ///

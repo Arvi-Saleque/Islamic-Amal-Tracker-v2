@@ -458,6 +458,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
         final Color badgeColor = switch (occ.deliveryMode) {
           DeliveryMode.silentNotification => tokens.textSecondary,
           DeliveryMode.gentleBeep => tokens.warningColor,
+          DeliveryMode.silentFullScreen => tokens.warningColor,
+          DeliveryMode.gentleFullScreen => tokens.warningColor,
           DeliveryMode.strongAlarm => tokens.dangerColor,
         };
 
@@ -650,6 +652,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
     final Color badgeColor = switch (occ.deliveryMode) {
       DeliveryMode.silentNotification => tokens.textSecondary,
       DeliveryMode.gentleBeep => tokens.warningColor,
+      DeliveryMode.silentFullScreen => tokens.warningColor,
+      DeliveryMode.gentleFullScreen => tokens.warningColor,
       DeliveryMode.strongAlarm => tokens.dangerColor,
     };
 
@@ -887,7 +891,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                           ),
                           icon: Icons.mosque_rounded,
                           accent: tokens.prayer,
-                          deliveryMode: "Gentle",
                           rules: prayerRules,
                           ref: ref,
                         ),
@@ -908,7 +911,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                           ),
                           icon: Icons.mediation_rounded,
                           accent: tokens.dhikr,
-                          deliveryMode: "Silent",
                           rules: dhikrRules,
                           ref: ref,
                         ),
@@ -929,7 +931,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                           ),
                           icon: Icons.nightlight_round,
                           accent: tokens.amal,
-                          deliveryMode: "Gentle",
                           rules: amalRules,
                           ref: ref,
                         ),
@@ -1074,16 +1075,20 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
     required String countLabel,
     required IconData icon,
     required Color accent,
-    required String deliveryMode,
     required List<ReminderRule> rules,
     required WidgetRef ref,
   }) {
     final l10n = AppLocalizations.of(context);
-    final deliveryLabel = switch (deliveryMode) {
-      'Silent' => l10n.reminderDeliverySilentTitle,
-      'Gentle' => l10n.reminderDeliveryGentleTitle,
-      _ => deliveryMode,
-    };
+    // Label and style come from the rules themselves, so a user change (or
+    // the full-screen default for prayers) shows up here.
+    final groupModes =
+        rules.map((rule) => deliveryModeFromValue(rule.deliveryMode)).toList();
+    final distinctModes = <DeliveryMode>{...groupModes};
+    final isSilentGroup =
+        groupModes.isNotEmpty && groupModes.every((mode) => mode.isSilent);
+    final deliveryLabel = distinctModes
+        .map((mode) => formatReminderDeliveryLabel(l10n, mode))
+        .join(' / ');
 
     return InkWell(
       onTap: () {
@@ -1132,7 +1137,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                       Row(
                         children: [
                           Icon(
-                            deliveryMode == "Silent"
+                            isSilentGroup
                                 ? Icons.notifications_off_rounded
                                 : Icons.notifications_active_rounded,
                             color: tokens.textMuted,
@@ -1158,12 +1163,12 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: deliveryMode == "Silent"
+                    color: isSilentGroup
                         ? tokens.cardBackgroundSoft
                         : tokens.warningColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(tokens.pillRadius),
                     border: Border.all(
-                      color: deliveryMode == "Silent"
+                      color: isSilentGroup
                           ? tokens.borderColor
                           : tokens.warningColor.withValues(alpha: 0.2),
                     ),
@@ -1171,19 +1176,19 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                   child: Row(
                     children: [
                       Icon(
-                        deliveryMode == "Silent"
+                        isSilentGroup
                             ? Icons.notifications_off_rounded
                             : Icons.notifications_active_rounded,
-                        color: deliveryMode == "Silent"
+                        color: isSilentGroup
                             ? tokens.textSecondary
                             : tokens.warningColor,
                         size: 12,
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        deliveryMode,
+                        deliveryLabel,
                         style: TextStyle(
-                          color: deliveryMode == "Silent"
+                          color: isSilentGroup
                               ? tokens.textSecondary
                               : tokens.warningColor,
                           fontSize: 11,
@@ -1713,10 +1718,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
       l10n,
       rule.deliveryMode,
     );
-    final badgeColor = switch (rule.deliveryMode) {
-      'silent_notification' => tokens.textSecondary,
-      'strong_alarm' => tokens.dangerColor,
-      _ => tokens.primaryAccent,
+    final mode = deliveryModeFromValue(rule.deliveryMode);
+    final badgeColor = switch (mode) {
+      DeliveryMode.silentNotification => tokens.textSecondary,
+      DeliveryMode.gentleBeep => tokens.primaryAccent,
+      DeliveryMode.silentFullScreen => tokens.warningColor,
+      DeliveryMode.gentleFullScreen => tokens.warningColor,
+      DeliveryMode.strongAlarm => tokens.dangerColor,
     };
 
     final categoryText = isPrayer ? 'Prayer' : 'Amal';
@@ -1872,6 +1880,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
       l10n,
       rule.deliveryMode,
     );
+    final mode = deliveryModeFromValue(rule.deliveryMode);
 
     final days = getRuleDaysOfWeek(rule);
     String repeatText = 'Daily';
@@ -1960,9 +1969,17 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                   Row(
                     children: [
                       Icon(
-                        rule.deliveryMode == 'silent_notification'
-                            ? Icons.notifications_off_rounded
-                            : Icons.notifications_active_rounded,
+                        switch (mode) {
+                          DeliveryMode.silentNotification =>
+                            Icons.notifications_off_rounded,
+                          DeliveryMode.gentleBeep =>
+                            Icons.notifications_active_rounded,
+                          DeliveryMode.silentFullScreen =>
+                            Icons.alarm_off_rounded,
+                          DeliveryMode.gentleFullScreen =>
+                            Icons.notification_important_rounded,
+                          DeliveryMode.strongAlarm => Icons.alarm_rounded,
+                        },
                         color: tokens.textMuted,
                         size: 14,
                       ),

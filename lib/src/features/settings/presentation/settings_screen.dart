@@ -155,6 +155,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               SettingsActionTile(
+                icon: Icons.notifications_active_rounded,
+                title: l10n.settingsRemindersTitle,
+                subtitle: l10n.settingsRemindersSubtitle,
+                accent: tokens.warningColor,
+                onTap: () =>
+                    _openDetail(context, const RemindersSettingsPage()),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsActionTile(
                 icon: Icons.admin_panel_settings_rounded,
                 title: l10n.localeName == 'bn'
                     ? 'Device Permissions'

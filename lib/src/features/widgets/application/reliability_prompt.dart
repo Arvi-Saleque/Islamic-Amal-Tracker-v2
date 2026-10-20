@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/widgets/home_widget_data_contract.dart';
+import '../../../core/database/database_enums.dart';
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../reminders/data/reminder_notification_service.dart';
 import '../../reminders/data/reminder_repository.dart';
@@ -59,6 +60,8 @@ class ReliabilityDeviceState {
     required this.manufacturer,
     required this.hasPrayerWidget,
     required this.hasPrayerReminders,
+    this.fullScreenIntentAllowed = true,
+    this.hasFullScreenReminders = false,
   });
 
   final bool exactAlarmAllowed;
@@ -66,6 +69,14 @@ class ReliabilityDeviceState {
   final String? manufacturer;
   final bool hasPrayerWidget;
   final bool hasPrayerReminders;
+
+  /// Android 14+ can withhold the full-screen permission. Only matters when
+  /// a Silent/Gentle full-screen reminder is in use.
+  final bool fullScreenIntentAllowed;
+  final bool hasFullScreenReminders;
+
+  bool get fullScreenNeedsAttention =>
+      hasFullScreenReminders && !fullScreenIntentAllowed;
 
   /// Only people who rely on on-time background work are asked.
   bool get isEligible => hasPrayerWidget || hasPrayerReminders;
@@ -97,6 +108,7 @@ bool reliabilityNeedsAttention(
 ) {
   return !device.exactAlarmAllowed ||
       !device.batteryOptimizationIgnored ||
+      device.fullScreenNeedsAttention ||
       (device.autoStartRelevant && !history.autoStartAcknowledged);
 }
 
@@ -183,9 +195,9 @@ final reliabilityDeviceProbeProvider = Provider<ReliabilityDeviceProbe>((ref) {
     if (!Platform.isAndroid) return null;
     final notifications = ref.read(reminderNotificationServiceProvider);
     final installed = await HomeWidget.getInstalledWidgets();
-    final prayerRules = await ref
-        .read(reminderRepositoryProvider)
-        .getPrayerRelativeRules();
+    final reminders = ref.read(reminderRepositoryProvider);
+    final prayerRules = await reminders.getPrayerRelativeRules();
+    final enabledRules = await reminders.watchEnabledRules().first;
     return ReliabilityDeviceState(
       exactAlarmAllowed: await notifications.canScheduleExactAlarms(),
       batteryOptimizationIgnored: await notifications
@@ -197,6 +209,10 @@ final reliabilityDeviceProbeProvider = Provider<ReliabilityDeviceProbe>((ref) {
             HomeWidgetDataContract.prayerAndroidWidgetQualifiedName,
       ),
       hasPrayerReminders: prayerRules.isNotEmpty,
+      fullScreenIntentAllowed: await notifications.canUseFullScreenIntent(),
+      hasFullScreenReminders: enabledRules.any(
+        (rule) => isFullScreenDeliveryModeValue(rule.deliveryMode),
+      ),
     );
   };
 });

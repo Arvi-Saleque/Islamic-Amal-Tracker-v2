@@ -5042,6 +5042,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderDeliveryGentleDescription => 'Default notification sound.';
 
   @override
+  String get reminderDeliveryFullScreenOptionTitle =>
+      'Show as a full-screen alert';
+
+  @override
+  String get reminderDeliveryFullScreenOptionDesc =>
+      'Shows over the lock screen. Whether the screen turns on is set in Settings.';
+
+  @override
+  String reminderDeliveryFullScreenLabel(String style) {
+    return '$style · Full screen';
+  }
+
+  @override
+  String get reminderFullScreenSilentDescription =>
+      'Shows over the lock screen without sound or vibration.';
+
+  @override
+  String get reminderFullScreenGentleDescription =>
+      'Shows over the lock screen with one short sound.';
+
+  @override
+  String get reminderFullScreenPermissionWarning =>
+      'Full-screen alert permission is off. A normal notification will be shown instead.';
+
+  @override
+  String get reminderFullScreenTestButton =>
+      'Try on the lock screen (in 20 seconds)';
+
+  @override
+  String get reminderFullScreenPreviewButton => 'See full-screen preview';
+
+  @override
+  String get reminderFullScreenPreviewFailed =>
+      'The preview could not be opened.';
+
+  @override
+  String get reminderFullScreenTestScheduled =>
+      'Test set for 20 seconds from now. Lock the phone and turn the screen off.';
+
+  @override
+  String get reminderFullScreenTestFailed =>
+      'The full-screen test could not be set. Check notification permission.';
+
+  @override
+  String get reminderFullScreenSnoozeAction => 'Remind in 10 minutes';
+
+  @override
+  String get reminderFullScreenOpenAppAction => 'Open app';
+
+  @override
+  String get fullScreenReminderSettingsTitle => 'Full-screen reminders';
+
+  @override
+  String get fullScreenReminderSettingsSubtitle =>
+      'How Silent/Gentle full-screen reminders appear on the lock screen.';
+
+  @override
+  String get fullScreenWakeScreenOnTitle => 'Turn the screen on';
+
+  @override
+  String get fullScreenWakeScreenOnDesc =>
+      'At reminder time the screen turns on by itself and shows the reminder over the lock screen.';
+
+  @override
+  String get fullScreenWakeScreenOffTitle => 'Keep the screen off';
+
+  @override
+  String get fullScreenWakeScreenOffDesc =>
+      'The screen stays off. The reminder is waiting the next time you turn the screen on.';
+
+  @override
+  String get fullScreenPermissionOff =>
+      'Full-screen permission is off. Reminders will come as normal notifications.';
+
+  @override
+  String get fullScreenPermissionOpenSettings => 'Allow';
+
+  @override
+  String get fullScreenTestReminderTitle => 'Test reminder';
+
+  @override
+  String get fullScreenTestReminderBody =>
+      'This is how a full-screen reminder looks.';
+
+  @override
   String get reminderDeliveryStrongTitle => 'Strong Alarm';
 
   @override
@@ -5324,6 +5409,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderChannelGentleDescription =>
       'Daily reminders with the device notification sound.';
+
+  @override
+  String get reminderChannelFullScreenSilentName =>
+      'Silent Full-Screen Reminders';
+
+  @override
+  String get reminderChannelFullScreenSilentDescription =>
+      'Lock-screen reminders without sound or vibration.';
+
+  @override
+  String get reminderChannelFullScreenGentleName =>
+      'Gentle Full-Screen Reminders';
+
+  @override
+  String get reminderChannelFullScreenGentleDescription =>
+      'Lock-screen reminders with one short sound.';
 
   @override
   String get reminderChannelPrayerName => 'Prayer Alerts';
@@ -8634,6 +8735,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reliabilityPromptBatteryDesc =>
       'Keeps the phone from pausing the app in the background.';
+
+  @override
+  String get reliabilityPromptFullScreenTitle => 'Full-screen reminders';
+
+  @override
+  String get reliabilityPromptFullScreenDesc =>
+      'Lets prayer reminders show over the lock screen.';
 
   @override
   String get reliabilityPromptAutoStartTitle => 'Auto-start';

@@ -120,27 +120,15 @@ class _CoreReminderCard extends ConsumerWidget {
       error: (_, _) => '---',
     );
 
-    IconData deliveryIcon;
-    String deliveryLabel;
-    if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
-      deliveryIcon = Icons.alarm_rounded;
-      deliveryLabel = formatReminderDeliveryLabel(
-        l10n,
-        DeliveryMode.strongAlarm,
-      );
-    } else if (rule.deliveryMode == DeliveryMode.gentleBeep.value) {
-      deliveryIcon = Icons.notifications_active_rounded;
-      deliveryLabel = formatReminderDeliveryLabel(
-        l10n,
-        DeliveryMode.gentleBeep,
-      );
-    } else {
-      deliveryIcon = Icons.notifications_none_rounded;
-      deliveryLabel = formatReminderDeliveryLabel(
-        l10n,
-        DeliveryMode.silentNotification,
-      );
-    }
+    final deliveryMode = deliveryModeFromValue(rule.deliveryMode);
+    final deliveryIcon = switch (deliveryMode) {
+      DeliveryMode.strongAlarm => Icons.alarm_rounded,
+      DeliveryMode.silentFullScreen => Icons.alarm_off_rounded,
+      DeliveryMode.gentleFullScreen => Icons.notification_important_rounded,
+      DeliveryMode.gentleBeep => Icons.notifications_active_rounded,
+      DeliveryMode.silentNotification => Icons.notifications_none_rounded,
+    };
+    final deliveryLabel = formatReminderDeliveryLabel(l10n, deliveryMode);
 
     final defaultIcon = targetType == ReminderTargetType.prayer
         ? Icons.mosque_rounded

@@ -39,8 +39,8 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.4+42** (bumped 2026-10-19, not uploaded
-  to Play yet). Bump the build number (+43, …) for every Play upload.
+- Version in `pubspec.yaml`: **2.0.4+43** (+42 went to internal testing on
+  2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,
   stats, tracker, widgets.
@@ -71,6 +71,10 @@ Release (the Supabase values come from the user, never hard-code them):
 ```
 flutter build appbundle --release --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
 ```
+
+Shortcut (laptop): the two values live in `.env.release` in the repo root
+(ignored by `.env.*` in `.gitignore`, never commit or print it), so the build
+is `flutter build appbundle --release --dart-define-from-file=.env.release`.
 
 → `build/app/outputs/bundle/release/app-release.aab` → Play Console internal
 testing → production. Signing uses `android/key.properties` +
@@ -266,6 +270,44 @@ Audit report: project doc `claude/reminder-audit-2026-10.md`. Fixed:
   times, snooze title, reschedule on language change; then same-minute
   collisions (Android notification group + a warning in the reminder sheet,
   strong alarm wins). Presets are reworked later, one by one, with the user.
+
+### 12. Silent/Gentle full-screen reminders (2026-10-20, user feedback)
+- New delivery modes `silent_full_screen` / `gentle_full_screen`
+  (`DeliveryModeCapabilities`, `deliveryModeFromValue` in
+  `database_enums.dart`). In the reminder sheet they are a "full-screen"
+  switch on top of Silent/Gentle. Ported from the old
+  `wip/full-screen-reminder-20260920` branch (native files almost as is, Dart
+  rewritten on current main; that branch is otherwise not merged).
+- Native: `NativeFullScreenReminderScheduler` (own AlarmManager alarms,
+  persisted, restored on boot; past-due <= 60 min fires, older dropped;
+  cancelled on sign-out), `FullScreenReminderReceiver` (posts a notification
+  with a full-screen intent; fixed-time occurrences roll one week forward via
+  `FixedStrongAlarmRollover`), `FullScreenReminderActivity` (over the lock
+  screen; Back only closes it), `FullScreenReminderActionReceiver`
+  (dismiss/snooze 10 min/open -> `NativeReminderEventStore`, Dart records
+  lifecycle only). Flutter local notifications are only a fallback when
+  native scheduling fails.
+- User setting "screen turns on / stays off" (`FullScreenReminderSettings`,
+  native prefs, method channel `get/setFullScreenWakeScreen`), card
+  `FullScreenReminderSettingsCard` on the Reminders settings page with a
+  instant preview (`previewFullScreenReminder`: opens the same screen right
+  away, buttons only close it, Gentle plays the short sound) and a 20-second
+  lock-screen test. Reached from Settings -> Ibadah & Device -> "রিমাইন্ডার
+  সেটিংস" (that page was unreachable before). The reminder sheet's
+  full-screen switch has the same instant preview. Reliability prompt asks for the Android 14+
+  full-screen permission when a full-screen reminder is in use.
+- New installs: the 5 core prayer reminders default to Gentle full-screen
+  (seed + `verifyCoreReminders`); existing users keep their mode.
+- **Server:** `supabase/migrations/0058_full_screen_reminder_delivery_modes.sql`
+  adds the two values to `sync_push_v1`'s delivery_mode allowlist. Apply it on
+  Supabase before releasing a build with this feature, otherwise pushes of
+  these rules are rejected (`invalid_enum`).
+  **Applied on 2026-10-20** to the "Amal Tracker" project (ref
+  `xwrbmnsswxaytatzvhnh`) with `npx supabase db push --linked` from the
+  laptop (Supabase CLI runs through `npx` there; remote history 0001-0058).
+- Tests: `full_screen_delivery_mode_test.dart`, seed check in
+  `core_reminder_defaults_migration_test.dart`, Kotlin
+  `FullScreenReminderPayloadTest`.
 
 ## Open items (in priority order)
 

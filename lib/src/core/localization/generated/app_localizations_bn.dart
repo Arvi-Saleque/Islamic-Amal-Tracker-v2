@@ -5032,6 +5032,90 @@ class AppLocalizationsBn extends AppLocalizations {
       'ডিভাইসের ডিফল্ট নোটিফিকেশন শব্দ।';
 
   @override
+  String get reminderDeliveryFullScreenOptionTitle =>
+      'লক-স্ক্রিনে ফুল-স্ক্রিন দেখান';
+
+  @override
+  String get reminderDeliveryFullScreenOptionDesc =>
+      'লক-স্ক্রিনে পুরো স্ক্রিন জুড়ে দেখাবে। স্ক্রিন জ্বলবে কি না সেটিংসে ঠিক করুন।';
+
+  @override
+  String reminderDeliveryFullScreenLabel(String style) {
+    return '$style · ফুল-স্ক্রিন';
+  }
+
+  @override
+  String get reminderFullScreenSilentDescription =>
+      'শব্দ বা ভাইব্রেশন ছাড়াই লক-স্ক্রিনে পুরো স্ক্রিনে দেখাবে।';
+
+  @override
+  String get reminderFullScreenGentleDescription =>
+      'লক-স্ক্রিনে পুরো স্ক্রিনে দেখাবে, সাথে একবার ছোট শব্দ।';
+
+  @override
+  String get reminderFullScreenPermissionWarning =>
+      'ফুল-স্ক্রিনের অনুমতি বন্ধ আছে। এর বদলে সাধারণ নোটিফিকেশন আসবে।';
+
+  @override
+  String get reminderFullScreenTestButton =>
+      'লক-স্ক্রিনে পরীক্ষা করুন (২০ সেকেন্ড পরে)';
+
+  @override
+  String get reminderFullScreenPreviewButton => 'ফুল-স্ক্রিন প্রিভিউ দেখুন';
+
+  @override
+  String get reminderFullScreenPreviewFailed => 'প্রিভিউ খোলা যায়নি।';
+
+  @override
+  String get reminderFullScreenTestScheduled =>
+      '২০ সেকেন্ড পরের জন্য টেস্ট সেট হয়েছে। ফোন লক করে স্ক্রিন বন্ধ করে দিন।';
+
+  @override
+  String get reminderFullScreenTestFailed =>
+      'ফুল-স্ক্রিন টেস্ট সেট করা যায়নি। নোটিফিকেশনের অনুমতি দেখুন।';
+
+  @override
+  String get reminderFullScreenSnoozeAction => '১০ মিনিট পরে মনে করান';
+
+  @override
+  String get reminderFullScreenOpenAppAction => 'অ্যাপে খুলুন';
+
+  @override
+  String get fullScreenReminderSettingsTitle => 'ফুল-স্ক্রিন রিমাইন্ডার';
+
+  @override
+  String get fullScreenReminderSettingsSubtitle =>
+      'নীরব/মৃদু ফুল-স্ক্রিন রিমাইন্ডার লক-স্ক্রিনে কীভাবে আসবে।';
+
+  @override
+  String get fullScreenWakeScreenOnTitle => 'স্ক্রিন জ্বলে উঠবে';
+
+  @override
+  String get fullScreenWakeScreenOnDesc =>
+      'রিমাইন্ডারের সময় স্ক্রিন নিজে জ্বলে উঠে লক-স্ক্রিনে রিমাইন্ডার দেখাবে।';
+
+  @override
+  String get fullScreenWakeScreenOffTitle => 'স্ক্রিন বন্ধই থাকবে';
+
+  @override
+  String get fullScreenWakeScreenOffDesc =>
+      'স্ক্রিন জ্বলবে না। পরে স্ক্রিন চালু করলেই রিমাইন্ডারটি সামনে দেখাবে।';
+
+  @override
+  String get fullScreenPermissionOff =>
+      'ফুল-স্ক্রিনের অনুমতি বন্ধ। রিমাইন্ডার সাধারণ নোটিফিকেশন হয়ে আসবে।';
+
+  @override
+  String get fullScreenPermissionOpenSettings => 'অনুমতি দিন';
+
+  @override
+  String get fullScreenTestReminderTitle => 'টেস্ট রিমাইন্ডার';
+
+  @override
+  String get fullScreenTestReminderBody =>
+      'ফুল-স্ক্রিন রিমাইন্ডার দেখতে এমন হবে।';
+
+  @override
   String get reminderDeliveryStrongTitle => 'তীব্র অ্যালার্ম';
 
   @override
@@ -5313,6 +5397,22 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get reminderChannelGentleDescription =>
       'ডিভাইসের নোটিফিকেশন শব্দসহ দৈনন্দিন রিমাইন্ডার।';
+
+  @override
+  String get reminderChannelFullScreenSilentName =>
+      'নীরব ফুল-স্ক্রিন রিমাইন্ডার';
+
+  @override
+  String get reminderChannelFullScreenSilentDescription =>
+      'শব্দ বা ভাইব্রেশন ছাড়া লক-স্ক্রিন রিমাইন্ডার।';
+
+  @override
+  String get reminderChannelFullScreenGentleName =>
+      'মৃদু ফুল-স্ক্রিন রিমাইন্ডার';
+
+  @override
+  String get reminderChannelFullScreenGentleDescription =>
+      'একবার ছোট শব্দসহ লক-স্ক্রিন রিমাইন্ডার।';
 
   @override
   String get reminderChannelPrayerName => 'নামাজ অ্যালার্ট';
@@ -8631,6 +8731,14 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get reliabilityPromptBatteryDesc =>
       'ফোন যেন অ্যাপকে ব্যাকগ্রাউন্ডে থামিয়ে না দেয়।';
+
+  @override
+  String get reliabilityPromptFullScreenTitle =>
+      'লক-স্ক্রিনে ফুল-স্ক্রিন রিমাইন্ডার';
+
+  @override
+  String get reliabilityPromptFullScreenDesc =>
+      'নামাজের রিমাইন্ডার লক-স্ক্রিনে পুরো স্ক্রিনে দেখাতে এই অনুমতি লাগে।';
 
   @override
   String get reliabilityPromptAutoStartTitle => 'অটো-স্টার্ট';
