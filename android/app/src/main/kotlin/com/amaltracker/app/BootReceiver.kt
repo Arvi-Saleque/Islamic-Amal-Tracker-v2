@@ -20,6 +20,7 @@ class BootReceiver : BroadcastReceiver() {
         ) {
             NativeAlarmScheduler.rescheduleAllActiveAlarms(context)
             NativeAlarmScheduler.rescheduleStandardWakes(context)
+            DhikrIntervalScheduler.reschedule(context)
             NativeFullScreenReminderScheduler.rescheduleAll(context)
             PrayerWidgetRefreshScheduler.rescheduleStoredRefreshes(context)
             PrayerWidgetRefreshScheduler.scheduleMidnightRefresh(context)

@@ -1,0 +1,463 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
+import '../../../../shared/widgets/time_picker/app_time_picker.dart';
+import '../../../prayer/data/prayer_settings_repository.dart';
+import '../../../reminders/data/dhikr_interval_service.dart';
+import '../../../reminders/data/dhikr_interval_settings.dart';
+import '../../../reminders/data/reminder_message_text.dart';
+import '../../../reminders/presentation/providers/dhikr_interval_providers.dart';
+import 'settings_section_card.dart';
+
+/// Settings → Reminders: Durood and Istighfar reminders every so often from
+/// Fajr until bedtime.
+class DhikrIntervalSettingsCard extends ConsumerWidget {
+  const DhikrIntervalSettingsCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final hasLocation =
+        ref.watch(prayerTimeSettingsProvider).asData?.value.hasLocation ?? true;
+    final next = ref.watch(dhikrIntervalNextFireProvider).asData?.value;
+    final anyOn = DhikrIntervalKind.values.any(
+      (kind) =>
+          ref.watch(dhikrIntervalSettingsProvider(kind)).asData?.value.enabled ??
+          false,
+    );
+
+    TextStyle note() =>
+        TextStyle(color: tokens.textSecondary, fontSize: 12, height: 1.4);
+
+    return SettingsSectionCard(
+      title: l10n.dhikrIntervalSettingsTitle,
+      description: l10n.dhikrIntervalSettingsSubtitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.dhikrIntervalStartsAfterFajr, style: note()),
+          if (!hasLocation) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.dhikrIntervalNoLocation,
+              style: note().copyWith(color: tokens.warningColor),
+            ),
+          ],
+          if (anyOn && next != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.dhikrIntervalNext(
+                AppTimeFormatter.formatDateTime(next, l10n.localeName),
+              ),
+              key: const ValueKey('dhikr-interval-next'),
+              style: note().copyWith(
+                color: tokens.primaryAccent,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          const _KindSection(kind: DhikrIntervalKind.durood),
+          const SizedBox(height: AppSpacing.md),
+          const _KindSection(kind: DhikrIntervalKind.istighfar),
+        ],
+      ),
+    );
+  }
+}
+
+class _KindSection extends ConsumerWidget {
+  const _KindSection({required this.kind});
+
+  final DhikrIntervalKind kind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final settings = ref.watch(dhikrIntervalSettingsProvider(kind)).asData?.value;
+    final name = kind == DhikrIntervalKind.durood
+        ? l10n.dhikrIntervalKindDurood
+        : l10n.dhikrIntervalKindIstighfar;
+
+    String time(int minuteOfDay) => AppTimeFormatter.formatTimeOfDay(
+      TimeOfDay(hour: minuteOfDay ~/ 60, minute: minuteOfDay % 60),
+      l10n.localeName,
+    );
+    String digits(int value) =>
+        AppTimeFormatter.localizeDigits('$value', l10n.localeName);
+    String interval(int minutes) =>
+        formatReminderRemaining(l10n, Duration(minutes: minutes));
+
+    Future<void> save(DhikrIntervalSettings next) async {
+      await ref.read(dhikrIntervalServiceProvider).save(next);
+      ref.invalidate(dhikrIntervalNextFireProvider);
+    }
+
+    Future<int?> pickMinute(int initial, String title) async {
+      final picked = await AppTimePicker.show(
+        context: context,
+        initialTime: TimeOfDay(hour: initial ~/ 60, minute: initial % 60),
+        title: title,
+      );
+      return picked == null ? null : picked.hour * 60 + picked.minute;
+    }
+
+    final status = settings == null || !settings.enabled
+        ? l10n.dhikrIntervalStatusOff
+        : l10n.dhikrIntervalStatusOn(
+            interval(settings.intervalMinutes),
+            time(settings.endMinute),
+          );
+
+    return Container(
+      key: ValueKey('dhikr-interval-${kind.id}'),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: tokens.borderColor.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: TextStyle(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      status,
+                      style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              Switch(
+                key: ValueKey('dhikr-interval-${kind.id}-switch'),
+                value: settings?.enabled ?? false,
+                onChanged: settings == null
+                    ? null
+                    : (value) => save(settings.copyWith(enabled: value)),
+              ),
+            ],
+          ),
+          if (settings != null && settings.enabled) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _Label(l10n.dhikrIntervalEvery),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                for (final minutes in DhikrIntervalSettings.intervalPresets)
+                  ChoiceChip(
+                    key: ValueKey('dhikr-interval-${kind.id}-every-$minutes'),
+                    label: Text(interval(minutes)),
+                    selected: settings.intervalMinutes == minutes,
+                    onSelected: (_) =>
+                        save(settings.copyWith(intervalMinutes: minutes)),
+                  ),
+                ChoiceChip(
+                  key: ValueKey('dhikr-interval-${kind.id}-every-custom'),
+                  label: Text(
+                    DhikrIntervalSettings.intervalPresets.contains(
+                          settings.intervalMinutes,
+                        )
+                        ? l10n.dhikrIntervalCustom
+                        : interval(settings.intervalMinutes),
+                  ),
+                  selected: !DhikrIntervalSettings.intervalPresets.contains(
+                    settings.intervalMinutes,
+                  ),
+                  onSelected: (_) async {
+                    final minutes = await _askNumber(
+                      context,
+                      title: l10n.dhikrIntervalCustomTitle,
+                      initial: settings.intervalMinutes,
+                      min: DhikrIntervalSettings.minIntervalMinutes,
+                      max: DhikrIntervalSettings.maxIntervalMinutes,
+                      invalidText: l10n.dhikrIntervalCustomInvalid,
+                    );
+                    if (minutes != null) {
+                      await save(settings.copyWith(intervalMinutes: minutes));
+                    }
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _Row(
+              key: ValueKey('dhikr-interval-${kind.id}-until'),
+              label: l10n.dhikrIntervalUntil,
+              value: time(settings.endMinute),
+              onTap: () async {
+                final minute = await pickMinute(
+                  settings.endMinute,
+                  l10n.dhikrIntervalUntil,
+                );
+                if (minute != null) {
+                  await save(settings.copyWith(endMinute: minute));
+                }
+              },
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _Label(l10n.dhikrIntervalSound),
+            SegmentedButton<bool>(
+              key: ValueKey('dhikr-interval-${kind.id}-sound'),
+              segments: [
+                ButtonSegment(
+                  value: true,
+                  icon: const Icon(Icons.volume_up_rounded, size: 18),
+                  label: Text(l10n.dhikrIntervalSoundAudio),
+                ),
+                ButtonSegment(
+                  value: false,
+                  icon: const Icon(Icons.notifications_off_rounded, size: 18),
+                  label: Text(l10n.dhikrIntervalSoundSilent),
+                ),
+              ],
+              selected: {settings.audio},
+              onSelectionChanged: (value) =>
+                  save(settings.copyWith(audio: value.first)),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _Label(l10n.dhikrIntervalQuietSlots),
+            Text(
+              l10n.dhikrIntervalQuietSlotsHint,
+              style: TextStyle(color: tokens.textMuted, fontSize: 12),
+            ),
+            for (final (index, slot) in settings.quietSlots.indexed)
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.dhikrIntervalQuietSlotRange(
+                        time(slot.startMinute),
+                        time(slot.endMinute),
+                      ),
+                      style: TextStyle(color: tokens.textPrimary),
+                    ),
+                  ),
+                  IconButton(
+                    key: ValueKey('dhikr-interval-${kind.id}-quiet-$index-remove'),
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                    onPressed: () => save(
+                      settings.copyWith(
+                        quietSlots: [...settings.quietSlots]..removeAt(index),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            if (settings.quietSlots.length < DhikrIntervalSettings.maxQuietSlots)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: ValueKey('dhikr-interval-${kind.id}-quiet-add'),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: Text(l10n.dhikrIntervalAddQuietSlot),
+                  onPressed: () async {
+                    final start = await pickMinute(
+                      14 * 60,
+                      l10n.dhikrIntervalQuietSlotStart,
+                    );
+                    if (start == null || !context.mounted) return;
+                    final end = await pickMinute(
+                      (start + 120) % (24 * 60),
+                      l10n.dhikrIntervalQuietSlotEnd,
+                    );
+                    if (end == null || end == start) return;
+                    await save(
+                      settings.copyWith(
+                        quietSlots: [
+                          ...settings.quietSlots,
+                          DhikrQuietSlot(startMinute: start, endMinute: end),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            _Row(
+              key: ValueKey('dhikr-interval-${kind.id}-count'),
+              label: l10n.dhikrIntervalCountPerTap,
+              value: digits(settings.countPerTap),
+              onTap: () async {
+                final count = await _askNumber(
+                  context,
+                  title: l10n.dhikrIntervalCountPerTap,
+                  initial: settings.countPerTap,
+                  min: 1,
+                  max: DhikrIntervalSettings.maxCountPerTap,
+                  invalidText: l10n.dhikrIntervalCountInvalid,
+                );
+                if (count != null) {
+                  await save(settings.copyWith(countPerTap: count));
+                }
+              },
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                key: ValueKey('dhikr-interval-${kind.id}-preview'),
+                icon: const Icon(Icons.visibility_rounded, size: 18),
+                label: Text(l10n.dhikrIntervalPreview),
+                onPressed: () async {
+                  final shown = await ref
+                      .read(dhikrIntervalServiceProvider)
+                      .preview(kind);
+                  if (shown || !context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.dhikrIntervalPreviewFailed)),
+                  );
+                },
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Label extends StatelessWidget {
+  const _Label(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: context.tokens.textPrimary,
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
+      ),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.label,
+    required this.value,
+    required this.onTap,
+    super.key,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(tokens.cardRadius),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+            Text(
+              value,
+              style: TextStyle(
+                color: tokens.primaryAccent,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Icon(Icons.edit_rounded, size: 16, color: tokens.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Reads Bangla or ASCII digits.
+int? parseDhikrIntervalNumber(String text) {
+  const bangla = '০১২৩৪৫৬৭৮৯';
+  final ascii = StringBuffer();
+  for (final char in text.trim().split('')) {
+    final index = bangla.indexOf(char);
+    ascii.write(index >= 0 ? '$index' : char);
+  }
+  return int.tryParse(ascii.toString());
+}
+
+Future<int?> _askNumber(
+  BuildContext context, {
+  required String title,
+  required int initial,
+  required int min,
+  required int max,
+  required String invalidText,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final controller = TextEditingController(text: '$initial');
+  return showDialog<int>(
+    context: context,
+    builder: (dialogContext) {
+      String? error;
+      return StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text(title),
+          content: TextField(
+            key: const ValueKey('dhikr-interval-number-field'),
+            controller: controller,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(errorText: error),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.dhikrIntervalCancel),
+            ),
+            FilledButton(
+              key: const ValueKey('dhikr-interval-number-save'),
+              onPressed: () {
+                final value = parseDhikrIntervalNumber(controller.text);
+                if (value == null || value < min || value > max) {
+                  setState(() => error = invalidText);
+                  return;
+                }
+                Navigator.of(dialogContext).pop(value);
+              },
+              child: Text(l10n.dhikrIntervalSave),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}

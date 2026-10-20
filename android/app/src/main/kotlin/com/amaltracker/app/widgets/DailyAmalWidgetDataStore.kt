@@ -32,10 +32,12 @@ data class AmalWidgetActionEvent(
     val dateIso: String,
     val createdAtIso: String,
     val source: String = "android_home_widget",
-    val synced: Boolean = false
+    val synced: Boolean = false,
+    /** How much an increment_dhikir_count adds (Durood/Istighfar reminder). */
+    val amount: Int = 1
 ) {
     fun toJson(): JSONObject {
-        return JSONObject()
+        val json = JSONObject()
             .put("id", id)
             .put("type", type)
             .put("trackerItemId", trackerItemId)
@@ -43,6 +45,8 @@ data class AmalWidgetActionEvent(
             .put("createdAtIso", createdAtIso)
             .put("source", source)
             .put("synced", synced)
+        if (amount != 1) json.put("amount", amount)
+        return json
     }
 }
 

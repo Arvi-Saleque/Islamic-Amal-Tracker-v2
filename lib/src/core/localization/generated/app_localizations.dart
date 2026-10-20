@@ -15917,6 +15917,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Needs setup — tap to fix late updates.'**
   String get widgetReliabilityStatusFix;
+
+  /// No description provided for @dhikrIntervalSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood & Istighfar'**
+  String get dhikrIntervalSettingsTitle;
+
+  /// No description provided for @dhikrIntervalSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders every so often from Fajr until bedtime'**
+  String get dhikrIntervalSettingsSubtitle;
+
+  /// No description provided for @dhikrIntervalKindDurood.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood'**
+  String get dhikrIntervalKindDurood;
+
+  /// No description provided for @dhikrIntervalKindIstighfar.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar'**
+  String get dhikrIntervalKindIstighfar;
+
+  /// No description provided for @dhikrIntervalStatusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get dhikrIntervalStatusOff;
+
+  /// No description provided for @dhikrIntervalStatusOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {interval}, until {time}'**
+  String dhikrIntervalStatusOn(String interval, String time);
+
+  /// No description provided for @dhikrIntervalEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind every'**
+  String get dhikrIntervalEvery;
+
+  /// No description provided for @dhikrIntervalCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get dhikrIntervalCustom;
+
+  /// No description provided for @dhikrIntervalCustomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every how many minutes? (15–240)'**
+  String get dhikrIntervalCustomTitle;
+
+  /// No description provided for @dhikrIntervalCustomInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 15 to 240'**
+  String get dhikrIntervalCustomInvalid;
+
+  /// No description provided for @dhikrIntervalSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get dhikrIntervalSave;
+
+  /// No description provided for @dhikrIntervalCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get dhikrIntervalCancel;
+
+  /// No description provided for @dhikrIntervalUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until (bedtime)'**
+  String get dhikrIntervalUntil;
+
+  /// No description provided for @dhikrIntervalStartsAfterFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts after Fajr begins. Nothing rings within 10 minutes of a prayer\'s start.'**
+  String get dhikrIntervalStartsAfterFajr;
+
+  /// No description provided for @dhikrIntervalNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No location is set, so Fajr is taken as 5:00 AM.'**
+  String get dhikrIntervalNoLocation;
+
+  /// No description provided for @dhikrIntervalSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get dhikrIntervalSound;
+
+  /// No description provided for @dhikrIntervalSoundAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'With sound'**
+  String get dhikrIntervalSoundAudio;
+
+  /// No description provided for @dhikrIntervalSoundSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get dhikrIntervalSoundSilent;
+
+  /// No description provided for @dhikrIntervalQuietSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Times you don\'t want reminders'**
+  String get dhikrIntervalQuietSlots;
+
+  /// No description provided for @dhikrIntervalQuietSlotsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 3, e.g. work or a nap.'**
+  String get dhikrIntervalQuietSlotsHint;
+
+  /// No description provided for @dhikrIntervalAddQuietSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a time'**
+  String get dhikrIntervalAddQuietSlot;
+
+  /// No description provided for @dhikrIntervalQuietSlotRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String dhikrIntervalQuietSlotRange(String start, String end);
+
+  /// No description provided for @dhikrIntervalQuietSlotStart.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get dhikrIntervalQuietSlotStart;
+
+  /// No description provided for @dhikrIntervalQuietSlotEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get dhikrIntervalQuietSlotEnd;
+
+  /// No description provided for @dhikrIntervalCountPerTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Count added by \"Recited\"'**
+  String get dhikrIntervalCountPerTap;
+
+  /// No description provided for @dhikrIntervalNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next reminder: {time}'**
+  String dhikrIntervalNext(String time);
+
+  /// No description provided for @dhikrIntervalPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it'**
+  String get dhikrIntervalPreview;
+
+  /// No description provided for @dhikrIntervalPreviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t show it. Check notification permission.'**
+  String get dhikrIntervalPreviewFailed;
+
+  /// No description provided for @dhikrIntervalNotifDuroodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood'**
+  String get dhikrIntervalNotifDuroodTitle;
+
+  /// No description provided for @dhikrIntervalNotifDuroodBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send durood upon the Prophet ﷺ: Allahumma salli \'ala Muhammad'**
+  String get dhikrIntervalNotifDuroodBody;
+
+  /// No description provided for @dhikrIntervalNotifIstighfarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar'**
+  String get dhikrIntervalNotifIstighfarTitle;
+
+  /// No description provided for @dhikrIntervalNotifIstighfarBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Astaghfirullah. Take a moment to seek forgiveness.'**
+  String get dhikrIntervalNotifIstighfarBody;
+
+  /// No description provided for @dhikrIntervalNotifBothTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood & Istighfar'**
+  String get dhikrIntervalNotifBothTitle;
+
+  /// No description provided for @dhikrIntervalNotifBothBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for durood and istighfar'**
+  String get dhikrIntervalNotifBothBody;
+
+  /// No description provided for @dhikrIntervalNotifDuroodDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood recited (+{count})'**
+  String dhikrIntervalNotifDuroodDone(String count);
+
+  /// No description provided for @dhikrIntervalNotifIstighfarDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar recited (+{count})'**
+  String dhikrIntervalNotifIstighfarDone(String count);
+
+  /// No description provided for @dhikrIntervalNotifNotToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Not today'**
+  String get dhikrIntervalNotifNotToday;
+
+  /// No description provided for @dhikrIntervalNotifDuroodAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {count} durood'**
+  String dhikrIntervalNotifDuroodAdded(String count);
+
+  /// No description provided for @dhikrIntervalNotifIstighfarAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {count} istighfar'**
+  String dhikrIntervalNotifIstighfarAdded(String count);
+
+  /// No description provided for @dhikrIntervalChannelSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood & Istighfar (silent)'**
+  String get dhikrIntervalChannelSilent;
+
+  /// No description provided for @dhikrIntervalChannelDurood.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood reminders'**
+  String get dhikrIntervalChannelDurood;
+
+  /// No description provided for @dhikrIntervalChannelIstighfar.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar reminders'**
+  String get dhikrIntervalChannelIstighfar;
+
+  /// No description provided for @dhikrIntervalChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders for durood and istighfar during the day'**
+  String get dhikrIntervalChannelDescription;
+
+  /// No description provided for @dhikrIntervalCountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 1 to 1000'**
+  String get dhikrIntervalCountInvalid;
 }
 
 class _AppLocalizationsDelegate

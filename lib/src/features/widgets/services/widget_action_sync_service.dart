@@ -225,7 +225,7 @@ class WidgetActionSyncService {
         .addDhikrCount(
           trackerItemId: trackerItemId,
           date: date,
-          amount: 1,
+          amount: event.amount,
           source: SmartEventSource.widget,
           actionAt: actionAt,
         );

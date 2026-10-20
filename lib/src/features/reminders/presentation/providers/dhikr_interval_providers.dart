@@ -1,0 +1,79 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/localization/locale_controller.dart';
+import '../../data/dhikr_interval_service.dart';
+import '../../data/dhikr_interval_settings.dart';
+
+final dhikrIntervalSettingsProvider =
+    StreamProvider.family<DhikrIntervalSettings, DhikrIntervalKind>((
+      ref,
+      kind,
+    ) {
+      return ref.watch(dhikrIntervalServiceProvider).watch(kind);
+    });
+
+/// When the next Durood/Istighfar reminder rings (Android only).
+final dhikrIntervalNextFireProvider = FutureProvider.autoDispose<DateTime?>((
+  ref,
+) {
+  // Refresh whenever either kind's settings change.
+  for (final kind in DhikrIntervalKind.values) {
+    ref.watch(dhikrIntervalSettingsProvider(kind));
+  }
+  return ref.watch(dhikrIntervalServiceProvider).nextFire();
+});
+
+/// Keeps the native Durood/Istighfar schedule in step with the settings
+/// (also after a sync from another device), the language and app resume
+/// (the prayer engine config may have changed with the location).
+final dhikrIntervalNativeSyncProvider = Provider<void>((ref) {
+  final service = ref.watch(dhikrIntervalServiceProvider);
+  var pushing = false;
+  var again = false;
+
+  Future<void> push() async {
+    if (pushing) {
+      again = true;
+      return;
+    }
+    pushing = true;
+    try {
+      do {
+        again = false;
+        await service.pushToNative();
+      } while (again);
+    } finally {
+      pushing = false;
+    }
+  }
+
+  final subscriptions = [
+    for (final kind in DhikrIntervalKind.values)
+      service.watch(kind).listen((_) => unawaited(push())),
+  ];
+  ref.listen(localeControllerProvider, (previous, next) {
+    if (previous != next) unawaited(push());
+  });
+  final observer = _ResumeObserver(() => unawaited(push()));
+  WidgetsBinding.instance.addObserver(observer);
+  ref.onDispose(() {
+    for (final subscription in subscriptions) {
+      subscription.cancel();
+    }
+    WidgetsBinding.instance.removeObserver(observer);
+  });
+});
+
+class _ResumeObserver with WidgetsBindingObserver {
+  _ResumeObserver(this._onResumed);
+
+  final VoidCallback _onResumed;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _onResumed();
+  }
+}

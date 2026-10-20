@@ -3980,5 +3980,104 @@
   "reliabilityPromptNeverAgain": "আর দেখাবেন না",
   "widgetReliabilityStatusTitle": "ঠিক সময়ে আপডেট",
   "widgetReliabilityStatusOk": "চালু আছে — উইজেট ঠিক সময়ে বদলাবে।",
-  "widgetReliabilityStatusFix": "সেটআপ বাকি — দেরিতে আপডেট ঠিক করতে চাপুন।"
+  "widgetReliabilityStatusFix": "সেটআপ বাকি — দেরিতে আপডেট ঠিক করতে চাপুন।",
+  "dhikrIntervalSettingsTitle": "দরুদ ও ইস্তেগফার",
+  "dhikrIntervalSettingsSubtitle": "ফজর থেকে ঘুমের সময় পর্যন্ত কিছুক্ষণ পর পর মনে করিয়ে দেবে",
+  "dhikrIntervalKindDurood": "দরুদ",
+  "dhikrIntervalKindIstighfar": "ইস্তেগফার",
+  "dhikrIntervalStatusOff": "বন্ধ",
+  "dhikrIntervalStatusOn": "{interval} পর পর, {time} পর্যন্ত",
+  "@dhikrIntervalStatusOn": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalEvery": "কত পর পর",
+  "dhikrIntervalCustom": "নিজে ঠিক করুন",
+  "dhikrIntervalCustomTitle": "কত মিনিট পর পর? (১৫–২৪০)",
+  "dhikrIntervalCustomInvalid": "১৫ থেকে ২৪০-এর মধ্যে একটা সংখ্যা দিন",
+  "dhikrIntervalSave": "সংরক্ষণ",
+  "dhikrIntervalCancel": "বাতিল",
+  "dhikrIntervalUntil": "কখন পর্যন্ত (ঘুমের সময়)",
+  "dhikrIntervalStartsAfterFajr": "ফজরের ওয়াক্ত শুরুর পর থেকে চলবে। কোনো নামাজের ওয়াক্ত শুরুর ১০ মিনিটের মধ্যে আসবে না।",
+  "dhikrIntervalNoLocation": "লোকেশন দেওয়া নেই, তাই ফজর সকাল ৫টা ধরা হচ্ছে।",
+  "dhikrIntervalSound": "শব্দ",
+  "dhikrIntervalSoundAudio": "শব্দসহ",
+  "dhikrIntervalSoundSilent": "নিঃশব্দ",
+  "dhikrIntervalQuietSlots": "যে সময় রিমাইন্ডার চান না",
+  "dhikrIntervalQuietSlotsHint": "সর্বোচ্চ ৩টা, যেমন অফিস বা দুপুরের ঘুম।",
+  "dhikrIntervalAddQuietSlot": "সময় যোগ করুন",
+  "dhikrIntervalQuietSlotRange": "{start} – {end}",
+  "@dhikrIntervalQuietSlotRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalQuietSlotStart": "কখন থেকে",
+  "dhikrIntervalQuietSlotEnd": "কখন পর্যন্ত",
+  "dhikrIntervalCountPerTap": "\"পড়েছি\" চাপলে কতবার যোগ হবে",
+  "dhikrIntervalNext": "পরের রিমাইন্ডার: {time}",
+  "@dhikrIntervalNext": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalPreview": "দেখে নিন",
+  "dhikrIntervalPreviewFailed": "দেখানো গেল না। নোটিফিকেশনের অনুমতি দেখুন।",
+  "dhikrIntervalNotifDuroodTitle": "দরুদ শরীফ",
+  "dhikrIntervalNotifDuroodBody": "একবার দরুদ পড়ে নিন: আল্লাহুম্মা সাল্লি আলা মুহাম্মাদ ﷺ",
+  "dhikrIntervalNotifIstighfarTitle": "ইস্তেগফার",
+  "dhikrIntervalNotifIstighfarBody": "আস্তাগফিরুল্লাহ। একটু সময় নিয়ে ক্ষমা চেয়ে নিন।",
+  "dhikrIntervalNotifBothTitle": "দরুদ ও ইস্তেগফার",
+  "dhikrIntervalNotifBothBody": "দরুদ আর ইস্তেগফার পড়ে নিন",
+  "dhikrIntervalNotifDuroodDone": "দরুদ পড়েছি (+{count})",
+  "@dhikrIntervalNotifDuroodDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalNotifIstighfarDone": "ইস্তেগফার পড়েছি (+{count})",
+  "@dhikrIntervalNotifIstighfarDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalNotifNotToday": "আজ আর না",
+  "dhikrIntervalNotifDuroodAdded": "দরুদ {count} বার যোগ হলো",
+  "@dhikrIntervalNotifDuroodAdded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalNotifIstighfarAdded": "ইস্তেগফার {count} বার যোগ হলো",
+  "@dhikrIntervalNotifIstighfarAdded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalChannelSilent": "দরুদ ও ইস্তেগফার (নিঃশব্দ)",
+  "dhikrIntervalChannelDurood": "দরুদের রিমাইন্ডার",
+  "dhikrIntervalChannelIstighfar": "ইস্তেগফারের রিমাইন্ডার",
+  "dhikrIntervalChannelDescription": "দিনের বেলা দরুদ ও ইস্তেগফারের রিমাইন্ডার",
+  "dhikrIntervalCountInvalid": "১ থেকে ১০০০-এর মধ্যে একটা সংখ্যা দিন"
 }

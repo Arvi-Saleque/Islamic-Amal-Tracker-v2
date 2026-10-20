@@ -4066,5 +4066,104 @@
   "reliabilityPromptNeverAgain": "Don't show again",
   "widgetReliabilityStatusTitle": "On-time updates",
   "widgetReliabilityStatusOk": "Set up — the widget updates on time.",
-  "widgetReliabilityStatusFix": "Needs setup — tap to fix late updates."
+  "widgetReliabilityStatusFix": "Needs setup — tap to fix late updates.",
+  "dhikrIntervalSettingsTitle": "Durood & Istighfar",
+  "dhikrIntervalSettingsSubtitle": "Reminders every so often from Fajr until bedtime",
+  "dhikrIntervalKindDurood": "Durood",
+  "dhikrIntervalKindIstighfar": "Istighfar",
+  "dhikrIntervalStatusOff": "Off",
+  "dhikrIntervalStatusOn": "Every {interval}, until {time}",
+  "@dhikrIntervalStatusOn": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalEvery": "Remind every",
+  "dhikrIntervalCustom": "Custom",
+  "dhikrIntervalCustomTitle": "Every how many minutes? (15–240)",
+  "dhikrIntervalCustomInvalid": "Enter a number from 15 to 240",
+  "dhikrIntervalSave": "Save",
+  "dhikrIntervalCancel": "Cancel",
+  "dhikrIntervalUntil": "Until (bedtime)",
+  "dhikrIntervalStartsAfterFajr": "Starts after Fajr begins. Nothing rings within 10 minutes of a prayer's start.",
+  "dhikrIntervalNoLocation": "No location is set, so Fajr is taken as 5:00 AM.",
+  "dhikrIntervalSound": "Sound",
+  "dhikrIntervalSoundAudio": "With sound",
+  "dhikrIntervalSoundSilent": "Silent",
+  "dhikrIntervalQuietSlots": "Times you don't want reminders",
+  "dhikrIntervalQuietSlotsHint": "Up to 3, e.g. work or a nap.",
+  "dhikrIntervalAddQuietSlot": "Add a time",
+  "dhikrIntervalQuietSlotRange": "{start} – {end}",
+  "@dhikrIntervalQuietSlotRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalQuietSlotStart": "From",
+  "dhikrIntervalQuietSlotEnd": "To",
+  "dhikrIntervalCountPerTap": "Count added by \"Recited\"",
+  "dhikrIntervalNext": "Next reminder: {time}",
+  "@dhikrIntervalNext": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalPreview": "Try it",
+  "dhikrIntervalPreviewFailed": "Couldn't show it. Check notification permission.",
+  "dhikrIntervalNotifDuroodTitle": "Durood",
+  "dhikrIntervalNotifDuroodBody": "Send durood upon the Prophet ﷺ: Allahumma salli 'ala Muhammad",
+  "dhikrIntervalNotifIstighfarTitle": "Istighfar",
+  "dhikrIntervalNotifIstighfarBody": "Astaghfirullah. Take a moment to seek forgiveness.",
+  "dhikrIntervalNotifBothTitle": "Durood & Istighfar",
+  "dhikrIntervalNotifBothBody": "Time for durood and istighfar",
+  "dhikrIntervalNotifDuroodDone": "Durood recited (+{count})",
+  "@dhikrIntervalNotifDuroodDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalNotifIstighfarDone": "Istighfar recited (+{count})",
+  "@dhikrIntervalNotifIstighfarDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalNotifNotToday": "Not today",
+  "dhikrIntervalNotifDuroodAdded": "Added {count} durood",
+  "@dhikrIntervalNotifDuroodAdded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalNotifIstighfarAdded": "Added {count} istighfar",
+  "@dhikrIntervalNotifIstighfarAdded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalChannelSilent": "Durood & Istighfar (silent)",
+  "dhikrIntervalChannelDurood": "Durood reminders",
+  "dhikrIntervalChannelIstighfar": "Istighfar reminders",
+  "dhikrIntervalChannelDescription": "Reminders for durood and istighfar during the day",
+  "dhikrIntervalCountInvalid": "Enter a number from 1 to 1000"
 }

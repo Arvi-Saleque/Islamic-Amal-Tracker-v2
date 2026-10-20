@@ -17,6 +17,7 @@ import '../features/onboarding/data/onboarding_repository.dart';
 import '../features/partner_sharing/application/partner_stats_snapshot_sync_service.dart';
 import '../features/reminders/application/strong_alarm_readiness_controller.dart';
 import '../features/reminders/presentation/alarm_ring_screen.dart';
+import '../features/reminders/presentation/providers/dhikr_interval_providers.dart';
 import '../features/reminders/presentation/providers/reminders_providers.dart';
 import '../features/prayer/data/prayer_missed_days_backfill.dart';
 import '../features/prayer/data/prayer_time_cache.dart';
@@ -208,6 +209,7 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     ref.watch(homeWidgetRefreshBindingsProvider);
     ref.watch(exactAlarmGrantRescheduleProvider);
     ref.watch(deviceTimeZoneRescheduleProvider);
+    ref.watch(dhikrIntervalNativeSyncProvider);
 
     return onboardingCompleted.when(
       data: (completed) {

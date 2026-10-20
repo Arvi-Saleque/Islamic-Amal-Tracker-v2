@@ -290,6 +290,7 @@ object NativeAlarmScheduler {
         }
 
         success = NativeFullScreenReminderScheduler.cancelAll(context) && success
+        success = DhikrIntervalScheduler.clearForSignOut(context) && success
 
         val wakeRules = prefs.getStringSet(ACTIVE_STANDARD_WAKE_RULE_IDS, emptySet()) ?: emptySet()
         for (ruleId in wakeRules.toList()) {

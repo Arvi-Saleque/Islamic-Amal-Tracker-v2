@@ -39,7 +39,7 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.4+46** (+46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.0.4+47** (+47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,
@@ -395,6 +395,40 @@ All 12 audit findings are now fixed. Laptop: Flutter 1268/1268, Kotlin 345/345.
   `reminder_repeat_occurrence_test.dart`,
   `device_timezone_change_watcher_test.dart`; Kotlin
   `NativeReminderEventStoreTest`, `StandardWakeSpecTest`.
+
+### 17. Durood & Istighfar interval reminders (2026-10-20, branch feat/dhikr-interval-reminders)
+User's design: per kind on/off, every N minutes (presets 30–180, custom
+15–240), from Fajr start until bedtime (default 22:00), sound or silent,
+up to 3 quiet slots, "Recited" adds 11 (editable) to the tracker, both at the
+same minute = one notification, "Not today" button, nothing within 10 min of
+a prayer start. Default off.
+- Native (no 7-day window, one alarm at a time, re-armed on every fire):
+  `DhikrIntervalPlanner` (pure, `DhikrIntervalPlannerTest`), `DhikrIntervalConfig`
+  (JSON from Dart, labels pre-rendered), `DhikrIntervalScheduler` (prefs
+  `iam_dhikr_interval`, `setExactAndAllowWhileIdle`, notification id 7301,
+  channels `iam_dhikr_silent_v1` / `iam_dhikr_durood_v1` / `iam_dhikr_istighfar_v1`),
+  `DhikrIntervalReceiver` (fire, DONE, NOT_TODAY, TIME_SET, TIMEZONE_CHANGED,
+  exact-alarm permission). Fajr/prayer starts come from the prayer engine
+  config (`PrayerTimeEngine`); no location → Fajr 05:00. Boot →
+  `BootReceiver`; sign-out → `clearForSignOut`. MainActivity:
+  `setDhikrIntervalConfig`, `getDhikrIntervalNextFire`,
+  `previewDhikrIntervalReminder`.
+- "Recited" appends an `increment_dhikir_count` event with `amount` to the
+  Dhikir widget queue (`AmalWidgetActionEvent.amount`,
+  `WidgetActionEvent.amount`); `WidgetActionSyncService` applies it on the
+  next start/resume.
+- Dart: `dhikr_interval_settings.dart` (model, synced app_settings keys
+  `dhikr_interval.durood` / `dhikr_interval.istighfar`),
+  `dhikr_interval_service.dart` (save, tracker item reuse/create, native push),
+  `dhikr_interval_providers.dart` (`dhikrIntervalNativeSyncProvider`, watched
+  in `amal_tracker_app.dart`: pushes on settings change, sync, locale,
+  resume), UI `DhikrIntervalSettingsCard` in Settings → রিমাইন্ডার সেটিংস.
+- Audio: both kinds use `gentle_beep_once` until the user's files arrive. To
+  add them: put `durood_reminder.*` / `istighfar_reminder.*` in `res/raw`,
+  change `DhikrIntervalScheduler.soundRes`, bump the two audio channel ids.
+- Tests: Kotlin `DhikrIntervalPlannerTest`, `DhikrIntervalConfigTest`; Dart
+  `dhikr_interval_settings_test.dart`, `dhikr_interval_service_test.dart`,
+  `widget_action_event_amount_test.dart`.
 
 ## Open items (in priority order)
 

@@ -291,6 +291,29 @@ class MainActivity : FlutterActivity() {
                         }
                     )
                 }
+                "setDhikrIntervalConfig" -> {
+                    result.success(
+                        DhikrIntervalScheduler.updateConfig(this, call.argument<String>("config"))
+                    )
+                }
+                "getDhikrIntervalNextFire" -> {
+                    result.success(DhikrIntervalScheduler.nextFireMillis(this))
+                }
+                "previewDhikrIntervalReminder" -> {
+                    val config = DhikrIntervalScheduler.config(this)
+                    val kind = DhikrIntervalKind.fromId(call.argument<String>("kind"))
+                    if (config == null || kind == null) {
+                        result.success(false)
+                    } else {
+                        DhikrIntervalScheduler.postNotification(
+                            this,
+                            config,
+                            listOf(kind),
+                            java.time.LocalDate.now()
+                        )
+                        result.success(true)
+                    }
+                }
                 "getFullScreenWakeScreen" -> {
                     result.success(FullScreenReminderSettings.wakeScreen(this))
                 }
