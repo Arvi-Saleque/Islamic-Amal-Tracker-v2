@@ -15,7 +15,9 @@ data class FullScreenReminderPayload(
     val snoozeLabel: String,
     val openLabel: String,
     val snoozeMinutes: Int = 10,
-    val isReliabilityTest: Boolean = false
+    val isReliabilityTest: Boolean = false,
+    /** In-app preview: same screen, buttons only close it, nothing recorded. */
+    val isPreview: Boolean = false
 ) {
     val isSilent: Boolean get() = deliveryMode == SILENT_MODE
 
@@ -40,6 +42,7 @@ data class FullScreenReminderPayload(
         intent.putExtra(EXTRA_OPEN_LABEL, openLabel)
         intent.putExtra(EXTRA_SNOOZE_MINUTES, snoozeMinutes)
         intent.putExtra(EXTRA_IS_RELIABILITY_TEST, isReliabilityTest)
+        intent.putExtra(EXTRA_IS_PREVIEW, isPreview)
         intent.putExtra("isStrongAlarm", false)
     }
 
@@ -61,6 +64,7 @@ data class FullScreenReminderPayload(
         const val EXTRA_OPEN_LABEL = "openLabel"
         const val EXTRA_SNOOZE_MINUTES = "snoozeMinutes"
         const val EXTRA_IS_RELIABILITY_TEST = "isReliabilityTest"
+        const val EXTRA_IS_PREVIEW = "isFullScreenPreview"
 
         fun fromIntent(intent: Intent): FullScreenReminderPayload {
             return FullScreenReminderPayload(
@@ -80,7 +84,8 @@ data class FullScreenReminderPayload(
                 isReliabilityTest = intent.getBooleanExtra(
                     EXTRA_IS_RELIABILITY_TEST,
                     false
-                )
+                ),
+                isPreview = intent.getBooleanExtra(EXTRA_IS_PREVIEW, false)
             )
         }
     }

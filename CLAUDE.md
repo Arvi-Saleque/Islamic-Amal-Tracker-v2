@@ -286,7 +286,11 @@ Audit report: project doc `claude/reminder-audit-2026-10.md`. Fixed:
 - User setting "screen turns on / stays off" (`FullScreenReminderSettings`,
   native prefs, method channel `get/setFullScreenWakeScreen`), card
   `FullScreenReminderSettingsCard` on the Reminders settings page with a
-  20-second preview. Reliability prompt asks for the Android 14+
+  instant preview (`previewFullScreenReminder`: opens the same screen right
+  away, buttons only close it, Gentle plays the short sound) and a 20-second
+  lock-screen test. Reached from Settings -> Ibadah & Device -> "রিমাইন্ডার
+  সেটিংস" (that page was unreachable before). The reminder sheet's
+  full-screen switch has the same instant preview. Reliability prompt asks for the Android 14+
   full-screen permission when a full-screen reminder is in use.
 - New installs: the 5 core prayer reminders default to Gentle full-screen
   (seed + `verifyCoreReminders`); existing users keep their mode.

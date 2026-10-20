@@ -240,6 +240,45 @@ class MainActivity : FlutterActivity() {
                 "getFullScreenReminderDiagnostics" -> {
                     result.success(NativeFullScreenReminderScheduler.diagnostics(this))
                 }
+                "previewFullScreenReminder" -> {
+                    // The app is in the foreground, so the screen can be
+                    // started directly: exactly what the reminder shows.
+                    val now = System.currentTimeMillis()
+                    val preview = FullScreenReminderPayload(
+                        ruleId = "full_screen_preview",
+                        occurrenceId = "full_screen_preview:$now",
+                        notificationId = 1,
+                        title = call.argument<String>("title") ?: "",
+                        body = call.argument<String>("body") ?: "",
+                        triggerAtMillis = now,
+                        payload = "",
+                        deliveryMode = call.argument<String>("deliveryMode") ?: "",
+                        dismissLabel = call.argument<String>("dismissLabel")
+                            ?: getString(R.string.alarm_action_dismiss),
+                        snoozeLabel = call.argument<String>("snoozeLabel")
+                            ?: getString(R.string.fullscreen_reminder_snooze),
+                        openLabel = call.argument<String>("openLabel")
+                            ?: getString(R.string.fullscreen_reminder_open_app),
+                        isPreview = true
+                    )
+                    if (!preview.isValid()) {
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
+                    val intent = Intent(this, FullScreenReminderActivity::class.java).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        preview.toIntentExtras(this)
+                    }
+                    result.success(
+                        try {
+                            startActivity(intent)
+                            true
+                        } catch (e: Exception) {
+                            Log.w("MainActivity", "Full-screen preview failed", e)
+                            false
+                        }
+                    )
+                }
                 "getFullScreenWakeScreen" -> {
                     result.success(FullScreenReminderSettings.wakeScreen(this))
                 }

@@ -5058,7 +5058,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderFullScreenTestButton =>
-      '২০ সেকেন্ড পরে ফুল-স্ক্রিন টেস্ট করুন';
+      'লক-স্ক্রিনে পরীক্ষা করুন (২০ সেকেন্ড পরে)';
+
+  @override
+  String get reminderFullScreenPreviewButton => 'ফুল-স্ক্রিন প্রিভিউ দেখুন';
+
+  @override
+  String get reminderFullScreenPreviewFailed => 'প্রিভিউ খোলা যায়নি।';
 
   @override
   String get reminderFullScreenTestScheduled =>

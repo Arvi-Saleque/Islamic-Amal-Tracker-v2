@@ -9021,8 +9021,20 @@ abstract class AppLocalizations {
   /// No description provided for @reminderFullScreenTestButton.
   ///
   /// In en, this message translates to:
-  /// **'Test full-screen alert in 20 seconds'**
+  /// **'Try on the lock screen (in 20 seconds)'**
   String get reminderFullScreenTestButton;
+
+  /// No description provided for @reminderFullScreenPreviewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'See full-screen preview'**
+  String get reminderFullScreenPreviewButton;
+
+  /// No description provided for @reminderFullScreenPreviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The preview could not be opened.'**
+  String get reminderFullScreenPreviewFailed;
 
   /// No description provided for @reminderFullScreenTestScheduled.
   ///

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../reminders/data/reminder_notification_service.dart';
@@ -100,6 +101,20 @@ class FullScreenReminderSettingsCard extends ConsumerWidget {
     }
 
     Future<void> runPreview() async {
+      final shown = await ref
+          .read(reminderNotificationServiceProvider)
+          .previewFullScreenReminder(
+            title: l10n.fullScreenTestReminderTitle,
+            body: l10n.fullScreenTestReminderBody,
+            mode: DeliveryMode.gentleFullScreen,
+          );
+      if (!context.mounted || shown) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.reminderFullScreenPreviewFailed)),
+      );
+    }
+
+    Future<void> runLockScreenTest() async {
       final scheduled = await ref
           .read(reminderNotificationServiceProvider)
           .showFullScreenPreview(
@@ -172,9 +187,16 @@ class FullScreenReminderSettingsCard extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: AppSpacing.md),
-          OutlinedButton.icon(
+          FilledButton.icon(
             key: const ValueKey('full-screen-preview'),
             onPressed: runPreview,
+            icon: const Icon(Icons.visibility_rounded, size: 18),
+            label: Text(l10n.reminderFullScreenPreviewButton),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          TextButton.icon(
+            key: const ValueKey('full-screen-lock-test'),
+            onPressed: runLockScreenTest,
             icon: const Icon(Icons.lock_clock_rounded, size: 18),
             label: Text(l10n.reminderFullScreenTestButton),
           ),

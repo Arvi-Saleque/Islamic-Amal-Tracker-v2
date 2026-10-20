@@ -2178,7 +2178,37 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
-  /// Settings preview: a Gentle full-screen reminder 20 seconds from now.
+  /// Opens the full-screen reminder screen right now, exactly as it appears
+  /// when the reminder fires (same title, text, buttons and, for Gentle, the
+  /// short sound). Buttons only close it; nothing is scheduled or recorded.
+  Future<bool> previewFullScreenReminder({
+    required String title,
+    required String body,
+    required DeliveryMode mode,
+  }) async {
+    if (!mode.isFullScreen) return false;
+    try {
+      final l10n = await loadL10n();
+      final shown = await _nativeAlarmChannel.invokeMethod<bool>(
+        'previewFullScreenReminder',
+        {
+          'title': title,
+          'body': body,
+          'deliveryMode': mode.value,
+          'dismissLabel': l10n.dismissAction,
+          'snoozeLabel': l10n.reminderFullScreenSnoozeAction,
+          'openLabel': l10n.reminderFullScreenOpenAppAction,
+        },
+      );
+      return shown ?? false;
+    } catch (error) {
+      debugPrint('Full-screen preview failed: $error');
+      return false;
+    }
+  }
+
+  /// Lock-screen check: a Gentle full-screen reminder 20 seconds from now,
+  /// so the user can lock the phone and see the chosen screen behaviour.
   Future<bool> showFullScreenPreview({
     required String title,
     required String body,

@@ -5,6 +5,8 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
@@ -20,6 +22,7 @@ import java.util.Date
 
 class FullScreenReminderActivity : Activity() {
     private var reminder: FullScreenReminderPayload? = null
+    private var previewSound: MediaPlayer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,6 +46,7 @@ class FullScreenReminderActivity : Activity() {
     }
 
     override fun onDestroy() {
+        releasePreviewSound()
         if (activeActivity?.get() === this) activeActivity = null
         super.onDestroy()
     }
@@ -73,6 +77,36 @@ class FullScreenReminderActivity : Activity() {
         }
         reminder = value
         setContentView(buildContent(value))
+        // The real Gentle reminder makes one short sound through its
+        // notification channel; the preview plays the same file once.
+        if (value.isPreview && !value.isSilent) playPreviewSound()
+    }
+
+    private fun playPreviewSound() {
+        releasePreviewSound()
+        previewSound = try {
+            MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                val file = resources.openRawResourceFd(R.raw.gentle_beep_once)
+                setDataSource(file.fileDescriptor, file.startOffset, file.length)
+                file.close()
+                setOnCompletionListener { releasePreviewSound() }
+                prepare()
+                start()
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun releasePreviewSound() {
+        previewSound?.release()
+        previewSound = null
     }
 
     private fun buildContent(value: FullScreenReminderPayload): View {
@@ -203,6 +237,10 @@ class FullScreenReminderActivity : Activity() {
 
     private fun sendAction(actionName: String) {
         val value = reminder ?: return
+        if (value.isPreview) {
+            finish()
+            return
+        }
         val actionIntent = Intent(this, FullScreenReminderActionReceiver::class.java).apply {
             action = actionName
             value.toIntentExtras(this)

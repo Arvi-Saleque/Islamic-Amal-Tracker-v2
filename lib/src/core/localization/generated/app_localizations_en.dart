@@ -5068,7 +5068,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderFullScreenTestButton =>
-      'Test full-screen alert in 20 seconds';
+      'Try on the lock screen (in 20 seconds)';
+
+  @override
+  String get reminderFullScreenPreviewButton => 'See full-screen preview';
+
+  @override
+  String get reminderFullScreenPreviewFailed =>
+      'The preview could not be opened.';
 
   @override
   String get reminderFullScreenTestScheduled =>

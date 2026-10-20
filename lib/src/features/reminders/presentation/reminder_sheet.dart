@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/app_time_formatter.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
@@ -762,10 +763,10 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                             child: OutlinedButton.icon(
                               onPressed: () => _testFullScreenAlert(form),
                               icon: const Icon(
-                                Icons.lock_clock_rounded,
+                                Icons.visibility_rounded,
                                 size: 18,
                               ),
-                              label: Text(l10n.reminderFullScreenTestButton),
+                              label: Text(l10n.reminderFullScreenPreviewButton),
                             ),
                           ),
                         ],
@@ -1673,49 +1674,37 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     Navigator.of(context).pop();
   }
 
+  /// Shows the full-screen reminder right away, exactly as it will appear
+  /// (title and text resolved the same way the real reminder resolves them).
   Future<void> _testFullScreenAlert(ReminderFormState form) async {
     if (!form.deliveryMode.isFullScreen) return;
     final l10n = AppLocalizations.of(context);
-    final now = DateTime.now();
-    final title = _titleController.text.trim().isEmpty
+    final service = ref.read(reminderNotificationServiceProvider);
+    final typedTitle = _titleController.text.trim().isEmpty
         ? widget.title
         : _titleController.text.trim();
-    final body = _noteController.text.trim();
-    final demoRule = ReminderRule(
-      id: 'full_screen_test',
-      remoteId: 'full_screen_test',
-      targetType: widget.targetType.value,
-      targetId: widget.targetId,
-      title: title,
-      isCore: false,
-      canDisable: true,
-      deliveryMode: form.deliveryMode.value,
-      fixedTimeMinutes: now.hour * 60 + now.minute,
-      snoozePolicy: SnoozePolicy.tenMinutes.value,
-      vibrationEnabled: !form.deliveryMode.isSilent,
-      scheduleType: ReminderScheduleType.fixedTime.value,
-      hour: now.hour,
-      minute: now.minute,
-      tone: ReminderTone.defaultTone.value,
-      isEnabled: true,
-      syncStatus: SyncStatus.pending.value,
-      note: body.isEmpty ? null : body,
-      createdAt: now,
-      updatedAt: now,
-      version: 1,
-    );
-    final scheduled = await ref
-        .read(reminderNotificationServiceProvider)
-        .showFullScreenTest(rule: demoRule, title: title, body: body);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          scheduled
-              ? l10n.reminderFullScreenTestScheduled
-              : l10n.reminderFullScreenTestFailed,
+    final typedNote = _noteController.text.trim();
+    var title = typedTitle;
+    var body = typedNote;
+    final existing = widget.reminder;
+    if (existing != null) {
+      final resolved = await service.resolveTitleAndBody(
+        existing.copyWith(
+          title: typedTitle,
+          note: Value(typedNote.isEmpty ? null : typedNote),
         ),
-      ),
+      );
+      title = resolved.$1;
+      body = resolved.$2;
+    }
+    final shown = await service.previewFullScreenReminder(
+      title: title,
+      body: body,
+      mode: form.deliveryMode,
+    );
+    if (!mounted || shown) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.reminderFullScreenPreviewFailed)),
     );
   }
 
