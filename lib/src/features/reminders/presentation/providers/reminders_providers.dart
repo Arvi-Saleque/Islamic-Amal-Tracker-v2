@@ -200,6 +200,84 @@ final exactAlarmGrantRescheduleProvider = Provider<void>((ref) {
   unawaited(check());
 });
 
+/// Notices when the device timezone changed (travel, or a manual change) and
+/// then schedules every reminder again. Reminders are stored as absolute
+/// instants, so after a zone change they would keep ringing at the old zone's
+/// wall-clock time until scheduled again.
+///
+/// Like [ExactAlarmGrantWatcher], the last seen zone is stored, so a change
+/// made while the app was closed is noticed on the next start.
+class DeviceTimeZoneChangeWatcher {
+  DeviceTimeZoneChangeWatcher({
+    required Future<String?> Function() readCurrentZone,
+    required Future<void> Function(String zone) onZoneChanged,
+    Future<String?> Function()? readLastKnown,
+    Future<void> Function(String zone)? writeLastKnown,
+  }) : _readCurrentZone = readCurrentZone,
+       _onZoneChanged = onZoneChanged,
+       _readLastKnown = readLastKnown,
+       _writeLastKnown = writeLastKnown;
+
+  final Future<String?> Function() _readCurrentZone;
+  final Future<void> Function(String zone) _onZoneChanged;
+  final Future<String?> Function()? _readLastKnown;
+  final Future<void> Function(String zone)? _writeLastKnown;
+  String? _lastKnown;
+  bool _loadedLastKnown = false;
+
+  /// Reads the device zone and calls `onZoneChanged` when it differs from the
+  /// previous check. With nothing stored yet, the first check only records
+  /// the zone. Returns whether the zone changed.
+  Future<bool> check() async {
+    if (!_loadedLastKnown) {
+      _loadedLastKnown = true;
+      _lastKnown ??= await _readLastKnown?.call();
+    }
+    final zone = await _readCurrentZone();
+    if (zone == null || zone.isEmpty) return false;
+    final previous = _lastKnown;
+    if (previous == zone) return false;
+    _lastKnown = zone;
+    await _writeLastKnown?.call(zone);
+    if (previous == null) return false;
+    await _onZoneChanged(zone);
+    return true;
+  }
+}
+
+const _deviceTimeZoneLastKnownKey = 'reminders.device_timezone_last_known';
+
+final deviceTimeZoneRescheduleProvider = Provider<void>((ref) {
+  final watcher = DeviceTimeZoneChangeWatcher(
+    readCurrentZone: currentDeviceTimeZone,
+    onZoneChanged: (zone) async {
+      applyDeviceTimeZone(zone);
+      await _rescheduleAllReminders(ref);
+    },
+    readLastKnown: () async {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString(_deviceTimeZoneLastKnownKey);
+    },
+    writeLastKnown: (zone) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_deviceTimeZoneLastKnownKey, zone);
+    },
+  );
+
+  Future<void> check() async {
+    try {
+      await watcher.check();
+    } catch (error) {
+      debugPrint('Device timezone check failed: $error');
+    }
+  }
+
+  final observer = _AppResumeObserver(() => unawaited(check()));
+  WidgetsBinding.instance.addObserver(observer);
+  ref.onDispose(() => WidgetsBinding.instance.removeObserver(observer));
+  unawaited(check());
+});
+
 class _AppResumeObserver with WidgetsBindingObserver {
   _AppResumeObserver(this._onResumed);
 

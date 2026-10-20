@@ -91,6 +91,18 @@ Future<String?> currentDeviceTimeZone() async {
   }
 }
 
+/// Makes [identifier] the local zone (`tz.local`) after the device zone
+/// changed. Returns `false` and keeps the old zone when it is unknown.
+bool applyDeviceTimeZone(String identifier) {
+  ensurePrayerTimeZonesInitialized();
+  try {
+    tz.setLocalLocation(tz.getLocation(identifier));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 /// Whether [timezone] is a known IANA zone name.
 bool isKnownPrayerTimeZone(String? timezone) {
   final identifier = timezone?.trim() ?? '';

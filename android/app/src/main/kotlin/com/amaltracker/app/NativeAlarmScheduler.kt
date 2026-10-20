@@ -55,6 +55,7 @@ object NativeAlarmScheduler {
     private const val STANDARD_WAKE_TRIGGER_PREFIX = "standard_wake_trigger_"
     private const val STANDARD_WAKE_OCCURRENCE_PREFIX = "standard_wake_occurrence_"
     private const val STANDARD_WAKE_SCHEDULED_TRIGGER_PREFIX = "standard_wake_scheduled_trigger_"
+    private const val STANDARD_WAKE_SPEC_PREFIX = "standard_wake_spec_"
 
     fun isAccountLogoutPending(context: Context): Boolean =
         getPrefs(context).getBoolean(LOGOUT_CLEANUP_PENDING, false)
@@ -997,8 +998,76 @@ object NativeAlarmScheduler {
                 occurrenceId,
                 scheduledTriggerMillis
             )
+            val spec = StandardWakeSpec(
+                ruleId = ruleId,
+                notificationId = notificationId,
+                fallbackNotificationId = fallbackNotificationId,
+                requestCode = requestCode,
+                triggerAtMillis = triggerAtMillis,
+                payload = payload,
+                title = title,
+                body = body,
+                deliveryMode = deliveryMode,
+                channelId = channelId,
+                targetType = targetType,
+                targetId = targetId,
+                scheduleType = scheduleType,
+                occurrenceId = occurrenceId,
+                scheduledTriggerMillis = scheduledTriggerMillis
+            )
+            getPrefs(context).edit()
+                .putString("$STANDARD_WAKE_SPEC_PREFIX$notificationId", spec.toJson())
+                .apply()
         }
         return success
+    }
+
+    /**
+     * After a reboot AlarmManager has no alarms left. Arms every stored
+     * standard wake that is still ahead again; past ones are dropped. Wakes
+     * stored by older builds have no spec and wait for the next app start.
+     */
+    fun rescheduleStandardWakes(context: Context, nowMillis: Long = System.currentTimeMillis()) {
+        val prefs = getPrefs(context)
+        if (prefs.getBoolean(LOGOUT_CLEANUP_PENDING, false)) return
+        val ruleIds = prefs.getStringSet(ACTIVE_STANDARD_WAKE_RULE_IDS, HashSet<String>())
+            ?: HashSet<String>()
+        for (ruleId in ruleIds.toList()) {
+            val notificationIds = prefs.getStringSet("$STANDARD_WAKE_IDS_PREFIX$ruleId", HashSet<String>())
+                ?: HashSet<String>()
+            for (rawId in notificationIds.toList()) {
+                val notificationId = rawId.toIntOrNull() ?: continue
+                val spec = StandardWakeSpec.fromJson(
+                    prefs.getString("$STANDARD_WAKE_SPEC_PREFIX$notificationId", null)
+                ) ?: continue
+                if (!spec.shouldRestore(nowMillis)) {
+                    cancelStandardWake(context, notificationId)
+                    continue
+                }
+                try {
+                    scheduleStandardWake(
+                        context = context,
+                        ruleId = spec.ruleId,
+                        notificationId = spec.notificationId,
+                        triggerAtMillis = spec.triggerAtMillis,
+                        payload = spec.payload,
+                        title = spec.title,
+                        body = spec.body,
+                        deliveryMode = spec.deliveryMode,
+                        channelId = spec.channelId,
+                        targetType = spec.targetType,
+                        targetId = spec.targetId,
+                        scheduleType = spec.scheduleType,
+                        occurrenceId = spec.occurrenceId,
+                        scheduledTriggerMillis = spec.scheduledTriggerMillis,
+                        nativeWakeRequestCode = spec.requestCode,
+                        fallbackNotificationId = spec.fallbackNotificationId
+                    )
+                } catch (e: Exception) {
+                    Log.e("NativeAlarmScheduler", "Failed to restore standard wake $notificationId: ${e.message}")
+                }
+            }
+        }
     }
 
     fun standardWakeRequestCode(
@@ -1118,18 +1187,31 @@ object NativeAlarmScheduler {
         }
     }
 
-    fun cancelStandardWakesForRule(context: Context, ruleId: String): Boolean {
+    /**
+     * Cancels the standard wakes of [ruleId]. [keepNotificationId] (the rule's
+     * snooze) is left alone, so rescheduling an enabled rule keeps a snooze.
+     */
+    fun cancelStandardWakesForRule(
+        context: Context,
+        ruleId: String,
+        keepNotificationId: Int? = null
+    ): Boolean {
         Log.d("NativeAlarmScheduler", "Canceling standard wakes for rule $ruleId")
         if (ruleId.isEmpty()) return false
         val prefs = getPrefs(context)
         val notificationIds = prefs.getStringSet("$STANDARD_WAKE_IDS_PREFIX$ruleId", HashSet<String>())
             ?: HashSet<String>()
         var success = true
+        var keptAny = false
         for (rawId in notificationIds.toList()) {
             val notificationId = rawId.toIntOrNull() ?: continue
+            if (notificationId == keepNotificationId) {
+                keptAny = true
+                continue
+            }
             success = cancelStandardWake(context, notificationId) && success
         }
-        removeStandardWakeRuleSet(prefs, ruleId)
+        if (!keptAny) removeStandardWakeRuleSet(prefs, ruleId)
         return success
     }
 
@@ -1141,6 +1223,7 @@ object NativeAlarmScheduler {
             .remove("$STANDARD_WAKE_TRIGGER_PREFIX$notificationId")
             .remove("$STANDARD_WAKE_OCCURRENCE_PREFIX$notificationId")
             .remove("$STANDARD_WAKE_SCHEDULED_TRIGGER_PREFIX$notificationId")
+            .remove("$STANDARD_WAKE_SPEC_PREFIX$notificationId")
 
         if (!ruleId.isNullOrEmpty()) {
             val notificationIds = prefs.getStringSet("$STANDARD_WAKE_IDS_PREFIX$ruleId", HashSet<String>())
