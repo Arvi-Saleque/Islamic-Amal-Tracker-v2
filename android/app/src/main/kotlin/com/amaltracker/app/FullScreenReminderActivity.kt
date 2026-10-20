@@ -24,6 +24,10 @@ class FullScreenReminderActivity : Activity() {
     private var reminder: FullScreenReminderPayload? = null
     private var previewSound: MediaPlayer? = null
 
+    // Reminders that fired while another one was on screen; shown one after
+    // another instead of replacing the current one.
+    private val waiting = ArrayDeque<FullScreenReminderPayload>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupWindow()
@@ -35,14 +39,39 @@ class FullScreenReminderActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         setupWindow()
-        present(FullScreenReminderPayload.fromIntent(intent))
+        val next = FullScreenReminderPayload.fromIntent(intent)
+        val current = reminder
+        if (
+            current != null &&
+            !current.isPreview &&
+            !next.isPreview &&
+            next.isValid() &&
+            current.occurrenceId != next.occurrenceId
+        ) {
+            if (waiting.none { it.occurrenceId == next.occurrenceId }) {
+                waiting.addLast(next)
+            }
+            setContentView(buildContent(current))
+            return
+        }
+        present(next)
+    }
+
+    /** Shows the next waiting reminder, or closes the screen. */
+    private fun showNextOrFinish() {
+        val next = waiting.removeFirstOrNull()
+        if (next != null) {
+            present(next)
+        } else {
+            finishAndRemoveTask()
+        }
     }
 
     // Back only closes the screen. The notification stays, so the reminder
     // is still reachable and nothing is recorded as dismissed.
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        finish()
+        showNextOrFinish()
     }
 
     override fun onDestroy() {
@@ -175,8 +204,17 @@ class FullScreenReminderActivity : Activity() {
             setTextColor(Color.rgb(176, 205, 201))
             textSize = 13f
             gravity = Gravity.CENTER
-            setPadding(0, 0, 0, dp(28))
+            setPadding(0, 0, 0, dp(if (waiting.isEmpty()) 28 else 8))
         })
+        if (waiting.isNotEmpty()) {
+            root.addView(TextView(this).apply {
+                text = getString(R.string.fullscreen_reminder_more_waiting, waiting.size)
+                setTextColor(Color.rgb(235, 198, 105))
+                textSize = 13f
+                gravity = Gravity.CENTER
+                setPadding(0, 0, 0, dp(20))
+            })
+        }
 
         root.addView(actionButton(
             value.dismissLabel.ifBlank { getString(R.string.alarm_action_dismiss) },
@@ -253,10 +291,17 @@ class FullScreenReminderActivity : Activity() {
 
         fun finishIfShowing(ruleId: String, occurrenceId: String) {
             val activity = activeActivity?.get() ?: return
-            val current = activity.reminder ?: return
-            if (current.ruleId != ruleId || current.occurrenceId != occurrenceId) return
             activity.runOnUiThread {
-                activity.finishAndRemoveTask()
+                val current = activity.reminder
+                if (current?.ruleId == ruleId && current.occurrenceId == occurrenceId) {
+                    activity.showNextOrFinish()
+                } else if (activity.waiting.removeAll {
+                        it.ruleId == ruleId && it.occurrenceId == occurrenceId
+                    } && current != null
+                ) {
+                    // Handled from its notification while waiting: drop it.
+                    activity.setContentView(activity.buildContent(current))
+                }
             }
         }
     }

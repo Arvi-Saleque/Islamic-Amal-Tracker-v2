@@ -26,4 +26,5 @@
     <string name="fullscreen_reminder_gentle_badge">মৃদু · একবার ছোট শব্দ</string>
     <string name="fullscreen_reminder_snooze">১০ মিনিট পরে মনে করান</string>
     <string name="fullscreen_reminder_open_app">অ্যাপে খুলুন</string>
+    <string name="fullscreen_reminder_more_waiting">এরপর আরও %1$dটি রিমাইন্ডার আছে</string>
 </resources>

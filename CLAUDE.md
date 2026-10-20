@@ -39,7 +39,7 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.4+43** (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.0.4+44** (+44 = same-minute reminders; was **2.0.4+43**) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,
@@ -308,6 +308,23 @@ Audit report: project doc `claude/reminder-audit-2026-10.md`. Fixed:
 - Tests: `full_screen_delivery_mode_test.dart`, seed check in
   `core_reminder_defaults_migration_test.dart`, Kotlin
   `FullScreenReminderPayloadTest`.
+
+### 13. Same-minute reminders (2026-10-20, branch feat/reminder-collisions)
+- `reminder_same_minute_policy.dart`: fixed-time reminders at the same minute
+  make one sound. Rank Strong > Gentle full-screen > Gentle (tie: older
+  rule); the others are scheduled quietly (Gentle -> silent, Gentle
+  full-screen -> silent full-screen), only when the louder rule covers all
+  their days. Prayer-relative reminders are not part of this.
+- `ReminderNotificationService.scheduleReminder` / `cancelReminder` re-check
+  the other rules at that minute (`_refreshSameMinuteCompanions`, in-memory
+  `_sameMinuteQuietedRuleIds`; startup reschedule rebuilds it).
+- Reminder sheet warns when another fixed-time reminder rings at the chosen
+  minute, with a "5 min later" button (never blocks saving).
+- Full-screen screen queues reminders that fire while one is shown
+  ("এরপর আরও Nটি রিমাইন্ডার আছে"); dismiss/snooze/back shows the next.
+- Test: `reminder_same_minute_policy_test.dart`.
+- Notification texts decided by the user: project doc
+  `claude/notification-texts-decisions.md` (to implement next).
 
 ## Open items (in priority order)
 

@@ -2005,8 +2005,71 @@
   "core_reminder_maghrib": "Maghrib Prayer",
   "core_reminder_isha": "Isha Prayer",
   "core_reminder_morning_azkar": "Morning Azkar",
-  "core_reminder_evening_azkar": "Evening Dhikr",
-  "core_reminder_night_amal": "Night Amal",
+  "core_reminder_evening_azkar": "Evening Azkar",
+  "core_reminder_night_amal": "Before Sleep",
+  "core_reminder_fajr_body": "Pray Fajr now. Don't forget miswak during wudu. Time left in this prayer: {remaining}.",
+  "@core_reminder_fajr_body": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "core_reminder_dhuhr_body": "Pray Dhuhr now. Don't forget miswak during wudu. Time left in this prayer: {remaining}.",
+  "@core_reminder_dhuhr_body": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "core_reminder_asr_body": "Pray Asr now. Don't forget miswak during wudu. Time left in this prayer: {remaining}.",
+  "@core_reminder_asr_body": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "core_reminder_maghrib_body": "Pray Maghrib now. Don't forget miswak during wudu. Time left in this prayer: {remaining}.",
+  "@core_reminder_maghrib_body": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "core_reminder_isha_body": "Pray Isha now. Don't forget miswak during wudu.",
+  "core_reminder_morning_azkar_body": "Read the masnun dhikr and duas after Fajr.",
+  "core_reminder_evening_azkar_body": "Read the masnun dhikr and duas after Maghrib.",
+  "core_reminder_night_amal_body": "Log today's amal in the tracker before sleeping. Make wudu with miswak and read the bedtime azkar.",
+  "reminderRemainingHoursMinutes": "{hours} h {minutes} min",
+  "@reminderRemainingHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderRemainingHours": "{hours} h",
+  "@reminderRemainingHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderRemainingMinutes": "{minutes} min",
+  "@reminderRemainingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "jumuahPrepReminder": "Jumu'ah Preparation",
   "jumuahPrepReminderSubtitle": "Prepare for Friday prayer",
   "jumuahPrepReminderNote": "Perform ghusl, wear clean clothes, apply attar, and walk early to the mosque.",
@@ -2513,6 +2576,15 @@
   "reminderFullScreenTestButton": "Try on the lock screen (in 20 seconds)",
   "reminderFullScreenPreviewButton": "See full-screen preview",
   "reminderFullScreenPreviewFailed": "The preview could not be opened.",
+  "reminderSameMinuteWarning": "Another reminder is set for this time: {names}. Only one of them will make a sound.",
+  "@reminderSameMinuteWarning": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSameMinuteMoveFive": "5 min later",
   "reminderFullScreenTestScheduled": "Test set for 20 seconds from now. Lock the phone and turn the screen off.",
   "reminderFullScreenTestFailed": "The full-screen test could not be set. Check notification permission.",
   "reminderFullScreenSnoozeAction": "Remind in 10 minutes",

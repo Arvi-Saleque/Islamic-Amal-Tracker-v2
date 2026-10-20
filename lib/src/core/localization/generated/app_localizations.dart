@@ -7005,14 +7005,80 @@ abstract class AppLocalizations {
   /// No description provided for @core_reminder_evening_azkar.
   ///
   /// In en, this message translates to:
-  /// **'Evening Dhikr'**
+  /// **'Evening Azkar'**
   String get core_reminder_evening_azkar;
 
   /// No description provided for @core_reminder_night_amal.
   ///
   /// In en, this message translates to:
-  /// **'Night Amal'**
+  /// **'Before Sleep'**
   String get core_reminder_night_amal;
+
+  /// No description provided for @core_reminder_fajr_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray Fajr now. Don\'t forget miswak during wudu. Time left in this prayer: {remaining}.'**
+  String core_reminder_fajr_body(String remaining);
+
+  /// No description provided for @core_reminder_dhuhr_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray Dhuhr now. Don\'t forget miswak during wudu. Time left in this prayer: {remaining}.'**
+  String core_reminder_dhuhr_body(String remaining);
+
+  /// No description provided for @core_reminder_asr_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray Asr now. Don\'t forget miswak during wudu. Time left in this prayer: {remaining}.'**
+  String core_reminder_asr_body(String remaining);
+
+  /// No description provided for @core_reminder_maghrib_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray Maghrib now. Don\'t forget miswak during wudu. Time left in this prayer: {remaining}.'**
+  String core_reminder_maghrib_body(String remaining);
+
+  /// No description provided for @core_reminder_isha_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray Isha now. Don\'t forget miswak during wudu.'**
+  String get core_reminder_isha_body;
+
+  /// No description provided for @core_reminder_morning_azkar_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the masnun dhikr and duas after Fajr.'**
+  String get core_reminder_morning_azkar_body;
+
+  /// No description provided for @core_reminder_evening_azkar_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the masnun dhikr and duas after Maghrib.'**
+  String get core_reminder_evening_azkar_body;
+
+  /// No description provided for @core_reminder_night_amal_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Log today\'s amal in the tracker before sleeping. Make wudu with miswak and read the bedtime azkar.'**
+  String get core_reminder_night_amal_body;
+
+  /// No description provided for @reminderRemainingHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String reminderRemainingHoursMinutes(String hours, String minutes);
+
+  /// No description provided for @reminderRemainingHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String reminderRemainingHours(String hours);
+
+  /// No description provided for @reminderRemainingMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String reminderRemainingMinutes(String minutes);
 
   /// No description provided for @jumuahPrepReminder.
   ///
@@ -9035,6 +9101,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The preview could not be opened.'**
   String get reminderFullScreenPreviewFailed;
+
+  /// No description provided for @reminderSameMinuteWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Another reminder is set for this time: {names}. Only one of them will make a sound.'**
+  String reminderSameMinuteWarning(String names);
+
+  /// No description provided for @reminderSameMinuteMoveFive.
+  ///
+  /// In en, this message translates to:
+  /// **'5 min later'**
+  String get reminderSameMinuteMoveFive;
 
   /// No description provided for @reminderFullScreenTestScheduled.
   ///
