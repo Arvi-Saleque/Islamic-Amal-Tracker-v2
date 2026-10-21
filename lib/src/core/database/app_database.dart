@@ -56,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 27;
+  int get schemaVersion => 28;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -64,6 +64,7 @@ class AppDatabase extends _$AppDatabase {
       await migrator.createAll();
       await _createStatsIndexes();
       await _createIntelligenceIndexes();
+      await _createGunahLogUniqueIndex();
     },
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
@@ -322,8 +323,31 @@ class AppDatabase extends _$AppDatabase {
       if (from < 27) {
         await _migrateHistoryCalendarDays(migrator);
       }
+      if (from < 28) {
+        await _allowSeveralSelfCorrectionsPerDay(migrator);
+      }
     },
   );
+
+  /// Schema 28: gunah_logs had UNIQUE(tracker_item_id, log_date), so a
+  /// self-correction overwrote that day's reflection of the same item. The
+  /// table is rebuilt without it (all rows and columns are kept) and a
+  /// partial unique index keeps one daily reflection per item and day.
+  Future<void> _allowSeveralSelfCorrectionsPerDay(Migrator migrator) async {
+    if (!await _tableExists('gunah_logs')) return;
+    await migrator.alterTable(TableMigration(gunahLogs));
+    await _createStatsIndexes(skipMissingTables: true);
+    await _createGunahLogUniqueIndex();
+  }
+
+  Future<void> _createGunahLogUniqueIndex() async {
+    if (!await _tableExists('gunah_logs')) return;
+    await customStatement('''
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_gunah_logs_item_day_type
+      ON gunah_logs(tracker_item_id, log_date, reflection_type)
+      WHERE reflection_type <> 'self_correction'
+    ''');
+  }
 
   Future<void> _migrateHistoryCalendarDays(Migrator migrator) async {
     const migrations =

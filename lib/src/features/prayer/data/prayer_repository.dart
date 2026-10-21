@@ -150,6 +150,33 @@ class PrayerRepository {
     );
   }
 
+  /// Metadata for a change the device makes by itself (auto-missed, the
+  /// Jumu'ah switch). When it is not pushed, a synced row stays synced with
+  /// its version: marking it local_only would make the user's next edit go
+  /// out with base version 0, conflict on the server and be reverted.
+  PrayerLog _withDeviceChangeMetadata(
+    PrayerLog changed, {
+    required PrayerLog original,
+    required DateTime now,
+    required SyncWriteIdentity syncIdentity,
+  }) {
+    if (!syncIdentity.shouldEnqueueSync &&
+        original.syncStatus == SyncRecordStatuses.synced) {
+      return changed.copyWith(
+        userId: Value(original.userId ?? syncIdentity.userId),
+        syncStatus: original.syncStatus,
+        version: original.version,
+        updatedAt: now,
+      );
+    }
+    return _withPendingSyncMetadata(
+      changed,
+      now: now,
+      version: original.version + 1,
+      syncIdentity: syncIdentity,
+    );
+  }
+
   void _requirePrayerPageEditableDate(DateTime date) {
     TrackerEditDatePolicy.requireEditable(date, now: _nowProvider());
   }
@@ -330,7 +357,7 @@ class PrayerRepository {
                                   : FardStatus.notMarked.value)))
                 : FardStatus.notMarked.value;
 
-            final updated = _withPendingSyncMetadata(
+            final updated = _withDeviceChangeMetadata(
               existingLog.copyWith(
                 fardRakat: shouldUseJumuah
                     ? jumuahFardRakat
@@ -377,8 +404,8 @@ class PrayerRepository {
                 isJumuah: shouldUseJumuah,
                 jumuahStatus: newJumuahStatus,
               ),
+              original: existingLog,
               now: now,
-              version: existingLog.version + 1,
               syncIdentity: identityToUse,
             );
             await _database
@@ -555,10 +582,10 @@ class PrayerRepository {
                 shouldEnqueueSync: false,
               );
 
-        final updated = _withPendingSyncMetadata(
+        final updated = _withDeviceChangeMetadata(
           changed,
+          original: log,
           now: updatedAt,
-          version: log.version + 1,
           syncIdentity: identityToUse,
         );
         await _database

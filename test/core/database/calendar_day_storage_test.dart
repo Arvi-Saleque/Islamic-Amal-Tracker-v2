@@ -170,7 +170,7 @@ void main() {
       expect(raw.read<String>('prayer_date'), '2026-08-26');
       expect(backup.read<String>('id'), 'older-row');
       expect(backup.read<String>('canonical_day'), '2026-08-26');
-      expect(version.read<int>('user_version'), 27);
+      expect(version.read<int>('user_version'), 28);
 
       final byDay =
           await (database.select(database.prayerLogs)..where(

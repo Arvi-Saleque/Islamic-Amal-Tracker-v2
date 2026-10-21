@@ -269,7 +269,7 @@ class DailyAmalDashboard extends ConsumerWidget {
     WidgetRef ref,
     TrackerItem item,
   ) async {
-    final currentSlot = RoutineSlot.fromValue(item.routineSlot);
+    final currentSlot = RoutineSlot.firstFromValue(item.routineSlot);
     final pickResult = await showRoutineSlotPickerDialog(
       context: context,
       currentSlot: currentSlot,
@@ -278,9 +278,10 @@ class DailyAmalDashboard extends ConsumerWidget {
     if (pickResult != null && pickResult.slot != currentSlot) {
       await ref
           .read(trackerRepositoryProvider)
-          .updateTrackerItemRoutineSlot(
+          .moveTrackerItemRoutineSlot(
             trackerItemId: item.id,
-            slot: pickResult.slot,
+            from: currentSlot,
+            to: pickResult.slot,
           );
     }
   }

@@ -11,6 +11,23 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
     );
   }
 
+  /// Moves an item from the slot a single-slot picker showed ([from]) to
+  /// [to], keeping any other routine the item is in. [to] == null removes
+  /// the item from every routine.
+  Future<void> moveTrackerItemRoutineSlot({
+    required String trackerItemId,
+    required RoutineSlot? from,
+    required RoutineSlot? to,
+  }) async {
+    final existing = await _getTrackerItem(trackerItemId);
+    if (existing == null) return;
+    final current = RoutineSlot.listFromValue(existing.routineSlot);
+    await updateTrackerItemRoutineSlots(
+      trackerItemId: trackerItemId,
+      slots: RoutineSlot.replaceInList(current, from: from, to: to),
+    );
+  }
+
   Future<void> updateTrackerItemRoutineSlots({
     required String trackerItemId,
     required List<RoutineSlot> slots,

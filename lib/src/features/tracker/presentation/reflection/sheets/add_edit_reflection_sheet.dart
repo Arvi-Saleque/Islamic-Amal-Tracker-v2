@@ -92,6 +92,7 @@ class _AddEditReflectionSheetState
   String? _selectedCategoryId;
   ReflectionMode _selectedMode = ReflectionMode.selfControl;
   RoutineSlot? _selectedRoutineSlot;
+  RoutineSlot? _initialRoutineSlot;
   bool _saving = false;
 
   bool get _isEditing => widget.item != null;
@@ -103,7 +104,8 @@ class _AddEditReflectionSheetState
     if (item != null) {
       _titleController.text = item.title;
       _selectedCategoryId = item.categoryId;
-      _selectedRoutineSlot = RoutineSlot.fromValue(item.routineSlot);
+      _initialRoutineSlot = RoutineSlot.firstFromValue(item.routineSlot);
+      _selectedRoutineSlot = _initialRoutineSlot;
 
       // Parse metadata — preserve any unknown keys
       final meta = _decodeMetadata(item.metadataJson);
@@ -405,7 +407,6 @@ class _AddEditReflectionSheetState
     }
 
     final metadataJson = _encodeMetadata(existingMeta);
-    final routineSlotValue = _selectedRoutineSlot?.value;
 
     final String targetId;
 
@@ -425,6 +426,10 @@ class _AddEditReflectionSheetState
         trackerItemId: item.id,
         categoryId: categoryId,
         title: _titleController.text.trim(),
+        description: item.description,
+        targetValue: item.targetValue,
+        sessionTarget: item.sessionTarget,
+        unit: item.unit,
         iconKey: item.iconKey,
         colorToken: item.colorToken,
         metadataJson: metadataJson,
@@ -432,8 +437,14 @@ class _AddEditReflectionSheetState
     }
 
     // Persist routine slot separately (the shared updateTrackerItem does not
-    // expose routineSlot, so we use the dedicated helper).
-    await repository.updateRoutineSlot(targetId, routineSlotValue);
+    // expose routineSlot). Other routines the item is in are kept.
+    if (item == null || _selectedRoutineSlot != _initialRoutineSlot) {
+      await repository.moveTrackerItemRoutineSlot(
+        trackerItemId: targetId,
+        from: _initialRoutineSlot,
+        to: _selectedRoutineSlot,
+      );
+    }
 
     if (mounted) {
       Navigator.of(context).pop();

@@ -65,17 +65,20 @@ class WidgetActionSyncService {
       return;
     }
 
-    final eventsToApply = _collapseUndoEvents(events);
-    final remainingEvents = <WidgetActionEvent>[];
-    final remainingAmalEvents = <WidgetActionEvent>[];
-    final remainingDhikirEvents = <WidgetActionEvent>[];
+    // Every event read here is handled unless applying it failed for a
+    // reason worth retrying. Undo pairs collapsed away count as handled.
+    final handledPrayer = {for (final event in events) event.id: event.amount};
+    final handledAmal = {for (final event in amalEvents) event.id: event.amount};
+    final handledDhikir = {
+      for (final event in dhikirEvents) event.id: event.amount,
+    };
 
-    for (final event in eventsToApply) {
+    for (final event in _collapseUndoEvents(events)) {
       if (event.synced) continue;
       try {
         await _applyPrayerEvent(event);
       } catch (_) {
-        remainingEvents.add(event);
+        handledPrayer.remove(event.id);
       }
     }
 
@@ -88,7 +91,7 @@ class WidgetActionSyncService {
         // Drop them instead of retrying on every app startup.
         continue;
       } catch (_) {
-        remainingAmalEvents.add(event);
+        handledAmal.remove(event.id);
       }
     }
 
@@ -101,26 +104,35 @@ class WidgetActionSyncService {
         // Drop them instead of retrying on every app startup.
         continue;
       } catch (_) {
-        remainingDhikirEvents.add(event);
+        handledDhikir.remove(event.id);
       }
     }
 
-    await HomeWidget.saveWidgetData<String>(
-      pendingActionsKey,
-      jsonEncode(remainingEvents.map((event) => event.toJson()).toList()),
-    );
-    await HomeWidget.saveWidgetData<String>(
-      pendingAmalActionsKey,
-      jsonEncode(remainingAmalEvents.map((event) => event.toJson()).toList()),
-    );
-    await HomeWidget.saveWidgetData<String>(
-      pendingDhikirActionsKey,
-      jsonEncode(remainingDhikirEvents.map((event) => event.toJson()).toList()),
-    );
+    // Re-read each queue and remove only what was handled: a widget tap or
+    // a "Recited" made while the events above were being applied must stay.
+    await _removeHandled(pendingActionsKey, handledPrayer);
+    await _removeHandled(pendingAmalActionsKey, handledAmal);
+    await _removeHandled(pendingDhikirActionsKey, handledDhikir);
     await HomeWidget.saveWidgetData<String?>(optimisticSnapshotKey, null);
     await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
     await _ref.read(amalWidgetSnapshotServiceProvider).refreshSnapshot();
     await _ref.read(dhikirWidgetSnapshotServiceProvider).refreshSnapshot();
+  }
+
+  Future<void> _removeHandled(String key, Map<String, int> handled) async {
+    if (handled.isEmpty) return;
+    final currentJson = await HomeWidget.getWidgetData<String>(
+      key,
+      defaultValue: '[]',
+    );
+    final remaining = pendingWidgetEventsAfterHandled(
+      _decodeEvents(currentJson ?? '[]'),
+      handled,
+    );
+    await HomeWidget.saveWidgetData<String>(
+      key,
+      jsonEncode(remaining.map((event) => event.toJson()).toList()),
+    );
   }
 
   Future<void> _applyPrayerEvent(WidgetActionEvent event) async {
@@ -196,8 +208,8 @@ class WidgetActionSyncService {
   Future<void> _applyAmalEvent(WidgetActionEvent event) async {
     if (event.type != 'mark_daily_amal_done') return;
 
-    final trackerItemId = event.trackerItemId;
-    if (trackerItemId == null || trackerItemId.isEmpty) return;
+    final trackerItemId = await _localTrackerItemId(event.trackerItemId);
+    if (trackerItemId == null) return;
 
     final date = AppDateUtils.dateOnly(DateTime.parse(event.dateIso));
     final actionAt = DateTime.parse(event.createdAtIso);
@@ -215,8 +227,8 @@ class WidgetActionSyncService {
   Future<void> _applyDhikirEvent(WidgetActionEvent event) async {
     if (event.type != 'increment_dhikir_count') return;
 
-    final trackerItemId = event.trackerItemId;
-    if (trackerItemId == null || trackerItemId.isEmpty) return;
+    final trackerItemId = await _localTrackerItemId(event.trackerItemId);
+    if (trackerItemId == null) return;
 
     final date = AppDateUtils.dateOnly(DateTime.parse(event.dateIso));
     final actionAt = DateTime.parse(event.createdAtIso);
@@ -229,6 +241,20 @@ class WidgetActionSyncService {
           source: SmartEventSource.widget,
           actionAt: actionAt,
         );
+  }
+
+  /// The local id for an event's tracker item (events may carry a remote
+  /// id). An item that no longer exists is a permanent failure, so the event
+  /// is dropped instead of retried forever.
+  Future<String?> _localTrackerItemId(String? id) async {
+    if (id == null || id.isEmpty) return null;
+    final localId = await _ref
+        .read(trackerRepositoryProvider)
+        .resolveTrackerItemLocalId(id);
+    if (localId == null) {
+      throw ArgumentError.value(id, 'trackerItemId', 'Unknown tracker item.');
+    }
+    return localId;
   }
 
   Future<void> _markFardWithStatus(

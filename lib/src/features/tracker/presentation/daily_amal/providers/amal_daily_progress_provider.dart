@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/database/app_database.dart';
+import '../../../../../core/database/database_enums.dart';
 import '../../../../../core/utils/app_date_utils.dart';
 import '../../../data/tracker_repository.dart';
 import 'selected_daily_amal_category_controller.dart';
@@ -30,9 +31,21 @@ final dailyAmalLogsForDateProvider =
           .watchDailyAmalLogsForDate(date);
     });
 
+/// Daily amal items as they were on [rawDate]. Unlike [dailyAmalItemsProvider]
+/// this does not follow the date picked on the amal screen, so Home and other
+/// callers that ask for a specific day get that day's items.
+final dailyAmalItemsForDateProvider =
+    StreamProvider.family<List<TrackerItem>, DateTime>((ref, rawDate) {
+      ref.watch(dailyAmalBootstrapProvider);
+      final date = AppDateUtils.dateOnly(rawDate);
+      return ref
+          .watch(trackerRepositoryProvider)
+          .watchItems(TrackerSection.dailyAmal, forDate: date);
+    });
+
 final amalDailyProgressProvider =
     Provider.family<AsyncValue<AmalDailyProgress>, DateTime>((ref, date) {
-      final itemsAsync = ref.watch(dailyAmalItemsProvider);
+      final itemsAsync = ref.watch(dailyAmalItemsForDateProvider(date));
       final logsAsync = ref.watch(dailyAmalLogsForDateProvider(date));
 
       if (itemsAsync.hasError) {

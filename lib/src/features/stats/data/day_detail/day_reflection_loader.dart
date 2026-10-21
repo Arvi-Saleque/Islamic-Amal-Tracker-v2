@@ -11,19 +11,38 @@ Future<List<DayReflectionRecord>> _loadReflectionRecords(
             (log) => log.logDate.equalsValue(day) & log.deletedAt.isNull(),
           ))
           .get();
-  final logsByItemId = {for (final log in logs) log.trackerItemId: log};
+  // An item can have its daily reflection and any number of self-corrections
+  // on the same day. The item's row shows the daily reflection (or, for an
+  // item only used for corrections, its first correction); every other log
+  // gets a row of its own.
+  final dailyByItemId = <String, GunahLog>{};
+  final correctionsByItemId = <String, List<GunahLog>>{};
+  for (final log in logs) {
+    if (log.reflectionType == 'self_correction') {
+      correctionsByItemId.putIfAbsent(log.trackerItemId, () => []).add(log);
+    } else {
+      dailyByItemId[log.trackerItemId] = log;
+    }
+  }
 
-  return [
-    for (final item in items)
-      _reflectionRecordFromItem(
-        item,
-        categories[item.categoryId],
-        logsByItemId[item.id],
-      ),
-    for (final log in logs)
-      if (!items.any((item) => item.id == log.trackerItemId))
-        _reflectionRecordFromLog(log),
-  ];
+  final shownLogIds = <String>{};
+  final records = <DayReflectionRecord>[];
+  for (final item in items) {
+    final log =
+        dailyByItemId[item.id] ?? correctionsByItemId[item.id]?.firstOrNull;
+    if (log != null) shownLogIds.add(log.id);
+    records.add(
+      _reflectionRecordFromItem(item, categories[item.categoryId], log),
+    );
+  }
+  for (final log in logs) {
+    if (shownLogIds.contains(log.id)) continue;
+    final isOrphan = !items.any((item) => item.id == log.trackerItemId);
+    if (isOrphan || log.reflectionType == 'self_correction') {
+      records.add(_reflectionRecordFromLog(log));
+    }
+  }
+  return records;
 }
 
 DayReflectionRecord _reflectionRecordFromItem(

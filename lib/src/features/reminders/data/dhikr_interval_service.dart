@@ -51,6 +51,13 @@ class DhikrIntervalService {
       .distinct()
       .map((raw) => DhikrIntervalSettings.decode(kind, raw));
 
+  /// Changes when dhikr items are added, archived, pulled or restored, so
+  /// the native "Recited" target can be resolved again.
+  Stream<String> watchTrackerItemsSignature() => _tracker
+      .watchItems(TrackerSection.dhikr)
+      .map((items) => [for (final item in items) item.id].join(','))
+      .distinct();
+
   Future<DhikrIntervalSettings> read(DhikrIntervalKind kind) async =>
       DhikrIntervalSettings.decode(
         kind,
@@ -59,40 +66,38 @@ class DhikrIntervalService {
 
   /// Saves [settings] and re-arms the native reminders. Turning a kind on
   /// first makes sure a dhikr tracker item exists for "Recited".
+  ///
+  /// The setting is synced, so it stores the item's remote id: local ids
+  /// differ per phone (an item pulled or restored from the cloud gets
+  /// id = remote id). [pushToNative] turns it back into this phone's id.
   Future<DhikrIntervalSettings> save(DhikrIntervalSettings settings) async {
     var next = settings;
     if (next.enabled) {
-      final itemId = await ensureTrackerItem(next.kind, next.trackerItemId);
-      if (itemId != null) next = next.copyWith(trackerItemId: itemId);
+      final item = await ensureTrackerItem(next.kind, next.trackerItemId);
+      if (item != null) next = next.copyWith(trackerItemId: item.remoteId);
     }
     await _settings.setSettingValue(next.kind.settingKey, next.encode());
     await pushToNative();
     return next;
   }
 
-  /// The dhikr tracker item "Recited" adds to: [preferredId] when it still
-  /// exists, else an existing Durood/Istighfar item, else a new one.
-  Future<String?> ensureTrackerItem(
+  /// The dhikr tracker item "Recited" adds to: [preferredId] (a remote or a
+  /// local id) when that item is still active, else an existing
+  /// Durood/Istighfar item, else a new one.
+  Future<TrackerItem?> ensureTrackerItem(
     DhikrIntervalKind kind,
     String? preferredId,
   ) async {
     try {
-      final items = await _tracker.getItems(TrackerSection.dhikr);
-      if (preferredId != null && items.any((item) => item.id == preferredId)) {
-        return preferredId;
-      }
+      final existing = await findTrackerItem(kind, preferredId);
+      if (existing != null) return existing;
+
       final categoryId = defaultTrackerCategoryId(
         section: TrackerSection.dhikr,
         canonicalName: _categoryName(kind),
       );
-      final keys = _knownItemKeys(kind);
-      final byKey = items.where((item) => keys.contains(_metadataKey(item)));
-      if (byKey.isNotEmpty) return byKey.first.id;
-      final byCategory = items.where((item) => item.categoryId == categoryId);
-      if (byCategory.isNotEmpty) return byCategory.first.id;
-
       final l10n = await _loadL10n();
-      return _tracker.createTrackerItem(
+      final createdId = await _tracker.createTrackerItem(
         section: TrackerSection.dhikr,
         categoryId: await _ensureCategory(kind, categoryId),
         title: kind == DhikrIntervalKind.durood
@@ -108,10 +113,37 @@ class DhikrIntervalService {
           'key': 'dhikr_interval_${kind.id}',
         }),
       );
+      final items = await _tracker.getItems(TrackerSection.dhikr);
+      return items.where((item) => item.id == createdId).firstOrNull;
     } catch (error) {
       debugPrint('Dhikr reminder tracker item failed for ${kind.id}: $error');
-      return preferredId;
+      return null;
     }
+  }
+
+  /// An active dhikr item for [kind] without creating one: the item
+  /// [preferredId] names (remote or local id), else one with a known
+  /// Durood/Istighfar key, else one in the kind's default category.
+  Future<TrackerItem?> findTrackerItem(
+    DhikrIntervalKind kind,
+    String? preferredId,
+  ) async {
+    final items = await _tracker.getItems(TrackerSection.dhikr);
+    if (preferredId != null && preferredId.isNotEmpty) {
+      for (final item in items) {
+        if (item.remoteId == preferredId || item.id == preferredId) {
+          return item;
+        }
+      }
+    }
+    final keys = _knownItemKeys(kind);
+    final byKey = items.where((item) => keys.contains(_metadataKey(item)));
+    if (byKey.isNotEmpty) return byKey.first;
+    final categoryId = defaultTrackerCategoryId(
+      section: TrackerSection.dhikr,
+      canonicalName: _categoryName(kind),
+    );
+    return items.where((item) => item.categoryId == categoryId).firstOrNull;
   }
 
   Future<String> _ensureCategory(
@@ -141,7 +173,8 @@ class DhikrIntervalService {
     try {
       final l10n = await _loadL10n();
       final settings = [
-        for (final kind in DhikrIntervalKind.values) await read(kind),
+        for (final kind in DhikrIntervalKind.values)
+          await _withLocalTrackerItemId(await read(kind)),
       ];
       final config = buildDhikrIntervalNativeConfig(
         settings,
@@ -156,6 +189,32 @@ class DhikrIntervalService {
       debugPrint('Dhikr reminder native update failed: $error');
       return false;
     }
+  }
+
+  /// [settings] with this phone's local id of the "Recited" item, which is
+  /// what native events must carry. If that item was archived, another
+  /// Durood/Istighfar item is used; with none, "Recited" adds nothing.
+  Future<DhikrIntervalSettings> _withLocalTrackerItemId(
+    DhikrIntervalSettings settings,
+  ) async {
+    if (!settings.enabled) return settings;
+    TrackerItem? item;
+    try {
+      item = await findTrackerItem(settings.kind, settings.trackerItemId);
+    } catch (_) {
+      item = null;
+    }
+    return DhikrIntervalSettings(
+      kind: settings.kind,
+      enabled: settings.enabled,
+      intervalMinutes: settings.intervalMinutes,
+      endMinute: settings.endMinute,
+      quietSlots: settings.quietSlots,
+      audio: settings.audio,
+      fullScreen: settings.fullScreen,
+      countPerTap: settings.countPerTap,
+      trackerItemId: item?.id,
+    );
   }
 
   Future<DateTime?> nextFire() async {

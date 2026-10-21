@@ -28,7 +28,7 @@ class WidgetActionEvent {
   /// taps add more than one.
   final int amount;
 
-  WidgetActionEvent copyWith({bool? synced}) {
+  WidgetActionEvent copyWith({bool? synced, int? amount}) {
     return WidgetActionEvent(
       id: id,
       type: type,
@@ -40,7 +40,7 @@ class WidgetActionEvent {
       createdAtIso: createdAtIso,
       source: source,
       synced: synced ?? this.synced,
-      amount: amount,
+      amount: amount ?? this.amount,
     );
   }
 
@@ -81,4 +81,26 @@ class WidgetActionEvent {
     final amount = value.toInt();
     return amount < 1 ? 1 : (amount > 1000 ? 1000 : amount);
   }
+}
+
+/// The queue to write back after applying events: [current] is the queue as
+/// it is now (native code may have added or merged entries since it was
+/// read), [handledAmounts] maps each applied or dropped event id to the
+/// amount that was applied. Entries not handled are kept; a merged entry
+/// keeps the part that was added after it was read.
+List<WidgetActionEvent> pendingWidgetEventsAfterHandled(
+  List<WidgetActionEvent> current,
+  Map<String, int> handledAmounts,
+) {
+  final remaining = <WidgetActionEvent>[];
+  for (final event in current) {
+    final handled = handledAmounts[event.id];
+    if (handled == null) {
+      remaining.add(event);
+      continue;
+    }
+    final left = event.amount - handled;
+    if (left > 0) remaining.add(event.copyWith(amount: left));
+  }
+  return remaining;
 }

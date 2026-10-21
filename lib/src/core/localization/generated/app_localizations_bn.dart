@@ -1433,6 +1433,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get duaAddedToDailyAmal => 'দৈনিক আমলে যোগ হয়েছে';
 
   @override
+  String get duaMarkedCompletedToday =>
+      'আজকের দৈনিক আমলে সম্পন্ন হিসেবে চিহ্নিত হলো';
+
+  @override
   String get duaAlreadyInDailyAmal => 'আগেই দৈনিক আমলে আছে';
 
   @override

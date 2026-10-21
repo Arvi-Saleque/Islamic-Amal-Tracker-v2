@@ -1425,6 +1425,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duaAddedToDailyAmal => 'Added to Daily Amal';
 
   @override
+  String get duaMarkedCompletedToday => 'Marked done in Daily Amal for today';
+
+  @override
   String get duaAlreadyInDailyAmal => 'Already in Daily Amal';
 
   @override

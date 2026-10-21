@@ -67,7 +67,9 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           dailyAmalBootstrapProvider.overrideWith((ref) => null),
-          dailyAmalItemsProvider.overrideWith((ref) => Stream.value(items)),
+          dailyAmalItemsForDateProvider(
+            date,
+          ).overrideWith((ref) => Stream.value(items)),
           dailyAmalLogsForDateProvider(
             date,
           ).overrideWith((ref) => Stream.value(logs)),
@@ -107,7 +109,9 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           dailyAmalBootstrapProvider.overrideWith((ref) => null),
-          dailyAmalItemsProvider.overrideWith((ref) => Stream.value(items)),
+          dailyAmalItemsForDateProvider(
+            date,
+          ).overrideWith((ref) => Stream.value(items)),
           dailyAmalLogsForDateProvider(
             date,
           ).overrideWith((ref) => Stream.value(logs)),
@@ -134,7 +138,9 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           dailyAmalBootstrapProvider.overrideWith((ref) => null),
-          dailyAmalItemsProvider.overrideWith((ref) => Stream.value([])),
+          dailyAmalItemsForDateProvider(
+            date,
+          ).overrideWith((ref) => Stream.value([])),
           dailyAmalLogsForDateProvider(
             date,
           ).overrideWith((ref) => const Stream.empty()),
@@ -157,7 +163,9 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           dailyAmalBootstrapProvider.overrideWith((ref) => null),
-          dailyAmalItemsProvider.overrideWith((ref) => Stream.value([])),
+          dailyAmalItemsForDateProvider(
+            date,
+          ).overrideWith((ref) => Stream.value([])),
           dailyAmalLogsForDateProvider(
             date,
           ).overrideWith((ref) => Stream.error('Test error')),
@@ -174,5 +182,55 @@ void main() {
       sub.close();
       container.dispose();
     });
+
+    test(
+      'uses the items of the asked date, not the date picked on the amal screen',
+      () async {
+        final today = DateTime(2026, 10, 21);
+        final todayItems = [
+          buildTrackerItem(id: 'old', title: 'Old', date: today),
+          buildTrackerItem(id: 'new', title: 'Added today', date: today),
+        ];
+        // What the amal screen shows for an older picked day.
+        final pickedDayItems = [
+          buildTrackerItem(id: 'old', title: 'Old', date: today),
+          buildTrackerItem(id: 'archived', title: 'Archived', date: today),
+        ];
+
+        final container = ProviderContainer(
+          overrides: [
+            dailyAmalBootstrapProvider.overrideWith((ref) => null),
+            dailyAmalItemsProvider.overrideWith(
+              (ref) => Stream.value(pickedDayItems),
+            ),
+            dailyAmalItemsForDateProvider(
+              today,
+            ).overrideWith((ref) => Stream.value(todayItems)),
+            dailyAmalLogsForDateProvider(today).overrideWith(
+              (ref) => Stream.value([
+                buildDailyAmalLog(id: 'l1', trackerItemId: 'new', date: today),
+              ]),
+            ),
+          ],
+        );
+
+        final sub = container.listen(
+          amalDailyProgressProvider(today),
+          (_, _) {},
+        );
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+
+        final progress = container
+            .read(amalDailyProgressProvider(today))
+            .requireValue;
+        expect(progress.items.map((item) => item.id), ['old', 'new']);
+        expect(progress.completed, 1);
+        expect(progress.total, 2);
+
+        sub.close();
+        container.dispose();
+      },
+    );
   });
 }

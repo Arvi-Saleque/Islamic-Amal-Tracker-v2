@@ -53,16 +53,20 @@ class ReadingItemMenu extends StatelessWidget {
             );
           case ReadingItemAction.routine:
             if (!context.mounted) return;
+            final currentSlot = RoutineSlot.firstFromValue(item.routineSlot);
             final result = await showRoutineSlotPickerDialog(
               context: context,
-              currentSlot: RoutineSlot.fromValue(item.routineSlot),
+              currentSlot: currentSlot,
             );
-            if (result != null && context.mounted) {
+            if (result != null &&
+                result.slot != currentSlot &&
+                context.mounted) {
               await ProviderScope.containerOf(context, listen: false)
                   .read(trackerRepositoryProvider)
-                  .updateTrackerItemRoutineSlot(
+                  .moveTrackerItemRoutineSlot(
                     trackerItemId: item.id,
-                    slot: result.slot,
+                    from: currentSlot,
+                    to: result.slot,
                   );
             }
           case ReadingItemAction.remove:

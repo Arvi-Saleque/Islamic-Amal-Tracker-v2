@@ -2676,6 +2676,12 @@ abstract class AppLocalizations {
   /// **'Added to Daily Amal'**
   String get duaAddedToDailyAmal;
 
+  /// No description provided for @duaMarkedCompletedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked done in Daily Amal for today'**
+  String get duaMarkedCompletedToday;
+
   /// No description provided for @duaAlreadyInDailyAmal.
   ///
   /// In en, this message translates to:
