@@ -364,6 +364,50 @@ class SyncOutboxDao {
     return rows.isNotEmpty;
   }
 
+  /// After an earlier operation for a record was accepted at [serverVersion],
+  /// moves the later ones onto the server's version line while keeping their
+  /// order: the next edit gets [serverVersion], the one after it
+  /// [serverVersion] + 1, and so on. Setting them all to [serverVersion] made
+  /// every edit after the first conflict and the newest one was lost.
+  Future<void> rebasePendingOperationsAfterAccepted({
+    required String tableName,
+    required String recordRemoteId,
+    String? alternateRemoteId,
+    required int? acceptedBaseVersion,
+    required int serverVersion,
+    String? excludeOperationId,
+  }) async {
+    final query = _database.select(_database.syncOutbox)
+      ..where((tbl) {
+        Expression<bool> predicate = tbl.recordTableName.equals(tableName) &
+            (tbl.status.equals(SyncOutboxStatuses.pending) |
+                tbl.status.equals(SyncOutboxStatuses.syncing));
+        if (alternateRemoteId != null && alternateRemoteId != recordRemoteId) {
+          predicate = predicate &
+              (tbl.recordRemoteId.equals(recordRemoteId) |
+                  tbl.recordRemoteId.equals(alternateRemoteId));
+        } else {
+          predicate = predicate & tbl.recordRemoteId.equals(recordRemoteId);
+        }
+        if (excludeOperationId != null) {
+          predicate =
+              predicate & tbl.operationId.equals(excludeOperationId).not();
+        }
+        return predicate;
+      });
+
+    for (final row in await query.get()) {
+      final newBase = rebasedBaseVersion(
+        operationBaseVersion: row.baseVersion,
+        acceptedBaseVersion: acceptedBaseVersion,
+        serverVersion: serverVersion,
+      );
+      await (_database.update(_database.syncOutbox)
+            ..where((tbl) => tbl.id.equals(row.id)))
+          .write(SyncOutboxCompanion(baseVersion: Value(newBase)));
+    }
+  }
+
   /// Rebases the baseVersion of pending operations for a record when an earlier operation succeeds.
   Future<void> rebasePendingOperationsBaseVersion({
     required String tableName,
@@ -400,4 +444,18 @@ class SyncOutboxDao {
       ),
     );
   }
+}
+
+/// The base version for a later operation of a record after an earlier one
+/// (base [acceptedBaseVersion]) was accepted at [serverVersion].
+int rebasedBaseVersion({
+  required int? operationBaseVersion,
+  required int? acceptedBaseVersion,
+  required int serverVersion,
+}) {
+  if (operationBaseVersion == null || acceptedBaseVersion == null) {
+    return serverVersion;
+  }
+  final editsInBetween = operationBaseVersion - acceptedBaseVersion - 1;
+  return serverVersion + (editsInBetween > 0 ? editsInBetween : 0);
 }

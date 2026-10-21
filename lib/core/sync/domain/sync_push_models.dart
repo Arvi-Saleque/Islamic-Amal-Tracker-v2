@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'phase6_sync_tables.dart';
 import 'sync_enums.dart';
+import 'sync_local_delta.dart';
 
 final class PendingSyncOperation {
   PendingSyncOperation({
@@ -78,6 +79,8 @@ final class PendingSyncOperation {
         if (decoded.containsKey('changedFields')) {
           decoded.remove('changedFields');
         }
+        // Local-only conflict data, never sent.
+        decoded.remove(SyncLocalDelta.payloadKey);
 
         if (tableName == 'tracker_items') {
           final schedule = decoded['schedule_json'];

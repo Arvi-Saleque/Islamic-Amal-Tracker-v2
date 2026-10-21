@@ -13,6 +13,9 @@ import '../../../src/features/dua/data/sync/dua_user_state_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/prayer_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
 import '../../../src/features/reminders/data/sync/reminder_sync_mapper.dart';
+import '../../../src/features/settings/data/sync/settings_sync_mapper.dart';
+import '../../../src/core/sync/sync_outbox_dao.dart';
+import '../../../src/core/sync/sync_outbox_writer.dart';
 import '../../../src/features/tracker/data/sync/daily_amal_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/dhikr_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/reading_sync_mapper.dart';
@@ -176,6 +179,15 @@ final class Phase7SyncRemoteApplier {
 
     final keyCollision = await _findAppSettingByKey(key);
     if (keyCollision != null) {
+      if (!_canApplyRemote(keyCollision.syncStatus) &&
+          _isUnpushedCopyOf(keyCollision, change)) {
+        await _adoptServerSettingIdentity(
+          keyCollision,
+          change,
+          lastSyncedAt: effectiveLastSyncedAt,
+        );
+        return;
+      }
       if (!_canApplyRemote(keyCollision.syncStatus)) {
         await _recordProtectedRemoteChange(
           change,
@@ -206,6 +218,47 @@ final class Phase7SyncRemoteApplier {
             ),
           ),
         );
+  }
+
+  /// The local row was made on this phone for a key that another phone
+  /// already pushed: it was never synced and has its own remote id. The
+  /// server keeps one row per (user, key), so its push is refused forever.
+  bool _isUnpushedCopyOf(AppSetting local, SyncPullChange change) =>
+      local.remoteId != change.remoteId && local.lastSyncedAt == null;
+
+  /// Takes over the server row's id and version but keeps this phone's value
+  /// (the newer edit) and pushes it again against that version, replacing
+  /// the refused operations.
+  Future<void> _adoptServerSettingIdentity(
+    AppSetting local,
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) async {
+    await (_database.delete(_database.syncOutbox)..where(
+          (op) =>
+              op.recordTableName.equals(SyncTableNames.appSettings) &
+              op.recordRemoteId.equals(local.remoteId) &
+              op.status.equals(SyncOutboxStatuses.syncing).not(),
+        ))
+        .go();
+
+    final adopted = local.copyWith(
+      remoteId: change.remoteId,
+      userId: Value(_stringValue(change.payload, 'user_id') ?? local.userId),
+      version: change.version,
+      syncStatus: SyncRecordStatuses.pending,
+      deletedAt: const Value(null),
+    );
+    await (_database.update(
+      _database.appSettings,
+    )..where((row) => row.key.equals(local.key))).write(adopted.toCompanion(false));
+
+    await SyncOutboxWriter(SyncOutboxDao(_database)).enqueueUpsert(
+      tableName: SyncTableNames.appSettings,
+      recordRemoteId: adopted.remoteId,
+      payloadJson: const SettingsSyncMapper().toPayload(adopted),
+      baseVersion: change.version,
+    );
   }
 
   Future<void> _applyTrackerCategory(
@@ -1506,8 +1559,14 @@ final class Phase7SyncRemoteApplier {
     return fallbackLocalId;
   }
 
+  /// A pulled change may replace a local row that has nothing to push: a
+  /// synced row, or a local_only row. For a signed-in user local_only rows
+  /// are only device-made placeholders (today's prayer rows, kaza trackers,
+  /// auto-missed marks); guest data is adopted as pending before any pull.
+  /// Keeping them blocked hid the other phone's prayers and kaza for good.
   bool _canApplyRemote(String syncStatus) {
-    return syncStatus == SyncRecordStatuses.synced;
+    return syncStatus == SyncRecordStatuses.synced ||
+        syncStatus == SyncRecordStatuses.localOnly;
   }
 
   Future<void> _recordProtectedRemoteChange(
