@@ -17,12 +17,15 @@ const int maxPrayerBackfillDays = 90;
 /// marked missed (qaza), exactly as if the user had opened the app that day
 /// and left everything unmarked.
 ///
-/// Fills the gap between the last day that has prayer logs and yesterday
-/// (today and yesterday are handled live by `prayerElapsedPendingSyncProvider`
-/// too; running both is safe because the repository updates are idempotent).
+/// Fills the gap from the last day that has prayer logs up to yesterday.
+/// That last day is included: the app may have been opened in its morning
+/// only, so its later prayers were never checked. Running again is safe
+/// because the repository updates are idempotent, and the live check
+/// (`prayerElapsedPendingSyncProvider`) covers today.
 /// New users with no earlier logs get nothing back-filled.
 ///
-/// Returns the number of days that were filled in.
+/// Returns the number of days that were filled in (the last logged day,
+/// which already had logs, is not counted).
 Future<int> backfillMissedPrayerDays({
   required PrayerRepository repository,
   required PrayerTimeSettings settings,
@@ -37,7 +40,12 @@ Future<int> backfillMissedPrayerDays({
   final lastLogged = await repository.latestPrayerLogDateBefore(today);
   if (lastLogged == null) return 0;
 
-  var start = DateTime(lastLogged.year, lastLogged.month, lastLogged.day + 1);
+  final lastLoggedDay = DateTime(
+    lastLogged.year,
+    lastLogged.month,
+    lastLogged.day,
+  );
+  var start = lastLoggedDay;
   final earliestAllowed = DateTime(
     today.year,
     today.month,
@@ -64,7 +72,7 @@ Future<int> backfillMissedPrayerDays({
       ),
       now: now,
     );
-    filled++;
+    if (day != lastLoggedDay) filled++;
   }
   return filled;
 }

@@ -331,30 +331,11 @@ class PrayerRepository {
                   );
 
             final newJumuahStatus = shouldUseJumuah
-                ? (existingLog.jumuahStatus != JumuahStatus.notMarked.value
-                      ? existingLog.jumuahStatus
-                      : (existingLog.fardStatus == FardStatus.prayed.value
-                            ? JumuahStatus.prayedJumuah.value
-                            : (existingLog.fardStatus ==
-                                          FardStatus.missed.value ||
-                                      existingLog.fardStatus ==
-                                          FardStatus.kaza.value
-                                  ? JumuahStatus.missed.value
-                                  : JumuahStatus.notMarked.value)))
+                ? jumuahStatusForMarkedDhuhr(existingLog)
                 : JumuahStatus.notMarked.value;
 
             final newFardStatus = !shouldUseJumuah
-                ? (existingLog.fardStatus != FardStatus.notMarked.value
-                      ? existingLog.fardStatus
-                      : (existingLog.jumuahStatus ==
-                                    JumuahStatus.prayedJumuah.value ||
-                                existingLog.jumuahStatus ==
-                                    JumuahStatus.prayedDhuhrInstead.value
-                            ? FardStatus.prayed.value
-                            : (existingLog.jumuahStatus ==
-                                      JumuahStatus.missed.value
-                                  ? FardStatus.missed.value
-                                  : FardStatus.notMarked.value)))
+                ? fardStatusForMarkedJumuah(existingLog)
                 : FardStatus.notMarked.value;
 
             final updated = _withDeviceChangeMetadata(
@@ -377,7 +358,12 @@ class PrayerRepository {
                         newFardStatus == FardStatus.prayed.value &&
                         existingLog.jamaatStatus ==
                             JamaatStatus.notApplicable.value
-                    ? JamaatStatus.congregation.value
+                    // Jumu'ah is always in congregation; a Dhuhr prayed
+                    // instead was not.
+                    ? (existingLog.jumuahStatus ==
+                              JumuahStatus.prayedDhuhrInstead.value
+                          ? JamaatStatus.alone.value
+                          : JamaatStatus.congregation.value)
                     : (shouldUseJumuah
                           ? JamaatStatus.notApplicable.value
                           : existingLog.jamaatStatus),
@@ -887,4 +873,32 @@ int _baseVersionForLocalRow(dynamic row) {
     syncStatus: row.syncStatus as String,
     version: row.version as int,
   );
+}
+
+/// The Jumu'ah status for a Friday Dhuhr row when Jumu'ah tracking is turned
+/// on. A Dhuhr the user already prayed (on time, late or as kaza) was a Dhuhr
+/// prayed instead: calling it missed added a wrong kaza, calling it Jumu'ah
+/// claimed a congregation that did not happen.
+String jumuahStatusForMarkedDhuhr(PrayerLog log) {
+  if (log.jumuahStatus != JumuahStatus.notMarked.value) return log.jumuahStatus;
+  final fard = log.fardStatus;
+  if (fard == FardStatus.prayed.value || fard == FardStatus.kaza.value) {
+    return JumuahStatus.prayedDhuhrInstead.value;
+  }
+  if (fard == FardStatus.missed.value) return JumuahStatus.missed.value;
+  if (fard == FardStatus.excused.value) return JumuahStatus.excused.value;
+  return JumuahStatus.notMarked.value;
+}
+
+/// The Dhuhr status for a Jumu'ah row when Jumu'ah tracking is turned off.
+String fardStatusForMarkedJumuah(PrayerLog log) {
+  if (log.fardStatus != FardStatus.notMarked.value) return log.fardStatus;
+  final jumuah = log.jumuahStatus;
+  if (jumuah == JumuahStatus.prayedJumuah.value ||
+      jumuah == JumuahStatus.prayedDhuhrInstead.value) {
+    return FardStatus.prayed.value;
+  }
+  if (jumuah == JumuahStatus.missed.value) return FardStatus.missed.value;
+  if (jumuah == JumuahStatus.excused.value) return FardStatus.excused.value;
+  return FardStatus.notMarked.value;
 }
