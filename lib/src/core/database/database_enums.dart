@@ -347,6 +347,51 @@ enum RoutineSlot {
     }
     return null;
   }
+
+  /// Every slot in a stored value such as `after_fajr,after_isha`, in the
+  /// stored order, without duplicates or unknown values.
+  static List<RoutineSlot> listFromValue(String? value) {
+    if (value == null || value.isEmpty) return const [];
+    final slots = <RoutineSlot>[];
+    for (final part in value.split(',')) {
+      final slot = fromValue(part.trim());
+      if (slot != null && !slots.contains(slot)) slots.add(slot);
+    }
+    return slots;
+  }
+
+  /// The first slot of a stored value; what a single-slot picker shows.
+  static RoutineSlot? firstFromValue(String? value) {
+    final slots = listFromValue(value);
+    return slots.isEmpty ? null : slots.first;
+  }
+
+  /// The slots after a single-slot picker moved [from] (the slot it showed)
+  /// to [to]. Other slots the item is in are kept. [to] == null means
+  /// "not in any routine".
+  static List<RoutineSlot> replaceInList(
+    List<RoutineSlot> current, {
+    required RoutineSlot? from,
+    required RoutineSlot? to,
+  }) {
+    if (to == null) return const [];
+    if (from == to) return List.of(current);
+    final next = <RoutineSlot>[];
+    var placed = false;
+    for (final slot in current) {
+      if (slot == from) {
+        if (!current.contains(to)) {
+          next.add(to);
+          placed = true;
+        }
+        continue;
+      }
+      if (slot == to) placed = true;
+      next.add(slot);
+    }
+    if (!placed) next.add(to);
+    return next;
+  }
 }
 
 enum ReflectionMode {

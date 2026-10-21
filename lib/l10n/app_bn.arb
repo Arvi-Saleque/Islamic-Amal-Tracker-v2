@@ -597,6 +597,7 @@
   "removeFavorite": "সেভ থেকে সরান",
   "addDuaToDailyAmal": "দৈনিক আমলে যোগ করুন",
   "duaAddedToDailyAmal": "দৈনিক আমলে যোগ হয়েছে",
+  "duaMarkedCompletedToday": "আজকের দৈনিক আমলে সম্পন্ন হিসেবে চিহ্নিত হলো",
   "duaAlreadyInDailyAmal": "আগেই দৈনিক আমলে আছে",
   "addReading": "পড়া যোগ করুন",
   "editReading": "পড়া সম্পাদনা করুন",

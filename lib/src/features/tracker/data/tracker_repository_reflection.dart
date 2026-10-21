@@ -53,13 +53,16 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
 
     await _syncTransaction.runSyncWrite(() async {
       final now = DateTime.now().toUtc();
-      final existing =
-          await (_database.select(_database.gunahLogs)..where(
-                (log) =>
-                    log.trackerItemId.equals(trackerItemId) &
-                    log.logDate.equalsValue(logDate),
-              ))
-              .getSingleOrNull();
+      // A daily reflection and a self-correction on the same item and day are
+      // separate logs, and every saved self-correction is a new entry (its
+      // status is changed later by id).
+      final existing = reflectionType == _selfCorrectionReflectionType
+          ? null
+          : await _findGunahLogForType(
+              trackerItemId: trackerItemId,
+              logDate: logDate,
+              reflectionType: reflectionType,
+            );
 
       if (existing == null) {
         final logId = _idGenerator.newId();
@@ -214,20 +217,29 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
           version: Value(newVersion),
           sourceDeviceId: Value(syncIdentity.deviceId),
           reflectionType: Value(reflectionType),
-          mood: Value(_blankToNull(mood)),
-          shortNote: Value(_blankToNull(shortNote)),
-          tomorrowIntention: Value(_blankToNull(tomorrowIntention)),
-          mistakeType: Value(_blankToNull(mistakeType)),
-          mistakeText: Value(_blankToNull(mistakeText)),
-          correctionActionType: Value(_blankToNull(correctionActionType)),
-          correctionActionText: Value(_blankToNull(correctionActionText)),
-          correctionStatus: Value(_blankToNull(correctionStatus)),
-          correctionTarget: Value(correctionTarget),
-          correctionCompletedCount: Value(correctionCompletedCount),
-          correctionCompletedAt: Value(correctionCompletedAt),
-          triggerReason: Value(_blankToNull(triggerReason)),
-          preventionPlan: Value(_blankToNull(preventionPlan)),
-          extraPrivateNote: Value(_blankToNull(extraPrivateNote)),
+          // Fields a caller did not pass (null) are kept, so logging the
+          // status from the item sheet does not wipe that day's muhasabah.
+          // Pass '' to clear a text field.
+          mood: _keepUnlessPassed(mood),
+          shortNote: _keepUnlessPassed(shortNote),
+          tomorrowIntention: _keepUnlessPassed(tomorrowIntention),
+          mistakeType: _keepUnlessPassed(mistakeType),
+          mistakeText: _keepUnlessPassed(mistakeText),
+          correctionActionType: _keepUnlessPassed(correctionActionType),
+          correctionActionText: _keepUnlessPassed(correctionActionText),
+          correctionStatus: _keepUnlessPassed(correctionStatus),
+          correctionTarget: correctionTarget == null
+              ? const Value.absent()
+              : Value(correctionTarget),
+          correctionCompletedCount: correctionCompletedCount == null
+              ? const Value.absent()
+              : Value(correctionCompletedCount),
+          correctionCompletedAt: correctionCompletedAt == null
+              ? const Value.absent()
+              : Value(correctionCompletedAt),
+          triggerReason: _keepUnlessPassed(triggerReason),
+          preventionPlan: _keepUnlessPassed(preventionPlan),
+          extraPrivateNote: _keepUnlessPassed(extraPrivateNote),
         ),
       );
 
@@ -244,20 +256,19 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
   Future<void> deleteGunahReflection({
     required String trackerItemId,
     required DateTime date,
+    String reflectionType = _dailyReflectionType,
   }) async {
     _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);
     final syncIdentity = await _syncIdentity();
 
     await _syncTransaction.runSyncWrite(() async {
-      final existing =
-          await (_database.select(_database.gunahLogs)..where(
-                (log) =>
-                    log.trackerItemId.equals(trackerItemId) &
-                    log.logDate.equalsValue(logDate) &
-                    log.deletedAt.isNull(),
-              ))
-              .getSingleOrNull();
+      final existing = await _findGunahLogForType(
+        trackerItemId: trackerItemId,
+        logDate: logDate,
+        reflectionType: reflectionType,
+        activeOnly: true,
+      );
       if (existing == null) return;
 
       final now = DateTime.now().toUtc();
@@ -279,6 +290,31 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
     });
   }
 
+  /// The log of [reflectionType] for an item and day. Rows written before the
+  /// type column existed count as daily reflections.
+  Future<GunahLog?> _findGunahLogForType({
+    required String trackerItemId,
+    required DateTime logDate,
+    required String reflectionType,
+    bool activeOnly = false,
+  }) async {
+    final query = _database.select(_database.gunahLogs)
+      ..where(
+        (log) =>
+            log.trackerItemId.equals(trackerItemId) &
+            log.logDate.equalsValue(logDate) &
+            log.reflectionType.equals(reflectionType) &
+            (activeOnly ? log.deletedAt.isNull() : const Constant(true)),
+      )
+      ..orderBy([
+        // Prefer a live row over a deleted one, then the newest.
+        (log) => OrderingTerm(expression: log.deletedAt.isNull(), mode: OrderingMode.desc),
+        (log) => OrderingTerm(expression: log.updatedAt, mode: OrderingMode.desc),
+      ])
+      ..limit(1);
+    return query.getSingleOrNull();
+  }
+
   Future<void> saveDailyReflection({
     required String trackerItemId,
     required DateTime date,
@@ -291,7 +327,7 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
       trackerItemId: trackerItemId,
       date: date,
       status: status,
-      reflectionType: 'daily_reflection',
+      reflectionType: _dailyReflectionType,
       mood: mood,
       shortNote: shortNote,
       tomorrowIntention: tomorrowIntention,
@@ -313,7 +349,7 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
       trackerItemId: trackerItemId,
       date: logDate,
       status: GunahStatus.needsReflection,
-      reflectionType: 'self_correction',
+      reflectionType: _selfCorrectionReflectionType,
       mistakeType: mistakeType,
       mistakeText: mistakeText,
       correctionActionType: correctionActionType,
@@ -429,3 +465,11 @@ bool _isCompletedGunahStatus(GunahStatus status) {
       status == GunahStatus.resisted ||
       status == GunahStatus.repented;
 }
+
+const _dailyReflectionType = 'daily_reflection';
+const _selfCorrectionReflectionType = 'self_correction';
+
+/// Absent (keep the stored value) when [value] is null, else the trimmed
+/// value with blanks stored as null.
+Value<String?> _keepUnlessPassed(String? value) =>
+    value == null ? const Value.absent() : Value(_blankToNull(value));

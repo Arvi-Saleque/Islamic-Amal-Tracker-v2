@@ -1,10 +1,15 @@
 part of 'tracker_repository.dart';
 
 extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
+  /// Adds [dua] to the daily amal list, in routine [slot]. For a dua that is
+  /// already there, [slot] replaces the routine a picker showed (its first)
+  /// and keeps the others; with [updateSlot] false the routines are not
+  /// touched at all.
   Future<AddDuaToRoutineResult> addDuaToRoutine(
     DuaEntry dua,
-    RoutineSlot? slot,
-  ) async {
+    RoutineSlot? slot, {
+    bool updateSlot = true,
+  }) async {
     final existingItems = await getItems(TrackerSection.dailyAmal);
     TrackerItem? existingItem;
     for (final item in existingItems) {
@@ -16,10 +21,13 @@ extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
     }
 
     if (existingItem != null) {
-      await updateTrackerItemRoutineSlot(
-        trackerItemId: existingItem.id,
-        slot: slot,
-      );
+      if (updateSlot) {
+        await moveTrackerItemRoutineSlot(
+          trackerItemId: existingItem.id,
+          from: RoutineSlot.firstFromValue(existingItem.routineSlot),
+          to: slot,
+        );
+      }
       return AddDuaToRoutineResult(
         trackerItemId: existingItem.id,
         wasCreated: false,
@@ -42,10 +50,12 @@ extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
       }),
     );
 
-    await updateTrackerItemRoutineSlot(
-      trackerItemId: trackerItemId,
-      slot: slot,
-    );
+    if (slot != null) {
+      await updateTrackerItemRoutineSlots(
+        trackerItemId: trackerItemId,
+        slots: [slot],
+      );
+    }
 
     return AddDuaToRoutineResult(
       trackerItemId: trackerItemId,

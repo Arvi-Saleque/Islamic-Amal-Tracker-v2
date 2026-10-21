@@ -827,10 +827,18 @@ final class Phase7SyncRemoteApplier {
     }
 
     final logDate = _dateValue(change.payload, 'local_date');
-    final duplicate = await _findGunahLogByItemAndDate(
-      trackerItemId: trackerItemId,
-      logDate: logDate,
-    );
+    final reflectionType = companion.reflectionType.present
+        ? companion.reflectionType.value
+        : 'daily_reflection';
+    // Self-corrections can be several per item and day, so only the remote
+    // id identifies them; a daily reflection is one per item, day and type.
+    final duplicate = reflectionType == 'self_correction'
+        ? null
+        : await _findGunahLogByItemAndDate(
+            trackerItemId: trackerItemId,
+            logDate: logDate,
+            reflectionType: reflectionType,
+          );
     if (duplicate != null) {
       if (!_canApplyRemote(duplicate.syncStatus)) {
         await _recordProtectedRemoteChange(
@@ -1356,12 +1364,16 @@ final class Phase7SyncRemoteApplier {
   Future<GunahLog?> _findGunahLogByItemAndDate({
     required String trackerItemId,
     required DateTime logDate,
+    required String reflectionType,
   }) {
-    return (_database.select(_database.gunahLogs)..where(
-          (row) =>
-              row.trackerItemId.equals(trackerItemId) &
-              row.logDate.equalsValue(logDate),
-        ))
+    return (_database.select(_database.gunahLogs)
+          ..where(
+            (row) =>
+                row.trackerItemId.equals(trackerItemId) &
+                row.logDate.equalsValue(logDate) &
+                row.reflectionType.equals(reflectionType),
+          )
+          ..limit(1))
         .getSingleOrNull();
   }
 

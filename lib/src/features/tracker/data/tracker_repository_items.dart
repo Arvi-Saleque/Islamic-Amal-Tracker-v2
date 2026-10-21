@@ -53,6 +53,20 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
     return query.watch();
   }
 
+  /// This phone's id of a tracker item named by its local or remote id, or
+  /// null if there is no such item. Ids from native queues and synced
+  /// settings may be either.
+  Future<String?> resolveTrackerItemLocalId(String idOrRemoteId) async {
+    final byId = await _getTrackerItem(idOrRemoteId);
+    if (byId != null) return byId.id;
+    final byRemoteId =
+        await (_database.select(_database.trackerItems)
+              ..where((item) => item.remoteId.equals(idOrRemoteId))
+              ..limit(1))
+            .getSingleOrNull();
+    return byRemoteId?.id;
+  }
+
   Future<List<TrackerItem>> getItems(TrackerSection section) {
     final query = _database.select(_database.trackerItems)
       ..where(

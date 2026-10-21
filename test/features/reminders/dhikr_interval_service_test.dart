@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ui';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,7 +74,9 @@ void main() {
 
     expect(saved.trackerItemId, isNotNull);
     final items = await tracker.getItems(TrackerSection.dhikr);
-    expect(items.map((i) => i.id), contains(saved.trackerItemId));
+    // The synced setting stores the remote id; native gets this phone's id.
+    final item = items.singleWhere((i) => i.remoteId == saved.trackerItemId);
+    expect(item.id, isNot(item.remoteId));
 
     final stored = await service.read(DhikrIntervalKind.durood);
     expect(stored.enabled, isTrue);
@@ -86,7 +89,7 @@ void main() {
       (r) => r['kind'] == 'durood',
     );
     expect(durood['enabled'], isTrue);
-    expect(durood['trackerItemId'], saved.trackerItemId);
+    expect(durood['trackerItemId'], item.id);
     // Bangla digits in the button text.
     expect((config['labels'] as Map)['duroodDone'], contains('১১'));
   });
@@ -104,6 +107,65 @@ void main() {
     expect(again.trackerItemId, first.trackerItemId);
     final items = await tracker.getItems(TrackerSection.dhikr);
     expect(items.length, 1);
+  });
+
+  test('a setting synced from another phone points at this phone\'s item',
+      () async {
+    final saved = await service.save(
+      const DhikrIntervalSettings(kind: DhikrIntervalKind.durood, enabled: true),
+    );
+    final item = (await tracker.getItems(
+      TrackerSection.dhikr,
+    )).singleWhere((i) => i.remoteId == saved.trackerItemId);
+
+    // A restore or pull creates the item with id = remote id.
+    await (database.update(database.trackerItems)
+          ..where((row) => row.id.equals(item.id)))
+        .write(TrackerItemsCompanion(id: Value(item.remoteId)));
+    calls.clear();
+    await service.pushToNative();
+
+    final push = calls.lastWhere((c) => c.method == 'setDhikrIntervalConfig');
+    final config =
+        jsonDecode((push.arguments as Map)['config'] as String) as Map;
+    final durood = (config['rules'] as List).firstWhere(
+      (r) => r['kind'] == 'durood',
+    );
+    expect(durood['trackerItemId'], item.remoteId);
+  });
+
+  test('an old setting with a local id still works and moves to the remote id',
+      () async {
+    final saved = await service.save(
+      const DhikrIntervalSettings(kind: DhikrIntervalKind.durood, enabled: true),
+    );
+    final item = (await tracker.getItems(
+      TrackerSection.dhikr,
+    )).singleWhere((i) => i.remoteId == saved.trackerItemId);
+
+    final again = await service.save(saved.copyWith(trackerItemId: item.id));
+    expect(again.trackerItemId, item.remoteId);
+  });
+
+  test('an archived item is not sent to native', () async {
+    final saved = await service.save(
+      const DhikrIntervalSettings(kind: DhikrIntervalKind.durood, enabled: true),
+    );
+    final item = (await tracker.getItems(
+      TrackerSection.dhikr,
+    )).singleWhere((i) => i.remoteId == saved.trackerItemId);
+    await tracker.archiveTrackerItem(item.id);
+    calls.clear();
+
+    await service.pushToNative();
+
+    final push = calls.lastWhere((c) => c.method == 'setDhikrIntervalConfig');
+    final config =
+        jsonDecode((push.arguments as Map)['config'] as String) as Map;
+    final durood = (config['rules'] as List).firstWhere(
+      (r) => r['kind'] == 'durood',
+    );
+    expect(durood['trackerItemId'], isNull);
   });
 
   test('not on Android nothing is sent', () async {

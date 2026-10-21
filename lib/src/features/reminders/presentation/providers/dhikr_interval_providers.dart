@@ -27,7 +27,8 @@ final dhikrIntervalNextFireProvider = FutureProvider.autoDispose<DateTime?>((
 });
 
 /// Keeps the native Durood/Istighfar schedule in step with the settings
-/// (also after a sync from another device), the language and app resume
+/// (also after a sync from another device), the dhikr items, the language
+/// and app resume
 /// (the prayer engine config may have changed with the location).
 final dhikrIntervalNativeSyncProvider = Provider<void>((ref) {
   final service = ref.watch(dhikrIntervalServiceProvider);
@@ -53,6 +54,10 @@ final dhikrIntervalNativeSyncProvider = Provider<void>((ref) {
   final subscriptions = [
     for (final kind in DhikrIntervalKind.values)
       service.watch(kind).listen((_) => unawaited(push())),
+    // "Recited" must point at an item that exists on this phone.
+    service.watchTrackerItemsSignature().skip(1).listen(
+      (_) => unawaited(push()),
+    ),
   ];
   ref.listen(localeControllerProvider, (previous, next) {
     if (previous != next) unawaited(push());

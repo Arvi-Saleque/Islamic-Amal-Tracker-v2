@@ -1,7 +1,7 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-10-20
+user likes to work, and what is still open. Last updated: 2026-10-21
 (main at `3de2bf0`, PR #70).
 
 The full work log (research, every issue found, test history, decisions) is in
@@ -39,7 +39,7 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.4+50** (+50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.0.4+51** (+51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,
@@ -436,11 +436,51 @@ a prayer start. Default off.
   `dhikr_interval_settings_test.dart`, `dhikr_interval_service_test.dart`,
   `widget_action_event_amount_test.dart`.
 
+### 18. Full app audit, batch 1 (2026-10-21, branch fix/app-audit-batch1, 2.0.4+51)
+Audit report (Bangla, 48 findings, IDs A/D/S/P/Y/H/W): project doc
+`claude/app-audit-2026-10.md`. Batch 1 fixed:
+- A1: Home used the amal items of the date picked on the amal screen.
+  `dailyAmalItemsForDateProvider(date)` now feeds `amalDailyProgressProvider`.
+- A2: `updateTrackerItem` nulls what it is not given; the amal and reflection
+  edit sheets now pass description/target/unit/metadata of the item.
+- A3: multi-slot items (`after_fajr,after_isha`) lost every routine on edit.
+  `RoutineSlot.listFromValue` / `firstFromValue` / `replaceInList` +
+  `TrackerRepository.moveTrackerItemRoutineSlot`: a single-slot picker moves
+  only the slot it showed; "none" removes all. Used by the amal sheet, amal
+  dashboard, reading/reflection menus, reflection sheet and the dua bridge.
+  Dua "completed" no longer clears routines (`addDuaToRoutine(updateSlot:)`).
+- H2: daily reflection and self-correction were one row per item/day. Lookup
+  is now by type, every self-correction is a new row, unspecified muhasabah
+  fields are kept (`_keepUnlessPassed`), pull dedupe matches the type,
+  day detail shows both. **DB schema 28**: `gunah_logs` rebuilt without
+  UNIQUE(tracker_item_id, log_date); partial unique index
+  `uq_gunah_logs_item_day_type` (not for self_correction). Test:
+  `gunah_logs_schema28_migration_test.dart`.
+- D2: the synced dhikr-interval setting stores the item's remoteId;
+  `pushToNative` resolves it to this phone's local id (archived → none);
+  pushes again when dhikr items change. Widget events resolve local or remote
+  ids (`resolveTrackerItemLocalId`); unknown ids are dropped, not retried.
+- D1: Kotlin `DhikirWidgetDataStore.appendOrMerge` merges taps on the same
+  item/day/source into one entry (cap 500).
+- W: `WidgetActionSyncService` re-reads each queue and removes only the
+  amounts it handled (`pendingWidgetEventsAfterHandled`), so taps made during
+  a sync stay.
+- P1: auto-missed and the Jumu'ah switch on a synced prayer row keep it
+  synced with its version (`_withDeviceChangeMetadata`), so the next user
+  edit is not a base-version-0 conflict.
+- Laptop: Flutter 1299/1299, Kotlin 364/364, analyze 0 errors.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next
    build: snooze a gentle/full-screen reminder, reopen the app, the snooze
    still rings; reboot and a gentle reminder still wakes the screen.
+
+0a. **Rest of the app audit** (`claude/app-audit-2026-10.md`): batch 2 sync
+   (Y1, Y4, Y5, Y6, then Y2 with a Supabase migration, Y3), batch 3
+   prayer/kaza (P2, P3, P4, P8; P5 needs the user), batch 4 dhikr/stats/home
+   (D3, D4, D5, D7, S2, S4, H3, H4, H6, H5 after checking the live DB),
+   batch 5 the low ones. User decisions pending: P5, S3, S5, A5.
 
 0b. **Flaky tests between local midnight and 06:00 (Dhaka):** the test and
    the code use different clocks (device-local `DateTime` vs `tz.local`,

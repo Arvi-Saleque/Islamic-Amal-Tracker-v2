@@ -24,6 +24,7 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
   final _titleController = TextEditingController();
   String? _selectedCategoryId;
   RoutineSlot? _selectedRoutineSlot;
+  RoutineSlot? _initialRoutineSlot;
   bool _saving = false;
   bool _isInitialized = false;
 
@@ -37,7 +38,9 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
       if (item != null) {
         _titleController.text = item.title;
         _selectedCategoryId = item.categoryId;
-        _selectedRoutineSlot = RoutineSlot.fromValue(item.routineSlot);
+        // An item can be in several routines; the picker shows the first.
+        _initialRoutineSlot = RoutineSlot.firstFromValue(item.routineSlot);
+        _selectedRoutineSlot = _initialRoutineSlot;
       }
       _isInitialized = true;
     }
@@ -136,16 +139,26 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
           trackerItemId: item.id,
           categoryId: categoryId,
           title: _titleController.text.trim(),
+          // Keep what this sheet does not edit (dua link, description,
+          // routine order, preset keys).
+          description: item.description,
+          targetValue: item.targetValue,
+          sessionTarget: item.sessionTarget,
+          unit: item.unit,
           iconKey: item.iconKey,
           colorToken: item.colorToken,
+          metadataJson: item.metadataJson,
         );
         newItemId = item.id;
       }
 
-      await repository.updateTrackerItemRoutineSlot(
-        trackerItemId: newItemId,
-        slot: _selectedRoutineSlot,
-      );
+      if (item == null || _selectedRoutineSlot != _initialRoutineSlot) {
+        await repository.moveTrackerItemRoutineSlot(
+          trackerItemId: newItemId,
+          from: _initialRoutineSlot,
+          to: _selectedRoutineSlot,
+        );
+      }
 
       if (mounted) {
         Navigator.of(context).pop();

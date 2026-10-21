@@ -278,6 +278,8 @@ class GunahLogs extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 
-  @override
-  List<String> get customConstraints => ['UNIQUE(tracker_item_id, log_date)'];
+  // One daily reflection per item, day and type, but any number of
+  // self-corrections: enforced by the partial unique index
+  // `uq_gunah_logs_item_day_type` (AppDatabase), which a table constraint
+  // cannot express.
 }

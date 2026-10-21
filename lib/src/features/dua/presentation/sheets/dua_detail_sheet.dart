@@ -610,12 +610,17 @@ Future<void> addDuaToRoutine(
     if (!context.mounted) return;
     slotResult = await showRoutineSlotPickerDialog(
       context: context,
-      currentSlot: RoutineSlot.fromValue(existingItem?.routineSlot),
+      currentSlot: RoutineSlot.firstFromValue(existingItem?.routineSlot),
     );
     if (slotResult == null) return; // User cancelled
   }
 
-  final result = await trackerRepo.addDuaToRoutine(entry, slotResult?.slot);
+  // "Mark completed" has no picker, so it must leave the routines alone.
+  final result = await trackerRepo.addDuaToRoutine(
+    entry,
+    slotResult?.slot,
+    updateSlot: !markCompleted,
+  );
 
   if (markCompleted) {
     await trackerRepo.setDailyAmalCompletion(
@@ -630,7 +635,9 @@ Future<void> addDuaToRoutine(
   }
 
   String toastMessage;
-  if (slotResult?.slot != null) {
+  if (markCompleted) {
+    toastMessage = l10n.duaMarkedCompletedToday;
+  } else if (slotResult?.slot != null) {
     toastMessage = l10n.routineSlotAssigned(
       routineSlotLabel(l10n, slotResult!.slot!),
     );

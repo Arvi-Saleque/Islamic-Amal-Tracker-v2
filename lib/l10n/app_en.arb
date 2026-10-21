@@ -584,6 +584,7 @@
   "removeFavorite": "Remove saved dua",
   "addDuaToDailyAmal": "Add to Daily Amal",
   "duaAddedToDailyAmal": "Added to Daily Amal",
+  "duaMarkedCompletedToday": "Marked done in Daily Amal for today",
   "duaAlreadyInDailyAmal": "Already in Daily Amal",
   "addReading": "Add Reading",
   "editReading": "Edit Reading",
