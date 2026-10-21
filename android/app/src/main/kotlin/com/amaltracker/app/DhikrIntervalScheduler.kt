@@ -40,6 +40,7 @@ object DhikrIntervalScheduler {
     private const val SHOWN_KINDS_KEY = "shown_kinds"
     private const val SHOWN_WINDOW_KEY = "shown_window_date"
     private const val ALARM_REQUEST_CODE = 0x0D1C4
+    private const val PREVIEW_REQUEST_CODE = 0x0D1C5
     private const val HOME_WIDGET_PREFS = "HomeWidgetPreferences"
     const val NOTIFICATION_ID = 7301
 
@@ -116,6 +117,41 @@ object DhikrIntervalScheduler {
                 .apply()
         } catch (e: Exception) {
             Log.e(TAG, "Unable to arm dhikr reminder: ${e.message}")
+        }
+    }
+
+    /**
+     * Rings both kinds together once, [delayMillis] from now (preview for
+     * screenshots: lock the phone to see the full screen). Does not touch
+     * the real schedule.
+     */
+    fun schedulePreview(context: Context, delayMillis: Long): Boolean {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
+        val triggerAt = System.currentTimeMillis() + delayMillis.coerceIn(5_000L, 10L * 60L * 1000L)
+        val intent = Intent(context, DhikrIntervalReceiver::class.java).apply {
+            action = DhikrIntervalReceiver.ACTION_FIRE
+            putExtra(DhikrIntervalReceiver.EXTRA_KINDS, DhikrIntervalKind.entries.joinToString(",") { it.id })
+            putExtra(DhikrIntervalReceiver.EXTRA_WINDOW_DATE, LocalDate.now().toString())
+            putExtra(DhikrIntervalReceiver.EXTRA_TRIGGER_AT, triggerAt)
+            putExtra(DhikrIntervalReceiver.EXTRA_PREVIEW, true)
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            PREVIEW_REQUEST_CODE,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return try {
+            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, null), pendingIntent)
+            true
+        } catch (_: Exception) {
+            try {
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
+                true
+            } catch (e: Exception) {
+                Log.e(TAG, "Unable to schedule dhikr preview: ${e.message}")
+                false
+            }
         }
     }
 
@@ -239,6 +275,8 @@ object DhikrIntervalScheduler {
             )
         }
 
+        val wantsFullScreen = kinds.any { config.rule(it)?.fullScreen == true }
+
         // High importance: a banner at the top while the phone is in use.
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_notification)
@@ -248,14 +286,19 @@ object DhikrIntervalScheduler {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true)
+            // With full screen chosen, a tap opens that screen and the
+            // notification stays until a button handles it.
+            .setAutoCancel(!wantsFullScreen)
             .setOnlyAlertOnce(!alert)
-        if (contentIntent != null) builder.setContentIntent(contentIntent)
+        if (wantsFullScreen) {
+            builder.setContentIntent(screenPendingIntent(context))
+        } else if (contentIntent != null) {
+            builder.setContentIntent(contentIntent)
+        }
 
         // Full screen (user's choice) covers the lock screen; Android shows a
         // banner instead while the phone is unlocked. Never over a ringing
         // Strong Alarm.
-        val wantsFullScreen = kinds.any { config.rule(it)?.fullScreen == true }
         if (alert && wantsFullScreen && !AlarmForegroundService.isRinging) {
             builder.setFullScreenIntent(screenPendingIntent(context), true)
         }

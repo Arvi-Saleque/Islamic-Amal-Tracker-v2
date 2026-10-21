@@ -16199,6 +16199,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get dhikrIntervalNotifClose;
+
+  /// No description provided for @dhikrIntervalPreviewBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Show both together (in 1 minute)'**
+  String get dhikrIntervalPreviewBoth;
+
+  /// No description provided for @dhikrIntervalPreviewBothScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'It will come in 1 minute. You can lock the phone now to see the full screen.'**
+  String get dhikrIntervalPreviewBothScheduled;
 }
 
 class _AppLocalizationsDelegate

@@ -39,7 +39,7 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.4+48** (+48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.0.4+50** (+50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,

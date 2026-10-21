@@ -4168,5 +4168,7 @@
   "dhikrIntervalCountInvalid": "Enter a number from 1 to 1000",
   "dhikrIntervalFullScreen": "Full screen on the lock screen",
   "dhikrIntervalFullScreenDesc": "When the phone is locked it covers the screen. While you use the phone it appears as a banner at the top.",
-  "dhikrIntervalNotifClose": "Close"
+  "dhikrIntervalNotifClose": "Close",
+  "dhikrIntervalPreviewBoth": "Show both together (in 1 minute)",
+  "dhikrIntervalPreviewBothScheduled": "It will come in 1 minute. You can lock the phone now to see the full screen."
 }

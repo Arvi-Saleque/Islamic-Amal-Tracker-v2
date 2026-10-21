@@ -61,6 +61,30 @@ class DhikrIntervalSettingsCard extends ConsumerWidget {
               ),
             ),
           ],
+          const SizedBox(height: AppSpacing.sm),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              key: const ValueKey('dhikr-interval-preview-both'),
+              icon: const Icon(Icons.timer_rounded, size: 18),
+              label: Text(l10n.dhikrIntervalPreviewBoth),
+              onPressed: () async {
+                final scheduled = await ref
+                    .read(dhikrIntervalServiceProvider)
+                    .previewTogether();
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      scheduled
+                          ? l10n.dhikrIntervalPreviewBothScheduled
+                          : l10n.dhikrIntervalPreviewFailed,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
           const SizedBox(height: AppSpacing.md),
           const _KindSection(kind: DhikrIntervalKind.durood),
           const SizedBox(height: AppSpacing.md),

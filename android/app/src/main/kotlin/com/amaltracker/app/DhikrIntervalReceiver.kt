@@ -24,6 +24,7 @@ class DhikrIntervalReceiver : BroadcastReceiver() {
 
     private fun fire(context: Context, intent: Intent) {
         val triggerAt = intent.getLongExtra(EXTRA_TRIGGER_AT, 0L)
+        val preview = intent.getBooleanExtra(EXTRA_PREVIEW, false)
         try {
             if (NativeAlarmScheduler.isAccountLogoutPending(context)) return
             val config = DhikrIntervalScheduler.config(context) ?: return
@@ -32,8 +33,10 @@ class DhikrIntervalReceiver : BroadcastReceiver() {
                 .split(",")
                 .mapNotNull { DhikrIntervalKind.fromId(it) }
                 .filter { kind ->
-                    config.rule(kind)?.enabled == true &&
-                        DhikrIntervalScheduler.pausedDate(context, kind) != windowDate
+                    preview || (
+                        config.rule(kind)?.enabled == true &&
+                            DhikrIntervalScheduler.pausedDate(context, kind) != windowDate
+                        )
                 }
             val late = triggerAt > 0L &&
                 System.currentTimeMillis() - triggerAt > DhikrIntervalScheduler.MAX_LATE_MILLIS
@@ -42,7 +45,10 @@ class DhikrIntervalReceiver : BroadcastReceiver() {
                 DhikrIntervalActivity.refreshIfShowing()
             }
         } finally {
-            DhikrIntervalScheduler.reschedule(context, notBeforeMillis = triggerAt + 1_000L)
+            // A preview leaves the real schedule alone.
+            if (!preview) {
+                DhikrIntervalScheduler.reschedule(context, notBeforeMillis = triggerAt + 1_000L)
+            }
         }
     }
 
@@ -100,5 +106,6 @@ class DhikrIntervalReceiver : BroadcastReceiver() {
         const val EXTRA_KIND = "kind"
         const val EXTRA_WINDOW_DATE = "windowDate"
         const val EXTRA_TRIGGER_AT = "triggerAtMillis"
+        const val EXTRA_PREVIEW = "preview"
     }
 }

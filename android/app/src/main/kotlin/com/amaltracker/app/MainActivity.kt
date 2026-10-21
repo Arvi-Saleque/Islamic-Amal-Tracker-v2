@@ -296,6 +296,10 @@ class MainActivity : FlutterActivity() {
                         DhikrIntervalScheduler.updateConfig(this, call.argument<String>("config"))
                     )
                 }
+                "scheduleDhikrIntervalPreview" -> {
+                    val delay = call.argument<Number>("delayMillis")?.toLong() ?: 60_000L
+                    result.success(DhikrIntervalScheduler.schedulePreview(this, delay))
+                }
                 "getDhikrIntervalNextFire" -> {
                     result.success(DhikrIntervalScheduler.nextFireMillis(this))
                 }

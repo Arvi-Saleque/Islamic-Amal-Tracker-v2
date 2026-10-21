@@ -186,6 +186,24 @@ class DhikrIntervalService {
     }
   }
 
+  /// Both kinds together, once, after [delay] (for screenshots: lock the
+  /// phone to see the full screen).
+  Future<bool> previewTogether({
+    Duration delay = const Duration(minutes: 1),
+  }) async {
+    if (!_isAndroid) return false;
+    try {
+      await pushToNative();
+      final scheduled = await _channel.invokeMethod<bool>(
+        'scheduleDhikrIntervalPreview',
+        {'delayMillis': delay.inMilliseconds},
+      );
+      return scheduled == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static String _categoryName(DhikrIntervalKind kind) =>
       kind == DhikrIntervalKind.durood ? 'Durood' : 'Istighfar';
 

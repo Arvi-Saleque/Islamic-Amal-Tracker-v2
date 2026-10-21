@@ -9100,4 +9100,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dhikrIntervalNotifClose => 'বন্ধ করুন';
+
+  @override
+  String get dhikrIntervalPreviewBoth => 'দুটো একসাথে দেখুন (১ মিনিট পরে)';
+
+  @override
+  String get dhikrIntervalPreviewBothScheduled =>
+      '১ মিনিট পরে আসবে। পুরো স্ক্রিন দেখতে এখন ফোন লক করে রাখুন।';
 }
