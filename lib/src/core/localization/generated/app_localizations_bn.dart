@@ -8934,4 +8934,177 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get widgetReliabilityStatusFix =>
       'সেটআপ বাকি — দেরিতে আপডেট ঠিক করতে চাপুন।';
+
+  @override
+  String get dhikrIntervalSettingsTitle => 'দরুদ ও ইস্তেগফার';
+
+  @override
+  String get dhikrIntervalSettingsSubtitle =>
+      'ফজর থেকে ঘুমের সময় পর্যন্ত কিছুক্ষণ পর পর মনে করিয়ে দেবে';
+
+  @override
+  String get dhikrIntervalKindDurood => 'দরুদ';
+
+  @override
+  String get dhikrIntervalKindIstighfar => 'ইস্তেগফার';
+
+  @override
+  String get dhikrIntervalStatusOff => 'বন্ধ';
+
+  @override
+  String dhikrIntervalStatusOn(String interval, String time) {
+    return '$interval পর পর, $time পর্যন্ত';
+  }
+
+  @override
+  String get dhikrIntervalEvery => 'কত পর পর';
+
+  @override
+  String get dhikrIntervalCustom => 'নিজে ঠিক করুন';
+
+  @override
+  String get dhikrIntervalCustomTitle => 'কত মিনিট পর পর? (১৫–২৪০)';
+
+  @override
+  String get dhikrIntervalCustomInvalid =>
+      '১৫ থেকে ২৪০-এর মধ্যে একটা সংখ্যা দিন';
+
+  @override
+  String get dhikrIntervalSave => 'সংরক্ষণ';
+
+  @override
+  String get dhikrIntervalCancel => 'বাতিল';
+
+  @override
+  String get dhikrIntervalUntil => 'কখন পর্যন্ত (ঘুমের সময়)';
+
+  @override
+  String get dhikrIntervalStartsAfterFajr =>
+      'ফজরের ওয়াক্ত শুরুর পর থেকে চলবে। কোনো নামাজের ওয়াক্ত শুরুর ১০ মিনিটের মধ্যে আসবে না।';
+
+  @override
+  String get dhikrIntervalNoLocation =>
+      'লোকেশন দেওয়া নেই, তাই ফজর সকাল ৫টা ধরা হচ্ছে।';
+
+  @override
+  String get dhikrIntervalSound => 'শব্দ';
+
+  @override
+  String get dhikrIntervalSoundAudio => 'শব্দসহ';
+
+  @override
+  String get dhikrIntervalSoundSilent => 'নিঃশব্দ';
+
+  @override
+  String get dhikrIntervalQuietSlots => 'যে সময় রিমাইন্ডার চান না';
+
+  @override
+  String get dhikrIntervalQuietSlotsHint =>
+      'সর্বোচ্চ ৩টা, যেমন অফিস বা দুপুরের ঘুম।';
+
+  @override
+  String get dhikrIntervalAddQuietSlot => 'সময় যোগ করুন';
+
+  @override
+  String dhikrIntervalQuietSlotRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get dhikrIntervalQuietSlotStart => 'কখন থেকে';
+
+  @override
+  String get dhikrIntervalQuietSlotEnd => 'কখন পর্যন্ত';
+
+  @override
+  String get dhikrIntervalCountPerTap => '\"পড়েছি\" চাপলে কতবার যোগ হবে';
+
+  @override
+  String dhikrIntervalNext(String time) {
+    return 'পরের রিমাইন্ডার: $time';
+  }
+
+  @override
+  String get dhikrIntervalPreview => 'দেখে নিন';
+
+  @override
+  String get dhikrIntervalPreviewFailed =>
+      'দেখানো গেল না। নোটিফিকেশনের অনুমতি দেখুন।';
+
+  @override
+  String get dhikrIntervalNotifDuroodTitle => 'দরুদ শরীফ';
+
+  @override
+  String get dhikrIntervalNotifDuroodBody =>
+      'একবার দরুদ পড়ে নিন: আল্লাহুম্মা সাল্লি আলা মুহাম্মাদ ﷺ';
+
+  @override
+  String get dhikrIntervalNotifIstighfarTitle => 'ইস্তেগফার';
+
+  @override
+  String get dhikrIntervalNotifIstighfarBody =>
+      'আস্তাগফিরুল্লাহ। একটু সময় নিয়ে ক্ষমা চেয়ে নিন।';
+
+  @override
+  String get dhikrIntervalNotifBothTitle => 'দরুদ ও ইস্তেগফার';
+
+  @override
+  String get dhikrIntervalNotifBothBody => 'দরুদ আর ইস্তেগফার পড়ে নিন';
+
+  @override
+  String dhikrIntervalNotifDuroodDone(String count) {
+    return 'দরুদ পড়েছি (+$count)';
+  }
+
+  @override
+  String dhikrIntervalNotifIstighfarDone(String count) {
+    return 'ইস্তেগফার পড়েছি (+$count)';
+  }
+
+  @override
+  String get dhikrIntervalNotifNotToday => 'আজ আর না';
+
+  @override
+  String dhikrIntervalNotifDuroodAdded(String count) {
+    return 'দরুদ $count বার যোগ হলো';
+  }
+
+  @override
+  String dhikrIntervalNotifIstighfarAdded(String count) {
+    return 'ইস্তেগফার $count বার যোগ হলো';
+  }
+
+  @override
+  String get dhikrIntervalChannelSilent => 'দরুদ ও ইস্তেগফার (নিঃশব্দ)';
+
+  @override
+  String get dhikrIntervalChannelDurood => 'দরুদের রিমাইন্ডার';
+
+  @override
+  String get dhikrIntervalChannelIstighfar => 'ইস্তেগফারের রিমাইন্ডার';
+
+  @override
+  String get dhikrIntervalChannelDescription =>
+      'দিনের বেলা দরুদ ও ইস্তেগফারের রিমাইন্ডার';
+
+  @override
+  String get dhikrIntervalCountInvalid =>
+      '১ থেকে ১০০০-এর মধ্যে একটা সংখ্যা দিন';
+
+  @override
+  String get dhikrIntervalFullScreen => 'লক স্ক্রিনে পুরো স্ক্রিনে দেখাও';
+
+  @override
+  String get dhikrIntervalFullScreenDesc =>
+      'ফোন লক থাকলে পুরো স্ক্রিন জুড়ে আসবে। ফোন ব্যবহারের সময় উপরে banner হিসেবে আসবে।';
+
+  @override
+  String get dhikrIntervalNotifClose => 'বন্ধ করুন';
+
+  @override
+  String get dhikrIntervalPreviewBoth => 'দুটো একসাথে দেখুন (১ মিনিট পরে)';
+
+  @override
+  String get dhikrIntervalPreviewBothScheduled =>
+      '১ মিনিট পরে আসবে। পুরো স্ক্রিন দেখতে এখন ফোন লক করে রাখুন।';
 }

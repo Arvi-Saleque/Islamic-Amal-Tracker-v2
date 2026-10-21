@@ -291,6 +291,38 @@ class MainActivity : FlutterActivity() {
                         }
                     )
                 }
+                "setDhikrIntervalConfig" -> {
+                    result.success(
+                        DhikrIntervalScheduler.updateConfig(this, call.argument<String>("config"))
+                    )
+                }
+                "scheduleDhikrIntervalPreview" -> {
+                    val delay = call.argument<Number>("delayMillis")?.toLong() ?: 60_000L
+                    result.success(DhikrIntervalScheduler.schedulePreview(this, delay))
+                }
+                "getDhikrIntervalNextFire" -> {
+                    result.success(DhikrIntervalScheduler.nextFireMillis(this))
+                }
+                "previewDhikrIntervalReminder" -> {
+                    val config = DhikrIntervalScheduler.config(this)
+                    val kind = DhikrIntervalKind.fromId(call.argument<String>("kind"))
+                    if (config == null || kind == null) {
+                        result.success(false)
+                    } else {
+                        DhikrIntervalScheduler.postNotification(
+                            this,
+                            config,
+                            listOf(kind),
+                            java.time.LocalDate.now()
+                        )
+                        // The app is open, so a full-screen choice is shown
+                        // directly (Android would only show a banner now).
+                        if (config.rule(kind)?.fullScreen == true) {
+                            startActivity(DhikrIntervalScheduler.screenIntent(this))
+                        }
+                        result.success(true)
+                    }
+                }
                 "getFullScreenWakeScreen" -> {
                     result.success(FullScreenReminderSettings.wakeScreen(this))
                 }

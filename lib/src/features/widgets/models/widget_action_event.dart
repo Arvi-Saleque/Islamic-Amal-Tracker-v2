@@ -10,6 +10,7 @@ class WidgetActionEvent {
     required this.createdAtIso,
     required this.source,
     required this.synced,
+    this.amount = 1,
   });
 
   final String id;
@@ -23,6 +24,10 @@ class WidgetActionEvent {
   final String source;
   final bool synced;
 
+  /// How much an `increment_dhikir_count` adds; Durood/Istighfar reminder
+  /// taps add more than one.
+  final int amount;
+
   WidgetActionEvent copyWith({bool? synced}) {
     return WidgetActionEvent(
       id: id,
@@ -35,6 +40,7 @@ class WidgetActionEvent {
       createdAtIso: createdAtIso,
       source: source,
       synced: synced ?? this.synced,
+      amount: amount,
     );
   }
 
@@ -50,6 +56,7 @@ class WidgetActionEvent {
       'createdAtIso': createdAtIso,
       'source': source,
       'synced': synced,
+      if (amount != 1) 'amount': amount,
     };
   }
 
@@ -65,6 +72,13 @@ class WidgetActionEvent {
       createdAtIso: json['createdAtIso'] as String? ?? '',
       source: json['source'] as String? ?? 'android_home_widget',
       synced: json['synced'] as bool? ?? false,
+      amount: _amountFrom(json['amount']),
     );
+  }
+
+  static int _amountFrom(Object? value) {
+    if (value is! num) return 1;
+    final amount = value.toInt();
+    return amount < 1 ? 1 : (amount > 1000 ? 1000 : amount);
   }
 }

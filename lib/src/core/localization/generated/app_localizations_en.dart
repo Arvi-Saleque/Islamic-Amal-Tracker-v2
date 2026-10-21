@@ -8937,4 +8937,174 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get widgetReliabilityStatusFix =>
       'Needs setup — tap to fix late updates.';
+
+  @override
+  String get dhikrIntervalSettingsTitle => 'Durood & Istighfar';
+
+  @override
+  String get dhikrIntervalSettingsSubtitle =>
+      'Reminders every so often from Fajr until bedtime';
+
+  @override
+  String get dhikrIntervalKindDurood => 'Durood';
+
+  @override
+  String get dhikrIntervalKindIstighfar => 'Istighfar';
+
+  @override
+  String get dhikrIntervalStatusOff => 'Off';
+
+  @override
+  String dhikrIntervalStatusOn(String interval, String time) {
+    return 'Every $interval, until $time';
+  }
+
+  @override
+  String get dhikrIntervalEvery => 'Remind every';
+
+  @override
+  String get dhikrIntervalCustom => 'Custom';
+
+  @override
+  String get dhikrIntervalCustomTitle => 'Every how many minutes? (15–240)';
+
+  @override
+  String get dhikrIntervalCustomInvalid => 'Enter a number from 15 to 240';
+
+  @override
+  String get dhikrIntervalSave => 'Save';
+
+  @override
+  String get dhikrIntervalCancel => 'Cancel';
+
+  @override
+  String get dhikrIntervalUntil => 'Until (bedtime)';
+
+  @override
+  String get dhikrIntervalStartsAfterFajr =>
+      'Starts after Fajr begins. Nothing rings within 10 minutes of a prayer\'s start.';
+
+  @override
+  String get dhikrIntervalNoLocation =>
+      'No location is set, so Fajr is taken as 5:00 AM.';
+
+  @override
+  String get dhikrIntervalSound => 'Sound';
+
+  @override
+  String get dhikrIntervalSoundAudio => 'With sound';
+
+  @override
+  String get dhikrIntervalSoundSilent => 'Silent';
+
+  @override
+  String get dhikrIntervalQuietSlots => 'Times you don\'t want reminders';
+
+  @override
+  String get dhikrIntervalQuietSlotsHint => 'Up to 3, e.g. work or a nap.';
+
+  @override
+  String get dhikrIntervalAddQuietSlot => 'Add a time';
+
+  @override
+  String dhikrIntervalQuietSlotRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get dhikrIntervalQuietSlotStart => 'From';
+
+  @override
+  String get dhikrIntervalQuietSlotEnd => 'To';
+
+  @override
+  String get dhikrIntervalCountPerTap => 'Count added by \"Recited\"';
+
+  @override
+  String dhikrIntervalNext(String time) {
+    return 'Next reminder: $time';
+  }
+
+  @override
+  String get dhikrIntervalPreview => 'Try it';
+
+  @override
+  String get dhikrIntervalPreviewFailed =>
+      'Couldn\'t show it. Check notification permission.';
+
+  @override
+  String get dhikrIntervalNotifDuroodTitle => 'Durood';
+
+  @override
+  String get dhikrIntervalNotifDuroodBody =>
+      'Send durood upon the Prophet ﷺ: Allahumma salli \'ala Muhammad';
+
+  @override
+  String get dhikrIntervalNotifIstighfarTitle => 'Istighfar';
+
+  @override
+  String get dhikrIntervalNotifIstighfarBody =>
+      'Astaghfirullah. Take a moment to seek forgiveness.';
+
+  @override
+  String get dhikrIntervalNotifBothTitle => 'Durood & Istighfar';
+
+  @override
+  String get dhikrIntervalNotifBothBody => 'Time for durood and istighfar';
+
+  @override
+  String dhikrIntervalNotifDuroodDone(String count) {
+    return 'Durood recited (+$count)';
+  }
+
+  @override
+  String dhikrIntervalNotifIstighfarDone(String count) {
+    return 'Istighfar recited (+$count)';
+  }
+
+  @override
+  String get dhikrIntervalNotifNotToday => 'Not today';
+
+  @override
+  String dhikrIntervalNotifDuroodAdded(String count) {
+    return 'Added $count durood';
+  }
+
+  @override
+  String dhikrIntervalNotifIstighfarAdded(String count) {
+    return 'Added $count istighfar';
+  }
+
+  @override
+  String get dhikrIntervalChannelSilent => 'Durood & Istighfar (silent)';
+
+  @override
+  String get dhikrIntervalChannelDurood => 'Durood reminders';
+
+  @override
+  String get dhikrIntervalChannelIstighfar => 'Istighfar reminders';
+
+  @override
+  String get dhikrIntervalChannelDescription =>
+      'Reminders for durood and istighfar during the day';
+
+  @override
+  String get dhikrIntervalCountInvalid => 'Enter a number from 1 to 1000';
+
+  @override
+  String get dhikrIntervalFullScreen => 'Full screen on the lock screen';
+
+  @override
+  String get dhikrIntervalFullScreenDesc =>
+      'When the phone is locked it covers the screen. While you use the phone it appears as a banner at the top.';
+
+  @override
+  String get dhikrIntervalNotifClose => 'Close';
+
+  @override
+  String get dhikrIntervalPreviewBoth => 'Show both together (in 1 minute)';
+
+  @override
+  String get dhikrIntervalPreviewBothScheduled =>
+      'It will come in 1 minute. You can lock the phone now to see the full screen.';
 }
