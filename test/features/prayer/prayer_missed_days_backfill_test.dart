@@ -85,14 +85,18 @@ void main() {
         reason: 'May $day',
       );
     }
-    // The last opened day keeps what the user marked.
+    // The last opened day keeps what the user marked, and its prayers
+    // after the app was last opened (that morning) become qaza too.
     final lastDay = await repository.getPrayerLogsForDate(lastOpened);
-    expect(
-      lastDay
-          .singleWhere((log) => log.prayerName == PrayerName.fajr.value)
-          .fardStatus,
-      FardStatus.prayed.value,
-    );
+    for (final log in lastDay) {
+      expect(
+        log.fardStatus,
+        log.prayerName == PrayerName.fajr.value
+            ? FardStatus.prayed.value
+            : FardStatus.missed.value,
+        reason: log.prayerName,
+      );
+    }
     // Today is not touched by the back-fill.
     expect(
       await repository.getPrayerLogsForDate(DateTime(2026, 5, 14)),

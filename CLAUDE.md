@@ -39,7 +39,7 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.4+52** (+52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.0.4+53** (+53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,
@@ -494,6 +494,23 @@ Client-only; no Supabase change.
 - Not done here: Y2 (server natural-key upsert without version check, needs a
   Supabase migration), Y3 (guest adoption duplicates defaults).
 
+### 20. Full app audit, batch 3: prayer and kaza (2026-10-21, branch fix/app-audit-batch3, 2.0.4+53)
+- P2: the missed-days back-fill also checks the last logged day (opened in
+  the morning only, its later prayers stayed "not marked"). That day is not
+  counted in the return value.
+- P3: the month-end move into the kaza balance only takes days that can no
+  longer be edited: cutoff = the earlier of the month start and the first
+  editable day (`monthEndSweepCutoff`). 27–30 Sep wait until 4–7 Oct.
+- P4: switching Jumu'ah tracking: a marked Dhuhr (prayed/kaza) becomes
+  "Dhuhr prayed instead", not "missed"/"prayed Jumu'ah"; back to Dhuhr,
+  Jumu'ah = prayed on time in congregation, Dhuhr instead = alone
+  (`jumuahStatusForMarkedDhuhr`, `fardStatusForMarkedJumuah`).
+- P5 (user's decision): a missed Jumu'ah is a Dhuhr kaza: swept into the
+  dhuhr tracker and counted in the kaza dashboard (`isMissedForKaza`).
+- P8: the kaza dashboard and the sweep skip soft-deleted prayer rows.
+- Test: `test/features/prayer/jumuah_kaza_batch3_test.dart`, back-fill test
+  updated. Laptop: Flutter 1314/1314, analyze 0 errors (no Kotlin change).
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next
@@ -501,10 +518,9 @@ Client-only; no Supabase change.
    still rings; reboot and a gentle reminder still wakes the screen.
 
 0a. **Rest of the app audit** (`claude/app-audit-2026-10.md`): sync Y2
-   (Supabase migration) and Y3, batch 3
-   prayer/kaza (P2, P3, P4, P8; P5 needs the user), batch 4 dhikr/stats/home
+   (Supabase migration) and Y3, batch 4 dhikr/stats/home
    (D3, D4, D5, D7, S2, S4, H3, H4, H6, H5 after checking the live DB),
-   batch 5 the low ones. User decisions pending: P5, S3, S5, A5.
+   batch 5 the low ones. User decisions pending: S3, S5, A5.
 
 0b. **Flaky tests between local midnight and 06:00 (Dhaka):** the test and
    the code use different clocks (device-local `DateTime` vs `tz.local`,

@@ -15,6 +15,7 @@ import '../../../core/sync/sync_outbox_writer.dart';
 import '../../../core/sync/sync_repository_transaction.dart';
 import '../../../core/sync/sync_write_identity.dart';
 import '../../../core/utils/app_date_utils.dart';
+import '../../../core/utils/tracker_edit_date_policy.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
 import '../../smart/data/smart_event_types.dart';
@@ -386,9 +387,11 @@ class KazaRepository {
   }
 
   Stream<KazaDashboardData> watchKazaDashboard(DateTime selectedDate) {
-    return (_database.select(
-      _database.prayerLogs,
-    )..where((l) => l.isArchived.equals(false))).watch().map((logs) {
+    return (_database.select(_database.prayerLogs)..where(
+          (l) => l.isArchived.equals(false) & l.deletedAt.isNull(),
+        ))
+        .watch()
+        .map((logs) {
       final date = AppDateUtils.dateOnly(selectedDate);
       final kazaLogs = logs.where(_isKazaRelevantPrayerLog).toList()
         ..sort((a, b) {
@@ -778,9 +781,15 @@ class KazaRepository {
   }
 
   static bool _isKazaRelevantPrayerLog(PrayerLog log) {
-    return !log.isJumuah &&
-        (log.fardStatus == FardStatus.missed.value ||
-            log.fardStatus == FardStatus.kaza.value);
+    return log.deletedAt == null &&
+        (isMissedForKaza(log) || log.fardStatus == FardStatus.kaza.value);
+  }
+
+  /// A missed fard, or a missed Jumu'ah, which is made up as Dhuhr.
+  static bool isMissedForKaza(PrayerLog log) {
+    return log.isJumuah
+        ? log.jumuahStatus == JumuahStatus.missed.value
+        : log.fardStatus == FardStatus.missed.value;
   }
 
   static KazaPeriodStats _statsForRange(
@@ -803,9 +812,7 @@ class KazaRepository {
     final completed = logs
         .where((log) => log.fardStatus == FardStatus.kaza.value)
         .length;
-    final remaining = logs
-        .where((log) => log.fardStatus == FardStatus.missed.value)
-        .length;
+    final remaining = logs.where(isMissedForKaza).length;
     return KazaPeriodStats(
       totalMissed: completed + remaining,
       completed: completed,
@@ -818,19 +825,23 @@ class KazaRepository {
   }
 
   Future<void> _runMonthEndSweep() async {
-    final now = DateTime.now();
-    final firstDayOfCurrentMonth = DateTime(now.year, now.month, 1);
+    final cutoff = monthEndSweepCutoff(DateTime.now());
 
     await _database.transaction(() async {
-      // Find all missed prayers before this month that are not archived
+      // Missed prayers of earlier months that can no longer be edited. Days
+      // still inside the 7-day edit window wait: a prayer marked "prayed"
+      // later would otherwise stay counted as kaza. A missed Jumu'ah counts
+      // as a Dhuhr kaza (the row's prayer name is dhuhr).
       final olderMissedLogs =
           await (_database.select(_database.prayerLogs)..where(
                 (l) =>
-                    l.prayerDate.isSmallerThanCalendarDayValue(
-                      firstDayOfCurrentMonth,
-                    ) &
-                    l.fardStatus.equals(FardStatus.missed.value) &
-                    l.isArchived.equals(false),
+                    l.prayerDate.isSmallerThanCalendarDayValue(cutoff) &
+                    ((l.isJumuah.equals(false) &
+                            l.fardStatus.equals(FardStatus.missed.value)) |
+                        (l.isJumuah.equals(true) &
+                            l.jumuahStatus.equals(JumuahStatus.missed.value))) &
+                    l.isArchived.equals(false) &
+                    l.deletedAt.isNull(),
               ))
               .get();
 
@@ -929,4 +940,13 @@ int _baseVersionForLocalKazaRow(dynamic row) {
     syncStatus: row.syncStatus as String,
     version: row.version as int,
   );
+}
+
+/// Missed prayers before this day move into the kaza balance: the start of
+/// the current month, or the first day still editable when that is earlier
+/// (in the first days of a month).
+DateTime monthEndSweepCutoff(DateTime now) {
+  final firstOfMonth = DateTime(now.year, now.month, 1);
+  final firstEditable = TrackerEditDatePolicy.earliestEditableDate(now);
+  return firstEditable.isBefore(firstOfMonth) ? firstEditable : firstOfMonth;
 }

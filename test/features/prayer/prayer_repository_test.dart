@@ -309,11 +309,11 @@ void main() {
       )).singleWhere((log) => log.id == original.id);
 
       // Enabling Jumuah tracking converts the Friday Dhuhr row while
-      // preserving the user's completed-prayer intent.
+      // preserving the user's completed-prayer intent: it was a Dhuhr.
       expect(updated.isJumuah, isTrue);
       expect(updated.fardRakat, 2);
       expect(updated.fardStatus, FardStatus.notMarked.value);
-      expect(updated.jumuahStatus, JumuahStatus.prayedJumuah.value);
+      expect(updated.jumuahStatus, JumuahStatus.prayedDhuhrInstead.value);
     },
   );
 
