@@ -9,6 +9,7 @@ import '../../../src/core/sync/sync_outbox_dao.dart';
 import '../../../src/core/sync/sync_outbox_writer.dart';
 import '../domain/sync_enums.dart';
 import '../domain/sync_push_models.dart';
+import '../domain/sync_local_delta.dart';
 import '../../restore/application/post_restore_rebuilder_provider.dart';
 import '../../restore/domain/post_restore_rebuilder.dart';
 import '../../../src/features/tracker/data/sync/daily_amal_sync_mapper.dart';
@@ -99,8 +100,19 @@ class SyncConflictResolver {
             isAutoResolved = true;
             break;
           case 'kaza_trackers':
+            await _resolveCounterRow(
+              conflict,
+              server,
+              counterFields: const {'pending_count', 'completed_count'},
+            );
+            isAutoResolved = true;
+            break;
           case 'kaza_logs':
-            await _resolveSettings(conflict, server);
+            await _resolveCounterRow(
+              conflict,
+              server,
+              counterFields: const {'count'},
+            );
             isAutoResolved = true;
             break;
           default:
@@ -152,6 +164,90 @@ class SyncConflictResolver {
       conflict.serverVersion,
     );
     await outboxWriter.markSynced(conflict.operationId);
+  }
+
+  /// Kaza counts: the server row plus what this phone changed. Two phones
+  /// that each completed a kaza offline both count, where "server wins" kept
+  /// only one. The pending operations of the row are folded into this one,
+  /// which keeps the summed change so a further conflict adds it again.
+  /// An operation without a recorded change (a delete, the month-end move
+  /// every phone computes the same, an op from an older version) keeps the
+  /// server's values as before.
+  Future<void> _resolveCounterRow(
+    SyncPushConflict conflict,
+    Map<String, dynamic> server, {
+    required Set<String> counterFields,
+  }) async {
+    final operation =
+        await (database.select(database.syncOutbox)
+              ..where((row) => row.operationId.equals(conflict.operationId)))
+            .getSingleOrNull();
+    if (operation == null) {
+      // Already folded into an earlier conflict of the same row, which will
+      // push the merged values.
+      await _updateLocalRowSyncStatus(
+        conflict.tableName,
+        conflict.recordRemoteId,
+        SyncRecordStatuses.pending,
+      );
+      return;
+    }
+    final ownDelta = SyncLocalDelta.read(operation.payloadJson);
+    if (conflict.operationType == SyncOperationType.delete ||
+        ownDelta == null) {
+      await _resolveSettings(conflict, server);
+      return;
+    }
+
+    var delta = ownDelta;
+    final later =
+        await (database.select(database.syncOutbox)
+              ..where(
+                (row) =>
+                    row.recordTableName.equals(conflict.tableName) &
+                    (row.recordRemoteId.equals(conflict.recordRemoteId) |
+                        row.recordRemoteId.equals(operation.recordRemoteId)) &
+                    row.operationId.equals(operation.operationId).not() &
+                    row.operationType.equals(SyncOperationTypes.upsert) &
+                    row.status.isIn(const [
+                      SyncOutboxStatuses.pending,
+                      SyncOutboxStatuses.failed,
+                      SyncOutboxStatuses.conflict,
+                    ]),
+              )
+              ..orderBy([(row) => OrderingTerm.asc(row.createdAt)]))
+            .get();
+    for (final next in later) {
+      final nextDelta = SyncLocalDelta.read(next.payloadJson);
+      // An absolute write after it keeps its own operation and order.
+      if (nextDelta == null) break;
+      delta = SyncLocalDelta.combine(delta, nextDelta, counterFields);
+      await (database.delete(
+        database.syncOutbox,
+      )..where((row) => row.id.equals(next.id))).go();
+    }
+
+    final merged = mergeCounterPayload(
+      _withAuthoritativeServerUpdatedAt(conflict, server),
+      delta,
+      counterFields: counterFields,
+    );
+    await _applyServerPayload(
+      conflict.tableName,
+      conflict.recordRemoteId,
+      merged,
+      conflict.serverVersion,
+    );
+    await _updateOutboxPayloadAndSetPending(
+      conflict.operationId,
+      SyncLocalDelta.attach(merged, delta),
+      conflict.serverVersion,
+    );
+    await _updateLocalRowSyncStatus(
+      conflict.tableName,
+      conflict.recordRemoteId,
+      SyncRecordStatuses.pending,
+    );
   }
 
   Future<void> _resolveTrackerOrReminders(
@@ -1048,4 +1144,28 @@ class SyncConflictResolver {
       ),
     );
   }
+}
+
+/// [server] with the counter changes of [delta] added (never below 0) and
+/// any other value [delta] set (a daily target) taken from it.
+Map<String, dynamic> mergeCounterPayload(
+  Map<String, dynamic> server,
+  Map<String, Object?> delta, {
+  required Set<String> counterFields,
+}) {
+  final merged = Map<String, dynamic>.from(server)
+    ..remove(SyncLocalDelta.payloadKey);
+  for (final entry in delta.entries) {
+    if (counterFields.contains(entry.key)) {
+      final base = server[entry.key];
+      final change = entry.value;
+      final value =
+          (base is num ? base.toInt() : 0) +
+          (change is num ? change.toInt() : 0);
+      merged[entry.key] = value < 0 ? 0 : value;
+    } else {
+      merged[entry.key] = entry.value;
+    }
+  }
+  return merged;
 }

@@ -763,11 +763,12 @@ final class SyncEngine {
         );
 
         if (hasNewerPending && accepted.serverVersion != null) {
-          await _outboxDao.rebasePendingOperationsBaseVersion(
+          await _outboxDao.rebasePendingOperationsAfterAccepted(
             tableName: targetTable,
             recordRemoteId: operation.recordRemoteId,
             alternateRemoteId: targetRemoteId,
-            newBaseVersion: accepted.serverVersion!,
+            acceptedBaseVersion: operation.baseVersion,
+            serverVersion: accepted.serverVersion!,
             excludeOperationId: operation.operationId,
           );
         }

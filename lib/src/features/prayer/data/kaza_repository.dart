@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/sync/domain/sync_table_names.dart';
+import '../../../../core/sync/domain/sync_local_delta.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
@@ -159,14 +160,28 @@ class KazaRepository {
     )..where((log) => log.id.equals(id))).getSingleOrNull();
   }
 
+  /// [previous] is the row before a user edit: its counter changes go with
+  /// the operation so a sync conflict adds them to the other phone's values
+  /// (`SyncConflictResolver`). Derived writes (the month-end move of missed
+  /// prayers, which every phone computes the same) pass none.
   Future<void> _enqueueTrackerUpsert(
     KazaTracker tracker, {
     required int baseVersion,
+    KazaTracker? previous,
   }) {
+    final payload = _syncMapper.trackerToPayload(tracker);
     return _outboxWriter.enqueueUpsert(
       tableName: SyncTableNames.kazaTrackers,
       recordRemoteId: tracker.remoteId,
-      payloadJson: _syncMapper.trackerToPayload(tracker),
+      payloadJson: previous == null
+          ? payload
+          : SyncLocalDelta.attach(payload, {
+              'pending_count': tracker.pendingCount - previous.pendingCount,
+              'completed_count':
+                  tracker.completedCount - previous.completedCount,
+              if (tracker.dailyTarget != previous.dailyTarget)
+                'daily_target': tracker.dailyTarget,
+            }),
       baseVersion: baseVersion,
     );
   }
@@ -202,11 +217,18 @@ class KazaRepository {
     );
   }
 
-  Future<void> _enqueueLogUpsert(KazaLog log, {required int baseVersion}) {
+  /// [countBefore] is the day's count before a user edit (0 for a new log).
+  Future<void> _enqueueLogUpsert(
+    KazaLog log, {
+    required int baseVersion,
+    required int countBefore,
+  }) {
     return _outboxWriter.enqueueUpsert(
       tableName: SyncTableNames.kazaLogs,
       recordRemoteId: log.remoteId,
-      payloadJson: _syncMapper.logToPayload(log),
+      payloadJson: SyncLocalDelta.attach(_syncMapper.logToPayload(log), {
+        'count': log.count - countBefore,
+      }),
       baseVersion: baseVersion,
     );
   }
@@ -445,6 +467,7 @@ class KazaRepository {
         await _enqueueTrackerUpsert(
           updated,
           baseVersion: _baseVersionForLocalKazaRow(tracker),
+          previous: tracker,
         );
       }
       trackerBefore = tracker;
@@ -500,6 +523,7 @@ class KazaRepository {
         await _enqueueTrackerUpsert(
           updated,
           baseVersion: _baseVersionForLocalKazaRow(tracker),
+          previous: tracker,
         );
       }
     });
@@ -555,7 +579,7 @@ class KazaRepository {
             );
         final inserted = (await _getKazaLogById(logId))!;
         if (syncIdentity.shouldEnqueueSync) {
-          await _enqueueLogUpsert(inserted, baseVersion: 0);
+          await _enqueueLogUpsert(inserted, baseVersion: 0, countBefore: 0);
         }
       } else {
         final updated = existing.copyWith(
@@ -575,6 +599,7 @@ class KazaRepository {
           await _enqueueLogUpsert(
             updated,
             baseVersion: _baseVersionForLocalKazaRow(existing),
+            countBefore: existing.count,
           );
         }
       }
@@ -596,6 +621,7 @@ class KazaRepository {
           await _enqueueTrackerUpsert(
             updatedTracker,
             baseVersion: _baseVersionForLocalKazaRow(tracker),
+            previous: tracker,
           );
         }
       }
@@ -664,6 +690,7 @@ class KazaRepository {
         await _enqueueLogUpsert(
           updatedLog,
           baseVersion: _baseVersionForLocalKazaRow(existing),
+          countBefore: existing.count,
         );
       }
 
@@ -687,6 +714,7 @@ class KazaRepository {
           await _enqueueTrackerUpsert(
             updatedTracker,
             baseVersion: _baseVersionForLocalKazaRow(tracker),
+            previous: tracker,
           );
         }
       }
