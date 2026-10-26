@@ -137,15 +137,21 @@ class PartnerSharingController extends Notifier<PartnerSharingState> {
     DateTime summaryDate,
   ) async {
     state = state.copyWith(selectedPartnerStatsSnapshot: null);
+    // Tapping friends quickly: only the latest request may show its result,
+    // or one friend's stats could appear under another's name.
+    final request = ++_statsRequest;
     await _run(() async {
       final snapshot = await _repository.getPartnerStatsSnapshot(
         friendUserId: friendUserId,
         period: period,
         summaryDate: summaryDate,
       );
+      if (request != _statsRequest) return;
       state = state.copyWith(selectedPartnerStatsSnapshot: snapshot);
     });
   }
+
+  int _statsRequest = 0;
 
   Future<void> publishCurrentStatsSnapshot(
     StatsPeriod period,

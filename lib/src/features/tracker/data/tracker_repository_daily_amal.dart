@@ -185,6 +185,8 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
           note: note == null ? const Value.absent() : Value(normalizedNote),
           syncStatus: Value(syncIdentity.syncStatus),
           updatedAt: Value(now),
+          // A deleted log comes back when marked again (it stayed hidden).
+          deletedAt: const Value(null),
           version: Value(existing!.version + 1),
           sourceDeviceId: Value(syncIdentity.deviceId),
         ),

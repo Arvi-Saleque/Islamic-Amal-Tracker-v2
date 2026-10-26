@@ -137,7 +137,14 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
               iconKey: iconKey,
               colorToken: colorToken,
               metadataJson: Value(metadataJson),
-              sortOrder: existingItems.length + 1,
+              // After the last one; the count clashed with an existing order
+              // once an item had been archived.
+              sortOrder:
+                  existingItems.fold<int>(
+                    0,
+                    (max, item) => item.sortOrder > max ? item.sortOrder : max,
+                  ) +
+                  1,
               syncStatus: Value(syncIdentity.syncStatus),
               createdAt: Value(now),
               updatedAt: Value(now),

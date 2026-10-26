@@ -621,6 +621,15 @@ class PrayerRepository {
       );
     }
 
+    // An excused prayer (e.g. during menstruation) excuses its sunnah and
+    // witr too: they are left unmarked, not counted as missed.
+    final isExcused = log.isJumuah
+        ? log.jumuahStatus == JumuahStatus.excused.value
+        : log.fardStatus == FardStatus.excused.value;
+    if (isExcused) {
+      return hasUpdate ? updated.copyWith(loggedAt: Value(updatedAt)) : null;
+    }
+
     if (log.sunnahBeforeRakat > 0 &&
         log.sunnahBeforeStatus == SunnahStatus.notMarked.value) {
       hasUpdate = true;

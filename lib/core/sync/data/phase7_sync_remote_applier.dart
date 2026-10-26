@@ -1694,12 +1694,26 @@ final class Phase7SyncRemoteApplier {
     );
 
     if (change.operation == SyncOperationType.delete) {
-      final remoteId = change.payload['remote_id'] as String?;
-      if (remoteId != null) {
-        await (_database.delete(
-          _database.duaUserStates,
-        )..where((tbl) => tbl.remoteId.equals(remoteId))).go();
+      final remoteId =
+          change.payload['remote_id'] as String? ?? change.remoteId;
+      final localRow =
+          await (_database.select(_database.duaUserStates)
+                ..where((tbl) => tbl.remoteId.equals(remoteId))
+                ..limit(1))
+              .getSingleOrNull();
+      if (localRow == null) return;
+      // An unsent local change (e.g. a new favourite) is kept, like other
+      // tables do; it is pushed and wins or conflicts there.
+      if (!_canApplyRemote(localRow.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: localRow.syncStatus,
+        );
+        return;
       }
+      await (_database.delete(
+        _database.duaUserStates,
+      )..where((tbl) => tbl.id.equals(localRow.id))).go();
       return;
     }
 
@@ -1713,6 +1727,13 @@ final class Phase7SyncRemoteApplier {
               ..where((tbl) => tbl.duaId.equals(duaId))
               ..limit(1))
             .getSingleOrNull();
+    if (localRow != null && !_canApplyRemote(localRow.syncStatus)) {
+      await _recordProtectedRemoteChange(
+        change,
+        localSyncStatus: localRow.syncStatus,
+      );
+      return;
+    }
 
     final companion = duaUserStateMapper
         .payloadToCompanion(change.payload)

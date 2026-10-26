@@ -3786,6 +3786,12 @@ abstract class AppLocalizations {
   /// **'Failed to save prayer data'**
   String get failedToSavePrayer;
 
+  /// No description provided for @dhikrCountSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The count was not saved. Earlier days can only be changed for 7 days.'**
+  String get dhikrCountSaveFailed;
+
   /// No description provided for @typingMissionVerificationFailed.
   ///
   /// In en, this message translates to:

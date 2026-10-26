@@ -292,9 +292,11 @@ double _partnerSafeDayProgress(
       : rawDhikrCompletedItemCount;
 
   if (dhikrItemCount > 0) {
+    // Same as the user's own stats: the average of each dhikr's progress
+    // (a total ratio let one big target outweigh the others).
     progresses.add(
       day.dhikrTargetTotal > 0
-          ? _partnerRatio(day.dhikrCompletedTotal, day.dhikrTargetTotal)
+          ? day.dhikrAverageProgress.clamp(0.0, 1.0).toDouble()
           : _partnerRatio(dhikrCompletedItemCount, dhikrItemCount),
     );
   }
@@ -432,15 +434,9 @@ Map<String, double> _partnerSafeSectionProgress(List<CalendarDaySummary> days) {
     (sum, day) => sum + day.amalTargetCount,
   );
 
-  final dhikrCompletedTotal = days.fold<int>(
-    0,
-    (sum, day) => sum + day.dhikrCompletedTotal,
-  );
-
-  final dhikrTargetTotal = days.fold<int>(
-    0,
-    (sum, day) => sum + day.dhikrTargetTotal,
-  );
+  final dhikrDays = days
+      .where((day) => day.dhikrCompletedTotal > 0 || day.dhikrTargetTotal > 0)
+      .toList(growable: false);
 
   final readingDays = days
       .where((day) => day.readingTotalPlanCount > 0)
@@ -462,7 +458,15 @@ Map<String, double> _partnerSafeSectionProgress(List<CalendarDaySummary> days) {
   return {
     'prayer': _partnerRatio(prayerScoreTotal, prayerTargetTotal),
     'daily_amal': _partnerRatio(amalCompletedTotal, amalTargetTotal),
-    'dhikr': _partnerRatio(dhikrCompletedTotal, dhikrTargetTotal),
+    'dhikr': dhikrDays.isEmpty
+        ? 0.0
+        : (dhikrDays.fold<double>(
+                    0.0,
+                    (sum, day) => sum + day.dhikrAverageProgress,
+                  ) /
+                  dhikrDays.length)
+              .clamp(0.0, 1.0)
+              .toDouble(),
     'reading': readingProgress.clamp(0.0, 1.0).toDouble(),
     'kaza': kazaCompletedCount > 0 ? 1.0 : 0.0,
   };

@@ -39,9 +39,19 @@ class OnboardingPresetService {
       if (createdItemId == null) continue;
       final slots = item.routineSlots;
       if (slots != null && slots.isNotEmpty) {
+        // An item the user already had keeps its routines; the preset only
+        // adds its own.
+        final current = (await _trackerRepository.getItems(item.section))
+            .where((existing) => existing.id == createdItemId)
+            .firstOrNull;
+        final kept = RoutineSlot.listFromValue(current?.routineSlot);
         await _trackerRepository.updateTrackerItemRoutineSlots(
           trackerItemId: createdItemId,
-          slots: slots,
+          slots: [
+            ...kept,
+            for (final slot in slots)
+              if (!kept.contains(slot)) slot,
+          ],
         );
       }
     }
