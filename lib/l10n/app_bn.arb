@@ -857,6 +857,7 @@
   "cancel": "বাতিল",
   "save": "সেভ",
   "failedToSavePrayer": "নামাজের তথ্য সেভ করতে ব্যর্থ হয়েছে",
+  "dhikrCountSaveFailed": "গণনা সেভ হয়নি। আগের দিনের হিসাব শুধু ৭ দিন পর্যন্ত বদলানো যায়।",
   "typingMissionVerificationFailed": "যাচাইকরণ ব্যর্থ হয়েছে।",
   "typingMissionRetryVerification": "আবার চেষ্টা করুন",
   "typingMissionTitle": "টাইপিং মিশন",

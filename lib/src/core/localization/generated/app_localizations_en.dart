@@ -2018,6 +2018,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failedToSavePrayer => 'Failed to save prayer data';
 
   @override
+  String get dhikrCountSaveFailed =>
+      'The count was not saved. Earlier days can only be changed for 7 days.';
+
+  @override
   String get typingMissionVerificationFailed => 'Verification failed.';
 
   @override

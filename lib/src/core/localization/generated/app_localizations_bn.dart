@@ -2033,6 +2033,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get failedToSavePrayer => 'নামাজের তথ্য সেভ করতে ব্যর্থ হয়েছে';
 
   @override
+  String get dhikrCountSaveFailed =>
+      'গণনা সেভ হয়নি। আগের দিনের হিসাব শুধু ৭ দিন পর্যন্ত বদলানো যায়।';
+
+  @override
   String get typingMissionVerificationFailed => 'যাচাইকরণ ব্যর্থ হয়েছে।';
 
   @override

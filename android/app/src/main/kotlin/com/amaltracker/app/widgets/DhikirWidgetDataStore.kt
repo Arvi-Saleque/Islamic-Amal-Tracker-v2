@@ -127,7 +127,7 @@ object DhikirWidgetDataStore {
 
     private const val INCREMENT_TYPE = "increment_dhikir_count"
 
-    fun optimisticallyIncrementCount(context: Context, trackerItemId: String) {
+    fun optimisticallyIncrementCount(context: Context, trackerItemId: String, amount: Int = 1) {
         synchronized(lock) {
             val preferences = prefs(context)
             val raw = preferences.getString(SNAPSHOT_KEY, null) ?: return
@@ -141,7 +141,7 @@ object DhikirWidgetDataStore {
                 val item = items.optJSONObject(i) ?: continue
                 if (item.optString("trackerItemId") == trackerItemId) {
                     val currentCount = item.optInt("completedCount", 0)
-                    item.put("completedCount", currentCount + 1)
+                    item.put("completedCount", currentCount + amount)
                 }
             }
             preferences.edit().putString(SNAPSHOT_KEY, json.toString()).commit()

@@ -46,10 +46,11 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
       final resolvedActionAt = actionAt ?? now;
       final existing =
           await (_database.select(_database.readingLogs)..where(
+                // A deleted log of the day is reused: inserting a second one
+                // breaks the (item, day) unique key.
                 (log) =>
                     log.trackerItemId.equals(trackerItemId) &
-                    log.logDate.equalsValue(logDate) &
-                    log.deletedAt.isNull(),
+                    log.logDate.equalsValue(logDate),
               ))
               .getSingleOrNull();
 
@@ -241,6 +242,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
           note: Value(_blankToNull(note)),
           syncStatus: Value(syncIdentity.syncStatus),
           updatedAt: Value(now),
+          deletedAt: const Value(null),
           version: Value(newVersion),
           sourceDeviceId: Value(syncIdentity.deviceId),
         ),

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/database/database_enums.dart';
+import '../../data/tracker_repository.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
@@ -132,11 +134,19 @@ class _DailyAmalScreenState extends ConsumerState<DailyAmalScreen> {
               presetLabel: l10n.addFromPresets,
               presetSubtitle: l10n.addFromPresetsDescAmal,
               onNewTap: () => _showAddDailyAmalSheet(context),
-              onPresetTap: () => showDailyAmalPresetSheet(
-                context: context,
-                categories: dailyCategories,
-                existingItems: dailyItems,
-              ),
+              onPresetTap: () async {
+                // "Already added" must mean added at all, not on the day
+                // picked on this screen.
+                final activeItems = await ref
+                    .read(trackerRepositoryProvider)
+                    .getItems(TrackerSection.dailyAmal);
+                if (!context.mounted) return;
+                await showDailyAmalPresetSheet(
+                  context: context,
+                  categories: dailyCategories,
+                  existingItems: activeItems,
+                );
+              },
             );
           },
         ),

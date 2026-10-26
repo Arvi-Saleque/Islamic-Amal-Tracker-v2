@@ -26,6 +26,9 @@ class SmartRoutineSlotMatcher {
         case PrayerWindowType.chasht:
           slots.addAll([SmartRoutineSlot.afterFajr]);
           break;
+        case PrayerWindowType.dhuhr:
+          slots.addAll([SmartRoutineSlot.afterDhuhr]);
+          break;
         case PrayerWindowType.asr:
           slots.addAll([SmartRoutineSlot.afterAsr]);
           break;
@@ -38,6 +41,9 @@ class SmartRoutineSlotMatcher {
             SmartRoutineSlot.beforeSleep,
           ]);
           break;
+        case PrayerWindowType.tahajjudNight:
+          slots.addAll([SmartRoutineSlot.tahajjud]);
+          break;
         default:
           break;
       }
@@ -46,6 +52,8 @@ class SmartRoutineSlotMatcher {
       final hour = context.now.hour;
       if (hour >= 4 && hour < 10) {
         slots.addAll([SmartRoutineSlot.afterFajr]);
+      } else if (hour >= 12 && hour < 15) {
+        slots.addAll([SmartRoutineSlot.afterDhuhr]);
       } else if (hour >= 15 && hour < 18) {
         slots.addAll([SmartRoutineSlot.afterAsr]);
       } else if (hour >= 18 && hour < 20) {
@@ -110,7 +118,16 @@ class SmartRoutineSlotMatcher {
     final keywords = _keywordsForSlot(slot);
     final nameLower = name.toLowerCase();
     final catLower = categoryName?.toLowerCase() ?? '';
-    return keywords.any((k) => nameLower.contains(k) || catLower.contains(k));
+    // Whole words only: "am" must not match inside "salam" or "namaz".
+    return keywords.any(
+      (k) => _containsWord(nameLower, k) || _containsWord(catLower, k),
+    );
+  }
+
+  static bool _containsWord(String text, String word) {
+    return RegExp(
+      '(^|[^a-z])${RegExp.escape(word)}(\$|[^a-z])',
+    ).hasMatch(text);
   }
 
   static List<String> _keywordsForSlot(SmartRoutineSlot slot) {

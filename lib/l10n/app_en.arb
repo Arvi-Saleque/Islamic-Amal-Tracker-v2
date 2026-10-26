@@ -858,6 +858,7 @@
   "cancel": "Cancel",
   "save": "Save",
   "failedToSavePrayer": "Failed to save prayer data",
+  "dhikrCountSaveFailed": "The count was not saved. Earlier days can only be changed for 7 days.",
   "typingMissionVerificationFailed": "Verification failed.",
   "typingMissionRetryVerification": "Retry verification",
   "typingMissionTitle": "Typing Mission",

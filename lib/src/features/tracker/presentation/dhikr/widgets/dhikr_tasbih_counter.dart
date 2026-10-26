@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -27,11 +28,13 @@ class DhikrTasbihCounter extends StatefulWidget {
   final String? subtitle;
   final int completed;
   final int target;
-  final VoidCallback onAdd;
+  // May return a Future: when it fails the shown count goes back to the
+  // saved one and a message says it was not saved.
+  final FutureOr<void> Function() onAdd;
   final VoidCallback onMinus;
   final VoidCallback onPlusTen;
-  final VoidCallback onReset;
-  final ValueChanged<int>? onCustomAmount;
+  final FutureOr<void> Function() onReset;
+  final FutureOr<void> Function(int amount)? onCustomAmount;
   final bool isMissionMode;
 
   @override
@@ -99,8 +102,9 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
       setState(() {
         _localCompleted = nextCount;
       });
-      if (widget.onCustomAmount != null) {
-        widget.onCustomAmount!(delta);
+      final onCustomAmount = widget.onCustomAmount;
+      if (onCustomAmount != null) {
+        _save(() => onCustomAmount(delta));
       }
     }
 
@@ -114,7 +118,24 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
       _localCompleted = _completed + 1;
     });
     _pulseController.forward().then((_) => _pulseController.reverse());
-    widget.onAdd();
+    _save(widget.onAdd);
+  }
+
+  Future<void> _save(FutureOr<void> Function() action) async {
+    try {
+      await action();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _localCompleted = widget.completed);
+      ScaffoldMessenger.maybeOf(context)
+        ?..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).dhikrCountSaveFailed),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    }
   }
 
   @override
@@ -380,7 +401,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                     setState(() {
                       _localCompleted = 0;
                     });
-                    widget.onReset();
+                    _save(widget.onReset);
                   },
                   color: tokens.textSecondary,
                   tokens: tokens,

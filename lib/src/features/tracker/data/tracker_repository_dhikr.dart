@@ -318,6 +318,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           sessionCountsJson: Value(updatedSessionCountsJson),
           syncStatus: Value(syncIdentity.syncStatus),
           updatedAt: Value(now),
+          // A log deleted (e.g. by a sync) comes back when counted again;
+          // left deleted, the new count was saved but never shown.
+          deletedAt: const Value(null),
           version: Value(newVersion),
           sourceDeviceId: Value(syncIdentity.deviceId),
         );
@@ -662,6 +665,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           sessionCountsJson: Value(updatedSessionCountsJson),
           syncStatus: Value(syncIdentity.syncStatus),
           updatedAt: Value(now),
+          // A log deleted (e.g. by a sync) comes back when counted again;
+          // left deleted, the new count was saved but never shown.
+          deletedAt: const Value(null),
           version: Value(newVersion),
           sourceDeviceId: Value(syncIdentity.deviceId),
         );

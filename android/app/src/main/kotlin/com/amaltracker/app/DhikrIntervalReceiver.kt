@@ -6,6 +6,7 @@ import android.content.Intent
 import android.widget.Toast
 import com.amaltracker.app.widgets.AmalWidgetActionEvent
 import com.amaltracker.app.widgets.DhikirWidgetDataStore
+import com.amaltracker.app.widgets.DhikirWidgetProvider
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
@@ -72,6 +73,9 @@ class DhikrIntervalReceiver : BroadcastReceiver() {
                 amount = rule.countPerTap
             )
         )
+        // The Dhikir widget shows the new count right away, like a widget tap.
+        DhikirWidgetDataStore.optimisticallyIncrementCount(context, trackerItemId, rule.countPerTap)
+        DhikirWidgetProvider.updateAll(context)
         Toast.makeText(context, config.labels.added(kind), Toast.LENGTH_SHORT).show()
 
         val windowDate = windowDateOf(intent) ?: DhikrIntervalScheduler.shownWindowDate(context)

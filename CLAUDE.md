@@ -39,7 +39,7 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.5+56** (+56 = audit batch 4 + default-on Durood/Istighfar; +54/+55 were local AABs built with CLI overrides; +53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.0.5+57** (+57 = audit batch 5; +56 = audit batch 4 + default-on Durood/Istighfar; +54/+55 were local AABs built with CLI overrides; +53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,
@@ -548,6 +548,35 @@ kaza 0.3, excused as before. Home only reuses the stats calculation.
   `DhikirWidgetRolloverTest`, reminder service/settings tests. Laptop:
   Flutter 1325/1325, Kotlin 366/366, analyze 0 errors in app code.
 
+### 22. Full app audit, batch 5: the low ones (2026-10-26, branch fix/app-audit-batch5, 2.0.5+57)
+- D8: `DhikrTasbihCounter` callbacks may return a Future; on failure the shown
+  count goes back and a snackbar says it was not saved
+  (`dhikrCountSaveFailed`).
+- D9/A8: writing to a soft-deleted dhikr/daily-amal/reading log clears
+  `deletedAt`; reading no longer inserts a second row for the day.
+- D10: "Recited" bumps the Dhikir widget count at once
+  (`optimisticallyIncrementCount(amount)`).
+- P7: an excused fard/Jumu'ah leaves its sunnah and witr unmarked (not missed).
+- A6: presets' "already added" checks all active items, not the picked day.
+- A9: new items get max sortOrder + 1.
+- Y7: dua_user_states pull keeps unsent local rows (protected like others).
+- H7: only the latest friend-stats request may show its result.
+- H8: suggestions cover the Dhuhr and Tahajjud windows; keywords match whole
+  words ("am" no longer matches "salam").
+- H9: onboarding presets add their routines to an existing item instead of
+  replacing them.
+- S7: the partner snapshot's dhikr % is the average of each dhikr's progress,
+  like the user's own stats (was a total completed/target ratio).
+- S8: the unused streak providers now get the full streak through S2.
+- Left on purpose: A10 (widget may lag a minute after very fast toggles),
+  Y8 (permanently rejected ops retry forever; tied to the sign-out guard),
+  Y9 (a failed post-pull reminder rebuild is not retried; the pull cursor
+  has moved on). Y2 needs the live push function (repo copies may be
+  stale, see H5) before a migration is written; Y3 needs pull-before-push
+  matching of default rows after guest adoption.
+- Test: `test/features/audit_batch5_test.dart`. Laptop: Flutter 1325 + 4
+  new, Kotlin 366/366.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next
@@ -555,7 +584,7 @@ kaza 0.3, excused as before. Home only reuses the stats calculation.
    still rings; reboot and a gentle reminder still wakes the screen.
 
 0a. **Rest of the app audit** (`claude/app-audit-2026-10.md`): sync Y2
-   (Supabase migration) and Y3, batch 5 the low ones. User decisions
+   (Supabase migration) and Y3; low A10, S7, S8, Y8, Y9 left. User decisions
    pending: S5, A5 (S3 decided: Home follows stats, rules unchanged).
 
 0b. **Flaky tests between local midnight and 06:00 (Dhaka):** the test and
