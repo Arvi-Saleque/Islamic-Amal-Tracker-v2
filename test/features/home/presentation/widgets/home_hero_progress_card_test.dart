@@ -17,6 +17,7 @@ void main() {
       overrides: [
         homeOverallProgressProvider.overrideWithValue(overallProgress),
         yesterdayProgressProvider.overrideWithValue(yesterdayProgress),
+        homeTodayCompletedStepsProvider.overrideWithValue(null),
         homePrayerSummaryProvider.overrideWithValue(
           const AsyncValue.data(
             HomePrayerSummary(completed: 0, total: 0, prayers: []),

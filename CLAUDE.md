@@ -39,7 +39,7 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.4+53** (+53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.0.5+56** (+56 = audit batch 4 + default-on Durood/Istighfar; +54/+55 were local AABs built with CLI overrides; +53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,
@@ -511,6 +511,43 @@ Client-only; no Supabase change.
 - Test: `test/features/prayer/jumuah_kaza_batch3_test.dart`, back-fill test
   updated. Laptop: Flutter 1314/1314, analyze 0 errors (no Kotlin change).
 
+### 21. Full app audit, batch 4 + default-on Durood/Istighfar (2026-10-21..26, branch fix/app-audit-batch4, 2.0.5+56)
+Prayer scoring is unchanged on purpose (user's rule): jamaat 1, alone 0.5,
+kaza 0.3, excused as before. Home only reuses the stats calculation.
+- S3: `homeDailyProgressProvider` = `homeDaySummaryProvider(date)` (stats
+  `DayDetailRepository.watchDay(...).summary`); "steps" = its completedCount.
+- D3: `addDhikrCount` without a target uses `defaultDhikrTargetCount`
+  (today: the item's current target; earlier days: the log's).
+- D4: adding never lowers a count above a lowered target.
+- D5: Kotlin `DhikirWidgetDataStore.readCurrentSnapshot` rolls a stale
+  snapshot to today with counts 0 (`rolledOverSnapshot`).
+- D7: routine progress uses `dhikrTargetFor` like the dhikr screen.
+- S2: `PeriodStatsRepository._withFullCurrentStreak` continues the current
+  streak before the period (up to a year, frozen days cached). Best streak
+  stays period-scoped.
+- S4: stats `_loadActiveItems` uses the tracker rule (item archived during a
+  day does not count that day).
+- H3: reflection screen looks up active items too before creating one.
+- H4: smart context pending count includes partial amal.
+- H6: `AuthNotifier` invalidates `partnerSharingControllerProvider` on sign-out
+  and login.
+- H5: live DB already uses `p_connection_id` / `p_accept` (checked by the user
+  on 2026-10-21); repo migration 0053 is stale, do not re-apply it.
+- Default-on reminders (user request, first drafted with ChatGPT's patch, then
+  reworked): `DhikrIntervalSettings` defaults enabled, every 30 min, until
+  22:00, sound, full screen, 11/tap; decode keeps an explicit false and treats
+  a missing field as the default. Nothing is written at startup (a persisted
+  default would be pushed over a cloud setting by the Y4 adoption). With no
+  Durood/Istighfar item native gets `dhikrIntervalPendingItemId(kind)` and
+  `WidgetActionSyncService` makes the item when "Recited" is first applied
+  (`resolvePendingTrackerItemId`). The native sync provider runs only after
+  onboarding. The earlier `initializeMissingDefaults` was removed.
+- Home error test: Riverpod 3 retries failed providers, so the test disables
+  retry (`ProviderContainer(retry: ...)`).
+- Tests: `test/features/audit_batch4_test.dart`, Kotlin
+  `DhikirWidgetRolloverTest`, reminder service/settings tests. Laptop:
+  Flutter 1325/1325, Kotlin 366/366, analyze 0 errors in app code.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next
@@ -518,9 +555,8 @@ Client-only; no Supabase change.
    still rings; reboot and a gentle reminder still wakes the screen.
 
 0a. **Rest of the app audit** (`claude/app-audit-2026-10.md`): sync Y2
-   (Supabase migration) and Y3, batch 4 dhikr/stats/home
-   (D3, D4, D5, D7, S2, S4, H3, H4, H6, H5 after checking the live DB),
-   batch 5 the low ones. User decisions pending: S3, S5, A5.
+   (Supabase migration) and Y3, batch 5 the low ones. User decisions
+   pending: S5, A5 (S3 decided: Home follows stats, rules unchanged).
 
 0b. **Flaky tests between local midnight and 06:00 (Dhaka):** the test and
    the code use different clocks (device-local `DateTime` vs `tz.local`,

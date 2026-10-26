@@ -296,11 +296,29 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
     });
   }
 
-  Future<String> _getOrCreateDailyReflectionItemId(
+  /// [items] are the ones of the selected day; an item made after that day
+  /// (e.g. today, when writing yesterday's reflection) is not among them, so
+  /// the active items are searched too instead of creating a second one.
+  Future<List<TrackerItem>> _withActiveItems(
     WidgetRef ref,
     List<TrackerItem> items,
+  ) async {
+    final active = await ref
+        .read(trackerRepositoryProvider)
+        .getItems(TrackerSection.gunah);
+    return [
+      ...items,
+      for (final item in active)
+        if (!items.any((known) => known.id == item.id)) item,
+    ];
+  }
+
+  Future<String> _getOrCreateDailyReflectionItemId(
+    WidgetRef ref,
+    List<TrackerItem> dayItems,
     List<TrackerCategory> categories,
   ) async {
+    final items = await _withActiveItems(ref, dayItems);
     TrackerItem? dailyReflectionItem;
     for (final item in items) {
       if (item.title == 'Daily Reflection') {
@@ -343,9 +361,10 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
   Future<String> _getOrCreateTrackerItemForMistake(
     WidgetRef ref,
     String mistakeText,
-    List<TrackerItem> items,
+    List<TrackerItem> dayItems,
     List<TrackerCategory> categories,
   ) async {
+    final items = await _withActiveItems(ref, dayItems);
     final title = mistakeText.trim();
     TrackerItem? existing;
     for (final item in items) {

@@ -38,15 +38,23 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
                     log.logDate.equalsValue(logDate),
               ))
               .getSingleOrNull();
+      final resolvedTargetCount =
+          targetCount ??
+          defaultDhikrTargetCount(
+            logDate: logDate,
+            today: AppDateUtils.dateOnly(now),
+            itemTarget: snapshot.targetValue,
+            logTarget: existing?.targetCount,
+          );
 
       if (existing == null) {
         final remoteId = const Uuid().v4();
         final logId = _idGenerator.newId();
         int insertedCompletedCount = amount < 0 ? 0 : amount;
-        if (targetCount != null &&
-            targetCount > 0 &&
-            insertedCompletedCount > targetCount) {
-          insertedCompletedCount = targetCount;
+        if (resolvedTargetCount != null &&
+            resolvedTargetCount > 0 &&
+            insertedCompletedCount > resolvedTargetCount) {
+          insertedCompletedCount = resolvedTargetCount;
         }
         final resolvedActionAt = actionAt ?? now;
 
@@ -85,12 +93,12 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           completedAt: Value(
             _isCompletedCount(
                   completedCount: insertedCompletedCount,
-                  targetCount: targetCount,
+                  targetCount: resolvedTargetCount,
                 )
                 ? now
                 : null,
           ),
-          targetCount: Value(targetCount),
+          targetCount: Value(resolvedTargetCount),
           completedCount: Value(insertedCompletedCount),
           sessionCount: Value(appliedDelta > 0 ? 1 : 0),
           sessionCountsJson: Value(sessionCountsJsonValue),
@@ -130,11 +138,11 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           completedAt:
               _isCompletedCount(
                 completedCount: insertedCompletedCount,
-                targetCount: targetCount,
+                targetCount: resolvedTargetCount,
               )
               ? now
               : null,
-          targetCount: targetCount,
+          targetCount: resolvedTargetCount,
           completedCount: insertedCompletedCount,
           sessionCount: appliedDelta > 0 ? 1 : 0,
           sessionCountsJson: sessionCountsJsonValue,
@@ -156,7 +164,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           actionAt: resolvedActionAt,
           valueBefore: 0,
           valueAfter: insertedCompletedCount,
-          targetCount: targetCount,
+          targetCount: resolvedTargetCount,
         );
       } else {
         int effectiveAmount = amount;
@@ -178,12 +186,17 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         }
 
         final nextCount = existing.completedCount + effectiveAmount;
-        final effectiveTargetCount = targetCount ?? existing.targetCount;
+        final effectiveTargetCount = resolvedTargetCount;
         int safeNextCount = nextCount < 0 ? 0 : nextCount;
-        if (effectiveTargetCount != null && effectiveTargetCount > 0) {
-          if (safeNextCount > effectiveTargetCount) {
-            safeNextCount = effectiveTargetCount;
-          }
+        // Adding stops at the target, but never takes away what is already
+        // counted (e.g. 50 before the target was lowered to 33).
+        if (effectiveAmount > 0 &&
+            effectiveTargetCount != null &&
+            effectiveTargetCount > 0) {
+          final cap = existing.completedCount > effectiveTargetCount
+              ? existing.completedCount
+              : effectiveTargetCount;
+          if (safeNextCount > cap) safeNextCount = cap;
         }
         final previousVersion = existing.version;
         final newVersion = previousVersion + 1;
@@ -790,4 +803,21 @@ bool _isCompletedCount({
   return targetCount != null &&
       targetCount > 0 &&
       completedCount >= targetCount;
+}
+
+/// The target a dhikr count is capped at when the caller passes none (home
+/// widget, Durood/Istighfar reminder): today the item's current target, as the
+/// dhikr screen uses (`dhikrTargetFor`); an earlier day keeps that day's log
+/// target. Null means no target.
+int? defaultDhikrTargetCount({
+  required DateTime logDate,
+  required DateTime today,
+  required double? itemTarget,
+  required int? logTarget,
+}) {
+  final fromItem = itemTarget == null || itemTarget <= 0
+      ? null
+      : itemTarget.round();
+  if (logDate == today) return fromItem;
+  return logTarget ?? fromItem;
 }

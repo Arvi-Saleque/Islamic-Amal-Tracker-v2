@@ -44,8 +44,12 @@ final dhikrIntervalNativeSyncProvider = Provider<void>((ref) {
     try {
       do {
         again = false;
+        // A missing setting reads as the defaults (both on, every 30 min),
+        // so a new install or an upgrade arms them without writing anything.
         await service.pushToNative();
       } while (again);
+    } catch (error) {
+      debugPrint('Dhikr interval startup sync failed: $error');
     } finally {
       pushing = false;
     }
@@ -62,6 +66,8 @@ final dhikrIntervalNativeSyncProvider = Provider<void>((ref) {
   ref.listen(localeControllerProvider, (previous, next) {
     if (previous != next) unawaited(push());
   });
+  // Arm right away, also if the watched streams have not emitted yet.
+  unawaited(push());
   final observer = _ResumeObserver(() => unawaited(push()));
   WidgetsBinding.instance.addObserver(observer);
   ref.onDispose(() {

@@ -14,6 +14,7 @@ import '../domain/auth_user.dart';
 import '../../sync/application/phase6_manual_push_controller.dart';
 import 'auth_error_mapper.dart';
 import 'auth_state.dart';
+import '../../../src/features/partner_sharing/presentation/providers/partner_sharing_controller.dart';
 import '../../utils/log_sanitizer.dart';
 import '../../widgets/home_widget_sign_out_cleanup_service.dart';
 import '../data/local_account_data_cleanup_service.dart';
@@ -171,6 +172,8 @@ class AuthNotifier extends Notifier<AuthState> {
       return;
     }
 
+    // Another account's friends must not stay on screen.
+    ref.invalidate(partnerSharingControllerProvider);
     state = const AuthLoading();
     try {
       if (preferCloudRestoreBeforeAdoption &&
@@ -339,6 +342,8 @@ class AuthNotifier extends Notifier<AuthState> {
       await _localAccountDataCleanup.clearForSignOut();
       await ref.read(logoutPrivacyGuardProvider.notifier).setPending(false);
       _lastAdoptedUserId = null;
+      // The friend list and their stats belong to the account that left.
+      ref.invalidate(partnerSharingControllerProvider);
       state = const AuthUnauthenticated();
       return SignOutResult.signedOut;
     } catch (e) {

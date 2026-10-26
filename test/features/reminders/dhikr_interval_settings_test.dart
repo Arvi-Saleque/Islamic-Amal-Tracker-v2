@@ -7,16 +7,46 @@ import 'package:islamic_amal_tracker_v2/src/features/settings/presentation/widge
 void main() {
   const kind = DhikrIntervalKind.durood;
 
-  test('defaults: off, every hour, until 10 pm, sound, 11 per tap', () {
-    final s = DhikrIntervalSettings.decode(kind, null);
-    expect(s.enabled, isFalse);
-    expect(s.intervalMinutes, 60);
-    expect(s.endMinute, 22 * 60);
-    expect(s.audio, isTrue);
-    expect(s.fullScreen, isFalse);
-    expect(s.countPerTap, 11);
-    expect(s.quietSlots, isEmpty);
-    expect(kind.settingKey, 'dhikr_interval.durood');
+  test('both kinds default ON, every 30m, until 10pm, sound, lock screen, 11/tap', () {
+    for (final kind in DhikrIntervalKind.values) {
+      final s = DhikrIntervalSettings.decode(kind, null);
+      expect(s.enabled, isTrue);
+      expect(s.intervalMinutes, 30);
+      expect(s.endMinute, 22 * 60);
+      expect(s.audio, isTrue);
+      expect(s.fullScreen, isTrue);
+      expect(s.countPerTap, 11);
+      expect(s.quietSlots, isEmpty);
+      expect(kind.settingKey, 'dhikr_interval.${kind.id}');
+    }
+  });
+
+  test('explicitly disabled settings stay disabled across updates', () {
+    const saved = DhikrIntervalSettings(
+      kind: kind,
+      enabled: false,
+      intervalMinutes: 90,
+      audio: false,
+      fullScreen: false,
+    );
+    final reloaded = DhikrIntervalSettings.decode(kind, saved.encode());
+    expect(reloaded.enabled, isFalse);
+    expect(reloaded.intervalMinutes, 90);
+    expect(reloaded.audio, isFalse);
+    expect(reloaded.fullScreen, isFalse);
+  });
+
+  test('missing fields inherit the new defaults without changing explicit OFF', () {
+    final missing = DhikrIntervalSettings.decode(kind, '{}');
+    expect(missing.enabled, isTrue);
+    expect(missing.intervalMinutes, 30);
+    expect(missing.fullScreen, isTrue);
+    final explicitlyOff = DhikrIntervalSettings.decode(
+      kind,
+      jsonEncode({'enabled': false, 'fullScreen': false}),
+    );
+    expect(explicitlyOff.enabled, isFalse);
+    expect(explicitlyOff.fullScreen, isFalse);
   });
 
   test('round trip keeps every field', () {
@@ -45,7 +75,7 @@ void main() {
   });
 
   test('broken or out-of-range values fall back safely', () {
-    expect(DhikrIntervalSettings.decode(kind, '{oops').enabled, isFalse);
+    expect(DhikrIntervalSettings.decode(kind, '{oops').enabled, isTrue);
     final s = DhikrIntervalSettings.decode(
       kind,
       jsonEncode({
@@ -107,7 +137,7 @@ void main() {
     expect(rules.first['countPerTap'], 11);
     expect((json['labels'] as Map)['notToday'], 'nt');
     expect((json['labels'] as Map)['close'], 'cl');
-    expect(rules.first['fullScreen'], isFalse);
+    expect(rules.first['fullScreen'], isTrue);
   });
 
   test('number input accepts Bangla digits', () {

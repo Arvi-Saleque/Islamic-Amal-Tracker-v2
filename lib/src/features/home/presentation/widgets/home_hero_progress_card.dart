@@ -33,7 +33,11 @@ class HomeHeroProgressCard extends ConsumerWidget {
     final amalTotal = amalData?.total ?? 0;
     final dhikrCompleted = dhikrData?.completedItems ?? 0;
     final dhikrTotal = dhikrData?.totalItems ?? 0;
-    final stepsCompleted = prayerCompleted + amalCompleted + dhikrCompleted;
+    // Same count the stats screen shows for today (reading and reflection
+    // included).
+    final stepsCompleted =
+        ref.watch(homeTodayCompletedStepsProvider) ??
+        prayerCompleted + amalCompleted + dhikrCompleted;
 
     // overall progress percent
     final int overallPercent = (overall * 100).round();

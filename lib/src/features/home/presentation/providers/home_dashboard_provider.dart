@@ -14,6 +14,7 @@ import '../../../prayer/data/prayer_settings_saver.dart';
 import '../../../prayer/presentation/widgets/prayer_helpers.dart';
 import '../../../prayer/domain/prayer_window_resolver.dart';
 import '../../../tracker/presentation/dhikr/widgets/dhikr_helpers.dart';
+import '../../../stats/data/stats_models.dart';
 import '../../../stats/data/stats_repository_provider.dart';
 import '../../presentation/providers/today_dashboard_providers.dart';
 import '../models/home_dashboard_data.dart';
@@ -550,34 +551,34 @@ final homeDhikrSummaryProvider = Provider<AsyncValue<HomeDhikrSummary>>((ref) {
 
 // ─── Overall progress ─────────────────────────────────────────────────────────
 
+/// The day's summary exactly as the stats screen computes it (same
+/// calculator, same prayer weights, reading and reflection included), so Home
+/// and the stats screen always show the same percentage for a day.
+final homeDaySummaryProvider =
+    StreamProvider.family<DayOverallSummary, DateTime>((ref, date) {
+      return ref
+          .watch(dayDetailRepositoryProvider)
+          .watchDay(AppDateUtils.dateOnly(date))
+          .map((report) => report.summary);
+    });
+
 final homeDailyProgressProvider =
     Provider.family<AsyncValue<double?>, DateTime>((ref, date) {
-      final prayer = ref.watch(prayerSummaryForDateProvider(date));
-      final amal = ref.watch(amalDailyProgressProvider(date));
-      final dhikr = ref.watch(dhikrDailyProgressProvider(date));
-
-      if (prayer.isLoading || amal.isLoading || dhikr.isLoading) {
-        return const AsyncValue.loading();
-      }
-      if (prayer.hasError || amal.hasError || dhikr.hasError) {
-        return AsyncValue.error('Failed to load progress', StackTrace.current);
-      }
-
-      final progresses = <double>[];
-      if (prayer.hasValue && prayer.requireValue.total > 0) {
-        progresses.add(prayer.requireValue.progress);
-      }
-      if (amal.hasValue && amal.requireValue.total > 0) {
-        progresses.add(amal.requireValue.progress);
-      }
-      if (dhikr.hasValue && dhikr.requireValue.totalTarget > 0) {
-        progresses.add(dhikr.requireValue.progress);
-      }
-
-      if (progresses.isEmpty) return const AsyncValue.data(null);
-      final avg = progresses.fold(0.0, (x, y) => x + y) / progresses.length;
-      return AsyncValue.data(avg);
+      return ref
+          .watch(homeDaySummaryProvider(date))
+          .whenData(homeProgressFromSummary);
     });
+
+/// Today's completed steps as the stats screen counts them.
+final homeTodayCompletedStepsProvider = Provider<int?>((ref) {
+  final today = ref.watch(todayDateProvider);
+  return ref.watch(homeDaySummaryProvider(today)).asData?.value.completedCount;
+});
+
+/// Null when the day has nothing to track (no prayers or items).
+double? homeProgressFromSummary(DayOverallSummary summary) {
+  return summary.targetCount == 0 ? null : summary.overallProgress;
+}
 
 final homeOverallProgressProvider = Provider<AsyncValue<double>>((ref) {
   final today = ref.watch(todayDateProvider);

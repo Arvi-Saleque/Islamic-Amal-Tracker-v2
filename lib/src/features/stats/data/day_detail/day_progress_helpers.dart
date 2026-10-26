@@ -8,13 +8,16 @@ Future<List<TrackerItem>> _loadActiveItems(
   final start = AppDateUtils.dateOnly(day);
   final end = start.add(const Duration(days: 1));
 
+  // Same rule as the tracker screens (`TrackerRepository.watchItems`): an
+  // item archived during a day no longer counts for that day. Counting it
+  // showed it as pending in the stats while the tracker hid it.
   return (database.select(database.trackerItems)
         ..where(
           (item) =>
               item.section.equals(section.value) &
-              item.createdAt.isSmallerOrEqualValue(end) &
+              item.createdAt.isSmallerThanValue(end) &
               (item.deletedAt.isNull() |
-                  item.deletedAt.isBiggerThanValue(start)),
+                  item.deletedAt.isBiggerOrEqualValue(end)),
         )
         ..orderBy([(item) => OrderingTerm.asc(item.sortOrder)]))
       .get();

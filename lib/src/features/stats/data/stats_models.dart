@@ -386,6 +386,34 @@ class PeriodStatsReport {
   final int correctionCompletedCount;
   final int correctionTargetCount;
 
+  /// This report with [streak] as the current streak.
+  PeriodStatsReport copyWithCurrentStreak(int streak) => PeriodStatsReport(
+    startDate: startDate,
+    endDate: endDate,
+    days: days,
+    overallProgress: overallProgress,
+    activeDays: activeDays,
+    totalDays: totalDays,
+    completedCount: completedCount,
+    targetCount: targetCount,
+    partialCount: partialCount,
+    missedCount: missedCount,
+    currentStreak: streak,
+    bestStreak: bestStreak,
+    sectionProgress: sectionProgress,
+    hasMeaningfulStatsData: hasMeaningfulStatsData,
+    prayerFardCompletedRakats: prayerFardCompletedRakats,
+    prayerFardTargetRakats: prayerFardTargetRakats,
+    prayerSunnahCompletedRakats: prayerSunnahCompletedRakats,
+    prayerSunnahTargetRakats: prayerSunnahTargetRakats,
+    prayerJamaatCount: prayerJamaatCount,
+    prayerAloneCount: prayerAloneCount,
+    prayerLateKazaCount: prayerLateKazaCount,
+    prayerMissedCount: prayerMissedCount,
+    correctionCompletedCount: correctionCompletedCount,
+    correctionTargetCount: correctionTargetCount,
+  );
+
   int get progressPercent => (overallProgress * 100).round();
   bool get isEmptyDay => activeDays == 0;
   bool get isPerfectDay => targetCount > 0 && overallProgress >= 1;
