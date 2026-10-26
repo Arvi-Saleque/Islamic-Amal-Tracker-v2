@@ -10,6 +10,7 @@ import '../models/routine_item_progress.dart';
 import 'routine_items_provider.dart';
 import '../widgets/routine_helpers.dart';
 import '../../../home/presentation/providers/home_date_provider.dart';
+import '../../../tracker/presentation/dhikr/widgets/dhikr_helpers.dart';
 
 final _dailyAmalLogsTodayProvider =
     StreamProvider.autoDispose<List<DailyAmalLog>>((ref) {
@@ -135,7 +136,9 @@ final routineProgressProvider =
                   .where((l) => l.trackerItemId == item.id)
                   .firstOrNull;
               final completed = log?.completedCount ?? 0;
-              final target = log?.targetCount ?? item.targetValue?.toInt() ?? 0;
+              // Same target as the dhikr screen (today: the item's current
+              // one), so both show the same progress.
+              final target = dhikrTargetFor(item, log);
 
               compCount = completed.toDouble();
               tgtCount = target.toDouble();

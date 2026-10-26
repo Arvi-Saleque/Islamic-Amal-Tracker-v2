@@ -13,6 +13,7 @@ import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../prayer/data/prayer_time_service.dart';
 import '../../prayer/domain/prayer_window_resolver.dart';
+import '../../reminders/data/dhikr_interval_service.dart';
 import '../../smart/data/smart_event_types.dart';
 import '../../tracker/data/tracker_repository.dart';
 import '../models/widget_action_event.dart';
@@ -248,6 +249,17 @@ class WidgetActionSyncService {
   /// is dropped instead of retried forever.
   Future<String?> _localTrackerItemId(String? id) async {
     if (id == null || id.isEmpty) return null;
+    // A Durood/Istighfar "Recited" before any such item existed.
+    if (dhikrIntervalKindForPendingItemId(id) != null) {
+      final created = await _ref
+          .read(dhikrIntervalServiceProvider)
+          .resolvePendingTrackerItemId(id);
+      if (created == null) {
+        // Not an unknown item: retry on the next start.
+        throw StateError('Dhikr reminder item could not be created yet.');
+      }
+      return created;
+    }
     final localId = await _ref
         .read(trackerRepositoryProvider)
         .resolveTrackerItemLocalId(id);

@@ -209,7 +209,10 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     ref.watch(homeWidgetRefreshBindingsProvider);
     ref.watch(exactAlarmGrantRescheduleProvider);
     ref.watch(deviceTimeZoneRescheduleProvider);
-    ref.watch(dhikrIntervalNativeSyncProvider);
+    // Default reminders must not create tracker data before onboarding ends.
+    if (onboardingCompleted.asData?.value == true) {
+      ref.watch(dhikrIntervalNativeSyncProvider);
+    }
 
     return onboardingCompleted.when(
       data: (completed) {

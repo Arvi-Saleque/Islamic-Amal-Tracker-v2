@@ -61,8 +61,9 @@ class HomeSmartContext {
     return prayersDone && amalDone && isDhikrDone;
   }
 
+  /// Amal not completed yet, half-done ones included (they are not done).
   int get pendingTotalCount =>
-      (amal?.pending ?? 0) +
+      (amal != null ? amal!.total - amal!.completed : 0) +
       (dhikr != null ? (dhikr!.totalItems - dhikr!.completedItems) : 0);
 
   bool get hasManyPendingItems => pendingTotalCount > 3;

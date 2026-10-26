@@ -1,6 +1,7 @@
 package com.amaltracker.app.widgets
 
 import android.content.Context
+import java.time.LocalDate
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -14,17 +15,51 @@ object DhikirWidgetDataStore {
 
     private val lock = Any()
 
+    /**
+     * Today's snapshot. After midnight, before the app has written a new one,
+     * yesterday's items are carried over with their counts at 0, so the widget
+     * keeps showing them and taps count for the new day.
+     */
     fun readCurrentSnapshot(context: Context): JSONObject? {
-        val raw = prefs(context).getString(SNAPSHOT_KEY, null) ?: return null
-        return try {
-            JSONObject(raw).takeIf { snapshot ->
-                WidgetSnapshotDate.isCurrent(
-                    snapshot.optString("snapshotDateIso", "")
-                )
+        synchronized(lock) {
+            val preferences = prefs(context)
+            val raw = preferences.getString(SNAPSHOT_KEY, null) ?: return null
+            val snapshot = try {
+                JSONObject(raw)
+            } catch (_: Exception) {
+                return null
             }
-        } catch (_: Exception) {
-            null
+            val today = WidgetSnapshotDate.todayIso()
+            if (snapshot.optString("snapshotDateIso", "") == today) return snapshot
+            val rolled = rolledOverSnapshot(snapshot, today) ?: return null
+            preferences.edit().putString(SNAPSHOT_KEY, rolled.toString()).commit()
+            return rolled
         }
+    }
+
+    /**
+     * [snapshot] moved to [todayIso] with every count reset, or null when it
+     * is not from an earlier day (a clock set back, a broken date).
+     */
+    internal fun rolledOverSnapshot(snapshot: JSONObject, todayIso: String): JSONObject? {
+        val snapshotDate = try {
+            LocalDate.parse(snapshot.optString("snapshotDateIso", ""))
+        } catch (_: Exception) {
+            return null
+        }
+        val today = try {
+            LocalDate.parse(todayIso)
+        } catch (_: Exception) {
+            return null
+        }
+        if (!snapshotDate.isBefore(today)) return null
+
+        val rolled = JSONObject(snapshot.toString()).put("snapshotDateIso", todayIso)
+        val items = rolled.optJSONArray("items") ?: return rolled
+        for (i in 0 until items.length()) {
+            items.optJSONObject(i)?.put("completedCount", 0)
+        }
+        return rolled
     }
 
     fun isSnapshotCurrent(context: Context): Boolean {

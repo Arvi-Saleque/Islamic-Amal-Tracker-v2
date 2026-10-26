@@ -1,11 +1,12 @@
 import '../../../core/database/database_enums.dart';
 import '../../../core/utils/app_date_utils.dart';
+import '../../../core/utils/tracker_edit_date_policy.dart';
 import 'calendar_stats_repository.dart';
 import 'day_detail_repository.dart';
 import 'stats_models.dart';
 
 class PeriodStatsRepository {
-  const PeriodStatsRepository({
+  PeriodStatsRepository({
     required CalendarStatsRepository calendarStatsRepository,
     required DayDetailRepository dayDetailRepository,
   }) : _calendarStatsRepository = calendarStatsRepository,
@@ -13,14 +14,17 @@ class PeriodStatsRepository {
 
   final CalendarStatsRepository _calendarStatsRepository;
   final DayDetailRepository _dayDetailRepository;
+  final Map<String, List<double>> _frozenChunkProgress = {};
 
   Future<PeriodStatsReport> loadDaily(DateTime date) async {
     final day = AppDateUtils.dateOnly(date);
     final detail = await _dayDetailRepository.loadDay(day);
-    return _buildPeriodReport(
-      startDate: day,
-      endDate: day,
-      days: [_calendarDaySummaryFromReport(detail)],
+    return _withFullCurrentStreak(
+      _buildPeriodReport(
+        startDate: day,
+        endDate: day,
+        days: [_calendarDaySummaryFromReport(detail)],
+      ),
     );
   }
 
@@ -49,11 +53,13 @@ class PeriodStatsRepository {
 
   Stream<PeriodStatsReport> watchDaily(DateTime date) {
     final day = AppDateUtils.dateOnly(date);
-    return _dayDetailRepository.watchDay(day).map((detail) {
-      return _buildPeriodReport(
-        startDate: day,
-        endDate: day,
-        days: [_calendarDaySummaryFromReport(detail)],
+    return _dayDetailRepository.watchDay(day).asyncMap((detail) {
+      return _withFullCurrentStreak(
+        _buildPeriodReport(
+          startDate: day,
+          endDate: day,
+          days: [_calendarDaySummaryFromReport(detail)],
+        ),
       );
     });
   }
@@ -134,11 +140,13 @@ class PeriodStatsRepository {
     final trackingStartDate = await _calendarStatsRepository
         .loadEarliestTrackedDate();
 
-    return _buildPeriodReport(
-      startDate: start,
-      endDate: end,
-      days: days,
-      trackingStartDate: trackingStartDate,
+    return _withFullCurrentStreak(
+      _buildPeriodReport(
+        startDate: start,
+        endDate: end,
+        days: days,
+        trackingStartDate: trackingStartDate,
+      ),
     );
   }
 
@@ -147,13 +155,60 @@ class PeriodStatsRepository {
       final trackingStartDate = await _calendarStatsRepository
           .loadEarliestTrackedDate();
 
-      yield _buildPeriodReport(
-        startDate: start,
-        endDate: end,
-        days: days,
-        trackingStartDate: trackingStartDate,
+      yield await _withFullCurrentStreak(
+        _buildPeriodReport(
+          startDate: start,
+          endDate: end,
+          days: days,
+          trackingStartDate: trackingStartDate,
+        ),
       );
     }
+  }
+
+  /// The current streak may have started before the period (a month view on
+  /// the 3rd showed "3 days" for a 40-day streak). When the streak counted in
+  /// the period reaches its first day, earlier days are counted too, a month
+  /// at a time, up to a year back.
+  Future<PeriodStatsReport> _withFullCurrentStreak(
+    PeriodStatsReport report,
+  ) async {
+    if (!currentStreakReachesPeriodStart(report, now: DateTime.now())) {
+      return report;
+    }
+    var streak = report.currentStreak;
+    var chunkEnd = _calendarDay(report.startDate, -1);
+    for (var month = 0; month < 12; month++) {
+      final chunkStart = _calendarDay(chunkEnd, -29);
+      final progresses = await _dayProgresses(chunkStart, chunkEnd);
+      for (final progress in progresses.reversed) {
+        if (progress < streakDayThreshold) {
+          return report.copyWithCurrentStreak(streak);
+        }
+        streak++;
+      }
+      chunkEnd = _calendarDay(chunkStart, -1);
+    }
+    return report.copyWithCurrentStreak(streak);
+  }
+
+  /// Overall progress of each day from [start] to [end], oldest first. Days
+  /// that can no longer be edited do not change, so they are loaded once.
+  Future<List<double>> _dayProgresses(DateTime start, DateTime end) async {
+    final firstEditable = TrackerEditDatePolicy.earliestEditableDate(
+      DateTime.now(),
+    );
+    if (end.isBefore(firstEditable)) {
+      final cached = _frozenChunkProgress['$start|$end'];
+      if (cached != null) return cached;
+    }
+    final days = await _calendarStatsRepository.loadRange(start, end);
+    days.sort((a, b) => a.date.compareTo(b.date));
+    final progresses = [for (final day in days) day.overallProgress];
+    if (end.isBefore(firstEditable)) {
+      _frozenChunkProgress['$start|$end'] = progresses;
+    }
+    return progresses;
   }
 }
 
@@ -302,12 +357,12 @@ int _currentStreak(List<CalendarDaySummary> days, DateTime endDate) {
   var checkIndex = startIndex;
 
   if (sorted[checkIndex].date == today &&
-      sorted[checkIndex].overallProgress < 0.85) {
+      sorted[checkIndex].overallProgress < streakDayThreshold) {
     checkIndex--;
   }
 
   for (int i = checkIndex; i >= 0; i--) {
-    if (sorted[i].overallProgress >= 0.85) {
+    if (sorted[i].overallProgress >= streakDayThreshold) {
       streak++;
     } else {
       break;
@@ -528,3 +583,38 @@ double _ratio(num completed, num target) {
   if (target <= 0) return 0;
   return (completed / target).clamp(0.0, 1.0).toDouble();
 }
+
+/// A day counts for a streak from this overall progress on.
+const double streakDayThreshold = 0.85;
+
+/// Whether [report]'s current streak covers every day from the period start
+/// to its last counted day (today does not count before it reaches the
+/// threshold), i.e. it may go on before the period.
+bool currentStreakReachesPeriodStart(
+  PeriodStatsReport report, {
+  required DateTime now,
+}) {
+  if (report.currentStreak <= 0) return false;
+  final today = AppDateUtils.dateOnly(now);
+  final end = AppDateUtils.dateOnly(report.endDate);
+  var lastCounted = end.isBefore(today) ? end : today;
+  if (lastCounted == today) {
+    final todaySummary = report.days
+        .where((day) => AppDateUtils.dateOnly(day.date) == today)
+        .firstOrNull;
+    if (todaySummary == null ||
+        todaySummary.overallProgress < streakDayThreshold) {
+      lastCounted = _calendarDay(today, -1);
+    }
+  }
+  final start = AppDateUtils.dateOnly(report.startDate);
+  final span =
+      DateTime.utc(lastCounted.year, lastCounted.month, lastCounted.day)
+          .difference(DateTime.utc(start.year, start.month, start.day))
+          .inDays +
+      1;
+  return span > 0 && report.currentStreak >= span;
+}
+
+DateTime _calendarDay(DateTime date, int offsetDays) =>
+    DateTime(date.year, date.month, date.day + offsetDays);

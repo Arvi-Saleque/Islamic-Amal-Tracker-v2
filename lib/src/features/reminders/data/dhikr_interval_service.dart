@@ -193,7 +193,11 @@ class DhikrIntervalService {
 
   /// [settings] with this phone's local id of the "Recited" item, which is
   /// what native events must carry. If that item was archived, another
-  /// Durood/Istighfar item is used; with none, "Recited" adds nothing.
+  /// Durood/Istighfar item is used. With none (e.g. the default-on reminder
+  /// of a user who never had such an item), native gets a placeholder and the
+  /// item is made when "Recited" is first applied
+  /// (`resolvePendingTrackerItemId`), not at startup: nothing is written
+  /// before a restore or the first pull could bring the user's own item.
   Future<DhikrIntervalSettings> _withLocalTrackerItemId(
     DhikrIntervalSettings settings,
   ) async {
@@ -213,8 +217,18 @@ class DhikrIntervalService {
       audio: settings.audio,
       fullScreen: settings.fullScreen,
       countPerTap: settings.countPerTap,
-      trackerItemId: item?.id,
+      trackerItemId: item?.id ?? dhikrIntervalPendingItemId(settings.kind),
     );
+  }
+
+  /// The local item id for a "Recited" event that carried a placeholder
+  /// ([dhikrIntervalPendingItemId]): an existing Durood/Istighfar item, or a
+  /// new one. Null if [id] is not a placeholder.
+  Future<String?> resolvePendingTrackerItemId(String id) async {
+    final kind = dhikrIntervalKindForPendingItemId(id);
+    if (kind == null) return null;
+    final item = await ensureTrackerItem(kind, null);
+    return item?.id;
   }
 
   Future<DateTime?> nextFire() async {
@@ -318,4 +332,20 @@ DhikrIntervalNativeLabels dhikrIntervalNativeLabels(
     channelDescription: l10n.dhikrIntervalChannelDescription,
     close: l10n.dhikrIntervalNotifClose,
   );
+}
+
+const _pendingItemIdPrefix = 'dhikr_interval:';
+
+/// The "Recited" target sent to native when no Durood/Istighfar item exists
+/// yet. Never stored; resolved by `DhikrIntervalService`.
+String dhikrIntervalPendingItemId(DhikrIntervalKind kind) =>
+    '$_pendingItemIdPrefix${kind.id}';
+
+DhikrIntervalKind? dhikrIntervalKindForPendingItemId(String id) {
+  if (!id.startsWith(_pendingItemIdPrefix)) return null;
+  final kindId = id.substring(_pendingItemIdPrefix.length);
+  for (final kind in DhikrIntervalKind.values) {
+    if (kind.id == kindId) return kind;
+  }
+  return null;
 }

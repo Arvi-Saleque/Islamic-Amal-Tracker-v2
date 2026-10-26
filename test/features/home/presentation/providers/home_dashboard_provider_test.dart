@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:islamic_amal_tracker_v2/src/features/home/presentation/models/home_dashboard_data.dart';
+import 'package:islamic_amal_tracker_v2/src/features/stats/data/stats_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_dashboard_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/daily_amal/providers/amal_daily_progress_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/dhikr/providers/dhikr_daily_progress_provider.dart';
@@ -54,203 +54,91 @@ void main() {
     });
   });
 
-  group('Home Dashboard Providers logic', () {
+  group('Home overall progress uses the stats calculation', () {
     late ProviderContainer container;
 
     tearDown(() {
       container.dispose();
     });
 
-    test(
-      'calculates overall progress correctly when all data is present',
-      () async {
-        final date = DateTime(2023, 1, 1);
-
-        container = ProviderContainer(
-          overrides: [
-            prayerSummaryForDateProvider(date).overrideWithValue(
-              const AsyncValue.data(
-                HomePrayerSummary(completed: 2, total: 5, prayers: []),
-              ),
-            ),
-            amalDailyProgressProvider(date).overrideWith(
-              (ref) => const AsyncValue.data(
-                AmalDailyProgress(
-                  total: 4,
-                  completed: 3,
-                  items: [],
-                  logsByItemId: {},
-                ),
-              ),
-            ),
-            dhikrDailyProgressProvider(date).overrideWith(
-              (ref) => const AsyncValue.data(
-                DhikrDailyProgress(
-                  totalTarget: 100,
-                  rawCompletedCount: 80,
-                  creditedCompletedCount: 80,
-                  completedItems: 0,
-                  totalItems: 0,
-                  items: [],
-                  logsByItemId: {},
-                ),
-              ),
-            ),
-          ],
-        );
-
-        final result = container.read(homeDailyProgressProvider(date));
-        expect(result.isLoading, isFalse);
-        expect(result.hasValue, isTrue);
-
-        final overall = result.requireValue;
-        expect(overall, closeTo(0.65, 0.001));
-      },
+    DayOverallSummary summary({
+      required double progress,
+      required int target,
+      int completed = 0,
+    }) => DayOverallSummary(
+      overallProgress: progress,
+      completedCount: completed,
+      targetCount: target,
+      partialCount: 0,
+      missedCount: 0,
+      notMarkedCount: target - completed,
+      statusCode: 'partial',
     );
 
-    test('ignores sections with 0 total in overall calculation', () async {
+    test('shows the stats screen\'s percentage for the day', () async {
       final date = DateTime(2023, 1, 1);
-
       container = ProviderContainer(
         overrides: [
-          prayerSummaryForDateProvider(date).overrideWithValue(
-            const AsyncValue.data(
-              HomePrayerSummary(completed: 2, total: 5, prayers: []),
-            ),
-          ),
-          amalDailyProgressProvider(date).overrideWith(
-            (ref) => const AsyncValue.data(
-              AmalDailyProgress(
-                total: 0,
-                completed: 0,
-                items: [],
-                logsByItemId: {},
-              ), // Ignored
-            ),
-          ),
-          dhikrDailyProgressProvider(date).overrideWith(
-            (ref) => const AsyncValue.data(
-              DhikrDailyProgress(
-                totalTarget: 100,
-                rawCompletedCount: 80,
-                creditedCompletedCount: 80,
-                completedItems: 0,
-                totalItems: 0,
-                items: [],
-                logsByItemId: {},
-              ),
-            ),
+          homeDaySummaryProvider(date).overrideWith(
+            (ref) => Stream.value(summary(progress: 0.65, target: 10)),
           ),
         ],
       );
+      final sub = container.listen(homeDailyProgressProvider(date), (_, _) {});
+      await Future<void>.delayed(Duration.zero);
 
-      final result = container.read(homeDailyProgressProvider(date));
-      final overall = result.requireValue;
-      expect(overall, closeTo(0.60, 0.001));
+      expect(
+        container.read(homeDailyProgressProvider(date)).requireValue,
+        closeTo(0.65, 0.001),
+      );
+      sub.close();
     });
 
-    test('returns null if all sections have 0 total', () async {
+    test('returns null when the day has nothing to track', () async {
       final date = DateTime(2023, 1, 1);
-
       container = ProviderContainer(
         overrides: [
-          prayerSummaryForDateProvider(date).overrideWithValue(
-            const AsyncValue.data(
-              HomePrayerSummary(completed: 0, total: 0, prayers: []),
-            ),
-          ),
-          amalDailyProgressProvider(date).overrideWith(
-            (ref) => const AsyncValue.data(
-              AmalDailyProgress(
-                total: 0,
-                completed: 0,
-                items: [],
-                logsByItemId: {},
-              ),
-            ),
-          ),
-          dhikrDailyProgressProvider(date).overrideWith(
-            (ref) => const AsyncValue.data(
-              DhikrDailyProgress(
-                totalTarget: 0,
-                rawCompletedCount: 0,
-                creditedCompletedCount: 0,
-                completedItems: 0,
-                totalItems: 0,
-                items: [],
-                logsByItemId: {},
-              ),
-            ),
+          homeDaySummaryProvider(date).overrideWith(
+            (ref) => Stream.value(summary(progress: 0, target: 0)),
           ),
         ],
       );
+      final sub = container.listen(homeDailyProgressProvider(date), (_, _) {});
+      await Future<void>.delayed(Duration.zero);
 
-      final result = container.read(homeDailyProgressProvider(date));
-      expect(result.requireValue, isNull);
+      expect(container.read(homeDailyProgressProvider(date)).requireValue, isNull);
+      sub.close();
     });
 
-    test('propagates loading state if any provider is loading', () async {
+    test('propagates loading and errors', () async {
       final date = DateTime(2023, 1, 1);
-
       container = ProviderContainer(
+        // Riverpod 3 retries a failed provider (and shows loading meanwhile);
+        // without retries the error must reach Home right away.
+        retry: (_, _) => null,
         overrides: [
-          prayerSummaryForDateProvider(date).overrideWithValue(
-            const AsyncValue.data(
-              HomePrayerSummary(completed: 2, total: 5, prayers: []),
-            ),
-          ),
-          amalDailyProgressProvider(
+          homeDaySummaryProvider(
             date,
-          ).overrideWith((ref) => const AsyncValue.loading()),
-          dhikrDailyProgressProvider(date).overrideWith(
-            (ref) => const AsyncValue.data(
-              DhikrDailyProgress(
-                totalTarget: 100,
-                rawCompletedCount: 80,
-                creditedCompletedCount: 80,
-                completedItems: 0,
-                totalItems: 0,
-                items: [],
-                logsByItemId: {},
-              ),
-            ),
-          ),
+          ).overrideWith((ref) => const Stream<DayOverallSummary>.empty()),
+          homeDaySummaryProvider(
+            DateTime(2023, 1, 2),
+          ).overrideWith((ref) => Stream.error('Test Error')),
         ],
       );
-
-      final result = container.read(homeDailyProgressProvider(date));
-      expect(result.isLoading, isTrue);
-      expect(result.hasValue, isFalse);
-    });
-
-    test('propagates error state if any provider has error', () async {
-      final date = DateTime(2023, 1, 1);
-
-      container = ProviderContainer(
-        overrides: [
-          prayerSummaryForDateProvider(date).overrideWithValue(
-            const AsyncValue.data(
-              HomePrayerSummary(completed: 2, total: 5, prayers: []),
-            ),
-          ),
-          amalDailyProgressProvider(date).overrideWith(
-            (ref) => const AsyncValue.data(
-              AmalDailyProgress(
-                total: 0,
-                completed: 0,
-                items: [],
-                logsByItemId: {},
-              ),
-            ),
-          ),
-          dhikrDailyProgressProvider(date).overrideWith(
-            (ref) => AsyncValue.error('Test Error', StackTrace.empty),
-          ),
-        ],
+      final a = container.listen(homeDailyProgressProvider(date), (_, _) {});
+      final b = container.listen(
+        homeDailyProgressProvider(DateTime(2023, 1, 2)),
+        (_, _) {},
       );
+      await Future<void>.delayed(Duration.zero);
 
-      final result = container.read(homeDailyProgressProvider(date));
-      expect(result.hasError, isTrue);
+      expect(container.read(homeDailyProgressProvider(date)).isLoading, isTrue);
+      expect(
+        container.read(homeDailyProgressProvider(DateTime(2023, 1, 2))).hasError,
+        isTrue,
+      );
+      a.close();
+      b.close();
     });
   });
 }

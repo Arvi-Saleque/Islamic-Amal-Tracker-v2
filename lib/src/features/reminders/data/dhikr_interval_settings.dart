@@ -50,17 +50,17 @@ class DhikrQuietSlot {
 class DhikrIntervalSettings {
   const DhikrIntervalSettings({
     required this.kind,
-    this.enabled = false,
+    this.enabled = true,
     this.intervalMinutes = defaultIntervalMinutes,
     this.endMinute = defaultEndMinute,
     this.quietSlots = const [],
     this.audio = true,
-    this.fullScreen = false,
+    this.fullScreen = true,
     this.countPerTap = defaultCountPerTap,
     this.trackerItemId,
   });
 
-  static const defaultIntervalMinutes = 60;
+  static const defaultIntervalMinutes = 30;
   static const defaultEndMinute = 22 * 60;
   static const defaultCountPerTap = 11;
   static const minIntervalMinutes = 15;
@@ -152,14 +152,18 @@ class DhikrIntervalSettings {
       final trackerItemId = json['trackerItemId'];
       return DhikrIntervalSettings(
         kind: kind,
-        enabled: json['enabled'] == true,
+        enabled: json['enabled'] is bool
+            ? json['enabled'] as bool
+            : defaults.enabled,
         intervalMinutes: clampInterval(
           intOr('intervalMinutes', defaultIntervalMinutes),
         ),
         endMinute: end >= 0 && end < 24 * 60 ? end : defaultEndMinute,
         quietSlots: slots.take(maxQuietSlots).toList(growable: false),
         audio: json['audio'] != false,
-        fullScreen: json['fullScreen'] == true,
+        fullScreen: json['fullScreen'] is bool
+            ? json['fullScreen'] as bool
+            : defaults.fullScreen,
         countPerTap: clampCount(intOr('countPerTap', defaultCountPerTap)),
         trackerItemId: trackerItemId is String && trackerItemId.isNotEmpty
             ? trackerItemId
