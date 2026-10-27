@@ -86,6 +86,18 @@ class SyncMetadataKeys {
   static const lastPushError = 'last_push_error';
   static const lastPullError = 'last_pull_error';
 
+  /// Set while a reminder rebuild after a pull has not succeeded yet. The
+  /// pull cursor has already moved on, so the rebuild is retried after the
+  /// next pull run instead of waiting for another reminder change.
+  static const postPullReminderRebuildPending =
+      'post_pull_reminder_rebuild_pending';
+
+  /// Set when guest data was adopted into an account. Pushing waits until
+  /// one full pull has run, so the account's own default categories and core
+  /// reminders arrive first and the guest's copies can be merged into them
+  /// instead of being uploaded as duplicates.
+  static const pullBeforePushPending = 'pull_before_push_pending';
+
   static const bootstrapAuditPagesFetched = 'bootstrap_audit_pages_fetched';
   static const bootstrapAuditRowsFetchedJson =
       'bootstrap_audit_rows_fetched_json';

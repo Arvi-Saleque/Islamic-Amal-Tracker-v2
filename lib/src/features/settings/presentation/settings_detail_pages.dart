@@ -26,6 +26,7 @@ import 'widgets/dhikr_interval_settings_card.dart';
 import 'widgets/prayer_settings_summary_card.dart';
 import 'widgets/privacy_data_card.dart';
 import 'widgets/settings_detail_scaffold.dart';
+import 'widgets/sign_out_flow.dart';
 import 'widgets/time_picker_style_settings_card.dart';
 
 class CloudBackupSyncPage extends ConsumerWidget {
@@ -293,29 +294,7 @@ class ProfileDetailPage extends ConsumerWidget {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: () async {
-                    final result = await ref
-                        .read(authNotifierProvider.notifier)
-                        .signOut();
-                    if (!context.mounted || result == SignOutResult.signedOut) {
-                      return;
-                    }
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(result == SignOutResult.pendingChanges
-                            ? "Some changes haven't synced yet."
-                            : 'Sign out could not finish. Please retry.'),
-                        action: result == SignOutResult.pendingChanges
-                            ? SnackBarAction(
-                                label: 'Sync now',
-                                onPressed: () => ref
-                                    .read(appSyncServiceProvider)
-                                    .requestSync(),
-                              )
-                            : null,
-                      ),
-                    );
-                  },
+                  onPressed: () => runSignOutFlow(context, ref),
                   icon: Icon(Icons.logout_rounded, color: colorScheme.error),
                   label: Text(
                     l10n.settingsDetailProfileLogOut,

@@ -16223,6 +16223,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It will come in 1 minute. You can lock the phone now to see the full screen.'**
   String get dhikrIntervalPreviewBothScheduled;
+
+  /// No description provided for @signOutPendingChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes haven\'t synced yet.'**
+  String get signOutPendingChanges;
+
+  /// No description provided for @signOutCouldNotFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out could not finish. Please try again.'**
+  String get signOutCouldNotFinish;
+
+  /// No description provided for @signOutSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get signOutSyncNow;
+
+  /// No description provided for @signOutUnsyncableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes can\'t be saved to the cloud'**
+  String get signOutUnsyncableTitle;
+
+  /// No description provided for @signOutUnsyncableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The server keeps refusing {count, plural, =1{1 change} other{{count} changes}}, so they can\'t be saved to the cloud. If you sign out, they will also be removed from this phone.'**
+  String signOutUnsyncableBody(int count);
+
+  /// No description provided for @signOutUnsyncableCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get signOutUnsyncableCancel;
+
+  /// No description provided for @signOutUnsyncableConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out anyway'**
+  String get signOutUnsyncableConfirm;
 }
 
 class _AppLocalizationsDelegate

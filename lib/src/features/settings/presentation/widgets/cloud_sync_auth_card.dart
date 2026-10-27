@@ -9,6 +9,7 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
 
 import 'settings_action_tile.dart';
 import 'settings_section_card.dart';
+import 'sign_out_flow.dart';
 
 /// Settings card displaying Supabase cloud identity status and linking controls.
 class CloudSyncAuthCard extends ConsumerWidget {
@@ -91,29 +92,7 @@ class CloudSyncAuthCard extends ConsumerWidget {
                           child: Text(l10n.cloudRetryBtn),
                         ),
                       TextButton(
-                        onPressed: () async {
-                          final result = await ref
-                              .read(authNotifierProvider.notifier)
-                              .signOut();
-                          if (!context.mounted || result == SignOutResult.signedOut) {
-                            return;
-                          }
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(result == SignOutResult.pendingChanges
-                                  ? "Some changes haven't synced yet."
-                                  : 'Sign out could not finish. Please retry.'),
-                              action: result == SignOutResult.pendingChanges
-                                  ? SnackBarAction(
-                                      label: 'Sync now',
-                                      onPressed: () => ref
-                                          .read(appSyncServiceProvider)
-                                          .requestSync(),
-                                    )
-                                  : null,
-                            ),
-                          );
-                        },
+                        onPressed: () => runSignOutFlow(context, ref),
                         child: Text(
                           l10n.signOut,
                           style: TextStyle(

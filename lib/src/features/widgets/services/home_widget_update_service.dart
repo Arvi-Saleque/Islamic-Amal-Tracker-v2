@@ -57,6 +57,7 @@ class HomeWidgetUpdateService {
   final Ref _ref;
   final bool _isAndroid;
   Future<void>? _inFlight;
+  bool _rerunRequested = false;
   String? _lastScheduleSignature;
   bool _pausedForSignOut = false;
 
@@ -69,17 +70,35 @@ class HomeWidgetUpdateService {
     _pausedForSignOut = false;
   }
 
+  /// A request made while a refresh is running is not dropped: one more
+  /// refresh runs right after it, so the last change (a fast second toggle)
+  /// reaches the widget without waiting for the minute tick.
   Future<void> syncAndRefresh() {
     if (_pausedForSignOut) return Future.value();
     final current = _inFlight;
-    if (current != null) return current;
+    if (current != null) {
+      _rerunRequested = true;
+      return current;
+    }
 
-    final task = _syncAndRefresh();
+    final task = _runCoalesced();
     _inFlight = task.whenComplete(() => _inFlight = null);
     return _inFlight!;
   }
 
+  Future<void> _runCoalesced() async {
+    do {
+      _rerunRequested = false;
+      await _syncAndRefresh();
+    } while (_rerunRequested && !_pausedForSignOut);
+  }
+
+  @visibleForTesting
+  Future<void> Function()? debugSyncAndRefreshOverride;
+
   Future<void> _syncAndRefresh() async {
+    final override = debugSyncAndRefreshOverride;
+    if (override != null) return override();
     if (!_isAndroid) return;
     await _ref.read(widgetActionSyncServiceProvider).syncPendingWidgetActions();
     await scheduleHomeWidgetMidnightRefresh();

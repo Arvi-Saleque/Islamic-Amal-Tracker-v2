@@ -39,7 +39,7 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.5+57** (+57 = audit batch 5; +56 = audit batch 4 + default-on Durood/Istighfar; +54/+55 were local AABs built with CLI overrides; +53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.0.5+58** (+58 = audit batch 6: sync Y2/Y3/Y8/Y9, A10, S8; needs Supabase migration 0059 for Y2; +57 = audit batch 5; +56 = audit batch 4 + default-on Durood/Istighfar; +54/+55 were local AABs built with CLI overrides; +53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,
@@ -577,15 +577,72 @@ kaza 0.3, excused as before. Home only reuses the stats calculation.
 - Test: `test/features/audit_batch5_test.dart`. Laptop: Flutter 1325 + 4
   new, Kotlin 366/366.
 
+### 23. Full app audit, batch 6: the rest of sync (2026-10-26, branch fix/app-audit-sync-y2-y3, 2.0.5+58)
+- Y2 (server): migration `0059_sync_natural_key_conflicts.sql`, written from
+  the LIVE function definitions (repo copies are stale). It patches the live
+  `sync_push_v1_phase9h_base` and `sync_push_v1` by text replacement (like
+  0058) and adds `sync_natural_key_twin_id()` (execute revoked from
+  anon/authenticated). For requests with `schemaVersion >= 2`, an upsert or
+  delete whose natural key (item+day, prayer+day, prayer, dua) already
+  belongs to a row with another id becomes a conflict with
+  `resolutionHint: natural_key_conflict` and that row as serverPayload,
+  instead of a silent `set id = excluded.id` takeover. Old app builds send no
+  schemaVersion and keep the old behaviour. Applied to the live project on
+  2026-10-27 and checked (base and wrapper patched, helper not executable by
+  `authenticated`). Note: `dhikr_logs_user_dhikr_item_remote_local_date_key`
+  is on `dhikr_item_id` despite its name (the migration's first check caught
+  it; nothing changed on that failed run).
+- Y2 (app): `SupabaseSyncPushClient` sends `schemaVersion: 2` and falls back
+  to the old request for the rest of the run if the server answers
+  "unsupported schemaVersion" (so rollout order does not matter).
+  `SyncConflictResolver._adoptServerRecordId` gives the local row and its
+  queued uploads the server row's id, then the normal per-table merge runs.
+  A delete, or a write onto a row the other phone deleted, is re-sent as it
+  is with the server's version.
+- Y3: fresh guest adoption sets `SyncMetadataKeys.pullBeforePushPending`.
+  The engine holds pushes (`SyncPushRunResult.heldForFirstPull`) until one
+  full pull, then `AdoptedDefaultsMerger` keeps the account's default tracker
+  categories, default reminder categories and core reminders, moves local
+  references to them, deletes the guest categories, retires guest core rules
+  (disabled, deleted, local_only, so the rebuild cancels their alarms), drops
+  their queued uploads and rewrites remote ids in other queued payloads. The
+  startup coordinator pushes right after that pull. Per-page reminder
+  rebuilds wait for the merge (the duplicate repair would otherwise switch
+  off the account's copy). `repairMissingDefaultCategories` skips deleted
+  rows.
+- Y8: server refusals are stored as `server_rejected:<code>: <msg>`. After 5
+  they are "unsyncable" (`SyncRetryPolicy.isUnsyncable`): retried once a day.
+  If only unsyncable work blocks sign-out, `signOut()` returns
+  `SignOutResult.unsyncableChanges`; `runSignOutFlow` asks and signs out with
+  `discardUnsyncableChanges: true`. Privacy-guard retry cleanups always
+  discard them (already signed out remotely).
+- Y9: `PostPullReminderRebuild` keeps `post_pull_reminder_rebuild_pending`
+  until a rebuild reports success; the engine's new `postPullRunHandler`
+  retries it after every finished pull.
+- A10: `HomeWidgetUpdateService.syncAndRefresh` runs once more after the
+  running refresh when asked again meanwhile.
+- S8: Home streak and `currentStreakProvider` use the Stats rule
+  (`PeriodStatsRepository.loadCurrentStreak` / `watchCurrentStreak`);
+  `watchAmalStreak` removed.
+- 0b: the two midnight-flaky tests now use the service's own clock / local
+  calendar days.
+- Tests: `test/features/audit_batch6_test.dart`, sign-out tests in
+  `auth_notifier_test.dart`, schemaVersion fallback in
+  `supabase_sync_push_client_test.dart`. Laptop: Flutter 1343/1343, analyze
+  0 errors. No Kotlin change.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next
    build: snooze a gentle/full-screen reminder, reopen the app, the snooze
    still rings; reboot and a gentle reminder still wakes the screen.
 
-0a. **Rest of the app audit** (`claude/app-audit-2026-10.md`): sync Y2
-   (Supabase migration) and Y3; low A10, S7, S8, Y8, Y9 left. User decisions
-   pending: S5, A5 (S3 decided: Home follows stats, rules unchanged).
+0a. **App audit** (`claude/app-audit-2026-10.md`): all fixed except the
+   user's open decisions S5 and A5 (S3 decided: Home follows stats, prayer
+   rules unchanged). Migration 0059 is on the live Supabase project
+   (2026-10-27).
+   Limitation of Y3: guest items made by onboarding presets are user items,
+   not defaults, so a second copy of the same preset item can remain.
 
 0b. **Flaky tests between local midnight and 06:00 (Dhaka):** the test and
    the code use different clocks (device-local `DateTime` vs `tz.local`,
@@ -595,7 +652,7 @@ kaza 0.3, excused as before. Home only reuses the stats calculation.
      (`verifyFixedTimeReminderScheduled`): builds expected ids from
      `DateTime.now()`.
    - `bootstrap_restore_audit_test.dart` (`todayCount`).
-   Fix: pin the clock/zone in those tests. Code is fine.
+   Fixed in batch 6 (see 23); confirm once with a run after midnight.
 
 1. **Device test (24–48 h, app closed):**
    - Check the boundaries Fajr→sunrise, Dhuhr→Asr, Maghrib→Isha and midnight.

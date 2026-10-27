@@ -11,7 +11,45 @@ import 'package:islamic_amal_tracker_v2/core/sync/infrastructure/supabase_sync_p
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
+  setUp(SupabaseSyncPushClient.debugResetSchemaFallback);
+
   group('SupabaseSyncPushClient', () {
+    test(
+      'falls back to the old request when the server does not know schemaVersion 2',
+      () async {
+        final httpClient = _SequenceHttpClient([
+          (
+            400,
+            jsonEncode({
+              'code': '22023',
+              'message': 'sync_push_v1 unsupported schemaVersion',
+              'details': null,
+              'hint': null,
+            }),
+          ),
+          (200, jsonEncode({'accepted': [], 'conflicts': [], 'rejected': []})),
+          (200, jsonEncode({'accepted': [], 'conflicts': [], 'rejected': []})),
+        ]);
+        final client = SupabaseSyncPushClient(_supabaseClient(httpClient));
+
+        await client.push(_request);
+        await client.push(_request);
+
+        final bodies = [
+          for (final body in httpClient.bodies)
+            jsonDecode(body) as Map<String, dynamic>,
+        ];
+        expect(bodies, hasLength(3));
+        expect(bodies[0]['schemaVersion'], 2);
+        expect(bodies[1].containsKey('schemaVersion'), isFalse);
+        expect(
+          bodies[2].containsKey('schemaVersion'),
+          isFalse,
+          reason: 'the fallback is remembered',
+        );
+      },
+    );
+
     test(
       'calls sync_push_v1 RPC with push request JSON and parses response',
       () async {
@@ -55,7 +93,10 @@ void main() {
         final request = httpClient.requests.single;
         expect(request.method, 'POST');
         expect(request.url.path, '/rest/v1/rpc/sync_push_v1');
-        expect(jsonDecode(request.body), _request.toJson());
+        expect(jsonDecode(request.body), {
+          ..._request.toJson(),
+          'schemaVersion': SupabaseSyncPushClient.requestSchemaVersion,
+        });
         expect(response.accepted.single.operationId, _operationId);
         expect(response.accepted.single.serverVersion, 4);
         expect(response.conflicts.single.serverVersion, 7);
@@ -186,6 +227,28 @@ final class _CapturedRequest {
   final String method;
   final Uri url;
   final String body;
+}
+
+final class _SequenceHttpClient extends http.BaseClient {
+  _SequenceHttpClient(this._responses);
+
+  final List<(int, String)> _responses;
+  final bodies = <String>[];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final body = request is http.Request
+        ? request.body
+        : await utf8.decodeStream(request.finalize());
+    bodies.add(body);
+    final (status, responseBody) = _responses[bodies.length - 1];
+    return http.StreamedResponse(
+      Stream.value(utf8.encode(responseBody)),
+      status,
+      headers: {'content-type': 'application/json'},
+      request: request,
+    );
+  }
 }
 
 final class _FakeHttpClient extends http.BaseClient {

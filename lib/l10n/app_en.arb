@@ -4172,5 +4172,13 @@
   "dhikrIntervalFullScreenDesc": "When the phone is locked it covers the screen. While you use the phone it appears as a banner at the top.",
   "dhikrIntervalNotifClose": "Close",
   "dhikrIntervalPreviewBoth": "Show both together (in 1 minute)",
-  "dhikrIntervalPreviewBothScheduled": "It will come in 1 minute. You can lock the phone now to see the full screen."
+  "dhikrIntervalPreviewBothScheduled": "It will come in 1 minute. You can lock the phone now to see the full screen.",
+  "signOutPendingChanges": "Some changes haven't synced yet.",
+  "signOutCouldNotFinish": "Sign out could not finish. Please try again.",
+  "signOutSyncNow": "Sync now",
+  "signOutUnsyncableTitle": "Some changes can't be saved to the cloud",
+  "signOutUnsyncableBody": "The server keeps refusing {count, plural, =1{1 change} other{{count} changes}}, so they can't be saved to the cloud. If you sign out, they will also be removed from this phone.",
+  "@signOutUnsyncableBody": {"placeholders": {"count": {"type": "int"}}},
+  "signOutUnsyncableCancel": "Cancel",
+  "signOutUnsyncableConfirm": "Sign out anyway"
 }

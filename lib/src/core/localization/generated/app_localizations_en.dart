@@ -9114,4 +9114,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dhikrIntervalPreviewBothScheduled =>
       'It will come in 1 minute. You can lock the phone now to see the full screen.';
+
+  @override
+  String get signOutPendingChanges => 'Some changes haven\'t synced yet.';
+
+  @override
+  String get signOutCouldNotFinish =>
+      'Sign out could not finish. Please try again.';
+
+  @override
+  String get signOutSyncNow => 'Sync now';
+
+  @override
+  String get signOutUnsyncableTitle =>
+      'Some changes can\'t be saved to the cloud';
+
+  @override
+  String signOutUnsyncableBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return 'The server keeps refusing $_temp0, so they can\'t be saved to the cloud. If you sign out, they will also be removed from this phone.';
+  }
+
+  @override
+  String get signOutUnsyncableCancel => 'Cancel';
+
+  @override
+  String get signOutUnsyncableConfirm => 'Sign out anyway';
 }

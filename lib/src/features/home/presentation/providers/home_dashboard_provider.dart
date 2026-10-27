@@ -608,21 +608,13 @@ final homeOverallProgressProvider = Provider<AsyncValue<double>>((ref) {
 
 // ─── Streak (consecutive active days) ────────────────────────────────────────
 
-/// Returns the current streak count (consecutive days with any activity).
-/// Uses the calendar stats snapshot to avoid heavy computation.
-/// Falls back to 0 while loading or on error.
+/// Returns the current streak with the same rule as the Stats screen
+/// (overall progress of at least 85% a day). Counting "any activity" gave a
+/// different number, and skipped days without a snapshot row.
 final homeStreakProvider = FutureProvider<int>((ref) async {
   await ref.watch(statsSnapshotBackfillProvider.future);
-  final repo = ref.watch(calendarStatsRepositoryProvider);
   final today = ref.watch(todayDateProvider);
-  final start = today.subtract(const Duration(days: 60));
-  final days = await repo.loadRange(start, today);
-  var streak = 0;
-  for (final day in days.reversed) {
-    if (!day.hasAnyActivity) break;
-    streak++;
-  }
-  return streak;
+  return ref.watch(periodStatsRepositoryProvider).loadCurrentStreak(today);
 });
 
 final yesterdayProgressProvider = Provider<AsyncValue<double?>>((ref) {
