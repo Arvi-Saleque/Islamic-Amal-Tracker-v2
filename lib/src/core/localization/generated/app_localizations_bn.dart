@@ -8803,7 +8803,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get arabicScriptUthmani => 'উসমানী পাঠ';
 
   @override
-  String get arabicScriptIndoPak => 'সহজ বাংলা পাঠ';
+  String get arabicScriptIndoPak => 'ইন্দোপাক লিপি';
 
   @override
   String get arabicFontNooreHuda => 'সহজ বাংলা';

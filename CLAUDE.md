@@ -39,7 +39,7 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.5+58** (+58 = audit batch 6: sync Y2/Y3/Y8/Y9, A10, S8; needs Supabase migration 0059 for Y2; +57 = audit batch 5; +56 = audit batch 4 + default-on Durood/Istighfar; +54/+55 were local AABs built with CLI overrides; +53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.0.5+59** (+59 = Quranic text from Tanzil, fonts, dua/message split; +58 = audit batch 6: sync Y2/Y3/Y8/Y9, A10, S8; needs Supabase migration 0059 for Y2; +57 = audit batch 5; +56 = audit batch 4 + default-on Durood/Istighfar; +54/+55 were local AABs built with CLI overrides; +53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
   partner_sharing, prayer, profile, reminders, routines, settings, smart,
@@ -630,6 +630,46 @@ kaza 0.3, excused as before. Home only reuses the stats calculation.
   `auth_notifier_test.dart`, schemaVersion fallback in
   `supabase_sync_push_client_test.dart`. Laptop: Flutter 1343/1343, analyze
   0 errors. No Kotlin change.
+
+### 24. Quranic duas: authentic text, fonts, dua/message split (2026-10-27, branch fix/quran-text)
+- Audit: project doc `claude/quran-dua-audit-2026-10.md`.
+- Every Quranic entry's `arabic_uthmani` (and the literal entries'
+  `arabicText`) now comes verbatim from the Tanzil Uthmani text
+  (`Claude outputs/quran-uthmani.txt`, not committed; license: verbatim,
+  credit tanzil.net), cut to the entry's span; excerpts that skip part of an
+  ayah keep "…". This fixed 27 corrupted texts (Bangla/Latin letters inside
+  ayahs, typos like المسول for الرسول, a repeated phrase in 59:18).
+  `arabic_source` says Tanzil. Done with a one-off script (`~/qfix` on the
+  laptop VM), not in the repo.
+- IndoPak text is kept only where it matches the ayah word for word; 140
+  entries have `arabic_indopak: ""` (their IndoPak toggle is hidden).
+- Metadata keys from an old find/replace are back: `ayah_start`, `ayah_end`,
+  `is_full_ayah`, `ayah_context_*`, `review_status`, `reviewed_by/at`;
+  `surah_number` merged into `surah_no`; English fields say "Allah". Entry
+  ids are unchanged on purpose (favourites reference them).
+- 6 wrong `juz_no`/`index_id` fixed (25:23-24, 39:38, 51:50-56).
+- New `kind` (`dua`/`message`) decides the book: 151 duas (was 99; Musa
+  20:25-28, Adam 7:23, Zakariya, Ibrahim and other rabbana duas were in
+  Messages). `_isQuranicDua` reads `kind`, falls back to dua_type.
+- Fonts: `Hafs` is `hafs.18.ttf` (from the old Hafs branch; the woff2 file
+  is no longer referenced). `QuranArabicText.fontFamilyFor`: Uthmani
+  default Hafs, Amiri Quran, Scheherazade; IndoPak uses `QuranIndopak`
+  (only that font has the IndoPak text's private-use marks; Noorehuda and
+  Hafs show boxes). `DuaL10nHelper.entryArabicFontMode` uses the Uthmani
+  font when an entry has no IndoPak text. Labels: "ইন্দোপাক লিপি",
+  "মুসহাফ (হাফস)", "আমিরি কুরআন", "শাহারাজাদ".
+- Topic filter matches whole words (prefix) with a new "Trust in Allah"
+  topic; "General" went from 157 to about 45.
+- Seed: `duaContentVersion` (2) in sync_metadata `dua_content_version`;
+  existing dua rows are rewritten only when it changes, for every
+  collection. Bump it whenever `dua_entry_seed.dart` changes.
+- `DuaL10nHelper.metadataOf` caches per entry object.
+- Arabic search also matches with the mushaf's missing alifs ignored
+  (`العالمين` finds `ٱلْعَـٰلَمِينَ`).
+- Sign-out keeps `dua_content_version` with the device id (installation
+  data, not account data).
+- Test: `test/features/dua/quran_text_test.dart`. Laptop: full suite green
+  after the two fixes, analyze 0 errors.
 
 ## Open items (in priority order)
 

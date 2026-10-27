@@ -64,17 +64,17 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
   ) {
     final isBn = DuaL10nHelper.isBangla(context);
     if (settings.scriptMode == ArabicScriptMode.indopak) {
-      return isBn ? 'সহজ বাংলা' : 'IndoPak';
+      return isBn ? 'ইন্দোপাক' : 'IndoPak';
     }
     switch (settings.fontMode) {
       case ArabicFontMode.notoNaskh:
-        return isBn ? 'সহজ পাঠ' : 'Standard';
+        return isBn ? 'মুসহাফ (হাফস)' : 'Mushaf (Hafs)';
       case ArabicFontMode.amiriQuran:
-        return isBn ? 'কুরআনিক' : 'Quranic';
+        return isBn ? 'আমিরি কুরআন' : 'Amiri Quran';
       case ArabicFontMode.scheherazade:
-        return isBn ? 'ক্লাসিক' : 'Classic';
+        return isBn ? 'শাহারাজাদ' : 'Scheherazade';
       default:
-        return isBn ? 'সহজ পাঠ' : 'Standard';
+        return isBn ? 'মুসহাফ (হাফস)' : 'Mushaf (Hafs)';
     }
   }
 
@@ -236,7 +236,10 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                               scriptMode: fontSettings.scriptMode,
                             ),
                             fontSize: fontSettings.fontSize,
-                            fontMode: fontSettings.fontMode,
+                            fontMode: DuaL10nHelper.entryArabicFontMode(
+                              widget.entry,
+                              fontSettings,
+                            ),
                             recommendedCount: recommendedCount,
                             onCompleted: () {
                               addDuaToRoutine(
@@ -384,7 +387,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                   value: ArabicScriptMode.indopak,
                   label: Text(
                     DuaL10nHelper.isBangla(context)
-                        ? 'সহজ বাংলা পাঠ'
+                        ? 'ইন্দোপাক লিপি'
                         : 'IndoPak Script',
                   ),
                 ),
@@ -503,7 +506,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                         context,
                         fontSettings,
                         ArabicFontMode.noorehuda,
-                        isBn ? 'সহজ বাংলা' : 'IndoPak',
+                        isBn ? 'ইন্দোপাক' : 'IndoPak',
                       ),
                     ];
                   }
@@ -512,19 +515,19 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                       context,
                       fontSettings,
                       ArabicFontMode.notoNaskh,
-                      isBn ? 'সহজ পাঠ' : 'Standard',
+                      isBn ? 'মুসহাফ (হাফস)' : 'Mushaf (Hafs)',
                     ),
                     _buildFontMenuItem(
                       context,
                       fontSettings,
                       ArabicFontMode.amiriQuran,
-                      isBn ? 'কুরআনিক' : 'Quranic',
+                      isBn ? 'আমিরি কুরআন' : 'Amiri Quran',
                     ),
                     _buildFontMenuItem(
                       context,
                       fontSettings,
                       ArabicFontMode.scheherazade,
-                      isBn ? 'ক্লাসিক' : 'Classic',
+                      isBn ? 'শাহারাজাদ' : 'Scheherazade',
                     ),
                   ];
                 },

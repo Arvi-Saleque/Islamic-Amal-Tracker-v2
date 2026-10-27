@@ -246,16 +246,23 @@ class DuaL10nHelper {
     },
   };
 
-  static Map<String, dynamic> metadataOf(DuaEntry entry) {
-    final raw = entry.metadataJson;
-    if (raw == null || raw.trim().isEmpty) return const {};
+  // Decoded once per entry object: lists, search and filters ask for the
+  // same entry's metadata many times per frame.
+  static final _metadataCache = Expando<Map<String, dynamic>>('duaMetadata');
 
-    try {
-      final decoded = jsonDecode(raw);
-      return decoded is Map<String, dynamic> ? decoded : const {};
-    } catch (_) {
-      return const {};
+  static Map<String, dynamic> metadataOf(DuaEntry entry) {
+    final cached = _metadataCache[entry];
+    if (cached != null) return cached;
+    final raw = entry.metadataJson;
+    Map<String, dynamic> result = const {};
+    if (raw != null && raw.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) result = decoded;
+      } catch (_) {}
     }
+    _metadataCache[entry] = result;
+    return result;
   }
 
   static int? parseMetadataInt(Object? value) {
@@ -353,6 +360,21 @@ class DuaL10nHelper {
     final metadata = metadataOf(entry);
     final indopak = metadata['arabic_indopak'];
     return indopak is String && indopak.trim().isNotEmpty;
+  }
+
+  /// The font to show [entryArabicText] with: IndoPak text needs the IndoPak
+  /// font, and when an entry has no IndoPak text its Uthmani fallback is shown
+  /// with the Uthmani font, not the IndoPak one.
+  static ArabicFontMode entryArabicFontMode(
+    DuaEntry entry,
+    ArabicFontSettings settings,
+  ) {
+    final showsIndoPak =
+        settings.scriptMode == ArabicScriptMode.indopak && hasIndoPakText(entry);
+    if (showsIndoPak) return ArabicFontMode.noorehuda;
+    return settings.fontMode == ArabicFontMode.noorehuda
+        ? ArabicFontMode.notoNaskh
+        : settings.fontMode;
   }
 
   static String entryArabicText(

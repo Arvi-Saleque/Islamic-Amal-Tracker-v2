@@ -257,7 +257,10 @@ class DuaCard extends ConsumerWidget {
                 ? QuranArabicText(
                     text: configuredArabic,
                     fontSize: 26.0,
-                    fontMode: fontSettings.fontMode,
+                    fontMode: DuaL10nHelper.entryArabicFontMode(
+                      entry,
+                      fontSettings,
+                    ),
                     searchQuery: configuredArabicMatches ? searchQuery : null,
                   )
                 : (configuredArabicMatches
