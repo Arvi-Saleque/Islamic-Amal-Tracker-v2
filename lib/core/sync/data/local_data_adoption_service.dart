@@ -51,21 +51,39 @@ class LocalDataAdoptionService {
     await _database.transaction(() async {
       final now = DateTime.now().toUtc();
 
-      final allLocalCategories = await (_database.select(
-        _database.trackerCategories,
-      )..where((t) => t.syncStatus.equals(SyncRecordStatuses.localOnly))).get();
+      // Deleted rows stay local: a guest core reminder retired by the
+      // adoption merge must not be uploaded later.
+      final allLocalCategories =
+          await (_database.select(_database.trackerCategories)..where(
+                (t) =>
+                    t.syncStatus.equals(SyncRecordStatuses.localOnly) &
+                    t.deletedAt.isNull(),
+              ))
+              .get();
 
-      final allLocalItems = await (_database.select(
-        _database.trackerItems,
-      )..where((t) => t.syncStatus.equals(SyncRecordStatuses.localOnly))).get();
+      final allLocalItems =
+          await (_database.select(_database.trackerItems)..where(
+                (t) =>
+                    t.syncStatus.equals(SyncRecordStatuses.localOnly) &
+                    t.deletedAt.isNull(),
+              ))
+              .get();
 
-      final allLocalReminderCategories = await (_database.select(
-        _database.reminderCategories,
-      )..where((t) => t.syncStatus.equals(SyncRecordStatuses.localOnly))).get();
+      final allLocalReminderCategories =
+          await (_database.select(_database.reminderCategories)..where(
+                (t) =>
+                    t.syncStatus.equals(SyncRecordStatuses.localOnly) &
+                    t.deletedAt.isNull(),
+              ))
+              .get();
 
-      final allLocalReminderRules = await (_database.select(
-        _database.reminderRules,
-      )..where((t) => t.syncStatus.equals(SyncRecordStatuses.localOnly))).get();
+      final allLocalReminderRules =
+          await (_database.select(_database.reminderRules)..where(
+                (t) =>
+                    t.syncStatus.equals(SyncRecordStatuses.localOnly) &
+                    t.deletedAt.isNull(),
+              ))
+              .get();
 
       final trackerCategories = allLocalCategories
           .where(
@@ -687,6 +705,19 @@ class LocalDataAdoptionService {
               SyncMetadataCompanion.insert(
                 key: 'current_user_id',
                 value: valUserId,
+                updatedAt: valUpdatedAt,
+              ),
+            );
+        // The account may already have its own default categories and core
+        // reminders in the cloud. Hold pushing until one full pull has
+        // brought them, so the sync engine can merge the guest's copies into
+        // them instead of uploading duplicates.
+        await _database
+            .into(_database.syncMetadata)
+            .insertOnConflictUpdate(
+              SyncMetadataCompanion.insert(
+                key: SyncMetadataKeys.pullBeforePushPending,
+                value: const Value('1'),
                 updatedAt: valUpdatedAt,
               ),
             );

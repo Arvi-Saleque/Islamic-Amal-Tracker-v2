@@ -45,79 +45,116 @@ class SyncConflictResolver {
     this.reminderRescheduler,
   });
 
-  Future<String> resolveConflict(SyncPushConflict conflict) async {
+  /// Sent by the server (migration 0059, schemaVersion 2) when another row
+  /// already has this row's natural key (same item and day, same prayer and
+  /// day, same dua). Its serverPayload is that row, and its "id" is the id
+  /// this phone must use from now on.
+  static const naturalKeyConflictHint = 'natural_key_conflict';
+
+  static const _naturalKeyTables = {
+    'daily_amal_logs',
+    'dhikr_logs',
+    'reading_logs',
+    'prayer_logs',
+    'kaza_trackers',
+    'kaza_logs',
+    'dua_user_states',
+  };
+
+  Future<String> resolveConflict(SyncPushConflict original) async {
     String finalStatus = SyncConflictResolutionStatus.pending;
 
     try {
       await database.transaction(() async {
+        final conflict = await _adoptServerRecordId(original);
         final tableName = conflict.tableName;
         final local = conflict.localPayload;
         final server = conflict.serverPayload;
         bool isAutoResolved = false;
 
-        switch (tableName) {
-          case 'app_settings':
-            await _resolveSettings(conflict, server);
-            isAutoResolved = true;
-            break;
-          case 'tracker_categories':
-          case 'tracker_items':
-          case 'dhikr_items':
-          case 'reading_items':
-          case 'reminder_categories':
-            await _resolveTrackerOrReminders(conflict, local, server);
-            isAutoResolved = true;
-            break;
-          case 'reminder_rules':
-            await _resolveTrackerOrReminders(conflict, local, server);
-            if (reminderRescheduler != null) {
-              await reminderRescheduler!();
-            }
-            isAutoResolved = true;
-            break;
-          case 'prayer_logs':
-            await _resolvePrayerLogs(conflict, server);
-            isAutoResolved = true;
-            break;
-          case 'daily_amal_logs':
-            await _resolveDailyAmalLogs(conflict, local, server);
-            isAutoResolved = true;
-            break;
-          case 'dhikr_logs':
-            await _resolveDhikrLogs(conflict, local, server);
-            isAutoResolved = true;
-            break;
-          case 'reading_logs':
-            await _resolveReadingLogs(conflict, local, server);
-            isAutoResolved = true;
-            break;
-          case 'reflection_logs':
-            await _resolveTrackerOrReminders(conflict, local, server);
-            isAutoResolved = true;
-            break;
-          case 'dua_user_states':
-            await _resolveDuaUserStates(conflict, local, server);
-            isAutoResolved = true;
-            break;
-          case 'kaza_trackers':
-            await _resolveCounterRow(
-              conflict,
-              server,
-              counterFields: const {'pending_count', 'completed_count'},
-            );
-            isAutoResolved = true;
-            break;
-          case 'kaza_logs':
-            await _resolveCounterRow(
-              conflict,
-              server,
-              counterFields: const {'count'},
-            );
-            isAutoResolved = true;
-            break;
-          default:
-            finalStatus = SyncConflictResolutionStatus.manualRequired;
-            break;
+        final serverRowDeleted =
+            server['deleted_at'] != null || server['deletedAt'] != null;
+        if (conflict.resolutionHint == naturalKeyConflictHint &&
+            (conflict.operationType == SyncOperationType.delete ||
+                serverRowDeleted)) {
+          // A delete meant the same logical row, and a write onto a row the
+          // other phone deleted is the newer intent: send it again as it is,
+          // now for the server's id and version, instead of merging.
+          await _markOutboxPendingWithBaseVersion(
+            conflict.operationId,
+            conflict.serverVersion,
+          );
+          await _updateLocalRowSyncStatus(
+            tableName,
+            conflict.recordRemoteId,
+            SyncRecordStatuses.pending,
+          );
+          isAutoResolved = true;
+        } else {
+          switch (tableName) {
+            case 'app_settings':
+              await _resolveSettings(conflict, server);
+              isAutoResolved = true;
+              break;
+            case 'tracker_categories':
+            case 'tracker_items':
+            case 'dhikr_items':
+            case 'reading_items':
+            case 'reminder_categories':
+              await _resolveTrackerOrReminders(conflict, local, server);
+              isAutoResolved = true;
+              break;
+            case 'reminder_rules':
+              await _resolveTrackerOrReminders(conflict, local, server);
+              if (reminderRescheduler != null) {
+                await reminderRescheduler!();
+              }
+              isAutoResolved = true;
+              break;
+            case 'prayer_logs':
+              await _resolvePrayerLogs(conflict, server);
+              isAutoResolved = true;
+              break;
+            case 'daily_amal_logs':
+              await _resolveDailyAmalLogs(conflict, local, server);
+              isAutoResolved = true;
+              break;
+            case 'dhikr_logs':
+              await _resolveDhikrLogs(conflict, local, server);
+              isAutoResolved = true;
+              break;
+            case 'reading_logs':
+              await _resolveReadingLogs(conflict, local, server);
+              isAutoResolved = true;
+              break;
+            case 'reflection_logs':
+              await _resolveTrackerOrReminders(conflict, local, server);
+              isAutoResolved = true;
+              break;
+            case 'dua_user_states':
+              await _resolveDuaUserStates(conflict, local, server);
+              isAutoResolved = true;
+              break;
+            case 'kaza_trackers':
+              await _resolveCounterRow(
+                conflict,
+                server,
+                counterFields: const {'pending_count', 'completed_count'},
+              );
+              isAutoResolved = true;
+              break;
+            case 'kaza_logs':
+              await _resolveCounterRow(
+                conflict,
+                server,
+                counterFields: const {'count'},
+              );
+              isAutoResolved = true;
+              break;
+            default:
+              finalStatus = SyncConflictResolutionStatus.manualRequired;
+              break;
+          }
         }
 
         if (isAutoResolved) {
@@ -127,7 +164,7 @@ class SyncConflictResolver {
         // Mark the SyncConflicts row as resolved
         await (database.update(
           database.syncConflicts,
-        )..where((row) => row.operationId.equals(conflict.operationId))).write(
+        )..where((row) => row.operationId.equals(original.operationId))).write(
           SyncConflictsCompanion(
             resolutionStatus: Value(finalStatus),
             resolvedAt: Value(DateTime.now().toUtc()),
@@ -138,7 +175,7 @@ class SyncConflictResolver {
       finalStatus = SyncConflictResolutionStatus.failedResolution;
       await (database.update(
         database.syncConflicts,
-      )..where((row) => row.operationId.equals(conflict.operationId))).write(
+      )..where((row) => row.operationId.equals(original.operationId))).write(
         SyncConflictsCompanion(
           resolutionStatus: Value(finalStatus),
           resolvedAt: Value(DateTime.now().toUtc()),
@@ -147,6 +184,82 @@ class SyncConflictResolver {
     }
 
     return finalStatus;
+  }
+
+  /// For a [naturalKeyConflictHint] conflict: gives the local row and its
+  /// queued uploads the server row's id, and returns the conflict for that
+  /// id, so the usual per-table merge runs against the right row. Any other
+  /// conflict is returned unchanged.
+  Future<SyncPushConflict> _adoptServerRecordId(
+    SyncPushConflict conflict,
+  ) async {
+    if (conflict.resolutionHint != naturalKeyConflictHint) return conflict;
+    final tableName = conflict.tableName;
+    if (!_naturalKeyTables.contains(tableName)) return conflict;
+    final serverId = conflict.serverPayload['id'];
+    final localId = conflict.recordRemoteId;
+    if (serverId is! String || serverId.isEmpty || serverId == localId) {
+      return conflict;
+    }
+
+    final alreadyHere = await database
+        .customSelect(
+          'SELECT 1 FROM $tableName WHERE remote_id = ? LIMIT 1',
+          variables: [Variable<String>(serverId)],
+        )
+        .get();
+    if (alreadyHere.isEmpty) {
+      await database.customUpdate(
+        'UPDATE $tableName SET remote_id = ? WHERE remote_id = ?',
+        variables: [Variable<String>(serverId), Variable<String>(localId)],
+        updates: {_localTableFor(tableName)},
+      );
+    }
+
+    final queued =
+        await (database.select(database.syncOutbox)..where(
+              (row) =>
+                  row.recordTableName.equals(tableName) &
+                  row.recordRemoteId.equals(localId) &
+                  row.status.equals(SyncOutboxStatuses.synced).not(),
+            ))
+            .get();
+    for (final operation in queued) {
+      await (database.update(
+        database.syncOutbox,
+      )..where((row) => row.id.equals(operation.id))).write(
+        SyncOutboxCompanion(
+          recordRemoteId: Value(serverId),
+          payloadJson: Value(operation.payloadJson.replaceAll(localId, serverId)),
+        ),
+      );
+    }
+
+    return SyncPushConflict(
+      operationId: conflict.operationId,
+      tableName: tableName,
+      recordRemoteId: serverId,
+      operationType: conflict.operationType,
+      baseVersion: conflict.baseVersion,
+      serverVersion: conflict.serverVersion,
+      serverUpdatedAt: conflict.serverUpdatedAt,
+      localPayload: conflict.localPayload,
+      serverPayload: conflict.serverPayload,
+      resolutionHint: conflict.resolutionHint,
+    );
+  }
+
+  TableInfo<Table, dynamic> _localTableFor(String tableName) {
+    return switch (tableName) {
+      'daily_amal_logs' => database.dailyAmalLogs,
+      'dhikr_logs' => database.dhikrLogs,
+      'reading_logs' => database.readingLogs,
+      'prayer_logs' => database.prayerLogs,
+      'kaza_trackers' => database.kazaTrackers,
+      'kaza_logs' => database.kazaLogs,
+      'dua_user_states' => database.duaUserStates,
+      _ => throw ArgumentError.value(tableName, 'tableName'),
+    };
   }
 
   Future<void> _resolveSettings(

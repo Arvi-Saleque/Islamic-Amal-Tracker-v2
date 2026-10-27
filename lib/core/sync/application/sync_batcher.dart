@@ -58,6 +58,7 @@ final class SyncBatcher {
             attemptCount: row.attemptCount,
             lastAttemptAt: row.lastAttemptAt,
             now: now,
+            errorMessage: row.errorMessage,
           )) {
             if (database != null &&
                 row.recordTableName == SyncTableNames.dhikrLogs) {

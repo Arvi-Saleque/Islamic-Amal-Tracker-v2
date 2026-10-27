@@ -212,9 +212,11 @@ void main() {
         final setting = await _setting(database, 1);
         expect(result.rejectedCount, 1);
         expect(operation.status, SyncOutboxStatuses.failed);
+        // Server refusals are marked, so they can be told apart from
+        // network failures (Y8).
         expect(
           operation.errorMessage,
-          'invalid_payload: Payload was rejected.',
+          'server_rejected:invalid_payload: Payload was rejected.',
         );
         expect(operation.attemptCount, 1);
         expect(setting.syncStatus, SyncRecordStatuses.pending);

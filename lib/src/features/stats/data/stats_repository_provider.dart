@@ -23,10 +23,11 @@ final periodStatsRepositoryProvider = Provider<PeriodStatsRepository>((ref) {
   );
 });
 
+/// Same streak as the Stats screen (overall progress, 85% a day).
 final currentStreakProvider = StreamProvider.autoDispose<int>((ref) {
   return ref
       .watch(periodStatsRepositoryProvider)
-      .watchAmalStreak(DateTime.now());
+      .watchCurrentStreak(DateTime.now());
 });
 
 final statsSnapshotBackfillServiceProvider =

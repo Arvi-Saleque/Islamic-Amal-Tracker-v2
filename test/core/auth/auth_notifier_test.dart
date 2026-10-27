@@ -434,6 +434,56 @@ void main() {
   );
 
   test(
+    'only server-refused changes: logout asks first, then drops them when confirmed',
+    () async {
+      localAccountDataCleanup.hasUnsyncedWork = true;
+      localAccountDataCleanup.onlyUnsyncableWork = true;
+      final container = createContainer();
+      addTearDown(container.dispose);
+      container.read(authNotifierProvider);
+      await Future<void>.delayed(Duration.zero);
+      authRepo.emit(const AuthUser(id: 'mock_uid', email: 'a@example.com'));
+      await Future<void>.delayed(Duration.zero);
+
+      final first = await container
+          .read(authNotifierProvider.notifier)
+          .signOut();
+      expect(first, SignOutResult.unsyncableChanges);
+      expect(authRepo.signOutCalled, isFalse);
+      expect(localAccountDataCleanup.clearCalled, isFalse);
+
+      final second = await container
+          .read(authNotifierProvider.notifier)
+          .signOut(discardUnsyncableChanges: true);
+      expect(second, SignOutResult.signedOut);
+      expect(authRepo.signOutCalled, isTrue);
+      expect(localAccountDataCleanup.clearCalled, isTrue);
+      expect(localAccountDataCleanup.lastDiscardUnsyncable, isTrue);
+    },
+  );
+
+  test(
+    'discarding refused changes still blocks on ordinary pending work',
+    () async {
+      localAccountDataCleanup.hasUnsyncedWork = true;
+      final container = createContainer();
+      addTearDown(container.dispose);
+      container.read(authNotifierProvider);
+      await Future<void>.delayed(Duration.zero);
+      authRepo.emit(const AuthUser(id: 'mock_uid', email: 'a@example.com'));
+      await Future<void>.delayed(Duration.zero);
+
+      final result = await container
+          .read(authNotifierProvider.notifier)
+          .signOut(discardUnsyncableChanges: true);
+
+      expect(result, SignOutResult.pendingChanges);
+      expect(authRepo.signOutCalled, isFalse);
+      expect(localAccountDataCleanup.clearCalled, isFalse);
+    },
+  );
+
+  test(
     'reminder cancellation failure leaves session and local rows intact',
     () async {
       logoutReminderCleanup.shouldThrow = true;
@@ -1206,14 +1256,26 @@ class MockLocalAccountDataCleanup implements LocalAccountDataCleanup {
   bool shouldThrow = false;
   List<String>? steps;
 
+  bool onlyUnsyncableWork = false;
+  int unsyncableCount = 0;
+  bool? lastDiscardUnsyncable;
+
   @override
-  Future<bool> hasUnsyncedAccountWork() async {
+  Future<bool> hasUnsyncedAccountWork({bool ignoreUnsyncable = false}) async {
     steps?.add('inspect work');
+    if (ignoreUnsyncable && onlyUnsyncableWork) return false;
     return hasUnsyncedWork;
   }
 
   @override
-  Future<void> clearForSignOut() async {
+  Future<bool> hasOnlyUnsyncableAccountWork() async => onlyUnsyncableWork;
+
+  @override
+  Future<int> countUnsyncableOperations() async => unsyncableCount;
+
+  @override
+  Future<void> clearForSignOut({bool discardUnsyncable = false}) async {
+    lastDiscardUnsyncable = discardUnsyncable;
     steps?.add('clear local data');
     clearCalled = true;
     clearCalls += 1;

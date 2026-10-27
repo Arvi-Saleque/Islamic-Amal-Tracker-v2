@@ -22,7 +22,15 @@ import '../data/logout_privacy_guard.dart';
 import '../data/logout_reminder_cleanup.dart';
 import '../data/logout_sync_boundary.dart';
 
-enum SignOutResult { signedOut, pendingChanges, failed }
+enum SignOutResult {
+  signedOut,
+  pendingChanges,
+
+  /// The only thing left unsynced is changes the server keeps refusing.
+  /// Signing out again with `discardUnsyncableChanges: true` drops them.
+  unsyncableChanges,
+  failed,
+}
 
 /// Riverpod provider for [AuthNotifier] and [AuthState].
 final authNotifierProvider = NotifierProvider<AuthNotifier, AuthState>(
@@ -81,7 +89,11 @@ class AuthNotifier extends Notifier<AuthState> {
             .pendingUserId();
         final currentUser = _repository.currentUser;
         if (currentUser == null || currentUser.id != pendingUserId) {
-          await _localAccountDataCleanup.clearForSignOut();
+          // Already signed out remotely: changes the server refuses can
+          // never be uploaded, so they must not keep the cleanup stuck.
+          await _localAccountDataCleanup.clearForSignOut(
+            discardUnsyncable: true,
+          );
         } else {
           await _logoutReminderCleanup.resumeForAuthenticatedUser();
         }
@@ -292,10 +304,12 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   /// Sign out the currently logged-in user.
-  Future<SignOutResult> signOut() {
+  Future<SignOutResult> signOut({bool discardUnsyncableChanges = false}) {
     final inFlight = _signOutInFlight;
     if (inFlight != null) return inFlight;
-    final future = _signOutOnce();
+    final future = _signOutOnce(
+      discardUnsyncableChanges: discardUnsyncableChanges,
+    );
     _signOutInFlight = future;
     future.whenComplete(() {
       if (identical(_signOutInFlight, future)) _signOutInFlight = null;
@@ -303,7 +317,9 @@ class AuthNotifier extends Notifier<AuthState> {
     return future;
   }
 
-  Future<SignOutResult> _signOutOnce() async {
+  Future<SignOutResult> _signOutOnce({
+    required bool discardUnsyncableChanges,
+  }) async {
     _signOutActive = true;
     final priorState = state;
     final accountId =
@@ -316,7 +332,13 @@ class AuthNotifier extends Notifier<AuthState> {
     try {
       await _logoutSyncBoundary.pauseAndDrain();
       syncPaused = true;
-      if (await _localAccountDataCleanup.hasUnsyncedAccountWork()) {
+      if (await _localAccountDataCleanup.hasUnsyncedAccountWork(
+        ignoreUnsyncable: discardUnsyncableChanges,
+      )) {
+        if (!discardUnsyncableChanges &&
+            await _localAccountDataCleanup.hasOnlyUnsyncableAccountWork()) {
+          return SignOutResult.unsyncableChanges;
+        }
         return SignOutResult.pendingChanges;
       }
 
@@ -328,7 +350,9 @@ class AuthNotifier extends Notifier<AuthState> {
       await _homeWidgetSignOutCleanup.pauseAndDrain();
       await _logoutReminderCleanup.cancelForSignOut();
       await _homeWidgetSignOutCleanup.clear();
-      if (await _localAccountDataCleanup.hasUnsyncedAccountWork()) {
+      if (await _localAccountDataCleanup.hasUnsyncedAccountWork(
+        ignoreUnsyncable: discardUnsyncableChanges,
+      )) {
         await _logoutReminderCleanup.resumeForAuthenticatedUser();
         _homeWidgetSignOutCleanup.resume();
         await ref.read(logoutPrivacyGuardProvider.notifier).setPending(false);
@@ -339,7 +363,9 @@ class AuthNotifier extends Notifier<AuthState> {
 
       await _repository.signOut();
       remoteSignedOut = true;
-      await _localAccountDataCleanup.clearForSignOut();
+      await _localAccountDataCleanup.clearForSignOut(
+        discardUnsyncable: discardUnsyncableChanges,
+      );
       await ref.read(logoutPrivacyGuardProvider.notifier).setPending(false);
       _lastAdoptedUserId = null;
       // The friend list and their stats belong to the account that left.
@@ -390,7 +416,11 @@ class AuthNotifier extends Notifier<AuthState> {
           .pendingUserId();
       final currentUser = _repository.currentUser;
       if (currentUser == null || currentUser.id != pendingUserId) {
-        await _localAccountDataCleanup.clearForSignOut();
+        // Already signed out remotely: changes the server refuses can never
+        // be uploaded, so they must not keep the cleanup stuck.
+        await _localAccountDataCleanup.clearForSignOut(
+          discardUnsyncable: true,
+        );
         if (currentUser == null) state = const AuthUnauthenticated();
       } else {
         await _logoutReminderCleanup.resumeForAuthenticatedUser();

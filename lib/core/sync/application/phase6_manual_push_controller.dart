@@ -18,7 +18,6 @@ import '../domain/sync_pull_client.dart';
 import '../domain/sync_pull_models.dart';
 import '../domain/sync_push_client.dart';
 import '../domain/sync_push_models.dart';
-import '../domain/sync_table_names.dart';
 import '../infrastructure/connectivity_sync_checker.dart';
 import '../infrastructure/supabase_sync_pull_client.dart';
 import '../infrastructure/supabase_sync_push_client.dart';
@@ -31,6 +30,7 @@ import 'sync_batcher.dart';
 import 'sync_account_generation.dart';
 import 'sync_connectivity_checker.dart';
 import '../data/sync_conflict_resolver.dart';
+import 'post_pull_reminder_rebuild.dart';
 import 'sync_engine.dart';
 import 'sync_startup_coordinator.dart';
 import '../../utils/log_sanitizer.dart';
@@ -69,8 +69,27 @@ final syncBatcherProvider = Provider<SyncBatcher>((ref) {
   );
 });
 
+final postPullReminderRebuildProvider = Provider<PostPullReminderRebuild>((
+  ref,
+) {
+  return PostPullReminderRebuild(
+    metadataRepository: ref.watch(syncMetadataRepositoryProvider),
+    rebuild: (isCurrent) async {
+      final result = await ref
+          .read(postRestoreRebuilderProvider)
+          .rebuildAfterRestore(
+            PostRestoreRebuildRequest.reminderPullChanges(
+              shouldContinue: isCurrent,
+            ),
+          );
+      return result.remindersRescheduled;
+    },
+  );
+});
+
 final syncEngineProvider = Provider<SyncEngine>((ref) {
   final database = ref.watch(appDatabaseProvider);
+  final reminderRebuild = ref.watch(postPullReminderRebuildProvider);
   return SyncEngine(
     authRepository: ref.watch(authRepositoryProvider),
     metadataRepository: ref.watch(syncMetadataRepositoryProvider),
@@ -84,17 +103,8 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
     database: database,
     conflictResolver: ref.watch(syncConflictResolverProvider),
     accountGenerationGuard: ref.watch(syncAccountGenerationProvider),
-    postPullChangeHandler: (changes, isCurrent) async {
-      if (!isCurrent()) return;
-      if (!_hasReminderTableChange(changes)) return;
-      await ref
-          .read(postRestoreRebuilderProvider)
-          .rebuildAfterRestore(
-            PostRestoreRebuildRequest.reminderPullChanges(
-              shouldContinue: isCurrent,
-            ),
-          );
-    },
+    postPullChangeHandler: reminderRebuild.onPulledChanges,
+    postPullRunHandler: reminderRebuild.retryIfPending,
   );
 });
 
@@ -109,14 +119,6 @@ final syncRunPullOnceProvider = Provider<Future<SyncPullRunResult> Function()>((
 ) {
   return ref.watch(syncEngineProvider).runPullOnce;
 });
-
-bool _hasReminderTableChange(List<SyncPullChange> changes) {
-  return changes.any(
-    (change) =>
-        change.tableName == SyncTableNames.reminderCategories ||
-        change.tableName == SyncTableNames.reminderRules,
-  );
-}
 
 final phase6ManualPushControllerProvider =
     AsyncNotifierProvider<Phase6ManualPushController, Phase6ManualPushState>(

@@ -11,11 +11,32 @@ final class SyncRetryPolicy {
     Duration(minutes: 30),
   ];
 
+  /// Error messages of operations the server refused (as opposed to network
+  /// or transport failures) start with this.
+  static const serverRejectedPrefix = 'server_rejected:';
+
+  /// After this many refusals an operation is treated as unsyncable: it is
+  /// retried once a day only (in case a server fix lets it through), and it
+  /// no longer blocks sign-out once the user agrees to drop it.
+  static const unsyncableAfterAttempts = 5;
+  static const unsyncableRetryInterval = Duration(hours: 24);
+
+  static bool isUnsyncable({
+    required String status,
+    required int attemptCount,
+    required String? errorMessage,
+  }) {
+    return status == SyncOutboxStatuses.failed &&
+        attemptCount >= unsyncableAfterAttempts &&
+        (errorMessage?.startsWith(serverRejectedPrefix) ?? false);
+  }
+
   bool isEligible({
     required String status,
     required int attemptCount,
     required DateTime? lastAttemptAt,
     required DateTime now,
+    String? errorMessage,
   }) {
     if (attemptCount < 0) {
       throw ArgumentError.value(
@@ -34,6 +55,16 @@ final class SyncRetryPolicy {
     }
 
     if (status == SyncOutboxStatuses.failed) {
+      if (isUnsyncable(
+        status: status,
+        attemptCount: attemptCount,
+        errorMessage: errorMessage,
+      )) {
+        return lastAttemptAt == null ||
+            !now.toUtc().isBefore(
+              lastAttemptAt.toUtc().add(unsyncableRetryInterval),
+            );
+      }
       return _isBackoffSatisfied(
         attemptCount: attemptCount,
         lastAttemptAt: lastAttemptAt,

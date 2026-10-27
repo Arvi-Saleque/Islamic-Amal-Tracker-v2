@@ -93,46 +93,13 @@ class PeriodStatsRepository {
     return _watchRange(start, end).map((report) => report.currentStreak);
   }
 
-  Stream<int> watchAmalStreak(DateTime anchorDate) {
+  /// The current streak with the Stats screen's rule (overall progress of
+  /// at least [streakDayThreshold] a day), looking back as far as it goes.
+  Future<int> loadCurrentStreak(DateTime anchorDate) async {
     final end = AppDateUtils.dateOnly(anchorDate);
     final start = end.subtract(const Duration(days: 60));
-    return _calendarStatsRepository.watchRange(start, end).map((days) {
-      final sorted = [...days]..sort((a, b) => a.date.compareTo(b.date));
-      int startIndex = -1;
-      for (int i = sorted.length - 1; i >= 0; i--) {
-        if (!sorted[i].date.isAfter(end)) {
-          startIndex = i;
-          break;
-        }
-      }
-
-      if (startIndex == -1) return 0;
-
-      var streak = 0;
-      var checkIndex = startIndex;
-
-      double amalProgress(CalendarDaySummary day) {
-        if (day.amalTargetCount <= 0) return 0.0;
-        return (day.amalCompletedCount / day.amalTargetCount)
-            .clamp(0.0, 1.0)
-            .toDouble();
-      }
-
-      if (sorted[checkIndex].date == end &&
-          amalProgress(sorted[checkIndex]) < 0.85) {
-        checkIndex--;
-      }
-
-      for (int i = checkIndex; i >= 0; i--) {
-        if (amalProgress(sorted[i]) >= 0.85) {
-          streak++;
-        } else {
-          break;
-        }
-      }
-
-      return streak;
-    });
+    final report = await _loadRange(start, end);
+    return report.currentStreak;
   }
 
   Future<PeriodStatsReport> _loadRange(DateTime start, DateTime end) async {

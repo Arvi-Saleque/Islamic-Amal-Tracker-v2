@@ -5,6 +5,7 @@ import '../../../src/core/database/app_database.dart';
 import '../../../src/core/database/app_database_seed.dart';
 import '../../../src/core/database/database_enums.dart';
 import '../../../src/core/database/database_provider.dart';
+import '../../sync/application/sync_retry_policy.dart';
 
 final localAccountDataCleanupProvider = Provider<LocalAccountDataCleanup>((
   ref,
@@ -15,8 +16,19 @@ final localAccountDataCleanupProvider = Provider<LocalAccountDataCleanup>((
 });
 
 abstract interface class LocalAccountDataCleanup {
-  Future<bool> hasUnsyncedAccountWork();
-  Future<void> clearForSignOut();
+  /// With [ignoreUnsyncable], changes the server refused again and again
+  /// (see [SyncRetryPolicy.isUnsyncable]) do not count.
+  Future<bool> hasUnsyncedAccountWork({bool ignoreUnsyncable = false});
+
+  /// True when there is unsynced work and all of it is unsyncable.
+  Future<bool> hasOnlyUnsyncableAccountWork();
+
+  /// How many queued changes the server keeps refusing.
+  Future<int> countUnsyncableOperations();
+
+  /// With [discardUnsyncable], unsyncable changes are dropped with the rest
+  /// of the account's local data instead of blocking the sign-out.
+  Future<void> clearForSignOut({bool discardUnsyncable = false});
 }
 
 class UnsyncedAccountWorkException implements Exception {
@@ -36,14 +48,18 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
   final AppDatabase _database;
 
   @override
-  Future<bool> hasUnsyncedAccountWork() async {
+  Future<bool> hasUnsyncedAccountWork({bool ignoreUnsyncable = false}) async {
     final outbox = await (_database.select(_database.syncOutbox)
-          ..where((row) => row.status.isIn(const [
-            SyncOutboxStatuses.pending,
-            SyncOutboxStatuses.syncing,
-            SyncOutboxStatuses.failed,
-            SyncOutboxStatuses.conflict,
-          ]))
+          ..where((row) {
+            final unsynced = row.status.isIn(const [
+              SyncOutboxStatuses.pending,
+              SyncOutboxStatuses.syncing,
+              SyncOutboxStatuses.failed,
+              SyncOutboxStatuses.conflict,
+            ]);
+            if (!ignoreUnsyncable) return unsynced;
+            return unsynced & _isUnsyncableOperation(row).not();
+          })
           ..limit(1))
         .get();
     if (outbox.isNotEmpty) return true;
@@ -60,11 +76,18 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
 
     // A failed write may have marked its local row before the outbox insert.
     // Guard those rows as well instead of treating a missing outbox as synced.
+    // A row whose only queued change is unsyncable is dropped with it.
+    final unsyncableRowFilter = ignoreUnsyncable
+        ? ' AND remote_id NOT IN (SELECT record_remote_id FROM sync_outbox '
+              "WHERE status = '${SyncOutboxStatuses.failed}' "
+              'AND attempt_count >= ${SyncRetryPolicy.unsyncableAfterAttempts} '
+              "AND error_message LIKE '${SyncRetryPolicy.serverRejectedPrefix}%')"
+        : '';
     for (final table in _syncableAccountTables) {
       final rows = await _database.customSelect(
         "SELECT 1 FROM $table WHERE user_id IS NOT NULL AND sync_status IN "
         "('pending', 'pending_create', 'pending_update', 'pending_delete', "
-        "'syncing', 'failed', 'conflict') LIMIT 1",
+        "'syncing', 'failed', 'conflict')$unsyncableRowFilter LIMIT 1",
       ).get();
       if (rows.isNotEmpty) return true;
     }
@@ -72,9 +95,25 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
   }
 
   @override
-  Future<void> clearForSignOut() async {
+  Future<bool> hasOnlyUnsyncableAccountWork() async {
+    if (await countUnsyncableOperations() == 0) return false;
+    return !await hasUnsyncedAccountWork(ignoreUnsyncable: true);
+  }
+
+  @override
+  Future<int> countUnsyncableOperations() async {
+    final count = _database.syncOutbox.id.count();
+    final row = await (_database.selectOnly(_database.syncOutbox)
+          ..addColumns([count])
+          ..where(_isUnsyncableOperation(_database.syncOutbox)))
+        .getSingle();
+    return row.read(count) ?? 0;
+  }
+
+  @override
+  Future<void> clearForSignOut({bool discardUnsyncable = false}) async {
     await _database.transaction(() async {
-      if (await hasUnsyncedAccountWork()) {
+      if (await hasUnsyncedAccountWork(ignoreUnsyncable: discardUnsyncable)) {
         throw const UnsyncedAccountWorkException();
       }
       // Delete children before parents. This stays explicit so adding a new
@@ -115,6 +154,19 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
       await _database.seedInitialData();
     });
   }
+}
+
+Expression<bool> _isUnsyncableOperation($SyncOutboxTable row) {
+  return row.status.equals(SyncOutboxStatuses.failed) &
+      row.attemptCount.isBiggerOrEqualValue(
+        SyncRetryPolicy.unsyncableAfterAttempts,
+      ) &
+      // coalesce: a NULL message must give false, not NULL, or `.not()`
+      // would drop failed rows without a message from the unsynced check.
+      coalesce([
+        row.errorMessage,
+        const Constant(''),
+      ]).like('${SyncRetryPolicy.serverRejectedPrefix}%');
 }
 
 const _syncableAccountTables = <String>[

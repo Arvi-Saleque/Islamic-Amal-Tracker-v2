@@ -435,6 +435,25 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       );
     }
 
+    // Adopted guest data waits for the first full pull; once that pull has
+    // merged it, push it right away instead of on the next sync.
+    if (pushResult.heldForFirstPull &&
+        (pullResult.status == SyncPullRunStatus.pulled ||
+            pullResult.status == SyncPullRunStatus.noOp)) {
+      try {
+        pushResult = await _pushRunner();
+      } on Object catch (error) {
+        pushResult = SyncPushRunResult(
+          status: SyncPushRunStatus.failed,
+          selectedCount: 0,
+          acceptedCount: 0,
+          conflictCount: 0,
+          rejectedCount: 0,
+          errorMessage: _safeErrorMessage(error),
+        );
+      }
+    }
+
     final errorMessage = _normalSyncErrorMessage(pushResult, pullResult);
     final status = _normalSyncStatus(pushResult, pullResult);
     if (errorMessage != null) {

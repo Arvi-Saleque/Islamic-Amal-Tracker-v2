@@ -9115,4 +9115,35 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get dhikrIntervalPreviewBothScheduled =>
       '১ মিনিট পরে আসবে। পুরো স্ক্রিন দেখতে এখন ফোন লক করে রাখুন।';
+
+  @override
+  String get signOutPendingChanges => 'কিছু পরিবর্তন এখনো sync হয়নি।';
+
+  @override
+  String get signOutCouldNotFinish =>
+      'Sign out শেষ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get signOutSyncNow => 'এখনই sync করুন';
+
+  @override
+  String get signOutUnsyncableTitle =>
+      'কিছু পরিবর্তন cloud-এ save করা যাচ্ছে না';
+
+  @override
+  String signOutUnsyncableBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি পরিবর্তন',
+      one: '১টি পরিবর্তন',
+    );
+    return 'Server বারবার $_temp0 ফিরিয়ে দিচ্ছে, তাই এগুলো cloud-এ save করা যাচ্ছে না। Sign out করলে এগুলো এই ফোন থেকেও মুছে যাবে।';
+  }
+
+  @override
+  String get signOutUnsyncableCancel => 'বাতিল';
+
+  @override
+  String get signOutUnsyncableConfirm => 'তবুও sign out করুন';
 }

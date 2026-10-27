@@ -474,39 +474,38 @@ void main() {
             .into(database.reminderRules)
             .insertOnConflictUpdate(multiRule.toCompanion(false));
 
+        final realService = ReminderNotificationService(
+          database: database,
+          plugin: fakePlugin,
+        );
+
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(const MethodChannel('iam/native_alarm'), (
               message,
             ) async {
               if (message.method == 'getNativeAlarmDiagnostics') {
-                // Generate the expected ID for today
-                final now = DateTime.now();
-                final hour = rule.hour ?? 0;
-                final minute = rule.minute ?? 0;
-                var date = DateTime(now.year, now.month, now.day, hour, minute);
-                if (date.isBefore(now)) {
-                  date = date.add(const Duration(days: 1));
-                }
-                final result = <Map<String, dynamic>>[];
-                for (var i = 0; i < 7; i++) {
-                  final expectedOccurrenceId =
-                      '${rule.id}_${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}_${date.hour.toString().padLeft(2, '0')}-${date.minute.toString().padLeft(2, '0')}';
-                  result.add({
-                    'ruleId': rule.id,
-                    'occurrenceId': expectedOccurrenceId,
-                    'pendingIntentExists': true,
-                  });
-                  date = date.add(const Duration(days: 1));
-                }
-                return result;
+                // Use the service's own clock and zone for the expected ids.
+                // Building them from DateTime.now() broke between local
+                // midnight and 06:00, when the device day and the test zone
+                // (UTC) day differ.
+                return [
+                  for (final occurrence
+                      in realService.debugNextFixedReminderOccurrences(
+                        multiRule,
+                      ))
+                    <String, dynamic>{
+                      'ruleId': rule.id,
+                      'occurrenceId': realService
+                          .debugFixedStrongAlarmNativeRuleId(
+                            multiRule,
+                            occurrence,
+                          ),
+                      'pendingIntentExists': true,
+                    },
+                ];
               }
               return null;
             });
-
-        final realService = ReminderNotificationService(
-          database: database,
-          plugin: fakePlugin,
-        );
 
         final result = await realService.verifyFixedTimeReminderScheduled(
           multiRule,

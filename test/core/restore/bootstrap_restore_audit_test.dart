@@ -85,8 +85,11 @@ void main() {
       // log_2: linked to item_2, deleted_at is not null, yesterday
       // log_3: ORPHAN (linked to item_3 which does not exist)
 
-      final now = DateTime.now().toUtc();
-      final yesterday = now.subtract(const Duration(days: 1));
+      // Calendar days on the local clock, as the audit counts "today". A
+      // UTC date was a day behind between local midnight and 06:00 (Dhaka).
+      final clock = DateTime.now();
+      final now = DateTime(clock.year, clock.month, clock.day);
+      final yesterday = DateTime(clock.year, clock.month, clock.day - 1);
 
       await database
           .into(database.dailyAmalLogs)

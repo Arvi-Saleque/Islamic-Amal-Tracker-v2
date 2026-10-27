@@ -6,6 +6,7 @@ import '../../../src/core/database/app_database.dart';
 import '../../../src/core/database/database_enums.dart';
 import '../../../src/core/sync/sync_outbox_dao.dart';
 import '../../auth/domain/auth_repository.dart';
+import '../data/adopted_defaults_merger.dart';
 import '../data/phase6_sync_local_applier.dart';
 import '../data/phase7_sync_remote_applier.dart';
 import '../data/sync_metadata_repository.dart';
@@ -18,6 +19,7 @@ import '../data/sync_conflict_resolver.dart';
 import 'sync_batcher.dart';
 import 'sync_account_generation.dart';
 import 'sync_connectivity_checker.dart';
+import 'sync_retry_policy.dart';
 import '../../utils/log_sanitizer.dart';
 
 enum SyncPushRunStatus {
@@ -103,6 +105,7 @@ final class SyncPushRunResult {
     required this.rejectedCount,
     this.errorMessage,
     this.hasMore = false,
+    this.heldForFirstPull = false,
   });
 
   const SyncPushRunResult.skippedNoAuth()
@@ -155,6 +158,19 @@ final class SyncPushRunResult {
         hasMore: false,
       );
 
+  /// Nothing was pushed because adopted guest data waits for one full pull
+  /// (see [SyncMetadataKeys.pullBeforePushPending]).
+  const SyncPushRunResult.heldForFirstPull()
+    : this(
+        status: SyncPushRunStatus.noOp,
+        selectedCount: 0,
+        acceptedCount: 0,
+        conflictCount: 0,
+        rejectedCount: 0,
+        hasMore: false,
+        heldForFirstPull: true,
+      );
+
   final SyncPushRunStatus status;
   final int selectedCount;
   final int acceptedCount;
@@ -162,6 +178,7 @@ final class SyncPushRunResult {
   final int rejectedCount;
   final String? errorMessage;
   final bool hasMore;
+  final bool heldForFirstPull;
 
   bool get hasMoreWork => hasMore;
 }
@@ -185,6 +202,8 @@ final class SyncEngine {
       bool Function() isCurrent,
     )?
     postPullChangeHandler,
+    Future<void> Function(bool Function() isCurrent)? postPullRunHandler,
+    AdoptedDefaultsMerger? adoptedDefaultsMerger,
     DateTime Function()? clock,
   }) : _authRepository = authRepository,
        _metadataRepository = metadataRepository,
@@ -199,6 +218,9 @@ final class SyncEngine {
        _conflictResolver = conflictResolver,
        _accountGenerationGuard = accountGenerationGuard,
        _postPullChangeHandler = postPullChangeHandler,
+       _postPullRunHandler = postPullRunHandler,
+       _adoptedDefaultsMerger =
+           adoptedDefaultsMerger ?? AdoptedDefaultsMerger(database),
        _clock = clock ?? _utcNow;
 
   final AuthRepository _authRepository;
@@ -218,6 +240,10 @@ final class SyncEngine {
     bool Function() isCurrent,
   )?
   _postPullChangeHandler;
+
+  /// Runs once after a pull run that finished without errors.
+  final Future<void> Function(bool Function() isCurrent)? _postPullRunHandler;
+  final AdoptedDefaultsMerger _adoptedDefaultsMerger;
   final DateTime Function() _clock;
   bool _pausedForSignOut = false;
   Future<void> _serialTail = Future.value();
@@ -294,6 +320,13 @@ final class SyncEngine {
     }
     if (!_isCurrent(account)) {
       return const SyncPushRunResult.skippedStaleAccount();
+    }
+
+    if (await _isPullBeforePushPending()) {
+      if (!_isCurrent(account)) {
+        return const SyncPushRunResult.skippedStaleAccount();
+      }
+      return const SyncPushRunResult.heldForFirstPull();
     }
 
     final staleThreshold = _clock().subtract(SyncLimits.staleSyncingAfter);
@@ -637,6 +670,30 @@ final class SyncEngine {
       }
     }
 
+    final pullFinished =
+        !hasMore &&
+        (finalStatus == SyncPullRunStatus.pulled ||
+            finalStatus == SyncPullRunStatus.noOp);
+    if (pullFinished) {
+      try {
+        if (await _mergeAdoptedDefaultsAfterFirstPull(account)) {
+          // The held push can go now.
+          hasMore = true;
+        }
+        final runHandler = _postPullRunHandler;
+        if (runHandler != null) {
+          _ensureCurrent(account);
+          await runHandler(() => _isCurrent(account));
+          _ensureCurrent(account);
+        }
+      } on _StaleSyncAccountException {
+        return const SyncPullRunResult.skippedStaleAccount();
+      } on Object catch (error) {
+        finalStatus = SyncPullRunStatus.failed;
+        lastErrorMessage = 'Failed to finish the pull: $error';
+      }
+    }
+
     stopwatch.stop();
     final durationMs = stopwatch.elapsedMilliseconds;
     try {
@@ -664,6 +721,45 @@ final class SyncEngine {
       errorMessage: lastErrorMessage,
       hasMore: hasMore,
     );
+  }
+
+  Future<bool> _isPullBeforePushPending() async {
+    final value = await _metadataRepository.getMetadataValue(
+      SyncMetadataKeys.pullBeforePushPending,
+    );
+    return value != null && value.isNotEmpty;
+  }
+
+  /// After the first full pull that follows a guest adoption, merges the
+  /// guest's default rows into the account's copies and lets pushing start.
+  /// Returns true when the hold was lifted.
+  Future<bool> _mergeAdoptedDefaultsAfterFirstPull(
+    SyncAccountSnapshot account,
+  ) async {
+    if (!await _isPullBeforePushPending()) return false;
+    _ensureCurrent(account);
+    await _database.transaction(() async {
+      _ensureCurrent(account);
+      final merged = await _adoptedDefaultsMerger.merge(
+        userId: account.userId,
+        now: _clock(),
+      );
+      _ensureCurrent(account);
+      if (merged.changedReminders) {
+        // Retired guest reminders still have alarms; the rebuild cancels
+        // them and schedules the account's own reminders.
+        await _metadataRepository.setMetadataValue(
+          SyncMetadataKeys.postPullReminderRebuildPending,
+          '1',
+        );
+      }
+      await _metadataRepository.setMetadataValue(
+        SyncMetadataKeys.pullBeforePushPending,
+        null,
+      );
+      _ensureCurrent(account);
+    });
+    return true;
   }
 
   Future<void> _markOperationsSyncing(
@@ -891,7 +987,8 @@ final class SyncEngine {
   }
 
   String _rejectionMessage(SyncPushRejected rejected) {
-    return '${rejected.reasonCode}: ${rejected.message}';
+    return '${SyncRetryPolicy.serverRejectedPrefix}'
+        '${rejected.reasonCode}: ${rejected.message}';
   }
 
   Map<String, dynamic> _redactSensitiveFields(
