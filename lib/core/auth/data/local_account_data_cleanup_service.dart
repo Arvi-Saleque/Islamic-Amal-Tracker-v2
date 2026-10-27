@@ -143,11 +143,15 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
       await _database.delete(_database.syncConflicts).go();
 
       // Sync cursors, account attachment, diagnostics, and derived reminder
-      // state must never cross an account boundary. Only device identity is
-      // installation-scoped and safe to retain.
-      await (_database.delete(
-        _database.syncMetadata,
-      )..where((row) => row.key.equals(SyncMetadataKeys.deviceId).not())).go();
+      // state must never cross an account boundary. Only device identity and
+      // the version of the bundled dua content are installation-scoped and
+      // safe to retain.
+      await (_database.delete(_database.syncMetadata)..where(
+            (row) => row.key
+                .isIn([SyncMetadataKeys.deviceId, duaContentVersionKey])
+                .not(),
+          ))
+          .go();
 
       // Keep purge and anonymous reseed atomic. A failed seed must not leave
       // an empty or half-cleaned account database behind.

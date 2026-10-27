@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 import '../../../settings/data/text_reading_settings_repository.dart';
 import 'dua_highlight_text.dart';
@@ -24,13 +25,25 @@ class QuranArabicText extends StatelessWidget {
   final int? maxLines;
   final TextOverflow? overflow;
 
-  String? _getFontFamily() {
-    return 'Hafs';
+  /// The font for [fontMode]. IndoPak text needs the IndoPak Nastaleeq font:
+  /// it uses private-use code points that only that font has (Hafs and
+  /// Noorehuda show boxes for them). Uthmani text defaults to the KFGQPC Hafs
+  /// font; Noorehuda can't show the Uthmani alef wasla.
+  @visibleForTesting
+  static String fontFamilyFor(ArabicFontMode fontMode) {
+    return switch (fontMode) {
+      ArabicFontMode.noorehuda => 'QuranIndopak',
+      ArabicFontMode.amiriQuran => 'AmiriQuran',
+      ArabicFontMode.scheherazade => 'ScheherazadeNew',
+      ArabicFontMode.notoNaskh => 'Hafs',
+    };
   }
+
+  static const _fallbackFonts = ['Hafs', 'QuranIndopak', 'NotoNaskhArabic'];
 
   @override
   Widget build(BuildContext context) {
-    final fontFamily = _getFontFamily();
+    final fontFamily = fontFamilyFor(fontMode);
     final textColor = color ?? Theme.of(context).colorScheme.onSurface;
 
     final style = TextStyle(
@@ -38,6 +51,7 @@ class QuranArabicText extends StatelessWidget {
       height: 1.9,
       fontWeight: FontWeight.w400,
       fontFamily: fontFamily,
+      fontFamilyFallback: _fallbackFonts,
       color: textColor,
     );
 

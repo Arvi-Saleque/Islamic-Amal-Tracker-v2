@@ -73,10 +73,17 @@ void main() {
       expect(await database.select(database.syncOutbox).get(), isEmpty);
       expect(await database.select(database.syncConflicts).get(), isEmpty);
 
-      final metadata = await database.select(database.syncMetadata).get();
-      expect(metadata, hasLength(1));
-      expect(metadata.single.key, SyncMetadataKeys.deviceId);
-      expect(metadata.single.value, 'device-1');
+      // Only installation-scoped keys survive: the device id and the version
+      // of the bundled dua content (not account data).
+      final metadata = {
+        for (final row in await database.select(database.syncMetadata).get())
+          row.key: row.value,
+      };
+      expect(metadata.keys, unorderedEquals([
+        SyncMetadataKeys.deviceId,
+        duaContentVersionKey,
+      ]));
+      expect(metadata[SyncMetadataKeys.deviceId], 'device-1');
 
       final prayerDefinitions = await database
           .select(database.prayerDefinitions)

@@ -1,6 +1,6 @@
-import 'dart:convert';
 import '../../../core/database/app_database.dart';
 import '../models/dua_search_models.dart';
+import 'dua_l10n_helper.dart';
 
 enum DuaSearchScope { smart, meaning, arabic, transliteration, reference }
 
@@ -541,24 +541,26 @@ class DuaSearchHelper {
     return DuaSearchMatch.noMatch();
   }
 
-  static bool _isQuranicDua(String? metadataJson) {
-    if (metadataJson == null || metadataJson.isEmpty)
-      return true; // Default to dua if no metadata
-    try {
-      final metadata = jsonDecode(metadataJson);
-      final type = metadata['dua_type'];
-      if (type is String) {
-        // List of dua types that are considered direct supplications
-        return type.contains('direct_dua') ||
-            type.contains('prophetic_quranic_dua') ||
-            type.contains('direct_quranic_supplication') ||
-            type == 'dua' ||
-            type.contains('seeking_help') ||
-            type.contains('seeking_refuge') ||
-            type.contains('invocation');
-      }
-    } catch (_) {}
-    return true; // Default to true if type is not found
+  /// Whether a Quranic entry belongs in the "Quranic Duas" book (else the
+  /// "Quranic Messages" book). The seed states it as `kind`; the dua_type
+  /// rule is only a fallback for data without it.
+  static bool _isQuranicDua(DuaEntry entry) {
+    final metadata = DuaL10nHelper.metadataOf(entry);
+    if (metadata.isEmpty) return true; // Default to dua if no metadata
+    final kind = metadata['kind'];
+    if (kind is String) return kind == 'dua';
+    final type = metadata['dua_type'];
+    if (type is String) {
+      return type.contains('direct_dua') ||
+          type.contains('prophetic_dua') ||
+          type.contains('quranic_dua') ||
+          type.contains('supplication') ||
+          type == 'dua' ||
+          type.contains('seeking_help') ||
+          type.contains('seeking_refuge') ||
+          type.contains('invocation');
+    }
+    return true;
   }
 
   static bool matchesVirtualFilter({
@@ -578,14 +580,14 @@ class DuaSearchHelper {
       if (entry.categoryId == 'dua_category_quranic_message') return true;
       // Fallback for seed data where they are still under quranic category
       if (entry.categoryId == 'dua_category_quranic') {
-        return !_isQuranicDua(entry.metadataJson);
+        return !_isQuranicDua(entry);
       }
       return false;
     }
 
     if (virtualFilterId == '__collection_quranic__') {
       if (entry.categoryId == 'dua_category_quranic') {
-        return _isQuranicDua(entry.metadataJson);
+        return _isQuranicDua(entry);
       }
       return false;
     }
@@ -723,10 +725,21 @@ class DuaSearchHelper {
         if (RegExp(regexStr).hasMatch(norm)) return text;
       } else {
         if (norm.contains(normTerm)) return text;
+        if (isArabic) {
+          // Quranic text is in mushaf (Uthmani) spelling, which often leaves
+          // out an alif that everyday spelling writes (العلمين / العالمين).
+          final looseTerm = _arabicLoose(normTerm);
+          if (looseTerm.length >= 2 && _arabicLoose(norm).contains(looseTerm)) {
+            return text;
+          }
+        }
       }
     }
     return null;
   }
+
+  static String _arabicLoose(String normalized) =>
+      normalized.replaceAll('ا', '').replaceAll('ة', 'ه');
 
   /// Returns a comparison result based strictly on match quality:
   /// 1. hasPrimaryMatch == true

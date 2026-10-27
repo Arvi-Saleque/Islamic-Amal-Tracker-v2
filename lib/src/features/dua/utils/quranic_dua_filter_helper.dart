@@ -106,123 +106,80 @@ class _BroadCategory {
   const _BroadCategory(this.key, this.en, this.bn, this.keywords);
 }
 
+// Keywords match the start of a word in the entry's category ("forgiv"
+// matches "forgiveness"); a leading "=" asks for the whole word ("=sin", so
+// "blessing" and "choosing" are not about sin). Earlier categories win.
 const _broadCategories = [
+  _BroadCategory('trust', 'Trust in Allah', 'আল্লাহর উপর ভরসা', [
+    'trust', 'tawakkul', 'reliance', 'rely', 'sufficien', 'victory', 'help',
+    'support', 'courage',
+  ]),
   _BroadCategory('faith', 'Faith & Tawhid', 'ঈমান ও তাওহীদ', [
-    'faith',
-    'belief',
-    'tawhid',
-    'surrender',
-    'submission',
-    'islam',
-    'allah',
-    'covenant',
+    'faith', 'belief', 'believ', 'iman', 'tawhid', 'tawheed', 'taqwa',
+    'surrender', 'submission', 'islam', 'covenant', 'obedien',
   ]),
   _BroadCategory('forgiveness', 'Forgiveness & Repentance', 'ক্ষমা ও তওবা', [
-    'forgive',
-    'tawbah',
-    'repent',
-    'istighfar',
-    'sin',
-    'purification',
+    'forgiv', 'tawbah', 'repent', 'istighfar', '=sin', '=sins', 'purif',
     'pure',
   ]),
   _BroadCategory('patience', 'Patience & Hardship', 'ধৈর্য ও বিপদ', [
-    'patience',
-    'hardship',
-    'distress',
-    'grief',
-    'trial',
-    'ease',
-    'steadfastness',
-    'relief',
+    'patien', 'sabr', 'hardship', 'distress', 'grief', 'trial', '=ease',
+    'steadfast', 'relief', 'healing', 'illness', 'sickness',
   ]),
   _BroadCategory('hereafter', 'Hereafter', 'আখিরাত', [
-    'jannah',
-    'akhirah',
-    'hell',
-    'jahannam',
-    'fire',
-    'paradise',
-    'success',
-    'accountability',
-    'reward',
+    'jannah', 'akhirah', 'hereafter', 'hell', 'jahannam', 'fire', 'paradise',
+    'success', 'accountab', 'reward', 'judgment', 'death',
   ]),
-  _BroadCategory('protection', 'Protection', 'আশ্রয় ও নিরাপত্তা', [
-    'protect',
-    'refuge',
-    'shaytan',
-    'oppress',
-    'safety',
-    'security',
-    'wrongdoing',
+  _BroadCategory('protection', 'Protection', 'আশ্রয় ও নিরাপত্তা', [
+    'protect', 'refuge', 'shaytan', 'oppress', 'safety', 'security',
+    'wrongdoing', 'travel', 'evil',
   ]),
-  _BroadCategory('guidance', 'Guidance & Knowledge', 'হিদায়াত ও জ্ঞান', [
-    'guidance',
-    'light',
-    'quran',
-    'knowledge',
-    'learn',
-    'insight',
-    'truth',
-    'discernment',
-    'revelation',
+  _BroadCategory('guidance', 'Guidance & Knowledge', 'হিদায়াত ও জ্ঞান', [
+    'guidance', 'guide', 'light', 'quran', 'knowledge', 'learn', 'insight',
+    'truth', 'discern', 'revelation', 'wisdom',
   ]),
   _BroadCategory('family', 'Family & Society', 'পরিবার ও সমাজ', [
-    'family',
-    'parent',
-    'marriage',
-    'brotherhood',
-    'society',
-    'leadership',
+    'family', 'parent', 'marriage', 'children', 'offspring', 'brotherhood',
+    'society', 'leadership', 'justice', 'honest', 'character', 'integrity',
+    'kindness', 'modesty', 'dawah', 'company', 'akhlaq', 'manners',
   ]),
   _BroadCategory('mercy', 'Mercy & Grace', 'রহমত ও অনুগ্রহ', [
-    'mercy',
-    'grace',
-    'bless',
-    'love',
-    'pleasure',
-    'peace',
+    'mercy', 'grace', 'bless', 'love', 'pleasure', 'peace', 'hope', 'barakah',
   ]),
   _BroadCategory('worship', 'Worship & Praise', 'ইবাদত ও প্রশংসা', [
-    'worship',
-    'praise',
-    'tasbih',
-    'gratitude',
-    'prayer',
-    'zakah',
-    'charity',
-    'night',
-    'humility',
-    'sacrifice',
-    'dhikr',
-    'khushu',
-    'sincerity',
+    'worship', 'praise', 'tasbih', 'gratitude', 'grateful', 'prayer', 'salah',
+    'zakah', 'charity', 'night', 'humility', 'sacrifice', 'dhikr',
+    'remembrance', 'khushu', 'sincerity', 'ikhlas', 'righteous', 'deeds',
+    'acceptance', 'invocation', 'dua',
   ]),
   _BroadCategory('provision', 'Provision & Wealth', 'রিযিক ও সম্পদ', [
-    'rizq',
-    'provision',
-    'wealth',
+    'rizq', 'provision', 'wealth', 'sustenance',
   ]),
 ];
 
-_BroadCategory _mapToBroadCategory(String originalCategoryEn) {
-  if (originalCategoryEn.isEmpty) {
-    return const _BroadCategory('general', 'General Duas', 'সাধারণ দোয়া', []);
-  }
-  final lower = originalCategoryEn.toLowerCase();
+const _generalCategory = _BroadCategory(
+  'general',
+  'General Duas',
+  'সাধারণ দোয়া',
+  [],
+);
 
-  if (lower.contains('quranic duas') || lower.contains('quranic messages')) {
-    return const _BroadCategory('general', 'General Duas', 'সাধারণ দোয়া', []);
+_BroadCategory _mapToBroadCategory(String originalCategoryEn) {
+  final lower = originalCategoryEn.toLowerCase();
+  if (lower.isEmpty ||
+      lower.contains('quranic duas') ||
+      lower.contains('quranic messages')) {
+    return _generalCategory;
   }
+  final words = RegExp('[a-z]+').allMatches(lower).map((m) => m[0]!).toList();
+  bool matches(String keyword) => keyword.startsWith('=')
+      ? words.contains(keyword.substring(1))
+      : words.any((word) => word.startsWith(keyword));
 
   for (final broad in _broadCategories) {
-    for (final kw in broad.keywords) {
-      if (lower.contains(kw)) {
-        return broad;
-      }
-    }
+    if (broad.keywords.any(matches)) return broad;
   }
-  return const _BroadCategory('general', 'General Duas', 'সাধারণ দোয়া', []);
+  return _generalCategory;
 }
 
 class QuranicDuaSurahOption {
