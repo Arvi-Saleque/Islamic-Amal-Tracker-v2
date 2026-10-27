@@ -671,6 +671,26 @@ kaza 0.3, excused as before. Home only reuses the stats calculation.
 - Test: `test/features/dua/quran_text_test.dart`. Laptop: full suite green
   after the two fixes, analyze 0 errors.
 
+### 25. Stats: excused prayers and Jumu'ah, routine totals (2026-10-27, branch fix/stats-excused-jumuah)
+User's decisions S5 and A5 (this changes the prayer rule of section 21 only
+for excused):
+- S5: an excused fard or Jumu'ah scores 0 and is left out of the prayer
+  total, so it does not lower the % and a fully excused day (e.g. menses)
+  has no prayer part and keeps the streak. Jumu'ah is 2 fard rakats, Dhuhr
+  instead of Jumu'ah 4. Jamaat 1, alone 0.5, kaza 0.3 unchanged. One place:
+  `stats/data/prayer_stats_rules.dart` (`isPrayerExcused`,
+  `countablePrayers`, `isPrayerCompletedForStats`, `prayerStatsScore`,
+  `prayerFardRakats`), used by the day summary, calendar, period repo and
+  the day detail card (new `DayRecordStatus.excused`, label "ছাড়"). The
+  prayer screen and widgets still treat excused as handled (not stats).
+- A5: a yes/no amal has one log per day, so ticking it in one routine marks
+  it in every routine it is in (kept, user's choice). The overall routine
+  total counts it once (`overallRoutineTotals` in `routine_helpers.dart`);
+  a dhikr/reading with a per-routine target still counts per routine.
+- Tests: `test/features/stats/prayer_stats_rules_test.dart`,
+  `test/features/routines/routine_overall_totals_test.dart`. Laptop: full
+  suite 1359/1359, analyze no new errors.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next
@@ -678,8 +698,7 @@ kaza 0.3, excused as before. Home only reuses the stats calculation.
    still rings; reboot and a gentle reminder still wakes the screen.
 
 0a. **App audit** (`claude/app-audit-2026-10.md`): all fixed except the
-   user's open decisions S5 and A5 (S3 decided: Home follows stats, prayer
-   rules unchanged). Migration 0059 is on the live Supabase project
+   decisions S5 and A5 (done in 25; S3 decided: Home follows stats). Migration 0059 is on the live Supabase project
    (2026-10-27).
    Limitation of Y3: guest items made by onboarding presets are user items,
    not defaults, so a second copy of the same preset item can remain.

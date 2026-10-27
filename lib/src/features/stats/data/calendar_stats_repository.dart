@@ -4,6 +4,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/utils/app_date_utils.dart';
 import 'day_detail_repository.dart';
+import 'prayer_stats_rules.dart';
 import 'stats_models.dart';
 
 class CalendarStatsRepository {
@@ -263,12 +264,10 @@ class CalendarStatsRepository {
     double prayerScore = 0.0;
 
     for (final record in prayers) {
-      if (_isPrayerRecordCompleted(record)) {
-        // Calculate Rakats
-        int fard = 4;
-        if (record.prayerName == 'fajr') fard = 2;
-        if (record.prayerName == 'maghrib') fard = 3;
-        fardRakats += fard;
+      // Excused prayers score nothing and add no rakats.
+      if (isPrayerCompletedForStats(record)) {
+        // Calculate Rakats (Jumu'ah is 2 fard rakats)
+        fardRakats += prayerFardRakats(record);
 
         if (record.prayerName == 'fajr' &&
             record.sunnahBeforeStatus == 'prayed') {
@@ -287,16 +286,7 @@ class CalendarStatsRepository {
           sunnahRakats += 2;
         }
 
-        // Calculate Score
-        if (record.isJumuah) {
-          prayerScore += 1.0;
-        } else if (record.fardStatus == FardStatus.kaza.value) {
-          prayerScore += 0.3;
-        } else if (record.jamaatStatus == JamaatStatus.alone.value) {
-          prayerScore += 0.5;
-        } else {
-          prayerScore += 1.0;
-        }
+        prayerScore += prayerStatsScore(record);
       }
 
       // Calculate Statuses
@@ -333,8 +323,8 @@ class CalendarStatsRepository {
       partialCount: report.summary.partialCount,
       missedCount: report.summary.missedCount,
       notMarkedCount: report.summary.notMarkedCount,
-      prayerCompletedCount: prayers.where(_isPrayerRecordCompleted).length,
-      prayerTargetCount: prayers.length,
+      prayerCompletedCount: prayers.where(isPrayerCompletedForStats).length,
+      prayerTargetCount: countablePrayers(prayers).length,
       prayerScore: prayerScore,
       prayerFardCompletedRakats: fardRakats,
       prayerSunnahCompletedRakats: sunnahRakats,
@@ -383,17 +373,6 @@ class CalendarStatsRepository {
   );
 
   return (start: start, end: end);
-}
-
-bool _isPrayerRecordCompleted(DayPrayerRecord record) {
-  if (record.isJumuah) {
-    return record.jumuahStatus == JumuahStatus.prayedJumuah.value ||
-        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value ||
-        record.jumuahStatus == JumuahStatus.excused.value;
-  }
-  return record.fardStatus == FardStatus.prayed.value ||
-      record.fardStatus == FardStatus.kaza.value ||
-      record.fardStatus == FardStatus.excused.value;
 }
 
 bool _hasAnyRecord({

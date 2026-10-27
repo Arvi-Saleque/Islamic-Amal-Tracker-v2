@@ -1,6 +1,6 @@
 part of '../../stats_screen.dart';
 
-enum DayRecordStatus { completed, partial, missed, notMarked, empty }
+enum DayRecordStatus { completed, partial, missed, notMarked, excused, empty }
 
 class DayRecordStatusBadge extends StatelessWidget {
   const DayRecordStatusBadge({required this.status, super.key});
@@ -16,6 +16,7 @@ class DayRecordStatusBadge extends StatelessWidget {
       DayRecordStatus.partial => tokens.warningColor,
       DayRecordStatus.missed => tokens.dangerColor,
       DayRecordStatus.notMarked => tokens.textMuted,
+      DayRecordStatus.excused => tokens.textMuted,
       DayRecordStatus.empty => tokens.textMuted,
     };
     final label = switch (status) {
@@ -23,6 +24,7 @@ class DayRecordStatusBadge extends StatelessWidget {
       DayRecordStatus.partial => l10n.statsPartial,
       DayRecordStatus.missed => l10n.statsMissed,
       DayRecordStatus.notMarked => l10n.statsNotMarked,
+      DayRecordStatus.excused => l10n.excused,
       DayRecordStatus.empty => l10n.statsEmpty,
     };
 

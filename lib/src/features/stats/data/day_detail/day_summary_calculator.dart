@@ -8,7 +8,11 @@ DayOverallSummary _buildOverallSummary({
   required List<DayReflectionRecord> reflections,
   required List<DayKazaRecord> kazaLogs,
 }) {
-  final prayerCompleted = prayers.where(_isPrayerCompleted).length;
+  // Excused prayers score nothing and are left out of the totals.
+  final countedPrayers = countablePrayers(prayers);
+  final prayerCompleted = countedPrayers
+      .where(isPrayerCompletedForStats)
+      .length;
   final amalCompleted = amals.where((record) => record.isCompleted).length;
   final dhikrCompleted = dhikrs.where((record) => record.isCompleted).length;
   final readingCompleted = readings
@@ -25,31 +29,18 @@ DayOverallSummary _buildOverallSummary({
       readingCompleted +
       reflectionPositive;
   final target =
-      prayers.length +
+      countedPrayers.length +
       amals.length +
       dhikrs.length +
       readings.length +
       reflections.length;
 
-  double prayerScore = 0.0;
-  for (final record in prayers) {
-    if (_isPrayerCompleted(record)) {
-      if (record.isJumuah) {
-        prayerScore += 1.0;
-      } else if (record.fardStatus == FardStatus.kaza.value) {
-        prayerScore += 0.3;
-      } else if (record.jamaatStatus == JamaatStatus.alone.value) {
-        prayerScore += 0.5;
-      } else {
-        prayerScore += 1.0;
-      }
-    }
-  }
+  final prayerScore = prayerStatsScoreTotal(countedPrayers);
 
   // Module-balanced overall progress
-  final double? prayerProgress = prayers.isEmpty
+  final double? prayerProgress = countedPrayers.isEmpty
       ? null
-      : (prayerScore / prayers.length).clamp(0.0, 1.0);
+      : (prayerScore / countedPrayers.length).clamp(0.0, 1.0);
   final double? amalProgress = amals.isEmpty
       ? null
       : (amalCompleted / amals.length).clamp(0.0, 1.0);
@@ -113,17 +104,6 @@ DayOverallSummary _buildOverallSummary({
     notMarkedCount: notMarked,
     statusCode: _statusCode(progress, target, partial, missed),
   );
-}
-
-bool _isPrayerCompleted(DayPrayerRecord record) {
-  if (record.isJumuah) {
-    return record.jumuahStatus == JumuahStatus.prayedJumuah.value ||
-        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value ||
-        record.jumuahStatus == JumuahStatus.excused.value;
-  }
-  return record.fardStatus == FardStatus.prayed.value ||
-      record.fardStatus == FardStatus.kaza.value ||
-      record.fardStatus == FardStatus.excused.value;
 }
 
 bool _isPrayerMissed(DayPrayerRecord record) {

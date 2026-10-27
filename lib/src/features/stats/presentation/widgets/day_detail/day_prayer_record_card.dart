@@ -12,12 +12,14 @@ class DayPrayerRecordCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final isJumuah = record.isJumuah;
     final status = isJumuah ? record.jumuahStatus : record.fardStatus;
-    final completed = _isPrayerCompleted(record);
+    final completed = isPrayerCompletedForStats(record);
     final missed = _isPrayerMissed(record);
     final accent = tokens.prayerAccent;
 
     final recordStatus = completed
         ? DayRecordStatus.completed
+        : isPrayerExcused(record)
+        ? DayRecordStatus.excused
         : missed
         ? DayRecordStatus.missed
         : record.loggedAt == null
