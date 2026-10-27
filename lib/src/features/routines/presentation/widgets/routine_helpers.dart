@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../models/routine_item_progress.dart';
 
 extension TrackerItemSlotTargets on TrackerItem {
   Map<String, double> get slotTargets {
@@ -32,6 +33,31 @@ double? getSessionTargetForSlot(TrackerItem item, RoutineSlot slot) {
     return targets[slot.value];
   }
   return item.sessionTarget;
+}
+
+/// Overall totals across the given routines. An item placed in several
+/// routines has one log for the day, so it counts once here (a yes/no amal
+/// ticked once is done everywhere). Only a dhikr or reading with a target for
+/// that routine keeps a separate count per routine.
+({int total, int completed}) overallRoutineTotals(
+  Iterable<RoutineSlotSummary> summaries,
+) {
+  final completedByKey = <String, bool>{};
+  for (final summary in summaries) {
+    for (final entry in summary.items) {
+      final item = entry.item;
+      final hasSlotTarget =
+          (item.section == TrackerSection.dhikr.value ||
+              item.section == TrackerSection.reading.value) &&
+          (getSessionTargetForSlot(item, summary.slot) ?? 0) > 0;
+      final key = hasSlotTarget ? '${item.id}@${summary.slot.value}' : item.id;
+      completedByKey[key] = (completedByKey[key] ?? false) || entry.isComplete;
+    }
+  }
+  return (
+    total: completedByKey.length,
+    completed: completedByKey.values.where((done) => done).length,
+  );
 }
 
 String buildMetadataWithSlotTargets(

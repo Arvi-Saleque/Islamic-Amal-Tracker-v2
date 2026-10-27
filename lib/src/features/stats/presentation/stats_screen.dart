@@ -19,6 +19,7 @@ import '../../../shared/widgets/premium_widgets.dart';
 import '../../partner_sharing/data/partner_sharing_models.dart' as partner;
 import '../../partner_sharing/data/partner_sharing_repository.dart';
 import '../../tracker/presentation/reflection/utils/reflection_note_helper.dart';
+import '../data/prayer_stats_rules.dart';
 import '../data/stats_models.dart';
 import '../data/stats_repository_provider.dart';
 
@@ -1312,17 +1313,6 @@ bool _isSameDay(DateTime first, DateTime second) {
   return first.year == second.year &&
       first.month == second.month &&
       first.day == second.day;
-}
-
-bool _isPrayerCompleted(DayPrayerRecord record) {
-  if (record.isJumuah) {
-    return record.jumuahStatus == JumuahStatus.prayedJumuah.value ||
-        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value ||
-        record.jumuahStatus == JumuahStatus.excused.value;
-  }
-  return record.fardStatus == FardStatus.prayed.value ||
-      record.fardStatus == FardStatus.kaza.value ||
-      record.fardStatus == FardStatus.excused.value;
 }
 
 bool _isPrayerMissed(DayPrayerRecord record) {

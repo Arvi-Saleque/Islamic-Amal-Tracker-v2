@@ -13,6 +13,7 @@ import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'providers/routine_progress_provider.dart';
 import 'widgets/routine_body.dart';
+import 'widgets/routine_helpers.dart';
 
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
@@ -143,18 +144,17 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
               );
             }
 
-            int totalItems = 0;
-            int totalCompleted = 0;
             final isFriday = DateTime.now().weekday == DateTime.friday;
-            for (final entry in summaryMap.entries) {
-              final slot = entry.key;
-              final summary = entry.value;
-              if (slot == RoutineSlot.friday && !isFriday) {
-                continue;
-              }
-              totalItems += summary.totalCount;
-              totalCompleted += summary.completedCount;
-            }
+            // An item in several routines counts once (audit A5).
+            final totals = overallRoutineTotals(
+              summaryMap.entries
+                  .where(
+                    (entry) => entry.key != RoutineSlot.friday || isFriday,
+                  )
+                  .map((entry) => entry.value),
+            );
+            final totalItems = totals.total;
+            final totalCompleted = totals.completed;
             final overallProgress = totalItems > 0
                 ? (totalCompleted / totalItems)
                 : 0.0;

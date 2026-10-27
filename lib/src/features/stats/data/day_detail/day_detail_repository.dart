@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/utils/app_date_utils.dart';
+import '../prayer_stats_rules.dart';
 import '../stats_models.dart';
 
 part 'day_amal_loader.dart';

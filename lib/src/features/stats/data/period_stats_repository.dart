@@ -1,8 +1,8 @@
-import '../../../core/database/database_enums.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/tracker_edit_date_policy.dart';
 import 'calendar_stats_repository.dart';
 import 'day_detail_repository.dart';
+import 'prayer_stats_rules.dart';
 import 'stats_models.dart';
 
 class PeriodStatsRepository {
@@ -453,20 +453,8 @@ CalendarDaySummary _calendarDaySummaryFromReport(DayDetailReport report) {
     (sum, record) => sum + (record.targetValue ?? 0),
   );
 
-  double prayerScore = 0.0;
-  for (final record in prayers) {
-    if (_isPrayerRecordCompleted(record)) {
-      if (record.isJumuah) {
-        prayerScore += 1.0;
-      } else if (record.fardStatus == FardStatus.kaza.value) {
-        prayerScore += 0.3;
-      } else if (record.jamaatStatus == JamaatStatus.alone.value) {
-        prayerScore += 0.5;
-      } else {
-        prayerScore += 1.0;
-      }
-    }
-  }
+  // Excused prayers score nothing and are left out of the totals.
+  final prayerScore = prayerStatsScoreTotal(prayers);
 
   return CalendarDaySummary(
     date: report.date,
@@ -476,8 +464,8 @@ CalendarDaySummary _calendarDaySummaryFromReport(DayDetailReport report) {
     partialCount: report.summary.partialCount,
     missedCount: report.summary.missedCount,
     notMarkedCount: report.summary.notMarkedCount,
-    prayerCompletedCount: prayers.where(_isPrayerRecordCompleted).length,
-    prayerTargetCount: prayers.length,
+    prayerCompletedCount: prayers.where(isPrayerCompletedForStats).length,
+    prayerTargetCount: countablePrayers(prayers).length,
     prayerScore: prayerScore,
     amalCompletedCount: amals.where((record) => record.isCompleted).length,
     amalTargetCount: amals.length,
@@ -511,17 +499,6 @@ CalendarDaySummary _calendarDaySummaryFromReport(DayDetailReport report) {
     ),
     hasPrivateReflection: _hasLoggedPrivateReflection(reflections),
   );
-}
-
-bool _isPrayerRecordCompleted(DayPrayerRecord record) {
-  if (record.isJumuah) {
-    return record.jumuahStatus == JumuahStatus.prayedJumuah.value ||
-        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value ||
-        record.jumuahStatus == JumuahStatus.excused.value;
-  }
-  return record.fardStatus == FardStatus.prayed.value ||
-      record.fardStatus == FardStatus.kaza.value ||
-      record.fardStatus == FardStatus.excused.value;
 }
 
 bool _hasAnyRecord({
