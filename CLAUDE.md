@@ -2,13 +2,74 @@
 
 Read this first in every new session. It sums up the work done so far, how the
 user likes to work, and what is still open. Last updated: 2026-10-28
-(main at `3de2bf0`, PR #70).
+(main at `45f68346`, PR #84).
 
 The full work log (research, every issue found, test history, decisions) is in
 `docs/notes/claude-work-log-2026-10.md` (Bangla), and a copy is in the claude.ai
 project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 (12 findings, file:line, fixes) is in the project docs as
 `claude/reminder-audit-2026-10.md`.
+
+## Handoff (2026-10-28): other PC, other Claude account
+
+From 2026-10-28 the user works on a friend's PC, signed in to the friend's
+Claude account. That account can NOT see the claude.ai project "islamic amal
+tracker" (its project docs and memory). Everything needed is in this file and
+in `docs/notes/`. Where this file says "project doc `claude/X.md`", use
+`docs/notes/X.md` if it exists. The reminder audit, the app audit and the
+notification texts exist only as project docs, but all their items are done
+and summed up below (sections 8-25). The open bits of the Quranic dua audit
+are listed here.
+
+**State on 2026-10-28**
+- main = `45f68346` (#84, S5/A5). Branch `docs/feature-plans` (the two
+  plans + this section) is pushed; merge it first.
+- Version 2.0.5+59. The +59 AAB was built and signed on the laptop. Ask the
+  user whether it went to Play; if yes, the next build is +60.
+- Phone tests of +56..+59 are still pending (the user does them).
+
+**How the user works (their saved preferences)**
+- Reply in Bangla (Bengali script). One step at a time.
+- Every PowerShell block starts with `cd <full project path>` (laptop:
+  `D:\Amal-Tracker\Amal-Tracker`; ask for the path on a new PC).
+- Long outputs go to a log Claude reads itself:
+  `... 2>&1 | Out-File -Encoding utf8 "Claude outputs\<name>.log"`.
+- When a branch is ready, give the GitHub compare/PR link. The user squash
+  merges and deletes the branch. Don't open the compare link again (that
+  made the empty duplicate PRs).
+- Never put PDFs, videos or `Claude outputs/` in the repo.
+- Never print, copy or commit `android/key.properties`,
+  `android/app/upload-keystore.jks`, `.env.release`, `local.properties` or
+  any Supabase key; only compare hashes. Expected upload certificate
+  SHA-256: `8E:93:3C:F3:46:96:1D:B9:7C:AB:60:8F:F9:DA:C7:B5:8E:80:53:C4:7C:E3:68:8F:E3:EC:F2:E5:A4:84:8A:69`.
+- Supabase: no migration on the live project without the user's consent.
+  Write migrations from the live function definitions the user pastes
+  (repo copies of `sync_push_v1` are stale).
+- Claude's shell on the user's machine can't delete files; git can leave
+  `.git/*.lock` files. Move them aside, don't delete without asking.
+
+**Not in git** (the user carries them separately)
+- Release signing (`upload-keystore.jks`, `key.properties`) and
+  `.env.release`: only for release builds, ideally on the user's own
+  machine.
+- `Claude outputs/quran-uthmani.txt` (Tanzil Uthmani text; download again
+  from tanzil.net when the Quran feature starts).
+
+**Open small tasks from the Quranic dua audit**
+- Partial-ayah label on dua cards, e.g. "৯:১৮ (অংশ ১/৩)", plus "পুরো আয়াত
+  দেখুন". 187 entries have `is_full_ayah: false`. 16 ayahs are split over
+  several entries: 5:83, 7:23, 7:85, 7:89, 7:128, 7:143, 7:151, 7:156 (x3),
+  8:70, 8:72, 8:74, 9:4, 9:18 (x3), 9:27, 9:88, 9:91.
+- Bangla meanings are not scholar-reviewed (review_status: draft 198,
+  needs_review 115, needs_scholar_review 203, pending_review 221). Only 63
+  name a translation source. The user decides: an alem reviews them, or a
+  licensed translation is used (QuranEnc Zakaria, see the Quran plan).
+- Open decision: show the Bangla transliteration of Quranic duas?
+  (`entryTransliteration` returns empty for Quranic entries.)
+- Minor: 491 entries are "featured"; empty categories
+  `dua_category_quranic_message`, `masnun_nature_protection`,
+  `masnun_sickness`; surah name spellings vary; the dua seed is a 4.2 MB
+  Dart file (could become a JSON asset).
 
 ## Working with the user
 
