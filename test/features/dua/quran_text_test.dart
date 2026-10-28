@@ -354,10 +354,17 @@ void main() {
         'dua_rabbana_la_tuzigh',
         'dua_rabbana_atmim_nurana',
         'dua_ahmadullah_1',
+        'dua_ahmadullah_2',
+        'dua_ahmadullah_3',
+        'masnun_dua_29_ride_animal_vehicle',
+        'masnun_dua_30_ride_boat',
+        'masnun_dua_31_ride_motor_vehicle',
       ]) {
         expect(DuaL10nHelper.isQuranicText(byId[id]!), isTrue, reason: id);
       }
-      expect(DuaL10nHelper.isQuranicText(byId['masnun_dua_01_sleep']!), isFalse);
+      for (final id in ['masnun_dua_01_sleep', 'dua_ahmadullah_6', 'dua_ahmadullah_12']) {
+        expect(DuaL10nHelper.isQuranicText(byId[id]!), isFalse, reason: id);
+      }
       final quranic = all.where(DuaL10nHelper.isQuranicText).length;
       expect(quranic, greaterThanOrEqualTo(737));
     });
