@@ -1,7 +1,7 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-10-21
+user likes to work, and what is still open. Last updated: 2026-10-28
 (main at `3de2bf0`, PR #70).
 
 The full work log (research, every issue found, test history, decisions) is in
@@ -724,6 +724,15 @@ for excused):
 2. Next release 2.0.4+42 (ships #45, #46, #47 and #51): version is already
    bumped. Still to do (the user does it later): build the AAB with the
    Supabase dart-defines, internal testing, then production.
+2a. **Planned features (not started; read the plan before any work):**
+   - Full Quran ("কুরআন ও দোয়া"): `docs/notes/claude_quran.md` (project
+     doc `claude/claude_quran.md`). Reader, khatm planner, sunnah surahs,
+     group khatm, translation/hifz. Needs the user's answers Q1-Q9 first.
+   - Full daily routine + focus + screen time + strict mode + mentor
+     sharing: `docs/notes/dynamic_routine_claude.md` (project doc
+     `claude/dynamic_routine_claude.md`). Play policy: no
+     AccessibilityService, no QUERY_ALL_PACKAGES, sharing is self-sharing
+     only (stalkerware policy). Needs the user's answers Q1-Q10 first.
 3. Later: bring `wip/full-screen-reminder-20260920` and the Hafs font branch
    up to date with `main` (remove the demo duas first).
 4. Known and accepted, don't "fix" without asking:
