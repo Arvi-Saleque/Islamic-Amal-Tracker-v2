@@ -440,6 +440,43 @@ class DuaL10nHelper {
         : text;
   }
 
+  /// Short label for a Quranic entry that holds only part of an ayah:
+  /// "অংশ ১/৩" when the ayah is split into several entries, otherwise
+  /// "আয়াতের অংশ". Empty for full ayahs and non-Quranic entries.
+  static String entryAyahPartLabel(BuildContext context, DuaEntry entry) =>
+      ayahPartLabel(metadataOf(entry), bangla: isBangla(context));
+
+  static String ayahPartLabel(
+    Map<String, dynamic> metadata, {
+    required bool bangla,
+  }) {
+    if (metadata['is_full_ayah'] != false) return '';
+    final partNo = parseMetadataInt(metadata['ayah_part_no']);
+    final partCount = parseMetadataInt(metadata['ayah_part_count']);
+    if (partNo != null &&
+        partCount != null &&
+        partCount > 1 &&
+        partNo >= 1 &&
+        partNo <= partCount) {
+      return bangla
+          ? AppTimeFormatter.localizeDigits('অংশ $partNo/$partCount', 'bn')
+          : 'Part $partNo of $partCount';
+    }
+    return bangla ? 'আয়াতের অংশ' : 'Part of an ayah';
+  }
+
+  /// [reference] followed by the entry's ayah part label, if it has one.
+  static String withAyahPartLabel(
+    BuildContext context,
+    DuaEntry entry,
+    String reference,
+  ) {
+    final label = entryAyahPartLabel(context, entry);
+    if (label.isEmpty) return reference;
+    if (reference.isEmpty) return label;
+    return '$reference · $label';
+  }
+
   static String entryNote(BuildContext context, DuaEntry entry) {
     if (isBangla(context) && _bnOverrides.containsKey(entry.id)) {
       final override = _bnOverrides[entry.id]?['note'];

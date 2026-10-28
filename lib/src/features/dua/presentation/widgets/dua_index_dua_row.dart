@@ -58,9 +58,12 @@ class DuaIndexDuaRow extends StatelessWidget {
     final note =
         searchMatch?.matchedTexts[DuaMatchField.note] ??
         DuaL10nHelper.entryNote(context, entry);
-    final sourceReference =
-        searchMatch?.matchedTexts[DuaMatchField.reference] ??
-        DuaL10nHelper.entrySourceReference(context, entry);
+    final sourceReference = DuaL10nHelper.withAyahPartLabel(
+      context,
+      entry,
+      searchMatch?.matchedTexts[DuaMatchField.reference] ??
+          DuaL10nHelper.entrySourceReference(context, entry),
+    );
     final effectiveCategoryName =
         searchMatch?.matchedTexts[DuaMatchField.category] ?? categoryName;
 
