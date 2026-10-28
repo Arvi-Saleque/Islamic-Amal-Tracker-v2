@@ -62,12 +62,12 @@ are listed here.
   needs_review 115, needs_scholar_review 203, pending_review 221). Only 63
   name a translation source. The user decides: an alem reviews them, or a
   licensed translation is used (QuranEnc Zakaria, see the Quran plan).
-- Open decision: show the Bangla transliteration of Quranic duas?
-  (`entryTransliteration` returns empty for Quranic entries.)
-- Minor: 491 entries are "featured"; empty categories
-  `dua_category_quranic_message`, `masnun_nature_protection`,
-  `masnun_sickness`; surah name spellings vary; the dua seed is a 4.2 MB
-  Dart file (could become a JSON asset).
+  Postponed by the user on 2026-10-28 (later).
+- Decided 2026-10-28: Quranic text never shows a transliteration (section 27).
+- Left as is on purpose: `is_featured` (491 entries) is read nowhere in the
+  code; the three empty categories never show (books are built from the
+  entries; `dua_category_quranic_message` is used by the Messages filter);
+  the 4.2 MB seed as a JSON asset would mean async seeding, not worth it now.
 
 ## Working with the user
 
@@ -763,6 +763,30 @@ for excused):
 - No "পুরো আয়াত দেখুন" button (user's decision).
 - Test: `test/features/dua/quran_text_test.dart` (group "ayah part label").
   Friend's PC: full suite 1362/1362, analyze no new issues.
+
+### 27. Quranic references and no transliteration (2026-10-28, branch fix/quranic-dua-cleanup)
+- `reference_text`, `reference_text_en`, `surah_name_bn`, `surah_name_en` of
+  all 737 Quranic entries are rebuilt from `surah_no`/`ayah_start`/`ayah_end`
+  and the one surah name list in `quranic_dua_filter_helper.dart`
+  (`_surahNamesBn`/`_surahNamesEn`), ranges with "-". Fixed on the way:
+  Persian digits in 4 references ("৩:۹২"), 57:28 said 28 instead of 28-29,
+  2 Yusuf entries named "ইউনুস", 142 entries without an English reference,
+  mixed spellings (আল-বাকারা/আল-বাকারাহ, আলে/আলী ইমরান, ...).
+  `duaContentVersion` = 4.
+- User's rule: Quranic text never shows a transliteration.
+  `DuaL10nHelper.isQuranicText` (Quranic books by book_id or category, or an
+  English source naming the Quran/a surah: the 6 ayahs in the Ahmadullah
+  collection incl. Ayatul Kursi). `entryTransliteration` checks it before the
+  Bangla overrides (`dua_rabbana_atina` used to leak through them). Search
+  still matches the hidden transliteration (helps Banglish queries).
+- Masnun duas 29-31 (riding, boat, vehicle) contain ayahs (43:13-14, 11:41) but their
+  source is the Nurani book, so they still show a transliteration; ask the
+  user before changing that.
+- The `sourceReference` column of the 90 Quranic entries written out by
+  hand in the seed now equals `reference_text_en` too.
+- Test: `test/features/dua/quran_text_test.dart` (groups "references",
+  "no transliteration for Quranic text").
+  Friend's PC: full suite 1365/1365, analyze no new issues.
 
 ## Open items (in priority order)
 
