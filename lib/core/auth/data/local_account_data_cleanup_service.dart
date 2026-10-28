@@ -138,6 +138,11 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
       await _database.delete(_database.reminderCategories).go();
       await _database.delete(_database.appSettings).go();
       await _database.delete(_database.prayerTimeCaches).go();
+
+      // Day planner (schema 29).
+      await _database.delete(_database.blockDayStatuses).go();
+      await _database.delete(_database.planBlocks).go();
+      await _database.delete(_database.lifeCategories).go();
 
       await _database.delete(_database.syncOutbox).go();
       await _database.delete(_database.syncConflicts).go();

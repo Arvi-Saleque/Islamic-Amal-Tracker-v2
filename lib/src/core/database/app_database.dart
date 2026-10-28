@@ -21,6 +21,7 @@ part 'tables/kaza_tables.dart';
 part 'tables/settings_tables.dart';
 part 'tables/intelligence_tables.dart';
 part 'tables/sync_tables.dart';
+part 'tables/day_planner_tables.dart';
 
 @DriftDatabase(
   tables: [
@@ -48,6 +49,9 @@ part 'tables/sync_tables.dart';
     SyncOutbox,
     SyncMetadata,
     SyncConflicts,
+    LifeCategories,
+    PlanBlocks,
+    BlockDayStatuses,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -56,7 +60,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 28;
+  int get schemaVersion => 29;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -65,6 +69,7 @@ class AppDatabase extends _$AppDatabase {
       await _createStatsIndexes();
       await _createIntelligenceIndexes();
       await _createGunahLogUniqueIndex();
+      await _createBlockDayStatusUniqueIndex();
     },
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
@@ -326,6 +331,12 @@ class AppDatabase extends _$AppDatabase {
       if (from < 28) {
         await _allowSeveralSelfCorrectionsPerDay(migrator);
       }
+      if (from < 29) {
+        await migrator.createTable(lifeCategories);
+        await migrator.createTable(planBlocks);
+        await migrator.createTable(blockDayStatuses);
+        await _createBlockDayStatusUniqueIndex();
+      }
     },
   );
 
@@ -338,6 +349,14 @@ class AppDatabase extends _$AppDatabase {
     await migrator.alterTable(TableMigration(gunahLogs));
     await _createStatsIndexes(skipMissingTables: true);
     await _createGunahLogUniqueIndex();
+  }
+
+  /// Schema 29: one status row per day-planner block and day.
+  Future<void> _createBlockDayStatusUniqueIndex() async {
+    await customStatement(
+      'CREATE UNIQUE INDEX IF NOT EXISTS uq_block_day_statuses_block_day '
+      'ON block_day_statuses (block_id, day)',
+    );
   }
 
   Future<void> _createGunahLogUniqueIndex() async {

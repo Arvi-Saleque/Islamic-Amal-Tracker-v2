@@ -26,12 +26,15 @@ are listed here.
   plans + this section) is pushed; merge it first.
 - Version 2.0.5+59. The +59 AAB was built and signed on the laptop. Ask the
   user whether it went to Play; if yes, the next build is +60.
-- Phone tests of +56..+59 are still pending (the user does them).
+- Phone tests of +56..+59 are still pending (the user does them later,
+  together with the +60 dua changes; don't remind them unasked).
 
 **How the user works (their saved preferences)**
 - Reply in Bangla (Bengali script). One step at a time.
 - Every PowerShell block starts with `cd <full project path>` (laptop:
   `D:\Amal-Tracker\Amal-Tracker`; ask for the path on a new PC).
+- Never suggest `flutter run`. For a phone test, give the release AAB
+  build command; the user installs it through Play internal app sharing.
 - Long outputs go to a log Claude reads itself:
   `... 2>&1 | Out-File -Encoding utf8 "Claude outputs\<name>.log"`.
 - When a branch is ready, give the GitHub compare/PR link. The user squash
@@ -791,6 +794,25 @@ for excused):
 - Test: `test/features/dua/quran_text_test.dart` (groups "references",
   "no transliteration for Quranic text").
   Friend's PC: full suite 1365/1365, analyze no new issues.
+
+### 28. Day planner, phase 1a (2026-10-28, branch feat/day-planner-core)
+Plan and phases: `docs/notes/dynamic_routine_claude.md` section 10.
+- New bottom tab "আমার দিন" (`AppSection.myDay`, route `/my-day`, appended
+  last in both enums: branch index = enum index). Bar: Today, Prayer,
+  Dhikr, My Day, More; Amal moved to More.
+- `lib/src/features/day_planner/`: `domain/plan_block_time.dart` (anchors,
+  `resolvePlanBlockSpan`, `PlanRepeat`, prayer spots 20 min / Jumu'ah 60),
+  `domain/day_plan.dart` (`buildDayPlan`, night blocks carried into the
+  next morning), `domain/life_category.dart` (8 built-in categories in
+  code), `data/day_planner_repository.dart`, `presentation/` (screen,
+  block editor, category dialog).
+- DB schema 29: `life_categories` (user categories only), `plan_blocks`,
+  `block_day_statuses` (unique index `uq_block_day_statuses_block_day`).
+  Rows are `local_only`, no sync yet (1b). Cleared on sign-out.
+- Do not release 1a without 1b (sign-out would lose unsynced planner data).
+- Tests: `test/features/day_planner/`,
+  `test/core/database/day_planner_schema29_migration_test.dart`, sign-out
+  test; older migration tests now expect user_version 29.
 
 ## Open items (in priority order)
 

@@ -16265,6 +16265,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out anyway'**
   String get signOutUnsyncableConfirm;
+
+  /// No description provided for @myDay.
+  ///
+  /// In en, this message translates to:
+  /// **'My Day'**
+  String get myDay;
+
+  /// No description provided for @myDaySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your whole day around the prayers.'**
+  String get myDaySubtitle;
+
+  /// No description provided for @plannerTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get plannerTimeline;
+
+  /// No description provided for @plannerNowRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get plannerNowRunning;
+
+  /// No description provided for @plannerLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} left'**
+  String plannerLeft(String duration);
+
+  /// No description provided for @plannerDurationHm.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String plannerDurationHm(String hours, String minutes);
+
+  /// No description provided for @plannerDurationH.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String plannerDurationH(String hours);
+
+  /// No description provided for @plannerDurationM.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String plannerDurationM(String minutes);
+
+  /// No description provided for @plannerNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No prayer location is set, so prayer times here are estimates. Set a location on the Prayer screen.'**
+  String get plannerNoLocation;
+
+  /// No description provided for @plannerEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No blocks yet'**
+  String get plannerEmptyTitle;
+
+  /// No description provided for @plannerEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add study, work, exercise, sleep or anything else in your day as time blocks. Tie a block to a prayer and it moves with the prayer times every day.'**
+  String get plannerEmptyBody;
+
+  /// No description provided for @plannerAddBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Add block'**
+  String get plannerAddBlock;
+
+  /// No description provided for @plannerEditBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit block'**
+  String get plannerEditBlock;
+
+  /// No description provided for @plannerBlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get plannerBlockTitle;
+
+  /// No description provided for @plannerBlockTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Math'**
+  String get plannerBlockTitleHint;
+
+  /// No description provided for @plannerBlockTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title'**
+  String get plannerBlockTitleRequired;
+
+  /// No description provided for @plannerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get plannerNote;
+
+  /// No description provided for @plannerCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get plannerCategory;
+
+  /// No description provided for @plannerNewCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get plannerNewCategory;
+
+  /// No description provided for @plannerEditCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get plannerEditCategory;
+
+  /// No description provided for @plannerCategoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Category name'**
+  String get plannerCategoryName;
+
+  /// No description provided for @plannerCategoryIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get plannerCategoryIcon;
+
+  /// No description provided for @plannerCategoryColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get plannerCategoryColor;
+
+  /// No description provided for @plannerRemoveCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove category'**
+  String get plannerRemoveCategory;
+
+  /// No description provided for @plannerRemoveCategoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears from the list. Blocks that use it keep it.'**
+  String get plannerRemoveCategoryBody;
+
+  /// No description provided for @plannerStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get plannerStart;
+
+  /// No description provided for @plannerEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get plannerEnd;
+
+  /// No description provided for @plannerFixedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed time'**
+  String get plannerFixedTime;
+
+  /// No description provided for @plannerWithPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'With a prayer'**
+  String get plannerWithPrayer;
+
+  /// No description provided for @plannerOffsetAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min after {prayer}'**
+  String plannerOffsetAfter(String prayer, String minutes);
+
+  /// No description provided for @plannerOffsetBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before {prayer}'**
+  String plannerOffsetBefore(String prayer, String minutes);
+
+  /// No description provided for @plannerOffsetAt.
+  ///
+  /// In en, this message translates to:
+  /// **'At {prayer}'**
+  String plannerOffsetAt(String prayer);
+
+  /// No description provided for @plannerRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get plannerRepeat;
+
+  /// No description provided for @plannerEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get plannerEveryDay;
+
+  /// No description provided for @plannerExceptFriday.
+  ///
+  /// In en, this message translates to:
+  /// **'Except Friday'**
+  String get plannerExceptFriday;
+
+  /// No description provided for @plannerPickDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick days'**
+  String get plannerPickDays;
+
+  /// No description provided for @plannerOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once'**
+  String get plannerOnce;
+
+  /// No description provided for @plannerWeekdaysShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon,Tue,Wed,Thu,Fri,Sat,Sun'**
+  String get plannerWeekdaysShort;
+
+  /// No description provided for @plannerPickAtLeastOneDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one day'**
+  String get plannerPickAtLeastOneDay;
+
+  /// No description provided for @plannerPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: {range}'**
+  String plannerPreview(String day, String range);
+
+  /// No description provided for @plannerNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'next day'**
+  String get plannerNextDay;
+
+  /// No description provided for @plannerOverlapWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This runs into {prayers}.'**
+  String plannerOverlapWarning(String prayers);
+
+  /// No description provided for @plannerDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this block?'**
+  String get plannerDeleteTitle;
+
+  /// No description provided for @plannerDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Days already marked keep their record.'**
+  String get plannerDeleteBody;
+
+  /// No description provided for @plannerStatusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get plannerStatusDone;
+
+  /// No description provided for @plannerStatusPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly'**
+  String get plannerStatusPartial;
+
+  /// No description provided for @plannerStatusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get plannerStatusSkipped;
+
+  /// No description provided for @plannerStatusClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear mark'**
+  String get plannerStatusClear;
+
+  /// No description provided for @plannerFromLastNight.
+  ///
+  /// In en, this message translates to:
+  /// **'From last night'**
+  String get plannerFromLastNight;
+
+  /// No description provided for @plannerRoutineAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine amal: {items}'**
+  String plannerRoutineAmal(String items);
+
+  /// No description provided for @plannerCatIbadah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ibadah'**
+  String get plannerCatIbadah;
+
+  /// No description provided for @plannerCatStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get plannerCatStudy;
+
+  /// No description provided for @plannerCatSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill'**
+  String get plannerCatSkill;
+
+  /// No description provided for @plannerCatWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get plannerCatWork;
+
+  /// No description provided for @plannerCatHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get plannerCatHealth;
+
+  /// No description provided for @plannerCatFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get plannerCatFamily;
+
+  /// No description provided for @plannerCatRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get plannerCatRest;
+
+  /// No description provided for @plannerCatSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get plannerCatSleep;
+
+  /// No description provided for @plannerNowAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Now · {time}'**
+  String plannerNowAt(String time);
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,6 @@
 # পূর্ণ দৈনিক রুটিন, মনিটর আর Strict Mode: বিস্তারিত পরিকল্পনা (dynamic_routine_claude)
 
-**অবস্থা:** শুধু পরিকল্পনা, এখনো কোনো code লেখা হয়নি।
+**অবস্থা:** ধাপ 1a-র কাজ চলছে (branch `feat/day-planner-core`, ২০২৬-১০-২৮)। নিচে "১০. ছোট ভাগে কাজ" দেখো।
 **লেখার সময়:** ২০২৬-১০-২৭, app 2.0.5+59, DB schema 28।
 
 এই ফাইলের উদ্দেশ্য: পরের কোনো session-এ "রুটিনের কাজ শুরু করি" বললে এখান থেকেই শুরু করা। প্রতিটা ধাপ যাবে আলাদা branch-এ।
@@ -366,3 +366,40 @@ table অনেক, তাই ধাপ ধরে আসবে।
 - AccessibilityService ছাড়া UsageStats দিয়ে app block (পদ্ধতি আর সীমাবদ্ধতা) — https://dev.to/rexa/how-to-block-apps-on-android-without-an-accessibilityservice-5gog
 - UsageStatsManager — https://developer.android.google.cn/reference/kotlin/android/app/usage/UsageStatsManager
 - বাজারের app-এর তুলনা (Opal, Forest, Freedom, Cold Turkey, LeechBlock) — https://techcrunch.com/2025/12/25/the-best-distraction-blockers-to-jumpstart-your-focus-in-the-new-year
+
+---
+
+## ১০. ছোট ভাগে কাজ (২০২৬-১০-২৮ ঠিক হলো)
+
+**তোমার সিদ্ধান্ত (২০২৬-১০-২৮):**
+- Q1: "আমার দিন" নিচের bar-এ আলাদা tab। Bar: আজ, নামাজ, যিকির, আমার দিন, আরও। আমল গেল "আরও"-তে।
+- Q2: ক্রম নিচের মতো (মেন্টর মোড শেষে)।
+- Q3: বিভাগ: ইবাদত, পড়াশোনা, skill, কাজ, স্বাস্থ্য, পরিবার, বিশ্রাম, ঘুম; ব্যবহারকারী নিজের বিভাগ যোগ করতে পারবে।
+- Q4–Q10 পরে, যে ধাপে লাগবে তার আগে।
+
+**Phase ও branch:**
+
+| Phase | Branch | কী |
+|---|---|---|
+| 1a | `feat/day-planner-core` | বিভাগ, block (নির্দিষ্ট সময় বা নামাজ ± মিনিট), কবে চলবে, "আমার দিন" timeline, নামাজের জায়গা, রুটিনের আমল নামাজের নিচে, হয়েছে/আংশিক/বাদ, শুধু ফোনে (schema 29) |
+| 1b | `feat/day-planner-sync` | তিন table-এর sync, Supabase migration (live `sync_push_v1` থেকে), দুই ফোনে test |
+| 1c | `feat/day-planner-extras` | template, block-এর রিমাইন্ডার, Home-এ "এখন চলছে" card |
+| 2 | `feat/goals-tasks` | লক্ষ্য, ধাপ, কাজ (block-এর সাথে), সাপ্তাহিক review |
+| 3a | `feat/focus-timer` | Focus timer (notification-এ), হাতে লেখা সময় |
+| 3b | `feat/time-stats` | পরিকল্পনা বনাম আসল, stats-এ "সময়", মুহাসাবায় হিসাব, দিনের score (Q4) |
+| 4 | `feat/screen-time` | Usage access, সময় নষ্টের হিসাব, শুধু ফোনে |
+| 5a | `spike/strict-mode` | Prototype (merge হবে না): দেরি, battery, OEM |
+| 5b | `feat/strict-mode-core` | Focus block, সালাত লক, নরম/মাঝারি বাধা |
+| 5c | `feat/strict-mode-limits` | দৈনিক সীমা, ঘুমের লক, DND |
+| 6a | `feat/mentor-link` | মেন্টর সংযোগ, scope, snapshot |
+| 6b | `feat/mentor-dashboard` | ছাত্রের তালিকা, সতর্কবার্তা, গ্রুপ |
+| 6c | `feat/mentor-actions` | কাজ পাঠানো, মন্তব্য, unlock code |
+
+Release: 1a+1b একসাথে (sync ছাড়া planner release হবে না), তারপর প্রতি phase শেষে।
+
+**1a-র নকশার সিদ্ধান্ত:**
+- Default বিভাগ DB-তে নেই, code-এ (`LifeCategoryDefault`); `plan_blocks.category` = default key বা `life_categories.id`। ফলে sync-এ default-এর দুটো copy হবে না।
+- সময় হিসাব নামাজের location-এর ঘড়িতে, দিনের ০০:০০ থেকে মিনিটে (`PlanBlockSpan`); শেষ শুরুর আগে হলে পরের দিন (পরের দিনের নামাজের সময়)। আগের রাতের block মাঝরাত পেরোলে আজকের শুরুতে দেখায়, status আগের দিনের নামে।
+- নামাজের জায়গা ২০ মিনিট, জুমু'আ ৬০ মিনিট (overlap সতর্কবার্তার জন্য)।
+- Location না থাকলে আনুমানিক সময় (ফজর ৫:০০, যোহর ১:০০, আসর ৪:৩০, মাগরিব ৬:০০, ইশা ৭:৩০) আর একটা সতর্কবার্তা।
+- Status চিহ্ন শুধু edit-এর ৭ দিনের সীমার মধ্যে।

@@ -170,4 +170,29 @@ void main() {
     await expectLater(service.clearForSignOut(), throwsA(anything));
     expect(await database.select(database.syncConflicts).get(), hasLength(1));
   });
+
+  test('sign-out purge removes the day planner tables', () async {
+    await database.customStatement(
+      "INSERT INTO life_categories (id, remote_id, name, icon_key, color_key, "
+      "sync_status, created_at, updated_at) VALUES "
+      "('cat-1', 'r-cat-1', 'Hifz', 'book', 'teal', 'local_only', 1, 1)",
+    );
+    await database.customStatement(
+      "INSERT INTO plan_blocks (id, remote_id, title, category, start_anchor, "
+      "start_minutes, end_anchor, end_minutes, sync_status, created_at, "
+      "updated_at) VALUES ('block-1', 'r-block-1', 'Math', 'study', 'fixed', "
+      "540, 'fixed', 600, 'local_only', 1, 1)",
+    );
+    await database.customStatement(
+      "INSERT INTO block_day_statuses (id, remote_id, block_id, day, status, "
+      "sync_status, created_at, updated_at) VALUES ('status-1', 'r-status-1', "
+      "'block-1', '2026-10-28', 'done', 'local_only', 1, 1)",
+    );
+
+    await service.clearForSignOut();
+
+    expect(await database.select(database.blockDayStatuses).get(), isEmpty);
+    expect(await database.select(database.planBlocks).get(), isEmpty);
+    expect(await database.select(database.lifeCategories).get(), isEmpty);
+  });
 }
