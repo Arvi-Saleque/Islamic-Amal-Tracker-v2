@@ -160,9 +160,10 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
       context,
       widget.entry,
     );
-    final localizedSource = DuaL10nHelper.entrySourceReference(
+    final localizedSource = DuaL10nHelper.withAyahPartLabel(
       context,
       widget.entry,
+      DuaL10nHelper.entrySourceReference(context, widget.entry),
     );
     final localizedNote = DuaL10nHelper.entryNote(context, widget.entry);
     final hasMeaning = localizedMeaning.isNotEmpty;

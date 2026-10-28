@@ -65,9 +65,12 @@ class DuaCard extends ConsumerWidget {
     final meaning =
         searchMatch?.matchedTexts[DuaMatchField.meaning] ??
         DuaL10nHelper.entryMeaning(context, entry);
-    final sourceReference =
-        searchMatch?.matchedTexts[DuaMatchField.reference] ??
-        DuaL10nHelper.entrySourceReference(context, entry);
+    final sourceReference = DuaL10nHelper.withAyahPartLabel(
+      context,
+      entry,
+      searchMatch?.matchedTexts[DuaMatchField.reference] ??
+          DuaL10nHelper.entrySourceReference(context, entry),
+    );
     final metadata = DuaL10nHelper.metadataOf(entry);
     final bookId = metadata['book_id'] as String?;
     final bool isQuranic = bookId == 'quranic_dua' || bookId == 'quranic_msg';

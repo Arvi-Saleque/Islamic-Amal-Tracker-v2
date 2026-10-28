@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart'
+    show Builder, DefaultWidgetsLocalizations, Locale, Localizations, SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
@@ -218,6 +220,86 @@ void main() {
       expect(topic('Iman'), 'faith');
       expect(topic('Trust and Taqwa'), 'trust');
       expect(topic('Seeking Forgiveness'), 'forgiveness');
+    });
+  });
+
+  group('ayah part label', () {
+    test('split ayahs are numbered 1..n in the seed', () async {
+      final entries = await quranicEntries();
+      final groups = <String, List<Map<String, dynamic>>>{};
+      var partial = 0;
+      for (final entry in entries) {
+        final m = DuaL10nHelper.metadataOf(entry);
+        if (m['is_full_ayah'] == false) partial++;
+        if (m['ayah_part_no'] == null && m['ayah_part_count'] == null) continue;
+        expect(m['is_full_ayah'], isFalse, reason: entry.id);
+        expect(m['ayah_start'], m['ayah_end'], reason: entry.id);
+        groups
+            .putIfAbsent('${m['surah_no']}:${m['ayah_start']}', () => [])
+            .add(m);
+      }
+      expect(partial, 187);
+      expect(groups, hasLength(13));
+      // Nested excerpts (one entry inside the other) are not numbered.
+      expect(groups.keys, isNot(anyOf(contains('7:23'), contains('7:151'), contains('9:4'))));
+      for (final MapEntry(:key, :value) in groups.entries) {
+        final count = value.first['ayah_part_count'] as int;
+        expect(value, hasLength(count), reason: key);
+        expect(
+          value.map((m) => m['ayah_part_no']).toSet(),
+          {for (var i = 1; i <= count; i++) i},
+          reason: key,
+        );
+      }
+      expect(groups['9:18'], hasLength(3));
+      expect(groups['7:156'], hasLength(3));
+    });
+
+    test('label text', () {
+      String label(Map<String, dynamic> m, {bool bangla = true}) =>
+          DuaL10nHelper.ayahPartLabel(m, bangla: bangla);
+
+      expect(label({'is_full_ayah': true}), '');
+      expect(label({}), '', reason: 'non-Quranic entries have no flag');
+      expect(label({'is_full_ayah': false}), 'আয়াতের অংশ');
+      expect(label({'is_full_ayah': false}, bangla: false), 'Part of an ayah');
+      final split = {'is_full_ayah': false, 'ayah_part_no': 2, 'ayah_part_count': 3};
+      expect(label(split), 'অংশ ২/৩');
+      expect(label(split, bangla: false), 'Part 2 of 3');
+      expect(
+        label({'is_full_ayah': false, 'ayah_part_no': 1, 'ayah_part_count': 1}),
+        'আয়াতের অংশ',
+      );
+      expect(
+        label({'is_full_ayah': false, 'ayah_part_no': 4, 'ayah_part_count': 3}),
+        'আয়াতের অংশ',
+      );
+    });
+
+    testWidgets('is appended to the reference', (tester) async {
+      final split = _entry('s', {
+        'is_full_ayah': false,
+        'ayah_part_no': 1,
+        'ayah_part_count': 3,
+      });
+      final full = _entry('f', {'is_full_ayah': true});
+      late String splitText;
+      late String fullText;
+      await tester.pumpWidget(
+        Localizations(
+          locale: const Locale('bn'),
+          delegates: const [DefaultWidgetsLocalizations.delegate],
+          child: Builder(
+            builder: (context) {
+              splitText = DuaL10nHelper.withAyahPartLabel(context, split, 'সূরা আত-তাওবা ৯:১৮');
+              fullText = DuaL10nHelper.withAyahPartLabel(context, full, 'সূরা আল-ফাতিহা ১:২');
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(splitText, 'সূরা আত-তাওবা ৯:১৮ · অংশ ১/৩');
+      expect(fullText, 'সূরা আল-ফাতিহা ১:২');
     });
   });
 }

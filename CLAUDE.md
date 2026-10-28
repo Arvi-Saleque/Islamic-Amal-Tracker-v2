@@ -56,10 +56,8 @@ are listed here.
   from tanzil.net when the Quran feature starts).
 
 **Open small tasks from the Quranic dua audit**
-- Partial-ayah label on dua cards, e.g. "৯:১৮ (অংশ ১/৩)", plus "পুরো আয়াত
-  দেখুন". 187 entries have `is_full_ayah: false`. 16 ayahs are split over
-  several entries: 5:83, 7:23, 7:85, 7:89, 7:128, 7:143, 7:151, 7:156 (x3),
-  8:70, 8:72, 8:74, 9:4, 9:18 (x3), 9:27, 9:88, 9:91.
+- Partial-ayah label: done (section 26). "পুরো আয়াত দেখুন" was dropped
+  for now (user's decision); the full ayah comes with the Quran feature.
 - Bangla meanings are not scholar-reviewed (review_status: draft 198,
   needs_review 115, needs_scholar_review 203, pending_review 221). Only 63
   name a translation source. The user decides: an alem reviews them, or a
@@ -751,6 +749,20 @@ for excused):
 - Tests: `test/features/stats/prayer_stats_rules_test.dart`,
   `test/features/routines/routine_overall_totals_test.dart`. Laptop: full
   suite 1359/1359, analyze no new errors.
+
+### 26. Partial-ayah label on Quranic dua cards (2026-10-28, branch feat/partial-ayah-label)
+- The reference on the dua card, index row and detail sheet gets a label for
+  the 187 entries with `is_full_ayah: false` (checked against the Tanzil
+  text: the flag is right for all 737): "· অংশ ১/৩" / "Part 1 of 3" when the
+  ayah is split into several entries, otherwise "· আয়াতের অংশ" / "Part of
+  an ayah". `DuaL10nHelper.ayahPartLabel` / `withAyahPartLabel`.
+- Seed: `ayah_part_no` / `ayah_part_count` on 28 entries of 13 split ayahs,
+  numbered by where the excerpt sits in the ayah. 7:23, 7:151 and 9:4 are not
+  numbered: one entry lies inside the other, so they show "আয়াতের অংশ".
+  `duaContentVersion` = 3.
+- No "পুরো আয়াত দেখুন" button (user's decision).
+- Test: `test/features/dua/quran_text_test.dart` (group "ayah part label").
+  Friend's PC: full suite 1362/1362, analyze no new issues.
 
 ## Open items (in priority order)
 
