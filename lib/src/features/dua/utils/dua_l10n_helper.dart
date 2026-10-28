@@ -342,10 +342,22 @@ class DuaL10nHelper {
     caseSensitive: false,
   );
 
+  /// Entries in other collections whose text is an ayah, though their source
+  /// names a hadith or book: riding, boat and vehicle duas (43:13-14, 11:41),
+  /// the three Quls, and 9:129.
+  static const _ayahEntryIds = {
+    'masnun_dua_29_ride_animal_vehicle',
+    'masnun_dua_30_ride_boat',
+    'masnun_dua_31_ride_motor_vehicle',
+    'dua_ahmadullah_2',
+    'dua_ahmadullah_3',
+  };
+
   /// True when the entry's text is from the Quran: the Quranic Duas and
-  /// Quranic Messages books, and ayahs in other collections (their English
-  /// source names the Quran or a surah).
+  /// Quranic Messages books, ayahs in other collections (their English
+  /// source names the Quran or a surah) and [_ayahEntryIds].
   static bool isQuranicText(DuaEntry entry) {
+    if (_ayahEntryIds.contains(entry.id)) return true;
     final bookId = metadataOf(entry)['book_id'];
     if (bookId == 'quranic_dua' || bookId == 'quranic_msg') return true;
     if (entry.categoryId == 'dua_category_quranic' ||

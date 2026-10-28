@@ -779,9 +779,13 @@ for excused):
   collection incl. Ayatul Kursi). `entryTransliteration` checks it before the
   Bangla overrides (`dua_rabbana_atina` used to leak through them). Search
   still matches the hidden transliteration (helps Banglish queries).
-- Masnun duas 29-31 (riding, boat, vehicle) contain ayahs (43:13-14, 11:41) but their
-  source is the Nurani book, so they still show a transliteration; ask the
-  user before changing that.
+- Ayahs whose source names a hadith or book are listed by id in
+  `DuaL10nHelper._ayahEntryIds` (user's yes, 2026-10-28, branch
+  fix/masnun-ayah-transliteration): Masnun 29-31 (riding, boat, vehicle;
+  43:13-14, 11:41), Ahmadullah #2 (the three Quls) and #3 (9:129). Hadith
+  dhikr that only contain a Quranic phrase (e.g. "wa huwa 'ala kulli shay'in
+  qadir") keep their transliteration. Found by matching every non-Quranic
+  entry's Arabic against the Tanzil text.
 - The `sourceReference` column of the 90 Quranic entries written out by
   hand in the seed now equals `reference_text_en` too.
 - Test: `test/features/dua/quran_text_test.dart` (groups "references",
