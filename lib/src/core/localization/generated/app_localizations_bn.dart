@@ -9146,4 +9146,206 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get signOutUnsyncableConfirm => 'তবুও sign out করুন';
+
+  @override
+  String get myDay => 'আমার দিন';
+
+  @override
+  String get myDaySubtitle => 'নামাজের সময় ধরে পুরো দিন সাজান।';
+
+  @override
+  String get plannerTimeline => 'সময়সূচি';
+
+  @override
+  String get plannerNowRunning => 'এখন চলছে';
+
+  @override
+  String plannerLeft(String duration) {
+    return '$duration বাকি';
+  }
+
+  @override
+  String plannerDurationHm(String hours, String minutes) {
+    return '$hours ঘণ্টা $minutes মিনিট';
+  }
+
+  @override
+  String plannerDurationH(String hours) {
+    return '$hours ঘণ্টা';
+  }
+
+  @override
+  String plannerDurationM(String minutes) {
+    return '$minutes মিনিট';
+  }
+
+  @override
+  String get plannerNoLocation =>
+      'নামাজের location দেওয়া নেই, তাই এখানে নামাজের সময় আনুমানিক। নামাজ পাতায় location দিন।';
+
+  @override
+  String get plannerEmptyTitle => 'এখনো কোনো block নেই';
+
+  @override
+  String get plannerEmptyBody =>
+      'পড়াশোনা, কাজ, ব্যায়াম, ঘুম, দিনে যা যা আছে, সময়ের block হিসেবে যোগ করুন। নামাজের সাথে বেঁধে দিলে block প্রতিদিন নামাজের সময়ের সাথে সরে যাবে।';
+
+  @override
+  String get plannerAddBlock => 'Block যোগ করুন';
+
+  @override
+  String get plannerEditBlock => 'Block বদলান';
+
+  @override
+  String get plannerBlockTitle => 'নাম';
+
+  @override
+  String get plannerBlockTitleHint => 'যেমন: গণিত';
+
+  @override
+  String get plannerBlockTitleRequired => 'নাম লিখুন';
+
+  @override
+  String get plannerNote => 'নোট (ঐচ্ছিক)';
+
+  @override
+  String get plannerCategory => 'বিভাগ';
+
+  @override
+  String get plannerNewCategory => 'নতুন বিভাগ';
+
+  @override
+  String get plannerEditCategory => 'বিভাগ বদলান';
+
+  @override
+  String get plannerCategoryName => 'বিভাগের নাম';
+
+  @override
+  String get plannerCategoryIcon => 'আইকন';
+
+  @override
+  String get plannerCategoryColor => 'রঙ';
+
+  @override
+  String get plannerRemoveCategory => 'বিভাগ সরান';
+
+  @override
+  String get plannerRemoveCategoryBody =>
+      'তালিকা থেকে সরে যাবে। যে block-এ এটা আছে, সেগুলোতে থেকে যাবে।';
+
+  @override
+  String get plannerStart => 'শুরু';
+
+  @override
+  String get plannerEnd => 'শেষ';
+
+  @override
+  String get plannerFixedTime => 'নির্দিষ্ট সময়';
+
+  @override
+  String get plannerWithPrayer => 'নামাজের সাথে';
+
+  @override
+  String plannerOffsetAfter(String prayer, String minutes) {
+    return '$prayer-এর $minutes মিনিট পরে';
+  }
+
+  @override
+  String plannerOffsetBefore(String prayer, String minutes) {
+    return '$prayer-এর $minutes মিনিট আগে';
+  }
+
+  @override
+  String plannerOffsetAt(String prayer) {
+    return '$prayer-এর সময়';
+  }
+
+  @override
+  String get plannerRepeat => 'কবে';
+
+  @override
+  String get plannerEveryDay => 'প্রতিদিন';
+
+  @override
+  String get plannerExceptFriday => 'শুক্রবার বাদে';
+
+  @override
+  String get plannerPickDays => 'দিন বাছাই';
+
+  @override
+  String get plannerOnce => 'একবার';
+
+  @override
+  String get plannerWeekdaysShort => 'সোম,মঙ্গল,বুধ,বৃহঃ,শুক্র,শনি,রবি';
+
+  @override
+  String get plannerPickAtLeastOneDay => 'অন্তত একটা দিন বাছাই করুন';
+
+  @override
+  String plannerPreview(String day, String range) {
+    return '$day: $range';
+  }
+
+  @override
+  String get plannerNextDay => 'পরের দিন';
+
+  @override
+  String plannerOverlapWarning(String prayers) {
+    return 'এই সময়ের মধ্যে $prayers পড়েছে।';
+  }
+
+  @override
+  String get plannerDeleteTitle => 'Block মুছবেন?';
+
+  @override
+  String get plannerDeleteBody => 'আগের দিনগুলোর চিহ্ন থেকে যাবে।';
+
+  @override
+  String get plannerStatusDone => 'হয়েছে';
+
+  @override
+  String get plannerStatusPartial => 'আংশিক';
+
+  @override
+  String get plannerStatusSkipped => 'বাদ পড়েছে';
+
+  @override
+  String get plannerStatusClear => 'চিহ্ন মুছুন';
+
+  @override
+  String get plannerFromLastNight => 'গত রাত থেকে';
+
+  @override
+  String plannerRoutineAmal(String items) {
+    return 'রুটিনের আমল: $items';
+  }
+
+  @override
+  String get plannerCatIbadah => 'ইবাদত';
+
+  @override
+  String get plannerCatStudy => 'পড়াশোনা';
+
+  @override
+  String get plannerCatSkill => 'Skill শেখা';
+
+  @override
+  String get plannerCatWork => 'কাজ';
+
+  @override
+  String get plannerCatHealth => 'স্বাস্থ্য';
+
+  @override
+  String get plannerCatFamily => 'পরিবার';
+
+  @override
+  String get plannerCatRest => 'বিশ্রাম';
+
+  @override
+  String get plannerCatSleep => 'ঘুম';
+
+  @override
+  String plannerNowAt(String time) {
+    return 'এখন · $time';
+  }
 }

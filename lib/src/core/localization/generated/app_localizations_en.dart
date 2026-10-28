@@ -9145,4 +9145,206 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutUnsyncableConfirm => 'Sign out anyway';
+
+  @override
+  String get myDay => 'My Day';
+
+  @override
+  String get myDaySubtitle => 'Plan your whole day around the prayers.';
+
+  @override
+  String get plannerTimeline => 'Timeline';
+
+  @override
+  String get plannerNowRunning => 'Now';
+
+  @override
+  String plannerLeft(String duration) {
+    return '$duration left';
+  }
+
+  @override
+  String plannerDurationHm(String hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String plannerDurationH(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String plannerDurationM(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get plannerNoLocation =>
+      'No prayer location is set, so prayer times here are estimates. Set a location on the Prayer screen.';
+
+  @override
+  String get plannerEmptyTitle => 'No blocks yet';
+
+  @override
+  String get plannerEmptyBody =>
+      'Add study, work, exercise, sleep or anything else in your day as time blocks. Tie a block to a prayer and it moves with the prayer times every day.';
+
+  @override
+  String get plannerAddBlock => 'Add block';
+
+  @override
+  String get plannerEditBlock => 'Edit block';
+
+  @override
+  String get plannerBlockTitle => 'Title';
+
+  @override
+  String get plannerBlockTitleHint => 'e.g. Math';
+
+  @override
+  String get plannerBlockTitleRequired => 'Enter a title';
+
+  @override
+  String get plannerNote => 'Note (optional)';
+
+  @override
+  String get plannerCategory => 'Category';
+
+  @override
+  String get plannerNewCategory => 'New category';
+
+  @override
+  String get plannerEditCategory => 'Edit category';
+
+  @override
+  String get plannerCategoryName => 'Category name';
+
+  @override
+  String get plannerCategoryIcon => 'Icon';
+
+  @override
+  String get plannerCategoryColor => 'Colour';
+
+  @override
+  String get plannerRemoveCategory => 'Remove category';
+
+  @override
+  String get plannerRemoveCategoryBody =>
+      'It disappears from the list. Blocks that use it keep it.';
+
+  @override
+  String get plannerStart => 'Start';
+
+  @override
+  String get plannerEnd => 'End';
+
+  @override
+  String get plannerFixedTime => 'Fixed time';
+
+  @override
+  String get plannerWithPrayer => 'With a prayer';
+
+  @override
+  String plannerOffsetAfter(String prayer, String minutes) {
+    return '$minutes min after $prayer';
+  }
+
+  @override
+  String plannerOffsetBefore(String prayer, String minutes) {
+    return '$minutes min before $prayer';
+  }
+
+  @override
+  String plannerOffsetAt(String prayer) {
+    return 'At $prayer';
+  }
+
+  @override
+  String get plannerRepeat => 'Repeat';
+
+  @override
+  String get plannerEveryDay => 'Every day';
+
+  @override
+  String get plannerExceptFriday => 'Except Friday';
+
+  @override
+  String get plannerPickDays => 'Pick days';
+
+  @override
+  String get plannerOnce => 'Once';
+
+  @override
+  String get plannerWeekdaysShort => 'Mon,Tue,Wed,Thu,Fri,Sat,Sun';
+
+  @override
+  String get plannerPickAtLeastOneDay => 'Pick at least one day';
+
+  @override
+  String plannerPreview(String day, String range) {
+    return '$day: $range';
+  }
+
+  @override
+  String get plannerNextDay => 'next day';
+
+  @override
+  String plannerOverlapWarning(String prayers) {
+    return 'This runs into $prayers.';
+  }
+
+  @override
+  String get plannerDeleteTitle => 'Delete this block?';
+
+  @override
+  String get plannerDeleteBody => 'Days already marked keep their record.';
+
+  @override
+  String get plannerStatusDone => 'Done';
+
+  @override
+  String get plannerStatusPartial => 'Partly';
+
+  @override
+  String get plannerStatusSkipped => 'Skipped';
+
+  @override
+  String get plannerStatusClear => 'Clear mark';
+
+  @override
+  String get plannerFromLastNight => 'From last night';
+
+  @override
+  String plannerRoutineAmal(String items) {
+    return 'Routine amal: $items';
+  }
+
+  @override
+  String get plannerCatIbadah => 'Ibadah';
+
+  @override
+  String get plannerCatStudy => 'Study';
+
+  @override
+  String get plannerCatSkill => 'Skill';
+
+  @override
+  String get plannerCatWork => 'Work';
+
+  @override
+  String get plannerCatHealth => 'Health';
+
+  @override
+  String get plannerCatFamily => 'Family';
+
+  @override
+  String get plannerCatRest => 'Rest';
+
+  @override
+  String get plannerCatSleep => 'Sleep';
+
+  @override
+  String plannerNowAt(String time) {
+    return 'Now · $time';
+  }
 }
