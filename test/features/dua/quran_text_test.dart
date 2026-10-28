@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
+import 'package:islamic_amal_tracker_v2/src/core/utils/app_time_formatter.dart';
 import 'package:islamic_amal_tracker_v2/src/features/dua/presentation/widgets/quran_arabic_text.dart';
 import 'package:islamic_amal_tracker_v2/src/features/dua/utils/dua_l10n_helper.dart';
 import 'package:islamic_amal_tracker_v2/src/features/dua/utils/dua_search_helper.dart';
@@ -300,6 +301,92 @@ void main() {
       );
       expect(splitText, 'সূরা আত-তাওবা ৯:১৮ · অংশ ১/৩');
       expect(fullText, 'সূরা আল-ফাতিহা ১:২');
+    });
+  });
+
+  group('references', () {
+    test('every Quranic entry uses the one surah name list', () async {
+      final entries = await quranicEntries();
+      final otherDigits = RegExp('[٠-٩۰-۹]');
+      for (final entry in entries) {
+        final m = DuaL10nHelper.metadataOf(entry);
+        final surah = m['surah_no'] as int;
+        final start = m['ayah_start'] as int;
+        final end = m['ayah_end'] as int;
+        final range = start == end ? '$surah:$start' : '$surah:$start-$end';
+        final nameBn = QuranicDuaFilterHelper.getSurahNameBn(surah);
+        expect(m['surah_name_bn'], nameBn, reason: entry.id);
+        expect(
+          m['reference_text'],
+          'সূরা $nameBn ${AppTimeFormatter.localizeDigits(range, 'bn')}',
+          reason: entry.id,
+        );
+        expect(m['reference_text_en'], 'Surah ${m['surah_name_en']} $range', reason: entry.id);
+        expect(entry.sourceReference, m['reference_text_en'], reason: entry.id);
+        expect(otherDigits.hasMatch(m['reference_text'] as String), isFalse, reason: entry.id);
+      }
+    });
+  });
+
+  group('no transliteration for Quranic text', () {
+    DuaEntry make(String id, String categoryId, String source) => DuaEntry(
+      id: id,
+      categoryId: categoryId,
+      title: id,
+      arabicText: 'رَبَّنَا',
+      transliteration: 'Rabbana',
+      englishMeaning: 'meaning',
+      sourceReference: source,
+      sortOrder: 1,
+      isDefault: true,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+    test('Quranic books and ayahs in other collections count as Quranic text', () async {
+      final all = await database.select(database.duaEntries).get();
+      final byId = {for (final e in all) e.id: e};
+      for (final id in [
+        'dua_rabbana_atina',
+        'dua_rabbana_zalamna',
+        'dua_rabbi_zidni_ilma',
+        'dua_la_ilaha_illa_anta',
+        'dua_rabbana_la_tuzigh',
+        'dua_rabbana_atmim_nurana',
+        'dua_ahmadullah_1',
+      ]) {
+        expect(DuaL10nHelper.isQuranicText(byId[id]!), isTrue, reason: id);
+      }
+      expect(DuaL10nHelper.isQuranicText(byId['masnun_dua_01_sleep']!), isFalse);
+      final quranic = all.where(DuaL10nHelper.isQuranicText).length;
+      expect(quranic, greaterThanOrEqualTo(737));
+    });
+
+    testWidgets('entryTransliteration is empty for them in both languages', (tester) async {
+      final quranicBook = make('dua_rabbana_atina', 'dua_category_quranic', 'Quran 2:201');
+      final otherBook = make('x', 'dua_category_ahmadullah', 'Quran 7:23');
+      final masnun = make('m', 'dua_category_masnun_sleep', 'নূরানী পদ্ধতিতে কুরআন শিক্ষা');
+      for (final locale in const [Locale('bn'), Locale('en')]) {
+        late List<String> texts;
+        await tester.pumpWidget(
+          Localizations(
+            locale: locale,
+            delegates: const [DefaultWidgetsLocalizations.delegate],
+            child: Builder(
+              builder: (context) {
+                texts = [
+                  for (final e in [quranicBook, otherBook, masnun])
+                    DuaL10nHelper.entryTransliteration(context, e),
+                ];
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
+        expect(texts[0], '', reason: '$locale: Bangla override must not leak');
+        expect(texts[1], '', reason: '$locale');
+        expect(texts[2], 'Rabbana', reason: '$locale');
+      }
     });
   });
 }

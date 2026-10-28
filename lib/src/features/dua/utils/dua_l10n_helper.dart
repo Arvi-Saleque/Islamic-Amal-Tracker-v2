@@ -337,7 +337,27 @@ class DuaL10nHelper {
     return isBangla(context) ? result : result.replaceAll('আল্লাহ', 'Allah');
   }
 
+  static final _quranReference = RegExp(
+    r'\b(Quran|Surah)\b',
+    caseSensitive: false,
+  );
+
+  /// True when the entry's text is from the Quran: the Quranic Duas and
+  /// Quranic Messages books, and ayahs in other collections (their English
+  /// source names the Quran or a surah).
+  static bool isQuranicText(DuaEntry entry) {
+    final bookId = metadataOf(entry)['book_id'];
+    if (bookId == 'quranic_dua' || bookId == 'quranic_msg') return true;
+    if (entry.categoryId == 'dua_category_quranic' ||
+        entry.categoryId == 'dua_category_quranic_message') {
+      return true;
+    }
+    return _quranReference.hasMatch(entry.sourceReference);
+  }
+
+  /// Quranic text never shows a transliteration (user's rule).
   static String entryTransliteration(BuildContext context, DuaEntry entry) {
+    if (isQuranicText(entry)) return '';
     if (isBangla(context) && _bnOverrides.containsKey(entry.id)) {
       final override = _bnOverrides[entry.id]?['translit'];
       if (override != null && override.isNotEmpty) {
@@ -345,10 +365,6 @@ class DuaL10nHelper {
       }
     }
     final metadata = metadataOf(entry);
-    final bookId = metadata['book_id'] as String?;
-    if (bookId == 'quranic_dua' || bookId == 'quranic_msg') {
-      return '';
-    }
     final text = isBangla(context)
         ? _firstText(metadata['transliteration_bn'], entry.transliteration)
         : _firstText(metadata['transliteration_en'], entry.transliteration);
