@@ -28,6 +28,12 @@ are listed here.
   user whether it went to Play; if yes, the next build is +60.
 - Phone tests of +56..+59 are still pending (the user does them later,
   together with the +60 dua changes; don't remind them unasked).
+- The two-phone test of planner sync (1b) is also postponed: the user
+  wants to build more phases first and test step by step later. Checklist:
+  1a rows adopted, new block/category reaches the other phone, edit and
+  delete sync, same-day status on two offline phones ends equal, restore
+  after reinstall, old Play build still syncs. Nothing goes to production
+  before that test.
 
 **How the user works (their saved preferences)**
 - Reply in Bangla (Bengali script). One step at a time.
