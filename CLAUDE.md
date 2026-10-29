@@ -1,8 +1,8 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-10-28
-(main at `45f68346`, PR #84).
+user likes to work, and what is still open. Last updated: 2026-10-29 (day
+planner Phase 1 finished, branch `feat/day-planner-reminders`, PR #92).
 
 The full work log (research, every issue found, test history, decisions) is in
 `docs/notes/claude-work-log-2026-10.md` (Bangla), and a copy is in the claude.ai
@@ -10,30 +10,104 @@ project docs as `claude/claude-work-log-2026-10.md`. The reminder audit
 (12 findings, file:line, fixes) is in the project docs as
 `claude/reminder-audit-2026-10.md`.
 
-## Handoff (2026-10-28): other PC, other Claude account
+## Start here: handoff of 2026-10-29
 
-From 2026-10-28 the user works on a friend's PC, signed in to the friend's
-Claude account. That account can NOT see the claude.ai project "islamic amal
-tracker" (its project docs and memory). Everything needed is in this file and
-in `docs/notes/`. Where this file says "project doc `claude/X.md`", use
+The repo is the only thing every machine and every Claude account shares.
+A Claude account's memory and claude.ai project docs are NOT visible from
+another account, so everything needed to continue is in this file and in
+`docs/notes/`. Where this file says "project doc `claude/X.md`", use
 `docs/notes/X.md` if it exists. The reminder audit, the app audit and the
-notification texts exist only as project docs, but all their items are done
-and summed up below (sections 8-25). The open bits of the Quranic dua audit
-are listed here.
+notification texts exist only as project docs of the user's own account, but
+all their items are done and summed up below (sections 8-25).
 
-**State on 2026-10-28**
-- main = `45f68346` (#84, S5/A5). Branch `docs/feature-plans` (the two
-  plans + this section) is pushed; merge it first.
-- Version 2.0.5+59. The +59 AAB was built and signed on the laptop. Ask the
-  user whether it went to Play; if yes, the next build is +60.
-- Phone tests of +56..+59 are still pending (the user does them later,
-  together with the +60 dua changes; don't remind them unasked).
-- The two-phone test of planner sync (1b) is also postponed: the user
-  wants to build more phases first and test step by step later. Checklist:
-  1a rows adopted, new block/category reaches the other phone, edit and
-  delete sync, same-day status on two offline phones ends equal, restore
-  after reinstall, old Play build still syncs. Nothing goes to production
-  before that test.
+### Where things stand (2026-10-29)
+- `main` has the whole day planner Phase 1 once PR #92
+  (`feat/day-planner-reminders`, 1c-2) is merged. Check with
+  `git log --oneline -6 origin/main`: the newest commits should be 1c-2
+  (#92), 1c-1 (#91), 1b (#90), 1a (#89). If #92 is not there, the user
+  merges it first.
+- Version `2.0.5+60`. +60 was only built for Play internal app sharing,
+  never uploaded to a Play track. Ask before the next upload; bump the build
+  number for every upload.
+- Supabase live project: migrations up to **0060** applied (0059 on
+  2026-10-27, 0060 day planner sync on 2026-10-29). The next migration is
+  0061 and must be written from fresh live function definitions (0060
+  changed `sync_push_v1`, `sync_pull_v1`, `sync_bootstrap_restore_v2`,
+  `sync_phase6_row_state`).
+- Full Flutter test suite green on 2026-10-29: 1412/1412. `flutter analyze`
+  on `lib/src/features/day_planner`: no issues. (A full-project analyze
+  also reads the ignored folder `Amal_Reminder_Defaults_Update_Patch/` in
+  the repo root and reports ~100 errors from it; that folder is not part
+  of the app. The user may move it out.)
+
+### What the session of 2026-10-28..29 did (friend's PC, friend's account)
+1. Feature plans merged (#85): `docs/notes/dynamic_routine_claude.md` (day
+   planner, focus, screen time, strict mode, mentor) and
+   `docs/notes/claude_quran.md` (full Quran).
+2. Quranic dua small tasks: partial-ayah label (section 26), Quranic
+   references from one list and no transliteration on Quranic text anywhere
+   (section 27, #87, #88).
+3. Day planner, the new bottom tab "আমার দিন" (plan section 10 of
+   `dynamic_routine_claude.md`):
+   - 1a (#89, section 28): categories, time blocks fixed or tied to a
+     prayer, repeat days, timeline with prayers and routine amal,
+     done/partial/skipped, DB schema 29. Amal moved to "আরও".
+   - 1b (#90, section 29): sync of the three planner tables, migration 0060
+     (applied live), schemaVersion 2 for pull and bootstrap with fallback.
+   - 1c-1 (#91, section 30): five day templates, Home "now running" card.
+   - 1c-2 (#92, section 31): block reminders through the existing reminder
+     system, following the block when it moves.
+4. Rules learned in this session (also in "How the user works" below):
+   never suggest `flutter run`; planner colours only from theme tokens; live
+   Supabase function bodies have CRLF line ends.
+
+### Waiting (the user decides when; don't remind unasked)
+- Phone tests, all together later: the +56..+59 items, 1b two-phone sync,
+  1c-1 and 1c-2 (checklists at the end of sections 29, 30, 31). Nothing
+  goes to a Play production release before the 1b two-phone test.
+- Bangla meanings of the duas are not scholar-reviewed (see the dua list
+  below). Postponed.
+- Planner Phase 2 (goals, milestones, tasks, weekly review) starts only when
+  the user says so (said on 2026-10-29: "later").
+
+### How to start planner Phase 2 (when the user asks)
+1. Read `docs/notes/dynamic_routine_claude.md`: 3.1 (goals and tasks), 5.1
+   (tables `goals`, `goal_milestones`, `plan_tasks`), section 10 (Phase 2 =
+   `feat/goals-tasks`, then 3a focus timer, 3b time stats, ...).
+2. Ask the user's decisions first (one AskUserQuestion), for example: where
+   goals live (a section of My Day or their own screen), whether a task
+   belongs to one block, the weekly review day (Friday?), whether
+   milestones are optional, due dates/estimates now or with the focus timer.
+3. Split like Phase 1: 2a on the phone only (schema 30, domain, UI, tests),
+   2b sync, 2c weekly review. Keep each PR small.
+4. For 2b follow the 1b recipe in section 29: ask the user for a fresh CSV
+   export of `pg_get_functiondef` for every `sync_%` function, write 0061
+   from it (normalize CRLF before matching anchors), test on a local
+   Postgres with those definitions, and the user runs it in the SQL Editor
+   only with their consent. Register the new tables everywhere 1b lists
+   (SyncTableNames, SyncableTable, registry, Phase6/Phase7, local mappings,
+   conflict resolver, bootstrap models/mapper/applicator/coordinator,
+   restore gate and audit, sign-out guard, adoption service) and update the
+   table-list tests.
+
+### Continuing on another machine or account
+- Paths: the user's own laptop `D:\Amal-Tracker\Amal-Tracker` (toolchain on
+  `D:\tools`); the friend's PC
+  `D:\work\app development\Amal-Tracker-project\Amal-Tracker`. On any other
+  machine ask for the path first.
+- First steps of a new session: the user runs
+  `git checkout main`, `git pull`, `flutter pub get`, then
+  `flutter test 2>&1 | Out-File -Encoding utf8 "Claude outputs\start-test.log"`;
+  Claude reads the log, then this section and sections 26-31.
+- Claude's shell on the user's machine has no Flutter and cannot delete
+  files, so git checkout/pull/commit and every flutter/dart command are
+  run by the user in PowerShell (Claude gives the block, reads the log).
+  Claude edits the source files directly.
+- Generated l10n files are committed. After adding ARB keys either run
+  `flutter gen-l10n` or update the three generated files the same way
+  (keys appended at the end, `String` placeholders).
+- Release signing and `.env.release` are on the laptop (and were on the
+  friend's PC for the +60 AAB). Never print or copy them.
 
 **How the user works (their saved preferences)**
 - Reply in Bangla (Bengali script). One step at a time.
@@ -41,6 +115,10 @@ are listed here.
   `D:\Amal-Tracker\Amal-Tracker`; ask for the path on a new PC).
 - Never suggest `flutter run`. For a phone test, give the release AAB
   build command; the user installs it through Play internal app sharing.
+- UI must follow the app's theme: colours only from the theme tokens
+  (`context.tokens`, section accents, `primaryAccent`/`secondaryAccent`/
+  `textMuted`), default buttons; no hard-coded colours (the user rejected
+  the first planner UI for this).
 - Long outputs go to a log Claude reads itself:
   `... 2>&1 | Out-File -Encoding utf8 "Claude outputs\<name>.log"`.
 - When a branch is ready, give the GitHub compare/PR link. The user squash
@@ -107,11 +185,11 @@ are listed here.
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.0.5+59** (+59 = Quranic text from Tanzil, fonts, dua/message split; +58 = audit batch 6: sync Y2/Y3/Y8/Y9, A10, S8; needs Supabase migration 0059 for Y2; +57 = audit batch 5; +56 = audit batch 4 + default-on Durood/Istighfar; +54/+55 were local AABs built with CLI overrides; +53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.0.5+60** (+60 = Quranic dua label/cleanup and the day planner 1a-1c, internal sharing only; +59 = Quranic text from Tanzil, fonts, dua/message split; +58 = audit batch 6: sync Y2/Y3/Y8/Y9, A10, S8; needs Supabase migration 0059 for Y2; +57 = audit batch 5; +56 = audit batch 4 + default-on Durood/Istighfar; +54/+55 were local AABs built with CLI overrides; +53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
-- Features: `lib/src/features/` → app_guide, auth, dua, home, onboarding,
-  partner_sharing, prayer, profile, reminders, routines, settings, smart,
-  stats, tracker, widgets.
+- Features: `lib/src/features/` → app_guide, auth, day_planner, dua, home,
+  onboarding, partner_sharing, prayer, profile, reminders, routines,
+  settings, smart, stats, tracker, widgets.
 - Android native code: `android/app/src/main/kotlin/com/amaltracker/app/`
   (alarms, reminders, home-screen widgets in `widgets/`).
 - The Windows checkout has CRLF line endings. Use `git -c core.autocrlf=true …`
@@ -907,6 +985,10 @@ Plan and phases: `docs/notes/dynamic_routine_claude.md` section 10.
   it rings; move the block, the reminder moves; rename, title follows;
   delete the block, the reminder is gone from the list; second phone gets
   the reminder through sync.
+- Phase 1 (1a-1c-2) is done. Phase 2 (goals, milestones, tasks, weekly
+  review; new sync tables and a migration) waits until the user says to
+  start; ask their decisions first. Phone tests of 1b-1c-2 are pending
+  too (sections 29-31); don't remind them unasked.
 
 ## Open items (in priority order)
 
@@ -949,7 +1031,8 @@ Plan and phases: `docs/notes/dynamic_routine_claude.md` section 10.
      sharing: `docs/notes/dynamic_routine_claude.md` (project doc
      `claude/dynamic_routine_claude.md`). Play policy: no
      AccessibilityService, no QUERY_ALL_PACKAGES, sharing is self-sharing
-     only (stalkerware policy). Needs the user's answers Q1-Q10 first.
+     only (stalkerware policy). Q1-Q3 answered; Phase 1 (1a-1c-2) done
+     (sections 28-31); Phase 2 next when the user says (see "Start here").
 3. Later: bring `wip/full-screen-reminder-20260920` and the Hafs font branch
    up to date with `main` (remove the demo duas first).
 4. Known and accepted, don't "fix" without asking:
