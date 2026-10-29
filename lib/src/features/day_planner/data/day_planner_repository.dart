@@ -13,6 +13,7 @@ import '../../../core/sync/sync_repository_transaction.dart';
 import '../../../core/sync/sync_write_identity.dart';
 import '../domain/day_plan.dart';
 import '../domain/plan_block_time.dart';
+import '../domain/plan_templates.dart';
 import 'sync/planner_sync.dart';
 
 final dayPlannerRepositoryProvider = Provider<DayPlannerRepository>((ref) {
@@ -178,7 +179,9 @@ class DayPlannerRepository {
           version: existing.version + 1,
           sourceDeviceId: Value(identity.deviceId),
         );
-        await _db.into(_db.planBlocks).insertOnConflictUpdate(row.toCompanion(false));
+        await _db
+            .into(_db.planBlocks)
+            .insertOnConflictUpdate(row.toCompanion(false));
       }
 
       if (identity.shouldEnqueueSync) {
@@ -196,6 +199,27 @@ class DayPlannerRepository {
       }
       return row.id;
     });
+  }
+
+  /// Saves the picked blocks of a template as ordinary new blocks, titled
+  /// in [locale]. Existing blocks are left as they are. Returns the new ids.
+  Future<List<String>> addTemplateBlocks(
+    Iterable<PlanTemplateBlock> blocks, {
+    required String locale,
+  }) async {
+    final ids = <String>[];
+    for (final block in blocks) {
+      ids.add(
+        await saveBlock(
+          title: block.title(locale),
+          category: block.category.key,
+          start: block.start,
+          end: block.end,
+          repeat: block.repeat,
+        ),
+      );
+    }
+    return ids;
   }
 
   /// Soft delete; the block's past statuses stay.
@@ -219,7 +243,9 @@ class DayPlannerRepository {
         version: existing.version + 1,
         sourceDeviceId: Value(identity.deviceId),
       );
-      await _db.into(_db.planBlocks).insertOnConflictUpdate(row.toCompanion(false));
+      await _db
+          .into(_db.planBlocks)
+          .insertOnConflictUpdate(row.toCompanion(false));
       if (identity.shouldEnqueueSync && !neverUploaded) {
         await _outboxWriter.enqueueDelete(
           tableName: PlannerSyncTables.planBlocks,
@@ -268,7 +294,8 @@ class DayPlannerRepository {
     await _syncTransaction.runSyncWrite(() async {
       final existing =
           await (_db.select(_db.blockDayStatuses)..where(
-                (s) => s.blockId.equals(blockId) & s.day.isCalendarDayValue(date),
+                (s) =>
+                    s.blockId.equals(blockId) & s.day.isCalendarDayValue(date),
               ))
               .getSingleOrNull();
 
@@ -314,7 +341,9 @@ class DayPlannerRepository {
         version: existing.version + 1,
         sourceDeviceId: Value(identity.deviceId),
       );
-      await _db.into(_db.blockDayStatuses).insertOnConflictUpdate(row.toCompanion(false));
+      await _db
+          .into(_db.blockDayStatuses)
+          .insertOnConflictUpdate(row.toCompanion(false));
       if (!identity.shouldEnqueueSync) return;
       final baseVersion = baseVersionForLocalOnlyRow(
         syncStatus: existing.syncStatus,
@@ -409,7 +438,8 @@ class DayPlannerRepository {
     required String colorKey,
   }) => _changeCategory(
     id,
-    (row) => row.copyWith(name: name.trim(), iconKey: iconKey, colorKey: colorKey),
+    (row) =>
+        row.copyWith(name: name.trim(), iconKey: iconKey, colorKey: colorKey),
   );
 
   /// Hides the category from pickers; blocks that use it keep its name.
@@ -432,7 +462,9 @@ class DayPlannerRepository {
         version: existing.version + 1,
         sourceDeviceId: Value(identity.deviceId),
       );
-      await _db.into(_db.lifeCategories).insertOnConflictUpdate(row.toCompanion(false));
+      await _db
+          .into(_db.lifeCategories)
+          .insertOnConflictUpdate(row.toCompanion(false));
       if (identity.shouldEnqueueSync) {
         await _outboxWriter.enqueueUpsert(
           tableName: PlannerSyncTables.lifeCategories,

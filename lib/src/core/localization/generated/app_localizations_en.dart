@@ -9347,4 +9347,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String plannerNowAt(String time) {
     return 'Now · $time';
   }
+
+  @override
+  String get plannerTemplates => 'Templates';
+
+  @override
+  String get plannerUseTemplate => 'Start from a template';
+
+  @override
+  String get plannerTemplatePickTitle => 'Pick a template';
+
+  @override
+  String get plannerTemplatePickBody => 'You can change every block afterwards.';
+
+  @override
+  String plannerTemplateBlockCount(String count) {
+    return '$count blocks';
+  }
+
+  @override
+  String get plannerTemplateReviewBody => 'Untick what you don\'t need. Your existing blocks stay as they are.';
+
+  @override
+  String get plannerTemplateAlreadyAdded => 'Already in your day';
+
+  @override
+  String plannerTemplateAdd(String count) {
+    return 'Add $count blocks';
+  }
+
+  @override
+  String plannerTemplateAdded(String count) {
+    return '$count blocks added';
+  }
+
+  @override
+  String get plannerNextBlock => 'Next';
+
+  @override
+  String plannerStartsIn(String duration) {
+    return 'in $duration';
+  }
+
+  @override
+  String plannerThenAt(String title, String time) {
+    return 'Then $title at $time';
+  }
 }

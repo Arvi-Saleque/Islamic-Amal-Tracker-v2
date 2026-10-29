@@ -17,6 +17,8 @@ import '../domain/plan_block_time.dart';
 import 'planner_visuals.dart';
 import 'providers/day_planner_providers.dart';
 import 'sheets/block_editor_sheet.dart';
+import 'sheets/template_sheet.dart';
+import 'widgets/planner_now_card.dart';
 
 /// The "My Day" tab: today's (or another day's) blocks around the prayers.
 class MyDayScreen extends ConsumerWidget {
@@ -187,7 +189,7 @@ class _DayBody extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
         ],
         if (running != null && nowMinute != null) ...[
-          _NowCard(
+          PlannerNowCard(
             block: running,
             look: plannerCategoryLook(
               l10n,
@@ -195,7 +197,8 @@ class _DayBody extends ConsumerWidget {
               custom,
               running.rule.category,
             ),
-            minutesLeft: running.span.end - nowMinute,
+            nowMinute: nowMinute,
+            next: plan.nextAfter(nowMinute),
             onTap: () => showBlockEditorSheet(
               context,
               day: plan.day,
@@ -210,16 +213,40 @@ class _DayBody extends ConsumerWidget {
             title: l10n.plannerEmptyTitle,
             body: l10n.plannerEmptyBody,
             accentColor: AppSection.myDay.accentColor(tokens),
-            action: PremiumPillButton(
-              label: l10n.plannerAddBlock,
-              leadingIcon: Icons.add_rounded,
-              accentColor: AppSection.myDay.accentColor(tokens),
-              onPressed: () => showBlockEditorSheet(context, day: plan.day),
+            action: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                PremiumPillButton(
+                  label: l10n.plannerUseTemplate,
+                  leadingIcon: Icons.dashboard_customize_rounded,
+                  accentColor: AppSection.myDay.accentColor(tokens),
+                  onPressed: () =>
+                      showPlanTemplateSheet(context, day: plan.day),
+                ),
+                PremiumPillButton(
+                  label: l10n.plannerAddBlock,
+                  leadingIcon: Icons.add_rounded,
+                  accentColor: AppSection.myDay.accentColor(tokens),
+                  onPressed: () => showBlockEditorSheet(context, day: plan.day),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
         ],
-        PremiumSectionTitle(label: l10n.plannerTimeline),
+        PremiumSectionTitle(
+          label: l10n.plannerTimeline,
+          trailing: hasRules
+              ? TextButton.icon(
+                  onPressed: () =>
+                      showPlanTemplateSheet(context, day: plan.day),
+                  icon: const Icon(Icons.dashboard_customize_rounded, size: 18),
+                  label: Text(l10n.plannerTemplates),
+                )
+              : null,
+        ),
         const SizedBox(height: AppSpacing.sm),
         for (final entry in entries) ...[
           switch (entry) {
@@ -322,79 +349,6 @@ class _NowLine extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _NowCard extends StatelessWidget {
-  const _NowCard({
-    required this.block,
-    required this.look,
-    required this.minutesLeft,
-    required this.onTap,
-  });
-
-  final PlannedBlock block;
-  final PlannerCategoryLook look;
-  final int minutesLeft;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    final total = block.span.durationMinutes;
-    final progress = total <= 0
-        ? 0.0
-        : ((total - minutesLeft) / total).clamp(0.0, 1.0);
-
-    return PremiumCard(
-      accent: look.color,
-      glow: true,
-      selected: true,
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              PremiumRoundIconBadge(icon: look.icon, accent: look.color),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.plannerNowRunning,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: look.color,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      block.rule.title,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Text(
-                l10n.plannerLeft(plannerDuration(l10n, minutesLeft)),
-                style: textTheme.labelLarge?.copyWith(
-                  color: tokens.textSecondary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          PremiumProgressBar(progress: progress, color: look.color),
-        ],
-      ),
     );
   }
 }

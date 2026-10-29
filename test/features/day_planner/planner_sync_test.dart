@@ -83,9 +83,10 @@ void main() {
   // In insertion order (the outbox id is a uuid).
   Future<List<SyncOutboxData>> outbox() async {
     final ids = [
-      for (final row in await database
-          .customSelect('SELECT id FROM sync_outbox ORDER BY rowid')
-          .get())
+      for (final row
+          in await database
+              .customSelect('SELECT id FROM sync_outbox ORDER BY rowid')
+              .get())
         row.read<String>('id'),
     ];
     final all = await database.select(database.syncOutbox).get();
@@ -162,7 +163,9 @@ void main() {
         expect(payload['remote_id'], op.recordRemoteId);
         expect(op.baseVersion, 0);
       }
-      final category = await database.select(database.lifeCategories).getSingle();
+      final category = await database
+          .select(database.lifeCategories)
+          .getSingle();
       final block = await database.select(database.planBlocks).getSingle();
       expect(category.remoteId, category.id);
       expect(block.remoteId, block.id);
@@ -179,121 +182,142 @@ void main() {
       expect(statusPayload['status'], 'done');
     });
 
-    test('edits send the synced version; delete and clear send deletes', () async {
-      final r = repo();
-      final blockId = await r.saveBlock(
-        title: 'Math',
-        category: 'study',
-        start: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 540),
-        end: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 600),
-        repeat: const PlanRepeat(),
-      );
-      // As if the first upload was accepted with server version 1.
-      await (database.update(database.planBlocks)).write(
-        const PlanBlocksCompanion(syncStatus: Value(SyncRecordStatuses.synced)),
-      );
-      await r.saveBlock(
-        id: blockId,
-        title: 'Physics',
-        category: 'study',
-        start: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 540),
-        end: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 600),
-        repeat: const PlanRepeat(),
-      );
-      await r.setStatus(blockId, DateTime(2026, 10, 28), BlockDayState.done);
-      await r.setStatus(blockId, DateTime(2026, 10, 28), null);
-      await r.deleteBlock(blockId);
+    test(
+      'edits send the synced version; delete and clear send deletes',
+      () async {
+        final r = repo();
+        final blockId = await r.saveBlock(
+          title: 'Math',
+          category: 'study',
+          start: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 540),
+          end: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 600),
+          repeat: const PlanRepeat(),
+        );
+        // As if the first upload was accepted with server version 1.
+        await (database.update(database.planBlocks)).write(
+          const PlanBlocksCompanion(
+            syncStatus: Value(SyncRecordStatuses.synced),
+          ),
+        );
+        await r.saveBlock(
+          id: blockId,
+          title: 'Physics',
+          category: 'study',
+          start: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 540),
+          end: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 600),
+          repeat: const PlanRepeat(),
+        );
+        await r.setStatus(blockId, DateTime(2026, 10, 28), BlockDayState.done);
+        await r.setStatus(blockId, DateTime(2026, 10, 28), null);
+        await r.deleteBlock(blockId);
 
-      final ops = await outbox();
-      expect(
-        ops.map((o) => '${o.recordTableName}:${o.operationType}:${o.baseVersion}'),
-        [
-          'plan_blocks:upsert:0',
-          'plan_blocks:upsert:1',
-          'block_day_statuses:upsert:0',
-          'block_day_statuses:delete:1',
-          'plan_blocks:delete:2',
-        ],
-      );
-      expect(payloadOf(ops.last)['deleted_at'], isNotNull);
-    });
+        final ops = await outbox();
+        expect(
+          ops.map(
+            (o) => '${o.recordTableName}:${o.operationType}:${o.baseVersion}',
+          ),
+          [
+            'plan_blocks:upsert:0',
+            'plan_blocks:upsert:1',
+            'block_day_statuses:upsert:0',
+            'block_day_statuses:delete:1',
+            'plan_blocks:delete:2',
+          ],
+        );
+        expect(payloadOf(ops.last)['deleted_at'], isNotNull);
+      },
+    );
 
-    test('clearing a status that never left the phone queues nothing', () async {
-      final guest = repo(userId: null);
-      final blockId = await guest.saveBlock(
-        title: 'Math',
-        category: 'study',
-        start: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 540),
-        end: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 600),
-        repeat: const PlanRepeat(),
-      );
-      await guest.setStatus(blockId, DateTime(2026, 10, 28), BlockDayState.done);
-      await repo().setStatus(blockId, DateTime(2026, 10, 28), null);
-      expect(await outbox(), isEmpty);
-    });
+    test(
+      'clearing a status that never left the phone queues nothing',
+      () async {
+        final guest = repo(userId: null);
+        final blockId = await guest.saveBlock(
+          title: 'Math',
+          category: 'study',
+          start: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 540),
+          end: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 600),
+          repeat: const PlanRepeat(),
+        );
+        await guest.setStatus(
+          blockId,
+          DateTime(2026, 10, 28),
+          BlockDayState.done,
+        );
+        await repo().setStatus(blockId, DateTime(2026, 10, 28), null);
+        expect(await outbox(), isEmpty);
+      },
+    );
   });
 
   group('adoption', () {
-    test('guest rows go to the account; deleted ones are not uploaded', () async {
-      final guest = repo(userId: null);
-      final categoryId = await guest.addCategory(
-        name: 'Hifz',
-        iconKey: 'book',
-        colorKey: 'accent',
-      );
-      final keep = await guest.saveBlock(
-        title: 'Keep',
-        category: categoryId,
-        start: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 540),
-        end: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 600),
-        repeat: const PlanRepeat(),
-      );
-      final gone = await guest.saveBlock(
-        title: 'Gone',
-        category: 'study',
-        start: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 600),
-        end: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 660),
-        repeat: const PlanRepeat(),
-      );
-      await guest.deleteBlock(gone);
-      await guest.setStatus(keep, DateTime(2026, 10, 28), BlockDayState.partial);
+    test(
+      'guest rows go to the account; deleted ones are not uploaded',
+      () async {
+        final guest = repo(userId: null);
+        final categoryId = await guest.addCategory(
+          name: 'Hifz',
+          iconKey: 'book',
+          colorKey: 'accent',
+        );
+        final keep = await guest.saveBlock(
+          title: 'Keep',
+          category: categoryId,
+          start: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 540),
+          end: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 600),
+          repeat: const PlanRepeat(),
+        );
+        final gone = await guest.saveBlock(
+          title: 'Gone',
+          category: 'study',
+          start: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 600),
+          end: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 660),
+          repeat: const PlanRepeat(),
+        );
+        await guest.deleteBlock(gone);
+        await guest.setStatus(
+          keep,
+          DateTime(2026, 10, 28),
+          BlockDayState.partial,
+        );
 
-      final queued = await adoptLocalPlannerRows(
-        database,
-        SyncOutboxWriter(SyncOutboxDao(database)),
-        userId: _userId,
-        deviceId: 'device-1',
-      );
-      expect(queued, 3);
-      final ops = await outbox();
-      expect(ops.map((o) => o.recordTableName), [
-        'life_categories',
-        'plan_blocks',
-        'block_day_statuses',
-      ]);
-      expect(ops.every((o) => o.baseVersion == 0), isTrue);
-      final blocks = await database.select(database.planBlocks).get();
-      expect(blocks.every((b) => b.userId == _userId), isTrue);
-      expect(
-        blocks.firstWhere((b) => b.id == gone).syncStatus,
-        SyncRecordStatuses.localOnly,
-      );
-      expect(
-        blocks.firstWhere((b) => b.id == keep).syncStatus,
-        SyncRecordStatuses.pending,
-      );
-
-      // A second run finds nothing new.
-      expect(
-        await adoptLocalPlannerRows(
+        final queued = await adoptLocalPlannerRows(
           database,
           SyncOutboxWriter(SyncOutboxDao(database)),
           userId: _userId,
           deviceId: 'device-1',
-        ),
-        0,
-      );
-    });
+        );
+        expect(queued, 3);
+        final ops = await outbox();
+        expect(ops.map((o) => o.recordTableName), [
+          'life_categories',
+          'plan_blocks',
+          'block_day_statuses',
+        ]);
+        expect(ops.every((o) => o.baseVersion == 0), isTrue);
+        final blocks = await database.select(database.planBlocks).get();
+        expect(blocks.every((b) => b.userId == _userId), isTrue);
+        expect(
+          blocks.firstWhere((b) => b.id == gone).syncStatus,
+          SyncRecordStatuses.localOnly,
+        );
+        expect(
+          blocks.firstWhere((b) => b.id == keep).syncStatus,
+          SyncRecordStatuses.pending,
+        );
+
+        // A second run finds nothing new.
+        expect(
+          await adoptLocalPlannerRows(
+            database,
+            SyncOutboxWriter(SyncOutboxDao(database)),
+            userId: _userId,
+            deviceId: 'device-1',
+          ),
+          0,
+        );
+      },
+    );
   });
 
   group('pull', () {
@@ -362,13 +386,16 @@ void main() {
     ];
 
     test('rows from the other phone arrive with their references', () async {
-      await Phase7SyncRemoteApplier(database).applyChanges(
-        serverRows(),
-        lastSyncedAt: at,
-      );
-      final category = await database.select(database.lifeCategories).getSingle();
+      await Phase7SyncRemoteApplier(
+        database,
+      ).applyChanges(serverRows(), lastSyncedAt: at);
+      final category = await database
+          .select(database.lifeCategories)
+          .getSingle();
       final block = await database.select(database.planBlocks).getSingle();
-      final status = await database.select(database.blockDayStatuses).getSingle();
+      final status = await database
+          .select(database.blockDayStatuses)
+          .getSingle();
       expect(category.id, categoryId);
       expect(category.syncStatus, SyncRecordStatuses.synced);
       expect(block.id, blockId);
@@ -380,40 +407,64 @@ void main() {
       expect(status.status, 'partial');
 
       final rules = await repo().watchRules().first;
-      expect(rules.single.start, const PlanTimePoint(anchor: PlanAnchor.fajr, minutes: 20));
+      expect(
+        rules.single.start,
+        const PlanTimePoint(anchor: PlanAnchor.fajr, minutes: 20),
+      );
     });
 
-    test('an unsent local change is kept; a server delete hides the block', () async {
-      final applier = Phase7SyncRemoteApplier(database);
-      await applier.applyChanges(serverRows(), lastSyncedAt: at);
-      await (database.update(database.planBlocks)).write(
-        const PlanBlocksCompanion(
-          title: Value('Mine'),
-          syncStatus: Value(SyncRecordStatuses.pending),
-        ),
-      );
-      await applier.applyChanges([
-        change('plan_blocks', blockId, {
-          'title': 'Theirs',
-          'category': 'study',
-          'start_anchor': 'fixed',
-          'start_minutes': 1,
-          'end_anchor': 'fixed',
-          'end_minutes': 2,
-        }, version: 2, serverVersion: 11),
-      ], lastSyncedAt: at);
-      expect((await database.select(database.planBlocks).getSingle()).title, 'Mine');
+    test(
+      'an unsent local change is kept; a server delete hides the block',
+      () async {
+        final applier = Phase7SyncRemoteApplier(database);
+        await applier.applyChanges(serverRows(), lastSyncedAt: at);
+        await (database.update(database.planBlocks)).write(
+          const PlanBlocksCompanion(
+            title: Value('Mine'),
+            syncStatus: Value(SyncRecordStatuses.pending),
+          ),
+        );
+        await applier.applyChanges([
+          change(
+            'plan_blocks',
+            blockId,
+            {
+              'title': 'Theirs',
+              'category': 'study',
+              'start_anchor': 'fixed',
+              'start_minutes': 1,
+              'end_anchor': 'fixed',
+              'end_minutes': 2,
+            },
+            version: 2,
+            serverVersion: 11,
+          ),
+        ], lastSyncedAt: at);
+        expect(
+          (await database.select(database.planBlocks).getSingle()).title,
+          'Mine',
+        );
 
-      await (database.update(database.planBlocks)).write(
-        const PlanBlocksCompanion(syncStatus: Value(SyncRecordStatuses.synced)),
-      );
-      await applier.applyChanges([
-        change('plan_blocks', blockId, const {}, version: 3, serverVersion: 12, deletedAt: at),
-      ], lastSyncedAt: at);
-      final block = await database.select(database.planBlocks).getSingle();
-      expect(block.deletedAt, isNotNull);
-      expect(await repo().watchRules().first, isEmpty);
-    });
+        await (database.update(database.planBlocks)).write(
+          const PlanBlocksCompanion(
+            syncStatus: Value(SyncRecordStatuses.synced),
+          ),
+        );
+        await applier.applyChanges([
+          change(
+            'plan_blocks',
+            blockId,
+            const {},
+            version: 3,
+            serverVersion: 12,
+            deletedAt: at,
+          ),
+        ], lastSyncedAt: at);
+        final block = await database.select(database.planBlocks).getSingle();
+        expect(block.deletedAt, isNotNull);
+        expect(await repo().watchRules().first, isEmpty);
+      },
+    );
 
     test('bootstrap rows become the same changes', () {
       const mapper = BootstrapRestoreTableMapper();
@@ -425,71 +476,87 @@ void main() {
         'deleted_at': null,
         'title': 'Hifz',
       };
-      final c = mapper.plannerChange('plan_blocks', row, authenticatedUserId: _userId);
+      final c = mapper.plannerChange(
+        'plan_blocks',
+        row,
+        authenticatedUserId: _userId,
+      );
       expect(c.remoteId, blockId);
       expect(c.operation, SyncOperationType.upsert);
       expect(c.payload['remote_id'], blockId);
       expect(
-        () => mapper.plannerChange('plan_blocks', row, authenticatedUserId: 'someone-else'),
+        () => mapper.plannerChange(
+          'plan_blocks',
+          row,
+          authenticatedUserId: 'someone-else',
+        ),
         throwsArgumentError,
       );
     });
   });
 
-  test('a second status for the same block and day takes the server row', () async {
-    final r = repo();
-    const blockId = 'b0000000-0000-4000-8000-000000000009';
-    const serverStatusId = 'd0000000-0000-4000-8000-000000000009';
-    await database.into(database.planBlocks).insert(
-      PlanBlocksCompanion.insert(
-        id: blockId,
-        title: 'Math',
-        category: 'study',
-        startAnchor: 'fixed',
-        startMinutes: 540,
-        endAnchor: 'fixed',
-        endMinutes: 600,
-      ).copyWith(
-        remoteId: const Value(blockId),
-        userId: const Value(_userId),
-        syncStatus: const Value(SyncRecordStatuses.synced),
-      ),
-    );
-    await r.setStatus(blockId, DateTime(2026, 10, 28), BlockDayState.partial);
-    final op = (await outbox()).single;
-    final local = await database.select(database.blockDayStatuses).getSingle();
+  test(
+    'a second status for the same block and day takes the server row',
+    () async {
+      final r = repo();
+      const blockId = 'b0000000-0000-4000-8000-000000000009';
+      const serverStatusId = 'd0000000-0000-4000-8000-000000000009';
+      await database
+          .into(database.planBlocks)
+          .insert(
+            PlanBlocksCompanion.insert(
+              id: blockId,
+              title: 'Math',
+              category: 'study',
+              startAnchor: 'fixed',
+              startMinutes: 540,
+              endAnchor: 'fixed',
+              endMinutes: 600,
+            ).copyWith(
+              remoteId: const Value(blockId),
+              userId: const Value(_userId),
+              syncStatus: const Value(SyncRecordStatuses.synced),
+            ),
+          );
+      await r.setStatus(blockId, DateTime(2026, 10, 28), BlockDayState.partial);
+      final op = (await outbox()).single;
+      final local = await database
+          .select(database.blockDayStatuses)
+          .getSingle();
 
-    final status = await SyncConflictResolver(
-      database: database,
-      outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
-    ).resolveConflict(
-      SyncPushConflict(
-        operationId: op.operationId,
-        tableName: 'block_day_statuses',
-        recordRemoteId: local.remoteId,
-        operationType: SyncOperationType.upsert,
-        baseVersion: 0,
-        serverVersion: 1,
-        localPayload: payloadOf(op),
-        serverPayload: {
-          'id': serverStatusId,
-          'block_id': blockId,
-          'day': '2026-10-28',
-          'status': 'done',
-          'created_at': '2026-10-28T05:00:00+00:00',
-          'updated_at': '2026-10-28T05:30:00+00:00',
-          'deleted_at': null,
-          'version': 1,
-        },
-        resolutionHint: SyncConflictResolver.naturalKeyConflictHint,
-      ),
-    );
+      final status =
+          await SyncConflictResolver(
+            database: database,
+            outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
+          ).resolveConflict(
+            SyncPushConflict(
+              operationId: op.operationId,
+              tableName: 'block_day_statuses',
+              recordRemoteId: local.remoteId,
+              operationType: SyncOperationType.upsert,
+              baseVersion: 0,
+              serverVersion: 1,
+              localPayload: payloadOf(op),
+              serverPayload: {
+                'id': serverStatusId,
+                'block_id': blockId,
+                'day': '2026-10-28',
+                'status': 'done',
+                'created_at': '2026-10-28T05:00:00+00:00',
+                'updated_at': '2026-10-28T05:30:00+00:00',
+                'deleted_at': null,
+                'version': 1,
+              },
+              resolutionHint: SyncConflictResolver.naturalKeyConflictHint,
+            ),
+          );
 
-    expect(status, SyncConflictResolutionStatus.autoResolved);
-    final row = await database.select(database.blockDayStatuses).getSingle();
-    expect(row.id, local.id);
-    expect(row.remoteId, serverStatusId);
-    expect(row.status, 'done', reason: 'the other phone marked it first');
-    expect(row.syncStatus, SyncRecordStatuses.synced);
-  });
+      expect(status, SyncConflictResolutionStatus.autoResolved);
+      final row = await database.select(database.blockDayStatuses).getSingle();
+      expect(row.id, local.id);
+      expect(row.remoteId, serverStatusId);
+      expect(row.status, 'done', reason: 'the other phone marked it first');
+      expect(row.syncStatus, SyncRecordStatuses.synced);
+    },
+  );
 }

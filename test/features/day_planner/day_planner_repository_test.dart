@@ -7,6 +7,7 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/features/day_planner/data/day_planner_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/day_planner/domain/day_plan.dart';
 import 'package:islamic_amal_tracker_v2/src/features/day_planner/domain/plan_block_time.dart';
+import 'package:islamic_amal_tracker_v2/src/features/day_planner/domain/plan_templates.dart';
 
 void main() {
   late AppDatabase database;
@@ -133,6 +134,33 @@ void main() {
         .watchCustomCategories(includeArchived: true)
         .first;
     expect(all.single.name, 'Hifz');
+  });
+
+  test('template blocks are added next to the existing ones', () async {
+    await addStudy();
+    final template = planTemplates.firstWhere((t) => t.key == 'job');
+    final picked = [template.blocks[0], template.blocks[2]];
+    final ids = await repository.addTemplateBlocks(picked, locale: 'bn');
+    expect(ids, hasLength(2));
+
+    final rules = await repository.watchRules().first;
+    expect(rules, hasLength(3));
+    final added = rules.where((r) => ids.contains(r.id)).toList();
+    expect(added.map((r) => r.title).toSet(), {
+      picked[0].titleBn,
+      picked[1].titleBn,
+    });
+    final office = added.firstWhere((r) => r.title == picked[1].titleBn);
+    expect(office.category, picked[1].category.key);
+    expect(office.start, picked[1].start);
+    expect(office.end, picked[1].end);
+    expect(office.repeat.weekdays, PlanRepeat.exceptFriday);
+    // Every new block is queued for sync like a hand-made one.
+    final outbox = await database.select(database.syncOutbox).get();
+    expect(
+      outbox.where((row) => ids.contains(row.recordRemoteId)),
+      hasLength(2),
+    );
   });
 
   test('the block-day unique index exists', () async {

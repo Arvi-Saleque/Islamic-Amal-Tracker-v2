@@ -860,6 +860,32 @@ Plan and phases: `docs/notes/dynamic_routine_claude.md` section 10.
 - Tests: `test/features/day_planner/planner_sync_test.dart`; table-list
   tests updated (sync_foundation, offline_first_architecture).
 
+### 30. Day planner extras, phase 1c-1 (2026-10-29, branch feat/day-planner-extras)
+1c is split (user's choice): 1c-1 templates + Home card (no server change),
+1c-2 block reminders.
+- Templates: `domain/plan_templates.dart` (school/college, university, office
+  job, madrasa, freelancer; titles in bn and en in code, not ARB). Applying
+  one saves ordinary blocks titled in the current language
+  (`DayPlannerRepository.addTemplateBlocks`); nothing is replaced. The sheet
+  (`sheets/template_sheet.dart`) lists the blocks with today's times; blocks
+  whose title already exists start unticked. Opened from the empty state
+  and from "Template" next to the timeline title. Every template block
+  keeps clear of the prayer spots and of the other blocks on every weekday
+  (test checks summer, winter and fallback times; lunch/qailulah skip
+  Friday because of Jumu'ah).
+- Home: `HomePlannerCard` (in the day_planner feature) after the prayer
+  card: the running block with "then X at T", or the next block; no space
+  at all when nothing is left today. Shares `PlannerNowCard` with My Day.
+  `DayPlan.nextAfter` added.
+- 1c-2 decision: block reminders go through the existing reminder system
+  (alarm/full-screen options, listed with the other reminders): a
+  `custom` reminder whose target id is the block id, so old builds still
+  ring it. Limits to show in the block sheet: prayer-tied reminders ring
+  every day (no weekday choice) and sunrise-tied blocks get no reminder.
+- Phone checklist (later, with 1b): pick a template, untick one, add; apply
+  it again (existing ones unticked); Home card while a block runs, between
+  blocks, and after the last block (card gone); tap opens My Day.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

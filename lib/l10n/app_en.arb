@@ -4250,5 +4250,22 @@
   "plannerCatRest": "Rest",
   "plannerCatSleep": "Sleep",
   "plannerNowAt": "Now · {time}",
-  "@plannerNowAt": {"placeholders": {"time": {"type": "String"}}}
+  "@plannerNowAt": {"placeholders": {"time": {"type": "String"}}},
+  "plannerTemplates": "Templates",
+  "plannerUseTemplate": "Start from a template",
+  "plannerTemplatePickTitle": "Pick a template",
+  "plannerTemplatePickBody": "You can change every block afterwards.",
+  "plannerTemplateBlockCount": "{count} blocks",
+  "@plannerTemplateBlockCount": {"placeholders": {"count": {"type": "String"}}},
+  "plannerTemplateReviewBody": "Untick what you don't need. Your existing blocks stay as they are.",
+  "plannerTemplateAlreadyAdded": "Already in your day",
+  "plannerTemplateAdd": "Add {count} blocks",
+  "@plannerTemplateAdd": {"placeholders": {"count": {"type": "String"}}},
+  "plannerTemplateAdded": "{count} blocks added",
+  "@plannerTemplateAdded": {"placeholders": {"count": {"type": "String"}}},
+  "plannerNextBlock": "Next",
+  "plannerStartsIn": "in {duration}",
+  "@plannerStartsIn": {"placeholders": {"duration": {"type": "String"}}},
+  "plannerThenAt": "Then {title} at {time}",
+  "@plannerThenAt": {"placeholders": {"title": {"type": "String"}, "time": {"type": "String"}}}
 }
