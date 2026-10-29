@@ -16691,6 +16691,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Then {title} at {time}'**
   String plannerThenAt(String title, String time);
+
+  /// No description provided for @plannerReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get plannerReminder;
+
+  /// No description provided for @plannerReminderAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a reminder'**
+  String get plannerReminderAdd;
+
+  /// No description provided for @plannerReminderSaveAndAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and add a reminder'**
+  String get plannerReminderSaveAndAdd;
+
+  /// No description provided for @plannerReminderAtStart.
+  ///
+  /// In en, this message translates to:
+  /// **'When the block starts'**
+  String get plannerReminderAtStart;
+
+  /// No description provided for @plannerReminderBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before the start'**
+  String plannerReminderBefore(String minutes);
+
+  /// No description provided for @plannerReminderAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min after the start'**
+  String plannerReminderAfter(String minutes);
+
+  /// No description provided for @plannerReminderOwnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'At its own time'**
+  String get plannerReminderOwnTime;
+
+  /// No description provided for @plannerReminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off'**
+  String get plannerReminderOff;
+
+  /// No description provided for @plannerReminderEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change reminder'**
+  String get plannerReminderEdit;
+
+  /// No description provided for @plannerReminderRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove reminder'**
+  String get plannerReminderRemove;
+
+  /// No description provided for @plannerReminderFollows.
+  ///
+  /// In en, this message translates to:
+  /// **'If you move the block, the reminder moves with it.'**
+  String get plannerReminderFollows;
+
+  /// No description provided for @plannerReminderDailyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders tied to a prayer ring every day.'**
+  String get plannerReminderDailyNote;
+
+  /// No description provided for @plannerReminderNoOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'One-off blocks can't have a reminder.'**
+  String get plannerReminderNoOnce;
 }
 
 class _AppLocalizationsDelegate

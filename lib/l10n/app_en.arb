@@ -4267,5 +4267,20 @@
   "plannerStartsIn": "in {duration}",
   "@plannerStartsIn": {"placeholders": {"duration": {"type": "String"}}},
   "plannerThenAt": "Then {title} at {time}",
-  "@plannerThenAt": {"placeholders": {"title": {"type": "String"}, "time": {"type": "String"}}}
+  "@plannerThenAt": {"placeholders": {"title": {"type": "String"}, "time": {"type": "String"}}},
+  "plannerReminder": "Reminder",
+  "plannerReminderAdd": "Add a reminder",
+  "plannerReminderSaveAndAdd": "Save and add a reminder",
+  "plannerReminderAtStart": "When the block starts",
+  "plannerReminderBefore": "{minutes} min before the start",
+  "@plannerReminderBefore": {"placeholders": {"minutes": {"type": "String"}}},
+  "plannerReminderAfter": "{minutes} min after the start",
+  "@plannerReminderAfter": {"placeholders": {"minutes": {"type": "String"}}},
+  "plannerReminderOwnTime": "At its own time",
+  "plannerReminderOff": "Turned off",
+  "plannerReminderEdit": "Change reminder",
+  "plannerReminderRemove": "Remove reminder",
+  "plannerReminderFollows": "If you move the block, the reminder moves with it.",
+  "plannerReminderDailyNote": "Reminders tied to a prayer ring every day.",
+  "plannerReminderNoOnce": "One-off blocks can't have a reminder."
 }

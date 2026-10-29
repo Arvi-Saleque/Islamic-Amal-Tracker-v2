@@ -9394,4 +9394,47 @@ class AppLocalizationsBn extends AppLocalizations {
   String plannerThenAt(String title, String time) {
     return 'এরপর $title, $time';
   }
+
+  @override
+  String get plannerReminder => 'রিমাইন্ডার';
+
+  @override
+  String get plannerReminderAdd => 'রিমাইন্ডার দিন';
+
+  @override
+  String get plannerReminderSaveAndAdd => 'Save করে রিমাইন্ডার দিন';
+
+  @override
+  String get plannerReminderAtStart => 'Block শুরুর সময়ে';
+
+  @override
+  String plannerReminderBefore(String minutes) {
+    return 'শুরুর $minutes মিনিট আগে';
+  }
+
+  @override
+  String plannerReminderAfter(String minutes) {
+    return 'শুরুর $minutes মিনিট পরে';
+  }
+
+  @override
+  String get plannerReminderOwnTime => 'নিজের ঠিক করা সময়ে';
+
+  @override
+  String get plannerReminderOff => 'বন্ধ আছে';
+
+  @override
+  String get plannerReminderEdit => 'রিমাইন্ডার বদলান';
+
+  @override
+  String get plannerReminderRemove => 'রিমাইন্ডার সরান';
+
+  @override
+  String get plannerReminderFollows => 'Block-এর সময় বদলালে রিমাইন্ডারও সাথে সরে যাবে।';
+
+  @override
+  String get plannerReminderDailyNote => 'নামাজের সাথে বাঁধা রিমাইন্ডার প্রতিদিন বাজে।';
+
+  @override
+  String get plannerReminderNoOnce => 'একবারের block-এ রিমাইন্ডার দেওয়া যায় না।';
 }

@@ -9393,4 +9393,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String plannerThenAt(String title, String time) {
     return 'Then $title at $time';
   }
+
+  @override
+  String get plannerReminder => 'Reminder';
+
+  @override
+  String get plannerReminderAdd => 'Add a reminder';
+
+  @override
+  String get plannerReminderSaveAndAdd => 'Save and add a reminder';
+
+  @override
+  String get plannerReminderAtStart => 'When the block starts';
+
+  @override
+  String plannerReminderBefore(String minutes) {
+    return '$minutes min before the start';
+  }
+
+  @override
+  String plannerReminderAfter(String minutes) {
+    return '$minutes min after the start';
+  }
+
+  @override
+  String get plannerReminderOwnTime => 'At its own time';
+
+  @override
+  String get plannerReminderOff => 'Turned off';
+
+  @override
+  String get plannerReminderEdit => 'Change reminder';
+
+  @override
+  String get plannerReminderRemove => 'Remove reminder';
+
+  @override
+  String get plannerReminderFollows => 'If you move the block, the reminder moves with it.';
+
+  @override
+  String get plannerReminderDailyNote => 'Reminders tied to a prayer ring every day.';
+
+  @override
+  String get plannerReminderNoOnce => 'One-off blocks can\'t have a reminder.';
 }

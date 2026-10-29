@@ -14,6 +14,7 @@ import '../../routines/presentation/providers/routine_items_provider.dart';
 import '../data/day_planner_repository.dart';
 import '../domain/day_plan.dart';
 import '../domain/plan_block_time.dart';
+import 'block_reminders.dart';
 import 'planner_visuals.dart';
 import 'providers/day_planner_providers.dart';
 import 'sheets/block_editor_sheet.dart';
@@ -153,6 +154,11 @@ class _DayBody extends ConsumerWidget {
         ? plannerMinuteNow(deviceNow, view.timezone)
         : null;
     final running = nowMinute == null ? null : plan.blockAt(nowMinute);
+    final blockIds = {for (final block in plan.blocks) block.rule.id}.toList()
+      ..sort();
+    final withReminder =
+        ref.watch(blocksWithReminderProvider(blockIds.join(','))).value ??
+        const <String>{};
 
     int rank(_Entry entry) => switch (entry) {
       // At the same minute: prayer, then block, then the "now" line.
@@ -274,6 +280,7 @@ class _DayBody extends ConsumerWidget {
                       block.statusDay,
                     )],
                 running: identical(block, running),
+                hasReminder: withReminder.contains(block.rule.id),
                 canMark: TrackerEditDatePolicy.canEdit(
                   block.statusDay,
                   now: DateTime.now(),
@@ -429,12 +436,14 @@ class _BlockCard extends ConsumerWidget {
     required this.running,
     required this.canMark,
     required this.onTap,
+    this.hasReminder = false,
   });
 
   final PlannedBlock block;
   final PlannerCategoryLook look;
   final BlockDayState? state;
   final bool running;
+  final bool hasReminder;
   final bool canMark;
   final VoidCallback onTap;
 
@@ -526,6 +535,12 @@ class _BlockCard extends ConsumerWidget {
                           color: tokens.textSecondary,
                         ),
                       ),
+                      if (hasReminder)
+                        Icon(
+                          Icons.notifications_active_rounded,
+                          size: 14,
+                          color: tokens.textSecondary,
+                        ),
                       if (block.carriedOver)
                         Text(
                           l10n.plannerFromLastNight,
