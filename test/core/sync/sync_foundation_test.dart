@@ -784,6 +784,9 @@ void main() {
         'reminder_rules',
         'dua_user_states',
         'app_settings',
+        'life_categories',
+        'plan_blocks',
+        'block_day_statuses',
       ];
 
       for (final wire in wireNames) {
@@ -840,6 +843,9 @@ void main() {
         'reminder_rules',
         'dua_user_states',
         'app_settings',
+        'life_categories',
+        'plan_blocks',
+        'block_day_statuses',
       };
 
       expect(SyncTableNames.all, expectedNames);

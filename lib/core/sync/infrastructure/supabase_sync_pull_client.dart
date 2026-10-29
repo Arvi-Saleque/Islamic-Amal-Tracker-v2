@@ -10,16 +10,18 @@ final class SupabaseSyncPullClient implements SyncPullClient {
 
   static const String defaultRpcName = 'sync_pull_v1';
 
+  /// schemaVersion 2 (migration 0060) also returns the day planner tables.
+  /// A server without 0060 answers "unsupported schemaVersion"; the request
+  /// is then sent again without it, so the rollout order does not matter.
+  static const int requestSchemaVersion = 2;
+
   final SupabaseClient _client;
   final String rpcName;
 
   @override
   Future<SyncPullResponse> pull(SyncPullRequest request) async {
     try {
-      final response = await _client.rpc<Object?>(
-        rpcName,
-        params: {'request': request.toJson()},
-      );
+      final response = await _callRpc(request);
       return _parseResponse(response);
     } on InvalidSyncPullResponseException {
       rethrow;
@@ -55,6 +57,28 @@ final class SupabaseSyncPullClient implements SyncPullClient {
         stackTrace: stackTrace,
       );
     }
+  }
+
+  Future<Object?> _callRpc(SyncPullRequest request) async {
+    try {
+      return await _client.rpc<Object?>(
+        rpcName,
+        params: {
+          'request': {
+            ...request.toJson(),
+            'schemaVersion': requestSchemaVersion,
+          },
+        },
+      );
+    } on PostgrestException catch (error) {
+      if (!error.message.toLowerCase().contains('unsupported schemaversion')) {
+        rethrow;
+      }
+    }
+    return _client.rpc<Object?>(
+      rpcName,
+      params: {'request': request.toJson()},
+    );
   }
 
   SyncPullResponse _parseResponse(Object? response) {

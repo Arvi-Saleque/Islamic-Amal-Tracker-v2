@@ -19,6 +19,10 @@ abstract final class Phase6SyncTables {
     SyncTableNames.reminderRules,
     SyncTableNames.duaUserStates,
     SyncTableNames.reflectionLogs,
+    // Day planner: parents first.
+    SyncTableNames.lifeCategories,
+    SyncTableNames.planBlocks,
+    SyncTableNames.blockDayStatuses,
   ];
 
   static final Set<String> allowed = hierarchy.toSet();

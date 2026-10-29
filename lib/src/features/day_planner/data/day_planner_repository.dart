@@ -3,28 +3,70 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
+import '../../../core/sync/sync_device_id_service.dart';
+import '../../../core/sync/sync_metadata_dao.dart';
+import '../../../core/sync/sync_outbox_dao.dart';
+import '../../../core/sync/sync_outbox_writer.dart';
+import '../../../core/sync/sync_repository_transaction.dart';
+import '../../../core/sync/sync_write_identity.dart';
 import '../domain/day_plan.dart';
 import '../domain/plan_block_time.dart';
+import 'sync/planner_sync.dart';
 
 final dayPlannerRepositoryProvider = Provider<DayPlannerRepository>((ref) {
-  return DayPlannerRepository(ref.watch(appDatabaseProvider));
+  final database = ref.watch(appDatabaseProvider);
+  final metadataDao = SyncMetadataDao(database);
+  return DayPlannerRepository(
+    database,
+    currentUserIdReader: () =>
+        metadataDao.getValue(SyncMetadataKeys.currentUserId),
+  );
 });
 
-/// Day planner storage (schema 29). Rows are `local_only` until the planner
-/// tables are synced (phase 1b).
+/// Day planner storage (schema 29). Every change is written together with
+/// its sync upload (phase 1b); for a guest (no attached account) rows stay
+/// `local_only` and are adopted on sign-in.
+///
+/// New categories and blocks get id == remoteId, so a reference (a block's
+/// category, a status's block) is the same on every phone.
 class DayPlannerRepository {
-  DayPlannerRepository(this._db, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  DayPlannerRepository(
+    this._db, {
+    DateTime Function()? clock,
+    SyncOutboxWriter? outboxWriter,
+    SyncDeviceIdService? deviceIdService,
+    Future<String?> Function()? currentUserIdReader,
+  }) : _clock = clock ?? DateTime.now,
+       _outboxWriter = outboxWriter ?? SyncOutboxWriter(SyncOutboxDao(_db)),
+       _deviceIdService =
+           deviceIdService ?? SyncDeviceIdService(SyncMetadataDao(_db)),
+       _currentUserIdReader = currentUserIdReader ?? _noCurrentUserId,
+       _requiresAttachedUserForSync = currentUserIdReader != null,
+       _syncTransaction = SyncRepositoryTransaction(_db),
+       _refs = PlannerSyncRefs(_db);
 
   final AppDatabase _db;
   final DateTime Function() _clock;
+  final SyncOutboxWriter _outboxWriter;
+  final SyncDeviceIdService _deviceIdService;
+  final Future<String?> Function() _currentUserIdReader;
+  final bool _requiresAttachedUserForSync;
+  final SyncRepositoryTransaction _syncTransaction;
+  final PlannerSyncRefs _refs;
   static const _uuid = Uuid();
 
   DateTime get _nowUtc => _clock().toUtc();
 
   static DateTime _dateOnly(DateTime value) =>
       DateTime(value.year, value.month, value.day);
+
+  Future<SyncWriteIdentity> _syncIdentity() => resolveSyncWriteIdentity(
+    currentUserIdReader: _currentUserIdReader,
+    requiresAttachedUserForSync: _requiresAttachedUserForSync,
+    deviceIdService: _deviceIdService,
+  );
 
   static PlanBlockRule ruleFromRow(PlanBlock row) => PlanBlockRule(
     id: row.id,
@@ -59,11 +101,13 @@ class DayPlannerRepository {
   }
 
   Future<PlanBlockRule?> ruleById(String id) async {
-    final row = await (_db.select(
-      _db.planBlocks,
-    )..where((b) => b.id.equals(id) & b.deletedAt.isNull())).getSingleOrNull();
-    return row == null ? null : ruleFromRow(row);
+    final row = await _blockRow(id);
+    return row == null || row.deletedAt != null ? null : ruleFromRow(row);
   }
+
+  Future<PlanBlock?> _blockRow(String id) => (_db.select(
+    _db.planBlocks,
+  )..where((b) => b.id.equals(id))).getSingleOrNull();
 
   /// Inserts a new block ([id] null) or updates one. Returns the block id.
   Future<String> saveBlock({
@@ -75,55 +119,116 @@ class DayPlannerRepository {
     required PlanTimePoint end,
     required PlanRepeat repeat,
   }) async {
+    final identity = await _syncIdentity();
     final trimmedNote = note?.trim();
-    final fields = PlanBlocksCompanion(
-      title: Value(title.trim()),
-      note: Value(
-        trimmedNote == null || trimmedNote.isEmpty ? null : trimmedNote,
-      ),
-      category: Value(category),
-      startAnchor: Value(start.anchor.value),
-      startMinutes: Value(start.minutes),
-      endAnchor: Value(end.anchor.value),
-      endMinutes: Value(end.minutes),
-      weekdaysMask: Value(repeat.mask),
-      onDate: Value(repeat.onDate == null ? null : _dateOnly(repeat.onDate!)),
-      updatedAt: Value(_nowUtc),
-    );
+    final now = _nowUtc;
+    final onDate = repeat.onDate == null ? null : _dateOnly(repeat.onDate!);
 
-    if (id != null) {
-      await (_db.update(
-        _db.planBlocks,
-      )..where((b) => b.id.equals(id))).write(fields);
-      return id;
-    }
+    return _syncTransaction.runSyncWrite(() async {
+      final existing = id == null ? null : await _blockRow(id);
+      if (id != null && existing == null) {
+        throw StateError('Plan block $id was not found.');
+      }
 
-    final newId = _uuid.v4();
-    final maxOrder = _db.planBlocks.sortOrder.max();
-    final row = await (_db.selectOnly(
-      _db.planBlocks,
-    )..addColumns([maxOrder])).getSingle();
-    await _db
-        .into(_db.planBlocks)
-        .insert(
-          fields.copyWith(
-            id: Value(newId),
-            sortOrder: Value((row.read(maxOrder) ?? -1) + 1),
-            createdAt: Value(_nowUtc),
-          ),
+      final PlanBlock row;
+      if (existing == null) {
+        final newId = _uuid.v4();
+        final maxOrder = _db.planBlocks.sortOrder.max();
+        final last = await (_db.selectOnly(
+          _db.planBlocks,
+        )..addColumns([maxOrder])).getSingle();
+        row = PlanBlock(
+          id: newId,
+          remoteId: newId,
+          userId: identity.userId,
+          title: title.trim(),
+          note: trimmedNote == null || trimmedNote.isEmpty ? null : trimmedNote,
+          category: category,
+          startAnchor: start.anchor.value,
+          startMinutes: start.minutes,
+          endAnchor: end.anchor.value,
+          endMinutes: end.minutes,
+          weekdaysMask: repeat.mask,
+          onDate: onDate,
+          sortOrder: (last.read(maxOrder) ?? -1) + 1,
+          isArchived: false,
+          syncStatus: identity.syncStatus,
+          createdAt: now,
+          updatedAt: now,
+          version: 1,
+          sourceDeviceId: identity.deviceId,
         );
-    return newId;
+        await _db.into(_db.planBlocks).insert(row);
+      } else {
+        row = existing.copyWith(
+          userId: Value(existing.userId ?? identity.userId),
+          title: title.trim(),
+          note: Value(
+            trimmedNote == null || trimmedNote.isEmpty ? null : trimmedNote,
+          ),
+          category: category,
+          startAnchor: start.anchor.value,
+          startMinutes: start.minutes,
+          endAnchor: end.anchor.value,
+          endMinutes: end.minutes,
+          weekdaysMask: repeat.mask,
+          onDate: Value(onDate),
+          syncStatus: identity.syncStatus,
+          updatedAt: now,
+          version: existing.version + 1,
+          sourceDeviceId: Value(identity.deviceId),
+        );
+        await _db.into(_db.planBlocks).insertOnConflictUpdate(row.toCompanion(false));
+      }
+
+      if (identity.shouldEnqueueSync) {
+        await _outboxWriter.enqueueUpsert(
+          tableName: PlannerSyncTables.planBlocks,
+          recordRemoteId: row.remoteId,
+          payloadJson: await _refs.blockPayload(row),
+          baseVersion: existing == null
+              ? 0
+              : baseVersionForLocalOnlyRow(
+                  syncStatus: existing.syncStatus,
+                  version: existing.version,
+                ),
+        );
+      }
+      return row.id;
+    });
   }
 
   /// Soft delete; the block's past statuses stay.
   Future<void> deleteBlock(String id) async {
-    await (_db.update(_db.planBlocks)..where((b) => b.id.equals(id))).write(
-      PlanBlocksCompanion(
-        isArchived: const Value(true),
-        deletedAt: Value(_nowUtc),
-        updatedAt: Value(_nowUtc),
-      ),
-    );
+    final identity = await _syncIdentity();
+    final now = _nowUtc;
+    await _syncTransaction.runSyncWrite(() async {
+      final existing = await _blockRow(id);
+      if (existing == null || existing.deletedAt != null) return;
+      final neverUploaded = existing.syncStatus == SyncRecordStatuses.localOnly;
+      final row = existing.copyWith(
+        userId: Value(existing.userId ?? identity.userId),
+        isArchived: true,
+        deletedAt: Value(now),
+        // Nothing to delete in the cloud: the row stays local only, so it
+        // is neither uploaded later nor counted as unsynced work.
+        syncStatus: neverUploaded
+            ? SyncRecordStatuses.localOnly
+            : identity.syncStatus,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(identity.deviceId),
+      );
+      await _db.into(_db.planBlocks).insertOnConflictUpdate(row.toCompanion(false));
+      if (identity.shouldEnqueueSync && !neverUploaded) {
+        await _outboxWriter.enqueueDelete(
+          tableName: PlannerSyncTables.planBlocks,
+          recordRemoteId: row.remoteId,
+          payloadJson: await _refs.blockPayload(row),
+          baseVersion: existing.version,
+        );
+      }
+    });
   }
 
   // Day statuses ------------------------------------------------------------
@@ -157,39 +262,80 @@ class DayPlannerRepository {
     DateTime day,
     BlockDayState? state,
   ) async {
+    final identity = await _syncIdentity();
     final date = _dateOnly(day);
-    await _db.transaction(() async {
+    final now = _nowUtc;
+    await _syncTransaction.runSyncWrite(() async {
       final existing =
           await (_db.select(_db.blockDayStatuses)..where(
-                (s) =>
-                    s.blockId.equals(blockId) & s.day.isCalendarDayValue(date),
+                (s) => s.blockId.equals(blockId) & s.day.isCalendarDayValue(date),
               ))
               .getSingleOrNull();
+
       if (existing == null) {
         if (state == null) return;
-        await _db
-            .into(_db.blockDayStatuses)
-            .insert(
-              BlockDayStatusesCompanion.insert(
-                id: _uuid.v4(),
-                blockId: blockId,
-                day: date,
-                status: state.value,
-                createdAt: Value(_nowUtc),
-                updatedAt: Value(_nowUtc),
-              ),
-            );
+        final newId = _uuid.v4();
+        final row = BlockDayStatus(
+          id: newId,
+          remoteId: newId,
+          userId: identity.userId,
+          blockId: blockId,
+          day: date,
+          status: state.value,
+          syncStatus: identity.syncStatus,
+          createdAt: now,
+          updatedAt: now,
+          version: 1,
+          sourceDeviceId: identity.deviceId,
+        );
+        await _db.into(_db.blockDayStatuses).insert(row);
+        if (identity.shouldEnqueueSync) {
+          await _outboxWriter.enqueueUpsert(
+            tableName: PlannerSyncTables.blockDayStatuses,
+            recordRemoteId: row.remoteId,
+            payloadJson: await _refs.statusPayload(row),
+            baseVersion: 0,
+          );
+        }
         return;
       }
-      await (_db.update(
-        _db.blockDayStatuses,
-      )..where((s) => s.id.equals(existing.id))).write(
-        BlockDayStatusesCompanion(
-          status: Value(state?.value ?? existing.status),
-          deletedAt: Value(state == null ? _nowUtc : null),
-          updatedAt: Value(_nowUtc),
-        ),
+
+      final clearing = state == null;
+      if (clearing && existing.deletedAt != null) return;
+      final neverUploaded = existing.syncStatus == SyncRecordStatuses.localOnly;
+      final row = existing.copyWith(
+        userId: Value(existing.userId ?? identity.userId),
+        status: state?.value ?? existing.status,
+        deletedAt: Value(clearing ? now : null),
+        syncStatus: clearing && neverUploaded
+            ? SyncRecordStatuses.localOnly
+            : identity.syncStatus,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(identity.deviceId),
       );
+      await _db.into(_db.blockDayStatuses).insertOnConflictUpdate(row.toCompanion(false));
+      if (!identity.shouldEnqueueSync) return;
+      final baseVersion = baseVersionForLocalOnlyRow(
+        syncStatus: existing.syncStatus,
+        version: existing.version,
+      );
+      if (clearing) {
+        if (neverUploaded) return;
+        await _outboxWriter.enqueueDelete(
+          tableName: PlannerSyncTables.blockDayStatuses,
+          recordRemoteId: row.remoteId,
+          payloadJson: await _refs.statusPayload(row),
+          baseVersion: baseVersion,
+        );
+      } else {
+        await _outboxWriter.enqueueUpsert(
+          tableName: PlannerSyncTables.blockDayStatuses,
+          recordRemoteId: row.remoteId,
+          payloadJson: await _refs.statusPayload(row),
+          baseVersion: baseVersion,
+        );
+      }
     });
   }
 
@@ -211,30 +357,49 @@ class DayPlannerRepository {
     return query.watch();
   }
 
+  Future<LifeCategory?> _categoryRow(String id) => (_db.select(
+    _db.lifeCategories,
+  )..where((c) => c.id.equals(id))).getSingleOrNull();
+
   Future<String> addCategory({
     required String name,
     required String iconKey,
     required String colorKey,
   }) async {
-    final id = _uuid.v4();
-    final maxOrder = _db.lifeCategories.sortOrder.max();
-    final row = await (_db.selectOnly(
-      _db.lifeCategories,
-    )..addColumns([maxOrder])).getSingle();
-    await _db
-        .into(_db.lifeCategories)
-        .insert(
-          LifeCategoriesCompanion.insert(
-            id: id,
-            name: name.trim(),
-            iconKey: iconKey,
-            colorKey: colorKey,
-            sortOrder: Value((row.read(maxOrder) ?? -1) + 1),
-            createdAt: Value(_nowUtc),
-            updatedAt: Value(_nowUtc),
-          ),
+    final identity = await _syncIdentity();
+    final now = _nowUtc;
+    return _syncTransaction.runSyncWrite(() async {
+      final id = _uuid.v4();
+      final maxOrder = _db.lifeCategories.sortOrder.max();
+      final last = await (_db.selectOnly(
+        _db.lifeCategories,
+      )..addColumns([maxOrder])).getSingle();
+      final row = LifeCategory(
+        id: id,
+        remoteId: id,
+        userId: identity.userId,
+        name: name.trim(),
+        iconKey: iconKey,
+        colorKey: colorKey,
+        sortOrder: (last.read(maxOrder) ?? -1) + 1,
+        isArchived: false,
+        syncStatus: identity.syncStatus,
+        createdAt: now,
+        updatedAt: now,
+        version: 1,
+        sourceDeviceId: identity.deviceId,
+      );
+      await _db.into(_db.lifeCategories).insert(row);
+      if (identity.shouldEnqueueSync) {
+        await _outboxWriter.enqueueUpsert(
+          tableName: PlannerSyncTables.lifeCategories,
+          recordRemoteId: row.remoteId,
+          payloadJson: PlannerSyncMapper.categoryPayload(row),
+          baseVersion: 0,
         );
-    return id;
+      }
+      return id;
+    });
   }
 
   Future<void> updateCategory(
@@ -242,24 +407,45 @@ class DayPlannerRepository {
     required String name,
     required String iconKey,
     required String colorKey,
-  }) async {
-    await (_db.update(_db.lifeCategories)..where((c) => c.id.equals(id))).write(
-      LifeCategoriesCompanion(
-        name: Value(name.trim()),
-        iconKey: Value(iconKey),
-        colorKey: Value(colorKey),
-        updatedAt: Value(_nowUtc),
-      ),
-    );
-  }
+  }) => _changeCategory(
+    id,
+    (row) => row.copyWith(name: name.trim(), iconKey: iconKey, colorKey: colorKey),
+  );
 
   /// Hides the category from pickers; blocks that use it keep its name.
-  Future<void> archiveCategory(String id) async {
-    await (_db.update(_db.lifeCategories)..where((c) => c.id.equals(id))).write(
-      LifeCategoriesCompanion(
-        isArchived: const Value(true),
-        updatedAt: Value(_nowUtc),
-      ),
-    );
+  Future<void> archiveCategory(String id) =>
+      _changeCategory(id, (row) => row.copyWith(isArchived: true));
+
+  Future<void> _changeCategory(
+    String id,
+    LifeCategory Function(LifeCategory row) change,
+  ) async {
+    final identity = await _syncIdentity();
+    final now = _nowUtc;
+    await _syncTransaction.runSyncWrite(() async {
+      final existing = await _categoryRow(id);
+      if (existing == null || existing.deletedAt != null) return;
+      final row = change(existing).copyWith(
+        userId: Value(existing.userId ?? identity.userId),
+        syncStatus: identity.syncStatus,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(identity.deviceId),
+      );
+      await _db.into(_db.lifeCategories).insertOnConflictUpdate(row.toCompanion(false));
+      if (identity.shouldEnqueueSync) {
+        await _outboxWriter.enqueueUpsert(
+          tableName: PlannerSyncTables.lifeCategories,
+          recordRemoteId: row.remoteId,
+          payloadJson: PlannerSyncMapper.categoryPayload(row),
+          baseVersion: baseVersionForLocalOnlyRow(
+            syncStatus: existing.syncStatus,
+            version: existing.version,
+          ),
+        );
+      }
+    });
   }
 }
+
+Future<String?> _noCurrentUserId() async => null;

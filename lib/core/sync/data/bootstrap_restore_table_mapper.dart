@@ -1160,6 +1160,52 @@ final class BootstrapRestoreTableMapper {
     return normalized;
   }
 
+  /// Day planner rows (life_categories, plan_blocks, block_day_statuses):
+  /// the server row is passed on as the payload, with `remote_id` added;
+  /// `PlannerRemoteWriter` reads it the same way as a pulled row.
+  List<SyncPullChange> plannerChanges(
+    String tableName,
+    List<Map<String, dynamic>> rows, {
+    required String authenticatedUserId,
+  }) {
+    return [
+      for (final row in rows)
+        plannerChange(
+          tableName,
+          row,
+          authenticatedUserId: authenticatedUserId,
+        ),
+    ];
+  }
+
+  SyncPullChange plannerChange(
+    String tableName,
+    Map<String, dynamic> row, {
+    required String authenticatedUserId,
+  }) {
+    final remoteId = _requiredString(row, 'id');
+    final userId = _requiredString(row, 'user_id');
+    if (userId != authenticatedUserId) {
+      throw ArgumentError.value(
+        userId,
+        'user_id',
+        'Does not match authenticated user.',
+      );
+    }
+    final deletedAt = _optionalDate(row, 'deleted_at');
+    return SyncPullChange(
+      tableName: tableName,
+      remoteId: remoteId,
+      operation: deletedAt != null
+          ? SyncOperationType.delete
+          : SyncOperationType.upsert,
+      serverVersion: _requiredInt(row, 'server_version'),
+      version: _requiredInt(row, 'version'),
+      deletedAt: deletedAt,
+      payload: {...row, 'remote_id': remoteId},
+    );
+  }
+
   SyncPullChange duaUserStateChange(
     Map<String, dynamic> row, {
     required String authenticatedUserId,

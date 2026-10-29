@@ -1,6 +1,9 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/features/day_planner/data/day_planner_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/day_planner/domain/day_plan.dart';
 import 'package:islamic_amal_tracker_v2/src/features/day_planner/domain/plan_block_time.dart';
@@ -14,6 +17,10 @@ void main() {
     repository = DayPlannerRepository(
       database,
       clock: () => DateTime.utc(2026, 10, 28, 6),
+      deviceIdService: SyncDeviceIdService(
+        SyncMetadataDao(database),
+        localStore: _MemoryDeviceIdLocalStore(),
+      ),
     );
   });
 
@@ -43,7 +50,9 @@ void main() {
     expect(rule.repeat.weekdays, PlanRepeat.exceptFriday);
 
     final row = await database.select(database.planBlocks).getSingle();
-    expect(row.syncStatus, 'local_only');
+    // No account reader in this test: every write is queued for sync.
+    expect(row.syncStatus, 'pending');
+    expect(row.remoteId, row.id);
   });
 
   test('update keeps the id; delete hides the block', () async {
@@ -135,4 +144,16 @@ void main() {
         .get();
     expect(rows, hasLength(1));
   });
+}
+
+class _MemoryDeviceIdLocalStore implements SyncDeviceIdLocalStore {
+  String? value;
+
+  @override
+  Future<String?> readDeviceId() async => value;
+
+  @override
+  Future<void> writeDeviceId(String deviceId) async {
+    value = deviceId;
+  }
 }

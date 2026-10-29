@@ -17,6 +17,7 @@ import '../../../src/features/tracker/data/sync/dhikr_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/reading_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/reflection_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
+import '../../../src/features/day_planner/data/sync/planner_sync.dart';
 import '../../../src/features/dua/data/sync/dua_user_state_sync_mapper.dart';
 import '../../../src/features/reminders/data/sync/reminder_sync_mapper.dart';
 
@@ -59,6 +60,7 @@ class SyncConflictResolver {
     'kaza_trackers',
     'kaza_logs',
     'dua_user_states',
+    'block_day_statuses',
   };
 
   Future<String> resolveConflict(SyncPushConflict original) async {
@@ -133,6 +135,14 @@ class SyncConflictResolver {
               break;
             case 'dua_user_states':
               await _resolveDuaUserStates(conflict, local, server);
+              isAutoResolved = true;
+              break;
+            case 'life_categories':
+            case 'plan_blocks':
+            case 'block_day_statuses':
+              // A local delete wins, otherwise the server's row (the other
+              // phone's change) is kept, like categories and items.
+              await _resolveTrackerOrReminders(conflict, local, server);
               isAutoResolved = true;
               break;
             case 'kaza_trackers':
@@ -258,6 +268,7 @@ class SyncConflictResolver {
       'kaza_trackers' => database.kazaTrackers,
       'kaza_logs' => database.kazaLogs,
       'dua_user_states' => database.duaUserStates,
+      'block_day_statuses' => database.blockDayStatuses,
       _ => throw ArgumentError.value(tableName, 'tableName'),
     };
   }
@@ -907,6 +918,18 @@ class SyncConflictResolver {
             .into(database.kazaLogs)
             .insertOnConflictUpdate(companion);
         break;
+
+      case 'life_categories':
+      case 'plan_blocks':
+      case 'block_day_statuses':
+        await PlannerRemoteWriter(database).write(
+          tableName,
+          effectivePayload,
+          remoteId: recordRemoteId,
+          version: serverVersion,
+          lastSyncedAt: DateTime.now().toUtc(),
+        );
+        break;
     }
   }
 
@@ -982,6 +1005,21 @@ class SyncConflictResolver {
         await (database.update(database.kazaLogs)
               ..where((row) => row.remoteId.equals(recordRemoteId)))
             .write(KazaLogsCompanion(syncStatus: Value(syncStatus)));
+        break;
+      case 'life_categories':
+        await (database.update(database.lifeCategories)
+              ..where((row) => row.remoteId.equals(recordRemoteId)))
+            .write(LifeCategoriesCompanion(syncStatus: Value(syncStatus)));
+        break;
+      case 'plan_blocks':
+        await (database.update(database.planBlocks)
+              ..where((row) => row.remoteId.equals(recordRemoteId)))
+            .write(PlanBlocksCompanion(syncStatus: Value(syncStatus)));
+        break;
+      case 'block_day_statuses':
+        await (database.update(database.blockDayStatuses)
+              ..where((row) => row.remoteId.equals(recordRemoteId)))
+            .write(BlockDayStatusesCompanion(syncStatus: Value(syncStatus)));
         break;
     }
   }

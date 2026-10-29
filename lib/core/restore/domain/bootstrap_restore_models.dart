@@ -106,7 +106,13 @@ final class BootstrapRestoreTables {
     required List<Map<String, dynamic>> kazaLogs,
     required List<Map<String, dynamic>> reminderCategories,
     required List<Map<String, dynamic>> reminderRules,
-  }) : appSettings = _immutableRows(appSettings),
+    List<Map<String, dynamic>> lifeCategories = const [],
+    List<Map<String, dynamic>> planBlocks = const [],
+    List<Map<String, dynamic>> blockDayStatuses = const [],
+  }) : lifeCategories = _immutableRows(lifeCategories),
+       planBlocks = _immutableRows(planBlocks),
+       blockDayStatuses = _immutableRows(blockDayStatuses),
+       appSettings = _immutableRows(appSettings),
        trackerCategories = _immutableRows(trackerCategories),
        trackerItems = _immutableRows(trackerItems),
        dailyAmalLogs = _immutableRows(dailyAmalLogs),
@@ -140,6 +146,9 @@ final class BootstrapRestoreTables {
         kazaLogsKey,
         reminderCategoriesKey,
         reminderRulesKey,
+        lifeCategoriesKey,
+        planBlocksKey,
+        blockDayStatusesKey,
       };
       final extraKeys = json.keys.toSet().difference(supportedKeys);
       if (extraKeys.isNotEmpty) {
@@ -171,6 +180,9 @@ final class BootstrapRestoreTables {
         kazaLogs: readRows(kazaLogsKey),
         reminderCategories: readRows(reminderCategoriesKey),
         reminderRules: readRows(reminderRulesKey),
+        lifeCategories: readRows(lifeCategoriesKey),
+        planBlocks: readRows(planBlocksKey),
+        blockDayStatuses: readRows(blockDayStatusesKey),
       );
     } on InvalidBootstrapRestoreResponseException {
       rethrow;
@@ -205,6 +217,10 @@ final class BootstrapRestoreTables {
   static const kazaLogsKey = 'kaza_logs';
   static const reminderCategoriesKey = 'reminder_categories';
   static const reminderRulesKey = 'reminder_rules';
+  // Day planner, sent for schemaVersion 2 (migration 0060).
+  static const lifeCategoriesKey = 'life_categories';
+  static const planBlocksKey = 'plan_blocks';
+  static const blockDayStatusesKey = 'block_day_statuses';
 
   final List<Map<String, dynamic>> appSettings;
   final List<Map<String, dynamic>> trackerCategories;
@@ -221,6 +237,9 @@ final class BootstrapRestoreTables {
   final List<Map<String, dynamic>> kazaLogs;
   final List<Map<String, dynamic>> reminderCategories;
   final List<Map<String, dynamic>> reminderRules;
+  final List<Map<String, dynamic>> lifeCategories;
+  final List<Map<String, dynamic>> planBlocks;
+  final List<Map<String, dynamic>> blockDayStatuses;
 
   Map<String, dynamic> toJson() {
     return {
@@ -239,6 +258,9 @@ final class BootstrapRestoreTables {
       kazaLogsKey: kazaLogs,
       reminderCategoriesKey: reminderCategories,
       reminderRulesKey: reminderRules,
+      if (lifeCategories.isNotEmpty) lifeCategoriesKey: lifeCategories,
+      if (planBlocks.isNotEmpty) planBlocksKey: planBlocks,
+      if (blockDayStatuses.isNotEmpty) blockDayStatusesKey: blockDayStatuses,
     };
   }
 }

@@ -206,6 +206,23 @@ class BootstrapRestoreApplicator {
           ),
         );
 
+        // Day planner (schemaVersion 2): categories and blocks before the
+        // statuses that point at them.
+        for (final (table, rows) in [
+          ('life_categories', response.tables.lifeCategories),
+          ('plan_blocks', response.tables.planBlocks),
+          ('block_day_statuses', response.tables.blockDayStatuses),
+        ]) {
+          await applyTable(
+            table,
+            () => _tableMapper.plannerChanges(
+              table,
+              rows,
+              authenticatedUserId: userId,
+            ),
+          );
+        }
+
         await applyTable(
           'reminder_categories',
           () => _tableMapper.reminderCategoryChanges(
@@ -278,6 +295,9 @@ class BootstrapRestoreApplicator {
   }
 
   Future<void> _clearSupportedTables() async {
+    await _database.delete(_database.blockDayStatuses).go();
+    await _database.delete(_database.planBlocks).go();
+    await _database.delete(_database.lifeCategories).go();
     await _database.delete(_database.dailyAmalLogs).go();
     await _database.delete(_database.dhikrLogs).go();
     await _database.delete(_database.readingLogs).go();
@@ -488,6 +508,9 @@ const _restoreClearGuardQueries = [
   "SELECT 1 FROM prayer_logs WHERE NOT (sync_status = 'local_only' AND fard_status = 'not_marked' AND jamaat_status = 'not_applicable' AND deleted_at IS NULL) LIMIT 1",
   'SELECT 1 FROM kaza_trackers LIMIT 1',
   'SELECT 1 FROM kaza_logs LIMIT 1',
+  'SELECT 1 FROM life_categories LIMIT 1',
+  'SELECT 1 FROM plan_blocks LIMIT 1',
+  'SELECT 1 FROM block_day_statuses LIMIT 1',
 ];
 
 const _restoreClearGuardOutboxTables = [
@@ -505,4 +528,7 @@ const _restoreClearGuardOutboxTables = [
   'kaza_trackers',
   'kaza_logs',
   'reflection_logs',
+  'life_categories',
+  'plan_blocks',
+  'block_day_statuses',
 ];

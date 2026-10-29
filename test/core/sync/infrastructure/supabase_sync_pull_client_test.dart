@@ -37,7 +37,10 @@ void main() {
       final request = httpClient.requests.single;
       expect(request.method, 'POST');
       expect(request.url.path, '/rest/v1/rpc/sync_pull_v1');
-      expect(jsonDecode(request.body), {'request': _request.toJson()});
+      // schemaVersion 2 also asks for the day planner tables (0060).
+      expect(jsonDecode(request.body), {
+        'request': {..._request.toJson(), 'schemaVersion': 2},
+      });
       expect(response.serverCursor, '9');
       expect(response.changes.single.operation, SyncOperationType.upsert);
       expect(response.changes.single.serverVersion, 9);

@@ -262,6 +262,51 @@ final class Phase6SyncLocalApplier {
                 updatedAt: updatedAt,
               ),
             ),
+      SyncTableNames.lifeCategories =>
+        (_database.update(_database.lifeCategories)..where(
+              (row) =>
+                  row.remoteId.equals(originalRemoteId) |
+                  row.remoteId.equals(recordRemoteId),
+            ))
+            .write(
+              LifeCategoriesCompanion(
+                remoteId: Value(recordRemoteId),
+                syncStatus: Value(syncStatus),
+                lastSyncedAt: lastSyncedAt,
+                version: version,
+                updatedAt: updatedAt,
+              ),
+            ),
+      SyncTableNames.planBlocks =>
+        (_database.update(_database.planBlocks)..where(
+              (row) =>
+                  row.remoteId.equals(originalRemoteId) |
+                  row.remoteId.equals(recordRemoteId),
+            ))
+            .write(
+              PlanBlocksCompanion(
+                remoteId: Value(recordRemoteId),
+                syncStatus: Value(syncStatus),
+                lastSyncedAt: lastSyncedAt,
+                version: version,
+                updatedAt: updatedAt,
+              ),
+            ),
+      SyncTableNames.blockDayStatuses =>
+        (_database.update(_database.blockDayStatuses)..where(
+              (row) =>
+                  row.remoteId.equals(originalRemoteId) |
+                  row.remoteId.equals(recordRemoteId),
+            ))
+            .write(
+              BlockDayStatusesCompanion(
+                remoteId: Value(recordRemoteId),
+                syncStatus: Value(syncStatus),
+                lastSyncedAt: lastSyncedAt,
+                version: version,
+                updatedAt: updatedAt,
+              ),
+            ),
       _ => throw ArgumentError.value(
         tableName,
         'tableName',
