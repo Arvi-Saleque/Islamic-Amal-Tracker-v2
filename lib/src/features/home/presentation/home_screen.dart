@@ -12,6 +12,7 @@ import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../widgets/application/reliability_prompt.dart';
 import '../../widgets/presentation/reliability_prompt_sheet.dart';
+import '../../day_planner/presentation/widgets/home_planner_card.dart';
 import 'home_showcase.dart';
 import 'widgets/home_continue_today_card.dart';
 import 'widgets/home_header.dart';
@@ -121,6 +122,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           borderRadius: BorderRadius.circular(tokens.cardRadius),
         ),
         const SizedBox(height: AppSpacing.md),
+
+        // ── My Day: the block running now, or the next one ─────────────────
+        const HomePlannerCard(),
 
         HomeShowcase.buildTarget(
           context,

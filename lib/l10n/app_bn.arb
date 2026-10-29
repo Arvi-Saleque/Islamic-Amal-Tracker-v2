@@ -4152,5 +4152,17 @@
   "plannerCatFamily": "পরিবার",
   "plannerCatRest": "বিশ্রাম",
   "plannerCatSleep": "ঘুম",
-  "plannerNowAt": "এখন · {time}"
+  "plannerNowAt": "এখন · {time}",
+  "plannerTemplates": "Template",
+  "plannerUseTemplate": "Template থেকে শুরু",
+  "plannerTemplatePickTitle": "একটা template বেছে নিন",
+  "plannerTemplatePickBody": "পরে প্রতিটা block নিজের মতো বদলাতে পারবেন।",
+  "plannerTemplateBlockCount": "{count}টা block",
+  "plannerTemplateReviewBody": "যেগুলো লাগবে না সেগুলোর টিক তুলে দিন। আগের block-গুলো যেমন আছে তেমনই থাকবে।",
+  "plannerTemplateAlreadyAdded": "আগে থেকেই আছে",
+  "plannerTemplateAdd": "{count}টা block যোগ করুন",
+  "plannerTemplateAdded": "{count}টা block যোগ হয়েছে",
+  "plannerNextBlock": "পরের block",
+  "plannerStartsIn": "{duration} পরে",
+  "plannerThenAt": "এরপর {title}, {time}"
 }

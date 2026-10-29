@@ -9348,4 +9348,50 @@ class AppLocalizationsBn extends AppLocalizations {
   String plannerNowAt(String time) {
     return 'এখন · $time';
   }
+
+  @override
+  String get plannerTemplates => 'Template';
+
+  @override
+  String get plannerUseTemplate => 'Template থেকে শুরু';
+
+  @override
+  String get plannerTemplatePickTitle => 'একটা template বেছে নিন';
+
+  @override
+  String get plannerTemplatePickBody => 'পরে প্রতিটা block নিজের মতো বদলাতে পারবেন।';
+
+  @override
+  String plannerTemplateBlockCount(String count) {
+    return '$countটা block';
+  }
+
+  @override
+  String get plannerTemplateReviewBody => 'যেগুলো লাগবে না সেগুলোর টিক তুলে দিন। আগের block-গুলো যেমন আছে তেমনই থাকবে।';
+
+  @override
+  String get plannerTemplateAlreadyAdded => 'আগে থেকেই আছে';
+
+  @override
+  String plannerTemplateAdd(String count) {
+    return '$countটা block যোগ করুন';
+  }
+
+  @override
+  String plannerTemplateAdded(String count) {
+    return '$countটা block যোগ হয়েছে';
+  }
+
+  @override
+  String get plannerNextBlock => 'পরের block';
+
+  @override
+  String plannerStartsIn(String duration) {
+    return '$duration পরে';
+  }
+
+  @override
+  String plannerThenAt(String title, String time) {
+    return 'এরপর $title, $time';
+  }
 }

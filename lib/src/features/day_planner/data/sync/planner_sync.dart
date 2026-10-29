@@ -146,7 +146,8 @@ abstract final class PlannerSyncMapper {
   }
 
   static String remoteIdOf(Map<String, dynamic> p) {
-    final id = string(p, 'remote_id') ?? string(p, 'remoteId') ?? string(p, 'id');
+    final id =
+        string(p, 'remote_id') ?? string(p, 'remoteId') ?? string(p, 'id');
     if (id == null) {
       throw FormatException('Planner payload requires "remote_id" or "id".', p);
     }
@@ -221,14 +222,14 @@ class PlannerRemoteWriter {
   ) async {
     switch (tableName) {
       case PlannerSyncTables.lifeCategories:
-        return (await (_db.select(_db.lifeCategories)
-                  ..where((r) => r.remoteId.equals(remoteId)))
-                .getSingleOrNull())
+        return (await (_db.select(
+              _db.lifeCategories,
+            )..where((r) => r.remoteId.equals(remoteId))).getSingleOrNull())
             ?.syncStatus;
       case PlannerSyncTables.planBlocks:
-        return (await (_db.select(_db.planBlocks)
-                  ..where((r) => r.remoteId.equals(remoteId)))
-                .getSingleOrNull())
+        return (await (_db.select(
+              _db.planBlocks,
+            )..where((r) => r.remoteId.equals(remoteId))).getSingleOrNull())
             ?.syncStatus;
       case PlannerSyncTables.blockDayStatuses:
         return (await _existingStatus(remoteId, payload))?.syncStatus;
@@ -295,7 +296,9 @@ class PlannerRemoteWriter {
                 colorKey: Value(
                   PlannerSyncMapper.string(p, 'color_key') ?? 'accent',
                 ),
-                sortOrder: Value(PlannerSyncMapper.integer(p, 'sort_order') ?? 0),
+                sortOrder: Value(
+                  PlannerSyncMapper.integer(p, 'sort_order') ?? 0,
+                ),
                 isArchived: Value(
                   deletedAt != null ||
                       (PlannerSyncMapper.boolean(p, 'is_archived') ?? false),
@@ -349,7 +352,9 @@ class PlannerRemoteWriter {
                 reminderOffsetMinutes: Value(
                   PlannerSyncMapper.integer(p, 'reminder_offset_minutes'),
                 ),
-                sortOrder: Value(PlannerSyncMapper.integer(p, 'sort_order') ?? 0),
+                sortOrder: Value(
+                  PlannerSyncMapper.integer(p, 'sort_order') ?? 0,
+                ),
                 isArchived: Value(
                   deletedAt != null ||
                       (PlannerSyncMapper.boolean(p, 'is_archived') ?? false),
@@ -368,7 +373,10 @@ class PlannerRemoteWriter {
         final blockRemote = PlannerSyncMapper.string(p, 'block_id');
         final day = PlannerSyncMapper.calendarDay(p, 'day') ?? existing?.day;
         if (day == null || (blockRemote == null && existing == null)) {
-          throw FormatException('block_day_statuses needs block_id and day.', p);
+          throw FormatException(
+            'block_day_statuses needs block_id and day.',
+            p,
+          );
         }
         await _db
             .into(_db.blockDayStatuses)
@@ -467,12 +475,13 @@ Future<int> adoptLocalPlannerRows(
   var queued = 0;
   const pending = SyncRecordStatuses.pending;
 
-  final categories = await (db.select(db.lifeCategories)..where(
-        (r) =>
-            r.userId.isNull() |
-            r.syncStatus.equals(SyncRecordStatuses.localOnly),
-      ))
-      .get();
+  final categories =
+      await (db.select(db.lifeCategories)..where(
+            (r) =>
+                r.userId.isNull() |
+                r.syncStatus.equals(SyncRecordStatuses.localOnly),
+          ))
+          .get();
   for (final row in categories) {
     final upload = row.deletedAt == null;
     final updated = row.copyWith(
@@ -480,7 +489,9 @@ Future<int> adoptLocalPlannerRows(
       syncStatus: upload ? pending : row.syncStatus,
       sourceDeviceId: Value(deviceId),
     );
-    await db.into(db.lifeCategories).insertOnConflictUpdate(updated.toCompanion(false));
+    await db
+        .into(db.lifeCategories)
+        .insertOnConflictUpdate(updated.toCompanion(false));
     if (!upload) continue;
     await outbox.enqueueOrReplacePendingUpsert(
       tableName: PlannerSyncTables.lifeCategories,
@@ -491,12 +502,13 @@ Future<int> adoptLocalPlannerRows(
     queued++;
   }
 
-  final blocks = await (db.select(db.planBlocks)..where(
-        (r) =>
-            r.userId.isNull() |
-            r.syncStatus.equals(SyncRecordStatuses.localOnly),
-      ))
-      .get();
+  final blocks =
+      await (db.select(db.planBlocks)..where(
+            (r) =>
+                r.userId.isNull() |
+                r.syncStatus.equals(SyncRecordStatuses.localOnly),
+          ))
+          .get();
   for (final row in blocks) {
     final upload = row.deletedAt == null;
     final updated = row.copyWith(
@@ -504,7 +516,9 @@ Future<int> adoptLocalPlannerRows(
       syncStatus: upload ? pending : row.syncStatus,
       sourceDeviceId: Value(deviceId),
     );
-    await db.into(db.planBlocks).insertOnConflictUpdate(updated.toCompanion(false));
+    await db
+        .into(db.planBlocks)
+        .insertOnConflictUpdate(updated.toCompanion(false));
     if (!upload) continue;
     await outbox.enqueueOrReplacePendingUpsert(
       tableName: PlannerSyncTables.planBlocks,
@@ -515,12 +529,13 @@ Future<int> adoptLocalPlannerRows(
     queued++;
   }
 
-  final statuses = await (db.select(db.blockDayStatuses)..where(
-        (r) =>
-            r.userId.isNull() |
-            r.syncStatus.equals(SyncRecordStatuses.localOnly),
-      ))
-      .get();
+  final statuses =
+      await (db.select(db.blockDayStatuses)..where(
+            (r) =>
+                r.userId.isNull() |
+                r.syncStatus.equals(SyncRecordStatuses.localOnly),
+          ))
+          .get();
   for (final row in statuses) {
     final upload = row.deletedAt == null;
     final updated = row.copyWith(
@@ -528,7 +543,9 @@ Future<int> adoptLocalPlannerRows(
       syncStatus: upload ? pending : row.syncStatus,
       sourceDeviceId: Value(deviceId),
     );
-    await db.into(db.blockDayStatuses).insertOnConflictUpdate(updated.toCompanion(false));
+    await db
+        .into(db.blockDayStatuses)
+        .insertOnConflictUpdate(updated.toCompanion(false));
     if (!upload) continue;
     await outbox.enqueueOrReplacePendingUpsert(
       tableName: PlannerSyncTables.blockDayStatuses,

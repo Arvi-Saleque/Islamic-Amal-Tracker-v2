@@ -16619,6 +16619,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Now · {time}'**
   String plannerNowAt(String time);
+
+  /// No description provided for @plannerTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get plannerTemplates;
+
+  /// No description provided for @plannerUseTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from a template'**
+  String get plannerUseTemplate;
+
+  /// No description provided for @plannerTemplatePickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a template'**
+  String get plannerTemplatePickTitle;
+
+  /// No description provided for @plannerTemplatePickBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change every block afterwards.'**
+  String get plannerTemplatePickBody;
+
+  /// No description provided for @plannerTemplateBlockCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} blocks'**
+  String plannerTemplateBlockCount(String count);
+
+  /// No description provided for @plannerTemplateReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Untick what you don't need. Your existing blocks stay as they are.'**
+  String get plannerTemplateReviewBody;
+
+  /// No description provided for @plannerTemplateAlreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your day'**
+  String get plannerTemplateAlreadyAdded;
+
+  /// No description provided for @plannerTemplateAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count} blocks'**
+  String plannerTemplateAdd(String count);
+
+  /// No description provided for @plannerTemplateAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} blocks added'**
+  String plannerTemplateAdded(String count);
+
+  /// No description provided for @plannerNextBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get plannerNextBlock;
+
+  /// No description provided for @plannerStartsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'in {duration}'**
+  String plannerStartsIn(String duration);
+
+  /// No description provided for @plannerThenAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Then {title} at {time}'**
+  String plannerThenAt(String title, String time);
 }
 
 class _AppLocalizationsDelegate

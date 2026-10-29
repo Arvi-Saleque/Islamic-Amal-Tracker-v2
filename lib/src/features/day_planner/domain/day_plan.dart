@@ -89,6 +89,15 @@ class DayPlan {
     }
     return running;
   }
+
+  /// The first block starting after [minute] (blocks carried over from the
+  /// night before never count; they started yesterday).
+  PlannedBlock? nextAfter(int minute) {
+    for (final block in blocks) {
+      if (!block.carriedOver && block.span.start > minute) return block;
+    }
+    return null;
+  }
 }
 
 DateTime _dateOnly(DateTime value) =>
