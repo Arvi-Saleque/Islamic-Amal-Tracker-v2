@@ -114,6 +114,9 @@ enum SyncableTable {
   reminderCategories('reminder_categories'),
   reminderRules('reminder_rules'),
   duaUserStates('dua_user_states'),
+  lifeCategories('life_categories'),
+  planBlocks('plan_blocks'),
+  blockDayStatuses('block_day_statuses'),
   prayerTimeCache('prayer_time_cache');
 
   const SyncableTable(this.wireName);
@@ -137,6 +140,9 @@ enum SyncableTable {
       'reminder_categories' => SyncableTable.reminderCategories,
       'reminder_rules' => SyncableTable.reminderRules,
       'dua_user_states' => SyncableTable.duaUserStates,
+      'life_categories' => SyncableTable.lifeCategories,
+      'plan_blocks' => SyncableTable.planBlocks,
+      'block_day_statuses' => SyncableTable.blockDayStatuses,
       'prayer_time_cache' => SyncableTable.prayerTimeCache,
       _ => throw ArgumentError.value(
         wireName,

@@ -35,10 +35,7 @@ final class SupabaseBootstrapRestoreClient implements BootstrapRestoreClient {
     );
 
     try {
-      final response = await _client.rpc<Object?>(
-        rpcName,
-        params: {'request': request.toJson()},
-      );
+      final response = await _callRpc(request);
       final parsed = _parseResponse(response);
       _logSuccess(parsed);
       return parsed;
@@ -81,6 +78,30 @@ final class SupabaseBootstrapRestoreClient implements BootstrapRestoreClient {
         stackTrace: stackTrace,
       );
     }
+  }
+
+  /// schemaVersion 2 (migration 0060) also returns the day planner tables.
+  /// A server without 0060 answers "unsupported schemaVersion"; the request
+  /// is then sent again as schemaVersion 1.
+  Future<Object?> _callRpc(BootstrapRestoreRequest request) async {
+    try {
+      return await _client.rpc<Object?>(
+        rpcName,
+        params: {'request': request.toJson()},
+      );
+    } on PostgrestException catch (error) {
+      final unsupported = error.message.toLowerCase().contains(
+        'unsupported schemaversion',
+      );
+      if (!unsupported || request.schemaVersion < 2) rethrow;
+    }
+    final legacy = BootstrapRestoreRequest(
+      deviceId: request.deviceId,
+      schemaVersion: 1,
+      snapshotCursor: request.snapshotCursor,
+      sinceCursor: request.sinceCursor,
+    );
+    return _client.rpc<Object?>(rpcName, params: {'request': legacy.toJson()});
   }
 
   BootstrapRestoreResponse _parseResponse(Object? response) {

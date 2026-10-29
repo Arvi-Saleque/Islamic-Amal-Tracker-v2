@@ -233,6 +233,8 @@ class AuthNotifier extends Notifier<AuthState> {
           // Legacy backstop for databases attached before DEFAULT-005. Fresh
           // adoption now persists the complete pending-sync state itself.
           await _adoptionService.repairMissingDefaultCategories(user.id);
+          // Planner rows from before the planner synced (phase 1a builds).
+          await _adoptionService.adoptLocalPlannerData(user.id);
         }
         _lastAdoptedUserId = user.id;
         await _logoutReminderCleanup.resumeForAuthenticatedUser();

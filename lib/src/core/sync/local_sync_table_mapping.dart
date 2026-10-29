@@ -86,6 +86,18 @@ final class LocalSyncTableMappings {
     wireTableName: 'dua_user_states',
     localTableName: 'dua_user_states',
   );
+  static const lifeCategories = LocalSyncTableMapping(
+    wireTableName: 'life_categories',
+    localTableName: 'life_categories',
+  );
+  static const planBlocks = LocalSyncTableMapping(
+    wireTableName: 'plan_blocks',
+    localTableName: 'plan_blocks',
+  );
+  static const blockDayStatuses = LocalSyncTableMapping(
+    wireTableName: 'block_day_statuses',
+    localTableName: 'block_day_statuses',
+  );
 
   static const requiredMappings = <LocalSyncTableMapping>[
     prayerLogs,
@@ -103,6 +115,9 @@ final class LocalSyncTableMappings {
     reminderRules,
     duaUserStates,
     appSettings,
+    lifeCategories,
+    planBlocks,
+    blockDayStatuses,
   ];
 
   static List<LocalSyncTableMapping> get allRequiredMappings =>

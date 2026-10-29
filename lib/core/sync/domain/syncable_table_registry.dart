@@ -119,6 +119,27 @@ final class SyncableTableRegistry {
       requiresPostRestoreRebuild: false,
     ),
     SyncableTableDefinition(
+      table: SyncableTable.lifeCategories,
+      wireName: 'life_categories',
+      requiredForBackendMvp: true,
+      containsSensitiveUserContent: false,
+      requiresPostRestoreRebuild: false,
+    ),
+    SyncableTableDefinition(
+      table: SyncableTable.planBlocks,
+      wireName: 'plan_blocks',
+      requiredForBackendMvp: true,
+      containsSensitiveUserContent: false,
+      requiresPostRestoreRebuild: false,
+    ),
+    SyncableTableDefinition(
+      table: SyncableTable.blockDayStatuses,
+      wireName: 'block_day_statuses',
+      requiredForBackendMvp: true,
+      containsSensitiveUserContent: false,
+      requiresPostRestoreRebuild: false,
+    ),
+    SyncableTableDefinition(
       table: SyncableTable.appSettings,
       wireName: 'app_settings',
       requiredForBackendMvp: true,

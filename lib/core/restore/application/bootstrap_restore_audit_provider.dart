@@ -52,6 +52,9 @@ final bootstrapRestoreAuditProvider =
         'kaza_logs',
         'reminder_categories',
         'reminder_rules',
+        'life_categories',
+        'plan_blocks',
+        'block_day_statuses',
       ];
 
       final Map<String, TableAuditStats> tableStats = {};

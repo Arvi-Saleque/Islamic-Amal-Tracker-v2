@@ -1247,6 +1247,14 @@ class MockLocalDataAdoptionService implements LocalDataAdoptionService {
   Future<void> repairMissingDefaultCategories(String currentUserId) async {
     repairCalledWith = currentUserId;
   }
+
+  String? plannerAdoptCalledWith;
+
+  @override
+  Future<int> adoptLocalPlannerData(String currentUserId) async {
+    plannerAdoptCalledWith = currentUserId;
+    return 0;
+  }
 }
 
 class MockLocalAccountDataCleanup implements LocalAccountDataCleanup {

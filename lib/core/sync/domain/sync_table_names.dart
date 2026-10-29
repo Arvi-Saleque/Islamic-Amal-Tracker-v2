@@ -16,6 +16,9 @@ abstract final class SyncTableNames {
   static const String reminderRules = 'reminder_rules';
   static const String duaUserStates = 'dua_user_states';
   static const String appSettings = 'app_settings';
+  static const String lifeCategories = 'life_categories';
+  static const String planBlocks = 'plan_blocks';
+  static const String blockDayStatuses = 'block_day_statuses';
 
   static const Set<String> all = {
     prayerLogs,
@@ -33,6 +36,9 @@ abstract final class SyncTableNames {
     reminderRules,
     duaUserStates,
     appSettings,
+    lifeCategories,
+    planBlocks,
+    blockDayStatuses,
   };
 
   static bool isAllowed(String tableName) {

@@ -28,6 +28,12 @@ are listed here.
   user whether it went to Play; if yes, the next build is +60.
 - Phone tests of +56..+59 are still pending (the user does them later,
   together with the +60 dua changes; don't remind them unasked).
+- The two-phone test of planner sync (1b) is also postponed: the user
+  wants to build more phases first and test step by step later. Checklist:
+  1a rows adopted, new block/category reaches the other phone, edit and
+  delete sync, same-day status on two offline phones ends equal, restore
+  after reinstall, old Play build still syncs. Nothing goes to production
+  before that test.
 
 **How the user works (their saved preferences)**
 - Reply in Bangla (Bengali script). One step at a time.
@@ -810,9 +816,49 @@ Plan and phases: `docs/notes/dynamic_routine_claude.md` section 10.
   `block_day_statuses` (unique index `uq_block_day_statuses_block_day`).
   Rows are `local_only`, no sync yet (1b). Cleared on sign-out.
 - Do not release 1a without 1b (sign-out would lose unsynced planner data).
+  1b is section 29.
 - Tests: `test/features/day_planner/`,
   `test/core/database/day_planner_schema29_migration_test.dart`, sign-out
   test; older migration tests now expect user_version 29.
+
+### 29. Day planner sync, phase 1b (2026-10-28, branch feat/day-planner-sync)
+- Server: `supabase/migrations/0060_day_planner_sync.sql`, written from the
+  LIVE function definitions of 2026-10-28 (CSV export of `pg_get_functiondef`
+  for every `sync_%` function). Creates `life_categories`, `plan_blocks`,
+  `block_day_statuses` (RLS, server_version and updated_at triggers; unique
+  (user_id, block_id, day); no FK from status to block). New
+  `sync_push_planner_v1` (revoked from anon/authenticated) handles planner
+  push ops: same checks and response as the reminder branch, payload key
+  allowlist, enums (anchors, status), natural-key conflict for a second
+  status of the same block and day. Text-patches `sync_phase6_row_state`
+  (table list), `sync_push_v1` (routes planner ops), `sync_pull_v1` and
+  `sync_bootstrap_restore_v2` (schemaVersion 2 also returns the planner
+  tables; old builds send none / 1 and reject unknown tables, so they get
+  exactly what they got before). Tested on a local Postgres 16 with the
+  live definitions: create, replay, version conflict, natural-key conflict,
+  validation, pull/bootstrap gating, delete, other user, grants; re-run is
+  a no-op. Applied to the live project on 2026-10-29 (SQL Editor, user's
+  consent); the check query was all true, helper not callable, 3 tables.
+  Lesson: live function bodies have CRLF line ends (made from Windows
+  files) and the CSV export drops the CR, so a first run stopped at anchor
+  1 (nothing changed); the patch helper now normalizes CRLF first. Test
+  text patches against CRLF bodies too.
+- App: pull and bootstrap send schemaVersion 2 and fall back to the old
+  request on "unsupported schemaVersion" (rollout order does not matter).
+  `DayPlannerRepository` writes and queues each change in one transaction
+  (`SyncWriteIdentity`; a guest stays local_only). New categories and
+  blocks get id == remoteId; references are still mapped by
+  `PlannerSyncRefs`. `planner_sync.dart`: payloads, `PlannerRemoteWriter`
+  (pull, bootstrap and conflict writes; only synced local rows are
+  overwritten, unlike other tables where local_only means placeholder),
+  `adoptLocalPlannerRows` (fresh sign-in adoption, and on every already
+  attached sign-in for rows made by 1a builds). Conflicts: local delete
+  wins, otherwise server wins; `block_day_statuses` is a natural-key table.
+  Registered in SyncTableNames, SyncableTable, registry, Phase6/Phase7
+  lists, local mappings, bootstrap models/applicator/coordinator, restore
+  gate/audit lists and the sign-out unsynced-work guard.
+- Tests: `test/features/day_planner/planner_sync_test.dart`; table-list
+  tests updated (sync_foundation, offline_first_architecture).
 
 ## Open items (in priority order)
 

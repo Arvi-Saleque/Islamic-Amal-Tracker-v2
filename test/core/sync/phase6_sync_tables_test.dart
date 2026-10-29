@@ -21,6 +21,9 @@ void main() {
         SyncTableNames.reminderRules,
         SyncTableNames.duaUserStates,
         SyncTableNames.reflectionLogs,
+        SyncTableNames.lifeCategories,
+        SyncTableNames.planBlocks,
+        SyncTableNames.blockDayStatuses,
       });
 
       expect(Phase6SyncTables.isAllowed(SyncTableNames.appSettings), isTrue);

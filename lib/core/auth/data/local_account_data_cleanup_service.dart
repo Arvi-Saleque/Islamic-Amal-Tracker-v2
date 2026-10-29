@@ -192,4 +192,7 @@ const _syncableAccountTables = <String>[
   'reminder_categories',
   'reminder_rules',
   'dua_user_states',
+  'life_categories',
+  'plan_blocks',
+  'block_day_statuses',
 ];

@@ -344,6 +344,9 @@ const _significantDataTables = [
   'reminder_categories',
   'reminder_rules',
   'dua_user_states',
+  'life_categories',
+  'plan_blocks',
+  'block_day_statuses',
 ];
 
 const _unsyncedOutboxStatuses = {

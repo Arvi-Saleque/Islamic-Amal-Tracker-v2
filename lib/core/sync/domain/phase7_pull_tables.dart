@@ -19,6 +19,9 @@ abstract final class Phase7PullTables {
     SyncTableNames.reminderCategories,
     SyncTableNames.reminderRules,
     SyncTableNames.duaUserStates,
+    SyncTableNames.lifeCategories,
+    SyncTableNames.planBlocks,
+    SyncTableNames.blockDayStatuses,
   };
 
   static const List<String> applyOrder = [
@@ -37,6 +40,10 @@ abstract final class Phase7PullTables {
     SyncTableNames.reminderCategories,
     SyncTableNames.reminderRules,
     SyncTableNames.duaUserStates,
+    // Day planner: categories and blocks before the statuses that use them.
+    SyncTableNames.lifeCategories,
+    SyncTableNames.planBlocks,
+    SyncTableNames.blockDayStatuses,
   ];
 
   static bool isAllowed(String tableName) => allowed.contains(tableName);

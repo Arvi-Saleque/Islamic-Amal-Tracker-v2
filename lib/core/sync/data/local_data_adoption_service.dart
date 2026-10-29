@@ -7,6 +7,7 @@ import 'package:islamic_amal_tracker_v2/src/core/database/database_provider.dart
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/local_sync_table_mapping.dart';
+import 'package:islamic_amal_tracker_v2/src/features/day_planner/data/sync/planner_sync.dart';
 import 'package:islamic_amal_tracker_v2/src/features/dua/data/sync/dua_user_state_sync_mapper.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/sync/kaza_sync_mapper.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/sync/prayer_sync_mapper.dart';
@@ -45,6 +46,21 @@ class LocalDataAdoptionService {
   final AppDatabase _database;
   final SyncMetadataRepository _metadataRepository;
   final SyncOutboxWriter _outboxWriter;
+
+  /// Day planner rows that never reached the cloud (made before the planner
+  /// synced, or as a guest) are given to the account and queued. Safe to
+  /// call on every sign-in; it does nothing when there are none.
+  Future<int> adoptLocalPlannerData(String currentUserId) async {
+    final deviceId = await _metadataRepository.ensureDeviceId();
+    return _database.transaction(
+      () => adoptLocalPlannerRows(
+        _database,
+        _outboxWriter,
+        userId: currentUserId,
+        deviceId: deviceId,
+      ),
+    );
+  }
 
   Future<void> repairMissingDefaultCategories(String currentUserId) async {
     final deviceId = await _metadataRepository.ensureDeviceId();
@@ -688,6 +704,14 @@ class LocalDataAdoptionService {
             baseVersion: updated.version,
           );
         }
+
+        // Day planner tables (own references, see adoptLocalPlannerRows).
+        await adoptLocalPlannerRows(
+          _database,
+          _outboxWriter,
+          userId: currentUserId,
+          deviceId: deviceId,
+        );
 
         // Secure key values inside the same transaction
         await _database

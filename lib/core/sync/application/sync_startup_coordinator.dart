@@ -124,7 +124,8 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
   @override
   Future<SyncStartupResult> handleSuccessfulLogin({
     required String userId,
-    int schemaVersion = 1,
+    // 2: the day planner tables are restored too (migration 0060).
+    int schemaVersion = 2,
   }) {
     final existing = _running;
     if (existing != null) return existing;
@@ -238,6 +239,9 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       final List<Map<String, dynamic>> allKazaLogs = [];
       final List<Map<String, dynamic>> allReminderCategories = [];
       final List<Map<String, dynamic>> allReminderRules = [];
+      final List<Map<String, dynamic>> allLifeCategories = [];
+      final List<Map<String, dynamic>> allPlanBlocks = [];
+      final List<Map<String, dynamic>> allBlockDayStatuses = [];
 
       int pagesFetchedCount = 0;
       while (true) {
@@ -264,6 +268,9 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
         allKazaLogs.addAll(response.tables.kazaLogs);
         allReminderCategories.addAll(response.tables.reminderCategories);
         allReminderRules.addAll(response.tables.reminderRules);
+        allLifeCategories.addAll(response.tables.lifeCategories);
+        allPlanBlocks.addAll(response.tables.planBlocks);
+        allBlockDayStatuses.addAll(response.tables.blockDayStatuses);
 
         appSettingsCount += response.tables.appSettings.length;
         trackerCategoriesCount += response.tables.trackerCategories.length;
@@ -309,6 +316,9 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
           kazaLogs: allKazaLogs,
           reminderCategories: allReminderCategories,
           reminderRules: allReminderRules,
+          lifeCategories: allLifeCategories,
+          planBlocks: allPlanBlocks,
+          blockDayStatuses: allBlockDayStatuses,
         ),
       );
 
@@ -335,6 +345,9 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
         'kaza_logs': kazaLogsCount,
         'reminder_categories': reminderCategoriesCount,
         'reminder_rules': reminderRulesCount,
+        'life_categories': allLifeCategories.length,
+        'plan_blocks': allPlanBlocks.length,
+        'block_day_statuses': allBlockDayStatuses.length,
       };
 
       await _metadataDao.setValue(
