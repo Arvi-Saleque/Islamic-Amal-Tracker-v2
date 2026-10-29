@@ -4164,5 +4164,18 @@
   "plannerTemplateAdded": "{count}টা block যোগ হয়েছে",
   "plannerNextBlock": "পরের block",
   "plannerStartsIn": "{duration} পরে",
-  "plannerThenAt": "এরপর {title}, {time}"
+  "plannerThenAt": "এরপর {title}, {time}",
+  "plannerReminder": "রিমাইন্ডার",
+  "plannerReminderAdd": "রিমাইন্ডার দিন",
+  "plannerReminderSaveAndAdd": "Save করে রিমাইন্ডার দিন",
+  "plannerReminderAtStart": "Block শুরুর সময়ে",
+  "plannerReminderBefore": "শুরুর {minutes} মিনিট আগে",
+  "plannerReminderAfter": "শুরুর {minutes} মিনিট পরে",
+  "plannerReminderOwnTime": "নিজের ঠিক করা সময়ে",
+  "plannerReminderOff": "বন্ধ আছে",
+  "plannerReminderEdit": "রিমাইন্ডার বদলান",
+  "plannerReminderRemove": "রিমাইন্ডার সরান",
+  "plannerReminderFollows": "Block-এর সময় বদলালে রিমাইন্ডারও সাথে সরে যাবে।",
+  "plannerReminderDailyNote": "নামাজের সাথে বাঁধা রিমাইন্ডার প্রতিদিন বাজে।",
+  "plannerReminderNoOnce": "একবারের block-এ রিমাইন্ডার দেওয়া যায় না।"
 }

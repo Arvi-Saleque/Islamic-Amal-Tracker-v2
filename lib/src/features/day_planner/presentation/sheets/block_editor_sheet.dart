@@ -4,11 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/day_planner_repository.dart';
+import '../../domain/block_reminder_time.dart';
 import '../../domain/day_plan.dart';
 import '../../domain/life_category.dart';
 import '../../domain/plan_block_time.dart';
+import '../block_reminders.dart';
 import '../planner_visuals.dart';
 import '../providers/day_planner_providers.dart';
 import 'category_editor_dialog.dart';
@@ -92,7 +95,20 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
     _RepeatMode.once => PlanRepeat(onDate: _onceDate),
   };
 
-  Future<void> _save() async {
+  PlanBlockRule _draft(String id) => PlanBlockRule(
+    id: id,
+    title: _title.text.trim(),
+    note: _note.text.trim().isEmpty ? null : _note.text.trim(),
+    category: _category,
+    start: _start,
+    end: _end,
+    repeat: _repeat,
+    sortOrder: widget.initial?.sortOrder ?? 0,
+  );
+
+  /// Saves the block. With [thenRemind] (a new block) the reminder sheet
+  /// opens for it right after.
+  Future<void> _save({bool thenRemind = false}) async {
     if (_saving || !(_formKey.currentState?.validate() ?? false)) return;
     if (_mode == _RepeatMode.pickDays && _days.isEmpty) {
       setState(
@@ -102,7 +118,7 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
       return;
     }
     setState(() => _saving = true);
-    await ref
+    final id = await ref
         .read(dayPlannerRepositoryProvider)
         .saveBlock(
           id: widget.initial?.id,
@@ -113,7 +129,22 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
           end: _end,
           repeat: _repeat,
         );
-    if (mounted) Navigator.of(context).pop();
+    final saved = _draft(id);
+    final before = widget.initial;
+    if (before != null) {
+      await followBlockReminder(ref, before: before, after: saved);
+    }
+    if (!mounted) return;
+    final accent = context.tokens.primaryAccent;
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    if (thenRemind) {
+      await showBlockReminderSheet(
+        navigator.context,
+        block: saved,
+        accent: accent,
+      );
+    }
   }
 
   Future<void> _delete() async {
@@ -126,6 +157,7 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
       confirmText: l10n.delete,
     );
     if (confirmed != true || !mounted) return;
+    await removeBlockReminder(ref, widget.initial!.id);
     await ref
         .read(dayPlannerRepositoryProvider)
         .deleteBlock(widget.initial!.id);
@@ -316,6 +348,16 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
                   },
                 ),
               ],
+              sectionLabel(l10n.plannerReminder),
+              _ReminderSection(
+                blockId: widget.initial?.id,
+                draft: () => _draft(widget.initial?.id ?? ''),
+                repeat: _repeat,
+                start: _start,
+                accent: accent,
+                enabled: !_saving,
+                onSaveAndRemind: () => _save(thenRemind: true),
+              ),
               const SizedBox(height: AppSpacing.lg),
               PremiumTextField(
                 controller: _note,
@@ -650,5 +692,147 @@ class _WeekdayPicker extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+/// The block's reminder: add, change or remove it. A new block is saved
+/// first ([onSaveAndRemind]); a one-off block can't have one.
+class _ReminderSection extends ConsumerWidget {
+  const _ReminderSection({
+    required this.blockId,
+    required this.draft,
+    required this.repeat,
+    required this.start,
+    required this.accent,
+    required this.enabled,
+    required this.onSaveAndRemind,
+  });
+
+  final String? blockId;
+
+  /// The block as it is in the form right now.
+  final PlanBlockRule Function() draft;
+  final PlanRepeat repeat;
+  final PlanTimePoint start;
+  final Color accent;
+  final bool enabled;
+  final VoidCallback onSaveAndRemind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final note = textTheme.bodySmall?.copyWith(color: tokens.textSecondary);
+
+    if (!blockCanHaveReminder(repeat)) {
+      return Text(l10n.plannerReminderNoOnce, style: note);
+    }
+    final id = blockId;
+    final reminder = id == null
+        ? null
+        : ref.watch(blockReminderProvider(id)).value;
+
+    final Widget control;
+    if (id == null) {
+      control = OutlinedButton.icon(
+        onPressed: enabled ? onSaveAndRemind : null,
+        icon: const Icon(Icons.notifications_none_rounded),
+        label: Text(l10n.plannerReminderSaveAndAdd),
+      );
+    } else if (reminder == null) {
+      control = OutlinedButton.icon(
+        onPressed: enabled
+            ? () => showBlockReminderSheet(
+                context,
+                block: draft(),
+                accent: accent,
+              )
+            : null,
+        icon: const Icon(Icons.notifications_none_rounded),
+        label: Text(l10n.plannerReminderAdd),
+      );
+    } else {
+      control = PremiumCard(
+        accent: accent,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              reminder.isEnabled
+                  ? Icons.notifications_active_rounded
+                  : Icons.notifications_off_outlined,
+              color: reminder.isEnabled ? accent : tokens.textMuted,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                [
+                  _leadLabel(l10n, reminder),
+                  if (!reminder.isEnabled) l10n.plannerReminderOff,
+                ].join(' · '),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: l10n.plannerReminderEdit,
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: enabled
+                  ? () => showBlockReminderSheet(
+                      context,
+                      block: draft(),
+                      accent: accent,
+                      reminder: reminder,
+                    )
+                  : null,
+            ),
+            IconButton(
+              tooltip: l10n.plannerReminderRemove,
+              icon: Icon(
+                Icons.delete_outline_rounded,
+                color: tokens.dangerColor,
+              ),
+              onPressed: enabled ? () => removeBlockReminder(ref, id) : null,
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        control,
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          [
+            l10n.plannerReminderFollows,
+            if (start.anchor.isPrayer && repeat.weekdays.length < 7)
+              l10n.plannerReminderDailyNote,
+          ].join(' '),
+          style: note,
+        ),
+      ],
+    );
+  }
+
+  String _leadLabel(AppLocalizations l10n, ReminderRule reminder) {
+    final time = blockReminderTimeOf(reminder);
+    final lead = time == null ? null : blockReminderLead(start, time);
+    if (lead == null) return l10n.plannerReminderOwnTime;
+    if (lead == 0) return l10n.plannerReminderAtStart;
+    final minutes = AppTimeFormatter.localizeDigits(
+      '${lead.abs()}',
+      l10n.localeName,
+    );
+    return lead > 0
+        ? l10n.plannerReminderBefore(minutes)
+        : l10n.plannerReminderAfter(minutes);
   }
 }

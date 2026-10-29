@@ -886,6 +886,28 @@ Plan and phases: `docs/notes/dynamic_routine_claude.md` section 10.
   it again (existing ones unticked); Home card while a block runs, between
   blocks, and after the last block (card gone); tap opens My Day.
 
+### 31. Day planner block reminders, phase 1c-2 (2026-10-29, branch feat/day-planner-reminders)
+- A block reminder is an ordinary `custom` reminder rule with target id =
+  block id (`presentation/block_reminders.dart`); no new table, no
+  migration, old builds ring it, it shows in the reminder list. The block
+  sheet has a Reminder section: add (opens the usual `ReminderSheet` set to
+  the block start), change, remove; a new block shows "Save and add a
+  reminder"; one-off blocks get none.
+- Follow rule (`followBlockReminder`, on block save): the reminder keeps its
+  distance from the block start (`domain/block_reminder_time.dart`:
+  `blockReminderLead` / `blockReminderAt`; fixed minutes wrap at midnight),
+  takes the new title, and the new weekdays when its days still equalled
+  the block's. A reminder the user tied to another anchor keeps its time.
+  Prayer-relative reminders have no weekdays in the reminder system, so a
+  prayer-tied block's reminder rings every day (noted in the sheet). A
+  block that becomes one-off, or is deleted, loses its reminder. Reminder
+  errors never fail the block save. Sunrise works as an anchor.
+- Timeline cards show a bell when the block has a reminder that is on.
+- Phone checklist (later): add a reminder 10 min before a prayer-tied block,
+  it rings; move the block, the reminder moves; rename, title follows;
+  delete the block, the reminder is gone from the list; second phone gets
+  the reminder through sync.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next
