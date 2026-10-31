@@ -13,10 +13,18 @@ import '../../providers/selected_daily_amal_category_controller.dart';
 import '../../sheets/add_item/add_daily_amal_sheet.dart';
 import '../../utils/daily_amal_l10n_helper.dart';
 import '../../../../../routines/presentation/sheets/routine_slot_picker_dialog.dart';
+import '../../../../../routines/presentation/widgets/routine_helpers.dart';
+import '../../../../../day_planner/domain/plan_block_time.dart';
+import '../../../../../day_planner/presentation/providers/day_planner_providers.dart';
+import '../../../../../home/presentation/providers/home_date_provider.dart';
+import '../../../../../../core/utils/app_date_utils.dart';
+import '../../../../../../core/utils/app_time_formatter.dart';
+import '../../models/amal_time_group.dart';
+import '../../providers/amal_view_controller.dart';
+import '../sun_path/amal_sun_path_card.dart';
 import '../category_filter_chips.dart';
 import '../no_items_in_category_card.dart';
 import '../timeline/timeline_amal_item.dart';
-import 'daily_amal_progress_summary.dart';
 import '../../../amal_showcase.dart';
 import '../../providers/amal_daily_progress_provider.dart';
 
@@ -61,6 +69,43 @@ class DailyAmalDashboard extends ConsumerWidget {
     final totalCompleted = progress.completed;
     final total = progress.total;
 
+    // The sun path: where each amal sits in the day and what time it is.
+    final day = AppDateUtils.dateOnly(selectedDate);
+    final isToday = day == ref.watch(todayDateProvider);
+    final prayerDay = ref.watch(plannerPrayerDayProvider(day)).value;
+    final prayers = prayerDay?.minutes ?? PrayerMinutes.fallback;
+    final nowMinute = isToday
+        ? plannerMinuteNow(
+            ref.watch(minuteTickerProvider),
+            prayerDay?.timezone ?? '',
+          )
+        : null;
+    final currentGroup = nowMinute == null
+        ? null
+        : amalTimeGroupAt(nowMinute, prayers);
+    final groupProgress = <AmalTimeGroup, AmalGroupProgress>{
+      for (final group in AmalTimeGroup.values)
+        group: () {
+          final inGroup = items
+              .where((item) => amalTimeGroupOf(item.routineSlot) == group)
+              .toList(growable: false);
+          return AmalGroupProgress(
+            inGroup
+                .where((item) => logsByItemId[item.id]?.isCompleted ?? false)
+                .length,
+            inGroup.length,
+          );
+        }(),
+    };
+    // Not picked yet: open at the time of day it is when that time has
+    // amal, else the whole list.
+    final choice =
+        ref.watch(amalViewChoiceProvider) ??
+        (currentGroup != null && groupProgress[currentGroup]!.total > 0
+            ? AmalViewChoice.group(currentGroup)
+            : const AmalViewChoice.all());
+    final viewController = ref.read(amalViewChoiceProvider.notifier);
+
     int? miswakIdx;
     int? mulkIdx;
     int? parentsIdx;
@@ -99,7 +144,7 @@ class DailyAmalDashboard extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (categoriesWithItems.isNotEmpty) ...[
+        if (choice.isAll && categoriesWithItems.isNotEmpty) ...[
           AmalShowcase.buildCategoryTarget(
             context,
             hasCategories: true, // it is strictly true here
@@ -118,9 +163,20 @@ class DailyAmalDashboard extends ConsumerWidget {
         AmalShowcase.buildProgressTarget(
           context,
           hasCategories: categoriesWithItems.isNotEmpty,
-          child: DailyAmalProgressSummary(
+          child: AmalSunPathCard(
+            progress: groupProgress,
             completed: totalCompleted,
             total: total,
+            selected: choice.group,
+            isAll: choice.isAll,
+            currentGroup: currentGroup,
+            sunPosition: nowMinute == null
+                ? null
+                : amalSunPosition(nowMinute, prayers),
+            nowMinute: nowMinute,
+            onPickGroup: (group) =>
+                viewController.pick(AmalViewChoice.group(group)),
+            onPickAll: () => viewController.pick(const AmalViewChoice.all()),
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
@@ -130,6 +186,19 @@ class DailyAmalDashboard extends ConsumerWidget {
             title: l10n.noDailyAmalItems,
             body: l10n.addFirstAmal,
             accentColor: tokens.amal,
+          )
+        else if (!choice.isAll)
+          ..._timeSections(
+            context,
+            ref,
+            items: items,
+            categories: categories,
+            logsByItemId: logsByItemId,
+            remindersByItemId: remindersByItemId,
+            selectedDate: selectedDate,
+            openGroup: choice.group!,
+            currentGroup: currentGroup,
+            onOpen: (group) => viewController.pick(AmalViewChoice.group(group)),
           )
         else if (visibleItems.isEmpty)
           const NoItemsInCategoryCard()
@@ -170,40 +239,17 @@ class DailyAmalDashboard extends ConsumerWidget {
     required int? parentsIdx,
     required int? naflIdx,
   }) {
-    final itemWidget = TimelineAmalItem(
-      key: ValueKey(visibleItems[i].id),
+    final itemWidget = _amalItem(
+      context,
+      ref,
       item: visibleItems[i],
-      category: _findCategory(categories, visibleItems[i].categoryId),
-      isCompleted: logsByItemId[visibleItems[i].id]?.isCompleted ?? false,
+      categories: categories,
+      logsByItemId: logsByItemId,
+      remindersByItemId: remindersByItemId,
+      selectedDate: selectedDate,
       isFirst: i == 0,
       isLast: i == visibleItems.length - 1,
       index: i,
-      onEdit: () => _showEditItemSheet(context, visibleItems[i]),
-      onReminder: () => _showReminderSheet(
-        context,
-        visibleItems[i],
-        remindersByItemId[visibleItems[i].id],
-      ),
-      onAssignToRoutine: () =>
-          _showAssignToRoutineSheet(context, ref, visibleItems[i]),
-      onRemove: () => _confirmRemoveItem(context, ref, visibleItems[i]),
-      onChanged: (value) async {
-        try {
-          await ref
-              .read(trackerRepositoryProvider)
-              .setDailyAmalCompletion(
-                trackerItemId: visibleItems[i].id,
-                date: selectedDate,
-                isCompleted: value,
-              );
-        } catch (error) {
-          if (context.mounted) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(error.toString())));
-          }
-        }
-      },
     );
 
     final hasCats = categoriesWithItems.isNotEmpty;
@@ -233,6 +279,116 @@ class DailyAmalDashboard extends ConsumerWidget {
       );
     }
     return itemWidget;
+  }
+
+  Widget _amalItem(
+    BuildContext context,
+    WidgetRef ref, {
+    required TrackerItem item,
+    required List<TrackerCategory> categories,
+    required Map<String, DailyAmalLog> logsByItemId,
+    required Map<String, ReminderRule> remindersByItemId,
+    required DateTime selectedDate,
+    required bool isFirst,
+    required bool isLast,
+    required int index,
+  }) {
+    return TimelineAmalItem(
+      key: ValueKey(item.id),
+      item: item,
+      category: _findCategory(categories, item.categoryId),
+      isCompleted: logsByItemId[item.id]?.isCompleted ?? false,
+      isFirst: isFirst,
+      isLast: isLast,
+      index: index,
+      onEdit: () => _showEditItemSheet(context, item),
+      onReminder: () =>
+          _showReminderSheet(context, item, remindersByItemId[item.id]),
+      onAssignToRoutine: () => _showAssignToRoutineSheet(context, ref, item),
+      onRemove: () => _confirmRemoveItem(context, ref, item),
+      onChanged: (value) async {
+        try {
+          await ref
+              .read(trackerRepositoryProvider)
+              .setDailyAmalCompletion(
+                trackerItemId: item.id,
+                date: selectedDate,
+                isCompleted: value,
+              );
+        } catch (error) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(error.toString())));
+          }
+        }
+      },
+    );
+  }
+
+  /// The by-time view: one section per routine time (then "any time"),
+  /// in day order; the sections of [openGroup] are open.
+  List<Widget> _timeSections(
+    BuildContext context,
+    WidgetRef ref, {
+    required List<TrackerItem> items,
+    required List<TrackerCategory> categories,
+    required Map<String, DailyAmalLog> logsByItemId,
+    required Map<String, ReminderRule> remindersByItemId,
+    required DateTime selectedDate,
+    required AmalTimeGroup openGroup,
+    required AmalTimeGroup? currentGroup,
+    required ValueChanged<AmalTimeGroup> onOpen,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final bySlot = <RoutineSlot?, List<TrackerItem>>{};
+    for (final item in items) {
+      bySlot.putIfAbsent(amalFirstSlot(item.routineSlot), () => []).add(item);
+    }
+    final order = <RoutineSlot?>[
+      for (final group in AmalTimeGroup.prayers) ...group.slots,
+      null,
+    ];
+    final sections = <Widget>[];
+    for (final slot in order) {
+      final inSlot = bySlot[slot];
+      if (inSlot == null || inSlot.isEmpty) continue;
+      final group = slot == null
+          ? AmalTimeGroup.anytime
+          : AmalTimeGroup.ofSlot(slot);
+      final done = inSlot
+          .where((item) => logsByItemId[item.id]?.isCompleted ?? false)
+          .length;
+      sections.add(
+        _AmalTimeSection(
+          title: slot == null
+              ? l10n.amalSunAnytime
+              : routineSlotLabel(l10n, slot),
+          done: done,
+          total: inSlot.length,
+          isNow: group == currentGroup,
+          open: group == openGroup,
+          onTap: () => onOpen(group),
+          children: [
+            for (var i = 0; i < inSlot.length; i++)
+              _amalItem(
+                context,
+                ref,
+                item: inSlot[i],
+                categories: categories,
+                logsByItemId: logsByItemId,
+                remindersByItemId: remindersByItemId,
+                selectedDate: selectedDate,
+                isFirst: i == 0,
+                isLast: i == inSlot.length - 1,
+                index: i,
+              ),
+          ],
+        ),
+      );
+      sections.add(const SizedBox(height: AppSpacing.md));
+    }
+    return sections;
   }
 
   Future<void> _showEditItemSheet(BuildContext context, TrackerItem item) {
@@ -335,4 +491,123 @@ Future<bool> _showConfirmDialog({
   );
 
   return result ?? false;
+}
+
+/// One routine time in the by-time view: a header with its progress, and
+/// its amal when open.
+class _AmalTimeSection extends StatelessWidget {
+  const _AmalTimeSection({
+    required this.title,
+    required this.done,
+    required this.total,
+    required this.isNow,
+    required this.open,
+    required this.onTap,
+    required this.children,
+  });
+
+  final String title;
+  final int done;
+  final int total;
+  final bool isNow;
+  final bool open;
+  final VoidCallback onTap;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final accent = tokens.amal;
+    String n(int value) =>
+        AppTimeFormatter.localizeDigits('$value', l10n.localeName);
+    final complete = total > 0 && done == total;
+
+    return PremiumCard(
+      accent: accent,
+      selected: open,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: true,
+            expanded: open,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(tokens.cardRadius),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: complete ? accent : tokens.borderStrongColor,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: textTheme.titleSmall?.copyWith(
+                          color: tokens.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (isNow) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(
+                            tokens.pillRadius,
+                          ),
+                        ),
+                        child: Text(
+                          l10n.amalSunNow,
+                          style: textTheme.labelSmall?.copyWith(
+                            color: tokens.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                    ],
+                    Text(
+                      '${n(done)}/${n(total)}',
+                      style: textTheme.labelMedium?.copyWith(
+                        color: tokens.textSecondary,
+                      ),
+                    ),
+                    Icon(
+                      open
+                          ? Icons.expand_less_rounded
+                          : Icons.expand_more_rounded,
+                      color: tokens.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (open) ...[
+            const SizedBox(height: AppSpacing.xs),
+            ...children,
+            const SizedBox(height: AppSpacing.xs),
+          ],
+        ],
+      ),
+    );
+  }
 }

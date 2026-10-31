@@ -9359,7 +9359,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get plannerTemplatePickTitle => 'একটা template বেছে নিন';
 
   @override
-  String get plannerTemplatePickBody => 'পরে প্রতিটা block নিজের মতো বদলাতে পারবেন।';
+  String get plannerTemplatePickBody =>
+      'পরে প্রতিটা block নিজের মতো বদলাতে পারবেন।';
 
   @override
   String plannerTemplateBlockCount(String count) {
@@ -9367,7 +9368,8 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get plannerTemplateReviewBody => 'যেগুলো লাগবে না সেগুলোর টিক তুলে দিন। আগের block-গুলো যেমন আছে তেমনই থাকবে।';
+  String get plannerTemplateReviewBody =>
+      'যেগুলো লাগবে না সেগুলোর টিক তুলে দিন। আগের block-গুলো যেমন আছে তেমনই থাকবে।';
 
   @override
   String get plannerTemplateAlreadyAdded => 'আগে থেকেই আছে';
@@ -9430,11 +9432,36 @@ class AppLocalizationsBn extends AppLocalizations {
   String get plannerReminderRemove => 'রিমাইন্ডার সরান';
 
   @override
-  String get plannerReminderFollows => 'Block-এর সময় বদলালে রিমাইন্ডারও সাথে সরে যাবে।';
+  String get plannerReminderFollows =>
+      'Block-এর সময় বদলালে রিমাইন্ডারও সাথে সরে যাবে।';
 
   @override
-  String get plannerReminderDailyNote => 'নামাজের সাথে বাঁধা রিমাইন্ডার প্রতিদিন বাজে।';
+  String get plannerReminderDailyNote =>
+      'নামাজের সাথে বাঁধা রিমাইন্ডার প্রতিদিন বাজে।';
 
   @override
-  String get plannerReminderNoOnce => 'একবারের block-এ রিমাইন্ডার দেওয়া যায় না।';
+  String get plannerReminderNoOnce =>
+      'একবারের block-এ রিমাইন্ডার দেওয়া যায় না।';
+
+  @override
+  String amalSunDone(String done, String total) {
+    return '$done/$total আমল হয়েছে';
+  }
+
+  @override
+  String get amalSunAll => 'সব আমল';
+
+  @override
+  String get amalSunAnytime => 'যেকোনো সময়';
+
+  @override
+  String get amalSunNow => 'এখন';
+
+  @override
+  String amalSunDotSemantics(String prayer, String done, String total) {
+    return '$prayer: $done/$total আমল হয়েছে';
+  }
+
+  @override
+  String get amalWhenLabel => 'কখন করবেন';
 }

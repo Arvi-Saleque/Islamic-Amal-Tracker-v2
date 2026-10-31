@@ -56,14 +56,18 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
           onTapDown: (_) => setState(() => _isPressed = true),
           onTapUp: (_) => setState(() => _isPressed = false),
           onTapCancel: () => setState(() => _isPressed = false),
-          onTap: widget.onTap == null ? null : () {
-            HapticFeedback.lightImpact();
-            widget.onTap!();
-          },
-          onLongPress: widget.onLongPress == null ? null : () {
-            HapticFeedback.mediumImpact();
-            widget.onLongPress!();
-          },
+          onTap: widget.onTap == null
+              ? null
+              : () {
+                  HapticFeedback.lightImpact();
+                  widget.onTap!();
+                },
+          onLongPress: widget.onLongPress == null
+              ? null
+              : () {
+                  HapticFeedback.mediumImpact();
+                  widget.onLongPress!();
+                },
           child: AnimatedScale(
             scale: _isPressed ? 0.96 : 1.0,
             duration: const Duration(milliseconds: 150),

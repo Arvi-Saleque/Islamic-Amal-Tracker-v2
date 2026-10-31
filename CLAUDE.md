@@ -1004,6 +1004,28 @@ view. Mockups: claude.ai Design canvas "আমল ও রুটিন: নতু
 user's account (approved). Step 1 = the bar change in `app_shell.dart`
 only.
 
+### 33. Amal sun path, flow step 2 (2026-10-31, branch feat/amal-sun-path)
+- `daily_amal/widgets/sun_path/amal_sun_path_card.dart` replaces the
+  progress summary card at the top of the Amal page (same showcase
+  target): the day as an arc, a dot per prayer with a ring of that time's
+  done/total, the sun at the time it is now (today only, none at night),
+  "All amal" and "Any time" pills. Colours: `tokens.amal` and neutral
+  tokens only.
+- `models/amal_time_group.dart`: an amal belongs to the prayer of its
+  FIRST routine slot (tahajjud/after Fajr = Fajr, after Dhuhr/Friday =
+  Dhuhr, after Isha/before sleep = Isha), no slot = any time;
+  `amalTimeGroupAt` (before Fajr counts as Fajr) and `amalSunPosition`.
+- `providers/amal_view_controller.dart`: the pick is per session; not
+  picked = open at the current prayer when it has amal, else the list.
+  The list view keeps the category chips and the old item list (showcase
+  steps on items); the by-time view shows one section per routine slot
+  then "any time", the picked prayer's sections open. Starting the Amal
+  tour switches to the list.
+- Add/edit sheet: "When" is now chips (any time + the 8 slots) instead of
+  the slot picker dialog; same data (`moveTrackerItemRoutineSlot`).
+- Prayer times come from `plannerPrayerDayProvider` (fallback times when
+  no location). Tests: `test/features/tracker/daily_amal/amal_time_group_test.dart`.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

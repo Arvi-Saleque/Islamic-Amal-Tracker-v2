@@ -4282,5 +4282,13 @@
   "plannerReminderRemove": "Remove reminder",
   "plannerReminderFollows": "If you move the block, the reminder moves with it.",
   "plannerReminderDailyNote": "Reminders tied to a prayer ring every day.",
-  "plannerReminderNoOnce": "One-off blocks can't have a reminder."
+  "plannerReminderNoOnce": "One-off blocks can't have a reminder.",
+  "amalSunDone": "{done}/{total} amal done",
+  "@amalSunDone": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+  "amalSunAll": "All amal",
+  "amalSunAnytime": "Any time",
+  "amalSunNow": "Now",
+  "amalSunDotSemantics": "{prayer}: {done} of {total} amal done",
+  "@amalSunDotSemantics": {"placeholders": {"prayer": {"type": "String"}, "done": {"type": "String"}, "total": {"type": "String"}}},
+  "amalWhenLabel": "When"
 }

@@ -4177,5 +4177,11 @@
   "plannerReminderRemove": "রিমাইন্ডার সরান",
   "plannerReminderFollows": "Block-এর সময় বদলালে রিমাইন্ডারও সাথে সরে যাবে।",
   "plannerReminderDailyNote": "নামাজের সাথে বাঁধা রিমাইন্ডার প্রতিদিন বাজে।",
-  "plannerReminderNoOnce": "একবারের block-এ রিমাইন্ডার দেওয়া যায় না।"
+  "plannerReminderNoOnce": "একবারের block-এ রিমাইন্ডার দেওয়া যায় না।",
+  "amalSunDone": "{done}/{total} আমল হয়েছে",
+  "amalSunAll": "সব আমল",
+  "amalSunAnytime": "যেকোনো সময়",
+  "amalSunNow": "এখন",
+  "amalSunDotSemantics": "{prayer}: {done}/{total} আমল হয়েছে",
+  "amalWhenLabel": "কখন করবেন"
 }
