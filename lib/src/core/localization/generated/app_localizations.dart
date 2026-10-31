@@ -16653,7 +16653,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerTemplateReviewBody.
   ///
   /// In en, this message translates to:
-  /// **'Untick what you don't need. Your existing blocks stay as they are.'**
+  /// **'Untick what you don\'t need. Your existing blocks stay as they are.'**
   String get plannerTemplateReviewBody;
 
   /// No description provided for @plannerTemplateAlreadyAdded.
@@ -16767,8 +16767,44 @@ abstract class AppLocalizations {
   /// No description provided for @plannerReminderNoOnce.
   ///
   /// In en, this message translates to:
-  /// **'One-off blocks can't have a reminder.'**
+  /// **'One-off blocks can\'t have a reminder.'**
   String get plannerReminderNoOnce;
+
+  /// No description provided for @amalSunDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} amal done'**
+  String amalSunDone(String done, String total);
+
+  /// No description provided for @amalSunAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All amal'**
+  String get amalSunAll;
+
+  /// No description provided for @amalSunAnytime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get amalSunAnytime;
+
+  /// No description provided for @amalSunNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get amalSunNow;
+
+  /// No description provided for @amalSunDotSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer}: {done} of {total} amal done'**
+  String amalSunDotSemantics(String prayer, String done, String total);
+
+  /// No description provided for @amalWhenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get amalWhenLabel;
 }
 
 class _AppLocalizationsDelegate

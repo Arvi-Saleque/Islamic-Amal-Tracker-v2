@@ -166,7 +166,9 @@ class _TimelineAmalItemState extends State<TimelineAmalItem>
                     onLongPress: _isToggling ? null : widget.onEdit,
                     onEdit: _isToggling ? null : widget.onEdit,
                     onReminder: _isToggling ? null : widget.onReminder,
-                    onAssignToRoutine: _isToggling ? null : widget.onAssignToRoutine,
+                    onAssignToRoutine: _isToggling
+                        ? null
+                        : widget.onAssignToRoutine,
                     onRemove: _isToggling ? null : widget.onRemove,
                   ),
                 ],

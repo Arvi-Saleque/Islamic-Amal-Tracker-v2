@@ -10,6 +10,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_daily_amal_category_controller.dart';
 import 'providers/amal_daily_progress_provider.dart';
+import 'providers/amal_view_controller.dart';
 import 'sheets/add_item/add_daily_amal_sheet.dart';
 import 'sheets/presets/daily_amal_preset_sheet.dart';
 import 'widgets/dashboard/daily_amal_dashboard.dart';
@@ -54,6 +55,9 @@ class _DailyAmalScreenState extends ConsumerState<DailyAmalScreen> {
     if (pendingReplay == ShowcaseTourId.amal) {
       ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
       ref.read(selectedDailyAmalCategoryProvider.notifier).select(null);
+      ref
+          .read(amalViewChoiceProvider.notifier)
+          .pick(const AmalViewChoice.all());
       await tourController.startTour(context, config, force: true);
     } else {
       final shouldStart = await tourController.shouldAutoStart(
@@ -62,6 +66,9 @@ class _DailyAmalScreenState extends ConsumerState<DailyAmalScreen> {
       if (!mounted) return;
       if (shouldStart) {
         ref.read(selectedDailyAmalCategoryProvider.notifier).select(null);
+        ref
+            .read(amalViewChoiceProvider.notifier)
+            .pick(const AmalViewChoice.all());
       }
       await tourController.startTourIfNeeded(context, config);
     }

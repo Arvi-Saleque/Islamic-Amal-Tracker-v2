@@ -9358,7 +9358,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerTemplatePickTitle => 'Pick a template';
 
   @override
-  String get plannerTemplatePickBody => 'You can change every block afterwards.';
+  String get plannerTemplatePickBody =>
+      'You can change every block afterwards.';
 
   @override
   String plannerTemplateBlockCount(String count) {
@@ -9366,7 +9367,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get plannerTemplateReviewBody => 'Untick what you don\'t need. Your existing blocks stay as they are.';
+  String get plannerTemplateReviewBody =>
+      'Untick what you don\'t need. Your existing blocks stay as they are.';
 
   @override
   String get plannerTemplateAlreadyAdded => 'Already in your day';
@@ -9429,11 +9431,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerReminderRemove => 'Remove reminder';
 
   @override
-  String get plannerReminderFollows => 'If you move the block, the reminder moves with it.';
+  String get plannerReminderFollows =>
+      'If you move the block, the reminder moves with it.';
 
   @override
-  String get plannerReminderDailyNote => 'Reminders tied to a prayer ring every day.';
+  String get plannerReminderDailyNote =>
+      'Reminders tied to a prayer ring every day.';
 
   @override
   String get plannerReminderNoOnce => 'One-off blocks can\'t have a reminder.';
+
+  @override
+  String amalSunDone(String done, String total) {
+    return '$done/$total amal done';
+  }
+
+  @override
+  String get amalSunAll => 'All amal';
+
+  @override
+  String get amalSunAnytime => 'Any time';
+
+  @override
+  String get amalSunNow => 'Now';
+
+  @override
+  String amalSunDotSemantics(String prayer, String done, String total) {
+    return '$prayer: $done of $total amal done';
+  }
+
+  @override
+  String get amalWhenLabel => 'When';
 }
