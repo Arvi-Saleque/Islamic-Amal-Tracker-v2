@@ -33,7 +33,7 @@
 | 3 | (পরে ঠিক হবে) | রুটিন + আমার দিন মেশানো, তৈরি সময় আর নিজের সময় |
 | 4 | (পরে ঠিক হবে) | Home-এর "এখন" card, পরিচিতি tour, পুরনো link, phone test |
 
-## ধাপ ৩-এর খোলা প্রশ্ন (code-এর আগে দেখতে হবে)
+## ধাপ ৩-এর খোলা প্রশ্ন (২০২৬-১০-৩১-এ মীমাংসা: `docs/notes/time_system_design.md`)
 
 - এখন `tracker_items.routine_slot` (আর dhikr/reading items-এর) মানে কমা দিয়ে আলাদা করা slot নাম; server-এর push পুরনো migration-এ এটা একটা নির্দিষ্ট তালিকার সাথে মেলায় (0029/0031-এ দেখা গেছে, live function থেকে নিশ্চিত হতে হবে)। নিজের সময়ের id রাখতে হলে হয় server-এর এই check বদলাতে হবে (migration 0061, live function থেকে লেখা), নয়তো `metadata_json`-এ রাখা যায়।
 - পুরনো Play build অচেনা slot বাদ দেয় (`RoutineSlot.listFromValue`), তাই নিজের সময়ের জিনিস পুরনো app-এর রুটিনে দেখাবে না, কিন্তু নিজের পাতায় থাকবে।

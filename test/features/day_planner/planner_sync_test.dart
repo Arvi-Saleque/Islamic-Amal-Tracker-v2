@@ -26,7 +26,7 @@ import 'package:islamic_amal_tracker_v2/src/features/day_planner/domain/plan_blo
 
 const _userId = '11111111-1111-4111-8111-111111111111';
 
-// The payload keys migration 0060 accepts (sync_push_planner_v1).
+// The payload keys migrations 0060 and 0061 accept (sync_push_planner_v1).
 const _commonKeys = {
   'remote_id',
   'created_at',
@@ -57,6 +57,7 @@ const _serverKeys = {
     'sort_order',
     'is_archived',
     'metadata_json',
+    'builtin_key',
   },
   'block_day_statuses': {'block_id', 'day', 'status', 'note', 'metadata_json'},
 };
@@ -559,4 +560,155 @@ void main() {
       expect(row.syncStatus, SyncRecordStatuses.synced);
     },
   );
+
+  group('built-in routine times', () {
+    const fajrStart = PlanTimePoint(anchor: PlanAnchor.fajr, minutes: 20);
+    const fajrEnd = PlanTimePoint(anchor: PlanAnchor.sunrise, minutes: 0);
+    const serverRowId = 'e0000000-0000-4000-8000-000000000001';
+
+    Future<String> pinFajr(DayPlannerRepository r) => r.pinBuiltinTime(
+      builtinKey: 'after_fajr',
+      title: 'After Fajr',
+      start: fajrStart,
+      end: fajrEnd,
+      repeat: const PlanRepeat(),
+    );
+
+    Map<String, dynamic> serverRow({
+      String title = 'ফজরের পর',
+      int startMinutes = 30,
+    }) => {
+      'id': serverRowId,
+      'remote_id': serverRowId,
+      'user_id': _userId,
+      'title': title,
+      'note': null,
+      'category': 'ibadah',
+      'start_anchor': 'fajr',
+      'start_minutes': startMinutes,
+      'end_anchor': 'sunrise',
+      'end_minutes': 0,
+      'weekdays_mask': 127,
+      'on_date': null,
+      'reminder_offset_minutes': null,
+      'sort_order': 0,
+      'is_archived': false,
+      'builtin_key': 'after_fajr',
+      'created_at': '2026-10-28T05:00:00+00:00',
+      'updated_at': '2026-10-28T05:30:00+00:00',
+      'deleted_at': null,
+      'version': 1,
+    };
+
+    test('adding, removing and adding again use one row', () async {
+      final r = repo();
+      final id = await pinFajr(r);
+      var row = await database.select(database.planBlocks).getSingle();
+      expect(row.builtinKey, 'after_fajr');
+      expect(row.category, 'ibadah');
+      expect(await r.watchRules().first, isEmpty, reason: 'not a My Day block');
+      final all = await r.watchRoutineTimeRules().first;
+      expect(all.single.builtinKey, 'after_fajr');
+      expect(all.single.remoteId, row.remoteId);
+
+      await r.unpinBuiltinTime('after_fajr');
+      row = await database.select(database.planBlocks).getSingle();
+      expect(row.isArchived, isTrue);
+      expect(row.deletedAt, isNull);
+      expect(await r.watchRoutineTimeRules().first, isEmpty);
+
+      expect(await pinFajr(r), id);
+      row = await database.select(database.planBlocks).getSingle();
+      expect(row.isArchived, isFalse);
+      expect(row.version, 3);
+
+      final ops = await outbox();
+      expect(ops, hasLength(3));
+      for (final op in ops) {
+        expect(op.recordRemoteId, row.remoteId);
+        expect(payloadOf(op)['builtin_key'], 'after_fajr');
+        final allowed = {..._commonKeys, ..._serverKeys['plan_blocks']!};
+        expect(payloadOf(op).keys.toSet().difference(allowed), isEmpty);
+      }
+      expect(payloadOf(ops[1])['is_archived'], isTrue);
+    });
+
+    test("the other phone's row replaces this phone's synced one", () async {
+      await pinFajr(repo());
+      await (database.update(database.planBlocks)).write(
+        const PlanBlocksCompanion(syncStatus: Value(SyncRecordStatuses.synced)),
+      );
+      final local = await database.select(database.planBlocks).getSingle();
+
+      await Phase7SyncRemoteApplier(database).applyChanges([
+        SyncPullChange(
+          tableName: 'plan_blocks',
+          remoteId: serverRowId,
+          operation: SyncOperationType.upsert,
+          serverVersion: 20,
+          version: 1,
+          deletedAt: null,
+          payload: serverRow(),
+        ),
+      ], lastSyncedAt: DateTime.utc(2026, 10, 28, 7));
+
+      final row = await database.select(database.planBlocks).getSingle();
+      expect(row.id, local.id);
+      expect(row.remoteId, serverRowId);
+      expect(row.startMinutes, 30);
+      expect(row.builtinKey, 'after_fajr');
+    });
+
+    test('an unsent local change is kept until its push', () async {
+      await pinFajr(repo());
+      await Phase7SyncRemoteApplier(database).applyChanges([
+        SyncPullChange(
+          tableName: 'plan_blocks',
+          remoteId: serverRowId,
+          operation: SyncOperationType.upsert,
+          serverVersion: 20,
+          version: 1,
+          deletedAt: null,
+          payload: serverRow(),
+        ),
+      ], lastSyncedAt: DateTime.utc(2026, 10, 28, 7));
+      final row = await database.select(database.planBlocks).getSingle();
+      expect(row.startMinutes, 20);
+      expect(row.syncStatus, SyncRecordStatuses.pending);
+    });
+
+    test(
+      'a push refused for the same built-in time takes the server row',
+      () async {
+        await pinFajr(repo());
+        final op = (await outbox()).single;
+        final local = await database.select(database.planBlocks).getSingle();
+
+        final status =
+            await SyncConflictResolver(
+              database: database,
+              outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
+            ).resolveConflict(
+              SyncPushConflict(
+                operationId: op.operationId,
+                tableName: 'plan_blocks',
+                recordRemoteId: local.remoteId,
+                operationType: SyncOperationType.upsert,
+                baseVersion: 0,
+                serverVersion: 1,
+                localPayload: payloadOf(op),
+                serverPayload: serverRow(),
+                resolutionHint: SyncConflictResolver.naturalKeyConflictHint,
+              ),
+            );
+
+        expect(status, SyncConflictResolutionStatus.autoResolved);
+        final row = await database.select(database.planBlocks).getSingle();
+        expect(row.id, local.id);
+        expect(row.remoteId, serverRowId);
+        expect(row.startMinutes, 30, reason: 'the other phone added it first');
+        expect(row.syncStatus, SyncRecordStatuses.synced);
+      },
+    );
+  });
 }

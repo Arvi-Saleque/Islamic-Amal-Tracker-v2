@@ -48,7 +48,8 @@ class SyncConflictResolver {
 
   /// Sent by the server (migration 0059, schemaVersion 2) when another row
   /// already has this row's natural key (same item and day, same prayer and
-  /// day, same dua). Its serverPayload is that row, and its "id" is the id
+  /// day, same dua; since 0061 also the same built-in routine time of
+  /// plan_blocks). Its serverPayload is that row, and its "id" is the id
   /// this phone must use from now on.
   static const naturalKeyConflictHint = 'natural_key_conflict';
 
@@ -60,6 +61,7 @@ class SyncConflictResolver {
     'kaza_trackers',
     'kaza_logs',
     'dua_user_states',
+    'plan_blocks',
     'block_day_statuses',
   };
 
@@ -240,7 +242,9 @@ class SyncConflictResolver {
       )..where((row) => row.id.equals(operation.id))).write(
         SyncOutboxCompanion(
           recordRemoteId: Value(serverId),
-          payloadJson: Value(operation.payloadJson.replaceAll(localId, serverId)),
+          payloadJson: Value(
+            operation.payloadJson.replaceAll(localId, serverId),
+          ),
         ),
       );
     }
@@ -268,6 +272,7 @@ class SyncConflictResolver {
       'kaza_trackers' => database.kazaTrackers,
       'kaza_logs' => database.kazaLogs,
       'dua_user_states' => database.duaUserStates,
+      'plan_blocks' => database.planBlocks,
       'block_day_statuses' => database.blockDayStatuses,
       _ => throw ArgumentError.value(tableName, 'tableName'),
     };
@@ -723,7 +728,8 @@ class SyncConflictResolver {
         final companion = const DailyAmalSyncMapper()
             .payloadToCompanion(
               effectivePayload,
-              trackerItemLocalId: trackerItemLocalId ?? existing?.trackerItemId ?? '',
+              trackerItemLocalId:
+                  trackerItemLocalId ?? existing?.trackerItemId ?? '',
             )
             .copyWith(id: Value(localId));
         await database
@@ -750,7 +756,8 @@ class SyncConflictResolver {
         final companion = const DhikrSyncMapper()
             .payloadToCompanion(
               effectivePayload,
-              trackerItemLocalId: trackerItemLocalId ?? existing?.trackerItemId ?? '',
+              trackerItemLocalId:
+                  trackerItemLocalId ?? existing?.trackerItemId ?? '',
             )
             .copyWith(id: Value(localId));
         await database
@@ -777,7 +784,8 @@ class SyncConflictResolver {
         final companion = const ReadingSyncMapper()
             .payloadToCompanion(
               effectivePayload,
-              trackerItemLocalId: trackerItemLocalId ?? existing?.trackerItemId ?? '',
+              trackerItemLocalId:
+                  trackerItemLocalId ?? existing?.trackerItemId ?? '',
             )
             .copyWith(id: Value(localId));
         await database
@@ -813,7 +821,8 @@ class SyncConflictResolver {
         final companion = const ReflectionSyncMapper()
             .payloadToCompanion(
               effectivePayload,
-              trackerItemLocalId: trackerItemLocalId ?? existing?.trackerItemId ?? '',
+              trackerItemLocalId:
+                  trackerItemLocalId ?? existing?.trackerItemId ?? '',
             )
             .copyWith(id: Value(localId));
         await database
@@ -1243,11 +1252,15 @@ class SyncConflictResolver {
         payload['punctuality_status']?.toString() ?? 'not_marked',
       ),
       jamaatStatus: Value(payload['jamaat_status']?.toString() ?? 'not_marked'),
-      sunnahBeforeRakat: Value((payload['sunnah_before_rakat'] as num?)?.toInt() ?? 0),
+      sunnahBeforeRakat: Value(
+        (payload['sunnah_before_rakat'] as num?)?.toInt() ?? 0,
+      ),
       sunnahBeforeStatus: Value(
         payload['sunnah_before_status']?.toString() ?? 'not_marked',
       ),
-      sunnahAfterRakat: Value((payload['sunnah_after_rakat'] as num?)?.toInt() ?? 0),
+      sunnahAfterRakat: Value(
+        (payload['sunnah_after_rakat'] as num?)?.toInt() ?? 0,
+      ),
       sunnahAfterStatus: Value(
         payload['sunnah_after_status']?.toString() ?? 'not_marked',
       ),

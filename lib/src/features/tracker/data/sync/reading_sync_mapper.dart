@@ -50,8 +50,8 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
         payload,
       );
     }
-    final logDateStr =
-        (payload['log_date'] ?? payload['local_date'])?.toString();
+    final logDateStr = (payload['log_date'] ?? payload['local_date'])
+        ?.toString();
     if (logDateStr == null) {
       throw FormatException(
         'Reading log payload requires "log_date" or "local_date".',
@@ -59,16 +59,16 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
       );
     }
 
-    final createdAtStr =
-        (payload['created_at'] ?? payload['createdAt'])?.toString();
-    final updatedAtStr =
-        (payload['updated_at'] ?? payload['updatedAt'])?.toString();
-    final loggedAtStr =
-        (payload['logged_at'] ?? payload['loggedAt'])?.toString();
-    final completedAtStr =
-        (payload['completed_at'] ?? payload['completedAt'])?.toString();
-    final deletedAtStr =
-        (payload['deleted_at'] ?? payload['deletedAt'])?.toString();
+    final createdAtStr = (payload['created_at'] ?? payload['createdAt'])
+        ?.toString();
+    final updatedAtStr = (payload['updated_at'] ?? payload['updatedAt'])
+        ?.toString();
+    final loggedAtStr = (payload['logged_at'] ?? payload['loggedAt'])
+        ?.toString();
+    final completedAtStr = (payload['completed_at'] ?? payload['completedAt'])
+        ?.toString();
+    final deletedAtStr = (payload['deleted_at'] ?? payload['deletedAt'])
+        ?.toString();
 
     final createdAt = createdAtStr != null
         ? DateTime.tryParse(createdAtStr)?.toUtc() ?? DateTime.now().toUtc()
@@ -76,13 +76,15 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
     final updatedAt = updatedAtStr != null
         ? DateTime.tryParse(updatedAtStr)?.toUtc() ?? DateTime.now().toUtc()
         : DateTime.now().toUtc();
-    final loggedAt =
-        loggedAtStr != null ? DateTime.tryParse(loggedAtStr)?.toUtc() : null;
+    final loggedAt = loggedAtStr != null
+        ? DateTime.tryParse(loggedAtStr)?.toUtc()
+        : null;
     final completedAt = completedAtStr != null
         ? DateTime.tryParse(completedAtStr)?.toUtc()
         : null;
-    final deletedAt =
-        deletedAtStr != null ? DateTime.tryParse(deletedAtStr)?.toUtc() : null;
+    final deletedAt = deletedAtStr != null
+        ? DateTime.tryParse(deletedAtStr)?.toUtc()
+        : null;
 
     final targetValue = (payload['target_value'] as num?)?.toDouble();
     final completedValue = (payload['completed_value'] as num?)?.toDouble();
@@ -99,8 +101,9 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
       trackerItemId: trackerItemLocalId,
       logDate: parseLocalDateOnly(logDateStr),
       loggedAt: loggedAt != null ? Value(loggedAt) : const Value.absent(),
-      completedAt:
-          completedAt != null ? Value(completedAt) : const Value.absent(),
+      completedAt: completedAt != null
+          ? Value(completedAt)
+          : const Value.absent(),
       readingType: payload['reading_type'] != null
           ? Value(payload['reading_type'].toString())
           : const Value.absent(),

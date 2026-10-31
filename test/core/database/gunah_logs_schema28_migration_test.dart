@@ -16,7 +16,8 @@ Future<String> _schema27GunahLogsSql() async {
   return '${sql.substring(0, sql.length - 1)}, UNIQUE(tracker_item_id, log_date))';
 }
 
-String _insert(String id, String type) => '''
+String _insert(String id, String type) =>
+    '''
   INSERT INTO gunah_logs (
     id, remote_id, tracker_item_id, log_date, status, reflection_type,
     mood, sync_status, created_at, updated_at, version
@@ -71,7 +72,7 @@ void main() {
     expect(names, contains('idx_gunah_logs_item_date'));
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 29);
+    expect(version.read<int>('user_version'), 30);
   });
 
   test('a new database has the same rule', () async {

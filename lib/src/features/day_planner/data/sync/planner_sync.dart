@@ -82,6 +82,7 @@ abstract final class PlannerSyncMapper {
     'reminder_offset_minutes': row.reminderOffsetMinutes,
     'sort_order': row.sortOrder,
     'is_archived': row.isArchived,
+    'builtin_key': row.builtinKey,
   };
 
   /// [blockRemoteId] is the block's remote id.
@@ -213,8 +214,9 @@ class PlannerRemoteWriter {
   final AppDatabase _db;
   final PlannerSyncRefs _refs;
 
-  /// The local row's sync status for [remoteId], or for a status row of the
-  /// same block and day (null when there is no local row).
+  /// The local row's sync status for [remoteId], or for the local twin with
+  /// the same natural key: a status row of the same block and day, a block
+  /// changing the same built-in routine time (null when there is none).
   Future<String?> localSyncStatus(
     String tableName,
     String remoteId,
@@ -227,15 +229,35 @@ class PlannerRemoteWriter {
             )..where((r) => r.remoteId.equals(remoteId))).getSingleOrNull())
             ?.syncStatus;
       case PlannerSyncTables.planBlocks:
-        return (await (_db.select(
-              _db.planBlocks,
-            )..where((r) => r.remoteId.equals(remoteId))).getSingleOrNull())
-            ?.syncStatus;
+        return (await _existingBlock(remoteId, payload))?.syncStatus;
       case PlannerSyncTables.blockDayStatuses:
         return (await _existingStatus(remoteId, payload))?.syncStatus;
       default:
         throw ArgumentError.value(tableName, 'tableName');
     }
+  }
+
+  /// The row with [remoteId], else the live local row changing the same
+  /// built-in routine time (made on this phone before the other phone's row
+  /// arrived). That row takes the server's id, so there is never a second
+  /// one; nothing refers to a built-in time's row by id.
+  Future<PlanBlock?> _existingBlock(
+    String remoteId,
+    Map<String, dynamic> payload,
+  ) async {
+    final byRemote = await (_db.select(
+      _db.planBlocks,
+    )..where((r) => r.remoteId.equals(remoteId))).getSingleOrNull();
+    if (byRemote != null) return byRemote;
+    final builtinKey = PlannerSyncMapper.string(payload, 'builtin_key');
+    if (builtinKey == null ||
+        PlannerSyncMapper.timestamp(payload, 'deleted_at') != null) {
+      return null;
+    }
+    return (_db.select(_db.planBlocks)
+          ..where((r) => r.builtinKey.equals(builtinKey) & r.deletedAt.isNull())
+          ..limit(1))
+        .getSingleOrNull();
   }
 
   Future<BlockDayStatus?> _existingStatus(
@@ -313,9 +335,7 @@ class PlannerRemoteWriter {
               ),
             );
       case PlannerSyncTables.planBlocks:
-        final existing = await (_db.select(
-          _db.planBlocks,
-        )..where((r) => r.remoteId.equals(remoteId))).getSingleOrNull();
+        final existing = await _existingBlock(remoteId, p);
         final category = PlannerSyncMapper.string(p, 'category');
         await _db
             .into(_db.planBlocks)
@@ -358,6 +378,12 @@ class PlannerRemoteWriter {
                 isArchived: Value(
                   deletedAt != null ||
                       (PlannerSyncMapper.boolean(p, 'is_archived') ?? false),
+                ),
+                // A row from a server before migration 0061 has no key.
+                builtinKey: Value(
+                  p.containsKey('builtin_key')
+                      ? PlannerSyncMapper.string(p, 'builtin_key')
+                      : existing?.builtinKey,
                 ),
                 syncStatus: const Value(SyncRecordStatuses.synced),
                 createdAt: Value(createdAt),
