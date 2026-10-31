@@ -12,17 +12,17 @@ import 'section_page.dart';
 
 /// The 4 primary tabs always visible in the bottom bar. A dedicated "More"
 /// entry exposes the remaining sections via a polished bottom sheet so the
-/// bar never feels cramped. Amal moved to "More" when My Day got its tab
-/// (user's choice, 2026-10-28).
+/// bar never feels cramped. Amal is back on the bar and My Day sits in
+/// "More" next to Routines, which it will merge into (user's choice,
+/// 2026-10-31; docs/notes/app_flow_plan.md).
 const _primarySections = <AppSection>[
   AppSection.today,
   AppSection.prayer,
+  AppSection.amal,
   AppSection.dhikr,
-  AppSection.myDay,
 ];
 
 const _moreSections = <AppSection>[
-  AppSection.amal,
   AppSection.reading,
   AppSection.dua,
   AppSection.reflection,
@@ -30,6 +30,7 @@ const _moreSections = <AppSection>[
   AppSection.friendSharing,
   AppSection.reminders,
   AppSection.routines,
+  AppSection.myDay,
   AppSection.settings,
 ];
 

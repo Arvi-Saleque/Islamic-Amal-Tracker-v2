@@ -68,7 +68,8 @@ all their items are done and summed up below (sections 8-25).
 - Bangla meanings of the duas are not scholar-reviewed (see the dua list
   below). Postponed.
 - Planner Phase 2 (goals, milestones, tasks, weekly review) starts only when
-  the user says so (said on 2026-10-29: "later").
+  the user says so (said on 2026-10-29: "later"). Before it comes the app
+  flow rework (section 32), which the user chose on 2026-10-31.
 
 ### How to start planner Phase 2 (when the user asks)
 1. Read `docs/notes/dynamic_routine_claude.md`: 3.1 (goals and tasks), 5.1
@@ -989,6 +990,19 @@ Plan and phases: `docs/notes/dynamic_routine_claude.md` section 10.
   review; new sync tables and a migration) waits until the user says to
   start; ask their decisions first. Phone tests of 1b-1c-2 are pending
   too (sections 29-31); don't remind them unasked.
+
+### 32. App flow rework, step 1 (2026-10-31, branch feat/flow-amal-tab)
+Plan: `docs/notes/app_flow_plan.md` (decisions, steps, open questions for
+step 3). The user's decisions: bar = Today, Prayer, Amal, Dhikr, More (Amal
+back on the bar, My Day moved to More next to Routines); Routines and My
+Day merge into one page called "রুটিন" that keeps every routine control;
+routine slots become "times" like planner blocks (the 9 built-in slots as
+ready-made times plus the user's own, fixed or prayer-tied); the Amal page
+gets a "sun path" header (prayer dots with progress rings, the sun's
+position now) instead of tabs, switching between the list and a by-time
+view. Mockups: claude.ai Design canvas "আমল ও রুটিন: নতুন খসড়া" on the
+user's account (approved). Step 1 = the bar change in `app_shell.dart`
+only.
 
 ## Open items (in priority order)
 
