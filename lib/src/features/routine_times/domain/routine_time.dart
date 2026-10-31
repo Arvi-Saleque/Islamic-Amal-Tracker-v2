@@ -158,6 +158,7 @@ class RoutineTime {
       end: to,
       repeat: days,
       sortOrder: sortOrder,
+      remoteId: key.customRemoteId,
       builtinKey: builtin?.value,
     );
 
@@ -179,6 +180,31 @@ class RoutineTime {
         const PlanRepeat(weekdays: {DateTime.friday}),
       ),
     ];
+  }
+
+  /// The time as one rule for the editor (its own window and days; the
+  /// Friday move of "After Dhuhr" is not part of what the user edits).
+  PlanBlockRule toEditableRule() => PlanBlockRule(
+    id: isBuiltin ? '$builtinRuleIdPrefix${key.value}' : blockId!,
+    title: title ?? '',
+    category: category,
+    start: start,
+    end: end,
+    repeat: repeat,
+    sortOrder: sortOrder,
+    remoteId: key.customRemoteId,
+    builtinKey: builtin?.value,
+  );
+
+  /// A built-in time whose window or days differ from its default.
+  bool get isChanged {
+    final slot = builtin;
+    if (slot == null) return false;
+    final base = builtinRoutineTimeDefaults[slot]!;
+    return start != base.start ||
+        end != base.end ||
+        repeat.onDate != null ||
+        repeat.mask != base.repeat.mask;
   }
 
   static final _aFriday = DateTime(2026, 10, 30);

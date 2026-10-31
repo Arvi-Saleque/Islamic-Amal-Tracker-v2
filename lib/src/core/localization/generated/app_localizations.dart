@@ -16901,6 +16901,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep a ready-made time (like After Fajr) in your routine, or make your own, like study or work.'**
   String get showcaseRoutineNewTimeDesc;
+
+  /// No description provided for @routineEditTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Change time'**
+  String get routineEditTime;
+
+  /// No description provided for @routineEditTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: change time'**
+  String routineEditTimeTitle(String name);
+
+  /// No description provided for @routineResetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to default'**
+  String get routineResetTime;
+
+  /// No description provided for @routineDeleteTimeItemsMove.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items are in this time. They won\'t be deleted: they move to \"Any time\", or stay in their other times.'**
+  String routineDeleteTimeItemsMove(String count);
+
+  /// No description provided for @routineTimeChangedWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'{window} · changed'**
+  String routineTimeChangedWindow(String window);
 }
 
 class _AppLocalizationsDelegate

@@ -1106,6 +1106,21 @@ moves items to any time.
   - `routine_times/presentation/new_time_sheet.dart`: tick/untick built-in
     times (a time with items cannot be removed), make an own time, or a
     full-day template. Editing a built-in window is 3c.
+- 3c-1 (branch `feat/routine-time-editing`): editing and deleting times.
+  - `showBlockEditorSheet(..., builtin: slot)` edits a built-in time's
+    window and days (no title/category/note/reminder, no one-off days;
+    "Back to default" = `pinBuiltin` without a window). Saving pins it.
+    `routine_times/presentation/routine_time_editor.dart`
+    (`showRoutineTimeEditor`) opens the right editor for a `RoutineTime`
+    (`toEditableRule`: the time's own window, not the Friday move).
+  - Built-in time cards have a menu: change time; remove (when added).
+    The New time sheet lists the built-in times as rows (tick, current
+    window, "changed" when not the default, pencil to edit).
+  - Deleting an own time asks first and says how many items move to
+    "any time"; then its reminder is removed and
+    `RoutineTimesRepository.deleteCustomTime` runs.
+  - Next, 3c-2: items in own times (one `RoutineTimePicker` for every
+    "when" choice, progress keyed by time key, own times on the sun path).
 
 ## Open items (in priority order)
 

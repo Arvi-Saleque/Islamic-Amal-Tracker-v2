@@ -4199,5 +4199,10 @@
   "routineTimeRunning": "{range} · এখন চলছে",
   "routineOtherDayNote": "অন্য দিন শুধু দেখা যায়; টিক আর গণনা আজকের জন্য।",
   "showcaseRoutineNewTimeTitle": "নতুন সময়",
-  "showcaseRoutineNewTimeDesc": "তৈরি সময় (যেমন ফজরের পর) রুটিনে রাখুন, অথবা পড়াশোনা বা কাজের মতো নিজের সময় বানান।"
+  "showcaseRoutineNewTimeDesc": "তৈরি সময় (যেমন ফজরের পর) রুটিনে রাখুন, অথবা পড়াশোনা বা কাজের মতো নিজের সময় বানান।",
+  "routineEditTime": "সময় বদলান",
+  "routineEditTimeTitle": "{name}: সময় বদলান",
+  "routineResetTime": "আগের মতো করুন",
+  "routineDeleteTimeItemsMove": "এই সময়ে {count}টা জিনিস আছে। সময়টা মুছলে সেগুলো মুছবে না: \"যেকোনো সময়\"-এ চলে যাবে, আর অন্য কোনো সময়েও থাকলে সেখানে থেকে যাবে।",
+  "routineTimeChangedWindow": "{window} · বদলানো"
 }

@@ -9517,4 +9517,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get showcaseRoutineNewTimeDesc =>
       'Keep a ready-made time (like After Fajr) in your routine, or make your own, like study or work.';
+
+  @override
+  String get routineEditTime => 'Change time';
+
+  @override
+  String routineEditTimeTitle(String name) {
+    return '$name: change time';
+  }
+
+  @override
+  String get routineResetTime => 'Back to default';
+
+  @override
+  String routineDeleteTimeItemsMove(String count) {
+    return '$count items are in this time. They won\'t be deleted: they move to \"Any time\", or stay in their other times.';
+  }
+
+  @override
+  String routineTimeChangedWindow(String window) {
+    return '$window · changed';
+  }
 }

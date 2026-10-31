@@ -4307,5 +4307,13 @@
   "@routineTimeRunning": {"placeholders": {"range": {"type": "String"}}},
   "routineOtherDayNote": "Other days are view-only; ticks and counts are for today.",
   "showcaseRoutineNewTimeTitle": "New time",
-  "showcaseRoutineNewTimeDesc": "Keep a ready-made time (like After Fajr) in your routine, or make your own, like study or work."
+  "showcaseRoutineNewTimeDesc": "Keep a ready-made time (like After Fajr) in your routine, or make your own, like study or work.",
+  "routineEditTime": "Change time",
+  "routineEditTimeTitle": "{name}: change time",
+  "@routineEditTimeTitle": {"placeholders": {"name": {"type": "String"}}},
+  "routineResetTime": "Back to default",
+  "routineDeleteTimeItemsMove": "{count} items are in this time. They won't be deleted: they move to \"Any time\", or stay in their other times.",
+  "@routineDeleteTimeItemsMove": {"placeholders": {"count": {"type": "String"}}},
+  "routineTimeChangedWindow": "{window} · changed",
+  "@routineTimeChangedWindow": {"placeholders": {"window": {"type": "String"}}}
 }

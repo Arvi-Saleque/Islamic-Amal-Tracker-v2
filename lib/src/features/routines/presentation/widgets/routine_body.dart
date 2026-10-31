@@ -22,6 +22,7 @@ import '../../../day_planner/presentation/sheets/block_editor_sheet.dart';
 import '../../../day_planner/presentation/widgets/timeline_parts.dart';
 import '../../../routine_times/data/routine_times_repository.dart';
 import '../../../routine_times/domain/routine_time.dart';
+import '../../../routine_times/presentation/routine_time_editor.dart';
 import '../../../routine_times/routine_times_providers.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import '../../../tracker/presentation/reading/widgets/reading_helpers.dart';
@@ -389,21 +390,29 @@ class _RoutineSlotSection extends ConsumerWidget {
               ),
             ),
           ),
-        if (time.pinned)
-          PopupMenuButton<void>(
-            tooltip: l10n.routineTimeMenu,
-            icon: Icon(
-              Icons.more_vert_rounded,
-              size: 20,
-              color: tokens.textSecondary,
+        PopupMenuButton<void>(
+          tooltip: l10n.routineTimeMenu,
+          icon: Icon(
+            Icons.more_vert_rounded,
+            size: 20,
+            color: tokens.textSecondary,
+          ),
+          itemBuilder: (_) => [
+            PopupMenuItem<void>(
+              onTap: () => showRoutineTimeEditor(
+                context,
+                day: block.statusDay,
+                time: time,
+              ),
+              child: Text(l10n.routineEditTime),
             ),
-            itemBuilder: (_) => [
+            if (time.pinned)
               PopupMenuItem<void>(
                 onTap: () => _removeTime(context, ref),
                 child: Text(l10n.routineRemoveTime),
               ),
-            ],
-          ),
+          ],
+        ),
       ],
     );
 
