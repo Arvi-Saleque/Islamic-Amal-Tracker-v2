@@ -13,12 +13,13 @@ import '../../providers/selected_daily_amal_category_controller.dart';
 import '../../sheets/add_item/add_daily_amal_sheet.dart';
 import '../../utils/daily_amal_l10n_helper.dart';
 import '../../../../../routines/presentation/sheets/routine_slot_picker_dialog.dart';
-import '../../../../../routines/presentation/widgets/routine_helpers.dart';
 import '../../../../../day_planner/domain/plan_block_time.dart';
 import '../../../../../day_planner/presentation/providers/day_planner_providers.dart';
 import '../../../../../home/presentation/providers/home_date_provider.dart';
 import '../../../../../../core/utils/app_date_utils.dart';
 import '../../../../../../core/utils/app_time_formatter.dart';
+import '../../../../../routine_times/domain/routine_time.dart';
+import '../../../../../routine_times/routine_times_providers.dart';
 import '../../models/amal_time_group.dart';
 import '../../providers/amal_view_controller.dart';
 import '../sun_path/amal_sun_path_card.dart';
@@ -83,11 +84,17 @@ class DailyAmalDashboard extends ConsumerWidget {
     final currentGroup = nowMinute == null
         ? null
         : amalTimeGroupAt(nowMinute, prayers);
+    // Built-in times at their defaults until the user's changes load.
+    final times =
+        ref.watch(routineTimesProvider).value ?? resolveRoutineTimes(const []);
     final groupProgress = <AmalTimeGroup, AmalGroupProgress>{
       for (final group in AmalTimeGroup.values)
         group: () {
           final inGroup = items
-              .where((item) => amalTimeGroupOf(item.routineSlot) == group)
+              .where(
+                (item) =>
+                    amalGroupOfItem(item.routineSlot, times, prayers) == group,
+              )
               .toList(growable: false);
           return AmalGroupProgress(
             inGroup
@@ -196,6 +203,8 @@ class DailyAmalDashboard extends ConsumerWidget {
             logsByItemId: logsByItemId,
             remindersByItemId: remindersByItemId,
             selectedDate: selectedDate,
+            times: times,
+            prayers: prayers,
             openGroup: choice.group!,
             currentGroup: currentGroup,
             onOpen: (group) => viewController.pick(AmalViewChoice.group(group)),
@@ -336,34 +345,44 @@ class DailyAmalDashboard extends ConsumerWidget {
     required Map<String, DailyAmalLog> logsByItemId,
     required Map<String, ReminderRule> remindersByItemId,
     required DateTime selectedDate,
+    required List<RoutineTime> times,
+    required PrayerMinutes prayers,
     required AmalTimeGroup openGroup,
     required AmalTimeGroup? currentGroup,
     required ValueChanged<AmalTimeGroup> onOpen,
   }) {
     final l10n = AppLocalizations.of(context);
-    final bySlot = <RoutineSlot?, List<TrackerItem>>{};
+    final byTime = <RoutineTime?, List<TrackerItem>>{};
     for (final item in items) {
-      bySlot.putIfAbsent(amalFirstSlot(item.routineSlot), () => []).add(item);
+      byTime
+          .putIfAbsent(firstRoutineTimeOf(item.routineSlot, times), () => [])
+          .add(item);
     }
-    final order = <RoutineSlot?>[
-      for (final group in AmalTimeGroup.prayers) ...group.slots,
+    // Day order: each prayer's built-in times, then the own times starting
+    // in that prayer's time; "any time" last.
+    final order = <RoutineTime?>[
+      for (final group in AmalTimeGroup.prayers) ...[
+        for (final slot in group.slots)
+          ...times.where((time) => time.builtin == slot),
+        ...times.where(
+          (time) => time.isCustom && time.groupOn(prayers) == group,
+        ),
+      ],
       null,
     ];
     final sections = <Widget>[];
-    for (final slot in order) {
-      final inSlot = bySlot[slot];
+    for (final time in order) {
+      final inSlot = byTime[time];
       if (inSlot == null || inSlot.isEmpty) continue;
-      final group = slot == null
-          ? AmalTimeGroup.anytime
-          : AmalTimeGroup.ofSlot(slot);
+      final group = time?.groupOn(prayers) ?? AmalTimeGroup.anytime;
       final done = inSlot
           .where((item) => logsByItemId[item.id]?.isCompleted ?? false)
           .length;
       sections.add(
         _AmalTimeSection(
-          title: slot == null
+          title: time == null
               ? l10n.amalSunAnytime
-              : routineSlotLabel(l10n, slot),
+              : routineTimeName(l10n, time),
           done: done,
           total: inSlot.length,
           isNow: group == currentGroup,

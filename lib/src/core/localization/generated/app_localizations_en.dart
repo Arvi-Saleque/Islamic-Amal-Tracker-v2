@@ -9538,4 +9538,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String routineTimeChangedWindow(String window) {
     return '$window · changed';
   }
+
+  @override
+  String get routineBadgeOwn => 'Your time';
 }

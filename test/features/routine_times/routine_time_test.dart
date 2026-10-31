@@ -284,4 +284,33 @@ void main() {
     expect(pinnedAtDefault.isChanged, isFalse);
     expect(resolveRoutineTimes(const []).any((t) => t.isChanged), isFalse);
   });
+
+  test('an item counts under its first time that exists', () {
+    final times = resolveRoutineTimes([
+      _custom(
+        start: const PlanTimePoint(anchor: PlanAnchor.asr, minutes: 30),
+        end: const PlanTimePoint(anchor: PlanAnchor.maghrib, minutes: -10),
+      ),
+    ]);
+    expect(
+      firstRoutineTimeOf('time:gone,after_isha', times)?.builtin,
+      RoutineSlot.afterIsha,
+    );
+    expect(
+      firstRoutineTimeOf('time:$_customId,after_fajr', times)?.key.value,
+      'time:$_customId',
+    );
+    expect(firstRoutineTimeOf('time:gone', times), isNull);
+    expect(firstRoutineTimeOf(null, times), isNull);
+
+    expect(
+      amalGroupOfItem('time:$_customId', times, _prayers),
+      AmalTimeGroup.asr,
+    );
+    expect(
+      amalGroupOfItem('tahajjud,after_asr', times, _prayers),
+      AmalTimeGroup.fajr,
+    );
+    expect(amalGroupOfItem('', times, _prayers), AmalTimeGroup.anytime);
+  });
 }

@@ -1,5 +1,6 @@
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
+import '../../../../core/database/routine_time_key.dart';
 
 class RoutineItemProgress {
   const RoutineItemProgress({
@@ -29,16 +30,22 @@ class RoutineItemProgress {
   final Map<String, double>? sessionValues;
 }
 
+/// Today's progress of the items of one routine time.
 class RoutineSlotSummary {
   const RoutineSlotSummary({
-    required this.slot,
+    required this.time,
     required this.items,
     required this.completedCount,
     required this.totalCount,
     required this.progress,
   });
 
-  final RoutineSlot slot;
+  /// The routine time (built-in or the user's own).
+  final RoutineTimeKey time;
+
+  /// The built-in time, null for the user's own.
+  RoutineSlot? get slot => time.builtin;
+
   final List<RoutineItemProgress> items;
   final int completedCount;
   final int totalCount;

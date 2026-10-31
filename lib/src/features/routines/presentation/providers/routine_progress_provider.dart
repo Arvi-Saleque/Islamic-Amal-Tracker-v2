@@ -4,10 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
+import '../../../../core/database/routine_time_key.dart';
+import '../../../routine_times/routine_times_providers.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import '../../../tracker/presentation/reading/widgets/reading_helpers.dart';
 import '../models/routine_item_progress.dart';
-import 'routine_items_provider.dart';
 import '../widgets/routine_helpers.dart';
 import '../../../home/presentation/providers/home_date_provider.dart';
 import '../../../tracker/presentation/dhikr/widgets/dhikr_helpers.dart';
@@ -41,11 +42,13 @@ final _gunahLogsTodayProvider = StreamProvider.autoDispose<List<GunahLog>>((
   return ref.watch(trackerRepositoryProvider).watchGunahLogsForDate(date);
 });
 
+/// Today's progress of every routine time's items (built-in and own times;
+/// keys of times that no longer exist are kept, the page leaves them out).
 final routineProgressProvider =
-    Provider.autoDispose<AsyncValue<Map<RoutineSlot, RoutineSlotSummary>>>((
+    Provider.autoDispose<AsyncValue<Map<RoutineTimeKey, RoutineSlotSummary>>>((
       ref,
     ) {
-      final routineItemsAsync = ref.watch(routineItemsProvider);
+      final routineItemsAsync = ref.watch(routineItemsByTimeProvider);
       final dailyAmalAsync = ref.watch(_dailyAmalLogsTodayProvider);
       final dhikrAsync = ref.watch(_dhikrLogsTodayProvider);
       final readingAsync = ref.watch(_readingLogsTodayProvider);
@@ -93,7 +96,7 @@ final routineProgressProvider =
       final readingLogs = readingAsync.value ?? [];
       final gunahLogs = gunahAsync.value ?? [];
 
-      final summaryMap = <RoutineSlot, RoutineSlotSummary>{};
+      final summaryMap = <RoutineTimeKey, RoutineSlotSummary>{};
 
       for (final slot in routineItems.keys) {
         final items = routineItems[slot]!;
@@ -246,7 +249,7 @@ final routineProgressProvider =
             : 0.0;
 
         summaryMap[slot] = RoutineSlotSummary(
-          slot: slot,
+          time: slot,
           items: progressItems,
           completedCount: completedCount,
           totalCount: items.length,

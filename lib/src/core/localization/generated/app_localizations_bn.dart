@@ -9540,4 +9540,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String routineTimeChangedWindow(String window) {
     return '$window · বদলানো';
   }
+
+  @override
+  String get routineBadgeOwn => 'নিজের সময়';
 }

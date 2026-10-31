@@ -1119,8 +1119,26 @@ moves items to any time.
   - Deleting an own time asks first and says how many items move to
     "any time"; then its reminder is removed and
     `RoutineTimesRepository.deleteCustomTime` runs.
-  - Next, 3c-2: items in own times (one `RoutineTimePicker` for every
-    "when" choice, progress keyed by time key, own times on the sun path).
+- 3c-2a (branch `feat/routine-own-time-items`): items in own times.
+  - Routine progress is keyed by `RoutineTimeKey`
+    (`routineProgressProvider`: `Map<RoutineTimeKey, RoutineSlotSummary>`;
+    `RoutineSlotSummary.time`, `slot` = `time.builtin`).
+    `getSessionTargetForSlot` takes a key; `addDhikrCount`,
+    `setDhikrCount`, reading logging and `showReadingLogSheet` take a
+    `RoutineTimeKey?` (`routineSlot` name kept), so per-time counts work
+    for own times (`time:<id>` in the counts JSON).
+  - `showAddToRoutineSheet(context, key)` adds to any time
+    (`addItemToTime`). An own time with items shows them like a built-in
+    time (progress from items, no status chips); an empty own time keeps
+    the done/partial/skipped chips. Today's summary counts only times on
+    today's timeline.
+  - Amal page: items group by `firstRoutineTimeOf` (first stored time that
+    exists) and `RoutineTime.groupOn`; own times get their own sections.
+  - `routineTimeName` / `routineTimeKeyName` name any time.
+    `routine_items_provider.dart` removed (git rm by the user).
+  - Next, 3c-2b: one `RoutineTimePicker` for every "when" choice (amal,
+    dhikr, reading, reflection, dua sheets, item menus) showing built-in
+    and own times.
 
 ## Open items (in priority order)
 

@@ -267,6 +267,28 @@ List<RoutineTime> resolveRoutineTimes(List<PlanBlockRule> rules) {
   return times;
 }
 
+/// The time an item is counted under on the Amal page: the first of its
+/// stored times that exists (unknown keys are skipped), or null ("any
+/// time").
+RoutineTime? firstRoutineTimeOf(String? routineSlot, List<RoutineTime> times) {
+  final byKey = {for (final time in times) time.key: time};
+  for (final key in RoutineTimeKey.listFromValue(routineSlot)) {
+    final time = byKey[key];
+    if (time != null) return time;
+  }
+  return null;
+}
+
+/// The sun path group of an item ([firstRoutineTimeOf] placed by
+/// [RoutineTime.groupOn]).
+AmalTimeGroup amalGroupOfItem(
+  String? routineSlot,
+  List<RoutineTime> times,
+  PrayerMinutes prayers,
+) =>
+    firstRoutineTimeOf(routineSlot, times)?.groupOn(prayers) ??
+    AmalTimeGroup.anytime;
+
 /// What the routine page lists: the user's own times, built-in times the
 /// user added, and built-in times something is in. An empty built-in time
 /// is offered in the "new time" sheet instead.

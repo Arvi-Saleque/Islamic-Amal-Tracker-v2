@@ -95,3 +95,25 @@ String routineBlockTitle(AppLocalizations l10n, PlanBlockRule rule) {
   final slot = RoutineSlot.fromValue(rule.builtinKey);
   return slot == null ? rule.title : routineSlotLabel(l10n, slot);
 }
+
+/// A routine time's name: a built-in time's from the translations, the
+/// user's own time's title.
+String routineTimeName(AppLocalizations l10n, RoutineTime time) {
+  final slot = time.builtin;
+  return slot == null ? (time.title ?? '') : routineSlotLabel(l10n, slot);
+}
+
+/// The name of the time [key] stands for, or null for a key that matches
+/// no time (a deleted own time, a time from a newer app version).
+String? routineTimeKeyName(
+  AppLocalizations l10n,
+  RoutineTimeKey key,
+  List<RoutineTime> times,
+) {
+  final slot = key.builtin;
+  if (slot != null) return routineSlotLabel(l10n, slot);
+  for (final time in times) {
+    if (time.key == key) return routineTimeName(l10n, time);
+  }
+  return null;
+}

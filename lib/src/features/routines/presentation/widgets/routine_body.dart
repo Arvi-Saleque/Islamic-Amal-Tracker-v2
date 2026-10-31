@@ -29,7 +29,7 @@ import '../../../tracker/presentation/reading/widgets/reading_helpers.dart';
 import '../../../tracker/presentation/reading/sheets/log_reading/log_reading_sheet.dart';
 import '../../../tracker/presentation/reflection/sheets/log_reflection_sheet.dart';
 import '../models/routine_item_progress.dart';
-import '../providers/routine_items_provider.dart';
+import '../../../../core/database/routine_time_key.dart';
 import 'routine_helpers.dart';
 import '../sheets/add_to_routine_sheet.dart';
 import '../../../dua/presentation/sheets/dua_detail_sheet.dart';
@@ -50,7 +50,7 @@ class RoutineTimeline extends ConsumerWidget {
   final RoutineDayView view;
 
   /// Today's progress of the items of each built-in time.
-  final Map<RoutineSlot, RoutineSlotSummary> summaryMap;
+  final Map<RoutineTimeKey, RoutineSlotSummary> summaryMap;
   final bool isToday;
 
   @override
@@ -61,9 +61,11 @@ class RoutineTimeline extends ConsumerWidget {
     final statuses =
         ref.watch(plannerStatusesProvider(plan.day)).value ?? const {};
     final custom = ref.watch(plannerCustomCategoriesProvider).value ?? const [];
-    final itemsBySlot =
-        ref.watch(routineItemsProvider).value ??
-        const <RoutineSlot, List<TrackerItem>>{};
+    final itemsByTime =
+        ref.watch(routineItemsByTimeProvider).value ??
+        const <RoutineTimeKey, List<TrackerItem>>{};
+    bool hasItems(RoutineTime time) =>
+        itemsByTime[time.key]?.isNotEmpty ?? false;
     final nowMinute = isToday
         ? plannerMinuteNow(ref.watch(minuteTickerProvider), view.timezone)
         : null;
@@ -96,15 +98,16 @@ class RoutineTimeline extends ConsumerWidget {
 
     // The tour points at the first built-in time that has items.
     final firstWithItems = plan.blocks.indexWhere((block) {
-      final slot = view.timeOf(block)?.builtin;
-      return slot != null && (itemsBySlot[slot]?.isNotEmpty ?? false);
+      final time = view.timeOf(block);
+      return time != null && hasItems(time);
     });
     final tourBlock = firstWithItems < 0 ? null : plan.blocks[firstWithItems];
 
     Widget timeEntry(PlannedBlock block) {
       final time = view.timeOf(block);
-      final slot = time?.builtin;
-      if (time == null || slot == null) {
+      // An own time with nothing in it is marked done / partial / skipped;
+      // a time with items shows them (its progress is theirs).
+      if (time == null || (time.isCustom && !hasItems(time))) {
         return PlannerBlockCard(
           block: block,
           look: plannerCategoryLook(l10n, tokens, custom, block.rule.category),
@@ -125,9 +128,9 @@ class RoutineTimeline extends ConsumerWidget {
       }
       return _RoutineSlotSection(
         summary:
-            summaryMap[slot] ??
+            summaryMap[time.key] ??
             RoutineSlotSummary(
-              slot: slot,
+              time: time.key,
               items: const [],
               completedCount: 0,
               totalCount: 0,
@@ -137,7 +140,7 @@ class RoutineTimeline extends ConsumerWidget {
         block: block,
         running: identical(block, running),
         isToday: isToday,
-        otherDayItems: itemsBySlot[slot] ?? const [],
+        otherDayItems: itemsByTime[time.key] ?? const [],
         isFirstVisible: identical(block, tourBlock),
       );
     }
@@ -335,7 +338,7 @@ class _RoutineSlotSection extends ConsumerWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    routineSlotLabel(l10n, summary.slot),
+                    routineTimeName(l10n, time),
                     style: textTheme.titleSmall?.copyWith(
                       color: running
                           ? tokens.primaryAccent
@@ -344,7 +347,11 @@ class _RoutineSlotSection extends ConsumerWidget {
                       letterSpacing: -0.1,
                     ),
                   ),
-                  _TimeBadge(label: l10n.routineBadgeBuiltin),
+                  _TimeBadge(
+                    label: time.isBuiltin
+                        ? l10n.routineBadgeBuiltin
+                        : l10n.routineBadgeOwn,
+                  ),
                 ],
               ),
               const SizedBox(height: 2),
@@ -406,7 +413,7 @@ class _RoutineSlotSection extends ConsumerWidget {
               ),
               child: Text(l10n.routineEditTime),
             ),
-            if (time.pinned)
+            if (time.isBuiltin && time.pinned)
               PopupMenuItem<void>(
                 onTap: () => _removeTime(context, ref),
                 child: Text(l10n.routineRemoveTime),
@@ -436,10 +443,7 @@ class _RoutineSlotSection extends ConsumerWidget {
         final orderedIds = items.map((i) => i.item.id).toList();
         await ref
             .read(trackerRepositoryProvider)
-            .reorderRoutineItems(
-              slot: summary.slot,
-              orderedItemIds: orderedIds,
-            );
+            .reorderTimeItems(key: summary.time, orderedItemIds: orderedIds);
       },
       children: [
         for (var i = 0; i < summary.items.length; i++)
@@ -455,7 +459,7 @@ class _RoutineSlotSection extends ConsumerWidget {
                     summary.items[i],
                     _RoutineItemCard(
                       progressData: summary.items[i],
-                      slot: summary.slot,
+                      slot: summary.time,
                       onRemove: () async {
                         final confirm = await showPremiumConfirmDialog(
                           context: context,
@@ -470,9 +474,9 @@ class _RoutineSlotSection extends ConsumerWidget {
 
                         await ref
                             .read(trackerRepositoryProvider)
-                            .removeTrackerItemRoutineSlot(
+                            .removeItemFromTime(
                               trackerItemId: item.id,
-                              slot: summary.slot,
+                              key: summary.time,
                             );
 
                         if (!context.mounted) return;
@@ -511,7 +515,7 @@ class _RoutineSlotSection extends ConsumerWidget {
     );
 
     final addBtn = TextButton.icon(
-      onPressed: () => showAddToRoutineSheet(context, summary.slot),
+      onPressed: () => showAddToRoutineSheet(context, summary.time),
       icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
       label: Text(l10n.assignRoutineSlotHint),
       style: TextButton.styleFrom(
@@ -562,7 +566,15 @@ class _RoutineSlotSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         PremiumRoundIconBadge(
-          icon: routineSlotIcon(summary.slot),
+          icon: switch (time.builtin) {
+            final RoutineSlot slot => routineSlotIcon(slot),
+            null => plannerCategoryLook(
+              l10n,
+              tokens,
+              ref.watch(plannerCustomCategoriesProvider).value ?? const [],
+              time.category,
+            ).icon,
+          },
           accent: tokens.primaryAccent,
           size: 38,
           iconSize: 18,
@@ -609,7 +621,7 @@ class _RoutineSlotSection extends ConsumerWidget {
   Future<void> _removeTime(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    await ref.read(routineTimesRepositoryProvider).unpinBuiltin(summary.slot);
+    await ref.read(routineTimesRepositoryProvider).unpinBuiltin(time.builtin!);
     if (otherDayItems.isEmpty) return;
     messenger
       ..clearSnackBars()
@@ -630,7 +642,7 @@ class _RoutineItemCard extends ConsumerWidget {
   });
 
   final RoutineItemProgress progressData;
-  final RoutineSlot slot;
+  final RoutineTimeKey slot;
   final VoidCallback onRemove;
 
   @override
@@ -852,7 +864,7 @@ class _RoutineItemCard extends ConsumerWidget {
     AppThemeTokens tokens,
     ColorScheme colorScheme,
     TextTheme textTheme,
-    RoutineSlot slot,
+    RoutineTimeKey slot,
   ) {
     final item = progressData.item;
     final section = item.section.toLowerCase().trim();
@@ -952,7 +964,7 @@ class _RoutineItemCard extends ConsumerWidget {
   String _statusText(
     BuildContext context,
     RoutineItemProgress progressData,
-    RoutineSlot slot,
+    RoutineTimeKey slot,
     AppLocalizations l10n,
   ) {
     final item = progressData.item;
@@ -1171,7 +1183,7 @@ class _DhikrActionButton extends ConsumerStatefulWidget {
 
   final TrackerItem item;
   final RoutineItemProgress progressData;
-  final RoutineSlot slot;
+  final RoutineTimeKey slot;
   final Color sectionColor;
   final TextTheme textTheme;
 
