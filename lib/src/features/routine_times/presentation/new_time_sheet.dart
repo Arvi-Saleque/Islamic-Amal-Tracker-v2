@@ -13,6 +13,7 @@ import '../../routines/presentation/widgets/routine_helpers.dart';
 import '../data/routine_times_repository.dart';
 import '../domain/routine_time.dart';
 import '../routine_times_providers.dart';
+import 'routine_time_editor.dart';
 
 /// "New time": add or remove a built-in routine time, make an own time
 /// (the block editor), or start from a full-day template. Changing a
@@ -26,7 +27,7 @@ Future<void> showNewRoutineTimeSheet(
     isScrollControlled: true,
     useSafeArea: true,
     useRootNavigator: true,
-    builder: (_) => const NewRoutineTimeSheet(),
+    builder: (_) => NewRoutineTimeSheet(day: day),
   );
   if (next == null || !context.mounted) return;
   switch (next) {
@@ -41,7 +42,10 @@ Future<void> showNewRoutineTimeSheet(
 enum _NextSheet { ownTime, template }
 
 class NewRoutineTimeSheet extends ConsumerWidget {
-  const NewRoutineTimeSheet({super.key});
+  const NewRoutineTimeSheet({required this.day, super.key});
+
+  /// The day the routine page shows (for the editor's preview).
+  final DateTime day;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,22 +92,15 @@ class NewRoutineTimeSheet extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final slot in RoutineSlot.values)
-              FilterChip(
-                avatar: Icon(routineSlotIcon(slot), size: 18),
-                label: Text(routineSlotLabel(l10n, slot)),
-                tooltip: _defaultWindow(l10n, slot),
-                selected: pinned(slot) || hasItems(slot),
-                onSelected: (_) => toggle(slot),
-                selectedColor: tokens.primaryAccent.withValues(alpha: 0.2),
-                checkmarkColor: tokens.primaryAccent,
-              ),
-          ],
-        ),
+        for (final time in times)
+          if (time.builtin case final slot?)
+            _BuiltinTimeRow(
+              time: time,
+              inRoutine: pinned(slot) || hasItems(slot),
+              onToggle: () => toggle(slot),
+              onEdit: () =>
+                  showRoutineTimeEditor(context, day: day, time: time),
+            ),
         const SizedBox(height: AppSpacing.sm),
         Text(
           l10n.routineBuiltinTimesHint,
@@ -127,11 +124,55 @@ class NewRoutineTimeSheet extends ConsumerWidget {
       ],
     );
   }
+}
 
-  /// A built-in time's default window ("Fajr +20 min – Sunrise").
-  static String _defaultWindow(AppLocalizations l10n, RoutineSlot slot) {
-    final base = builtinRoutineTimeDefaults[slot]!;
-    return '${plannerPointLabel(l10n, base.start)} – '
-        '${plannerPointLabel(l10n, base.end)}';
+/// One built-in time: tap to add it to the routine or take it out; the
+/// pencil changes its window and days.
+class _BuiltinTimeRow extends StatelessWidget {
+  const _BuiltinTimeRow({
+    required this.time,
+    required this.inRoutine,
+    required this.onToggle,
+    required this.onEdit,
+  });
+
+  final RoutineTime time;
+  final bool inRoutine;
+  final VoidCallback onToggle;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final slot = time.builtin!;
+    final window =
+        '${plannerPointLabel(l10n, time.start)} – '
+        '${plannerPointLabel(l10n, time.end)}';
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      onTap: onToggle,
+      leading: Icon(
+        inRoutine
+            ? Icons.check_circle_rounded
+            : Icons.radio_button_unchecked_rounded,
+        color: inRoutine ? tokens.primaryAccent : tokens.textMuted,
+      ),
+      title: Row(
+        children: [
+          Icon(routineSlotIcon(slot), size: 18, color: tokens.textSecondary),
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(child: Text(routineSlotLabel(l10n, slot))),
+        ],
+      ),
+      subtitle: Text(
+        time.isChanged ? l10n.routineTimeChangedWindow(window) : window,
+      ),
+      trailing: IconButton(
+        tooltip: l10n.routineEditTime,
+        icon: const Icon(Icons.edit_outlined),
+        onPressed: onEdit,
+      ),
+    );
   }
 }

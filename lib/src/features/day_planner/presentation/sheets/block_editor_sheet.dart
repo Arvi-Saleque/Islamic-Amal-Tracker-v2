@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/database/database_enums.dart';
+import '../../../../core/database/routine_time_key.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../routine_times/data/routine_times_repository.dart';
+import '../../../routine_times/routine_times_providers.dart';
+import '../../../routines/presentation/widgets/routine_helpers.dart';
 import '../../data/day_planner_repository.dart';
 import '../../domain/block_reminder_time.dart';
 import '../../domain/day_plan.dart';
@@ -18,27 +23,40 @@ import 'category_editor_dialog.dart';
 
 /// Opens the block editor. [initial] null adds a new block; [day] is the
 /// day shown on the screen (used for the preview and one-off blocks).
+/// With [builtin], it edits that built-in routine time's window and days
+/// ([initial] is its current rule): no title, category, note or reminder,
+/// and "Back to default" instead of delete.
 Future<void> showBlockEditorSheet(
   BuildContext context, {
   required DateTime day,
   PlanBlockRule? initial,
+  RoutineSlot? builtin,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     useRootNavigator: true,
-    builder: (_) => BlockEditorSheet(day: day, initial: initial),
+    builder: (_) =>
+        BlockEditorSheet(day: day, initial: initial, builtin: builtin),
   );
 }
 
 enum _RepeatMode { everyDay, exceptFriday, pickDays, once }
 
 class BlockEditorSheet extends ConsumerStatefulWidget {
-  const BlockEditorSheet({required this.day, this.initial, super.key});
+  const BlockEditorSheet({
+    required this.day,
+    this.initial,
+    this.builtin,
+    super.key,
+  }) : assert(builtin == null || initial != null);
 
   final DateTime day;
   final PlanBlockRule? initial;
+
+  /// Set when editing a built-in routine time.
+  final RoutineSlot? builtin;
 
   @override
   ConsumerState<BlockEditorSheet> createState() => _BlockEditorSheetState();
@@ -67,6 +85,8 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
   late DateTime _onceDate = widget.initial?.repeat.onDate ?? widget.day;
   bool _saving = false;
   String? _daysError;
+
+  bool get _isBuiltin => widget.builtin != null;
 
   static _RepeatMode _modeOf(PlanRepeat? repeat) {
     if (repeat == null) return _RepeatMode.everyDay;
@@ -118,6 +138,20 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
       return;
     }
     setState(() => _saving = true);
+    final slot = widget.builtin;
+    if (slot != null) {
+      await ref
+          .read(routineTimesRepositoryProvider)
+          .pinBuiltin(
+            slot,
+            title: routineSlotLabel(AppLocalizations.of(context), slot),
+            start: _start,
+            end: _end,
+            repeat: _repeat,
+          );
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
     final id = await ref
         .read(dayPlannerRepositoryProvider)
         .saveBlock(
@@ -147,20 +181,44 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
     }
   }
 
+  /// Deletes an own time after asking. Its items are not deleted: they
+  /// leave the time (to "any time" when it was their only time).
   Future<void> _delete() async {
     final l10n = AppLocalizations.of(context);
+    final initial = widget.initial!;
+    final key = RoutineTimeKey.custom(initial.remoteId ?? initial.id);
+    final items = await ref.read(routineItemsByTimeProvider.future);
+    final count = items[key]?.length ?? 0;
+    if (!mounted) return;
     final confirmed = await showPremiumConfirmDialog(
       context: context,
       title: l10n.plannerDeleteTitle,
-      content: l10n.plannerDeleteBody,
+      content: count == 0
+          ? l10n.plannerDeleteBody
+          : l10n.routineDeleteTimeItemsMove(
+              AppTimeFormatter.localizeDigits('$count', l10n.localeName),
+            ),
       cancelText: l10n.cancel,
       confirmText: l10n.delete,
     );
     if (confirmed != true || !mounted) return;
-    await removeBlockReminder(ref, widget.initial!.id);
+    setState(() => _saving = true);
+    await removeBlockReminder(ref, initial.id);
+    await ref.read(routineTimesRepositoryProvider).deleteCustomTime(initial.id);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  /// A built-in time back to its default window and days (it stays in the
+  /// routine).
+  Future<void> _resetBuiltin() async {
+    final slot = widget.builtin!;
+    setState(() => _saving = true);
     await ref
-        .read(dayPlannerRepositoryProvider)
-        .deleteBlock(widget.initial!.id);
+        .read(routineTimesRepositoryProvider)
+        .pinBuiltin(
+          slot,
+          title: routineSlotLabel(AppLocalizations.of(context), slot),
+        );
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -217,52 +275,58 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                widget.initial == null
-                    ? l10n.plannerAddBlock
-                    : l10n.plannerEditBlock,
+                switch (widget.builtin) {
+                  final RoutineSlot slot => l10n.routineEditTimeTitle(
+                    routineSlotLabel(l10n, slot),
+                  ),
+                  null when widget.initial == null => l10n.plannerAddBlock,
+                  null => l10n.plannerEditBlock,
+                },
                 style: textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              PremiumTextField(
-                controller: _title,
-                labelText: l10n.plannerBlockTitle,
-                hintText: l10n.plannerBlockTitleHint,
-                autofocus: widget.initial == null,
-                textInputAction: TextInputAction.next,
-                validator: (value) => (value ?? '').trim().isEmpty
-                    ? l10n.plannerBlockTitleRequired
-                    : null,
-              ),
-              sectionLabel(l10n.plannerCategory),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  for (final look in looks)
-                    GestureDetector(
-                      onLongPress: look.isCustom
-                          ? () => _editCategory(
-                              custom.firstWhere((c) => c.id == look.key),
-                            )
-                          : null,
-                      child: PremiumSelectablePill(
-                        label: look.name,
-                        icon: look.icon,
-                        selected: look.key == _category,
-                        filledWhenSelected: true,
-                        onTap: () => setState(() => _category = look.key),
+              if (!_isBuiltin) ...[
+                PremiumTextField(
+                  controller: _title,
+                  labelText: l10n.plannerBlockTitle,
+                  hintText: l10n.plannerBlockTitleHint,
+                  autofocus: widget.initial == null,
+                  textInputAction: TextInputAction.next,
+                  validator: (value) => (value ?? '').trim().isEmpty
+                      ? l10n.plannerBlockTitleRequired
+                      : null,
+                ),
+                sectionLabel(l10n.plannerCategory),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (final look in looks)
+                      GestureDetector(
+                        onLongPress: look.isCustom
+                            ? () => _editCategory(
+                                custom.firstWhere((c) => c.id == look.key),
+                              )
+                            : null,
+                        child: PremiumSelectablePill(
+                          label: look.name,
+                          icon: look.icon,
+                          selected: look.key == _category,
+                          filledWhenSelected: true,
+                          onTap: () => setState(() => _category = look.key),
+                        ),
                       ),
+                    PremiumSelectablePill(
+                      label: l10n.plannerNewCategory,
+                      icon: Icons.add_rounded,
+                      selected: false,
+                      onTap: _addCategory,
                     ),
-                  PremiumSelectablePill(
-                    label: l10n.plannerNewCategory,
-                    icon: Icons.add_rounded,
-                    selected: false,
-                    onTap: _addCategory,
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
               sectionLabel(l10n.plannerStart),
               _TimePointEditor(
                 point: _start,
@@ -294,7 +358,7 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
                     (_RepeatMode.everyDay, l10n.plannerEveryDay),
                     (_RepeatMode.exceptFriday, l10n.plannerExceptFriday),
                     (_RepeatMode.pickDays, l10n.plannerPickDays),
-                    (_RepeatMode.once, l10n.plannerOnce),
+                    if (!_isBuiltin) (_RepeatMode.once, l10n.plannerOnce),
                   ])
                     PremiumSelectablePill(
                       label: text,
@@ -348,23 +412,25 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
                   },
                 ),
               ],
-              sectionLabel(l10n.plannerReminder),
-              _ReminderSection(
-                blockId: widget.initial?.id,
-                draft: () => _draft(widget.initial?.id ?? ''),
-                repeat: _repeat,
-                start: _start,
-                accent: accent,
-                enabled: !_saving,
-                onSaveAndRemind: () => _save(thenRemind: true),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              PremiumTextField(
-                controller: _note,
-                labelText: l10n.plannerNote,
-                minLines: 1,
-                maxLines: 3,
-              ),
+              if (!_isBuiltin) ...[
+                sectionLabel(l10n.plannerReminder),
+                _ReminderSection(
+                  blockId: widget.initial?.id,
+                  draft: () => _draft(widget.initial?.id ?? ''),
+                  repeat: _repeat,
+                  start: _start,
+                  accent: accent,
+                  enabled: !_saving,
+                  onSaveAndRemind: () => _save(thenRemind: true),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                PremiumTextField(
+                  controller: _note,
+                  labelText: l10n.plannerNote,
+                  minLines: 1,
+                  maxLines: 3,
+                ),
+              ],
               const SizedBox(height: AppSpacing.xl),
               Row(
                 children: [
@@ -383,7 +449,16 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
                   ),
                 ],
               ),
-              if (widget.initial != null) ...[
+              if (_isBuiltin) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: _saving ? null : _resetBuiltin,
+                    icon: const Icon(Icons.restart_alt_rounded),
+                    label: Text(l10n.routineResetTime),
+                  ),
+                ),
+              ] else if (widget.initial != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Center(
                   child: TextButton.icon(

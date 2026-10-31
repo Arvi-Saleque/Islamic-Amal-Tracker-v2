@@ -241,4 +241,47 @@ void main() {
     expect(at(13 * 60 + 30, _friday)?.builtin, isNot(RoutineSlot.afterDhuhr));
     expect(at(3 * 60, _thursday), isNull);
   });
+
+  test('the editor gets one rule with the time\'s own window and days', () {
+    final times = resolveRoutineTimes([
+      _custom(),
+      _change(
+        RoutineSlot.afterDhuhr,
+        start: const PlanTimePoint(anchor: PlanAnchor.dhuhr, minutes: 30),
+        end: const PlanTimePoint(anchor: PlanAnchor.dhuhr, minutes: 50),
+      ),
+    ]);
+    final dhuhr = times.firstWhere((t) => t.builtin == RoutineSlot.afterDhuhr);
+    final rule = dhuhr.toEditableRule();
+    expect(rule.id, 'builtin:after_dhuhr');
+    expect(rule.builtinKey, 'after_dhuhr');
+    expect(rule.start.minutes, 30, reason: 'not moved for Friday');
+    expect(rule.repeat.occursOn(_friday), isTrue);
+    expect(dhuhr.isChanged, isTrue);
+
+    final own = times.last.toEditableRule();
+    expect(own.id, _customId);
+    expect(own.remoteId, _customId);
+    expect(own.title, 'Math');
+    expect(times.last.toPlanRules().single.remoteId, _customId);
+    expect(times.last.isChanged, isFalse);
+  });
+
+  test('a built-in time at its default is not "changed"', () {
+    final base = builtinRoutineTimeDefaults[RoutineSlot.friday]!;
+    final pinnedAtDefault = resolveRoutineTimes([
+      PlanBlockRule(
+        id: 'row-friday',
+        title: 'Friday',
+        category: 'ibadah',
+        start: base.start,
+        end: base.end,
+        repeat: base.repeat,
+        builtinKey: 'friday',
+      ),
+    ]).firstWhere((t) => t.builtin == RoutineSlot.friday);
+    expect(pinnedAtDefault.pinned, isTrue);
+    expect(pinnedAtDefault.isChanged, isFalse);
+    expect(resolveRoutineTimes(const []).any((t) => t.isChanged), isFalse);
+  });
 }

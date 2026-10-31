@@ -9519,4 +9519,25 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get showcaseRoutineNewTimeDesc =>
       'তৈরি সময় (যেমন ফজরের পর) রুটিনে রাখুন, অথবা পড়াশোনা বা কাজের মতো নিজের সময় বানান।';
+
+  @override
+  String get routineEditTime => 'সময় বদলান';
+
+  @override
+  String routineEditTimeTitle(String name) {
+    return '$name: সময় বদলান';
+  }
+
+  @override
+  String get routineResetTime => 'আগের মতো করুন';
+
+  @override
+  String routineDeleteTimeItemsMove(String count) {
+    return 'এই সময়ে $countটা জিনিস আছে। সময়টা মুছলে সেগুলো মুছবে না: \"যেকোনো সময়\"-এ চলে যাবে, আর অন্য কোনো সময়েও থাকলে সেখানে থেকে যাবে।';
+  }
+
+  @override
+  String routineTimeChangedWindow(String window) {
+    return '$window · বদলানো';
+  }
 }
