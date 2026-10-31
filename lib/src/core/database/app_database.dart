@@ -60,7 +60,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 29;
+  int get schemaVersion => 30;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -70,6 +70,7 @@ class AppDatabase extends _$AppDatabase {
       await _createIntelligenceIndexes();
       await _createGunahLogUniqueIndex();
       await _createBlockDayStatusUniqueIndex();
+      await _createPlanBlockBuiltinKeyIndex();
     },
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
@@ -337,6 +338,13 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(blockDayStatuses);
         await _createBlockDayStatusUniqueIndex();
       }
+      if (from >= 29 && from < 30) {
+        // Tables made by the step above already have the column.
+        await migrator.addColumn(planBlocks, planBlocks.builtinKey);
+      }
+      if (from < 30) {
+        await _createPlanBlockBuiltinKeyIndex();
+      }
     },
   );
 
@@ -356,6 +364,15 @@ class AppDatabase extends _$AppDatabase {
     await customStatement(
       'CREATE UNIQUE INDEX IF NOT EXISTS uq_block_day_statuses_block_day '
       'ON block_day_statuses (block_id, day)',
+    );
+  }
+
+  /// Schema 30: one live change per built-in routine time.
+  Future<void> _createPlanBlockBuiltinKeyIndex() async {
+    await customStatement(
+      'CREATE UNIQUE INDEX IF NOT EXISTS uq_plan_blocks_builtin_key '
+      'ON plan_blocks (builtin_key) '
+      'WHERE builtin_key IS NOT NULL AND deleted_at IS NULL',
     );
   }
 

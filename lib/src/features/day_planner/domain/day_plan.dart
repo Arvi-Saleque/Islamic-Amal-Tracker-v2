@@ -11,6 +11,8 @@ class PlanBlockRule {
     required this.repeat,
     this.note,
     this.sortOrder = 0,
+    this.remoteId,
+    this.builtinKey,
   });
 
   final String id;
@@ -21,6 +23,13 @@ class PlanBlockRule {
   final PlanTimePoint end;
   final PlanRepeat repeat;
   final int sortOrder;
+
+  /// The row's sync id (null for a block that is not a stored row).
+  final String? remoteId;
+
+  /// The built-in routine time (a `RoutineSlot` value) this block is, or
+  /// changes; null for the user's own blocks.
+  final String? builtinKey;
 }
 
 /// Done / partial / skipped, stored in `block_day_statuses.status`.

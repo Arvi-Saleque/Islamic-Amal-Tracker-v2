@@ -308,8 +308,12 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
       )
       ..orderBy([
         // Prefer a live row over a deleted one, then the newest.
-        (log) => OrderingTerm(expression: log.deletedAt.isNull(), mode: OrderingMode.desc),
-        (log) => OrderingTerm(expression: log.updatedAt, mode: OrderingMode.desc),
+        (log) => OrderingTerm(
+          expression: log.deletedAt.isNull(),
+          mode: OrderingMode.desc,
+        ),
+        (log) =>
+            OrderingTerm(expression: log.updatedAt, mode: OrderingMode.desc),
       ])
       ..limit(1);
     return query.getSingleOrNull();

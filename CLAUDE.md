@@ -29,11 +29,11 @@ all their items are done and summed up below (sections 8-25).
 - Version `2.0.5+60`. +60 was only built for Play internal app sharing,
   never uploaded to a Play track. Ask before the next upload; bump the build
   number for every upload.
-- Supabase live project: migrations up to **0060** applied (0059 on
-  2026-10-27, 0060 day planner sync on 2026-10-29). The next migration is
-  0061 and must be written from fresh live function definitions (0060
-  changed `sync_push_v1`, `sync_pull_v1`, `sync_bootstrap_restore_v2`,
-  `sync_phase6_row_state`).
+- Supabase live project: migrations up to **0061** applied (0059 on
+  2026-10-27, 0060 day planner sync on 2026-10-29, 0061 routine times on
+  2026-10-31). The next migration is 0062 and must be written from fresh
+  live function definitions (0061 changed `sync_push_planner_v1` and
+  `sync_push_v1_phase9h_base`, and added `sync_routine_slot_valid`).
 - Full Flutter test suite green on 2026-10-29: 1412/1412. `flutter analyze`
   on `lib/src/features/day_planner`: no issues. (A full-project analyze
   also reads the ignored folder `Amal_Reminder_Defaults_Update_Patch/` in
@@ -79,10 +79,10 @@ all their items are done and summed up below (sections 8-25).
    goals live (a section of My Day or their own screen), whether a task
    belongs to one block, the weekly review day (Friday?), whether
    milestones are optional, due dates/estimates now or with the focus timer.
-3. Split like Phase 1: 2a on the phone only (schema 30, domain, UI, tests),
+3. Split like Phase 1: 2a on the phone only (schema 31, domain, UI, tests),
    2b sync, 2c weekly review. Keep each PR small.
 4. For 2b follow the 1b recipe in section 29: ask the user for a fresh CSV
-   export of `pg_get_functiondef` for every `sync_%` function, write 0061
+   export of `pg_get_functiondef` for every `sync_%` function, write 0062
    from it (normalize CRLF before matching anchors), test on a local
    Postgres with those definitions, and the user runs it in the SQL Editor
    only with their consent. Register the new tables everywhere 1b lists
@@ -1025,6 +1025,63 @@ only.
   the slot picker dialog; same data (`moveTrackerItemRoutineSlot`).
 - Prayer times come from `plannerPrayerDayProvider` (fallback times when
   no location). Tests: `test/features/tracker/daily_amal/amal_time_group_test.dart`.
+
+### 34. Time system for flow step 3 (2026-10-31; 3a on branch feat/routine-times-core)
+Read `docs/notes/time_system_design.md` before any work on step 3 (routine
++ My Day merge). Key points: one home per fact; "times" = the 8 built-in
+routine slots (defaults in code, never seeded as rows) plus custom times
+(`plan_blocks`); a built-in override/pin is a `plan_blocks` row with the
+new `builtin_key` (unique per user, natural key); an item's times stay in
+`tracker_items.routine_slot` as a comma list of keys (`after_fajr`,
+`time:<plan_block remote id>`), and every writer must keep unknown keys;
+progress of a time with items comes from its items, status chips only for
+empty times; deleting a custom time moves its items to "any time". Found
+bug: the live server accepts only 7 old slot names, so `tahajjud`,
+`after_dhuhr` and multi-slot values have been rejected since June 2026
+(they retry daily and will sync once migration 0061 relaxes the check).
+Steps 3a-3d with branches are in the design file. User decisions (all
+recommendations accepted): built-in windows editable; empty built-in
+times hidden; time reminders plus item reminders; deleted custom time
+moves items to any time.
+- Migration `supabase/migrations/0061_routine_times.sql` (written from the
+  live CSV export of 2026-10-31, tested on local Postgres 16 with those
+  definitions: before it `tahajjud` is rejected, after it accepted; bad
+  names still rejected; builtin_key twin = natural_key_conflict; an old
+  build's edit keeps builtin_key; pull and bootstrap carry the column) was
+  APPLIED to the live project on 2026-10-31 (user's consent; check query
+  all true). The routine_slot bug is fixed server-side from that day.
+- 3a, app side (branch `feat/routine-times-core`):
+  - `lib/src/core/database/routine_time_key.dart`: `RoutineTimeKey`
+    (parse keeps unknown keys, join, replaceInList).
+  - `tracker_repository_routines.dart`: the key API (`setItemTimeKeys`,
+    `moveItemTime`, `addItemToTime`, `removeItemFromTime`,
+    `removeTimeKeyFromAllItems`, `watchItemsByTimeKey`, `reorderTimeItems`);
+    the older `RoutineSlot` methods call it and keep custom keys.
+    `updateRoutineSlot` (onboarding presets) still writes a whole value;
+    only use it on new items.
+  - Schema 30: `plan_blocks.builtin_key` + local unique index
+    `uq_plan_blocks_builtin_key` (live rows). `PlanBlockRule` has
+    `remoteId` and `builtinKey`. `watchRules` (My Day, Home card) leaves
+    built-in rows out; `watchRoutineTimeRules` has both.
+    `pinBuiltinTime` / `unpinBuiltinTime` reuse one row per key (unpin =
+    archive).
+  - Sync: payload and pull carry `builtin_key`; pull adopts a live local
+    twin with the same key (like statuses); the conflict resolver treats
+    `plan_blocks` as a natural-key table. Nothing refers to a built-in
+    row by id (reminders use `routine:<key>`, statuses never exist), so
+    changing its remote id is safe.
+  - Registry `lib/src/features/routine_times/`: `domain/routine_time.dart`
+    (`builtinRoutineTimeDefaults`, `RoutineTime`, `resolveRoutineTimes`,
+    `visibleRoutineTimes`, `unknownRoutineTimeKeys`, `routineTimeAt`,
+    `windowOn` with the Friday After-Dhuhr shift past Jumu'ah,
+    `toPlanRules` with ids `builtin:<key>` / `builtin:after_dhuhr@friday`,
+    `groupOn` for the sun path), `data/routine_times_repository.dart`
+    (`pinBuiltin` with defaults, `unpinBuiltin`, `deleteCustomTime`: items
+    leave the time and the block is deleted in one transaction; the caller
+    removes the reminder), `routine_times_providers.dart`.
+  - Not in 3a (by design): moving the five old rule places to the
+    registry happens with the screens that use them (3b My Day/routine,
+    3c pickers, 3d smart matcher).
 
 ## Open items (in priority order)
 

@@ -12,6 +12,7 @@ import '../../../core/sync/sync_outbox_writer.dart';
 import '../../../core/sync/sync_repository_transaction.dart';
 import '../../../core/sync/sync_write_identity.dart';
 import '../domain/day_plan.dart';
+import '../domain/life_category.dart';
 import '../domain/plan_block_time.dart';
 import '../domain/plan_templates.dart';
 import 'sync/planner_sync.dart';
@@ -87,13 +88,29 @@ class DayPlannerRepository {
       onDate: row.onDate,
     ),
     sortOrder: row.sortOrder,
+    remoteId: row.remoteId,
+    builtinKey: row.builtinKey,
   );
 
   // Blocks ------------------------------------------------------------------
 
-  Stream<List<PlanBlockRule>> watchRules() {
+  /// The user's own blocks (changes of built-in routine times are left out;
+  /// the routine time registry shows those).
+  Stream<List<PlanBlockRule>> watchRules() =>
+      _watchLiveRules((b) => b.builtinKey.isNull());
+
+  /// The user's own blocks and the changes of built-in routine times, for
+  /// the routine time registry.
+  Stream<List<PlanBlockRule>> watchRoutineTimeRules() => _watchLiveRules();
+
+  Stream<List<PlanBlockRule>> _watchLiveRules([
+    Expression<bool> Function($PlanBlocksTable b)? filter,
+  ]) {
     final query = _db.select(_db.planBlocks)
-      ..where((b) => b.deletedAt.isNull() & b.isArchived.equals(false))
+      ..where((b) {
+        final live = b.deletedAt.isNull() & b.isArchived.equals(false);
+        return filter == null ? live : live & filter(b);
+      })
       ..orderBy([
         (b) => OrderingTerm.asc(b.sortOrder),
         (b) => OrderingTerm.asc(b.createdAt),
@@ -200,6 +217,129 @@ class DayPlannerRepository {
       return row.id;
     });
   }
+
+  /// Adds a built-in routine time to the user's routine or changes its
+  /// window: the time's own row (`builtin_key`, archived or not) is brought
+  /// back and updated, or made when there is none. [title] is stored for
+  /// older app versions, which show the row as an ordinary block; this
+  /// version always names the time from the translations. Returns the row
+  /// id.
+  Future<String> pinBuiltinTime({
+    required String builtinKey,
+    required String title,
+    required PlanTimePoint start,
+    required PlanTimePoint end,
+    required PlanRepeat repeat,
+  }) async {
+    final identity = await _syncIdentity();
+    final now = _nowUtc;
+    final onDate = repeat.onDate == null ? null : _dateOnly(repeat.onDate!);
+
+    return _syncTransaction.runSyncWrite(() async {
+      final existing = await _builtinRow(builtinKey);
+      final PlanBlock row;
+      if (existing == null) {
+        final newId = _uuid.v4();
+        row = PlanBlock(
+          id: newId,
+          remoteId: newId,
+          userId: identity.userId,
+          title: title.trim(),
+          category: LifeCategoryDefault.ibadah.key,
+          startAnchor: start.anchor.value,
+          startMinutes: start.minutes,
+          endAnchor: end.anchor.value,
+          endMinutes: end.minutes,
+          weekdaysMask: repeat.mask,
+          onDate: onDate,
+          sortOrder: 0,
+          isArchived: false,
+          builtinKey: builtinKey,
+          syncStatus: identity.syncStatus,
+          createdAt: now,
+          updatedAt: now,
+          version: 1,
+          sourceDeviceId: identity.deviceId,
+        );
+        await _db.into(_db.planBlocks).insert(row);
+      } else {
+        row = existing.copyWith(
+          userId: Value(existing.userId ?? identity.userId),
+          title: title.trim(),
+          startAnchor: start.anchor.value,
+          startMinutes: start.minutes,
+          endAnchor: end.anchor.value,
+          endMinutes: end.minutes,
+          weekdaysMask: repeat.mask,
+          onDate: Value(onDate),
+          isArchived: false,
+          syncStatus: identity.syncStatus,
+          updatedAt: now,
+          version: existing.version + 1,
+          sourceDeviceId: Value(identity.deviceId),
+        );
+        await _db
+            .into(_db.planBlocks)
+            .insertOnConflictUpdate(row.toCompanion(false));
+      }
+      if (identity.shouldEnqueueSync) {
+        await _outboxWriter.enqueueUpsert(
+          tableName: PlannerSyncTables.planBlocks,
+          recordRemoteId: row.remoteId,
+          payloadJson: await _refs.blockPayload(row),
+          baseVersion: existing == null
+              ? 0
+              : baseVersionForLocalOnlyRow(
+                  syncStatus: existing.syncStatus,
+                  version: existing.version,
+                ),
+        );
+      }
+      return row.id;
+    });
+  }
+
+  /// Takes a built-in routine time back to its default: its row is archived
+  /// (kept, so adding the time again brings the same row back).
+  Future<void> unpinBuiltinTime(String builtinKey) async {
+    final identity = await _syncIdentity();
+    final now = _nowUtc;
+    await _syncTransaction.runSyncWrite(() async {
+      final existing = await _builtinRow(builtinKey);
+      if (existing == null || existing.isArchived) return;
+      final row = existing.copyWith(
+        userId: Value(existing.userId ?? identity.userId),
+        isArchived: true,
+        syncStatus: identity.syncStatus,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(identity.deviceId),
+      );
+      await _db
+          .into(_db.planBlocks)
+          .insertOnConflictUpdate(row.toCompanion(false));
+      if (identity.shouldEnqueueSync) {
+        await _outboxWriter.enqueueUpsert(
+          tableName: PlannerSyncTables.planBlocks,
+          recordRemoteId: row.remoteId,
+          payloadJson: await _refs.blockPayload(row),
+          baseVersion: baseVersionForLocalOnlyRow(
+            syncStatus: existing.syncStatus,
+            version: existing.version,
+          ),
+        );
+      }
+    });
+  }
+
+  /// The live row of a built-in routine time, archived or not.
+  Future<PlanBlock?> _builtinRow(String builtinKey) =>
+      (_db.select(_db.planBlocks)
+            ..where(
+              (b) => b.builtinKey.equals(builtinKey) & b.deletedAt.isNull(),
+            )
+            ..limit(1))
+          .getSingleOrNull();
 
   /// Saves the picked blocks of a template as ordinary new blocks, titled
   /// in [locale]. Existing blocks are left as they are. Returns the new ids.

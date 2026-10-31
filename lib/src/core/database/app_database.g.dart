@@ -30977,6 +30977,17 @@ class $PlanBlocksTable extends PlanBlocks
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _builtinKeyMeta = const VerificationMeta(
+    'builtinKey',
+  );
+  @override
+  late final GeneratedColumn<String> builtinKey = GeneratedColumn<String>(
+    'builtin_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _syncStatusMeta = const VerificationMeta(
     'syncStatus',
   );
@@ -31075,6 +31086,7 @@ class $PlanBlocksTable extends PlanBlocks
     reminderOffsetMinutes,
     sortOrder,
     isArchived,
+    builtinKey,
     syncStatus,
     createdAt,
     updatedAt,
@@ -31202,6 +31214,12 @@ class $PlanBlocksTable extends PlanBlocks
         isArchived.isAcceptableOrUnknown(data['is_archived']!, _isArchivedMeta),
       );
     }
+    if (data.containsKey('builtin_key')) {
+      context.handle(
+        _builtinKeyMeta,
+        builtinKey.isAcceptableOrUnknown(data['builtin_key']!, _builtinKeyMeta),
+      );
+    }
     if (data.containsKey('sync_status')) {
       context.handle(
         _syncStatusMeta,
@@ -31321,6 +31339,10 @@ class $PlanBlocksTable extends PlanBlocks
         DriftSqlType.bool,
         data['${effectivePrefix}is_archived'],
       )!,
+      builtinKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}builtin_key'],
+      ),
       syncStatus: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
@@ -31388,6 +31410,13 @@ class PlanBlock extends DataClass implements Insertable<PlanBlock> {
   final int? reminderOffsetMinutes;
   final int sortOrder;
   final bool isArchived;
+
+  /// Schema 30: set when the row is the user's change of a built-in routine
+  /// time (a `RoutineSlot` value such as `after_fajr`); null for the user's
+  /// own blocks. One live row per key (`uq_plan_blocks_builtin_key`, and
+  /// per user on the server). Archived = the built-in time is back to its
+  /// default. See docs/notes/time_system_design.md.
+  final String? builtinKey;
   final String syncStatus;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -31411,6 +31440,7 @@ class PlanBlock extends DataClass implements Insertable<PlanBlock> {
     this.reminderOffsetMinutes,
     required this.sortOrder,
     required this.isArchived,
+    this.builtinKey,
     required this.syncStatus,
     required this.createdAt,
     required this.updatedAt,
@@ -31447,6 +31477,9 @@ class PlanBlock extends DataClass implements Insertable<PlanBlock> {
     }
     map['sort_order'] = Variable<int>(sortOrder);
     map['is_archived'] = Variable<bool>(isArchived);
+    if (!nullToAbsent || builtinKey != null) {
+      map['builtin_key'] = Variable<String>(builtinKey);
+    }
     map['sync_status'] = Variable<String>(syncStatus);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -31486,6 +31519,9 @@ class PlanBlock extends DataClass implements Insertable<PlanBlock> {
           : Value(reminderOffsetMinutes),
       sortOrder: Value(sortOrder),
       isArchived: Value(isArchived),
+      builtinKey: builtinKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(builtinKey),
       syncStatus: Value(syncStatus),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -31525,6 +31561,7 @@ class PlanBlock extends DataClass implements Insertable<PlanBlock> {
       ),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
+      builtinKey: serializer.fromJson<String?>(json['builtinKey']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -31553,6 +31590,7 @@ class PlanBlock extends DataClass implements Insertable<PlanBlock> {
       'reminderOffsetMinutes': serializer.toJson<int?>(reminderOffsetMinutes),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'isArchived': serializer.toJson<bool>(isArchived),
+      'builtinKey': serializer.toJson<String?>(builtinKey),
       'syncStatus': serializer.toJson<String>(syncStatus),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -31579,6 +31617,7 @@ class PlanBlock extends DataClass implements Insertable<PlanBlock> {
     Value<int?> reminderOffsetMinutes = const Value.absent(),
     int? sortOrder,
     bool? isArchived,
+    Value<String?> builtinKey = const Value.absent(),
     String? syncStatus,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -31604,6 +31643,7 @@ class PlanBlock extends DataClass implements Insertable<PlanBlock> {
         : this.reminderOffsetMinutes,
     sortOrder: sortOrder ?? this.sortOrder,
     isArchived: isArchived ?? this.isArchived,
+    builtinKey: builtinKey.present ? builtinKey.value : this.builtinKey,
     syncStatus: syncStatus ?? this.syncStatus,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -31643,6 +31683,9 @@ class PlanBlock extends DataClass implements Insertable<PlanBlock> {
       isArchived: data.isArchived.present
           ? data.isArchived.value
           : this.isArchived,
+      builtinKey: data.builtinKey.present
+          ? data.builtinKey.value
+          : this.builtinKey,
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
@@ -31677,6 +31720,7 @@ class PlanBlock extends DataClass implements Insertable<PlanBlock> {
           ..write('reminderOffsetMinutes: $reminderOffsetMinutes, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isArchived: $isArchived, ')
+          ..write('builtinKey: $builtinKey, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -31705,6 +31749,7 @@ class PlanBlock extends DataClass implements Insertable<PlanBlock> {
     reminderOffsetMinutes,
     sortOrder,
     isArchived,
+    builtinKey,
     syncStatus,
     createdAt,
     updatedAt,
@@ -31732,6 +31777,7 @@ class PlanBlock extends DataClass implements Insertable<PlanBlock> {
           other.reminderOffsetMinutes == this.reminderOffsetMinutes &&
           other.sortOrder == this.sortOrder &&
           other.isArchived == this.isArchived &&
+          other.builtinKey == this.builtinKey &&
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -31757,6 +31803,7 @@ class PlanBlocksCompanion extends UpdateCompanion<PlanBlock> {
   final Value<int?> reminderOffsetMinutes;
   final Value<int> sortOrder;
   final Value<bool> isArchived;
+  final Value<String?> builtinKey;
   final Value<String> syncStatus;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -31781,6 +31828,7 @@ class PlanBlocksCompanion extends UpdateCompanion<PlanBlock> {
     this.reminderOffsetMinutes = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.isArchived = const Value.absent(),
+    this.builtinKey = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -31806,6 +31854,7 @@ class PlanBlocksCompanion extends UpdateCompanion<PlanBlock> {
     this.reminderOffsetMinutes = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.isArchived = const Value.absent(),
+    this.builtinKey = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -31837,6 +31886,7 @@ class PlanBlocksCompanion extends UpdateCompanion<PlanBlock> {
     Expression<int>? reminderOffsetMinutes,
     Expression<int>? sortOrder,
     Expression<bool>? isArchived,
+    Expression<String>? builtinKey,
     Expression<String>? syncStatus,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -31863,6 +31913,7 @@ class PlanBlocksCompanion extends UpdateCompanion<PlanBlock> {
         'reminder_offset_minutes': reminderOffsetMinutes,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (isArchived != null) 'is_archived': isArchived,
+      if (builtinKey != null) 'builtin_key': builtinKey,
       if (syncStatus != null) 'sync_status': syncStatus,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -31890,6 +31941,7 @@ class PlanBlocksCompanion extends UpdateCompanion<PlanBlock> {
     Value<int?>? reminderOffsetMinutes,
     Value<int>? sortOrder,
     Value<bool>? isArchived,
+    Value<String?>? builtinKey,
     Value<String>? syncStatus,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -31916,6 +31968,7 @@ class PlanBlocksCompanion extends UpdateCompanion<PlanBlock> {
           reminderOffsetMinutes ?? this.reminderOffsetMinutes,
       sortOrder: sortOrder ?? this.sortOrder,
       isArchived: isArchived ?? this.isArchived,
+      builtinKey: builtinKey ?? this.builtinKey,
       syncStatus: syncStatus ?? this.syncStatus,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -31979,6 +32032,9 @@ class PlanBlocksCompanion extends UpdateCompanion<PlanBlock> {
     if (isArchived.present) {
       map['is_archived'] = Variable<bool>(isArchived.value);
     }
+    if (builtinKey.present) {
+      map['builtin_key'] = Variable<String>(builtinKey.value);
+    }
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
     }
@@ -32024,6 +32080,7 @@ class PlanBlocksCompanion extends UpdateCompanion<PlanBlock> {
           ..write('reminderOffsetMinutes: $reminderOffsetMinutes, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isArchived: $isArchived, ')
+          ..write('builtinKey: $builtinKey, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -48189,6 +48246,7 @@ typedef $$PlanBlocksTableCreateCompanionBuilder =
       Value<int?> reminderOffsetMinutes,
       Value<int> sortOrder,
       Value<bool> isArchived,
+      Value<String?> builtinKey,
       Value<String> syncStatus,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -48215,6 +48273,7 @@ typedef $$PlanBlocksTableUpdateCompanionBuilder =
       Value<int?> reminderOffsetMinutes,
       Value<int> sortOrder,
       Value<bool> isArchived,
+      Value<String?> builtinKey,
       Value<String> syncStatus,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -48335,6 +48394,11 @@ class $$PlanBlocksTableFilterComposer
 
   ColumnFilters<bool> get isArchived => $composableBuilder(
     column: $table.isArchived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get builtinKey => $composableBuilder(
+    column: $table.builtinKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -48483,6 +48547,11 @@ class $$PlanBlocksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get builtinKey => $composableBuilder(
+    column: $table.builtinKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
     builder: (column) => ColumnOrderings(column),
@@ -48585,6 +48654,11 @@ class $$PlanBlocksTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get builtinKey => $composableBuilder(
+    column: $table.builtinKey,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
     builder: (column) => column,
@@ -48681,6 +48755,7 @@ class $$PlanBlocksTableTableManager
                 Value<int?> reminderOffsetMinutes = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
+                Value<String?> builtinKey = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -48705,6 +48780,7 @@ class $$PlanBlocksTableTableManager
                 reminderOffsetMinutes: reminderOffsetMinutes,
                 sortOrder: sortOrder,
                 isArchived: isArchived,
+                builtinKey: builtinKey,
                 syncStatus: syncStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -48731,6 +48807,7 @@ class $$PlanBlocksTableTableManager
                 Value<int?> reminderOffsetMinutes = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
+                Value<String?> builtinKey = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -48755,6 +48832,7 @@ class $$PlanBlocksTableTableManager
                 reminderOffsetMinutes: reminderOffsetMinutes,
                 sortOrder: sortOrder,
                 isArchived: isArchived,
+                builtinKey: builtinKey,
                 syncStatus: syncStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

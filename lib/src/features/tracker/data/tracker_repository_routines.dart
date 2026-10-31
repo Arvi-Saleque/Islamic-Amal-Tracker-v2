@@ -1,127 +1,60 @@
 part of 'tracker_repository.dart';
 
+/// Routine times of tracker items: the one place that writes
+/// `tracker_items.routine_slot` (a comma list of [RoutineTimeKey] values)
+/// and the per-time `slot_sort_orders` / `slot_targets` in `metadata_json`.
+///
+/// Every write keeps keys it does not know (custom times `time:<id>`, keys
+/// of newer builds); see docs/notes/time_system_design.md, section 5. The
+/// [RoutineSlot] methods are the older API and call the key methods.
 extension TrackerRepositoryRoutinesExtension on TrackerRepository {
-  Future<void> updateTrackerItemRoutineSlot({
-    required String trackerItemId,
-    required RoutineSlot? slot,
-  }) {
-    return _updateTrackerItemRoutineSlot(
-      trackerItemId: trackerItemId,
-      routineSlot: slot?.value,
-    );
-  }
+  // Key API -------------------------------------------------------------------
 
-  /// Moves an item from the slot a single-slot picker showed ([from]) to
-  /// [to], keeping any other routine the item is in. [to] == null removes
-  /// the item from every routine.
-  Future<void> moveTrackerItemRoutineSlot({
+  /// Sets the item's routine times to [keys] (in this order). A key that is
+  /// new to the item goes last in that time; a key the item leaves loses its
+  /// order and target.
+  Future<void> setItemTimeKeys({
     required String trackerItemId,
-    required RoutineSlot? from,
-    required RoutineSlot? to,
-  }) async {
-    final existing = await _getTrackerItem(trackerItemId);
-    if (existing == null) return;
-    final current = RoutineSlot.listFromValue(existing.routineSlot);
-    await updateTrackerItemRoutineSlots(
-      trackerItemId: trackerItemId,
-      slots: RoutineSlot.replaceInList(current, from: from, to: to),
-    );
-  }
-
-  Future<void> updateTrackerItemRoutineSlots({
-    required String trackerItemId,
-    required List<RoutineSlot> slots,
+    required List<RoutineTimeKey> keys,
   }) async {
     final existingItem = await _getTrackerItem(trackerItemId);
     if (existingItem == null) return;
 
-    final existingSlotsString = existingItem.routineSlot;
-    final Set<String> existingSlots =
-        (existingSlotsString != null && existingSlotsString.isNotEmpty)
-        ? existingSlotsString.split(',').map((s) => s.trim()).toSet()
-        : {};
-
-    final nextSlotsSet = slots.map((s) => s.value).toSet();
-    if (existingSlots.length == nextSlotsSet.length &&
-        existingSlots.containsAll(nextSlotsSet)) {
-      return;
+    final existingKeys = RoutineTimeKey.listFromValue(existingItem.routineSlot);
+    final nextKeys = <RoutineTimeKey>[];
+    for (final key in keys) {
+      if (!nextKeys.contains(key)) nextKeys.add(key);
     }
+    final nextValue = RoutineTimeKey.joinValue(nextKeys);
+    if (nextValue == RoutineTimeKey.joinValue(existingKeys)) return;
 
     final syncIdentity = await _syncIdentity();
     final now = DateTime.now().toUtc();
 
     await _syncTransaction.runSyncWrite(() async {
-      Map<String, dynamic> decoded = {};
-      if (existingItem.metadataJson != null &&
-          existingItem.metadataJson!.isNotEmpty) {
-        try {
-          decoded = jsonDecode(existingItem.metadataJson!);
-        } catch (_) {}
-      }
-
+      final decoded = _decodeRoutineMetadata(existingItem.metadataJson);
       final slotSortOrders = Map<String, dynamic>.from(
-        decoded['slot_sort_orders'] ?? {},
+        decoded['slot_sort_orders'] as Map? ?? const {},
       );
-      bool changed = false;
+      final slotTargets = Map<String, dynamic>.from(
+        decoded['slot_targets'] as Map? ?? const {},
+      );
 
-      for (final slot in slots) {
-        if (!existingSlots.contains(slot.value)) {
-          final slotItems =
-              await (_database.select(_database.trackerItems)..where(
-                    (item) =>
-                        item.isArchived.equals(false) &
-                        item.routineSlot.isNotNull() &
-                        item.deletedAt.isNull(),
-                  ))
-                  .get();
-
-          int maxOrder = 0;
-          for (final item in slotItems) {
-            if (item.routineSlot == null) continue;
-            final itemSlots = item.routineSlot!.split(',').map((s) => s.trim());
-            if (itemSlots.contains(slot.value)) {
-              int orderVal = item.sortOrder;
-              if (item.metadataJson != null && item.metadataJson!.isNotEmpty) {
-                try {
-                  final meta = jsonDecode(item.metadataJson!);
-                  if (meta['slot_sort_orders'] is Map &&
-                      meta['slot_sort_orders'].containsKey(slot.value)) {
-                    orderVal = (meta['slot_sort_orders'][slot.value] as num)
-                        .toInt();
-                  }
-                } catch (_) {}
-              }
-              if (orderVal > maxOrder) {
-                maxOrder = orderVal;
-              }
-            }
-          }
-          slotSortOrders[slot.value] = maxOrder + 10;
-          changed = true;
-        }
+      for (final key in nextKeys) {
+        if (existingKeys.contains(key)) continue;
+        slotSortOrders[key.value] = await _nextOrderInTime(key) + 10;
       }
-
-      final Set<String> nextSlotsSet = slots.map((s) => s.value).toSet();
-      for (final existingSlot in existingSlots) {
-        if (!nextSlotsSet.contains(existingSlot)) {
-          slotSortOrders.remove(existingSlot);
-          changed = true;
-        }
+      for (final key in existingKeys) {
+        if (nextKeys.contains(key)) continue;
+        slotSortOrders.remove(key.value);
+        slotTargets.remove(key.value);
       }
-
-      if (changed) {
-        decoded['slot_sort_orders'] = slotSortOrders;
-        if (slotSortOrders.isEmpty) {
-          decoded.remove('slot_sort_orders');
-        }
-      }
-
-      final slotsString = slots.isEmpty
-          ? null
-          : slots.map((s) => s.value).join(',');
+      _putOrRemove(decoded, 'slot_sort_orders', slotSortOrders);
+      _putOrRemove(decoded, 'slot_targets', slotTargets);
 
       final updatedItem = existingItem.copyWith(
-        routineSlot: Value(slotsString),
+        userId: Value(existingItem.userId ?? syncIdentity.userId),
+        routineSlot: Value(nextValue),
         metadataJson: Value(decoded.isEmpty ? null : jsonEncode(decoded)),
         updatedAt: now,
         syncStatus: syncIdentity.syncStatus,
@@ -142,79 +75,78 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
     });
   }
 
-  Future<void> removeTrackerItemRoutineSlot({
+  /// Moves the item from [from] (the time a single choice showed) to [to],
+  /// keeping its other times. [to] == null takes it out of every time.
+  Future<void> moveItemTime({
     required String trackerItemId,
-    required RoutineSlot slot,
+    required RoutineTimeKey? from,
+    required RoutineTimeKey? to,
   }) async {
     final existing = await _getTrackerItem(trackerItemId);
     if (existing == null) return;
-
-    // Update routine slots
-    final existingSlots = [
-      if (existing.routineSlot != null) ...existing.routineSlot!.split(','),
-    ].map((s) => s.trim()).where((s) => s.isNotEmpty).toSet().toList();
-    existingSlots.remove(slot.value);
-
-    final newSlotsString = existingSlots.isEmpty
-        ? null
-        : existingSlots.join(',');
-
-    // Update metadata to remove slot target & slot sort order
-    String? newMetadataJson = existing.metadataJson;
-    if (newMetadataJson != null) {
-      try {
-        final Map<String, dynamic> decoded = jsonDecode(newMetadataJson);
-        bool changed = false;
-        if (decoded.containsKey('slot_targets') &&
-            decoded['slot_targets'] is Map) {
-          final slotTargets = Map<String, dynamic>.from(
-            decoded['slot_targets'],
-          );
-          if (slotTargets.containsKey(slot.value)) {
-            slotTargets.remove(slot.value);
-            changed = true;
-            if (slotTargets.isEmpty) {
-              decoded.remove('slot_targets');
-            } else {
-              decoded['slot_targets'] = slotTargets;
-            }
-          }
-        }
-        if (decoded.containsKey('slot_sort_orders') &&
-            decoded['slot_sort_orders'] is Map) {
-          final slotSortOrders = Map<String, dynamic>.from(
-            decoded['slot_sort_orders'],
-          );
-          if (slotSortOrders.containsKey(slot.value)) {
-            slotSortOrders.remove(slot.value);
-            changed = true;
-            if (slotSortOrders.isEmpty) {
-              decoded.remove('slot_sort_orders');
-            } else {
-              decoded['slot_sort_orders'] = slotSortOrders;
-            }
-          }
-        }
-        if (changed) {
-          newMetadataJson = decoded.isEmpty ? null : jsonEncode(decoded);
-        }
-      } catch (_) {}
-    }
-
-    return _updateTrackerItemAndEnqueue(
+    await setItemTimeKeys(
       trackerItemId: trackerItemId,
-      update: (item, now, syncIdentity) => item.copyWith(
-        routineSlot: Value(newSlotsString),
-        metadataJson: Value(newMetadataJson),
-        syncStatus: syncIdentity.syncStatus,
-        updatedAt: now,
-        version: item.version + 1,
-        sourceDeviceId: Value(syncIdentity.deviceId),
+      keys: RoutineTimeKey.replaceInList(
+        RoutineTimeKey.listFromValue(existing.routineSlot),
+        from: from,
+        to: to,
       ),
     );
   }
 
-  Stream<Map<RoutineSlot, List<TrackerItem>>> watchItemsByRoutineSlot() {
+  Future<void> addItemToTime({
+    required String trackerItemId,
+    required RoutineTimeKey key,
+  }) async {
+    final existing = await _getTrackerItem(trackerItemId);
+    if (existing == null) return;
+    final current = RoutineTimeKey.listFromValue(existing.routineSlot);
+    if (current.contains(key)) return;
+    await setItemTimeKeys(
+      trackerItemId: trackerItemId,
+      keys: [...current, key],
+    );
+  }
+
+  Future<void> removeItemFromTime({
+    required String trackerItemId,
+    required RoutineTimeKey key,
+  }) async {
+    final existing = await _getTrackerItem(trackerItemId);
+    if (existing == null) return;
+    final current = RoutineTimeKey.listFromValue(existing.routineSlot);
+    if (!current.contains(key)) return;
+    await setItemTimeKeys(
+      trackerItemId: trackerItemId,
+      keys: [
+        for (final other in current)
+          if (other != key) other,
+      ],
+    );
+  }
+
+  /// Takes [key] out of every item (a custom time was deleted). Items in no
+  /// other time end up in "any time". Returns how many items changed.
+  Future<int> removeTimeKeyFromAllItems(RoutineTimeKey key) async {
+    final items =
+        await (_database.select(_database.trackerItems)..where(
+              (item) => item.routineSlot.isNotNull() & item.deletedAt.isNull(),
+            ))
+            .get();
+    var changed = 0;
+    for (final item in items) {
+      if (!RoutineTimeKey.listFromValue(item.routineSlot).contains(key)) {
+        continue;
+      }
+      await removeItemFromTime(trackerItemId: item.id, key: key);
+      changed++;
+    }
+    return changed;
+  }
+
+  /// Active items by routine time, each list in that time's order. Every
+  /// key is kept, custom and unknown ones too.
+  Stream<Map<RoutineTimeKey, List<TrackerItem>>> watchItemsByTimeKey() {
     final query = _database.select(_database.trackerItems)
       ..where(
         (item) =>
@@ -224,55 +156,27 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
       );
 
     return query.watch().map((items) {
-      final grouped = <RoutineSlot, List<TrackerItem>>{};
+      final grouped = <RoutineTimeKey, List<TrackerItem>>{};
       for (final item in items) {
-        if (item.routineSlot == null) continue;
-        final slotValues = item.routineSlot!.split(',');
-        for (final val in slotValues) {
-          final slot = RoutineSlot.fromValue(val.trim());
-          if (slot != null) {
-            grouped.putIfAbsent(slot, () => []).add(item);
-          }
+        for (final key in RoutineTimeKey.listFromValue(item.routineSlot)) {
+          grouped.putIfAbsent(key, () => []).add(item);
         }
       }
-
       for (final entry in grouped.entries) {
-        final slot = entry.key;
-        final list = entry.value;
-        list.sort((a, b) {
-          int getOrder(TrackerItem item) {
-            if (item.metadataJson != null) {
-              try {
-                final Map<String, dynamic> decoded = jsonDecode(
-                  item.metadataJson!,
-                );
-                if (decoded.containsKey('slot_sort_orders') &&
-                    decoded['slot_sort_orders'] is Map) {
-                  final orders = decoded['slot_sort_orders'] as Map;
-                  if (orders.containsKey(slot.value)) {
-                    return (orders[slot.value] as num).toInt();
-                  }
-                }
-              } catch (_) {}
-            }
-            return item.sortOrder;
-          }
-
-          final orderA = getOrder(a);
-          final orderB = getOrder(b);
-          if (orderA != orderB) {
-            return orderA.compareTo(orderB);
-          }
-          return a.id.compareTo(b.id);
+        entry.value.sort((a, b) {
+          final byOrder = _orderInTime(
+            a,
+            entry.key,
+          ).compareTo(_orderInTime(b, entry.key));
+          return byOrder != 0 ? byOrder : a.id.compareTo(b.id);
         });
       }
-
       return grouped;
     });
   }
 
-  Future<void> reorderRoutineItems({
-    required RoutineSlot slot,
+  Future<void> reorderTimeItems({
+    required RoutineTimeKey key,
     required List<String> orderedItemIds,
   }) async {
     final syncIdentity = await _syncIdentity();
@@ -280,27 +184,16 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
 
     await _syncTransaction.runSyncWrite(() async {
       for (int i = 0; i < orderedItemIds.length; i++) {
-        final itemId = orderedItemIds[i];
-        final existing = await _getTrackerItem(itemId);
+        final existing = await _getTrackerItem(orderedItemIds[i]);
         if (existing == null || existing.deletedAt != null) continue;
 
-        final newOrderValue = (i + 1) * 10;
-
-        Map<String, dynamic> decoded = {};
-        if (existing.metadataJson != null &&
-            existing.metadataJson!.isNotEmpty) {
-          try {
-            decoded = jsonDecode(existing.metadataJson!);
-          } catch (_) {}
-        }
-
+        final decoded = _decodeRoutineMetadata(existing.metadataJson);
         final slotSortOrders = Map<String, dynamic>.from(
-          decoded['slot_sort_orders'] ?? {},
+          decoded['slot_sort_orders'] as Map? ?? const {},
         );
-        slotSortOrders[slot.value] = newOrderValue;
+        slotSortOrders[key.value] = (i + 1) * 10;
         decoded['slot_sort_orders'] = slotSortOrders;
         final newMetadataJson = jsonEncode(decoded);
-
         if (existing.metadataJson == newMetadataJson) continue;
 
         final updatedItem = existing.copyWith(
@@ -323,5 +216,134 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
         }
       }
     });
+  }
+
+  // Older RoutineSlot API ------------------------------------------------------
+
+  /// Replaces every routine time of the item with [slot] (null: none).
+  Future<void> updateTrackerItemRoutineSlot({
+    required String trackerItemId,
+    required RoutineSlot? slot,
+  }) {
+    return setItemTimeKeys(
+      trackerItemId: trackerItemId,
+      keys: [if (slot != null) RoutineTimeKey.builtin(slot)],
+    );
+  }
+
+  /// Moves an item from the slot a single-slot picker showed ([from]) to
+  /// [to], keeping any other routine the item is in. [to] == null removes
+  /// the item from every routine.
+  Future<void> moveTrackerItemRoutineSlot({
+    required String trackerItemId,
+    required RoutineSlot? from,
+    required RoutineSlot? to,
+  }) {
+    return moveItemTime(
+      trackerItemId: trackerItemId,
+      from: from == null ? null : RoutineTimeKey.builtin(from),
+      to: to == null ? null : RoutineTimeKey.builtin(to),
+    );
+  }
+
+  /// Sets the item's built-in times to [slots]; its custom (and unknown)
+  /// times are kept after them.
+  Future<void> updateTrackerItemRoutineSlots({
+    required String trackerItemId,
+    required List<RoutineSlot> slots,
+  }) async {
+    final existing = await _getTrackerItem(trackerItemId);
+    if (existing == null) return;
+    final kept = RoutineTimeKey.listFromValue(
+      existing.routineSlot,
+    ).where((key) => !key.isBuiltin);
+    await setItemTimeKeys(
+      trackerItemId: trackerItemId,
+      keys: [for (final slot in slots) RoutineTimeKey.builtin(slot), ...kept],
+    );
+  }
+
+  Future<void> removeTrackerItemRoutineSlot({
+    required String trackerItemId,
+    required RoutineSlot slot,
+  }) {
+    return removeItemFromTime(
+      trackerItemId: trackerItemId,
+      key: RoutineTimeKey.builtin(slot),
+    );
+  }
+
+  /// Built-in times only (the older routine page); see [watchItemsByTimeKey].
+  Stream<Map<RoutineSlot, List<TrackerItem>>> watchItemsByRoutineSlot() {
+    return watchItemsByTimeKey().map(
+      (byKey) => {
+        for (final entry in byKey.entries)
+          if (entry.key.builtin != null) entry.key.builtin!: entry.value,
+      },
+    );
+  }
+
+  Future<void> reorderRoutineItems({
+    required RoutineSlot slot,
+    required List<String> orderedItemIds,
+  }) {
+    return reorderTimeItems(
+      key: RoutineTimeKey.builtin(slot),
+      orderedItemIds: orderedItemIds,
+    );
+  }
+
+  // Helpers ---------------------------------------------------------------
+
+  Map<String, dynamic> _decodeRoutineMetadata(String? json) {
+    if (json == null || json.isEmpty) return <String, dynamic>{};
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is Map<String, dynamic>) return decoded;
+    } catch (_) {}
+    return <String, dynamic>{};
+  }
+
+  void _putOrRemove(
+    Map<String, dynamic> target,
+    String name,
+    Map<String, dynamic> value,
+  ) {
+    if (value.isEmpty) {
+      target.remove(name);
+    } else {
+      target[name] = value;
+    }
+  }
+
+  int _orderInTime(TrackerItem item, RoutineTimeKey key) {
+    final orders = _decodeRoutineMetadata(
+      item.metadataJson,
+    )['slot_sort_orders'];
+    if (orders is Map && orders[key.value] is num) {
+      return (orders[key.value] as num).toInt();
+    }
+    return item.sortOrder;
+  }
+
+  /// The highest order in [key]'s time (0 when empty).
+  Future<int> _nextOrderInTime(RoutineTimeKey key) async {
+    final items =
+        await (_database.select(_database.trackerItems)..where(
+              (item) =>
+                  item.isArchived.equals(false) &
+                  item.routineSlot.isNotNull() &
+                  item.deletedAt.isNull(),
+            ))
+            .get();
+    var maxOrder = 0;
+    for (final item in items) {
+      if (!RoutineTimeKey.listFromValue(item.routineSlot).contains(key)) {
+        continue;
+      }
+      final order = _orderInTime(item, key);
+      if (order > maxOrder) maxOrder = order;
+    }
+    return maxOrder;
   }
 }

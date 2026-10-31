@@ -55,6 +55,13 @@ class PlanBlocks extends Table {
   IntColumn get reminderOffsetMinutes => integer().nullable()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+
+  /// Schema 30: set when the row is the user's change of a built-in routine
+  /// time (a `RoutineSlot` value such as `after_fajr`); null for the user's
+  /// own blocks. One live row per key (`uq_plan_blocks_builtin_key`, and
+  /// per user on the server). Archived = the built-in time is back to its
+  /// default. See docs/notes/time_system_design.md.
+  TextColumn get builtinKey => text().nullable()();
   TextColumn get syncStatus =>
       text().clientDefault(() => SyncStatus.localOnly.value)();
   DateTimeColumn get createdAt =>
