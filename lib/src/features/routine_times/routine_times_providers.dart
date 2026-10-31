@@ -1,7 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/database/app_database.dart';
+import '../../core/database/database_enums.dart';
 import '../../core/database/routine_time_key.dart';
+import '../../core/localization/generated/app_localizations.dart';
+import '../day_planner/domain/day_plan.dart';
+import '../day_planner/presentation/providers/day_planner_providers.dart';
+import '../routines/presentation/widgets/routine_helpers.dart';
 import 'data/routine_times_repository.dart';
 import 'domain/routine_time.dart';
 
@@ -28,3 +33,65 @@ final visibleRoutineTimesProvider = FutureProvider<List<RoutineTime>>((
       if (entry.value.isNotEmpty) entry.key,
   });
 });
+
+/// One day of the routine page (and Home's "now" card): the prayers and the
+/// listed routine times laid out on the day.
+class RoutineDayView {
+  const RoutineDayView({
+    required this.plan,
+    required this.timesByRuleId,
+    required this.estimated,
+    required this.timezone,
+  });
+
+  final DayPlan plan;
+
+  /// The routine time of each timeline rule id (`RoutineTime.toPlanRules`).
+  final Map<String, RoutineTime> timesByRuleId;
+
+  /// No prayer location yet: the prayers are a fallback.
+  final bool estimated;
+  final String timezone;
+
+  RoutineTime? timeOf(PlannedBlock block) => timesByRuleId[block.rule.id];
+}
+
+final routineDayViewProvider = FutureProvider.family<RoutineDayView, DateTime>((
+  ref,
+  day,
+) async {
+  final times = await ref.watch(visibleRoutineTimesProvider.future);
+  final previous = DateTime(day.year, day.month, day.day - 1);
+  final next = DateTime(day.year, day.month, day.day + 1);
+  final yesterday = await ref.watch(plannerPrayerDayProvider(previous).future);
+  final today = await ref.watch(plannerPrayerDayProvider(day).future);
+  final tomorrow = await ref.watch(plannerPrayerDayProvider(next).future);
+
+  final byId = <String, RoutineTime>{};
+  final rules = <PlanBlockRule>[];
+  for (final time in times) {
+    for (final rule in time.toPlanRules()) {
+      byId[rule.id] = time;
+      rules.add(rule);
+    }
+  }
+  return RoutineDayView(
+    plan: buildDayPlan(
+      day: day,
+      rules: rules,
+      yesterday: yesterday.minutes,
+      today: today.minutes,
+      tomorrow: tomorrow.minutes,
+    ),
+    timesByRuleId: byId,
+    estimated: today.estimated,
+    timezone: today.timezone,
+  );
+});
+
+/// A timeline block's name: a built-in time's from the translations, the
+/// user's own time's title.
+String routineBlockTitle(AppLocalizations l10n, PlanBlockRule rule) {
+  final slot = RoutineSlot.fromValue(rule.builtinKey);
+  return slot == null ? rule.title : routineSlotLabel(l10n, slot);
+}

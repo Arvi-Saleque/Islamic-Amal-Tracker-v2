@@ -1,77 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/database/app_database.dart';
-import '../../../core/database/database_enums.dart';
-import '../../../core/localization/generated/app_localizations.dart';
-import '../../../core/theme/app_theme_tokens.dart';
-import '../../../core/utils/app_date_formatter.dart';
-import '../../../core/utils/tracker_edit_date_policy.dart';
-import '../../../shared/widgets/premium_widgets.dart';
-import '../../home/presentation/models/app_section.dart';
-import '../../home/presentation/providers/home_date_provider.dart';
-import '../../routines/presentation/providers/routine_items_provider.dart';
-import '../data/day_planner_repository.dart';
-import '../domain/day_plan.dart';
-import '../domain/plan_block_time.dart';
-import 'block_reminders.dart';
-import 'planner_visuals.dart';
-import 'providers/day_planner_providers.dart';
-import 'sheets/block_editor_sheet.dart';
-import 'sheets/template_sheet.dart';
-import 'widgets/planner_now_card.dart';
+import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_date_formatter.dart';
+import '../../../../shared/widgets/premium_widgets.dart';
+import '../../data/day_planner_repository.dart';
+import '../../domain/day_plan.dart';
+import '../../domain/plan_block_time.dart';
+import '../planner_visuals.dart';
+import '../providers/day_planner_providers.dart';
 
-/// The "My Day" tab: today's (or another day's) blocks around the prayers.
-class MyDayScreen extends ConsumerWidget {
-  const MyDayScreen({super.key});
+// Parts of the day timeline (moved from the My Day screen, which merged
+// into the routine page in flow step 3b).
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final day = ref.watch(plannerShownDayProvider);
-    final today = ref.watch(todayDateProvider);
-    final viewAsync = ref.watch(plannerDayViewProvider(day));
-    final rules = ref.watch(plannerRulesProvider).value ?? const [];
-    final accent = AppSection.myDay.accentColor(tokens);
-
-    return PremiumPageScaffold(
-      onRefresh: () async {
-        ref.invalidate(plannerDayViewProvider(day));
-      },
-      floatingActionButton: IamFloatingAddButton(
-        section: AppSection.myDay,
-        tooltip: l10n.plannerAddBlock,
-        onPressed: () => showBlockEditorSheet(context, day: day),
-      ),
-      floatingActionButtonLocation: const OffsetFabLocation(),
-      children: [
-        PremiumScreenHeader(
-          title: l10n.myDay,
-          subtitle: l10n.myDaySubtitle,
-          icon: AppSection.myDay.selectedIcon,
-          accent: accent,
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        _DaySwitcher(day: day, today: today),
-        const SizedBox(height: AppSpacing.lg),
-        viewAsync.when(
-          data: (view) => _DayBody(
-            view: view,
-            isToday: day == today,
-            today: today,
-            hasRules: rules.isNotEmpty,
-          ),
-          error: (error, _) => PremiumErrorCard(message: error.toString()),
-          loading: () => PremiumLoadingCard(accentColor: accent),
-        ),
-      ],
-    );
-  }
-}
-
-class _DaySwitcher extends ConsumerWidget {
-  const _DaySwitcher({required this.day, required this.today});
+/// Moves the shown day (`plannerSelectedDayProvider`).
+class PlannerDaySwitcher extends ConsumerWidget {
+  const PlannerDaySwitcher({required this.day, required this.today, super.key});
 
   final DateTime day;
   final DateTime today;
@@ -105,218 +50,8 @@ class _DaySwitcher extends ConsumerWidget {
   }
 }
 
-/// One row of the timeline: a prayer or a block.
-sealed class _Entry {
-  const _Entry(this.start);
-  final int start;
-}
-
-class _PrayerEntry extends _Entry {
-  _PrayerEntry(this.spot) : super(spot.span.start);
-  final PrayerSpot spot;
-}
-
-class _BlockEntry extends _Entry {
-  _BlockEntry(this.block) : super(block.span.start);
-  final PlannedBlock block;
-}
-
-class _NowEntry extends _Entry {
-  const _NowEntry(super.start);
-}
-
-class _DayBody extends ConsumerWidget {
-  const _DayBody({
-    required this.view,
-    required this.isToday,
-    required this.today,
-    required this.hasRules,
-  });
-
-  final PlannerDayView view;
-  final bool isToday;
-  final DateTime today;
-  final bool hasRules;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final plan = view.plan;
-    final statuses =
-        ref.watch(plannerStatusesProvider(plan.day)).value ?? const {};
-    final custom = ref.watch(plannerCustomCategoriesProvider).value ?? const [];
-    final routineItems =
-        ref.watch(routineItemsProvider).value ??
-        const <RoutineSlot, List<TrackerItem>>{};
-    final deviceNow = ref.watch(minuteTickerProvider);
-    final nowMinute = isToday
-        ? plannerMinuteNow(deviceNow, view.timezone)
-        : null;
-    final running = nowMinute == null ? null : plan.blockAt(nowMinute);
-    final blockIds = {for (final block in plan.blocks) block.rule.id}.toList()
-      ..sort();
-    final withReminder =
-        ref.watch(blocksWithReminderProvider(blockIds.join(','))).value ??
-        const <String>{};
-
-    int rank(_Entry entry) => switch (entry) {
-      // At the same minute: prayer, then block, then the "now" line.
-      _PrayerEntry() => 0,
-      _BlockEntry() => 1,
-      _NowEntry() => 2,
-    };
-    final entries =
-        <_Entry>[
-          for (final spot in plan.prayers) _PrayerEntry(spot),
-          for (final block in plan.blocks) _BlockEntry(block),
-          if (nowMinute != null) _NowEntry(nowMinute),
-        ]..sort((a, b) {
-          final byStart = a.start.compareTo(b.start);
-          if (byStart != 0) return byStart;
-          return rank(a).compareTo(rank(b));
-        });
-    bool isPast(int end) => nowMinute != null && end <= nowMinute;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (view.estimated) ...[
-          PremiumInfoStrip(
-            icon: Icons.location_off_outlined,
-            accent: tokens.warningColor,
-            child: Text(
-              l10n.plannerNoLocation,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: tokens.textPrimary),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
-        if (running != null && nowMinute != null) ...[
-          PlannerNowCard(
-            block: running,
-            look: plannerCategoryLook(
-              l10n,
-              tokens,
-              custom,
-              running.rule.category,
-            ),
-            nowMinute: nowMinute,
-            next: plan.nextAfter(nowMinute),
-            onTap: () => showBlockEditorSheet(
-              context,
-              day: plan.day,
-              initial: running.rule,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
-        if (!hasRules) ...[
-          PremiumEmptyState(
-            icon: AppSection.myDay.selectedIcon,
-            title: l10n.plannerEmptyTitle,
-            body: l10n.plannerEmptyBody,
-            accentColor: AppSection.myDay.accentColor(tokens),
-            action: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                PremiumPillButton(
-                  label: l10n.plannerUseTemplate,
-                  leadingIcon: Icons.dashboard_customize_rounded,
-                  accentColor: AppSection.myDay.accentColor(tokens),
-                  onPressed: () =>
-                      showPlanTemplateSheet(context, day: plan.day),
-                ),
-                PremiumPillButton(
-                  label: l10n.plannerAddBlock,
-                  leadingIcon: Icons.add_rounded,
-                  accentColor: AppSection.myDay.accentColor(tokens),
-                  onPressed: () => showBlockEditorSheet(context, day: plan.day),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
-        PremiumSectionTitle(
-          label: l10n.plannerTimeline,
-          trailing: hasRules
-              ? TextButton.icon(
-                  onPressed: () =>
-                      showPlanTemplateSheet(context, day: plan.day),
-                  icon: const Icon(Icons.dashboard_customize_rounded, size: 18),
-                  label: Text(l10n.plannerTemplates),
-                )
-              : null,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        for (final entry in entries) ...[
-          switch (entry) {
-            _PrayerEntry(:final spot) => _Dimmed(
-              dimmed: isPast(spot.span.end),
-              child: _PrayerRow(
-                spot: spot,
-                routineItems: _routineItemsFor(spot.prayer, routineItems),
-              ),
-            ),
-            _NowEntry(:final start) => _NowLine(minute: start),
-            _BlockEntry(:final block) => _Dimmed(
-              dimmed: isPast(block.span.end),
-              child: _BlockCard(
-                block: block,
-                look: plannerCategoryLook(
-                  l10n,
-                  tokens,
-                  custom,
-                  block.rule.category,
-                ),
-                state:
-                    statuses[DayPlannerRepository.statusKey(
-                      block.rule.id,
-                      block.statusDay,
-                    )],
-                running: identical(block, running),
-                hasReminder: withReminder.contains(block.rule.id),
-                canMark: TrackerEditDatePolicy.canEdit(
-                  block.statusDay,
-                  now: DateTime.now(),
-                ),
-                onTap: () => showBlockEditorSheet(
-                  context,
-                  day: plan.day,
-                  initial: block.rule,
-                ),
-              ),
-            ),
-          },
-          const SizedBox(height: AppSpacing.sm),
-        ],
-      ],
-    );
-  }
-
-  static List<TrackerItem> _routineItemsFor(
-    String prayer,
-    Map<RoutineSlot, List<TrackerItem>> items,
-  ) {
-    final slots = switch (prayer) {
-      'fajr' => [RoutineSlot.tahajjud, RoutineSlot.afterFajr],
-      'dhuhr' || 'jumuah' => [RoutineSlot.afterDhuhr],
-      'asr' => [RoutineSlot.afterAsr],
-      'maghrib' => [RoutineSlot.afterMaghrib],
-      'isha' => [RoutineSlot.afterIsha, RoutineSlot.beforeSleep],
-      _ => const <RoutineSlot>[],
-    };
-    return [for (final slot in slots) ...?items[slot]];
-  }
-}
-
-class _Dimmed extends StatelessWidget {
-  const _Dimmed({required this.dimmed, required this.child});
+class PlannerDimmed extends StatelessWidget {
+  const PlannerDimmed({required this.dimmed, required this.child, super.key});
 
   final bool dimmed;
   final Widget child;
@@ -327,8 +62,8 @@ class _Dimmed extends StatelessWidget {
 }
 
 /// The current time on today's timeline.
-class _NowLine extends StatelessWidget {
-  const _NowLine({required this.minute});
+class PlannerNowLine extends StatelessWidget {
+  const PlannerNowLine({required this.minute, super.key});
 
   final int minute;
 
@@ -360,11 +95,10 @@ class _NowLine extends StatelessWidget {
   }
 }
 
-class _PrayerRow extends StatelessWidget {
-  const _PrayerRow({required this.spot, required this.routineItems});
+class PlannerPrayerRow extends StatelessWidget {
+  const PlannerPrayerRow({required this.spot, super.key});
 
   final PrayerSpot spot;
-  final List<TrackerItem> routineItems;
 
   @override
   Widget build(BuildContext context) {
@@ -408,17 +142,6 @@ class _PrayerRow extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                if (routineItems.isNotEmpty)
-                  Text(
-                    l10n.plannerRoutineAmal(
-                      routineItems.map((item) => item.title).join(', '),
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: tokens.textSecondary,
-                    ),
-                  ),
               ],
             ),
           ),
@@ -428,8 +151,8 @@ class _PrayerRow extends StatelessWidget {
   }
 }
 
-class _BlockCard extends ConsumerWidget {
-  const _BlockCard({
+class PlannerBlockCard extends ConsumerWidget {
+  const PlannerBlockCard({
     required this.block,
     required this.look,
     required this.state,
@@ -437,6 +160,7 @@ class _BlockCard extends ConsumerWidget {
     required this.canMark,
     required this.onTap,
     this.hasReminder = false,
+    super.key,
   });
 
   final PlannedBlock block;
@@ -581,7 +305,7 @@ class _BlockCard extends ConsumerWidget {
               ),
             ),
             if (canMark)
-              _StatusButton(
+              PlannerStatusButton(
                 state: state,
                 color: look.color,
                 onSelected: (value) => ref
@@ -595,11 +319,12 @@ class _BlockCard extends ConsumerWidget {
   }
 }
 
-class _StatusButton extends StatelessWidget {
-  const _StatusButton({
+class PlannerStatusButton extends StatelessWidget {
+  const PlannerStatusButton({
     required this.state,
     required this.color,
     required this.onSelected,
+    super.key,
   });
 
   final BlockDayState? state;

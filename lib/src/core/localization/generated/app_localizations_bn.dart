@@ -9464,4 +9464,59 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get amalWhenLabel => 'কখন করবেন';
+
+  @override
+  String get routineNewTime => 'নতুন সময়';
+
+  @override
+  String get routineNewTimeTitle => 'নতুন সময় যোগ করুন';
+
+  @override
+  String get routineNewTimeBody =>
+      'তৈরি সময় থেকে বাছুন, অথবা নিজের মতো বানান।';
+
+  @override
+  String get routineBuiltinTimes => 'তৈরি সময়';
+
+  @override
+  String get routineBuiltinTimesHint =>
+      'টিক দেওয়াগুলো এখন রুটিনে আছে। চাপলে যোগ হয় বা সরে যায়।';
+
+  @override
+  String get routineMakeOwnTime => 'নিজের সময় বানান';
+
+  @override
+  String get routineFromTemplate => 'পুরো দিনের template থেকে শুরু করুন';
+
+  @override
+  String get routineTimeHasItems =>
+      'এই সময়ে জিনিস আছে, তাই এটা রুটিনে থাকবে। সরাতে আগে জিনিসগুলো সরান।';
+
+  @override
+  String get routineBadgeBuiltin => 'তৈরি সময়';
+
+  @override
+  String get routineTimeMenu => 'সময়ের অপশন';
+
+  @override
+  String get routineRemoveTime => 'রুটিন থেকে সময়টা সরান';
+
+  @override
+  String get routineTimeEmpty => 'এখনো কিছু নেই। নিচের বোতাম চেপে যোগ করুন।';
+
+  @override
+  String routineTimeRunning(String range) {
+    return '$range · এখন চলছে';
+  }
+
+  @override
+  String get routineOtherDayNote =>
+      'অন্য দিন শুধু দেখা যায়; টিক আর গণনা আজকের জন্য।';
+
+  @override
+  String get showcaseRoutineNewTimeTitle => 'নতুন সময়';
+
+  @override
+  String get showcaseRoutineNewTimeDesc =>
+      'তৈরি সময় (যেমন ফজরের পর) রুটিনে রাখুন, অথবা পড়াশোনা বা কাজের মতো নিজের সময় বানান।';
 }

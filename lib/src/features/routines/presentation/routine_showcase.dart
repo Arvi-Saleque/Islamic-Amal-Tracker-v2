@@ -7,7 +7,7 @@ import 'package:islamic_amal_tracker_v2/src/core/onboarding/presentation/iam_sho
 
 class RoutineShowcase {
   static final summaryKey = GlobalKey();
-  static final slotSelectorKey = GlobalKey();
+  static final newTimeKey = GlobalKey();
   static final slotHeaderKey = GlobalKey();
   static final routineAmalKey = GlobalKey();
   static final routineDhikrKey = GlobalKey();
@@ -32,9 +32,9 @@ class RoutineShowcase {
           description: l10n.showcaseRoutineSummaryDesc,
         ),
         ShowcaseTourStep(
-          key: slotSelectorKey,
-          title: l10n.showcaseRoutineSlotSelectorTitle,
-          description: l10n.showcaseRoutineSlotSelectorDesc,
+          key: newTimeKey,
+          title: l10n.showcaseRoutineNewTimeTitle,
+          description: l10n.showcaseRoutineNewTimeDesc,
         ),
         ShowcaseTourStep(
           key: slotHeaderKey,

@@ -9,372 +9,200 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../core/utils/app_number_formatter.dart';
+import '../../../../core/utils/tracker_edit_date_policy.dart';
+import '../../../../shared/providers/minute_ticker_provider.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../day_planner/data/day_planner_repository.dart';
+import '../../../day_planner/domain/day_plan.dart';
+import '../../../day_planner/domain/plan_block_time.dart';
+import '../../../day_planner/presentation/block_reminders.dart';
+import '../../../day_planner/presentation/planner_visuals.dart';
+import '../../../day_planner/presentation/providers/day_planner_providers.dart';
+import '../../../day_planner/presentation/sheets/block_editor_sheet.dart';
+import '../../../day_planner/presentation/widgets/timeline_parts.dart';
+import '../../../routine_times/data/routine_times_repository.dart';
+import '../../../routine_times/domain/routine_time.dart';
+import '../../../routine_times/routine_times_providers.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import '../../../tracker/presentation/reading/widgets/reading_helpers.dart';
 import '../../../tracker/presentation/reading/sheets/log_reading/log_reading_sheet.dart';
 import '../../../tracker/presentation/reflection/sheets/log_reflection_sheet.dart';
 import '../models/routine_item_progress.dart';
+import '../providers/routine_items_provider.dart';
 import 'routine_helpers.dart';
 import '../sheets/add_to_routine_sheet.dart';
 import '../../../dua/presentation/sheets/dua_detail_sheet.dart';
 import '../routine_showcase.dart';
 
-class RoutineBody extends StatefulWidget {
-  const RoutineBody({required this.summaryMap, super.key});
+/// The routine page's day: the prayers and the routine times in time
+/// order, the "now" line, and each time with its items (built-in times) or
+/// its done / partial / skipped mark (the user's own times). Items can be
+/// ticked and counted only today; other days are shown as they are.
+class RoutineTimeline extends ConsumerWidget {
+  const RoutineTimeline({
+    required this.view,
+    required this.summaryMap,
+    required this.isToday,
+    super.key,
+  });
 
+  final RoutineDayView view;
+
+  /// Today's progress of the items of each built-in time.
   final Map<RoutineSlot, RoutineSlotSummary> summaryMap;
+  final bool isToday;
 
   @override
-  State<RoutineBody> createState() => _RoutineBodyState();
-}
-
-class _RoutineBodyState extends State<RoutineBody> {
-  RoutineSlot? _selectedSlot;
-
-  @override
-  Widget build(BuildContext context) {
-    final isFriday = DateTime.now().weekday == DateTime.friday;
-    final allSlots = RoutineSlot.values
-        .where((s) => s != RoutineSlot.friday || isFriday)
-        .toList();
-    final slotsToShow = _selectedSlot == null
-        ? allSlots
-        : allSlots.where((s) => s == _selectedSlot).toList();
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final colorScheme = Theme.of(context).colorScheme;
+    final plan = view.plan;
+    final statuses =
+        ref.watch(plannerStatusesProvider(plan.day)).value ?? const {};
+    final custom = ref.watch(plannerCustomCategoriesProvider).value ?? const [];
+    final itemsBySlot =
+        ref.watch(routineItemsProvider).value ??
+        const <RoutineSlot, List<TrackerItem>>{};
+    final nowMinute = isToday
+        ? plannerMinuteNow(ref.watch(minuteTickerProvider), view.timezone)
+        : null;
+    final running = nowMinute == null ? null : plan.blockAt(nowMinute);
+    final ownIds = {
+      for (final block in plan.blocks)
+        if (view.timeOf(block)?.isCustom ?? true) block.rule.id,
+    }.toList()..sort();
+    final withReminder =
+        ref.watch(blocksWithReminderProvider(ownIds.join(','))).value ??
+        const <String>{};
 
-    bool hasAmal = false;
-    bool hasDhikr = false;
-    bool hasReading = false;
-    bool hasDua = false;
+    int rank(_TimelineEntry entry) => switch (entry) {
+      // At the same minute: prayer, then time, then the "now" line.
+      _PrayerEntry() => 0,
+      _TimeEntry() => 1,
+      _NowEntry() => 2,
+    };
+    final entries =
+        <_TimelineEntry>[
+          for (final spot in plan.prayers) _PrayerEntry(spot),
+          for (final block in plan.blocks) _TimeEntry(block),
+          if (nowMinute != null) _NowEntry(nowMinute),
+        ]..sort((a, b) {
+          final byStart = a.start.compareTo(b.start);
+          if (byStart != 0) return byStart;
+          return rank(a).compareTo(rank(b));
+        });
+    bool isPast(int end) => nowMinute != null && end <= nowMinute;
 
-    bool isDua(TrackerItem item) {
-      final metaRaw = item.metadataJson;
-      if (metaRaw == null || metaRaw.isEmpty) return false;
-      try {
-        final meta = jsonDecode(metaRaw);
-        return meta['source'] == 'dua';
-      } catch (_) {
-        return false;
+    // The tour points at the first built-in time that has items.
+    final firstWithItems = plan.blocks.indexWhere((block) {
+      final slot = view.timeOf(block)?.builtin;
+      return slot != null && (itemsBySlot[slot]?.isNotEmpty ?? false);
+    });
+    final tourBlock = firstWithItems < 0 ? null : plan.blocks[firstWithItems];
+
+    Widget timeEntry(PlannedBlock block) {
+      final time = view.timeOf(block);
+      final slot = time?.builtin;
+      if (time == null || slot == null) {
+        return PlannerBlockCard(
+          block: block,
+          look: plannerCategoryLook(l10n, tokens, custom, block.rule.category),
+          state:
+              statuses[DayPlannerRepository.statusKey(
+                block.rule.id,
+                block.statusDay,
+              )],
+          running: identical(block, running),
+          hasReminder: withReminder.contains(block.rule.id),
+          canMark: TrackerEditDatePolicy.canEdit(
+            block.statusDay,
+            now: DateTime.now(),
+          ),
+          onTap: () =>
+              showBlockEditorSheet(context, day: plan.day, initial: block.rule),
+        );
       }
-    }
-
-    if (slotsToShow.isNotEmpty) {
-      final firstSlot = slotsToShow.firstWhere(
-        (slot) =>
-            widget.summaryMap.containsKey(slot) &&
-            widget.summaryMap[slot]!.items.isNotEmpty,
-        orElse: () => slotsToShow.first,
+      return _RoutineSlotSection(
+        summary:
+            summaryMap[slot] ??
+            RoutineSlotSummary(
+              slot: slot,
+              items: const [],
+              completedCount: 0,
+              totalCount: 0,
+              progress: 0,
+            ),
+        time: time,
+        block: block,
+        running: identical(block, running),
+        isToday: isToday,
+        otherDayItems: itemsBySlot[slot] ?? const [],
+        isFirstVisible: identical(block, tourBlock),
       );
-      final slotSummary = widget.summaryMap[firstSlot];
-      if (slotSummary != null) {
-        for (final progress in slotSummary.items) {
-          final item = progress.item;
-          final sec = item.section.toLowerCase().trim();
-          final isD = isDua(item);
-          if ((sec == 'daily_amal' || sec == 'amal' || sec == 'dailyamal') &&
-              !isD) {
-            hasAmal = true;
-          } else if (sec == 'dhikr') {
-            hasDhikr = true;
-          } else if (sec == 'reading') {
-            hasReading = true;
-          } else if (isD) {
-            hasDua = true;
-          }
-        }
-      }
     }
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        RoutineShowcase.buildTarget(
-          context,
-          key: RoutineShowcase.slotSelectorKey,
-          hasAmal: hasAmal,
-          hasDhikr: hasDhikr,
-          hasReading: hasReading,
-          hasDua: hasDua,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                FilterChip(
-                  label: Text(l10n.all),
-                  selected: _selectedSlot == null,
-                  onSelected: (_) => setState(() => _selectedSlot = null),
-                  selectedColor: tokens.primaryAccent.withValues(alpha: 0.2),
-                  checkmarkColor: tokens.primaryAccent,
-                  labelStyle: TextStyle(
-                    color: _selectedSlot == null
-                        ? tokens.primaryAccent
-                        : colorScheme.onSurface,
-                    fontWeight: _selectedSlot == null
-                        ? FontWeight.w700
-                        : FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                for (final s in allSlots) ...[
-                  FilterChip(
-                    label: Text(routineSlotLabel(l10n, s)),
-                    selected: _selectedSlot == s,
-                    onSelected: (_) => setState(
-                      () => _selectedSlot = _selectedSlot == s ? null : s,
-                    ),
-                    selectedColor: tokens.primaryAccent.withValues(alpha: 0.2),
-                    checkmarkColor: tokens.primaryAccent,
-                    labelStyle: TextStyle(
-                      color: _selectedSlot == s
-                          ? tokens.primaryAccent
-                          : colorScheme.onSurface,
-                      fontWeight: _selectedSlot == s
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                ],
-              ],
+        for (final entry in entries) ...[
+          switch (entry) {
+            _PrayerEntry(:final spot) => PlannerDimmed(
+              dimmed: isPast(spot.span.end),
+              child: PlannerPrayerRow(spot: spot),
             ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        (() {
-          final firstPopulatedIndex = slotsToShow.indexWhere(
-            (slot) =>
-                widget.summaryMap.containsKey(slot) &&
-                widget.summaryMap[slot]!.items.isNotEmpty,
-          );
-          final targetShowcaseIndex = firstPopulatedIndex != -1
-              ? firstPopulatedIndex
-              : 0;
-
-          return Column(
-            children: [
-              for (var i = 0; i < slotsToShow.length; i++) ...[
-                if (widget.summaryMap.containsKey(slotsToShow[i]) &&
-                    widget.summaryMap[slotsToShow[i]]!.items.isNotEmpty)
-                  _RoutineSlotSection(
-                    summary: widget.summaryMap[slotsToShow[i]]!,
-                    isLast: i == slotsToShow.length - 1,
-                    isFirstVisible: i == targetShowcaseIndex,
-                  )
-                else
-                  _EmptyRoutineSlotSection(
-                    slot: slotsToShow[i],
-                    isLast: i == slotsToShow.length - 1,
-                    isFirstVisible: i == targetShowcaseIndex,
-                  ),
-                if (i < slotsToShow.length - 1)
-                  const SizedBox(height: AppSpacing.md),
-              ],
-            ],
-          );
-        })(),
+            _NowEntry(:final start) => PlannerNowLine(minute: start),
+            _TimeEntry(:final block) => PlannerDimmed(
+              dimmed: isPast(block.span.end),
+              child: timeEntry(block),
+            ),
+          },
+          const SizedBox(height: AppSpacing.md),
+        ],
       ],
     );
   }
 }
 
-class _EmptyRoutineSlotSection extends StatelessWidget {
-  const _EmptyRoutineSlotSection({
-    required this.slot,
-    required this.isLast,
-    required this.isFirstVisible,
-  });
+/// One row of the timeline: a prayer, a routine time or the "now" line.
+sealed class _TimelineEntry {
+  const _TimelineEntry(this.start);
+  final int start;
+}
 
-  final RoutineSlot slot;
-  final bool isLast;
-  final bool isFirstVisible;
+class _PrayerEntry extends _TimelineEntry {
+  _PrayerEntry(this.spot) : super(spot.span.start);
+  final PrayerSpot spot;
+}
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
+class _TimeEntry extends _TimelineEntry {
+  _TimeEntry(this.block) : super(block.span.start);
+  final PlannedBlock block;
+}
 
-    final headerRow = Row(
-      children: [
-        Expanded(
-          child: Text(
-            routineSlotLabel(l10n, slot),
-            style: textTheme.titleSmall?.copyWith(
-              color: colorScheme.onSurface.withValues(alpha: 0.55),
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.1,
-            ),
-          ),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: 2,
-          ),
-          decoration: BoxDecoration(
-            color: colorScheme.onSurface.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-          ),
-          child: Text(
-            '0',
-            style: textTheme.labelSmall?.copyWith(
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ],
-    );
-
-    final emptyBox = InkWell(
-      borderRadius: BorderRadius.circular(tokens.cardRadius),
-      onTap: () => showAddToRoutineSheet(context, slot),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.md,
-        ),
-        decoration: BoxDecoration(
-          color: tokens.cardBackground.withValues(alpha: 0.4),
-          borderRadius: BorderRadius.circular(tokens.cardRadius),
-          border: Border.all(
-            color: tokens.borderColor.withValues(alpha: 0.3),
-            width: 1.0,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.add_circle_outline_rounded,
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
-              size: 20,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.noItemsInRoutineSlot,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant.withValues(
-                        alpha: 0.9,
-                      ),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.assignRoutineSlotHint,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant.withValues(
-                        alpha: 0.6,
-                      ),
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    final addBtn = TextButton.icon(
-      onPressed: () => showAddToRoutineSheet(context, slot),
-      icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
-      label: Text(l10n.assignRoutineSlotHint),
-      style: TextButton.styleFrom(
-        foregroundColor: tokens.primaryAccent,
-        visualDensity: VisualDensity.compact,
-      ),
-    );
-
-    return Stack(
-      children: [
-        if (!isLast)
-          Positioned(
-            top: 38,
-            bottom: -AppSpacing.md,
-            left: 19 - 1,
-            child: Container(
-              width: 2,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    tokens.borderColor.withValues(alpha: 0.3),
-                    tokens.borderColor.withValues(alpha: 0.05),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PremiumRoundIconBadge(
-              icon: routineSlotIcon(slot),
-              accent: tokens.primaryAccent.withValues(alpha: 0.35),
-              size: 38,
-              iconSize: 18,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  isFirstVisible
-                      ? RoutineShowcase.buildTarget(
-                          context,
-                          key: RoutineShowcase.slotHeaderKey,
-                          hasAmal: false,
-                          hasDhikr: false,
-                          hasReading: false,
-                          hasDua: false,
-                          child: headerRow,
-                        )
-                      : headerRow,
-                  const SizedBox(height: AppSpacing.sm),
-                  emptyBox,
-                  const SizedBox(height: AppSpacing.sm),
-                  isFirstVisible
-                      ? RoutineShowcase.buildTarget(
-                          context,
-                          key: RoutineShowcase.addTaskKey,
-                          hasAmal: false,
-                          hasDhikr: false,
-                          hasReading: false,
-                          hasDua: false,
-                          child: addBtn,
-                        )
-                      : addBtn,
-                  const SizedBox(height: AppSpacing.lg),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
+class _NowEntry extends _TimelineEntry {
+  const _NowEntry(super.start);
 }
 
 class _RoutineSlotSection extends ConsumerWidget {
   const _RoutineSlotSection({
     required this.summary,
-    required this.isLast,
+    required this.time,
+    required this.block,
+    required this.running,
+    required this.isToday,
+    required this.otherDayItems,
     required this.isFirstVisible,
   });
 
+  /// Today's progress of the time's items (empty when it has none).
   final RoutineSlotSummary summary;
-  final bool isLast;
+  final RoutineTime time;
+  final PlannedBlock block;
+  final bool running;
+  final bool isToday;
+
+  /// The time's items, shown without controls on another day.
+  final List<TrackerItem> otherDayItems;
   final bool isFirstVisible;
 
   @override
@@ -488,48 +316,94 @@ class _RoutineSlotSection extends ConsumerWidget {
       return cardChild;
     }
 
+    final locale = l10n.localeName;
+    final span = block.span;
+    final range =
+        '${plannerClock(span.start, locale)} – '
+        '${plannerClock(span.end, locale)}${span.end > 1440 ? '+' : ''}';
     final headerRow = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Text(
-            routineSlotLabel(l10n, summary.slot),
-            style: textTheme.titleSmall?.copyWith(
-              color: colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.1,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    routineSlotLabel(l10n, summary.slot),
+                    style: textTheme.titleSmall?.copyWith(
+                      color: running
+                          ? tokens.primaryAccent
+                          : colorScheme.onSurface,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.1,
+                    ),
+                  ),
+                  _TimeBadge(label: l10n.routineBadgeBuiltin),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                running ? l10n.routineTimeRunning(range) : range,
+                style: textTheme.bodySmall?.copyWith(
+                  color: running ? tokens.primaryAccent : tokens.textSecondary,
+                  fontWeight: running ? FontWeight.w600 : null,
+                ),
+              ),
+            ],
           ),
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm + 2,
-            vertical: 3,
-          ),
-          decoration: BoxDecoration(
-            color: tokens.primaryAccent.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(
-              color: tokens.primaryAccent.withValues(alpha: 0.18),
+        if (isToday && summary.totalCount > 0)
+          Container(
+            margin: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm + 2,
+              vertical: 3,
             ),
-          ),
-          child: Text(
-            l10n.routineSlotDoneCount(
-              AppTimeFormatter.localizeDigits(
-                summary.completedCount.toString(),
-                l10n.localeName,
-              ),
-              AppTimeFormatter.localizeDigits(
-                summary.totalCount.toString(),
-                l10n.localeName,
+            decoration: BoxDecoration(
+              color: tokens.primaryAccent.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              border: Border.all(
+                color: tokens.primaryAccent.withValues(alpha: 0.18),
               ),
             ),
-            style: textTheme.labelSmall?.copyWith(
-              color: tokens.primaryAccent,
-              fontWeight: FontWeight.w700,
-              fontSize: 10,
+            child: Text(
+              l10n.routineSlotDoneCount(
+                AppTimeFormatter.localizeDigits(
+                  summary.completedCount.toString(),
+                  locale,
+                ),
+                AppTimeFormatter.localizeDigits(
+                  summary.totalCount.toString(),
+                  locale,
+                ),
+              ),
+              style: textTheme.labelSmall?.copyWith(
+                color: tokens.primaryAccent,
+                fontWeight: FontWeight.w700,
+                fontSize: 10,
+              ),
             ),
           ),
-        ),
+        if (time.pinned)
+          PopupMenuButton<void>(
+            tooltip: l10n.routineTimeMenu,
+            icon: Icon(
+              Icons.more_vert_rounded,
+              size: 20,
+              color: tokens.textSecondary,
+            ),
+            itemBuilder: (_) => [
+              PopupMenuItem<void>(
+                onTap: () => _removeTime(context, ref),
+                child: Text(l10n.routineRemoveTime),
+              ),
+            ],
+          ),
       ],
     );
 
@@ -637,74 +511,105 @@ class _RoutineSlotSection extends ConsumerWidget {
       ),
     );
 
-    return Stack(
-      children: [
-        if (!isLast)
-          Positioned(
-            top: 38,
-            bottom: -AppSpacing.md, // Stretch to the next item
-            left: 19 - 1, // Center of the 38px badge
-            child: Container(
-              width: 2,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    tokens.primaryAccent.withValues(alpha: 0.4),
-                    tokens.borderColor.withValues(alpha: 0.05),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PremiumRoundIconBadge(
-              icon: routineSlotIcon(summary.slot),
-              accent: tokens.primaryAccent,
-              size: 38,
-              iconSize: 18,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    final Widget body;
+    if (isToday && summary.items.isNotEmpty) {
+      body = listWidget;
+    } else if (!isToday && otherDayItems.isNotEmpty) {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final item in otherDayItems)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: Row(
                 children: [
-                  isFirstVisible
-                      ? RoutineShowcase.buildTarget(
-                          context,
-                          key: RoutineShowcase.slotHeaderKey,
-                          hasAmal: hasAmal,
-                          hasDhikr: hasDhikr,
-                          hasReading: hasReading,
-                          hasDua: hasDua,
-                          child: headerRow,
-                        )
-                      : headerRow,
-                  const SizedBox(height: AppSpacing.md),
-                  listWidget,
-                  const SizedBox(height: AppSpacing.sm),
-                  isFirstVisible
-                      ? RoutineShowcase.buildTarget(
-                          context,
-                          key: RoutineShowcase.addTaskKey,
-                          hasAmal: hasAmal,
-                          hasDhikr: hasDhikr,
-                          hasReading: hasReading,
-                          hasDua: hasDua,
-                          child: addBtn,
-                        )
-                      : addBtn,
-                  const SizedBox(height: AppSpacing.lg),
+                  Icon(
+                    Icons.circle,
+                    size: 6,
+                    color: _sectionColor(tokens, item.section),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      item.title,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: tokens.textPrimary,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
-          ],
+        ],
+      );
+    } else {
+      body = Text(
+        l10n.routineTimeEmpty,
+        style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PremiumRoundIconBadge(
+          icon: routineSlotIcon(summary.slot),
+          accent: tokens.primaryAccent,
+          size: 38,
+          iconSize: 18,
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              isFirstVisible
+                  ? RoutineShowcase.buildTarget(
+                      context,
+                      key: RoutineShowcase.slotHeaderKey,
+                      hasAmal: hasAmal,
+                      hasDhikr: hasDhikr,
+                      hasReading: hasReading,
+                      hasDua: hasDua,
+                      child: headerRow,
+                    )
+                  : headerRow,
+              const SizedBox(height: AppSpacing.sm),
+              body,
+              const SizedBox(height: AppSpacing.xs),
+              isFirstVisible
+                  ? RoutineShowcase.buildTarget(
+                      context,
+                      key: RoutineShowcase.addTaskKey,
+                      hasAmal: hasAmal,
+                      hasDhikr: hasDhikr,
+                      hasReading: hasReading,
+                      hasDua: hasDua,
+                      child: addBtn,
+                    )
+                  : addBtn,
+            ],
+          ),
         ),
       ],
     );
+  }
+
+  /// Takes the time out of the routine list. Its items keep the time, so
+  /// it stays while anything is in it; the user is told so.
+  Future<void> _removeTime(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(routineTimesRepositoryProvider).unpinBuiltin(summary.slot);
+    if (otherDayItems.isEmpty) return;
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.routineTimeHasItems),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 }
 
@@ -1232,26 +1137,6 @@ class _RoutineItemCard extends ConsumerWidget {
     };
   }
 
-  Color _sectionColor(AppThemeTokens tokens, String section) {
-    switch (section.toLowerCase().trim()) {
-      case 'daily_amal':
-      case 'dailyamal':
-      case 'amal':
-        return tokens.amal;
-      case 'dhikr':
-        return tokens.dhikr;
-      case 'reading':
-        return tokens.readingAccent;
-      case 'gunah':
-      case 'reflection':
-        return tokens.reflectionAccent;
-      case 'dua':
-        return tokens.dua;
-      default:
-        return tokens.primaryAccent;
-    }
-  }
-
   IconData _iconForKey(String key) {
     return switch (key) {
       'checklist' => Icons.check_circle_outline_rounded,
@@ -1412,6 +1297,56 @@ class _DhikrActionButtonState extends ConsumerState<_DhikrActionButton> {
           ),
         ),
         onSubmitted: _submit,
+      ),
+    );
+  }
+}
+
+/// The colour of an item's section (amal, dhikr, reading, ...).
+Color _sectionColor(AppThemeTokens tokens, String section) {
+  switch (section.toLowerCase().trim()) {
+    case 'daily_amal':
+    case 'dailyamal':
+    case 'amal':
+      return tokens.amal;
+    case 'dhikr':
+      return tokens.dhikr;
+    case 'reading':
+      return tokens.readingAccent;
+    case 'gunah':
+    case 'reflection':
+      return tokens.reflectionAccent;
+    case 'dua':
+      return tokens.dua;
+    default:
+      return tokens.primaryAccent;
+  }
+}
+
+/// "Ready-made" / "Your time" next to a routine time's name.
+class _TimeBadge extends StatelessWidget {
+  const _TimeBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 1,
+      ),
+      decoration: BoxDecoration(
+        color: tokens.textSecondary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: tokens.textSecondary,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

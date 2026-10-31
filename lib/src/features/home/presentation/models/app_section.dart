@@ -15,8 +15,7 @@ enum AppSection {
   friendSharing,
   settings,
   reminders,
-  routines,
-  myDay;
+  routines;
 
   IconData get icon {
     return switch (this) {
@@ -32,7 +31,6 @@ enum AppSection {
       AppSection.settings => Icons.settings_outlined,
       AppSection.reminders => Icons.notifications_outlined,
       AppSection.routines => Icons.view_timeline_outlined,
-      AppSection.myDay => Icons.event_note_outlined,
     };
   }
 
@@ -50,7 +48,6 @@ enum AppSection {
       AppSection.settings => Icons.settings,
       AppSection.reminders => Icons.notifications_rounded,
       AppSection.routines => Icons.view_timeline_rounded,
-      AppSection.myDay => Icons.event_note_rounded,
     };
   }
 
@@ -68,7 +65,6 @@ enum AppSection {
       AppSection.settings => l10n.settings,
       AppSection.reminders => l10n.reminders,
       AppSection.routines => l10n.routines,
-      AppSection.myDay => l10n.myDay,
     };
   }
 
@@ -86,7 +82,6 @@ enum AppSection {
       AppSection.settings => l10n.settingsSubtitle,
       AppSection.reminders => l10n.remindersSubtitle,
       AppSection.routines => l10n.routinesSubtitle,
-      AppSection.myDay => l10n.myDaySubtitle,
     };
   }
 
@@ -104,7 +99,6 @@ enum AppSection {
       AppSection.settings => tokens.primaryAccent,
       AppSection.reminders => tokens.secondaryAccent,
       AppSection.routines => tokens.amal,
-      AppSection.myDay => tokens.primaryAccent,
     };
   }
 }

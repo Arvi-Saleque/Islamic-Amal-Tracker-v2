@@ -125,9 +125,7 @@ class SmartRoutineSlotMatcher {
   }
 
   static bool _containsWord(String text, String word) {
-    return RegExp(
-      '(^|[^a-z])${RegExp.escape(word)}(\$|[^a-z])',
-    ).hasMatch(text);
+    return RegExp('(^|[^a-z])${RegExp.escape(word)}(\$|[^a-z])').hasMatch(text);
   }
 
   static List<String> _keywordsForSlot(SmartRoutineSlot slot) {

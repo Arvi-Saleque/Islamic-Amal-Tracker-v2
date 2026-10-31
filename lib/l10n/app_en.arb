@@ -4290,5 +4290,22 @@
   "amalSunNow": "Now",
   "amalSunDotSemantics": "{prayer}: {done} of {total} amal done",
   "@amalSunDotSemantics": {"placeholders": {"prayer": {"type": "String"}, "done": {"type": "String"}, "total": {"type": "String"}}},
-  "amalWhenLabel": "When"
+  "amalWhenLabel": "When",
+  "routineNewTime": "New time",
+  "routineNewTimeTitle": "Add a time",
+  "routineNewTimeBody": "Pick a ready-made time, or make your own.",
+  "routineBuiltinTimes": "Ready-made times",
+  "routineBuiltinTimesHint": "Ticked ones are in your routine. Tap to add or remove.",
+  "routineMakeOwnTime": "Make your own time",
+  "routineFromTemplate": "Start from a full-day template",
+  "routineTimeHasItems": "This time has items, so it stays in your routine. Move them first to remove it.",
+  "routineBadgeBuiltin": "Ready-made",
+  "routineTimeMenu": "Time options",
+  "routineRemoveTime": "Remove this time from the routine",
+  "routineTimeEmpty": "Nothing here yet. Use the button below to add.",
+  "routineTimeRunning": "{range} · now",
+  "@routineTimeRunning": {"placeholders": {"range": {"type": "String"}}},
+  "routineOtherDayNote": "Other days are view-only; ticks and counts are for today.",
+  "showcaseRoutineNewTimeTitle": "New time",
+  "showcaseRoutineNewTimeDesc": "Keep a ready-made time (like After Fajr) in your routine, or make your own, like study or work."
 }

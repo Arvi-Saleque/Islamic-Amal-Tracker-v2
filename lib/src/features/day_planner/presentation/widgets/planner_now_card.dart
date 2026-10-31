@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../routine_times/routine_times_providers.dart';
 import '../../domain/day_plan.dart';
 import '../planner_visuals.dart';
 
-/// The block running now (with a progress bar and what comes after it), or,
-/// when nothing runs, the next block of the day. Used on My Day and Home.
+/// The routine time running now (with a progress bar and what comes after
+/// it), or, when nothing runs, the next one of the day. Used on the routine
+/// page and Home.
 class PlannerNowCard extends StatelessWidget {
   const PlannerNowCard({
     required this.block,
@@ -67,7 +69,7 @@ class PlannerNowCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      block.rule.title,
+                      routineBlockTitle(l10n, block.rule),
                       style: textTheme.titleMedium?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: FontWeight.w700,
@@ -108,7 +110,7 @@ class PlannerNowCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(
               l10n.plannerThenAt(
-                upcoming.rule.title,
+                routineBlockTitle(l10n, upcoming.rule),
                 plannerClock(upcoming.span.start, locale),
               ),
               maxLines: 1,
