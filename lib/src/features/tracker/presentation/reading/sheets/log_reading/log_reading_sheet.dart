@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../../core/database/app_database.dart';
 import '../../../../../../core/database/database_enums.dart';
+import '../../../../../../core/database/routine_time_key.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../data/tracker_repository.dart';
@@ -28,7 +29,7 @@ class LogReadingSheet extends ConsumerStatefulWidget {
   final TrackerItem item;
   final ReadingLog? log;
   final TrackerCategory? category;
-  final RoutineSlot? routineSlot;
+  final RoutineTimeKey? routineSlot;
 
   @override
   ConsumerState<LogReadingSheet> createState() => _LogReadingSheetState();
@@ -253,7 +254,7 @@ Future<void> showReadingLogSheet(
   TrackerItem item,
   ReadingLog? log,
   TrackerCategory? category,
-  RoutineSlot? routineSlot,
+  RoutineTimeKey? routineSlot,
 ) {
   return showModalBottomSheet<void>(
     context: context,

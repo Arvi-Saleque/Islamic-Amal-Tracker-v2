@@ -4315,5 +4315,6 @@
   "routineDeleteTimeItemsMove": "{count} items are in this time. They won't be deleted: they move to \"Any time\", or stay in their other times.",
   "@routineDeleteTimeItemsMove": {"placeholders": {"count": {"type": "String"}}},
   "routineTimeChangedWindow": "{window} · changed",
-  "@routineTimeChangedWindow": {"placeholders": {"window": {"type": "String"}}}
+  "@routineTimeChangedWindow": {"placeholders": {"window": {"type": "String"}}},
+  "routineBadgeOwn": "Your time"
 }

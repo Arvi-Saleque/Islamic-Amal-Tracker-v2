@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/routine_time_key.dart';
 import 'package:islamic_amal_tracker_v2/src/features/routines/presentation/models/routine_item_progress.dart';
 import 'package:islamic_amal_tracker_v2/src/features/routines/presentation/widgets/routine_helpers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
@@ -47,7 +48,7 @@ void main() {
     List<(TrackerItem, bool)> items,
   ) {
     return RoutineSlotSummary(
-      slot: slot,
+      time: RoutineTimeKey.builtin(slot),
       items: [
         for (final (item, done) in items)
           RoutineItemProgress(

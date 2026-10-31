@@ -16931,6 +16931,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{window} · changed'**
   String routineTimeChangedWindow(String window);
+
+  /// No description provided for @routineBadgeOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your time'**
+  String get routineBadgeOwn;
 }
 
 class _AppLocalizationsDelegate

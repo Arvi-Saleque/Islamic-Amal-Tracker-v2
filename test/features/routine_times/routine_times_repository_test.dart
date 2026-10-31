@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
@@ -129,4 +131,28 @@ void main() {
       );
     },
   );
+
+  test('a dhikr counted in an own time keeps that time\'s count', () async {
+    final blockId = await newCustomTime();
+    final key = RoutineTimeKey.custom(blockId);
+    final category = (await tracker.getCategories(TrackerSection.dhikr)).first;
+    final id = await tracker.createTrackerItem(
+      section: TrackerSection.dhikr,
+      categoryId: category.id,
+      title: 'Tasbih',
+      trackerType: TrackerType.counter,
+      iconKey: 'repeat',
+      colorToken: 'dhikr',
+    );
+    await tracker.addItemToTime(trackerItemId: id, key: key);
+    await tracker.addDhikrCount(
+      trackerItemId: id,
+      date: DateTime.now(),
+      amount: 5,
+      routineSlot: key,
+    );
+    final log = await database.select(database.dhikrLogs).getSingle();
+    expect(jsonDecode(log.sessionCountsJson!), {'time:$blockId': 5});
+    expect(await slotOf(id), 'time:$blockId');
+  });
 }

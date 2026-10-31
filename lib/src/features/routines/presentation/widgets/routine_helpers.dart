@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
+import '../../../../core/database/routine_time_key.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../models/routine_item_progress.dart';
 
@@ -27,10 +28,12 @@ extension TrackerItemSlotTargets on TrackerItem {
   }
 }
 
-double? getSessionTargetForSlot(TrackerItem item, RoutineSlot slot) {
+/// The item's target in routine time [time] (`slot_targets`), else its
+/// per-session target.
+double? getSessionTargetForSlot(TrackerItem item, RoutineTimeKey time) {
   final targets = item.slotTargets;
-  if (targets.containsKey(slot.value)) {
-    return targets[slot.value];
+  if (targets.containsKey(time.value)) {
+    return targets[time.value];
   }
   return item.sessionTarget;
 }
@@ -49,8 +52,8 @@ double? getSessionTargetForSlot(TrackerItem item, RoutineSlot slot) {
       final hasSlotTarget =
           (item.section == TrackerSection.dhikr.value ||
               item.section == TrackerSection.reading.value) &&
-          (getSessionTargetForSlot(item, summary.slot) ?? 0) > 0;
-      final key = hasSlotTarget ? '${item.id}@${summary.slot.value}' : item.id;
+          (getSessionTargetForSlot(item, summary.time) ?? 0) > 0;
+      final key = hasSlotTarget ? '${item.id}@${summary.time.value}' : item.id;
       completedByKey[key] = (completedByKey[key] ?? false) || entry.isComplete;
     }
   }

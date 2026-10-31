@@ -26,7 +26,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
     String? note,
     SmartEventSource source = SmartEventSource.manual,
     DateTime? actionAt,
-    RoutineSlot? routineSlot,
+    RoutineTimeKey? routineSlot,
   }) async {
     _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);

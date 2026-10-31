@@ -18,7 +18,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     int? targetCount,
     SmartEventSource source = SmartEventSource.manual,
     DateTime? actionAt,
-    RoutineSlot? routineSlot,
+    RoutineTimeKey? routineSlot,
   }) async {
     _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);
@@ -412,7 +412,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     int? targetCount,
     SmartEventSource source = SmartEventSource.manual,
     DateTime? actionAt,
-    RoutineSlot? routineSlot,
+    RoutineTimeKey? routineSlot,
   }) async {
     _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);

@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
 
 import '../../../core/database/app_database.dart';
-import '../../../core/database/database_enums.dart';
+import '../../../core/database/routine_time_key.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
@@ -22,7 +22,6 @@ import '../../home/presentation/providers/home_date_provider.dart';
 import '../../routine_times/presentation/new_time_sheet.dart';
 import '../../routine_times/routine_times_providers.dart';
 import 'models/routine_item_progress.dart';
-import 'providers/routine_items_provider.dart';
 import 'providers/routine_progress_provider.dart';
 import 'routine_showcase.dart';
 import 'widgets/routine_body.dart';
@@ -49,16 +48,15 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
   /// Which kinds of items the first routine time with items has (the tour
   /// only shows steps for those).
   ({bool amal, bool dhikr, bool reading, bool dua}) _kinds(
-    Map<RoutineSlot, RoutineSlotSummary>? summaryMap,
+    Map<RoutineTimeKey, RoutineSlotSummary>? summaryMap,
   ) {
     var amal = false, dhikr = false, reading = false, dua = false;
     if (summaryMap == null) {
       return (amal: amal, dhikr: dhikr, reading: reading, dua: dua);
     }
-    final firstSlot = RoutineSlot.values.firstWhere(
-      (slot) => summaryMap[slot]?.items.isNotEmpty ?? false,
-      orElse: () => RoutineSlot.values.first,
-    );
+    final first = summaryMap.values
+        .where((summary) => summary.items.isNotEmpty)
+        .firstOrNull;
     bool isDua(TrackerItem item) {
       final metaRaw = item.metadataJson;
       if (metaRaw == null || metaRaw.isEmpty) return false;
@@ -70,7 +68,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
       }
     }
 
-    for (final progress in summaryMap[firstSlot]?.items ?? const []) {
+    for (final progress in first?.items ?? const <RoutineItemProgress>[]) {
       final item = progress.item;
       final sec = item.section.toLowerCase().trim();
       final itemIsDua = isDua(item);
@@ -153,7 +151,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
       onRefresh: () async {
         await ref.read(appSyncServiceProvider).requestSync();
         ref.invalidate(routineProgressProvider);
-        ref.invalidate(routineItemsProvider);
+        ref.invalidate(routineItemsByTimeProvider);
         ref.invalidate(routineDayViewProvider(day));
       },
       children: [
@@ -174,6 +172,13 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                 _RoutineSummary(
                   isToday: isToday,
                   summaryMap: routineProgress.value,
+                  todayKeys: switch (viewAsync.value) {
+                    final RoutineDayView view => {
+                      for (final block in view.plan.blocks)
+                        if (!block.carriedOver) ?view.timeOf(block)?.key,
+                    },
+                    null => null,
+                  },
                 ),
               ),
             ),
@@ -214,10 +219,17 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
 
 /// "9/15 done" and a bar for today; on another day, that it is view-only.
 class _RoutineSummary extends StatelessWidget {
-  const _RoutineSummary({required this.isToday, required this.summaryMap});
+  const _RoutineSummary({
+    required this.isToday,
+    required this.summaryMap,
+    required this.todayKeys,
+  });
 
   final bool isToday;
-  final Map<RoutineSlot, RoutineSlotSummary>? summaryMap;
+  final Map<RoutineTimeKey, RoutineSlotSummary>? summaryMap;
+
+  /// The times on today's timeline (null while it loads).
+  final Set<RoutineTimeKey>? todayKeys;
 
   @override
   Widget build(BuildContext context) {
@@ -232,11 +244,13 @@ class _RoutineSummary extends StatelessWidget {
       );
     }
 
-    final isFriday = DateTime.now().weekday == DateTime.friday;
-    // An item in several routine times counts once (audit A5).
+    final keys = todayKeys;
+    if (keys == null) return const SizedBox.shrink();
+    // Only times on today's timeline; an item in several of them counts
+    // once (audit A5).
     final totals = overallRoutineTotals(
       map.entries
-          .where((entry) => entry.key != RoutineSlot.friday || isFriday)
+          .where((entry) => keys.contains(entry.key))
           .map((entry) => entry.value),
     );
     if (totals.total == 0) return const SizedBox.shrink();
@@ -277,7 +291,7 @@ class _DayContent extends ConsumerWidget {
 
   final RoutineDayView view;
   final bool isToday;
-  final Map<RoutineSlot, RoutineSlotSummary> summaryMap;
+  final Map<RoutineTimeKey, RoutineSlotSummary> summaryMap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
