@@ -9462,4 +9462,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get amalWhenLabel => 'When';
+
+  @override
+  String get routineNewTime => 'New time';
+
+  @override
+  String get routineNewTimeTitle => 'Add a time';
+
+  @override
+  String get routineNewTimeBody => 'Pick a ready-made time, or make your own.';
+
+  @override
+  String get routineBuiltinTimes => 'Ready-made times';
+
+  @override
+  String get routineBuiltinTimesHint =>
+      'Ticked ones are in your routine. Tap to add or remove.';
+
+  @override
+  String get routineMakeOwnTime => 'Make your own time';
+
+  @override
+  String get routineFromTemplate => 'Start from a full-day template';
+
+  @override
+  String get routineTimeHasItems =>
+      'This time has items, so it stays in your routine. Move them first to remove it.';
+
+  @override
+  String get routineBadgeBuiltin => 'Ready-made';
+
+  @override
+  String get routineTimeMenu => 'Time options';
+
+  @override
+  String get routineRemoveTime => 'Remove this time from the routine';
+
+  @override
+  String get routineTimeEmpty =>
+      'Nothing here yet. Use the button below to add.';
+
+  @override
+  String routineTimeRunning(String range) {
+    return '$range · now';
+  }
+
+  @override
+  String get routineOtherDayNote =>
+      'Other days are view-only; ticks and counts are for today.';
+
+  @override
+  String get showcaseRoutineNewTimeTitle => 'New time';
+
+  @override
+  String get showcaseRoutineNewTimeDesc =>
+      'Keep a ready-made time (like After Fajr) in your routine, or make your own, like study or work.';
 }

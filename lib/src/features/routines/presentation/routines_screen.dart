@@ -1,27 +1,41 @@
 import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
+
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
-import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
-import 'package:flutter/material.dart';
-import 'providers/routine_items_provider.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import '../../day_planner/presentation/planner_visuals.dart';
+import '../../day_planner/presentation/providers/day_planner_providers.dart';
+import '../../day_planner/presentation/sheets/block_editor_sheet.dart';
+import '../../day_planner/presentation/sheets/template_sheet.dart';
+import '../../day_planner/presentation/widgets/planner_now_card.dart';
+import '../../day_planner/presentation/widgets/timeline_parts.dart';
+import '../../home/presentation/providers/home_date_provider.dart';
+import '../../routine_times/presentation/new_time_sheet.dart';
+import '../../routine_times/routine_times_providers.dart';
+import 'models/routine_item_progress.dart';
+import 'providers/routine_items_provider.dart';
 import 'providers/routine_progress_provider.dart';
+import 'routine_showcase.dart';
 import 'widgets/routine_body.dart';
 import 'widgets/routine_helpers.dart';
 
-import '../../../core/onboarding/application/showcase_tour_providers.dart';
-import '../../../core/onboarding/domain/showcase_tour_id.dart';
-import 'routine_showcase.dart';
 export 'models/routine_slot_pick_result.dart';
 export 'sheets/routine_slot_picker_dialog.dart';
 export 'widgets/routine_helpers.dart';
 
+/// The routine page (My Day merged into it in flow step 3b): the day's
+/// prayers and routine times on one timeline. Built-in times hold the
+/// user's amal, dhikr, reading, reflection and duas (ticked and counted
+/// here); the user's own times are marked done / partial / skipped.
 class RoutinesScreen extends ConsumerStatefulWidget {
   const RoutinesScreen({super.key});
 
@@ -32,63 +46,61 @@ class RoutinesScreen extends ConsumerStatefulWidget {
 class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
   bool _showcaseStarted = false;
 
-  void _tryStartShowcase() {
-    if (_showcaseStarted || !mounted) return;
-
-    final routineProgress = ref.read(routineProgressProvider);
-    bool hasAmal = false;
-    bool hasDhikr = false;
-    bool hasReading = false;
-    bool hasDua = false;
-
-    if (routineProgress.hasValue && routineProgress.value != null) {
-      final summaryMap = routineProgress.value!;
-      final firstSlot = RoutineSlot.values.firstWhere(
-        (slot) =>
-            summaryMap.containsKey(slot) && summaryMap[slot]!.items.isNotEmpty,
-        orElse: () => RoutineSlot.values.first,
-      );
-      final slotSummary = summaryMap[firstSlot];
-      if (slotSummary != null) {
-        bool isDua(TrackerItem item) {
-          final metaRaw = item.metadataJson;
-          if (metaRaw == null || metaRaw.isEmpty) return false;
-          try {
-            final meta = jsonDecode(metaRaw);
-            return meta['source'] == 'dua';
-          } catch (_) {
-            return false;
-          }
-        }
-
-        for (final progress in slotSummary.items) {
-          final item = progress.item;
-          final sec = item.section.toLowerCase().trim();
-          final isD = isDua(item);
-          if ((sec == 'daily_amal' || sec == 'amal' || sec == 'dailyamal') &&
-              !isD) {
-            hasAmal = true;
-          } else if (sec == 'dhikr') {
-            hasDhikr = true;
-          } else if (sec == 'reading') {
-            hasReading = true;
-          } else if (isD) {
-            hasDua = true;
-          }
-        }
+  /// Which kinds of items the first routine time with items has (the tour
+  /// only shows steps for those).
+  ({bool amal, bool dhikr, bool reading, bool dua}) _kinds(
+    Map<RoutineSlot, RoutineSlotSummary>? summaryMap,
+  ) {
+    var amal = false, dhikr = false, reading = false, dua = false;
+    if (summaryMap == null) {
+      return (amal: amal, dhikr: dhikr, reading: reading, dua: dua);
+    }
+    final firstSlot = RoutineSlot.values.firstWhere(
+      (slot) => summaryMap[slot]?.items.isNotEmpty ?? false,
+      orElse: () => RoutineSlot.values.first,
+    );
+    bool isDua(TrackerItem item) {
+      final metaRaw = item.metadataJson;
+      if (metaRaw == null || metaRaw.isEmpty) return false;
+      try {
+        final meta = jsonDecode(metaRaw);
+        return meta['source'] == 'dua';
+      } catch (_) {
+        return false;
       }
     }
 
+    for (final progress in summaryMap[firstSlot]?.items ?? const []) {
+      final item = progress.item;
+      final sec = item.section.toLowerCase().trim();
+      final itemIsDua = isDua(item);
+      if ((sec == 'daily_amal' || sec == 'amal' || sec == 'dailyamal') &&
+          !itemIsDua) {
+        amal = true;
+      } else if (sec == 'dhikr') {
+        dhikr = true;
+      } else if (sec == 'reading') {
+        reading = true;
+      } else if (itemIsDua) {
+        dua = true;
+      }
+    }
+    return (amal: amal, dhikr: dhikr, reading: reading, dua: dua);
+  }
+
+  void _tryStartShowcase() {
+    if (_showcaseStarted || !mounted) return;
+    final kinds = _kinds(ref.read(routineProgressProvider).value);
     _showcaseStarted = true;
 
     final tourController = ref.read(showcaseTourControllerProvider);
     final pendingReplay = ref.read(pendingShowcaseReplayProvider);
     final config = RoutineShowcase.config(
       context,
-      hasAmal: hasAmal,
-      hasDhikr: hasDhikr,
-      hasReading: hasReading,
-      hasDua: hasDua,
+      hasAmal: kinds.amal,
+      hasDhikr: kinds.dhikr,
+      hasReading: kinds.reading,
+      hasDua: kinds.dua,
     );
 
     if (pendingReplay == ShowcaseTourId.routine) {
@@ -118,15 +130,31 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
       }
     });
 
-    final routineProgress = ref.watch(routineProgressProvider);
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
+    final day = ref.watch(plannerShownDayProvider);
+    final today = ref.watch(todayDateProvider);
+    final isToday = day == today;
+    final routineProgress = ref.watch(routineProgressProvider);
+    final viewAsync = ref.watch(routineDayViewProvider(day));
+    final kinds = _kinds(routineProgress.value);
+
+    Widget showcase(GlobalKey key, Widget child) => RoutineShowcase.buildTarget(
+      context,
+      key: key,
+      hasAmal: kinds.amal,
+      hasDhikr: kinds.dhikr,
+      hasReading: kinds.reading,
+      hasDua: kinds.dua,
+      child: child,
+    );
 
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(appSyncServiceProvider).requestSync();
         ref.invalidate(routineProgressProvider);
         ref.invalidate(routineItemsProvider);
+        ref.invalidate(routineDayViewProvider(day));
       },
       children: [
         PremiumScreenHeader(
@@ -136,100 +164,43 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
           accent: tokens.primaryAccent,
         ),
         const SizedBox(height: AppSpacing.lg),
-        routineProgress.when(
-          data: (summaryMap) {
-            if (!_showcaseStarted) {
+        PlannerDaySwitcher(day: day, today: today),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: [
+            Expanded(
+              child: showcase(
+                RoutineShowcase.summaryKey,
+                _RoutineSummary(
+                  isToday: isToday,
+                  summaryMap: routineProgress.value,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            showcase(
+              RoutineShowcase.newTimeKey,
+              PremiumPillButton(
+                label: l10n.routineNewTime,
+                leadingIcon: Icons.add_rounded,
+                accentColor: tokens.primaryAccent,
+                onPressed: () => showNewRoutineTimeSheet(context, day: day),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        viewAsync.when(
+          data: (view) {
+            if (!_showcaseStarted && routineProgress.hasValue) {
               WidgetsBinding.instance.addPostFrameCallback(
                 (_) => _tryStartShowcase(),
               );
             }
-
-            final isFriday = DateTime.now().weekday == DateTime.friday;
-            // An item in several routines counts once (audit A5).
-            final totals = overallRoutineTotals(
-              summaryMap.entries
-                  .where(
-                    (entry) => entry.key != RoutineSlot.friday || isFriday,
-                  )
-                  .map((entry) => entry.value),
-            );
-            final totalItems = totals.total;
-            final totalCompleted = totals.completed;
-            final overallProgress = totalItems > 0
-                ? (totalCompleted / totalItems)
-                : 0.0;
-
-            bool hasAmal = false;
-            bool hasDhikr = false;
-            bool hasReading = false;
-            bool hasDua = false;
-
-            final firstSlot = RoutineSlot.values.firstWhere(
-              (slot) =>
-                  summaryMap.containsKey(slot) &&
-                  summaryMap[slot]!.items.isNotEmpty,
-              orElse: () => RoutineSlot.values.first,
-            );
-            final slotSummary = summaryMap[firstSlot];
-            if (slotSummary != null) {
-              bool isDua(TrackerItem item) {
-                final metaRaw = item.metadataJson;
-                if (metaRaw == null || metaRaw.isEmpty) return false;
-                try {
-                  final meta = jsonDecode(metaRaw);
-                  return meta['source'] == 'dua';
-                } catch (_) {
-                  return false;
-                }
-              }
-
-              for (final progress in slotSummary.items) {
-                final item = progress.item;
-                final sec = item.section.toLowerCase().trim();
-                final isD = isDua(item);
-                if ((sec == 'daily_amal' ||
-                        sec == 'amal' ||
-                        sec == 'dailyamal') &&
-                    !isD) {
-                  hasAmal = true;
-                } else if (sec == 'dhikr') {
-                  hasDhikr = true;
-                } else if (sec == 'reading') {
-                  hasReading = true;
-                } else if (isD) {
-                  hasDua = true;
-                }
-              }
-            }
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                RoutineShowcase.buildTarget(
-                  context,
-                  key: RoutineShowcase.summaryKey,
-                  hasAmal: hasAmal,
-                  hasDhikr: hasDhikr,
-                  hasReading: hasReading,
-                  hasDua: hasDua,
-                  child: totalItems == 0
-                      ? PremiumEmptyState(
-                          icon: Icons.view_timeline_outlined,
-                          title: l10n.noRoutinesYet,
-                          body: l10n.noRoutinesDescription,
-                          accentColor: tokens.primaryAccent,
-                        )
-                      : _RoutineSummaryCard(
-                          completed: totalCompleted,
-                          total: totalItems,
-                          progress: overallProgress,
-                        ),
-                ),
-                SizedBox(
-                  height: totalItems == 0 ? AppSpacing.xxl : AppSpacing.xl,
-                ),
-                RoutineBody(summaryMap: summaryMap),
-              ],
+            return _DayContent(
+              view: view,
+              isToday: isToday,
+              summaryMap: routineProgress.value ?? const {},
             );
           },
           loading: () => PremiumLoadingCard(accentColor: tokens.primaryAccent),
@@ -241,117 +212,153 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
   }
 }
 
-class _RoutineSummaryCard extends ConsumerWidget {
-  const _RoutineSummaryCard({
-    required this.completed,
-    required this.total,
-    required this.progress,
+/// "9/15 done" and a bar for today; on another day, that it is view-only.
+class _RoutineSummary extends StatelessWidget {
+  const _RoutineSummary({required this.isToday, required this.summaryMap});
+
+  final bool isToday;
+  final Map<RoutineSlot, RoutineSlotSummary>? summaryMap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final map = summaryMap;
+    if (!isToday || map == null) {
+      return Text(
+        isToday ? '' : l10n.routineOtherDayNote,
+        style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
+      );
+    }
+
+    final isFriday = DateTime.now().weekday == DateTime.friday;
+    // An item in several routine times counts once (audit A5).
+    final totals = overallRoutineTotals(
+      map.entries
+          .where((entry) => entry.key != RoutineSlot.friday || isFriday)
+          .map((entry) => entry.value),
+    );
+    if (totals.total == 0) return const SizedBox.shrink();
+    String digits(int value) =>
+        AppTimeFormatter.localizeDigits(value.toString(), l10n.localeName);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          l10n.routineCompletedCount(
+            digits(totals.completed),
+            digits(totals.total),
+          ),
+          style: textTheme.titleSmall?.copyWith(
+            color: tokens.textPrimary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        PremiumProgressBar(
+          progress: totals.completed / totals.total,
+          color: tokens.primaryAccent,
+          height: 6,
+        ),
+      ],
+    );
+  }
+}
+
+class _DayContent extends ConsumerWidget {
+  const _DayContent({
+    required this.view,
+    required this.isToday,
+    required this.summaryMap,
   });
 
-  final int completed;
-  final int total;
-  final double progress;
+  final RoutineDayView view;
+  final bool isToday;
+  final Map<RoutineSlot, RoutineSlotSummary> summaryMap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
+    final plan = view.plan;
+    final nowMinute = isToday
+        ? plannerMinuteNow(ref.watch(minuteTickerProvider), view.timezone)
+        : null;
+    final running = nowMinute == null ? null : plan.blockAt(nowMinute);
+    final custom = ref.watch(plannerCustomCategoriesProvider).value ?? const [];
 
-    final percent = (progress * 100).round();
-
-    return PremiumCard(
-      accent: tokens.primaryAccent,
-      glow: true,
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            top: -16,
-            end: -16,
-            child: Icon(
-              Icons.schedule_rounded,
-              color: tokens.primaryAccent.withValues(alpha: 0.08),
-              size: AppIconSizes.display,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (view.estimated) ...[
+          PremiumInfoStrip(
+            icon: Icons.location_off_outlined,
+            accent: tokens.warningColor,
+            child: Text(
+              l10n.plannerNoLocation,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: tokens.textPrimary),
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.todaysRoutine.toUpperCase(),
-                style: textTheme.labelMedium?.copyWith(
-                  color: tokens.primaryAccent,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.routineCompletedCount(
-                        AppTimeFormatter.localizeDigits(
-                          completed.toString(),
-                          l10n.localeName,
-                        ),
-                        AppTimeFormatter.localizeDigits(
-                          total.toString(),
-                          l10n.localeName,
-                        ),
-                      ),
-                      style: textTheme.titleMedium?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    AppTimeFormatter.localizeDigits(
-                      '$percent%',
-                      l10n.localeName,
-                    ),
-                    style: textTheme.displaySmall?.copyWith(
-                      color: tokens.primaryAccent,
-                      fontWeight: FontWeight.w700,
-                      height: 1.0,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              PremiumProgressBar(
-                progress: progress,
-                color: tokens.primaryAccent,
-                height: 8,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Icon(
-                    Icons.star_outline_rounded,
-                    color: tokens.primaryAccent.withValues(alpha: 0.8),
-                    size: AppIconSizes.sm,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      l10n.routineFocusSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          const SizedBox(height: AppSpacing.lg),
         ],
-      ),
+        if (running != null && nowMinute != null) ...[
+          PlannerNowCard(
+            block: running,
+            look: plannerCategoryLook(
+              l10n,
+              tokens,
+              custom,
+              running.rule.category,
+            ),
+            nowMinute: nowMinute,
+            next: plan.nextAfter(nowMinute),
+            onTap: (view.timeOf(running)?.isCustom ?? false)
+                ? () => showBlockEditorSheet(
+                    context,
+                    day: plan.day,
+                    initial: running.rule,
+                  )
+                : null,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        if (view.timesByRuleId.isEmpty) ...[
+          PremiumEmptyState(
+            icon: Icons.view_timeline_outlined,
+            title: l10n.noRoutinesYet,
+            body: l10n.noRoutinesDescription,
+            accentColor: tokens.primaryAccent,
+            action: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                PremiumPillButton(
+                  label: l10n.routineNewTime,
+                  leadingIcon: Icons.add_rounded,
+                  accentColor: tokens.primaryAccent,
+                  onPressed: () =>
+                      showNewRoutineTimeSheet(context, day: plan.day),
+                ),
+                PremiumPillButton(
+                  label: l10n.plannerUseTemplate,
+                  leadingIcon: Icons.dashboard_customize_rounded,
+                  accentColor: tokens.primaryAccent,
+                  onPressed: () =>
+                      showPlanTemplateSheet(context, day: plan.day),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        RoutineTimeline(view: view, summaryMap: summaryMap, isToday: isToday),
+      ],
     );
   }
 }

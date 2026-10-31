@@ -30,7 +30,7 @@
 |---|---|---|
 | 1 | `feat/flow-amal-tab` | Bar বদল, এই পরিকল্পনা লিখে রাখা |
 | 2 | `feat/amal-sun-path` | আমল পাতায় সূর্যপথ, যোগ করার sheet-এ "কখন করবেন" |
-| 3 | (পরে ঠিক হবে) | রুটিন + আমার দিন মেশানো, তৈরি সময় আর নিজের সময় |
+| 3 | `feat/routine-times-core` (3a), `feat/routine-merge` (3b), 3c, 3d | রুটিন + আমার দিন মেশানো, তৈরি সময় আর নিজের সময় (ভাগগুলো `time_system_design.md`-এ) |
 | 4 | (পরে ঠিক হবে) | Home-এর "এখন" card, পরিচিতি tour, পুরনো link, phone test |
 
 ## ধাপ ৩-এর খোলা প্রশ্ন (২০২৬-১০-৩১-এ মীমাংসা: `docs/notes/time_system_design.md`)

@@ -4183,5 +4183,21 @@
   "amalSunAnytime": "যেকোনো সময়",
   "amalSunNow": "এখন",
   "amalSunDotSemantics": "{prayer}: {done}/{total} আমল হয়েছে",
-  "amalWhenLabel": "কখন করবেন"
+  "amalWhenLabel": "কখন করবেন",
+  "routineNewTime": "নতুন সময়",
+  "routineNewTimeTitle": "নতুন সময় যোগ করুন",
+  "routineNewTimeBody": "তৈরি সময় থেকে বাছুন, অথবা নিজের মতো বানান।",
+  "routineBuiltinTimes": "তৈরি সময়",
+  "routineBuiltinTimesHint": "টিক দেওয়াগুলো এখন রুটিনে আছে। চাপলে যোগ হয় বা সরে যায়।",
+  "routineMakeOwnTime": "নিজের সময় বানান",
+  "routineFromTemplate": "পুরো দিনের template থেকে শুরু করুন",
+  "routineTimeHasItems": "এই সময়ে জিনিস আছে, তাই এটা রুটিনে থাকবে। সরাতে আগে জিনিসগুলো সরান।",
+  "routineBadgeBuiltin": "তৈরি সময়",
+  "routineTimeMenu": "সময়ের অপশন",
+  "routineRemoveTime": "রুটিন থেকে সময়টা সরান",
+  "routineTimeEmpty": "এখনো কিছু নেই। নিচের বোতাম চেপে যোগ করুন।",
+  "routineTimeRunning": "{range} · এখন চলছে",
+  "routineOtherDayNote": "অন্য দিন শুধু দেখা যায়; টিক আর গণনা আজকের জন্য।",
+  "showcaseRoutineNewTimeTitle": "নতুন সময়",
+  "showcaseRoutineNewTimeDesc": "তৈরি সময় (যেমন ফজরের পর) রুটিনে রাখুন, অথবা পড়াশোনা বা কাজের মতো নিজের সময় বানান।"
 }

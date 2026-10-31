@@ -16805,6 +16805,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When'**
   String get amalWhenLabel;
+
+  /// No description provided for @routineNewTime.
+  ///
+  /// In en, this message translates to:
+  /// **'New time'**
+  String get routineNewTime;
+
+  /// No description provided for @routineNewTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a time'**
+  String get routineNewTimeTitle;
+
+  /// No description provided for @routineNewTimeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a ready-made time, or make your own.'**
+  String get routineNewTimeBody;
+
+  /// No description provided for @routineBuiltinTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made times'**
+  String get routineBuiltinTimes;
+
+  /// No description provided for @routineBuiltinTimesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticked ones are in your routine. Tap to add or remove.'**
+  String get routineBuiltinTimesHint;
+
+  /// No description provided for @routineMakeOwnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Make your own time'**
+  String get routineMakeOwnTime;
+
+  /// No description provided for @routineFromTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from a full-day template'**
+  String get routineFromTemplate;
+
+  /// No description provided for @routineTimeHasItems.
+  ///
+  /// In en, this message translates to:
+  /// **'This time has items, so it stays in your routine. Move them first to remove it.'**
+  String get routineTimeHasItems;
+
+  /// No description provided for @routineBadgeBuiltin.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made'**
+  String get routineBadgeBuiltin;
+
+  /// No description provided for @routineTimeMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Time options'**
+  String get routineTimeMenu;
+
+  /// No description provided for @routineRemoveTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this time from the routine'**
+  String get routineRemoveTime;
+
+  /// No description provided for @routineTimeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet. Use the button below to add.'**
+  String get routineTimeEmpty;
+
+  /// No description provided for @routineTimeRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'{range} · now'**
+  String routineTimeRunning(String range);
+
+  /// No description provided for @routineOtherDayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Other days are view-only; ticks and counts are for today.'**
+  String get routineOtherDayNote;
+
+  /// No description provided for @showcaseRoutineNewTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New time'**
+  String get showcaseRoutineNewTimeTitle;
+
+  /// No description provided for @showcaseRoutineNewTimeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a ready-made time (like After Fajr) in your routine, or make your own, like study or work.'**
+  String get showcaseRoutineNewTimeDesc;
 }
 
 class _AppLocalizationsDelegate

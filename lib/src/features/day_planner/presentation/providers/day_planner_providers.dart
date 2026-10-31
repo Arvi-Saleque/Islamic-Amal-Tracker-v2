@@ -72,41 +72,6 @@ final plannerPrayerDayProvider =
       );
     });
 
-class PlannerDayView {
-  const PlannerDayView({
-    required this.plan,
-    required this.estimated,
-    required this.timezone,
-  });
-
-  final DayPlan plan;
-  final bool estimated;
-  final String timezone;
-}
-
-final plannerDayViewProvider = FutureProvider.family<PlannerDayView, DateTime>((
-  ref,
-  day,
-) async {
-  final rules = await ref.watch(plannerRulesProvider.future);
-  final previous = DateTime(day.year, day.month, day.day - 1);
-  final next = DateTime(day.year, day.month, day.day + 1);
-  final yesterday = await ref.watch(plannerPrayerDayProvider(previous).future);
-  final today = await ref.watch(plannerPrayerDayProvider(day).future);
-  final tomorrow = await ref.watch(plannerPrayerDayProvider(next).future);
-  return PlannerDayView(
-    plan: buildDayPlan(
-      day: day,
-      rules: rules,
-      yesterday: yesterday.minutes,
-      today: today.minutes,
-      tomorrow: tomorrow.minutes,
-    ),
-    estimated: today.estimated,
-    timezone: today.timezone,
-  );
-});
-
 /// Statuses of the day and the day before (for blocks carried over from
 /// last night), keyed by [DayPlannerRepository.statusKey].
 final plannerStatusesProvider =

@@ -97,6 +97,11 @@ final appRouterProvider = Provider.autoDispose
             path: '/auth/update-password',
             builder: (context, state) => const UpdatePasswordScreen(),
           ),
+          // My Day merged into Routines (flow step 3b); old links still work.
+          GoRoute(
+            path: myDayLegacyPath,
+            redirect: (context, state) => AppRoute.routines.path,
+          ),
           StatefulShellRoute.indexedStack(
             builder: (context, state, navigationShell) {
               return AppShell(navigationShell: navigationShell);
@@ -142,6 +147,9 @@ final appRouterProvider = Provider.autoDispose
       return router;
     });
 
+/// The old My Day page's path; it now opens Routines.
+const myDayLegacyPath = '/my-day';
+
 enum AppRoute {
   today('/', AppSection.today),
   prayer('/prayer', AppSection.prayer),
@@ -154,8 +162,7 @@ enum AppRoute {
   friendSharing('/friend-sharing', AppSection.friendSharing),
   settings('/settings', AppSection.settings),
   reminders('/reminders', AppSection.reminders),
-  routines('/routines', AppSection.routines),
-  myDay('/my-day', AppSection.myDay);
+  routines('/routines', AppSection.routines);
 
   const AppRoute(this.path, this.section);
 

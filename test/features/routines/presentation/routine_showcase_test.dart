@@ -32,7 +32,7 @@ void main() {
       final l10n = AppLocalizations.of(testContext);
       expect(config.steps.map((step) => step.title), [
         l10n.showcaseRoutineSummaryTitle,
-        l10n.showcaseRoutineSlotSelectorTitle,
+        l10n.showcaseRoutineNewTimeTitle,
         l10n.showcaseRoutineSlotHeaderTitle,
         l10n.routineShowcaseAmalTitle,
         l10n.routineShowcaseDhikrTitle,
@@ -68,7 +68,7 @@ void main() {
       final l10n = AppLocalizations.of(testContext);
       expect(config.steps.map((step) => step.title), [
         l10n.showcaseRoutineSummaryTitle,
-        l10n.showcaseRoutineSlotSelectorTitle,
+        l10n.showcaseRoutineNewTimeTitle,
         l10n.showcaseRoutineSlotHeaderTitle,
         l10n.routineShowcaseAmalTitle,
         l10n.routineShowcaseDhikrTitle,

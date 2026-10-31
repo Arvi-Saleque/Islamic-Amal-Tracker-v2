@@ -1082,6 +1082,30 @@ moves items to any time.
   - Not in 3a (by design): moving the five old rule places to the
     registry happens with the screens that use them (3b My Day/routine,
     3c pickers, 3d smart matcher).
+- 3b (branch `feat/routine-merge`): My Day merged into Routines.
+  - `AppSection.myDay` and `AppRoute.myDay` removed (it was the last enum
+    value, so branch indexes did not shift); `/my-day` is a top-level
+    redirect to `/routines` (`myDayLegacyPath`). `my_day_screen.dart` was
+    removed (git rm by the user); its timeline widgets live in
+    `day_planner/presentation/widgets/timeline_parts.dart`
+    (`PlannerDaySwitcher`, `PlannerDimmed`, `PlannerNowLine`,
+    `PlannerPrayerRow`, `PlannerBlockCard`, `PlannerStatusButton`).
+    `PlannerDayView`/`plannerDayViewProvider` removed.
+  - `routineDayViewProvider(day)` (`routine_times_providers.dart`): the
+    visible times laid out with the prayers (`RoutineDayView`, `timeOf`).
+    `routineBlockTitle` names built-in blocks from l10n. Home's card and
+    `PlannerNowCard` use it; Home opens `/routines`.
+  - Routine page (`routines_screen.dart` + `RoutineTimeline` in
+    `routine_body.dart`): day switcher (other days view-only, user's
+    choice), summary + "New time" button, now card, timeline of prayers,
+    built-in times (items with today's controls, reorder, remove; pinned
+    ones have a menu to remove the time) and own times (status chips,
+    reminder bell, editor). Empty built-in times are hidden unless added.
+    Slot filter chips removed; the tour step moved to the New time button
+    (`RoutineShowcase.newTimeKey`).
+  - `routine_times/presentation/new_time_sheet.dart`: tick/untick built-in
+    times (a time with items cannot be removed), make an own time, or a
+    full-day template. Editing a built-in window is 3c.
 
 ## Open items (in priority order)
 
