@@ -25,6 +25,7 @@ import '../features/stats/data/stats_repository_provider.dart';
 import '../features/widgets/services/home_widget_update_service.dart';
 import '../features/tracker/presentation/dhikr/providers/pending_dhikr_input_provider.dart';
 import 'app_router.dart';
+import '../features/routine_times/presentation/routine_nudge_sync.dart';
 
 class AmalTrackerApp extends ConsumerStatefulWidget {
   const AmalTrackerApp({super.key});
@@ -212,6 +213,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     // Default reminders must not create tracker data before onboarding ends.
     if (onboardingCompleted.asData?.value == true) {
       ref.watch(dhikrIntervalNativeSyncProvider);
+      // Automatic routine reminders (off until the user turns them on).
+      ref.watch(routineNudgeSyncProvider);
     }
 
     return onboardingCompleted.when(

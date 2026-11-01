@@ -812,9 +812,9 @@ class NativePendingActionDiagnostic {
   final String raw;
 
   static List<NativePendingActionDiagnostic> parseMany(String pending) {
-    return splitNativePendingEvents(pending)
-        .map(NativePendingActionDiagnostic.parse)
-        .toList(growable: false);
+    return splitNativePendingEvents(
+      pending,
+    ).map(NativePendingActionDiagnostic.parse).toList(growable: false);
   }
 
   static NativePendingActionDiagnostic parse(String entry) {

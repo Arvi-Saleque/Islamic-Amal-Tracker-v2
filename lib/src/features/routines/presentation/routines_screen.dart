@@ -20,6 +20,7 @@ import '../../day_planner/presentation/widgets/planner_now_card.dart';
 import '../../day_planner/presentation/widgets/timeline_parts.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../routine_times/presentation/new_time_sheet.dart';
+import '../../routine_times/presentation/routine_nudge_banner.dart';
 import '../../routine_times/routine_times_providers.dart';
 import 'models/routine_item_progress.dart';
 import 'providers/routine_progress_provider.dart';
@@ -194,6 +195,8 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
             ),
           ],
         ),
+        const SizedBox(height: AppSpacing.md),
+        const RoutineNudgeBanner(),
         const SizedBox(height: AppSpacing.lg),
         viewAsync.when(
           data: (view) {

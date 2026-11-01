@@ -36,6 +36,7 @@ import 'reminder_rule_id_utils.dart';
 import 'reminder_same_minute_policy.dart';
 import 'reminder_schedule_time_resolver.dart';
 import 'reminder_snooze_utils.dart';
+import 'routine_nudge_notifications.dart';
 import 'smart_reminder_event_repository.dart';
 
 final reminderNotificationServiceProvider =
@@ -209,6 +210,13 @@ void reminderNotificationBackgroundResponse(NotificationResponse response) {
 Future<void> _handleBackgroundNotificationResponse(
   NotificationResponse response,
 ) async {
+  if (await handleRoutineNudgeResponse(
+    ReminderNotificationService.sharedPlugin,
+    response,
+    background: true,
+  )) {
+    return;
+  }
   final request = NotificationActionRequest.fromResponse(response);
   if (request == null || !request.isAlarmAction) return;
 
@@ -286,7 +294,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
       final settings = await reader();
       if (!settings.hasLocation) return (_) => null;
       return (occurrence) {
-        final date = DateTime(occurrence.year, occurrence.month, occurrence.day);
+        final date = DateTime(
+          occurrence.year,
+          occurrence.month,
+          occurrence.day,
+        );
         return prayerWindowEndAt(
           prayerName: prayer,
           date: date,
@@ -298,6 +310,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       return (_) => null;
     }
   }
+
   bool _initialized = false;
   bool _schedulingPausedForSignOut = false;
   int _activePluginSchedules = 0;
@@ -862,6 +875,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
   }
 
   Future<void> handleNotificationResponse(NotificationResponse response) async {
+    if (await handleRoutineNudgeResponse(_plugin, response)) return;
     final request = NotificationActionRequest.fromResponse(response);
     if (request == null) return;
 
@@ -2207,25 +2221,27 @@ class ReminderNotificationService with WidgetsBindingObserver {
       ),
     );
 
-    await schedulePluginNotification(() => _plugin.zonedSchedule(
-      id: notificationId,
-      title: title,
-      body: body,
-      scheduledDate: scheduledDate,
-      notificationDetails: NotificationDetails(
-        android: detailsForMode(
-          deliveryMode: DeliveryMode.silentNotification.value,
-          targetType: ReminderTargetType.custom.value,
-          targetId: 'silent_test',
-          scheduleType: ReminderScheduleType.fixedTime.value,
-          categoryId: null,
-          l10n: l10n,
-          exactAlarmAllowed: hasExact,
+    await schedulePluginNotification(
+      () => _plugin.zonedSchedule(
+        id: notificationId,
+        title: title,
+        body: body,
+        scheduledDate: scheduledDate,
+        notificationDetails: NotificationDetails(
+          android: detailsForMode(
+            deliveryMode: DeliveryMode.silentNotification.value,
+            targetType: ReminderTargetType.custom.value,
+            targetId: 'silent_test',
+            scheduleType: ReminderScheduleType.fixedTime.value,
+            categoryId: null,
+            l10n: l10n,
+            exactAlarmAllowed: hasExact,
+          ),
         ),
+        androidScheduleMode: mode,
+        payload: payload,
       ),
-      androidScheduleMode: mode,
-      payload: payload,
-    ));
+    );
     return ReminderScheduleResult(
       notificationScheduled: true,
       standardWakeScheduled: wakeSuccess,
@@ -2296,25 +2312,27 @@ class ReminderNotificationService with WidgetsBindingObserver {
       notificationId: notificationId,
     );
 
-    await schedulePluginNotification(() => _plugin.zonedSchedule(
-      id: notificationId,
-      title: title,
-      body: body,
-      scheduledDate: scheduledDate,
-      notificationDetails: NotificationDetails(
-        android: detailsForMode(
-          deliveryMode: DeliveryMode.gentleBeep.value,
-          targetType: ReminderTargetType.custom.value,
-          targetId: 'gentle_test',
-          scheduleType: ReminderScheduleType.fixedTime.value,
-          categoryId: null,
-          l10n: l10n,
-          exactAlarmAllowed: hasExact,
+    await schedulePluginNotification(
+      () => _plugin.zonedSchedule(
+        id: notificationId,
+        title: title,
+        body: body,
+        scheduledDate: scheduledDate,
+        notificationDetails: NotificationDetails(
+          android: detailsForMode(
+            deliveryMode: DeliveryMode.gentleBeep.value,
+            targetType: ReminderTargetType.custom.value,
+            targetId: 'gentle_test',
+            scheduleType: ReminderScheduleType.fixedTime.value,
+            categoryId: null,
+            l10n: l10n,
+            exactAlarmAllowed: hasExact,
+          ),
         ),
+        androidScheduleMode: mode,
+        payload: payload,
       ),
-      androidScheduleMode: mode,
-      payload: payload,
-    ));
+    );
     return ReminderScheduleResult(
       notificationScheduled: true,
       standardWakeScheduled: wakeSuccess,
@@ -2359,17 +2377,15 @@ class ReminderNotificationService with WidgetsBindingObserver {
     if (!mode.isFullScreen) return false;
     try {
       final l10n = await loadL10n();
-      final shown = await _nativeAlarmChannel.invokeMethod<bool>(
-        'previewFullScreenReminder',
-        {
-          'title': title,
-          'body': body,
-          'deliveryMode': mode.value,
-          'dismissLabel': l10n.dismissAction,
-          'snoozeLabel': l10n.reminderFullScreenSnoozeAction,
-          'openLabel': l10n.reminderFullScreenOpenAppAction,
-        },
-      );
+      final shown = await _nativeAlarmChannel
+          .invokeMethod<bool>('previewFullScreenReminder', {
+            'title': title,
+            'body': body,
+            'deliveryMode': mode.value,
+            'dismissLabel': l10n.dismissAction,
+            'snoozeLabel': l10n.reminderFullScreenSnoozeAction,
+            'openLabel': l10n.reminderFullScreenOpenAppAction,
+          });
       return shown ?? false;
     } catch (error) {
       debugPrint('Full-screen preview failed: $error');
@@ -2940,27 +2956,29 @@ class ReminderNotificationService with WidgetsBindingObserver {
         ? AndroidScheduleMode.exactAllowWhileIdle
         : AndroidScheduleMode.inexactAllowWhileIdle;
 
-    await schedulePluginNotification(() => _plugin.zonedSchedule(
-      id: snoozeId,
-      title: titleText,
-      body: bodyText,
-      scheduledDate: tz.TZDateTime.from(time, tz.local),
-      notificationDetails: NotificationDetails(
-        android: detailsForMode(
-          deliveryMode: rule.deliveryMode,
-          targetType: rule.targetType,
-          targetId: rule.targetId,
-          scheduleType: rule.scheduleType,
-          categoryId: rule.categoryId,
-          l10n: l10n,
-          exactAlarmAllowed: hasExact,
+    await schedulePluginNotification(
+      () => _plugin.zonedSchedule(
+        id: snoozeId,
+        title: titleText,
+        body: bodyText,
+        scheduledDate: tz.TZDateTime.from(time, tz.local),
+        notificationDetails: NotificationDetails(
+          android: detailsForMode(
+            deliveryMode: rule.deliveryMode,
+            targetType: rule.targetType,
+            targetId: rule.targetId,
+            scheduleType: rule.scheduleType,
+            categoryId: rule.categoryId,
+            l10n: l10n,
+            exactAlarmAllowed: hasExact,
+          ),
         ),
+        androidScheduleMode: mode,
+        // A snooze rings once; no matchDateTimeComponents (dateAndTime would
+        // repeat it every year).
+        payload: payload,
       ),
-      androidScheduleMode: mode,
-      // A snooze rings once; no matchDateTimeComponents (dateAndTime would
-      // repeat it every year).
-      payload: payload,
-    ));
+    );
 
     if (!deliveryMode.isStrong && !deliveryMode.isFullScreen) {
       final wakeSuccess = await scheduleStandardWakeForRule(
@@ -2999,26 +3017,28 @@ class ReminderNotificationService with WidgetsBindingObserver {
       notificationId: notifId,
       repeat: reminderRepeatDaily,
     );
-    await schedulePluginNotification(() => _plugin.zonedSchedule(
-      id: _notificationIdFor(rule.id),
-      title: titleText,
-      body: bodyText,
-      scheduledDate: scheduledDate,
-      notificationDetails: NotificationDetails(
-        android: detailsForMode(
-          deliveryMode: rule.deliveryMode,
-          targetType: rule.targetType,
-          targetId: rule.targetId,
-          scheduleType: rule.scheduleType,
-          categoryId: rule.categoryId,
-          l10n: l10n,
-          exactAlarmAllowed: hasExact,
+    await schedulePluginNotification(
+      () => _plugin.zonedSchedule(
+        id: _notificationIdFor(rule.id),
+        title: titleText,
+        body: bodyText,
+        scheduledDate: scheduledDate,
+        notificationDetails: NotificationDetails(
+          android: detailsForMode(
+            deliveryMode: rule.deliveryMode,
+            targetType: rule.targetType,
+            targetId: rule.targetId,
+            scheduleType: rule.scheduleType,
+            categoryId: rule.categoryId,
+            l10n: l10n,
+            exactAlarmAllowed: hasExact,
+          ),
         ),
+        androidScheduleMode: mode,
+        matchDateTimeComponents: DateTimeComponents.time,
+        payload: payload,
       ),
-      androidScheduleMode: mode,
-      matchDateTimeComponents: DateTimeComponents.time,
-      payload: payload,
-    ));
+    );
   }
 
   Future<void> _scheduleWeekly(
@@ -3046,26 +3066,28 @@ class ReminderNotificationService with WidgetsBindingObserver {
       notificationId: notifId,
       repeat: reminderRepeatWeekly,
     );
-    await schedulePluginNotification(() => _plugin.zonedSchedule(
-      id: _notificationIdFor(rule.id) + weekday,
-      title: titleText,
-      body: bodyText,
-      scheduledDate: scheduledDate,
-      notificationDetails: NotificationDetails(
-        android: detailsForMode(
-          deliveryMode: rule.deliveryMode,
-          targetType: rule.targetType,
-          targetId: rule.targetId,
-          scheduleType: rule.scheduleType,
-          categoryId: rule.categoryId,
-          l10n: l10n,
-          exactAlarmAllowed: hasExact,
+    await schedulePluginNotification(
+      () => _plugin.zonedSchedule(
+        id: _notificationIdFor(rule.id) + weekday,
+        title: titleText,
+        body: bodyText,
+        scheduledDate: scheduledDate,
+        notificationDetails: NotificationDetails(
+          android: detailsForMode(
+            deliveryMode: rule.deliveryMode,
+            targetType: rule.targetType,
+            targetId: rule.targetId,
+            scheduleType: rule.scheduleType,
+            categoryId: rule.categoryId,
+            l10n: l10n,
+            exactAlarmAllowed: hasExact,
+          ),
         ),
+        androidScheduleMode: mode,
+        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+        payload: payload,
       ),
-      androidScheduleMode: mode,
-      matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-      payload: payload,
-    ));
+    );
   }
 
   Future<bool> _scheduleFixedStandardWakeWindow({

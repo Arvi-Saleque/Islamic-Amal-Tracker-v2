@@ -146,8 +146,7 @@ class DhikrIntervalSettings {
       final rawSlots = json['quietSlots'];
       final slots = <DhikrQuietSlot>[
         if (rawSlots is List)
-          for (final item in rawSlots)
-            ?DhikrQuietSlot.tryFromJson(item),
+          for (final item in rawSlots) ?DhikrQuietSlot.tryFromJson(item),
       ];
       final trackerItemId = json['trackerItemId'];
       return DhikrIntervalSettings(

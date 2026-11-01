@@ -22,6 +22,7 @@ import '../../../day_planner/presentation/sheets/block_editor_sheet.dart';
 import '../../../day_planner/presentation/widgets/timeline_parts.dart';
 import '../../../routine_times/data/routine_times_repository.dart';
 import '../../../routine_times/domain/routine_time.dart';
+import '../../../routine_times/presentation/routine_nudge_sync.dart';
 import '../../../routine_times/presentation/routine_time_editor.dart';
 import '../../../routine_times/routine_times_providers.dart';
 import '../../../tracker/data/tracker_repository.dart';
@@ -324,6 +325,9 @@ class _RoutineSlotSection extends ConsumerWidget {
 
     final locale = l10n.localeName;
     final span = block.span;
+    final nudges = ref.watch(routineNudgeSettingsProvider).value;
+    final nudgesOn = nudges?.on ?? false;
+    final nudgeOff = nudges?.off.contains(time.key.value) ?? false;
     final range =
         '${plannerClock(span.start, locale)} – '
         '${plannerClock(span.end, locale)}${span.end > 1440 ? '+' : ''}';
@@ -426,6 +430,13 @@ class _RoutineSlotSection extends ConsumerWidget {
               onTap: () => _openReminder(context, ref),
               child: Text(l10n.routineTimeReminder),
             ),
+            if (nudgesOn)
+              PopupMenuItem<void>(
+                onTap: () => toggleRoutineNudgeFor(ref, time.key),
+                child: Text(
+                  nudgeOff ? l10n.routineNudgeTimeOn : l10n.routineNudgeTimeOff,
+                ),
+              ),
             if (time.isBuiltin && time.pinned)
               PopupMenuItem<void>(
                 onTap: () => _removeTime(context, ref),

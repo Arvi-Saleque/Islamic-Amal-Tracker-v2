@@ -9547,4 +9547,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routineTimeReminderOn => 'Reminder on';
+
+  @override
+  String routineNudgeStartTitle(String time, String minutes) {
+    return '$time in $minutes min';
+  }
+
+  @override
+  String routineNudgeEndTitle(String time, String minutes) {
+    return '$time ends in $minutes min';
+  }
+
+  @override
+  String routineNudgeMore(String count) {
+    return '$count more';
+  }
+
+  @override
+  String routineNudgeEmptyStart(String time) {
+    return '$time is about to start';
+  }
+
+  @override
+  String get routineNudgeSnooze => 'In 10 minutes';
+
+  @override
+  String get routineNudgeSkip => 'Skip today';
+
+  @override
+  String get routineNudgeCardTitle => 'Turn on routine reminders?';
+
+  @override
+  String get routineNudgeCardBody =>
+      '10 minutes before each time starts you get what is in it, and 10 minutes before it ends once more if anything is left. Nothing comes when all is done. No setup per time.';
+
+  @override
+  String get routineNudgeTurnOn => 'Turn on';
+
+  @override
+  String get routineNudgeNotNow => 'Not now';
+
+  @override
+  String get routineNudgeOnLabel => 'Automatic routine reminders';
+
+  @override
+  String get routineNudgeOnHint =>
+      '10 minutes before each time starts and ends';
+
+  @override
+  String get routineNudgeTimeOff =>
+      'Turn off automatic reminders for this time';
+
+  @override
+  String get routineNudgeTimeOn => 'Turn on automatic reminders for this time';
 }
