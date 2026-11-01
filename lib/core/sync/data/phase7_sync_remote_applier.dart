@@ -10,6 +10,7 @@ import '../domain/sync_enums.dart';
 import '../domain/sync_pull_models.dart';
 import '../domain/sync_table_names.dart';
 import '../../../src/features/day_planner/data/sync/planner_sync.dart';
+import '../../../src/features/goals/data/sync/goals_sync.dart';
 import '../../../src/features/dua/data/sync/dua_user_state_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/prayer_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
@@ -114,6 +115,12 @@ final class Phase7SyncRemoteApplier {
       SyncTableNames.lifeCategories ||
       SyncTableNames.planBlocks ||
       SyncTableNames.blockDayStatuses => _applyPlannerRow(
+        change,
+        lastSyncedAt: lastSyncedAt,
+      ),
+      SyncTableNames.goals ||
+      SyncTableNames.goalMilestones ||
+      SyncTableNames.planTasks => _applyGoalRow(
         change,
         lastSyncedAt: lastSyncedAt,
       ),
@@ -1588,6 +1595,45 @@ final class Phase7SyncRemoteApplier {
       change.tableName,
       change.remoteId,
       change.payload,
+    );
+    if (localStatus != null && localStatus != SyncRecordStatuses.synced) {
+      await _recordProtectedRemoteChange(change, localSyncStatus: localStatus);
+      return;
+    }
+    if (change.operation == SyncOperationType.delete) {
+      if (localStatus == null) return;
+      await writer.markDeleted(
+        change.tableName,
+        change.remoteId,
+        deletedAt: _deletedAt(change),
+        version: change.version,
+        lastSyncedAt: effectiveLastSyncedAt,
+      );
+      return;
+    }
+    await writer.write(
+      change.tableName,
+      change.payload,
+      remoteId: change.remoteId,
+      version: change.version,
+      lastSyncedAt: effectiveLastSyncedAt,
+    );
+  }
+
+  /// Goal rows (planner phase 2b): like the planner, a `local_only` row is
+  /// the user's own data, so only synced rows are overwritten.
+  Future<void> _applyGoalRow(
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) async {
+    final effectiveLastSyncedAt = _lastSyncedAt(
+      change.payload,
+      fallback: lastSyncedAt,
+    );
+    final writer = GoalsRemoteWriter(_database);
+    final localStatus = await writer.localSyncStatus(
+      change.tableName,
+      change.remoteId,
     );
     if (localStatus != null && localStatus != SyncRecordStatuses.synced) {
       await _recordProtectedRemoteChange(change, localSyncStatus: localStatus);

@@ -787,6 +787,9 @@ void main() {
         'life_categories',
         'plan_blocks',
         'block_day_statuses',
+        'goals',
+        'goal_milestones',
+        'plan_tasks',
       ];
 
       for (final wire in wireNames) {
@@ -846,6 +849,9 @@ void main() {
         'life_categories',
         'plan_blocks',
         'block_day_statuses',
+        'goals',
+        'goal_milestones',
+        'plan_tasks',
       };
 
       expect(SyncTableNames.all, expectedNames);

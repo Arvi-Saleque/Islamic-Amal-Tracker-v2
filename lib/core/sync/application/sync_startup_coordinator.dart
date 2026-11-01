@@ -124,8 +124,9 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
   @override
   Future<SyncStartupResult> handleSuccessfulLogin({
     required String userId,
-    // 2: the day planner tables are restored too (migration 0060).
-    int schemaVersion = 2,
+    // 2: the day planner tables are restored too (migration 0060);
+    // 3: goals and tasks as well (migration 0062).
+    int schemaVersion = 3,
   }) {
     final existing = _running;
     if (existing != null) return existing;
@@ -242,6 +243,9 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       final List<Map<String, dynamic>> allLifeCategories = [];
       final List<Map<String, dynamic>> allPlanBlocks = [];
       final List<Map<String, dynamic>> allBlockDayStatuses = [];
+      final List<Map<String, dynamic>> allGoals = [];
+      final List<Map<String, dynamic>> allGoalMilestones = [];
+      final List<Map<String, dynamic>> allPlanTasks = [];
 
       int pagesFetchedCount = 0;
       while (true) {
@@ -271,6 +275,9 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
         allLifeCategories.addAll(response.tables.lifeCategories);
         allPlanBlocks.addAll(response.tables.planBlocks);
         allBlockDayStatuses.addAll(response.tables.blockDayStatuses);
+        allGoals.addAll(response.tables.goals);
+        allGoalMilestones.addAll(response.tables.goalMilestones);
+        allPlanTasks.addAll(response.tables.planTasks);
 
         appSettingsCount += response.tables.appSettings.length;
         trackerCategoriesCount += response.tables.trackerCategories.length;
@@ -319,6 +326,9 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
           lifeCategories: allLifeCategories,
           planBlocks: allPlanBlocks,
           blockDayStatuses: allBlockDayStatuses,
+          goals: allGoals,
+          goalMilestones: allGoalMilestones,
+          planTasks: allPlanTasks,
         ),
       );
 
@@ -348,6 +358,9 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
         'life_categories': allLifeCategories.length,
         'plan_blocks': allPlanBlocks.length,
         'block_day_statuses': allBlockDayStatuses.length,
+        'goals': allGoals.length,
+        'goal_milestones': allGoalMilestones.length,
+        'plan_tasks': allPlanTasks.length,
       };
 
       await _metadataDao.setValue(

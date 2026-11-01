@@ -10,10 +10,15 @@ final class SupabaseSyncPullClient implements SyncPullClient {
 
   static const String defaultRpcName = 'sync_pull_v1';
 
-  /// schemaVersion 2 (migration 0060) also returns the day planner tables.
-  /// A server without 0060 answers "unsupported schemaVersion"; the request
-  /// is then sent again without it, so the rollout order does not matter.
-  static const int requestSchemaVersion = 2;
+  /// schemaVersion 2 (migration 0060) also returns the day planner tables,
+  /// 3 (migration 0062) the goals and tasks too. A server that does not know
+  /// the version answers "unsupported schemaVersion"; the request is then
+  /// sent again one step lower (3, 2, then without it), so the rollout order
+  /// does not matter.
+  static const int requestSchemaVersion = 3;
+
+  /// Versions tried in order; `null` sends no schemaVersion (pre-0060).
+  static const List<int?> schemaVersionFallbacks = [3, 2, null];
 
   final SupabaseClient _client;
   final String rpcName;
@@ -60,25 +65,27 @@ final class SupabaseSyncPullClient implements SyncPullClient {
   }
 
   Future<Object?> _callRpc(SyncPullRequest request) async {
-    try {
-      return await _client.rpc<Object?>(
-        rpcName,
-        params: {
-          'request': {
-            ...request.toJson(),
-            'schemaVersion': requestSchemaVersion,
+    for (var i = 0; i < schemaVersionFallbacks.length; i++) {
+      final version = schemaVersionFallbacks[i];
+      final isLast = i == schemaVersionFallbacks.length - 1;
+      try {
+        return await _client.rpc<Object?>(
+          rpcName,
+          params: {
+            'request': {
+              ...request.toJson(),
+              'schemaVersion': ?version,
+            },
           },
-        },
-      );
-    } on PostgrestException catch (error) {
-      if (!error.message.toLowerCase().contains('unsupported schemaversion')) {
-        rethrow;
+        );
+      } on PostgrestException catch (error) {
+        final unsupported = error.message.toLowerCase().contains(
+          'unsupported schemaversion',
+        );
+        if (!unsupported || isLast) rethrow;
       }
     }
-    return _client.rpc<Object?>(
-      rpcName,
-      params: {'request': request.toJson()},
-    );
+    throw StateError('unreachable');
   }
 
   SyncPullResponse _parseResponse(Object? response) {

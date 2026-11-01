@@ -140,6 +140,27 @@ final class SyncableTableRegistry {
       requiresPostRestoreRebuild: false,
     ),
     SyncableTableDefinition(
+      table: SyncableTable.goals,
+      wireName: 'goals',
+      requiredForBackendMvp: true,
+      containsSensitiveUserContent: false,
+      requiresPostRestoreRebuild: false,
+    ),
+    SyncableTableDefinition(
+      table: SyncableTable.goalMilestones,
+      wireName: 'goal_milestones',
+      requiredForBackendMvp: true,
+      containsSensitiveUserContent: false,
+      requiresPostRestoreRebuild: false,
+    ),
+    SyncableTableDefinition(
+      table: SyncableTable.planTasks,
+      wireName: 'plan_tasks',
+      requiredForBackendMvp: true,
+      containsSensitiveUserContent: false,
+      requiresPostRestoreRebuild: false,
+    ),
+    SyncableTableDefinition(
       table: SyncableTable.appSettings,
       wireName: 'app_settings',
       requiredForBackendMvp: true,

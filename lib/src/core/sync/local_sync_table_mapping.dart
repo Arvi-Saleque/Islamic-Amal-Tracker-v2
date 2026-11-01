@@ -98,6 +98,18 @@ final class LocalSyncTableMappings {
     wireTableName: 'block_day_statuses',
     localTableName: 'block_day_statuses',
   );
+  static const goals = LocalSyncTableMapping(
+    wireTableName: 'goals',
+    localTableName: 'goals',
+  );
+  static const goalMilestones = LocalSyncTableMapping(
+    wireTableName: 'goal_milestones',
+    localTableName: 'goal_milestones',
+  );
+  static const planTasks = LocalSyncTableMapping(
+    wireTableName: 'plan_tasks',
+    localTableName: 'plan_tasks',
+  );
 
   static const requiredMappings = <LocalSyncTableMapping>[
     prayerLogs,
@@ -118,6 +130,9 @@ final class LocalSyncTableMappings {
     lifeCategories,
     planBlocks,
     blockDayStatuses,
+    goals,
+    goalMilestones,
+    planTasks,
   ];
 
   static List<LocalSyncTableMapping> get allRequiredMappings =>

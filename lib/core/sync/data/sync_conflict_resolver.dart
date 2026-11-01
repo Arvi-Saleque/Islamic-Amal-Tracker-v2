@@ -18,6 +18,7 @@ import '../../../src/features/tracker/data/sync/reading_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/reflection_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
 import '../../../src/features/day_planner/data/sync/planner_sync.dart';
+import '../../../src/features/goals/data/sync/goals_sync.dart';
 import '../../../src/features/dua/data/sync/dua_user_state_sync_mapper.dart';
 import '../../../src/features/reminders/data/sync/reminder_sync_mapper.dart';
 
@@ -142,6 +143,9 @@ class SyncConflictResolver {
             case 'life_categories':
             case 'plan_blocks':
             case 'block_day_statuses':
+            case 'goals':
+            case 'goal_milestones':
+            case 'plan_tasks':
               // A local delete wins, otherwise the server's row (the other
               // phone's change) is kept, like categories and items.
               await _resolveTrackerOrReminders(conflict, local, server);
@@ -939,6 +943,18 @@ class SyncConflictResolver {
           lastSyncedAt: DateTime.now().toUtc(),
         );
         break;
+
+      case 'goals':
+      case 'goal_milestones':
+      case 'plan_tasks':
+        await GoalsRemoteWriter(database).write(
+          tableName,
+          effectivePayload,
+          remoteId: recordRemoteId,
+          version: serverVersion,
+          lastSyncedAt: DateTime.now().toUtc(),
+        );
+        break;
     }
   }
 
@@ -1029,6 +1045,21 @@ class SyncConflictResolver {
         await (database.update(database.blockDayStatuses)
               ..where((row) => row.remoteId.equals(recordRemoteId)))
             .write(BlockDayStatusesCompanion(syncStatus: Value(syncStatus)));
+        break;
+      case 'goals':
+        await (database.update(database.goals)
+              ..where((row) => row.remoteId.equals(recordRemoteId)))
+            .write(GoalsCompanion(syncStatus: Value(syncStatus)));
+        break;
+      case 'goal_milestones':
+        await (database.update(database.goalMilestones)
+              ..where((row) => row.remoteId.equals(recordRemoteId)))
+            .write(GoalMilestonesCompanion(syncStatus: Value(syncStatus)));
+        break;
+      case 'plan_tasks':
+        await (database.update(database.planTasks)
+              ..where((row) => row.remoteId.equals(recordRemoteId)))
+            .write(PlanTasksCompanion(syncStatus: Value(syncStatus)));
         break;
     }
   }

@@ -1,6 +1,9 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/features/goals/data/goals_repository.dart';
 
 void main() {
@@ -11,7 +14,16 @@ void main() {
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     now = DateTime.utc(2026, 11, 1, 6);
-    repo = GoalsRepository(db, clock: () => now);
+    // A guest: rows stay on this phone (sync is in goals_sync_test.dart).
+    repo = GoalsRepository(
+      db,
+      clock: () => now,
+      deviceIdService: SyncDeviceIdService(
+        SyncMetadataDao(db),
+        localStore: MemorySyncDeviceIdLocalStore(),
+      ),
+      currentUserIdReader: () async => null,
+    );
   });
 
   tearDown(() => db.close());

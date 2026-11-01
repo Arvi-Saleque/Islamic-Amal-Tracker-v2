@@ -117,6 +117,9 @@ enum SyncableTable {
   lifeCategories('life_categories'),
   planBlocks('plan_blocks'),
   blockDayStatuses('block_day_statuses'),
+  goals('goals'),
+  goalMilestones('goal_milestones'),
+  planTasks('plan_tasks'),
   prayerTimeCache('prayer_time_cache');
 
   const SyncableTable(this.wireName);
@@ -143,6 +146,9 @@ enum SyncableTable {
       'life_categories' => SyncableTable.lifeCategories,
       'plan_blocks' => SyncableTable.planBlocks,
       'block_day_statuses' => SyncableTable.blockDayStatuses,
+      'goals' => SyncableTable.goals,
+      'goal_milestones' => SyncableTable.goalMilestones,
+      'plan_tasks' => SyncableTable.planTasks,
       'prayer_time_cache' => SyncableTable.prayerTimeCache,
       _ => throw ArgumentError.value(
         wireName,

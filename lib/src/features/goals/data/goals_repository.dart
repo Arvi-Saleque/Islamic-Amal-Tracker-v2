@@ -5,9 +5,22 @@ import 'package:uuid/uuid.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
+import '../../../core/sync/sync_device_id_service.dart';
+import '../../../core/sync/sync_metadata_dao.dart';
+import '../../../core/sync/sync_outbox_dao.dart';
+import '../../../core/sync/sync_outbox_writer.dart';
+import '../../../core/sync/sync_repository_transaction.dart';
+import '../../../core/sync/sync_write_identity.dart';
+import 'sync/goals_sync.dart';
 
 final goalsRepositoryProvider = Provider<GoalsRepository>((ref) {
-  return GoalsRepository(ref.watch(appDatabaseProvider));
+  final database = ref.watch(appDatabaseProvider);
+  final metadataDao = SyncMetadataDao(database);
+  return GoalsRepository(
+    database,
+    currentUserIdReader: () =>
+        metadataDao.getValue(SyncMetadataKeys.currentUserId),
+  );
 });
 
 /// A milestone as the goal editor hands it over: [id] null = new.
@@ -19,21 +32,38 @@ class MilestoneDraft {
   final DateTime? targetDate;
 }
 
-/// Goals, milestones and tasks (planner phase 2a, schema 31).
-///
-/// Phase 2a keeps every row on this phone (`local_only`); phase 2b adds the
-/// sync upload and adopts these rows on sign-in, like the day planner did
-/// in 1a/1b. Do not release 2a without 2b: sign-out clears local rows.
+/// Goals, milestones and tasks (schema 31). Every change is written
+/// together with its sync upload (phase 2b, migration 0062); for a guest
+/// (no attached account) rows stay `local_only` and are adopted on sign-in
+/// (`adoptLocalGoalRows`), like the day planner.
 ///
 /// New rows get id == remoteId, so references (a milestone's goal, a task's
-/// goal and milestone) are the same on every phone once they sync.
-/// Removing is a soft delete (`deletedAt`), as sync needs.
+/// goal and milestone) are the same on every phone. Removing is a soft
+/// delete (`deletedAt`); a row that never reached the cloud is not sent.
 class GoalsRepository {
-  GoalsRepository(this._db, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  GoalsRepository(
+    this._db, {
+    DateTime Function()? clock,
+    SyncOutboxWriter? outboxWriter,
+    SyncDeviceIdService? deviceIdService,
+    Future<String?> Function()? currentUserIdReader,
+  }) : _clock = clock ?? DateTime.now,
+       _outboxWriter = outboxWriter ?? SyncOutboxWriter(SyncOutboxDao(_db)),
+       _deviceIdService =
+           deviceIdService ?? SyncDeviceIdService(SyncMetadataDao(_db)),
+       _currentUserIdReader = currentUserIdReader ?? _noCurrentUserId,
+       _requiresAttachedUserForSync = currentUserIdReader != null,
+       _syncTransaction = SyncRepositoryTransaction(_db),
+       _refs = GoalsSyncRefs(_db);
 
   final AppDatabase _db;
   final DateTime Function() _clock;
+  final SyncOutboxWriter _outboxWriter;
+  final SyncDeviceIdService _deviceIdService;
+  final Future<String?> Function() _currentUserIdReader;
+  final bool _requiresAttachedUserForSync;
+  final SyncRepositoryTransaction _syncTransaction;
+  final GoalsSyncRefs _refs;
   static const _uuid = Uuid();
 
   DateTime get _nowUtc => _clock().toUtc();
@@ -47,6 +77,60 @@ class GoalsRepository {
   }
 
   String _newId() => _uuid.v4();
+
+  Future<SyncWriteIdentity> _syncIdentity() => resolveSyncWriteIdentity(
+    currentUserIdReader: _currentUserIdReader,
+    requiresAttachedUserForSync: _requiresAttachedUserForSync,
+    deviceIdService: _deviceIdService,
+  );
+
+  /// Queues the upload of one change. [before] is the row's sync status and
+  /// version before the change (null for a new row). A delete of a row that
+  /// never reached the cloud is not sent.
+  Future<void> _queue(
+    SyncWriteIdentity identity, {
+    required String table,
+    required String remoteId,
+    required Map<String, dynamic> payload,
+    ({String status, int version})? before,
+    bool delete = false,
+  }) async {
+    if (!identity.shouldEnqueueSync) return;
+    final baseVersion = before == null
+        ? 0
+        : baseVersionForLocalOnlyRow(
+            syncStatus: before.status,
+            version: before.version,
+          );
+    if (delete) {
+      if (before == null || before.status == SyncRecordStatuses.localOnly) {
+        return;
+      }
+      await _outboxWriter.enqueueDelete(
+        tableName: table,
+        recordRemoteId: remoteId,
+        payloadJson: payload,
+        baseVersion: baseVersion,
+      );
+      return;
+    }
+    await _outboxWriter.enqueueUpsert(
+      tableName: table,
+      recordRemoteId: remoteId,
+      payloadJson: payload,
+      baseVersion: baseVersion,
+    );
+  }
+
+  /// The sync status a row gets: a removed row that never reached the cloud
+  /// stays `local_only`.
+  static String _statusAfter(
+    SyncWriteIdentity identity, {
+    required String before,
+    required bool removing,
+  }) => removing && before == SyncRecordStatuses.localOnly
+      ? SyncRecordStatuses.localOnly
+      : identity.syncStatus;
 
   // Watch -------------------------------------------------------------------
 
@@ -110,47 +194,61 @@ class GoalsRepository {
     String? category,
     DateTime? targetDate,
     List<MilestoneDraft>? milestones,
-  }) {
+  }) async {
+    final identity = await _syncIdentity();
     final now = _nowUtc;
-    return _db.transaction(() async {
-      final String goalId;
-      if (id == null) {
-        goalId = _newId();
-        await _db
-            .into(_db.goals)
-            .insert(
-              GoalsCompanion.insert(
-                id: goalId,
-                remoteId: Value(goalId),
-                title: title.trim(),
-                note: Value(_clean(note)),
-                category: Value(_clean(category)),
-                targetDate: Value(_dateOnly(targetDate)),
-                sortOrder: Value(await _nextGoalOrder()),
-                syncStatus: Value(SyncStatus.localOnly.value),
-                createdAt: Value(now),
-                updatedAt: Value(now),
-              ),
-            );
-      } else {
-        final existing = await goalById(id);
-        if (existing == null) throw StateError('Goal $id was not found.');
-        goalId = id;
-        await (_db.update(_db.goals)..where((g) => g.id.equals(id))).write(
-          GoalsCompanion(
-            title: Value(title.trim()),
-            note: Value(_clean(note)),
-            category: Value(_clean(category)),
-            targetDate: Value(_dateOnly(targetDate)),
-            updatedAt: Value(now),
-            version: Value(existing.version + 1),
-          ),
+    return _syncTransaction.runSyncWrite(() async {
+      final existing = id == null ? null : await goalById(id);
+      if (id != null && existing == null) {
+        throw StateError('Goal $id was not found.');
+      }
+      final Goal row;
+      if (existing == null) {
+        final newId = _newId();
+        row = Goal(
+          id: newId,
+          remoteId: newId,
+          userId: identity.userId,
+          title: title.trim(),
+          note: _clean(note),
+          category: _clean(category),
+          targetDate: _dateOnly(targetDate),
+          sortOrder: await _nextGoalOrder(),
+          isArchived: false,
+          syncStatus: identity.syncStatus,
+          createdAt: now,
+          updatedAt: now,
+          version: 1,
+          sourceDeviceId: identity.deviceId,
         );
+        await _db.into(_db.goals).insert(row);
+      } else {
+        row = existing.copyWith(
+          userId: Value(existing.userId ?? identity.userId),
+          title: title.trim(),
+          note: Value(_clean(note)),
+          category: Value(_clean(category)),
+          targetDate: Value(_dateOnly(targetDate)),
+          syncStatus: identity.syncStatus,
+          updatedAt: now,
+          version: existing.version + 1,
+          sourceDeviceId: Value(identity.deviceId),
+        );
+        await _db.into(_db.goals).insertOnConflictUpdate(row.toCompanion(false));
       }
+      await _queue(
+        identity,
+        table: GoalsSyncTables.goals,
+        remoteId: row.remoteId,
+        payload: await _refs.goalPayload(row),
+        before: existing == null
+            ? null
+            : (status: existing.syncStatus, version: existing.version),
+      );
       if (milestones != null) {
-        await _syncMilestones(goalId, milestones, now);
+        await _syncMilestones(row.id, milestones, now, identity);
       }
-      return goalId;
+      return row.id;
     });
   }
 
@@ -166,141 +264,196 @@ class GoalsRepository {
     String goalId,
     List<MilestoneDraft> drafts,
     DateTime now,
+    SyncWriteIdentity identity,
   ) async {
     final current = await milestonesOf(goalId);
     final keptIds = {for (final d in drafts) ?d.id};
     for (final old in current) {
-      if (!keptIds.contains(old.id)) await _removeMilestone(old, now);
+      if (!keptIds.contains(old.id)) {
+        await _removeMilestone(old, now, identity);
+      }
     }
     var order = 0;
     for (final draft in drafts) {
       final title = draft.title.trim();
       if (title.isEmpty) continue;
       final existing = current.where((m) => m.id == draft.id).firstOrNull;
+      final target = _dateOnly(draft.targetDate);
       if (existing == null) {
         final newId = _newId();
-        await _db
-            .into(_db.goalMilestones)
-            .insert(
-              GoalMilestonesCompanion.insert(
-                id: newId,
-                remoteId: Value(newId),
-                goalId: goalId,
-                title: title,
-                targetDate: Value(_dateOnly(draft.targetDate)),
-                sortOrder: Value(order),
-                syncStatus: Value(SyncStatus.localOnly.value),
-                createdAt: Value(now),
-                updatedAt: Value(now),
-              ),
-            );
-      } else {
-        final changed =
-            existing.title != title ||
-            existing.targetDate != _dateOnly(draft.targetDate) ||
-            existing.sortOrder != order;
-        if (changed) {
-          await (_db.update(
-            _db.goalMilestones,
-          )..where((m) => m.id.equals(existing.id))).write(
-            GoalMilestonesCompanion(
-              title: Value(title),
-              targetDate: Value(_dateOnly(draft.targetDate)),
-              sortOrder: Value(order),
-              updatedAt: Value(now),
-              version: Value(existing.version + 1),
-            ),
-          );
-        }
+        final row = GoalMilestone(
+          id: newId,
+          remoteId: newId,
+          userId: identity.userId,
+          goalId: goalId,
+          title: title,
+          targetDate: target,
+          sortOrder: order,
+          syncStatus: identity.syncStatus,
+          createdAt: now,
+          updatedAt: now,
+          version: 1,
+          sourceDeviceId: identity.deviceId,
+        );
+        await _db.into(_db.goalMilestones).insert(row);
+        await _queue(
+          identity,
+          table: GoalsSyncTables.goalMilestones,
+          remoteId: row.remoteId,
+          payload: await _refs.milestonePayload(row),
+        );
+      } else if (existing.title != title ||
+          existing.targetDate != target ||
+          existing.sortOrder != order) {
+        await _writeMilestone(
+          existing,
+          existing.copyWith(
+            title: title,
+            targetDate: Value(target),
+            sortOrder: order,
+          ),
+          now,
+          identity,
+        );
       }
       order++;
     }
   }
 
-  Future<void> _removeMilestone(GoalMilestone milestone, DateTime now) async {
-    await (_db.update(
-      _db.goalMilestones,
-    )..where((m) => m.id.equals(milestone.id))).write(
-      GoalMilestonesCompanion(
-        deletedAt: Value(now),
-        updatedAt: Value(now),
-        version: Value(milestone.version + 1),
+  /// Writes [changed] (a copy of [before] with new values) with the change
+  /// metadata, and queues it.
+  Future<void> _writeMilestone(
+    GoalMilestone before,
+    GoalMilestone changed,
+    DateTime now,
+    SyncWriteIdentity identity, {
+    bool removing = false,
+  }) async {
+    final row = changed.copyWith(
+      userId: Value(before.userId ?? identity.userId),
+      deletedAt: removing ? Value(now) : Value(changed.deletedAt),
+      syncStatus: _statusAfter(
+        identity,
+        before: before.syncStatus,
+        removing: removing,
       ),
+      updatedAt: now,
+      version: before.version + 1,
+      sourceDeviceId: Value(identity.deviceId),
     );
-    final tasks = await (_db.select(
-      _db.planTasks,
-    )..where((t) => t.milestoneId.equals(milestone.id))).get();
+    await _db
+        .into(_db.goalMilestones)
+        .insertOnConflictUpdate(row.toCompanion(false));
+    await _queue(
+      identity,
+      table: GoalsSyncTables.goalMilestones,
+      remoteId: row.remoteId,
+      payload: await _refs.milestonePayload(row),
+      before: (status: before.syncStatus, version: before.version),
+      delete: removing,
+    );
+  }
+
+  Future<void> _removeMilestone(
+    GoalMilestone milestone,
+    DateTime now,
+    SyncWriteIdentity identity,
+  ) async {
+    await _writeMilestone(milestone, milestone, now, identity, removing: true);
+    final tasks =
+        await (_db.select(_db.planTasks)..where(
+              (t) => t.milestoneId.equals(milestone.id) & t.deletedAt.isNull(),
+            ))
+            .get();
     for (final task in tasks) {
-      await (_db.update(
-        _db.planTasks,
-      )..where((t) => t.id.equals(task.id))).write(
-        PlanTasksCompanion(
-          milestoneId: const Value(null),
-          updatedAt: Value(now),
-          version: Value(task.version + 1),
-        ),
+      await _writeTask(
+        task,
+        task.copyWith(milestoneId: const Value(null)),
+        now,
+        identity,
       );
     }
   }
 
-  /// Marks a goal reached (or open again).
-  Future<void> setGoalReached(String id, bool reached) async {
-    final goal = await goalById(id);
-    if (goal == null) return;
-    final now = _nowUtc;
-    await (_db.update(_db.goals)..where((g) => g.id.equals(id))).write(
-      GoalsCompanion(
-        completedAt: Value(reached ? now : null),
-        updatedAt: Value(now),
-        version: Value(goal.version + 1),
+  Future<void> _writeGoal(
+    Goal before,
+    Goal changed,
+    DateTime now,
+    SyncWriteIdentity identity, {
+    bool removing = false,
+  }) async {
+    final row = changed.copyWith(
+      userId: Value(before.userId ?? identity.userId),
+      deletedAt: removing ? Value(now) : Value(changed.deletedAt),
+      syncStatus: _statusAfter(
+        identity,
+        before: before.syncStatus,
+        removing: removing,
       ),
+      updatedAt: now,
+      version: before.version + 1,
+      sourceDeviceId: Value(identity.deviceId),
+    );
+    await _db.into(_db.goals).insertOnConflictUpdate(row.toCompanion(false));
+    await _queue(
+      identity,
+      table: GoalsSyncTables.goals,
+      remoteId: row.remoteId,
+      payload: await _refs.goalPayload(row),
+      before: (status: before.syncStatus, version: before.version),
+      delete: removing,
     );
   }
 
-  /// Removes a goal and its milestones. With [withTasks] its tasks go too;
-  /// otherwise they stay without a goal.
-  Future<void> deleteGoal(String id, {required bool withTasks}) {
+  /// Marks a goal reached (or open again).
+  Future<void> setGoalReached(String id, bool reached) async {
+    final identity = await _syncIdentity();
     final now = _nowUtc;
-    return _db.transaction(() async {
+    await _syncTransaction.runSyncWrite(() async {
       final goal = await goalById(id);
       if (goal == null) return;
-      await (_db.update(_db.goals)..where((g) => g.id.equals(id))).write(
-        GoalsCompanion(
-          deletedAt: Value(now),
-          updatedAt: Value(now),
-          version: Value(goal.version + 1),
-        ),
+      await _writeGoal(
+        goal,
+        goal.copyWith(completedAt: Value(reached ? now : null)),
+        now,
+        identity,
       );
+    });
+  }
+
+  /// Removes a goal and its milestones. With [withTasks] its tasks go too;
+  /// otherwise they stay without a goal (keeping the goal's category).
+  Future<void> deleteGoal(String id, {required bool withTasks}) async {
+    final identity = await _syncIdentity();
+    final now = _nowUtc;
+    await _syncTransaction.runSyncWrite(() async {
+      final goal = await goalById(id);
+      if (goal == null) return;
+      await _writeGoal(goal, goal, now, identity, removing: true);
       for (final milestone in await milestonesOf(id)) {
-        await (_db.update(
-          _db.goalMilestones,
-        )..where((m) => m.id.equals(milestone.id))).write(
-          GoalMilestonesCompanion(
-            deletedAt: Value(now),
-            updatedAt: Value(now),
-            version: Value(milestone.version + 1),
-          ),
+        await _writeMilestone(
+          milestone,
+          milestone,
+          now,
+          identity,
+          removing: true,
         );
       }
       for (final task in await tasksOf(id)) {
-        await (_db.update(
-          _db.planTasks,
-        )..where((t) => t.id.equals(task.id))).write(
-          withTasks
-              ? PlanTasksCompanion(
-                  deletedAt: Value(now),
-                  updatedAt: Value(now),
-                  version: Value(task.version + 1),
-                )
-              : PlanTasksCompanion(
-                  goalId: const Value(null),
-                  milestoneId: const Value(null),
-                  // Keeps the goal's category on the task.
-                  category: Value(task.category ?? goal.category),
-                  updatedAt: Value(now),
-                  version: Value(task.version + 1),
-                ),
-        );
+        if (withTasks) {
+          await _writeTask(task, task, now, identity, removing: true);
+        } else {
+          await _writeTask(
+            task,
+            task.copyWith(
+              goalId: const Value(null),
+              milestoneId: const Value(null),
+              category: Value(task.category ?? goal.category),
+            ),
+            now,
+            identity,
+          );
+        }
       }
     });
   }
@@ -308,20 +461,20 @@ class GoalsRepository {
   // Milestones --------------------------------------------------------------
 
   Future<void> setMilestoneDone(String id, bool done) async {
-    final milestone = await (_db.select(
-      _db.goalMilestones,
-    )..where((m) => m.id.equals(id))).getSingleOrNull();
-    if (milestone == null || milestone.deletedAt != null) return;
+    final identity = await _syncIdentity();
     final now = _nowUtc;
-    await (_db.update(
-      _db.goalMilestones,
-    )..where((m) => m.id.equals(id))).write(
-      GoalMilestonesCompanion(
-        doneAt: Value(done ? now : null),
-        updatedAt: Value(now),
-        version: Value(milestone.version + 1),
-      ),
-    );
+    await _syncTransaction.runSyncWrite(() async {
+      final milestone = await (_db.select(
+        _db.goalMilestones,
+      )..where((m) => m.id.equals(id))).getSingleOrNull();
+      if (milestone == null || milestone.deletedAt != null) return;
+      await _writeMilestone(
+        milestone,
+        milestone.copyWith(doneAt: Value(done ? now : null)),
+        now,
+        identity,
+      );
+    });
   }
 
   // Tasks -------------------------------------------------------------------
@@ -338,44 +491,64 @@ class GoalsRepository {
     int? estimateMinutes,
     String? category,
   }) async {
+    final identity = await _syncIdentity();
     final now = _nowUtc;
     final cleanGoal = _clean(goalId);
-    final values = PlanTasksCompanion(
-      title: Value(title.trim()),
-      note: Value(_clean(note)),
-      goalId: Value(cleanGoal),
-      milestoneId: Value(cleanGoal == null ? null : _clean(milestoneId)),
-      day: Value(_dateOnly(day)),
-      timeKey: Value(_clean(timeKey)),
-      estimateMinutes: Value(
-        estimateMinutes == null || estimateMinutes <= 0
-            ? null
-            : estimateMinutes,
-      ),
-      category: Value(_clean(category)),
-      updatedAt: Value(now),
-    );
-    if (id == null) {
-      final newId = _newId();
-      await _db
-          .into(_db.planTasks)
-          .insert(
-            values.copyWith(
-              id: Value(newId),
-              remoteId: Value(newId),
-              sortOrder: Value(await _nextTaskOrder()),
-              syncStatus: Value(SyncStatus.localOnly.value),
-              createdAt: Value(now),
-            ),
-          );
-      return newId;
-    }
-    final existing = await _taskRow(id);
-    if (existing == null) throw StateError('Task $id was not found.');
-    await (_db.update(_db.planTasks)..where((t) => t.id.equals(id))).write(
-      values.copyWith(version: Value(existing.version + 1)),
-    );
-    return id;
+    final estimate = estimateMinutes == null || estimateMinutes <= 0
+        ? null
+        : estimateMinutes;
+    return _syncTransaction.runSyncWrite(() async {
+      final existing = id == null ? null : await _taskRow(id);
+      if (id != null && existing == null) {
+        throw StateError('Task $id was not found.');
+      }
+      if (existing == null) {
+        final newId = _newId();
+        final row = PlanTask(
+          id: newId,
+          remoteId: newId,
+          userId: identity.userId,
+          title: title.trim(),
+          note: _clean(note),
+          goalId: cleanGoal,
+          milestoneId: cleanGoal == null ? null : _clean(milestoneId),
+          day: _dateOnly(day),
+          timeKey: _clean(timeKey),
+          estimateMinutes: estimate,
+          category: _clean(category),
+          sortOrder: await _nextTaskOrder(),
+          syncStatus: identity.syncStatus,
+          createdAt: now,
+          updatedAt: now,
+          version: 1,
+          sourceDeviceId: identity.deviceId,
+        );
+        await _db.into(_db.planTasks).insert(row);
+        await _queue(
+          identity,
+          table: GoalsSyncTables.planTasks,
+          remoteId: row.remoteId,
+          payload: await _refs.taskPayload(row),
+        );
+        return newId;
+      }
+      await _writeTask(
+        existing,
+        existing.copyWith(
+          title: title.trim(),
+          note: Value(_clean(note)),
+          goalId: Value(cleanGoal),
+          milestoneId: Value(cleanGoal == null ? null : _clean(milestoneId)),
+          day: Value(_dateOnly(day)),
+          timeKey: Value(_clean(timeKey)),
+          estimateMinutes: Value(estimate),
+          category: Value(_clean(category)),
+        ),
+        now,
+        identity,
+      );
+      return existing.id;
+    });
   }
 
   Future<PlanTask?> _taskRow(String id) => (_db.select(
@@ -390,34 +563,71 @@ class GoalsRepository {
     return (row.read(maxOrder) ?? -1) + 1;
   }
 
-  Future<void> setTaskDone(String id, bool done) => _updateTask(
+  Future<void> _writeTask(
+    PlanTask before,
+    PlanTask changed,
+    DateTime now,
+    SyncWriteIdentity identity, {
+    bool removing = false,
+  }) async {
+    final row = changed.copyWith(
+      userId: Value(before.userId ?? identity.userId),
+      deletedAt: removing ? Value(now) : Value(changed.deletedAt),
+      syncStatus: _statusAfter(
+        identity,
+        before: before.syncStatus,
+        removing: removing,
+      ),
+      updatedAt: now,
+      version: before.version + 1,
+      sourceDeviceId: Value(identity.deviceId),
+    );
+    await _db
+        .into(_db.planTasks)
+        .insertOnConflictUpdate(row.toCompanion(false));
+    await _queue(
+      identity,
+      table: GoalsSyncTables.planTasks,
+      remoteId: row.remoteId,
+      payload: await _refs.taskPayload(row),
+      before: (status: before.syncStatus, version: before.version),
+      delete: removing,
+    );
+  }
+
+  Future<void> _changeTask(
+    String id,
+    PlanTask Function(PlanTask task, DateTime now) change, {
+    bool removing = false,
+  }) async {
+    final identity = await _syncIdentity();
+    final now = _nowUtc;
+    await _syncTransaction.runSyncWrite(() async {
+      final task = await _taskRow(id);
+      if (task == null) return;
+      await _writeTask(
+        task,
+        change(task, now),
+        now,
+        identity,
+        removing: removing,
+      );
+    });
+  }
+
+  Future<void> setTaskDone(String id, bool done) => _changeTask(
     id,
-    (task, now) => PlanTasksCompanion(doneAt: Value(done ? now : null)),
+    (task, now) => task.copyWith(doneAt: Value(done ? now : null)),
   );
 
   /// Moves a task to [day] (null = no day), e.g. an overdue one to today.
-  Future<void> moveTaskToDay(String id, DateTime? day) => _updateTask(
+  Future<void> moveTaskToDay(String id, DateTime? day) => _changeTask(
     id,
-    (task, now) => PlanTasksCompanion(day: Value(_dateOnly(day))),
+    (task, now) => task.copyWith(day: Value(_dateOnly(day))),
   );
 
-  Future<void> deleteTask(String id) => _updateTask(
-    id,
-    (task, now) => PlanTasksCompanion(deletedAt: Value(now)),
-  );
-
-  Future<void> _updateTask(
-    String id,
-    PlanTasksCompanion Function(PlanTask task, DateTime now) change,
-  ) async {
-    final task = await _taskRow(id);
-    if (task == null) return;
-    final now = _nowUtc;
-    await (_db.update(_db.planTasks)..where((t) => t.id.equals(id))).write(
-      change(task, now).copyWith(
-        updatedAt: Value(now),
-        version: Value(task.version + 1),
-      ),
-    );
-  }
+  Future<void> deleteTask(String id) =>
+      _changeTask(id, (task, now) => task, removing: true);
 }
+
+Future<String?> _noCurrentUserId() async => null;
