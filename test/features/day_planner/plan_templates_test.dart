@@ -104,15 +104,32 @@ void main() {
   }
 
   test('an existing block with the same title is recognised', () {
+    final study = planTemplates.first.blocks[1];
+    expect(study.builtinKey, isNull);
+    expect(planTemplateBlockExists(study, ['  সকালের   পড়া '], 'bn'), isTrue);
+    expect(planTemplateBlockExists(study, ['MORNING study'], 'en'), isTrue);
+    expect(planTemplateBlockExists(study, ['Math'], 'en'), isFalse);
+    expect(study.title('bn_BD'), study.titleBn);
+    expect(study.title('en'), study.titleEn);
+  });
+
+  test('a built-in time block is there when the routine has that time', () {
     final quran = planTemplates.first.blocks.first;
+    expect(quran.builtinKey, 'after_fajr');
     expect(
-      planTemplateBlockExists(quran, ['  ফজরের   পরে কুরআন '], 'bn'),
+      planTemplateBlockExists(quran, [quran.titleBn], 'bn'),
+      isFalse,
+      reason: 'a block with its title is not the built-in time',
+    );
+    expect(
+      planTemplateBlockExists(
+        quran,
+        const [],
+        'bn',
+        builtinKeysInRoutine: const ['after_fajr'],
+      ),
       isTrue,
     );
-    expect(planTemplateBlockExists(quran, ["qur'an AFTER fajr"], 'en'), isTrue);
-    expect(planTemplateBlockExists(quran, ['Math'], 'en'), isFalse);
-    expect(quran.title('bn_BD'), quran.titleBn);
-    expect(quran.title('en'), quran.titleEn);
   });
 
   test('nextAfter finds the next block that has not started', () {

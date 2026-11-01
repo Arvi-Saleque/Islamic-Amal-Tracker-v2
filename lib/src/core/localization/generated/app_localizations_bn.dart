@@ -9602,4 +9602,11 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get routineNudgeTimeOn =>
       'এই সময়ের স্বয়ংক্রিয় রিমাইন্ডার চালু করুন';
+
+  @override
+  String get showcaseRoutineNudgeTitle => 'রুটিনের রিমাইন্ডার';
+
+  @override
+  String get showcaseRoutineNudgeDesc =>
+      'চালু করলে প্রতিটা সময় শুরুর ও শেষের ১০ মিনিট আগে মৃদু notification আসবে, বাকি কাজের নামসহ। আলাদা করে কিছু বসাতে হবে না।';
 }

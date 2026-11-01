@@ -139,17 +139,21 @@ void main() {
   test('template blocks are added next to the existing ones', () async {
     await addStudy();
     final template = planTemplates.firstWhere((t) => t.key == 'job');
+    // Qur'an after Fajr is the built-in "after Fajr" time; Office is own.
     final picked = [template.blocks[0], template.blocks[2]];
+    expect(picked[0].builtinKey, 'after_fajr');
     final ids = await repository.addTemplateBlocks(picked, locale: 'bn');
     expect(ids, hasLength(2));
 
     final rules = await repository.watchRules().first;
-    expect(rules, hasLength(3));
+    expect(rules, hasLength(2), reason: 'built-in times are not own blocks');
+    final all = await repository.watchRoutineTimeRules().first;
+    final fajr = all.singleWhere((r) => r.builtinKey == 'after_fajr');
+    expect(ids, contains(fajr.id));
+    expect(fajr.start, picked[0].start);
+    expect(fajr.end, picked[0].end);
     final added = rules.where((r) => ids.contains(r.id)).toList();
-    expect(added.map((r) => r.title).toSet(), {
-      picked[0].titleBn,
-      picked[1].titleBn,
-    });
+    expect(added.map((r) => r.title).toSet(), {picked[1].titleBn});
     final office = added.firstWhere((r) => r.title == picked[1].titleBn);
     expect(office.category, picked[1].category.key);
     expect(office.start, picked[1].start);
@@ -161,6 +165,10 @@ void main() {
       outbox.where((row) => ids.contains(row.recordRemoteId)),
       hasLength(2),
     );
+
+    // Adding the template again leaves the built-in time as it is.
+    final again = await repository.addTemplateBlocks([picked[0]], locale: 'bn');
+    expect(again, isEmpty);
   });
 
   test('the block-day unique index exists', () async {

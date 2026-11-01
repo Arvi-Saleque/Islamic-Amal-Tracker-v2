@@ -9600,4 +9600,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routineNudgeTimeOn => 'Turn on automatic reminders for this time';
+
+  @override
+  String get showcaseRoutineNudgeTitle => 'Routine reminders';
+
+  @override
+  String get showcaseRoutineNudgeDesc =>
+      'Turn this on for a gentle notification 10 minutes before each time starts and ends, naming what is left. No setup per time.';
 }

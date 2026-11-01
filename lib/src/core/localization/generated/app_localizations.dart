@@ -17033,6 +17033,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn on automatic reminders for this time'**
   String get routineNudgeTimeOn;
+
+  /// No description provided for @showcaseRoutineNudgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine reminders'**
+  String get showcaseRoutineNudgeTitle;
+
+  /// No description provided for @showcaseRoutineNudgeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn this on for a gentle notification 10 minutes before each time starts and ends, naming what is left. No setup per time.'**
+  String get showcaseRoutineNudgeDesc;
 }
 
 class _AppLocalizationsDelegate

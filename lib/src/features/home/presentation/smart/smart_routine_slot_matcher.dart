@@ -71,6 +71,11 @@ class SmartRoutineSlotMatcher {
 
   /// Determines if an Amal item matches a target slot using metadata first, then keyword fallback.
   static bool doesAmalMatchSlot(HomeAmalItem item, SmartRoutineSlot slot) {
+    if (item.routineSlots.isNotEmpty) {
+      return item.routineSlots.any(
+        (itemSlot) => _doesRoutineSlotMatchSmartSlot(itemSlot, slot),
+      );
+    }
     if (item.routineSlot != null) {
       return _doesRoutineSlotMatchSmartSlot(item.routineSlot!, slot);
     }
@@ -78,6 +83,11 @@ class SmartRoutineSlotMatcher {
   }
 
   static bool doesDhikrMatchSlot(HomeDhikrItem item, SmartRoutineSlot slot) {
+    if (item.routineSlots.isNotEmpty) {
+      return item.routineSlots.any(
+        (itemSlot) => _doesRoutineSlotMatchSmartSlot(itemSlot, slot),
+      );
+    }
     if (item.routineSlot != null) {
       return _doesRoutineSlotMatchSmartSlot(item.routineSlot!, slot);
     }

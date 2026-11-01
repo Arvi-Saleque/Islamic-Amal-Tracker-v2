@@ -90,9 +90,14 @@ class RoutineTime {
     this.pinned = false,
     this.title,
     this.sortOrder = 0,
+    this.defaults,
   });
 
   final RoutineTimeKey key;
+
+  /// A built-in time's default window (the code's, or the half hour before
+  /// the own sleep time for "Before sleep").
+  final BuiltinRoutineTimeDefault? defaults;
 
   /// Set for a built-in time.
   final RoutineSlot? builtin;
@@ -200,7 +205,7 @@ class RoutineTime {
   bool get isChanged {
     final slot = builtin;
     if (slot == null) return false;
-    final base = builtinRoutineTimeDefaults[slot]!;
+    final base = defaults ?? builtinRoutineTimeDefaults[slot]!;
     return start != base.start ||
         end != base.end ||
         repeat.onDate != null ||
@@ -232,8 +237,16 @@ List<RoutineTime> resolveRoutineTimes(List<PlanBlockRule> rules) {
       if (rule.builtinKey != null) rule.builtinKey!: rule,
   };
   final times = <RoutineTime>[];
+  final sleep = _sleepRule(rules);
   for (final slot in RoutineSlot.values) {
-    final base = builtinRoutineTimeDefaults[slot]!;
+    var base = builtinRoutineTimeDefaults[slot]!;
+    if (slot == RoutineSlot.beforeSleep && sleep != null) {
+      base = BuiltinRoutineTimeDefault(
+        slot: slot,
+        start: _minutesBefore(sleep.start, beforeSleepMinutes),
+        end: sleep.start,
+      );
+    }
     final change = changes[slot.value];
     times.add(
       RoutineTime(
@@ -245,6 +258,7 @@ List<RoutineTime> resolveRoutineTimes(List<PlanBlockRule> rules) {
         start: change?.start ?? base.start,
         end: change?.end ?? base.end,
         repeat: change?.repeat ?? base.repeat,
+        defaults: base,
       ),
     );
   }
@@ -288,6 +302,30 @@ AmalTimeGroup amalGroupOfItem(
 ) =>
     firstRoutineTimeOf(routineSlot, times)?.groupOn(prayers) ??
     AmalTimeGroup.anytime;
+
+/// How long "Before sleep" is when it follows the user's own sleep time.
+const beforeSleepMinutes = 30;
+
+/// The user's own repeating time in the sleep category: "Before sleep"
+/// (left at its default) takes the [beforeSleepMinutes] before it.
+PlanBlockRule? _sleepRule(List<PlanBlockRule> rules) {
+  for (final rule in rules) {
+    if (rule.builtinKey == null &&
+        rule.category == LifeCategoryDefault.sleep.key &&
+        rule.repeat.onDate == null) {
+      return rule;
+    }
+  }
+  return null;
+}
+
+PlanTimePoint _minutesBefore(PlanTimePoint point, int minutes) =>
+    point.anchor == PlanAnchor.fixed
+    ? PlanTimePoint(
+        anchor: PlanAnchor.fixed,
+        minutes: (point.minutes - minutes) % 1440,
+      )
+    : PlanTimePoint(anchor: point.anchor, minutes: point.minutes - minutes);
 
 /// What the routine page lists: the user's own times, built-in times the
 /// user added, and built-in times something is in. An empty built-in time

@@ -4221,5 +4221,7 @@
   "routineNudgeOnLabel": "রুটিনের স্বয়ংক্রিয় রিমাইন্ডার",
   "routineNudgeOnHint": "প্রতিটা সময় শুরুর ও শেষের ১০ মিনিট আগে",
   "routineNudgeTimeOff": "এই সময়ের স্বয়ংক্রিয় রিমাইন্ডার বন্ধ করুন",
-  "routineNudgeTimeOn": "এই সময়ের স্বয়ংক্রিয় রিমাইন্ডার চালু করুন"
+  "routineNudgeTimeOn": "এই সময়ের স্বয়ংক্রিয় রিমাইন্ডার চালু করুন",
+  "showcaseRoutineNudgeTitle": "রুটিনের রিমাইন্ডার",
+  "showcaseRoutineNudgeDesc": "চালু করলে প্রতিটা সময় শুরুর ও শেষের ১০ মিনিট আগে মৃদু notification আসবে, বাকি কাজের নামসহ। আলাদা করে কিছু বসাতে হবে না।"
 }

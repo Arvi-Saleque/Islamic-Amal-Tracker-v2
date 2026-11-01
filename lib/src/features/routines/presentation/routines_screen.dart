@@ -196,7 +196,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        const RoutineNudgeBanner(),
+        showcase(RoutineShowcase.nudgeKey, const RoutineNudgeBanner()),
         const SizedBox(height: AppSpacing.lg),
         viewAsync.when(
           data: (view) {
