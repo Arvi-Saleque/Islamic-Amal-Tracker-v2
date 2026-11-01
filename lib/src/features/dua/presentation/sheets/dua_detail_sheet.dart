@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
+import '../../../../core/database/routine_time_key.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
@@ -15,7 +16,7 @@ import '../../utils/dua_l10n_helper.dart';
 import '../providers/selected_dua_filter_controller.dart';
 import '../../../routines/presentation/sheets/routine_slot_picker_dialog.dart';
 import '../../../routines/presentation/models/routine_slot_pick_result.dart';
-import '../../../routines/presentation/widgets/routine_helpers.dart';
+import '../../../routine_times/routine_times_providers.dart';
 
 import '../widgets/dua_detail_header.dart';
 import '../widgets/dua_arabic_card.dart';
@@ -614,7 +615,7 @@ Future<void> addDuaToRoutine(
     if (!context.mounted) return;
     slotResult = await showRoutineSlotPickerDialog(
       context: context,
-      currentSlot: RoutineSlot.firstFromValue(existingItem?.routineSlot),
+      currentSlot: RoutineTimeKey.firstFromValue(existingItem?.routineSlot),
     );
     if (slotResult == null) return; // User cancelled
   }
@@ -643,7 +644,12 @@ Future<void> addDuaToRoutine(
     toastMessage = l10n.duaMarkedCompletedToday;
   } else if (slotResult?.slot != null) {
     toastMessage = l10n.routineSlotAssigned(
-      routineSlotLabel(l10n, slotResult!.slot!),
+      routineTimeKeyName(
+            l10n,
+            slotResult!.slot!,
+            ref.read(routineTimesForPickersProvider),
+          ) ??
+          '',
     );
   } else if (result.wasCreated) {
     toastMessage = l10n.duaAddedToDailyAmal;

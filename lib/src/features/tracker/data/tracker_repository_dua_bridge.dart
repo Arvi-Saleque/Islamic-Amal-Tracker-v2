@@ -1,13 +1,13 @@
 part of 'tracker_repository.dart';
 
 extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
-  /// Adds [dua] to the daily amal list, in routine [slot]. For a dua that is
-  /// already there, [slot] replaces the routine a picker showed (its first)
-  /// and keeps the others; with [updateSlot] false the routines are not
-  /// touched at all.
+  /// Adds [dua] to the daily amal list, in routine time [slot] (built-in or
+  /// own). For a dua that is already there, [slot] replaces the time a
+  /// picker showed (its first) and keeps the others; with [updateSlot]
+  /// false the times are not touched at all.
   Future<AddDuaToRoutineResult> addDuaToRoutine(
     DuaEntry dua,
-    RoutineSlot? slot, {
+    RoutineTimeKey? slot, {
     bool updateSlot = true,
   }) async {
     final existingItems = await getItems(TrackerSection.dailyAmal);
@@ -22,9 +22,9 @@ extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
 
     if (existingItem != null) {
       if (updateSlot) {
-        await moveTrackerItemRoutineSlot(
+        await moveItemTime(
           trackerItemId: existingItem.id,
-          from: RoutineSlot.firstFromValue(existingItem.routineSlot),
+          from: RoutineTimeKey.firstFromValue(existingItem.routineSlot),
           to: slot,
         );
       }
@@ -51,10 +51,7 @@ extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
     );
 
     if (slot != null) {
-      await updateTrackerItemRoutineSlots(
-        trackerItemId: trackerItemId,
-        slots: [slot],
-      );
+      await setItemTimeKeys(trackerItemId: trackerItemId, keys: [slot]);
     }
 
     return AddDuaToRoutineResult(
@@ -63,7 +60,7 @@ extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
     );
   }
 
-  Future<void> addDuaToRoutineById(String duaId, RoutineSlot? slot) async {
+  Future<void> addDuaToRoutineById(String duaId, RoutineTimeKey? slot) async {
     final dua = await (_database.select(
       _database.duaEntries,
     )..where((tbl) => tbl.id.equals(duaId))).getSingleOrNull();

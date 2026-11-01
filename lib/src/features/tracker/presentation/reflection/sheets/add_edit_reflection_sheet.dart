@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/database_enums.dart';
+import '../../../../../core/database/routine_time_key.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
+import '../../../../routine_times/routine_times_providers.dart';
 import '../../../data/tracker_repository.dart';
 import '../providers/selected_reflection_date_controller.dart';
 
@@ -22,24 +24,6 @@ String _reflectionModeLabel(AppLocalizations l10n, ReflectionMode mode) {
     ReflectionMode.gratitude => l10n.reflectionModeGratitude,
     ReflectionMode.dailyReview => l10n.reflectionModeDailyReview,
     ReflectionMode.custom => l10n.reflectionModeCustom,
-  };
-}
-
-// ---------------------------------------------------------------------------
-// Helper: resolve RoutineSlot label
-// ---------------------------------------------------------------------------
-String _routineSlotLabel(AppLocalizations l10n, RoutineSlot? slot) {
-  if (slot == null) return l10n.routineSlotNone;
-  return switch (slot) {
-    RoutineSlot.afterFajr => l10n.routineSlotAfterFajr,
-
-    RoutineSlot.afterAsr => l10n.routineSlotAfterAsr,
-    RoutineSlot.afterMaghrib => l10n.routineSlotAfterMaghrib,
-    RoutineSlot.afterIsha => l10n.routineSlotAfterIsha,
-    RoutineSlot.beforeSleep => l10n.routineSlotBeforeSleep,
-    RoutineSlot.tahajjud => l10n.routineSlotTahajjud,
-    RoutineSlot.afterDhuhr => l10n.routineSlotAfterDhuhr,
-    RoutineSlot.friday => l10n.routineSlotFriday,
   };
 }
 
@@ -91,8 +75,8 @@ class _AddEditReflectionSheetState
 
   String? _selectedCategoryId;
   ReflectionMode _selectedMode = ReflectionMode.selfControl;
-  RoutineSlot? _selectedRoutineSlot;
-  RoutineSlot? _initialRoutineSlot;
+  RoutineTimeKey? _selectedRoutineSlot;
+  RoutineTimeKey? _initialRoutineSlot;
   bool _saving = false;
 
   bool get _isEditing => widget.item != null;
@@ -104,7 +88,7 @@ class _AddEditReflectionSheetState
     if (item != null) {
       _titleController.text = item.title;
       _selectedCategoryId = item.categoryId;
-      _initialRoutineSlot = RoutineSlot.firstFromValue(item.routineSlot);
+      _initialRoutineSlot = RoutineTimeKey.firstFromValue(item.routineSlot);
       _selectedRoutineSlot = _initialRoutineSlot;
 
       // Parse metadata — preserve any unknown keys
@@ -316,7 +300,14 @@ class _AddEditReflectionSheetState
     AppThemeTokens tokens,
     TextTheme textTheme,
   ) {
-    final slots = [null, ...RoutineSlot.values];
+    final options = routineTimeOptions(
+      l10n,
+      ref.watch(routineTimesForPickersProvider),
+    );
+    final slots = <RoutineTimeKey?>[null, ...options.map((o) => o.key)];
+    String labelOf(RoutineTimeKey? key) => key == null
+        ? l10n.routineSlotNone
+        : options.firstWhere((o) => o.key == key).label;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -333,7 +324,7 @@ class _AddEditReflectionSheetState
           runSpacing: AppSpacing.xs,
           children: slots.map((slot) {
             final isSelected = _selectedRoutineSlot == slot;
-            final label = _routineSlotLabel(l10n, slot);
+            final label = labelOf(slot);
             return ChoiceChip(
               label: Text(label),
               selected: isSelected,
@@ -439,7 +430,7 @@ class _AddEditReflectionSheetState
     // Persist routine slot separately (the shared updateTrackerItem does not
     // expose routineSlot). Other routines the item is in are kept.
     if (item == null || _selectedRoutineSlot != _initialRoutineSlot) {
-      await repository.moveTrackerItemRoutineSlot(
+      await repository.moveItemTime(
         trackerItemId: targetId,
         from: _initialRoutineSlot,
         to: _selectedRoutineSlot,

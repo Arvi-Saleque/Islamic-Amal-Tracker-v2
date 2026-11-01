@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../../core/database/app_database.dart';
 import '../../../../../../core/database/database_enums.dart';
+import '../../../../../../core/database/routine_time_key.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../../shared/widgets/premium_widgets.dart';
@@ -444,7 +445,7 @@ class DailyAmalDashboard extends ConsumerWidget {
     WidgetRef ref,
     TrackerItem item,
   ) async {
-    final currentSlot = RoutineSlot.firstFromValue(item.routineSlot);
+    final currentSlot = RoutineTimeKey.firstFromValue(item.routineSlot);
     final pickResult = await showRoutineSlotPickerDialog(
       context: context,
       currentSlot: currentSlot,
@@ -453,7 +454,7 @@ class DailyAmalDashboard extends ConsumerWidget {
     if (pickResult != null && pickResult.slot != currentSlot) {
       await ref
           .read(trackerRepositoryProvider)
-          .moveTrackerItemRoutineSlot(
+          .moveItemTime(
             trackerItemId: item.id,
             from: currentSlot,
             to: pickResult.slot,

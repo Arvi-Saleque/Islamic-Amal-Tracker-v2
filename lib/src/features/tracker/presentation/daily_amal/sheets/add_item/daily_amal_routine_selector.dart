@@ -1,40 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../../../core/database/database_enums.dart';
+import '../../../../../../core/database/routine_time_key.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../../shared/widgets/premium_widgets.dart';
-import '../../../../../routines/presentation/widgets/routine_helpers.dart';
+import '../../../../../routine_times/routine_times_providers.dart';
 
-/// "When will you do it": any time, or one routine time. Shown as chips so
-/// the choice is in view (it also puts the amal in that routine time).
-class DailyAmalRoutineSelector extends StatelessWidget {
+/// "When will you do it": any time, or one routine time (built-in or the
+/// user's own). Shown as chips so the choice is in view (it also puts the
+/// amal in that routine time).
+class DailyAmalRoutineSelector extends ConsumerWidget {
   const DailyAmalRoutineSelector({
     required this.slot,
     required this.onChanged,
     super.key,
   });
 
-  final RoutineSlot? slot;
-  final ValueChanged<RoutineSlot?> onChanged;
-
-  static const _order = [
-    RoutineSlot.tahajjud,
-    RoutineSlot.afterFajr,
-    RoutineSlot.afterDhuhr,
-    RoutineSlot.afterAsr,
-    RoutineSlot.afterMaghrib,
-    RoutineSlot.afterIsha,
-    RoutineSlot.beforeSleep,
-    RoutineSlot.friday,
-  ];
+  final RoutineTimeKey? slot;
+  final ValueChanged<RoutineTimeKey?> onChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final accent = tokens.amal;
+    final options = routineTimeOptions(
+      l10n,
+      ref.watch(routineTimesForPickersProvider),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,13 +63,13 @@ class DailyAmalRoutineSelector extends StatelessWidget {
               filledWhenSelected: true,
               onTap: () => onChanged(null),
             ),
-            for (final option in _order)
+            for (final option in options)
               PremiumSelectablePill(
-                label: routineSlotLabel(l10n, option),
-                selected: slot == option,
+                label: option.label,
+                selected: slot == option.key,
                 accent: accent,
                 filledWhenSelected: true,
-                onTap: () => onChanged(option),
+                onTap: () => onChanged(option.key),
               ),
           ],
         ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../../core/database/app_database.dart';
 import '../../../../../../core/database/database_enums.dart';
+import '../../../../../../core/database/routine_time_key.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../data/tracker_repository.dart';
@@ -23,8 +24,8 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   String? _selectedCategoryId;
-  RoutineSlot? _selectedRoutineSlot;
-  RoutineSlot? _initialRoutineSlot;
+  RoutineTimeKey? _selectedRoutineSlot;
+  RoutineTimeKey? _initialRoutineSlot;
   bool _saving = false;
   bool _isInitialized = false;
 
@@ -39,7 +40,7 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
         _titleController.text = item.title;
         _selectedCategoryId = item.categoryId;
         // An item can be in several routines; the picker shows the first.
-        _initialRoutineSlot = RoutineSlot.firstFromValue(item.routineSlot);
+        _initialRoutineSlot = RoutineTimeKey.firstFromValue(item.routineSlot);
         _selectedRoutineSlot = _initialRoutineSlot;
       }
       _isInitialized = true;
@@ -153,7 +154,7 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
       }
 
       if (item == null || _selectedRoutineSlot != _initialRoutineSlot) {
-        await repository.moveTrackerItemRoutineSlot(
+        await repository.moveItemTime(
           trackerItemId: newItemId,
           from: _initialRoutineSlot,
           to: _selectedRoutineSlot,

@@ -16,7 +16,7 @@ import 'reading_source_field.dart';
 import 'reading_target_fields.dart';
 import 'reading_title_field.dart';
 import 'reading_type_selector.dart';
-import '../../../../../routines/presentation/widgets/routine_helpers.dart';
+import '../../../../../routine_times/presentation/routine_time_targets.dart';
 
 class AddEditReadingSheet extends ConsumerStatefulWidget {
   const AddEditReadingSheet({super.key, this.item});
@@ -37,8 +37,10 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
   final _noteController = TextEditingController();
   ReadingType _readingType = ReadingType.custom;
   ReadingUnit _unit = ReadingUnit.pages;
-  List<RoutineSlot> _selectedRoutineSlots = [];
-  final Map<RoutineSlot, TextEditingController> _slotTargetControllers = {};
+  late final RoutineTimeTargetsController _times = RoutineTimeTargetsController(
+    item: widget.item,
+    format: numberText,
+  );
   bool _saving = false;
   bool _showMoreInfo = false;
 
@@ -49,25 +51,9 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
     super.initState();
     final item = widget.item;
 
-    // Initialize slot controllers
-    final targets = item?.slotTargets ?? const {};
-    for (final slot in RoutineSlot.values) {
-      final val = targets[slot.value];
-      _slotTargetControllers[slot] = TextEditingController(
-        text: val != null ? numberText(val) : '',
-      );
-    }
-
     if (item != null) {
       _titleController.text = item.title;
       _unit = readingUnitFromValue(item.unit);
-      if (item.routineSlot != null) {
-        _selectedRoutineSlots = item.routineSlot!
-            .split(',')
-            .map((s) => RoutineSlot.fromValue(s.trim()))
-            .whereType<RoutineSlot>()
-            .toList();
-      }
       if (item.targetValue != null) {
         _targetController.text = numberText(item.targetValue!);
       }
@@ -78,14 +64,6 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
           _sourceController.text = metadata['sourceName'] as String? ?? '';
           _startController.text = metadata['startReference'] as String? ?? '';
           _noteController.text = metadata['note'] as String? ?? '';
-          // Fallback for sessionTarget if no slot-specific targets exist
-          if (item.sessionTarget != null && targets.isEmpty) {
-            for (final slot in _selectedRoutineSlots) {
-              _slotTargetControllers[slot]?.text = numberText(
-                item.sessionTarget!,
-              );
-            }
-          }
           if (_sourceController.text.isNotEmpty ||
               _startController.text.isNotEmpty ||
               _noteController.text.isNotEmpty) {
@@ -99,10 +77,6 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
       } else {
         _readingType = inferReadingTypeForItem(item: item);
       }
-    } else {
-      for (final slot in RoutineSlot.values) {
-        _slotTargetControllers[slot] = TextEditingController();
-      }
     }
   }
 
@@ -113,9 +87,7 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
     _sourceController.dispose();
     _startController.dispose();
     _noteController.dispose();
-    for (final controller in _slotTargetControllers.values) {
-      controller.dispose();
-    }
+    _times.dispose();
     super.dispose();
   }
 
@@ -160,79 +132,16 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
                 },
               ),
               const SizedBox(height: AppSpacing.md),
-              Text(
-                l10n.assignToRoutine,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: RoutineSlot.values.map((slot) {
-                  final isSelected = _selectedRoutineSlots.contains(slot);
-                  return FilterChip(
-                    label: Text(routineSlotLabel(l10n, slot)),
-                    selected: isSelected,
-                    onSelected: (selected) {
-                      setState(() {
-                        if (selected) {
-                          _selectedRoutineSlots.add(slot);
-                        } else {
-                          _selectedRoutineSlots.remove(slot);
-                        }
-                      });
-                    },
-                    selectedColor: context.tokens.readingAccent.withValues(
-                      alpha: 0.15,
-                    ),
-                    checkmarkColor: context.tokens.readingAccent,
-                  );
-                }).toList(),
-              ),
-              if (_selectedRoutineSlots.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  l10n.dhikrSessionTargetOptional,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+              RoutineTimeTargetsField(
+                controller: _times,
+                accent: context.tokens.readingAccent,
+                fieldBuilder: (field) => PremiumTextField(
+                  controller: field,
+                  labelText: l10n.optionalTarget,
+                  keyboardType: TextInputType.number,
+                  prefixIcon: Icons.track_changes_rounded,
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                ..._selectedRoutineSlots.map((slot) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: Row(
-                      children: [
-                        Icon(
-                          routineSlotIcon(slot),
-                          size: 20,
-                          color: context.tokens.readingAccent,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            routineSlotLabel(l10n, slot),
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(fontWeight: FontWeight.w500),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        SizedBox(
-                          width: 140,
-                          child: PremiumTextField(
-                            controller: _slotTargetControllers[slot]!,
-                            labelText: l10n.optionalTarget,
-                            keyboardType: TextInputType.number,
-                            prefixIcon: Icons.track_changes_rounded,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-              ],
+              ),
               const SizedBox(height: AppSpacing.md),
               if (!_showMoreInfo)
                 Center(
@@ -336,19 +245,7 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
     final targetText = _targetController.text.trim();
     final target = targetText.isEmpty ? null : double.tryParse(targetText);
 
-    final Map<String, double> slotTargets = {};
-    for (final slot in _selectedRoutineSlots) {
-      final controller = _slotTargetControllers[slot];
-      if (controller != null) {
-        final text = controller.text.trim();
-        if (text.isNotEmpty) {
-          final parsed = double.tryParse(text);
-          if (parsed != null && parsed > 0) {
-            slotTargets[slot.value] = parsed;
-          }
-        }
-      }
-    }
+    final slotTargets = _times.targets(double.tryParse);
 
     final double? fallbackSessionTarget = slotTargets.values.firstOrNull;
 
@@ -403,9 +300,9 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
       newItemId = item.id;
     }
 
-    await repository.updateTrackerItemRoutineSlots(
+    await repository.setItemTimeKeys(
       trackerItemId: newItemId,
-      slots: _selectedRoutineSlots,
+      keys: _times.keys,
     );
 
     if (mounted) {

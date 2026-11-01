@@ -1,7 +1,8 @@
-import '../../../../core/database/database_enums.dart';
+import '../../../../core/database/routine_time_key.dart';
 
+/// The time picked in the "when" dialog (null = no routine time).
 class RoutineSlotPickResult {
   const RoutineSlotPickResult(this.slot);
 
-  final RoutineSlot? slot;
+  final RoutineTimeKey? slot;
 }
