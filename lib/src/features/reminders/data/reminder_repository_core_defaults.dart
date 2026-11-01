@@ -23,8 +23,7 @@ extension ReminderRepositoryCoreDefaultsExtension on ReminderRepository {
   /// cancel their already scheduled notifications.
   Future<List<ReminderRule>> migrateLegacyCoreReminderDefaults() async {
     final metadata = SyncMetadataDao(_database);
-    if (await metadata.getValue(coreReminderDefaultsV2MigrationKey) ==
-        'true') {
+    if (await metadata.getValue(coreReminderDefaultsV2MigrationKey) == 'true') {
       return const [];
     }
 

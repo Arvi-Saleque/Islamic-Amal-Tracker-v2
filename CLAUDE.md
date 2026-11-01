@@ -1181,6 +1181,30 @@ moves items to any time.
   the time menu can turn the automatic one off for that time.
   Then 3d-3: template merge, before_sleep from a "sleep" own time, smart
   rules on the registry, tour.
+- 3d-2 (branch `feat/routine-nudges`): automatic routine reminders, built
+  as decided above.
+  - Setting `routine_nudges` in app_settings (synced; JSON `on`, `off`
+    keys): `routine_times/presentation/routine_nudge_sync.dart`
+    (`routineNudgeSettingsProvider`, `setRoutineNudgesOn`,
+    `toggleRoutineNudgeFor`, `routineNudgePlanProvider`,
+    `routineNudgeSyncProvider` watched by the app root after onboarding).
+  - Plan (pure, tested): `routine_times/data/routine_nudges.dart`
+    `planRoutineNudges` for today + 2 days, redone whenever times, items,
+    today's progress, statuses, manual reminders or the setting change.
+  - Notifications (no DB, also from the background isolate):
+    `reminders/data/routine_nudge_notifications.dart`. Plugin
+    notifications on the gentle channel, ids 0x50000000+ (above every
+    reminder id), payload `routine_nudge:{json}`, buttons "In 10 minutes"
+    (`routine_nudge_snooze`) and "Skip today" (`routine_nudge_skip`, kept
+    in SharedPreferences `routine_nudge_skips`); scheduled ids in
+    `routine_nudge_ids`. Both response handlers of
+    `ReminderNotificationService` try `handleRoutineNudgeResponse` first.
+    A tap opens /routines (`RoutineNudgeOpenListener` in AppShell).
+  - UI: `RoutineNudgeBanner` on the routine page (offer card with "Not
+    now" kept per phone, else a switch row); time card menu turns one
+    time's automatic reminder off/on.
+  - Not done: no native wake fallback for nudges (plugin exact alarm
+    only); logout's cancelAll clears them.
 
 ## Open items (in priority order)
 

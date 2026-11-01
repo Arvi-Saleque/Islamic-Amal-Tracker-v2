@@ -16949,6 +16949,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminder on'**
   String get routineTimeReminderOn;
+
+  /// No description provided for @routineNudgeStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} in {minutes} min'**
+  String routineNudgeStartTitle(String time, String minutes);
+
+  /// No description provided for @routineNudgeEndTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} ends in {minutes} min'**
+  String routineNudgeEndTitle(String time, String minutes);
+
+  /// No description provided for @routineNudgeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more'**
+  String routineNudgeMore(String count);
+
+  /// No description provided for @routineNudgeEmptyStart.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} is about to start'**
+  String routineNudgeEmptyStart(String time);
+
+  /// No description provided for @routineNudgeSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'In 10 minutes'**
+  String get routineNudgeSnooze;
+
+  /// No description provided for @routineNudgeSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip today'**
+  String get routineNudgeSkip;
+
+  /// No description provided for @routineNudgeCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on routine reminders?'**
+  String get routineNudgeCardTitle;
+
+  /// No description provided for @routineNudgeCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'10 minutes before each time starts you get what is in it, and 10 minutes before it ends once more if anything is left. Nothing comes when all is done. No setup per time.'**
+  String get routineNudgeCardBody;
+
+  /// No description provided for @routineNudgeTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get routineNudgeTurnOn;
+
+  /// No description provided for @routineNudgeNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get routineNudgeNotNow;
+
+  /// No description provided for @routineNudgeOnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic routine reminders'**
+  String get routineNudgeOnLabel;
+
+  /// No description provided for @routineNudgeOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'10 minutes before each time starts and ends'**
+  String get routineNudgeOnHint;
+
+  /// No description provided for @routineNudgeTimeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off automatic reminders for this time'**
+  String get routineNudgeTimeOff;
+
+  /// No description provided for @routineNudgeTimeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on automatic reminders for this time'**
+  String get routineNudgeTimeOn;
 }
 
 class _AppLocalizationsDelegate

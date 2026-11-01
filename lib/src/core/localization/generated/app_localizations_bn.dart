@@ -9549,4 +9549,57 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get routineTimeReminderOn => 'রিমাইন্ডার চালু আছে';
+
+  @override
+  String routineNudgeStartTitle(String time, String minutes) {
+    return '$minutes মিনিট পরে: $time';
+  }
+
+  @override
+  String routineNudgeEndTitle(String time, String minutes) {
+    return '$time শেষ হতে $minutes মিনিট';
+  }
+
+  @override
+  String routineNudgeMore(String count) {
+    return 'আরও $countটা';
+  }
+
+  @override
+  String routineNudgeEmptyStart(String time) {
+    return '$time শুরু হচ্ছে';
+  }
+
+  @override
+  String get routineNudgeSnooze => '১০ মিনিট পরে';
+
+  @override
+  String get routineNudgeSkip => 'আজ বাদ';
+
+  @override
+  String get routineNudgeCardTitle => 'রুটিনের রিমাইন্ডার চালু করবেন?';
+
+  @override
+  String get routineNudgeCardBody =>
+      'প্রতিটা সময় শুরুর ১০ মিনিট আগে জানিয়ে দেবে কী করার আছে, আর কাজ বাকি থাকলে শেষ হওয়ার ১০ মিনিট আগে আরেকবার। সব হয়ে গেলে চুপ থাকবে। আলাদা করে কিছু বসাতে হবে না।';
+
+  @override
+  String get routineNudgeTurnOn => 'চালু করুন';
+
+  @override
+  String get routineNudgeNotNow => 'এখন না';
+
+  @override
+  String get routineNudgeOnLabel => 'রুটিনের স্বয়ংক্রিয় রিমাইন্ডার';
+
+  @override
+  String get routineNudgeOnHint => 'প্রতিটা সময় শুরুর ও শেষের ১০ মিনিট আগে';
+
+  @override
+  String get routineNudgeTimeOff =>
+      'এই সময়ের স্বয়ংক্রিয় রিমাইন্ডার বন্ধ করুন';
+
+  @override
+  String get routineNudgeTimeOn =>
+      'এই সময়ের স্বয়ংক্রিয় রিমাইন্ডার চালু করুন';
 }

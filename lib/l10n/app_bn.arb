@@ -4207,5 +4207,19 @@
   "routineTimeChangedWindow": "{window} · বদলানো",
   "routineBadgeOwn": "নিজের সময়",
   "routineTimeReminder": "রিমাইন্ডার",
-  "routineTimeReminderOn": "রিমাইন্ডার চালু আছে"
+  "routineTimeReminderOn": "রিমাইন্ডার চালু আছে",
+  "routineNudgeStartTitle": "{minutes} মিনিট পরে: {time}",
+  "routineNudgeEndTitle": "{time} শেষ হতে {minutes} মিনিট",
+  "routineNudgeMore": "আরও {count}টা",
+  "routineNudgeEmptyStart": "{time} শুরু হচ্ছে",
+  "routineNudgeSnooze": "১০ মিনিট পরে",
+  "routineNudgeSkip": "আজ বাদ",
+  "routineNudgeCardTitle": "রুটিনের রিমাইন্ডার চালু করবেন?",
+  "routineNudgeCardBody": "প্রতিটা সময় শুরুর ১০ মিনিট আগে জানিয়ে দেবে কী করার আছে, আর কাজ বাকি থাকলে শেষ হওয়ার ১০ মিনিট আগে আরেকবার। সব হয়ে গেলে চুপ থাকবে। আলাদা করে কিছু বসাতে হবে না।",
+  "routineNudgeTurnOn": "চালু করুন",
+  "routineNudgeNotNow": "এখন না",
+  "routineNudgeOnLabel": "রুটিনের স্বয়ংক্রিয় রিমাইন্ডার",
+  "routineNudgeOnHint": "প্রতিটা সময় শুরুর ও শেষের ১০ মিনিট আগে",
+  "routineNudgeTimeOff": "এই সময়ের স্বয়ংক্রিয় রিমাইন্ডার বন্ধ করুন",
+  "routineNudgeTimeOn": "এই সময়ের স্বয়ংক্রিয় রিমাইন্ডার চালু করুন"
 }
