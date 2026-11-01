@@ -25,6 +25,7 @@ abstract final class Phase7PullTables {
     SyncTableNames.goals,
     SyncTableNames.goalMilestones,
     SyncTableNames.planTasks,
+    SyncTableNames.weeklyReviews,
   };
 
   static const List<String> applyOrder = [
@@ -50,6 +51,7 @@ abstract final class Phase7PullTables {
     SyncTableNames.goals,
     SyncTableNames.goalMilestones,
     SyncTableNames.planTasks,
+    SyncTableNames.weeklyReviews,
   ];
 
   static bool isAllowed(String tableName) => allowed.contains(tableName);

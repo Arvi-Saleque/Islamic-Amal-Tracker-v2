@@ -112,12 +112,14 @@ final class BootstrapRestoreTables {
     List<Map<String, dynamic>> goals = const [],
     List<Map<String, dynamic>> goalMilestones = const [],
     List<Map<String, dynamic>> planTasks = const [],
+    List<Map<String, dynamic>> weeklyReviews = const [],
   }) : lifeCategories = _immutableRows(lifeCategories),
        planBlocks = _immutableRows(planBlocks),
        blockDayStatuses = _immutableRows(blockDayStatuses),
        goals = _immutableRows(goals),
        goalMilestones = _immutableRows(goalMilestones),
        planTasks = _immutableRows(planTasks),
+       weeklyReviews = _immutableRows(weeklyReviews),
        appSettings = _immutableRows(appSettings),
        trackerCategories = _immutableRows(trackerCategories),
        trackerItems = _immutableRows(trackerItems),
@@ -158,6 +160,7 @@ final class BootstrapRestoreTables {
         goalsKey,
         goalMilestonesKey,
         planTasksKey,
+        weeklyReviewsKey,
       };
       final extraKeys = json.keys.toSet().difference(supportedKeys);
       if (extraKeys.isNotEmpty) {
@@ -195,6 +198,7 @@ final class BootstrapRestoreTables {
         goals: readRows(goalsKey),
         goalMilestones: readRows(goalMilestonesKey),
         planTasks: readRows(planTasksKey),
+        weeklyReviews: readRows(weeklyReviewsKey),
       );
     } on InvalidBootstrapRestoreResponseException {
       rethrow;
@@ -237,6 +241,8 @@ final class BootstrapRestoreTables {
   static const goalsKey = 'goals';
   static const goalMilestonesKey = 'goal_milestones';
   static const planTasksKey = 'plan_tasks';
+  // Weekly reviews, sent for schemaVersion 4 (migration 0063).
+  static const weeklyReviewsKey = 'weekly_reviews';
 
   final List<Map<String, dynamic>> appSettings;
   final List<Map<String, dynamic>> trackerCategories;
@@ -259,6 +265,7 @@ final class BootstrapRestoreTables {
   final List<Map<String, dynamic>> goals;
   final List<Map<String, dynamic>> goalMilestones;
   final List<Map<String, dynamic>> planTasks;
+  final List<Map<String, dynamic>> weeklyReviews;
 
   Map<String, dynamic> toJson() {
     return {
@@ -283,6 +290,7 @@ final class BootstrapRestoreTables {
       if (goals.isNotEmpty) goalsKey: goals,
       if (goalMilestones.isNotEmpty) goalMilestonesKey: goalMilestones,
       if (planTasks.isNotEmpty) planTasksKey: planTasks,
+      if (weeklyReviews.isNotEmpty) weeklyReviewsKey: weeklyReviews,
     };
   }
 }

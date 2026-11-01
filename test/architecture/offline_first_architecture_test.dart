@@ -57,6 +57,7 @@ void main() {
       SyncTableNames.goals,
       SyncTableNames.goalMilestones,
       SyncTableNames.planTasks,
+      SyncTableNames.weeklyReviews,
     };
 
     expect(Phase6SyncTables.allowed, expectedPushTables);
@@ -858,7 +859,7 @@ final _forbiddenSyncableLayerWritePatterns = <_ForbiddenSyncLayerPattern>[
       r'prayerLogs|trackerCategories|trackerItems|dailyAmalLogs|dhikrLogs|'
       r'readingLogs|gunahLogs|kazaTrackers|kazaLogs|reminderCategories|'
       r'reminderRules|duaUserStates|appSettings|lifeCategories|planBlocks|'
-      r'blockDayStatuses|goals|goalMilestones|planTasks'
+      r'blockDayStatuses|goals|goalMilestones|planTasks|weeklyReviews'
       r')\s*\)',
     ),
     explanation:
@@ -871,7 +872,7 @@ final _forbiddenSyncableLayerWritePatterns = <_ForbiddenSyncLayerPattern>[
       r'prayerLogs|trackerCategories|trackerItems|dailyAmalLogs|dhikrLogs|'
       r'readingLogs|gunahLogs|kazaTrackers|kazaLogs|reminderCategories|'
       r'reminderRules|duaUserStates|appSettings|lifeCategories|planBlocks|'
-      r'blockDayStatuses|goals|goalMilestones|planTasks'
+      r'blockDayStatuses|goals|goalMilestones|planTasks|weeklyReviews'
       r')\s*\)',
     ),
     explanation:
@@ -885,7 +886,7 @@ final _forbiddenSyncableLayerWritePatterns = <_ForbiddenSyncLayerPattern>[
       r'dhikr_logs|reading_logs|gunah_logs|kaza_trackers|kaza_logs|'
       r'reminder_categories|reminder_rules|dua_user_states|app_settings|'
       r'life_categories|plan_blocks|block_day_statuses|goals|goal_milestones|'
-      r'plan_tasks)\b',
+      r'plan_tasks|weekly_reviews)\b',
       caseSensitive: false,
     ),
     explanation:

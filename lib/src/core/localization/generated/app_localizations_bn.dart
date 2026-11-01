@@ -9830,4 +9830,197 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get taskDeleteTitle => 'কাজটা মুছবেন?';
+
+  @override
+  String get weeklyReviewNotificationTitle => 'সাপ্তাহিক হিসাবের সময়';
+
+  @override
+  String get weeklyReviewNotificationBody =>
+      'এই সপ্তাহের কাজ আর লক্ষ্যগুলো একবার দেখে নিন, তারপর পরের সপ্তাহ সাজান।';
+
+  @override
+  String get weeklyReviewButton => 'সাপ্তাহিক হিসাব';
+
+  @override
+  String get weeklyReviewCardTitle => 'এই সপ্তাহের হিসাব';
+
+  @override
+  String get weeklyReviewCardBody =>
+      'কয়েক মিনিট: সপ্তাহটা কেমন গেল দেখুন, বাকি কাজ সরিয়ে নিন, পরের সপ্তাহের ফোকাস বাছুন।';
+
+  @override
+  String get weeklyReviewStart => 'শুরু করুন';
+
+  @override
+  String get weeklyReviewNotThisWeek => 'এই সপ্তাহে না';
+
+  @override
+  String weeklyReviewWeekRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get weeklyReviewStepSummary => 'হিসাব';
+
+  @override
+  String get weeklyReviewStepLeftover => 'বাকি কাজ';
+
+  @override
+  String get weeklyReviewStepFocus => 'ফোকাস';
+
+  @override
+  String get weeklyReviewStepNotes => 'নোট';
+
+  @override
+  String weeklyReviewStepOf(String step, String total) {
+    return 'ধাপ $step/$total';
+  }
+
+  @override
+  String get weeklyReviewNext => 'পরের ধাপ';
+
+  @override
+  String get weeklyReviewBack => 'আগের ধাপ';
+
+  @override
+  String get weeklyReviewFinish => 'শেষ করুন';
+
+  @override
+  String get weeklyReviewSaved => 'হিসাব সংরক্ষিত হয়েছে';
+
+  @override
+  String get weeklyReviewTasksDone => 'শেষ হওয়া কাজ';
+
+  @override
+  String weeklyReviewTasksPlanned(String count) {
+    return 'এই সপ্তাহের জন্য ছিল $countটি';
+  }
+
+  @override
+  String get weeklyReviewLeftoverCount => 'বাকি';
+
+  @override
+  String get weeklyReviewGoalsReached => 'পূরণ হওয়া লক্ষ্য';
+
+  @override
+  String get weeklyReviewBlocks => 'আমার দিন';
+
+  @override
+  String weeklyReviewBlocksValue(String done, String partial, String skipped) {
+    return '$doneটি হয়েছে · $partialটি আংশিক · $skippedটি বাদ';
+  }
+
+  @override
+  String get weeklyReviewGoalsTitle => 'লক্ষ্য';
+
+  @override
+  String weeklyReviewGoalDoneThisWeek(String count) {
+    return 'এই সপ্তাহে +$count';
+  }
+
+  @override
+  String get weeklyReviewGoalReached => 'এই সপ্তাহে পূরণ হয়েছে';
+
+  @override
+  String get weeklyReviewGoalDueSoon => 'শেষ তারিখ কাছে';
+
+  @override
+  String get weeklyReviewGoalLate => 'তারিখ পার হয়েছে';
+
+  @override
+  String get weeklyReviewEmptyWeek =>
+      'এই সপ্তাহে কোনো কাজ পরিকল্পনা বা শেষ হয়নি। সমস্যা নেই, পরের সপ্তাহ নতুন শুরু।';
+
+  @override
+  String get weeklyReviewLeftoverHint =>
+      'প্রতিটি কাজের জন্য বেছে নিন। যেটা বদলাবেন না, সেটা যেমন আছে তেমনই থাকবে।';
+
+  @override
+  String get weeklyReviewLeftoverEmpty => 'কোনো কাজ বাকি নেই। মাশাআল্লাহ!';
+
+  @override
+  String get weeklyReviewKeep => 'যেমন আছে';
+
+  @override
+  String get weeklyReviewNoDate => 'তারিখ ছাড়া';
+
+  @override
+  String get weeklyReviewDrop => 'বাদ দিন';
+
+  @override
+  String get weeklyReviewMoveTo => 'সরিয়ে নিন';
+
+  @override
+  String weeklyReviewAllTo(String day) {
+    return 'সব $day-এ নিন';
+  }
+
+  @override
+  String get weeklyReviewAllKeep => 'সব যেমন আছে';
+
+  @override
+  String weeklyReviewFocusHint(String max) {
+    return 'পরের সপ্তাহে যে লক্ষ্যগুলো আগে রাখবেন, এমন $maxটি পর্যন্ত বাছুন। ঐচ্ছিক।';
+  }
+
+  @override
+  String weeklyReviewFocusCount(String count, String max) {
+    return '$maxটির মধ্যে $countটি বাছা হয়েছে';
+  }
+
+  @override
+  String get weeklyReviewFocusEmpty =>
+      'কোনো চলমান লক্ষ্য নেই। লক্ষ্য tab থেকে যেকোনো সময় নতুন লক্ষ্য যোগ করতে পারেন।';
+
+  @override
+  String get weeklyReviewWentWell => 'কী ভালো হলো?';
+
+  @override
+  String get weeklyReviewToChange => 'কী বদলাব?';
+
+  @override
+  String get weeklyReviewNotesHint => 'দুটোই ঐচ্ছিক।';
+
+  @override
+  String get weeklyReviewFocusSection => 'এই সপ্তাহের ফোকাস';
+
+  @override
+  String get weeklyReviewStatusDone => 'সম্পন্ন';
+
+  @override
+  String get weeklyReviewStatusSkipped => 'এই সপ্তাহে বাদ';
+
+  @override
+  String get weeklyReviewStatusOpen => 'এখনো হয়নি';
+
+  @override
+  String get weeklyReviewEdit => 'দেখুন বা বদলান';
+
+  @override
+  String get weeklyReviewPast => 'আগের হিসাব';
+
+  @override
+  String get weeklyReviewSettingsTitle => 'সেটিং';
+
+  @override
+  String get weeklyReviewSettingDay => 'হিসাবের দিন';
+
+  @override
+  String get weeklyReviewSettingDayHint => 'সপ্তাহ এই দিনে শেষ হয়।';
+
+  @override
+  String get weeklyReviewSettingNotify => 'হিসাবের দিনে মনে করিয়ে দিন';
+
+  @override
+  String get weeklyReviewSettingTime => 'মনে করানোর সময়';
+
+  @override
+  String get weeklyReviewDelete => 'হিসাব মুছুন';
+
+  @override
+  String get weeklyReviewDeleteConfirm =>
+      'এই হিসাবটি মুছবেন? কাজ আর লক্ষ্য যেমন আছে তেমনই থাকবে।';
+
+  @override
+  String get weeklyReviewSkipStep => 'বাদ দিন';
 }

@@ -37,6 +37,7 @@ import 'reminder_same_minute_policy.dart';
 import 'reminder_schedule_time_resolver.dart';
 import 'reminder_snooze_utils.dart';
 import 'routine_nudge_notifications.dart';
+import 'weekly_review_notifications.dart';
 import 'smart_reminder_event_repository.dart';
 
 final reminderNotificationServiceProvider =
@@ -215,6 +216,10 @@ Future<void> _handleBackgroundNotificationResponse(
     response,
     background: true,
   )) {
+    return;
+  }
+  // A weekly review tap only opens the app (handled in the foreground).
+  if (response.payload?.startsWith(weeklyReviewPayloadPrefix) ?? false) {
     return;
   }
   final request = NotificationActionRequest.fromResponse(response);
@@ -876,6 +881,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
   Future<void> handleNotificationResponse(NotificationResponse response) async {
     if (await handleRoutineNudgeResponse(_plugin, response)) return;
+    if (handleWeeklyReviewResponse(response)) return;
     final request = NotificationActionRequest.fromResponse(response);
     if (request == null) return;
 

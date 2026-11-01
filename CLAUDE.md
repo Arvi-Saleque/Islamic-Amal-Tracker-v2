@@ -1377,6 +1377,49 @@ today + N days, steps), nothing is saved until the user saves.
 - Tests: `test/features/goals/goals_sync_test.dart`, pull/bootstrap
   client fallback tests, table lists in architecture/sync tests.
 
+### 37. Planner phase 2c: weekly review (2026-11-01, branch feat/weekly-review)
+User's decisions: week Saturday-Friday (the review day, Friday by default,
+can be changed in the review settings; the week ends on it); a card on the
+Goals tab plus one notification (on by default, time and on/off in the
+settings); review = how it went, what is left, next week's focus (0-3
+goals), two optional notes; every step can be skipped; synced.
+- **Server:** `supabase/migrations/0063_weekly_reviews_sync.sql`: table
+  `weekly_reviews` (unique user_id + week_start), `sync_push_planner_v1`
+  recreated from its 0062 text (stops if 0062 is missing) with the table,
+  a natural-key conflict when another phone already has that week's
+  review, pull/bootstrap return it only for **schemaVersion >= 4**.
+  Tested on local Postgres 16; **applied live on 2026-11-01**, all 7
+  checks true.
+- App: DB **schema 32** (`WeeklyReviews` in `goal_tables.dart`, focus goal
+  remote ids as a JSON list). Registered like the goal tables everywhere
+  (names, enums, registry, phase 6/7, mapping, appliers, conflict resolver
+  with natural-key adoption, bootstrap, coordinator, gate, audit, sign-out,
+  adoption). Pull asks 4 → 3 → 2 → none, bootstrap 4 → … → 1, startup
+  default 4. A pulled review finds a local one of the same week: synced →
+  takes the server row, unsent → kept (protected) until its push.
+- Domain `goals/domain/weekly_review_rules.dart` (`ReviewWeek`,
+  `reviewWeekContaining`, `reviewWeekFor` (the day after the review day
+  looks back), `isReviewCardDay`, `weeklySummary`). Repository:
+  `saveReview`, `dismissReviewWeek` ("not this week"), `deleteReview`,
+  `rearrangeTasks` (leftover moves in one transaction),
+  `blockStatusesBetween`.
+- Settings (synced app setting `weekly_review`, defaults when missing,
+  nothing written at startup): `goals/data/weekly_review_settings.dart`,
+  `planWeeklyReviewNotices` (next 2 review days, only for users with any
+  goal or task, not for weeks already reviewed or put away).
+  Notifications: `reminders/data/weekly_review_notifications.dart` (ids
+  0x5e000000+, payload `weekly_review:<week>`, gentle channel); synced by
+  `weeklyReviewSyncProvider` (app root, after onboarding); a tap opens the
+  Goals tab and the review (`WeeklyReviewOpenListener` in `AppShell`).
+- UI: `WeeklyReviewCard` on the Goals tab, "সাপ্তাহিক হিসাব" button →
+  hub sheet (this week, settings, earlier reviews with delete),
+  `weekly_review_sheet.dart` (4 steps), focus goals listed first on the
+  Goals tab ("এই সপ্তাহের ফোকাস", from the latest finished review of this
+  or last week).
+- Tests: `weekly_review_rules_test.dart`, `weekly_review_sync_test.dart`,
+  `weekly_reviews_schema32_migration_test.dart`, sign-out test; migration
+  tests expect user_version 32.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

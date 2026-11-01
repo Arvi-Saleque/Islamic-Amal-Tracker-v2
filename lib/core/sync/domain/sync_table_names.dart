@@ -22,6 +22,7 @@ abstract final class SyncTableNames {
   static const String goals = 'goals';
   static const String goalMilestones = 'goal_milestones';
   static const String planTasks = 'plan_tasks';
+  static const String weeklyReviews = 'weekly_reviews';
 
   static const Set<String> all = {
     prayerLogs,
@@ -45,6 +46,7 @@ abstract final class SyncTableNames {
     goals,
     goalMilestones,
     planTasks,
+    weeklyReviews,
   };
 
   static bool isAllowed(String tableName) {

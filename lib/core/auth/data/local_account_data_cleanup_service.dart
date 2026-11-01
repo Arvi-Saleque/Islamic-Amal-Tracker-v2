@@ -149,6 +149,9 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
       await _database.delete(_database.goalMilestones).go();
       await _database.delete(_database.goals).go();
 
+      // Weekly reviews (schema 32).
+      await _database.delete(_database.weeklyReviews).go();
+
       await _database.delete(_database.syncOutbox).go();
       await _database.delete(_database.syncConflicts).go();
 
@@ -203,4 +206,5 @@ const _syncableAccountTables = <String>[
   'goals',
   'goal_milestones',
   'plan_tasks',
+  'weekly_reviews',
 ];

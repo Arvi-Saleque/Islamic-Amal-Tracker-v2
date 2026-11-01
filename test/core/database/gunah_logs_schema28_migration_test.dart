@@ -72,7 +72,7 @@ void main() {
     expect(names, contains('idx_gunah_logs_item_date'));
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 31);
+    expect(version.read<int>('user_version'), 32);
   });
 
   test('a new database has the same rule', () async {

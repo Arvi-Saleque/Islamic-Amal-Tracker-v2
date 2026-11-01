@@ -9828,4 +9828,197 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskDeleteTitle => 'Delete this task?';
+
+  @override
+  String get weeklyReviewNotificationTitle => 'Time for your weekly review';
+
+  @override
+  String get weeklyReviewNotificationBody =>
+      'Look back at this week\'s tasks and goals, then plan the next week.';
+
+  @override
+  String get weeklyReviewButton => 'Weekly review';
+
+  @override
+  String get weeklyReviewCardTitle => 'This week\'s review';
+
+  @override
+  String get weeklyReviewCardBody =>
+      'A few minutes: see how the week went, move what is left, pick next week\'s focus.';
+
+  @override
+  String get weeklyReviewStart => 'Start';
+
+  @override
+  String get weeklyReviewNotThisWeek => 'Not this week';
+
+  @override
+  String weeklyReviewWeekRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get weeklyReviewStepSummary => 'How it went';
+
+  @override
+  String get weeklyReviewStepLeftover => 'What is left';
+
+  @override
+  String get weeklyReviewStepFocus => 'Focus';
+
+  @override
+  String get weeklyReviewStepNotes => 'Notes';
+
+  @override
+  String weeklyReviewStepOf(String step, String total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get weeklyReviewNext => 'Next';
+
+  @override
+  String get weeklyReviewBack => 'Back';
+
+  @override
+  String get weeklyReviewFinish => 'Finish';
+
+  @override
+  String get weeklyReviewSaved => 'Review saved';
+
+  @override
+  String get weeklyReviewTasksDone => 'Tasks done';
+
+  @override
+  String weeklyReviewTasksPlanned(String count) {
+    return '$count planned for this week';
+  }
+
+  @override
+  String get weeklyReviewLeftoverCount => 'Left';
+
+  @override
+  String get weeklyReviewGoalsReached => 'Goals reached';
+
+  @override
+  String get weeklyReviewBlocks => 'My day';
+
+  @override
+  String weeklyReviewBlocksValue(String done, String partial, String skipped) {
+    return '$done done · $partial partly · $skipped skipped';
+  }
+
+  @override
+  String get weeklyReviewGoalsTitle => 'Goals';
+
+  @override
+  String weeklyReviewGoalDoneThisWeek(String count) {
+    return '+$count this week';
+  }
+
+  @override
+  String get weeklyReviewGoalReached => 'Reached this week';
+
+  @override
+  String get weeklyReviewGoalDueSoon => 'Due soon';
+
+  @override
+  String get weeklyReviewGoalLate => 'Past its date';
+
+  @override
+  String get weeklyReviewEmptyWeek =>
+      'Nothing was planned or done this week. That is fine; next week is a fresh start.';
+
+  @override
+  String get weeklyReviewLeftoverHint =>
+      'Choose for each task. A task you do not change stays as it is.';
+
+  @override
+  String get weeklyReviewLeftoverEmpty => 'Nothing left over. Well done!';
+
+  @override
+  String get weeklyReviewKeep => 'Keep';
+
+  @override
+  String get weeklyReviewNoDate => 'No date';
+
+  @override
+  String get weeklyReviewDrop => 'Remove';
+
+  @override
+  String get weeklyReviewMoveTo => 'Move to';
+
+  @override
+  String weeklyReviewAllTo(String day) {
+    return 'All to $day';
+  }
+
+  @override
+  String get weeklyReviewAllKeep => 'Keep all';
+
+  @override
+  String weeklyReviewFocusHint(String max) {
+    return 'Pick up to $max goals to put first next week. Optional.';
+  }
+
+  @override
+  String weeklyReviewFocusCount(String count, String max) {
+    return '$count of $max chosen';
+  }
+
+  @override
+  String get weeklyReviewFocusEmpty =>
+      'No active goals. You can add one from the Goals tab any time.';
+
+  @override
+  String get weeklyReviewWentWell => 'What went well?';
+
+  @override
+  String get weeklyReviewToChange => 'What will I change?';
+
+  @override
+  String get weeklyReviewNotesHint => 'Both are optional.';
+
+  @override
+  String get weeklyReviewFocusSection => 'This week\'s focus';
+
+  @override
+  String get weeklyReviewStatusDone => 'Done';
+
+  @override
+  String get weeklyReviewStatusSkipped => 'Skipped this week';
+
+  @override
+  String get weeklyReviewStatusOpen => 'Not done yet';
+
+  @override
+  String get weeklyReviewEdit => 'View or edit';
+
+  @override
+  String get weeklyReviewPast => 'Earlier reviews';
+
+  @override
+  String get weeklyReviewSettingsTitle => 'Settings';
+
+  @override
+  String get weeklyReviewSettingDay => 'Review day';
+
+  @override
+  String get weeklyReviewSettingDayHint => 'The week ends on this day.';
+
+  @override
+  String get weeklyReviewSettingNotify => 'Remind me on the review day';
+
+  @override
+  String get weeklyReviewSettingTime => 'Reminder time';
+
+  @override
+  String get weeklyReviewDelete => 'Delete review';
+
+  @override
+  String get weeklyReviewDeleteConfirm =>
+      'Delete this review? Tasks and goals stay as they are.';
+
+  @override
+  String get weeklyReviewSkipStep => 'Skip';
 }

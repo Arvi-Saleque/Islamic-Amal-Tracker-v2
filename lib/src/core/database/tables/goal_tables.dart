@@ -98,3 +98,38 @@ class PlanTasks extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// The weekly review of one week (planner phase 2c, schema 32): one row per
+/// week, made when the user finishes the review or puts the card away.
+class WeeklyReviews extends Table {
+  TextColumn get id => text()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
+  TextColumn get userId => text().nullable()();
+
+  /// The first day of the reviewed week.
+  TextColumn get weekStart => text().map(const CalendarDayConverter())();
+
+  /// JSON list of [Goals] remote ids chosen as the next week's focus.
+  TextColumn get focusGoalIds => text().withDefault(const Constant('[]'))();
+  TextColumn get wentWell => text().nullable()();
+  TextColumn get toChange => text().nullable()();
+
+  /// When the user finished the review.
+  DateTimeColumn get completedAt => dateTime().nullable()();
+
+  /// When the user chose "not this week" on the review card.
+  DateTimeColumn get dismissedAt => dateTime().nullable()();
+  TextColumn get syncStatus =>
+      text().clientDefault(() => SyncStatus.localOnly.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
