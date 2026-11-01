@@ -9607,4 +9607,225 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get showcaseRoutineNudgeDesc =>
       'Turn this on for a gentle notification 10 minutes before each time starts and ends, naming what is left. No setup per time.';
+
+  @override
+  String get goalsTabToday => 'Today';
+
+  @override
+  String get goalsTabGoals => 'Goals';
+
+  @override
+  String get goalsNewGoal => 'New goal';
+
+  @override
+  String get goalsEdit => 'Edit goal';
+
+  @override
+  String get goalsNewTask => 'New task';
+
+  @override
+  String get goalsTemplates => 'Ready-made goals';
+
+  @override
+  String get goalsTemplateSheetTitle => 'Start from a ready-made goal';
+
+  @override
+  String get goalsTemplateHint =>
+      'These are only suggestions: change or remove anything before you save.';
+
+  @override
+  String goalsTemplateSteps(String count) {
+    return '$count steps';
+  }
+
+  @override
+  String goalsTemplateDays(String count) {
+    return '$count days';
+  }
+
+  @override
+  String get goalsEmptyTitle => 'No goals yet';
+
+  @override
+  String get goalsEmptyBody =>
+      'Add a goal, such as learning a skill or finishing the Qur\'an, split it into steps and put its tasks on your days and routine times.';
+
+  @override
+  String get goalsSectionActive => 'Goals';
+
+  @override
+  String get goalsSectionUpcoming => 'Coming up';
+
+  @override
+  String get goalsSectionNoDate => 'Other tasks';
+
+  @override
+  String goalsSectionReached(String count) {
+    return 'Reached ($count)';
+  }
+
+  @override
+  String get goalsTodayTasks => 'Today\'s tasks';
+
+  @override
+  String get goalsDayTasks => 'Tasks of the day';
+
+  @override
+  String get goalsOverdueTasks => 'Left from earlier days';
+
+  @override
+  String get goalsMoveToToday => 'Today';
+
+  @override
+  String get goalsTitleLabel => 'Goal';
+
+  @override
+  String get goalsTitleHint => 'e.g. Learn Flutter';
+
+  @override
+  String get goalsTitleRequired => 'Write the goal';
+
+  @override
+  String get goalsNoCategory => 'None';
+
+  @override
+  String get goalsTargetDate => 'Target date';
+
+  @override
+  String get goalsNoDate => 'No date';
+
+  @override
+  String get goalsPickDate => 'Pick a date';
+
+  @override
+  String get goalsMilestones => 'Steps (optional)';
+
+  @override
+  String get goalsMilestonesTitle => 'Steps';
+
+  @override
+  String goalsMilestoneHint(String number) {
+    return 'Step $number';
+  }
+
+  @override
+  String get goalsAddMilestone => 'Add a step';
+
+  @override
+  String get goalsRemoveStep => 'Remove this step';
+
+  @override
+  String goalsStepTaskCount(String count) {
+    return '$count tasks';
+  }
+
+  @override
+  String goalsStepsProgress(String done, String total) {
+    return '$done/$total steps';
+  }
+
+  @override
+  String goalsTasksProgress(String done, String total) {
+    return '$done/$total tasks';
+  }
+
+  @override
+  String goalsDaysLeft(String count) {
+    return '$count days left';
+  }
+
+  @override
+  String get goalsDueToday => 'Due today';
+
+  @override
+  String goalsDaysLate(String count) {
+    return '$count days past';
+  }
+
+  @override
+  String goalsNextTask(String title) {
+    return 'Next: $title';
+  }
+
+  @override
+  String get goalsTasks => 'Tasks';
+
+  @override
+  String get goalsNoTasksYet => 'No tasks yet';
+
+  @override
+  String goalsDoneTasks(String count) {
+    return 'Done ($count)';
+  }
+
+  @override
+  String get goalsMarkReached => 'Mark as reached';
+
+  @override
+  String get goalsReopen => 'Open again';
+
+  @override
+  String get goalsDeleteTitle => 'Delete this goal?';
+
+  @override
+  String get goalsDeleteBodyNoTasks => 'Its steps are deleted too.';
+
+  @override
+  String goalsDeleteBody(String count) {
+    return 'Its steps are deleted too. What should happen to its $count tasks?';
+  }
+
+  @override
+  String get goalsDeleteWithTasks => 'Delete them too';
+
+  @override
+  String get goalsDeleteKeepTasks => 'Keep the tasks';
+
+  @override
+  String get taskEdit => 'Edit task';
+
+  @override
+  String get taskTitleLabel => 'Task';
+
+  @override
+  String get taskTitleHint => 'e.g. Chapter 3 exercises';
+
+  @override
+  String get taskTitleRequired => 'Write the task';
+
+  @override
+  String get taskDay => 'Day';
+
+  @override
+  String get taskToday => 'Today';
+
+  @override
+  String get taskTomorrow => 'Tomorrow';
+
+  @override
+  String get taskTime => 'Routine time';
+
+  @override
+  String get taskAnyTime => 'Any time';
+
+  @override
+  String get taskGoal => 'Goal';
+
+  @override
+  String get taskNoGoal => 'No goal';
+
+  @override
+  String get taskMilestone => 'Step';
+
+  @override
+  String get taskNoMilestone => 'No step';
+
+  @override
+  String get taskEstimate => 'How long it takes';
+
+  @override
+  String get taskNoEstimate => 'Not set';
+
+  @override
+  String get taskDeleteTitle => 'Delete this task?';
 }

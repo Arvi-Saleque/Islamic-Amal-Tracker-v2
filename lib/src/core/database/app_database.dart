@@ -22,6 +22,7 @@ part 'tables/settings_tables.dart';
 part 'tables/intelligence_tables.dart';
 part 'tables/sync_tables.dart';
 part 'tables/day_planner_tables.dart';
+part 'tables/goal_tables.dart';
 
 @DriftDatabase(
   tables: [
@@ -52,6 +53,9 @@ part 'tables/day_planner_tables.dart';
     LifeCategories,
     PlanBlocks,
     BlockDayStatuses,
+    Goals,
+    GoalMilestones,
+    PlanTasks,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -60,7 +64,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 30;
+  int get schemaVersion => 31;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -344,6 +348,12 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 30) {
         await _createPlanBlockBuiltinKeyIndex();
+      }
+      if (from < 31) {
+        // Planner phase 2: goals, milestones, tasks.
+        await migrator.createTable(goals);
+        await migrator.createTable(goalMilestones);
+        await migrator.createTable(planTasks);
       }
     },
   );

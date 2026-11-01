@@ -9609,4 +9609,225 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get showcaseRoutineNudgeDesc =>
       'চালু করলে প্রতিটা সময় শুরুর ও শেষের ১০ মিনিট আগে মৃদু notification আসবে, বাকি কাজের নামসহ। আলাদা করে কিছু বসাতে হবে না।';
+
+  @override
+  String get goalsTabToday => 'আজ';
+
+  @override
+  String get goalsTabGoals => 'লক্ষ্য';
+
+  @override
+  String get goalsNewGoal => 'নতুন লক্ষ্য';
+
+  @override
+  String get goalsEdit => 'লক্ষ্য বদলান';
+
+  @override
+  String get goalsNewTask => 'নতুন কাজ';
+
+  @override
+  String get goalsTemplates => 'তৈরি লক্ষ্য';
+
+  @override
+  String get goalsTemplateSheetTitle => 'তৈরি লক্ষ্য থেকে শুরু করুন';
+
+  @override
+  String get goalsTemplateHint =>
+      'এগুলো শুধু পরামর্শ: save করার আগে যেকোনো কিছু বদলাতে বা বাদ দিতে পারবেন।';
+
+  @override
+  String goalsTemplateSteps(String count) {
+    return '$countটা ধাপ';
+  }
+
+  @override
+  String goalsTemplateDays(String count) {
+    return '$count দিন';
+  }
+
+  @override
+  String get goalsEmptyTitle => 'এখনো কোনো লক্ষ্য নেই';
+
+  @override
+  String get goalsEmptyBody =>
+      'একটা লক্ষ্য যোগ করুন, যেমন কোনো skill শেখা বা কুরআন খতম। ধাপে ভাগ করুন, আর কাজগুলো দিন ও রুটিনের সময়ের সাথে জুড়ে দিন।';
+
+  @override
+  String get goalsSectionActive => 'লক্ষ্য';
+
+  @override
+  String get goalsSectionUpcoming => 'সামনের কাজ';
+
+  @override
+  String get goalsSectionNoDate => 'অন্য কাজ';
+
+  @override
+  String goalsSectionReached(String count) {
+    return 'পূরণ হয়েছে ($count)';
+  }
+
+  @override
+  String get goalsTodayTasks => 'আজকের কাজ';
+
+  @override
+  String get goalsDayTasks => 'এই দিনের কাজ';
+
+  @override
+  String get goalsOverdueTasks => 'আগের দিনের বাকি কাজ';
+
+  @override
+  String get goalsMoveToToday => 'আজকে আনুন';
+
+  @override
+  String get goalsTitleLabel => 'লক্ষ্য';
+
+  @override
+  String get goalsTitleHint => 'যেমন: Flutter শেখা';
+
+  @override
+  String get goalsTitleRequired => 'লক্ষ্যটা লিখুন';
+
+  @override
+  String get goalsNoCategory => 'কোনোটা না';
+
+  @override
+  String get goalsTargetDate => 'শেষ তারিখ';
+
+  @override
+  String get goalsNoDate => 'তারিখ নেই';
+
+  @override
+  String get goalsPickDate => 'তারিখ বাছুন';
+
+  @override
+  String get goalsMilestones => 'ধাপ (ঐচ্ছিক)';
+
+  @override
+  String get goalsMilestonesTitle => 'ধাপ';
+
+  @override
+  String goalsMilestoneHint(String number) {
+    return 'ধাপ $number';
+  }
+
+  @override
+  String get goalsAddMilestone => 'ধাপ যোগ করুন';
+
+  @override
+  String get goalsRemoveStep => 'ধাপটা সরান';
+
+  @override
+  String goalsStepTaskCount(String count) {
+    return '$countটা কাজ';
+  }
+
+  @override
+  String goalsStepsProgress(String done, String total) {
+    return '$done/$total ধাপ';
+  }
+
+  @override
+  String goalsTasksProgress(String done, String total) {
+    return '$done/$total কাজ';
+  }
+
+  @override
+  String goalsDaysLeft(String count) {
+    return 'আর $count দিন';
+  }
+
+  @override
+  String get goalsDueToday => 'আজ শেষ দিন';
+
+  @override
+  String goalsDaysLate(String count) {
+    return '$count দিন পেরিয়ে গেছে';
+  }
+
+  @override
+  String goalsNextTask(String title) {
+    return 'পরের কাজ: $title';
+  }
+
+  @override
+  String get goalsTasks => 'কাজ';
+
+  @override
+  String get goalsNoTasksYet => 'এখনো কোনো কাজ নেই';
+
+  @override
+  String goalsDoneTasks(String count) {
+    return 'সম্পন্ন ($count)';
+  }
+
+  @override
+  String get goalsMarkReached => 'পূরণ হয়েছে';
+
+  @override
+  String get goalsReopen => 'আবার চালু করুন';
+
+  @override
+  String get goalsDeleteTitle => 'লক্ষ্যটা মুছবেন?';
+
+  @override
+  String get goalsDeleteBodyNoTasks => 'এর ধাপগুলোও মুছে যাবে।';
+
+  @override
+  String goalsDeleteBody(String count) {
+    return 'এর ধাপগুলোও মুছে যাবে। এর $countটা কাজের কী হবে?';
+  }
+
+  @override
+  String get goalsDeleteWithTasks => 'এগুলোও মুছুন';
+
+  @override
+  String get goalsDeleteKeepTasks => 'কাজগুলো রাখুন';
+
+  @override
+  String get taskEdit => 'কাজ বদলান';
+
+  @override
+  String get taskTitleLabel => 'কাজ';
+
+  @override
+  String get taskTitleHint => 'যেমন: অধ্যায় ৩-এর অনুশীলনী';
+
+  @override
+  String get taskTitleRequired => 'কাজটা লিখুন';
+
+  @override
+  String get taskDay => 'দিন';
+
+  @override
+  String get taskToday => 'আজ';
+
+  @override
+  String get taskTomorrow => 'কাল';
+
+  @override
+  String get taskTime => 'রুটিনের সময়';
+
+  @override
+  String get taskAnyTime => 'যেকোনো সময়';
+
+  @override
+  String get taskGoal => 'লক্ষ্য';
+
+  @override
+  String get taskNoGoal => 'লক্ষ্য ছাড়া';
+
+  @override
+  String get taskMilestone => 'ধাপ';
+
+  @override
+  String get taskNoMilestone => 'ধাপ ছাড়া';
+
+  @override
+  String get taskEstimate => 'কতক্ষণ লাগবে';
+
+  @override
+  String get taskNoEstimate => 'ঠিক নেই';
+
+  @override
+  String get taskDeleteTitle => 'কাজটা মুছবেন?';
 }

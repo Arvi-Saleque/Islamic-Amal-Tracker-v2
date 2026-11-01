@@ -195,4 +195,28 @@ void main() {
     expect(await database.select(database.planBlocks).get(), isEmpty);
     expect(await database.select(database.lifeCategories).get(), isEmpty);
   });
+
+  test('sign-out purge removes goals, milestones and tasks', () async {
+    await database.customStatement(
+      "INSERT INTO goals (id, remote_id, title, sync_status, created_at, "
+      "updated_at) VALUES ('goal-1', 'goal-1', 'Learn Flutter', "
+      "'local_only', 1, 1)",
+    );
+    await database.customStatement(
+      "INSERT INTO goal_milestones (id, remote_id, goal_id, title, "
+      "sync_status, created_at, updated_at) VALUES ('m-1', 'm-1', 'goal-1', "
+      "'Dart basics', 'local_only', 1, 1)",
+    );
+    await database.customStatement(
+      "INSERT INTO plan_tasks (id, remote_id, title, goal_id, day, "
+      "sync_status, created_at, updated_at) VALUES ('task-1', 'task-1', "
+      "'Chapter 3', 'goal-1', '2026-11-01', 'local_only', 1, 1)",
+    );
+
+    await service.clearForSignOut();
+
+    expect(await database.select(database.planTasks).get(), isEmpty);
+    expect(await database.select(database.goalMilestones).get(), isEmpty);
+    expect(await database.select(database.goals).get(), isEmpty);
+  });
 }

@@ -30,7 +30,7 @@ void main() {
         'uq_block_day_statuses_block_day',
       });
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 30);
+      expect(version.read<int>('user_version'), 31);
     },
   );
 }

@@ -37,12 +37,15 @@ all their items are done and summed up below (sections 8-25).
   (times, items, own times, day switcher), New time sheet, editing a
   built-in time, reminders and automatic reminders (notifications, their
   buttons, tap opens Routines), the Amal page sun path with own times.
-- Test suite on 2026-11-01: 1462 pass; `kaza_repository_test` "first Kaza
-  bootstrap ..." fails before 12:00 Dhaka on the 1st of a month (device
-  clock vs `tz.local` UTC, open item 0b), not related to the rework.
-- What is next is the user's call: planner Phase 2 (goals and tasks, see
-  "How to start planner Phase 2" below; its schema is now 31 and its
-  migration 0062), or other open items.
+- Test suite on 2026-11-01: 1462 pass. `kaza_repository_test` "first Kaza
+  bootstrap ..." used to fail on days 1-6 of a month: it used the last day
+  of the previous month, which is still editable then, so the sweep rightly
+  left it. The test now takes the day before `monthEndSweepCutoff` (branch
+  `fix/kaza-bootstrap-test-date`).
+- 2026-11-01: the user asked to finish every remaining routine phase
+  (2b sync, 2c weekly review, 3a focus timer, 3b time stats, 4 screen time,
+  5 strict mode, 6 mentor), one PR per phase. Phase 2a (goals and tasks on
+  the phone, schema 31) is section 35. Phone tests go to the tester.
 
 ### Where things stood (2026-10-29)
 - `main` has the whole day planner Phase 1 once PR #92
@@ -1293,6 +1296,57 @@ moves items to any time.
   - Tour: a step on the reminder switch (`RoutineShowcase.nudgeKey`).
   - Flow step 3 is complete with this.
 
+### 35. Planner phase 2a: goals and tasks on the phone (2026-11-01, branch feat/goals-tasks)
+User's decisions (2026-11-01): goals live in a new tab of the routine page
+("আজ" | "লক্ষ্য"); a task has an optional day and an optional routine time
+(then it shows under that time on the timeline); weekly review on Friday
+(2c); a goal can have steps, a target date, an estimate on its tasks and a
+category, all optional: "some defaults, the user can remove anything, 100%
+flexibility". So every field but the title is optional and clearable, and
+ready-made goals only fill the editor (title, category, target date
+today + N days, steps), nothing is saved until the user saves.
+- Schema 31 (`tables/goal_tables.dart`): `goals` (title, note, category =
+  life category key or id, target_date, completed_at, sort_order),
+  `goal_milestones` (goal_id FK, title, target_date, done_at, sort_order),
+  `plan_tasks` (title, note, goal_id and milestone_id without FK, day,
+  time_key = a `RoutineTimeKey` value, estimate_minutes, category for tasks
+  without a goal, done_at, sort_order). Sync columns as the planner tables;
+  new rows get id == remoteId; removing = soft delete. Cleared on sign-out.
+- 2a keeps every row `local_only` and queues nothing (`GoalsRepository`,
+  `lib/src/features/goals/`). Do not release 2a without 2b (sign-out would
+  lose the rows), exactly like 1a/1b. 2b = sync: register the three tables
+  everywhere 1b lists, migration 0062 from a fresh live CSV export, adopt
+  local rows on sign-in, add them to the architecture test's syncable
+  write patterns.
+- Rules (`domain/goal_rules.dart`, pure): progress by steps when a goal has
+  any, else by tasks; `TaskBucket` (overdue / today / upcoming / noDate /
+  done); calendar-day `goalDaysLeft`; `compareTasks`.
+  `domain/goal_templates.dart`: 7 ready-made goals in bn and en (Qur'an
+  khatm, memorise surahs, exam, new skill, a book, job, health).
+- UI: `routinePageTabProvider` + `PremiumSegmentedControl` on the routine
+  page (the tour runs only on the Today tab, a replay switches to it).
+  Goals tab (`goals_tab.dart`): new goal / ready-made / new task, goal
+  cards (progress, days left or late, next task), "Coming up" (14 days),
+  "Other tasks" (no day, no goal), reached goals folded. Goal sheet
+  (`goal_detail_sheet.dart`): steps with ticks and "add task to this
+  step", tasks, done ones folded, reached / open again, delete (asks
+  whether the tasks go too or stay without the goal). Editors:
+  `goal_editor_sheet.dart`, `task_editor_sheet.dart` (day today /
+  tomorrow / none / pick, routine time from `routineTimeOptions`, goal,
+  step, category when no goal, length 15-120 min or none). Today tab:
+  `DayTasksCard` above the timeline (the day's tasks with no time or a time
+  not on that day, and on today the open tasks of earlier days with "আজকে
+  আনুন"), `TimeTasksList` under each time on the timeline. Other days are
+  view-only like the rest of the page.
+- Tests: `test/features/goals/goal_rules_test.dart`,
+  `test/features/goals/goals_repository_test.dart`,
+  `test/core/database/goals_schema31_migration_test.dart`, sign-out test;
+  older migration tests now expect user_version 31. Laptop: full suite
+  1482/1482, analyze no new issues.
+- Generated files (`app_database.g.dart`, l10n) must be rebuilt by the
+  user: `dart run build_runner build --delete-conflicting-outputs` and
+  `flutter gen-l10n`.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next
@@ -1314,6 +1368,8 @@ moves items to any time.
      `DateTime.now()`.
    - `bootstrap_restore_audit_test.dart` (`todayCount`).
    Fixed in batch 6 (see 23); confirm once with a run after midnight.
+   The kaza bootstrap test failing early in a month was a different cause
+   (test date inside the edit window), fixed on 2026-11-01.
 
 1. **Device test (24–48 h, app closed):**
    - Check the boundaries Fajr→sunrise, Dhuhr→Asr, Maghrib→Isha and midnight.

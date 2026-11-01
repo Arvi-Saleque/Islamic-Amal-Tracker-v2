@@ -4338,5 +4338,160 @@
   "routineNudgeTimeOff": "Turn off automatic reminders for this time",
   "routineNudgeTimeOn": "Turn on automatic reminders for this time",
   "showcaseRoutineNudgeTitle": "Routine reminders",
-  "showcaseRoutineNudgeDesc": "Turn this on for a gentle notification 10 minutes before each time starts and ends, naming what is left. No setup per time."
+  "showcaseRoutineNudgeDesc": "Turn this on for a gentle notification 10 minutes before each time starts and ends, naming what is left. No setup per time.",
+  "goalsTabToday": "Today",
+  "goalsTabGoals": "Goals",
+  "goalsNewGoal": "New goal",
+  "goalsEdit": "Edit goal",
+  "goalsNewTask": "New task",
+  "goalsTemplates": "Ready-made goals",
+  "goalsTemplateSheetTitle": "Start from a ready-made goal",
+  "goalsTemplateHint": "These are only suggestions: change or remove anything before you save.",
+  "goalsTemplateSteps": "{count} steps",
+  "@goalsTemplateSteps": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsTemplateDays": "{count} days",
+  "@goalsTemplateDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsEmptyTitle": "No goals yet",
+  "goalsEmptyBody": "Add a goal, such as learning a skill or finishing the Qur'an, split it into steps and put its tasks on your days and routine times.",
+  "goalsSectionActive": "Goals",
+  "goalsSectionUpcoming": "Coming up",
+  "goalsSectionNoDate": "Other tasks",
+  "goalsSectionReached": "Reached ({count})",
+  "@goalsSectionReached": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsTodayTasks": "Today's tasks",
+  "goalsDayTasks": "Tasks of the day",
+  "goalsOverdueTasks": "Left from earlier days",
+  "goalsMoveToToday": "Today",
+  "goalsTitleLabel": "Goal",
+  "goalsTitleHint": "e.g. Learn Flutter",
+  "goalsTitleRequired": "Write the goal",
+  "goalsNoCategory": "None",
+  "goalsTargetDate": "Target date",
+  "goalsNoDate": "No date",
+  "goalsPickDate": "Pick a date",
+  "goalsMilestones": "Steps (optional)",
+  "goalsMilestonesTitle": "Steps",
+  "goalsMilestoneHint": "Step {number}",
+  "@goalsMilestoneHint": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsAddMilestone": "Add a step",
+  "goalsRemoveStep": "Remove this step",
+  "goalsStepTaskCount": "{count} tasks",
+  "@goalsStepTaskCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsStepsProgress": "{done}/{total} steps",
+  "@goalsStepsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsTasksProgress": "{done}/{total} tasks",
+  "@goalsTasksProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsDaysLeft": "{count} days left",
+  "@goalsDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsDueToday": "Due today",
+  "goalsDaysLate": "{count} days past",
+  "@goalsDaysLate": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsNextTask": "Next: {title}",
+  "@goalsNextTask": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsTasks": "Tasks",
+  "goalsNoTasksYet": "No tasks yet",
+  "goalsDoneTasks": "Done ({count})",
+  "@goalsDoneTasks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsMarkReached": "Mark as reached",
+  "goalsReopen": "Open again",
+  "goalsDeleteTitle": "Delete this goal?",
+  "goalsDeleteBodyNoTasks": "Its steps are deleted too.",
+  "goalsDeleteBody": "Its steps are deleted too. What should happen to its {count} tasks?",
+  "@goalsDeleteBody": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsDeleteWithTasks": "Delete them too",
+  "goalsDeleteKeepTasks": "Keep the tasks",
+  "taskEdit": "Edit task",
+  "taskTitleLabel": "Task",
+  "taskTitleHint": "e.g. Chapter 3 exercises",
+  "taskTitleRequired": "Write the task",
+  "taskDay": "Day",
+  "taskToday": "Today",
+  "taskTomorrow": "Tomorrow",
+  "taskTime": "Routine time",
+  "taskAnyTime": "Any time",
+  "taskGoal": "Goal",
+  "taskNoGoal": "No goal",
+  "taskMilestone": "Step",
+  "taskNoMilestone": "No step",
+  "taskEstimate": "How long it takes",
+  "taskNoEstimate": "Not set",
+  "taskDeleteTitle": "Delete this task?"
 }
