@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../../core/database/app_database.dart';
-import '../../../../../../core/database/database_enums.dart';
 import '../../../../../../core/database/routine_time_key.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../../shared/widgets/premium_widgets.dart';
-import '../../../../../reminders/presentation/reminder_sheet.dart';
 import '../../../../data/tracker_repository.dart';
 import '../../../controllers/tracker_archive_controller.dart';
 import '../../providers/selected_daily_amal_category_controller.dart';
@@ -29,6 +27,7 @@ import '../no_items_in_category_card.dart';
 import '../timeline/timeline_amal_item.dart';
 import '../../../amal_showcase.dart';
 import '../../providers/amal_daily_progress_provider.dart';
+import '../../../../../routine_times/presentation/item_reminder_sheet.dart';
 
 class DailyAmalDashboard extends ConsumerWidget {
   const DailyAmalDashboard({
@@ -426,17 +425,12 @@ class DailyAmalDashboard extends ConsumerWidget {
     TrackerItem item,
     ReminderRule? reminder,
   ) {
-    return showDialog<void>(
-      context: context,
-      barrierDismissible: true,
-      builder: (context) => ReminderSheet(
-        targetType: ReminderTargetType.trackerItem,
-        targetId: item.id,
-        title: DailyAmalL10nHelper.localizeItemTitle(context, item.title),
-        accentColor: context.tokens.amal,
-        icon: Icons.notifications_active_outlined,
-        reminder: reminder,
-      ),
+    return showItemReminderSheet(
+      context,
+      item: item,
+      title: DailyAmalL10nHelper.localizeItemTitle(context, item.title),
+      accent: context.tokens.amal,
+      reminder: reminder,
     );
   }
 

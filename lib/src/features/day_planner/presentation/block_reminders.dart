@@ -15,9 +15,21 @@ import '../domain/plan_block_time.dart';
 
 // A block's reminder is an ordinary `custom` reminder rule whose target id
 // is the block id: it shows in the reminder list, has every delivery option,
-// syncs like any reminder, and old app builds still ring it.
+// syncs like any reminder, and old app builds still ring it. A built-in
+// routine time's reminder uses the target id `routine:<key>`
+// (docs/notes/time_system_design.md, 3.3), so it does not depend on a row.
 
 const _target = ReminderTargetType.custom;
+
+/// The prefix of a built-in routine time's reminder target id.
+const routineReminderPrefix = 'routine:';
+
+/// The reminder target id of [rule]: `routine:<key>` for a built-in routine
+/// time, else the block id.
+String blockReminderTargetId(PlanBlockRule rule) => switch (rule.builtinKey) {
+  final String key => '$routineReminderPrefix$key',
+  null => rule.id,
+};
 
 /// The reminder of one block (null when it has none or it was removed).
 final blockReminderProvider = StreamProvider.family<ReminderRule?, String>((
@@ -90,42 +102,69 @@ ReminderMode _modeFor(BlockReminderTime time) {
       : ReminderMode.afterPrayerStart;
 }
 
-/// Opens the reminder sheet for [block]: the existing [reminder], or a new
-/// one set to the block's start.
+/// What a new reminder in the reminder sheet starts at.
+typedef ReminderStart = ({
+  String scheduleType,
+  int? hour,
+  int? minute,
+  String? prayer,
+  int? offset,
+  List<int>? weekdays,
+});
+
+/// A new reminder at [start] (a block's or routine time's start), on
+/// [weekdays] (empty = every day).
+ReminderStart reminderStartAt(
+  PlanTimePoint start, {
+  List<int> weekdays = const [],
+}) {
+  final time = blockReminderAt(start, 0);
+  final fixed = time.anchor == PlanAnchor.fixed;
+  return (
+    scheduleType: switch (_modeFor(time)) {
+      ReminderMode.fixedTime => ReminderScheduleType.fixedTime.value,
+      ReminderMode.beforePrayerStart =>
+        ReminderScheduleType.beforePrayerStart.value,
+      _ => ReminderScheduleType.afterPrayerStart.value,
+    },
+    hour: fixed ? time.minutes ~/ 60 : null,
+    minute: fixed ? time.minutes % 60 : null,
+    prayer: fixed ? null : time.anchor.value,
+    offset: fixed ? null : time.minutes.abs(),
+    weekdays: weekdays.isEmpty ? null : weekdays,
+  );
+}
+
+/// Opens the reminder sheet for [block] (a block, or a built-in routine
+/// time's rule): the existing [reminder], or a new one set to its start.
+/// [title] names a built-in time (its rule has no title).
 Future<void> showBlockReminderSheet(
   BuildContext context, {
   required PlanBlockRule block,
   required Color accent,
   ReminderRule? reminder,
+  String? title,
 }) {
-  final time = blockReminderAt(block.start, 0);
-  final mode = _modeFor(time);
-  final weekdays = blockReminderWeekdays(block);
+  final start = reminderStartAt(
+    block.start,
+    weekdays: blockReminderWeekdays(block),
+  );
   return showDialog<void>(
     context: context,
     barrierDismissible: true,
     builder: (_) => ReminderSheet(
       targetType: _target,
-      targetId: block.id,
-      title: block.title,
+      targetId: blockReminderTargetId(block),
+      title: title ?? block.title,
       accentColor: accent,
       icon: Icons.notifications_active_outlined,
       reminder: reminder,
-      initialScheduleType: switch (mode) {
-        ReminderMode.fixedTime => ReminderScheduleType.fixedTime.value,
-        ReminderMode.beforePrayerStart =>
-          ReminderScheduleType.beforePrayerStart.value,
-        _ => ReminderScheduleType.afterPrayerStart.value,
-      },
-      initialHour: time.anchor == PlanAnchor.fixed ? time.minutes ~/ 60 : null,
-      initialMinute: time.anchor == PlanAnchor.fixed ? time.minutes % 60 : null,
-      initialPrayerAnchor: time.anchor == PlanAnchor.fixed
-          ? null
-          : time.anchor.value,
-      initialOffsetMinutes: time.anchor == PlanAnchor.fixed
-          ? null
-          : time.minutes.abs(),
-      initialWeekdays: weekdays.isEmpty ? null : weekdays,
+      initialScheduleType: start.scheduleType,
+      initialHour: start.hour,
+      initialMinute: start.minute,
+      initialPrayerAnchor: start.prayer,
+      initialOffsetMinutes: start.offset,
+      initialWeekdays: start.weekdays,
     ),
   );
 }
@@ -133,19 +172,23 @@ Future<void> showBlockReminderSheet(
 /// After [before] was saved as [after]: moves the block's reminder by the
 /// same distance from the start, and takes over the new title and days.
 /// A reminder the user tied to something else keeps its time. A block that
-/// became one-off loses its reminder. Never throws: the block is saved.
+/// became one-off loses its reminder. [title] names a built-in routine
+/// time. Never throws: the block is saved.
 Future<void> followBlockReminder(
   WidgetRef ref, {
   required PlanBlockRule before,
   required PlanBlockRule after,
+  String? title,
 }) async {
+  final targetId = blockReminderTargetId(after);
+  final newTitle = title ?? after.title;
   try {
     final rule = await ref
         .read(reminderRepositoryProvider)
-        .getRuleForTarget(targetType: _target, targetId: after.id);
+        .getRuleForTarget(targetType: _target, targetId: targetId);
     if (rule == null || rule.deletedAt != null || !rule.isEnabled) return;
     if (!blockCanHaveReminder(after.repeat)) {
-      await removeBlockReminder(ref, after.id);
+      await removeBlockReminder(ref, targetId);
       return;
     }
     final current = blockReminderTimeOf(rule);
@@ -166,7 +209,7 @@ Future<void> followBlockReminder(
       nextDays = currentDays;
     }
     if (next == current &&
-        rule.title == after.title &&
+        rule.title == newTitle &&
         setEquals(nextDays.toSet(), currentDays.toSet())) {
       return;
     }
@@ -199,8 +242,8 @@ Future<void> followBlockReminder(
     await ReminderSheetSubmitController(ref).save(
       form: form,
       targetType: _target,
-      targetId: after.id,
-      title: after.title,
+      targetId: targetId,
+      title: newTitle,
       note: rule.note,
       categoryId: rule.categoryId,
     );
@@ -209,7 +252,8 @@ Future<void> followBlockReminder(
   }
 }
 
-/// Removes the block's reminder (and its scheduled alarms). Never throws.
+/// Removes the reminder of target [blockId] (a block id, or `routine:<key>`
+/// for a built-in routine time) and its scheduled alarms. Never throws.
 Future<void> removeBlockReminder(WidgetRef ref, String blockId) async {
   try {
     final rule = await ref

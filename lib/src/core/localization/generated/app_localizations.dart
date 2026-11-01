@@ -16937,6 +16937,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your time'**
   String get routineBadgeOwn;
+
+  /// No description provided for @routineTimeReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get routineTimeReminder;
+
+  /// No description provided for @routineTimeReminderOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder on'**
+  String get routineTimeReminderOn;
 }
 
 class _AppLocalizationsDelegate

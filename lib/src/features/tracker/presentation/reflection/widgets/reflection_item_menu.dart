@@ -2,16 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/database/app_database.dart';
-import '../../../../../core/database/database_enums.dart';
 import '../../../../../core/database/routine_time_key.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
-import '../../../../reminders/presentation/reminder_sheet.dart';
 import '../../../../routines/presentation/routines_screen.dart';
 import '../../../data/tracker_repository.dart';
 import '../../controllers/tracker_archive_controller.dart';
 import '../models/reflection_item_action.dart';
 import '../sheets/add_edit_reflection_sheet.dart';
+import '../../../../routine_times/presentation/item_reminder_sheet.dart';
 
 class ReflectionItemMenu extends StatelessWidget {
   const ReflectionItemMenu({
@@ -40,17 +39,12 @@ class ReflectionItemMenu extends StatelessWidget {
               builder: (context) => AddEditReflectionSheet(item: item),
             );
           case ReflectionItemAction.reminder:
-            await showDialog<void>(
-              context: context,
-              barrierDismissible: true,
-              builder: (context) => ReminderSheet(
-                targetType: ReminderTargetType.trackerItem,
-                targetId: item.id,
-                title: item.title,
-                accentColor: context.tokens.reflectionAccent,
-                icon: Icons.notifications_active_outlined,
-                reminder: reminder,
-              ),
+            await showItemReminderSheet(
+              context,
+              item: item,
+              title: item.title,
+              accent: context.tokens.reflectionAccent,
+              reminder: reminder,
             );
           case ReflectionItemAction.routine:
             if (!context.mounted) return;

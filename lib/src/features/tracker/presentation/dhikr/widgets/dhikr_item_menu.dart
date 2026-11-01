@@ -2,16 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/database/app_database.dart';
-import '../../../../../core/database/database_enums.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
-import '../../../../reminders/presentation/reminder_sheet.dart';
-import '../../../../routines/presentation/routines_screen.dart';
-import '../../../data/tracker_repository.dart';
 import '../../controllers/tracker_archive_controller.dart';
 import '../models/dhikr_item_action.dart';
 import '../sheets/add_edit_dhikr_sheet.dart';
 import '../utils/dhikr_l10n_helper.dart';
+import '../../../../routine_times/presentation/item_reminder_sheet.dart';
 
 class DhikrItemMenu extends StatelessWidget {
   const DhikrItemMenu({required this.item, required this.reminder, super.key});
@@ -40,17 +37,12 @@ class DhikrItemMenu extends StatelessWidget {
               builder: (context) => AddEditDhikrSheet(item: item),
             );
           case DhikrItemAction.reminder:
-            await showDialog<void>(
-              context: context,
-              barrierDismissible: true,
-              builder: (context) => ReminderSheet(
-                targetType: ReminderTargetType.trackerItem,
-                targetId: item.id,
-                title: localizedTitle,
-                accentColor: context.tokens.dhikr,
-                icon: Icons.notifications_active_outlined,
-                reminder: reminder,
-              ),
+            await showItemReminderSheet(
+              context,
+              item: item,
+              title: localizedTitle,
+              accent: context.tokens.dhikr,
+              reminder: reminder,
             );
           case DhikrItemAction.routine:
             if (!context.mounted) return;

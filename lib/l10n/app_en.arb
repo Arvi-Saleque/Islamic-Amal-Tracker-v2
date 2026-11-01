@@ -4316,5 +4316,7 @@
   "@routineDeleteTimeItemsMove": {"placeholders": {"count": {"type": "String"}}},
   "routineTimeChangedWindow": "{window} · changed",
   "@routineTimeChangedWindow": {"placeholders": {"window": {"type": "String"}}},
-  "routineBadgeOwn": "Your time"
+  "routineBadgeOwn": "Your time",
+  "routineTimeReminder": "Reminder",
+  "routineTimeReminderOn": "Reminder on"
 }

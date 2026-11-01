@@ -9541,4 +9541,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routineBadgeOwn => 'Your time';
+
+  @override
+  String get routineTimeReminder => 'Reminder';
+
+  @override
+  String get routineTimeReminderOn => 'Reminder on';
 }

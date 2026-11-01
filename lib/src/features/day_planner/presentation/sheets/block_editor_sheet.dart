@@ -9,6 +9,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../routine_times/data/routine_times_repository.dart';
+import '../../../routine_times/domain/routine_time.dart';
 import '../../../routine_times/routine_times_providers.dart';
 import '../../../routines/presentation/widgets/routine_helpers.dart';
 import '../../data/day_planner_repository.dart';
@@ -140,15 +141,17 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
     setState(() => _saving = true);
     final slot = widget.builtin;
     if (slot != null) {
+      final title = routineSlotLabel(AppLocalizations.of(context), slot);
       await ref
           .read(routineTimesRepositoryProvider)
           .pinBuiltin(
             slot,
-            title: routineSlotLabel(AppLocalizations.of(context), slot),
+            title: title,
             start: _start,
             end: _end,
             repeat: _repeat,
           );
+      await _followBuiltinReminder(_start, _end, _repeat, title);
       if (mounted) Navigator.of(context).pop();
       return;
     }
@@ -212,14 +215,38 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
   /// routine).
   Future<void> _resetBuiltin() async {
     final slot = widget.builtin!;
+    final title = routineSlotLabel(AppLocalizations.of(context), slot);
     setState(() => _saving = true);
     await ref
         .read(routineTimesRepositoryProvider)
-        .pinBuiltin(
-          slot,
-          title: routineSlotLabel(AppLocalizations.of(context), slot),
-        );
+        .pinBuiltin(slot, title: title);
+    final base = builtinRoutineTimeDefaults[slot]!;
+    await _followBuiltinReminder(base.start, base.end, base.repeat, title);
     if (mounted) Navigator.of(context).pop();
+  }
+
+  /// Moves a built-in time's reminder with its new start (like a block's).
+  Future<void> _followBuiltinReminder(
+    PlanTimePoint start,
+    PlanTimePoint end,
+    PlanRepeat repeat,
+    String title,
+  ) {
+    final before = widget.initial!;
+    return followBlockReminder(
+      ref,
+      before: before,
+      after: PlanBlockRule(
+        id: before.id,
+        title: title,
+        category: before.category,
+        start: start,
+        end: end,
+        repeat: repeat,
+        builtinKey: before.builtinKey,
+      ),
+      title: title,
+    );
   }
 
   Future<void> _addCategory() async {

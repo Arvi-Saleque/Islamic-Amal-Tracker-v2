@@ -1156,6 +1156,31 @@ moves items to any time.
   - Left on `RoutineSlot` on purpose: onboarding/amal presets (built-in
     times only), the smart matcher and rules (3d), `routine_template_sheet`
     (3d template merge), `amal_time_group.dart` slot lists.
+- 3d-1 (branch `feat/routine-time-reminders`): reminders.
+  - A built-in time's reminder is a `custom` reminder rule with target id
+    `routine:<key>` (`blockReminderTargetId`, `routineReminderPrefix`);
+    own times keep the block id. Card menu "Reminder" on every time
+    section; the bell shows on built-in sections too.
+  - Editing or resetting a built-in window moves its reminder
+    (`followBlockReminder(..., title:)`); removing a time with no items
+    removes its reminder (card menu and New time sheet). The Friday move
+    of After Dhuhr is not applied to its reminder.
+  - `reminderStartAt` (block_reminders.dart) is the one "new reminder
+    starts at" mapping. `showItemReminderSheet`
+    (`routine_times/presentation/item_reminder_sheet.dart`) opens an item's
+    reminder (amal, dhikr, reading, reflection) starting at its first
+    routine time.
+- Decided 2026-11-01 for the next step (3d-2, automatic routine
+  reminders; user's choices): one switch for the whole routine, off by
+  default with a one-tap "turn on" card on the routine page. When on,
+  every listed time gets a gentle notification 10 minutes before it
+  starts and another 10 minutes before it ends only while items are left;
+  the text names what is in the time; nothing rings when all is done (the
+  pending one is cancelled); actions "Open", "In 10 minutes", "Skip
+  today"; a time with its own manual reminder gets no automatic one, and
+  the time menu can turn the automatic one off for that time.
+  Then 3d-3: template merge, before_sleep from a "sleep" own time, smart
+  rules on the registry, tour.
 
 ## Open items (in priority order)
 
