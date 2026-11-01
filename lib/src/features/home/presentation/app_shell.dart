@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/navigation/floating_bottom_nav_item.dart';
 import '../../../shared/widgets/navigation/floating_notched_bottom_nav.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import '../../focus/presentation/focus_widgets.dart';
 import '../../goals/presentation/weekly_review_sync.dart';
 import '../../routine_times/presentation/routine_nudge_open_listener.dart';
 import 'section_page.dart';
@@ -41,7 +42,8 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return WeeklyReviewOpenListener(
+    return FocusTimerListener(
+      child: WeeklyReviewOpenListener(
       child: RoutineNudgeOpenListener(
       child: IamShowcaseScope(
         child: PopScope(
@@ -106,6 +108,7 @@ class AppShell extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
       ),
     );

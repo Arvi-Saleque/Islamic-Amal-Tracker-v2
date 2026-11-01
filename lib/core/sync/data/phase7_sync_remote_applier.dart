@@ -121,7 +121,8 @@ final class Phase7SyncRemoteApplier {
       SyncTableNames.goals ||
       SyncTableNames.goalMilestones ||
       SyncTableNames.planTasks ||
-      SyncTableNames.weeklyReviews => _applyGoalRow(
+      SyncTableNames.weeklyReviews ||
+      SyncTableNames.focusSessions => _applyGoalRow(
         change,
         lastSyncedAt: lastSyncedAt,
       ),

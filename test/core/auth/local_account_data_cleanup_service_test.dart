@@ -231,4 +231,17 @@ void main() {
 
     expect(await database.select(database.weeklyReviews).get(), isEmpty);
   });
+
+  test('sign-out purge removes focus sessions', () async {
+    await database.customStatement(
+      "INSERT INTO focus_sessions (id, remote_id, day, mode, source, "
+      "focus_seconds, interruptions, sync_status, created_at, updated_at) "
+      "VALUES ('f-1', 'f-1', '2026-11-02', 'manual', 'manual', 3600, 0, "
+      "'local_only', 1, 1)",
+    );
+
+    await service.clearForSignOut();
+
+    expect(await database.select(database.focusSessions).get(), isEmpty);
+  });
 }

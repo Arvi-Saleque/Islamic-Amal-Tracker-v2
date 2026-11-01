@@ -14,6 +14,9 @@ import '../../data/goals_repository.dart';
 import '../../domain/goal_rules.dart';
 import '../goal_text.dart';
 import '../providers/goals_providers.dart';
+import '../../../focus/domain/focus_timer.dart';
+import '../../../focus/presentation/focus_start_sheet.dart';
+import '../../../focus/presentation/focus_widgets.dart';
 import '../sheets/goal_detail_sheet.dart';
 import '../sheets/task_editor_sheet.dart';
 
@@ -106,7 +109,21 @@ class GoalTaskTile extends ConsumerWidget {
                 ],
               ),
             ),
-            ?trailing,
+            trailing ??
+                (canTick && !done
+                    ? FocusPlayButton(
+                        onPressed: () => showFocusStartSheet(
+                          context,
+                          link: FocusLink(
+                            label: task.title,
+                            category: goal?.category ?? task.category,
+                            goalId: task.goalId,
+                            taskId: task.id,
+                            timeKey: task.timeKey,
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink()),
           ],
         ),
       ),

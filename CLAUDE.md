@@ -1420,6 +1420,47 @@ goals), two optional notes; every step can be skipped; synced.
   `weekly_reviews_schema32_migration_test.dart`, sign-out test; migration
   tests expect user_version 32.
 
+### 38. Phase 3a: focus timer and written time (2026-11-01, branch feat/focus-timer)
+User's decisions: all four kinds (pomodoro 25/5/15 every 4, 4 rounds,
+every value changeable; a set time; stopwatch; until the running routine
+time ends), runs on the notification, starts from a task (▶), a goal
+(timer icon in the goal sheet), a routine time (its ⋮ menu) and the
+routine page's Focus row; written time for the last 7 days; synced.
+- **Server:** `supabase/migrations/0064_focus_sessions_sync.sql`: table
+  `focus_sessions` (day, mode, source timer/manual, started/ended, planned
+  minutes, focus seconds 0..86400, category, goal/task ids, time key, note,
+  interruptions), `sync_push_planner_v1` recreated from its 0063 text
+  (stops if 0063 is missing), pull/bootstrap only for **schemaVersion >=
+  5**. Tested on local Postgres 16; **applied live on 2026-11-01**, all 7
+  checks true.
+- App: **schema 33** (`FocusSessions` in `goal_tables.dart`), registered
+  like the other goal tables everywhere; pull 5 → 4 → 3 → 2 → none,
+  bootstrap 5 → … → 1, startup default 5. Repository `saveSession`,
+  `deleteSession`, `watchSessions`.
+- `features/focus/domain/focus_timer.dart`: pure timer (run segments, so
+  closing the app or a restart loses nothing): phases, focus seconds
+  (breaks and pauses left out), seconds left, boundaries (wall-clock phase
+  ends), pause/resume/stop, JSON. Block mode ends at the block's end even
+  when paused. `focusDayEditable` (7 days).
+- `features/focus/data/focus_timer_notifications.dart` (no database): the
+  state and the texts live in SharedPreferences; the notification shows a
+  chronometer and Pause/Resume/Finish; every phase change is scheduled as
+  its own notification (with a sound) that lasts until the next one; the
+  buttons work from the background (`reminderNotificationBackgroundResponse`).
+  Ids 0x5f000100 + 0..48.
+- `focus_timer_controller.dart` (`focusTimerProvider`): start (a running
+  one is saved first), pause, resume, stop (under 1 minute is not saved),
+  `reconcile` saves a timer that ran out or was finished from the
+  notification (when the app comes back; `FocusTimerListener` in
+  `AppShell`, plus a 20 s check). Last choice remembered on the phone.
+- UI: `FocusBar` on the routine page (start / running timer / today's
+  total / log), `focus_start_sheet.dart`, `focus_timer_screen.dart`,
+  `focus_log_sheet.dart` (last 7 days, written time add/edit/delete, timer
+  sessions delete). Stats, planned vs actual and the day score are 3b.
+- Tests: `test/features/focus/focus_timer_test.dart`,
+  `focus_sessions_sync_test.dart`, `focus_sessions_schema33_migration_test.dart`,
+  sign-out test; migration tests expect user_version 33.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

@@ -13,8 +13,15 @@ abstract final class GoalsSyncTables {
   static const goalMilestones = 'goal_milestones';
   static const planTasks = 'plan_tasks';
   static const weeklyReviews = 'weekly_reviews';
+  static const focusSessions = 'focus_sessions';
 
-  static const all = {goals, goalMilestones, planTasks, weeklyReviews};
+  static const all = {
+    goals,
+    goalMilestones,
+    planTasks,
+    weeklyReviews,
+    focusSessions,
+  };
 }
 
 /// Payloads for the goal tables (migration 0062 allowlists exactly these
@@ -142,6 +149,35 @@ abstract final class GoalsSyncMapper {
     'completed_at': _time(row.completedAt),
     'dismissed_at': _time(row.dismissedAt),
   };
+
+  /// Migration 0064 allowlist.
+  static Map<String, dynamic> sessionPayload(
+    FocusSession row, {
+    required String? goalRemoteId,
+    required String? taskRemoteId,
+    required String? category,
+  }) => {
+    ..._common(
+      remoteId: row.remoteId,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      deletedAt: row.deletedAt,
+      version: row.version,
+    ),
+    'day': _day(row.day),
+    'mode': row.mode,
+    'source': row.source,
+    'started_at': _time(row.startedAt),
+    'ended_at': _time(row.endedAt),
+    'planned_minutes': row.plannedMinutes,
+    'focus_seconds': row.focusSeconds,
+    'category': category,
+    'goal_id': goalRemoteId,
+    'task_id': taskRemoteId,
+    'time_key': row.timeKey,
+    'note': row.note,
+    'interruptions': row.interruptions,
+  };
 }
 
 /// Maps goal references between local ids and remote ids.
@@ -213,6 +249,32 @@ class GoalsSyncRefs {
   /// Focus goals are stored as remote ids already.
   Future<Map<String, dynamic>> reviewPayload(WeeklyReview row) async =>
       GoalsSyncMapper.reviewPayload(row);
+
+  Future<String> remoteTaskId(String taskId) async {
+    final row = await (_db.select(
+      _db.planTasks,
+    )..where((t) => t.id.equals(taskId))).getSingleOrNull();
+    return row?.remoteId ?? taskId;
+  }
+
+  Future<String> localTaskId(String taskRemoteId) async {
+    final row = await (_db.select(
+      _db.planTasks,
+    )..where((t) => t.remoteId.equals(taskRemoteId))).getSingleOrNull();
+    return row?.id ?? taskRemoteId;
+  }
+
+  Future<Map<String, dynamic>> sessionPayload(FocusSession row) async =>
+      GoalsSyncMapper.sessionPayload(
+        row,
+        goalRemoteId: row.goalId == null
+            ? null
+            : await remoteGoalId(row.goalId!),
+        taskRemoteId: row.taskId == null
+            ? null
+            : await remoteTaskId(row.taskId!),
+        category: await remoteCategory(row.category),
+      );
 }
 
 /// Writes server rows of the goal tables into the local database. Like the
@@ -266,6 +328,11 @@ class GoalsRemoteWriter {
             ?.syncStatus;
       case GoalsSyncTables.weeklyReviews:
         return (await _reviewOf(remoteId, payload))?.syncStatus;
+      case GoalsSyncTables.focusSessions:
+        return (await (_db.select(
+              _db.focusSessions,
+            )..where((r) => r.remoteId.equals(remoteId))).getSingleOrNull())
+            ?.syncStatus;
       default:
         throw ArgumentError.value(tableName, 'tableName');
     }
@@ -464,6 +531,74 @@ class GoalsRemoteWriter {
                 sourceDeviceId: Value(sourceDeviceId),
               ),
             );
+      case GoalsSyncTables.focusSessions:
+        final existing = await (_db.select(
+          _db.focusSessions,
+        )..where((r) => r.remoteId.equals(remoteId))).getSingleOrNull();
+        final day =
+            PlannerSyncMapper.calendarDay(p, 'day') ?? existing?.day;
+        if (day == null) {
+          throw FormatException('focus_sessions needs day.', p);
+        }
+        final goalRemote = PlannerSyncMapper.string(p, 'goal_id');
+        final taskRemote = PlannerSyncMapper.string(p, 'task_id');
+        await _db
+            .into(_db.focusSessions)
+            .insertOnConflictUpdate(
+              FocusSessionsCompanion(
+                id: Value(existing?.id ?? remoteId),
+                remoteId: Value(remoteId),
+                userId: userValue(),
+                day: Value(day),
+                mode: Value(
+                  PlannerSyncMapper.string(p, 'mode') ??
+                      existing?.mode ??
+                      'manual',
+                ),
+                source: Value(
+                  PlannerSyncMapper.string(p, 'source') ??
+                      existing?.source ??
+                      'manual',
+                ),
+                startedAt: Value(PlannerSyncMapper.timestamp(p, 'started_at')),
+                endedAt: Value(PlannerSyncMapper.timestamp(p, 'ended_at')),
+                plannedMinutes: Value(
+                  PlannerSyncMapper.integer(p, 'planned_minutes'),
+                ),
+                focusSeconds: Value(
+                  PlannerSyncMapper.integer(p, 'focus_seconds') ??
+                      existing?.focusSeconds ??
+                      0,
+                ),
+                category: Value(
+                  await _refs.localCategory(
+                    PlannerSyncMapper.string(p, 'category'),
+                  ),
+                ),
+                goalId: Value(
+                  goalRemote == null
+                      ? null
+                      : await _refs.localGoalId(goalRemote),
+                ),
+                taskId: Value(
+                  taskRemote == null
+                      ? null
+                      : await _refs.localTaskId(taskRemote),
+                ),
+                timeKey: Value(PlannerSyncMapper.string(p, 'time_key')),
+                note: Value(PlannerSyncMapper.string(p, 'note')),
+                interruptions: Value(
+                  PlannerSyncMapper.integer(p, 'interruptions') ?? 0,
+                ),
+                syncStatus: const Value(SyncRecordStatuses.synced),
+                createdAt: Value(createdAt),
+                updatedAt: Value(updatedAt),
+                deletedAt: Value(deletedAt),
+                version: Value(version),
+                lastSyncedAt: Value(lastSyncedAt),
+                sourceDeviceId: Value(sourceDeviceId),
+              ),
+            );
       default:
         throw ArgumentError.value(tableName, 'tableName');
     }
@@ -516,6 +651,17 @@ class GoalsRemoteWriter {
           _db.weeklyReviews,
         )..where((r) => r.remoteId.equals(remoteId))).write(
           WeeklyReviewsCompanion(
+            deletedAt: Value(deletedAt),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            version: Value(version),
+            lastSyncedAt: Value(lastSyncedAt),
+          ),
+        );
+      case GoalsSyncTables.focusSessions:
+        await (_db.update(
+          _db.focusSessions,
+        )..where((r) => r.remoteId.equals(remoteId))).write(
+          FocusSessionsCompanion(
             deletedAt: Value(deletedAt),
             syncStatus: const Value(SyncRecordStatuses.synced),
             version: Value(version),
@@ -644,6 +790,33 @@ Future<int> adoptLocalGoalRows(
       tableName: GoalsSyncTables.weeklyReviews,
       recordRemoteId: updated.remoteId,
       payloadJson: await refs.reviewPayload(updated),
+      baseVersion: 0,
+    );
+    queued++;
+  }
+
+  final sessions =
+      await (db.select(db.focusSessions)..where(
+            (r) =>
+                r.userId.isNull() |
+                r.syncStatus.equals(SyncRecordStatuses.localOnly),
+          ))
+          .get();
+  for (final row in sessions) {
+    final upload = row.deletedAt == null;
+    final updated = row.copyWith(
+      userId: Value(userId),
+      syncStatus: upload ? pending : row.syncStatus,
+      sourceDeviceId: Value(deviceId),
+    );
+    await db
+        .into(db.focusSessions)
+        .insertOnConflictUpdate(updated.toCompanion(false));
+    if (!upload) continue;
+    await outbox.enqueueOrReplacePendingUpsert(
+      tableName: GoalsSyncTables.focusSessions,
+      recordRemoteId: updated.remoteId,
+      payloadJson: await refs.sessionPayload(updated),
       baseVersion: 0,
     );
     queued++;

@@ -17777,6 +17777,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip'**
   String get weeklyReviewSkipStep;
+
+  /// No description provided for @focusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get focusTitle;
+
+  /// No description provided for @focusPhaseWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus time'**
+  String get focusPhaseWork;
+
+  /// No description provided for @focusPhaseShortBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Short break'**
+  String get focusPhaseShortBreak;
+
+  /// No description provided for @focusPhaseLongBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Long break'**
+  String get focusPhaseLongBreak;
+
+  /// No description provided for @focusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get focusPaused;
+
+  /// No description provided for @focusFinishedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus finished. It is added when you open the app.'**
+  String get focusFinishedNotice;
+
+  /// No description provided for @focusPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get focusPause;
+
+  /// No description provided for @focusResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get focusResume;
+
+  /// No description provided for @focusStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get focusStop;
+
+  /// No description provided for @focusStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get focusStart;
+
+  /// No description provided for @focusStartFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Start focus'**
+  String get focusStartFocus;
+
+  /// No description provided for @focusModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How'**
+  String get focusModeLabel;
+
+  /// No description provided for @focusModePomodoro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pomodoro'**
+  String get focusModePomodoro;
+
+  /// No description provided for @focusModeCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Set time'**
+  String get focusModeCountdown;
+
+  /// No description provided for @focusModeStopwatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopwatch'**
+  String get focusModeStopwatch;
+
+  /// No description provided for @focusModeBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Until the routine time ends'**
+  String get focusModeBlock;
+
+  /// No description provided for @focusLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get focusLength;
+
+  /// No description provided for @focusCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get focusCustom;
+
+  /// No description provided for @focusWorkLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus (min)'**
+  String get focusWorkLength;
+
+  /// No description provided for @focusShortBreakLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Short break (min)'**
+  String get focusShortBreakLength;
+
+  /// No description provided for @focusLongBreakLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Long break (min)'**
+  String get focusLongBreakLength;
+
+  /// No description provided for @focusLongBreakEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Long break after (rounds)'**
+  String get focusLongBreakEvery;
+
+  /// No description provided for @focusRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds'**
+  String get focusRounds;
+
+  /// No description provided for @focusBlockUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {time}'**
+  String focusBlockUntil(String time);
+
+  /// No description provided for @focusStopwatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts up until you finish it.'**
+  String get focusStopwatchHint;
+
+  /// No description provided for @focusNoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in particular'**
+  String get focusNoLink;
+
+  /// No description provided for @focusCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get focusCategory;
+
+  /// No description provided for @focusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus is running'**
+  String get focusRunning;
+
+  /// No description provided for @focusNoneRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'No focus is running.'**
+  String get focusNoneRunning;
+
+  /// No description provided for @focusDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get focusDiscard;
+
+  /// No description provided for @focusDiscardConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this session? Its time will not be saved.'**
+  String get focusDiscardConfirm;
+
+  /// No description provided for @focusStopConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish and save this session?'**
+  String get focusStopConfirm;
+
+  /// No description provided for @focusSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {time} of focus'**
+  String focusSaved(String time);
+
+  /// No description provided for @focusTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than a minute, so it was not saved.'**
+  String get focusTooShort;
+
+  /// No description provided for @focusToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {time}'**
+  String focusToday(String time);
+
+  /// No description provided for @focusLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus log'**
+  String get focusLog;
+
+  /// No description provided for @focusAddManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Add time'**
+  String get focusAddManual;
+
+  /// No description provided for @focusManualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add focus time'**
+  String get focusManualTitle;
+
+  /// No description provided for @focusEditManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit focus time'**
+  String get focusEditManual;
+
+  /// No description provided for @focusManualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot the timer? Write it here. The last 7 days can be changed.'**
+  String get focusManualHint;
+
+  /// No description provided for @focusDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get focusDay;
+
+  /// No description provided for @focusHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get focusHours;
+
+  /// No description provided for @focusMinutesField.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get focusMinutesField;
+
+  /// No description provided for @focusNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get focusNote;
+
+  /// No description provided for @focusSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get focusSave;
+
+  /// No description provided for @focusDurationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a time above zero.'**
+  String get focusDurationRequired;
+
+  /// No description provided for @focusLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No focus in the last 7 days yet.'**
+  String get focusLogEmpty;
+
+  /// No description provided for @focusDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this entry?'**
+  String get focusDeleteConfirm;
+
+  /// No description provided for @focusSourceManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Written'**
+  String get focusSourceManual;
+
+  /// No description provided for @focusAlreadyRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'A focus is running. Starting a new one finishes and saves it.'**
+  String get focusAlreadyRunning;
+
+  /// No description provided for @focusGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get focusGoal;
+
+  /// No description provided for @focusNoGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'No goal'**
+  String get focusNoGoal;
+
+  /// No description provided for @focusRoundOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} of {total}'**
+  String focusRoundOf(String round, String total);
+
+  /// No description provided for @focusElapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Focused'**
+  String get focusElapsed;
+
+  /// No description provided for @focusRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get focusRemaining;
 }
 
 class _AppLocalizationsDelegate

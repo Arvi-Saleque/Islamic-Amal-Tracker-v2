@@ -367,6 +367,21 @@ final class Phase6SyncLocalApplier {
                 updatedAt: updatedAt,
               ),
             ),
+      SyncTableNames.focusSessions =>
+        (_database.update(_database.focusSessions)..where(
+              (row) =>
+                  row.remoteId.equals(originalRemoteId) |
+                  row.remoteId.equals(recordRemoteId),
+            ))
+            .write(
+              FocusSessionsCompanion(
+                remoteId: Value(recordRemoteId),
+                syncStatus: Value(syncStatus),
+                lastSyncedAt: lastSyncedAt,
+                version: version,
+                updatedAt: updatedAt,
+              ),
+            ),
       _ => throw ArgumentError.value(
         tableName,
         'tableName',

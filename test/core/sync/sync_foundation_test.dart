@@ -791,6 +791,7 @@ void main() {
         'goal_milestones',
         'plan_tasks',
         'weekly_reviews',
+        'focus_sessions',
       ];
 
       for (final wire in wireNames) {
@@ -854,6 +855,7 @@ void main() {
         'goal_milestones',
         'plan_tasks',
         'weekly_reviews',
+        'focus_sessions',
       };
 
       expect(SyncTableNames.all, expectedNames);

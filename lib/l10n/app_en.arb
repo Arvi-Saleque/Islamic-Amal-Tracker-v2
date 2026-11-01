@@ -4621,5 +4621,91 @@
   "weeklyReviewSettingTime": "Reminder time",
   "weeklyReviewDelete": "Delete review",
   "weeklyReviewDeleteConfirm": "Delete this review? Tasks and goals stay as they are.",
-  "weeklyReviewSkipStep": "Skip"
+  "weeklyReviewSkipStep": "Skip",
+  "focusTitle": "Focus",
+  "focusPhaseWork": "Focus time",
+  "focusPhaseShortBreak": "Short break",
+  "focusPhaseLongBreak": "Long break",
+  "focusPaused": "Paused",
+  "focusFinishedNotice": "Focus finished. It is added when you open the app.",
+  "focusPause": "Pause",
+  "focusResume": "Resume",
+  "focusStop": "Finish",
+  "focusStart": "Start",
+  "focusStartFocus": "Start focus",
+  "focusModeLabel": "How",
+  "focusModePomodoro": "Pomodoro",
+  "focusModeCountdown": "Set time",
+  "focusModeStopwatch": "Stopwatch",
+  "focusModeBlock": "Until the routine time ends",
+  "focusLength": "Length",
+  "focusCustom": "Custom",
+  "focusWorkLength": "Focus (min)",
+  "focusShortBreakLength": "Short break (min)",
+  "focusLongBreakLength": "Long break (min)",
+  "focusLongBreakEvery": "Long break after (rounds)",
+  "focusRounds": "Rounds",
+  "focusBlockUntil": "Until {time}",
+  "@focusBlockUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focusStopwatchHint": "Counts up until you finish it.",
+  "focusNoLink": "Nothing in particular",
+  "focusCategory": "Category",
+  "focusRunning": "Focus is running",
+  "focusNoneRunning": "No focus is running.",
+  "focusDiscard": "Discard",
+  "focusDiscardConfirm": "Discard this session? Its time will not be saved.",
+  "focusStopConfirm": "Finish and save this session?",
+  "focusSaved": "Saved {time} of focus",
+  "@focusSaved": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focusTooShort": "Less than a minute, so it was not saved.",
+  "focusToday": "Today: {time}",
+  "@focusToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focusLog": "Focus log",
+  "focusAddManual": "Add time",
+  "focusManualTitle": "Add focus time",
+  "focusEditManual": "Edit focus time",
+  "focusManualHint": "Forgot the timer? Write it here. The last 7 days can be changed.",
+  "focusDay": "Day",
+  "focusHours": "Hours",
+  "focusMinutesField": "Minutes",
+  "focusNote": "Note (optional)",
+  "focusSave": "Save",
+  "focusDurationRequired": "Enter a time above zero.",
+  "focusLogEmpty": "No focus in the last 7 days yet.",
+  "focusDeleteConfirm": "Delete this entry?",
+  "focusSourceManual": "Written",
+  "focusAlreadyRunning": "A focus is running. Starting a new one finishes and saves it.",
+  "focusGoal": "Goal",
+  "focusNoGoal": "No goal",
+  "focusRoundOf": "Round {round} of {total}",
+  "@focusRoundOf": {
+    "placeholders": {
+      "round": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "focusElapsed": "Focused",
+  "focusRemaining": "Left"
 }

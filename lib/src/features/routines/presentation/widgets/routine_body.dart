@@ -36,6 +36,8 @@ import 'routine_helpers.dart';
 import '../sheets/add_to_routine_sheet.dart';
 import '../../../dua/presentation/sheets/dua_detail_sheet.dart';
 import '../routine_showcase.dart';
+import '../../../focus/domain/focus_timer.dart';
+import '../../../focus/presentation/focus_start_sheet.dart';
 
 /// The routine page's day: the prayers and the routine times in time
 /// order, the "now" line, and each time with its items (built-in times) or
@@ -432,6 +434,29 @@ class _RoutineSlotSection extends ConsumerWidget {
             color: tokens.textSecondary,
           ),
           itemBuilder: (_) => [
+            if (isToday)
+              PopupMenuItem<void>(
+                onTap: () {
+                  final day = block.statusDay;
+                  final end = DateTime(
+                    day.year,
+                    day.month,
+                    day.day,
+                  ).add(Duration(minutes: block.span.end));
+                  final name = routineTimeName(l10n, time);
+                  showFocusStartSheet(
+                    context,
+                    link: FocusLink(
+                      label: name,
+                      category: time.category,
+                      timeKey: time.key.value,
+                    ),
+                    blockEnd: end.isAfter(DateTime.now()) ? end : null,
+                    blockName: name,
+                  );
+                },
+                child: Text(l10n.focusStartFocus),
+              ),
             PopupMenuItem<void>(
               onTap: () => showRoutineTimeEditor(
                 context,

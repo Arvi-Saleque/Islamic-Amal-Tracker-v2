@@ -27,6 +27,7 @@ abstract final class Phase6SyncTables {
     SyncTableNames.goalMilestones,
     SyncTableNames.planTasks,
     SyncTableNames.weeklyReviews,
+    SyncTableNames.focusSessions,
   ];
 
   static final Set<String> allowed = hierarchy.toSet();
