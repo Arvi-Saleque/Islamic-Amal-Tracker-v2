@@ -10023,4 +10023,180 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get weeklyReviewSkipStep => 'বাদ দিন';
+
+  @override
+  String get focusTitle => 'ফোকাস';
+
+  @override
+  String get focusPhaseWork => 'কাজের সময়';
+
+  @override
+  String get focusPhaseShortBreak => 'ছোট বিরতি';
+
+  @override
+  String get focusPhaseLongBreak => 'লম্বা বিরতি';
+
+  @override
+  String get focusPaused => 'থেমে আছে';
+
+  @override
+  String get focusFinishedNotice => 'ফোকাস শেষ। app খুললে হিসাবে যোগ হবে।';
+
+  @override
+  String get focusPause => 'থামান';
+
+  @override
+  String get focusResume => 'আবার চালু';
+
+  @override
+  String get focusStop => 'শেষ করুন';
+
+  @override
+  String get focusStart => 'শুরু করুন';
+
+  @override
+  String get focusStartFocus => 'ফোকাস শুরু';
+
+  @override
+  String get focusModeLabel => 'কীভাবে';
+
+  @override
+  String get focusModePomodoro => 'পোমোডোরো';
+
+  @override
+  String get focusModeCountdown => 'নির্দিষ্ট সময়';
+
+  @override
+  String get focusModeStopwatch => 'স্টপওয়াচ';
+
+  @override
+  String get focusModeBlock => 'রুটিনের সময় শেষ পর্যন্ত';
+
+  @override
+  String get focusLength => 'কতক্ষণ';
+
+  @override
+  String get focusCustom => 'নিজে ঠিক করুন';
+
+  @override
+  String get focusWorkLength => 'কাজ (মিনিট)';
+
+  @override
+  String get focusShortBreakLength => 'ছোট বিরতি (মিনিট)';
+
+  @override
+  String get focusLongBreakLength => 'লম্বা বিরতি (মিনিট)';
+
+  @override
+  String get focusLongBreakEvery => 'কত round পর লম্বা বিরতি';
+
+  @override
+  String get focusRounds => 'মোট round';
+
+  @override
+  String focusBlockUntil(String time) {
+    return '$time পর্যন্ত';
+  }
+
+  @override
+  String get focusStopwatchHint => 'আপনি শেষ না করা পর্যন্ত সময় গুনবে।';
+
+  @override
+  String get focusNoLink => 'নির্দিষ্ট কিছু না';
+
+  @override
+  String get focusCategory => 'বিভাগ';
+
+  @override
+  String get focusRunning => 'ফোকাস চলছে';
+
+  @override
+  String get focusNoneRunning => 'কোনো ফোকাস চলছে না।';
+
+  @override
+  String get focusDiscard => 'বাদ দিন';
+
+  @override
+  String get focusDiscardConfirm =>
+      'এই session বাদ দেবেন? সময়টা হিসাবে যোগ হবে না।';
+
+  @override
+  String get focusStopConfirm => 'session শেষ করে হিসাবে রাখবেন?';
+
+  @override
+  String focusSaved(String time) {
+    return '$time ফোকাস হিসাবে যোগ হয়েছে';
+  }
+
+  @override
+  String get focusTooShort => 'এক মিনিটের কম, তাই রাখা হয়নি।';
+
+  @override
+  String focusToday(String time) {
+    return 'আজ: $time';
+  }
+
+  @override
+  String get focusLog => 'ফোকাসের হিসাব';
+
+  @override
+  String get focusAddManual => 'হাতে সময় যোগ';
+
+  @override
+  String get focusManualTitle => 'ফোকাসের সময় লিখুন';
+
+  @override
+  String get focusEditManual => 'ফোকাসের সময় বদলান';
+
+  @override
+  String get focusManualHint =>
+      'timer চালাতে ভুলে গেছেন? এখানে লিখুন। শেষ ৭ দিনের হিসাব বদলানো যায়।';
+
+  @override
+  String get focusDay => 'দিন';
+
+  @override
+  String get focusHours => 'ঘণ্টা';
+
+  @override
+  String get focusMinutesField => 'মিনিট';
+
+  @override
+  String get focusNote => 'নোট (ঐচ্ছিক)';
+
+  @override
+  String get focusSave => 'সংরক্ষণ করুন';
+
+  @override
+  String get focusDurationRequired => 'শূন্যের বেশি সময় লিখুন।';
+
+  @override
+  String get focusLogEmpty => 'শেষ ৭ দিনে এখনো কোনো ফোকাস নেই।';
+
+  @override
+  String get focusDeleteConfirm => 'এই হিসাবটি মুছবেন?';
+
+  @override
+  String get focusSourceManual => 'হাতে লেখা';
+
+  @override
+  String get focusAlreadyRunning =>
+      'একটা ফোকাস চলছে। নতুনটা শুরু করলে আগেরটা শেষ হয়ে হিসাবে যোগ হবে।';
+
+  @override
+  String get focusGoal => 'লক্ষ্য';
+
+  @override
+  String get focusNoGoal => 'লক্ষ্য ছাড়া';
+
+  @override
+  String focusRoundOf(String round, String total) {
+    return 'round $round/$total';
+  }
+
+  @override
+  String get focusElapsed => 'ফোকাস হয়েছে';
+
+  @override
+  String get focusRemaining => 'বাকি';
 }

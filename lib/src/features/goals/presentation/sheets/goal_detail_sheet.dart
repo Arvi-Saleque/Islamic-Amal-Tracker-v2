@@ -13,6 +13,8 @@ import '../../domain/goal_rules.dart';
 import '../goal_text.dart';
 import '../providers/goals_providers.dart';
 import '../widgets/goal_widgets.dart';
+import '../../../focus/domain/focus_timer.dart';
+import '../../../focus/presentation/focus_start_sheet.dart';
 import 'goal_editor_sheet.dart';
 import 'task_editor_sheet.dart';
 
@@ -142,6 +144,19 @@ class _GoalDetailSheetState extends ConsumerState<GoalDetailSheet> {
                   ),
                 ),
               ),
+              if (!reached)
+                IconButton(
+                  tooltip: l10n.focusStartFocus,
+                  icon: Icon(Icons.timer_outlined, color: accent),
+                  onPressed: () => showFocusStartSheet(
+                    context,
+                    link: FocusLink(
+                      label: goal.title,
+                      category: goal.category,
+                      goalId: goal.id,
+                    ),
+                  ),
+                ),
               IconButton(
                 tooltip: l10n.goalsEdit,
                 icon: const Icon(Icons.edit_outlined),

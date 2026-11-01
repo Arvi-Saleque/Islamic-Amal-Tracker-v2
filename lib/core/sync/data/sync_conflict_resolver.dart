@@ -148,6 +148,7 @@ class SyncConflictResolver {
             case 'goal_milestones':
             case 'plan_tasks':
             case 'weekly_reviews':
+            case 'focus_sessions':
               // A local delete wins, otherwise the server's row (the other
               // phone's change) is kept, like categories and items.
               await _resolveTrackerOrReminders(conflict, local, server);
@@ -951,6 +952,7 @@ class SyncConflictResolver {
       case 'goal_milestones':
       case 'plan_tasks':
       case 'weekly_reviews':
+      case 'focus_sessions':
         await GoalsRemoteWriter(database).write(
           tableName,
           effectivePayload,
@@ -1069,6 +1071,11 @@ class SyncConflictResolver {
         await (database.update(database.weeklyReviews)
               ..where((row) => row.remoteId.equals(recordRemoteId)))
             .write(WeeklyReviewsCompanion(syncStatus: Value(syncStatus)));
+        break;
+      case 'focus_sessions':
+        await (database.update(database.focusSessions)
+              ..where((row) => row.remoteId.equals(recordRemoteId)))
+            .write(FocusSessionsCompanion(syncStatus: Value(syncStatus)));
         break;
     }
   }

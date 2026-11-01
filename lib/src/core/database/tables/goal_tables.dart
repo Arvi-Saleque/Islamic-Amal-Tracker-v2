@@ -133,3 +133,49 @@ class WeeklyReviews extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// A focus session (phase 3a, schema 33): a timer run or time the user
+/// wrote down, optionally for a goal, task, routine time and category.
+class FocusSessions extends Table {
+  TextColumn get id => text()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
+  TextColumn get userId => text().nullable()();
+
+  /// The local day the time counts for.
+  TextColumn get day => text().map(const CalendarDayConverter())();
+
+  /// `pomodoro`, `countdown`, `stopwatch`, `block` or `manual`.
+  TextColumn get mode => text()();
+
+  /// `timer` or `manual`.
+  TextColumn get source => text()();
+  DateTimeColumn get startedAt => dateTime().nullable()();
+  DateTimeColumn get endedAt => dateTime().nullable()();
+  IntColumn get plannedMinutes => integer().nullable()();
+
+  /// Focused time (pauses and breaks left out).
+  IntColumn get focusSeconds => integer()();
+  TextColumn get category => text().nullable()();
+
+  /// [Goals] / [PlanTasks] ids (no foreign keys, like tasks).
+  TextColumn get goalId => text().nullable()();
+  TextColumn get taskId => text().nullable()();
+
+  /// A `RoutineTimeKey` value (`after_fajr`, `time:<id>`).
+  TextColumn get timeKey => text().nullable()();
+  TextColumn get note => text().nullable()();
+  IntColumn get interruptions => integer().withDefault(const Constant(0))();
+  TextColumn get syncStatus =>
+      text().clientDefault(() => SyncStatus.localOnly.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

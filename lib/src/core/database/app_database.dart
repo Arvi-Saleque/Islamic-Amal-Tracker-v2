@@ -57,6 +57,7 @@ part 'tables/goal_tables.dart';
     GoalMilestones,
     PlanTasks,
     WeeklyReviews,
+    FocusSessions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -65,7 +66,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 32;
+  int get schemaVersion => 33;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -359,6 +360,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 32) {
         // Planner phase 2c: weekly reviews.
         await migrator.createTable(weeklyReviews);
+      }
+      if (from < 33) {
+        // Phase 3a: focus sessions.
+        await migrator.createTable(focusSessions);
       }
     },
   );

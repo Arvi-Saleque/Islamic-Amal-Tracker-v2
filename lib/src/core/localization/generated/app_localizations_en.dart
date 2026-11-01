@@ -10021,4 +10021,181 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weeklyReviewSkipStep => 'Skip';
+
+  @override
+  String get focusTitle => 'Focus';
+
+  @override
+  String get focusPhaseWork => 'Focus time';
+
+  @override
+  String get focusPhaseShortBreak => 'Short break';
+
+  @override
+  String get focusPhaseLongBreak => 'Long break';
+
+  @override
+  String get focusPaused => 'Paused';
+
+  @override
+  String get focusFinishedNotice =>
+      'Focus finished. It is added when you open the app.';
+
+  @override
+  String get focusPause => 'Pause';
+
+  @override
+  String get focusResume => 'Resume';
+
+  @override
+  String get focusStop => 'Finish';
+
+  @override
+  String get focusStart => 'Start';
+
+  @override
+  String get focusStartFocus => 'Start focus';
+
+  @override
+  String get focusModeLabel => 'How';
+
+  @override
+  String get focusModePomodoro => 'Pomodoro';
+
+  @override
+  String get focusModeCountdown => 'Set time';
+
+  @override
+  String get focusModeStopwatch => 'Stopwatch';
+
+  @override
+  String get focusModeBlock => 'Until the routine time ends';
+
+  @override
+  String get focusLength => 'Length';
+
+  @override
+  String get focusCustom => 'Custom';
+
+  @override
+  String get focusWorkLength => 'Focus (min)';
+
+  @override
+  String get focusShortBreakLength => 'Short break (min)';
+
+  @override
+  String get focusLongBreakLength => 'Long break (min)';
+
+  @override
+  String get focusLongBreakEvery => 'Long break after (rounds)';
+
+  @override
+  String get focusRounds => 'Rounds';
+
+  @override
+  String focusBlockUntil(String time) {
+    return 'Until $time';
+  }
+
+  @override
+  String get focusStopwatchHint => 'Counts up until you finish it.';
+
+  @override
+  String get focusNoLink => 'Nothing in particular';
+
+  @override
+  String get focusCategory => 'Category';
+
+  @override
+  String get focusRunning => 'Focus is running';
+
+  @override
+  String get focusNoneRunning => 'No focus is running.';
+
+  @override
+  String get focusDiscard => 'Discard';
+
+  @override
+  String get focusDiscardConfirm =>
+      'Discard this session? Its time will not be saved.';
+
+  @override
+  String get focusStopConfirm => 'Finish and save this session?';
+
+  @override
+  String focusSaved(String time) {
+    return 'Saved $time of focus';
+  }
+
+  @override
+  String get focusTooShort => 'Less than a minute, so it was not saved.';
+
+  @override
+  String focusToday(String time) {
+    return 'Today: $time';
+  }
+
+  @override
+  String get focusLog => 'Focus log';
+
+  @override
+  String get focusAddManual => 'Add time';
+
+  @override
+  String get focusManualTitle => 'Add focus time';
+
+  @override
+  String get focusEditManual => 'Edit focus time';
+
+  @override
+  String get focusManualHint =>
+      'Forgot the timer? Write it here. The last 7 days can be changed.';
+
+  @override
+  String get focusDay => 'Day';
+
+  @override
+  String get focusHours => 'Hours';
+
+  @override
+  String get focusMinutesField => 'Minutes';
+
+  @override
+  String get focusNote => 'Note (optional)';
+
+  @override
+  String get focusSave => 'Save';
+
+  @override
+  String get focusDurationRequired => 'Enter a time above zero.';
+
+  @override
+  String get focusLogEmpty => 'No focus in the last 7 days yet.';
+
+  @override
+  String get focusDeleteConfirm => 'Delete this entry?';
+
+  @override
+  String get focusSourceManual => 'Written';
+
+  @override
+  String get focusAlreadyRunning =>
+      'A focus is running. Starting a new one finishes and saves it.';
+
+  @override
+  String get focusGoal => 'Goal';
+
+  @override
+  String get focusNoGoal => 'No goal';
+
+  @override
+  String focusRoundOf(String round, String total) {
+    return 'Round $round of $total';
+  }
+
+  @override
+  String get focusElapsed => 'Focused';
+
+  @override
+  String get focusRemaining => 'Left';
 }

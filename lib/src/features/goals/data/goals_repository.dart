@@ -798,6 +798,154 @@ class GoalsRepository {
     );
   }
 
+  // Focus sessions (phase 3a) ----------------------------------------------
+
+  /// Live focus sessions, newest day first.
+  Stream<List<FocusSession>> watchSessions() {
+    final query = _db.select(_db.focusSessions)
+      ..where((s) => s.deletedAt.isNull())
+      ..orderBy([
+        (s) => OrderingTerm.desc(s.day),
+        (s) => OrderingTerm.desc(s.createdAt),
+      ]);
+    return query.watch();
+  }
+
+  /// Saves a session ([id] null = new) and returns its id. Seconds are kept
+  /// to 0..86400; an empty link is stored as none.
+  Future<String> saveSession({
+    String? id,
+    required DateTime day,
+    required String mode,
+    required String source,
+    DateTime? startedAt,
+    DateTime? endedAt,
+    int? plannedMinutes,
+    required int focusSeconds,
+    String? category,
+    String? goalId,
+    String? taskId,
+    String? timeKey,
+    String? note,
+    int interruptions = 0,
+  }) async {
+    final identity = await _syncIdentity();
+    final now = _nowUtc;
+    final seconds = focusSeconds.clamp(0, 86400);
+    final planned = plannedMinutes == null || plannedMinutes <= 0
+        ? null
+        : plannedMinutes.clamp(1, 1440);
+    return _syncTransaction.runSyncWrite(() async {
+      final existing = id == null
+          ? null
+          : await (_db.select(_db.focusSessions)
+                  ..where((s) => s.id.equals(id) & s.deletedAt.isNull()))
+                .getSingleOrNull();
+      if (id != null && existing == null) {
+        throw StateError('Focus session $id was not found.');
+      }
+      if (existing == null) {
+        final newId = _newId();
+        final row = FocusSession(
+          id: newId,
+          remoteId: newId,
+          userId: identity.userId,
+          day: _dateOnly(day)!,
+          mode: mode,
+          source: source,
+          startedAt: startedAt?.toUtc(),
+          endedAt: endedAt?.toUtc(),
+          plannedMinutes: planned,
+          focusSeconds: seconds,
+          category: _clean(category),
+          goalId: _clean(goalId),
+          taskId: _clean(taskId),
+          timeKey: _clean(timeKey),
+          note: _clean(note),
+          interruptions: interruptions < 0 ? 0 : interruptions,
+          syncStatus: identity.syncStatus,
+          createdAt: now,
+          updatedAt: now,
+          version: 1,
+          sourceDeviceId: identity.deviceId,
+        );
+        await _db.into(_db.focusSessions).insert(row);
+        await _queue(
+          identity,
+          table: GoalsSyncTables.focusSessions,
+          remoteId: row.remoteId,
+          payload: await _refs.sessionPayload(row),
+        );
+        return newId;
+      }
+      await _putSession(
+        existing,
+        existing.copyWith(
+          day: _dateOnly(day)!,
+          mode: mode,
+          source: source,
+          startedAt: Value(startedAt?.toUtc()),
+          endedAt: Value(endedAt?.toUtc()),
+          plannedMinutes: Value(planned),
+          focusSeconds: seconds,
+          category: Value(_clean(category)),
+          goalId: Value(_clean(goalId)),
+          taskId: Value(_clean(taskId)),
+          timeKey: Value(_clean(timeKey)),
+          note: Value(_clean(note)),
+          interruptions: interruptions < 0 ? 0 : interruptions,
+        ),
+        now,
+        identity,
+      );
+      return existing.id;
+    });
+  }
+
+  Future<void> deleteSession(String id) async {
+    final identity = await _syncIdentity();
+    final now = _nowUtc;
+    await _syncTransaction.runSyncWrite(() async {
+      final row = await (_db.select(
+        _db.focusSessions,
+      )..where((s) => s.id.equals(id) & s.deletedAt.isNull())).getSingleOrNull();
+      if (row == null) return;
+      await _putSession(row, row, now, identity, removing: true);
+    });
+  }
+
+  Future<void> _putSession(
+    FocusSession before,
+    FocusSession changed,
+    DateTime now,
+    SyncWriteIdentity identity, {
+    bool removing = false,
+  }) async {
+    final row = changed.copyWith(
+      userId: Value(before.userId ?? identity.userId),
+      deletedAt: removing ? Value(now) : Value(changed.deletedAt),
+      syncStatus: _statusAfter(
+        identity,
+        before: before.syncStatus,
+        removing: removing,
+      ),
+      updatedAt: now,
+      version: before.version + 1,
+      sourceDeviceId: Value(identity.deviceId),
+    );
+    await _db
+        .into(_db.focusSessions)
+        .insertOnConflictUpdate(row.toCompanion(false));
+    await _queue(
+      identity,
+      table: GoalsSyncTables.focusSessions,
+      remoteId: row.remoteId,
+      payload: await _refs.sessionPayload(row),
+      before: (status: before.syncStatus, version: before.version),
+      delete: removing,
+    );
+  }
+
   /// The statuses (`done`, `partial`, `skipped`) of "my day" blocks marked
   /// from [start] to [end] (calendar days, both included).
   Future<List<String>> blockStatusesBetween(DateTime start, DateTime end) async {

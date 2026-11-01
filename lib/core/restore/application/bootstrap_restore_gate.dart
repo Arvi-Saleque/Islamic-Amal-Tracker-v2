@@ -351,6 +351,7 @@ const _significantDataTables = [
   'goal_milestones',
   'plan_tasks',
   'weekly_reviews',
+  'focus_sessions',
 ];
 
 const _unsyncedOutboxStatuses = {

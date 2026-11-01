@@ -38,6 +38,7 @@ import 'reminder_schedule_time_resolver.dart';
 import 'reminder_snooze_utils.dart';
 import 'routine_nudge_notifications.dart';
 import 'weekly_review_notifications.dart';
+import '../../focus/data/focus_timer_notifications.dart';
 import 'smart_reminder_event_repository.dart';
 
 final reminderNotificationServiceProvider =
@@ -212,6 +213,13 @@ Future<void> _handleBackgroundNotificationResponse(
   NotificationResponse response,
 ) async {
   if (await handleRoutineNudgeResponse(
+    ReminderNotificationService.sharedPlugin,
+    response,
+    background: true,
+  )) {
+    return;
+  }
+  if (await handleFocusTimerResponse(
     ReminderNotificationService.sharedPlugin,
     response,
     background: true,
@@ -882,6 +890,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
   Future<void> handleNotificationResponse(NotificationResponse response) async {
     if (await handleRoutineNudgeResponse(_plugin, response)) return;
     if (handleWeeklyReviewResponse(response)) return;
+    if (await handleFocusTimerResponse(_plugin, response)) return;
     final request = NotificationActionRequest.fromResponse(response);
     if (request == null) return;
 

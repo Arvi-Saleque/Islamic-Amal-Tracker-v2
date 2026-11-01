@@ -219,6 +219,8 @@ class BootstrapRestoreApplicator {
           ('plan_tasks', response.tables.planTasks),
           // Weekly reviews (schemaVersion 4, migration 0063).
           ('weekly_reviews', response.tables.weeklyReviews),
+          // Focus sessions (schemaVersion 5, migration 0064).
+          ('focus_sessions', response.tables.focusSessions),
         ]) {
           await applyTable(
             table,
@@ -302,6 +304,7 @@ class BootstrapRestoreApplicator {
   }
 
   Future<void> _clearSupportedTables() async {
+    await _database.delete(_database.focusSessions).go();
     await _database.delete(_database.weeklyReviews).go();
     await _database.delete(_database.planTasks).go();
     await _database.delete(_database.goalMilestones).go();
@@ -526,6 +529,7 @@ const _restoreClearGuardQueries = [
   'SELECT 1 FROM goal_milestones LIMIT 1',
   'SELECT 1 FROM plan_tasks LIMIT 1',
   'SELECT 1 FROM weekly_reviews LIMIT 1',
+  'SELECT 1 FROM focus_sessions LIMIT 1',
 ];
 
 const _restoreClearGuardOutboxTables = [
@@ -550,4 +554,5 @@ const _restoreClearGuardOutboxTables = [
   'goal_milestones',
   'plan_tasks',
   'weekly_reviews',
+  'focus_sessions',
 ];

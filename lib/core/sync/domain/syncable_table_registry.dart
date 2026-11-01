@@ -168,6 +168,13 @@ final class SyncableTableRegistry {
       requiresPostRestoreRebuild: false,
     ),
     SyncableTableDefinition(
+      table: SyncableTable.focusSessions,
+      wireName: 'focus_sessions',
+      requiredForBackendMvp: true,
+      containsSensitiveUserContent: false,
+      requiresPostRestoreRebuild: false,
+    ),
+    SyncableTableDefinition(
       table: SyncableTable.appSettings,
       wireName: 'app_settings',
       requiredForBackendMvp: true,

@@ -114,6 +114,10 @@ final class LocalSyncTableMappings {
     wireTableName: 'weekly_reviews',
     localTableName: 'weekly_reviews',
   );
+  static const focusSessions = LocalSyncTableMapping(
+    wireTableName: 'focus_sessions',
+    localTableName: 'focus_sessions',
+  );
 
   static const requiredMappings = <LocalSyncTableMapping>[
     prayerLogs,
@@ -138,6 +142,7 @@ final class LocalSyncTableMappings {
     goalMilestones,
     planTasks,
     weeklyReviews,
+    focusSessions,
   ];
 
   static List<LocalSyncTableMapping> get allRequiredMappings =>

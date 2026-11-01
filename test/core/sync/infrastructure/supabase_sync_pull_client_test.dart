@@ -37,18 +37,27 @@ void main() {
       final request = httpClient.requests.single;
       expect(request.method, 'POST');
       expect(request.url.path, '/rest/v1/rpc/sync_pull_v1');
-      // schemaVersion 4 also asks for the planner (0060), goal (0062) and
-      // weekly review (0063) tables.
+      // schemaVersion 5 also asks for the planner (0060), goal (0062),
+      // weekly review (0063) and focus session (0064) tables.
       expect(jsonDecode(request.body), {
-        'request': {..._request.toJson(), 'schemaVersion': 4},
+        'request': {..._request.toJson(), 'schemaVersion': 5},
       });
       expect(response.serverCursor, '9');
       expect(response.changes.single.operation, SyncOperationType.upsert);
       expect(response.changes.single.serverVersion, 9);
     });
 
-    test('steps down 4, 3, 2, then no schemaVersion on an older server', () async {
+    test('steps down 5, 4, 3, 2, then no schemaVersion on an older server', () async {
       final httpClient = _SequenceHttpClient([
+        (
+            400,
+            jsonEncode({
+              'code': '22023',
+              'message': 'sync_pull_v1 unsupported schemaVersion',
+              'details': null,
+              'hint': null,
+            }),
+          ),
         (
             400,
             jsonEncode({
@@ -87,11 +96,12 @@ void main() {
           (jsonDecode(body) as Map<String, dynamic>)['request']
               as Map<String, dynamic>,
       ];
-      expect(bodies, hasLength(4));
-      expect(bodies[0]['schemaVersion'], 4);
-      expect(bodies[1]['schemaVersion'], 3);
-      expect(bodies[2]['schemaVersion'], 2);
-      expect(bodies[3].containsKey('schemaVersion'), isFalse);
+      expect(bodies, hasLength(5));
+      expect(bodies[0]['schemaVersion'], 5);
+      expect(bodies[1]['schemaVersion'], 4);
+      expect(bodies[2]['schemaVersion'], 3);
+      expect(bodies[3]['schemaVersion'], 2);
+      expect(bodies[4].containsKey('schemaVersion'), isFalse);
       expect(response.serverCursor, '0');
     });
 
@@ -105,6 +115,7 @@ void main() {
               SyncTableNames.goalMilestones,
               SyncTableNames.planTasks,
               SyncTableNames.weeklyReviews,
+              SyncTableNames.focusSessions,
             ])
               {
                 'table': table,
@@ -127,6 +138,7 @@ void main() {
         SyncTableNames.goalMilestones,
         SyncTableNames.planTasks,
         SyncTableNames.weeklyReviews,
+        SyncTableNames.focusSessions,
       ]);
     });
 

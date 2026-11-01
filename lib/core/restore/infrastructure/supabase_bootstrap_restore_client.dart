@@ -82,7 +82,7 @@ final class SupabaseBootstrapRestoreClient implements BootstrapRestoreClient {
 
   /// schemaVersion 2 (migration 0060) also returns the day planner tables,
   /// 3 (migration 0062) the goals and tasks, 4 (migration 0063) the weekly
-  /// reviews too. A server that does not know
+  /// reviews, 5 (migration 0064) the focus sessions too. A server that does not know
   /// the version answers "unsupported schemaVersion"; the request is then
   /// sent again one version lower, down to 1.
   Future<Object?> _callRpc(BootstrapRestoreRequest request) async {

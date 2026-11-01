@@ -28,6 +28,7 @@ import '../../routine_times/routine_times_providers.dart';
 import 'models/routine_item_progress.dart';
 import 'providers/routine_progress_provider.dart';
 import 'routine_showcase.dart';
+import '../../focus/presentation/focus_widgets.dart';
 import 'widgets/routine_body.dart';
 import 'widgets/routine_helpers.dart';
 
@@ -189,6 +190,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
           onChanged: ref.read(routinePageTabProvider.notifier).show,
         ),
         const SizedBox(height: AppSpacing.lg),
+        const FocusBar(),
         if (tab == RoutinePageTab.goals) const GoalsTab(),
         if (tab == RoutinePageTab.today) ...[
           PlannerDaySwitcher(day: day, today: today),

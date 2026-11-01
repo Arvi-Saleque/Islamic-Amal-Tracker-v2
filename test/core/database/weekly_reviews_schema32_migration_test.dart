@@ -10,7 +10,7 @@ Future<List<String>> _schema31Sql() async {
   final rows = await tempDb.customSelect('''
     SELECT sql FROM sqlite_master
     WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%'
-      AND tbl_name NOT IN ('weekly_reviews')
+      AND tbl_name NOT IN ('weekly_reviews', 'focus_sessions')
     ORDER BY CASE type WHEN 'table' THEN 0 ELSE 1 END
   ''').get();
   await tempDb.close();
@@ -43,6 +43,6 @@ void main() {
     expect(await db.select(db.weeklyReviews).get(), isEmpty);
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 32);
+    expect(version.read<int>('user_version'), 33);
   });
 }

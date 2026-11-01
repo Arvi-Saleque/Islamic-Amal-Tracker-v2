@@ -126,8 +126,9 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
     required String userId,
     // 2: the day planner tables are restored too (migration 0060);
     // 3: goals and tasks as well (migration 0062);
-    // 4: weekly reviews as well (migration 0063).
-    int schemaVersion = 4,
+    // 4: weekly reviews as well (migration 0063);
+    // 5: focus sessions as well (migration 0064).
+    int schemaVersion = 5,
   }) {
     final existing = _running;
     if (existing != null) return existing;
@@ -248,6 +249,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       final List<Map<String, dynamic>> allGoalMilestones = [];
       final List<Map<String, dynamic>> allPlanTasks = [];
       final List<Map<String, dynamic>> allWeeklyReviews = [];
+      final List<Map<String, dynamic>> allFocusSessions = [];
 
       int pagesFetchedCount = 0;
       while (true) {
@@ -281,6 +283,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
         allGoalMilestones.addAll(response.tables.goalMilestones);
         allPlanTasks.addAll(response.tables.planTasks);
         allWeeklyReviews.addAll(response.tables.weeklyReviews);
+        allFocusSessions.addAll(response.tables.focusSessions);
 
         appSettingsCount += response.tables.appSettings.length;
         trackerCategoriesCount += response.tables.trackerCategories.length;
@@ -333,6 +336,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
           goalMilestones: allGoalMilestones,
           planTasks: allPlanTasks,
           weeklyReviews: allWeeklyReviews,
+          focusSessions: allFocusSessions,
         ),
       );
 
@@ -366,6 +370,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
         'goal_milestones': allGoalMilestones.length,
         'plan_tasks': allPlanTasks.length,
         'weekly_reviews': allWeeklyReviews.length,
+        'focus_sessions': allFocusSessions.length,
       };
 
       await _metadataDao.setValue(

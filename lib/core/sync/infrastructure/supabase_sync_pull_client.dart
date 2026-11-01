@@ -12,13 +12,14 @@ final class SupabaseSyncPullClient implements SyncPullClient {
 
   /// schemaVersion 2 (migration 0060) also returns the day planner tables,
   /// 3 (migration 0062) the goals and tasks, 4 (migration 0063) the weekly
-  /// reviews too. A server that does not know the version answers
-  /// "unsupported schemaVersion"; the request is then sent again one step
-  /// lower (4, 3, 2, then without it), so the rollout order does not matter.
-  static const int requestSchemaVersion = 4;
+  /// reviews, 5 (migration 0064) the focus sessions too. A server that does
+  /// not know the version answers "unsupported schemaVersion"; the request
+  /// is then sent again one step lower (5, 4, 3, 2, then without it), so the
+  /// rollout order does not matter.
+  static const int requestSchemaVersion = 5;
 
   /// Versions tried in order; `null` sends no schemaVersion (pre-0060).
-  static const List<int?> schemaVersionFallbacks = [4, 3, 2, null];
+  static const List<int?> schemaVersionFallbacks = [5, 4, 3, 2, null];
 
   final SupabaseClient _client;
   final String rpcName;
