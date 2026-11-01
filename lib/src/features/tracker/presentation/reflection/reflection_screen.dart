@@ -30,6 +30,7 @@ import '../../../../core/onboarding/presentation/iam_showcase_target.dart';
 import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 import 'reflection_showcase.dart';
 import '../../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../focus/presentation/reflection_time_summary.dart';
 
 class ReflectionScreen extends ConsumerStatefulWidget {
   const ReflectionScreen({super.key});
@@ -666,6 +667,8 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
         // Custom Premium Tab Bar Selector
         ReflectionDateSwitcher(date: selectedDate),
         const SizedBox(height: AppSpacing.lg),
+        // Phase 3b: the day's focus against its plan, in one line.
+        ReflectionTimeSummary(date: selectedDate),
 
         Container(
           padding: const EdgeInsets.all(4),

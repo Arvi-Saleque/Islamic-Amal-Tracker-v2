@@ -4707,5 +4707,75 @@
     }
   },
   "focusElapsed": "Focused",
-  "focusRemaining": "Left"
+  "focusRemaining": "Left",
+  "timeTab": "Time",
+  "timePeriodDay": "Day",
+  "timePeriodWeek": "Week",
+  "timePeriodMonth": "Month",
+  "timeFocused": "Focused",
+  "timePlannedValue": "Planned {time}",
+  "@timePlannedValue": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTargetValue": "Target {time}",
+  "@timeTargetValue": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeStreak": "Focus streak",
+  "timeStreakDays": "{count} days",
+  "@timeStreakDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "timeBestHour": "Best around {time}",
+  "@timeBestHour": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeRoutineScore": "Routine and time",
+  "timeRoutineScoreHint": "Own blocks done and time against the plan",
+  "timeRoutineScoreNone": "Nothing planned for this day",
+  "timeByCategory": "By category",
+  "timeTargets": "Daily targets",
+  "timeTargetsHint": "Optional: how long you want to give each category a day. Leave it at zero for none.",
+  "timeNoTarget": "none",
+  "timeEmptyTitle": "No time yet",
+  "timeEmptyBody": "Start a focus or write down time, and it shows here by category.",
+  "timeMonthNoPlan": "A month shows focused time only; plans and targets are on the day and week views.",
+  "reflectionFocusLine": "Focus this day: {time}",
+  "@reflectionFocusLine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reflectionFocusOfPlan": "Focus: {time} of {plan} planned ({percent}%)",
+  "@reflectionFocusOfPlan": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  }
 }

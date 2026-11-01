@@ -1461,6 +1461,29 @@ routine page's Focus row; written time for the last 7 days; synced.
   `focus_sessions_sync_test.dart`, `focus_sessions_schema33_migration_test.dart`,
   sign-out test; migration tests expect user_version 33.
 
+### 39. Phase 3b: time stats (2026-11-01, branch feat/time-stats)
+User's decisions: a third routine page tab "সময়"; planned = own "my day"
+blocks + task estimates, plus optional daily targets per category; the
+day score stays apart from the amal % (a separate "routine and time" %);
+a one-line summary on the muhasabah page. No migration.
+- `focus/domain/time_stats.dart` (pure): `plannedForDay` (own blocks as
+  category/minutes + estimates of that day's tasks under the goal's
+  category, else the task's), `timeStats` (per day and category, actual vs
+  plan vs target × days; a target wins over the plan as the yardstick),
+  `focusStreak` (today without focus does not break it), `bestFocusHour`
+  (timer sessions by start hour), `routineTimeScore` (average of own
+  blocks done (partial 0.5) and time over plan/targets, capped at 1).
+- `focus/presentation/time_stats_providers.dart`: targets in the synced app
+  setting `focus_targets` (category → minutes a day); `timeViewProvider`
+  (day / week (the review week) / month, never past today);
+  `ownBlocksOfDayProvider` leaves out built-in prayer routine times (they
+  would inflate ibadah); a month shows actual time only.
+- UI: `time_tab.dart` (period switcher, totals, streak, best hour, routine
+  and time % for a day, stacked day bars for week/month, categories with
+  progress, daily targets sheet); `RoutinePageTab.time`;
+  `ReflectionTimeSummary` under the muhasabah date switcher.
+- Test: `test/features/focus/time_stats_test.dart`.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

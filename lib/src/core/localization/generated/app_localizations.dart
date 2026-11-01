@@ -18107,6 +18107,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Left'**
   String get focusRemaining;
+
+  /// No description provided for @timeTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get timeTab;
+
+  /// No description provided for @timePeriodDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get timePeriodDay;
+
+  /// No description provided for @timePeriodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get timePeriodWeek;
+
+  /// No description provided for @timePeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get timePeriodMonth;
+
+  /// No description provided for @timeFocused.
+  ///
+  /// In en, this message translates to:
+  /// **'Focused'**
+  String get timeFocused;
+
+  /// No description provided for @timePlannedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned {time}'**
+  String timePlannedValue(String time);
+
+  /// No description provided for @timeTargetValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {time}'**
+  String timeTargetValue(String time);
+
+  /// No description provided for @timeStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus streak'**
+  String get timeStreak;
+
+  /// No description provided for @timeStreakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String timeStreakDays(String count);
+
+  /// No description provided for @timeBestHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Best around {time}'**
+  String timeBestHour(String time);
+
+  /// No description provided for @timeRoutineScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine and time'**
+  String get timeRoutineScore;
+
+  /// No description provided for @timeRoutineScoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Own blocks done and time against the plan'**
+  String get timeRoutineScoreHint;
+
+  /// No description provided for @timeRoutineScoreNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for this day'**
+  String get timeRoutineScoreNone;
+
+  /// No description provided for @timeByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'By category'**
+  String get timeByCategory;
+
+  /// No description provided for @timeTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily targets'**
+  String get timeTargets;
+
+  /// No description provided for @timeTargetsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: how long you want to give each category a day. Leave it at zero for none.'**
+  String get timeTargetsHint;
+
+  /// No description provided for @timeNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get timeNoTarget;
+
+  /// No description provided for @timeEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No time yet'**
+  String get timeEmptyTitle;
+
+  /// No description provided for @timeEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a focus or write down time, and it shows here by category.'**
+  String get timeEmptyBody;
+
+  /// No description provided for @timeMonthNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'A month shows focused time only; plans and targets are on the day and week views.'**
+  String get timeMonthNoPlan;
+
+  /// No description provided for @reflectionFocusLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus this day: {time}'**
+  String reflectionFocusLine(String time);
+
+  /// No description provided for @reflectionFocusOfPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus: {time} of {plan} planned ({percent}%)'**
+  String reflectionFocusOfPlan(String time, String plan, String percent);
 }
 
 class _AppLocalizationsDelegate
