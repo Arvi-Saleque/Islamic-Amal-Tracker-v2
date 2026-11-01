@@ -27,6 +27,7 @@ void main() {
         SyncTableNames.goals,
         SyncTableNames.goalMilestones,
         SyncTableNames.planTasks,
+        SyncTableNames.weeklyReviews,
       });
 
       expect(Phase6SyncTables.isAllowed(SyncTableNames.appSettings), isTrue);

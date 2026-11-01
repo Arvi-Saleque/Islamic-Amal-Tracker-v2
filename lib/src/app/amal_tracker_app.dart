@@ -26,6 +26,7 @@ import '../features/widgets/services/home_widget_update_service.dart';
 import '../features/tracker/presentation/dhikr/providers/pending_dhikr_input_provider.dart';
 import 'app_router.dart';
 import '../features/routine_times/presentation/routine_nudge_sync.dart';
+import '../features/goals/presentation/weekly_review_sync.dart';
 
 class AmalTrackerApp extends ConsumerStatefulWidget {
   const AmalTrackerApp({super.key});
@@ -215,6 +216,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
       ref.watch(dhikrIntervalNativeSyncProvider);
       // Automatic routine reminders (off until the user turns them on).
       ref.watch(routineNudgeSyncProvider);
+      // Weekly review notification (on by default, only for goal users).
+      ref.watch(weeklyReviewSyncProvider);
     }
 
     return onboardingCompleted.when(

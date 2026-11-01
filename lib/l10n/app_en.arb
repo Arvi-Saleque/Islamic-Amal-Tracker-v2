@@ -4493,5 +4493,133 @@
   "taskNoMilestone": "No step",
   "taskEstimate": "How long it takes",
   "taskNoEstimate": "Not set",
-  "taskDeleteTitle": "Delete this task?"
+  "taskDeleteTitle": "Delete this task?",
+  "weeklyReviewNotificationTitle": "Time for your weekly review",
+  "weeklyReviewNotificationBody": "Look back at this week's tasks and goals, then plan the next week.",
+  "weeklyReviewButton": "Weekly review",
+  "weeklyReviewCardTitle": "This week's review",
+  "weeklyReviewCardBody": "A few minutes: see how the week went, move what is left, pick next week's focus.",
+  "weeklyReviewStart": "Start",
+  "weeklyReviewNotThisWeek": "Not this week",
+  "weeklyReviewWeekRange": "{start} – {end}",
+  "@weeklyReviewWeekRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "weeklyReviewStepSummary": "How it went",
+  "weeklyReviewStepLeftover": "What is left",
+  "weeklyReviewStepFocus": "Focus",
+  "weeklyReviewStepNotes": "Notes",
+  "weeklyReviewStepOf": "Step {step} of {total}",
+  "@weeklyReviewStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "weeklyReviewNext": "Next",
+  "weeklyReviewBack": "Back",
+  "weeklyReviewFinish": "Finish",
+  "weeklyReviewSaved": "Review saved",
+  "weeklyReviewTasksDone": "Tasks done",
+  "weeklyReviewTasksPlanned": "{count} planned for this week",
+  "@weeklyReviewTasksPlanned": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "weeklyReviewLeftoverCount": "Left",
+  "weeklyReviewGoalsReached": "Goals reached",
+  "weeklyReviewBlocks": "My day",
+  "weeklyReviewBlocksValue": "{done} done · {partial} partly · {skipped} skipped",
+  "@weeklyReviewBlocksValue": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "partial": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "weeklyReviewGoalsTitle": "Goals",
+  "weeklyReviewGoalDoneThisWeek": "+{count} this week",
+  "@weeklyReviewGoalDoneThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "weeklyReviewGoalReached": "Reached this week",
+  "weeklyReviewGoalDueSoon": "Due soon",
+  "weeklyReviewGoalLate": "Past its date",
+  "weeklyReviewEmptyWeek": "Nothing was planned or done this week. That is fine; next week is a fresh start.",
+  "weeklyReviewLeftoverHint": "Choose for each task. A task you do not change stays as it is.",
+  "weeklyReviewLeftoverEmpty": "Nothing left over. Well done!",
+  "weeklyReviewKeep": "Keep",
+  "weeklyReviewNoDate": "No date",
+  "weeklyReviewDrop": "Remove",
+  "weeklyReviewMoveTo": "Move to",
+  "weeklyReviewAllTo": "All to {day}",
+  "@weeklyReviewAllTo": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weeklyReviewAllKeep": "Keep all",
+  "weeklyReviewFocusHint": "Pick up to {max} goals to put first next week. Optional.",
+  "@weeklyReviewFocusHint": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "weeklyReviewFocusCount": "{count} of {max} chosen",
+  "@weeklyReviewFocusCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "weeklyReviewFocusEmpty": "No active goals. You can add one from the Goals tab any time.",
+  "weeklyReviewWentWell": "What went well?",
+  "weeklyReviewToChange": "What will I change?",
+  "weeklyReviewNotesHint": "Both are optional.",
+  "weeklyReviewFocusSection": "This week's focus",
+  "weeklyReviewStatusDone": "Done",
+  "weeklyReviewStatusSkipped": "Skipped this week",
+  "weeklyReviewStatusOpen": "Not done yet",
+  "weeklyReviewEdit": "View or edit",
+  "weeklyReviewPast": "Earlier reviews",
+  "weeklyReviewSettingsTitle": "Settings",
+  "weeklyReviewSettingDay": "Review day",
+  "weeklyReviewSettingDayHint": "The week ends on this day.",
+  "weeklyReviewSettingNotify": "Remind me on the review day",
+  "weeklyReviewSettingTime": "Reminder time",
+  "weeklyReviewDelete": "Delete review",
+  "weeklyReviewDeleteConfirm": "Delete this review? Tasks and goals stay as they are.",
+  "weeklyReviewSkipStep": "Skip"
 }

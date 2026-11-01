@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -10,8 +12,9 @@ abstract final class GoalsSyncTables {
   static const goals = 'goals';
   static const goalMilestones = 'goal_milestones';
   static const planTasks = 'plan_tasks';
+  static const weeklyReviews = 'weekly_reviews';
 
-  static const all = {goals, goalMilestones, planTasks};
+  static const all = {goals, goalMilestones, planTasks, weeklyReviews};
 }
 
 /// Payloads for the goal tables (migration 0062 allowlists exactly these
@@ -105,6 +108,40 @@ abstract final class GoalsSyncMapper {
     'done_at': _time(row.doneAt),
     'sort_order': row.sortOrder,
   };
+
+  /// The focus goals of a review, stored as a JSON list of goal remote ids.
+  static List<String> focusIds(String raw) {
+    try {
+      final json = jsonDecode(raw);
+      if (json is! List) return const [];
+      return [
+        for (final id in json)
+          if (id is String && id.isNotEmpty) id,
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static String encodeFocusIds(Iterable<String> ids) =>
+      jsonEncode(ids.toSet().toList());
+
+  /// Migration 0063 allowlist.
+  static Map<String, dynamic> reviewPayload(WeeklyReview row) => {
+    ..._common(
+      remoteId: row.remoteId,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      deletedAt: row.deletedAt,
+      version: row.version,
+    ),
+    'week_start': _day(row.weekStart),
+    'focus_goal_ids': focusIds(row.focusGoalIds),
+    'went_well': row.wentWell,
+    'to_change': row.toChange,
+    'completed_at': _time(row.completedAt),
+    'dismissed_at': _time(row.dismissedAt),
+  };
 }
 
 /// Maps goal references between local ids and remote ids.
@@ -172,6 +209,10 @@ class GoalsSyncRefs {
             : await remoteMilestoneId(row.milestoneId!),
         category: await remoteCategory(row.category),
       );
+
+  /// Focus goals are stored as remote ids already.
+  Future<Map<String, dynamic>> reviewPayload(WeeklyReview row) async =>
+      GoalsSyncMapper.reviewPayload(row);
 }
 
 /// Writes server rows of the goal tables into the local database. Like the
@@ -183,7 +224,30 @@ class GoalsRemoteWriter {
   final AppDatabase _db;
   final GoalsSyncRefs _refs;
 
-  Future<String?> localSyncStatus(String tableName, String remoteId) async {
+  /// The local row of a review for the same week, when no row has
+  /// [remoteId] (made on this phone before the other phone's arrived).
+  Future<WeeklyReview?> _reviewOf(
+    String remoteId,
+    Map<String, dynamic>? payload,
+  ) async {
+    final byId = await (_db.select(
+      _db.weeklyReviews,
+    )..where((r) => r.remoteId.equals(remoteId))).getSingleOrNull();
+    if (byId != null || payload == null) return byId;
+    final week = PlannerSyncMapper.calendarDay(payload, 'week_start');
+    if (week == null) return null;
+    return (_db.select(_db.weeklyReviews)
+          ..where((r) => r.weekStart.equalsValue(week) & r.deletedAt.isNull())
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  /// [payload] lets a review be found by its week too.
+  Future<String?> localSyncStatus(
+    String tableName,
+    String remoteId, {
+    Map<String, dynamic>? payload,
+  }) async {
     switch (tableName) {
       case GoalsSyncTables.goals:
         return (await (_db.select(
@@ -200,6 +264,8 @@ class GoalsRemoteWriter {
               _db.planTasks,
             )..where((r) => r.remoteId.equals(remoteId))).getSingleOrNull())
             ?.syncStatus;
+      case GoalsSyncTables.weeklyReviews:
+        return (await _reviewOf(remoteId, payload))?.syncStatus;
       default:
         throw ArgumentError.value(tableName, 'tableName');
     }
@@ -355,6 +421,49 @@ class GoalsRemoteWriter {
                 sourceDeviceId: Value(sourceDeviceId),
               ),
             );
+      case GoalsSyncTables.weeklyReviews:
+        // A synced review of the same week under another id (both phones
+        // made one) takes the server's id: one review per week.
+        final existing = await _reviewOf(remoteId, p);
+        final week =
+            PlannerSyncMapper.calendarDay(p, 'week_start') ??
+            existing?.weekStart;
+        if (week == null) {
+          throw FormatException('weekly_reviews needs week_start.', p);
+        }
+        final focus = p['focus_goal_ids'];
+        await _db
+            .into(_db.weeklyReviews)
+            .insertOnConflictUpdate(
+              WeeklyReviewsCompanion(
+                id: Value(existing?.id ?? remoteId),
+                remoteId: Value(remoteId),
+                userId: userValue(),
+                weekStart: Value(week),
+                focusGoalIds: Value(
+                  GoalsSyncMapper.encodeFocusIds([
+                    if (focus is List)
+                      for (final id in focus)
+                        if (id is String && id.isNotEmpty) id,
+                  ]),
+                ),
+                wentWell: Value(PlannerSyncMapper.string(p, 'went_well')),
+                toChange: Value(PlannerSyncMapper.string(p, 'to_change')),
+                completedAt: Value(
+                  PlannerSyncMapper.timestamp(p, 'completed_at'),
+                ),
+                dismissedAt: Value(
+                  PlannerSyncMapper.timestamp(p, 'dismissed_at'),
+                ),
+                syncStatus: const Value(SyncRecordStatuses.synced),
+                createdAt: Value(createdAt),
+                updatedAt: Value(updatedAt),
+                deletedAt: Value(deletedAt),
+                version: Value(version),
+                lastSyncedAt: Value(lastSyncedAt),
+                sourceDeviceId: Value(sourceDeviceId),
+              ),
+            );
       default:
         throw ArgumentError.value(tableName, 'tableName');
     }
@@ -402,6 +511,17 @@ class GoalsRemoteWriter {
             lastSyncedAt: Value(lastSyncedAt),
           ),
         );
+      case GoalsSyncTables.weeklyReviews:
+        await (_db.update(
+          _db.weeklyReviews,
+        )..where((r) => r.remoteId.equals(remoteId))).write(
+          WeeklyReviewsCompanion(
+            deletedAt: Value(deletedAt),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            version: Value(version),
+            lastSyncedAt: Value(lastSyncedAt),
+          ),
+        );
       default:
         throw ArgumentError.value(tableName, 'tableName');
     }
@@ -410,7 +530,7 @@ class GoalsRemoteWriter {
 
 /// Gives the goal rows that never reached the cloud (made as a guest, or by
 /// the 2a build before goals synced) to [userId] and queues their upload,
-/// goals first, then milestones, then tasks. Deleted rows that never
+/// goals first, then milestones, tasks and weekly reviews. Deleted rows that never
 /// reached the cloud are only attached, not uploaded. Returns how many rows
 /// were queued.
 Future<int> adoptLocalGoalRows(
@@ -497,6 +617,33 @@ Future<int> adoptLocalGoalRows(
       tableName: GoalsSyncTables.planTasks,
       recordRemoteId: updated.remoteId,
       payloadJson: await refs.taskPayload(updated),
+      baseVersion: 0,
+    );
+    queued++;
+  }
+
+  final reviews =
+      await (db.select(db.weeklyReviews)..where(
+            (r) =>
+                r.userId.isNull() |
+                r.syncStatus.equals(SyncRecordStatuses.localOnly),
+          ))
+          .get();
+  for (final row in reviews) {
+    final upload = row.deletedAt == null;
+    final updated = row.copyWith(
+      userId: Value(userId),
+      syncStatus: upload ? pending : row.syncStatus,
+      sourceDeviceId: Value(deviceId),
+    );
+    await db
+        .into(db.weeklyReviews)
+        .insertOnConflictUpdate(updated.toCompanion(false));
+    if (!upload) continue;
+    await outbox.enqueueOrReplacePendingUpsert(
+      tableName: GoalsSyncTables.weeklyReviews,
+      recordRemoteId: updated.remoteId,
+      payloadJson: await refs.reviewPayload(updated),
       baseVersion: 0,
     );
     queued++;

@@ -628,6 +628,188 @@ class GoalsRepository {
 
   Future<void> deleteTask(String id) =>
       _changeTask(id, (task, now) => task, removing: true);
+
+  /// Moves several tasks at once (the weekly review's leftover step):
+  /// [moves] maps a task id to its new day (null = no day), [drop] are
+  /// removed. One transaction.
+  Future<void> rearrangeTasks({
+    Map<String, DateTime?> moves = const {},
+    Iterable<String> drop = const [],
+  }) async {
+    if (moves.isEmpty && drop.isEmpty) return;
+    final identity = await _syncIdentity();
+    final now = _nowUtc;
+    await _syncTransaction.runSyncWrite(() async {
+      for (final entry in moves.entries) {
+        final task = await _taskRow(entry.key);
+        if (task == null) continue;
+        await _writeTask(
+          task,
+          task.copyWith(day: Value(_dateOnly(entry.value))),
+          now,
+          identity,
+        );
+      }
+      for (final id in drop) {
+        final task = await _taskRow(id);
+        if (task == null) continue;
+        await _writeTask(task, task, now, identity, removing: true);
+      }
+    });
+  }
+
+  // Weekly reviews (phase 2c) -----------------------------------------------
+
+  /// Live reviews, newest week first.
+  Stream<List<WeeklyReview>> watchReviews() {
+    final query = _db.select(_db.weeklyReviews)
+      ..where((r) => r.deletedAt.isNull())
+      ..orderBy([(r) => OrderingTerm.desc(r.weekStart)]);
+    return query.watch();
+  }
+
+  /// The review of the week starting on [weekStart], if any. With two rows
+  /// for one week (both phones, before sync merged them) a finished one
+  /// wins, then the newest.
+  Future<WeeklyReview?> reviewOfWeek(DateTime weekStart) async {
+    final rows =
+        await (_db.select(_db.weeklyReviews)..where(
+              (r) =>
+                  r.weekStart.equalsValue(_dateOnly(weekStart)!) &
+                  r.deletedAt.isNull(),
+            ))
+            .get();
+    if (rows.isEmpty) return null;
+    rows.sort((a, b) {
+      final doneA = a.completedAt != null, doneB = b.completedAt != null;
+      if (doneA != doneB) return doneA ? -1 : 1;
+      return b.updatedAt.compareTo(a.updatedAt);
+    });
+    return rows.first;
+  }
+
+  /// Saves the review of the week starting on [weekStart] (made if there is
+  /// none). [complete] marks it finished (and clears "not this week").
+  /// Returns the review id.
+  Future<String> saveReview({
+    required DateTime weekStart,
+    List<String> focusGoalIds = const [],
+    String? wentWell,
+    String? toChange,
+    bool complete = true,
+  }) => _writeReview(
+    weekStart,
+    (row, now) => row.copyWith(
+      focusGoalIds: GoalsSyncMapper.encodeFocusIds(focusGoalIds),
+      wentWell: Value(_clean(wentWell)),
+      toChange: Value(_clean(toChange)),
+      completedAt: Value(complete ? (row.completedAt ?? now) : null),
+      dismissedAt: Value(complete ? null : row.dismissedAt),
+    ),
+  );
+
+  /// "Not this week": the card goes away until the next week.
+  Future<String> dismissReviewWeek(DateTime weekStart) => _writeReview(
+    weekStart,
+    (row, now) => row.copyWith(dismissedAt: Value(row.dismissedAt ?? now)),
+  );
+
+  /// Removes a review (its tasks and goals are untouched).
+  Future<void> deleteReview(String id) async {
+    final identity = await _syncIdentity();
+    final now = _nowUtc;
+    await _syncTransaction.runSyncWrite(() async {
+      final row = await (_db.select(
+        _db.weeklyReviews,
+      )..where((r) => r.id.equals(id) & r.deletedAt.isNull())).getSingleOrNull();
+      if (row == null) return;
+      await _putReview(row, row, now, identity, removing: true);
+    });
+  }
+
+  Future<String> _writeReview(
+    DateTime weekStart,
+    WeeklyReview Function(WeeklyReview row, DateTime now) change,
+  ) async {
+    final identity = await _syncIdentity();
+    final now = _nowUtc;
+    return _syncTransaction.runSyncWrite(() async {
+      final existing = await reviewOfWeek(weekStart);
+      if (existing != null) {
+        await _putReview(existing, change(existing, now), now, identity);
+        return existing.id;
+      }
+      final newId = _newId();
+      final row = change(
+        WeeklyReview(
+          id: newId,
+          remoteId: newId,
+          userId: identity.userId,
+          weekStart: _dateOnly(weekStart)!,
+          focusGoalIds: '[]',
+          syncStatus: identity.syncStatus,
+          createdAt: now,
+          updatedAt: now,
+          version: 1,
+          sourceDeviceId: identity.deviceId,
+        ),
+        now,
+      );
+      await _db.into(_db.weeklyReviews).insert(row);
+      await _queue(
+        identity,
+        table: GoalsSyncTables.weeklyReviews,
+        remoteId: row.remoteId,
+        payload: await _refs.reviewPayload(row),
+      );
+      return newId;
+    });
+  }
+
+  Future<void> _putReview(
+    WeeklyReview before,
+    WeeklyReview changed,
+    DateTime now,
+    SyncWriteIdentity identity, {
+    bool removing = false,
+  }) async {
+    final row = changed.copyWith(
+      userId: Value(before.userId ?? identity.userId),
+      deletedAt: removing ? Value(now) : Value(changed.deletedAt),
+      syncStatus: _statusAfter(
+        identity,
+        before: before.syncStatus,
+        removing: removing,
+      ),
+      updatedAt: now,
+      version: before.version + 1,
+      sourceDeviceId: Value(identity.deviceId),
+    );
+    await _db
+        .into(_db.weeklyReviews)
+        .insertOnConflictUpdate(row.toCompanion(false));
+    await _queue(
+      identity,
+      table: GoalsSyncTables.weeklyReviews,
+      remoteId: row.remoteId,
+      payload: await _refs.reviewPayload(row),
+      before: (status: before.syncStatus, version: before.version),
+      delete: removing,
+    );
+  }
+
+  /// The statuses (`done`, `partial`, `skipped`) of "my day" blocks marked
+  /// from [start] to [end] (calendar days, both included).
+  Future<List<String>> blockStatusesBetween(DateTime start, DateTime end) async {
+    final rows = await (_db.select(
+      _db.blockDayStatuses,
+    )..where((s) => s.deletedAt.isNull())).get();
+    final from = _dateOnly(start)!, to = _dateOnly(end)!;
+    return [
+      for (final row in rows)
+        if (!row.day.isBefore(from) && !row.day.isAfter(to)) row.status,
+    ];
+  }
 }
 
 Future<String?> _noCurrentUserId() async => null;

@@ -352,6 +352,21 @@ final class Phase6SyncLocalApplier {
                 updatedAt: updatedAt,
               ),
             ),
+      SyncTableNames.weeklyReviews =>
+        (_database.update(_database.weeklyReviews)..where(
+              (row) =>
+                  row.remoteId.equals(originalRemoteId) |
+                  row.remoteId.equals(recordRemoteId),
+            ))
+            .write(
+              WeeklyReviewsCompanion(
+                remoteId: Value(recordRemoteId),
+                syncStatus: Value(syncStatus),
+                lastSyncedAt: lastSyncedAt,
+                version: version,
+                updatedAt: updatedAt,
+              ),
+            ),
       _ => throw ArgumentError.value(
         tableName,
         'tableName',

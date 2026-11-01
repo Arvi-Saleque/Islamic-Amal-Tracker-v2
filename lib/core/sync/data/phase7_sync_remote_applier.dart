@@ -120,7 +120,8 @@ final class Phase7SyncRemoteApplier {
       ),
       SyncTableNames.goals ||
       SyncTableNames.goalMilestones ||
-      SyncTableNames.planTasks => _applyGoalRow(
+      SyncTableNames.planTasks ||
+      SyncTableNames.weeklyReviews => _applyGoalRow(
         change,
         lastSyncedAt: lastSyncedAt,
       ),
@@ -1634,6 +1635,7 @@ final class Phase7SyncRemoteApplier {
     final localStatus = await writer.localSyncStatus(
       change.tableName,
       change.remoteId,
+      payload: change.payload,
     );
     if (localStatus != null && localStatus != SyncRecordStatuses.synced) {
       await _recordProtectedRemoteChange(change, localSyncStatus: localStatus);

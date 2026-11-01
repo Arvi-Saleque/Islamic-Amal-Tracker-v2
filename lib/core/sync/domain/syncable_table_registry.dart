@@ -161,6 +161,13 @@ final class SyncableTableRegistry {
       requiresPostRestoreRebuild: false,
     ),
     SyncableTableDefinition(
+      table: SyncableTable.weeklyReviews,
+      wireName: 'weekly_reviews',
+      requiredForBackendMvp: true,
+      containsSensitiveUserContent: true,
+      requiresPostRestoreRebuild: false,
+    ),
+    SyncableTableDefinition(
       table: SyncableTable.appSettings,
       wireName: 'app_settings',
       requiredForBackendMvp: true,

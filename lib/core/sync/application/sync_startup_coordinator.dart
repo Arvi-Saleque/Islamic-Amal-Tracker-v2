@@ -125,8 +125,9 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
   Future<SyncStartupResult> handleSuccessfulLogin({
     required String userId,
     // 2: the day planner tables are restored too (migration 0060);
-    // 3: goals and tasks as well (migration 0062).
-    int schemaVersion = 3,
+    // 3: goals and tasks as well (migration 0062);
+    // 4: weekly reviews as well (migration 0063).
+    int schemaVersion = 4,
   }) {
     final existing = _running;
     if (existing != null) return existing;
@@ -246,6 +247,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       final List<Map<String, dynamic>> allGoals = [];
       final List<Map<String, dynamic>> allGoalMilestones = [];
       final List<Map<String, dynamic>> allPlanTasks = [];
+      final List<Map<String, dynamic>> allWeeklyReviews = [];
 
       int pagesFetchedCount = 0;
       while (true) {
@@ -278,6 +280,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
         allGoals.addAll(response.tables.goals);
         allGoalMilestones.addAll(response.tables.goalMilestones);
         allPlanTasks.addAll(response.tables.planTasks);
+        allWeeklyReviews.addAll(response.tables.weeklyReviews);
 
         appSettingsCount += response.tables.appSettings.length;
         trackerCategoriesCount += response.tables.trackerCategories.length;
@@ -329,6 +332,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
           goals: allGoals,
           goalMilestones: allGoalMilestones,
           planTasks: allPlanTasks,
+          weeklyReviews: allWeeklyReviews,
         ),
       );
 
@@ -361,6 +365,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
         'goals': allGoals.length,
         'goal_milestones': allGoalMilestones.length,
         'plan_tasks': allPlanTasks.length,
+        'weekly_reviews': allWeeklyReviews.length,
       };
 
       await _metadataDao.setValue(

@@ -58,6 +58,7 @@ final bootstrapRestoreAuditProvider =
         'goals',
         'goal_milestones',
         'plan_tasks',
+        'weekly_reviews',
       ];
 
       final Map<String, TableAuditStats> tableStats = {};

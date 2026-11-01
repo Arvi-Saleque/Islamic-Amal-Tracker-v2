@@ -64,6 +64,7 @@ class SyncConflictResolver {
     'dua_user_states',
     'plan_blocks',
     'block_day_statuses',
+    'weekly_reviews',
   };
 
   Future<String> resolveConflict(SyncPushConflict original) async {
@@ -146,6 +147,7 @@ class SyncConflictResolver {
             case 'goals':
             case 'goal_milestones':
             case 'plan_tasks':
+            case 'weekly_reviews':
               // A local delete wins, otherwise the server's row (the other
               // phone's change) is kept, like categories and items.
               await _resolveTrackerOrReminders(conflict, local, server);
@@ -278,6 +280,7 @@ class SyncConflictResolver {
       'dua_user_states' => database.duaUserStates,
       'plan_blocks' => database.planBlocks,
       'block_day_statuses' => database.blockDayStatuses,
+      'weekly_reviews' => database.weeklyReviews,
       _ => throw ArgumentError.value(tableName, 'tableName'),
     };
   }
@@ -947,6 +950,7 @@ class SyncConflictResolver {
       case 'goals':
       case 'goal_milestones':
       case 'plan_tasks':
+      case 'weekly_reviews':
         await GoalsRemoteWriter(database).write(
           tableName,
           effectivePayload,
@@ -1060,6 +1064,11 @@ class SyncConflictResolver {
         await (database.update(database.planTasks)
               ..where((row) => row.remoteId.equals(recordRemoteId)))
             .write(PlanTasksCompanion(syncStatus: Value(syncStatus)));
+        break;
+      case 'weekly_reviews':
+        await (database.update(database.weeklyReviews)
+              ..where((row) => row.remoteId.equals(recordRemoteId)))
+            .write(WeeklyReviewsCompanion(syncStatus: Value(syncStatus)));
         break;
     }
   }

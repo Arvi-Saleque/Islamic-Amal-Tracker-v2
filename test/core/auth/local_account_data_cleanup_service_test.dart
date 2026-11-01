@@ -219,4 +219,16 @@ void main() {
     expect(await database.select(database.goalMilestones).get(), isEmpty);
     expect(await database.select(database.goals).get(), isEmpty);
   });
+
+  test('sign-out purge removes weekly reviews', () async {
+    await database.customStatement(
+      "INSERT INTO weekly_reviews (id, remote_id, week_start, focus_goal_ids, "
+      "went_well, sync_status, created_at, updated_at) VALUES ('r-1', 'r-1', "
+      "'2026-10-31', '[]', 'Fajr on time', 'local_only', 1, 1)",
+    );
+
+    await service.clearForSignOut();
+
+    expect(await database.select(database.weeklyReviews).get(), isEmpty);
+  });
 }

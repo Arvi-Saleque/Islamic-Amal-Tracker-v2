@@ -17435,6 +17435,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete this task?'**
   String get taskDeleteTitle;
+
+  /// No description provided for @weeklyReviewNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for your weekly review'**
+  String get weeklyReviewNotificationTitle;
+
+  /// No description provided for @weeklyReviewNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Look back at this week\'s tasks and goals, then plan the next week.'**
+  String get weeklyReviewNotificationBody;
+
+  /// No description provided for @weeklyReviewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly review'**
+  String get weeklyReviewButton;
+
+  /// No description provided for @weeklyReviewCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This week\'s review'**
+  String get weeklyReviewCardTitle;
+
+  /// No description provided for @weeklyReviewCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A few minutes: see how the week went, move what is left, pick next week\'s focus.'**
+  String get weeklyReviewCardBody;
+
+  /// No description provided for @weeklyReviewStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get weeklyReviewStart;
+
+  /// No description provided for @weeklyReviewNotThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Not this week'**
+  String get weeklyReviewNotThisWeek;
+
+  /// No description provided for @weeklyReviewWeekRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String weeklyReviewWeekRange(String start, String end);
+
+  /// No description provided for @weeklyReviewStepSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'How it went'**
+  String get weeklyReviewStepSummary;
+
+  /// No description provided for @weeklyReviewStepLeftover.
+  ///
+  /// In en, this message translates to:
+  /// **'What is left'**
+  String get weeklyReviewStepLeftover;
+
+  /// No description provided for @weeklyReviewStepFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get weeklyReviewStepFocus;
+
+  /// No description provided for @weeklyReviewStepNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get weeklyReviewStepNotes;
+
+  /// No description provided for @weeklyReviewStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String weeklyReviewStepOf(String step, String total);
+
+  /// No description provided for @weeklyReviewNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get weeklyReviewNext;
+
+  /// No description provided for @weeklyReviewBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get weeklyReviewBack;
+
+  /// No description provided for @weeklyReviewFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get weeklyReviewFinish;
+
+  /// No description provided for @weeklyReviewSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Review saved'**
+  String get weeklyReviewSaved;
+
+  /// No description provided for @weeklyReviewTasksDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks done'**
+  String get weeklyReviewTasksDone;
+
+  /// No description provided for @weeklyReviewTasksPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} planned for this week'**
+  String weeklyReviewTasksPlanned(String count);
+
+  /// No description provided for @weeklyReviewLeftoverCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get weeklyReviewLeftoverCount;
+
+  /// No description provided for @weeklyReviewGoalsReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals reached'**
+  String get weeklyReviewGoalsReached;
+
+  /// No description provided for @weeklyReviewBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'My day'**
+  String get weeklyReviewBlocks;
+
+  /// No description provided for @weeklyReviewBlocksValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} done · {partial} partly · {skipped} skipped'**
+  String weeklyReviewBlocksValue(String done, String partial, String skipped);
+
+  /// No description provided for @weeklyReviewGoalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get weeklyReviewGoalsTitle;
+
+  /// No description provided for @weeklyReviewGoalDoneThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} this week'**
+  String weeklyReviewGoalDoneThisWeek(String count);
+
+  /// No description provided for @weeklyReviewGoalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached this week'**
+  String get weeklyReviewGoalReached;
+
+  /// No description provided for @weeklyReviewGoalDueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Due soon'**
+  String get weeklyReviewGoalDueSoon;
+
+  /// No description provided for @weeklyReviewGoalLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Past its date'**
+  String get weeklyReviewGoalLate;
+
+  /// No description provided for @weeklyReviewEmptyWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was planned or done this week. That is fine; next week is a fresh start.'**
+  String get weeklyReviewEmptyWeek;
+
+  /// No description provided for @weeklyReviewLeftoverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose for each task. A task you do not change stays as it is.'**
+  String get weeklyReviewLeftoverHint;
+
+  /// No description provided for @weeklyReviewLeftoverEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left over. Well done!'**
+  String get weeklyReviewLeftoverEmpty;
+
+  /// No description provided for @weeklyReviewKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get weeklyReviewKeep;
+
+  /// No description provided for @weeklyReviewNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get weeklyReviewNoDate;
+
+  /// No description provided for @weeklyReviewDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get weeklyReviewDrop;
+
+  /// No description provided for @weeklyReviewMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get weeklyReviewMoveTo;
+
+  /// No description provided for @weeklyReviewAllTo.
+  ///
+  /// In en, this message translates to:
+  /// **'All to {day}'**
+  String weeklyReviewAllTo(String day);
+
+  /// No description provided for @weeklyReviewAllKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep all'**
+  String get weeklyReviewAllKeep;
+
+  /// No description provided for @weeklyReviewFocusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up to {max} goals to put first next week. Optional.'**
+  String weeklyReviewFocusHint(String max);
+
+  /// No description provided for @weeklyReviewFocusCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} chosen'**
+  String weeklyReviewFocusCount(String count, String max);
+
+  /// No description provided for @weeklyReviewFocusEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No active goals. You can add one from the Goals tab any time.'**
+  String get weeklyReviewFocusEmpty;
+
+  /// No description provided for @weeklyReviewWentWell.
+  ///
+  /// In en, this message translates to:
+  /// **'What went well?'**
+  String get weeklyReviewWentWell;
+
+  /// No description provided for @weeklyReviewToChange.
+  ///
+  /// In en, this message translates to:
+  /// **'What will I change?'**
+  String get weeklyReviewToChange;
+
+  /// No description provided for @weeklyReviewNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Both are optional.'**
+  String get weeklyReviewNotesHint;
+
+  /// No description provided for @weeklyReviewFocusSection.
+  ///
+  /// In en, this message translates to:
+  /// **'This week\'s focus'**
+  String get weeklyReviewFocusSection;
+
+  /// No description provided for @weeklyReviewStatusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get weeklyReviewStatusDone;
+
+  /// No description provided for @weeklyReviewStatusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped this week'**
+  String get weeklyReviewStatusSkipped;
+
+  /// No description provided for @weeklyReviewStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done yet'**
+  String get weeklyReviewStatusOpen;
+
+  /// No description provided for @weeklyReviewEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'View or edit'**
+  String get weeklyReviewEdit;
+
+  /// No description provided for @weeklyReviewPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier reviews'**
+  String get weeklyReviewPast;
+
+  /// No description provided for @weeklyReviewSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get weeklyReviewSettingsTitle;
+
+  /// No description provided for @weeklyReviewSettingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Review day'**
+  String get weeklyReviewSettingDay;
+
+  /// No description provided for @weeklyReviewSettingDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The week ends on this day.'**
+  String get weeklyReviewSettingDayHint;
+
+  /// No description provided for @weeklyReviewSettingNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me on the review day'**
+  String get weeklyReviewSettingNotify;
+
+  /// No description provided for @weeklyReviewSettingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get weeklyReviewSettingTime;
+
+  /// No description provided for @weeklyReviewDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete review'**
+  String get weeklyReviewDelete;
+
+  /// No description provided for @weeklyReviewDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this review? Tasks and goals stay as they are.'**
+  String get weeklyReviewDeleteConfirm;
+
+  /// No description provided for @weeklyReviewSkipStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get weeklyReviewSkipStep;
 }
 
 class _AppLocalizationsDelegate
