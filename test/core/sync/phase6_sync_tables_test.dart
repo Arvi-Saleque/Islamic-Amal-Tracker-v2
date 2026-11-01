@@ -24,6 +24,9 @@ void main() {
         SyncTableNames.lifeCategories,
         SyncTableNames.planBlocks,
         SyncTableNames.blockDayStatuses,
+        SyncTableNames.goals,
+        SyncTableNames.goalMilestones,
+        SyncTableNames.planTasks,
       });
 
       expect(Phase6SyncTables.isAllowed(SyncTableNames.appSettings), isTrue);

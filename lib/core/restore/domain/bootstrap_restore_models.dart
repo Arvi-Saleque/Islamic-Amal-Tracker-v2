@@ -109,9 +109,15 @@ final class BootstrapRestoreTables {
     List<Map<String, dynamic>> lifeCategories = const [],
     List<Map<String, dynamic>> planBlocks = const [],
     List<Map<String, dynamic>> blockDayStatuses = const [],
+    List<Map<String, dynamic>> goals = const [],
+    List<Map<String, dynamic>> goalMilestones = const [],
+    List<Map<String, dynamic>> planTasks = const [],
   }) : lifeCategories = _immutableRows(lifeCategories),
        planBlocks = _immutableRows(planBlocks),
        blockDayStatuses = _immutableRows(blockDayStatuses),
+       goals = _immutableRows(goals),
+       goalMilestones = _immutableRows(goalMilestones),
+       planTasks = _immutableRows(planTasks),
        appSettings = _immutableRows(appSettings),
        trackerCategories = _immutableRows(trackerCategories),
        trackerItems = _immutableRows(trackerItems),
@@ -149,6 +155,9 @@ final class BootstrapRestoreTables {
         lifeCategoriesKey,
         planBlocksKey,
         blockDayStatusesKey,
+        goalsKey,
+        goalMilestonesKey,
+        planTasksKey,
       };
       final extraKeys = json.keys.toSet().difference(supportedKeys);
       if (extraKeys.isNotEmpty) {
@@ -183,6 +192,9 @@ final class BootstrapRestoreTables {
         lifeCategories: readRows(lifeCategoriesKey),
         planBlocks: readRows(planBlocksKey),
         blockDayStatuses: readRows(blockDayStatusesKey),
+        goals: readRows(goalsKey),
+        goalMilestones: readRows(goalMilestonesKey),
+        planTasks: readRows(planTasksKey),
       );
     } on InvalidBootstrapRestoreResponseException {
       rethrow;
@@ -221,6 +233,10 @@ final class BootstrapRestoreTables {
   static const lifeCategoriesKey = 'life_categories';
   static const planBlocksKey = 'plan_blocks';
   static const blockDayStatusesKey = 'block_day_statuses';
+  // Goals and tasks, sent for schemaVersion 3 (migration 0062).
+  static const goalsKey = 'goals';
+  static const goalMilestonesKey = 'goal_milestones';
+  static const planTasksKey = 'plan_tasks';
 
   final List<Map<String, dynamic>> appSettings;
   final List<Map<String, dynamic>> trackerCategories;
@@ -240,6 +256,9 @@ final class BootstrapRestoreTables {
   final List<Map<String, dynamic>> lifeCategories;
   final List<Map<String, dynamic>> planBlocks;
   final List<Map<String, dynamic>> blockDayStatuses;
+  final List<Map<String, dynamic>> goals;
+  final List<Map<String, dynamic>> goalMilestones;
+  final List<Map<String, dynamic>> planTasks;
 
   Map<String, dynamic> toJson() {
     return {
@@ -261,6 +280,9 @@ final class BootstrapRestoreTables {
       if (lifeCategories.isNotEmpty) lifeCategoriesKey: lifeCategories,
       if (planBlocks.isNotEmpty) planBlocksKey: planBlocks,
       if (blockDayStatuses.isNotEmpty) blockDayStatusesKey: blockDayStatuses,
+      if (goals.isNotEmpty) goalsKey: goals,
+      if (goalMilestones.isNotEmpty) goalMilestonesKey: goalMilestones,
+      if (planTasks.isNotEmpty) planTasksKey: planTasks,
     };
   }
 }

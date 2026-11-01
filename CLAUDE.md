@@ -1347,6 +1347,36 @@ today + N days, steps), nothing is saved until the user saves.
   user: `dart run build_runner build --delete-conflicting-outputs` and
   `flutter gen-l10n`.
 
+### 36. Planner phase 2b: goals and tasks sync (2026-11-01, branch feat/goals-sync)
+- **Server:** `supabase/migrations/0062_goals_sync.sql`, written from the
+  live function definitions (saved locally as `Claude outputs\live-sync-functions-2026-11-01.csv`,
+  not committed). Tables `goals`, `goal_milestones`, `plan_tasks` (RLS,
+  triggers, indexes); `sync_push_planner_v1` recreated with key allowlists
+  and checks for the three tables (title, YYYY-MM-DD dates, UUIDs, one
+  routine time key, estimate 1..1440); `sync_push_v1` routing, row state,
+  `sync_pull_v1` and `sync_bootstrap_restore_v2` patched by text
+  replacement (`pg_temp.goals_patch`, CRLF-safe, every anchor exactly
+  once, re-run is a no-op). Tested on a local Postgres 16 first.
+  **Applied to the live project on 2026-11-01** by the user; all 7 checks
+  true.
+- Gating: goal tables are returned only for **schemaVersion >= 3**,
+  because older builds reject unknown table keys in pull/bootstrap.
+  Pull and bootstrap accept 1/2/3. The app asks for 3 and steps down
+  (pull 3 → 2 → none, bootstrap 3 → 2 → 1) on "unsupported schemaVersion".
+  `SyncStartupCoordinator.handleSuccessfulLogin` defaults to 3. Push keeps
+  `requestSchemaVersion = 2` (push table names are not gated).
+- App: `goals/data/sync/goals_sync.dart` (`GoalsSyncTables`,
+  `GoalsSyncMapper`, `GoalsSyncRefs`, `GoalsRemoteWriter`,
+  `adoptLocalGoalRows`). `GoalsRepository` queues every change in the same
+  transaction (day planner pattern: guest = local_only, id == remoteId,
+  a delete of a row that never reached the cloud is not sent). Registered
+  in table names, enums, registry, phase 6/7 tables, local mapping,
+  local/remote applier, conflict resolver (local delete wins, else server
+  wins), bootstrap models/applicator/gate/audit, sign-out cleanup,
+  startup coordinator and guest adoption.
+- Tests: `test/features/goals/goals_sync_test.dart`, pull/bootstrap
+  client fallback tests, table lists in architecture/sync tests.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

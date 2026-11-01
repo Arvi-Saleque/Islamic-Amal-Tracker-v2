@@ -19,6 +19,9 @@ abstract final class SyncTableNames {
   static const String lifeCategories = 'life_categories';
   static const String planBlocks = 'plan_blocks';
   static const String blockDayStatuses = 'block_day_statuses';
+  static const String goals = 'goals';
+  static const String goalMilestones = 'goal_milestones';
+  static const String planTasks = 'plan_tasks';
 
   static const Set<String> all = {
     prayerLogs,
@@ -39,6 +42,9 @@ abstract final class SyncTableNames {
     lifeCategories,
     planBlocks,
     blockDayStatuses,
+    goals,
+    goalMilestones,
+    planTasks,
   };
 
   static bool isAllowed(String tableName) {

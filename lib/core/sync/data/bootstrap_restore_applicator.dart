@@ -212,6 +212,11 @@ class BootstrapRestoreApplicator {
           ('life_categories', response.tables.lifeCategories),
           ('plan_blocks', response.tables.planBlocks),
           ('block_day_statuses', response.tables.blockDayStatuses),
+          // Goals and tasks (schemaVersion 3): goals before the milestones
+          // and tasks that point at them. Same row shape as the planner.
+          ('goals', response.tables.goals),
+          ('goal_milestones', response.tables.goalMilestones),
+          ('plan_tasks', response.tables.planTasks),
         ]) {
           await applyTable(
             table,
@@ -295,6 +300,9 @@ class BootstrapRestoreApplicator {
   }
 
   Future<void> _clearSupportedTables() async {
+    await _database.delete(_database.planTasks).go();
+    await _database.delete(_database.goalMilestones).go();
+    await _database.delete(_database.goals).go();
     await _database.delete(_database.blockDayStatuses).go();
     await _database.delete(_database.planBlocks).go();
     await _database.delete(_database.lifeCategories).go();
@@ -511,6 +519,9 @@ const _restoreClearGuardQueries = [
   'SELECT 1 FROM life_categories LIMIT 1',
   'SELECT 1 FROM plan_blocks LIMIT 1',
   'SELECT 1 FROM block_day_statuses LIMIT 1',
+  'SELECT 1 FROM goals LIMIT 1',
+  'SELECT 1 FROM goal_milestones LIMIT 1',
+  'SELECT 1 FROM plan_tasks LIMIT 1',
 ];
 
 const _restoreClearGuardOutboxTables = [
@@ -531,4 +542,7 @@ const _restoreClearGuardOutboxTables = [
   'life_categories',
   'plan_blocks',
   'block_day_statuses',
+  'goals',
+  'goal_milestones',
+  'plan_tasks',
 ];

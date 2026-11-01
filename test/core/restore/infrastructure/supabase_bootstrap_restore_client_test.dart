@@ -48,6 +48,46 @@ void main() {
       expect(response.tables.kazaLogs, isEmpty);
     });
 
+    test('steps down from schemaVersion 3 to 1 on an older server', () async {
+      final httpClient = _SequenceHttpClient([
+        (
+            400,
+            jsonEncode({
+              'code': '22023',
+              'message': 'sync_bootstrap_restore_v2 unsupported schemaVersion',
+              'details': null,
+              'hint': null,
+            }),
+          ),
+        (
+            400,
+            jsonEncode({
+              'code': '22023',
+              'message': 'sync_bootstrap_restore_v2 unsupported schemaVersion',
+              'details': null,
+              'hint': null,
+            }),
+          ),
+        (200, jsonEncode(_response())),
+      ]);
+      final client = SupabaseBootstrapRestoreClient(
+        _supabaseClient(httpClient),
+      );
+
+      final response = await client.bootstrapRestore(
+        deviceId: _deviceId,
+        schemaVersion: 3,
+      );
+
+      final versions = [
+        for (final body in httpClient.bodies)
+          ((jsonDecode(body) as Map<String, dynamic>)['request']
+              as Map<String, dynamic>)['schemaVersion'],
+      ];
+      expect(versions, [3, 2, 1]);
+      expect(response.snapshotCursor, '42');
+    });
+
     test('throws typed exception for invalid response shape', () async {
       final httpClient = _FakeHttpClient(
         responseBody: jsonEncode({
@@ -256,6 +296,28 @@ final class _CapturedRequest {
   final String method;
   final Uri url;
   final String body;
+}
+
+final class _SequenceHttpClient extends http.BaseClient {
+  _SequenceHttpClient(this._responses);
+
+  final List<(int, String)> _responses;
+  final bodies = <String>[];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final body = request is http.Request
+        ? request.body
+        : await utf8.decodeStream(request.finalize());
+    bodies.add(body);
+    final (status, responseBody) = _responses[bodies.length - 1];
+    return http.StreamedResponse(
+      Stream.value(utf8.encode(responseBody)),
+      status,
+      headers: {'content-type': 'application/json'},
+      request: request,
+    );
+  }
 }
 
 final class _FakeHttpClient extends http.BaseClient {

@@ -200,4 +200,7 @@ const _syncableAccountTables = <String>[
   'life_categories',
   'plan_blocks',
   'block_day_statuses',
+  'goals',
+  'goal_milestones',
+  'plan_tasks',
 ];

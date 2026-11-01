@@ -8,6 +8,7 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/local_sync_table_mapping.dart';
 import 'package:islamic_amal_tracker_v2/src/features/day_planner/data/sync/planner_sync.dart';
+import 'package:islamic_amal_tracker_v2/src/features/goals/data/sync/goals_sync.dart';
 import 'package:islamic_amal_tracker_v2/src/features/dua/data/sync/dua_user_state_sync_mapper.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/sync/kaza_sync_mapper.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/sync/prayer_sync_mapper.dart';
@@ -47,19 +48,26 @@ class LocalDataAdoptionService {
   final SyncMetadataRepository _metadataRepository;
   final SyncOutboxWriter _outboxWriter;
 
-  /// Day planner rows that never reached the cloud (made before the planner
-  /// synced, or as a guest) are given to the account and queued. Safe to
-  /// call on every sign-in; it does nothing when there are none.
+  /// Day planner and goal rows that never reached the cloud (made before
+  /// they synced, or as a guest) are given to the account and queued. Safe
+  /// to call on every sign-in; it does nothing when there are none.
   Future<int> adoptLocalPlannerData(String currentUserId) async {
     final deviceId = await _metadataRepository.ensureDeviceId();
-    return _database.transaction(
-      () => adoptLocalPlannerRows(
+    return _database.transaction(() async {
+      final planner = await adoptLocalPlannerRows(
         _database,
         _outboxWriter,
         userId: currentUserId,
         deviceId: deviceId,
-      ),
-    );
+      );
+      final goals = await adoptLocalGoalRows(
+        _database,
+        _outboxWriter,
+        userId: currentUserId,
+        deviceId: deviceId,
+      );
+      return planner + goals;
+    });
   }
 
   Future<void> repairMissingDefaultCategories(String currentUserId) async {
@@ -707,6 +715,13 @@ class LocalDataAdoptionService {
 
         // Day planner tables (own references, see adoptLocalPlannerRows).
         await adoptLocalPlannerRows(
+          _database,
+          _outboxWriter,
+          userId: currentUserId,
+          deviceId: deviceId,
+        );
+        // Goal tables (planner phase 2b, same way).
+        await adoptLocalGoalRows(
           _database,
           _outboxWriter,
           userId: currentUserId,

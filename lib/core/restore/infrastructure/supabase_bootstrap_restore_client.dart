@@ -80,28 +80,31 @@ final class SupabaseBootstrapRestoreClient implements BootstrapRestoreClient {
     }
   }
 
-  /// schemaVersion 2 (migration 0060) also returns the day planner tables.
-  /// A server without 0060 answers "unsupported schemaVersion"; the request
-  /// is then sent again as schemaVersion 1.
+  /// schemaVersion 2 (migration 0060) also returns the day planner tables,
+  /// 3 (migration 0062) the goals and tasks too. A server that does not know
+  /// the version answers "unsupported schemaVersion"; the request is then
+  /// sent again one version lower, down to 1.
   Future<Object?> _callRpc(BootstrapRestoreRequest request) async {
-    try {
-      return await _client.rpc<Object?>(
-        rpcName,
-        params: {'request': request.toJson()},
+    var current = request;
+    while (true) {
+      try {
+        return await _client.rpc<Object?>(
+          rpcName,
+          params: {'request': current.toJson()},
+        );
+      } on PostgrestException catch (error) {
+        final unsupported = error.message.toLowerCase().contains(
+          'unsupported schemaversion',
+        );
+        if (!unsupported || current.schemaVersion < 2) rethrow;
+      }
+      current = BootstrapRestoreRequest(
+        deviceId: current.deviceId,
+        schemaVersion: current.schemaVersion - 1,
+        snapshotCursor: current.snapshotCursor,
+        sinceCursor: current.sinceCursor,
       );
-    } on PostgrestException catch (error) {
-      final unsupported = error.message.toLowerCase().contains(
-        'unsupported schemaversion',
-      );
-      if (!unsupported || request.schemaVersion < 2) rethrow;
     }
-    final legacy = BootstrapRestoreRequest(
-      deviceId: request.deviceId,
-      schemaVersion: 1,
-      snapshotCursor: request.snapshotCursor,
-      sinceCursor: request.sinceCursor,
-    );
-    return _client.rpc<Object?>(rpcName, params: {'request': legacy.toJson()});
   }
 
   BootstrapRestoreResponse _parseResponse(Object? response) {

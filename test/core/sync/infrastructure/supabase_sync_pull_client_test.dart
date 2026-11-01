@@ -37,13 +37,85 @@ void main() {
       final request = httpClient.requests.single;
       expect(request.method, 'POST');
       expect(request.url.path, '/rest/v1/rpc/sync_pull_v1');
-      // schemaVersion 2 also asks for the day planner tables (0060).
+      // schemaVersion 3 also asks for the planner (0060) and goal (0062)
+      // tables.
       expect(jsonDecode(request.body), {
-        'request': {..._request.toJson(), 'schemaVersion': 2},
+        'request': {..._request.toJson(), 'schemaVersion': 3},
       });
       expect(response.serverCursor, '9');
       expect(response.changes.single.operation, SyncOperationType.upsert);
       expect(response.changes.single.serverVersion, 9);
+    });
+
+    test('steps down 3, 2, then no schemaVersion on an older server', () async {
+      final httpClient = _SequenceHttpClient([
+        (
+            400,
+            jsonEncode({
+              'code': '22023',
+              'message': 'sync_pull_v1 unsupported schemaVersion',
+              'details': null,
+              'hint': null,
+            }),
+          ),
+        (
+            400,
+            jsonEncode({
+              'code': '22023',
+              'message': 'sync_pull_v1 unsupported schemaVersion',
+              'details': null,
+              'hint': null,
+            }),
+          ),
+        (200, jsonEncode({'serverCursor': '0', 'changes': []})),
+      ]);
+      final client = SupabaseSyncPullClient(_supabaseClient(httpClient));
+
+      final response = await client.pull(_request);
+
+      final bodies = [
+        for (final body in httpClient.bodies)
+          (jsonDecode(body) as Map<String, dynamic>)['request']
+              as Map<String, dynamic>,
+      ];
+      expect(bodies, hasLength(3));
+      expect(bodies[0]['schemaVersion'], 3);
+      expect(bodies[1]['schemaVersion'], 2);
+      expect(bodies[2].containsKey('schemaVersion'), isFalse);
+      expect(response.serverCursor, '0');
+    });
+
+    test('accepts goal table changes from schemaVersion 3', () async {
+      final httpClient = _FakeHttpClient(
+        responseBody: jsonEncode({
+          'serverCursor': '11',
+          'changes': [
+            for (final table in [
+              SyncTableNames.goals,
+              SyncTableNames.goalMilestones,
+              SyncTableNames.planTasks,
+            ])
+              {
+                'table': table,
+                'remoteId': _recordRemoteId,
+                'operation': 'upsert',
+                'serverVersion': 11,
+                'version': 1,
+                'deletedAt': null,
+                'payload': {'title': 'Remote'},
+              },
+          ],
+        }),
+      );
+      final client = SupabaseSyncPullClient(_supabaseClient(httpClient));
+
+      final response = await client.pull(_request);
+
+      expect(response.changes.map((c) => c.tableName), [
+        SyncTableNames.goals,
+        SyncTableNames.goalMilestones,
+        SyncTableNames.planTasks,
+      ]);
     });
 
     test('throws typed exception for invalid response shape', () async {
@@ -130,6 +202,28 @@ final class _CapturedRequest {
   final String method;
   final Uri url;
   final String body;
+}
+
+final class _SequenceHttpClient extends http.BaseClient {
+  _SequenceHttpClient(this._responses);
+
+  final List<(int, String)> _responses;
+  final bodies = <String>[];
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final body = request is http.Request
+        ? request.body
+        : await utf8.decodeStream(request.finalize());
+    bodies.add(body);
+    final (status, responseBody) = _responses[bodies.length - 1];
+    return http.StreamedResponse(
+      Stream.value(utf8.encode(responseBody)),
+      status,
+      headers: {'content-type': 'application/json'},
+      request: request,
+    );
+  }
 }
 
 final class _FakeHttpClient extends http.BaseClient {
