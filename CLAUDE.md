@@ -64,6 +64,39 @@ all their items are done and summed up below (sections 8-25).
   the repo root and reports ~100 errors from it; that folder is not part
   of the app. The user may move it out.)
 
+### What the session of 2026-10-29..11-01 did (friend's PC, friend's account)
+1. Day planner Phase 1 finished and merged (1b #90, 1c-1 #91, 1c-2 #92),
+   handoff #93.
+2. The user found the routine page and "My Day" overlapping. Research and
+   three plans in a claude.ai doc ("Amal Tracker: app-এর flow নতুন করে
+   সাজানো", tab "সময় ব্যবস্থা"), a design canvas ("আমল ও রুটিন: নতুন
+   খসড়া", approved). User decisions: Amal back on the bar, My Day merged
+   into Routines keeping every routine control, sun path for the Amal page,
+   times work like blocks (ready-made + own), one home for every fact,
+   editable built-in windows, empty built-ins hidden, time + item
+   reminders, deleting an own time moves its items to "any time", other
+   days on the routine page view-only, automatic reminders off by default.
+3. Built and merged, one PR per step (sections 32-34): #94 bar, #95 sun
+   path, #96 registry + schema 30 + migration 0061 (applied live), #97
+   merge, #98 built-in time editing, #99 items in own times, #100 pickers,
+   #101 time reminders, #102 automatic reminders, #103 templates, Before
+   sleep, Home matching, tour.
+4. Tester guide: `docs/notes/test_plan_flow_rework.md` (also a claude.ai
+   doc "Tester নির্দেশিকা: আমল পাতা, রুটিন আর রিমাইন্ডার" in the user's
+   account). Sections A-M with steps and expected results, a bug report
+   template and the known limits.
+5. Known limits left on purpose (in section 34 too): automatic reminders
+   have no native wake fallback; the Friday move of After Dhuhr is not
+   applied to its reminders; Home smart rules do not know own times; "Back
+   to default" of Before sleep uses the code default, not the sleep-based
+   one; an old Play build that edits an item's times can drop a `time:` key.
+6. Things learned on this PC: Claude's device shell sees CRLF files as
+   modified unless `git -c core.autocrlf=true` is used (the user's Windows
+   git does not); deleting a file is the user's `git rm` in the commit
+   block; `kaza_repository_test` "first Kaza bootstrap" fails before 12:00
+   Dhaka on the 1st of a month (open item 0b); the user works in the
+   Claude desktop app on the PC (a PushNotification goes to the phone).
+
 ### What the session of 2026-10-28..29 did (friend's PC, friend's account)
 1. Feature plans merged (#85): `docs/notes/dynamic_routine_claude.md` (day
    planner, focus, screen time, strict mode, mentor) and
@@ -87,13 +120,20 @@ all their items are done and summed up below (sections 8-25).
 
 ### Waiting (the user decides when; don't remind unasked)
 - Phone tests, all together later: the +56..+59 items, 1b two-phone sync,
-  1c-1 and 1c-2 (checklists at the end of sections 29, 30, 31). Nothing
-  goes to a Play production release before the 1b two-phone test.
+  1c-1 and 1c-2 (checklists at the end of sections 29, 30, 31), and the
+  whole flow rework (`docs/notes/test_plan_flow_rework.md`). Nothing goes
+  to a Play production release before the two-phone tests.
 - Bangla meanings of the duas are not scholar-reviewed (see the dua list
   below). Postponed.
 - Planner Phase 2 (goals, milestones, tasks, weekly review) starts only when
-  the user says so (said on 2026-10-29: "later"). Before it comes the app
-  flow rework (section 32), which the user chose on 2026-10-31.
+  the user says so. The flow rework before it is done (#94-#103). Since My
+  Day merged into Routines, Phase 2 tasks attach to routine times (own
+  times are `plan_blocks` rows; a task can reference the block id), goals
+  likely get their own page or a section of the routine page (ask).
+- Later phases (plan in `docs/notes/dynamic_routine_claude.md` section
+  10): 3a focus timer, 3b time stats, 4 screen time (usage access), 5a-5c
+  strict mode (needs a prototype, overlay/usage/DND permissions and a Play
+  declaration), 6a-6c mentor mode (server tables, RPC, RLS).
 
 ### How to start planner Phase 2 (when the user asks)
 1. Read `docs/notes/dynamic_routine_claude.md`: 3.1 (goals and tasks), 5.1
@@ -120,10 +160,15 @@ all their items are done and summed up below (sections 8-25).
   `D:\tools`); the friend's PC
   `D:\work\app development\Amal-Tracker-project\Amal-Tracker`. On any other
   machine ask for the path first.
-- First steps of a new session: the user runs
-  `git checkout main`, `git pull`, `flutter pub get`, then
+- First steps of a new session: the user runs `git status` (local changes
+  on that machine? ask before touching them), `git checkout main`,
+  `git pull`, `flutter pub get`, then
   `flutter test 2>&1 | Out-File -Encoding utf8 "Claude outputs\start-test.log"`;
-  Claude reads the log, then this section and sections 26-31.
+  Claude reads the log, then this file's "Where things stand" and sections
+  32-34. Generated files (drift `*.g.dart`, l10n) are committed, so no
+  build_runner run is needed after a pull unless a table changes.
+- Another Claude account sees none of the friend's account's memory or
+  claude.ai docs; everything needed is in this file and `docs/notes/`.
 - Claude's shell on the user's machine has no Flutter and cannot delete
   files, so git checkout/pull/commit and every flutter/dart command are
   run by the user in PowerShell (Claude gives the block, reads the log).
