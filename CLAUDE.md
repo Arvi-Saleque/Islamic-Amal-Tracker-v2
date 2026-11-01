@@ -1,8 +1,9 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-10-29 (day
-planner Phase 1 finished, branch `feat/day-planner-reminders`, PR #92).
+user likes to work, and what is still open. Last updated: 2026-11-01 (app
+flow rework steps 1-3 finished, PR #103; see "Where things stand
+(2026-11-01)" below).
 
 The full work log (research, every issue found, test history, decisions) is in
 `docs/notes/claude-work-log-2026-10.md` (Bangla), and a copy is in the claude.ai
@@ -20,7 +21,30 @@ another account, so everything needed to continue is in this file and in
 notification texts exist only as project docs of the user's own account, but
 all their items are done and summed up below (sections 8-25).
 
-### Where things stand (2026-10-29)
+### Where things stand (2026-11-01)
+- `main` has the app flow rework (sections 32-34): Amal back on the bottom
+  bar with the sun path (#94, #95); routine time registry, schema 30 and
+  migration 0061, applied live (#96); My Day merged into Routines (#97);
+  built-in time editing (#98); items in own times (#99); every "when"
+  picker with own times (#100); time reminders (#101); automatic routine
+  reminders (#102); templates, Before sleep, Home matching, tour (#103).
+  Check with `git log --oneline -12 origin/main`.
+- Version still `2.0.5+60`; AABs of these steps were built for Play
+  internal app sharing only. Ask before the next upload; bump the build
+  number for every upload.
+- The user postponed phone tests of all of this. Do not remind them
+  unasked. When they test, the main things to look at: the routine page
+  (times, items, own times, day switcher), New time sheet, editing a
+  built-in time, reminders and automatic reminders (notifications, their
+  buttons, tap opens Routines), the Amal page sun path with own times.
+- Test suite on 2026-11-01: 1462 pass; `kaza_repository_test` "first Kaza
+  bootstrap ..." fails before 12:00 Dhaka on the 1st of a month (device
+  clock vs `tz.local` UTC, open item 0b), not related to the rework.
+- What is next is the user's call: planner Phase 2 (goals and tasks, see
+  "How to start planner Phase 2" below; its schema is now 31 and its
+  migration 0062), or other open items.
+
+### Where things stood (2026-10-29)
 - `main` has the whole day planner Phase 1 once PR #92
   (`feat/day-planner-reminders`, 1c-2) is merged. Check with
   `git log --oneline -6 origin/main`: the newest commits should be 1c-2
