@@ -63,8 +63,8 @@ final overdueTasksProvider = Provider<List<PlanTask>>((ref) {
   );
 });
 
-/// The routine page's two tabs.
-enum RoutinePageTab { today, goals }
+/// The routine page's tabs.
+enum RoutinePageTab { today, goals, time }
 
 final routinePageTabProvider =
     NotifierProvider<RoutinePageTabController, RoutinePageTab>(

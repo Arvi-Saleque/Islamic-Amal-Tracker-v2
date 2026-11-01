@@ -10199,4 +10199,86 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get focusRemaining => 'বাকি';
+
+  @override
+  String get timeTab => 'সময়';
+
+  @override
+  String get timePeriodDay => 'দিন';
+
+  @override
+  String get timePeriodWeek => 'সপ্তাহ';
+
+  @override
+  String get timePeriodMonth => 'মাস';
+
+  @override
+  String get timeFocused => 'ফোকাস';
+
+  @override
+  String timePlannedValue(String time) {
+    return 'পরিকল্পনা $time';
+  }
+
+  @override
+  String timeTargetValue(String time) {
+    return 'লক্ষ্য $time';
+  }
+
+  @override
+  String get timeStreak => 'ফোকাসের ধারা';
+
+  @override
+  String timeStreakDays(String count) {
+    return '$count দিন';
+  }
+
+  @override
+  String timeBestHour(String time) {
+    return 'সবচেয়ে বেশি $time-এর দিকে';
+  }
+
+  @override
+  String get timeRoutineScore => 'রুটিন ও সময়';
+
+  @override
+  String get timeRoutineScoreHint =>
+      'নিজের block শেষ আর পরিকল্পনার কতটা সময় হলো';
+
+  @override
+  String get timeRoutineScoreNone => 'এই দিনের কোনো পরিকল্পনা নেই';
+
+  @override
+  String get timeByCategory => 'বিভাগ ধরে';
+
+  @override
+  String get timeTargets => 'দৈনিক লক্ষ্য';
+
+  @override
+  String get timeTargetsHint =>
+      'ঐচ্ছিক: প্রতিদিন কোন বিভাগে কতক্ষণ দিতে চান। না চাইলে শূন্য রাখুন।';
+
+  @override
+  String get timeNoTarget => 'নেই';
+
+  @override
+  String get timeEmptyTitle => 'এখনো কোনো সময় নেই';
+
+  @override
+  String get timeEmptyBody =>
+      'ফোকাস শুরু করুন বা সময় লিখুন, এখানে বিভাগ ধরে দেখাবে।';
+
+  @override
+  String get timeMonthNoPlan =>
+      'মাসে শুধু ফোকাসের সময় দেখায়; পরিকল্পনা আর লক্ষ্য দিন ও সপ্তাহে।';
+
+  @override
+  String reflectionFocusLine(String time) {
+    return 'এই দিনের ফোকাস: $time';
+  }
+
+  @override
+  String reflectionFocusOfPlan(String time, String plan, String percent) {
+    return 'ফোকাস: পরিকল্পনার $plan-এর মধ্যে $time ($percent%)';
+  }
 }

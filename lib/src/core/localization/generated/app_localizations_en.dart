@@ -10198,4 +10198,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get focusRemaining => 'Left';
+
+  @override
+  String get timeTab => 'Time';
+
+  @override
+  String get timePeriodDay => 'Day';
+
+  @override
+  String get timePeriodWeek => 'Week';
+
+  @override
+  String get timePeriodMonth => 'Month';
+
+  @override
+  String get timeFocused => 'Focused';
+
+  @override
+  String timePlannedValue(String time) {
+    return 'Planned $time';
+  }
+
+  @override
+  String timeTargetValue(String time) {
+    return 'Target $time';
+  }
+
+  @override
+  String get timeStreak => 'Focus streak';
+
+  @override
+  String timeStreakDays(String count) {
+    return '$count days';
+  }
+
+  @override
+  String timeBestHour(String time) {
+    return 'Best around $time';
+  }
+
+  @override
+  String get timeRoutineScore => 'Routine and time';
+
+  @override
+  String get timeRoutineScoreHint =>
+      'Own blocks done and time against the plan';
+
+  @override
+  String get timeRoutineScoreNone => 'Nothing planned for this day';
+
+  @override
+  String get timeByCategory => 'By category';
+
+  @override
+  String get timeTargets => 'Daily targets';
+
+  @override
+  String get timeTargetsHint =>
+      'Optional: how long you want to give each category a day. Leave it at zero for none.';
+
+  @override
+  String get timeNoTarget => 'none';
+
+  @override
+  String get timeEmptyTitle => 'No time yet';
+
+  @override
+  String get timeEmptyBody =>
+      'Start a focus or write down time, and it shows here by category.';
+
+  @override
+  String get timeMonthNoPlan =>
+      'A month shows focused time only; plans and targets are on the day and week views.';
+
+  @override
+  String reflectionFocusLine(String time) {
+    return 'Focus this day: $time';
+  }
+
+  @override
+  String reflectionFocusOfPlan(String time, String plan, String percent) {
+    return 'Focus: $time of $plan planned ($percent%)';
+  }
 }
