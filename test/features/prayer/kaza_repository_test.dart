@@ -62,8 +62,11 @@ void main() {
   test(
     'first Kaza bootstrap transfers old missed prayers before archiving them',
     () async {
-      final now = DateTime.now();
-      final oldDate = DateTime(now.year, now.month, 0);
+      // A day the month-end sweep takes on any date: before its cutoff. The
+      // last day of the previous month is still editable on days 1-6 of a
+      // month, so it waits there (by design) and must not be used here.
+      final cutoff = monthEndSweepCutoff(DateTime.now());
+      final oldDate = DateTime(cutoff.year, cutoff.month, cutoff.day - 1);
       final createdAt = DateTime.now().toUtc();
 
       await database
