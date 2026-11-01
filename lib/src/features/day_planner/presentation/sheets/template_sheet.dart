@@ -11,6 +11,8 @@ import '../../domain/plan_block_time.dart';
 import '../../domain/plan_templates.dart';
 import '../planner_visuals.dart';
 import '../providers/day_planner_providers.dart';
+import '../../../routine_times/domain/routine_time.dart';
+import '../../../routine_times/routine_times_providers.dart';
 
 /// Lets the user pick a ready-made day, untick what they don't need and add
 /// the rest next to their own blocks. [day] is the day shown on the screen
@@ -53,7 +55,15 @@ class _PlanTemplateSheetState extends ConsumerState<PlanTemplateSheet> {
       _template = template;
       _picked = {
         for (var i = 0; i < template.blocks.length; i++)
-          if (!planTemplateBlockExists(template.blocks[i], titles, locale)) i,
+          if (!planTemplateBlockExists(
+            template.blocks[i],
+            titles,
+            locale,
+            builtinKeysInRoutine: _builtinKeysInRoutine(
+              ref.read(visibleRoutineTimesProvider).value,
+            ),
+          ))
+            i,
       };
     });
   }
@@ -266,7 +276,14 @@ class _TemplateReview extends ConsumerWidget {
               today: today,
               tomorrow: tomorrow,
             ),
-            exists: planTemplateBlockExists(template.blocks[i], titles, locale),
+            exists: planTemplateBlockExists(
+              template.blocks[i],
+              titles,
+              locale,
+              builtinKeysInRoutine: _builtinKeysInRoutine(
+                ref.watch(visibleRoutineTimesProvider).value,
+              ),
+            ),
             selected: picked.contains(i),
             onChanged: saving ? null : (value) => onToggle(i, value),
           ),
@@ -355,3 +372,10 @@ class _TemplateBlockRow extends StatelessWidget {
     );
   }
 }
+
+/// Built-in routine times the routine page lists (a template's block for
+/// one of them is already there).
+Set<String> _builtinKeysInRoutine(List<RoutineTime>? times) => {
+  for (final time in times ?? const <RoutineTime>[])
+    if (time.builtin case final slot?) slot.value,
+};

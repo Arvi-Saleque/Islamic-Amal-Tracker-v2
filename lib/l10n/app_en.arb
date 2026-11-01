@@ -4336,5 +4336,7 @@
   "routineNudgeOnLabel": "Automatic routine reminders",
   "routineNudgeOnHint": "10 minutes before each time starts and ends",
   "routineNudgeTimeOff": "Turn off automatic reminders for this time",
-  "routineNudgeTimeOn": "Turn on automatic reminders for this time"
+  "routineNudgeTimeOn": "Turn on automatic reminders for this time",
+  "showcaseRoutineNudgeTitle": "Routine reminders",
+  "showcaseRoutineNudgeDesc": "Turn this on for a gentle notification 10 minutes before each time starts and ends, naming what is left. No setup per time."
 }

@@ -341,14 +341,32 @@ class DayPlannerRepository {
             ..limit(1))
           .getSingleOrNull();
 
-  /// Saves the picked blocks of a template as ordinary new blocks, titled
-  /// in [locale]. Existing blocks are left as they are. Returns the new ids.
+  /// Saves the picked blocks of a template, titled in [locale]: ordinary
+  /// new blocks, and for a built-in routine time block that time added to
+  /// the routine with the template's window (left as it is when the user
+  /// already has it). Existing blocks are left as they are. Returns the
+  /// ids written.
   Future<List<String>> addTemplateBlocks(
     Iterable<PlanTemplateBlock> blocks, {
     required String locale,
   }) async {
     final ids = <String>[];
     for (final block in blocks) {
+      final builtinKey = block.builtinKey;
+      if (builtinKey != null) {
+        final existing = await _builtinRow(builtinKey);
+        if (existing != null && !existing.isArchived) continue;
+        ids.add(
+          await pinBuiltinTime(
+            builtinKey: builtinKey,
+            title: block.title(locale),
+            start: block.start,
+            end: block.end,
+            repeat: block.repeat,
+          ),
+        );
+        continue;
+      }
       ids.add(
         await saveBlock(
           title: block.title(locale),

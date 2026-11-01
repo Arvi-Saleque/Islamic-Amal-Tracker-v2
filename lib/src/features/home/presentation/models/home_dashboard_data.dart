@@ -157,6 +157,7 @@ class HomeAmalItem {
     this.isPartial = false,
     this.categoryName,
     this.routineSlot,
+    this.routineSlots = const [],
     this.categoryId,
   });
 
@@ -167,6 +168,10 @@ class HomeAmalItem {
   final bool isPartial;
   final String? categoryName;
   final RoutineSlot? routineSlot;
+
+  /// Every built-in routine time the item is in (an item can be in
+  /// several; own times are not built-in slots).
+  final List<RoutineSlot> routineSlots;
   final String? categoryId;
 }
 
@@ -179,6 +184,7 @@ class HomeDhikrItem {
     required this.isCompleted,
     required this.trackerType,
     this.routineSlot,
+    this.routineSlots = const [],
     this.categoryId,
     this.categoryName,
   });
@@ -190,6 +196,9 @@ class HomeDhikrItem {
   final bool isCompleted;
   final TrackerType trackerType;
   final RoutineSlot? routineSlot;
+
+  /// Every built-in routine time the item is in.
+  final List<RoutineSlot> routineSlots;
   final String? categoryId;
   final String? categoryName;
 

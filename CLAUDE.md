@@ -1205,6 +1205,24 @@ moves items to any time.
     time's automatic reminder off/on.
   - Not done: no native wake fallback for nudges (plugin exact alarm
     only); logout's cancelAll clears them.
+- 3d-3 (branch `feat/routine-time-extras`): the rest of step 3.
+  - Templates: `PlanTemplateBlock.builtinKey` (Qur'an after Fajr ->
+    `after_fajr`, Tahajjud -> `tahajjud`); `addTemplateBlocks` pins that
+    built-in time with the template window (skips it when the user already
+    has it) instead of an own block next to it; `planTemplateBlockExists`
+    takes `builtinKeysInRoutine`. The dummy `routine_template_sheet.dart`
+    was removed (git rm by the user): one template list now, opened from
+    the New time sheet.
+  - "Before sleep" left at its default follows the user's own repeating
+    time in the sleep category: the 30 minutes before it
+    (`RoutineTime.defaults` holds the default in use; `isChanged` compares
+    with it; the New time sheet pins with it).
+  - Home smart suggestions: `HomeAmalItem`/`HomeDhikrItem.routineSlots`
+    (every built-in time of the item; before, an item in several times
+    matched none). Smart rules still work on built-in slots and prayer
+    windows; own times are covered by the automatic reminders.
+  - Tour: a step on the reminder switch (`RoutineShowcase.nudgeKey`).
+  - Flow step 3 is complete with this.
 
 ## Open items (in priority order)
 

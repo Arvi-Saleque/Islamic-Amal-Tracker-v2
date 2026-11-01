@@ -313,4 +313,52 @@ void main() {
     );
     expect(amalGroupOfItem('', times, _prayers), AmalTimeGroup.anytime);
   });
+
+  test('"Before sleep" takes the half hour before the own sleep time', () {
+    PlanBlockRule sleep(PlanTimePoint start) => PlanBlockRule(
+      id: 'sleep',
+      title: 'Sleep',
+      category: 'sleep',
+      start: start,
+      end: const PlanTimePoint(anchor: PlanAnchor.fajr, minutes: -10),
+      repeat: const PlanRepeat(),
+    );
+    RoutineTime beforeSleep(List<PlanBlockRule> rules) => resolveRoutineTimes(
+      rules,
+    ).firstWhere((t) => t.builtin == RoutineSlot.beforeSleep);
+
+    final at23 = beforeSleep([
+      sleep(const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 23 * 60)),
+    ]);
+    expect(at23.start.minutes, 22 * 60 + 30);
+    expect(at23.end.minutes, 23 * 60);
+    expect(at23.isChanged, isFalse, reason: 'it is the default now');
+    expect(at23.pinned, isFalse);
+
+    final atMidnight = beforeSleep([
+      sleep(const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 10)),
+    ]);
+    expect(atMidnight.start.minutes, 1440 - 20);
+
+    final afterIsha = beforeSleep([
+      sleep(const PlanTimePoint(anchor: PlanAnchor.isha, minutes: 90)),
+    ]);
+    expect(
+      afterIsha.start,
+      const PlanTimePoint(anchor: PlanAnchor.isha, minutes: 60),
+    );
+
+    final userChanged = beforeSleep([
+      sleep(const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 23 * 60)),
+      _change(
+        RoutineSlot.beforeSleep,
+        start: const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 21 * 60),
+        end: const PlanTimePoint(
+          anchor: PlanAnchor.fixed,
+          minutes: 21 * 60 + 20,
+        ),
+      ),
+    ]);
+    expect(userChanged.start.minutes, 21 * 60, reason: 'the user wins');
+  });
 }

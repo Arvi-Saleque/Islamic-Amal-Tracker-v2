@@ -79,7 +79,18 @@ class NewRoutineTimeSheet extends ConsumerWidget {
         await repository.unpinBuiltin(slot);
         await removeBlockReminder(ref, '$routineReminderPrefix${slot.value}');
       } else {
-        await repository.pinBuiltin(slot, title: routineSlotLabel(l10n, slot));
+        // Its default now (for "Before sleep" maybe the own sleep time's).
+        final base = times
+            .where((time) => time.builtin == slot)
+            .firstOrNull
+            ?.defaults;
+        await repository.pinBuiltin(
+          slot,
+          title: routineSlotLabel(l10n, slot),
+          start: base?.start,
+          end: base?.end,
+          repeat: base?.repeat,
+        );
       }
     }
 

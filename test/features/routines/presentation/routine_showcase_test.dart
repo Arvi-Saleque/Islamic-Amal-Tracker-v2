@@ -6,7 +6,7 @@ import 'package:islamic_amal_tracker_v2/src/features/routines/presentation/routi
 
 void main() {
   group('RoutineShowcase Tests', () {
-    testWidgets('config has expected 8 steps and correct ID in English', (
+    testWidgets('config has expected 9 steps and correct ID in English', (
       tester,
     ) async {
       late BuildContext testContext;
@@ -27,12 +27,13 @@ void main() {
 
       final config = RoutineShowcase.config(testContext);
       expect(config.tourId, equals(ShowcaseTourId.routine));
-      expect(config.steps.length, equals(8));
+      expect(config.steps.length, equals(9));
 
       final l10n = AppLocalizations.of(testContext);
       expect(config.steps.map((step) => step.title), [
         l10n.showcaseRoutineSummaryTitle,
         l10n.showcaseRoutineNewTimeTitle,
+        l10n.showcaseRoutineNudgeTitle,
         l10n.showcaseRoutineSlotHeaderTitle,
         l10n.routineShowcaseAmalTitle,
         l10n.routineShowcaseDhikrTitle,
@@ -42,7 +43,7 @@ void main() {
       ]);
     });
 
-    testWidgets('config has expected 8 localized Bengali steps', (
+    testWidgets('config has expected 9 localized Bengali steps', (
       tester,
     ) async {
       late BuildContext testContext;
@@ -63,12 +64,13 @@ void main() {
 
       final config = RoutineShowcase.config(testContext);
       expect(config.tourId, equals(ShowcaseTourId.routine));
-      expect(config.steps.length, equals(8));
+      expect(config.steps.length, equals(9));
 
       final l10n = AppLocalizations.of(testContext);
       expect(config.steps.map((step) => step.title), [
         l10n.showcaseRoutineSummaryTitle,
         l10n.showcaseRoutineNewTimeTitle,
+        l10n.showcaseRoutineNudgeTitle,
         l10n.showcaseRoutineSlotHeaderTitle,
         l10n.routineShowcaseAmalTitle,
         l10n.routineShowcaseDhikrTitle,

@@ -37,6 +37,7 @@ class PlanTemplateBlock {
     required this.start,
     required this.end,
     this.weekdays = PlanRepeat.everyDay,
+    this.builtinKey,
   });
 
   final String titleBn;
@@ -45,6 +46,11 @@ class PlanTemplateBlock {
   final PlanTimePoint start;
   final PlanTimePoint end;
   final Set<int> weekdays;
+
+  /// Set when the block is a built-in routine time (a `RoutineSlot` value):
+  /// adding it adds that time to the routine with this window, instead of
+  /// an own time next to it (flow step 3d).
+  final String? builtinKey;
 
   String title(String locale) => _isBangla(locale) ? titleBn : titleEn;
 
@@ -82,6 +88,7 @@ const _quranAfterFajr = PlanTemplateBlock(
   category: LifeCategoryDefault.ibadah,
   start: _Prayer(_fajr, 20),
   end: _Prayer(_fajr, 50),
+  builtinKey: 'after_fajr',
 );
 
 const _familyEvening = PlanTemplateBlock(
@@ -184,6 +191,7 @@ final planTemplates = <PlanTemplate>[
         category: LifeCategoryDefault.ibadah,
         start: _Prayer(_fajr, 20),
         end: _Prayer(_fajr, 50),
+        builtinKey: 'after_fajr',
       ),
       const PlanTemplateBlock(
         titleBn: 'ক্লাস',
@@ -276,6 +284,7 @@ final planTemplates = <PlanTemplate>[
         category: LifeCategoryDefault.ibadah,
         start: _Prayer(_fajr, -60),
         end: _Prayer(_fajr, -10),
+        builtinKey: 'tahajjud',
       ),
       const PlanTemplateBlock(
         titleBn: 'সবক',
@@ -365,8 +374,12 @@ final planTemplates = <PlanTemplate>[
 bool planTemplateBlockExists(
   PlanTemplateBlock block,
   Iterable<String> existingTitles,
-  String locale,
-) {
+  String locale, {
+  Iterable<String> builtinKeysInRoutine = const [],
+}) {
+  if (block.builtinKey case final key?) {
+    return builtinKeysInRoutine.contains(key);
+  }
   String norm(String value) =>
       value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
   final title = norm(block.title(locale));
