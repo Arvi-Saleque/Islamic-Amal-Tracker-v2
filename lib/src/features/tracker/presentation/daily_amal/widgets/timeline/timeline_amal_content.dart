@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../../../core/database/app_database.dart';
-import '../../../../../../core/database/database_enums.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../../shared/widgets/premium_widgets.dart';
 import '../../../../../routines/presentation/widgets/routine_slot_chip.dart';
 import '../../utils/daily_amal_l10n_helper.dart';
 import 'timeline_amal_menu_button.dart';
 import 'timeline_amal_status_badge.dart';
+import '../../../../../../core/database/routine_time_key.dart';
 
 class TimelineAmalContent extends StatefulWidget {
   const TimelineAmalContent({
@@ -205,13 +205,15 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                                     duration: const Duration(milliseconds: 300),
                                     child: Builder(
                                       builder: (ctx) {
-                                        final slot = RoutineSlot.fromValue(
-                                          widget.item.routineSlot!,
-                                        );
-                                        if (slot == null)
+                                        final slot =
+                                            RoutineTimeKey.firstFromValue(
+                                              widget.item.routineSlot,
+                                            );
+                                        if (slot == null) {
                                           return const SizedBox.shrink();
+                                        }
                                         return RoutineSlotChip(
-                                          slot: slot,
+                                          time: slot,
                                           accentColor: widget.isCompleted
                                               ? tokens.amal.withValues(
                                                   alpha: 0.5,

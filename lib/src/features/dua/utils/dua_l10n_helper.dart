@@ -398,7 +398,8 @@ class DuaL10nHelper {
     ArabicFontSettings settings,
   ) {
     final showsIndoPak =
-        settings.scriptMode == ArabicScriptMode.indopak && hasIndoPakText(entry);
+        settings.scriptMode == ArabicScriptMode.indopak &&
+        hasIndoPakText(entry);
     if (showsIndoPak) return ArabicFontMode.noorehuda;
     return settings.fontMode == ArabicFontMode.noorehuda
         ? ArabicFontMode.notoNaskh

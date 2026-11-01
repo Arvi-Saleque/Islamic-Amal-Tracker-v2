@@ -15,6 +15,7 @@ import '../sheets/log_reading_sheet.dart';
 import 'reading_helpers.dart';
 import 'reading_item_menu.dart';
 import '../utils/reading_l10n_helper.dart';
+import '../../../../../core/database/routine_time_key.dart';
 
 class ReadingItemCard extends ConsumerWidget {
   const ReadingItemCard({
@@ -48,7 +49,7 @@ class ReadingItemCard extends ConsumerWidget {
       category: category,
       log: log,
     );
-    final parsedSlot = RoutineSlot.fromValue(item.routineSlot);
+    final parsedSlot = RoutineTimeKey.firstFromValue(item.routineSlot);
 
     String? sourceName = log?.sourceName;
     if ((sourceName == null || sourceName.isEmpty) &&
@@ -143,16 +144,16 @@ class ReadingItemCard extends ConsumerWidget {
                           ),
                         if (item.slotTargets.isNotEmpty)
                           ...item.slotTargets.keys.map((s) {
-                            final slot = RoutineSlot.fromValue(s);
+                            final slot = RoutineTimeKey.tryParse(s);
                             if (slot == null) return const SizedBox.shrink();
                             return RoutineSlotChip(
-                              slot: slot,
+                              time: slot,
                               accentColor: tokens.readingAccent,
                             );
                           })
                         else if (parsedSlot != null)
                           RoutineSlotChip(
-                            slot: parsedSlot,
+                            time: parsedSlot,
                             accentColor: tokens.readingAccent,
                           ),
                       ],

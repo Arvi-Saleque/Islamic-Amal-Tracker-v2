@@ -1136,9 +1136,26 @@ moves items to any time.
     exists) and `RoutineTime.groupOn`; own times get their own sections.
   - `routineTimeName` / `routineTimeKeyName` name any time.
     `routine_items_provider.dart` removed (git rm by the user).
-  - Next, 3c-2b: one `RoutineTimePicker` for every "when" choice (amal,
-    dhikr, reading, reflection, dua sheets, item menus) showing built-in
-    and own times.
+- 3c-2b (branch `feat/routine-time-pickers`): every "when" choice offers
+  built-in and own times.
+  - `routineTimeOptions(l10n, times)` + `routineTimesForPickersProvider`
+    (built-ins at defaults until own times load) are the one option list.
+    Users: `showRoutineSlotPickerDialog` (now `RoutineTimeKey`; result
+    `RoutineSlotPickResult.slot` is a key), `DailyAmalRoutineSelector`,
+    the reflection sheet's chips, `RoutineSlotChip(time:)` (hidden for an
+    unknown key).
+  - Dhikr and reading add/edit sheets use
+    `routine_times/presentation/routine_time_targets.dart`
+    (`RoutineTimeTargetsController` + `RoutineTimeTargetsField`): keys and
+    per-time targets, keeping keys and targets of times no picker shows;
+    saving calls `setItemTimeKeys`. This fixed editing a dhikr/reading
+    dropping a custom time's target.
+  - Item menus (amal, reading, reflection) and adding a dua move by key
+    (`moveItemTime`; `addDuaToRoutine` takes a `RoutineTimeKey?`).
+    `RoutineTimeKey.firstFromValue` added.
+  - Left on `RoutineSlot` on purpose: onboarding/amal presets (built-in
+    times only), the smart matcher and rules (3d), `routine_template_sheet`
+    (3d template merge), `amal_time_group.dart` slot lists.
 
 ## Open items (in priority order)
 

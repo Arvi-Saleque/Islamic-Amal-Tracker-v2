@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/database/app_database.dart';
@@ -117,3 +118,39 @@ String? routineTimeKeyName(
   }
   return null;
 }
+
+/// One routine time to choose in a "when" picker.
+class RoutineTimeOption {
+  const RoutineTimeOption({
+    required this.key,
+    required this.label,
+    required this.icon,
+  });
+
+  final RoutineTimeKey key;
+  final String label;
+  final IconData icon;
+}
+
+/// Every routine time a "when" picker offers: the eight built-in ones in
+/// day order, then the user's own (the one list every picker uses).
+List<RoutineTimeOption> routineTimeOptions(
+  AppLocalizations l10n,
+  List<RoutineTime> times,
+) => [
+  for (final time in times)
+    RoutineTimeOption(
+      key: time.key,
+      label: routineTimeName(l10n, time),
+      icon: switch (time.builtin) {
+        final RoutineSlot slot => routineSlotIcon(slot),
+        null => Icons.event_note_rounded,
+      },
+    ),
+];
+
+/// The times a picker offers, built-in ones at their defaults until the
+/// user's own times load.
+final routineTimesForPickersProvider = Provider<List<RoutineTime>>((ref) {
+  return ref.watch(routineTimesProvider).value ?? resolveRoutineTimes(const []);
+});

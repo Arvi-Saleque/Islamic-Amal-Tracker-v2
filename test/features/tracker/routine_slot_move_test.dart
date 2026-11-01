@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/routine_time_key.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 
 import '../../helpers/tracker_repository_test_factory.dart';
@@ -63,7 +64,11 @@ void main() {
       );
       // "Not in a routine" removes the item from every routine.
       expect(
-        RoutineSlot.replaceInList(current, from: RoutineSlot.afterFajr, to: null),
+        RoutineSlot.replaceInList(
+          current,
+          from: RoutineSlot.afterFajr,
+          to: null,
+        ),
         isEmpty,
       );
     });
@@ -92,7 +97,7 @@ void main() {
       final dua = (await database.select(database.duaEntries).get()).first;
       final created = await repository.addDuaToRoutine(
         dua,
-        RoutineSlot.afterFajr,
+        RoutineTimeKey.builtin(RoutineSlot.afterFajr),
       );
       final id = created.trackerItemId;
       await repository.updateTrackerItemRoutineSlots(
@@ -152,14 +157,17 @@ void main() {
       final dua = (await database.select(database.duaEntries).get()).first;
       final created = await repository.addDuaToRoutine(
         dua,
-        RoutineSlot.afterFajr,
+        RoutineTimeKey.builtin(RoutineSlot.afterFajr),
       );
       await repository.updateTrackerItemRoutineSlots(
         trackerItemId: created.trackerItemId,
         slots: const [RoutineSlot.afterFajr, RoutineSlot.afterIsha],
       );
 
-      await repository.addDuaToRoutine(dua, RoutineSlot.beforeSleep);
+      await repository.addDuaToRoutine(
+        dua,
+        RoutineTimeKey.builtin(RoutineSlot.beforeSleep),
+      );
 
       final item = await itemById(created.trackerItemId);
       expect(
@@ -172,7 +180,7 @@ void main() {
       final dua = (await database.select(database.duaEntries).get()).first;
       final created = await repository.addDuaToRoutine(
         dua,
-        RoutineSlot.afterFajr,
+        RoutineTimeKey.builtin(RoutineSlot.afterFajr),
       );
 
       await repository.addDuaToRoutine(dua, null, updateSlot: false);

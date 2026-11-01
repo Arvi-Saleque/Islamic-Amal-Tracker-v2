@@ -51,6 +51,13 @@ class RoutineTimeKey {
     return keys;
   }
 
+  /// The first key of a stored value (what a single "when" choice shows),
+  /// or null.
+  static RoutineTimeKey? firstFromValue(String? stored) {
+    final keys = listFromValue(stored);
+    return keys.isEmpty ? null : keys.first;
+  }
+
   /// The stored value of [keys] (null when there are none).
   static String? joinValue(Iterable<RoutineTimeKey> keys) {
     final unique = <String>[];

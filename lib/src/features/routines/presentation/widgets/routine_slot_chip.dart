@@ -1,24 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/database/database_enums.dart';
+import '../../../../core/database/routine_time_key.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import 'routine_helpers.dart';
+import '../../../routine_times/routine_times_providers.dart';
 
-class RoutineSlotChip extends StatelessWidget {
+/// A small chip naming the routine time [time] (built-in or own). Nothing
+/// is shown for a key that matches no time.
+class RoutineSlotChip extends ConsumerWidget {
   const RoutineSlotChip({
-    required this.slot,
+    required this.time,
     required this.accentColor,
     super.key,
   });
 
-  final RoutineSlot slot;
+  final RoutineTimeKey time;
   final Color accentColor;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final option = routineTimeOptions(
+      l10n,
+      ref.watch(routineTimesForPickersProvider),
+    ).where((option) => option.key == time).firstOrNull;
+    if (option == null) return const SizedBox.shrink();
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -33,10 +41,10 @@ class RoutineSlotChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(routineSlotIcon(slot), size: 11, color: accentColor),
+          Icon(option.icon, size: 11, color: accentColor),
           const SizedBox(width: 4),
           Text(
-            routineSlotLabel(l10n, slot),
+            option.label,
             style: textTheme.bodySmall?.copyWith(
               color: accentColor,
               fontWeight: FontWeight.bold,

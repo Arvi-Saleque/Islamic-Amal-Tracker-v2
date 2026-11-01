@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/database/database_enums.dart';
+import '../../../../core/database/routine_time_key.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../routine_times/routine_times_providers.dart';
 import '../models/routine_slot_pick_result.dart';
-import '../widgets/routine_helpers.dart';
 
+/// "When": no routine time, or one routine time (built-in or the user's
+/// own). Returns null when cancelled.
 Future<RoutineSlotPickResult?> showRoutineSlotPickerDialog({
   required BuildContext context,
-  RoutineSlot? currentSlot,
+  RoutineTimeKey? currentSlot,
 }) {
   return showDialog<RoutineSlotPickResult>(
     context: context,
@@ -17,18 +20,19 @@ Future<RoutineSlotPickResult?> showRoutineSlotPickerDialog({
   );
 }
 
-class _RoutineSlotPickerDialog extends StatefulWidget {
+class _RoutineSlotPickerDialog extends ConsumerStatefulWidget {
   const _RoutineSlotPickerDialog({this.currentSlot});
 
-  final RoutineSlot? currentSlot;
+  final RoutineTimeKey? currentSlot;
 
   @override
-  State<_RoutineSlotPickerDialog> createState() =>
+  ConsumerState<_RoutineSlotPickerDialog> createState() =>
       _RoutineSlotPickerDialogState();
 }
 
-class _RoutineSlotPickerDialogState extends State<_RoutineSlotPickerDialog> {
-  RoutineSlot? _selected;
+class _RoutineSlotPickerDialogState
+    extends ConsumerState<_RoutineSlotPickerDialog> {
+  RoutineTimeKey? _selected;
 
   @override
   void initState() {
@@ -42,6 +46,10 @@ class _RoutineSlotPickerDialogState extends State<_RoutineSlotPickerDialog> {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final options = routineTimeOptions(
+      l10n,
+      ref.watch(routineTimesForPickersProvider),
+    );
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
@@ -82,14 +90,14 @@ class _RoutineSlotPickerDialogState extends State<_RoutineSlotPickerDialog> {
                       accent: tokens.primaryAccent,
                       onTap: () => setState(() => _selected = null),
                     ),
-                    for (final slot in RoutineSlot.values) ...[
+                    for (final option in options) ...[
                       const SizedBox(height: AppSpacing.sm),
                       _SlotSelectionTile(
-                        label: routineSlotLabel(l10n, slot),
-                        icon: routineSlotIcon(slot),
-                        selected: _selected == slot,
+                        label: option.label,
+                        icon: option.icon,
+                        selected: _selected == option.key,
                         accent: tokens.primaryAccent,
-                        onTap: () => setState(() => _selected = slot),
+                        onTap: () => setState(() => _selected = option.key),
                       ),
                     ],
                   ],

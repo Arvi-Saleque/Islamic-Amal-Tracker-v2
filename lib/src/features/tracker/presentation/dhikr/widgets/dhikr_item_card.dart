@@ -11,6 +11,7 @@ import '../../../../routines/presentation/widgets/routine_slot_chip.dart';
 import '../utils/dhikr_l10n_helper.dart';
 import 'dhikr_helpers.dart';
 import 'dhikr_item_menu.dart';
+import '../../../../../core/database/routine_time_key.dart';
 
 class DhikrItemCard extends StatefulWidget {
   const DhikrItemCard({
@@ -182,7 +183,7 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
                           ),
                         ..._dhikrRoutineSlotsForItem(widget.item).map((slot) {
                           return RoutineSlotChip(
-                            slot: slot,
+                            time: slot,
                             accentColor: widget.selected
                                 ? tokens.dhikrAccent
                                 : tokens.textSecondary,
@@ -266,19 +267,15 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
   }
 }
 
-List<RoutineSlot> _dhikrRoutineSlotsForItem(TrackerItem item) {
-  final fromTargets = item.slotTargets.keys
-      .map(RoutineSlot.fromValue)
-      .whereType<RoutineSlot>();
-
-  final fromRoutineSlot = (item.routineSlot ?? '')
-      .split(',')
-      .map((s) => RoutineSlot.fromValue(s.trim()))
-      .whereType<RoutineSlot>();
-
-  final seen = <String>{};
+/// The times a dhikr has a target in, then its other times (no repeats).
+List<RoutineTimeKey> _dhikrRoutineSlotsForItem(TrackerItem item) {
+  final keys = <RoutineTimeKey>[
+    for (final value in item.slotTargets.keys) ?RoutineTimeKey.tryParse(value),
+    ...RoutineTimeKey.listFromValue(item.routineSlot),
+  ];
+  final seen = <RoutineTimeKey>{};
   return [
-    ...fromTargets,
-    ...fromRoutineSlot,
-  ].where((slot) => seen.add(slot.value)).toList();
+    for (final key in keys)
+      if (seen.add(key)) key,
+  ];
 }

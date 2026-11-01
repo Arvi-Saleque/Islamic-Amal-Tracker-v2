@@ -7,12 +7,13 @@ import '../../../../../core/database/database_enums.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
-import '../../../../routines/presentation/widgets/routine_helpers.dart';
 import '../sheets/log_reflection_sheet.dart';
 import '../utils/reflection_note_helper.dart';
 import '../utils/gratitude_note_helper.dart';
 import 'reflection_item_menu.dart';
 import 'status_pill.dart';
+import '../../../../../core/database/routine_time_key.dart';
+import '../../../../routines/presentation/widgets/routine_slot_chip.dart';
 
 class ReflectionItemCard extends StatelessWidget {
   const ReflectionItemCard({
@@ -60,7 +61,7 @@ class ReflectionItemCard extends StatelessWidget {
     final tokens = context.tokens;
 
     final status = reflectionStatusFromValue(log?.status);
-    final parsedSlot = RoutineSlot.fromValue(item.routineSlot);
+    final parsedSlot = RoutineTimeKey.firstFromValue(item.routineSlot);
     final meta = _decodeMetadata(item.metadataJson);
     final modeRaw = meta['reflectionMode'] as String?;
     final mode = modeRaw != null ? ReflectionMode.fromValue(modeRaw) : null;
@@ -162,10 +163,9 @@ class ReflectionItemCard extends StatelessWidget {
                   icon: Icons.adjust_rounded,
                 ),
               if (parsedSlot != null)
-                _Chip(
-                  label: routineSlotLabel(l10n, parsedSlot),
-                  color: tokens.reflectionAccent,
-                  icon: routineSlotIcon(parsedSlot),
+                RoutineSlotChip(
+                  time: parsedSlot,
+                  accentColor: tokens.reflectionAccent,
                 ),
               if (item.reminderEnabled)
                 Icon(

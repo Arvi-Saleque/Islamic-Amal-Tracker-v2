@@ -36,12 +36,12 @@ class DuaUserStateSyncMapper implements SyncPayloadMapper<DuaUserState> {
       );
     }
 
-    final createdAtStr =
-        (payload['created_at'] ?? payload['createdAt'])?.toString();
-    final updatedAtStr =
-        (payload['updated_at'] ?? payload['updatedAt'])?.toString();
-    final deletedAtStr =
-        (payload['deleted_at'] ?? payload['deletedAt'])?.toString();
+    final createdAtStr = (payload['created_at'] ?? payload['createdAt'])
+        ?.toString();
+    final updatedAtStr = (payload['updated_at'] ?? payload['updatedAt'])
+        ?.toString();
+    final deletedAtStr = (payload['deleted_at'] ?? payload['deletedAt'])
+        ?.toString();
 
     final createdAt = createdAtStr != null
         ? DateTime.tryParse(createdAtStr)?.toUtc() ?? DateTime.now().toUtc()
@@ -49,8 +49,9 @@ class DuaUserStateSyncMapper implements SyncPayloadMapper<DuaUserState> {
     final updatedAt = updatedAtStr != null
         ? DateTime.tryParse(updatedAtStr)?.toUtc() ?? DateTime.now().toUtc()
         : DateTime.now().toUtc();
-    final deletedAt =
-        deletedAtStr != null ? DateTime.tryParse(deletedAtStr)?.toUtc() : null;
+    final deletedAt = deletedAtStr != null
+        ? DateTime.tryParse(deletedAtStr)?.toUtc()
+        : null;
 
     final rawVersion = payload['version'];
     final int version = rawVersion is num
@@ -60,8 +61,8 @@ class DuaUserStateSyncMapper implements SyncPayloadMapper<DuaUserState> {
     final rawFavorite = payload['is_favorite'] ?? payload['isFavorite'];
     final bool isFavorite = rawFavorite == true || rawFavorite == 'true';
 
-    final personalNote =
-        (payload['personal_note'] ?? payload['personalNote'])?.toString();
+    final personalNote = (payload['personal_note'] ?? payload['personalNote'])
+        ?.toString();
     final userId = (payload['user_id'] ?? payload['userId'])?.toString();
     final sourceDeviceId =
         (payload['source_device_id'] ?? payload['sourceDeviceId'])?.toString();
