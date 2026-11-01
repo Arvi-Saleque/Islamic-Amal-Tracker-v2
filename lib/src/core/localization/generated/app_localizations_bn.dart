@@ -10281,4 +10281,81 @@ class AppLocalizationsBn extends AppLocalizations {
   String reflectionFocusOfPlan(String time, String plan, String percent) {
     return 'ফোকাস: পরিকল্পনার $plan-এর মধ্যে $time ($percent%)';
   }
+
+  @override
+  String get screenTimeTitle => 'ফোনে সময়';
+
+  @override
+  String get screenTimeAskTitle => 'ফোনে কত সময় যায় দেখতে চান?';
+
+  @override
+  String get screenTimeAskBody =>
+      'Android-এর Usage access দিলে app দেখাতে পারবে সময় নষ্টের app-এ কত গেল, পড়াশোনা/কাজের block আর নামাজের ওয়াক্তে phone-এ কত গেল, আর কতবার phone খোলা হলো। শুধু পড়া হবে, এই phone-এই থাকবে, কখনো sync বা শেয়ার হবে না।';
+
+  @override
+  String get screenTimeAllow => 'Settings-এ চালু করুন';
+
+  @override
+  String get screenTimeNotNeeded => 'দরকার নেই';
+
+  @override
+  String get screenTimeShowCard => 'ফোনে সময় দেখুন';
+
+  @override
+  String get screenTimeWaste => 'সময় নষ্টের app';
+
+  @override
+  String screenTimeMostly(String app) {
+    return 'বেশি $app';
+  }
+
+  @override
+  String get screenTimeUnlocks => 'phone খোলা';
+
+  @override
+  String screenTimeTotal(String time) {
+    return 'মোট $time';
+  }
+
+  @override
+  String get screenTimeInBlocks => 'পড়াশোনা/কাজের block-এ';
+
+  @override
+  String get screenTimeInPrayer => 'নামাজের ওয়াক্তে';
+
+  @override
+  String get screenTimeChangeKind => 'ধরন বদলান';
+
+  @override
+  String get screenTimeKindWork => 'কাজের';
+
+  @override
+  String get screenTimeKindNeutral => 'সাধারণ';
+
+  @override
+  String get screenTimeKindWaste => 'সময় নষ্টের';
+
+  @override
+  String get screenTimeShowAll => 'সব app দেখুন';
+
+  @override
+  String get screenTimeShowLess => 'কম দেখুন';
+
+  @override
+  String get screenTimePrivacy => 'এই হিসাব শুধু এই phone-এই থাকে।';
+
+  @override
+  String screenTimeLineWaste(String time) {
+    return 'সময় নষ্টের app-এ $time';
+  }
+
+  @override
+  String screenTimeLineWasteMostly(String time, String app) {
+    return 'সময় নষ্টের app-এ $time, বেশি $app';
+  }
+
+  @override
+  String screenTimeLineBlocks(String time) {
+    return 'পড়াশোনা/কাজের block-এ $time';
+  }
 }

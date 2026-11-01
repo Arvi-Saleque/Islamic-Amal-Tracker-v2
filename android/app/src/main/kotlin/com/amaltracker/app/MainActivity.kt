@@ -40,6 +40,8 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
 
         val binaryMessenger = flutterEngine.dartExecutor.binaryMessenger
+        // Screen time (phase 4): its own channel, read-only.
+        ScreenTimeChannel.register(this, binaryMessenger)
         channel = MethodChannel(binaryMessenger, CHANNEL)
         activeChannel = channel
         channel?.setMethodCallHandler { call, result ->
