@@ -17045,6 +17045,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn this on for a gentle notification 10 minutes before each time starts and ends, naming what is left. No setup per time.'**
   String get showcaseRoutineNudgeDesc;
+
+  /// No description provided for @goalsTabToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get goalsTabToday;
+
+  /// No description provided for @goalsTabGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get goalsTabGoals;
+
+  /// No description provided for @goalsNewGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'New goal'**
+  String get goalsNewGoal;
+
+  /// No description provided for @goalsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit goal'**
+  String get goalsEdit;
+
+  /// No description provided for @goalsNewTask.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get goalsNewTask;
+
+  /// No description provided for @goalsTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made goals'**
+  String get goalsTemplates;
+
+  /// No description provided for @goalsTemplateSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from a ready-made goal'**
+  String get goalsTemplateSheetTitle;
+
+  /// No description provided for @goalsTemplateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These are only suggestions: change or remove anything before you save.'**
+  String get goalsTemplateHint;
+
+  /// No description provided for @goalsTemplateSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} steps'**
+  String goalsTemplateSteps(String count);
+
+  /// No description provided for @goalsTemplateDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String goalsTemplateDays(String count);
+
+  /// No description provided for @goalsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet'**
+  String get goalsEmptyTitle;
+
+  /// No description provided for @goalsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal, such as learning a skill or finishing the Qur\'an, split it into steps and put its tasks on your days and routine times.'**
+  String get goalsEmptyBody;
+
+  /// No description provided for @goalsSectionActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get goalsSectionActive;
+
+  /// No description provided for @goalsSectionUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get goalsSectionUpcoming;
+
+  /// No description provided for @goalsSectionNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Other tasks'**
+  String get goalsSectionNoDate;
+
+  /// No description provided for @goalsSectionReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached ({count})'**
+  String goalsSectionReached(String count);
+
+  /// No description provided for @goalsTodayTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s tasks'**
+  String get goalsTodayTasks;
+
+  /// No description provided for @goalsDayTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks of the day'**
+  String get goalsDayTasks;
+
+  /// No description provided for @goalsOverdueTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Left from earlier days'**
+  String get goalsOverdueTasks;
+
+  /// No description provided for @goalsMoveToToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get goalsMoveToToday;
+
+  /// No description provided for @goalsTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get goalsTitleLabel;
+
+  /// No description provided for @goalsTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Learn Flutter'**
+  String get goalsTitleHint;
+
+  /// No description provided for @goalsTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the goal'**
+  String get goalsTitleRequired;
+
+  /// No description provided for @goalsNoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get goalsNoCategory;
+
+  /// No description provided for @goalsTargetDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Target date'**
+  String get goalsTargetDate;
+
+  /// No description provided for @goalsNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get goalsNoDate;
+
+  /// No description provided for @goalsPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get goalsPickDate;
+
+  /// No description provided for @goalsMilestones.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps (optional)'**
+  String get goalsMilestones;
+
+  /// No description provided for @goalsMilestonesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get goalsMilestonesTitle;
+
+  /// No description provided for @goalsMilestoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number}'**
+  String goalsMilestoneHint(String number);
+
+  /// No description provided for @goalsAddMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a step'**
+  String get goalsAddMilestone;
+
+  /// No description provided for @goalsRemoveStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this step'**
+  String get goalsRemoveStep;
+
+  /// No description provided for @goalsStepTaskCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tasks'**
+  String goalsStepTaskCount(String count);
+
+  /// No description provided for @goalsStepsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} steps'**
+  String goalsStepsProgress(String done, String total);
+
+  /// No description provided for @goalsTasksProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} tasks'**
+  String goalsTasksProgress(String done, String total);
+
+  /// No description provided for @goalsDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days left'**
+  String goalsDaysLeft(String count);
+
+  /// No description provided for @goalsDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get goalsDueToday;
+
+  /// No description provided for @goalsDaysLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days past'**
+  String goalsDaysLate(String count);
+
+  /// No description provided for @goalsNextTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {title}'**
+  String goalsNextTask(String title);
+
+  /// No description provided for @goalsTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get goalsTasks;
+
+  /// No description provided for @goalsNoTasksYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks yet'**
+  String get goalsNoTasksYet;
+
+  /// No description provided for @goalsDoneTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Done ({count})'**
+  String goalsDoneTasks(String count);
+
+  /// No description provided for @goalsMarkReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as reached'**
+  String get goalsMarkReached;
+
+  /// No description provided for @goalsReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open again'**
+  String get goalsReopen;
+
+  /// No description provided for @goalsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this goal?'**
+  String get goalsDeleteTitle;
+
+  /// No description provided for @goalsDeleteBodyNoTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Its steps are deleted too.'**
+  String get goalsDeleteBodyNoTasks;
+
+  /// No description provided for @goalsDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its steps are deleted too. What should happen to its {count} tasks?'**
+  String goalsDeleteBody(String count);
+
+  /// No description provided for @goalsDeleteWithTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete them too'**
+  String get goalsDeleteWithTasks;
+
+  /// No description provided for @goalsDeleteKeepTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the tasks'**
+  String get goalsDeleteKeepTasks;
+
+  /// No description provided for @taskEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get taskEdit;
+
+  /// No description provided for @taskTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get taskTitleLabel;
+
+  /// No description provided for @taskTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Chapter 3 exercises'**
+  String get taskTitleHint;
+
+  /// No description provided for @taskTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the task'**
+  String get taskTitleRequired;
+
+  /// No description provided for @taskDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get taskDay;
+
+  /// No description provided for @taskToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get taskToday;
+
+  /// No description provided for @taskTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get taskTomorrow;
+
+  /// No description provided for @taskTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine time'**
+  String get taskTime;
+
+  /// No description provided for @taskAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get taskAnyTime;
+
+  /// No description provided for @taskGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get taskGoal;
+
+  /// No description provided for @taskNoGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'No goal'**
+  String get taskNoGoal;
+
+  /// No description provided for @taskMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get taskMilestone;
+
+  /// No description provided for @taskNoMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'No step'**
+  String get taskNoMilestone;
+
+  /// No description provided for @taskEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'How long it takes'**
+  String get taskEstimate;
+
+  /// No description provided for @taskNoEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get taskNoEstimate;
+
+  /// No description provided for @taskDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this task?'**
+  String get taskDeleteTitle;
 }
 
 class _AppLocalizationsDelegate

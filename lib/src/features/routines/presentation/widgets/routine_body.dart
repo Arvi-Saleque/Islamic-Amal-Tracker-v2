@@ -20,6 +20,7 @@ import '../../../day_planner/presentation/planner_visuals.dart';
 import '../../../day_planner/presentation/providers/day_planner_providers.dart';
 import '../../../day_planner/presentation/sheets/block_editor_sheet.dart';
 import '../../../day_planner/presentation/widgets/timeline_parts.dart';
+import '../../../goals/presentation/widgets/day_tasks.dart';
 import '../../../routine_times/data/routine_times_repository.dart';
 import '../../../routine_times/domain/routine_time.dart';
 import '../../../routine_times/presentation/routine_nudge_sync.dart';
@@ -158,7 +159,20 @@ class RoutineTimeline extends ConsumerWidget {
             _NowEntry(:final start) => PlannerNowLine(minute: start),
             _TimeEntry(:final block) => PlannerDimmed(
               dimmed: isPast(block.span.end),
-              child: timeEntry(block),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  timeEntry(block),
+                  // Planner phase 2: the day's tasks at this time.
+                  if (view.timeOf(block) case final RoutineTime time
+                      when !block.carriedOver)
+                    TimeTasksList(
+                      day: plan.day,
+                      timeKey: time.key,
+                      canTick: isToday,
+                    ),
+                ],
+              ),
             ),
           },
           const SizedBox(height: AppSpacing.md),

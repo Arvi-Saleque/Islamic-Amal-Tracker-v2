@@ -18,6 +18,9 @@ import '../../day_planner/presentation/sheets/block_editor_sheet.dart';
 import '../../day_planner/presentation/sheets/template_sheet.dart';
 import '../../day_planner/presentation/widgets/planner_now_card.dart';
 import '../../day_planner/presentation/widgets/timeline_parts.dart';
+import '../../goals/presentation/goals_tab.dart';
+import '../../goals/presentation/providers/goals_providers.dart';
+import '../../goals/presentation/widgets/day_tasks.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../routine_times/presentation/new_time_sheet.dart';
 import '../../routine_times/presentation/routine_nudge_banner.dart';
@@ -89,6 +92,8 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
 
   void _tryStartShowcase() {
     if (_showcaseStarted || !mounted) return;
+    // The tour's targets are on the Today tab only.
+    if (ref.read(routinePageTabProvider) != RoutinePageTab.today) return;
     final kinds = _kinds(ref.read(routineProgressProvider).value);
     _showcaseStarted = true;
 
@@ -123,6 +128,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
     ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
       if (next == ShowcaseTourId.routine) {
         _showcaseStarted = false;
+        ref.read(routinePageTabProvider.notifier).show(RoutinePageTab.today);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _tryStartShowcase();
         });
@@ -137,6 +143,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
     final routineProgress = ref.watch(routineProgressProvider);
     final viewAsync = ref.watch(routineDayViewProvider(day));
     final kinds = _kinds(routineProgress.value);
+    final tab = ref.watch(routinePageTabProvider);
 
     Widget showcase(GlobalKey key, Widget child) => RoutineShowcase.buildTarget(
       context,
@@ -163,58 +170,80 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
           accent: tokens.primaryAccent,
         ),
         const SizedBox(height: AppSpacing.lg),
-        PlannerDaySwitcher(day: day, today: today),
-        const SizedBox(height: AppSpacing.md),
-        Row(
-          children: [
-            Expanded(
-              child: showcase(
-                RoutineShowcase.summaryKey,
-                _RoutineSummary(
-                  isToday: isToday,
-                  summaryMap: routineProgress.value,
-                  todayKeys: switch (viewAsync.value) {
-                    final RoutineDayView view => {
-                      for (final block in view.plan.blocks)
-                        if (!block.carriedOver) ?view.timeOf(block)?.key,
-                    },
-                    null => null,
-                  },
-                ),
-              ),
+        // Planner phase 2: the day's timeline, or goals and tasks.
+        PremiumSegmentedControl<RoutinePageTab>(
+          value: tab,
+          accent: tokens.primaryAccent,
+          options: [
+            PremiumSegmentedOption(
+              value: RoutinePageTab.today,
+              label: l10n.goalsTabToday,
+              icon: Icons.view_timeline_outlined,
             ),
-            const SizedBox(width: AppSpacing.sm),
-            showcase(
-              RoutineShowcase.newTimeKey,
-              PremiumPillButton(
-                label: l10n.routineNewTime,
-                leadingIcon: Icons.add_rounded,
-                accentColor: tokens.primaryAccent,
-                onPressed: () => showNewRoutineTimeSheet(context, day: day),
-              ),
+            PremiumSegmentedOption(
+              value: RoutinePageTab.goals,
+              label: l10n.goalsTabGoals,
+              icon: Icons.flag_outlined,
             ),
           ],
+          onChanged: ref.read(routinePageTabProvider.notifier).show,
         ),
-        const SizedBox(height: AppSpacing.md),
-        showcase(RoutineShowcase.nudgeKey, const RoutineNudgeBanner()),
         const SizedBox(height: AppSpacing.lg),
-        viewAsync.when(
-          data: (view) {
-            if (!_showcaseStarted && routineProgress.hasValue) {
-              WidgetsBinding.instance.addPostFrameCallback(
-                (_) => _tryStartShowcase(),
+        if (tab == RoutinePageTab.goals) const GoalsTab(),
+        if (tab == RoutinePageTab.today) ...[
+          PlannerDaySwitcher(day: day, today: today),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: showcase(
+                  RoutineShowcase.summaryKey,
+                  _RoutineSummary(
+                    isToday: isToday,
+                    summaryMap: routineProgress.value,
+                    todayKeys: switch (viewAsync.value) {
+                      final RoutineDayView view => {
+                        for (final block in view.plan.blocks)
+                          if (!block.carriedOver) ?view.timeOf(block)?.key,
+                      },
+                      null => null,
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              showcase(
+                RoutineShowcase.newTimeKey,
+                PremiumPillButton(
+                  label: l10n.routineNewTime,
+                  leadingIcon: Icons.add_rounded,
+                  accentColor: tokens.primaryAccent,
+                  onPressed: () => showNewRoutineTimeSheet(context, day: day),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          showcase(RoutineShowcase.nudgeKey, const RoutineNudgeBanner()),
+          const SizedBox(height: AppSpacing.lg),
+          viewAsync.when(
+            data: (view) {
+              if (!_showcaseStarted && routineProgress.hasValue) {
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => _tryStartShowcase(),
+                );
+              }
+              return _DayContent(
+                view: view,
+                isToday: isToday,
+                summaryMap: routineProgress.value ?? const {},
               );
-            }
-            return _DayContent(
-              view: view,
-              isToday: isToday,
-              summaryMap: routineProgress.value ?? const {},
-            );
-          },
-          loading: () => PremiumLoadingCard(accentColor: tokens.primaryAccent),
-          error: (_, _) =>
-              PremiumErrorCard(message: l10n.commonSomethingWentWrong),
-        ),
+            },
+            loading: () => PremiumLoadingCard(accentColor: tokens.primaryAccent),
+            error: (_, _) =>
+                PremiumErrorCard(message: l10n.commonSomethingWentWrong),
+          ),
+        ],
       ],
     );
   }
@@ -374,6 +403,14 @@ class _DayContent extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
         ],
+        DayTasksCard(
+          day: plan.day,
+          isToday: isToday,
+          timelineKeys: {
+            for (final block in plan.blocks)
+              if (!block.carriedOver) ?view.timeOf(block)?.key,
+          },
+        ),
         RoutineTimeline(view: view, summaryMap: summaryMap, isToday: isToday),
       ],
     );

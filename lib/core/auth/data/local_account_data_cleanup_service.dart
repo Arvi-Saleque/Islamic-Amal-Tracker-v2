@@ -144,6 +144,11 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
       await _database.delete(_database.planBlocks).go();
       await _database.delete(_database.lifeCategories).go();
 
+      // Goals and tasks (schema 31).
+      await _database.delete(_database.planTasks).go();
+      await _database.delete(_database.goalMilestones).go();
+      await _database.delete(_database.goals).go();
+
       await _database.delete(_database.syncOutbox).go();
       await _database.delete(_database.syncConflicts).go();
 
