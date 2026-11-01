@@ -9543,4 +9543,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get routineBadgeOwn => 'নিজের সময়';
+
+  @override
+  String get routineTimeReminder => 'রিমাইন্ডার';
+
+  @override
+  String get routineTimeReminderOn => 'রিমাইন্ডার চালু আছে';
 }

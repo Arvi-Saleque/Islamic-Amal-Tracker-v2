@@ -6,6 +6,7 @@ import '../../../core/database/routine_time_key.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import '../../day_planner/presentation/block_reminders.dart';
 import '../../day_planner/presentation/planner_visuals.dart';
 import '../../day_planner/presentation/sheets/block_editor_sheet.dart';
 import '../../day_planner/presentation/sheets/template_sheet.dart';
@@ -74,7 +75,9 @@ class NewRoutineTimeSheet extends ConsumerWidget {
         return;
       }
       if (pinned(slot)) {
+        // It has no items, so it leaves the routine, with its reminder.
         await repository.unpinBuiltin(slot);
+        await removeBlockReminder(ref, '$routineReminderPrefix${slot.value}');
       } else {
         await repository.pinBuiltin(slot, title: routineSlotLabel(l10n, slot));
       }

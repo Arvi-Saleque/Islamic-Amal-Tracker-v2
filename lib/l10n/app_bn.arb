@@ -4205,5 +4205,7 @@
   "routineResetTime": "আগের মতো করুন",
   "routineDeleteTimeItemsMove": "এই সময়ে {count}টা জিনিস আছে। সময়টা মুছলে সেগুলো মুছবে না: \"যেকোনো সময়\"-এ চলে যাবে, আর অন্য কোনো সময়েও থাকলে সেখানে থেকে যাবে।",
   "routineTimeChangedWindow": "{window} · বদলানো",
-  "routineBadgeOwn": "নিজের সময়"
+  "routineBadgeOwn": "নিজের সময়",
+  "routineTimeReminder": "রিমাইন্ডার",
+  "routineTimeReminderOn": "রিমাইন্ডার চালু আছে"
 }

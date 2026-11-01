@@ -70,12 +70,11 @@ class RoutineTimeline extends ConsumerWidget {
         ? plannerMinuteNow(ref.watch(minuteTickerProvider), view.timezone)
         : null;
     final running = nowMinute == null ? null : plan.blockAt(nowMinute);
-    final ownIds = {
-      for (final block in plan.blocks)
-        if (view.timeOf(block)?.isCustom ?? true) block.rule.id,
+    final reminderIds = {
+      for (final block in plan.blocks) blockReminderTargetId(block.rule),
     }.toList()..sort();
     final withReminder =
-        ref.watch(blocksWithReminderProvider(ownIds.join(','))).value ??
+        ref.watch(blocksWithReminderProvider(reminderIds.join(','))).value ??
         const <String>{};
 
     int rank(_TimelineEntry entry) => switch (entry) {
@@ -142,6 +141,7 @@ class RoutineTimeline extends ConsumerWidget {
         isToday: isToday,
         otherDayItems: itemsByTime[time.key] ?? const [],
         isFirstVisible: identical(block, tourBlock),
+        hasReminder: withReminder.contains(blockReminderTargetId(block.rule)),
       );
     }
 
@@ -196,6 +196,7 @@ class _RoutineSlotSection extends ConsumerWidget {
     required this.isToday,
     required this.otherDayItems,
     required this.isFirstVisible,
+    this.hasReminder = false,
   });
 
   /// Today's progress of the time's items (empty when it has none).
@@ -208,6 +209,7 @@ class _RoutineSlotSection extends ConsumerWidget {
   /// The time's items, shown without controls on another day.
   final List<TrackerItem> otherDayItems;
   final bool isFirstVisible;
+  final bool hasReminder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -352,6 +354,13 @@ class _RoutineSlotSection extends ConsumerWidget {
                         ? l10n.routineBadgeBuiltin
                         : l10n.routineBadgeOwn,
                   ),
+                  if (hasReminder)
+                    Icon(
+                      Icons.notifications_active_rounded,
+                      size: 14,
+                      color: tokens.textSecondary,
+                      semanticLabel: l10n.routineTimeReminderOn,
+                    ),
                 ],
               ),
               const SizedBox(height: 2),
@@ -412,6 +421,10 @@ class _RoutineSlotSection extends ConsumerWidget {
                 time: time,
               ),
               child: Text(l10n.routineEditTime),
+            ),
+            PopupMenuItem<void>(
+              onTap: () => _openReminder(context, ref),
+              child: Text(l10n.routineTimeReminder),
             ),
             if (time.isBuiltin && time.pinned)
               PopupMenuItem<void>(
@@ -616,13 +629,38 @@ class _RoutineSlotSection extends ConsumerWidget {
     );
   }
 
+  /// The time's reminder: the one it has, or a new one at its start.
+  Future<void> _openReminder(BuildContext context, WidgetRef ref) async {
+    final rule = time.toEditableRule();
+    final accent = context.tokens.primaryAccent;
+    final title = routineTimeName(AppLocalizations.of(context), time);
+    final current = await ref.read(
+      blockReminderProvider(blockReminderTargetId(rule)).future,
+    );
+    if (!context.mounted) return;
+    await showBlockReminderSheet(
+      context,
+      block: rule,
+      accent: accent,
+      reminder: current,
+      title: title,
+    );
+  }
+
   /// Takes the time out of the routine list. Its items keep the time, so
-  /// it stays while anything is in it; the user is told so.
+  /// it stays while anything is in it (with its reminder); the user is told
+  /// so. A time that goes away loses its reminder.
   Future<void> _removeTime(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     await ref.read(routineTimesRepositoryProvider).unpinBuiltin(time.builtin!);
-    if (otherDayItems.isEmpty) return;
+    if (otherDayItems.isEmpty) {
+      await removeBlockReminder(
+        ref,
+        blockReminderTargetId(time.toEditableRule()),
+      );
+      return;
+    }
     messenger
       ..clearSnackBars()
       ..showSnackBar(
