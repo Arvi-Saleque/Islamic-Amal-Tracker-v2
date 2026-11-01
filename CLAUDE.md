@@ -1484,6 +1484,36 @@ a one-line summary on the muhasabah page. No migration.
   `ReflectionTimeSummary` under the muhasabah date switcher.
 - Test: `test/features/focus/time_stats_test.dart`.
 
+### 40. Phase 4: screen time (2026-11-01, branch feat/screen-time)
+User's decisions: a "ফোনে সময়" part on the Time tab (day view); usage
+access only when the user asks (card with "Settings-এ চালু করুন" / "দরকার
+নেই", no popups); app kinds start from Android's category (game, video,
+social, news = time-wasting; productivity = work; the rest ordinary) and
+the user can change any app; one line on the muhasabah page.
+- **Privacy:** the per-app numbers stay on the phone: no table, no sync, no
+  sharing. App kinds and "not needed" are SharedPreferences
+  (`screen_time_app_kinds`, `screen_time_card_hidden`).
+- **Play policy:** `PACKAGE_USAGE_STATS` (tools:ignore ProtectedPermissions)
+  in the manifest; `<queries>` for MAIN/LAUNCHER and MAIN/HOME only, no
+  QUERY_ALL_PACKAGES. The Play Console may ask for a usage-access
+  declaration before release.
+- Native: `ScreenTimeChannel` (channel `com.amaltracker.app/screen_time`,
+  registered in `MainActivity`): `hasUsageAccess`, `openUsageAccessSettings`,
+  `queryUsage(start, end, windows)` on a worker thread (events from 6 h
+  before, launchers / this app / system UI left out, labels and
+  `ApplicationInfo.category`, unlock count). `ScreenTimeUsage` (pure,
+  `ScreenTimeUsageTest`): resumed/paused/stopped, screen off and shutdown
+  close the open app; time clipped to each window.
+- Dart `features/screen_time/`: rules (`defaultAppKind`, `summarizeScreenTime`:
+  waste time and apps, unlocks, phone time without work apps during own
+  study/work/skill blocks and prayer windows; `prayerScreenWindow`: prayer
+  start until marked, at most 60 min, never past the next prayer or now),
+  `MethodChannelScreenTimeApi`, providers, `ScreenTimeSection` (refreshes
+  when the app comes back from Settings), `ReflectionScreenTimeLine`
+  (today and yesterday only; Android keeps usage events for a few days).
+- Tests: `test/features/screen_time/screen_time_rules_test.dart`, Kotlin
+  `ScreenTimeUsageTest`.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

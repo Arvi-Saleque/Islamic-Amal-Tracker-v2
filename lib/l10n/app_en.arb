@@ -4777,5 +4777,65 @@
         "type": "String"
       }
     }
+  },
+  "screenTimeTitle": "Phone time",
+  "screenTimeAskTitle": "See how much time goes on your phone?",
+  "screenTimeAskBody": "With Android's usage access the app can show time on time-wasting apps, phone time during your study and work blocks and prayer times, and how often you unlock. It is only read, stays on this phone and is never synced or shared.",
+  "screenTimeAllow": "Allow in settings",
+  "screenTimeNotNeeded": "Not needed",
+  "screenTimeShowCard": "Phone time",
+  "screenTimeWaste": "Time-wasting apps",
+  "screenTimeMostly": "Mostly {app}",
+  "@screenTimeMostly": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "screenTimeUnlocks": "Unlocks",
+  "screenTimeTotal": "Phone total {time}",
+  "@screenTimeTotal": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "screenTimeInBlocks": "In focus blocks",
+  "screenTimeInPrayer": "In prayer times",
+  "screenTimeChangeKind": "Change kind",
+  "screenTimeKindWork": "Work",
+  "screenTimeKindNeutral": "Ordinary",
+  "screenTimeKindWaste": "Time-wasting",
+  "screenTimeShowAll": "Show all apps",
+  "screenTimeShowLess": "Show fewer",
+  "screenTimePrivacy": "These numbers stay on this phone only.",
+  "screenTimeLineWaste": "Time-wasting apps: {time}",
+  "@screenTimeLineWaste": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "screenTimeLineWasteMostly": "Time-wasting apps: {time}, mostly {app}",
+  "@screenTimeLineWasteMostly": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "screenTimeLineBlocks": "{time} during study and work blocks",
+  "@screenTimeLineBlocks": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

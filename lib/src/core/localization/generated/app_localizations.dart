@@ -18239,6 +18239,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Focus: {time} of {plan} planned ({percent}%)'**
   String reflectionFocusOfPlan(String time, String plan, String percent);
+
+  /// No description provided for @screenTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone time'**
+  String get screenTimeTitle;
+
+  /// No description provided for @screenTimeAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See how much time goes on your phone?'**
+  String get screenTimeAskTitle;
+
+  /// No description provided for @screenTimeAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'With Android\'s usage access the app can show time on time-wasting apps, phone time during your study and work blocks and prayer times, and how often you unlock. It is only read, stays on this phone and is never synced or shared.'**
+  String get screenTimeAskBody;
+
+  /// No description provided for @screenTimeAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow in settings'**
+  String get screenTimeAllow;
+
+  /// No description provided for @screenTimeNotNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not needed'**
+  String get screenTimeNotNeeded;
+
+  /// No description provided for @screenTimeShowCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone time'**
+  String get screenTimeShowCard;
+
+  /// No description provided for @screenTimeWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-wasting apps'**
+  String get screenTimeWaste;
+
+  /// No description provided for @screenTimeMostly.
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly {app}'**
+  String screenTimeMostly(String app);
+
+  /// No description provided for @screenTimeUnlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocks'**
+  String get screenTimeUnlocks;
+
+  /// No description provided for @screenTimeTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone total {time}'**
+  String screenTimeTotal(String time);
+
+  /// No description provided for @screenTimeInBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'In focus blocks'**
+  String get screenTimeInBlocks;
+
+  /// No description provided for @screenTimeInPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'In prayer times'**
+  String get screenTimeInPrayer;
+
+  /// No description provided for @screenTimeChangeKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Change kind'**
+  String get screenTimeChangeKind;
+
+  /// No description provided for @screenTimeKindWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get screenTimeKindWork;
+
+  /// No description provided for @screenTimeKindNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordinary'**
+  String get screenTimeKindNeutral;
+
+  /// No description provided for @screenTimeKindWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-wasting'**
+  String get screenTimeKindWaste;
+
+  /// No description provided for @screenTimeShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all apps'**
+  String get screenTimeShowAll;
+
+  /// No description provided for @screenTimeShowLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get screenTimeShowLess;
+
+  /// No description provided for @screenTimePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'These numbers stay on this phone only.'**
+  String get screenTimePrivacy;
+
+  /// No description provided for @screenTimeLineWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-wasting apps: {time}'**
+  String screenTimeLineWaste(String time);
+
+  /// No description provided for @screenTimeLineWasteMostly.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-wasting apps: {time}, mostly {app}'**
+  String screenTimeLineWasteMostly(String time, String app);
+
+  /// No description provided for @screenTimeLineBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} during study and work blocks'**
+  String screenTimeLineBlocks(String time);
 }
 
 class _AppLocalizationsDelegate

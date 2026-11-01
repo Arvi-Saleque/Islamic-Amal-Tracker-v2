@@ -31,6 +31,7 @@ import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 import 'reflection_showcase.dart';
 import '../../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../focus/presentation/reflection_time_summary.dart';
+import '../../../screen_time/presentation/screen_time_section.dart';
 
 class ReflectionScreen extends ConsumerStatefulWidget {
   const ReflectionScreen({super.key});
@@ -669,6 +670,8 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
         const SizedBox(height: AppSpacing.lg),
         // Phase 3b: the day's focus against its plan, in one line.
         ReflectionTimeSummary(date: selectedDate),
+        // Phase 4: phone time of the day, when usage access is on.
+        ReflectionScreenTimeLine(date: selectedDate),
 
         Container(
           padding: const EdgeInsets.all(4),

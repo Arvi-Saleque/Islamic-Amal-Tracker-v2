@@ -10280,4 +10280,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String reflectionFocusOfPlan(String time, String plan, String percent) {
     return 'Focus: $time of $plan planned ($percent%)';
   }
+
+  @override
+  String get screenTimeTitle => 'Phone time';
+
+  @override
+  String get screenTimeAskTitle => 'See how much time goes on your phone?';
+
+  @override
+  String get screenTimeAskBody =>
+      'With Android\'s usage access the app can show time on time-wasting apps, phone time during your study and work blocks and prayer times, and how often you unlock. It is only read, stays on this phone and is never synced or shared.';
+
+  @override
+  String get screenTimeAllow => 'Allow in settings';
+
+  @override
+  String get screenTimeNotNeeded => 'Not needed';
+
+  @override
+  String get screenTimeShowCard => 'Phone time';
+
+  @override
+  String get screenTimeWaste => 'Time-wasting apps';
+
+  @override
+  String screenTimeMostly(String app) {
+    return 'Mostly $app';
+  }
+
+  @override
+  String get screenTimeUnlocks => 'Unlocks';
+
+  @override
+  String screenTimeTotal(String time) {
+    return 'Phone total $time';
+  }
+
+  @override
+  String get screenTimeInBlocks => 'In focus blocks';
+
+  @override
+  String get screenTimeInPrayer => 'In prayer times';
+
+  @override
+  String get screenTimeChangeKind => 'Change kind';
+
+  @override
+  String get screenTimeKindWork => 'Work';
+
+  @override
+  String get screenTimeKindNeutral => 'Ordinary';
+
+  @override
+  String get screenTimeKindWaste => 'Time-wasting';
+
+  @override
+  String get screenTimeShowAll => 'Show all apps';
+
+  @override
+  String get screenTimeShowLess => 'Show fewer';
+
+  @override
+  String get screenTimePrivacy => 'These numbers stay on this phone only.';
+
+  @override
+  String screenTimeLineWaste(String time) {
+    return 'Time-wasting apps: $time';
+  }
+
+  @override
+  String screenTimeLineWasteMostly(String time, String app) {
+    return 'Time-wasting apps: $time, mostly $app';
+  }
+
+  @override
+  String screenTimeLineBlocks(String time) {
+    return '$time during study and work blocks';
+  }
 }

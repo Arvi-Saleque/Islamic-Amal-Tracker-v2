@@ -8,6 +8,7 @@ import '../../../shared/widgets/premium_widgets.dart';
 import '../../day_planner/presentation/planner_visuals.dart';
 import '../../day_planner/presentation/providers/day_planner_providers.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
+import '../../screen_time/presentation/screen_time_section.dart';
 import '../domain/time_stats.dart';
 import 'focus_start_sheet.dart';
 import 'focus_text.dart';
@@ -180,6 +181,13 @@ class TimeTab extends ConsumerWidget {
               l10n.timeMonthNoPlan,
               style: textTheme.bodySmall?.copyWith(color: tokens.textMuted),
             ),
+          // Phase 4: phone time of the shown day (stays on this phone).
+          if (view.period == TimePeriod.day && days.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.lg),
+            PremiumSectionTitle(label: l10n.screenTimeTitle),
+            const SizedBox(height: AppSpacing.sm),
+            ScreenTimeSection(day: days.first),
+          ],
         ],
       ],
     );
