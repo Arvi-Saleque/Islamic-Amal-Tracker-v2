@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../routine_times/routine_times_providers.dart';
 import '../../domain/day_plan.dart';
@@ -17,6 +18,8 @@ class PlannerNowCard extends StatelessWidget {
     required this.nowMinute,
     this.next,
     this.onTap,
+    this.tasksDone = 0,
+    this.tasksTotal = 0,
     super.key,
   });
 
@@ -30,6 +33,12 @@ class PlannerNowCard extends StatelessWidget {
   /// Shown under a running block.
   final PlannedBlock? next;
   final VoidCallback? onTap;
+
+  /// Today's items of a running time: "3 to do" / "All done" under the
+  /// title, so the card reads as a routine (not the prayer's time left).
+  /// Nothing is shown when [tasksTotal] is 0.
+  final int tasksDone;
+  final int tasksTotal;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +84,20 @@ class PlannerNowCard extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    if (running && tasksTotal > 0)
+                      Text(
+                        tasksDone >= tasksTotal
+                            ? l10n.plannerTasksDone
+                            : l10n.plannerTasksLeft(
+                                AppTimeFormatter.localizeDigits(
+                                  '${tasksTotal - tasksDone}',
+                                  locale,
+                                ),
+                              ),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: tokens.textSecondary,
+                        ),
+                      ),
                     if (!running)
                       Text(
                         '${plannerClock(span.start, locale)} – '

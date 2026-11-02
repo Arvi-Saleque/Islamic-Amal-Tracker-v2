@@ -9170,7 +9170,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get plannerTimeline => 'সময়সূচি';
 
   @override
-  String get plannerNowRunning => 'এখন চলছে';
+  String get plannerNowRunning => 'এখনকার রুটিন';
+
+  @override
+  String plannerTasksLeft(String count) {
+    return '$countটি কাজ বাকি';
+  }
+
+  @override
+  String get plannerTasksDone => 'এই রুটিনের সব কাজ শেষ';
 
   @override
   String plannerLeft(String duration) {
@@ -9398,7 +9406,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get plannerNextBlock => 'পরের block';
+  String get plannerNextBlock => 'পরের রুটিন';
 
   @override
   String plannerStartsIn(String duration) {

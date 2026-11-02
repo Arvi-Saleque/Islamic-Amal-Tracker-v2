@@ -335,9 +335,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                     title: l10n.upcomingToday,
                     accent: tokens.primaryAccent,
                     compact: true,
-                    count:
-                        upcomingTimeline.length +
-                        (nextOccurrence != null ? 1 : 0),
+                    // Only the list below; the next one has its own card.
+                    count: upcomingTimeline.length,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   _buildTodayOccurrences(

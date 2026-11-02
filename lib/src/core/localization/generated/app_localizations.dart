@@ -16305,8 +16305,20 @@ abstract class AppLocalizations {
   /// No description provided for @plannerNowRunning.
   ///
   /// In en, this message translates to:
-  /// **'Now'**
+  /// **'Routine now'**
   String get plannerNowRunning;
+
+  /// No description provided for @plannerTasksLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to do'**
+  String plannerTasksLeft(String count);
+
+  /// No description provided for @plannerTasksDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done in this routine'**
+  String get plannerTasksDone;
 
   /// No description provided for @plannerLeft.
   ///
@@ -16695,7 +16707,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerNextBlock.
   ///
   /// In en, this message translates to:
-  /// **'Next'**
+  /// **'Next routine'**
   String get plannerNextBlock;
 
   /// No description provided for @plannerStartsIn.
