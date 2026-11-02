@@ -10,6 +10,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../focus/presentation/focus_timer_controller.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
+import '../../mentor/presentation/mentor_unlock.dart';
 import '../../routine_times/routine_times_providers.dart';
 import '../../screen_time/presentation/screen_time_providers.dart';
 import '../../settings/data/settings_repository.dart';
@@ -130,7 +131,11 @@ final focusLockConfigProvider = FutureProvider<String>((ref) async {
   final blocked = await ref.watch(focusLockBlockedProvider.future);
   ref.watch(localeControllerProvider);
   final l10n = await loadBackgroundL10n(ref.read(appDatabaseProvider));
-  final rule = StrictUnlockRule.of(settings.difficulty);
+  final rule = StrictUnlockRule.of(
+    settings.difficulty.effective(
+      hasMentorCode: ref.watch(hardModeAvailableProvider),
+    ),
+  );
   return jsonEncode({
     'kind': 'focus',
     'dnd': settings.dnd,
@@ -140,6 +145,7 @@ final focusLockConfigProvider = FutureProvider<String>((ref) async {
     'waitSeconds': rule.waitSeconds,
     'unlockMinutes': rule.unlockMinutes,
     'maxUnlocksPerDay': rule.maxPerDay,
+    'hard': rule.mentorCode,
     'labels': {
       'title': l10n.focusLockScreenTitle('{title}'),
       'until': l10n.salahLockScreenUntil('{time}'),
@@ -152,6 +158,9 @@ final focusLockConfigProvider = FutureProvider<String>((ref) async {
       'wait': l10n.salahLockWait('{seconds}'),
       'unlocksLeft': l10n.salahLockUnlocksLeft('{count}'),
       'noUnlocksLeft': l10n.salahLockNoUnlocksLeft,
+      'enterCode': l10n.hardEnterCode,
+      'wrongCode': l10n.hardWrongCode,
+      'noCode': l10n.hardNoCode,
       'notificationTitle': l10n.focusLockTitle,
       'notificationBody': l10n.focusLockNotificationBody('{title}', '{time}'),
       'channelName': l10n.strictLockChannel,

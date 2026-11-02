@@ -11147,4 +11147,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mentorCommentHint => 'A short comment';
+
+  @override
+  String get hardLevel => 'Hard (mentor\'s code)';
+
+  @override
+  String get hardRule =>
+      'Only your mentor\'s 6-digit code opens an app, for 10 minutes. The code works without internet.';
+
+  @override
+  String get hardNeedsMentor =>
+      'Hard needs a mentor: add one on the Mentor page.';
+
+  @override
+  String get hardInactive =>
+      'No mentor\'s code on this phone yet, so it works as medium for now.';
+
+  @override
+  String get hardLeaveTitle => 'Leave hard mode?';
+
+  @override
+  String hardLeaveWait(String time) {
+    return 'Take a moment to think. You can confirm in $time. Your mentor will see that hard mode was turned off.';
+  }
+
+  @override
+  String get hardLeaveReady =>
+      'You can confirm now. Your mentor will see that hard mode was turned off.';
+
+  @override
+  String get hardLeaveKeep => 'Keep it';
+
+  @override
+  String get hardLeaveConfirm => 'Leave';
+
+  @override
+  String get hardCodeTitle => 'Unlock code';
+
+  @override
+  String get hardCodeShow => 'Show';
+
+  @override
+  String hardCodeChangesIn(String time) {
+    return 'Changes in $time';
+  }
+
+  @override
+  String get hardCodeHint =>
+      'If the student\'s locks are in hard mode, this code opens an app for 10 minutes. Tell it only when it is needed.';
+
+  @override
+  String get hardEnterCode => 'Enter the 6-digit code from your mentor';
+
+  @override
+  String get hardWrongCode => 'That code does not match';
+
+  @override
+  String get hardNoCode =>
+      'Your mentor\'s code is not on this phone yet. Open the app once with internet.';
+
+  @override
+  String get mentorAlertHardOff => 'Hard mode was turned off';
 }

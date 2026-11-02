@@ -87,6 +87,65 @@ class StrictLockActivity : Activity() {
         setContentView(buildContent(lock.config, lock.window, unlocking))
     }
 
+    /** Hard mode (phase 6c-2): the mentor's 6-digit code, checked offline. */
+    private fun addMentorCodeEntry(root: LinearLayout, config: StrictLockConfig) {
+        val labels = config.labels
+        val seeds = StrictLockScheduler.mentorSeeds(this)
+        if (seeds.isEmpty()) {
+            root.addView(text(labels.noCode, size = 16f, color = Color.WHITE, bottom = 16))
+            root.addView(button(labels.goBack, primary = true) { goHome() })
+            return
+        }
+        root.addView(text(labels.enterCode, size = 16f, color = Color.WHITE, bottom = 12))
+        val input = EditText(this).apply {
+            setTextColor(Color.WHITE)
+            textSize = 24f
+            gravity = Gravity.CENTER
+            letterSpacing = 0.3f
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            filters = arrayOf(android.text.InputFilter.LengthFilter(6))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), Color.rgb(125, 171, 165))
+            }
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = dp(12) }
+        }
+        root.addView(input)
+        val error = text("", size = 14f, color = Color.rgb(240, 150, 120), bottom = 8)
+        root.addView(error)
+        val open = button(labels.unlockAnyway, primary = true) {
+            val pkg = blockedPackage ?: return@button
+            if (!MentorUnlockCode.matches(seeds, input.text.toString(), System.currentTimeMillis())) {
+                error.text = labels.wrongCode
+                return@button
+            }
+            StrictLockScheduler.unlock(this, pkg, config)
+            packageManager.getLaunchIntentForPackage(pkg)?.let {
+                startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+            finish()
+        }
+        fun refresh() {
+            open.isEnabled = input.text.length == 6
+            open.alpha = if (open.isEnabled) 1f else 0.5f
+        }
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                error.text = ""
+                refresh()
+            }
+        })
+        root.addView(open)
+        root.addView(button(labels.goBack, primary = false) { goHome() })
+        refresh()
+    }
+
     /** A used-up daily limit (phase 5c-2): locked until midnight. */
     private fun limitLock(): StrictLock? {
         if (!intent.getBooleanExtra(EXTRA_LIMIT, false)) return null
@@ -154,7 +213,10 @@ class StrictLockActivity : Activity() {
             }
             val left = StrictLockPolicy.unlocksLeft(config, StrictLockScheduler.unlocksUsedToday(this, config.kind))
             val pkg = blockedPackage
-            if (pkg != null && left > 0) {
+            if (pkg != null && config.hard) {
+                // Hard mode: no daily count, the mentor's code decides.
+                root.addView(button(labels.unlockAnyway, primary = false) { render(unlocking = true) })
+            } else if (pkg != null && left > 0) {
                 root.addView(button(
                     "${labels.unlockAnyway} · ${StrictLockPolicy.fill(labels.unlocksLeft, mapOf("count" to left.toString()))}",
                     primary = false,
@@ -165,6 +227,8 @@ class StrictLockActivity : Activity() {
             if (config.canMarkPrayed) {
                 root.addView(button(labels.goBack, primary = false) { goHome() })
             }
+        } else if (config.hard) {
+            addMentorCodeEntry(root, config)
         } else {
             // Soft (no sentence): only the question and the wait.
             val soft = config.sentence.isBlank()

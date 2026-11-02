@@ -8,6 +8,7 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/localization/background_l10n_loader.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
+import '../../mentor/presentation/mentor_unlock.dart';
 import '../../screen_time/domain/screen_time_rules.dart';
 import '../../screen_time/presentation/screen_time_providers.dart';
 import '../../settings/data/settings_repository.dart';
@@ -66,7 +67,11 @@ final dailyLimitConfigProvider = FutureProvider<String>((ref) async {
       : await ref.watch(dailyLimitWasteAppsProvider.future);
   ref.watch(localeControllerProvider);
   final l10n = await loadBackgroundL10n(ref.read(appDatabaseProvider));
-  final rule = StrictUnlockRule.of(settings.difficulty);
+  final rule = StrictUnlockRule.of(
+    settings.difficulty.effective(
+      hasMentorCode: ref.watch(hardModeAvailableProvider),
+    ),
+  );
   return jsonEncode({
     'kind': 'limit',
     'apps': settings.apps,
@@ -80,6 +85,7 @@ final dailyLimitConfigProvider = FutureProvider<String>((ref) async {
     'waitSeconds': rule.waitSeconds,
     'unlockMinutes': rule.unlockMinutes,
     'maxUnlocksPerDay': rule.maxPerDay,
+    'hard': rule.mentorCode,
     'labels': {
       'title': l10n.dailyLimitScreenTitle('{title}'),
       'until': l10n.salahLockScreenUntil('{time}'),
@@ -92,6 +98,9 @@ final dailyLimitConfigProvider = FutureProvider<String>((ref) async {
       'wait': l10n.salahLockWait('{seconds}'),
       'unlocksLeft': l10n.salahLockUnlocksLeft('{count}'),
       'noUnlocksLeft': l10n.salahLockNoUnlocksLeft,
+      'enterCode': l10n.hardEnterCode,
+      'wrongCode': l10n.hardWrongCode,
+      'noCode': l10n.hardNoCode,
       'notificationTitle': l10n.dailyLimitTitle,
       'notificationBody': l10n.dailyLimitNotificationBody,
       'channelName': l10n.strictLockChannel,

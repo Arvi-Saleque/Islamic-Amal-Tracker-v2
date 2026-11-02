@@ -16,6 +16,9 @@ abstract interface class SalahLockApi {
   /// Today's "open anyway" count per lock kind (phase 6a).
   Future<Map<String, int>> unlockCounts();
 
+  /// The student's mentors' code seeds for the hard mode (phase 6c-2).
+  Future<void> setMentorUnlockSeeds(List<String> seeds);
+
   /// Saves the daily limits ("{}" turns them off; phase 5c-2).
   Future<void> setDailyLimits(String json);
 
@@ -78,6 +81,16 @@ class MethodChannelSalahLockApi implements SalahLockApi {
   }
 
   @override
+  Future<void> setMentorUnlockSeeds(List<String> seeds) async {
+    if (!_android) return;
+    try {
+      await _channel.invokeMethod<bool>('setMentorUnlockSeeds', {
+        'seeds': seeds,
+      });
+    } catch (_) {}
+  }
+
+  @override
   Future<Map<String, int>> unlockCounts() async {
     if (!_android) return const {};
     try {
@@ -86,7 +99,8 @@ class MethodChannelSalahLockApi implements SalahLockApi {
       );
       return {
         for (final e in (result ?? const {}).entries)
-          if (e.key is String && e.value is int) e.key as String: e.value as int,
+          if (e.key is String && e.value is int)
+            e.key as String: e.value as int,
       };
     } catch (_) {
       return const {};

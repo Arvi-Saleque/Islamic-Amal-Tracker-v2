@@ -19697,6 +19697,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A short comment'**
   String get mentorCommentHint;
+
+  /// No description provided for @hardLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard (mentor\'s code)'**
+  String get hardLevel;
+
+  /// No description provided for @hardRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your mentor\'s 6-digit code opens an app, for 10 minutes. The code works without internet.'**
+  String get hardRule;
+
+  /// No description provided for @hardNeedsMentor.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard needs a mentor: add one on the Mentor page.'**
+  String get hardNeedsMentor;
+
+  /// No description provided for @hardInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'No mentor\'s code on this phone yet, so it works as medium for now.'**
+  String get hardInactive;
+
+  /// No description provided for @hardLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave hard mode?'**
+  String get hardLeaveTitle;
+
+  /// No description provided for @hardLeaveWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a moment to think. You can confirm in {time}. Your mentor will see that hard mode was turned off.'**
+  String hardLeaveWait(String time);
+
+  /// No description provided for @hardLeaveReady.
+  ///
+  /// In en, this message translates to:
+  /// **'You can confirm now. Your mentor will see that hard mode was turned off.'**
+  String get hardLeaveReady;
+
+  /// No description provided for @hardLeaveKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get hardLeaveKeep;
+
+  /// No description provided for @hardLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get hardLeaveConfirm;
+
+  /// No description provided for @hardCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock code'**
+  String get hardCodeTitle;
+
+  /// No description provided for @hardCodeShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get hardCodeShow;
+
+  /// No description provided for @hardCodeChangesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes in {time}'**
+  String hardCodeChangesIn(String time);
+
+  /// No description provided for @hardCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If the student\'s locks are in hard mode, this code opens an app for 10 minutes. Tell it only when it is needed.'**
+  String get hardCodeHint;
+
+  /// No description provided for @hardEnterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code from your mentor'**
+  String get hardEnterCode;
+
+  /// No description provided for @hardWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code does not match'**
+  String get hardWrongCode;
+
+  /// No description provided for @hardNoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mentor\'s code is not on this phone yet. Open the app once with internet.'**
+  String get hardNoCode;
+
+  /// No description provided for @mentorAlertHardOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard mode was turned off'**
+  String get mentorAlertHardOff;
 }
 
 class _AppLocalizationsDelegate

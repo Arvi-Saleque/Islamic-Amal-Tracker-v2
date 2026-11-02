@@ -35,6 +35,10 @@ data class StrictLockLabels(
     val wait: String,
     val unlocksLeft: String,
     val noUnlocksLeft: String,
+    /** Hard mode (phase 6c-2): the mentor's code. */
+    val enterCode: String = "Enter the 6-digit code from your mentor",
+    val wrongCode: String = "That code does not match",
+    val noCode: String = "No mentor code on this phone yet",
     val notificationTitle: String,
     val notificationBody: String,
     val channelName: String,
@@ -59,6 +63,9 @@ data class StrictLockLabels(
                 wait = s("wait", "Wait {seconds} s"),
                 unlocksLeft = s("unlocksLeft", "{count} left today"),
                 noUnlocksLeft = s("noUnlocksLeft", "No more today"),
+                enterCode = s("enterCode", "Enter the 6-digit code from your mentor"),
+                wrongCode = s("wrongCode", "That code does not match"),
+                noCode = s("noCode", "No mentor code on this phone yet"),
                 notificationTitle = s("notificationTitle", "Salah lock"),
                 notificationBody = s("notificationBody", "{prayer} until {time}"),
                 channelName = s("channelName", "Salah lock"),
@@ -80,6 +87,8 @@ data class StrictLockConfig(
     val kind: String = KIND_SALAH,
     /** Do Not Disturb while one of its windows runs (phase 5c). */
     val dnd: Boolean = false,
+    /** Hard mode: only the mentor's code opens an app (phase 6c-2). */
+    val hard: Boolean = false,
 ) {
     /** "I have prayed" is offered (salah only). */
     val canMarkPrayed: Boolean get() = kind == KIND_SALAH
@@ -138,6 +147,7 @@ data class StrictLockConfig(
                     labels = StrictLockLabels.fromJson(json.optJSONObject("labels")),
                     kind = json.optString("kind").ifEmpty { KIND_SALAH },
                     dnd = json.optBoolean("dnd", false),
+                    hard = json.optBoolean("hard", false),
                 )
             } catch (error: Exception) {
                 EMPTY

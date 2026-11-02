@@ -15,6 +15,7 @@ import '../../screen_time/presentation/screen_time_providers.dart';
 import '../../stats/data/prayer_stats_rules.dart';
 import '../../stats/data/stats_models.dart';
 import '../../stats/data/stats_repository_provider.dart';
+import '../../strict/domain/focus_lock.dart';
 import '../../strict/presentation/daily_limits_providers.dart';
 import '../../strict/presentation/focus_lock_providers.dart';
 import '../../strict/presentation/salah_lock_providers.dart';
@@ -22,6 +23,7 @@ import '../../strict/presentation/sleep_lock_providers.dart';
 import '../../strict/presentation/strict_widgets.dart';
 import '../data/mentor_repository.dart';
 import '../domain/mentor.dart';
+import 'mentor_unlock.dart';
 
 /// The signed-in user's id, or null.
 final mentorUserIdProvider = Provider<String?>((ref) {
@@ -106,10 +108,16 @@ final mentorDayPartsProvider =
       }
 
       final today = ref.watch(todayDateProvider);
-      final salah = ref.watch(salahLockSettingsNowProvider).on;
-      final focus = ref.watch(focusLockSettingsNowProvider).on;
-      final sleep = ref.watch(sleepLockSettingsNowProvider).on;
+      final salahSettings = ref.watch(salahLockSettingsNowProvider);
+      final focusSettings = ref.watch(focusLockSettingsNowProvider);
+      final sleepSettings = ref.watch(sleepLockSettingsNowProvider);
+      final salah = salahSettings.on;
+      final focus = focusSettings.on;
+      final sleep = sleepSettings.on;
       final limits = ref.watch(dailyLimitSettingsNowProvider);
+      final hasCode = ref.watch(hardModeAvailableProvider);
+      bool hard(bool on, StrictDifficulty d) =>
+          on && d.effective(hasMentorCode: hasCode) == StrictDifficulty.hard;
       final limitsOn = limits.on && limits.hasLimits;
       final unlocks = day.isAtSameMomentAs(today)
           ? await ref.watch(_unlockCountsProvider.future)
@@ -120,6 +128,12 @@ final mentorDayPartsProvider =
         'focus': focus,
         'sleep': sleep,
         'limits': limitsOn,
+        'hard': [
+          hard(salah, salahSettings.difficulty),
+          hard(focus, focusSettings.difficulty),
+          hard(sleep, sleepSettings.difficulty),
+          hard(limitsOn, limits.difficulty),
+        ].where((h) => h).length,
         'permissions': ref.watch(strictPermissionsGrantedProvider),
         if (unlocks != null)
           'unlocks': unlocks.values.fold<int>(0, (a, b) => a + b),

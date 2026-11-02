@@ -11142,4 +11142,65 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get mentorCommentHint => 'ছোট একটা মন্তব্য';
+
+  @override
+  String get hardLevel => 'কঠিন (মেন্টরের code)';
+
+  @override
+  String get hardRule =>
+      'শুধু মেন্টরের ৬ অঙ্কের code দিলে app ১০ মিনিটের জন্য খুলবে। Code internet ছাড়াই কাজ করে।';
+
+  @override
+  String get hardNeedsMentor =>
+      'কঠিন মাত্রার জন্য একজন মেন্টর লাগবে: মেন্টর পেজ থেকে যোগ করুন।';
+
+  @override
+  String get hardInactive =>
+      'এই ফোনে এখনো মেন্টরের code নেই, তাই আপাতত মাঝারি হিসেবে চলছে।';
+
+  @override
+  String get hardLeaveTitle => 'কঠিন মাত্রা ছাড়বেন?';
+
+  @override
+  String hardLeaveWait(String time) {
+    return 'একটু ভেবে দেখুন। $time পর নিশ্চিত করতে পারবেন। কঠিন মাত্রা বন্ধ হলে মেন্টর জানতে পারবেন।';
+  }
+
+  @override
+  String get hardLeaveReady =>
+      'এখন নিশ্চিত করতে পারেন। কঠিন মাত্রা বন্ধ হলে মেন্টর জানতে পারবেন।';
+
+  @override
+  String get hardLeaveKeep => 'রেখে দিন';
+
+  @override
+  String get hardLeaveConfirm => 'ছেড়ে দিন';
+
+  @override
+  String get hardCodeTitle => 'খোলার code';
+
+  @override
+  String get hardCodeShow => 'দেখান';
+
+  @override
+  String hardCodeChangesIn(String time) {
+    return '$time পর বদলাবে';
+  }
+
+  @override
+  String get hardCodeHint =>
+      'ছাত্রের লক কঠিন মাত্রায় থাকলে এই code দিয়ে app ১০ মিনিটের জন্য খোলে। দরকার হলে তবেই বলুন।';
+
+  @override
+  String get hardEnterCode => 'মেন্টরের দেওয়া ৬ অঙ্কের code লিখুন';
+
+  @override
+  String get hardWrongCode => 'Code মেলেনি';
+
+  @override
+  String get hardNoCode =>
+      'মেন্টরের code এখনো এই ফোনে নেই। Internet-সহ app একবার খুলুন।';
+
+  @override
+  String get mentorAlertHardOff => 'কঠিন মাত্রা বন্ধ করা হয়েছে';
 }

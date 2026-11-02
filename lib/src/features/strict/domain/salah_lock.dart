@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../screen_time/domain/screen_time_rules.dart';
+import 'focus_lock.dart';
 
 /// Salah lock (phase 5a): during a range around each prayer, the chosen
 /// apps are covered by a lock screen. Pure rules: the settings, the
@@ -93,7 +94,11 @@ class SalahLockSettings {
     this.rules = const {},
     this.pausedUntil,
     this.dnd = true,
+    this.difficulty = StrictDifficulty.medium,
   });
+
+  /// Medium (the 5a rule) or hard (the mentor's code, phase 6c-2).
+  final StrictDifficulty difficulty;
 
   final bool on;
   final Map<String, SalahLockRule> rules;
@@ -117,11 +122,13 @@ class SalahLockSettings {
     bool? on,
     Map<String, SalahLockRule>? rules,
     bool? dnd,
+    StrictDifficulty? difficulty,
   }) => SalahLockSettings(
     on: on ?? this.on,
     rules: rules ?? this.rules,
     pausedUntil: pausedUntil,
     dnd: dnd ?? this.dnd,
+    difficulty: difficulty ?? this.difficulty,
   );
 
   /// Pauses through [day] (null: not paused).
@@ -130,6 +137,7 @@ class SalahLockSettings {
     rules: rules,
     pausedUntil: day == null ? null : strictDayKey(day),
     dnd: dnd,
+    difficulty: difficulty,
   );
 
   SalahLockSettings withRule(String prayer, SalahLockRule rule) =>
@@ -140,6 +148,7 @@ class SalahLockSettings {
     'rules': {for (final p in salahLockPrayers) p: ruleOf(p).toJson()},
     'pausedUntil': ?pausedUntil,
     'dnd': dnd,
+    'difficulty': difficulty.value,
   });
 
   static SalahLockSettings decode(String? raw) {
@@ -158,6 +167,10 @@ class SalahLockSettings {
             ? json['pausedUntil'] as String
             : null,
         dnd: json['dnd'] != false,
+        // The salah lock has no soft level.
+        difficulty: json['difficulty'] == 'hard'
+            ? StrictDifficulty.hard
+            : StrictDifficulty.medium,
       );
     } catch (_) {
       return const SalahLockSettings();

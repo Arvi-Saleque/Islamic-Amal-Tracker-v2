@@ -6,7 +6,9 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../focus/presentation/focus_text.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
+import '../../mentor/presentation/mentor_unlock.dart';
 import '../../settings/presentation/widgets/settings_detail_scaffold.dart';
+import '../domain/focus_lock.dart';
 import '../domain/salah_lock.dart';
 import 'salah_lock_providers.dart';
 import 'strict_widgets.dart';
@@ -85,7 +87,14 @@ class _SalahLockScreenState extends ConsumerState<SalahLockScreen>
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                onChanged: (on) => _save(settings.copyWith(on: on)),
+                onChanged: (on) async {
+                  if (!on &&
+                      settings.difficulty == StrictDifficulty.hard &&
+                      !await confirmLeaveHardMode(context)) {
+                    return;
+                  }
+                  await _save(settings.copyWith(on: on));
+                },
               ),
               if (settings.on && !granted)
                 Text(
@@ -212,10 +221,14 @@ class _SalahLockScreenState extends ConsumerState<SalahLockScreen>
           accent: tokens.prayerAccent,
         ),
         const SizedBox(height: AppSpacing.lg),
-        PremiumInfoStrip(
-          icon: Icons.lock_clock_rounded,
+        PremiumSectionTitle(label: l10n.focusLockDifficultyTitle),
+        const SizedBox(height: AppSpacing.sm),
+        StrictDifficultyPicker(
+          value: settings.difficulty,
           accent: tokens.prayerAccent,
-          child: Text(l10n.salahLockUnlockRule, style: textTheme.bodySmall),
+          levels: const [StrictDifficulty.medium, StrictDifficulty.hard],
+          mediumRule: l10n.salahLockUnlockRule,
+          onChanged: (d) => _save(settings.copyWith(difficulty: d)),
         ),
         const SizedBox(height: AppSpacing.sm),
         PremiumInfoStrip(

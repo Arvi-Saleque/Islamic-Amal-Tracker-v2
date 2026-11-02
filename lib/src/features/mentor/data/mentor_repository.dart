@@ -205,6 +205,22 @@ final class MentorRepository {
     {'p_link_id': linkId, 'p_group_id': groupId},
   );
 
+  // --- Phase 6c-2: unlock code seeds (migration 0068) ---
+
+  /// The seeds of the caller's accepted links (made on first use).
+  Future<List<({String linkId, MentorRole role, String seed})>>
+  unlockSeeds() async => [
+    for (final row in _rows(await _rpc('get_mentor_unlock_seeds')))
+      if (row['link_id'] is String && row['seed'] is String)
+        (
+          linkId: row['link_id'] as String,
+          role: row['role'] == 'mentor'
+              ? MentorRole.mentor
+              : MentorRole.student,
+          seed: row['seed'] as String,
+        ),
+  ];
+
   // --- Phase 6c-1: assignments and comments (migration 0067) ---
 
   Future<void> sendAssignment(

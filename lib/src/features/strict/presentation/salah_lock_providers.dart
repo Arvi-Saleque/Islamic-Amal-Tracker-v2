@@ -12,11 +12,13 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../day_planner/presentation/providers/day_planner_providers.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
+import '../../mentor/presentation/mentor_unlock.dart';
 import '../../prayer/data/jamaah_settings_repository.dart';
 import '../../prayer/data/prayer_repository.dart';
 import '../../screen_time/presentation/screen_time_providers.dart';
 import '../../settings/data/settings_repository.dart';
 import '../data/salah_lock_api.dart';
+import '../domain/focus_lock.dart';
 import '../domain/salah_lock.dart';
 
 final salahLockApiProvider = Provider<SalahLockApi>(
@@ -241,17 +243,23 @@ final salahLockConfigProvider = FutureProvider<String>((ref) async {
   if (windows.isEmpty) return jsonEncode({'windows': const []});
   final blocked = await ref.watch(salahLockBlockedProvider.future);
   final settings = ref.watch(salahLockSettingsNowProvider);
+  final hard =
+      settings.difficulty.effective(
+        hasMentorCode: ref.watch(hardModeAvailableProvider),
+      ) ==
+      StrictDifficulty.hard;
   ref.watch(localeControllerProvider);
   final l10n = await loadBackgroundL10n(ref.read(appDatabaseProvider));
   return jsonEncode({
+    'hard': hard,
     'kind': 'salah',
     'dnd': settings.dnd,
     'windows': [for (final w in windows) w.toJson()],
     'blocked': blocked.toList()..sort(),
-    'sentence': l10n.salahLockSentence,
-    'waitSeconds': 30,
+    'sentence': hard ? '' : l10n.salahLockSentence,
+    'waitSeconds': hard ? 0 : 30,
     'unlockMinutes': 10,
-    'maxUnlocksPerDay': 3,
+    'maxUnlocksPerDay': hard ? 20 : 3,
     'labels': {
       'title': l10n.salahLockScreenTitle('{prayer}'),
       'until': l10n.salahLockScreenUntil('{time}'),
@@ -262,6 +270,9 @@ final salahLockConfigProvider = FutureProvider<String>((ref) async {
       'wait': l10n.salahLockWait('{seconds}'),
       'unlocksLeft': l10n.salahLockUnlocksLeft('{count}'),
       'noUnlocksLeft': l10n.salahLockNoUnlocksLeft,
+      'enterCode': l10n.hardEnterCode,
+      'wrongCode': l10n.hardWrongCode,
+      'noCode': l10n.hardNoCode,
       'notificationTitle': l10n.salahLockTitle,
       'notificationBody': l10n.salahLockNotificationBody('{prayer}', '{time}'),
       'channelName': l10n.strictLockChannel,

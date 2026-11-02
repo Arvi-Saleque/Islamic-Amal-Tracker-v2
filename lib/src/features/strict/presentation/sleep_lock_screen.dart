@@ -5,6 +5,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import '../../mentor/presentation/mentor_unlock.dart';
 import '../../settings/presentation/widgets/settings_detail_scaffold.dart';
 import '../domain/focus_lock.dart';
 import '../domain/sleep_lock.dart';
@@ -69,7 +70,6 @@ class _SleepLockScreenState extends ConsumerState<SleepLockScreen>
     final now = DateTime.now();
     // Last night's window while it runs, else tonight's.
     final shown = preview.where((w) => w.end.isAfter(now)).firstOrNull;
-    final rule = StrictUnlockRule.of(settings.difficulty);
 
     return SettingsDetailScaffold(
       title: l10n.sleepLockTitle,
@@ -100,7 +100,14 @@ class _SleepLockScreenState extends ConsumerState<SleepLockScreen>
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                onChanged: (on) => _save(settings.copyWith(on: on)),
+                onChanged: (on) async {
+                  if (!on &&
+                      settings.difficulty == StrictDifficulty.hard &&
+                      !await confirmLeaveHardMode(context)) {
+                    return;
+                  }
+                  await _save(settings.copyWith(on: on));
+                },
               ),
               if (settings.on && !granted)
                 Text(
@@ -193,32 +200,10 @@ class _SleepLockScreenState extends ConsumerState<SleepLockScreen>
         const SizedBox(height: AppSpacing.lg),
         PremiumSectionTitle(label: l10n.focusLockDifficultyTitle),
         const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final d in StrictDifficulty.values)
-              PremiumSelectablePill(
-                label: switch (d) {
-                  StrictDifficulty.soft => l10n.focusLockSoft,
-                  StrictDifficulty.medium => l10n.focusLockMedium,
-                },
-                selected: settings.difficulty == d,
-                accent: accent,
-                onTap: () => _save(settings.copyWith(difficulty: d)),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        PremiumInfoStrip(
-          icon: Icons.lock_clock_rounded,
+        StrictDifficultyPicker(
+          value: settings.difficulty,
           accent: accent,
-          child: Text(
-            rule.needsSentence
-                ? l10n.focusLockMediumRule
-                : l10n.focusLockSoftRule,
-            style: textTheme.bodySmall,
-          ),
+          onChanged: (d) => _save(settings.copyWith(difficulty: d)),
         ),
         const SizedBox(height: AppSpacing.lg),
         PremiumSectionTitle(label: l10n.salahLockAppsTitle),

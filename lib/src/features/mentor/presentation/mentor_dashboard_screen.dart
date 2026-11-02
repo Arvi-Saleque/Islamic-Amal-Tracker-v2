@@ -20,6 +20,7 @@ String mentorAlertText(AppLocalizations l10n, MentorAlert alert) {
     ),
     MentorAlertKind.noStudy => l10n.mentorAlertNoStudy(n(mentorStreakDays)),
     MentorAlertKind.lockOff => l10n.mentorAlertLockOff,
+    MentorAlertKind.hardOff => l10n.mentorAlertHardOff,
     MentorAlertKind.noPermission => l10n.mentorAlertNoPermission,
     MentorAlertKind.manyUnlocks => l10n.mentorAlertManyUnlocks(n(alert.value)),
     MentorAlertKind.highWaste => l10n.mentorAlertHighWaste(

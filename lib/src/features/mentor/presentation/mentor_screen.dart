@@ -12,6 +12,7 @@ import '../domain/mentor.dart';
 import 'mentor_assignments.dart';
 import 'mentor_dashboard_screen.dart';
 import 'mentor_providers.dart';
+import 'mentor_unlock.dart';
 
 String mentorScopeLabel(AppLocalizations l10n, MentorScope scope) =>
     switch (scope) {
@@ -526,6 +527,9 @@ class MentorStudentWeekSheet extends ConsumerWidget {
           ],
         ),
         MentorLinkAssignments(linkId: link.id),
+        const SizedBox(height: AppSpacing.sm),
+        // Phase 6c-2: the code that opens the student's hard locks.
+        MentorUnlockCodeCard(link: link),
         const SizedBox(height: AppSpacing.md),
         ...switch (days) {
           AsyncData(:final value) when value.isEmpty => [
