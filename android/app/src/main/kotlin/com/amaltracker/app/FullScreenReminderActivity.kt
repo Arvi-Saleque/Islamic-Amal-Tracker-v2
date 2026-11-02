@@ -50,9 +50,15 @@ class FullScreenReminderActivity : Activity() {
             next.isValid() &&
             current.occurrenceId != next.occurrenceId
         ) {
-            if (waiting.none { it.occurrenceId == next.occurrenceId }) {
-                waiting.addLast(next)
+            waiting.removeAll { it.occurrenceId == next.occurrenceId }
+            if (FullScreenReminderOrder.shouldJumpAhead(current, next)) {
+                // A louder reminder of the same minute arrived a moment
+                // later: it goes first, the one on screen waits.
+                waiting.addFirst(current)
+                present(next)
+                return
             }
+            waiting.add(FullScreenReminderOrder.insertIndex(waiting, next), next)
             setContentView(buildContent(current))
             return
         }
@@ -141,6 +147,10 @@ class FullScreenReminderActivity : Activity() {
     }
 
     private fun buildContent(value: FullScreenReminderPayload): View {
+        // The screen's own texts in the app's language, not the phone's.
+        val texts = FullScreenReminderOrder.localized(this, value.localeCode)
+        fun str(id: Int): String = texts.getString(id)
+        fun str(id: Int, count: Int): String = texts.getString(id, count)
         val density = resources.displayMetrics.density
         fun dp(size: Int): Int = (size * density).toInt()
 
@@ -159,7 +169,7 @@ class FullScreenReminderActivity : Activity() {
         }
 
         root.addView(TextView(this).apply {
-            text = getString(R.string.fullscreen_reminder_badge)
+            text = str(R.string.fullscreen_reminder_badge)
             setTextColor(Color.rgb(212, 174, 82))
             textSize = 13f
             typeface = Typeface.DEFAULT_BOLD
@@ -177,7 +187,7 @@ class FullScreenReminderActivity : Activity() {
         })
         root.addView(TextView(this).apply {
             text = value.title.ifBlank {
-                getString(R.string.fullscreen_reminder_fallback_title)
+                str(R.string.fullscreen_reminder_fallback_title)
             }
             setTextColor(Color.WHITE)
             textSize = 26f
@@ -201,7 +211,7 @@ class FullScreenReminderActivity : Activity() {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
         ) {
             root.addView(TextView(this).apply {
-                text = getString(R.string.fullscreen_reminder_time_left)
+                text = str(R.string.fullscreen_reminder_time_left)
                 setTextColor(Color.rgb(176, 205, 201))
                 textSize = 13f
                 gravity = Gravity.CENTER
@@ -221,7 +231,7 @@ class FullScreenReminderActivity : Activity() {
             })
         }
         root.addView(TextView(this).apply {
-            text = getString(
+            text = str(
                 if (value.isSilent) {
                     R.string.fullscreen_reminder_silent_badge
                 } else {
@@ -235,7 +245,7 @@ class FullScreenReminderActivity : Activity() {
         })
         if (waiting.isNotEmpty()) {
             root.addView(TextView(this).apply {
-                text = getString(R.string.fullscreen_reminder_more_waiting, waiting.size)
+                text = str(R.string.fullscreen_reminder_more_waiting, waiting.size)
                 setTextColor(Color.rgb(235, 198, 105))
                 textSize = 13f
                 gravity = Gravity.CENTER
@@ -244,15 +254,15 @@ class FullScreenReminderActivity : Activity() {
         }
 
         root.addView(actionButton(
-            value.dismissLabel.ifBlank { getString(R.string.alarm_action_dismiss) },
+            value.dismissLabel.ifBlank { str(R.string.alarm_action_dismiss) },
             primary = true
         ) { sendAction(FullScreenReminderActionReceiver.ACTION_DISMISS) })
         root.addView(actionButton(
-            value.snoozeLabel.ifBlank { getString(R.string.fullscreen_reminder_snooze) },
+            value.snoozeLabel.ifBlank { str(R.string.fullscreen_reminder_snooze) },
             primary = false
         ) { sendAction(FullScreenReminderActionReceiver.ACTION_SNOOZE) })
         root.addView(actionButton(
-            value.openLabel.ifBlank { getString(R.string.fullscreen_reminder_open_app) },
+            value.openLabel.ifBlank { str(R.string.fullscreen_reminder_open_app) },
             primary = false
         ) { sendAction(FullScreenReminderActionReceiver.ACTION_OPEN) })
 

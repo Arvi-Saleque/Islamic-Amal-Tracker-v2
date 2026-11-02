@@ -104,32 +104,34 @@ class FullScreenReminderReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        // Fallback texts in the app's language, not the phone's.
+        val texts = FullScreenReminderOrder.localized(context, reminder.localeCode)
         val channelId = channelId(reminder)
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_notification)
             .setContentTitle(reminder.title.ifBlank {
-                context.getString(R.string.fullscreen_reminder_fallback_title)
+                texts.getString(R.string.fullscreen_reminder_fallback_title)
             })
             .setContentText(reminder.body)
             .setContentIntent(screenPendingIntent)
             .addAction(
                 android.R.drawable.ic_menu_recent_history,
                 reminder.snoozeLabel.ifBlank {
-                    context.getString(R.string.fullscreen_reminder_snooze)
+                    texts.getString(R.string.fullscreen_reminder_snooze)
                 },
                 snoozePendingIntent
             )
             .addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
                 reminder.dismissLabel.ifBlank {
-                    context.getString(R.string.alarm_action_dismiss)
+                    texts.getString(R.string.alarm_action_dismiss)
                 },
                 dismissPendingIntent
             )
             .addAction(
                 android.R.drawable.ic_menu_view,
                 reminder.openLabel.ifBlank {
-                    context.getString(R.string.fullscreen_reminder_open_app)
+                    texts.getString(R.string.fullscreen_reminder_open_app)
                 },
                 openPendingIntent
             )

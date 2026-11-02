@@ -19,7 +19,12 @@ data class FullScreenReminderPayload(
     /** In-app preview: same screen, buttons only close it, nothing recorded. */
     val isPreview: Boolean = false,
     /** End of the prayer window to count down to; 0 = no countdown. */
-    val windowEndMillis: Long = 0L
+    val windowEndMillis: Long = 0L,
+    /**
+     * The app's language ("bn"/"en") for the screen's own texts, which can
+     * differ from the phone's; blank = the phone's language.
+     */
+    val localeCode: String = ""
 ) {
     val hasCountdown: Boolean get() = windowEndMillis > triggerAtMillis
 
@@ -48,6 +53,7 @@ data class FullScreenReminderPayload(
         intent.putExtra(EXTRA_IS_RELIABILITY_TEST, isReliabilityTest)
         intent.putExtra(EXTRA_IS_PREVIEW, isPreview)
         intent.putExtra(EXTRA_WINDOW_END_MILLIS, windowEndMillis)
+        intent.putExtra(EXTRA_LOCALE_CODE, localeCode)
         intent.putExtra("isStrongAlarm", false)
     }
 
@@ -71,6 +77,7 @@ data class FullScreenReminderPayload(
         const val EXTRA_IS_RELIABILITY_TEST = "isReliabilityTest"
         const val EXTRA_IS_PREVIEW = "isFullScreenPreview"
         const val EXTRA_WINDOW_END_MILLIS = "windowEndMillis"
+        const val EXTRA_LOCALE_CODE = "localeCode"
 
         fun fromIntent(intent: Intent): FullScreenReminderPayload {
             return FullScreenReminderPayload(
@@ -92,7 +99,8 @@ data class FullScreenReminderPayload(
                     false
                 ),
                 isPreview = intent.getBooleanExtra(EXTRA_IS_PREVIEW, false),
-                windowEndMillis = intent.getLongExtra(EXTRA_WINDOW_END_MILLIS, 0L)
+                windowEndMillis = intent.getLongExtra(EXTRA_WINDOW_END_MILLIS, 0L),
+                localeCode = intent.getStringExtra(EXTRA_LOCALE_CODE) ?: ""
             )
         }
     }

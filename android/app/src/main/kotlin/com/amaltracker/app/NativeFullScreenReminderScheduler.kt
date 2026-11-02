@@ -363,6 +363,7 @@ object NativeFullScreenReminderScheduler {
             putInt("${key}snooze_minutes", reminder.snoozeMinutes)
             putBoolean("${key}is_test", reminder.isReliabilityTest)
             putLong("${key}window_end", reminder.windowEndMillis)
+            putString("${key}locale", reminder.localeCode)
             apply()
         }
     }
@@ -389,7 +390,8 @@ object NativeFullScreenReminderScheduler {
             openLabel = prefs.getString("${key}open_label", "") ?: "",
             snoozeMinutes = prefs.getInt("${key}snooze_minutes", 10),
             isReliabilityTest = prefs.getBoolean("${key}is_test", false),
-            windowEndMillis = prefs.getLong("${key}window_end", 0L)
+            windowEndMillis = prefs.getLong("${key}window_end", 0L),
+            localeCode = prefs.getString("${key}locale", "") ?: ""
         ).takeIf { it.isValid() }
     }
 
@@ -417,6 +419,7 @@ object NativeFullScreenReminderScheduler {
             .remove("${key}snooze_minutes")
             .remove("${key}is_test")
             .remove("${key}window_end")
+            .remove("${key}locale")
 
         if (occurrences.isEmpty()) {
             val rules = HashSet(
