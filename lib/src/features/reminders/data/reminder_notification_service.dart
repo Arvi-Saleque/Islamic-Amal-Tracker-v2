@@ -1600,6 +1600,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String openLabel,
     bool isReliabilityTest = false,
     int windowEndMillis = 0,
+    String localeCode = '',
   }) {
     final mode = deliveryModeFromValue(rule.deliveryMode);
     if (!mode.isFullScreen) {
@@ -1631,6 +1632,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
       'snoozeMinutes': 10,
       'isReliabilityTest': isReliabilityTest,
       'windowEndMillis': windowEndMillis,
+      // The screen's own texts ("Gentle · one short sound", the countdown
+      // label) follow the app's language, not the phone's.
+      'localeCode': localeCode,
     };
   }
 
@@ -1665,6 +1669,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
               windowEndMillis: windowEnd != null && windowEnd.isAfter(triggerAt)
                   ? windowEnd.millisecondsSinceEpoch
                   : 0,
+              localeCode: l10n.localeName,
             ),
           );
       final success = response?['success'] == true;
@@ -2400,6 +2405,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
             'dismissLabel': l10n.dismissAction,
             'snoozeLabel': l10n.reminderFullScreenSnoozeAction,
             'openLabel': l10n.reminderFullScreenOpenAppAction,
+            'localeCode': l10n.localeName,
           });
       return shown ?? false;
     } catch (error) {

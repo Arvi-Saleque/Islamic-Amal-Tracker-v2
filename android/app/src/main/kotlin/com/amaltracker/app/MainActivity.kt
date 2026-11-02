@@ -188,7 +188,8 @@ class MainActivity : FlutterActivity() {
                         isReliabilityTest = call.argument<Boolean>("isReliabilityTest")
                             ?: false,
                         windowEndMillis = call.argument<Number>("windowEndMillis")
-                            ?.toLong() ?: 0L
+                            ?.toLong() ?: 0L,
+                        localeCode = call.argument<String>("localeCode") ?: ""
                     )
                     if (!reminder.isValid()) {
                         result.success(
@@ -273,7 +274,8 @@ class MainActivity : FlutterActivity() {
                             ?: getString(R.string.fullscreen_reminder_snooze),
                         openLabel = call.argument<String>("openLabel")
                             ?: getString(R.string.fullscreen_reminder_open_app),
-                        isPreview = true
+                        isPreview = true,
+                        localeCode = call.argument<String>("localeCode") ?: ""
                     )
                     if (!preview.isValid()) {
                         result.success(false)

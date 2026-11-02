@@ -1797,12 +1797,11 @@ sees an alert; the phone stays the student's (no force).
   (`alert = false`) stays an update.
 - Other findings from the same test, not fixed yet ("Not today" was fixed
   in 50): a deleted full-screen reminder ("testing reminder") still fired
-  (cause not found, needs the phone's reminder diagnostics); same-minute
-  full-screen reminders show in random order (should be loudest first); the
+  (cause not found, needs the phone's reminder diagnostics); the
   Reminders "upcoming today" count includes the hero card; Home's "now: after
-  Asr" routine card is unclear and does not scroll to that routine; "Gentle ·
-  One short sound" is not localized; the promo preview button is visible to
-  users.
+  Asr" routine card is unclear and does not scroll to that routine; the promo preview
+  button is visible to users (kept, user's choice). Same-minute order and the
+  localized screen texts were fixed in 51.
 
 ### 50. Phone test fix: "Not today" and previews (2026-11-02, branch fix/dhikr-not-today)
 - Tester saw "next reminder 5:48 AM" at 10:13 and no reminder all day:
@@ -1824,6 +1823,22 @@ sees an alert; the phone stays the student's (no force).
   `dhikrIntervalStatusProvider`.
 - Tests: Kotlin `DhikrIntervalPlannerTest` (pause window), Dart
   `dhikr_interval_service_test.dart`, `dhikr_interval_next_text_test.dart`.
+
+### 51. Phone test fix: same-minute full-screen order, app language on the screen (2026-11-02, branch fix/fullscreen-order-locale)
+- Two full-screen reminders at the same minute (Gentle and Silent) showed in
+  random order (two alarms, no fixed delivery order). `FullScreenReminderOrder`:
+  a louder reminder of the same minute that arrives while a quieter one is on
+  screen takes the screen and the other waits first in line; the waiting
+  queue is sorted by minute, then loudest first, then arrival.
+- The screen's own texts (badge, "Gentle · one short sound", countdown label,
+  "N more after this", fallback buttons) used the phone's language, so an
+  English phone showed English in a Bangla app. The payload now carries
+  `localeCode` (Dart `l10n.localeName`, stored with the occurrence, copied by
+  rollover and snooze), and the activity and the notification read those
+  strings through `FullScreenReminderOrder.localized`. Old stored
+  occurrences have no code and keep the phone's language until rescheduled.
+- Tests: Kotlin `FullScreenReminderOrderTest`; Dart
+  `full_screen_delivery_mode_test.dart` (localeCode in the arguments).
 
 ## Open items (in priority order)
 
