@@ -50,7 +50,11 @@ object ScreenTimeChannel {
                 }
                 // Salah lock (phase 5a).
                 "setStrictLockConfig" -> {
-                    StrictLockScheduler.setConfig(appContext, call.argument<String>("config"))
+                    StrictLockScheduler.setConfig(
+                        appContext,
+                        call.argument<String>("config"),
+                        call.argument<String>("kind") ?: StrictLockConfig.KIND_SALAH,
+                    )
                     result.success(true)
                 }
                 "endStrictLockPrayer" -> {

@@ -18,15 +18,18 @@ import androidx.core.app.NotificationCompat
 import java.util.Date
 
 /**
- * Salah lock (phase 5a): runs only while a lock window runs. Once a second
- * it reads which app is in front (usage access) and covers a blocked one
- * with [StrictLockActivity] (needs "display over other apps"). Stops
- * itself when the window ends or the prayer is marked.
+ * Strict mode (salah lock 5a, focus lock 5b): runs only while a lock window
+ * runs. Once a second it reads which app is in front (usage access) and
+ * covers a blocked one with [StrictLockActivity] (needs "display over other
+ * apps"). Stops itself when no window runs (ended, prayer marked, focus
+ * timer paused or stopped).
  */
 class StrictLockService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var lastShownPackage: String? = null
     private var lastShownAt = 0L
+    /** The window the notification describes. */
+    private var notifiedWindowId: String? = null
 
     private val tick = object : Runnable {
         override fun run() {
@@ -38,14 +41,14 @@ class StrictLockService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val config = StrictLockScheduler.config(this)
-        val window = StrictLockPolicy.activeWindow(
-            config,
+        val configs = StrictLockScheduler.configs(this)
+        val lock = StrictLockPolicy.activeLocks(
+            configs,
             System.currentTimeMillis(),
-            StrictLockScheduler.endedWindows(this),
-        )
-        startInForeground(config, window)
-        if (window == null) {
+            StrictLockScheduler.effectiveEnded(this, configs),
+        ).firstOrNull()
+        startInForeground(lock)
+        if (lock == null) {
             stopSelf()
             StrictLockScheduler.reschedule(this)
             return START_NOT_STICKY
@@ -63,20 +66,22 @@ class StrictLockService : Service() {
     /** One check; false when the service should stop. */
     private fun check(): Boolean {
         val now = System.currentTimeMillis()
-        val config = StrictLockScheduler.config(this)
-        val ended = StrictLockScheduler.endedWindows(this)
-        if (StrictLockPolicy.activeWindow(config, now, ended) == null) {
+        val configs = StrictLockScheduler.configs(this)
+        val ended = StrictLockScheduler.effectiveEnded(this, configs)
+        val running = StrictLockPolicy.activeLocks(configs, now, ended).firstOrNull()
+        if (running == null) {
             stopSelf()
             StrictLockScheduler.reschedule(this)
             return false
         }
+        if (running.window.id != notifiedWindowId) startInForeground(running)
         if (!ScreenTimeChannel.hasUsageAccess(this) || !StrictLockScheduler.canDrawOverlays(this)) {
             return true
         }
         val front = foregroundPackage(now) ?: return true
         if (front == packageName) return true
         val unlocked = StrictLockScheduler.unlockedUntil(this)
-        if (!StrictLockPolicy.shouldBlock(config, front, now, ended, unlocked)) return true
+        if (StrictLockPolicy.blockingLock(configs, front, now, ended, unlocked) == null) return true
         // The lock screen is in front already, or was just shown for this app.
         if (StrictLockActivity.isShowing()) return true
         if (front == lastShownPackage && now - lastShownAt < 1500) return true
@@ -103,9 +108,13 @@ class StrictLockService : Service() {
         return last
     }
 
-    private fun startInForeground(config: StrictLockConfig, window: StrictLockWindow?) {
+    private fun startInForeground(lock: StrictLock?) {
+        notifiedWindowId = lock?.window?.id
+        val config = lock?.config ?: StrictLockScheduler.config(this)
+        val window = lock?.window
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // One channel for every kind; both plans send the same name.
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, config.labels.channelName, NotificationManager.IMPORTANCE_LOW)
             )
@@ -115,6 +124,7 @@ class StrictLockService : Service() {
             labels.notificationBody,
             mapOf(
                 "prayer" to labels.prayerName(window.prayer),
+                "title" to window.title,
                 "time" to DateFormat.getTimeFormat(this).format(Date(window.endMs)),
             ),
         )

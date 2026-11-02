@@ -50,17 +50,23 @@ final launchableAppsProvider = FutureProvider((ref) {
   return ref.watch(salahLockApiProvider).launchableApps();
 });
 
-/// The user's additions to and removals from the lock (this phone only).
-final salahLockAppsProvider =
-    NotifierProvider<SalahLockApps, ({Set<String> added, Set<String> removed})>(
-      SalahLockApps.new,
-    );
+typedef LockAppChoice = ({Set<String> added, Set<String> removed});
 
-class SalahLockApps
-    extends Notifier<({Set<String> added, Set<String> removed})> {
+/// The user's additions to and removals from the salah lock (this phone
+/// only).
+final salahLockAppsProvider = NotifierProvider<LockApps, LockAppChoice>(
+  () => LockApps('salah'),
+);
+
+/// A lock's app choice ([kind]: `salah` or `focus`).
+class LockApps extends Notifier<LockAppChoice> {
+  LockApps(this.kind);
+
+  final String kind;
+
   @override
-  ({Set<String> added, Set<String> removed}) build() {
-    readSalahLockApps().then((value) {
+  LockAppChoice build() {
+    readLockApps(kind).then((value) {
       if (value.added.isNotEmpty || value.removed.isNotEmpty) state = value;
     });
     return (added: <String>{}, removed: <String>{});
@@ -78,11 +84,11 @@ class SalahLockApps
     if (locked && !byDefault) added.add(pkg);
     if (!locked && byDefault) removed.add(pkg);
     state = (added: added, removed: removed);
-    return writeSalahLockApps(added: added, removed: removed);
+    return writeLockApps(kind, added: added, removed: removed);
   }
 }
 
-/// The packages the lock covers.
+/// The packages the salah lock covers.
 final salahLockBlockedProvider = FutureProvider<Set<String>>((ref) async {
   final apps = await ref.watch(launchableAppsProvider.future);
   final choice = ref.watch(salahLockAppsProvider);
@@ -255,7 +261,7 @@ final salahLockConfigProvider = FutureProvider<String>((ref) async {
       'noUnlocksLeft': l10n.salahLockNoUnlocksLeft,
       'notificationTitle': l10n.salahLockTitle,
       'notificationBody': l10n.salahLockNotificationBody('{prayer}', '{time}'),
-      'channelName': l10n.salahLockTitle,
+      'channelName': l10n.strictLockChannel,
       'prayerNames': {
         for (final p in salahLockPrayers) p: salahLockPrayerName(l10n, p),
       },

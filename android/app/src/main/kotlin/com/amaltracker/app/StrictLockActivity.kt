@@ -25,10 +25,11 @@ import java.time.OffsetDateTime
 import java.util.Date
 
 /**
- * Salah lock screen (phase 5a), shown over a blocked app while a lock
- * window runs: "I have prayed" (marks the fard in the app and ends the
- * lock), "Open anyway" (medium: type a sentence, wait, then the app is free
- * for a few minutes, a few times a day) and "Go back" (home screen).
+ * Lock screen (salah lock 5a, focus lock 5b), shown over a blocked app
+ * while a lock window runs: "I have prayed" (salah only: marks the fard in
+ * the app and ends the lock), "Open anyway" (medium: type a sentence, wait;
+ * soft: a question and a short wait; then the app is free for a few
+ * minutes, a few times a day) and "Go back" (home screen).
  */
 class StrictLockActivity : Activity() {
     private var timer: CountDownTimer? = null
@@ -72,17 +73,17 @@ class StrictLockActivity : Activity() {
 
     private fun render(unlocking: Boolean) {
         timer?.cancel()
-        val config = StrictLockScheduler.config(this)
-        val window = StrictLockPolicy.activeWindow(
-            config,
-            System.currentTimeMillis(),
-            StrictLockScheduler.endedWindows(this),
-        )
-        if (window == null) {
+        val configs = StrictLockScheduler.configs(this)
+        val now = System.currentTimeMillis()
+        val ended = StrictLockScheduler.effectiveEnded(this, configs)
+        // The lock that covers this app (unlocks ignored: it was just shown).
+        val lock = StrictLockPolicy.blockingLock(configs, blockedPackage, now, ended, emptyMap())
+            ?: StrictLockPolicy.activeLocks(configs, now, ended).firstOrNull()
+        if (lock == null) {
             finish()
             return
         }
-        setContentView(buildContent(config, window, unlocking))
+        setContentView(buildContent(lock.config, lock.window, unlocking))
     }
 
     private fun dp(size: Int): Int = (size * resources.displayMetrics.density).toInt()
@@ -93,6 +94,10 @@ class StrictLockActivity : Activity() {
         unlocking: Boolean,
     ): View {
         val labels = config.labels
+        val names = mapOf(
+            "prayer" to labels.prayerName(lockWindow.prayer),
+            "title" to lockWindow.title,
+        )
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -103,7 +108,7 @@ class StrictLockActivity : Activity() {
             )
         }
         root.addView(text(
-            StrictLockPolicy.fill(labels.title, mapOf("prayer" to labels.prayerName(lockWindow.prayer))),
+            StrictLockPolicy.fill(labels.title, names),
             size = 26f,
             color = Color.rgb(235, 198, 105),
             bold = true,
@@ -119,10 +124,14 @@ class StrictLockActivity : Activity() {
         ))
 
         if (!unlocking) {
-            root.addView(button(labels.prayed, primary = true) { markPrayed(lockWindow) })
-            val left = StrictLockPolicy.unlocksLeft(config, StrictLockScheduler.unlocksUsedToday(this))
+            if (config.canMarkPrayed) {
+                root.addView(button(labels.prayed, primary = true) { markPrayed(lockWindow) })
+            } else {
+                root.addView(button(labels.goBack, primary = true) { goHome() })
+            }
+            val left = StrictLockPolicy.unlocksLeft(config, StrictLockScheduler.unlocksUsedToday(this, config.kind))
             val pkg = blockedPackage
-            if (pkg != null && left > 0 && config.sentence.isNotBlank()) {
+            if (pkg != null && left > 0) {
                 root.addView(button(
                     "${labels.unlockAnyway} · ${StrictLockPolicy.fill(labels.unlocksLeft, mapOf("count" to left.toString()))}",
                     primary = false,
@@ -130,10 +139,16 @@ class StrictLockActivity : Activity() {
             } else {
                 root.addView(text(labels.noUnlocksLeft, size = 14f, color = Color.rgb(160, 190, 186), bottom = 12))
             }
-            root.addView(button(labels.goBack, primary = false) { goHome() })
+            if (config.canMarkPrayed) {
+                root.addView(button(labels.goBack, primary = false) { goHome() })
+            }
         } else {
-            root.addView(text(labels.typeSentence, size = 16f, color = Color.WHITE, bottom = 8))
-            root.addView(text("“${config.sentence}”", size = 18f, color = Color.rgb(235, 198, 105), bold = true, bottom = 16))
+            // Soft (no sentence): only the question and the wait.
+            val soft = config.sentence.isBlank()
+            root.addView(text(labels.typeSentence, size = 16f, color = Color.WHITE, bottom = if (soft) 16 else 8))
+            if (!soft) {
+                root.addView(text("“${config.sentence}”", size = 18f, color = Color.rgb(235, 198, 105), bold = true, bottom = 16))
+            }
             val input = EditText(this).apply {
                 setTextColor(Color.WHITE)
                 setHintTextColor(Color.rgb(125, 171, 165))
@@ -148,10 +163,10 @@ class StrictLockActivity : Activity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 ).apply { bottomMargin = dp(16) }
             }
-            root.addView(input)
+            if (!soft) root.addView(input)
             val open = button(StrictLockPolicy.fill(labels.wait, mapOf("seconds" to config.waitSeconds.toString())), primary = true) {
                 val pkg = blockedPackage ?: return@button
-                StrictLockScheduler.unlock(this, pkg)
+                StrictLockScheduler.unlock(this, pkg, config)
                 packageManager.getLaunchIntentForPackage(pkg)?.let {
                     startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
@@ -159,7 +174,8 @@ class StrictLockActivity : Activity() {
             }
             var waited = config.waitSeconds <= 0
             fun refresh() {
-                open.isEnabled = waited && StrictLockPolicy.sentenceMatches(config.sentence, input.text.toString())
+                open.isEnabled = waited &&
+                    (soft || StrictLockPolicy.sentenceMatches(config.sentence, input.text.toString()))
                 open.alpha = if (open.isEnabled) 1f else 0.5f
             }
             input.addTextChangedListener(object : TextWatcher {

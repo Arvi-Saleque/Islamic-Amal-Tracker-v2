@@ -1561,6 +1561,40 @@ phase 6.
 - Tests: `test/features/strict/salah_lock_test.dart`, Kotlin
   `StrictLockPolicyTest`.
 
+### 42. Phase 5b: focus lock (2026-11-02, branch feat/focus-lock)
+User's decisions: the focus lock runs while a focus timer runs (work rounds
+only; breaks and a paused timer stay free) and, per routine time, for that
+time's whole window (switch on the focus lock page and in the time
+editor); its own app list (starts as the time-wasting apps); the user
+picks the difficulty: soft (question, 10 s, 5 min, up to 20 a day) or
+medium (sentence, 30 s, 10 min, 3 a day). Hard (mentor code) is phase 6.
+Salah lock got "pause for a few days" (today, 3 or 7 days; e.g. menses);
+a prayer marked excused already drops out like a marked one.
+- **Sync:** synced app setting `focus_lock` (on, timer, times as
+  `RoutineTimeKey.value`, difficulty); `salah_lock` gained `pausedUntil`.
+  App lists stay on the phone (`focus_lock_added` / `focus_lock_removed`).
+- Dart: `strict/domain/focus_lock.dart` (`FocusLockSettings`,
+  `StrictDifficulty`, `StrictUnlockRule`, `focusTimerWindows`,
+  `focusTimeWindows`), `presentation/focus_lock_providers.dart`
+  (`focusLockTimeSpansProvider` from `routineDayViewProvider` for 7 days,
+  windows from `focusTimerProvider`, `focusLockConfigProvider` kind
+  `focus`, `focusLockSyncProvider` at the app root),
+  `focus_lock_screen.dart` (`FocusLockScreen`, `FocusLockTimeCard`,
+  `FocusLockTimeSwitch` in `block_editor_sheet.dart`),
+  `strict_widgets.dart` (permission section, apps card and picker shared
+  with the salah page; `LockApps(kind)` notifier).
+- Native: one plan per kind (`config` = salah, `config_focus`;
+  `setStrictLockConfig(config, kind)`), unlock counts per kind.
+  `StrictLockPolicy.activeLocks` / `blockingLock` (salah first) /
+  `nextStart(configs)`. Timer windows carry `source: timer:<session id>`;
+  `StrictLockScheduler.effectiveEnded` reads the Flutter prefs key
+  `flutter.focus_timer_state` and drops them once that timer is paused or
+  stopped (also when done from the notification with the app closed). The
+  lock screen has no "I have prayed" for focus; soft has no text field.
+  One notification channel `iam_strict_lock_v1` named "অ্যাপ লক".
+- Tests: `test/features/strict/focus_lock_test.dart`, Kotlin
+  `StrictLockPolicyTest` (several kinds, timer state).
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

@@ -20,6 +20,7 @@ import '../../domain/plan_block_time.dart';
 import '../block_reminders.dart';
 import '../planner_visuals.dart';
 import '../providers/day_planner_providers.dart';
+import '../../../strict/presentation/focus_lock_screen.dart';
 import 'category_editor_dialog.dart';
 
 /// Opens the block editor. [initial] null adds a new block; [day] is the
@@ -456,6 +457,18 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
                   labelText: l10n.plannerNote,
                   minLines: 1,
                   maxLines: 3,
+                ),
+              ],
+              // Phase 5b: lock apps during this time (existing times only).
+              if (widget.builtin != null || widget.initial != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                FocusLockTimeSwitch(
+                  timeKey: switch (widget.builtin) {
+                    final slot? => RoutineTimeKey.builtin(slot).value,
+                    null => RoutineTimeKey.custom(
+                      widget.initial!.remoteId ?? widget.initial!.id,
+                    ).value,
+                  },
                 ),
               ],
               const SizedBox(height: AppSpacing.xl),
