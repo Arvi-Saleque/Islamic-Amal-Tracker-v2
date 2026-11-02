@@ -19367,6 +19367,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share your progress with a teacher or ustadh'**
   String get mentorCardOff;
+
+  /// No description provided for @mentorDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My students'**
+  String get mentorDashboardTitle;
+
+  /// No description provided for @mentorDashboardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How each student is doing, from what they share'**
+  String get mentorDashboardSubtitle;
+
+  /// No description provided for @mentorDashboardStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get mentorDashboardStudents;
+
+  /// No description provided for @mentorDashboardNeedAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Need attention'**
+  String get mentorDashboardNeedAttention;
+
+  /// No description provided for @mentorDashboardCardLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} students · {attention} need attention'**
+  String mentorDashboardCardLine(String count, String attention);
+
+  /// No description provided for @mentorDashboardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts only come from the parts a student shares. A student may stop sharing at any time.'**
+  String get mentorDashboardNote;
+
+  /// No description provided for @mentorGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get mentorGroups;
+
+  /// No description provided for @mentorGroupsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own groups, such as a class or a halaqa. Students do not see them.'**
+  String get mentorGroupsHint;
+
+  /// No description provided for @mentorGroupsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No groups yet.'**
+  String get mentorGroupsEmpty;
+
+  /// No description provided for @mentorManageGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit groups'**
+  String get mentorManageGroups;
+
+  /// No description provided for @mentorNewGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get mentorNewGroup;
+
+  /// No description provided for @mentorRenameGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename group'**
+  String get mentorRenameGroup;
+
+  /// No description provided for @mentorGroupNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Class 9, Hifz batch'**
+  String get mentorGroupNameHint;
+
+  /// No description provided for @mentorPutInGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Put in a group'**
+  String get mentorPutInGroup;
+
+  /// No description provided for @mentorNoGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'No group'**
+  String get mentorNoGroup;
+
+  /// No description provided for @mentorAllStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get mentorAllStudents;
+
+  /// No description provided for @mentorSortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort:'**
+  String get mentorSortBy;
+
+  /// No description provided for @mentorSortAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Attention first'**
+  String get mentorSortAlerts;
+
+  /// No description provided for @mentorSortRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get mentorSortRoutine;
+
+  /// No description provided for @mentorSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get mentorSortName;
+
+  /// No description provided for @mentorAlertNoSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'No summary for {days} days'**
+  String mentorAlertNoSummary(String days);
+
+  /// No description provided for @mentorAlertLowRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine under 50% for {days} days'**
+  String mentorAlertLowRoutine(String days);
+
+  /// No description provided for @mentorAlertNoStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'No study time for {days} days'**
+  String mentorAlertNoStudy(String days);
+
+  /// No description provided for @mentorAlertLockOff.
+  ///
+  /// In en, this message translates to:
+  /// **'A lock was turned off'**
+  String get mentorAlertLockOff;
+
+  /// No description provided for @mentorAlertNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Locks are on, but their permission is missing'**
+  String get mentorAlertNoPermission;
+
+  /// No description provided for @mentorAlertManyUnlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened anyway {count} times'**
+  String mentorAlertManyUnlocks(String count);
+
+  /// No description provided for @mentorAlertHighWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-wasting {time}'**
+  String mentorAlertHighWaste(String time);
 }
 
 class _AppLocalizationsDelegate

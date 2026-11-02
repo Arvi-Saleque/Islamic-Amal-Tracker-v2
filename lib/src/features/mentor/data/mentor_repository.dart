@@ -153,4 +153,54 @@ final class MentorRepository {
           ),
     ];
   }
+
+  // --- Phase 6b: dashboard and groups (migration 0066) ---
+
+  /// Every accepted student's summaries from [from] to [to] (at most 14
+  /// days), by student id.
+  Future<Map<String, List<MentorDaySummary>>> dashboard(
+    DateTime from,
+    DateTime to,
+  ) async {
+    final rows = _rows(
+      await _rpc('get_mentor_dashboard', {
+        'p_from': _date(from),
+        'p_to': _date(to),
+      }),
+    );
+    final map = <String, List<MentorDaySummary>>{};
+    for (final row in rows) {
+      final student = row['student_id'];
+      if (student is! String ||
+          row['summary_date'] is! String ||
+          row['payload'] is! Map) {
+        continue;
+      }
+      (map[student] ??= []).add(
+        MentorDaySummary.fromPayload(
+          DateTime.parse(row['summary_date'] as String),
+          (row['payload'] as Map).map((k, v) => MapEntry(k.toString(), v)),
+        ),
+      );
+    }
+    return map;
+  }
+
+  Future<List<MentorGroup>> groups() async => [
+    for (final row in _rows(await _rpc('get_my_mentor_groups')))
+      ?MentorGroup.fromJson(row),
+  ];
+
+  /// Creates a group ([groupId] null) or renames one.
+  Future<void> saveGroup(String? groupId, String name) =>
+      _rpc('save_mentor_group', {'p_group_id': groupId, 'p_name': name.trim()});
+
+  Future<void> deleteGroup(String groupId) =>
+      _rpc('delete_mentor_group', {'p_group_id': groupId});
+
+  /// Puts a student in a group (null: no group).
+  Future<void> setLinkGroup(String linkId, String? groupId) => _rpc(
+    'set_mentor_link_group',
+    {'p_link_id': linkId, 'p_group_id': groupId},
+  );
 }

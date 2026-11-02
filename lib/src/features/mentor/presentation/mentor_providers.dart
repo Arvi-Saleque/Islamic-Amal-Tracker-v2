@@ -191,3 +191,78 @@ final mentorSnapshotSyncProvider = Provider<void>((ref) {
     if (next.hasValue && !next.isLoading) later();
   });
 });
+
+// --- Phase 6b: the mentor dashboard ---
+
+final mentorGroupsProvider = FutureProvider<List<MentorGroup>>((ref) async {
+  if (ref.watch(mentorUserIdProvider) == null) return const [];
+  return ref.watch(mentorRepositoryProvider).groups();
+});
+
+/// Days the dashboard shows (today included).
+const mentorDashboardDays = 7;
+
+final mentorDashboardProvider =
+    FutureProvider<Map<String, List<MentorDaySummary>>>((ref) async {
+      if (ref.watch(mentorUserIdProvider) == null) return const {};
+      final today = ref.watch(todayDateProvider);
+      return ref
+          .watch(mentorRepositoryProvider)
+          .dashboard(
+            DateTime(
+              today.year,
+              today.month,
+              today.day - mentorDashboardDays + 1,
+            ),
+            today,
+          );
+    });
+
+/// One accepted student on the dashboard.
+class MentorStudentRow {
+  const MentorStudentRow({
+    required this.link,
+    required this.days,
+    required this.alerts,
+  });
+
+  final MentorLink link;
+
+  /// Newest first.
+  final List<MentorDaySummary> days;
+  final List<MentorAlert> alerts;
+
+  MentorDaySummary? get latest => days.firstOrNull;
+}
+
+final mentorStudentRowsProvider = FutureProvider<List<MentorStudentRow>>((
+  ref,
+) async {
+  final links = await ref.watch(mentorLinksProvider.future);
+  final students = [
+    for (final link in links)
+      if (link.role == MentorRole.mentor && link.isAccepted) link,
+  ];
+  if (students.isEmpty) return const [];
+  final dashboard = await ref.watch(mentorDashboardProvider.future);
+  final today = ref.watch(todayDateProvider);
+  return [
+    for (final link in students)
+      () {
+        final days = [...?dashboard[link.otherId]]
+          ..sort((a, b) => b.day.compareTo(a.day));
+        return MentorStudentRow(
+          link: link,
+          days: days,
+          alerts: mentorAlerts(days, today),
+        );
+      }(),
+  ];
+});
+
+/// Re-reads everything the mentor pages show.
+void refreshMentor(WidgetRef ref) {
+  ref.invalidate(mentorLinksProvider);
+  ref.invalidate(mentorGroupsProvider);
+  ref.invalidate(mentorDashboardProvider);
+}

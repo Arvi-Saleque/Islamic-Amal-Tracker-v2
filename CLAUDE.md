@@ -1691,6 +1691,31 @@ App age 13+ (plan's proposal, not objected to).
 - Native: channel method `strictUnlockCounts` (today's per kind).
 - Tests: `test/features/mentor/mentor_test.dart`.
 
+### 46. Phase 6b: mentor dashboard (2026-11-02, branch feat/mentor-dashboard)
+User's decisions: alerts in the app (no push): no summary for 2 days,
+routine under 50% or no study time 3 days in a row (the streak may end
+yesterday, today is still open), fewer locks on than the day before,
+locks on without permission, "open anyway" more than 5 times, time-wasting
+over 2 hours. Mentors make their own groups (students never see them).
+- **Server:** migration `0066_mentor_dashboard.sql` (tested locally,
+  applied twice clean): `mentor_groups` (mentor, name 1..40, at most 50),
+  `mentor_links.group_id` (on delete set null), `get_my_mentor_links`
+  dropped and recreated with `group_id` (mentor side only),
+  `get_my_mentor_groups`, `save_mentor_group(p_group_id, p_name)`
+  (create or rename), `delete_mentor_group`, `set_mentor_link_group`,
+  `get_mentor_dashboard(p_from, p_to)` (all accepted students, each
+  filtered to its link's scopes, at most 14 days).
+- Dart: `mentorAlerts` + `MentorGroup` in `domain/mentor.dart`;
+  repository `dashboard`, `groups`, `saveGroup`, `deleteGroup`,
+  `setLinkGroup`; providers `mentorGroupsProvider`,
+  `mentorDashboardProvider` (7 days), `mentorStudentRowsProvider`,
+  `refreshMentor`; `mentor_dashboard_screen.dart`
+  (`MentorDashboardScreen`: counts, group filter, sort, rows with the
+  latest line, a 7-day routine trend and alerts; group picker, groups
+  sheet; `MentorDashboardCard` on the mentor page, where only pending
+  requests stay).
+- Tests: `test/features/mentor/mentor_alerts_test.dart`.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

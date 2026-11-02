@@ -10953,4 +10953,100 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get mentorCardOff => 'শিক্ষক বা উস্তাদের সাথে অগ্রগতি শেয়ার করুন';
+
+  @override
+  String get mentorDashboardTitle => 'আমার ছাত্ররা';
+
+  @override
+  String get mentorDashboardSubtitle =>
+      'প্রত্যেক ছাত্র কেমন চলছে, তাদের শেয়ার করা অংশ থেকে';
+
+  @override
+  String get mentorDashboardStudents => 'ছাত্র';
+
+  @override
+  String get mentorDashboardNeedAttention => 'খেয়াল দরকার';
+
+  @override
+  String mentorDashboardCardLine(String count, String attention) {
+    return '$count জন ছাত্র · $attention জনের খেয়াল দরকার';
+  }
+
+  @override
+  String get mentorDashboardNote =>
+      'সতর্কবার্তা শুধু ছাত্রের শেয়ার করা অংশ থেকে আসে। ছাত্র যেকোনো সময় শেয়ার বন্ধ করতে পারেন।';
+
+  @override
+  String get mentorGroups => 'গ্রুপ';
+
+  @override
+  String get mentorGroupsHint =>
+      'আপনার নিজের গ্রুপ, যেমন ক্লাস বা হালাকা। ছাত্ররা এগুলো দেখেন না।';
+
+  @override
+  String get mentorGroupsEmpty => 'এখনো কোনো গ্রুপ নেই।';
+
+  @override
+  String get mentorManageGroups => 'গ্রুপ সাজান';
+
+  @override
+  String get mentorNewGroup => 'নতুন গ্রুপ';
+
+  @override
+  String get mentorRenameGroup => 'গ্রুপের নাম বদলান';
+
+  @override
+  String get mentorGroupNameHint => 'যেমন ক্লাস ৯, হিফজ ব্যাচ';
+
+  @override
+  String get mentorPutInGroup => 'গ্রুপে রাখুন';
+
+  @override
+  String get mentorNoGroup => 'গ্রুপ ছাড়া';
+
+  @override
+  String get mentorAllStudents => 'সবাই';
+
+  @override
+  String get mentorSortBy => 'সাজান:';
+
+  @override
+  String get mentorSortAlerts => 'খেয়াল দরকার আগে';
+
+  @override
+  String get mentorSortRoutine => 'রুটিন';
+
+  @override
+  String get mentorSortName => 'নাম';
+
+  @override
+  String mentorAlertNoSummary(String days) {
+    return '$days দিন ধরে কোনো সারাংশ আসেনি';
+  }
+
+  @override
+  String mentorAlertLowRoutine(String days) {
+    return '$days দিন ধরে রুটিন ৫০%-এর নিচে';
+  }
+
+  @override
+  String mentorAlertNoStudy(String days) {
+    return '$days দিন ধরে পড়াশোনার সময় শূন্য';
+  }
+
+  @override
+  String get mentorAlertLockOff => 'একটা লক বন্ধ করা হয়েছে';
+
+  @override
+  String get mentorAlertNoPermission => 'লক চালু, কিন্তু অনুমতি নেই';
+
+  @override
+  String mentorAlertManyUnlocks(String count) {
+    return '$count বার তবুও খোলা হয়েছে';
+  }
+
+  @override
+  String mentorAlertHighWaste(String time) {
+    return 'সময় নষ্ট $time';
+  }
 }

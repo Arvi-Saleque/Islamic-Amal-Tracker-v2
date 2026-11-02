@@ -5252,5 +5252,77 @@
       }
     }
   },
-  "mentorCardOff": "Share your progress with a teacher or ustadh"
+  "mentorCardOff": "Share your progress with a teacher or ustadh",
+  "mentorDashboardTitle": "My students",
+  "mentorDashboardSubtitle": "How each student is doing, from what they share",
+  "mentorDashboardStudents": "Students",
+  "mentorDashboardNeedAttention": "Need attention",
+  "mentorDashboardCardLine": "{count} students · {attention} need attention",
+  "@mentorDashboardCardLine": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "attention": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorDashboardNote": "Alerts only come from the parts a student shares. A student may stop sharing at any time.",
+  "mentorGroups": "Groups",
+  "mentorGroupsHint": "Your own groups, such as a class or a halaqa. Students do not see them.",
+  "mentorGroupsEmpty": "No groups yet.",
+  "mentorManageGroups": "Edit groups",
+  "mentorNewGroup": "New group",
+  "mentorRenameGroup": "Rename group",
+  "mentorGroupNameHint": "e.g. Class 9, Hifz batch",
+  "mentorPutInGroup": "Put in a group",
+  "mentorNoGroup": "No group",
+  "mentorAllStudents": "All",
+  "mentorSortBy": "Sort:",
+  "mentorSortAlerts": "Attention first",
+  "mentorSortRoutine": "Routine",
+  "mentorSortName": "Name",
+  "mentorAlertNoSummary": "No summary for {days} days",
+  "@mentorAlertNoSummary": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorAlertLowRoutine": "Routine under 50% for {days} days",
+  "@mentorAlertLowRoutine": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorAlertNoStudy": "No study time for {days} days",
+  "@mentorAlertNoStudy": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorAlertLockOff": "A lock was turned off",
+  "mentorAlertNoPermission": "Locks are on, but their permission is missing",
+  "mentorAlertManyUnlocks": "Opened anyway {count} times",
+  "@mentorAlertManyUnlocks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorAlertHighWaste": "Time-wasting {time}",
+  "@mentorAlertHighWaste": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

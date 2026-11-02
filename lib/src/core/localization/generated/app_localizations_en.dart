@@ -10957,4 +10957,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mentorCardOff => 'Share your progress with a teacher or ustadh';
+
+  @override
+  String get mentorDashboardTitle => 'My students';
+
+  @override
+  String get mentorDashboardSubtitle =>
+      'How each student is doing, from what they share';
+
+  @override
+  String get mentorDashboardStudents => 'Students';
+
+  @override
+  String get mentorDashboardNeedAttention => 'Need attention';
+
+  @override
+  String mentorDashboardCardLine(String count, String attention) {
+    return '$count students · $attention need attention';
+  }
+
+  @override
+  String get mentorDashboardNote =>
+      'Alerts only come from the parts a student shares. A student may stop sharing at any time.';
+
+  @override
+  String get mentorGroups => 'Groups';
+
+  @override
+  String get mentorGroupsHint =>
+      'Your own groups, such as a class or a halaqa. Students do not see them.';
+
+  @override
+  String get mentorGroupsEmpty => 'No groups yet.';
+
+  @override
+  String get mentorManageGroups => 'Edit groups';
+
+  @override
+  String get mentorNewGroup => 'New group';
+
+  @override
+  String get mentorRenameGroup => 'Rename group';
+
+  @override
+  String get mentorGroupNameHint => 'e.g. Class 9, Hifz batch';
+
+  @override
+  String get mentorPutInGroup => 'Put in a group';
+
+  @override
+  String get mentorNoGroup => 'No group';
+
+  @override
+  String get mentorAllStudents => 'All';
+
+  @override
+  String get mentorSortBy => 'Sort:';
+
+  @override
+  String get mentorSortAlerts => 'Attention first';
+
+  @override
+  String get mentorSortRoutine => 'Routine';
+
+  @override
+  String get mentorSortName => 'Name';
+
+  @override
+  String mentorAlertNoSummary(String days) {
+    return 'No summary for $days days';
+  }
+
+  @override
+  String mentorAlertLowRoutine(String days) {
+    return 'Routine under 50% for $days days';
+  }
+
+  @override
+  String mentorAlertNoStudy(String days) {
+    return 'No study time for $days days';
+  }
+
+  @override
+  String get mentorAlertLockOff => 'A lock was turned off';
+
+  @override
+  String get mentorAlertNoPermission =>
+      'Locks are on, but their permission is missing';
+
+  @override
+  String mentorAlertManyUnlocks(String count) {
+    return 'Opened anyway $count times';
+  }
+
+  @override
+  String mentorAlertHighWaste(String time) {
+    return 'Time-wasting $time';
+  }
 }

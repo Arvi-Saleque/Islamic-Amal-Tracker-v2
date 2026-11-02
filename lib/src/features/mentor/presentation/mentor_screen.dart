@@ -9,6 +9,7 @@ import '../../focus/presentation/focus_text.dart';
 import '../../settings/presentation/widgets/settings_detail_scaffold.dart';
 import '../data/mentor_repository.dart';
 import '../domain/mentor.dart';
+import 'mentor_dashboard_screen.dart';
 import 'mentor_providers.dart';
 
 String mentorScopeLabel(AppLocalizations l10n, MentorScope scope) =>
@@ -100,7 +101,7 @@ class _MentorScreenState extends ConsumerState<MentorScreen> {
       icon: Icons.school_rounded,
       accent: accent,
       onRefresh: () async {
-        ref.invalidate(mentorLinksProvider);
+        refreshMentor(ref);
         ref.invalidate(myMentorCodeProvider);
       },
       children: [
@@ -204,7 +205,12 @@ class _MentorScreenState extends ConsumerState<MentorScreen> {
           const SizedBox(height: AppSpacing.sm),
           const _MyCodeCard(),
           const SizedBox(height: AppSpacing.sm),
-          for (final link in students) ...[
+          // Phase 6b: accepted students live on the dashboard.
+          if (students.any((l) => l.isAccepted)) ...[
+            const MentorDashboardCard(),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          for (final link in students.where((l) => !l.isAccepted)) ...[
             _MentorSideCard(
               link: link,
               busy: _busy,
@@ -377,7 +383,7 @@ class _MentorSideCard extends ConsumerWidget {
               isScrollControlled: true,
               useSafeArea: true,
               useRootNavigator: true,
-              builder: (_) => _StudentWeekSheet(link: link),
+              builder: (_) => MentorStudentWeekSheet(link: link),
             )
           : null,
       child: Column(
@@ -469,8 +475,8 @@ String mentorDayLine(AppLocalizations l10n, MentorDaySummary d) {
   ].join(' · ');
 }
 
-class _StudentWeekSheet extends ConsumerWidget {
-  const _StudentWeekSheet({required this.link});
+class MentorStudentWeekSheet extends ConsumerWidget {
+  const MentorStudentWeekSheet({required this.link, super.key});
 
   final MentorLink link;
 
