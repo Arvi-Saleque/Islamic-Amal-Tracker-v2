@@ -19529,6 +19529,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time-wasting {time}'**
   String mentorAlertHighWaste(String time);
+
+  /// No description provided for @mentorSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send something'**
+  String get mentorSendTitle;
+
+  /// No description provided for @mentorKindTask.
+  ///
+  /// In en, this message translates to:
+  /// **'A task'**
+  String get mentorKindTask;
+
+  /// No description provided for @mentorKindTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily time'**
+  String get mentorKindTarget;
+
+  /// No description provided for @mentorKindBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine time'**
+  String get mentorKindBlock;
+
+  /// No description provided for @mentorAssignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get mentorAssignTitle;
+
+  /// No description provided for @mentorAssignNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get mentorAssignNote;
+
+  /// No description provided for @mentorAssignNoDue.
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get mentorAssignNoDue;
+
+  /// No description provided for @mentorTargetPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get mentorTargetPerDay;
+
+  /// No description provided for @mentorAssignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It joins the student\'s plan only when they accept it.'**
+  String get mentorAssignHint;
+
+  /// No description provided for @mentorSendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get mentorSendButton;
+
+  /// No description provided for @mentorAssignIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in what it needs first'**
+  String get mentorAssignIncomplete;
+
+  /// No description provided for @mentorAssignSentToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. It waits for the student.'**
+  String get mentorAssignSentToast;
+
+  /// No description provided for @mentorEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'every day'**
+  String get mentorEveryDay;
+
+  /// No description provided for @mentorTaskLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Task: {title}'**
+  String mentorTaskLine(String title);
+
+  /// No description provided for @mentorTaskDueLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Task: {title} · by {date}'**
+  String mentorTaskDueLine(String title, String date);
+
+  /// No description provided for @mentorTargetLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} {time} a day'**
+  String mentorTargetLine(String category, String time);
+
+  /// No description provided for @mentorBlockLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine: {title}, {start}–{end}, {days}'**
+  String mentorBlockLine(String title, String start, String end, String days);
+
+  /// No description provided for @mentorAssignSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for an answer'**
+  String get mentorAssignSent;
+
+  /// No description provided for @mentorAssignAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get mentorAssignAccepted;
+
+  /// No description provided for @mentorAssignDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get mentorAssignDeclined;
+
+  /// No description provided for @mentorAssignDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get mentorAssignDone;
+
+  /// No description provided for @mentorAssignCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get mentorAssignCancelled;
+
+  /// No description provided for @mentorAssignAddedToPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your plan'**
+  String get mentorAssignAddedToPlan;
+
+  /// No description provided for @mentorMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get mentorMarkDone;
+
+  /// No description provided for @mentorAssignCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get mentorAssignCancel;
+
+  /// No description provided for @mentorComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get mentorComments;
+
+  /// No description provided for @mentorNoComments.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet.'**
+  String get mentorNoComments;
+
+  /// No description provided for @mentorCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A short comment'**
+  String get mentorCommentHint;
 }
 
 class _AppLocalizationsDelegate

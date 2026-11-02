@@ -1715,6 +1715,35 @@ over 2 hours. Mentors make their own groups (students never see them).
   sheet; `MentorDashboardCard` on the mentor page, where only pending
   requests stay).
 - Tests: `test/features/mentor/mentor_alerts_test.dart`.
+- Migration 0066 **applied on 2026-11-02** and checked (6 RPCs, RLS on,
+  `group_id` column, no table access for `authenticated`).
+
+### 47. Phase 6c-1: mentor assignments and comments (2026-11-02, branch feat/mentor-assignments)
+User's decisions: a mentor sends a task (title, note, due day), a daily
+time target (default category, minutes) or a routine time (fixed start
+and end, weekdays); it joins the student's plan only when accepted.
+Comments both ways, short (300 characters, kept 30 days), shown when the
+app is open. 6c-2 (hard mode with offline mentor codes) comes next.
+- **Server:** migration `0067_mentor_assignments.sql` (tested locally,
+  applied twice clean): `mentor_assignments` (link, kind task /
+  daily_target / block, payload < 4 KB, status sent / accepted / declined /
+  done / cancelled; at most 20 open per link), `mentor_comments`. RPCs:
+  `send_mentor_assignment` (mentor, accepted link),
+  `update_mentor_assignment(p_id, p_status)` (mentor: cancelled; student:
+  accepted / declined from sent, done from accepted),
+  `get_my_mentor_assignments` (open ones and the last 60 days),
+  `add_mentor_comment`, `get_mentor_comments` (last 30 days, `mine`).
+  Removing a link hides both (accepted links only).
+- Dart: `domain/mentor_assignment.dart` (kinds, statuses, payload
+  builders, `MentorComment`), repository `sendAssignment`,
+  `updateAssignment`, `assignments`, `addComment`, `comments`;
+  `presentation/mentor_assignments.dart` (`acceptMentorAssignment`: the
+  server first, then a task via `GoalsRepository.saveTask`, a daily
+  target into `focus_targets`, a routine time via
+  `DayPlannerRepository.saveBlock` with fixed anchors;
+  `MentorLinkAssignments`, send sheet, comments sheet). Student side: under
+  each accepted mentor card; mentor side: in the student's week sheet.
+- Tests: `test/features/mentor/mentor_assignment_test.dart`.
 
 ## Open items (in priority order)
 

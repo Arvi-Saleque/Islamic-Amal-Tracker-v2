@@ -9,6 +9,7 @@ import '../../focus/presentation/focus_text.dart';
 import '../../settings/presentation/widgets/settings_detail_scaffold.dart';
 import '../data/mentor_repository.dart';
 import '../domain/mentor.dart';
+import 'mentor_assignments.dart';
 import 'mentor_dashboard_screen.dart';
 import 'mentor_providers.dart';
 
@@ -102,6 +103,7 @@ class _MentorScreenState extends ConsumerState<MentorScreen> {
       accent: accent,
       onRefresh: () async {
         refreshMentor(ref);
+        ref.invalidate(mentorAssignmentsProvider);
         ref.invalidate(myMentorCodeProvider);
       },
       children: [
@@ -345,6 +347,19 @@ class _StudentSideCard extends StatelessWidget {
           Text(l10n.mentorWhatShared, style: textTheme.bodySmall),
           const SizedBox(height: AppSpacing.xs),
           _ScopeChips(scopes: link.scopes, enabled: !busy, onChanged: onScopes),
+          // Phase 6c-1: what the mentor sent, and comments.
+          if (link.isAccepted) ...[
+            const SizedBox(height: AppSpacing.sm),
+            MentorLinkAssignments(linkId: link.id),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => showMentorCommentsSheet(context, link),
+                icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+                label: Text(l10n.mentorComments),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -490,6 +505,27 @@ class MentorStudentWeekSheet extends ConsumerWidget {
       title: link.otherLabel,
       subtitle: l10n.mentorWeekSubtitle,
       children: [
+        const SizedBox(height: AppSpacing.md),
+        // Phase 6c-1: send something, comments, what was sent.
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            PremiumPillButton(
+              label: l10n.mentorSendTitle,
+              leadingIcon: Icons.send_rounded,
+              accentColor: tokens.primaryAccent,
+              onPressed: () => showSendAssignmentSheet(context, link),
+            ),
+            PremiumPillButton(
+              label: l10n.mentorComments,
+              leadingIcon: Icons.chat_bubble_outline_rounded,
+              accentColor: tokens.primaryAccent,
+              onPressed: () => showMentorCommentsSheet(context, link),
+            ),
+          ],
+        ),
+        MentorLinkAssignments(linkId: link.id),
         const SizedBox(height: AppSpacing.md),
         ...switch (days) {
           AsyncData(:final value) when value.isEmpty => [
