@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
@@ -13,6 +14,40 @@ import '../../../reminders/data/reminder_reliability_service.dart';
 import '../../../reminders/presentation/providers/dhikr_interval_providers.dart';
 import 'settings_section_card.dart';
 
+/// "Next reminder: 10:18 AM", "Next reminder: tomorrow 5:48 AM", or with
+/// the date when it is further away.
+String dhikrIntervalNextText(
+  AppLocalizations l10n,
+  DateTime next,
+  DateTime now,
+) {
+  final time = AppTimeFormatter.formatDateTime(next, l10n.localeName);
+  final days =
+      (DateTime(next.year, next.month, next.day)
+                  .difference(DateTime(now.year, now.month, now.day))
+                  .inHours /
+              24)
+          .round();
+  if (days <= 0) return l10n.dhikrIntervalNext(time);
+  if (days == 1) return l10n.dhikrIntervalNextTomorrow(time);
+  final date = AppTimeFormatter.localizeDigits(
+    DateFormat.MMMd(l10n.localeName).format(next),
+    l10n.localeName,
+  );
+  return l10n.dhikrIntervalNext('$date, $time');
+}
+
+/// The paused kinds' name for "… off for today".
+String dhikrIntervalPausedNames(
+  AppLocalizations l10n,
+  Set<DhikrIntervalKind> kinds,
+) {
+  if (kinds.length > 1) return l10n.dhikrIntervalNotifBothTitle;
+  return kinds.first == DhikrIntervalKind.durood
+      ? l10n.dhikrIntervalKindDurood
+      : l10n.dhikrIntervalKindIstighfar;
+}
+
 /// Settings → Reminders: Durood and Istighfar reminders every so often from
 /// Fajr until bedtime.
 class DhikrIntervalSettingsCard extends ConsumerWidget {
@@ -24,7 +59,9 @@ class DhikrIntervalSettingsCard extends ConsumerWidget {
     final tokens = context.tokens;
     final hasLocation =
         ref.watch(prayerTimeSettingsProvider).asData?.value.hasLocation ?? true;
-    final next = ref.watch(dhikrIntervalNextFireProvider).asData?.value;
+    final status = ref.watch(dhikrIntervalStatusProvider).asData?.value;
+    final next = status?.nextFire;
+    final paused = status?.paused ?? const <DhikrIntervalKind>{};
     final anyOn = DhikrIntervalKind.values.any(
       (kind) =>
           ref.watch(dhikrIntervalSettingsProvider(kind)).asData?.value.enabled ??
@@ -48,12 +85,32 @@ class DhikrIntervalSettingsCard extends ConsumerWidget {
               style: note().copyWith(color: tokens.warningColor),
             ),
           ],
+          if (paused.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.dhikrIntervalPausedToday(
+                dhikrIntervalPausedNames(l10n, paused),
+              ),
+              key: const ValueKey('dhikr-interval-paused'),
+              style: note().copyWith(color: tokens.warningColor),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('dhikr-interval-resume-today'),
+                icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                label: Text(l10n.dhikrIntervalResumeToday),
+                onPressed: () async {
+                  await ref.read(dhikrIntervalServiceProvider).resumeToday();
+                  ref.invalidate(dhikrIntervalStatusProvider);
+                },
+              ),
+            ),
+          ],
           if (anyOn && next != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
-              l10n.dhikrIntervalNext(
-                AppTimeFormatter.formatDateTime(next, l10n.localeName),
-              ),
+              dhikrIntervalNextText(l10n, next, DateTime.now()),
               key: const ValueKey('dhikr-interval-next'),
               style: note().copyWith(
                 color: tokens.primaryAccent,
@@ -127,7 +184,7 @@ class _KindSection extends ConsumerWidget {
 
     Future<void> save(DhikrIntervalSettings next) async {
       await ref.read(dhikrIntervalServiceProvider).save(next);
-      ref.invalidate(dhikrIntervalNextFireProvider);
+      ref.invalidate(dhikrIntervalStatusProvider);
     }
 
     Future<int?> pickMinute(int initial, String title) async {

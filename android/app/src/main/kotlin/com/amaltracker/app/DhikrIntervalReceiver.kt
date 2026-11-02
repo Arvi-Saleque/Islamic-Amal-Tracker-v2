@@ -42,7 +42,13 @@ class DhikrIntervalReceiver : BroadcastReceiver() {
             val late = triggerAt > 0L &&
                 System.currentTimeMillis() - triggerAt > DhikrIntervalScheduler.MAX_LATE_MILLIS
             if (kinds.isNotEmpty() && !late) {
-                DhikrIntervalScheduler.postNotification(context, config, kinds, windowDate)
+                DhikrIntervalScheduler.postNotification(
+                    context,
+                    config,
+                    kinds,
+                    windowDate,
+                    preview = preview
+                )
                 DhikrIntervalActivity.refreshIfShowing()
             }
         } finally {
@@ -54,6 +60,11 @@ class DhikrIntervalReceiver : BroadcastReceiver() {
     }
 
     private fun done(context: Context, intent: Intent) {
+        // A preview's button only closes it: nothing is added to the tracker.
+        if (intent.getBooleanExtra(EXTRA_PREVIEW, false)) {
+            DhikrIntervalScheduler.cancelPreview(context)
+            return
+        }
         val kind = DhikrIntervalKind.fromId(intent.getStringExtra(EXTRA_KIND)) ?: return
         val config = DhikrIntervalScheduler.config(context) ?: return
         val rule = config.rule(kind) ?: return
@@ -89,6 +100,11 @@ class DhikrIntervalReceiver : BroadcastReceiver() {
     }
 
     private fun notToday(context: Context, intent: Intent) {
+        // A preview's "Not today" only closes it: the real reminders go on.
+        if (intent.getBooleanExtra(EXTRA_PREVIEW, false)) {
+            DhikrIntervalScheduler.cancelPreview(context)
+            return
+        }
         val windowDate = windowDateOf(intent) ?: LocalDate.now()
         val kinds = DhikrIntervalScheduler.shownKinds(context)
             .ifEmpty { DhikrIntervalKind.entries.toList() }

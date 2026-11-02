@@ -77,7 +77,9 @@ class DhikrIntervalService {
       if (item != null) next = next.copyWith(trackerItemId: item.remoteId);
     }
     await _settings.setSettingValue(next.kind.settingKey, next.encode());
-    await pushToNative();
+    // The user changed this kind, so they want it today: drop its
+    // "Not today".
+    await pushToNative(resumeKinds: [next.kind]);
     return next;
   }
 
@@ -167,8 +169,11 @@ class DhikrIntervalService {
   }
 
   /// Sends both kinds' settings and the notification texts to native code,
-  /// which arms the next reminder.
-  Future<bool> pushToNative() async {
+  /// which arms the next reminder. [resumeKinds] also drops their
+  /// "Not today" (only for a change the user made in Settings).
+  Future<bool> pushToNative({
+    List<DhikrIntervalKind> resumeKinds = const [],
+  }) async {
     if (!_isAndroid) return false;
     try {
       final l10n = await _loadL10n();
@@ -182,7 +187,11 @@ class DhikrIntervalService {
       );
       final result = await _channel.invokeMethod<bool>(
         'setDhikrIntervalConfig',
-        {'config': config},
+        {
+          'config': config,
+          if (resumeKinds.isNotEmpty)
+            'resumeKinds': [for (final kind in resumeKinds) kind.id],
+        },
       );
       return result == true;
     } catch (error) {
@@ -231,17 +240,26 @@ class DhikrIntervalService {
     return item?.id;
   }
 
-  Future<DateTime?> nextFire() async {
-    if (!_isAndroid) return null;
+  /// The next reminder and the kinds a "Not today" silences right now.
+  Future<DhikrIntervalStatus> status() async {
+    if (!_isAndroid) return const DhikrIntervalStatus();
     try {
-      final millis = await _channel.invokeMethod<int>(
-        'getDhikrIntervalNextFire',
+      return DhikrIntervalStatus.fromNative(
+        await _channel.invokeMethod<Object?>('getDhikrIntervalStatus'),
       );
-      return millis == null
-          ? null
-          : DateTime.fromMillisecondsSinceEpoch(millis);
     } catch (_) {
-      return null;
+      return const DhikrIntervalStatus();
+    }
+  }
+
+  /// "Turn on again today": drops "Not today" for both kinds.
+  Future<bool> resumeToday() async {
+    if (!_isAndroid) return false;
+    try {
+      return await _channel.invokeMethod<bool>('resumeDhikrIntervalToday') ==
+          true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -295,6 +313,34 @@ class DhikrIntervalService {
       return null;
     }
   }
+}
+
+/// What native code reports about the Durood/Istighfar schedule.
+class DhikrIntervalStatus {
+  const DhikrIntervalStatus({this.nextFire, this.paused = const {}});
+
+  factory DhikrIntervalStatus.fromNative(Object? raw) {
+    if (raw is! Map) return const DhikrIntervalStatus();
+    final millis = raw['nextFire'];
+    final paused = raw['paused'];
+    return DhikrIntervalStatus(
+      nextFire: millis is int
+          ? DateTime.fromMillisecondsSinceEpoch(millis)
+          : null,
+      paused: {
+        if (paused is List)
+          for (final kind in DhikrIntervalKind.values)
+            if (paused.contains(kind.id)) kind,
+      },
+    );
+  }
+
+  /// When the next reminder of either kind rings; null when none is armed.
+  final DateTime? nextFire;
+
+  /// Turned-on kinds that "Not today" silences until the end of today's
+  /// reminder window.
+  final Set<DhikrIntervalKind> paused;
 }
 
 /// Native notification texts; counts use the user's digits.

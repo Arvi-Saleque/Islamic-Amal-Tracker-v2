@@ -263,4 +263,40 @@ void main() {
     expect(await offline.pushToNative(), isFalse);
     expect(calls, isEmpty);
   });
+
+  test('a change in Settings drops that kind\'s "Not today", other pushes '
+      'keep it', () async {
+    await service.pushToNative();
+    final plain = calls.lastWhere((c) => c.method == 'setDhikrIntervalConfig');
+    expect((plain.arguments as Map).containsKey('resumeKinds'), isFalse);
+
+    await service.save(
+      const DhikrIntervalSettings(
+        kind: DhikrIntervalKind.istighfar,
+        enabled: true,
+      ),
+    );
+    final saved = calls.lastWhere((c) => c.method == 'setDhikrIntervalConfig');
+    expect((saved.arguments as Map)['resumeKinds'], ['istighfar']);
+
+    expect(await service.resumeToday(), isTrue);
+    expect(calls.last.method, 'resumeDhikrIntervalToday');
+  });
+
+  test('status reads the next reminder and the paused kinds', () {
+    final status = DhikrIntervalStatus.fromNative({
+      'nextFire': DateTime(2026, 11, 3, 5, 48).millisecondsSinceEpoch,
+      'paused': ['durood', 'istighfar', 'unknown'],
+    });
+    expect(status.nextFire, DateTime(2026, 11, 3, 5, 48));
+    expect(status.paused, {
+      DhikrIntervalKind.durood,
+      DhikrIntervalKind.istighfar,
+    });
+
+    final empty = DhikrIntervalStatus.fromNative(null);
+    expect(empty.nextFire, isNull);
+    expect(empty.paused, isEmpty);
+    expect(DhikrIntervalStatus.fromNative({'nextFire': null}).paused, isEmpty);
+  });
 }

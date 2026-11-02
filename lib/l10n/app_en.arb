@@ -4122,6 +4122,23 @@
       }
     }
   },
+  "dhikrIntervalNextTomorrow": "Next reminder: tomorrow {time}",
+  "@dhikrIntervalNextTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalPausedToday": "{names}: off for today (\"Not today\" was tapped).",
+  "@dhikrIntervalPausedToday": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalResumeToday": "Turn on again today",
   "dhikrIntervalPreview": "Try it",
   "dhikrIntervalPreviewFailed": "Couldn't show it. Check notification permission.",
   "dhikrIntervalNotifDuroodTitle": "Durood",

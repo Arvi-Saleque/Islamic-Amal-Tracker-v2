@@ -5,6 +5,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -141,5 +142,34 @@ class DhikrIntervalPlannerTest {
         )
         val times = DhikrIntervalPlanner.occurrences(rule(interval = 1), day, anchors(day))
         assertEquals("04:57", hm(times.first()))
+    }
+
+    @Test
+    fun `not today silences the rest of that day's window only`() {
+        val paused = rule(paused = day)
+        val anchorsFor: (LocalDate) -> DhikrDayAnchors? = { anchors(it) }
+        assertTrue(DhikrIntervalPlanner.isPausedNow(paused, at("2026-10-20T10:13"), anchorsFor))
+        assertTrue(DhikrIntervalPlanner.isPausedNow(paused, at("2026-10-20T21:59"), anchorsFor))
+        assertFalse(DhikrIntervalPlanner.isPausedNow(paused, at("2026-10-20T22:00"), anchorsFor))
+        assertFalse(DhikrIntervalPlanner.isPausedNow(paused, at("2026-10-21T10:00"), anchorsFor))
+        assertFalse(DhikrIntervalPlanner.isPausedNow(rule(), at("2026-10-20T10:13"), anchorsFor))
+        assertFalse(
+            DhikrIntervalPlanner.isPausedNow(
+                rule(paused = day, enabled = false),
+                at("2026-10-20T10:13"),
+                anchorsFor
+            )
+        )
+        // The next fire of a paused rule is the next day's first one.
+        val fire = DhikrIntervalPlanner.nextFire(listOf(paused), at("2026-10-20T10:13"), anchorsFor)!!
+        assertEquals(at("2026-10-21T05:42"), fire.at)
+    }
+
+    @Test
+    fun `a sleep time after midnight keeps the pause until then`() {
+        val paused = rule(end = 60, paused = day)
+        assertEquals(at("2026-10-21T01:00"), DhikrIntervalPlanner.windowEnd(paused, day, anchors(day)))
+        assertTrue(DhikrIntervalPlanner.isPausedNow(paused, at("2026-10-21T00:30")) { anchors(it) })
+        assertFalse(DhikrIntervalPlanner.isPausedNow(paused, at("2026-10-21T01:00")) { anchors(it) })
     }
 }

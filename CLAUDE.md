@@ -1795,15 +1795,35 @@ sees an alert; the phone stays the student's (no force).
 - `DhikrIntervalScheduler.postNotification` now cancels 7301 before posting
   when `alert` is true. The silent refresh after one kind is marked done
   (`alert = false`) stays an update.
-- Other findings from the same test, not fixed yet: "Not today" stays after
-  turning a kind off and on, and the card shows tomorrow's next time without
-  saying so; a deleted full-screen reminder ("testing reminder") still fired
+- Other findings from the same test, not fixed yet ("Not today" was fixed
+  in 50): a deleted full-screen reminder ("testing reminder") still fired
   (cause not found, needs the phone's reminder diagnostics); same-minute
   full-screen reminders show in random order (should be loudest first); the
   Reminders "upcoming today" count includes the hero card; Home's "now: after
   Asr" routine card is unclear and does not scroll to that routine; "Gentle ·
   One short sound" is not localized; the promo preview button is visible to
   users.
+
+### 50. Phone test fix: "Not today" and previews (2026-11-02, branch fix/dhikr-not-today)
+- Tester saw "next reminder 5:48 AM" at 10:13 and no reminder all day:
+  "Not today" (most likely tapped on a preview) had paused both kinds, and
+  nothing said so. User's decisions: keep the preview button, fix all three.
+- Previews ("Try it", "Show both together") post with
+  `postNotification(preview = true)`: own notification id 7302, own state
+  (`preview_kinds`), screen intent and button intents carry `EXTRA_PREVIEW`;
+  their "Recited"/"Not today" only call `cancelPreview` (no pause, nothing
+  added to the tracker, the real reminder in 7301 is untouched).
+- A change in Settings drops that kind's pause: `save` sends
+  `resumeKinds` with `setDhikrIntervalConfig`; pushes on start, resume, sync
+  and language changes send none, so the pause stays for those.
+- Settings card: `getDhikrIntervalStatus` (next fire + kinds paused now,
+  `DhikrIntervalPlanner.isPausedNow`: until the paused day's window end)
+  shows "... আজকের জন্য বন্ধ" with "আজ আবার চালু করুন"
+  (`resumeDhikrIntervalToday`), and the next time says "আগামীকাল" or the date
+  (`dhikrIntervalNextText`). `dhikrIntervalNextFireProvider` is now
+  `dhikrIntervalStatusProvider`.
+- Tests: Kotlin `DhikrIntervalPlannerTest` (pause window), Dart
+  `dhikr_interval_service_test.dart`, `dhikr_interval_next_text_test.dart`.
 
 ## Open items (in priority order)
 

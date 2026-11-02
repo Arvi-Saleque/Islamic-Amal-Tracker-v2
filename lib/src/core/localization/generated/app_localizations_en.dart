@@ -9033,6 +9033,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dhikrIntervalNextTomorrow(String time) {
+    return 'Next reminder: tomorrow $time';
+  }
+
+  @override
+  String dhikrIntervalPausedToday(String names) {
+    return '$names: off for today (\"Not today\" was tapped).';
+  }
+
+  @override
+  String get dhikrIntervalResumeToday => 'Turn on again today';
+
+  @override
   String get dhikrIntervalPreview => 'Try it';
 
   @override

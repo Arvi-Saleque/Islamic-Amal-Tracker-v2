@@ -16086,6 +16086,24 @@ abstract class AppLocalizations {
   /// **'Next reminder: {time}'**
   String dhikrIntervalNext(String time);
 
+  /// No description provided for @dhikrIntervalNextTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Next reminder: tomorrow {time}'**
+  String dhikrIntervalNextTomorrow(String time);
+
+  /// No description provided for @dhikrIntervalPausedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{names}: off for today (\"Not today\" was tapped).'**
+  String dhikrIntervalPausedToday(String names);
+
+  /// No description provided for @dhikrIntervalResumeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on again today'**
+  String get dhikrIntervalResumeToday;
+
   /// No description provided for @dhikrIntervalPreview.
   ///
   /// In en, this message translates to:

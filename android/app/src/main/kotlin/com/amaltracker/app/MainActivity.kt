@@ -295,8 +295,25 @@ class MainActivity : FlutterActivity() {
                 }
                 "setDhikrIntervalConfig" -> {
                     result.success(
-                        DhikrIntervalScheduler.updateConfig(this, call.argument<String>("config"))
+                        DhikrIntervalScheduler.updateConfig(
+                            this,
+                            call.argument<String>("config"),
+                            call.argument<List<String>>("resumeKinds").orEmpty()
+                                .mapNotNull { DhikrIntervalKind.fromId(it) }
+                        )
                     )
+                }
+                "getDhikrIntervalStatus" -> {
+                    result.success(
+                        mapOf(
+                            "nextFire" to DhikrIntervalScheduler.nextFireMillis(this),
+                            "paused" to DhikrIntervalScheduler.pausedKindsNow(this).map { it.id }
+                        )
+                    )
+                }
+                "resumeDhikrIntervalToday" -> {
+                    DhikrIntervalScheduler.resume(this)
+                    result.success(true)
                 }
                 "scheduleDhikrIntervalPreview" -> {
                     val delay = call.argument<Number>("delayMillis")?.toLong() ?: 60_000L
@@ -315,12 +332,13 @@ class MainActivity : FlutterActivity() {
                             this,
                             config,
                             listOf(kind),
-                            java.time.LocalDate.now()
+                            java.time.LocalDate.now(),
+                            preview = true
                         )
                         // The app is open, so a full-screen choice is shown
                         // directly (Android would only show a banner now).
                         if (config.rule(kind)?.fullScreen == true) {
-                            startActivity(DhikrIntervalScheduler.screenIntent(this))
+                            startActivity(DhikrIntervalScheduler.screenIntent(this, preview = true))
                         }
                         result.success(true)
                     }

@@ -60,18 +60,34 @@ class DhikrIntervalActivity : Activity() {
         window.navigationBarColor = Color.rgb(8, 35, 38)
     }
 
+    private val isPreview: Boolean
+        get() = intent?.getBooleanExtra(DhikrIntervalReceiver.EXTRA_PREVIEW, false) == true
+
     private fun render() {
         val config = DhikrIntervalScheduler.config(this)
-        val kinds = DhikrIntervalScheduler.shownKinds(this)
-        val windowDate = DhikrIntervalScheduler.shownWindowDate(this)
+        val preview = isPreview
+        val kinds = if (preview) {
+            DhikrIntervalScheduler.previewKinds(this)
+        } else {
+            DhikrIntervalScheduler.shownKinds(this)
+        }
+        val windowDate = if (preview) {
+            java.time.LocalDate.now()
+        } else {
+            DhikrIntervalScheduler.shownWindowDate(this)
+        }
         if (config == null || kinds.isEmpty() || windowDate == null) {
             finishAndRemoveTask()
             return
         }
-        setContentView(buildContent(config, kinds))
+        setContentView(buildContent(config, kinds, preview))
     }
 
-    private fun buildContent(config: DhikrIntervalConfig, kinds: List<DhikrIntervalKind>): View {
+    private fun buildContent(
+        config: DhikrIntervalConfig,
+        kinds: List<DhikrIntervalKind>,
+        preview: Boolean
+    ): View {
         val density = resources.displayMetrics.density
         fun dp(size: Int): Int = (size * density).toInt()
         val labels = config.labels
@@ -117,6 +133,7 @@ class DhikrIntervalActivity : Activity() {
                     Intent(this, DhikrIntervalReceiver::class.java).apply {
                         action = DhikrIntervalReceiver.ACTION_DONE
                         putExtra(DhikrIntervalReceiver.EXTRA_KIND, kind.id)
+                        putExtra(DhikrIntervalReceiver.EXTRA_PREVIEW, preview)
                         DhikrIntervalScheduler.shownWindowDate(this@DhikrIntervalActivity)?.let {
                             putExtra(DhikrIntervalReceiver.EXTRA_WINDOW_DATE, it.toString())
                         }
@@ -128,6 +145,7 @@ class DhikrIntervalActivity : Activity() {
             sendBroadcast(
                 Intent(this, DhikrIntervalReceiver::class.java).apply {
                     action = DhikrIntervalReceiver.ACTION_NOT_TODAY
+                    putExtra(DhikrIntervalReceiver.EXTRA_PREVIEW, preview)
                     DhikrIntervalScheduler.shownWindowDate(this@DhikrIntervalActivity)?.let {
                         putExtra(DhikrIntervalReceiver.EXTRA_WINDOW_DATE, it.toString())
                     }
