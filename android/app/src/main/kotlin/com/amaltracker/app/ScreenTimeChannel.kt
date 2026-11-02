@@ -48,6 +48,44 @@ object ScreenTimeChannel {
                         result.success(false)
                     }
                 }
+                // Salah lock (phase 5a).
+                "setStrictLockConfig" -> {
+                    StrictLockScheduler.setConfig(appContext, call.argument<String>("config"))
+                    result.success(true)
+                }
+                "endStrictLockPrayer" -> {
+                    val prayer = call.argument<String>("prayer") ?: ""
+                    val day = call.argument<String>("day") ?: ""
+                    StrictLockScheduler.endPrayer(appContext, prayer, day)
+                    result.success(true)
+                }
+                "clearStrictLock" -> {
+                    StrictLockScheduler.clear(appContext)
+                    result.success(true)
+                }
+                "canDrawOverlays" -> result.success(StrictLockScheduler.canDrawOverlays(appContext))
+                "openOverlaySettings" -> {
+                    try {
+                        val intent = Intent(
+                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            android.net.Uri.parse("package:" + appContext.packageName),
+                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        appContext.startActivity(intent)
+                        result.success(true)
+                    } catch (error: Exception) {
+                        result.success(false)
+                    }
+                }
+                "listLaunchableApps" -> {
+                    executor.execute {
+                        val apps = try {
+                            launchableApps(appContext)
+                        } catch (error: Exception) {
+                            emptyList()
+                        }
+                        main.post { result.success(apps) }
+                    }
+                }
                 "queryUsage" -> {
                     val start = call.argument<Number>("start")?.toLong() ?: 0L
                     val end = call.argument<Number>("end")?.toLong() ?: 0L
@@ -72,6 +110,27 @@ object ScreenTimeChannel {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    /** Apps a launcher shows (not this one), with label and category. */
+    private fun launchableApps(context: Context): List<Map<String, Any>> {
+        val pm = context.packageManager
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val excluded = excludedPackages(context)
+        return pm.queryIntentActivities(launcher, 0)
+            .mapNotNull { it.activityInfo?.applicationInfo }
+            .distinctBy { it.packageName }
+            .filter { it.packageName !in excluded }
+            .map { info ->
+                val category = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) info.category else -1
+                mapOf(
+                    "package" to info.packageName,
+                    "label" to pm.getApplicationLabel(info).toString(),
+                    "category" to category,
+                    "ms" to 0L,
+                )
+            }
+            .sortedBy { (it["label"] as String).lowercase() }
     }
 
     fun hasUsageAccess(context: Context): Boolean {

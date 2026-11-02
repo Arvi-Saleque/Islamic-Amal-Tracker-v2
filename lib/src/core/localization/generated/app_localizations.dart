@@ -18371,6 +18371,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{time} during study and work blocks'**
   String screenTimeLineBlocks(String time);
+
+  /// No description provided for @salahLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Salah lock'**
+  String get salahLockTitle;
+
+  /// No description provided for @salahLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-wasting apps locked at prayer times'**
+  String get salahLockSubtitle;
+
+  /// No description provided for @salahLockIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'At each prayer you choose, the chosen apps are covered by a lock screen for a while. Pray and tap \"I have prayed\", and the lock ends at once.'**
+  String get salahLockIntro;
+
+  /// No description provided for @salahLockMasterSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on salah lock'**
+  String get salahLockMasterSwitch;
+
+  /// No description provided for @salahLockPermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed on this phone'**
+  String get salahLockPermissionsTitle;
+
+  /// No description provided for @salahLockPermUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage access (to see which app is open)'**
+  String get salahLockPermUsage;
+
+  /// No description provided for @salahLockPermOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Display over other apps (to show the lock screen)'**
+  String get salahLockPermOverlay;
+
+  /// No description provided for @salahLockAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get salahLockAllow;
+
+  /// No description provided for @salahLockAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get salahLockAllowed;
+
+  /// No description provided for @salahLockNeedsPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission missing: the lock cannot work yet'**
+  String get salahLockNeedsPermission;
+
+  /// No description provided for @salahLockPrayersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which prayers, and when'**
+  String get salahLockPrayersTitle;
+
+  /// No description provided for @salahLockFromStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer start'**
+  String get salahLockFromStart;
+
+  /// No description provided for @salahLockFromJamaah.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat'**
+  String get salahLockFromJamaah;
+
+  /// No description provided for @salahLockStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get salahLockStarts;
+
+  /// No description provided for @salahLockLength.
+  ///
+  /// In en, this message translates to:
+  /// **'For'**
+  String get salahLockLength;
+
+  /// No description provided for @salahLockOffsetAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min after'**
+  String salahLockOffsetAfter(String minutes);
+
+  /// No description provided for @salahLockOffsetBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before'**
+  String salahLockOffsetBefore(String minutes);
+
+  /// No description provided for @salahLockOffsetAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Right then'**
+  String get salahLockOffsetAt;
+
+  /// No description provided for @salahLockMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String salahLockMinutes(String minutes);
+
+  /// No description provided for @salahLockTodayRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {start} – {end}'**
+  String salahLockTodayRange(String start, String end);
+
+  /// No description provided for @salahLockNoJamaah.
+  ///
+  /// In en, this message translates to:
+  /// **'No jamaat time set; the prayer start is used.'**
+  String get salahLockNoJamaah;
+
+  /// No description provided for @salahLockAppsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps that are locked'**
+  String get salahLockAppsTitle;
+
+  /// No description provided for @salahLockAppsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} apps'**
+  String salahLockAppsCount(String count);
+
+  /// No description provided for @salahLockAppsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get salahLockAppsEdit;
+
+  /// No description provided for @salahLockAppsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-wasting apps are chosen already. Phone, SMS and this app are never locked.'**
+  String get salahLockAppsHint;
+
+  /// No description provided for @salahLockAppsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps found on this phone.'**
+  String get salahLockAppsEmpty;
+
+  /// No description provided for @salahLockAppsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search apps'**
+  String get salahLockAppsSearch;
+
+  /// No description provided for @salahLockUnlockRule.
+  ///
+  /// In en, this message translates to:
+  /// **'If it is urgent: type a sentence, wait 30 seconds, and the app opens for 10 minutes, up to 3 times a day.'**
+  String get salahLockUnlockRule;
+
+  /// No description provided for @salahLockPhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The app list stays on this phone; the prayer times you set go to all your phones.'**
+  String get salahLockPhoneOnly;
+
+  /// No description provided for @salahLockCardOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off · lock time-wasting apps at prayer times'**
+  String get salahLockCardOff;
+
+  /// No description provided for @salahLockCardNext.
+  ///
+  /// In en, this message translates to:
+  /// **'On · next lock {time}'**
+  String salahLockCardNext(String time);
+
+  /// No description provided for @salahLockCardOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get salahLockCardOn;
+
+  /// No description provided for @salahLockSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'I am opening this app at prayer time knowingly'**
+  String get salahLockSentence;
+
+  /// No description provided for @salahLockScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for {prayer}'**
+  String salahLockScreenTitle(String prayer);
+
+  /// No description provided for @salahLockScreenUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is locked until {time}'**
+  String salahLockScreenUntil(String time);
+
+  /// No description provided for @salahLockPrayed.
+  ///
+  /// In en, this message translates to:
+  /// **'I have prayed'**
+  String get salahLockPrayed;
+
+  /// No description provided for @salahLockOpenAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Open anyway'**
+  String get salahLockOpenAnyway;
+
+  /// No description provided for @salahLockGoBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get salahLockGoBack;
+
+  /// No description provided for @salahLockTypeSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'To open it, type this sentence exactly'**
+  String get salahLockTypeSentence;
+
+  /// No description provided for @salahLockWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait… {seconds} s'**
+  String salahLockWait(String seconds);
+
+  /// No description provided for @salahLockUnlocksLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left today'**
+  String salahLockUnlocksLeft(String count);
+
+  /// No description provided for @salahLockNoUnlocksLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'No more unlocks today'**
+  String get salahLockNoUnlocksLeft;
+
+  /// No description provided for @salahLockNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer}: time-wasting apps locked until {time}'**
+  String salahLockNotificationBody(String prayer, String time);
 }
 
 class _AppLocalizationsDelegate

@@ -17,6 +17,7 @@ import 'widgets/settings_section_card.dart';
 import 'widgets/settings_showcase.dart';
 import 'widgets/debug_data_card.dart';
 import '../../app_guide/presentation/app_guide_screen.dart';
+import '../../strict/presentation/salah_lock_screen.dart';
 
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
@@ -162,6 +163,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onTap: () =>
                     _openDetail(context, const RemindersSettingsPage()),
               ),
+              if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
+                const SizedBox(height: AppSpacing.sm),
+                SettingsActionTile(
+                  icon: Icons.lock_clock_rounded,
+                  title: l10n.salahLockTitle,
+                  subtitle: l10n.salahLockSubtitle,
+                  accent: tokens.prayerAccent,
+                  onTap: () => _openDetail(context, const SalahLockScreen()),
+                ),
+              ],
               const SizedBox(height: AppSpacing.sm),
               SettingsActionTile(
                 icon: Icons.admin_panel_settings_rounded,
