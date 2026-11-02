@@ -10689,4 +10689,95 @@ class AppLocalizationsBn extends AppLocalizations {
   String sleepLockNotificationBody(String time) {
     return '$time পর্যন্ত app লক';
   }
+
+  @override
+  String get dailyLimitTitle => 'দৈনিক সীমা';
+
+  @override
+  String get dailyLimitSubtitle => 'App-এর জন্য দিনে কত সময়, তার সীমা';
+
+  @override
+  String get dailyLimitIntro =>
+      'কোন app দিনে কতক্ষণ চালাবেন ঠিক করুন। শেষ হওয়ার ৫ মিনিট আগে জানানো হবে; সময় শেষ হলে app রাত ১২টা পর্যন্ত লক থাকবে।';
+
+  @override
+  String get dailyLimitMasterSwitch => 'দৈনিক সীমা চালু করুন';
+
+  @override
+  String get dailyLimitTotalTitle => 'সব সময় নষ্টের app মিলিয়ে';
+
+  @override
+  String get dailyLimitTotalSwitch => 'সবগুলোর জন্য একটা সীমা';
+
+  @override
+  String get dailyLimitTotalHint =>
+      'ফোনে সময়ের তালিকায় যেগুলো সময় নষ্টের app হিসেবে আছে।';
+
+  @override
+  String dailyLimitUsedLeft(String used, String left) {
+    return 'আজ ব্যবহার $used · বাকি $left';
+  }
+
+  @override
+  String get dailyLimitAppsTitle => 'App অনুযায়ী সীমা';
+
+  @override
+  String get dailyLimitRemove => 'সীমা তুলে দিন';
+
+  @override
+  String get dailyLimitAddApp => 'App যোগ করুন';
+
+  @override
+  String get dailyLimitAddHint =>
+      'আজ যেটা বেশি চলেছে সেটা আগে। নতুন সীমা ৩০ মিনিট দিয়ে শুরু হয়।';
+
+  @override
+  String dailyLimitUsedToday(String time) {
+    return 'আজ $time';
+  }
+
+  @override
+  String get dailyLimitPerDay => 'দিনে';
+
+  @override
+  String get dailyLimitHowItWorks =>
+      'শেষ হওয়ার ৫ মিনিট আগে notification আসবে; তারপর app রাত ১২টা পর্যন্ত লক থাকবে। নতুন দিনে আবার শুরু থেকে।';
+
+  @override
+  String get dailyLimitPhoneOnly =>
+      'সীমাগুলো আপনার সব ফোনে যায়; সময় প্রতিটা ফোনে আলাদা করে গোনা হয়।';
+
+  @override
+  String get dailyLimitCardOff => 'বন্ধ · app-এর জন্য দিনের সময় বেঁধে দিন';
+
+  @override
+  String dailyLimitCardOn(String count) {
+    return 'চালু · $countটি সীমা';
+  }
+
+  @override
+  String get dailyLimitTotalName => 'সময় নষ্টের app';
+
+  @override
+  String dailyLimitWarnTitle(String title, String minutes) {
+    return '$title: আজ আর $minutes মিনিট বাকি';
+  }
+
+  @override
+  String get dailyLimitWarnBody => 'তারপর রাত ১২টা পর্যন্ত লক থাকবে।';
+
+  @override
+  String get dailyLimitSentence =>
+      'আমি জেনে-বুঝে আজকের সীমার বেশি এই app চালাচ্ছি';
+
+  @override
+  String dailyLimitScreenTitle(String title) {
+    return '$title: আজকের সময় শেষ';
+  }
+
+  @override
+  String get dailyLimitSoftQuestion => 'আজকের সময় শেষ। তবুও খুলবেন?';
+
+  @override
+  String get dailyLimitNotificationBody => 'আজকের সীমা খেয়াল রাখা হচ্ছে';
 }

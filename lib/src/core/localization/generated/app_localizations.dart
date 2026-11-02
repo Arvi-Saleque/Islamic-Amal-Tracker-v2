@@ -18923,6 +18923,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Apps locked until {time}'**
   String sleepLockNotificationBody(String time);
+
+  /// No description provided for @dailyLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limits'**
+  String get dailyLimitTitle;
+
+  /// No description provided for @dailyLimitSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A daily time limit for apps'**
+  String get dailyLimitSubtitle;
+
+  /// No description provided for @dailyLimitIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Set how long an app may be used each day. You get a warning 5 minutes before the end; when the time is used up, the app is locked until midnight.'**
+  String get dailyLimitIntro;
+
+  /// No description provided for @dailyLimitMasterSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on daily limits'**
+  String get dailyLimitMasterSwitch;
+
+  /// No description provided for @dailyLimitTotalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All time-wasting apps together'**
+  String get dailyLimitTotalTitle;
+
+  /// No description provided for @dailyLimitTotalSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'One limit for all of them'**
+  String get dailyLimitTotalSwitch;
+
+  /// No description provided for @dailyLimitTotalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps marked as time-wasting on the phone time list.'**
+  String get dailyLimitTotalHint;
+
+  /// No description provided for @dailyLimitUsedLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Used today {used} · {left} left'**
+  String dailyLimitUsedLeft(String used, String left);
+
+  /// No description provided for @dailyLimitAppsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit per app'**
+  String get dailyLimitAppsTitle;
+
+  /// No description provided for @dailyLimitRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove limit'**
+  String get dailyLimitRemove;
+
+  /// No description provided for @dailyLimitAddApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an app'**
+  String get dailyLimitAddApp;
+
+  /// No description provided for @dailyLimitAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Most used today first. A new limit starts at 30 minutes.'**
+  String get dailyLimitAddHint;
+
+  /// No description provided for @dailyLimitUsedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {time}'**
+  String dailyLimitUsedToday(String time);
+
+  /// No description provided for @dailyLimitPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Per day'**
+  String get dailyLimitPerDay;
+
+  /// No description provided for @dailyLimitHowItWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification 5 minutes before the end; after that the app stays locked until midnight. A new day starts fresh.'**
+  String get dailyLimitHowItWorks;
+
+  /// No description provided for @dailyLimitPhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The limits go to all your phones; the time is counted on each phone separately.'**
+  String get dailyLimitPhoneOnly;
+
+  /// No description provided for @dailyLimitCardOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off · set a daily time for apps'**
+  String get dailyLimitCardOff;
+
+  /// No description provided for @dailyLimitCardOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On · {count} limits'**
+  String dailyLimitCardOn(String count);
+
+  /// No description provided for @dailyLimitTotalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-wasting apps'**
+  String get dailyLimitTotalName;
+
+  /// No description provided for @dailyLimitWarnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: {minutes} min left today'**
+  String dailyLimitWarnTitle(String title, String minutes);
+
+  /// No description provided for @dailyLimitWarnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Then it is locked until midnight.'**
+  String get dailyLimitWarnBody;
+
+  /// No description provided for @dailyLimitSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'I am going over my daily limit knowingly'**
+  String get dailyLimitSentence;
+
+  /// No description provided for @dailyLimitScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: today\'s time is used up'**
+  String dailyLimitScreenTitle(String title);
+
+  /// No description provided for @dailyLimitSoftQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s time is used up. Open it anyway?'**
+  String get dailyLimitSoftQuestion;
+
+  /// No description provided for @dailyLimitNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeping an eye on today\'s limits'**
+  String get dailyLimitNotificationBody;
 }
 
 class _AppLocalizationsDelegate

@@ -21,6 +21,9 @@ object StrictLockScheduler {
     private const val PREFS = "iam_strict_lock"
     private const val KEY_CONFIG = "config"
     private const val FLUTTER_PREFS = "FlutterSharedPreferences"
+    private const val KEY_LIMITS = "limits"
+    private const val KEY_LIMIT_WARNED_DAY = "limit_warned_day"
+    private const val KEY_LIMIT_WARNED = "limit_warned"
     private const val FOCUS_TIMER_STATE = "flutter.focus_timer_state"
     private const val KEY_ENDED = "ended"
     private const val KEY_UNLOCKED = "unlocked_until"
@@ -51,6 +54,31 @@ object StrictLockScheduler {
         val ids = configs(context).flatMap { it.windows }.map { it.id }.toSet()
         saveEnded(context, endedWindows(context).intersect(ids))
         reschedule(context)
+    }
+
+    /** The daily limits (phase 5c-2). */
+    fun limits(context: Context): DailyLimitConfig =
+        DailyLimitConfig.parse(prefs(context).getString(KEY_LIMITS, null))
+
+    /** Saves the daily limits from Dart and re-arms. */
+    fun setLimits(context: Context, raw: String?) {
+        prefs(context).edit().putString(KEY_LIMITS, raw ?: "").apply()
+        reschedule(context)
+    }
+
+    /** Limit warnings already shown today. */
+    fun limitWarnedToday(context: Context): Set<String> {
+        val p = prefs(context)
+        if (p.getString(KEY_LIMIT_WARNED_DAY, null) != LocalDate.now().toString()) return emptySet()
+        return p.getStringSet(KEY_LIMIT_WARNED, emptySet())?.toSet() ?: emptySet()
+    }
+
+    fun markLimitWarned(context: Context, key: String) {
+        val today = LocalDate.now().toString()
+        prefs(context).edit()
+            .putString(KEY_LIMIT_WARNED_DAY, today)
+            .putStringSet(KEY_LIMIT_WARNED, limitWarnedToday(context) + key)
+            .apply()
     }
 
     /** Ended early, plus the windows of a focus timer paused or stopped since. */
@@ -137,7 +165,8 @@ object StrictLockScheduler {
         val now = System.currentTimeMillis()
         val ended = effectiveEnded(context, configs)
         cancelAlarm(context)
-        if (StrictLockPolicy.activeLocks(configs, now, ended).isNotEmpty()) {
+        // Daily limits need the service all day.
+        if (StrictLockPolicy.activeLocks(configs, now, ended).isNotEmpty() || limits(context).isActive) {
             startService(context)
             return
         }
@@ -188,7 +217,7 @@ object StrictLockScheduler {
     fun clear(context: Context) {
         val prefs = prefs(context)
         // Only touch system services when a plan was ever set.
-        if (StrictLockConfig.KINDS.any { prefs.contains(configKey(it)) }) {
+        if (StrictLockConfig.KINDS.any { prefs.contains(configKey(it)) } || prefs.contains(KEY_LIMITS)) {
             runCatching { cancelAlarm(context) }
             runCatching { StrictLockService.stop(context) }
         }

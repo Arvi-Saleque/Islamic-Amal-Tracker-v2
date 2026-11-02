@@ -78,12 +78,35 @@ class StrictLockActivity : Activity() {
         val ended = StrictLockScheduler.effectiveEnded(this, configs)
         // The lock that covers this app (unlocks ignored: it was just shown).
         val lock = StrictLockPolicy.blockingLock(configs, blockedPackage, now, ended, emptyMap())
+            ?: limitLock()
             ?: StrictLockPolicy.activeLocks(configs, now, ended).firstOrNull()
         if (lock == null) {
             finish()
             return
         }
         setContentView(buildContent(lock.config, lock.window, unlocking))
+    }
+
+    /** A used-up daily limit (phase 5c-2): locked until midnight. */
+    private fun limitLock(): StrictLock? {
+        if (!intent.getBooleanExtra(EXTRA_LIMIT, false)) return null
+        val pkg = blockedPackage ?: return null
+        val limits = StrictLockScheduler.limits(this)
+        if (!limits.isActive) return null
+        val zone = java.time.ZoneId.systemDefault()
+        val today = java.time.LocalDate.now()
+        val title = if (intent.getBooleanExtra(EXTRA_LIMIT_TOTAL, false)) {
+            limits.totalName
+        } else {
+            StrictLockService.appLabel(this, pkg)
+        }
+        return DailyLimitPolicy.lockFor(
+            limits,
+            title = title,
+            day = today.toString(),
+            dayStartMs = today.atStartOfDay(zone).toInstant().toEpochMilli(),
+            dayEndMs = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli(),
+        )
     }
 
     private fun dp(size: Int): Int = (size * resources.displayMetrics.density).toInt()
@@ -278,6 +301,8 @@ class StrictLockActivity : Activity() {
 
     companion object {
         const val EXTRA_PACKAGE = "extra_package"
+        const val EXTRA_LIMIT = "extra_limit"
+        const val EXTRA_LIMIT_TOTAL = "extra_limit_total"
         private var active: WeakReference<StrictLockActivity>? = null
 
         fun isShowing(): Boolean = active?.get()?.let { !it.isFinishing } ?: false
