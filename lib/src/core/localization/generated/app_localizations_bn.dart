@@ -11049,4 +11049,97 @@ class AppLocalizationsBn extends AppLocalizations {
   String mentorAlertHighWaste(String time) {
     return 'সময় নষ্ট $time';
   }
+
+  @override
+  String get mentorSendTitle => 'কিছু পাঠান';
+
+  @override
+  String get mentorKindTask => 'একটা কাজ';
+
+  @override
+  String get mentorKindTarget => 'দৈনিক সময়';
+
+  @override
+  String get mentorKindBlock => 'রুটিনের সময়';
+
+  @override
+  String get mentorAssignTitle => 'শিরোনাম';
+
+  @override
+  String get mentorAssignNote => 'নোট (ঐচ্ছিক)';
+
+  @override
+  String get mentorAssignNoDue => 'শেষ তারিখ নেই';
+
+  @override
+  String get mentorTargetPerDay => 'প্রতিদিন';
+
+  @override
+  String get mentorAssignHint =>
+      'ছাত্র মেনে নিলে তবেই তার পরিকল্পনায় যোগ হবে।';
+
+  @override
+  String get mentorSendButton => 'পাঠান';
+
+  @override
+  String get mentorAssignIncomplete => 'আগে দরকারি ঘরগুলো পূরণ করুন';
+
+  @override
+  String get mentorAssignSentToast => 'পাঠানো হয়েছে। ছাত্রের অপেক্ষায়।';
+
+  @override
+  String get mentorEveryDay => 'প্রতিদিন';
+
+  @override
+  String mentorTaskLine(String title) {
+    return 'কাজ: $title';
+  }
+
+  @override
+  String mentorTaskDueLine(String title, String date) {
+    return 'কাজ: $title · $date-এর মধ্যে';
+  }
+
+  @override
+  String mentorTargetLine(String category, String time) {
+    return 'প্রতিদিন $category $time';
+  }
+
+  @override
+  String mentorBlockLine(String title, String start, String end, String days) {
+    return 'রুটিন: $title, $start–$end, $days';
+  }
+
+  @override
+  String get mentorAssignSent => 'উত্তরের অপেক্ষায়';
+
+  @override
+  String get mentorAssignAccepted => 'মেনে নেওয়া হয়েছে';
+
+  @override
+  String get mentorAssignDeclined => 'না বলা হয়েছে';
+
+  @override
+  String get mentorAssignDone => 'সম্পন্ন';
+
+  @override
+  String get mentorAssignCancelled => 'বাতিল';
+
+  @override
+  String get mentorAssignAddedToPlan => 'আপনার পরিকল্পনায় যোগ হয়েছে';
+
+  @override
+  String get mentorMarkDone => 'হয়েছে';
+
+  @override
+  String get mentorAssignCancel => 'বাতিল করুন';
+
+  @override
+  String get mentorComments => 'মন্তব্য';
+
+  @override
+  String get mentorNoComments => 'এখনো কোনো মন্তব্য নেই।';
+
+  @override
+  String get mentorCommentHint => 'ছোট একটা মন্তব্য';
 }

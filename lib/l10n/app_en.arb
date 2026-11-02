@@ -5324,5 +5324,76 @@
         "type": "String"
       }
     }
-  }
+  },
+  "mentorSendTitle": "Send something",
+  "mentorKindTask": "A task",
+  "mentorKindTarget": "Daily time",
+  "mentorKindBlock": "Routine time",
+  "mentorAssignTitle": "Title",
+  "mentorAssignNote": "Note (optional)",
+  "mentorAssignNoDue": "No due date",
+  "mentorTargetPerDay": "Every day",
+  "mentorAssignHint": "It joins the student's plan only when they accept it.",
+  "mentorSendButton": "Send",
+  "mentorAssignIncomplete": "Fill in what it needs first",
+  "mentorAssignSentToast": "Sent. It waits for the student.",
+  "mentorEveryDay": "every day",
+  "mentorTaskLine": "Task: {title}",
+  "@mentorTaskLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorTaskDueLine": "Task: {title} · by {date}",
+  "@mentorTaskDueLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorTargetLine": "{category} {time} a day",
+  "@mentorTargetLine": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorBlockLine": "Routine: {title}, {start}–{end}, {days}",
+  "@mentorBlockLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorAssignSent": "Waiting for an answer",
+  "mentorAssignAccepted": "Accepted",
+  "mentorAssignDeclined": "Declined",
+  "mentorAssignDone": "Done",
+  "mentorAssignCancelled": "Cancelled",
+  "mentorAssignAddedToPlan": "Added to your plan",
+  "mentorMarkDone": "Done",
+  "mentorAssignCancel": "Cancel",
+  "mentorComments": "Comments",
+  "mentorNoComments": "No comments yet.",
+  "mentorCommentHint": "A short comment"
 }

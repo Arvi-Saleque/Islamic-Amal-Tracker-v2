@@ -8,6 +8,7 @@ import '../../../../core/supabase/supabase_client_provider.dart';
 import '../../../../core/sync/application/sync_connectivity_checker.dart';
 import '../../../../core/sync/infrastructure/connectivity_sync_checker.dart';
 import '../domain/mentor.dart';
+import '../domain/mentor_assignment.dart';
 
 enum MentorFailure { notSignedIn, noInternet, codeNotFound, ownCode, failed }
 
@@ -203,4 +204,35 @@ final class MentorRepository {
     'set_mentor_link_group',
     {'p_link_id': linkId, 'p_group_id': groupId},
   );
+
+  // --- Phase 6c-1: assignments and comments (migration 0067) ---
+
+  Future<void> sendAssignment(
+    String linkId,
+    MentorAssignmentKind kind,
+    Map<String, Object> payload,
+  ) => _rpc('send_mentor_assignment', {
+    'p_link_id': linkId,
+    'p_kind': kind.value,
+    'p_payload': payload,
+  });
+
+  /// Mentor: cancelled; student: accepted, declined, done.
+  Future<void> updateAssignment(String id, MentorAssignmentStatus status) =>
+      _rpc('update_mentor_assignment', {'p_id': id, 'p_status': status.name});
+
+  Future<List<MentorAssignment>> assignments() async => [
+    for (final row in _rows(await _rpc('get_my_mentor_assignments')))
+      ?MentorAssignment.fromJson(row),
+  ];
+
+  Future<void> addComment(String linkId, String body) =>
+      _rpc('add_mentor_comment', {'p_link_id': linkId, 'p_body': body.trim()});
+
+  Future<List<MentorComment>> comments(String linkId) async => [
+    for (final row in _rows(
+      await _rpc('get_mentor_comments', {'p_link_id': linkId}),
+    ))
+      ?MentorComment.fromJson(row),
+  ];
 }

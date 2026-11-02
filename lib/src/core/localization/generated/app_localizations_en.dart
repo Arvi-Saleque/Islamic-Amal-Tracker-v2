@@ -11054,4 +11054,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String mentorAlertHighWaste(String time) {
     return 'Time-wasting $time';
   }
+
+  @override
+  String get mentorSendTitle => 'Send something';
+
+  @override
+  String get mentorKindTask => 'A task';
+
+  @override
+  String get mentorKindTarget => 'Daily time';
+
+  @override
+  String get mentorKindBlock => 'Routine time';
+
+  @override
+  String get mentorAssignTitle => 'Title';
+
+  @override
+  String get mentorAssignNote => 'Note (optional)';
+
+  @override
+  String get mentorAssignNoDue => 'No due date';
+
+  @override
+  String get mentorTargetPerDay => 'Every day';
+
+  @override
+  String get mentorAssignHint =>
+      'It joins the student\'s plan only when they accept it.';
+
+  @override
+  String get mentorSendButton => 'Send';
+
+  @override
+  String get mentorAssignIncomplete => 'Fill in what it needs first';
+
+  @override
+  String get mentorAssignSentToast => 'Sent. It waits for the student.';
+
+  @override
+  String get mentorEveryDay => 'every day';
+
+  @override
+  String mentorTaskLine(String title) {
+    return 'Task: $title';
+  }
+
+  @override
+  String mentorTaskDueLine(String title, String date) {
+    return 'Task: $title · by $date';
+  }
+
+  @override
+  String mentorTargetLine(String category, String time) {
+    return '$category $time a day';
+  }
+
+  @override
+  String mentorBlockLine(String title, String start, String end, String days) {
+    return 'Routine: $title, $start–$end, $days';
+  }
+
+  @override
+  String get mentorAssignSent => 'Waiting for an answer';
+
+  @override
+  String get mentorAssignAccepted => 'Accepted';
+
+  @override
+  String get mentorAssignDeclined => 'Declined';
+
+  @override
+  String get mentorAssignDone => 'Done';
+
+  @override
+  String get mentorAssignCancelled => 'Cancelled';
+
+  @override
+  String get mentorAssignAddedToPlan => 'Added to your plan';
+
+  @override
+  String get mentorMarkDone => 'Done';
+
+  @override
+  String get mentorAssignCancel => 'Cancel';
+
+  @override
+  String get mentorComments => 'Comments';
+
+  @override
+  String get mentorNoComments => 'No comments yet.';
+
+  @override
+  String get mentorCommentHint => 'A short comment';
 }
