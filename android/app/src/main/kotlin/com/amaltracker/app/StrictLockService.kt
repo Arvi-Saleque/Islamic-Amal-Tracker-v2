@@ -60,6 +60,14 @@ class StrictLockService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(tick)
+        // Give the earlier sound mode back when no lock runs any more.
+        val configs = StrictLockScheduler.configs(this)
+        val locks = StrictLockPolicy.activeLocks(
+            configs,
+            System.currentTimeMillis(),
+            StrictLockScheduler.effectiveEnded(this, configs),
+        )
+        if (!StrictLockPolicy.wantsDnd(locks)) StrictDnd.release(this)
         super.onDestroy()
     }
 
@@ -68,7 +76,9 @@ class StrictLockService : Service() {
         val now = System.currentTimeMillis()
         val configs = StrictLockScheduler.configs(this)
         val ended = StrictLockScheduler.effectiveEnded(this, configs)
-        val running = StrictLockPolicy.activeLocks(configs, now, ended).firstOrNull()
+        val locks = StrictLockPolicy.activeLocks(configs, now, ended)
+        val running = locks.firstOrNull()
+        StrictDnd.update(this, StrictLockPolicy.wantsDnd(locks))
         if (running == null) {
             stopSelf()
             StrictLockScheduler.reschedule(this)

@@ -105,6 +105,12 @@ class _FocusLockScreenState extends ConsumerState<FocusLockScreen>
         ),
         const SizedBox(height: AppSpacing.lg),
         StrictPermissionSection(accent: accent),
+        const SizedBox(height: AppSpacing.sm),
+        StrictDndTile(
+          value: settings.dnd,
+          accent: accent,
+          onChanged: (on) => _save(settings.copyWith(dnd: on)),
+        ),
         const SizedBox(height: AppSpacing.lg),
         PremiumSectionTitle(label: l10n.focusLockWhenTitle),
         const SizedBox(height: AppSpacing.sm),

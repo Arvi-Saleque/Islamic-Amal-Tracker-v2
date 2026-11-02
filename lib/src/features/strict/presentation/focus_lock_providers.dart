@@ -133,6 +133,7 @@ final focusLockConfigProvider = FutureProvider<String>((ref) async {
   final rule = StrictUnlockRule.of(settings.difficulty);
   return jsonEncode({
     'kind': 'focus',
+    'dnd': settings.dnd,
     'windows': [for (final w in windows) w.toJson()],
     'blocked': blocked.toList()..sort(),
     'sentence': rule.needsSentence ? l10n.focusLockSentence : '',

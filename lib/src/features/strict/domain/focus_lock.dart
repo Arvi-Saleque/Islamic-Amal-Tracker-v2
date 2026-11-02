@@ -62,9 +62,13 @@ class FocusLockSettings {
     this.timer = true,
     this.times = const {},
     this.difficulty = StrictDifficulty.medium,
+    this.dnd = true,
   });
 
   final bool on;
+
+  /// Do Not Disturb during the lock (phase 5c; needs DND access).
+  final bool dnd;
 
   /// Lock while a focus timer runs (its work rounds).
   final bool timer;
@@ -78,11 +82,13 @@ class FocusLockSettings {
     bool? timer,
     Set<String>? times,
     StrictDifficulty? difficulty,
+    bool? dnd,
   }) => FocusLockSettings(
     on: on ?? this.on,
     timer: timer ?? this.timer,
     times: times ?? this.times,
     difficulty: difficulty ?? this.difficulty,
+    dnd: dnd ?? this.dnd,
   );
 
   FocusLockSettings withTime(String key, bool locked) =>
@@ -93,6 +99,7 @@ class FocusLockSettings {
     'timer': timer,
     'times': times.toList()..sort(),
     'difficulty': difficulty.value,
+    'dnd': dnd,
   });
 
   static FocusLockSettings decode(String? raw) {
@@ -110,6 +117,7 @@ class FocusLockSettings {
               if (t is String && t.isNotEmpty) t,
         },
         difficulty: StrictDifficulty.fromValue(json['difficulty']),
+        dnd: json['dnd'] != false,
       );
     } catch (_) {
       return const FocusLockSettings();

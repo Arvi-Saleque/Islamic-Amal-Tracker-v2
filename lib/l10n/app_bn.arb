@@ -4519,5 +4519,22 @@
   "focusLockSentence": "আমি জেনে-বুঝে ফোকাসের সময় ছেড়ে এই app খুলছি",
   "focusLockScreenTitle": "এখন {title}-এর সময়",
   "focusLockSoftQuestion": "আসলেই এখন খুলবেন? ফোকাসের সময় চলছে।",
-  "focusLockNotificationBody": "{title}: {time} পর্যন্ত app লক"
+  "focusLockNotificationBody": "{title}: {time} পর্যন্ত app লক",
+  "strictDndTitle": "লকের সময় Do Not Disturb",
+  "strictDndHint": "কল আর notification চুপ থাকবে, alarm বাজবে। লক শেষে ফোন আগের অবস্থায় ফিরে যাবে।",
+  "strictDndNeedsAccess": "\"Do Not Disturb access\" অনুমতি লাগবে",
+  "sleepLockTitle": "ঘুমের লক",
+  "sleepLockSubtitle": "রাতে ফজর পর্যন্ত app লক",
+  "sleepLockIntro": "রাতে আপনার ঠিক করা সময় থেকে ফজর পর্যন্ত বাছাই করা app-গুলোর ওপর লক স্ক্রিন আসবে, যাতে সময়মতো ঘুমাতে পারেন আর ফজরে উঠতে পারেন।",
+  "sleepLockMasterSwitch": "ঘুমের লক চালু করুন",
+  "sleepLockStart": "শুরু",
+  "sleepLockEnd": "শেষ",
+  "sleepLockEndFajr": "ফজরের ওয়াক্তে",
+  "sleepLockEndFixed": "নির্দিষ্ট সময়ে",
+  "sleepLockRange": "{start} – {end}",
+  "sleepLockCardOff": "বন্ধ · রাতে ফজর পর্যন্ত app লক করুন",
+  "sleepLockSentence": "আমি জেনে-বুঝে ঘুমের সময়ে এই app খুলছি",
+  "sleepLockScreenTitle": "এখন ঘুমের সময়",
+  "sleepLockSoftQuestion": "আসলেই এখন খুলবেন? এখন ঘুমের সময়।",
+  "sleepLockNotificationBody": "{time} পর্যন্ত app লক"
 }

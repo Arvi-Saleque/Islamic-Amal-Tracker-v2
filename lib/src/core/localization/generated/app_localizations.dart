@@ -18821,6 +18821,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{title}: apps locked until {time}'**
   String focusLockNotificationBody(String title, String time);
+
+  /// No description provided for @strictDndTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb during the lock'**
+  String get strictDndTitle;
+
+  /// No description provided for @strictDndHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls and notifications stay quiet; alarms still ring. Your earlier mode comes back afterwards.'**
+  String get strictDndHint;
+
+  /// No description provided for @strictDndNeedsAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs \"Do Not Disturb access\"'**
+  String get strictDndNeedsAccess;
+
+  /// No description provided for @sleepLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep lock'**
+  String get sleepLockTitle;
+
+  /// No description provided for @sleepLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps locked at night until Fajr'**
+  String get sleepLockSubtitle;
+
+  /// No description provided for @sleepLockIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'From the time you set at night until Fajr, the chosen apps are covered by a lock screen, so you sleep on time and wake for Fajr.'**
+  String get sleepLockIntro;
+
+  /// No description provided for @sleepLockMasterSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on sleep lock'**
+  String get sleepLockMasterSwitch;
+
+  /// No description provided for @sleepLockStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at'**
+  String get sleepLockStart;
+
+  /// No description provided for @sleepLockEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends at'**
+  String get sleepLockEnd;
+
+  /// No description provided for @sleepLockEndFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr'**
+  String get sleepLockEndFajr;
+
+  /// No description provided for @sleepLockEndFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'A set time'**
+  String get sleepLockEndFixed;
+
+  /// No description provided for @sleepLockRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String sleepLockRange(String start, String end);
+
+  /// No description provided for @sleepLockCardOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off · lock apps at night until Fajr'**
+  String get sleepLockCardOff;
+
+  /// No description provided for @sleepLockSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'I am staying up knowingly instead of sleeping'**
+  String get sleepLockSentence;
+
+  /// No description provided for @sleepLockScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to sleep'**
+  String get sleepLockScreenTitle;
+
+  /// No description provided for @sleepLockSoftQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you really want to open it now? It is time to sleep.'**
+  String get sleepLockSoftQuestion;
+
+  /// No description provided for @sleepLockNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps locked until {time}'**
+  String sleepLockNotificationBody(String time);
 }
 
 class _AppLocalizationsDelegate

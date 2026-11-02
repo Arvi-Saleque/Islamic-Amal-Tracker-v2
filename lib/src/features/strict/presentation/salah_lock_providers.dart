@@ -240,9 +240,12 @@ final salahLockConfigProvider = FutureProvider<String>((ref) async {
   final windows = await ref.watch(salahLockWindowsProvider.future);
   if (windows.isEmpty) return jsonEncode({'windows': const []});
   final blocked = await ref.watch(salahLockBlockedProvider.future);
+  final settings = ref.watch(salahLockSettingsNowProvider);
   ref.watch(localeControllerProvider);
   final l10n = await loadBackgroundL10n(ref.read(appDatabaseProvider));
   return jsonEncode({
+    'kind': 'salah',
+    'dnd': settings.dnd,
     'windows': [for (final w in windows) w.toJson()],
     'blocked': blocked.toList()..sort(),
     'sentence': l10n.salahLockSentence,

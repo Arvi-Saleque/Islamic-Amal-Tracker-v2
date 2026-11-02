@@ -76,8 +76,10 @@ data class StrictLockConfig(
     val unlockMinutes: Int,
     val maxUnlocksPerDay: Int,
     val labels: StrictLockLabels,
-    /** "salah" or "focus". */
+    /** "salah", "focus" or "sleep". */
     val kind: String = KIND_SALAH,
+    /** Do Not Disturb while one of its windows runs (phase 5c). */
+    val dnd: Boolean = false,
 ) {
     /** "I have prayed" is offered (salah only). */
     val canMarkPrayed: Boolean get() = kind == KIND_SALAH
@@ -85,7 +87,8 @@ data class StrictLockConfig(
     companion object {
         const val KIND_SALAH = "salah"
         const val KIND_FOCUS = "focus"
-        val KINDS = listOf(KIND_SALAH, KIND_FOCUS)
+        const val KIND_SLEEP = "sleep"
+        val KINDS = listOf(KIND_SALAH, KIND_FOCUS, KIND_SLEEP)
 
         val EMPTY = StrictLockConfig(
             windows = emptyList(),
@@ -134,6 +137,7 @@ data class StrictLockConfig(
                     maxUnlocksPerDay = json.optInt("maxUnlocksPerDay", 3).coerceIn(0, 20),
                     labels = StrictLockLabels.fromJson(json.optJSONObject("labels")),
                     kind = json.optString("kind").ifEmpty { KIND_SALAH },
+                    dnd = json.optBoolean("dnd", false),
                 )
             } catch (error: Exception) {
                 EMPTY
@@ -189,6 +193,9 @@ object StrictLockPolicy {
                 .filter { now >= it.startMs && now < it.endMs && it.id !in ended }
                 .map { StrictLock(config, it) }
         }
+
+    /** Whether a running lock asks for Do Not Disturb. */
+    fun wantsDnd(locks: List<StrictLock>): Boolean = locks.any { it.config.dnd }
 
     /** When the service should next start over all plans, or null. */
     fun nextStart(configs: List<StrictLockConfig>, now: Long, ended: Set<String>): Long? =

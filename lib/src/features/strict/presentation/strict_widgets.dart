@@ -25,10 +25,88 @@ final strictPermissionsGrantedProvider = Provider<bool>((ref) {
   return usage && overlay;
 });
 
-/// Re-reads both permissions (back from a settings page).
+/// "Do Not Disturb access" (phase 5c).
+final dndAccessProvider = FutureProvider<bool>((ref) {
+  return ref.watch(salahLockApiProvider).hasDndAccess();
+});
+
+/// Re-reads the permissions (back from a settings page).
 void refreshStrictPermissions(WidgetRef ref) {
   ref.invalidate(screenTimeAccessProvider);
   ref.invalidate(overlayPermissionProvider);
+  ref.invalidate(dndAccessProvider);
+}
+
+/// "Do Not Disturb during the lock": the switch, and the access when it is
+/// missing.
+class StrictDndTile extends ConsumerWidget {
+  const StrictDndTile({
+    required this.value,
+    required this.onChanged,
+    required this.accent,
+    super.key,
+  });
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final access = ref.watch(dndAccessProvider).value ?? false;
+    return PremiumCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            value: value,
+            activeThumbColor: accent,
+            secondary: Icon(Icons.do_not_disturb_on_rounded, color: accent),
+            title: Text(l10n.strictDndTitle),
+            subtitle: Text(
+              l10n.strictDndHint,
+              style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
+            ),
+            onChanged: onChanged,
+          ),
+          if (value && !access)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.error_outline_rounded,
+                    color: tokens.warningColor,
+                    size: 20,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      l10n.strictDndNeedsAccess,
+                      style: textTheme.bodySmall,
+                    ),
+                  ),
+                  PremiumPillButton(
+                    label: l10n.salahLockAllow,
+                    accentColor: accent,
+                    onPressed: () =>
+                        ref.read(salahLockApiProvider).openDndSettings(),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// "Needed on this phone": usage access and display over other apps.

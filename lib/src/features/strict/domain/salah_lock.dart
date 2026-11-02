@@ -92,10 +92,14 @@ class SalahLockSettings {
     this.on = false,
     this.rules = const {},
     this.pausedUntil,
+    this.dnd = true,
   });
 
   final bool on;
   final Map<String, SalahLockRule> rules;
+
+  /// Do Not Disturb during the lock (phase 5c; needs DND access).
+  final bool dnd;
 
   /// Paused through this day (`yyyy-mm-dd`, e.g. days of menses); null
   /// when not paused.
@@ -109,18 +113,23 @@ class SalahLockSettings {
     return until != null && strictDayKey(day).compareTo(until) <= 0;
   }
 
-  SalahLockSettings copyWith({bool? on, Map<String, SalahLockRule>? rules}) =>
-      SalahLockSettings(
-        on: on ?? this.on,
-        rules: rules ?? this.rules,
-        pausedUntil: pausedUntil,
-      );
+  SalahLockSettings copyWith({
+    bool? on,
+    Map<String, SalahLockRule>? rules,
+    bool? dnd,
+  }) => SalahLockSettings(
+    on: on ?? this.on,
+    rules: rules ?? this.rules,
+    pausedUntil: pausedUntil,
+    dnd: dnd ?? this.dnd,
+  );
 
   /// Pauses through [day] (null: not paused).
   SalahLockSettings pausedThrough(DateTime? day) => SalahLockSettings(
     on: on,
     rules: rules,
     pausedUntil: day == null ? null : strictDayKey(day),
+    dnd: dnd,
   );
 
   SalahLockSettings withRule(String prayer, SalahLockRule rule) =>
@@ -130,6 +139,7 @@ class SalahLockSettings {
     'on': on,
     'rules': {for (final p in salahLockPrayers) p: ruleOf(p).toJson()},
     'pausedUntil': ?pausedUntil,
+    'dnd': dnd,
   });
 
   static SalahLockSettings decode(String? raw) {
@@ -147,6 +157,7 @@ class SalahLockSettings {
         pausedUntil: json['pausedUntil'] is String
             ? json['pausedUntil'] as String
             : null,
+        dnd: json['dnd'] != false,
       );
     } catch (_) {
       return const SalahLockSettings();

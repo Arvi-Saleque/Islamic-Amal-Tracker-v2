@@ -5033,5 +5033,39 @@
         "type": "String"
       }
     }
+  },
+  "strictDndTitle": "Do Not Disturb during the lock",
+  "strictDndHint": "Calls and notifications stay quiet; alarms still ring. Your earlier mode comes back afterwards.",
+  "strictDndNeedsAccess": "Needs \"Do Not Disturb access\"",
+  "sleepLockTitle": "Sleep lock",
+  "sleepLockSubtitle": "Apps locked at night until Fajr",
+  "sleepLockIntro": "From the time you set at night until Fajr, the chosen apps are covered by a lock screen, so you sleep on time and wake for Fajr.",
+  "sleepLockMasterSwitch": "Turn on sleep lock",
+  "sleepLockStart": "Starts at",
+  "sleepLockEnd": "Ends at",
+  "sleepLockEndFajr": "Fajr",
+  "sleepLockEndFixed": "A set time",
+  "sleepLockRange": "{start} – {end}",
+  "@sleepLockRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepLockCardOff": "Off · lock apps at night until Fajr",
+  "sleepLockSentence": "I am staying up knowingly instead of sleeping",
+  "sleepLockScreenTitle": "Time to sleep",
+  "sleepLockSoftQuestion": "Do you really want to open it now? It is time to sleep.",
+  "sleepLockNotificationBody": "Apps locked until {time}",
+  "@sleepLockNotificationBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

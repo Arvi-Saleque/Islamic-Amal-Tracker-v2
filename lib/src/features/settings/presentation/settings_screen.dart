@@ -19,6 +19,7 @@ import 'widgets/debug_data_card.dart';
 import '../../app_guide/presentation/app_guide_screen.dart';
 import '../../strict/presentation/focus_lock_screen.dart';
 import '../../strict/presentation/salah_lock_screen.dart';
+import '../../strict/presentation/sleep_lock_screen.dart';
 
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
@@ -180,6 +181,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   subtitle: l10n.focusLockSubtitle,
                   accent: tokens.primaryAccent,
                   onTap: () => _openDetail(context, const FocusLockScreen()),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                SettingsActionTile(
+                  icon: Icons.bedtime_rounded,
+                  title: l10n.sleepLockTitle,
+                  subtitle: l10n.sleepLockSubtitle,
+                  accent: tokens.primaryAccent,
+                  onTap: () => _openDetail(context, const SleepLockScreen()),
                 ),
               ],
               const SizedBox(height: AppSpacing.sm),

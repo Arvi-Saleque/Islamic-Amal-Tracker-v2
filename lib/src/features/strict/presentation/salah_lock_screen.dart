@@ -185,6 +185,12 @@ class _SalahLockScreenState extends ConsumerState<SalahLockScreen>
         ),
         const SizedBox(height: AppSpacing.lg),
         StrictPermissionSection(accent: tokens.prayerAccent),
+        const SizedBox(height: AppSpacing.sm),
+        StrictDndTile(
+          value: settings.dnd,
+          accent: tokens.prayerAccent,
+          onChanged: (on) => _save(settings.copyWith(dnd: on)),
+        ),
         const SizedBox(height: AppSpacing.lg),
         PremiumSectionTitle(label: l10n.salahLockPrayersTitle),
         const SizedBox(height: AppSpacing.sm),

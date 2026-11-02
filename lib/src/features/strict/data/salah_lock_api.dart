@@ -13,6 +13,10 @@ abstract interface class SalahLockApi {
   Future<bool> canDrawOverlays();
   Future<void> openOverlaySettings();
 
+  /// "Do Not Disturb access" (phase 5c).
+  Future<bool> hasDndAccess();
+  Future<void> openDndSettings();
+
   /// Apps a launcher shows, with Android's category.
   Future<List<AppUsage>> launchableApps();
 }
@@ -64,6 +68,24 @@ class MethodChannelSalahLockApi implements SalahLockApi {
     if (!_android) return;
     try {
       await _channel.invokeMethod<bool>('openOverlaySettings');
+    } catch (_) {}
+  }
+
+  @override
+  Future<bool> hasDndAccess() async {
+    if (!_android) return false;
+    try {
+      return await _channel.invokeMethod<bool>('hasDndAccess') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> openDndSettings() async {
+    if (!_android) return;
+    try {
+      await _channel.invokeMethod<bool>('openDndSettings');
     } catch (_) {}
   }
 

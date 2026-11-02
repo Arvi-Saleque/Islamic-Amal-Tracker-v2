@@ -142,6 +142,7 @@ object StrictLockScheduler {
             return
         }
         StrictLockService.stop(context)
+        StrictDnd.release(context)
         val next = StrictLockPolicy.nextStart(configs, now, ended) ?: return
         armAlarm(context, next)
     }
@@ -191,6 +192,7 @@ object StrictLockScheduler {
             runCatching { cancelAlarm(context) }
             runCatching { StrictLockService.stop(context) }
         }
+        runCatching { StrictDnd.release(context) }
         prefs.edit().clear().apply()
     }
 }

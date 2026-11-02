@@ -1595,6 +1595,35 @@ a prayer marked excused already drops out like a marked one.
 - Tests: `test/features/strict/focus_lock_test.dart`, Kotlin
   `StrictLockPolicyTest` (several kinds, timer state).
 
+### 43. Phase 5c-1: sleep lock and Do Not Disturb (2026-11-02, branch feat/sleep-lock)
+User's decisions: sleep lock from a set time (default 23:00) until the
+Fajr start (follows the prayer times; a set morning time instead is
+possible); its own app list and soft/medium difficulty like the focus lock.
+DND during the salah, focus and sleep locks, on by default, a switch on
+each page. 5c-2 (daily limits) comes next as its own PR.
+- **Sync:** synced app setting `sleep_lock` (on, start, endAtFajr, end,
+  difficulty, dnd); `salah_lock` and `focus_lock` gained `dnd` (missing =
+  true). App list `sleep_lock_added` / `sleep_lock_removed` on the phone.
+- Dart: `strict/domain/sleep_lock.dart` (`SleepLockSettings`,
+  `sleepLockWindowOf`: a start before noon belongs to the night before;
+  end = first Fajr after the start, or the set end; at most 16 h),
+  `presentation/sleep_lock_providers.dart` (nights from yesterday, Fajr
+  from `plannerPrayerDayProvider`, config kind `sleep`,
+  `sleepLockSyncProvider` at the app root), `sleep_lock_screen.dart`
+  (`SleepLockScreen`, `SleepLockTimeCard`). `StrictDndTile` and
+  `dndAccessProvider` in `strict_widgets.dart`.
+- Native: kind `sleep` (plan key `config_sleep`), `dnd` in every plan.
+  `StrictDnd` (prefs `iam_strict_dnd`): while a running lock wants DND it
+  sets INTERRUPTION_FILTER_PRIORITY (alarms ring) and keeps the earlier
+  filter; when none does, it restores it only if the filter is still
+  priority (the user's own change wins; DND already on is left alone).
+  Called from the service tick, the service's onDestroy, `reschedule` when
+  nothing runs, and sign-out. Pure rule `StrictDndPolicy.decide`. Channel
+  methods `hasDndAccess`, `openDndSettings`; manifest
+  `ACCESS_NOTIFICATION_POLICY`.
+- Tests: `test/features/strict/sleep_lock_test.dart`, Kotlin
+  `StrictDndPolicyTest`.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

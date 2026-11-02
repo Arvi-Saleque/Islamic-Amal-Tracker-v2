@@ -10633,4 +10633,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String focusLockNotificationBody(String title, String time) {
     return '$title: apps locked until $time';
   }
+
+  @override
+  String get strictDndTitle => 'Do Not Disturb during the lock';
+
+  @override
+  String get strictDndHint =>
+      'Calls and notifications stay quiet; alarms still ring. Your earlier mode comes back afterwards.';
+
+  @override
+  String get strictDndNeedsAccess => 'Needs \"Do Not Disturb access\"';
+
+  @override
+  String get sleepLockTitle => 'Sleep lock';
+
+  @override
+  String get sleepLockSubtitle => 'Apps locked at night until Fajr';
+
+  @override
+  String get sleepLockIntro =>
+      'From the time you set at night until Fajr, the chosen apps are covered by a lock screen, so you sleep on time and wake for Fajr.';
+
+  @override
+  String get sleepLockMasterSwitch => 'Turn on sleep lock';
+
+  @override
+  String get sleepLockStart => 'Starts at';
+
+  @override
+  String get sleepLockEnd => 'Ends at';
+
+  @override
+  String get sleepLockEndFajr => 'Fajr';
+
+  @override
+  String get sleepLockEndFixed => 'A set time';
+
+  @override
+  String sleepLockRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get sleepLockCardOff => 'Off · lock apps at night until Fajr';
+
+  @override
+  String get sleepLockSentence =>
+      'I am staying up knowingly instead of sleeping';
+
+  @override
+  String get sleepLockScreenTitle => 'Time to sleep';
+
+  @override
+  String get sleepLockSoftQuestion =>
+      'Do you really want to open it now? It is time to sleep.';
+
+  @override
+  String sleepLockNotificationBody(String time) {
+    return 'Apps locked until $time';
+  }
 }

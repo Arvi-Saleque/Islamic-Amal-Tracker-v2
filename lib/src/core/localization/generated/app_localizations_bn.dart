@@ -10632,4 +10632,61 @@ class AppLocalizationsBn extends AppLocalizations {
   String focusLockNotificationBody(String title, String time) {
     return '$title: $time পর্যন্ত app লক';
   }
+
+  @override
+  String get strictDndTitle => 'লকের সময় Do Not Disturb';
+
+  @override
+  String get strictDndHint =>
+      'কল আর notification চুপ থাকবে, alarm বাজবে। লক শেষে ফোন আগের অবস্থায় ফিরে যাবে।';
+
+  @override
+  String get strictDndNeedsAccess => '\"Do Not Disturb access\" অনুমতি লাগবে';
+
+  @override
+  String get sleepLockTitle => 'ঘুমের লক';
+
+  @override
+  String get sleepLockSubtitle => 'রাতে ফজর পর্যন্ত app লক';
+
+  @override
+  String get sleepLockIntro =>
+      'রাতে আপনার ঠিক করা সময় থেকে ফজর পর্যন্ত বাছাই করা app-গুলোর ওপর লক স্ক্রিন আসবে, যাতে সময়মতো ঘুমাতে পারেন আর ফজরে উঠতে পারেন।';
+
+  @override
+  String get sleepLockMasterSwitch => 'ঘুমের লক চালু করুন';
+
+  @override
+  String get sleepLockStart => 'শুরু';
+
+  @override
+  String get sleepLockEnd => 'শেষ';
+
+  @override
+  String get sleepLockEndFajr => 'ফজরের ওয়াক্তে';
+
+  @override
+  String get sleepLockEndFixed => 'নির্দিষ্ট সময়ে';
+
+  @override
+  String sleepLockRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get sleepLockCardOff => 'বন্ধ · রাতে ফজর পর্যন্ত app লক করুন';
+
+  @override
+  String get sleepLockSentence => 'আমি জেনে-বুঝে ঘুমের সময়ে এই app খুলছি';
+
+  @override
+  String get sleepLockScreenTitle => 'এখন ঘুমের সময়';
+
+  @override
+  String get sleepLockSoftQuestion => 'আসলেই এখন খুলবেন? এখন ঘুমের সময়।';
+
+  @override
+  String sleepLockNotificationBody(String time) {
+    return '$time পর্যন্ত app লক';
+  }
 }
