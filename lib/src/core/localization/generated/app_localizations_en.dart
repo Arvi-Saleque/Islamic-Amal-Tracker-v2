@@ -10783,4 +10783,178 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyLimitNotificationBody => 'Keeping an eye on today\'s limits';
+
+  @override
+  String get mentorTitle => 'Mentor';
+
+  @override
+  String get mentorSubtitle =>
+      'Share your own progress with a teacher, ustadh or parent';
+
+  @override
+  String get mentorPrinciple =>
+      'You share a daily summary of your own progress yourself. Nobody can see your phone, apps or notes. You choose what goes and can stop at any time.';
+
+  @override
+  String get mentorScopeRoutine => 'Routine and goals';
+
+  @override
+  String get mentorScopeTime => 'Time and focus';
+
+  @override
+  String get mentorScopeWaste => 'Total time-wasting';
+
+  @override
+  String get mentorScopeLocks => 'Locks';
+
+  @override
+  String get mentorScopeIbadah => 'Amal and prayers';
+
+  @override
+  String get mentorNeedSignIn => 'Sign in to use mentor mode';
+
+  @override
+  String get mentorNeedSignInBody =>
+      'Sharing goes through your account. Sign in from Settings, then come back here.';
+
+  @override
+  String get mentorNoInternet => 'Needs an internet connection';
+
+  @override
+  String get mentorCodeNotFound => 'No mentor has this code';
+
+  @override
+  String get mentorOwnCode => 'That is your own code';
+
+  @override
+  String get mentorFailed => 'Something went wrong, try again';
+
+  @override
+  String get mentorRemoveTitle => 'End sharing?';
+
+  @override
+  String mentorRemoveStudentSide(String name) {
+    return '$name will no longer see your progress. Your shared summaries are deleted when you share with nobody.';
+  }
+
+  @override
+  String mentorRemoveMentorSide(String name) {
+    return 'You will no longer see $name\'s progress.';
+  }
+
+  @override
+  String get mentorRemove => 'End';
+
+  @override
+  String get mentorMyMentors => 'My mentors';
+
+  @override
+  String get mentorAddTitle => 'Add a mentor';
+
+  @override
+  String get mentorCodeField => 'Mentor\'s code (8 letters)';
+
+  @override
+  String get mentorWhatShared => 'What is shared:';
+
+  @override
+  String get mentorConsent =>
+      'Only a daily summary goes, never app names, notes or what you wrote. The mentor sees it after accepting.';
+
+  @override
+  String get mentorCodeShape => 'A mentor code has 8 letters and digits';
+
+  @override
+  String get mentorRequestSent =>
+      'Request sent. Sharing starts when the mentor accepts.';
+
+  @override
+  String get mentorSendRequest => 'Send request';
+
+  @override
+  String get mentorIAmMentor => 'I am a mentor';
+
+  @override
+  String get mentorNoStudents =>
+      'No students yet. Give your code to a student.';
+
+  @override
+  String get mentorStatusAccepted => 'Sharing';
+
+  @override
+  String get mentorStatusPending => 'Waiting for the mentor';
+
+  @override
+  String get mentorStopSharing => 'Stop sharing';
+
+  @override
+  String get mentorWantsToShare => 'Wants to share their progress with you';
+
+  @override
+  String get mentorNoSummaryYet => 'No summary yet';
+
+  @override
+  String get mentorDecline => 'Decline';
+
+  @override
+  String get mentorAccept => 'Accept';
+
+  @override
+  String mentorLineRoutine(String value) {
+    return 'Routine $value%';
+  }
+
+  @override
+  String mentorLineStudy(String value) {
+    return 'Study $value min';
+  }
+
+  @override
+  String mentorLineFocus(String value) {
+    return 'Focus $value min';
+  }
+
+  @override
+  String mentorLineWaste(String value) {
+    return 'Time-wasting $value min';
+  }
+
+  @override
+  String mentorLinePrayers(String value) {
+    return 'Prayers $value';
+  }
+
+  @override
+  String mentorLineUnlocks(String value) {
+    return 'Opened anyway $value times';
+  }
+
+  @override
+  String get mentorWeekSubtitle => 'The last 7 days, only what they share';
+
+  @override
+  String get mentorMyCode => 'My mentor code';
+
+  @override
+  String get mentorCopyCode => 'Copy code';
+
+  @override
+  String get mentorCodeCopied => 'Code copied';
+
+  @override
+  String get mentorMyCodeHint =>
+      'A student enters this code to share their progress with you. You accept each request.';
+
+  @override
+  String mentorCardSharing(String count) {
+    return 'You share your progress with $count mentors';
+  }
+
+  @override
+  String mentorCardStudents(String count) {
+    return '$count students share with you';
+  }
+
+  @override
+  String get mentorCardOff => 'Share your progress with a teacher or ustadh';
 }

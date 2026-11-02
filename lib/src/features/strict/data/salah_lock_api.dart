@@ -13,6 +13,9 @@ abstract interface class SalahLockApi {
   Future<bool> canDrawOverlays();
   Future<void> openOverlaySettings();
 
+  /// Today's "open anyway" count per lock kind (phase 6a).
+  Future<Map<String, int>> unlockCounts();
+
   /// Saves the daily limits ("{}" turns them off; phase 5c-2).
   Future<void> setDailyLimits(String json);
 
@@ -72,6 +75,22 @@ class MethodChannelSalahLockApi implements SalahLockApi {
     try {
       await _channel.invokeMethod<bool>('openOverlaySettings');
     } catch (_) {}
+  }
+
+  @override
+  Future<Map<String, int>> unlockCounts() async {
+    if (!_android) return const {};
+    try {
+      final result = await _channel.invokeMethod<Map<Object?, Object?>>(
+        'strictUnlockCounts',
+      );
+      return {
+        for (final e in (result ?? const {}).entries)
+          if (e.key is String && e.value is int) e.key as String: e.value as int,
+      };
+    } catch (_) {
+      return const {};
+    }
   }
 
   @override

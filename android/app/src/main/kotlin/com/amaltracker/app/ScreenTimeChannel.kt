@@ -48,6 +48,11 @@ object ScreenTimeChannel {
                         result.success(false)
                     }
                 }
+                // Mentor summary (phase 6a): today's "open anyway" per lock kind.
+                "strictUnlockCounts" -> result.success(
+                    (StrictLockConfig.KINDS + DailyLimitConfig.KIND_LIMIT)
+                        .associateWith { StrictLockScheduler.unlocksUsedToday(appContext, it) }
+                )
                 // Daily limits (phase 5c-2).
                 "setDailyLimits" -> {
                     StrictLockScheduler.setLimits(appContext, call.argument<String>("config"))

@@ -1652,6 +1652,45 @@ midnight; soft/medium unlock like the other locks.
 - Tests: `test/features/strict/daily_limits_test.dart`, Kotlin
   `DailyLimitTest`.
 
+### 45. Phase 6a: mentor links and daily summaries (2026-11-02, branch feat/mentor-link)
+User's decisions: a student shares their own daily summary with a mentor
+(teacher, ustadh, parent; a parent is a mentor too, no parental control);
+all five parts start on (routine, time, waste, locks, ibadah), each can be
+turned off per mentor; mentor alerts only in the app for now (no push);
+everything free; hard-mode unlock codes (6c) work offline (TOTP-like).
+App age 13+ (plan's proposal, not objected to).
+- **Server:** migration `0065_mentor_links.sql` (new objects only; tested
+  on local PG16 with a stub auth schema): `mentor_codes` (8 characters
+  from `A-HJ-NP-Z2-9`), `mentor_links` (mentor, student, status
+  pending/accepted/declined/removed, scopes array), `mentor_snapshots`
+  (student, day, payload keyed by scope, < 16 KB). RLS on, no table
+  grants; only security-definer RPCs: `get_my_mentor_code`,
+  `request_mentor_link(p_code, p_scopes)` (student), `respond_mentor_link`
+  (mentor), `update_mentor_link_scopes` (student), `remove_mentor_link`
+  (either; a student with no link left has their summaries deleted),
+  `get_my_mentor_links`, `upsert_my_mentor_snapshot(p_date, p_payload)`
+  (keeps only scopes some active link shares; nothing without a link;
+  date within -3..+1 days; older than 35 days deleted),
+  `get_mentor_student_snapshots(p_student_id, p_from, p_to)` (accepted
+  link only, filtered to that link's scopes, at most 31 days).
+  **Applied on 2026-11-02** to the live project (`npx --yes supabase db
+  push --linked`) and checked: 8 RPCs, RLS on, no table access for
+  `authenticated`, `mentor_clean_scopes` not executable by it.
+- Dart `features/mentor/`: `domain/mentor.dart` (`MentorScope`,
+  `MentorLink`, `mentorSnapshotPayload`, `MentorDaySummary`),
+  `data/mentor_repository.dart` (online only, `MentorException`),
+  `presentation/mentor_providers.dart` (`mentorLinksProvider`,
+  `mentorDayPartsProvider`: routine blocks/score, focus minutes by default
+  category, waste minutes (needs usage access), locks on and today's
+  "open anyway" count, ibadah % and fard prayers; `mentorSnapshotSyncProvider`
+  at the app root uploads today and yesterday, again 20 s after a change),
+  `mentor_screen.dart` (`MentorScreen`: my mentors with scope chips and
+  stop sharing, add by code; my code, requests, students with a 7-day
+  sheet; `MentorTimeCard` on the Time tab). Entry: Settings → অ্যাকাউন্ট
+  → মেন্টর.
+- Native: channel method `strictUnlockCounts` (today's per kind).
+- Tests: `test/features/mentor/mentor_test.dart`.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

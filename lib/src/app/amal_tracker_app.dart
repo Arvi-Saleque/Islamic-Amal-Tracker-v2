@@ -27,6 +27,7 @@ import '../features/tracker/presentation/dhikr/providers/pending_dhikr_input_pro
 import 'app_router.dart';
 import '../features/routine_times/presentation/routine_nudge_sync.dart';
 import '../features/goals/presentation/weekly_review_sync.dart';
+import '../features/mentor/presentation/mentor_providers.dart';
 import '../features/strict/presentation/daily_limits_providers.dart';
 import '../features/strict/presentation/focus_lock_providers.dart';
 import '../features/strict/presentation/salah_lock_providers.dart';
@@ -230,6 +231,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
       ref.watch(sleepLockSyncProvider);
       // Daily limits (off until the user turns them on).
       ref.watch(dailyLimitSyncProvider);
+      // Mentor summary upload (only while the user shares with a mentor).
+      ref.watch(mentorSnapshotSyncProvider);
     }
 
     return onboardingCompleted.when(

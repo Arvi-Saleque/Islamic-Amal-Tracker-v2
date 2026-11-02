@@ -10780,4 +10780,177 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dailyLimitNotificationBody => 'আজকের সীমা খেয়াল রাখা হচ্ছে';
+
+  @override
+  String get mentorTitle => 'মেন্টর';
+
+  @override
+  String get mentorSubtitle =>
+      'শিক্ষক, উস্তাদ বা অভিভাবকের সাথে নিজের অগ্রগতি শেয়ার';
+
+  @override
+  String get mentorPrinciple =>
+      'আপনি নিজেই নিজের অগ্রগতির একটা দৈনিক সারাংশ শেয়ার করেন। কেউ আপনার ফোন, app বা নোট দেখতে পারে না। কী যাবে আপনি ঠিক করেন, যেকোনো সময় বন্ধ করতে পারেন।';
+
+  @override
+  String get mentorScopeRoutine => 'রুটিন ও লক্ষ্য';
+
+  @override
+  String get mentorScopeTime => 'সময় ও focus';
+
+  @override
+  String get mentorScopeWaste => 'মোট সময় নষ্ট';
+
+  @override
+  String get mentorScopeLocks => 'লকের ঘটনা';
+
+  @override
+  String get mentorScopeIbadah => 'আমল ও নামাজ';
+
+  @override
+  String get mentorNeedSignIn => 'মেন্টর মোডের জন্য sign in করুন';
+
+  @override
+  String get mentorNeedSignInBody =>
+      'শেয়ার আপনার account দিয়ে হয়। সেটিং থেকে sign in করে এখানে ফিরে আসুন।';
+
+  @override
+  String get mentorNoInternet => 'Internet সংযোগ লাগবে';
+
+  @override
+  String get mentorCodeNotFound => 'এই code-এর কোনো মেন্টর নেই';
+
+  @override
+  String get mentorOwnCode => 'এটা আপনার নিজের code';
+
+  @override
+  String get mentorFailed => 'কিছু একটা সমস্যা হয়েছে, আবার চেষ্টা করুন';
+
+  @override
+  String get mentorRemoveTitle => 'শেয়ার বন্ধ করবেন?';
+
+  @override
+  String mentorRemoveStudentSide(String name) {
+    return '$name আর আপনার অগ্রগতি দেখবেন না। কারো সাথে শেয়ার না থাকলে আপনার পাঠানো সারাংশ মুছে যায়।';
+  }
+
+  @override
+  String mentorRemoveMentorSide(String name) {
+    return 'আপনি আর $name-এর অগ্রগতি দেখবেন না।';
+  }
+
+  @override
+  String get mentorRemove => 'বন্ধ করুন';
+
+  @override
+  String get mentorMyMentors => 'আমার মেন্টর';
+
+  @override
+  String get mentorAddTitle => 'মেন্টর যোগ করুন';
+
+  @override
+  String get mentorCodeField => 'মেন্টরের code (৮ অক্ষর)';
+
+  @override
+  String get mentorWhatShared => 'যা শেয়ার হবে:';
+
+  @override
+  String get mentorConsent =>
+      'শুধু দিনের সারাংশ যায়; app-এর নাম, নোট বা আপনার লেখা কখনো যায় না। মেন্টর মেনে নিলে তবেই দেখতে পাবেন।';
+
+  @override
+  String get mentorCodeShape => 'মেন্টরের code-এ ৮টি অক্ষর ও সংখ্যা থাকে';
+
+  @override
+  String get mentorRequestSent =>
+      'অনুরোধ পাঠানো হয়েছে। মেন্টর মেনে নিলে শেয়ার শুরু হবে।';
+
+  @override
+  String get mentorSendRequest => 'অনুরোধ পাঠান';
+
+  @override
+  String get mentorIAmMentor => 'আমি মেন্টর';
+
+  @override
+  String get mentorNoStudents => 'এখনো কোনো ছাত্র নেই। ছাত্রকে আপনার code দিন।';
+
+  @override
+  String get mentorStatusAccepted => 'শেয়ার চলছে';
+
+  @override
+  String get mentorStatusPending => 'মেন্টরের অপেক্ষায়';
+
+  @override
+  String get mentorStopSharing => 'শেয়ার বন্ধ';
+
+  @override
+  String get mentorWantsToShare => 'আপনার সাথে নিজের অগ্রগতি শেয়ার করতে চান';
+
+  @override
+  String get mentorNoSummaryYet => 'এখনো কোনো সারাংশ আসেনি';
+
+  @override
+  String get mentorDecline => 'না';
+
+  @override
+  String get mentorAccept => 'মেনে নিন';
+
+  @override
+  String mentorLineRoutine(String value) {
+    return 'রুটিন $value%';
+  }
+
+  @override
+  String mentorLineStudy(String value) {
+    return 'পড়াশোনা $value মি';
+  }
+
+  @override
+  String mentorLineFocus(String value) {
+    return 'Focus $value মি';
+  }
+
+  @override
+  String mentorLineWaste(String value) {
+    return 'সময় নষ্ট $value মি';
+  }
+
+  @override
+  String mentorLinePrayers(String value) {
+    return 'নামাজ $value';
+  }
+
+  @override
+  String mentorLineUnlocks(String value) {
+    return 'তবুও খোলা $value বার';
+  }
+
+  @override
+  String get mentorWeekSubtitle => 'গত ৭ দিন, শুধু যা শেয়ার করেন';
+
+  @override
+  String get mentorMyCode => 'আমার মেন্টর code';
+
+  @override
+  String get mentorCopyCode => 'Code কপি করুন';
+
+  @override
+  String get mentorCodeCopied => 'Code কপি হয়েছে';
+
+  @override
+  String get mentorMyCodeHint =>
+      'ছাত্র এই code দিয়ে আপনার সাথে নিজের অগ্রগতি শেয়ার করবে। প্রতিটা অনুরোধ আপনি মেনে নেবেন।';
+
+  @override
+  String mentorCardSharing(String count) {
+    return 'আপনি $count জন মেন্টরের সাথে অগ্রগতি শেয়ার করছেন';
+  }
+
+  @override
+  String mentorCardStudents(String count) {
+    return '$count জন ছাত্র আপনার সাথে শেয়ার করছে';
+  }
+
+  @override
+  String get mentorCardOff => 'শিক্ষক বা উস্তাদের সাথে অগ্রগতি শেয়ার করুন';
 }
