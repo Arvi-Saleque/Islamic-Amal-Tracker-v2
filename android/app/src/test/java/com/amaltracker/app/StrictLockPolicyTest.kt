@@ -62,6 +62,61 @@ class StrictLockPolicyTest {
         assertFalse(StrictLockPolicy.shouldBlock(config, yt, 110 * min, setOf("dhuhr-1"), emptyMap()))
     }
 
+    private val focusRaw = """
+        {
+          "kind": "focus",
+          "windows": [
+            {"id": "timer:abc:0", "day": "2026-11-02", "startMs": ${100 * 60_000L}, "endMs": ${150 * 60_000L}, "title": "Study", "source": "timer:abc"},
+            {"id": "time:study@2026-11-02", "day": "2026-11-02", "startMs": ${200 * 60_000L}, "endMs": ${260 * 60_000L}, "title": "Study"}
+          ],
+          "blocked": ["com.google.android.youtube", "com.whatsapp"],
+          "sentence": "",
+          "maxUnlocksPerDay": 20
+        }
+    """.trimIndent()
+
+    @Test
+    fun focusPlanAndSeveralKinds() {
+        val salah = StrictLockConfig.parse(raw)
+        val focus = StrictLockConfig.parse(focusRaw)
+        assertEquals("focus", focus.kind)
+        assertEquals("salah", salah.kind)
+        assertFalse(focus.canMarkPrayed)
+        assertTrue(salah.canMarkPrayed)
+        assertEquals("Study", focus.windows.first().title)
+        assertEquals("timer:abc", focus.windows.first().source)
+
+        val configs = listOf(salah, focus)
+        val yt = "com.google.android.youtube"
+        // 110 min: both run; salah wins for YouTube, WhatsApp only by focus.
+        assertEquals("salah", StrictLockPolicy.blockingLock(configs, yt, 110 * min, emptySet(), emptyMap())?.config?.kind)
+        assertEquals("focus", StrictLockPolicy.blockingLock(configs, "com.whatsapp", 110 * min, emptySet(), emptyMap())?.config?.kind)
+        assertEquals(2, StrictLockPolicy.activeLocks(configs, 110 * min, emptySet()).size)
+        assertNull(StrictLockPolicy.blockingLock(configs, yt, 110 * min, emptySet(), mapOf(yt to 120 * min)))
+        assertNull(StrictLockPolicy.blockingLock(configs, "com.android.dialer", 110 * min, emptySet(), emptyMap()))
+        // 140 min: only focus runs.
+        assertEquals("focus", StrictLockPolicy.blockingLock(configs, yt, 140 * min, emptySet(), emptyMap())?.config?.kind)
+        assertEquals(200 * min, StrictLockPolicy.nextStart(configs, 160 * min, emptySet()))
+    }
+
+    @Test
+    fun timerWindowsEndWhenTheTimerIsPausedOrStopped() {
+        val focus = listOf(StrictLockConfig.parse(focusRaw))
+        val running = """{"v":1,"id":"abc","segments":[[1,2],[3,null]],"stoppedAt":null}"""
+        val paused = """{"v":1,"id":"abc","segments":[[1,2]],"stoppedAt":null}"""
+        val stopped = """{"v":1,"id":"abc","segments":[[1,null]],"stoppedAt":5}"""
+        val other = """{"v":1,"id":"xyz","segments":[[1,null]]}"""
+        assertTrue(StrictLockPolicy.timerRunning(running, "abc"))
+        assertFalse(StrictLockPolicy.timerRunning(paused, "abc"))
+        assertFalse(StrictLockPolicy.timerRunning(stopped, "abc"))
+        assertFalse(StrictLockPolicy.timerRunning(other, "abc"))
+        assertFalse(StrictLockPolicy.timerRunning(null, "abc"))
+        assertEquals(emptySet<String>(), StrictLockPolicy.stoppedTimerWindows(focus, running))
+        // Only the timer window ends; the routine time window stays.
+        assertEquals(setOf("timer:abc:0"), StrictLockPolicy.stoppedTimerWindows(focus, paused))
+        assertEquals(setOf("timer:abc:0"), StrictLockPolicy.stoppedTimerWindows(focus, null))
+    }
+
     @Test
     fun unlocksAndSentence() {
         val config = StrictLockConfig.parse(raw)

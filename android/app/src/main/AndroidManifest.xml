@@ -21,6 +21,8 @@
          small notification while a lock window runs. Both are asked for
          only when the user turns the lock on. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Do Not Disturb during the locks, only with the user's access (phase 5c). -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <application

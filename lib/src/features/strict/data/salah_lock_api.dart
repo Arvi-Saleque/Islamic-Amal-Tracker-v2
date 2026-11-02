@@ -4,13 +4,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../screen_time/domain/screen_time_rules.dart';
 
-/// The native side of the salah lock (Android only). Shares the screen
-/// time channel.
+/// The native side of the salah and focus locks (Android only). Shares
+/// the screen time channel.
 abstract interface class SalahLockApi {
-  Future<void> setConfig(String json);
+  /// Saves the plan of one lock ([kind]: `salah` or `focus`).
+  Future<void> setConfig(String json, {String kind = 'salah'});
   Future<void> endPrayer(String prayer, String day);
   Future<bool> canDrawOverlays();
   Future<void> openOverlaySettings();
+
+  /// "Do Not Disturb access" (phase 5c).
+  Future<bool> hasDndAccess();
+  Future<void> openDndSettings();
 
   /// Apps a launcher shows, with Android's category.
   Future<List<AppUsage>> launchableApps();
@@ -25,11 +30,12 @@ class MethodChannelSalahLockApi implements SalahLockApi {
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   @override
-  Future<void> setConfig(String json) async {
+  Future<void> setConfig(String json, {String kind = 'salah'}) async {
     if (!_android) return;
     try {
       await _channel.invokeMethod<bool>('setStrictLockConfig', {
         'config': json,
+        'kind': kind,
       });
     } catch (error) {
       debugPrint('Salah lock config failed: $error');
@@ -66,6 +72,24 @@ class MethodChannelSalahLockApi implements SalahLockApi {
   }
 
   @override
+  Future<bool> hasDndAccess() async {
+    if (!_android) return false;
+    try {
+      return await _channel.invokeMethod<bool>('hasDndAccess') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> openDndSettings() async {
+    if (!_android) return;
+    try {
+      await _channel.invokeMethod<bool>('openDndSettings');
+    } catch (_) {}
+  }
+
+  @override
   Future<List<AppUsage>> launchableApps() async {
     if (!_android) return const [];
     try {
@@ -79,29 +103,33 @@ class MethodChannelSalahLockApi implements SalahLockApi {
   }
 }
 
-const _addedKey = 'salah_lock_added';
-const _removedKey = 'salah_lock_removed';
+String _addedKey(String kind) => '${kind}_lock_added';
+String _removedKey(String kind) => '${kind}_lock_removed';
 
-/// Apps the user added to / took out of the lock (this phone only).
-Future<({Set<String> added, Set<String> removed})> readSalahLockApps() async {
+/// Apps the user added to / took out of the [kind] lock (this phone only;
+/// keys `salah_lock_added`, `focus_lock_removed`, …).
+Future<({Set<String> added, Set<String> removed})> readLockApps(
+  String kind,
+) async {
   try {
     final prefs = await SharedPreferences.getInstance();
     return (
-      added: (prefs.getStringList(_addedKey) ?? const []).toSet(),
-      removed: (prefs.getStringList(_removedKey) ?? const []).toSet(),
+      added: (prefs.getStringList(_addedKey(kind)) ?? const []).toSet(),
+      removed: (prefs.getStringList(_removedKey(kind)) ?? const []).toSet(),
     );
   } catch (_) {
     return (added: <String>{}, removed: <String>{});
   }
 }
 
-Future<void> writeSalahLockApps({
+Future<void> writeLockApps(
+  String kind, {
   required Set<String> added,
   required Set<String> removed,
 }) async {
   try {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_addedKey, added.toList()..sort());
-    await prefs.setStringList(_removedKey, removed.toList()..sort());
+    await prefs.setStringList(_addedKey(kind), added.toList()..sort());
+    await prefs.setStringList(_removedKey(kind), removed.toList()..sort());
   } catch (_) {}
 }

@@ -3,20 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
-import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../focus/presentation/focus_text.dart';
-import '../../screen_time/domain/screen_time_rules.dart';
-import '../../screen_time/presentation/screen_time_providers.dart';
+import '../../home/presentation/providers/home_date_provider.dart';
 import '../../settings/presentation/widgets/settings_detail_scaffold.dart';
 import '../domain/salah_lock.dart';
 import 'salah_lock_providers.dart';
-
-String _time(BuildContext context, DateTime at) =>
-    AppTimeFormatter.formatTimeOfDay(
-      TimeOfDay.fromDateTime(at),
-      AppLocalizations.of(context).localeName,
-    );
+import 'strict_widgets.dart';
 
 /// Salah lock settings (phase 5a): master switch, the two permissions,
 /// each prayer's range and the locked apps.
@@ -45,8 +38,7 @@ class _SalahLockScreenState extends ConsumerState<SalahLockScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Back from a settings page: read both permissions again.
     if (state == AppLifecycleState.resumed) {
-      ref.invalidate(screenTimeAccessProvider);
-      ref.invalidate(overlayPermissionProvider);
+      refreshStrictPermissions(ref);
     }
   }
 
@@ -59,10 +51,10 @@ class _SalahLockScreenState extends ConsumerState<SalahLockScreen>
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final settings = ref.watch(salahLockSettingsNowProvider);
-    final usage = ref.watch(screenTimeAccessProvider).value ?? false;
-    final overlay = ref.watch(overlayPermissionProvider).value ?? false;
+    final granted = ref.watch(strictPermissionsGrantedProvider);
     final ranges = ref.watch(salahLockTodayRangesProvider).value ?? const {};
-    final blocked = ref.watch(salahLockBlockedProvider).value;
+    final today = ref.watch(todayDateProvider);
+    final paused = settings.isPausedOn(today);
 
     return SettingsDetailScaffold(
       title: l10n.salahLockTitle,
@@ -95,7 +87,7 @@ class _SalahLockScreenState extends ConsumerState<SalahLockScreen>
                 ),
                 onChanged: (on) => _save(settings.copyWith(on: on)),
               ),
-              if (settings.on && !(usage && overlay))
+              if (settings.on && !granted)
                 Text(
                   l10n.salahLockNeedsPermission,
                   style: textTheme.bodySmall?.copyWith(
@@ -103,23 +95,101 @@ class _SalahLockScreenState extends ConsumerState<SalahLockScreen>
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+              // Days off (e.g. menses): pause through a day, or resume.
+              if (settings.on) ...[
+                const SizedBox(height: AppSpacing.sm),
+                if (paused)
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.pause_circle_rounded,
+                        color: tokens.warningColor,
+                        size: 20,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          l10n.salahLockPausedUntil(
+                            MaterialLocalizations.of(context).formatMediumDate(
+                              DateTime.parse(settings.pausedUntil!),
+                            ),
+                          ),
+                          style: textTheme.bodyMedium,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => _save(settings.pausedThrough(null)),
+                        child: Text(l10n.salahLockResume),
+                      ),
+                    ],
+                  )
+                else
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: PopupMenuButton<int>(
+                      tooltip: l10n.salahLockPause,
+                      onSelected: (days) => _save(
+                        settings.pausedThrough(
+                          DateTime(
+                            today.year,
+                            today.month,
+                            today.day + days - 1,
+                          ),
+                        ),
+                      ),
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: 1,
+                          child: Text(l10n.salahLockPauseToday),
+                        ),
+                        for (final days in const [3, 7])
+                          PopupMenuItem(
+                            value: days,
+                            child: Text(
+                              l10n.salahLockPauseDays(focusDigits(l10n, days)),
+                            ),
+                          ),
+                      ],
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.xs,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.pause_rounded,
+                              color: tokens.prayerAccent,
+                              size: 20,
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Text(
+                              l10n.salahLockPause,
+                              style: textTheme.labelLarge?.copyWith(
+                                color: tokens.prayerAccent,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                Text(
+                  l10n.salahLockExcusedHint,
+                  style: textTheme.bodySmall?.copyWith(color: tokens.textMuted),
+                ),
+              ],
             ],
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        PremiumSectionTitle(label: l10n.salahLockPermissionsTitle),
+        StrictPermissionSection(accent: tokens.prayerAccent),
         const SizedBox(height: AppSpacing.sm),
-        _PermissionRow(
-          label: l10n.salahLockPermUsage,
-          granted: usage,
-          onAllow: () =>
-              ref.read(screenTimeApiProvider).openUsageAccessSettings(),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        _PermissionRow(
-          label: l10n.salahLockPermOverlay,
-          granted: overlay,
-          onAllow: () => ref.read(salahLockApiProvider).openOverlaySettings(),
+        StrictDndTile(
+          value: settings.dnd,
+          accent: tokens.prayerAccent,
+          onChanged: (on) => _save(settings.copyWith(dnd: on)),
         ),
         const SizedBox(height: AppSpacing.lg),
         PremiumSectionTitle(label: l10n.salahLockPrayersTitle),
@@ -136,47 +206,10 @@ class _SalahLockScreenState extends ConsumerState<SalahLockScreen>
         const SizedBox(height: AppSpacing.md),
         PremiumSectionTitle(label: l10n.salahLockAppsTitle),
         const SizedBox(height: AppSpacing.sm),
-        PremiumCard(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          onTap: () => showSalahLockAppsSheet(context),
-          child: Row(
-            children: [
-              Icon(Icons.apps_rounded, color: tokens.prayerAccent),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      blocked == null
-                          ? '…'
-                          : l10n.salahLockAppsCount(
-                              focusDigits(l10n, blocked.length),
-                            ),
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.salahLockAppsHint,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: tokens.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                l10n.salahLockAppsEdit,
-                style: textTheme.labelLarge?.copyWith(
-                  color: tokens.prayerAccent,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
+        StrictLockedAppsCard(
+          blockedProvider: salahLockBlockedProvider,
+          choiceProvider: salahLockAppsProvider,
+          accent: tokens.prayerAccent,
         ),
         const SizedBox(height: AppSpacing.lg),
         PremiumInfoStrip(
@@ -192,55 +225,6 @@ class _SalahLockScreenState extends ConsumerState<SalahLockScreen>
         ),
         const SizedBox(height: AppSpacing.xl),
       ],
-    );
-  }
-}
-
-class _PermissionRow extends StatelessWidget {
-  const _PermissionRow({
-    required this.label,
-    required this.granted,
-    required this.onAllow,
-  });
-
-  final String label;
-  final bool granted;
-  final VoidCallback onAllow;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    return PremiumCard(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
-      ),
-      child: Row(
-        children: [
-          Icon(
-            granted ? Icons.check_circle_rounded : Icons.error_outline_rounded,
-            color: granted ? tokens.successColor : tokens.warningColor,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(child: Text(label, style: textTheme.bodyMedium)),
-          const SizedBox(width: AppSpacing.sm),
-          if (granted)
-            Text(
-              l10n.salahLockAllowed,
-              style: textTheme.labelMedium?.copyWith(
-                color: tokens.successColor,
-              ),
-            )
-          else
-            PremiumPillButton(
-              label: l10n.salahLockAllow,
-              accentColor: tokens.prayerAccent,
-              onPressed: onAllow,
-            ),
-        ],
-      ),
     );
   }
 }
@@ -297,8 +281,8 @@ class _PrayerRuleCard extends ConsumerWidget {
                     if (window != null)
                       Text(
                         l10n.salahLockTodayRange(
-                          _time(context, window.start),
-                          _time(context, window.end),
+                          strictTime(context, window.start),
+                          strictTime(context, window.end),
                         ),
                         style: textTheme.bodySmall?.copyWith(
                           color: rule.on
@@ -439,116 +423,6 @@ class _Stepper extends StatelessWidget {
   }
 }
 
-/// Picks the locked apps: every app a launcher shows, time-wasting ones
-/// ticked by default.
-Future<void> showSalahLockAppsSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    useRootNavigator: true,
-    builder: (_) => const _SalahLockAppsSheet(),
-  );
-}
-
-class _SalahLockAppsSheet extends ConsumerStatefulWidget {
-  const _SalahLockAppsSheet();
-
-  @override
-  ConsumerState<_SalahLockAppsSheet> createState() =>
-      _SalahLockAppsSheetState();
-}
-
-class _SalahLockAppsSheetState extends ConsumerState<_SalahLockAppsSheet> {
-  final _search = TextEditingController();
-  String _query = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _search.addListener(() {
-      final value = _search.text.trim();
-      if (value != _query) setState(() => _query = value);
-    });
-  }
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
-
-  /// Locked apps first in the order the sheet opened with, so ticking does
-  /// not make rows jump.
-  List<String>? _order;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final apps = ref.watch(launchableAppsProvider).value;
-    final blocked = ref.watch(salahLockBlockedProvider).value;
-    final kinds = ref.watch(appKindOverridesProvider);
-
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.85,
-      maxChildSize: 0.95,
-      builder: (context, controller) {
-        final children = <Widget>[
-          const SizedBox(height: AppSpacing.sm),
-          PremiumSearchField(
-            controller: _search,
-            hintText: l10n.salahLockAppsSearch,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-        ];
-        if (apps == null || blocked == null) {
-          children.add(PremiumLoadingCard(accentColor: tokens.prayerAccent));
-        } else if (apps.isEmpty) {
-          children.add(
-            PremiumEmptyState(
-              icon: Icons.apps_rounded,
-              title: l10n.salahLockAppsEmpty,
-              body: l10n.salahLockAppsHint,
-            ),
-          );
-        } else {
-          final byPackage = {for (final a in apps) a.packageName: a};
-          _order ??= [
-            ...apps.where((a) => blocked.contains(a.packageName)),
-            ...apps.where((a) => !blocked.contains(a.packageName)),
-          ].map((a) => a.packageName).toList();
-          final q = _query.toLowerCase();
-          for (final pkg in _order!) {
-            final app = byPackage[pkg];
-            if (app == null) continue;
-            if (q.isNotEmpty && !app.label.toLowerCase().contains(q)) continue;
-            final byDefault = kindOf(app, kinds) == AppKind.waste;
-            children.add(
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: blocked.contains(pkg),
-                activeColor: tokens.prayerAccent,
-                title: Text(app.label),
-                onChanged: (locked) => ref
-                    .read(salahLockAppsProvider.notifier)
-                    .set(pkg, locked: locked ?? false, byDefault: byDefault),
-              ),
-            );
-          }
-        }
-        return PremiumBottomSheet(
-          controller: controller,
-          title: l10n.salahLockAppsTitle,
-          subtitle: l10n.salahLockAppsHint,
-          children: children,
-        );
-      },
-    );
-  }
-}
-
 /// The salah lock line on the Time tab: state and the next lock; opens the
 /// settings page. Android only.
 class SalahLockTimeCard extends ConsumerWidget {
@@ -568,7 +442,7 @@ class SalahLockTimeCard extends ConsumerWidget {
       line = l10n.salahLockCardOff;
     } else if (next != null) {
       line = l10n.salahLockCardNext(
-        next.start.isAfter(now) ? _time(context, next.start) : '…',
+        next.start.isAfter(now) ? strictTime(context, next.start) : '…',
       );
     } else {
       line = l10n.salahLockCardOn;

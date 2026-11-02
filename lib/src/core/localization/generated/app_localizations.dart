@@ -18629,6 +18629,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{prayer}: time-wasting apps locked until {time}'**
   String salahLockNotificationBody(String prayer, String time);
+
+  /// No description provided for @strictLockChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get strictLockChannel;
+
+  /// No description provided for @salahLockPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause for a few days'**
+  String get salahLockPause;
+
+  /// No description provided for @salahLockPauseToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today only'**
+  String get salahLockPauseToday;
+
+  /// No description provided for @salahLockPauseDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String salahLockPauseDays(String days);
+
+  /// No description provided for @salahLockPausedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused until {date}'**
+  String salahLockPausedUntil(String date);
+
+  /// No description provided for @salahLockResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn back on'**
+  String get salahLockResume;
+
+  /// No description provided for @salahLockExcusedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A prayer marked as excused is not locked either.'**
+  String get salahLockExcusedHint;
+
+  /// No description provided for @focusLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus lock'**
+  String get focusLockTitle;
+
+  /// No description provided for @focusLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Distracting apps locked while you study or work'**
+  String get focusLockSubtitle;
+
+  /// No description provided for @focusLockIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'While a focus timer runs, or during the routine times you pick, the chosen apps are covered by a lock screen.'**
+  String get focusLockIntro;
+
+  /// No description provided for @focusLockMasterSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on focus lock'**
+  String get focusLockMasterSwitch;
+
+  /// No description provided for @focusLockWhenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get focusLockWhenTitle;
+
+  /// No description provided for @focusLockTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'While a focus timer runs'**
+  String get focusLockTimer;
+
+  /// No description provided for @focusLockTimerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Work rounds only; breaks and a paused timer stay free.'**
+  String get focusLockTimerHint;
+
+  /// No description provided for @focusLockTimesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'And during these routine times, timer or not:'**
+  String get focusLockTimesHint;
+
+  /// No description provided for @focusLockNoTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'No routine times yet. Add one on My Day.'**
+  String get focusLockNoTimes;
+
+  /// No description provided for @focusLockDifficultyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'If you need to open an app'**
+  String get focusLockDifficultyTitle;
+
+  /// No description provided for @focusLockSoft.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft'**
+  String get focusLockSoft;
+
+  /// No description provided for @focusLockMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get focusLockMedium;
+
+  /// No description provided for @focusLockSoftRule.
+  ///
+  /// In en, this message translates to:
+  /// **'A question and a 10 second wait; then the app opens for 5 minutes.'**
+  String get focusLockSoftRule;
+
+  /// No description provided for @focusLockMediumRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a sentence and wait 30 seconds; then the app opens for 10 minutes, up to 3 times a day.'**
+  String get focusLockMediumRule;
+
+  /// No description provided for @focusLockPhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The app list stays on this phone; the times and the difficulty go to all your phones.'**
+  String get focusLockPhoneOnly;
+
+  /// No description provided for @focusLockCardOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off · lock distracting apps while you focus'**
+  String get focusLockCardOff;
+
+  /// No description provided for @focusLockCardRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked now · until {time}'**
+  String focusLockCardRunning(String time);
+
+  /// No description provided for @focusLockInThisTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus lock in this time'**
+  String get focusLockInThisTime;
+
+  /// No description provided for @focusLockInThisTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen apps are locked for the whole time.'**
+  String get focusLockInThisTimeHint;
+
+  /// No description provided for @focusLockTurnOnFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning this on also turns on the focus lock.'**
+  String get focusLockTurnOnFirst;
+
+  /// No description provided for @focusLockDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'focus'**
+  String get focusLockDefaultTitle;
+
+  /// No description provided for @focusLockSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'I am leaving my focus time knowingly'**
+  String get focusLockSentence;
+
+  /// No description provided for @focusLockScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for {title}'**
+  String focusLockScreenTitle(String title);
+
+  /// No description provided for @focusLockSoftQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you really want to open it now? Your focus time is running.'**
+  String get focusLockSoftQuestion;
+
+  /// No description provided for @focusLockNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: apps locked until {time}'**
+  String focusLockNotificationBody(String title, String time);
+
+  /// No description provided for @strictDndTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb during the lock'**
+  String get strictDndTitle;
+
+  /// No description provided for @strictDndHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls and notifications stay quiet; alarms still ring. Your earlier mode comes back afterwards.'**
+  String get strictDndHint;
+
+  /// No description provided for @strictDndNeedsAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs \"Do Not Disturb access\"'**
+  String get strictDndNeedsAccess;
+
+  /// No description provided for @sleepLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep lock'**
+  String get sleepLockTitle;
+
+  /// No description provided for @sleepLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps locked at night until Fajr'**
+  String get sleepLockSubtitle;
+
+  /// No description provided for @sleepLockIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'From the time you set at night until Fajr, the chosen apps are covered by a lock screen, so you sleep on time and wake for Fajr.'**
+  String get sleepLockIntro;
+
+  /// No description provided for @sleepLockMasterSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on sleep lock'**
+  String get sleepLockMasterSwitch;
+
+  /// No description provided for @sleepLockStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at'**
+  String get sleepLockStart;
+
+  /// No description provided for @sleepLockEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends at'**
+  String get sleepLockEnd;
+
+  /// No description provided for @sleepLockEndFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr'**
+  String get sleepLockEndFajr;
+
+  /// No description provided for @sleepLockEndFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'A set time'**
+  String get sleepLockEndFixed;
+
+  /// No description provided for @sleepLockRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String sleepLockRange(String start, String end);
+
+  /// No description provided for @sleepLockCardOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off · lock apps at night until Fajr'**
+  String get sleepLockCardOff;
+
+  /// No description provided for @sleepLockSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'I am staying up knowingly instead of sleeping'**
+  String get sleepLockSentence;
+
+  /// No description provided for @sleepLockScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to sleep'**
+  String get sleepLockScreenTitle;
+
+  /// No description provided for @sleepLockSoftQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you really want to open it now? It is time to sleep.'**
+  String get sleepLockSoftQuestion;
+
+  /// No description provided for @sleepLockNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps locked until {time}'**
+  String sleepLockNotificationBody(String time);
 }
 
 class _AppLocalizationsDelegate

@@ -10516,4 +10516,180 @@ class AppLocalizationsEn extends AppLocalizations {
   String salahLockNotificationBody(String prayer, String time) {
     return '$prayer: time-wasting apps locked until $time';
   }
+
+  @override
+  String get strictLockChannel => 'App lock';
+
+  @override
+  String get salahLockPause => 'Pause for a few days';
+
+  @override
+  String get salahLockPauseToday => 'Today only';
+
+  @override
+  String salahLockPauseDays(String days) {
+    return '$days days';
+  }
+
+  @override
+  String salahLockPausedUntil(String date) {
+    return 'Paused until $date';
+  }
+
+  @override
+  String get salahLockResume => 'Turn back on';
+
+  @override
+  String get salahLockExcusedHint =>
+      'A prayer marked as excused is not locked either.';
+
+  @override
+  String get focusLockTitle => 'Focus lock';
+
+  @override
+  String get focusLockSubtitle =>
+      'Distracting apps locked while you study or work';
+
+  @override
+  String get focusLockIntro =>
+      'While a focus timer runs, or during the routine times you pick, the chosen apps are covered by a lock screen.';
+
+  @override
+  String get focusLockMasterSwitch => 'Turn on focus lock';
+
+  @override
+  String get focusLockWhenTitle => 'When';
+
+  @override
+  String get focusLockTimer => 'While a focus timer runs';
+
+  @override
+  String get focusLockTimerHint =>
+      'Work rounds only; breaks and a paused timer stay free.';
+
+  @override
+  String get focusLockTimesHint =>
+      'And during these routine times, timer or not:';
+
+  @override
+  String get focusLockNoTimes => 'No routine times yet. Add one on My Day.';
+
+  @override
+  String get focusLockDifficultyTitle => 'If you need to open an app';
+
+  @override
+  String get focusLockSoft => 'Soft';
+
+  @override
+  String get focusLockMedium => 'Medium';
+
+  @override
+  String get focusLockSoftRule =>
+      'A question and a 10 second wait; then the app opens for 5 minutes.';
+
+  @override
+  String get focusLockMediumRule =>
+      'Type a sentence and wait 30 seconds; then the app opens for 10 minutes, up to 3 times a day.';
+
+  @override
+  String get focusLockPhoneOnly =>
+      'The app list stays on this phone; the times and the difficulty go to all your phones.';
+
+  @override
+  String get focusLockCardOff => 'Off · lock distracting apps while you focus';
+
+  @override
+  String focusLockCardRunning(String time) {
+    return 'Locked now · until $time';
+  }
+
+  @override
+  String get focusLockInThisTime => 'Focus lock in this time';
+
+  @override
+  String get focusLockInThisTimeHint =>
+      'Chosen apps are locked for the whole time.';
+
+  @override
+  String get focusLockTurnOnFirst =>
+      'Turning this on also turns on the focus lock.';
+
+  @override
+  String get focusLockDefaultTitle => 'focus';
+
+  @override
+  String get focusLockSentence => 'I am leaving my focus time knowingly';
+
+  @override
+  String focusLockScreenTitle(String title) {
+    return 'Time for $title';
+  }
+
+  @override
+  String get focusLockSoftQuestion =>
+      'Do you really want to open it now? Your focus time is running.';
+
+  @override
+  String focusLockNotificationBody(String title, String time) {
+    return '$title: apps locked until $time';
+  }
+
+  @override
+  String get strictDndTitle => 'Do Not Disturb during the lock';
+
+  @override
+  String get strictDndHint =>
+      'Calls and notifications stay quiet; alarms still ring. Your earlier mode comes back afterwards.';
+
+  @override
+  String get strictDndNeedsAccess => 'Needs \"Do Not Disturb access\"';
+
+  @override
+  String get sleepLockTitle => 'Sleep lock';
+
+  @override
+  String get sleepLockSubtitle => 'Apps locked at night until Fajr';
+
+  @override
+  String get sleepLockIntro =>
+      'From the time you set at night until Fajr, the chosen apps are covered by a lock screen, so you sleep on time and wake for Fajr.';
+
+  @override
+  String get sleepLockMasterSwitch => 'Turn on sleep lock';
+
+  @override
+  String get sleepLockStart => 'Starts at';
+
+  @override
+  String get sleepLockEnd => 'Ends at';
+
+  @override
+  String get sleepLockEndFajr => 'Fajr';
+
+  @override
+  String get sleepLockEndFixed => 'A set time';
+
+  @override
+  String sleepLockRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get sleepLockCardOff => 'Off · lock apps at night until Fajr';
+
+  @override
+  String get sleepLockSentence =>
+      'I am staying up knowingly instead of sleeping';
+
+  @override
+  String get sleepLockScreenTitle => 'Time to sleep';
+
+  @override
+  String get sleepLockSoftQuestion =>
+      'Do you really want to open it now? It is time to sleep.';
+
+  @override
+  String sleepLockNotificationBody(String time) {
+    return 'Apps locked until $time';
+  }
 }

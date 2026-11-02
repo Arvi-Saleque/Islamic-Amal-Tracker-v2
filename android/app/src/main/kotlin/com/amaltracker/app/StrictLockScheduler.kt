@@ -12,13 +12,16 @@ import org.json.JSONObject
 import java.time.LocalDate
 
 /**
- * Salah lock (phase 5a): keeps the plan and the day's state on the phone and
- * starts [StrictLockService] when a window begins. The service stops itself
- * when no window runs. Re-armed on boot and on clock/zone changes.
+ * Strict mode (phase 5a salah lock, 5b focus lock): keeps one plan per kind
+ * and the day's state on the phone and starts [StrictLockService] when a
+ * window begins. The service stops itself when no window runs. Re-armed on
+ * boot and on clock/zone changes.
  */
 object StrictLockScheduler {
     private const val PREFS = "iam_strict_lock"
     private const val KEY_CONFIG = "config"
+    private const val FLUTTER_PREFS = "FlutterSharedPreferences"
+    private const val FOCUS_TIMER_STATE = "flutter.focus_timer_state"
     private const val KEY_ENDED = "ended"
     private const val KEY_UNLOCKED = "unlocked_until"
     private const val KEY_UNLOCK_DAY = "unlock_day"
@@ -28,16 +31,37 @@ object StrictLockScheduler {
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun config(context: Context): StrictLockConfig =
-        StrictLockConfig.parse(prefs(context).getString(KEY_CONFIG, null))
+    /** The salah plan keeps the 5a key; other kinds get their own. */
+    private fun configKey(kind: String) =
+        if (kind == StrictLockConfig.KIND_SALAH) KEY_CONFIG else "${KEY_CONFIG}_$kind"
 
-    /** Saves the plan from Dart and re-arms. */
-    fun setConfig(context: Context, raw: String?) {
-        prefs(context).edit().putString(KEY_CONFIG, raw ?: "").apply()
+    fun config(context: Context, kind: String = StrictLockConfig.KIND_SALAH): StrictLockConfig =
+        StrictLockConfig.parse(prefs(context).getString(configKey(kind), null))
+            .let { if (it.kind == kind) it else it.copy(kind = kind) }
+
+    /** Every kind's plan, salah first. */
+    fun configs(context: Context): List<StrictLockConfig> =
+        StrictLockConfig.KINDS.map { config(context, it) }
+
+    /** Saves a plan from Dart and re-arms. */
+    fun setConfig(context: Context, raw: String?, kind: String = StrictLockConfig.KIND_SALAH) {
+        if (kind !in StrictLockConfig.KINDS) return
+        prefs(context).edit().putString(configKey(kind), raw ?: "").apply()
         // Ended ids of windows that are gone are dropped.
-        val ids = config(context).windows.map { it.id }.toSet()
+        val ids = configs(context).flatMap { it.windows }.map { it.id }.toSet()
         saveEnded(context, endedWindows(context).intersect(ids))
         reschedule(context)
+    }
+
+    /** Ended early, plus the windows of a focus timer paused or stopped since. */
+    fun effectiveEnded(context: Context, configs: List<StrictLockConfig> = configs(context)): Set<String> {
+        val timer = try {
+            context.getSharedPreferences(FLUTTER_PREFS, Context.MODE_PRIVATE)
+                .getString(FOCUS_TIMER_STATE, null)
+        } catch (error: Exception) {
+            null
+        }
+        return endedWindows(context) + StrictLockPolicy.stoppedTimerWindows(configs, timer)
     }
 
     fun endedWindows(context: Context): Set<String> =
@@ -76,15 +100,21 @@ object StrictLockScheduler {
         }
     }
 
-    fun unlocksUsedToday(context: Context): Int {
+    private fun unlockDayKey(kind: String) =
+        if (kind == StrictLockConfig.KIND_SALAH) KEY_UNLOCK_DAY else "${KEY_UNLOCK_DAY}_$kind"
+
+    private fun unlockCountKey(kind: String) =
+        if (kind == StrictLockConfig.KIND_SALAH) KEY_UNLOCK_COUNT else "${KEY_UNLOCK_COUNT}_$kind"
+
+    /** "Open anyway" used today for [kind] (each kind has its own count). */
+    fun unlocksUsedToday(context: Context, kind: String = StrictLockConfig.KIND_SALAH): Int {
         val today = LocalDate.now().toString()
         val p = prefs(context)
-        return if (p.getString(KEY_UNLOCK_DAY, null) == today) p.getInt(KEY_UNLOCK_COUNT, 0) else 0
+        return if (p.getString(unlockDayKey(kind), null) == today) p.getInt(unlockCountKey(kind), 0) else 0
     }
 
-    /** "Open anyway": [pkg] is free for the configured minutes. */
-    fun unlock(context: Context, pkg: String) {
-        val config = config(context)
+    /** "Open anyway": [pkg] is free for the minutes [config] gives. */
+    fun unlock(context: Context, pkg: String, config: StrictLockConfig) {
         val until = System.currentTimeMillis() + config.unlockMinutes * 60_000L
         val map = unlockedUntil(context).toMutableMap()
         map[pkg] = until
@@ -93,8 +123,8 @@ object StrictLockScheduler {
         val today = LocalDate.now().toString()
         prefs(context).edit()
             .putString(KEY_UNLOCKED, json.toString())
-            .putString(KEY_UNLOCK_DAY, today)
-            .putInt(KEY_UNLOCK_COUNT, unlocksUsedToday(context) + 1)
+            .putString(unlockDayKey(config.kind), today)
+            .putInt(unlockCountKey(config.kind), unlocksUsedToday(context, config.kind) + 1)
             .apply()
     }
 
@@ -103,16 +133,17 @@ object StrictLockScheduler {
 
     /** Starts the service now if a window runs, else arms the next start. */
     fun reschedule(context: Context) {
-        val config = config(context)
+        val configs = configs(context)
         val now = System.currentTimeMillis()
-        val ended = endedWindows(context)
+        val ended = effectiveEnded(context, configs)
         cancelAlarm(context)
-        if (StrictLockPolicy.activeWindow(config, now, ended) != null) {
+        if (StrictLockPolicy.activeLocks(configs, now, ended).isNotEmpty()) {
             startService(context)
             return
         }
         StrictLockService.stop(context)
-        val next = StrictLockPolicy.nextStart(config, now, ended) ?: return
+        StrictDnd.release(context)
+        val next = StrictLockPolicy.nextStart(configs, now, ended) ?: return
         armAlarm(context, next)
     }
 
@@ -157,10 +188,11 @@ object StrictLockScheduler {
     fun clear(context: Context) {
         val prefs = prefs(context)
         // Only touch system services when a plan was ever set.
-        if (prefs.contains(KEY_CONFIG)) {
+        if (StrictLockConfig.KINDS.any { prefs.contains(configKey(it)) }) {
             runCatching { cancelAlarm(context) }
             runCatching { StrictLockService.stop(context) }
         }
+        runCatching { StrictDnd.release(context) }
         prefs.edit().clear().apply()
     }
 }

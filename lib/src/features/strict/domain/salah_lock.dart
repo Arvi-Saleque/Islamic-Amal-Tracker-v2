@@ -88,15 +88,49 @@ class SalahLockRule {
 /// The synced setting (key [salahLockSettingKey]). Off until the user turns
 /// it on; a missing setting means these defaults.
 class SalahLockSettings {
-  const SalahLockSettings({this.on = false, this.rules = const {}});
+  const SalahLockSettings({
+    this.on = false,
+    this.rules = const {},
+    this.pausedUntil,
+    this.dnd = true,
+  });
 
   final bool on;
   final Map<String, SalahLockRule> rules;
 
+  /// Do Not Disturb during the lock (phase 5c; needs DND access).
+  final bool dnd;
+
+  /// Paused through this day (`yyyy-mm-dd`, e.g. days of menses); null
+  /// when not paused.
+  final String? pausedUntil;
+
   SalahLockRule ruleOf(String prayer) => rules[prayer] ?? const SalahLockRule();
 
-  SalahLockSettings copyWith({bool? on, Map<String, SalahLockRule>? rules}) =>
-      SalahLockSettings(on: on ?? this.on, rules: rules ?? this.rules);
+  /// Whether [day] is a paused day.
+  bool isPausedOn(DateTime day) {
+    final until = pausedUntil;
+    return until != null && strictDayKey(day).compareTo(until) <= 0;
+  }
+
+  SalahLockSettings copyWith({
+    bool? on,
+    Map<String, SalahLockRule>? rules,
+    bool? dnd,
+  }) => SalahLockSettings(
+    on: on ?? this.on,
+    rules: rules ?? this.rules,
+    pausedUntil: pausedUntil,
+    dnd: dnd ?? this.dnd,
+  );
+
+  /// Pauses through [day] (null: not paused).
+  SalahLockSettings pausedThrough(DateTime? day) => SalahLockSettings(
+    on: on,
+    rules: rules,
+    pausedUntil: day == null ? null : strictDayKey(day),
+    dnd: dnd,
+  );
 
   SalahLockSettings withRule(String prayer, SalahLockRule rule) =>
       copyWith(rules: {...rules, prayer: rule});
@@ -104,6 +138,8 @@ class SalahLockSettings {
   String encode() => jsonEncode({
     'on': on,
     'rules': {for (final p in salahLockPrayers) p: ruleOf(p).toJson()},
+    'pausedUntil': ?pausedUntil,
+    'dnd': dnd,
   });
 
   static SalahLockSettings decode(String? raw) {
@@ -118,6 +154,10 @@ class SalahLockSettings {
           for (final p in salahLockPrayers)
             if (rules.containsKey(p)) p: SalahLockRule.fromJson(rules[p]),
         },
+        pausedUntil: json['pausedUntil'] is String
+            ? json['pausedUntil'] as String
+            : null,
+        dnd: json['dnd'] != false,
       );
     } catch (_) {
       return const SalahLockSettings();
@@ -126,6 +166,12 @@ class SalahLockSettings {
 }
 
 const salahLockSettingKey = 'salah_lock';
+
+/// `yyyy-mm-dd` of [day].
+String strictDayKey(DateTime day) =>
+    '${day.year.toString().padLeft(4, '0')}-'
+    '${day.month.toString().padLeft(2, '0')}-'
+    '${day.day.toString().padLeft(2, '0')}';
 
 /// One concrete lock window.
 class SalahLockWindow {
@@ -175,6 +221,7 @@ List<SalahLockWindow> salahLockWindows({
   final windows = <SalahLockWindow>[];
   for (final d in days) {
     final day = DateTime(d.year, d.month, d.day);
+    if (settings.isPausedOn(day)) continue;
     for (final prayer in salahLockPrayers) {
       final rule = settings.ruleOf(prayer);
       if (!rule.on) continue;
@@ -198,9 +245,9 @@ List<SalahLockWindow> salahLockWindows({
   return windows;
 }
 
-/// The packages the lock covers: time-wasting apps (as the screen time
+/// The packages a lock covers: time-wasting apps (as the screen time
 /// kinds say, with the user's changes there), plus apps the user added,
-/// minus apps the user took out.
+/// minus apps the user took out. Used by the salah and the focus lock.
 Set<String> salahLockBlocked({
   required Iterable<AppUsage> apps,
   required Map<String, AppKind> kinds,

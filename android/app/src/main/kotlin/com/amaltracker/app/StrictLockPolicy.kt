@@ -4,19 +4,26 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Salah lock (phase 5a): the plan Dart sends and the pure rules on it.
- * Dart works out the concrete windows (each prayer's range, from its start
- * or its jamaat time) for the coming days; native only enforces them.
+ * Strict mode (phase 5a salah lock, 5b focus lock): the plans Dart sends
+ * (one per kind) and the pure rules on them. Dart works out the concrete
+ * windows for the coming days; native only enforces them.
  */
 data class StrictLockWindow(
     val id: String,
-    /** fajr, dhuhr, asr, maghrib, isha. */
+    /** Salah: fajr, dhuhr, asr, maghrib, isha; empty for focus. */
     val prayer: String,
-    /** The prayer day, yyyy-MM-dd (for marking it prayed). */
+    /** The day, yyyy-MM-dd (for marking a prayer prayed). */
     val day: String,
     val startMs: Long,
     val endMs: Long,
+    /** Focus: what the time is for ("Study"), shown on the lock screen. */
+    val title: String = "",
+    /** Focus: "timer:<session id>" while a focus timer runs, else empty. */
+    val source: String = "",
 )
+
+/** A window that runs, with its plan. */
+data class StrictLock(val config: StrictLockConfig, val window: StrictLockWindow)
 
 data class StrictLockLabels(
     val title: String,
@@ -69,8 +76,20 @@ data class StrictLockConfig(
     val unlockMinutes: Int,
     val maxUnlocksPerDay: Int,
     val labels: StrictLockLabels,
+    /** "salah", "focus" or "sleep". */
+    val kind: String = KIND_SALAH,
+    /** Do Not Disturb while one of its windows runs (phase 5c). */
+    val dnd: Boolean = false,
 ) {
+    /** "I have prayed" is offered (salah only). */
+    val canMarkPrayed: Boolean get() = kind == KIND_SALAH
+
     companion object {
+        const val KIND_SALAH = "salah"
+        const val KIND_FOCUS = "focus"
+        const val KIND_SLEEP = "sleep"
+        val KINDS = listOf(KIND_SALAH, KIND_FOCUS, KIND_SLEEP)
+
         val EMPTY = StrictLockConfig(
             windows = emptyList(),
             blocked = emptySet(),
@@ -99,6 +118,8 @@ data class StrictLockConfig(
                             day = w.optString("day"),
                             startMs = start,
                             endMs = end,
+                            title = w.optString("title"),
+                            source = w.optString("source"),
                         )
                     )
                 }
@@ -115,6 +136,8 @@ data class StrictLockConfig(
                     unlockMinutes = json.optInt("unlockMinutes", 10).coerceIn(1, 120),
                     maxUnlocksPerDay = json.optInt("maxUnlocksPerDay", 3).coerceIn(0, 20),
                     labels = StrictLockLabels.fromJson(json.optJSONObject("labels")),
+                    kind = json.optString("kind").ifEmpty { KIND_SALAH },
+                    dnd = json.optBoolean("dnd", false),
                 )
             } catch (error: Exception) {
                 EMPTY
@@ -162,6 +185,60 @@ object StrictLockPolicy {
         if (activeWindow(config, now, ended) == null) return false
         return (unlockedUntil[pkg] ?: 0L) <= now
     }
+
+    /** Every running window of every plan, in plan order (salah first). */
+    fun activeLocks(configs: List<StrictLockConfig>, now: Long, ended: Set<String>): List<StrictLock> =
+        configs.flatMap { config ->
+            config.windows
+                .filter { now >= it.startMs && now < it.endMs && it.id !in ended }
+                .map { StrictLock(config, it) }
+        }
+
+    /** Whether a running lock asks for Do Not Disturb. */
+    fun wantsDnd(locks: List<StrictLock>): Boolean = locks.any { it.config.dnd }
+
+    /** When the service should next start over all plans, or null. */
+    fun nextStart(configs: List<StrictLockConfig>, now: Long, ended: Set<String>): Long? =
+        configs.mapNotNull { nextStart(it, now, ended) }.minOrNull()
+
+    /** The lock that stops [pkg] at [now] (salah before focus), or null. */
+    fun blockingLock(
+        configs: List<StrictLockConfig>,
+        pkg: String?,
+        now: Long,
+        ended: Set<String>,
+        unlockedUntil: Map<String, Long>,
+    ): StrictLock? {
+        if (pkg.isNullOrEmpty() || pkg in ALWAYS_ALLOWED) return null
+        if ((unlockedUntil[pkg] ?: 0L) > now) return null
+        return activeLocks(configs, now, ended).firstOrNull { pkg in it.config.blocked }
+    }
+
+    /** Whether the saved focus timer [stateJson] is session [id] and runs (not paused or stopped). */
+    fun timerRunning(stateJson: String?, id: String): Boolean {
+        if (stateJson.isNullOrEmpty() || id.isEmpty()) return false
+        return try {
+            val json = JSONObject(stateJson)
+            if (json.optString("id") != id) return false
+            if (!json.isNull("stoppedAt") && json.has("stoppedAt")) return false
+            val segments = json.optJSONArray("segments") ?: return false
+            if (segments.length() == 0) return false
+            val last = segments.optJSONArray(segments.length() - 1) ?: return false
+            last.length() >= 1 && (last.length() < 2 || last.isNull(1))
+        } catch (error: Exception) {
+            false
+        }
+    }
+
+    /** Focus windows of a timer that was paused or stopped since (they count as ended). */
+    fun stoppedTimerWindows(configs: List<StrictLockConfig>, stateJson: String?): Set<String> =
+        configs.flatMap { it.windows }
+            .filter { it.source.startsWith(TIMER_PREFIX) }
+            .filter { !timerRunning(stateJson, it.source.removePrefix(TIMER_PREFIX)) }
+            .map { it.id }
+            .toSet()
+
+    const val TIMER_PREFIX = "timer:"
 
     /** "Open anyway" is left for today. */
     fun unlocksLeft(config: StrictLockConfig, usedToday: Int): Int =

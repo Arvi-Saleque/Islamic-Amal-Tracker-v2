@@ -48,9 +48,26 @@ object ScreenTimeChannel {
                         result.success(false)
                     }
                 }
+                // Do Not Disturb for the locks (phase 5c).
+                "hasDndAccess" -> result.success(StrictDnd.hasAccess(appContext))
+                "openDndSettings" -> {
+                    try {
+                        appContext.startActivity(
+                            Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                        result.success(true)
+                    } catch (error: Exception) {
+                        result.success(false)
+                    }
+                }
                 // Salah lock (phase 5a).
                 "setStrictLockConfig" -> {
-                    StrictLockScheduler.setConfig(appContext, call.argument<String>("config"))
+                    StrictLockScheduler.setConfig(
+                        appContext,
+                        call.argument<String>("config"),
+                        call.argument<String>("kind") ?: StrictLockConfig.KIND_SALAH,
+                    )
                     result.success(true)
                 }
                 "endStrictLockPrayer" -> {

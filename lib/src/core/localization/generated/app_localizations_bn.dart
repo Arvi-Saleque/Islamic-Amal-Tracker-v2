@@ -10516,4 +10516,177 @@ class AppLocalizationsBn extends AppLocalizations {
   String salahLockNotificationBody(String prayer, String time) {
     return '$prayer: $time পর্যন্ত সময়-নষ্টের app লক';
   }
+
+  @override
+  String get strictLockChannel => 'অ্যাপ লক';
+
+  @override
+  String get salahLockPause => 'কিছুদিন বন্ধ রাখুন';
+
+  @override
+  String get salahLockPauseToday => 'শুধু আজ';
+
+  @override
+  String salahLockPauseDays(String days) {
+    return '$days দিন';
+  }
+
+  @override
+  String salahLockPausedUntil(String date) {
+    return '$date পর্যন্ত বন্ধ';
+  }
+
+  @override
+  String get salahLockResume => 'আবার চালু করুন';
+
+  @override
+  String get salahLockExcusedHint =>
+      'কোনো নামাজ \'ছাড়\' চিহ্নিত করলে সেটার লকও হবে না।';
+
+  @override
+  String get focusLockTitle => 'ফোকাস লক';
+
+  @override
+  String get focusLockSubtitle => 'পড়াশোনা বা কাজের সময় মনোযোগ নষ্টের app লক';
+
+  @override
+  String get focusLockIntro =>
+      'Focus timer চলার সময়, অথবা আপনার বাছাই করা রুটিনের সময়ে, বাছাই করা app-গুলোর ওপর লক স্ক্রিন আসবে।';
+
+  @override
+  String get focusLockMasterSwitch => 'ফোকাস লক চালু করুন';
+
+  @override
+  String get focusLockWhenTitle => 'কখন';
+
+  @override
+  String get focusLockTimer => 'Focus timer চলার সময়';
+
+  @override
+  String get focusLockTimerHint =>
+      'শুধু কাজের সময়; বিরতি আর থামানো timer-এ লক থাকে না।';
+
+  @override
+  String get focusLockTimesHint =>
+      'আর এই রুটিনের সময়গুলোতে, timer চলুক বা না চলুক:';
+
+  @override
+  String get focusLockNoTimes =>
+      'এখনো কোনো রুটিনের সময় নেই। আমার দিন থেকে যোগ করুন।';
+
+  @override
+  String get focusLockDifficultyTitle => 'জরুরি দরকারে খুলতে চাইলে';
+
+  @override
+  String get focusLockSoft => 'নরম';
+
+  @override
+  String get focusLockMedium => 'মাঝারি';
+
+  @override
+  String get focusLockSoftRule =>
+      'একটা প্রশ্ন আর ১০ সেকেন্ড অপেক্ষা; তারপর app ৫ মিনিটের জন্য খুলবে।';
+
+  @override
+  String get focusLockMediumRule =>
+      'একটা বাক্য লিখে ৩০ সেকেন্ড অপেক্ষা; তারপর app ১০ মিনিটের জন্য খুলবে, দিনে ৩ বার পর্যন্ত।';
+
+  @override
+  String get focusLockPhoneOnly =>
+      'App-এর তালিকা শুধু এই ফোনে থাকে; সময় আর বাধার মাত্রা আপনার সব ফোনে যায়।';
+
+  @override
+  String get focusLockCardOff =>
+      'বন্ধ · ফোকাসের সময় মনোযোগ নষ্টের app লক করুন';
+
+  @override
+  String focusLockCardRunning(String time) {
+    return 'এখন লক চলছে · $time পর্যন্ত';
+  }
+
+  @override
+  String get focusLockInThisTime => 'এই সময়ে ফোকাস লক';
+
+  @override
+  String get focusLockInThisTimeHint => 'পুরো সময়টা বাছাই করা app লক থাকবে।';
+
+  @override
+  String get focusLockTurnOnFirst => 'এটা চালু করলে ফোকাস লকও চালু হবে।';
+
+  @override
+  String get focusLockDefaultTitle => 'ফোকাস';
+
+  @override
+  String get focusLockSentence =>
+      'আমি জেনে-বুঝে ফোকাসের সময় ছেড়ে এই app খুলছি';
+
+  @override
+  String focusLockScreenTitle(String title) {
+    return 'এখন $title-এর সময়';
+  }
+
+  @override
+  String get focusLockSoftQuestion => 'আসলেই এখন খুলবেন? ফোকাসের সময় চলছে।';
+
+  @override
+  String focusLockNotificationBody(String title, String time) {
+    return '$title: $time পর্যন্ত app লক';
+  }
+
+  @override
+  String get strictDndTitle => 'লকের সময় Do Not Disturb';
+
+  @override
+  String get strictDndHint =>
+      'কল আর notification চুপ থাকবে, alarm বাজবে। লক শেষে ফোন আগের অবস্থায় ফিরে যাবে।';
+
+  @override
+  String get strictDndNeedsAccess => '\"Do Not Disturb access\" অনুমতি লাগবে';
+
+  @override
+  String get sleepLockTitle => 'ঘুমের লক';
+
+  @override
+  String get sleepLockSubtitle => 'রাতে ফজর পর্যন্ত app লক';
+
+  @override
+  String get sleepLockIntro =>
+      'রাতে আপনার ঠিক করা সময় থেকে ফজর পর্যন্ত বাছাই করা app-গুলোর ওপর লক স্ক্রিন আসবে, যাতে সময়মতো ঘুমাতে পারেন আর ফজরে উঠতে পারেন।';
+
+  @override
+  String get sleepLockMasterSwitch => 'ঘুমের লক চালু করুন';
+
+  @override
+  String get sleepLockStart => 'শুরু';
+
+  @override
+  String get sleepLockEnd => 'শেষ';
+
+  @override
+  String get sleepLockEndFajr => 'ফজরের ওয়াক্তে';
+
+  @override
+  String get sleepLockEndFixed => 'নির্দিষ্ট সময়ে';
+
+  @override
+  String sleepLockRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get sleepLockCardOff => 'বন্ধ · রাতে ফজর পর্যন্ত app লক করুন';
+
+  @override
+  String get sleepLockSentence => 'আমি জেনে-বুঝে ঘুমের সময়ে এই app খুলছি';
+
+  @override
+  String get sleepLockScreenTitle => 'এখন ঘুমের সময়';
+
+  @override
+  String get sleepLockSoftQuestion => 'আসলেই এখন খুলবেন? এখন ঘুমের সময়।';
+
+  @override
+  String sleepLockNotificationBody(String time) {
+    return '$time পর্যন্ত app লক';
+  }
 }

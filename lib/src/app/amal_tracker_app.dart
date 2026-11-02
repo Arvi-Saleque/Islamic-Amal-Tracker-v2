@@ -27,7 +27,9 @@ import '../features/tracker/presentation/dhikr/providers/pending_dhikr_input_pro
 import 'app_router.dart';
 import '../features/routine_times/presentation/routine_nudge_sync.dart';
 import '../features/goals/presentation/weekly_review_sync.dart';
+import '../features/strict/presentation/focus_lock_providers.dart';
 import '../features/strict/presentation/salah_lock_providers.dart';
+import '../features/strict/presentation/sleep_lock_providers.dart';
 
 class AmalTrackerApp extends ConsumerStatefulWidget {
   const AmalTrackerApp({super.key});
@@ -221,6 +223,10 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
       ref.watch(weeklyReviewSyncProvider);
       // Salah lock plan for the phone (off until the user turns it on).
       ref.watch(salahLockSyncProvider);
+      // Focus lock plan (off until the user turns it on).
+      ref.watch(focusLockSyncProvider);
+      // Sleep lock plan (off until the user turns it on).
+      ref.watch(sleepLockSyncProvider);
     }
 
     return onboardingCompleted.when(

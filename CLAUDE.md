@@ -1561,6 +1561,69 @@ phase 6.
 - Tests: `test/features/strict/salah_lock_test.dart`, Kotlin
   `StrictLockPolicyTest`.
 
+### 42. Phase 5b: focus lock (2026-11-02, branch feat/focus-lock)
+User's decisions: the focus lock runs while a focus timer runs (work rounds
+only; breaks and a paused timer stay free) and, per routine time, for that
+time's whole window (switch on the focus lock page and in the time
+editor); its own app list (starts as the time-wasting apps); the user
+picks the difficulty: soft (question, 10 s, 5 min, up to 20 a day) or
+medium (sentence, 30 s, 10 min, 3 a day). Hard (mentor code) is phase 6.
+Salah lock got "pause for a few days" (today, 3 or 7 days; e.g. menses);
+a prayer marked excused already drops out like a marked one.
+- **Sync:** synced app setting `focus_lock` (on, timer, times as
+  `RoutineTimeKey.value`, difficulty); `salah_lock` gained `pausedUntil`.
+  App lists stay on the phone (`focus_lock_added` / `focus_lock_removed`).
+- Dart: `strict/domain/focus_lock.dart` (`FocusLockSettings`,
+  `StrictDifficulty`, `StrictUnlockRule`, `focusTimerWindows`,
+  `focusTimeWindows`), `presentation/focus_lock_providers.dart`
+  (`focusLockTimeSpansProvider` from `routineDayViewProvider` for 7 days,
+  windows from `focusTimerProvider`, `focusLockConfigProvider` kind
+  `focus`, `focusLockSyncProvider` at the app root),
+  `focus_lock_screen.dart` (`FocusLockScreen`, `FocusLockTimeCard`,
+  `FocusLockTimeSwitch` in `block_editor_sheet.dart`),
+  `strict_widgets.dart` (permission section, apps card and picker shared
+  with the salah page; `LockApps(kind)` notifier).
+- Native: one plan per kind (`config` = salah, `config_focus`;
+  `setStrictLockConfig(config, kind)`), unlock counts per kind.
+  `StrictLockPolicy.activeLocks` / `blockingLock` (salah first) /
+  `nextStart(configs)`. Timer windows carry `source: timer:<session id>`;
+  `StrictLockScheduler.effectiveEnded` reads the Flutter prefs key
+  `flutter.focus_timer_state` and drops them once that timer is paused or
+  stopped (also when done from the notification with the app closed). The
+  lock screen has no "I have prayed" for focus; soft has no text field.
+  One notification channel `iam_strict_lock_v1` named "অ্যাপ লক".
+- Tests: `test/features/strict/focus_lock_test.dart`, Kotlin
+  `StrictLockPolicyTest` (several kinds, timer state).
+
+### 43. Phase 5c-1: sleep lock and Do Not Disturb (2026-11-02, branch feat/sleep-lock)
+User's decisions: sleep lock from a set time (default 23:00) until the
+Fajr start (follows the prayer times; a set morning time instead is
+possible); its own app list and soft/medium difficulty like the focus lock.
+DND during the salah, focus and sleep locks, on by default, a switch on
+each page. 5c-2 (daily limits) comes next as its own PR.
+- **Sync:** synced app setting `sleep_lock` (on, start, endAtFajr, end,
+  difficulty, dnd); `salah_lock` and `focus_lock` gained `dnd` (missing =
+  true). App list `sleep_lock_added` / `sleep_lock_removed` on the phone.
+- Dart: `strict/domain/sleep_lock.dart` (`SleepLockSettings`,
+  `sleepLockWindowOf`: a start before noon belongs to the night before;
+  end = first Fajr after the start, or the set end; at most 16 h),
+  `presentation/sleep_lock_providers.dart` (nights from yesterday, Fajr
+  from `plannerPrayerDayProvider`, config kind `sleep`,
+  `sleepLockSyncProvider` at the app root), `sleep_lock_screen.dart`
+  (`SleepLockScreen`, `SleepLockTimeCard`). `StrictDndTile` and
+  `dndAccessProvider` in `strict_widgets.dart`.
+- Native: kind `sleep` (plan key `config_sleep`), `dnd` in every plan.
+  `StrictDnd` (prefs `iam_strict_dnd`): while a running lock wants DND it
+  sets INTERRUPTION_FILTER_PRIORITY (alarms ring) and keeps the earlier
+  filter; when none does, it restores it only if the filter is still
+  priority (the user's own change wins; DND already on is left alone).
+  Called from the service tick, the service's onDestroy, `reschedule` when
+  nothing runs, and sign-out. Pure rule `StrictDndPolicy.decide`. Channel
+  methods `hasDndAccess`, `openDndSettings`; manifest
+  `ACCESS_NOTIFICATION_POLICY`.
+- Tests: `test/features/strict/sleep_lock_test.dart`, Kotlin
+  `StrictDndPolicyTest`.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

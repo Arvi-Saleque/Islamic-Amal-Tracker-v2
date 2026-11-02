@@ -4963,5 +4963,109 @@
         "type": "String"
       }
     }
+  },
+  "strictLockChannel": "App lock",
+  "salahLockPause": "Pause for a few days",
+  "salahLockPauseToday": "Today only",
+  "salahLockPauseDays": "{days} days",
+  "@salahLockPauseDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "salahLockPausedUntil": "Paused until {date}",
+  "@salahLockPausedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "salahLockResume": "Turn back on",
+  "salahLockExcusedHint": "A prayer marked as excused is not locked either.",
+  "focusLockTitle": "Focus lock",
+  "focusLockSubtitle": "Distracting apps locked while you study or work",
+  "focusLockIntro": "While a focus timer runs, or during the routine times you pick, the chosen apps are covered by a lock screen.",
+  "focusLockMasterSwitch": "Turn on focus lock",
+  "focusLockWhenTitle": "When",
+  "focusLockTimer": "While a focus timer runs",
+  "focusLockTimerHint": "Work rounds only; breaks and a paused timer stay free.",
+  "focusLockTimesHint": "And during these routine times, timer or not:",
+  "focusLockNoTimes": "No routine times yet. Add one on My Day.",
+  "focusLockDifficultyTitle": "If you need to open an app",
+  "focusLockSoft": "Soft",
+  "focusLockMedium": "Medium",
+  "focusLockSoftRule": "A question and a 10 second wait; then the app opens for 5 minutes.",
+  "focusLockMediumRule": "Type a sentence and wait 30 seconds; then the app opens for 10 minutes, up to 3 times a day.",
+  "focusLockPhoneOnly": "The app list stays on this phone; the times and the difficulty go to all your phones.",
+  "focusLockCardOff": "Off · lock distracting apps while you focus",
+  "focusLockCardRunning": "Locked now · until {time}",
+  "@focusLockCardRunning": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focusLockInThisTime": "Focus lock in this time",
+  "focusLockInThisTimeHint": "Chosen apps are locked for the whole time.",
+  "focusLockTurnOnFirst": "Turning this on also turns on the focus lock.",
+  "focusLockDefaultTitle": "focus",
+  "focusLockSentence": "I am leaving my focus time knowingly",
+  "focusLockScreenTitle": "Time for {title}",
+  "@focusLockScreenTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "focusLockSoftQuestion": "Do you really want to open it now? Your focus time is running.",
+  "focusLockNotificationBody": "{title}: apps locked until {time}",
+  "@focusLockNotificationBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "strictDndTitle": "Do Not Disturb during the lock",
+  "strictDndHint": "Calls and notifications stay quiet; alarms still ring. Your earlier mode comes back afterwards.",
+  "strictDndNeedsAccess": "Needs \"Do Not Disturb access\"",
+  "sleepLockTitle": "Sleep lock",
+  "sleepLockSubtitle": "Apps locked at night until Fajr",
+  "sleepLockIntro": "From the time you set at night until Fajr, the chosen apps are covered by a lock screen, so you sleep on time and wake for Fajr.",
+  "sleepLockMasterSwitch": "Turn on sleep lock",
+  "sleepLockStart": "Starts at",
+  "sleepLockEnd": "Ends at",
+  "sleepLockEndFajr": "Fajr",
+  "sleepLockEndFixed": "A set time",
+  "sleepLockRange": "{start} – {end}",
+  "@sleepLockRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepLockCardOff": "Off · lock apps at night until Fajr",
+  "sleepLockSentence": "I am staying up knowingly instead of sleeping",
+  "sleepLockScreenTitle": "Time to sleep",
+  "sleepLockSoftQuestion": "Do you really want to open it now? It is time to sleep.",
+  "sleepLockNotificationBody": "Apps locked until {time}",
+  "@sleepLockNotificationBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }
