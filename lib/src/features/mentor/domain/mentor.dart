@@ -66,6 +66,7 @@ class MentorLink {
     required this.otherName,
     required this.status,
     required this.scopes,
+    this.groupId,
   });
 
   final String id;
@@ -75,6 +76,9 @@ class MentorLink {
   final String? otherName;
   final MentorLinkStatus status;
   final Set<MentorScope> scopes;
+
+  /// The mentor's own group of this student (mentor side only).
+  final String? groupId;
 
   bool get isAccepted => status == MentorLinkStatus.accepted;
 
@@ -102,6 +106,7 @@ class MentorLink {
           ? MentorLinkStatus.accepted
           : MentorLinkStatus.pending,
       scopes: mentorScopesFromJson(json['scopes']),
+      groupId: json['group_id'] is String ? json['group_id'] as String : null,
     );
   }
 }
@@ -156,6 +161,7 @@ class MentorDaySummary {
     this.unlocks,
     this.prayers,
     this.ibadahPercent,
+    this.permissions,
   });
 
   final DateTime day;
@@ -175,6 +181,9 @@ class MentorDaySummary {
 
   /// 0..100.
   final int? ibadahPercent;
+
+  /// Usage access and "display over other apps" are given (locks part).
+  final bool? permissions;
 
   static int? _int(Object? map, String key) {
     if (map is! Map) return null;
@@ -197,6 +206,122 @@ class MentorDaySummary {
       unlocks: _int(locks, 'unlocks'),
       prayers: _int(ibadah, 'prayers'),
       ibadahPercent: _int(ibadah, 'percent'),
+      permissions: locks is Map && locks['permissions'] is bool
+          ? locks['permissions'] as bool
+          : null,
     );
   }
+}
+
+/// A mentor's own group of students (a class, a halaqa).
+class MentorGroup {
+  const MentorGroup({required this.id, required this.name});
+
+  final String id;
+  final String name;
+
+  static MentorGroup? fromJson(Map<String, dynamic> json) {
+    final id = json['group_id'], name = json['name'];
+    if (id is! String || name is! String) return null;
+    return MentorGroup(id: id, name: name);
+  }
+}
+
+/// Alerts on the mentor dashboard (phase 6b).
+enum MentorAlertKind {
+  /// No summary for [mentorNoSummaryDays] days or more.
+  noSummary,
+
+  /// Routine under [mentorLowRoutinePercent]% for [mentorStreakDays] days.
+  lowRoutine,
+
+  /// No study time for [mentorStreakDays] days.
+  noStudy,
+
+  /// Fewer locks on than the day before.
+  lockOff,
+
+  /// Locks are on but their permissions are missing.
+  noPermission,
+
+  /// "Open anyway" more than [mentorManyUnlocks] times on a day.
+  manyUnlocks,
+
+  /// More than [mentorHighWasteMinutes] minutes of time-wasting on a day.
+  highWaste,
+}
+
+const mentorNoSummaryDays = 2;
+const mentorStreakDays = 3;
+const mentorLowRoutinePercent = 50;
+const mentorManyUnlocks = 5;
+const mentorHighWasteMinutes = 120;
+
+class MentorAlert {
+  const MentorAlert(this.kind, [this.value]);
+
+  final MentorAlertKind kind;
+
+  /// Days without a summary, unlock count or waste minutes.
+  final int? value;
+}
+
+DateTime _dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+/// The alerts of one student from their [days] (any order) as of [today].
+/// Only shared parts can raise an alert (missing values never do).
+List<MentorAlert> mentorAlerts(List<MentorDaySummary> days, DateTime today) {
+  final t = _dayOnly(today);
+  final byDay = {for (final d in days) _dayOnly(d.day): d};
+  final alerts = <MentorAlert>[];
+  if (byDay.isEmpty) return alerts;
+
+  final latestDay = byDay.keys.reduce((a, b) => a.isAfter(b) ? a : b);
+  final silent = t.difference(latestDay).inDays;
+  if (silent >= mentorNoSummaryDays) {
+    alerts.add(MentorAlert(MentorAlertKind.noSummary, silent));
+  }
+
+  final streak = [
+    for (var i = 0; i < mentorStreakDays; i++)
+      byDay[DateTime(t.year, t.month, t.day - i)],
+  ];
+  // Today may not be over: the streak may also end yesterday.
+  final streakFromYesterday = [
+    for (var i = 1; i <= mentorStreakDays; i++)
+      byDay[DateTime(t.year, t.month, t.day - i)],
+  ];
+  bool all(List<MentorDaySummary?> list, bool Function(MentorDaySummary) f) =>
+      list.every((d) => d != null && f(d));
+  bool low(MentorDaySummary d) =>
+      d.routineScore != null && d.routineScore! < mentorLowRoutinePercent;
+  bool noStudy(MentorDaySummary d) =>
+      d.studyMinutes != null && d.studyMinutes == 0;
+  if (all(streakFromYesterday, low) || all(streak, low)) {
+    alerts.add(const MentorAlert(MentorAlertKind.lowRoutine));
+  }
+  if (all(streakFromYesterday, noStudy) || all(streak, noStudy)) {
+    alerts.add(const MentorAlert(MentorAlertKind.noStudy));
+  }
+
+  final latest = byDay[latestDay]!;
+  if (silent < mentorNoSummaryDays) {
+    final before =
+        byDay[DateTime(latestDay.year, latestDay.month, latestDay.day - 1)];
+    if (latest.locksOn != null &&
+        before?.locksOn != null &&
+        latest.locksOn! < before!.locksOn!) {
+      alerts.add(const MentorAlert(MentorAlertKind.lockOff));
+    }
+    if (latest.permissions == false && (latest.locksOn ?? 0) > 0) {
+      alerts.add(const MentorAlert(MentorAlertKind.noPermission));
+    }
+    if ((latest.unlocks ?? 0) > mentorManyUnlocks) {
+      alerts.add(MentorAlert(MentorAlertKind.manyUnlocks, latest.unlocks));
+    }
+    if ((latest.wasteMinutes ?? 0) > mentorHighWasteMinutes) {
+      alerts.add(MentorAlert(MentorAlertKind.highWaste, latest.wasteMinutes));
+    }
+  }
+  return alerts;
 }
