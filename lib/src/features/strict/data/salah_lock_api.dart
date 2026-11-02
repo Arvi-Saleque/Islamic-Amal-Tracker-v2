@@ -13,6 +13,9 @@ abstract interface class SalahLockApi {
   Future<bool> canDrawOverlays();
   Future<void> openOverlaySettings();
 
+  /// Saves the daily limits ("{}" turns them off; phase 5c-2).
+  Future<void> setDailyLimits(String json);
+
   /// "Do Not Disturb access" (phase 5c).
   Future<bool> hasDndAccess();
   Future<void> openDndSettings();
@@ -69,6 +72,16 @@ class MethodChannelSalahLockApi implements SalahLockApi {
     try {
       await _channel.invokeMethod<bool>('openOverlaySettings');
     } catch (_) {}
+  }
+
+  @override
+  Future<void> setDailyLimits(String json) async {
+    if (!_android) return;
+    try {
+      await _channel.invokeMethod<bool>('setDailyLimits', {'config': json});
+    } catch (error) {
+      debugPrint('Daily limits failed: $error');
+    }
   }
 
   @override

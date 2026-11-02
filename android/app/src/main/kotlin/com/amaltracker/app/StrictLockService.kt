@@ -15,6 +15,8 @@ import android.os.IBinder
 import android.os.Looper
 import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Date
 
 /**
@@ -30,6 +32,11 @@ class StrictLockService : Service() {
     private var lastShownAt = 0L
     /** The window the notification describes. */
     private var notifiedWindowId: String? = null
+
+    /** Today's usage per package (daily limits), re-read every [USAGE_EVERY_MS]. */
+    private var usage: Map<String, Long> = emptyMap()
+    private var usageAt = 0L
+    private var usageDay = ""
 
     private val tick = object : Runnable {
         override fun run() {
@@ -48,7 +55,7 @@ class StrictLockService : Service() {
             StrictLockScheduler.effectiveEnded(this, configs),
         ).firstOrNull()
         startInForeground(lock)
-        if (lock == null) {
+        if (lock == null && !StrictLockScheduler.limits(this).isActive) {
             stopSelf()
             StrictLockScheduler.reschedule(this)
             return START_NOT_STICKY
@@ -79,19 +86,30 @@ class StrictLockService : Service() {
         val locks = StrictLockPolicy.activeLocks(configs, now, ended)
         val running = locks.firstOrNull()
         StrictDnd.update(this, StrictLockPolicy.wantsDnd(locks))
-        if (running == null) {
+        val limits = StrictLockScheduler.limits(this)
+        if (running == null && !limits.isActive) {
             stopSelf()
             StrictLockScheduler.reschedule(this)
             return false
         }
-        if (running.window.id != notifiedWindowId) startInForeground(running)
+        if ((running?.window?.id ?: LIMITS_ID) != notifiedWindowId) startInForeground(running)
         if (!ScreenTimeChannel.hasUsageAccess(this) || !StrictLockScheduler.canDrawOverlays(this)) {
             return true
         }
         val front = foregroundPackage(now) ?: return true
         if (front == packageName) return true
         val unlocked = StrictLockScheduler.unlockedUntil(this)
-        if (StrictLockPolicy.blockingLock(configs, front, now, ended, unlocked) == null) return true
+        var limitHit: DailyLimitPolicy.Hit? = null
+        if (StrictLockPolicy.blockingLock(configs, front, now, ended, unlocked) == null) {
+            if (!DailyLimitPolicy.relevant(limits, front) || (unlocked[front] ?: 0L) > now) return true
+            val today = DailyLimitPolicy.withLive(usageToday(now), front, usageAt, now)
+            limitHit = DailyLimitPolicy.hit(limits, today, front)
+            if (limitHit == null) {
+                DailyLimitPolicy.warning(limits, today, front, StrictLockScheduler.limitWarnedToday(this))
+                    ?.let { warn(limits, front, it) }
+                return true
+            }
+        }
         // The lock screen is in front already, or was just shown for this app.
         if (StrictLockActivity.isShowing()) return true
         if (front == lastShownPackage && now - lastShownAt < 1500) return true
@@ -101,8 +119,45 @@ class StrictLockService : Service() {
             Intent(this, StrictLockActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 .putExtra(StrictLockActivity.EXTRA_PACKAGE, front)
+                .putExtra(StrictLockActivity.EXTRA_LIMIT, limitHit != null)
+                .putExtra(StrictLockActivity.EXTRA_LIMIT_TOTAL, limitHit?.total == true)
         )
         return true
+    }
+
+    /** Foreground ms per package since midnight; re-read at most every [USAGE_EVERY_MS]. */
+    private fun usageToday(now: Long): Map<String, Long> {
+        val day = LocalDate.now().toString()
+        if (day == usageDay && now - usageAt < USAGE_EVERY_MS) return usage
+        val midnight = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        usage = try {
+            ScreenTimeUsage.foregroundMs(ScreenTimeChannel.readEvents(this, midnight, now), midnight, now + 1, now)
+        } catch (error: Exception) {
+            usage
+        }
+        usageAt = now
+        usageDay = day
+        return usage
+    }
+
+    /** "A few minutes left" (once a day per limit). */
+    private fun warn(limits: DailyLimitConfig, pkg: String, warning: DailyLimitPolicy.Warning) {
+        StrictLockScheduler.markLimitWarned(this, warning.key)
+        val title = if (warning.total) limits.totalName else appLabel(this, pkg)
+        val minutes = ((warning.leftMs + 59_999L) / 60_000L).toString()
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.createNotificationChannel(
+                NotificationChannel(WARN_CHANNEL_ID, limits.lock.labels.notificationTitle, NotificationManager.IMPORTANCE_DEFAULT)
+            )
+        }
+        val notification = NotificationCompat.Builder(this, WARN_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_notification)
+            .setContentTitle(StrictLockPolicy.fill(limits.warnTitle, mapOf("title" to title, "minutes" to minutes)))
+            .setContentText(limits.warnBody)
+            .setAutoCancel(true)
+            .build()
+        runCatching { manager.notify(WARN_NOTIFICATION_ID, notification) }
     }
 
     /** The app that last came to the front in the last minute. */
@@ -119,8 +174,9 @@ class StrictLockService : Service() {
     }
 
     private fun startInForeground(lock: StrictLock?) {
-        notifiedWindowId = lock?.window?.id
-        val config = lock?.config ?: StrictLockScheduler.config(this)
+        notifiedWindowId = lock?.window?.id ?: LIMITS_ID
+        // No window runs: only the daily limits keep the service on.
+        val config = lock?.config ?: StrictLockScheduler.limits(this).lock
         val window = lock?.window
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -130,7 +186,7 @@ class StrictLockService : Service() {
             )
         }
         val labels = config.labels
-        val body = if (window == null) "" else StrictLockPolicy.fill(
+        val body = if (window == null) labels.notificationBody else StrictLockPolicy.fill(
             labels.notificationBody,
             mapOf(
                 "prayer" to labels.prayerName(window.prayer),
@@ -164,6 +220,18 @@ class StrictLockService : Service() {
         private const val CHANNEL_ID = "iam_strict_lock_v1"
         private const val NOTIFICATION_ID = 7402
         private const val TICK_MS = 1000L
+        private const val LIMITS_ID = "limits"
+        private const val USAGE_EVERY_MS = 15_000L
+        private const val WARN_CHANNEL_ID = "iam_strict_limit_warn_v1"
+        private const val WARN_NOTIFICATION_ID = 7403
+
+        /** The app's name for messages, or its package. */
+        fun appLabel(context: Context, pkg: String): String = try {
+            val pm = context.packageManager
+            pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+        } catch (error: Exception) {
+            pkg
+        }
 
         fun stop(context: Context) {
             context.stopService(Intent(context, StrictLockService::class.java))

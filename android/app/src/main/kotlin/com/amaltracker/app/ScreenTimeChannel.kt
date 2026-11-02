@@ -48,6 +48,11 @@ object ScreenTimeChannel {
                         result.success(false)
                     }
                 }
+                // Daily limits (phase 5c-2).
+                "setDailyLimits" -> {
+                    StrictLockScheduler.setLimits(appContext, call.argument<String>("config"))
+                    result.success(true)
+                }
                 // Do Not Disturb for the locks (phase 5c).
                 "hasDndAccess" -> result.success(StrictDnd.hasAccess(appContext))
                 "openDndSettings" -> {
@@ -170,7 +175,7 @@ object ScreenTimeChannel {
         return mode == AppOpsManager.MODE_ALLOWED
     }
 
-    private fun readEvents(context: Context, from: Long, to: Long): List<UsageEventLite> {
+    fun readEvents(context: Context, from: Long, to: Long): List<UsageEventLite> {
         val manager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val events = manager.queryEvents(from, to)
         val out = ArrayList<UsageEventLite>()

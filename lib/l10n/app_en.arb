@@ -5067,5 +5067,71 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dailyLimitTitle": "Daily limits",
+  "dailyLimitSubtitle": "A daily time limit for apps",
+  "dailyLimitIntro": "Set how long an app may be used each day. You get a warning 5 minutes before the end; when the time is used up, the app is locked until midnight.",
+  "dailyLimitMasterSwitch": "Turn on daily limits",
+  "dailyLimitTotalTitle": "All time-wasting apps together",
+  "dailyLimitTotalSwitch": "One limit for all of them",
+  "dailyLimitTotalHint": "Apps marked as time-wasting on the phone time list.",
+  "dailyLimitUsedLeft": "Used today {used} · {left} left",
+  "@dailyLimitUsedLeft": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyLimitAppsTitle": "Limit per app",
+  "dailyLimitRemove": "Remove limit",
+  "dailyLimitAddApp": "Add an app",
+  "dailyLimitAddHint": "Most used today first. A new limit starts at 30 minutes.",
+  "dailyLimitUsedToday": "Today {time}",
+  "@dailyLimitUsedToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyLimitPerDay": "Per day",
+  "dailyLimitHowItWorks": "A notification 5 minutes before the end; after that the app stays locked until midnight. A new day starts fresh.",
+  "dailyLimitPhoneOnly": "The limits go to all your phones; the time is counted on each phone separately.",
+  "dailyLimitCardOff": "Off · set a daily time for apps",
+  "dailyLimitCardOn": "On · {count} limits",
+  "@dailyLimitCardOn": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyLimitTotalName": "Time-wasting apps",
+  "dailyLimitWarnTitle": "{title}: {minutes} min left today",
+  "@dailyLimitWarnTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyLimitWarnBody": "Then it is locked until midnight.",
+  "dailyLimitSentence": "I am going over my daily limit knowingly",
+  "dailyLimitScreenTitle": "{title}: today's time is used up",
+  "@dailyLimitScreenTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyLimitSoftQuestion": "Today's time is used up. Open it anyway?",
+  "dailyLimitNotificationBody": "Keeping an eye on today's limits"
 }

@@ -27,6 +27,7 @@ import '../features/tracker/presentation/dhikr/providers/pending_dhikr_input_pro
 import 'app_router.dart';
 import '../features/routine_times/presentation/routine_nudge_sync.dart';
 import '../features/goals/presentation/weekly_review_sync.dart';
+import '../features/strict/presentation/daily_limits_providers.dart';
 import '../features/strict/presentation/focus_lock_providers.dart';
 import '../features/strict/presentation/salah_lock_providers.dart';
 import '../features/strict/presentation/sleep_lock_providers.dart';
@@ -227,6 +228,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
       ref.watch(focusLockSyncProvider);
       // Sleep lock plan (off until the user turns it on).
       ref.watch(sleepLockSyncProvider);
+      // Daily limits (off until the user turns them on).
+      ref.watch(dailyLimitSyncProvider);
     }
 
     return onboardingCompleted.when(

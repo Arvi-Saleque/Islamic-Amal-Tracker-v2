@@ -10692,4 +10692,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String sleepLockNotificationBody(String time) {
     return 'Apps locked until $time';
   }
+
+  @override
+  String get dailyLimitTitle => 'Daily limits';
+
+  @override
+  String get dailyLimitSubtitle => 'A daily time limit for apps';
+
+  @override
+  String get dailyLimitIntro =>
+      'Set how long an app may be used each day. You get a warning 5 minutes before the end; when the time is used up, the app is locked until midnight.';
+
+  @override
+  String get dailyLimitMasterSwitch => 'Turn on daily limits';
+
+  @override
+  String get dailyLimitTotalTitle => 'All time-wasting apps together';
+
+  @override
+  String get dailyLimitTotalSwitch => 'One limit for all of them';
+
+  @override
+  String get dailyLimitTotalHint =>
+      'Apps marked as time-wasting on the phone time list.';
+
+  @override
+  String dailyLimitUsedLeft(String used, String left) {
+    return 'Used today $used · $left left';
+  }
+
+  @override
+  String get dailyLimitAppsTitle => 'Limit per app';
+
+  @override
+  String get dailyLimitRemove => 'Remove limit';
+
+  @override
+  String get dailyLimitAddApp => 'Add an app';
+
+  @override
+  String get dailyLimitAddHint =>
+      'Most used today first. A new limit starts at 30 minutes.';
+
+  @override
+  String dailyLimitUsedToday(String time) {
+    return 'Today $time';
+  }
+
+  @override
+  String get dailyLimitPerDay => 'Per day';
+
+  @override
+  String get dailyLimitHowItWorks =>
+      'A notification 5 minutes before the end; after that the app stays locked until midnight. A new day starts fresh.';
+
+  @override
+  String get dailyLimitPhoneOnly =>
+      'The limits go to all your phones; the time is counted on each phone separately.';
+
+  @override
+  String get dailyLimitCardOff => 'Off · set a daily time for apps';
+
+  @override
+  String dailyLimitCardOn(String count) {
+    return 'On · $count limits';
+  }
+
+  @override
+  String get dailyLimitTotalName => 'Time-wasting apps';
+
+  @override
+  String dailyLimitWarnTitle(String title, String minutes) {
+    return '$title: $minutes min left today';
+  }
+
+  @override
+  String get dailyLimitWarnBody => 'Then it is locked until midnight.';
+
+  @override
+  String get dailyLimitSentence => 'I am going over my daily limit knowingly';
+
+  @override
+  String dailyLimitScreenTitle(String title) {
+    return '$title: today\'s time is used up';
+  }
+
+  @override
+  String get dailyLimitSoftQuestion =>
+      'Today\'s time is used up. Open it anyway?';
+
+  @override
+  String get dailyLimitNotificationBody => 'Keeping an eye on today\'s limits';
 }

@@ -17,6 +17,7 @@ import 'widgets/settings_section_card.dart';
 import 'widgets/settings_showcase.dart';
 import 'widgets/debug_data_card.dart';
 import '../../app_guide/presentation/app_guide_screen.dart';
+import '../../strict/presentation/daily_limits_screen.dart';
 import '../../strict/presentation/focus_lock_screen.dart';
 import '../../strict/presentation/salah_lock_screen.dart';
 import '../../strict/presentation/sleep_lock_screen.dart';
@@ -189,6 +190,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   subtitle: l10n.sleepLockSubtitle,
                   accent: tokens.primaryAccent,
                   onTap: () => _openDetail(context, const SleepLockScreen()),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                SettingsActionTile(
+                  icon: Icons.hourglass_bottom_rounded,
+                  title: l10n.dailyLimitTitle,
+                  subtitle: l10n.dailyLimitSubtitle,
+                  accent: tokens.warningColor,
+                  onTap: () => _openDetail(context, const DailyLimitsScreen()),
                 ),
               ],
               const SizedBox(height: AppSpacing.sm),

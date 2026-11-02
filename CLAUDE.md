@@ -1623,6 +1623,34 @@ each page. 5c-2 (daily limits) comes next as its own PR.
   `ACCESS_NOTIFICATION_POLICY`.
 - Tests: `test/features/strict/sleep_lock_test.dart`, Kotlin
   `StrictDndPolicyTest`.
+- Merged as #116 together with phase 5b (the focus-lock branch was not
+  merged on its own; #116's title says "sleep lock" only).
+
+### 44. Phase 5c-2: daily limits (2026-11-02, branch feat/daily-limits)
+User's decisions: a limit per app and an optional total for all
+time-wasting apps; a warning 5 minutes before the end, then a lock until
+midnight; soft/medium unlock like the other locks.
+- **Sync:** synced app setting `daily_limits` (on, apps {package:
+  minutes, 5..600}, total, difficulty). Usage is counted on each phone.
+- Dart: `strict/domain/daily_limits.dart`,
+  `presentation/daily_limits_providers.dart` (total apps = launchable apps
+  of kind waste; config "{}" when off; `dailyLimitSyncProvider` at the app
+  root; today's use from `screenTimeSummaryProvider`),
+  `daily_limits_screen.dart` (`DailyLimitsScreen` with add-app sheet,
+  `DailyLimitsTimeCard`).
+- Native: `DailyLimit.kt` (`DailyLimitConfig`, pure `DailyLimitPolicy`:
+  relevant / hit (own limit before the total) / warning (once a day per
+  limit) / lockFor / withLive). Prefs key `limits` in `iam_strict_lock`,
+  warned keys per day. While limits are on the service runs all day
+  (notification "আজকের সীমা খেয়াল রাখা হচ্ছে"); usage since midnight is
+  re-read every 15 s (`ScreenTimeUsage.foregroundMs` over
+  `ScreenTimeChannel.readEvents`) plus the live time of the app in front.
+  A used-up limit opens `StrictLockActivity` with `EXTRA_LIMIT` (kind
+  `limit`, window until midnight, unlock count of its own). Warning
+  notification channel `iam_strict_limit_warn_v1`, id 7403. Channel
+  method `setDailyLimits`.
+- Tests: `test/features/strict/daily_limits_test.dart`, Kotlin
+  `DailyLimitTest`.
 
 ## Open items (in priority order)
 
