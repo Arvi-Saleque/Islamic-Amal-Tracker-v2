@@ -1797,11 +1797,10 @@ sees an alert; the phone stays the student's (no force).
   (`alert = false`) stays an update.
 - Other findings from the same test, not fixed yet ("Not today" was fixed
   in 50): a deleted full-screen reminder ("testing reminder") still fired
-  (cause not found, needs the phone's reminder diagnostics); the
-  Reminders "upcoming today" count includes the hero card; Home's "now: after
-  Asr" routine card is unclear and does not scroll to that routine; the promo preview
+  (cause not found, needs the phone's reminder diagnostics); the promo preview
   button is visible to users (kept, user's choice). Same-minute order and the
-  localized screen texts were fixed in 51.
+  localized screen texts were fixed in 51, the reminder count and the
+  Home routine card in 52.
 
 ### 50. Phone test fix: "Not today" and previews (2026-11-02, branch fix/dhikr-not-today)
 - Tester saw "next reminder 5:48 AM" at 10:13 and no reminder all day:
@@ -1839,6 +1838,21 @@ sees an alert; the phone stays the student's (no force).
   occurrences have no code and keep the phone's language until rescheduled.
 - Tests: Kotlin `FullScreenReminderOrderTest`; Dart
   `full_screen_delivery_mode_test.dart` (localeCode in the arguments).
+
+### 52. Phone test fix: reminder count, Home routine card (2026-11-02, branch fix/home-routine-card)
+User's decisions after the tester's notes:
+- Reminders page "upcoming today" counts only the list under it (the next
+  reminder has its own card above; it was counted twice).
+- Home's routine card read like the prayer's time left. Labels:
+  `plannerNowRunning` "এখনকার রুটিন" / "Routine now", `plannerNextBlock`
+  "পরের রুটিন" / "Next routine"; a running time with items shows
+  "{n}টি কাজ বাকি" or "এই রুটিনের সব কাজ শেষ" (`PlannerNowCard.tasksDone` /
+  `tasksTotal`, from `routineProgressProvider`; also on the routine page).
+- Tapping it opens today's routine page on the Today tab scrolled to that
+  time: `routineFocusRequestProvider` (rule id) +
+  `RoutineFocusTarget` in `RoutineTimeline` (`Scrollable.ensureVisible`,
+  then the request is cleared).
+- Test: `test/features/day_planner/planner_now_card_tasks_test.dart`.
 
 ## Open items (in priority order)
 

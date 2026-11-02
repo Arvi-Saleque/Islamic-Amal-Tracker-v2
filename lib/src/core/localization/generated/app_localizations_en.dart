@@ -9169,7 +9169,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerTimeline => 'Timeline';
 
   @override
-  String get plannerNowRunning => 'Now';
+  String get plannerNowRunning => 'Routine now';
+
+  @override
+  String plannerTasksLeft(String count) {
+    return '$count to do';
+  }
+
+  @override
+  String get plannerTasksDone => 'All done in this routine';
 
   @override
   String plannerLeft(String duration) {
@@ -9397,7 +9405,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get plannerNextBlock => 'Next';
+  String get plannerNextBlock => 'Next routine';
 
   @override
   String plannerStartsIn(String duration) {

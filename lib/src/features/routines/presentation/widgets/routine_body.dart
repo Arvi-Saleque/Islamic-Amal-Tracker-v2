@@ -31,6 +31,7 @@ import '../../../tracker/presentation/reading/widgets/reading_helpers.dart';
 import '../../../tracker/presentation/reading/sheets/log_reading/log_reading_sheet.dart';
 import '../../../tracker/presentation/reflection/sheets/log_reflection_sheet.dart';
 import '../models/routine_item_progress.dart';
+import '../providers/routine_focus_provider.dart';
 import '../../../../core/database/routine_time_key.dart';
 import 'routine_helpers.dart';
 import '../sheets/add_to_routine_sheet.dart';
@@ -106,6 +107,15 @@ class RoutineTimeline extends ConsumerWidget {
     });
     final tourBlock = firstWithItems < 0 ? null : plan.blocks[firstWithItems];
 
+    // Home's card asked to show this time: the running one when it matches,
+    // else its first block today.
+    final focusId = isToday ? ref.watch(routineFocusRequestProvider) : null;
+    final focusBlock = focusId == null
+        ? null
+        : (running?.rule.id == focusId
+              ? running
+              : plan.blocks.where((b) => b.rule.id == focusId).firstOrNull);
+
     Widget timeEntry(PlannedBlock block) {
       final time = view.timeOf(block);
       // An own time with nothing in it is marked done / partial / skipped;
@@ -161,19 +171,22 @@ class RoutineTimeline extends ConsumerWidget {
             _NowEntry(:final start) => PlannerNowLine(minute: start),
             _TimeEntry(:final block) => PlannerDimmed(
               dimmed: isPast(block.span.end),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  timeEntry(block),
-                  // Planner phase 2: the day's tasks at this time.
-                  if (view.timeOf(block) case final RoutineTime time
-                      when !block.carriedOver)
-                    TimeTasksList(
-                      day: plan.day,
-                      timeKey: time.key,
-                      canTick: isToday,
-                    ),
-                ],
+              child: RoutineFocusTarget(
+                focus: identical(block, focusBlock),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    timeEntry(block),
+                    // Planner phase 2: the day's tasks at this time.
+                    if (view.timeOf(block) case final RoutineTime time
+                        when !block.carriedOver)
+                      TimeTasksList(
+                        day: plan.day,
+                        timeKey: time.key,
+                        canTick: isToday,
+                      ),
+                  ],
+                ),
               ),
             ),
           },

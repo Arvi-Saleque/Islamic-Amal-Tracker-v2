@@ -344,6 +344,9 @@ class _DayContent extends ConsumerWidget {
         : null;
     final running = nowMinute == null ? null : plan.blockAt(nowMinute);
     final custom = ref.watch(plannerCustomCategoriesProvider).value ?? const [];
+    final runningSummary = running == null
+        ? null
+        : summaryMap[view.timeOf(running)?.key];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -372,6 +375,8 @@ class _DayContent extends ConsumerWidget {
             ),
             nowMinute: nowMinute,
             next: plan.nextAfter(nowMinute),
+            tasksDone: runningSummary?.completedCount ?? 0,
+            tasksTotal: runningSummary?.totalCount ?? 0,
             onTap: (view.timeOf(running)?.isCustom ?? false)
                 ? () => showBlockEditorSheet(
                     context,

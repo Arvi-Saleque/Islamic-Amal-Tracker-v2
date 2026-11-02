@@ -4,8 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../goals/presentation/providers/goals_providers.dart';
 import '../../../home/presentation/providers/home_date_provider.dart';
 import '../../../routine_times/routine_times_providers.dart';
+import '../../../routines/presentation/providers/routine_focus_provider.dart';
+import '../../../routines/presentation/providers/routine_progress_provider.dart';
 import '../planner_visuals.dart';
 import '../providers/day_planner_providers.dart';
 import 'planner_now_card.dart';
@@ -33,6 +36,10 @@ class HomePlannerCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final custom = ref.watch(plannerCustomCategoriesProvider).value ?? const [];
+    final timeKey = view.timeOf(block)?.key;
+    final summary = timeKey == null
+        ? null
+        : ref.watch(routineProgressProvider).value?[timeKey];
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -41,7 +48,15 @@ class HomePlannerCard extends ConsumerWidget {
         look: plannerCategoryLook(l10n, tokens, custom, block.rule.category),
         nowMinute: now,
         next: running == null ? null : next,
-        onTap: () => context.go('/routines'),
+        tasksDone: summary?.completedCount ?? 0,
+        tasksTotal: summary?.totalCount ?? 0,
+        // Opens today's routine page scrolled to this time.
+        onTap: () {
+          ref.read(plannerSelectedDayProvider.notifier).show(null);
+          ref.read(routinePageTabProvider.notifier).show(RoutinePageTab.today);
+          ref.read(routineFocusRequestProvider.notifier).request(block.rule.id);
+          context.go('/routines');
+        },
       ),
     );
   }
