@@ -287,7 +287,7 @@ class _SummaryStep extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: PremiumStatCard(
+              child: PremiumStatTile(
                 icon: Icons.task_alt_rounded,
                 title: l10n.weeklyReviewTasksDone,
                 value: n(summary.tasksDone),
@@ -299,7 +299,7 @@ class _SummaryStep extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: PremiumStatCard(
+              child: PremiumStatTile(
                 icon: Icons.pending_actions_rounded,
                 title: l10n.weeklyReviewLeftoverCount,
                 value: n(summary.leftover.length),
@@ -314,7 +314,7 @@ class _SummaryStep extends StatelessWidget {
             children: [
               if (summary.goalsReached > 0)
                 Expanded(
-                  child: PremiumStatCard(
+                  child: PremiumStatTile(
                     icon: Icons.emoji_events_rounded,
                     title: l10n.weeklyReviewGoalsReached,
                     value: n(summary.goalsReached),
@@ -325,7 +325,7 @@ class _SummaryStep extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
               if (blocks > 0)
                 Expanded(
-                  child: PremiumStatCard(
+                  child: PremiumStatTile(
                     icon: Icons.view_timeline_rounded,
                     title: l10n.weeklyReviewBlocks,
                     value: n(summary.blocksDone),
