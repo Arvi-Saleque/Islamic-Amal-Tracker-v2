@@ -39,16 +39,32 @@ object DhikrIntervalScheduler {
     private const val NEXT_KINDS_KEY = "next_fire_kinds"
     private const val SHOWN_KINDS_KEY = "shown_kinds"
     private const val SHOWN_WINDOW_KEY = "shown_window_date"
+    private const val PREVIEW_KINDS_KEY = "preview_kinds"
     private const val ALARM_REQUEST_CODE = 0x0D1C4
     private const val PREVIEW_REQUEST_CODE = 0x0D1C5
     private const val HOME_WIDGET_PREFS = "HomeWidgetPreferences"
     const val NOTIFICATION_ID = 7301
 
+    /** A preview has its own notification, so it never replaces a real one. */
+    const val PREVIEW_NOTIFICATION_ID = 7302
+
     /** A fire delivered this late (phone off, Doze) is skipped. */
     const val MAX_LATE_MILLIS = 30L * 60L * 1000L
 
-    fun updateConfig(context: Context, raw: String?): Boolean {
-        val ok = prefs(context).edit().putString(CONFIG_KEY, raw).commit()
+    /**
+     * Stores the app's settings and re-arms. [resumeKinds] are the kinds the
+     * user just changed in Settings: their "Not today" is dropped, since
+     * changing a reminder means wanting it today. Pushes on start, resume,
+     * sync or a language change pass none and keep the pause.
+     */
+    fun updateConfig(
+        context: Context,
+        raw: String?,
+        resumeKinds: List<DhikrIntervalKind> = emptyList()
+    ): Boolean {
+        val editor = prefs(context).edit().putString(CONFIG_KEY, raw)
+        for (kind in resumeKinds) editor.remove("$PAUSED_PREFIX${kind.id}")
+        val ok = editor.commit()
         reschedule(context)
         if (DhikrIntervalConfig.parse(raw)?.anyEnabled != true) cancelNotification(context)
         return ok
@@ -67,6 +83,36 @@ object DhikrIntervalScheduler {
         for (kind in kinds) editor.putString("$PAUSED_PREFIX${kind.id}", windowDate.toString())
         editor.commit()
     }
+
+    /** Drops "Not today" for [kinds] ("Turn on again today") and re-arms. */
+    fun resume(context: Context, kinds: List<DhikrIntervalKind> = DhikrIntervalKind.entries) {
+        val editor = prefs(context).edit()
+        for (kind in kinds) editor.remove("$PAUSED_PREFIX${kind.id}")
+        editor.commit()
+        reschedule(context)
+    }
+
+    /** Turned-on kinds that a "Not today" still silences right now. */
+    fun pausedKindsNow(context: Context): List<DhikrIntervalKind> {
+        val config = config(context) ?: return emptyList()
+        val zone = ZoneId.systemDefault()
+        val now = ZonedDateTime.now(zone)
+        val engine = engineConfig(context)
+        return config.kinds
+            .map { it.toPlannerRule(pausedDate(context, it.kind)) }
+            .filter { rule ->
+                runCatching {
+                    DhikrIntervalPlanner.isPausedNow(rule, now) { date -> anchorsFor(engine, date, zone) }
+                }.getOrDefault(false)
+            }
+            .map { it.kind }
+    }
+
+    private fun engineConfig(context: Context): PrayerEngineConfig? =
+        PrayerEngineConfig.parse(
+            context.getSharedPreferences(HOME_WIDGET_PREFS, Context.MODE_PRIVATE)
+                .getString(PrayerWidgetDataStore.ENGINE_CONFIG_KEY, null)
+        )
 
     /**
      * Arms the next reminder. [notBeforeMillis] keeps a fire that arrives a
@@ -87,10 +133,7 @@ object DhikrIntervalScheduler {
         val zone = ZoneId.systemDefault()
         val nowMillis = maxOf(System.currentTimeMillis(), notBeforeMillis)
         val now = ZonedDateTime.ofInstant(Instant.ofEpochMilli(nowMillis), zone)
-        val engine = PrayerEngineConfig.parse(
-            context.getSharedPreferences(HOME_WIDGET_PREFS, Context.MODE_PRIVATE)
-                .getString(PrayerWidgetDataStore.ENGINE_CONFIG_KEY, null)
-        )
+        val engine = engineConfig(context)
         val rules = config.kinds.map { it.toPlannerRule(pausedDate(context, it.kind)) }
         val fire = try {
             DhikrIntervalPlanner.nextFire(rules, now) { date -> anchorsFor(engine, date, zone) }
@@ -168,6 +211,9 @@ object DhikrIntervalScheduler {
         if (prefs.contains(SHOWN_KINDS_KEY)) {
             runCatching { NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID) }
         }
+        if (prefs.contains(PREVIEW_KINDS_KEY)) {
+            runCatching { NotificationManagerCompat.from(context).cancel(PREVIEW_NOTIFICATION_ID) }
+        }
         return prefs.edit().clear().commit()
     }
 
@@ -226,6 +272,18 @@ object DhikrIntervalScheduler {
         prefs(context).getString(SHOWN_KINDS_KEY, "").orEmpty()
             .split(",").mapNotNull { DhikrIntervalKind.fromId(it) }
 
+    /** The kinds of the preview on screen (see [postNotification] preview). */
+    fun previewKinds(context: Context): List<DhikrIntervalKind> =
+        prefs(context).getString(PREVIEW_KINDS_KEY, "").orEmpty()
+            .split(",").mapNotNull { DhikrIntervalKind.fromId(it) }
+
+    /** Closes a preview: its buttons only do this. */
+    fun cancelPreview(context: Context) {
+        NotificationManagerCompat.from(context).cancel(PREVIEW_NOTIFICATION_ID)
+        prefs(context).edit().remove(PREVIEW_KINDS_KEY).apply()
+        DhikrIntervalActivity.refreshIfShowing()
+    }
+
     fun shownWindowDate(context: Context): LocalDate? =
         prefs(context).getString(SHOWN_WINDOW_KEY, null)?.let {
             runCatching { LocalDate.parse(it) }.getOrNull()
@@ -234,16 +292,22 @@ object DhikrIntervalScheduler {
     /**
      * Posts (or updates, without sound) the reminder for [kinds]. [alert]
      * false is used after one kind of a combined reminder was marked done.
+     *
+     * [preview] (Settings' "Try it" and "Show both together") looks the same
+     * but has its own notification and state: its "Recited" and "Not today"
+     * only close it, so a preview never pauses the real reminders or adds to
+     * the tracker.
      */
     fun postNotification(
         context: Context,
         config: DhikrIntervalConfig,
         kinds: List<DhikrIntervalKind>,
         windowDate: LocalDate,
-        alert: Boolean = true
+        alert: Boolean = true,
+        preview: Boolean = false
     ) {
         if (kinds.isEmpty()) {
-            cancelNotification(context)
+            if (preview) cancelPreview(context) else cancelNotification(context)
             return
         }
         if (
@@ -254,10 +318,17 @@ object DhikrIntervalScheduler {
             Log.w(TAG, "POST_NOTIFICATIONS denied; dhikr reminder not posted")
             return
         }
-        prefs(context).edit()
-            .putString(SHOWN_KINDS_KEY, kinds.joinToString(",") { it.id })
-            .putString(SHOWN_WINDOW_KEY, windowDate.toString())
-            .apply()
+        if (preview) {
+            prefs(context).edit()
+                .putString(PREVIEW_KINDS_KEY, kinds.joinToString(",") { it.id })
+                .apply()
+        } else {
+            prefs(context).edit()
+                .putString(SHOWN_KINDS_KEY, kinds.joinToString(",") { it.id })
+                .putString(SHOWN_WINDOW_KEY, windowDate.toString())
+                .apply()
+        }
+        val notificationId = if (preview) PREVIEW_NOTIFICATION_ID else NOTIFICATION_ID
 
         val labels = config.labels
         val audioKind = kinds.firstOrNull { config.rule(it)?.audio == true }
@@ -291,7 +362,7 @@ object DhikrIntervalScheduler {
             .setAutoCancel(!wantsFullScreen)
             .setOnlyAlertOnce(!alert)
         if (wantsFullScreen) {
-            builder.setContentIntent(screenPendingIntent(context))
+            builder.setContentIntent(screenPendingIntent(context, preview))
         } else if (contentIntent != null) {
             builder.setContentIntent(contentIntent)
         }
@@ -300,7 +371,7 @@ object DhikrIntervalScheduler {
         // banner instead while the phone is unlocked. Never over a ringing
         // Strong Alarm.
         if (alert && wantsFullScreen && !AlarmForegroundService.isRinging) {
-            builder.setFullScreenIntent(screenPendingIntent(context), true)
+            builder.setFullScreenIntent(screenPendingIntent(context, preview), true)
         }
 
         for (kind in kinds) {
@@ -308,13 +379,13 @@ object DhikrIntervalScheduler {
             builder.addAction(
                 android.R.drawable.checkbox_on_background,
                 labels.done(kind),
-                actionPendingIntent(context, DhikrIntervalReceiver.ACTION_DONE, kind, windowDate)
+                actionPendingIntent(context, DhikrIntervalReceiver.ACTION_DONE, kind, windowDate, preview)
             )
         }
         builder.addAction(
             android.R.drawable.ic_menu_close_clear_cancel,
             labels.notToday,
-            actionPendingIntent(context, DhikrIntervalReceiver.ACTION_NOT_TODAY, null, windowDate)
+            actionPendingIntent(context, DhikrIntervalReceiver.ACTION_NOT_TODAY, null, windowDate, preview)
         )
 
         if (alert && audioKind != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
@@ -328,8 +399,8 @@ object DhikrIntervalScheduler {
             // often no banner) for an update, so a reminder left unhandled
             // kept every later one off the lock screen. A silent refresh after
             // one kind was marked done stays an update.
-            if (alert) manager.cancel(NOTIFICATION_ID)
-            manager.notify(NOTIFICATION_ID, builder.build())
+            if (alert) manager.cancel(notificationId)
+            manager.notify(notificationId, builder.build())
         } catch (e: SecurityException) {
             Log.e(TAG, "Unable to post dhikr reminder: ${e.message}")
         }
@@ -341,8 +412,9 @@ object DhikrIntervalScheduler {
         DhikrIntervalActivity.refreshIfShowing()
     }
 
-    fun screenIntent(context: Context): Intent =
+    fun screenIntent(context: Context, preview: Boolean = false): Intent =
         Intent(context, DhikrIntervalActivity::class.java).apply {
+            putExtra(DhikrIntervalReceiver.EXTRA_PREVIEW, preview)
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or
@@ -351,11 +423,11 @@ object DhikrIntervalScheduler {
             )
         }
 
-    private fun screenPendingIntent(context: Context): PendingIntent =
+    private fun screenPendingIntent(context: Context, preview: Boolean): PendingIntent =
         PendingIntent.getActivity(
             context,
-            ALARM_REQUEST_CODE xor 0xF511,
-            screenIntent(context),
+            ALARM_REQUEST_CODE xor (if (preview) 0xF512 else 0xF511),
+            screenIntent(context, preview),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -363,15 +435,19 @@ object DhikrIntervalScheduler {
         context: Context,
         action: String,
         kind: DhikrIntervalKind?,
-        windowDate: LocalDate
+        windowDate: LocalDate,
+        preview: Boolean
     ): PendingIntent {
+        val scope = if (preview) "preview" else "real"
         val intent = Intent(context, DhikrIntervalReceiver::class.java).apply {
             this.action = action
-            data = Uri.parse("iam://dhikr-interval/$action/${kind?.id ?: "all"}")
+            data = Uri.parse("iam://dhikr-interval/$scope/$action/${kind?.id ?: "all"}")
             if (kind != null) putExtra(DhikrIntervalReceiver.EXTRA_KIND, kind.id)
             putExtra(DhikrIntervalReceiver.EXTRA_WINDOW_DATE, windowDate.toString())
+            putExtra(DhikrIntervalReceiver.EXTRA_PREVIEW, preview)
         }
-        val code = ALARM_REQUEST_CODE xor (action.hashCode() * 31 + (kind?.ordinal ?: 9))
+        val code = ALARM_REQUEST_CODE xor
+            (action.hashCode() * 31 + (kind?.ordinal ?: 9) + (if (preview) 17 else 0))
         return PendingIntent.getBroadcast(
             context,
             code,

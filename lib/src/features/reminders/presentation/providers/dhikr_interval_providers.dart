@@ -15,16 +15,16 @@ final dhikrIntervalSettingsProvider =
       return ref.watch(dhikrIntervalServiceProvider).watch(kind);
     });
 
-/// When the next Durood/Istighfar reminder rings (Android only).
-final dhikrIntervalNextFireProvider = FutureProvider.autoDispose<DateTime?>((
-  ref,
-) {
-  // Refresh whenever either kind's settings change.
-  for (final kind in DhikrIntervalKind.values) {
-    ref.watch(dhikrIntervalSettingsProvider(kind));
-  }
-  return ref.watch(dhikrIntervalServiceProvider).nextFire();
-});
+/// When the next Durood/Istighfar reminder rings and which kinds "Not today"
+/// silences (Android only).
+final dhikrIntervalStatusProvider =
+    FutureProvider.autoDispose<DhikrIntervalStatus>((ref) {
+      // Refresh whenever either kind's settings change.
+      for (final kind in DhikrIntervalKind.values) {
+        ref.watch(dhikrIntervalSettingsProvider(kind));
+      }
+      return ref.watch(dhikrIntervalServiceProvider).status();
+    });
 
 /// Keeps the native Durood/Istighfar schedule in step with the settings
 /// (also after a sync from another device), the dhikr items, the language

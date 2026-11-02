@@ -85,15 +85,8 @@ object DhikrIntervalPlanner {
         anchors: DhikrDayAnchors
     ): List<ZonedDateTime> {
         if (!rule.enabled || rule.pausedDate == date) return emptyList()
-        val zone = anchors.fajr.zone
         val fajr = anchors.fajr.truncatedTo(ChronoUnit.MINUTES)
-        val endTime = LocalTime.of(
-            (rule.endMinute / 60).coerceIn(0, 23),
-            (rule.endMinute % 60).coerceIn(0, 59)
-        )
-        var end = ZonedDateTime.of(date, endTime, zone)
-        // A sleep time after midnight belongs to the next calendar day.
-        if (!end.isAfter(fajr)) end = end.plusDays(1)
+        val end = windowEnd(rule, date, anchors)
 
         val result = mutableListOf<ZonedDateTime>()
         val step = rule.safeIntervalMinutes.toLong()
@@ -103,6 +96,36 @@ object DhikrIntervalPlanner {
             at = at.plusMinutes(step)
         }
         return result
+    }
+
+    /**
+     * When the reminders of [date] stop: the sleep time on [date], or on the
+     * next day when it is at or before Fajr (a sleep time after midnight).
+     */
+    fun windowEnd(rule: DhikrIntervalRule, date: LocalDate, anchors: DhikrDayAnchors): ZonedDateTime {
+        val zone = anchors.fajr.zone
+        val fajr = anchors.fajr.truncatedTo(ChronoUnit.MINUTES)
+        val endTime = LocalTime.of(
+            (rule.endMinute / 60).coerceIn(0, 23),
+            (rule.endMinute % 60).coerceIn(0, 59)
+        )
+        val end = ZonedDateTime.of(date, endTime, zone)
+        return if (end.isAfter(fajr)) end else end.plusDays(1)
+    }
+
+    /**
+     * True while a "Not today" still silences [rule]: from the tap until the
+     * end of the paused day's window. Turned-off rules are never "paused".
+     */
+    fun isPausedNow(
+        rule: DhikrIntervalRule,
+        now: ZonedDateTime,
+        anchorsFor: (LocalDate) -> DhikrDayAnchors?
+    ): Boolean {
+        val paused = rule.pausedDate ?: return false
+        if (!rule.enabled) return false
+        val anchors = anchorsFor(paused) ?: fallbackAnchors(paused, now.zone)
+        return now.isBefore(windowEnd(rule, paused, anchors))
     }
 
     /**

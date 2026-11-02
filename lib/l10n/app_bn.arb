@@ -4036,6 +4036,23 @@
       }
     }
   },
+  "dhikrIntervalNextTomorrow": "পরের রিমাইন্ডার: আগামীকাল {time}",
+  "@dhikrIntervalNextTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalPausedToday": "{names} আজকের জন্য বন্ধ (\"আজ আর না\" চাপা হয়েছিল)।",
+  "@dhikrIntervalPausedToday": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalResumeToday": "আজ আবার চালু করুন",
   "dhikrIntervalPreview": "দেখে নিন",
   "dhikrIntervalPreviewFailed": "দেখানো গেল না। নোটিফিকেশনের অনুমতি দেখুন।",
   "dhikrIntervalNotifDuroodTitle": "দরুদ শরীফ",

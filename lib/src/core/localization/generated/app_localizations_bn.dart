@@ -9033,6 +9033,19 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String dhikrIntervalNextTomorrow(String time) {
+    return 'পরের রিমাইন্ডার: আগামীকাল $time';
+  }
+
+  @override
+  String dhikrIntervalPausedToday(String names) {
+    return '$names আজকের জন্য বন্ধ (\"আজ আর না\" চাপা হয়েছিল)।';
+  }
+
+  @override
+  String get dhikrIntervalResumeToday => 'আজ আবার চালু করুন';
+
+  @override
   String get dhikrIntervalPreview => 'দেখে নিন';
 
   @override
