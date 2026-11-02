@@ -156,8 +156,44 @@ class ScreenTimeSummary {
   final bool hasPrayerWindows;
 }
 
+/// Common apps whose Android category gives a wrong first guess: browsers
+/// and messengers are ordinary, mail and office apps are work. The user can
+/// still change any of them.
+const knownAppKinds = <String, AppKind>{
+  'com.android.chrome': AppKind.neutral,
+  'org.mozilla.firefox': AppKind.neutral,
+  'com.brave.browser': AppKind.neutral,
+  'com.microsoft.emmx': AppKind.neutral,
+  'com.opera.browser': AppKind.neutral,
+  'com.opera.mini.native': AppKind.neutral,
+  'com.sec.android.app.sbrowser': AppKind.neutral,
+  'com.whatsapp': AppKind.neutral,
+  'com.whatsapp.w4b': AppKind.neutral,
+  'org.telegram.messenger': AppKind.neutral,
+  'com.facebook.orca': AppKind.neutral,
+  'com.imo.android.imoim': AppKind.neutral,
+  'com.viber.voip': AppKind.neutral,
+  'com.google.android.apps.messaging': AppKind.neutral,
+  'com.google.android.dialer': AppKind.neutral,
+  'com.google.android.gm': AppKind.work,
+  'com.microsoft.office.outlook': AppKind.work,
+  'com.google.android.apps.docs': AppKind.work,
+  'com.google.android.apps.docs.editors.docs': AppKind.work,
+  'com.google.android.apps.docs.editors.sheets': AppKind.work,
+  'com.google.android.apps.docs.editors.slides': AppKind.work,
+  'com.google.android.calendar': AppKind.work,
+  'com.google.android.keep': AppKind.work,
+  'com.microsoft.office.officehubrow': AppKind.work,
+  'com.microsoft.teams': AppKind.work,
+  'us.zoom.videomeetings': AppKind.work,
+  'com.google.android.apps.classroom': AppKind.work,
+};
+
+/// The user's choice, else a known app's kind, else Android's category.
 AppKind kindOf(AppUsage app, Map<String, AppKind> overrides) =>
-    overrides[app.packageName] ?? defaultAppKind(app.category);
+    overrides[app.packageName] ??
+    knownAppKinds[app.packageName] ??
+    defaultAppKind(app.category);
 
 ScreenTimeSummary summarizeScreenTime({
   required ScreenTimeRaw raw,
@@ -169,7 +205,11 @@ ScreenTimeSummary summarizeScreenTime({
   final waste = apps.where((a) => kinds[a.packageName] == AppKind.waste).toList();
 
   int notWork(Map<String, int> totals) => totals.entries
-      .where((e) => (kinds[e.key] ?? overrides[e.key]) != AppKind.work)
+      .where(
+        (e) =>
+            (kinds[e.key] ?? overrides[e.key] ?? knownAppKinds[e.key]) !=
+            AppKind.work,
+      )
       .fold<int>(0, (sum, e) => sum + e.value);
 
   var inBlocks = 0, inPrayer = 0;

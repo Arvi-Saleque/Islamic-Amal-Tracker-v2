@@ -103,7 +103,7 @@ class TimeTab extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: PremiumStatCard(
+                child: PremiumStatTile(
                   icon: Icons.timer_rounded,
                   title: l10n.timeFocused,
                   value: stats.totalSeconds == 0
@@ -119,7 +119,7 @@ class TimeTab extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: PremiumStatCard(
+                child: PremiumStatTile(
                   icon: Icons.local_fire_department_rounded,
                   title: l10n.timeStreak,
                   value: l10n.timeStreakDays(focusDigits(l10n, stats.streak)),
@@ -205,7 +205,7 @@ class _RoutineScoreCard extends ConsumerWidget {
     final tokens = context.tokens;
     final value = ref.watch(routineTimeScoreProvider(day)).value;
     final score = value?.score;
-    return PremiumStatCard(
+    return PremiumStatTile(
       icon: Icons.view_timeline_rounded,
       title: l10n.timeRoutineScore,
       value: score == null

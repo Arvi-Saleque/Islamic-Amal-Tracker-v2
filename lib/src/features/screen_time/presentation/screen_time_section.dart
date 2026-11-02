@@ -127,7 +127,9 @@ class _ScreenTimeSectionState extends ConsumerState<ScreenTimeSection>
       return PremiumLoadingCard(accentColor: tokens.primaryAccent);
     }
     final overrides = ref.watch(appKindOverridesProvider);
-    final apps = _showAll ? summary.topApps : summary.topApps.take(6).toList();
+    // Apps used for less than a minute are left out of the list.
+    final used = summary.topApps.where((a) => a.ms >= 60000).toList();
+    final apps = _showAll ? used : used.take(6).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -135,7 +137,7 @@ class _ScreenTimeSectionState extends ConsumerState<ScreenTimeSection>
         Row(
           children: [
             Expanded(
-              child: PremiumStatCard(
+              child: PremiumStatTile(
                 icon: Icons.hourglass_bottom_rounded,
                 title: l10n.screenTimeWaste,
                 value: _ms(l10n, summary.wasteMs),
@@ -147,7 +149,7 @@ class _ScreenTimeSectionState extends ConsumerState<ScreenTimeSection>
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: PremiumStatCard(
+              child: PremiumStatTile(
                 icon: Icons.lock_open_rounded,
                 title: l10n.screenTimeUnlocks,
                 value: focusDigits(l10n, summary.unlocks),
@@ -163,7 +165,7 @@ class _ScreenTimeSectionState extends ConsumerState<ScreenTimeSection>
             children: [
               if (summary.hasFocusBlocks)
                 Expanded(
-                  child: PremiumStatCard(
+                  child: PremiumStatTile(
                     icon: Icons.school_rounded,
                     title: l10n.screenTimeInBlocks,
                     value: _ms(l10n, summary.inFocusBlocksMs),
@@ -174,7 +176,7 @@ class _ScreenTimeSectionState extends ConsumerState<ScreenTimeSection>
                 const SizedBox(width: AppSpacing.sm),
               if (summary.hasPrayerWindows)
                 Expanded(
-                  child: PremiumStatCard(
+                  child: PremiumStatTile(
                     icon: Icons.mosque_rounded,
                     title: l10n.screenTimeInPrayer,
                     value: _ms(l10n, summary.inPrayerMs),
@@ -214,7 +216,7 @@ class _ScreenTimeSectionState extends ConsumerState<ScreenTimeSection>
               ],
             ),
           ),
-        if (summary.topApps.length > 6)
+        if (used.length > 6)
           TextButton(
             onPressed: () => setState(() => _showAll = !_showAll),
             child: Text(

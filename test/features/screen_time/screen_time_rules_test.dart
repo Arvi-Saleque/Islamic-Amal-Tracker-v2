@@ -14,6 +14,20 @@ void main() {
     expect(defaultAppKind(-1), AppKind.neutral); // unknown
   });
 
+  test('known apps: browsers and messengers ordinary, mail is work', () {
+    AppUsage app(String pkg, int category) =>
+        AppUsage(packageName: pkg, label: pkg, category: category, ms: 1);
+    expect(kindOf(app('com.android.chrome', 5), const {}), AppKind.neutral);
+    expect(kindOf(app('com.whatsapp', 4), const {}), AppKind.neutral);
+    expect(kindOf(app('com.google.android.gm', 4), const {}), AppKind.work);
+    expect(kindOf(app('com.google.android.youtube', 2), const {}), AppKind.waste);
+    expect(
+      kindOf(app('com.whatsapp', 4), const {'com.whatsapp': AppKind.waste}),
+      AppKind.waste,
+      reason: "the user's choice wins",
+    );
+  });
+
   test('the phone answer is read safely', () {
     final raw = ScreenTimeRaw.fromJson({
       'apps': [
