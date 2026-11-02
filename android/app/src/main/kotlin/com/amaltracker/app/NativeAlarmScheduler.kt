@@ -291,6 +291,8 @@ object NativeAlarmScheduler {
 
         success = NativeFullScreenReminderScheduler.cancelAll(context) && success
         success = DhikrIntervalScheduler.clearForSignOut(context) && success
+        // Salah lock plan, unlocks and state (phase 5a).
+        StrictLockScheduler.clear(context)
 
         val wakeRules = prefs.getStringSet(ACTIVE_STANDARD_WAKE_RULE_IDS, emptySet()) ?: emptySet()
         for (ruleId in wakeRules.toList()) {

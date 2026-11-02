@@ -17,6 +17,11 @@
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
+    <!-- Salah lock (phase 5a): the lock screen over a blocked app, and a
+         small notification while a lock window runs. Both are asked for
+         only when the user turns the lock on. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <application
         android:label="Amal Tracker"
@@ -85,6 +90,13 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+        <activity
+            android:name=".StrictLockActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
             android:taskAffinity=""
             android:launchMode="singleTop"
             android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
@@ -196,6 +208,24 @@
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 
+        <!-- Salah lock: runs only during the user's lock windows, checks the
+             app in front once a second and covers blocked apps. -->
+        <service
+            android:name=".StrictLockService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-set salah (prayer time) app lock: keeps chosen distracting apps closed during the prayer time ranges the user picked." />
+        </service>
+        <receiver
+            android:name=".StrictLockReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <service
             android:name=".AlarmForegroundService"
             android:enabled="true"

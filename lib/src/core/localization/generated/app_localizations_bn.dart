@@ -10358,4 +10358,162 @@ class AppLocalizationsBn extends AppLocalizations {
   String screenTimeLineBlocks(String time) {
     return 'পড়াশোনা/কাজের block-এ $time';
   }
+
+  @override
+  String get salahLockTitle => 'সালাত লক';
+
+  @override
+  String get salahLockSubtitle => 'নামাজের সময় সময়-নষ্টের app লক';
+
+  @override
+  String get salahLockIntro =>
+      'আপনার বাছাই করা প্রতিটি নামাজের সময়ে কিছুক্ষণ বাছাই করা app-গুলোর ওপর একটা লক স্ক্রিন আসবে। নামাজ পড়ে \"নামাজ পড়েছি\" চাপলেই লক সঙ্গে সঙ্গে শেষ।';
+
+  @override
+  String get salahLockMasterSwitch => 'সালাত লক চালু করুন';
+
+  @override
+  String get salahLockPermissionsTitle => 'এই ফোনে যা লাগবে';
+
+  @override
+  String get salahLockPermUsage =>
+      'App ব্যবহারের তথ্য (কোন app খোলা আছে বুঝতে)';
+
+  @override
+  String get salahLockPermOverlay =>
+      'অন্য app-এর ওপরে দেখানো (লক স্ক্রিন দেখাতে)';
+
+  @override
+  String get salahLockAllow => 'অনুমতি দিন';
+
+  @override
+  String get salahLockAllowed => 'দেওয়া আছে';
+
+  @override
+  String get salahLockNeedsPermission => 'অনুমতি বাকি: লক এখনো কাজ করবে না';
+
+  @override
+  String get salahLockPrayersTitle => 'কোন নামাজে, কখন';
+
+  @override
+  String get salahLockFromStart => 'ওয়াক্ত শুরু';
+
+  @override
+  String get salahLockFromJamaah => 'জামাত';
+
+  @override
+  String get salahLockStarts => 'শুরু';
+
+  @override
+  String get salahLockLength => 'কতক্ষণ';
+
+  @override
+  String salahLockOffsetAfter(String minutes) {
+    return '$minutes মি পরে';
+  }
+
+  @override
+  String salahLockOffsetBefore(String minutes) {
+    return '$minutes মি আগে';
+  }
+
+  @override
+  String get salahLockOffsetAt => 'ঠিক তখন';
+
+  @override
+  String salahLockMinutes(String minutes) {
+    return '$minutes মিনিট';
+  }
+
+  @override
+  String salahLockTodayRange(String start, String end) {
+    return 'আজ $start – $end';
+  }
+
+  @override
+  String get salahLockNoJamaah =>
+      'জামাতের সময় সেট নেই; ওয়াক্ত শুরু থেকে ধরা হবে।';
+
+  @override
+  String get salahLockAppsTitle => 'যে app-গুলো লক হবে';
+
+  @override
+  String salahLockAppsCount(String count) {
+    return '$countটি app';
+  }
+
+  @override
+  String get salahLockAppsEdit => 'বদলান';
+
+  @override
+  String get salahLockAppsHint =>
+      'সময় নষ্টের app আগে থেকেই বাছা আছে। ফোন, SMS আর এই app কখনো লক হয় না।';
+
+  @override
+  String get salahLockAppsEmpty => 'এই ফোনে কোনো app পাওয়া যায়নি।';
+
+  @override
+  String get salahLockAppsSearch => 'App খুঁজুন';
+
+  @override
+  String get salahLockUnlockRule =>
+      'জরুরি হলে: একটা বাক্য লিখে ৩০ সেকেন্ড অপেক্ষা করলে app ১০ মিনিটের জন্য খুলবে, দিনে ৩ বার পর্যন্ত।';
+
+  @override
+  String get salahLockPhoneOnly =>
+      'App-এর তালিকা শুধু এই ফোনে থাকে; নামাজের সময়গুলো আপনার সব ফোনে যায়।';
+
+  @override
+  String get salahLockCardOff => 'বন্ধ · নামাজের সময় সময়-নষ্টের app লক করুন';
+
+  @override
+  String salahLockCardNext(String time) {
+    return 'চালু · পরের লক $time';
+  }
+
+  @override
+  String get salahLockCardOn => 'চালু';
+
+  @override
+  String get salahLockSentence => 'আমি জেনে-বুঝে নামাজের সময়ে এই app খুলছি';
+
+  @override
+  String salahLockScreenTitle(String prayer) {
+    return '$prayer-এর সময়';
+  }
+
+  @override
+  String salahLockScreenUntil(String time) {
+    return '$time পর্যন্ত এই app লক';
+  }
+
+  @override
+  String get salahLockPrayed => 'নামাজ পড়েছি';
+
+  @override
+  String get salahLockOpenAnyway => 'তবুও খুলুন';
+
+  @override
+  String get salahLockGoBack => 'ফিরে যান';
+
+  @override
+  String get salahLockTypeSentence => 'খুলতে নিচের বাক্যটি হুবহু লিখুন';
+
+  @override
+  String salahLockWait(String seconds) {
+    return 'অপেক্ষা করুন… $seconds সে';
+  }
+
+  @override
+  String salahLockUnlocksLeft(String count) {
+    return 'আজ আর $count বার';
+  }
+
+  @override
+  String get salahLockNoUnlocksLeft => 'আজ আর খোলার সুযোগ নেই';
+
+  @override
+  String salahLockNotificationBody(String prayer, String time) {
+    return '$prayer: $time পর্যন্ত সময়-নষ্টের app লক';
+  }
 }

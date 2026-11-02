@@ -1,0 +1,269 @@
+package com.amaltracker.app
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.os.CountDownTimer
+import android.text.Editable
+import android.text.TextWatcher
+import android.text.format.DateFormat
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import com.amaltracker.app.widgets.CurrentPrayerWidgetProvider
+import com.amaltracker.app.widgets.PrayerWidgetDataStore
+import com.amaltracker.app.widgets.WidgetActionEvent
+import java.lang.ref.WeakReference
+import java.time.OffsetDateTime
+import java.util.Date
+
+/**
+ * Salah lock screen (phase 5a), shown over a blocked app while a lock
+ * window runs: "I have prayed" (marks the fard in the app and ends the
+ * lock), "Open anyway" (medium: type a sentence, wait, then the app is free
+ * for a few minutes, a few times a day) and "Go back" (home screen).
+ */
+class StrictLockActivity : Activity() {
+    private var timer: CountDownTimer? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        active = WeakReference(this)
+        window.statusBarColor = Color.rgb(8, 35, 38)
+        window.navigationBarColor = Color.rgb(8, 35, 38)
+        render(unlocking = false)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        render(unlocking = false)
+    }
+
+    override fun onDestroy() {
+        timer?.cancel()
+        if (active?.get() === this) active = null
+        super.onDestroy()
+    }
+
+    @Deprecated("Back goes home, not into the blocked app.")
+    override fun onBackPressed() {
+        goHome()
+    }
+
+    private val blockedPackage: String?
+        get() = intent.getStringExtra(EXTRA_PACKAGE)
+
+    private fun goHome() {
+        startActivity(
+            Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_HOME)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        finish()
+    }
+
+    private fun render(unlocking: Boolean) {
+        timer?.cancel()
+        val config = StrictLockScheduler.config(this)
+        val window = StrictLockPolicy.activeWindow(
+            config,
+            System.currentTimeMillis(),
+            StrictLockScheduler.endedWindows(this),
+        )
+        if (window == null) {
+            finish()
+            return
+        }
+        setContentView(buildContent(config, window, unlocking))
+    }
+
+    private fun dp(size: Int): Int = (size * resources.displayMetrics.density).toInt()
+
+    private fun buildContent(
+        config: StrictLockConfig,
+        lockWindow: StrictLockWindow,
+        unlocking: Boolean,
+    ): View {
+        val labels = config.labels
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(24), dp(64), dp(24), dp(32))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.rgb(8, 35, 38), Color.rgb(15, 67, 64), Color.rgb(8, 35, 38)),
+            )
+        }
+        root.addView(text(
+            StrictLockPolicy.fill(labels.title, mapOf("prayer" to labels.prayerName(lockWindow.prayer))),
+            size = 26f,
+            color = Color.rgb(235, 198, 105),
+            bold = true,
+        ))
+        root.addView(text(
+            StrictLockPolicy.fill(
+                labels.until,
+                mapOf("time" to DateFormat.getTimeFormat(this).format(Date(lockWindow.endMs))),
+            ),
+            size = 18f,
+            color = Color.rgb(220, 232, 230),
+            bottom = 36,
+        ))
+
+        if (!unlocking) {
+            root.addView(button(labels.prayed, primary = true) { markPrayed(lockWindow) })
+            val left = StrictLockPolicy.unlocksLeft(config, StrictLockScheduler.unlocksUsedToday(this))
+            val pkg = blockedPackage
+            if (pkg != null && left > 0 && config.sentence.isNotBlank()) {
+                root.addView(button(
+                    "${labels.unlockAnyway} · ${StrictLockPolicy.fill(labels.unlocksLeft, mapOf("count" to left.toString()))}",
+                    primary = false,
+                ) { render(unlocking = true) })
+            } else {
+                root.addView(text(labels.noUnlocksLeft, size = 14f, color = Color.rgb(160, 190, 186), bottom = 12))
+            }
+            root.addView(button(labels.goBack, primary = false) { goHome() })
+        } else {
+            root.addView(text(labels.typeSentence, size = 16f, color = Color.WHITE, bottom = 8))
+            root.addView(text("“${config.sentence}”", size = 18f, color = Color.rgb(235, 198, 105), bold = true, bottom = 16))
+            val input = EditText(this).apply {
+                setTextColor(Color.WHITE)
+                setHintTextColor(Color.rgb(125, 171, 165))
+                textSize = 16f
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(dp(1), Color.rgb(125, 171, 165))
+                }
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { bottomMargin = dp(16) }
+            }
+            root.addView(input)
+            val open = button(StrictLockPolicy.fill(labels.wait, mapOf("seconds" to config.waitSeconds.toString())), primary = true) {
+                val pkg = blockedPackage ?: return@button
+                StrictLockScheduler.unlock(this, pkg)
+                packageManager.getLaunchIntentForPackage(pkg)?.let {
+                    startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+                finish()
+            }
+            var waited = config.waitSeconds <= 0
+            fun refresh() {
+                open.isEnabled = waited && StrictLockPolicy.sentenceMatches(config.sentence, input.text.toString())
+                open.alpha = if (open.isEnabled) 1f else 0.5f
+            }
+            input.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                override fun afterTextChanged(s: Editable?) = refresh()
+            })
+            root.addView(open)
+            root.addView(button(labels.goBack, primary = false) { goHome() })
+            refresh()
+            if (!waited) {
+                timer = object : CountDownTimer(config.waitSeconds * 1000L, 1000L) {
+                    override fun onTick(millisUntilFinished: Long) {
+                        open.text = StrictLockPolicy.fill(
+                            labels.wait,
+                            mapOf("seconds" to ((millisUntilFinished + 999) / 1000).toString()),
+                        )
+                    }
+
+                    override fun onFinish() {
+                        waited = true
+                        open.text = labels.unlockAnyway
+                        refresh()
+                    }
+                }.start()
+            } else {
+                open.text = labels.unlockAnyway
+            }
+        }
+
+        return ScrollView(this).apply {
+            isFillViewport = true
+            addView(
+                root,
+                android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                ),
+            )
+        }
+    }
+
+    /** Marks the fard prayed (the app applies it from the widget queue) and ends the lock. */
+    private fun markPrayed(lockWindow: StrictLockWindow) {
+        try {
+            PrayerWidgetDataStore.appendPendingAction(
+                this,
+                WidgetActionEvent(
+                    id = "salah_lock_${System.currentTimeMillis()}",
+                    type = "mark_prayer_part",
+                    prayerKey = lockWindow.prayer,
+                    partId = "salah_lock_${lockWindow.prayer}_${lockWindow.day}",
+                    partType = "fard",
+                    dateIso = lockWindow.day,
+                    createdAtIso = OffsetDateTime.now().toString(),
+                    source = "salah_lock",
+                ),
+            )
+            CurrentPrayerWidgetProvider.updateAll(this)
+        } catch (error: Exception) {
+            // The lock still ends; the user can mark it in the app.
+        }
+        StrictLockScheduler.endWindow(this, lockWindow.id)
+        goHome()
+    }
+
+    private fun text(value: String, size: Float, color: Int, bold: Boolean = false, bottom: Int = 12) =
+        TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            gravity = Gravity.CENTER
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+            setLineSpacing(0f, 1.2f)
+            setPadding(0, 0, 0, dp(bottom))
+        }
+
+    private fun button(label: String, primary: Boolean, onClick: () -> Unit): Button =
+        Button(this).apply {
+            text = label
+            isAllCaps = false
+            textSize = 16f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(if (primary) Color.rgb(8, 35, 38) else Color.WHITE)
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                if (primary) {
+                    setColor(Color.rgb(235, 198, 105))
+                } else {
+                    setColor(Color.TRANSPARENT)
+                    setStroke(dp(1), Color.rgb(125, 171, 165))
+                }
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(54),
+            ).apply { bottomMargin = dp(12) }
+            setOnClickListener { onClick() }
+        }
+
+    companion object {
+        const val EXTRA_PACKAGE = "extra_package"
+        private var active: WeakReference<StrictLockActivity>? = null
+
+        fun isShowing(): Boolean = active?.get()?.let { !it.isFinishing } ?: false
+    }
+}

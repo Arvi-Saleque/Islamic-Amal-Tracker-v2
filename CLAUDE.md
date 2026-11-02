@@ -1513,6 +1513,53 @@ the user can change any app; one line on the muhasabah page.
   (today and yesterday only; Android keeps usage events for a few days).
 - Tests: `test/features/screen_time/screen_time_rules_test.dart`, Kotlin
   `ScreenTimeUsageTest`.
+- Fix after phone feedback (PR #114): `PremiumStatTile` (vertical tile for
+  half-width columns), `knownAppKinds` (browsers/messengers ordinary,
+  mail/office/meetings work), apps under 1 min left out of the list.
+
+### 41. Phase 5a: salah lock (2026-11-02, branch feat/salah-lock)
+User's decisions: per prayer a range tied to the waqt: from the prayer start
+or from the jamaat time, start offset -60..+120 min, length 5..180 min
+(default: start +10 for 30 min), each prayer on/off; master switch off by
+default. Locked apps = time-wasting kinds (phase 4) plus apps the user adds,
+minus apps the user takes out; phone, SMS, settings, system UI and this app
+are never locked. Only the "medium" unlock: type a sentence exactly, wait
+30 s, then the app is free for 10 min, at most 3 times a day. "নামাজ পড়েছি"
+on the lock screen marks the fard and ends the lock. Mentor unlock code:
+phase 6.
+- **Sync:** the rules are a synced app setting `salah_lock` (no migration).
+  The app list (`salah_lock_added` / `salah_lock_removed` SharedPreferences),
+  unlocks and ended windows stay on the phone.
+- Dart `features/strict/`: `domain/salah_lock.dart` (settings, rules,
+  `salahLockWindows`, `salahLockBlocked`), `data/salah_lock_api.dart`
+  (screen time channel), `presentation/salah_lock_providers.dart` (7 days of
+  windows from `plannerPrayerDayProvider` and the jamaat settings, Friday
+  Dhuhr uses the Jumu'ah jamaat; today's marked prayers drop out;
+  `salahLockConfigProvider` builds the JSON with localized labels;
+  `salahLockSyncProvider` pushes it, watched at the app root after
+  onboarding), `presentation/salah_lock_screen.dart` (`SalahLockScreen`,
+  app picker sheet, `SalahLockTimeCard`). Entry: Settings → ইবাদত ও ডিভাইস
+  → সালাত লক, and a card under phone time on the Time tab (Android only).
+- Native: `StrictLockPolicy` (pure: config parse, active/next window, block
+  rule, unlocks, sentence match), `StrictLockScheduler` (prefs
+  `iam_strict_lock`; exact alarm at the next start, request 7401;
+  `StrictLockReceiver` for start, time and timezone changes),
+  `StrictLockService` (foreground `specialUse`, notification 7402, checks
+  the resumed app every second with usage events, shows
+  `StrictLockActivity` over a locked app; stops when no window runs),
+  `StrictLockActivity` (marking goes through the prayer widget action
+  queue, source `salah_lock`). Channel methods: `setStrictLockConfig`,
+  `endStrictLockPrayer`, `clearStrictLock`, `canDrawOverlays`,
+  `openOverlaySettings`, `listLaunchableApps`. Boot re-arms it; sign-out
+  clears it.
+- Needs on the phone: usage access and "display over other apps" (both
+  asked on the settings page, no popups).
+- **Play policy:** `SYSTEM_ALERT_WINDOW` and
+  `FOREGROUND_SERVICE_SPECIAL_USE` (subtype declared in the manifest). The
+  Play Console will ask for a foreground-service declaration (with a short
+  video) before release.
+- Tests: `test/features/strict/salah_lock_test.dart`, Kotlin
+  `StrictLockPolicyTest`.
 
 ## Open items (in priority order)
 

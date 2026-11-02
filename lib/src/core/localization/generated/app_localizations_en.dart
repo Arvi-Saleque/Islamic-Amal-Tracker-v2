@@ -10357,4 +10357,163 @@ class AppLocalizationsEn extends AppLocalizations {
   String screenTimeLineBlocks(String time) {
     return '$time during study and work blocks';
   }
+
+  @override
+  String get salahLockTitle => 'Salah lock';
+
+  @override
+  String get salahLockSubtitle => 'Time-wasting apps locked at prayer times';
+
+  @override
+  String get salahLockIntro =>
+      'At each prayer you choose, the chosen apps are covered by a lock screen for a while. Pray and tap \"I have prayed\", and the lock ends at once.';
+
+  @override
+  String get salahLockMasterSwitch => 'Turn on salah lock';
+
+  @override
+  String get salahLockPermissionsTitle => 'Needed on this phone';
+
+  @override
+  String get salahLockPermUsage => 'Usage access (to see which app is open)';
+
+  @override
+  String get salahLockPermOverlay =>
+      'Display over other apps (to show the lock screen)';
+
+  @override
+  String get salahLockAllow => 'Allow';
+
+  @override
+  String get salahLockAllowed => 'Allowed';
+
+  @override
+  String get salahLockNeedsPermission =>
+      'Permission missing: the lock cannot work yet';
+
+  @override
+  String get salahLockPrayersTitle => 'Which prayers, and when';
+
+  @override
+  String get salahLockFromStart => 'Prayer start';
+
+  @override
+  String get salahLockFromJamaah => 'Jamaat';
+
+  @override
+  String get salahLockStarts => 'Starts';
+
+  @override
+  String get salahLockLength => 'For';
+
+  @override
+  String salahLockOffsetAfter(String minutes) {
+    return '$minutes min after';
+  }
+
+  @override
+  String salahLockOffsetBefore(String minutes) {
+    return '$minutes min before';
+  }
+
+  @override
+  String get salahLockOffsetAt => 'Right then';
+
+  @override
+  String salahLockMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String salahLockTodayRange(String start, String end) {
+    return 'Today $start – $end';
+  }
+
+  @override
+  String get salahLockNoJamaah =>
+      'No jamaat time set; the prayer start is used.';
+
+  @override
+  String get salahLockAppsTitle => 'Apps that are locked';
+
+  @override
+  String salahLockAppsCount(String count) {
+    return '$count apps';
+  }
+
+  @override
+  String get salahLockAppsEdit => 'Change';
+
+  @override
+  String get salahLockAppsHint =>
+      'Time-wasting apps are chosen already. Phone, SMS and this app are never locked.';
+
+  @override
+  String get salahLockAppsEmpty => 'No apps found on this phone.';
+
+  @override
+  String get salahLockAppsSearch => 'Search apps';
+
+  @override
+  String get salahLockUnlockRule =>
+      'If it is urgent: type a sentence, wait 30 seconds, and the app opens for 10 minutes, up to 3 times a day.';
+
+  @override
+  String get salahLockPhoneOnly =>
+      'The app list stays on this phone; the prayer times you set go to all your phones.';
+
+  @override
+  String get salahLockCardOff => 'Off · lock time-wasting apps at prayer times';
+
+  @override
+  String salahLockCardNext(String time) {
+    return 'On · next lock $time';
+  }
+
+  @override
+  String get salahLockCardOn => 'On';
+
+  @override
+  String get salahLockSentence =>
+      'I am opening this app at prayer time knowingly';
+
+  @override
+  String salahLockScreenTitle(String prayer) {
+    return 'Time for $prayer';
+  }
+
+  @override
+  String salahLockScreenUntil(String time) {
+    return 'This app is locked until $time';
+  }
+
+  @override
+  String get salahLockPrayed => 'I have prayed';
+
+  @override
+  String get salahLockOpenAnyway => 'Open anyway';
+
+  @override
+  String get salahLockGoBack => 'Go back';
+
+  @override
+  String get salahLockTypeSentence => 'To open it, type this sentence exactly';
+
+  @override
+  String salahLockWait(String seconds) {
+    return 'Wait… $seconds s';
+  }
+
+  @override
+  String salahLockUnlocksLeft(String count) {
+    return '$count left today';
+  }
+
+  @override
+  String get salahLockNoUnlocksLeft => 'No more unlocks today';
+
+  @override
+  String salahLockNotificationBody(String prayer, String time) {
+    return '$prayer: time-wasting apps locked until $time';
+  }
 }

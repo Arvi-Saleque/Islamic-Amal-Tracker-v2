@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +10,7 @@ import '../../day_planner/presentation/planner_visuals.dart';
 import '../../day_planner/presentation/providers/day_planner_providers.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../screen_time/presentation/screen_time_section.dart';
+import '../../strict/presentation/salah_lock_screen.dart';
 import '../domain/time_stats.dart';
 import 'focus_start_sheet.dart';
 import 'focus_text.dart';
@@ -187,6 +189,11 @@ class TimeTab extends ConsumerWidget {
             PremiumSectionTitle(label: l10n.screenTimeTitle),
             const SizedBox(height: AppSpacing.sm),
             ScreenTimeSection(day: days.first),
+            // Phase 5a: salah lock (Android only).
+            if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
+              const SizedBox(height: AppSpacing.sm),
+              const SalahLockTimeCard(),
+            ],
           ],
         ],
       ],

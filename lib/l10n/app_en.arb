@@ -4837,5 +4837,131 @@
         "type": "String"
       }
     }
+  },
+  "salahLockTitle": "Salah lock",
+  "salahLockSubtitle": "Time-wasting apps locked at prayer times",
+  "salahLockIntro": "At each prayer you choose, the chosen apps are covered by a lock screen for a while. Pray and tap \"I have prayed\", and the lock ends at once.",
+  "salahLockMasterSwitch": "Turn on salah lock",
+  "salahLockPermissionsTitle": "Needed on this phone",
+  "salahLockPermUsage": "Usage access (to see which app is open)",
+  "salahLockPermOverlay": "Display over other apps (to show the lock screen)",
+  "salahLockAllow": "Allow",
+  "salahLockAllowed": "Allowed",
+  "salahLockNeedsPermission": "Permission missing: the lock cannot work yet",
+  "salahLockPrayersTitle": "Which prayers, and when",
+  "salahLockFromStart": "Prayer start",
+  "salahLockFromJamaah": "Jamaat",
+  "salahLockStarts": "Starts",
+  "salahLockLength": "For",
+  "salahLockOffsetAfter": "{minutes} min after",
+  "@salahLockOffsetAfter": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "salahLockOffsetBefore": "{minutes} min before",
+  "@salahLockOffsetBefore": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "salahLockOffsetAt": "Right then",
+  "salahLockMinutes": "{minutes} min",
+  "@salahLockMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "salahLockTodayRange": "Today {start} – {end}",
+  "@salahLockTodayRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "salahLockNoJamaah": "No jamaat time set; the prayer start is used.",
+  "salahLockAppsTitle": "Apps that are locked",
+  "salahLockAppsCount": "{count} apps",
+  "@salahLockAppsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "salahLockAppsEdit": "Change",
+  "salahLockAppsHint": "Time-wasting apps are chosen already. Phone, SMS and this app are never locked.",
+  "salahLockAppsEmpty": "No apps found on this phone.",
+  "salahLockAppsSearch": "Search apps",
+  "salahLockUnlockRule": "If it is urgent: type a sentence, wait 30 seconds, and the app opens for 10 minutes, up to 3 times a day.",
+  "salahLockPhoneOnly": "The app list stays on this phone; the prayer times you set go to all your phones.",
+  "salahLockCardOff": "Off · lock time-wasting apps at prayer times",
+  "salahLockCardNext": "On · next lock {time}",
+  "@salahLockCardNext": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "salahLockCardOn": "On",
+  "salahLockSentence": "I am opening this app at prayer time knowingly",
+  "salahLockScreenTitle": "Time for {prayer}",
+  "@salahLockScreenTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "salahLockScreenUntil": "This app is locked until {time}",
+  "@salahLockScreenUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "salahLockPrayed": "I have prayed",
+  "salahLockOpenAnyway": "Open anyway",
+  "salahLockGoBack": "Go back",
+  "salahLockTypeSentence": "To open it, type this sentence exactly",
+  "salahLockWait": "Wait… {seconds} s",
+  "@salahLockWait": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "salahLockUnlocksLeft": "{count} left today",
+  "@salahLockUnlocksLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "salahLockNoUnlocksLeft": "No more unlocks today",
+  "salahLockNotificationBody": "{prayer}: time-wasting apps locked until {time}",
+  "@salahLockNotificationBody": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }
