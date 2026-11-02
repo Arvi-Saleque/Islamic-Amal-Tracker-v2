@@ -322,7 +322,14 @@ object DhikrIntervalScheduler {
         }
 
         try {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, builder.build())
+            val manager = NotificationManagerCompat.from(context)
+            // A new reminder replaces one still left in the panel. Posting over
+            // it would only update it, and Android shows no full screen (and
+            // often no banner) for an update, so a reminder left unhandled
+            // kept every later one off the lock screen. A silent refresh after
+            // one kind was marked done stays an update.
+            if (alert) manager.cancel(NOTIFICATION_ID)
+            manager.notify(NOTIFICATION_ID, builder.build())
         } catch (e: SecurityException) {
             Log.e(TAG, "Unable to post dhikr reminder: ${e.message}")
         }

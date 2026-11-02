@@ -1779,10 +1779,31 @@ sees an alert; the phone stays the student's (no force).
   `StrictLockScheduler.mentorSeeds` (prefs key `mentor_seeds`, cleared
   on sign-out with the rest), channel `setMentorUnlockSeeds`; the lock
   screen's "Open anyway" asks for the code in hard mode.
+- Migration 0068 **applied on 2026-11-02** and checked (column, trigger,
+  RPC open to `authenticated`, trigger function not).
 - Named "seed", not "secret": the architecture test blocks the word
   `secret` in Flutter code (it looks for Supabase secret keys).
 - Tests: `test/features/mentor/mentor_unlock_code_test.dart`, Kotlin
   `MentorUnlockCodeTest`.
+
+### 49. Phone test fix: Durood/Istighfar full screen after an unhandled one (2026-11-02, branch fix/dhikr-fullscreen-repost)
+- Tester (Kafi, Galaxy A30s, Android 11): a Durood reminder left in the panel
+  without "Recited"/"Not today" kept the next one (25 min later) off the lock
+  screen; it came only as a notification. All dhikr reminders share
+  notification id 7301, so the next post was an update, and Android starts
+  no full-screen intent for an update.
+- `DhikrIntervalScheduler.postNotification` now cancels 7301 before posting
+  when `alert` is true. The silent refresh after one kind is marked done
+  (`alert = false`) stays an update.
+- Other findings from the same test, not fixed yet: "Not today" stays after
+  turning a kind off and on, and the card shows tomorrow's next time without
+  saying so; a deleted full-screen reminder ("testing reminder") still fired
+  (cause not found, needs the phone's reminder diagnostics); same-minute
+  full-screen reminders show in random order (should be loudest first); the
+  Reminders "upcoming today" count includes the hero card; Home's "now: after
+  Asr" routine card is unclear and does not scroll to that routine; "Gentle ·
+  One short sound" is not localized; the promo preview button is visible to
+  users.
 
 ## Open items (in priority order)
 
