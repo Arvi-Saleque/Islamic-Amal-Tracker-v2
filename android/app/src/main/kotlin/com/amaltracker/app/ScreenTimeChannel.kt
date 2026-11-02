@@ -53,6 +53,14 @@ object ScreenTimeChannel {
                     (StrictLockConfig.KINDS + DailyLimitConfig.KIND_LIMIT)
                         .associateWith { StrictLockScheduler.unlocksUsedToday(appContext, it) }
                 )
+                // Hard mode (phase 6c-2): the student's mentors' code seeds.
+                "setMentorUnlockSeeds" -> {
+                    StrictLockScheduler.setMentorSeeds(
+                        appContext,
+                        call.argument<List<String>>("seeds") ?: emptyList(),
+                    )
+                    result.success(true)
+                }
                 // Daily limits (phase 5c-2).
                 "setDailyLimits" -> {
                     StrictLockScheduler.setLimits(appContext, call.argument<String>("config"))

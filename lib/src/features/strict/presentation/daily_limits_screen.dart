@@ -5,6 +5,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../focus/presentation/focus_text.dart';
+import '../../mentor/presentation/mentor_unlock.dart';
 import '../../screen_time/domain/screen_time_rules.dart';
 import '../../settings/presentation/widgets/settings_detail_scaffold.dart';
 import '../domain/daily_limits.dart';
@@ -63,7 +64,6 @@ class _DailyLimitsScreenState extends ConsumerState<DailyLimitsScreen>
     final usage = ref.watch(dailyLimitUsageProvider).value;
     final apps = ref.watch(launchableAppsProvider).value ?? const [];
     final labels = {for (final a in apps) a.packageName: a.label};
-    final rule = StrictUnlockRule.of(settings.difficulty);
     final total = settings.total;
 
     String? usedLine(int limit, int? usedMs) {
@@ -103,7 +103,14 @@ class _DailyLimitsScreenState extends ConsumerState<DailyLimitsScreen>
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                onChanged: (on) => _save(settings.copyWith(on: on)),
+                onChanged: (on) async {
+                  if (!on &&
+                      settings.difficulty == StrictDifficulty.hard &&
+                      !await confirmLeaveHardMode(context)) {
+                    return;
+                  }
+                  await _save(settings.copyWith(on: on));
+                },
               ),
               if (settings.on && !granted)
                 Text(
@@ -214,32 +221,10 @@ class _DailyLimitsScreenState extends ConsumerState<DailyLimitsScreen>
         const SizedBox(height: AppSpacing.lg),
         PremiumSectionTitle(label: l10n.focusLockDifficultyTitle),
         const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final d in StrictDifficulty.values)
-              PremiumSelectablePill(
-                label: switch (d) {
-                  StrictDifficulty.soft => l10n.focusLockSoft,
-                  StrictDifficulty.medium => l10n.focusLockMedium,
-                },
-                selected: settings.difficulty == d,
-                accent: accent,
-                onTap: () => _save(settings.copyWith(difficulty: d)),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        PremiumInfoStrip(
-          icon: Icons.lock_clock_rounded,
+        StrictDifficultyPicker(
+          value: settings.difficulty,
           accent: accent,
-          child: Text(
-            rule.needsSentence
-                ? l10n.focusLockMediumRule
-                : l10n.focusLockSoftRule,
-            style: textTheme.bodySmall,
-          ),
+          onChanged: (d) => _save(settings.copyWith(difficulty: d)),
         ),
         const SizedBox(height: AppSpacing.sm),
         PremiumInfoStrip(

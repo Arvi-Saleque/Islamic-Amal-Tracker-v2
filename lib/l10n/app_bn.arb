@@ -4665,5 +4665,22 @@
   "mentorAssignCancel": "বাতিল করুন",
   "mentorComments": "মন্তব্য",
   "mentorNoComments": "এখনো কোনো মন্তব্য নেই।",
-  "mentorCommentHint": "ছোট একটা মন্তব্য"
+  "mentorCommentHint": "ছোট একটা মন্তব্য",
+  "hardLevel": "কঠিন (মেন্টরের code)",
+  "hardRule": "শুধু মেন্টরের ৬ অঙ্কের code দিলে app ১০ মিনিটের জন্য খুলবে। Code internet ছাড়াই কাজ করে।",
+  "hardNeedsMentor": "কঠিন মাত্রার জন্য একজন মেন্টর লাগবে: মেন্টর পেজ থেকে যোগ করুন।",
+  "hardInactive": "এই ফোনে এখনো মেন্টরের code নেই, তাই আপাতত মাঝারি হিসেবে চলছে।",
+  "hardLeaveTitle": "কঠিন মাত্রা ছাড়বেন?",
+  "hardLeaveWait": "একটু ভেবে দেখুন। {time} পর নিশ্চিত করতে পারবেন। কঠিন মাত্রা বন্ধ হলে মেন্টর জানতে পারবেন।",
+  "hardLeaveReady": "এখন নিশ্চিত করতে পারেন। কঠিন মাত্রা বন্ধ হলে মেন্টর জানতে পারবেন।",
+  "hardLeaveKeep": "রেখে দিন",
+  "hardLeaveConfirm": "ছেড়ে দিন",
+  "hardCodeTitle": "খোলার code",
+  "hardCodeShow": "দেখান",
+  "hardCodeChangesIn": "{time} পর বদলাবে",
+  "hardCodeHint": "ছাত্রের লক কঠিন মাত্রায় থাকলে এই code দিয়ে app ১০ মিনিটের জন্য খোলে। দরকার হলে তবেই বলুন।",
+  "hardEnterCode": "মেন্টরের দেওয়া ৬ অঙ্কের code লিখুন",
+  "hardWrongCode": "Code মেলেনি",
+  "hardNoCode": "মেন্টরের code এখনো এই ফোনে নেই। Internet-সহ app একবার খুলুন।",
+  "mentorAlertHardOff": "কঠিন মাত্রা বন্ধ করা হয়েছে"
 }

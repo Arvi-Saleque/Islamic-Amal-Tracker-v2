@@ -5395,5 +5395,36 @@
   "mentorAssignCancel": "Cancel",
   "mentorComments": "Comments",
   "mentorNoComments": "No comments yet.",
-  "mentorCommentHint": "A short comment"
+  "mentorCommentHint": "A short comment",
+  "hardLevel": "Hard (mentor's code)",
+  "hardRule": "Only your mentor's 6-digit code opens an app, for 10 minutes. The code works without internet.",
+  "hardNeedsMentor": "Hard needs a mentor: add one on the Mentor page.",
+  "hardInactive": "No mentor's code on this phone yet, so it works as medium for now.",
+  "hardLeaveTitle": "Leave hard mode?",
+  "hardLeaveWait": "Take a moment to think. You can confirm in {time}. Your mentor will see that hard mode was turned off.",
+  "@hardLeaveWait": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hardLeaveReady": "You can confirm now. Your mentor will see that hard mode was turned off.",
+  "hardLeaveKeep": "Keep it",
+  "hardLeaveConfirm": "Leave",
+  "hardCodeTitle": "Unlock code",
+  "hardCodeShow": "Show",
+  "hardCodeChangesIn": "Changes in {time}",
+  "@hardCodeChangesIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hardCodeHint": "If the student's locks are in hard mode, this code opens an app for 10 minutes. Tell it only when it is needed.",
+  "hardEnterCode": "Enter the 6-digit code from your mentor",
+  "hardWrongCode": "That code does not match",
+  "hardNoCode": "Your mentor's code is not on this phone yet. Open the app once with internet.",
+  "mentorAlertHardOff": "Hard mode was turned off"
 }

@@ -162,6 +162,7 @@ class MentorDaySummary {
     this.prayers,
     this.ibadahPercent,
     this.permissions,
+    this.hardLocks,
   });
 
   final DateTime day;
@@ -185,6 +186,9 @@ class MentorDaySummary {
   /// Usage access and "display over other apps" are given (locks part).
   final bool? permissions;
 
+  /// Locks on in hard mode (phase 6c-2).
+  final int? hardLocks;
+
   static int? _int(Object? map, String key) {
     if (map is! Map) return null;
     final v = map[key];
@@ -206,6 +210,7 @@ class MentorDaySummary {
       unlocks: _int(locks, 'unlocks'),
       prayers: _int(ibadah, 'prayers'),
       ibadahPercent: _int(ibadah, 'percent'),
+      hardLocks: _int(locks, 'hard'),
       permissions: locks is Map && locks['permissions'] is bool
           ? locks['permissions'] as bool
           : null,
@@ -240,6 +245,9 @@ enum MentorAlertKind {
 
   /// Fewer locks on than the day before.
   lockOff,
+
+  /// Fewer locks in hard mode than the day before (phase 6c-2).
+  hardOff,
 
   /// Locks are on but their permissions are missing.
   noPermission,
@@ -312,6 +320,11 @@ List<MentorAlert> mentorAlerts(List<MentorDaySummary> days, DateTime today) {
         before?.locksOn != null &&
         latest.locksOn! < before!.locksOn!) {
       alerts.add(const MentorAlert(MentorAlertKind.lockOff));
+    }
+    if (latest.hardLocks != null &&
+        before?.hardLocks != null &&
+        latest.hardLocks! < before!.hardLocks!) {
+      alerts.add(const MentorAlert(MentorAlertKind.hardOff));
     }
     if (latest.permissions == false && (latest.locksOn ?? 0) > 0) {
       alerts.add(const MentorAlert(MentorAlertKind.noPermission));

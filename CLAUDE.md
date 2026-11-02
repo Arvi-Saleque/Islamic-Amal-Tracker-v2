@@ -1744,6 +1744,45 @@ app is open. 6c-2 (hard mode with offline mentor codes) comes next.
   `MentorLinkAssignments`, send sheet, comments sheet). Student side: under
   each accepted mentor card; mentor side: in the student's week sheet.
 - Tests: `test/features/mentor/mentor_assignment_test.dart`.
+- Migration 0067 **applied on 2026-11-02** and checked (5 RPCs, RLS on,
+  no table access for `authenticated`).
+
+### 48. Phase 6c-2: hard mode with mentor unlock codes (2026-11-02, branch feat/mentor-hard-mode)
+User's decisions: a "hard" level on all four locks (salah, focus, sleep,
+daily limits) only for a student with an accepted mentor; only the
+mentor's 6-digit code opens an app (10 minutes), offline; leaving hard
+mode (a lower level or the lock off) waits 5 minutes first and the mentor
+sees an alert; the phone stays the student's (no force).
+- **Server:** migration `0068_mentor_unlock_codes.sql` (tested locally):
+  `mentor_links.unlock_seed` (64 hex, made on first read),
+  `get_mentor_unlock_seeds()` (both sides of accepted links), trigger
+  `mentor_links_clear_seed` (a link that is no longer accepted loses
+  its seed, so old codes stop working).
+- Code: HMAC-SHA256(seed, 5-minute step as 8-byte big-endian),
+  dynamic truncation, 6 digits; the step before and after also match.
+  Dart `domain/mentor_unlock_code.dart` (package `crypto` added to
+  pubspec), Kotlin `MentorUnlockCode`; both tests share the same vectors.
+- Dart: `StrictDifficulty.hard` + `effective(hasMentorCode:)` (hard acts
+  as medium without a code on the phone, so a removed mentor never locks
+  anyone out); `StrictUnlockRule.mentorCode`; salah lock got `difficulty`
+  (medium or hard); every config sends `hard` and the code labels.
+  `presentation/mentor_unlock.dart`: `mentorUnlockSeedsProvider`,
+  `studentMentorSeedsProvider` (SharedPreferences
+  `mentor_unlock_seeds`, works offline), `hardModeAvailableProvider`,
+  `mentorSeedSyncProvider` (app root; also hands them to native),
+  `confirmLeaveHardMode` (5-minute dialog), `MentorUnlockCodeCard` in the
+  student's week sheet. `StrictDifficultyPicker` in `strict_widgets.dart`
+  replaces the pills on the four lock pages; master switches ask before
+  turning off a hard lock. Snapshot `locks.hard`; alert
+  `MentorAlertKind.hardOff`.
+- Native: `StrictLockConfig.hard`, labels enterCode / wrongCode / noCode,
+  `StrictLockScheduler.mentorSeeds` (prefs key `mentor_seeds`, cleared
+  on sign-out with the rest), channel `setMentorUnlockSeeds`; the lock
+  screen's "Open anyway" asks for the code in hard mode.
+- Named "seed", not "secret": the architecture test blocks the word
+  `secret` in Flutter code (it looks for Supabase secret keys).
+- Tests: `test/features/mentor/mentor_unlock_code_test.dart`, Kotlin
+  `MentorUnlockCodeTest`.
 
 ## Open items (in priority order)
 

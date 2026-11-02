@@ -6,8 +6,10 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../focus/presentation/focus_text.dart';
+import '../../mentor/presentation/mentor_unlock.dart';
 import '../../screen_time/domain/screen_time_rules.dart';
 import '../../screen_time/presentation/screen_time_providers.dart';
+import '../domain/focus_lock.dart';
 import 'salah_lock_providers.dart';
 
 /// Parts shared by the salah lock (5a) and the focus lock (5b) pages.
@@ -385,6 +387,95 @@ class _LockAppsSheetState extends ConsumerState<_LockAppsSheet> {
           children: children,
         );
       },
+    );
+  }
+}
+
+/// The difficulty choice of a lock with its rule (phase 6c-2 adds hard,
+/// shown only with a mentor's code on this phone). Leaving hard waits 5
+/// minutes first.
+class StrictDifficultyPicker extends ConsumerWidget {
+  const StrictDifficultyPicker({
+    required this.value,
+    required this.accent,
+    required this.onChanged,
+    this.levels = StrictDifficulty.values,
+    this.mediumRule,
+    super.key,
+  });
+
+  final StrictDifficulty value;
+  final Color accent;
+  final ValueChanged<StrictDifficulty> onChanged;
+  final List<StrictDifficulty> levels;
+
+  /// The medium rule text when it differs (the salah lock's).
+  final String? mediumRule;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final available = ref.watch(hardModeAvailableProvider);
+    final effective = value.effective(hasMentorCode: available);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final d in levels)
+              if (d != StrictDifficulty.hard || available || value == d)
+                PremiumSelectablePill(
+                  label: switch (d) {
+                    StrictDifficulty.soft => l10n.focusLockSoft,
+                    StrictDifficulty.medium => l10n.focusLockMedium,
+                    StrictDifficulty.hard => l10n.hardLevel,
+                  },
+                  selected: value == d,
+                  accent: accent,
+                  onTap: () async {
+                    if (d == value) return;
+                    if (value == StrictDifficulty.hard &&
+                        !await confirmLeaveHardMode(context)) {
+                      return;
+                    }
+                    onChanged(d);
+                  },
+                ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        PremiumInfoStrip(
+          icon: effective == StrictDifficulty.hard
+              ? Icons.key_rounded
+              : Icons.lock_clock_rounded,
+          accent: accent,
+          child: Text(switch (effective) {
+            StrictDifficulty.soft => l10n.focusLockSoftRule,
+            StrictDifficulty.medium => mediumRule ?? l10n.focusLockMediumRule,
+            StrictDifficulty.hard => l10n.hardRule,
+          }, style: textTheme.bodySmall),
+        ),
+        if (value == StrictDifficulty.hard && !available)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Text(
+              l10n.hardInactive,
+              style: textTheme.bodySmall?.copyWith(color: tokens.warningColor),
+            ),
+          )
+        else if (!available && levels.contains(StrictDifficulty.hard))
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Text(
+              l10n.hardNeedsMentor,
+              style: textTheme.bodySmall?.copyWith(color: tokens.textMuted),
+            ),
+          ),
+      ],
     );
   }
 }

@@ -22,6 +22,7 @@ object StrictLockScheduler {
     private const val KEY_CONFIG = "config"
     private const val FLUTTER_PREFS = "FlutterSharedPreferences"
     private const val KEY_LIMITS = "limits"
+    private const val KEY_MENTOR_SEEDS = "mentor_seeds"
     private const val KEY_LIMIT_WARNED_DAY = "limit_warned_day"
     private const val KEY_LIMIT_WARNED = "limit_warned"
     private const val FOCUS_TIMER_STATE = "flutter.focus_timer_state"
@@ -54,6 +55,15 @@ object StrictLockScheduler {
         val ids = configs(context).flatMap { it.windows }.map { it.id }.toSet()
         saveEnded(context, endedWindows(context).intersect(ids))
         reschedule(context)
+    }
+
+    /** Seeds of the student's accepted mentors (hard mode, phase 6c-2). */
+    fun mentorSeeds(context: Context): Set<String> =
+        prefs(context).getStringSet(KEY_MENTOR_SEEDS, emptySet())?.filter { it.isNotEmpty() }?.toSet()
+            ?: emptySet()
+
+    fun setMentorSeeds(context: Context, seeds: List<String>) {
+        prefs(context).edit().putStringSet(KEY_MENTOR_SEEDS, seeds.filter { it.isNotEmpty() }.toSet()).apply()
     }
 
     /** The daily limits (phase 5c-2). */

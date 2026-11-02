@@ -9,6 +9,7 @@ import '../../../core/localization/background_l10n_loader.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../day_planner/presentation/providers/day_planner_providers.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
+import '../../mentor/presentation/mentor_unlock.dart';
 import '../../screen_time/presentation/screen_time_providers.dart';
 import '../../settings/data/settings_repository.dart';
 import '../domain/focus_lock.dart';
@@ -116,7 +117,11 @@ final sleepLockConfigProvider = FutureProvider<String>((ref) async {
   final blocked = await ref.watch(sleepLockBlockedProvider.future);
   ref.watch(localeControllerProvider);
   final l10n = await loadBackgroundL10n(ref.read(appDatabaseProvider));
-  final rule = StrictUnlockRule.of(settings.difficulty);
+  final rule = StrictUnlockRule.of(
+    settings.difficulty.effective(
+      hasMentorCode: ref.watch(hardModeAvailableProvider),
+    ),
+  );
   return jsonEncode({
     'kind': 'sleep',
     'dnd': settings.dnd,
@@ -126,6 +131,7 @@ final sleepLockConfigProvider = FutureProvider<String>((ref) async {
     'waitSeconds': rule.waitSeconds,
     'unlockMinutes': rule.unlockMinutes,
     'maxUnlocksPerDay': rule.maxPerDay,
+    'hard': rule.mentorCode,
     'labels': {
       'title': l10n.sleepLockScreenTitle,
       'until': l10n.salahLockScreenUntil('{time}'),
@@ -138,6 +144,9 @@ final sleepLockConfigProvider = FutureProvider<String>((ref) async {
       'wait': l10n.salahLockWait('{seconds}'),
       'unlocksLeft': l10n.salahLockUnlocksLeft('{count}'),
       'noUnlocksLeft': l10n.salahLockNoUnlocksLeft,
+      'enterCode': l10n.hardEnterCode,
+      'wrongCode': l10n.hardWrongCode,
+      'noCode': l10n.hardNoCode,
       'notificationTitle': l10n.sleepLockTitle,
       'notificationBody': l10n.sleepLockNotificationBody('{time}'),
       'channelName': l10n.strictLockChannel,

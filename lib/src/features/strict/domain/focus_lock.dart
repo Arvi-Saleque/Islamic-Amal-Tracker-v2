@@ -13,14 +13,27 @@ enum StrictDifficulty {
   soft('soft'),
 
   /// Type a sentence and wait; a few times a day.
-  medium('medium');
+  medium('medium'),
+
+  /// Only the mentor's code opens an app (phase 6c-2; needs a mentor).
+  hard('hard');
 
   const StrictDifficulty(this.value);
 
   final String value;
 
-  static StrictDifficulty fromValue(Object? value) =>
-      value == 'soft' ? StrictDifficulty.soft : StrictDifficulty.medium;
+  static StrictDifficulty fromValue(Object? value) => switch (value) {
+    'soft' => StrictDifficulty.soft,
+    'hard' => StrictDifficulty.hard,
+    _ => StrictDifficulty.medium,
+  };
+
+  /// Hard needs a mentor's code on this phone; without one it acts as
+  /// medium (so a removed mentor never leaves the student locked out).
+  StrictDifficulty effective({required bool hasMentorCode}) =>
+      this == StrictDifficulty.hard && !hasMentorCode
+      ? StrictDifficulty.medium
+      : this;
 }
 
 /// The numbers of each difficulty (the lock screen enforces them).
@@ -30,8 +43,11 @@ class StrictUnlockRule {
     required this.waitSeconds,
     required this.unlockMinutes,
     required this.maxPerDay,
+    this.mentorCode = false,
   });
 
+  /// Hard: the mentor's 6-digit code instead of a sentence.
+  final bool mentorCode;
   final bool needsSentence;
   final int waitSeconds;
   final int unlockMinutes;
@@ -50,6 +66,13 @@ class StrictUnlockRule {
           waitSeconds: 30,
           unlockMinutes: 10,
           maxPerDay: 3,
+        ),
+        StrictDifficulty.hard => const StrictUnlockRule(
+          needsSentence: false,
+          waitSeconds: 0,
+          unlockMinutes: 10,
+          maxPerDay: 20,
+          mentorCode: true,
         ),
       };
 }
