@@ -5133,5 +5133,124 @@
     }
   },
   "dailyLimitSoftQuestion": "Today's time is used up. Open it anyway?",
-  "dailyLimitNotificationBody": "Keeping an eye on today's limits"
+  "dailyLimitNotificationBody": "Keeping an eye on today's limits",
+  "mentorTitle": "Mentor",
+  "mentorSubtitle": "Share your own progress with a teacher, ustadh or parent",
+  "mentorPrinciple": "You share a daily summary of your own progress yourself. Nobody can see your phone, apps or notes. You choose what goes and can stop at any time.",
+  "mentorScopeRoutine": "Routine and goals",
+  "mentorScopeTime": "Time and focus",
+  "mentorScopeWaste": "Total time-wasting",
+  "mentorScopeLocks": "Locks",
+  "mentorScopeIbadah": "Amal and prayers",
+  "mentorNeedSignIn": "Sign in to use mentor mode",
+  "mentorNeedSignInBody": "Sharing goes through your account. Sign in from Settings, then come back here.",
+  "mentorNoInternet": "Needs an internet connection",
+  "mentorCodeNotFound": "No mentor has this code",
+  "mentorOwnCode": "That is your own code",
+  "mentorFailed": "Something went wrong, try again",
+  "mentorRemoveTitle": "End sharing?",
+  "mentorRemoveStudentSide": "{name} will no longer see your progress. Your shared summaries are deleted when you share with nobody.",
+  "@mentorRemoveStudentSide": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorRemoveMentorSide": "You will no longer see {name}'s progress.",
+  "@mentorRemoveMentorSide": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorRemove": "End",
+  "mentorMyMentors": "My mentors",
+  "mentorAddTitle": "Add a mentor",
+  "mentorCodeField": "Mentor's code (8 letters)",
+  "mentorWhatShared": "What is shared:",
+  "mentorConsent": "Only a daily summary goes, never app names, notes or what you wrote. The mentor sees it after accepting.",
+  "mentorCodeShape": "A mentor code has 8 letters and digits",
+  "mentorRequestSent": "Request sent. Sharing starts when the mentor accepts.",
+  "mentorSendRequest": "Send request",
+  "mentorIAmMentor": "I am a mentor",
+  "mentorNoStudents": "No students yet. Give your code to a student.",
+  "mentorStatusAccepted": "Sharing",
+  "mentorStatusPending": "Waiting for the mentor",
+  "mentorStopSharing": "Stop sharing",
+  "mentorWantsToShare": "Wants to share their progress with you",
+  "mentorNoSummaryYet": "No summary yet",
+  "mentorDecline": "Decline",
+  "mentorAccept": "Accept",
+  "mentorLineRoutine": "Routine {value}%",
+  "@mentorLineRoutine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorLineStudy": "Study {value} min",
+  "@mentorLineStudy": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorLineFocus": "Focus {value} min",
+  "@mentorLineFocus": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorLineWaste": "Time-wasting {value} min",
+  "@mentorLineWaste": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorLinePrayers": "Prayers {value}",
+  "@mentorLinePrayers": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorLineUnlocks": "Opened anyway {value} times",
+  "@mentorLineUnlocks": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorWeekSubtitle": "The last 7 days, only what they share",
+  "mentorMyCode": "My mentor code",
+  "mentorCopyCode": "Copy code",
+  "mentorCodeCopied": "Code copied",
+  "mentorMyCodeHint": "A student enters this code to share their progress with you. You accept each request.",
+  "mentorCardSharing": "You share your progress with {count} mentors",
+  "@mentorCardSharing": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorCardStudents": "{count} students share with you",
+  "@mentorCardStudents": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "mentorCardOff": "Share your progress with a teacher or ustadh"
 }

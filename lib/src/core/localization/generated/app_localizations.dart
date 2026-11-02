@@ -19073,6 +19073,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keeping an eye on today\'s limits'**
   String get dailyLimitNotificationBody;
+
+  /// No description provided for @mentorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentor'**
+  String get mentorTitle;
+
+  /// No description provided for @mentorSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your own progress with a teacher, ustadh or parent'**
+  String get mentorSubtitle;
+
+  /// No description provided for @mentorPrinciple.
+  ///
+  /// In en, this message translates to:
+  /// **'You share a daily summary of your own progress yourself. Nobody can see your phone, apps or notes. You choose what goes and can stop at any time.'**
+  String get mentorPrinciple;
+
+  /// No description provided for @mentorScopeRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine and goals'**
+  String get mentorScopeRoutine;
+
+  /// No description provided for @mentorScopeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time and focus'**
+  String get mentorScopeTime;
+
+  /// No description provided for @mentorScopeWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Total time-wasting'**
+  String get mentorScopeWaste;
+
+  /// No description provided for @mentorScopeLocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Locks'**
+  String get mentorScopeLocks;
+
+  /// No description provided for @mentorScopeIbadah.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal and prayers'**
+  String get mentorScopeIbadah;
+
+  /// No description provided for @mentorNeedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use mentor mode'**
+  String get mentorNeedSignIn;
+
+  /// No description provided for @mentorNeedSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing goes through your account. Sign in from Settings, then come back here.'**
+  String get mentorNeedSignInBody;
+
+  /// No description provided for @mentorNoInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs an internet connection'**
+  String get mentorNoInternet;
+
+  /// No description provided for @mentorCodeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No mentor has this code'**
+  String get mentorCodeNotFound;
+
+  /// No description provided for @mentorOwnCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That is your own code'**
+  String get mentorOwnCode;
+
+  /// No description provided for @mentorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong, try again'**
+  String get mentorFailed;
+
+  /// No description provided for @mentorRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End sharing?'**
+  String get mentorRemoveTitle;
+
+  /// No description provided for @mentorRemoveStudentSide.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will no longer see your progress. Your shared summaries are deleted when you share with nobody.'**
+  String mentorRemoveStudentSide(String name);
+
+  /// No description provided for @mentorRemoveMentorSide.
+  ///
+  /// In en, this message translates to:
+  /// **'You will no longer see {name}\'s progress.'**
+  String mentorRemoveMentorSide(String name);
+
+  /// No description provided for @mentorRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get mentorRemove;
+
+  /// No description provided for @mentorMyMentors.
+  ///
+  /// In en, this message translates to:
+  /// **'My mentors'**
+  String get mentorMyMentors;
+
+  /// No description provided for @mentorAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a mentor'**
+  String get mentorAddTitle;
+
+  /// No description provided for @mentorCodeField.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentor\'s code (8 letters)'**
+  String get mentorCodeField;
+
+  /// No description provided for @mentorWhatShared.
+  ///
+  /// In en, this message translates to:
+  /// **'What is shared:'**
+  String get mentorWhatShared;
+
+  /// No description provided for @mentorConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a daily summary goes, never app names, notes or what you wrote. The mentor sees it after accepting.'**
+  String get mentorConsent;
+
+  /// No description provided for @mentorCodeShape.
+  ///
+  /// In en, this message translates to:
+  /// **'A mentor code has 8 letters and digits'**
+  String get mentorCodeShape;
+
+  /// No description provided for @mentorRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. Sharing starts when the mentor accepts.'**
+  String get mentorRequestSent;
+
+  /// No description provided for @mentorSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get mentorSendRequest;
+
+  /// No description provided for @mentorIAmMentor.
+  ///
+  /// In en, this message translates to:
+  /// **'I am a mentor'**
+  String get mentorIAmMentor;
+
+  /// No description provided for @mentorNoStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'No students yet. Give your code to a student.'**
+  String get mentorNoStudents;
+
+  /// No description provided for @mentorStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing'**
+  String get mentorStatusAccepted;
+
+  /// No description provided for @mentorStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the mentor'**
+  String get mentorStatusPending;
+
+  /// No description provided for @mentorStopSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get mentorStopSharing;
+
+  /// No description provided for @mentorWantsToShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants to share their progress with you'**
+  String get mentorWantsToShare;
+
+  /// No description provided for @mentorNoSummaryYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No summary yet'**
+  String get mentorNoSummaryYet;
+
+  /// No description provided for @mentorDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get mentorDecline;
+
+  /// No description provided for @mentorAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get mentorAccept;
+
+  /// No description provided for @mentorLineRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine {value}%'**
+  String mentorLineRoutine(String value);
+
+  /// No description provided for @mentorLineStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Study {value} min'**
+  String mentorLineStudy(String value);
+
+  /// No description provided for @mentorLineFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus {value} min'**
+  String mentorLineFocus(String value);
+
+  /// No description provided for @mentorLineWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-wasting {value} min'**
+  String mentorLineWaste(String value);
+
+  /// No description provided for @mentorLinePrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayers {value}'**
+  String mentorLinePrayers(String value);
+
+  /// No description provided for @mentorLineUnlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened anyway {value} times'**
+  String mentorLineUnlocks(String value);
+
+  /// No description provided for @mentorWeekSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The last 7 days, only what they share'**
+  String get mentorWeekSubtitle;
+
+  /// No description provided for @mentorMyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'My mentor code'**
+  String get mentorMyCode;
+
+  /// No description provided for @mentorCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get mentorCopyCode;
+
+  /// No description provided for @mentorCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get mentorCodeCopied;
+
+  /// No description provided for @mentorMyCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A student enters this code to share their progress with you. You accept each request.'**
+  String get mentorMyCodeHint;
+
+  /// No description provided for @mentorCardSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'You share your progress with {count} mentors'**
+  String mentorCardSharing(String count);
+
+  /// No description provided for @mentorCardStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} students share with you'**
+  String mentorCardStudents(String count);
+
+  /// No description provided for @mentorCardOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your progress with a teacher or ustadh'**
+  String get mentorCardOff;
 }
 
 class _AppLocalizationsDelegate

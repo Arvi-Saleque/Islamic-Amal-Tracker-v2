@@ -17,6 +17,7 @@ import 'widgets/settings_section_card.dart';
 import 'widgets/settings_showcase.dart';
 import 'widgets/debug_data_card.dart';
 import '../../app_guide/presentation/app_guide_screen.dart';
+import '../../mentor/presentation/mentor_screen.dart';
 import '../../strict/presentation/daily_limits_screen.dart';
 import '../../strict/presentation/focus_lock_screen.dart';
 import '../../strict/presentation/salah_lock_screen.dart';
@@ -242,6 +243,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       : tokens.textSecondary,
                   onTap: () => _openDetail(context, const ProfileDetailPage()),
                 ),
+              ),
+              // Phase 6a: share own progress with a mentor.
+              const SizedBox(height: AppSpacing.sm),
+              SettingsActionTile(
+                icon: Icons.school_rounded,
+                title: l10n.mentorTitle,
+                subtitle: l10n.mentorSubtitle,
+                accent: tokens.primaryAccent,
+                onTap: () => _openDetail(context, const MentorScreen()),
               ),
             ],
           ),
