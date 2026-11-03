@@ -398,6 +398,7 @@ class _AddAppSheetState extends ConsumerState<_AddAppSheet> {
             children.add(
               ListTile(
                 contentPadding: EdgeInsets.zero,
+                leading: AppIconImage(packageName: app.packageName),
                 title: Text(app.label),
                 subtitle: used >= 60000
                     ? Text(

@@ -6,6 +6,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../focus/presentation/focus_text.dart';
+import '../../strict/presentation/strict_widgets.dart';
 import '../domain/screen_time_rules.dart';
 import 'screen_time_providers.dart';
 
@@ -189,14 +190,7 @@ class _ScreenTimeSectionState extends ConsumerState<ScreenTimeSection>
         const SizedBox(height: AppSpacing.md),
         for (final app in apps)
           PremiumListCard(
-            leading: CircleAvatar(
-              radius: 16,
-              backgroundColor: tokens.cardBackgroundSoft,
-              child: Text(
-                app.label.isEmpty ? '?' : app.label.characters.first,
-                style: textTheme.labelLarge,
-              ),
-            ),
+            leading: AppIconImage(packageName: app.packageName, size: 32),
             title: app.label,
             subtitle:
                 '${_ms(l10n, app.ms)} · ${_kindName(l10n, kindOf(app, overrides))}',

@@ -372,6 +372,7 @@ class _LockAppsSheetState extends ConsumerState<_LockAppsSheet> {
                 contentPadding: EdgeInsets.zero,
                 value: blocked.contains(pkg),
                 activeColor: widget.accent,
+                secondary: AppIconImage(packageName: pkg),
                 title: Text(app.label),
                 onChanged: (locked) => ref
                     .read(widget.choiceProvider.notifier)
@@ -387,6 +388,36 @@ class _LockAppsSheetState extends ConsumerState<_LockAppsSheet> {
           children: children,
         );
       },
+    );
+  }
+}
+
+/// An installed app's launcher icon; a plain app glyph until it loads or
+/// when the phone gives none.
+class AppIconImage extends ConsumerWidget {
+  const AppIconImage({required this.packageName, this.size = 36, super.key});
+
+  final String packageName;
+  final double size;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bytes = ref.watch(appIconProvider(packageName)).value;
+    return SizedBox.square(
+      dimension: size,
+      child: bytes == null
+          ? Icon(
+              Icons.android_rounded,
+              size: size * 0.7,
+              color: context.tokens.textMuted,
+            )
+          : Image.memory(
+              bytes,
+              width: size,
+              height: size,
+              gaplessPlayback: true,
+              filterQuality: FilterQuality.medium,
+            ),
     );
   }
 }

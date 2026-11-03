@@ -10125,7 +10125,7 @@ abstract class AppLocalizations {
   /// No description provided for @validationPasswordLength.
   ///
   /// In en, this message translates to:
-  /// **'Password must be at least 8 characters'**
+  /// **'Password must be at least 12 characters'**
   String get validationPasswordLength;
 
   /// No description provided for @validationPasswordLetter.
@@ -10161,7 +10161,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordRuleLength.
   ///
   /// In en, this message translates to:
-  /// **'8+ characters'**
+  /// **'12+ characters'**
   String get passwordRuleLength;
 
   /// No description provided for @passwordRuleLetter.

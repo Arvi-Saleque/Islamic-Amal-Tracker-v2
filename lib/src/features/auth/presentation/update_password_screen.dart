@@ -26,10 +26,8 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
   String? _errorMsg;
 
   bool _hasMinLength = false;
-  bool _hasLowercase = false;
   bool _hasUppercase = false;
   bool _hasDigit = false;
-  bool _hasSymbol = false;
 
   @override
   void initState() {
@@ -48,13 +46,10 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
   void _validatePassword() {
     final value = _passwordController.text;
     setState(() {
-      _hasMinLength = value.length >= 8;
-      _hasLowercase = value.contains(RegExp(r'[a-z]'));
+      _hasMinLength =
+          value.length >= AuthValidator.minSignUpPasswordLength;
       _hasUppercase = value.contains(RegExp(r'[A-Z]'));
       _hasDigit = value.contains(RegExp(r'[0-9]'));
-      _hasSymbol = value.contains(
-        RegExp(r'''[!@#$%^&*()_+\-=\[\]{};':"\\|<>?,./`~]'''),
-      );
     });
   }
 
@@ -257,20 +252,12 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
                               isValid: _hasMinLength,
                             ),
                             _PasswordRuleRow(
-                              label: l10n.passwordRuleLowercase,
-                              isValid: _hasLowercase,
-                            ),
-                            _PasswordRuleRow(
                               label: l10n.passwordRuleUppercase,
                               isValid: _hasUppercase,
                             ),
                             _PasswordRuleRow(
                               label: l10n.passwordRuleNumber,
                               isValid: _hasDigit,
-                            ),
-                            _PasswordRuleRow(
-                              label: l10n.passwordRuleSymbol,
-                              isValid: _hasSymbol,
                             ),
                           ],
                         ),

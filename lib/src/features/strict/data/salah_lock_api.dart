@@ -28,6 +28,9 @@ abstract interface class SalahLockApi {
 
   /// Apps a launcher shows, with Android's category.
   Future<List<AppUsage>> launchableApps();
+
+  /// An app's launcher icon as PNG bytes, or null when unknown.
+  Future<Uint8List?> appIcon(String packageName);
 }
 
 class MethodChannelSalahLockApi implements SalahLockApi {
@@ -133,6 +136,19 @@ class MethodChannelSalahLockApi implements SalahLockApi {
     try {
       await _channel.invokeMethod<bool>('openDndSettings');
     } catch (_) {}
+  }
+
+  @override
+  Future<Uint8List?> appIcon(String packageName) async {
+    if (!_android || packageName.isEmpty) return null;
+    try {
+      return await _channel.invokeMethod<Uint8List>('appIcon', {
+        'package': packageName,
+        'size': 96,
+      });
+    } catch (_) {
+      return null;
+    }
   }
 
   @override

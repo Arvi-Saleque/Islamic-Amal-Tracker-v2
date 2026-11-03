@@ -1854,6 +1854,22 @@ User's decisions after the tester's notes:
   then the request is cleared).
 - Test: `test/features/day_planner/planner_now_card_tasks_test.dart`.
 
+### 53. Password rule and app icons (2026-11-03, branch fix/password-rule-app-icons)
+- User's decision: a new password (sign up, reset) needs 12+ characters,
+  one capital letter and one digit; no lowercase or symbol rule.
+  `AuthValidator.minSignUpPasswordLength` (12) and
+  `validateSignUpPassword`; both screens show three rule rows. Supabase Auth
+  (Dashboard -> Authentication -> Email) must not ask for more: minimum length
+  12, password requirements "Letters and digits" (Supabase has no
+  "capital + digit" option; the capital is checked in the app). Change it
+  before this build ships, or passwords without a symbol are refused.
+- App icons in the lock app picker, the daily limits picker and the screen
+  time list: `ScreenTimeChannel` `appIcon` (launcher icon drawn to a 96 px
+  PNG on the background executor), `SalahLockApi.appIcon`,
+  `appIconProvider` (family, cached), widget `AppIconImage`
+  (`strict_widgets.dart`; an Android glyph until it loads).
+- Test: `test/core/auth/auth_notifier_test.dart` (password rules).
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

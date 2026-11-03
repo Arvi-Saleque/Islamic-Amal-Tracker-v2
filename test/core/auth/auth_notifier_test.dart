@@ -1044,8 +1044,9 @@ void main() {
           AuthValidator.validateSignUpPassword('Ab1!'),
           equals('validationPasswordLength'),
         );
+        // 11 characters is still too short.
         expect(
-          AuthValidator.validateSignUpPassword('Short12'),
+          AuthValidator.validateSignUpPassword('Password123'),
           equals('validationPasswordLength'),
         );
       });
@@ -1056,30 +1057,21 @@ void main() {
           equals('validationPasswordDigit'),
         );
         expect(
-          AuthValidator.validateSignUpPassword('Password!'),
+          AuthValidator.validateSignUpPassword('PasswordOnly'),
           equals('validationPasswordDigit'),
-        );
-      });
-
-      test('weak password missing lowercase', () {
-        expect(
-          AuthValidator.validateSignUpPassword('PASSWORD123!'),
-          equals('validationPasswordLowercase'),
         );
       });
 
       test('weak password missing uppercase', () {
         expect(
-          AuthValidator.validateSignUpPassword('password123!'),
+          AuthValidator.validateSignUpPassword('password1234'),
           equals('validationPasswordUppercase'),
         );
       });
 
-      test('weak password missing symbol', () {
-        expect(
-          AuthValidator.validateSignUpPassword('Password123'),
-          equals('validationPasswordSymbol'),
-        );
+      test('lowercase and symbols are not required', () {
+        expect(AuthValidator.validateSignUpPassword('PASSWORD1234'), isNull);
+        expect(AuthValidator.validateSignUpPassword('Password1234'), isNull);
       });
 
       test('valid passwords satisfy all constraints', () {

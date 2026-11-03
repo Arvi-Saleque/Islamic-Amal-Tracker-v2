@@ -5728,7 +5728,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationPasswordLength =>
-      'Password must be at least 8 characters';
+      'Password must be at least 12 characters';
 
   @override
   String get validationPasswordLetter =>
@@ -5751,7 +5751,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Password must contain at least one symbol';
 
   @override
-  String get passwordRuleLength => '8+ characters';
+  String get passwordRuleLength => '12+ characters';
 
   @override
   String get passwordRuleLetter => 'Contains a letter';
