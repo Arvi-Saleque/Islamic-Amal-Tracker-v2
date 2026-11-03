@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -14,6 +16,7 @@ import android.os.Process
 import android.provider.Settings
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
 
 /**
@@ -121,6 +124,18 @@ object ScreenTimeChannel {
                         main.post { result.success(apps) }
                     }
                 }
+                "appIcon" -> {
+                    val pkg = call.argument<String>("package").orEmpty()
+                    val size = (call.argument<Number>("size")?.toInt() ?: 96).coerceIn(24, 256)
+                    executor.execute {
+                        val png = try {
+                            appIconPng(appContext, pkg, size)
+                        } catch (error: Exception) {
+                            null
+                        }
+                        main.post { result.success(png) }
+                    }
+                }
                 "queryUsage" -> {
                     val start = call.argument<Number>("start")?.toLong() ?: 0L
                     val end = call.argument<Number>("end")?.toLong() ?: 0L
@@ -166,6 +181,19 @@ object ScreenTimeChannel {
                 )
             }
             .sortedBy { (it["label"] as String).lowercase() }
+    }
+
+    /** An app's launcher icon as a [size]-pixel PNG, or null if unknown. */
+    private fun appIconPng(context: Context, pkg: String, size: Int): ByteArray? {
+        if (pkg.isBlank()) return null
+        val drawable = context.packageManager.getApplicationIcon(pkg)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        drawable.setBounds(0, 0, size, size)
+        drawable.draw(Canvas(bitmap))
+        val out = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        bitmap.recycle()
+        return out.toByteArray()
     }
 
     fun hasUsageAccess(context: Context): Boolean {

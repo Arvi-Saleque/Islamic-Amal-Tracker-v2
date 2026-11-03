@@ -5717,7 +5717,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get validationPasswordEmpty => 'একটি পাসওয়ার্ড লিখুন।';
 
   @override
-  String get validationPasswordLength => 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে';
+  String get validationPasswordLength => 'পাসওয়ার্ড কমপক্ষে ১২ অক্ষরের হতে হবে';
 
   @override
   String get validationPasswordLetter =>
@@ -5740,7 +5740,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'পাসওয়ার্ডে কমপক্ষে একটি চিহ্ন থাকতে হবে';
 
   @override
-  String get passwordRuleLength => '৮+ অক্ষর';
+  String get passwordRuleLength => '১২+ অক্ষর';
 
   @override
   String get passwordRuleLetter => 'একটি অক্ষর যুক্ত';

@@ -52,6 +52,14 @@ final launchableAppsProvider = FutureProvider((ref) {
   return ref.watch(salahLockApiProvider).launchableApps();
 });
 
+/// An app's launcher icon (PNG), kept once loaded so lists do not reload it.
+final appIconProvider = FutureProvider.family<Uint8List?, String>((
+  ref,
+  packageName,
+) {
+  return ref.watch(salahLockApiProvider).appIcon(packageName);
+});
+
 typedef LockAppChoice = ({Set<String> added, Set<String> removed});
 
 /// The user's additions to and removals from the salah lock (this phone
