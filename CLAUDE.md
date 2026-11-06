@@ -1870,6 +1870,23 @@ User's decisions after the tester's notes:
   (`strict_widgets.dart`; an Android glyph until it loads).
 - Test: `test/core/auth/auth_notifier_test.dart` (password rules).
 
+### 54. Phone test fix: every Durood/Istighfar reminder wakes the lock screen (2026-11-06, branch fix/dhikr-fullscreen-wake)
+- Tester (X1 on +61): with section 49 the next reminder after an unhandled
+  one came full screen, but the one after that did not. The first full
+  screen stayed open behind the dark screen, so the next full-screen intent
+  only reached that activity (`onNewIntent`) and Android did not turn the
+  screen on.
+- `DhikrIntervalScheduler.postNotification`: when it posts an alerting
+  full-screen reminder while the screen is off (`PowerManager.isInteractive`
+  false), it first calls `DhikrIntervalActivity.closeForNewReminder()`, so
+  the intent starts a fresh activity that wakes the phone. While the phone
+  is in use the open screen is redrawn as before. `onNewIntent` also resets
+  `setTurnScreenOn` before applying it again.
+- No unit test (Android activity/notification code); check on the phone:
+  leave two reminders in a row unhandled with the screen off.
+- G1 (user's decision): planning a later day's routine (times, items) is
+  intended; the tester checklist's expectation was changed.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

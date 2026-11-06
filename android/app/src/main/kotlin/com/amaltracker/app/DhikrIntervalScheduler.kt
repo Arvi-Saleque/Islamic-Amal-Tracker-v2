@@ -14,6 +14,7 @@ import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -370,7 +371,8 @@ object DhikrIntervalScheduler {
         // Full screen (user's choice) covers the lock screen; Android shows a
         // banner instead while the phone is unlocked. Never over a ringing
         // Strong Alarm.
-        if (alert && wantsFullScreen && !AlarmForegroundService.isRinging) {
+        val fullScreenNow = alert && wantsFullScreen && !AlarmForegroundService.isRinging
+        if (fullScreenNow) {
             builder.setFullScreenIntent(screenPendingIntent(context, preview), true)
         }
 
@@ -400,11 +402,20 @@ object DhikrIntervalScheduler {
             // kept every later one off the lock screen. A silent refresh after
             // one kind was marked done stays an update.
             if (alert) manager.cancel(notificationId)
+            // With the screen off, an older reminder screen may still be
+            // open behind it; close it so this one opens afresh and wakes
+            // the phone. While the phone is in use it is redrawn instead.
+            if (fullScreenNow && !isInteractive(context)) {
+                DhikrIntervalActivity.closeForNewReminder()
+            }
             manager.notify(notificationId, builder.build())
         } catch (e: SecurityException) {
             Log.e(TAG, "Unable to post dhikr reminder: ${e.message}")
         }
     }
+
+    private fun isInteractive(context: Context): Boolean =
+        (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive ?: true
 
     fun cancelNotification(context: Context) {
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
