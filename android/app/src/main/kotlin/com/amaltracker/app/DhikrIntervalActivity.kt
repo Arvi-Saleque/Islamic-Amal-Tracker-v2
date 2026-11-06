@@ -7,6 +7,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.os.Looper
 import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
@@ -34,6 +35,10 @@ class DhikrIntervalActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        // Android turns the screen on only when "turn screen on" changes, so
+        // a screen already open does not wake the phone again unless the
+        // flag is set afresh.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) setTurnScreenOn(false)
         setupWindow()
         render()
     }
@@ -195,6 +200,23 @@ class DhikrIntervalActivity : Activity() {
 
     companion object {
         private var active: WeakReference<DhikrIntervalActivity>? = null
+
+        /**
+         * Closes a screen still open behind a dark screen before a new
+         * reminder is posted, so its full-screen intent starts a fresh one
+         * that wakes the phone. A screen left open (nothing tapped, phone
+         * locked again) otherwise only got the new intent, and every later
+         * reminder stayed off the lock screen.
+         */
+        fun closeForNewReminder() {
+            val activity = active?.get() ?: return
+            active = null
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                activity.finish()
+            } else {
+                activity.runOnUiThread { activity.finish() }
+            }
+        }
 
         /** Redraws the screen after a button was handled, or closes it. */
         fun refreshIfShowing() {
