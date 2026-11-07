@@ -59,6 +59,12 @@ class JumuahControls extends ConsumerWidget {
               accent: colorScheme.error,
               onTap: () => _updateJumuah(context, ref, JumuahStatus.missed),
             ),
+            PremiumSelectablePill(
+              label: l10n.excused,
+              selected: status == JumuahStatus.excused,
+              accent: colorScheme.onSurfaceVariant,
+              onTap: () => _updateJumuah(context, ref, JumuahStatus.excused),
+            ),
           ],
         ),
       ],

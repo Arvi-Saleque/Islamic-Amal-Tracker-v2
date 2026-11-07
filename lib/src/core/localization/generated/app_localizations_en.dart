@@ -1047,6 +1047,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excused => 'Excused';
 
   @override
+  String get prayerDayExcusedTitle => 'Excused all day';
+
+  @override
+  String get prayerDayExcusedHint =>
+      'Unprayed fard of this day become excused.';
+
+  @override
   String get congregation => 'Congregation';
 
   @override

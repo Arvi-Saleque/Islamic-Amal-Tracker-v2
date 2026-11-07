@@ -10,6 +10,7 @@ import '../../data/prayer_time_models.dart';
 import '../kaza_screen.dart';
 import '../providers/expanded_prayer_log_controller.dart';
 import 'prayer_checklist_title.dart';
+import 'prayer_day_excused.dart';
 import 'prayer_helpers.dart';
 import 'prayer_log_card.dart';
 import '../prayer_showcase.dart';
@@ -28,13 +29,15 @@ class PrayerDashboard extends ConsumerWidget {
     final hasLocation = settingsAsync.value?.hasLocation ?? true;
     final selectedLogId = ref.watch(expandedPrayerLogIdProvider);
     final expandedId = effectiveExpandedId(logs, selectedLogId);
-    final completeFard = logs.where(isPrayerCompleted).length;
-    final kaza = logs.where(isPrayerKaza).length;
-    final missed = logs.where(isPrayerMissed).length;
-    final jamaat = logs.where(isPrayerInCongregation).length;
+    // Excused prayers are left out of the day's progress, like in stats.
+    final countable = logs.where((log) => !isPrayerExcusedLog(log)).toList();
+    final completeFard = countable.where(isPrayerCompleted).length;
+    final kaza = countable.where(isPrayerKaza).length;
+    final missed = countable.where(isPrayerMissed).length;
+    final jamaat = countable.where(isPrayerInCongregation).length;
 
     double score = 0.0;
-    for (final log in logs) {
+    for (final log in countable) {
       if (isPrayerCompleted(log) || isPrayerKaza(log)) {
         if (log.isJumuah) {
           score += 1.0;
@@ -48,7 +51,9 @@ class PrayerDashboard extends ConsumerWidget {
       }
     }
 
-    final progress = logs.isEmpty ? 0.0 : (score / logs.length).clamp(0.0, 1.0);
+    final progress = countable.isEmpty
+        ? 0.0
+        : (score / countable.length).clamp(0.0, 1.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,7 +61,7 @@ class PrayerDashboard extends ConsumerWidget {
         _buildPrayerProgressCard(
           context,
           completed: completeFard,
-          total: logs.length,
+          total: countable.length,
           kaza: kaza,
           missed: missed,
           jamaat: jamaat,
@@ -65,6 +70,8 @@ class PrayerDashboard extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.xl),
         PrayerChecklistTitle(title: l10n.prayerChecklist),
+        const SizedBox(height: AppSpacing.md),
+        PrayerDayExcusedCard(logs: logs),
         const SizedBox(height: AppSpacing.md),
         for (final log in logs) ...[
           (() {

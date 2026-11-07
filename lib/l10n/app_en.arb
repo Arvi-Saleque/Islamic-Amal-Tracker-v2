@@ -438,6 +438,8 @@
   "kaza": "Kaza",
   "missed": "Missed",
   "excused": "Excused",
+  "prayerDayExcusedTitle": "Excused all day",
+  "prayerDayExcusedHint": "Unprayed fard of this day become excused.",
   "congregation": "Congregation",
   "alone": "Alone",
   "prayed": "Prayed",

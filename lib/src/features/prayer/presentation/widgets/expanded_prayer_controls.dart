@@ -335,6 +335,15 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   activeColor: redColor,
                   onTap: () => _updateFard(context, ref, FardStatus.missed),
                 ),
+                // A valid reason (period, illness, travel): left out of
+                // stats, streak, kaza and the salah lock.
+                MockupSelectablePill<FardStatus>(
+                  label: l10n.excused,
+                  value: FardStatus.excused,
+                  selectedValue: fardStatus,
+                  activeColor: greyColor,
+                  onTap: () => _updateFard(context, ref, FardStatus.excused),
+                ),
               ],
             ),
           ),
