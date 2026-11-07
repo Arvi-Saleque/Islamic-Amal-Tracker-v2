@@ -5,30 +5,24 @@ import 'package:islamic_amal_tracker_v2/src/features/prayer/presentation/widgets
 
 void main() {
   group('whole-day excused switch', () {
-    test('off while no prayer is excused', () {
+    test('the day flag is one synced setting per calendar day', () {
+      expect(
+        prayerDayExcusedSettingKey(DateTime(2026, 11, 7)),
+        'prayer.day_excused.2026-11-07',
+      );
+      expect(
+        prayerDayExcusedSettingKey(DateTime(2026, 1, 5, 23, 59)),
+        'prayer.day_excused.2026-01-05',
+      );
+    });
+
+    test('turning on with every prayer already done changes nothing', () {
       final logs = [
-        _log(PrayerName.fajr, FardStatus.notMarked),
+        _log(PrayerName.fajr, FardStatus.kaza),
         _log(PrayerName.dhuhr, FardStatus.prayed),
-      ];
-      expect(isDayExcused(logs), isFalse);
-    });
-
-    test('on when every prayer is excused or already done', () {
-      final logs = [
-        _log(PrayerName.fajr, FardStatus.prayed),
-        _log(PrayerName.dhuhr, FardStatus.kaza),
         _log(PrayerName.asr, FardStatus.excused),
-        _jumuah(JumuahStatus.excused),
       ];
-      expect(isDayExcused(logs), isTrue);
-    });
-
-    test('off while one open prayer is left', () {
-      final logs = [
-        _log(PrayerName.fajr, FardStatus.excused),
-        _log(PrayerName.asr, FardStatus.missed),
-      ];
-      expect(isDayExcused(logs), isFalse);
+      expect(dayExcusedTargets(logs, on: true), isEmpty);
     });
 
     test('turning on excuses open and missed prayers, never done ones', () {

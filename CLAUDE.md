@@ -1949,9 +1949,15 @@ already handled excused (section 25); only the UI was missing.
   ones too). It never touches a prayed or kaza mark. Off: the excused ones go
   back to not marked. Same edit window as the page
   (`enforcePrayerPageEditWindow`).
+- The switch state is remembered, not guessed (phone test of +63: guessing
+  from the marks lit it after one pill tap and made it look dead on a day
+  with nothing open). Synced app setting `prayer.day_excused.<yyyy-MM-dd>`
+  = "1" (`prayerDayExcusedSettingKey`, `prayerDayExcusedFlagProvider`),
+  cleared on off. A single pill never changes it. No Supabase change.
 - Prayer page progress card counts only non-excused prayers.
 - l10n: `prayerDayExcusedTitle`, `prayerDayExcusedHint`.
 - Test: `test/features/prayer/prayer_day_excused_test.dart`. No Kotlin change.
+  Flag fix: branch fix/prayer-excused-flag.
 
 ## Open items (in priority order)
 
