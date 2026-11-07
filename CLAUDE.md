@@ -1954,6 +1954,11 @@ already handled excused (section 25); only the UI was missing.
   with nothing open). Synced app setting `prayer.day_excused.<yyyy-MM-dd>`
   = "1" (`prayerDayExcusedSettingKey`, `prayerDayExcusedFlagProvider`),
   cleared on off. A single pill never changes it. No Supabase change.
+- Found by that test: `SettingsRepository` upserts wrote the data class,
+  whose insert skips null columns, so `deletedAt` was never cleared and a
+  setting cleared once could not be set again (switch stuck off). Now
+  `insertOnConflictUpdate(row.toCompanion(false))` in both upsert and soft
+  delete. Test in `settings_sync_test.dart`. Affects every app setting.
 - Prayer page progress card counts only non-excused prayers.
 - l10n: `prayerDayExcusedTitle`, `prayerDayExcusedHint`.
 - Test: `test/features/prayer/prayer_day_excused_test.dart`. No Kotlin change.

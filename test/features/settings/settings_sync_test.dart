@@ -39,6 +39,20 @@ void main() {
   });
 
   group('Settings Repository Sync & Transaction Tests', () {
+    test('a cleared setting can be set again', () async {
+      const key = 'prayer.day_excused.2026-11-07';
+      await settingsRepository.setSettingValue(key, '1');
+      await settingsRepository.clearSettingValue(key);
+      expect(await settingsRepository.getSettingValue(key), isNull);
+
+      await settingsRepository.setSettingValue(key, '1');
+      expect(await settingsRepository.getSettingValue(key), '1');
+      expect(await settingsRepository.watchSettingValue(key).first, '1');
+
+      await settingsRepository.clearSettingValue(key);
+      expect(await settingsRepository.watchSettingValue(key).first, isNull);
+    });
+
     test(
       '1. Updating locale/theme/settings updates local row and enqueues upsert outbox operation',
       () async {
