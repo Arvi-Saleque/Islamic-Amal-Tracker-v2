@@ -1887,6 +1887,26 @@ User's decisions after the tester's notes:
 - G1 (user's decision): planning a later day's routine (times, items) is
   intended; the tester checklist's expectation was changed.
 
+### 55. Durood/Istighfar alarm as an alarm clock (2026-11-07, branch fix/dhikr-alarm-clock)
+- Found with adb (`dumpsys alarm`) on the user's OnePlus 9RT (Android 14,
+  ColorOS): every other reminder is an alarm clock (window 0), but the
+  Durood/Istighfar alarm (`setExactAndAllowWhileIdle`) got a window of about
+  75% of the wait (20 min for a 30 min interval), with the exact-alarm
+  permission and battery "unrestricted" both granted. Likely also the
+  tester's "a minute early or late".
+- `DhikrIntervalScheduler.reschedule` now uses `setAlarmClock` (show intent:
+  the app), falling back to `setExactAndAllowWhileIdle`, and to
+  `setAndAllowWhileIdle` without exact-alarm access. Side effect: on phones
+  that show the system's "next alarm", it can be the next Durood time; the
+  OnePlus shows nothing (user checked).
+- Same adb session: restart test passed (72 app alarms before and after a
+  reboot, app not opened); deleting a reminder, also after it rang and was
+  snoozed, removes all its alarms (snooze and next week's included), so #3
+  was not reproduced on +62. Startup logs a "Null check operator" from
+  `context.tokens` in `_StartupLoading` (minor, not fixed yet).
+- adb helper scripts live in `Claude outputs/` (not in git):
+  `adb-a-health.ps1`, `adb-b-reboot.ps1`; results in `Claude outputs/adb/`.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next
