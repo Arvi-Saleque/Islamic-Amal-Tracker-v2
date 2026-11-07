@@ -1907,6 +1907,37 @@ User's decisions after the tester's notes:
 - adb helper scripts live in `Claude outputs/` (not in git):
   `adb-a-health.ps1`, `adb-b-reboot.ps1`; results in `Claude outputs/adb/`.
 
+### 56. Phone test round 2: widget labels, live missed list, startup, full-screen queue (2026-11-07, branch fix/test-round2)
+From the adb test day (user's decisions: do all; order chosen by Claude).
+- Startup: `_StartupLoading` / `_StartupError` read `context.tokens` before
+  the theme extension was always there (logcat "Null check operator").
+  `_startupTokens` falls back to the iamLight preset's tokens.
+- Prayer widget labels: the layout had fixed English "FARD:", "EXTRA:",
+  "MISSED:" and buttons "J A L". The snapshot now carries `rowFardLabel`,
+  `rowExtraLabel`, `rowMissedLabel`, `fardJamaahShort`, `fardAwalShort`,
+  `fardLateShort` (bn: ফরজ:, সুন্নাহ:, বাদ:, জা, আ, দে); the renderer sets
+  them (fallback MISSED label got the id `tv_missed_label_fallback`).
+  Native snapshots inherit them from the engine config's snapshot template.
+- Missed list: app snapshots only listed prayers explicitly marked missed,
+  while widget-calculated days list any fard past its deadline without a
+  mark. App snapshots now also carry `missedTracking` (today's
+  `resolveFardDeadlines`, labels, none), so the renderer uses the same live
+  rule either way. (The "MISSED: none" seen at 00:05 was correct: it is the
+  new day's list.)
+- Full-screen queue (Android 14): a second full-screen intent while one of
+  our screens covers the lock screen only becomes a notification, so it
+  never reached the queue. `FullScreenReminderReceiver` now also calls
+  `FullScreenReminderActivity.offerIfShowing(reminder)`.
+- Regenerate the parity fixture after this change (the snapshot JSON grew):
+  `UPDATE_PRAYER_PARITY_FIXTURE=1 flutter test test/features/widgets/prayer_widget_parity_fixture_test.dart`.
+- Tests: `prayer_widget_snapshot_labels_test.dart`; Kotlin
+  `NativePrayerSnapshotBuilderTest` (labels default to English).
+- Same test day (adb): C1, C2, C3, C4, C5, C6, P2, P3, P4 (alarms), D1, D2,
+  D4, D5, E1-E5, F1-F4, X5, X6, X10, B2, B8 passed on the user's OnePlus
+  (Android 14); marked in the tester checklist. D3 blocked: there is no
+  "excused" choice in the prayer UI (next: user chose both a per-prayer
+  choice and a whole-day switch).
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

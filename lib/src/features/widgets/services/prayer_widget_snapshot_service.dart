@@ -274,6 +274,25 @@ class PrayerWidgetSnapshotService {
         ? l10n.none
         : missedList.join(', ');
 
+    // The widget re-checks these deadlines on every render (also while the
+    // app is closed), like the snapshots it calculates itself.
+    final deadlines = resolver.resolveFardDeadlines(times, tomorrowTimes);
+    final dhuhrIsJumuah =
+        _logForPrayer(logs, PrayerWindowType.dhuhr.name)?.isJumuah == true;
+    final missedTracking = <String, Object?>{
+      'deadlines': {
+        for (final entry in deadlines.entries)
+          entry.key: entry.value.millisecondsSinceEpoch,
+      },
+      'labels': {
+        for (final key in deadlines.keys)
+          key: key == PrayerWindowType.dhuhr.name && dhuhrIsJumuah
+              ? l10n.jumuah
+              : prayerWidgetWindowLabel(l10n, _windowTypeFromName(key), key),
+      },
+      'none': l10n.none,
+    };
+
     return PrayerWidgetSnapshot(
       localeCode: localeCode,
       themeMode: themeMode,
@@ -325,6 +344,13 @@ class PrayerWidgetSnapshotService {
       missedPrayersText: missedPrayersText,
       snapshotDateIso: _dateIso(AppDateUtils.dateOnly(now)),
       lastUpdatedIso: now.toIso8601String(),
+      rowFardLabel: l10n.widgetRowFard,
+      rowExtraLabel: l10n.widgetRowExtra,
+      rowMissedLabel: l10n.widgetRowMissed,
+      fardJamaahShort: l10n.widgetFardJamaahShort,
+      fardAwalShort: l10n.widgetFardAwalShort,
+      fardLateShort: l10n.widgetFardLateShort,
+      missedTracking: missedTracking,
     );
   }
 
@@ -393,6 +419,12 @@ class PrayerWidgetSnapshotService {
       missedPrayersText: '',
       snapshotDateIso: _dateIso(AppDateUtils.dateOnly(now)),
       lastUpdatedIso: now.toIso8601String(),
+      rowFardLabel: l10n.widgetRowFard,
+      rowExtraLabel: l10n.widgetRowExtra,
+      rowMissedLabel: l10n.widgetRowMissed,
+      fardJamaahShort: l10n.widgetFardJamaahShort,
+      fardAwalShort: l10n.widgetFardAwalShort,
+      fardLateShort: l10n.widgetFardLateShort,
     );
   }
 

@@ -9630,6 +9630,42 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get widgetNextCompact;
 
+  /// No description provided for @widgetRowFard.
+  ///
+  /// In en, this message translates to:
+  /// **'FARD:'**
+  String get widgetRowFard;
+
+  /// No description provided for @widgetRowExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'EXTRA:'**
+  String get widgetRowExtra;
+
+  /// No description provided for @widgetRowMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'MISSED:'**
+  String get widgetRowMissed;
+
+  /// No description provided for @widgetFardJamaahShort.
+  ///
+  /// In en, this message translates to:
+  /// **'J'**
+  String get widgetFardJamaahShort;
+
+  /// No description provided for @widgetFardAwalShort.
+  ///
+  /// In en, this message translates to:
+  /// **'A'**
+  String get widgetFardAwalShort;
+
+  /// No description provided for @widgetFardLateShort.
+  ///
+  /// In en, this message translates to:
+  /// **'L'**
+  String get widgetFardLateShort;
+
   /// No description provided for @widgetMarkFard.
   ///
   /// In en, this message translates to:

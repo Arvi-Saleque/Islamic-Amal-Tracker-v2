@@ -391,12 +391,19 @@ class _PendingSignOutRecoveryState
   }
 }
 
+/// The startup screens are built before the user's theme is always in
+/// place (the first frame logged a null tokens extension), so they fall back
+/// to the default preset's colors instead of failing.
+AppThemeTokens _startupTokens(BuildContext context) =>
+    Theme.of(context).extension<AppThemeTokens>() ??
+    AppTheme.tokensForPreset(AppThemePreset.iamLight);
+
 class _StartupLoading extends StatelessWidget {
   const _StartupLoading();
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
+    final tokens = _startupTokens(context);
 
     return Scaffold(
       backgroundColor: tokens.pageBackground,
@@ -414,7 +421,7 @@ class _StartupError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
+    final tokens = _startupTokens(context);
 
     return Scaffold(
       backgroundColor: tokens.pageBackground,

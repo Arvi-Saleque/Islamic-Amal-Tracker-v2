@@ -352,5 +352,23 @@ class NativePrayerSnapshotBuilderTest {
     private fun JSONObject.primaryPart(): JSONObject =
         getJSONArray("parts").objects().first { it.optBoolean("isPrimary") }
 
+    @Test
+    fun `row labels and fard buttons come from the snapshot, English by default`() {
+        val day = NativePrayerSnapshotBuilder.build(config, wednesday, dhaka, noon(wednesday), null, null)
+        val json = JSONObject(day.snapshot.toString())
+        for (key in listOf("rowFardLabel", "rowExtraLabel", "rowMissedLabel", "fardJamaahShort", "fardAwalShort", "fardLateShort")) {
+            json.remove(key)
+        }
+        val old = PrayerWidgetDataStore.parseSnapshotOrNull(json)!!
+        assertEquals("FARD:", old.rowFardLabel)
+        assertEquals("MISSED:", old.rowMissedLabel)
+        assertEquals("J", old.fardJamaahShort)
+
+        json.put("rowFardLabel", "\u09ab\u09b0\u099c:").put("fardJamaahShort", "\u099c\u09be")
+        val bangla = PrayerWidgetDataStore.parseSnapshotOrNull(json)!!
+        assertEquals("\u09ab\u09b0\u099c:", bangla.rowFardLabel)
+        assertEquals("\u099c\u09be", bangla.fardJamaahShort)
+    }
+
     private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 }

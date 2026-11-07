@@ -5414,6 +5414,24 @@ class AppLocalizationsBn extends AppLocalizations {
   String get widgetNextCompact => 'পরবর্তী';
 
   @override
+  String get widgetRowFard => 'ফরজ:';
+
+  @override
+  String get widgetRowExtra => 'সুন্নাহ:';
+
+  @override
+  String get widgetRowMissed => 'বাদ:';
+
+  @override
+  String get widgetFardJamaahShort => 'জা';
+
+  @override
+  String get widgetFardAwalShort => 'আ';
+
+  @override
+  String get widgetFardLateShort => 'দে';
+
+  @override
   String get widgetMarkFard => 'ফরজ পড়েছি';
 
   @override

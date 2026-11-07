@@ -178,6 +178,11 @@ class FullScreenReminderReceiver : BroadcastReceiver() {
                 reminder.notificationId,
                 builder.build()
             )
+            // A screen already open gets it straight away: Android 14 shows
+            // a second full-screen intent only as a notification then.
+            if (!AlarmForegroundService.isRinging) {
+                FullScreenReminderActivity.offerIfShowing(reminder)
+            }
             NativeReminderEventStore.append(
                 context,
                 reminder.ruleId,

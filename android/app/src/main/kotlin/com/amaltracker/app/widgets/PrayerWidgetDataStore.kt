@@ -45,8 +45,15 @@ data class PrayerWidgetSnapshot(
     val todayFardStatuses: List<PrayerFardStatusSnapshot>,
     val missedPrayersText: String,
     val snapshotDateIso: String,
-    /** Present on snapshots calculated by the widget itself (see [MissedTracking]). */
-    val missedTracking: MissedTracking? = null
+    /** Present on app and widget snapshots (see [MissedTracking]); not on old ones. */
+    val missedTracking: MissedTracking? = null,
+    /** Row labels and short Jamaat / Awwal / Late buttons, in the app's language. */
+    val rowFardLabel: String = "FARD:",
+    val rowExtraLabel: String = "EXTRA:",
+    val rowMissedLabel: String = "MISSED:",
+    val fardJamaahShort: String = "J",
+    val fardAwalShort: String = "A",
+    val fardLateShort: String = "L"
 )
 
 /**
@@ -426,7 +433,13 @@ object PrayerWidgetDataStore {
             todayFardStatuses = parseStatuses(json.optJSONArray("todayFardStatuses")),
             missedPrayersText = json.optString("missedPrayersText", ""),
             snapshotDateIso = json.optString("snapshotDateIso"),
-            missedTracking = json.optJSONObject("missedTracking")?.let(::parseMissedTracking)
+            missedTracking = json.optJSONObject("missedTracking")?.let(::parseMissedTracking),
+            rowFardLabel = json.optString("rowFardLabel", "FARD:"),
+            rowExtraLabel = json.optString("rowExtraLabel", "EXTRA:"),
+            rowMissedLabel = json.optString("rowMissedLabel", "MISSED:"),
+            fardJamaahShort = json.optString("fardJamaahShort", "J"),
+            fardAwalShort = json.optString("fardAwalShort", "A"),
+            fardLateShort = json.optString("fardLateShort", "L")
         )
     }
 

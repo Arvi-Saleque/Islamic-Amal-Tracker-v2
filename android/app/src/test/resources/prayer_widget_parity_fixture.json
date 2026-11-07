@@ -1579,7 +1579,13 @@
       "todayFardStatuses": [],
       "missedPrayersText": "",
       "snapshotDateIso": "2026-10-14",
-      "lastUpdatedIso": "2026-10-14T09:00:00.000"
+      "lastUpdatedIso": "2026-10-14T09:00:00.000",
+      "rowFardLabel": "FARD:",
+      "rowExtraLabel": "EXTRA:",
+      "rowMissedLabel": "MISSED:",
+      "fardJamaahShort": "J",
+      "fardAwalShort": "A",
+      "fardLateShort": "L"
     }
   }
 }

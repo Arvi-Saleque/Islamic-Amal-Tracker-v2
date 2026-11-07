@@ -5423,6 +5423,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetNextCompact => 'Next';
 
   @override
+  String get widgetRowFard => 'FARD:';
+
+  @override
+  String get widgetRowExtra => 'EXTRA:';
+
+  @override
+  String get widgetRowMissed => 'MISSED:';
+
+  @override
+  String get widgetFardJamaahShort => 'J';
+
+  @override
+  String get widgetFardAwalShort => 'A';
+
+  @override
+  String get widgetFardLateShort => 'L';
+
+  @override
   String get widgetMarkFard => 'Mark Fard';
 
   @override
