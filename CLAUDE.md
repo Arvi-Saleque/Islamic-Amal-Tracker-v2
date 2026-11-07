@@ -1938,6 +1938,21 @@ From the adb test day (user's decisions: do all; order chosen by Claude).
   "excused" choice in the prayer UI (next: user chose both a per-prayer
   choice and a whole-day switch).
 
+### 57. Excused ("ছাড়") prayers on the prayer page (2026-11-07, branch feat/prayer-excused)
+User's decision: option গ (a pill per prayer plus a whole-day switch). Stats
+already handled excused (section 25); only the UI was missing.
+- Fard card: new "ছাড়" pill after মিসড (`expanded_prayer_controls.dart`);
+  Jumu'ah card: same pill (`jumuah_controls.dart`).
+- `prayer_day_excused.dart`: `isPrayerExcusedLog`, `isDayExcused`,
+  `dayExcusedTargets`, card `PrayerDayExcusedCard` (under the checklist
+  title). On: every prayer that is not prayed/kaza becomes excused (missed
+  ones too). It never touches a prayed or kaza mark. Off: the excused ones go
+  back to not marked. Same edit window as the page
+  (`enforcePrayerPageEditWindow`).
+- Prayer page progress card counts only non-excused prayers.
+- l10n: `prayerDayExcusedTitle`, `prayerDayExcusedHint`.
+- Test: `test/features/prayer/prayer_day_excused_test.dart`. No Kotlin change.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

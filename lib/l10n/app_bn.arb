@@ -452,6 +452,8 @@
   "kaza": "কাজা",
   "missed": "মিসড",
   "excused": "ছাড়",
+  "prayerDayExcusedTitle": "পুরো দিন ছাড়",
+  "prayerDayExcusedHint": "পড়া হয়নি এমন সব ফরজ ছাড় হবে।",
   "congregation": "জামাত",
   "alone": "একা",
   "prayed": "পড়া হয়েছে",

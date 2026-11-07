@@ -1054,6 +1054,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get excused => 'ছাড়';
 
   @override
+  String get prayerDayExcusedTitle => 'পুরো দিন ছাড়';
+
+  @override
+  String get prayerDayExcusedHint => 'পড়া হয়নি এমন সব ফরজ ছাড় হবে।';
+
+  @override
   String get congregation => 'জামাত';
 
   @override

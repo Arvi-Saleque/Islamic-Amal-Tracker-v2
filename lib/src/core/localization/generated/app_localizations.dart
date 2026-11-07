@@ -1968,6 +1968,18 @@ abstract class AppLocalizations {
   /// **'Excused'**
   String get excused;
 
+  /// No description provided for @prayerDayExcusedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused all day'**
+  String get prayerDayExcusedTitle;
+
+  /// No description provided for @prayerDayExcusedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unprayed fard of this day become excused.'**
+  String get prayerDayExcusedHint;
+
   /// No description provided for @congregation.
   ///
   /// In en, this message translates to:
