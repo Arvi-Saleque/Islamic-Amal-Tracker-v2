@@ -6,6 +6,7 @@ import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../settings/data/settings_repository.dart';
 import '../../data/prayer_repository.dart';
 import '../providers/prayer_mutation_controller.dart';
 import 'prayer_helpers.dart';
@@ -15,15 +16,23 @@ bool isPrayerExcusedLog(PrayerLog log) => log.isJumuah
     ? log.jumuahStatus == JumuahStatus.excused.value
     : log.fardStatus == FardStatus.excused.value;
 
-/// The whole-day "excused" switch is on when at least one prayer of the day
-/// is excused and every other one is done (prayed or kaza): turning it on
-/// never overwrites a prayer that was already marked done.
-bool isDayExcused(List<PrayerLog> logs) =>
-    logs.any(isPrayerExcusedLog) &&
-    logs.every(
-      (log) =>
-          isPrayerExcusedLog(log) || isPrayerCompleted(log) || isPrayerKaza(log),
-    );
+/// Synced app setting that remembers the whole-day switch for one day
+/// ("1" = on; cleared when switched off). A single excused prayer never
+/// turns it on.
+String prayerDayExcusedSettingKey(DateTime day) {
+  String two(int value) => value.toString().padLeft(2, '0');
+  return 'prayer.day_excused.${day.year}-${two(day.month)}-${two(day.day)}';
+}
+
+final prayerDayExcusedFlagProvider = StreamProvider.family<bool, String>((
+  ref,
+  settingKey,
+) {
+  return ref
+      .watch(settingsRepositoryProvider)
+      .watchSettingValue(settingKey)
+      .map((value) => value == '1');
+});
 
 /// The prayers the switch changes: turning on excuses every prayer that is
 /// not done; turning off puts the excused ones back to "not marked".
@@ -48,7 +57,10 @@ class PrayerDayExcusedCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final on = isDayExcused(logs);
+    final settingKey = prayerDayExcusedSettingKey(logs.first.prayerDate);
+    final on =
+        ref.watch(prayerDayExcusedFlagProvider(settingKey)).asData?.value ??
+        false;
 
     return PremiumCard(
       child: Row(
@@ -105,6 +117,12 @@ class PrayerDayExcusedCard extends ConsumerWidget {
                               : FardStatus.notMarked,
                         );
                       }
+                    }
+                    final settings = ref.read(settingsRepositoryProvider);
+                    if (value) {
+                      await settings.setSettingValue(settingKey, '1');
+                    } else {
+                      await settings.clearSettingValue(settingKey);
                     }
                   },
                 ),

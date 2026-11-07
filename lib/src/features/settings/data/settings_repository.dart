@@ -193,9 +193,12 @@ class SettingsRepository {
       sourceDeviceId: syncIdentity.deviceId,
     );
 
+    // toCompanion(false) writes the null columns too: a data class insert
+    // skips nulls, so an upsert never cleared deletedAt and a setting that
+    // was cleared once could not be set again.
     await _database
         .into(_database.appSettings)
-        .insertOnConflictUpdate(updatedRow);
+        .insertOnConflictUpdate(updatedRow.toCompanion(false));
 
     return _UpdatedSettingRow(
       row: updatedRow,
@@ -231,9 +234,12 @@ class SettingsRepository {
       sourceDeviceId: syncIdentity.deviceId,
     );
 
+    // toCompanion(false) writes the null columns too: a data class insert
+    // skips nulls, so an upsert never cleared deletedAt and a setting that
+    // was cleared once could not be set again.
     await _database
         .into(_database.appSettings)
-        .insertOnConflictUpdate(updatedRow);
+        .insertOnConflictUpdate(updatedRow.toCompanion(false));
 
     return _UpdatedSettingRow(
       row: updatedRow,
