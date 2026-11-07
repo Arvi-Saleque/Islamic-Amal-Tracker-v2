@@ -151,7 +151,23 @@ object DhikrIntervalScheduler {
         val pendingIntent = firePendingIntent(context, fire, PendingIntent.FLAG_UPDATE_CURRENT)
         try {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
+                // An alarm clock, like the other reminders: phones that
+                // stretch "exact" alarms to save battery (seen on OnePlus /
+                // ColorOS: a window of up to 75% of the wait, 20 min for a
+                // 30 min interval) still deliver an alarm clock on time.
+                val asAlarmClock = try {
+                    alarmManager.setAlarmClock(
+                        AlarmManager.AlarmClockInfo(triggerAt, showAppPendingIntent(context)),
+                        pendingIntent
+                    )
+                    true
+                } catch (e: Exception) {
+                    Log.w(TAG, "setAlarmClock failed, using an exact alarm: ${e.message}")
+                    false
+                }
+                if (!asAlarmClock) {
+                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
+                }
             } else {
                 alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
             }
@@ -234,6 +250,19 @@ object DhikrIntervalScheduler {
         } catch (_: Exception) {
             null
         }
+    }
+
+    /** What the system's "next alarm" opens: the app. */
+    private fun showAppPendingIntent(context: Context): PendingIntent? {
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP) }
+            ?: return null
+        return PendingIntent.getActivity(
+            context,
+            ALARM_REQUEST_CODE xor 0x5A0C,
+            launch,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
     private fun firePendingIntent(context: Context, fire: DhikrIntervalFire?, flag: Int): PendingIntent {
