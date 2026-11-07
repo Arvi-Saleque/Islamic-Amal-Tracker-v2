@@ -80,7 +80,17 @@ object PrayerWidgetRenderer {
         views.setTextColor(R.id.tv_fard_label, primaryTextColorVal)
         views.setTextColor(R.id.tv_extra_label, primaryTextColorVal)
         views.setTextColor(R.id.tv_missed_label, primaryTextColorVal)
+        views.setTextColor(R.id.tv_missed_label_fallback, primaryTextColorVal)
         views.setTextColor(R.id.tv_missed_prayers, secondaryTextColorVal)
+
+        // Labels in the app's language (the layout's are English defaults).
+        views.setTextViewText(R.id.tv_fard_label, snapshot.rowFardLabel)
+        views.setTextViewText(R.id.tv_extra_label, snapshot.rowExtraLabel)
+        views.setTextViewText(R.id.tv_missed_label, snapshot.rowMissedLabel)
+        views.setTextViewText(R.id.tv_missed_label_fallback, snapshot.rowMissedLabel)
+        views.setTextViewText(R.id.btn_fard_j, snapshot.fardJamaahShort)
+        views.setTextViewText(R.id.btn_fard_a, snapshot.fardAwalShort)
+        views.setTextViewText(R.id.btn_fard_l, snapshot.fardLateShort)
 
         // ----------------------------
 

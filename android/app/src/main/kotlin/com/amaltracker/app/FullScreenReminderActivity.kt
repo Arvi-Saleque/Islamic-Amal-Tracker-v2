@@ -41,7 +41,14 @@ class FullScreenReminderActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         setupWindow()
-        val next = FullScreenReminderPayload.fromIntent(intent)
+        receive(FullScreenReminderPayload.fromIntent(intent))
+    }
+
+    /**
+     * A reminder that fired while this screen exists: queued behind the one
+     * on screen (or shown first when louder at the same minute).
+     */
+    private fun receive(next: FullScreenReminderPayload) {
         val current = reminder
         if (
             current != null &&
@@ -325,6 +332,22 @@ class FullScreenReminderActivity : Activity() {
 
     companion object {
         private var activeActivity: WeakReference<FullScreenReminderActivity>? = null
+
+        /**
+         * Hands [reminder] to a screen that is already open. On Android 14 a
+         * second full-screen intent while one of ours covers the lock screen
+         * only becomes a notification, so the queue never heard of it.
+         * Returns false when no screen is open (the full-screen intent opens
+         * one then).
+         */
+        fun offerIfShowing(reminder: FullScreenReminderPayload): Boolean {
+            val activity = activeActivity?.get() ?: return false
+            if (activity.isFinishing || reminder.isPreview || !reminder.isValid()) return false
+            activity.runOnUiThread {
+                if (!activity.isFinishing) activity.receive(reminder)
+            }
+            return true
+        }
 
         fun finishIfShowing(ruleId: String, occurrenceId: String) {
             val activity = activeActivity?.get() ?: return

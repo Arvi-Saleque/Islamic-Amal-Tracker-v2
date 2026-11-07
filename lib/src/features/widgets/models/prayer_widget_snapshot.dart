@@ -45,7 +45,29 @@ class PrayerWidgetSnapshot {
     required this.missedPrayersText,
     required this.snapshotDateIso,
     required this.lastUpdatedIso,
+    this.rowFardLabel = 'FARD:',
+    this.rowExtraLabel = 'EXTRA:',
+    this.rowMissedLabel = 'MISSED:',
+    this.fardJamaahShort = 'J',
+    this.fardAwalShort = 'A',
+    this.fardLateShort = 'L',
+    this.missedTracking,
   });
+
+  /// Row labels and the short Jamaat / Awwal / Late buttons of the large
+  /// widget, in the app's language (they were fixed English in the layout).
+  final String rowFardLabel;
+  final String rowExtraLabel;
+  final String rowMissedLabel;
+  final String fardJamaahShort;
+  final String fardAwalShort;
+  final String fardLateShort;
+
+  /// Today's fard deadlines, so the widget lists missed prayers live (a fard
+  /// is missed once its deadline passed without a mark), the same rule as
+  /// widget-calculated days: `{deadlines: {key: millis}, labels: {key:
+  /// label}, none: text}`. Null on error snapshots.
+  final Map<String, Object?>? missedTracking;
 
   final String localeCode;
   final String themeMode;
@@ -122,6 +144,13 @@ class PrayerWidgetSnapshot {
       'missedPrayersText': missedPrayersText,
       'snapshotDateIso': snapshotDateIso,
       'lastUpdatedIso': lastUpdatedIso,
+      'rowFardLabel': rowFardLabel,
+      'rowExtraLabel': rowExtraLabel,
+      'rowMissedLabel': rowMissedLabel,
+      'fardJamaahShort': fardJamaahShort,
+      'fardAwalShort': fardAwalShort,
+      'fardLateShort': fardLateShort,
+      'missedTracking': ?missedTracking,
     };
   }
 
@@ -186,6 +215,15 @@ class PrayerWidgetSnapshot {
       snapshotDateIso: json['snapshotDateIso'] as String? ?? '',
       lastUpdatedIso:
           json['lastUpdatedIso'] as String? ?? DateTime.now().toIso8601String(),
+      rowFardLabel: json['rowFardLabel'] as String? ?? 'FARD:',
+      rowExtraLabel: json['rowExtraLabel'] as String? ?? 'EXTRA:',
+      rowMissedLabel: json['rowMissedLabel'] as String? ?? 'MISSED:',
+      fardJamaahShort: json['fardJamaahShort'] as String? ?? 'J',
+      fardAwalShort: json['fardAwalShort'] as String? ?? 'A',
+      fardLateShort: json['fardLateShort'] as String? ?? 'L',
+      missedTracking: json['missedTracking'] is Map
+          ? Map<String, Object?>.from(json['missedTracking'] as Map)
+          : null,
     );
   }
 }
