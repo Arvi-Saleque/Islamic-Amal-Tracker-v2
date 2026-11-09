@@ -2059,6 +2059,47 @@ Data for the coming routine widget (W5); nothing visible yet.
 - l10n: `routineWidgetTitle`, `routineWidgetNow`, `routineWidgetEmpty`.
 - Test: `test/features/widgets/routine_widget_snapshot_test.dart`.
 
+### 62. Widgets W5: the "আজকের রুটিন" widget (2026-11-09, branch feat/widgets-w5)
+Native widget over the W4 snapshot (4x3, min 250x180dp).
+- Kotlin in `widgets/`: `RoutineWidgetProvider` (update, options change,
+  `updateAll`), `RoutineWidgetRenderer` (header, list, undo bar, stale
+  "open the app" state, next refresh alarm), `RoutineWidgetRemoteViewsService`
+  (row factory, one layout `widget_routine_row`), `RoutineWidgetActionReceiver`
+  (ops amal/dhikr/undo/open/refresh), `RoutineWidgetDataStore`,
+  `RoutineWidgetRows` (pure), `RoutineHijri`.
+- Header: Gregorian + Hijri date (native `HijrahDate`, Bangla month names,
+  rolls over without the app); the prayer window now from the prayer
+  widget's data (`PrayerWidgetDataStore.resolveSnapshot`, works without the
+  app) with a bar of how much has passed and a "বাকি" countdown; between
+  windows "পরবর্তী <prayer>" with a countdown to its start. Jamaat / awal /
+  late buttons for the fard and up to two sunnah/witr parts, marked through
+  `PrayerWidgetActionReceiver.markPart` (shared with the prayer widget; undo
+  via `undoLast`). Prayer rows and the progress ring take widget marks at
+  once (`RoutineWidgetRows.withPrayerMarks`, `progressPercent`, same rule as
+  the app). Tap opens Routines (activity PendingIntent, `homeWidget://routines`).
+  The launcher re-applies RemoteViews onto existing views, so the normal
+  render must show again whatever the stale state hid.
+- "Now" line: inserted natively before the first prayer/time whose start is
+  after now (`displayRows`); the list scrolls to just above it. A refresh
+  alarm (RTC, not exact) fires at the next row start, the undo expiry or
+  midnight.
+- Rows: amal circle marks done, dhikr "+" adds one, prayer rows open the
+  prayer page, other rows open Routines. Marks go into the amal / dhikr
+  widget queues (source `android_routine_widget`) and update the amal and
+  dhikr widgets optimistically, so the app applies them like taps there.
+- Undo ("ফিরিয়ে নিন"): the last mark can be taken back for 8 s while it is
+  still in its queue (`routine_widget_undo_json`); dhikr undo lowers the
+  merged amount by one, amal undo puts the item back on the amal widget.
+- Fix: `DailyAmalWidgetActionReceiver` opened the amal page with
+  ACTION_VIEW, which only opens the app; it now uses the home_widget LAUNCH
+  action so Dart navigates.
+- W4 gap fixed: `WidgetActionSyncService` (the normal start/resume path)
+  refreshed only the prayer/amal/dhikr snapshots, so the routine snapshot
+  was written only via `refreshOnly()`; it now refreshes it too
+  (`_refreshRoutineSnapshot`, errors ignored). The stale state uses the
+  app's language from the last snapshot (`lastLocaleCode`).
+- Test: Kotlin `RoutineWidgetRowsTest`.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

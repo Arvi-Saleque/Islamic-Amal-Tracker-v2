@@ -117,7 +117,9 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     final host = uri.host.toLowerCase();
     final path = uri.path.toLowerCase();
 
-    if (host == 'dhikir' ||
+    if (host == 'routines') {
+      targetRoute = '/routines';
+    } else if (host == 'dhikir' ||
         host == 'dhikr' ||
         uriStr.contains('dhikir') ||
         uriStr.contains('dhikr')) {
