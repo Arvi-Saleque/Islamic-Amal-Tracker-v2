@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.os.Bundle
 
 class CurrentPrayerWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
@@ -17,6 +18,16 @@ class CurrentPrayerWidgetProvider : AppWidgetProvider() {
                 PrayerWidgetRenderer.render(context, widgetId)
             )
         }
+    }
+
+    /** Resized: wide and narrow sizes have different layouts. */
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        appWidgetManager.updateAppWidget(appWidgetId, PrayerWidgetRenderer.render(context, appWidgetId))
     }
 
     companion object {

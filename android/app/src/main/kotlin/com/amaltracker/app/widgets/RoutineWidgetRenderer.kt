@@ -1,6 +1,5 @@
 package com.amaltracker.app.widgets
 
-import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
@@ -399,8 +398,7 @@ object RoutineWidgetRenderer {
 
     /** Re-draws when the next prayer / time starts (moves the "now" line), a
      * prayer window starts or ends, the undo bar ends, or at midnight; every
-     * 5 minutes inside a window so its bar moves. Within a minute is enough,
-     * so no exact alarm. */
+     * 5 minutes inside a window so its bar moves. */
     fun scheduleNextRefresh(context: Context) {
         val manager = AppWidgetManagerIds.ids(context)
         if (manager.isEmpty()) return
@@ -422,13 +420,7 @@ object RoutineWidgetRenderer {
             RoutineWidgetRows.nextPrayer(prayer.prayers, now)?.let { candidates.add(it.startMillis + 1_000L) }
         }
         val at = candidates.filter { it > now }.minOrNull() ?: return
-        val alarm = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        alarm.setWindow(
-            AlarmManager.RTC,
-            at,
-            60_000L,
-            actionIntent(context, RoutineWidgetActionReceiver.OP_REFRESH, "", REQUEST_REFRESH)
-        )
+        setWidgetRefreshAlarm(context, at, actionIntent(context, RoutineWidgetActionReceiver.OP_REFRESH, "", REQUEST_REFRESH))
     }
 
     private fun actionIntent(context: Context, op: String, id: String, requestCode: Int): PendingIntent {

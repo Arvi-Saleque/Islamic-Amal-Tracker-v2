@@ -19,7 +19,7 @@ object RoutineWidgetDataStore {
     private const val PREFERENCES_NAME = "HomeWidgetPreferences"
     const val SNAPSHOT_KEY = "routine_widget_snapshot_json"
     private const val UNDO_KEY = "routine_widget_undo_json"
-    const val UNDO_WINDOW_MS = 8_000L
+    const val UNDO_WINDOW_MS = 4_000L
     private const val SOURCE = "android_routine_widget"
 
     private val lock = Any()
