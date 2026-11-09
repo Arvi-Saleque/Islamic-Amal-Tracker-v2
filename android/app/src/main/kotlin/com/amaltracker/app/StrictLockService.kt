@@ -14,6 +14,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.text.format.DateFormat
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import java.time.LocalDate
 import java.time.ZoneId
@@ -38,6 +39,9 @@ class StrictLockService : Service() {
     private var usageAt = 0L
     private var usageDay = ""
 
+    private var lastLoggedFront: String? = null
+    private var loggedNoPermission = false
+
     private val tick = object : Runnable {
         override fun run() {
             if (!check()) return
@@ -54,6 +58,7 @@ class StrictLockService : Service() {
             System.currentTimeMillis(),
             StrictLockScheduler.effectiveEnded(this, configs),
         ).firstOrNull()
+        Log.i(TAG, "service start lock=${lock?.window?.id}")
         startInForeground(lock)
         if (lock == null && !StrictLockScheduler.limits(this).isActive) {
             stopSelf()
@@ -67,6 +72,7 @@ class StrictLockService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(tick)
+        StrictLockOverlay.hide(this)
         // Give the earlier sound mode back when no lock runs any more.
         val configs = StrictLockScheduler.configs(this)
         val locks = StrictLockPolicy.activeLocks(
@@ -94,27 +100,44 @@ class StrictLockService : Service() {
         }
         if ((running?.window?.id ?: LIMITS_ID) != notifiedWindowId) startInForeground(running)
         if (!ScreenTimeChannel.hasUsageAccess(this) || !StrictLockScheduler.canDrawOverlays(this)) {
+            if (!loggedNoPermission) Log.w(TAG, "no usage access or overlay permission")
+            loggedNoPermission = true
             return true
         }
         val front = foregroundPackage(now) ?: return true
-        if (front == packageName) return true
+        if (front != lastLoggedFront) {
+            lastLoggedFront = front
+            Log.i(TAG, "front=$front lock=${running?.window?.id} blocked=${running?.config?.blocked?.contains(front)}")
+        }
+        if (front == packageName) {
+            StrictLockOverlay.hide(this)
+            return true
+        }
         val unlocked = StrictLockScheduler.unlockedUntil(this)
         var limitHit: DailyLimitPolicy.Hit? = null
         if (StrictLockPolicy.blockingLock(configs, front, now, ended, unlocked) == null) {
-            if (!DailyLimitPolicy.relevant(limits, front) || (unlocked[front] ?: 0L) > now) return true
+            if (!DailyLimitPolicy.relevant(limits, front) || (unlocked[front] ?: 0L) > now) {
+                StrictLockOverlay.hide(this)
+                return true
+            }
             val today = DailyLimitPolicy.withLive(usageToday(now), front, usageAt, now)
             limitHit = DailyLimitPolicy.hit(limits, today, front)
             if (limitHit == null) {
                 DailyLimitPolicy.warning(limits, today, front, StrictLockScheduler.limitWarnedToday(this))
                     ?.let { warn(limits, front, it) }
+                StrictLockOverlay.hide(this)
                 return true
             }
         }
         // The lock screen is in front already, or was just shown for this app.
+        if (StrictLockOverlay.isShowing() && StrictLockOverlay.shownPackage == front) return true
         if (StrictLockActivity.isShowing()) return true
         if (front == lastShownPackage && now - lastShownAt < 1500) return true
         lastShownPackage = front
         lastShownAt = now
+        // An overlay window: some phones (ColorOS) block activity starts from
+        // the background even with "display over other apps".
+        if (StrictLockOverlay.show(this, front, limitHit != null, limitHit?.total == true)) return true
         startActivity(
             Intent(this, StrictLockActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -218,6 +241,7 @@ class StrictLockService : Service() {
 
     companion object {
         private const val CHANNEL_ID = "iam_strict_lock_v1"
+        private const val TAG = "IamStrict"
         private const val NOTIFICATION_ID = 7402
         private const val TICK_MS = 1000L
         private const val LIMITS_ID = "limits"

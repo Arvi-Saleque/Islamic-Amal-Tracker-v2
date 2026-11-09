@@ -113,9 +113,13 @@ final dailyLimitConfigProvider = FutureProvider<String>((ref) async {
 final dailyLimitSyncProvider = Provider<void>((ref) {
   String? last;
   ref.listen(dailyLimitConfigProvider, (_, next) {
+    if (next.hasError) {
+      debugPrint('Daily limits lock plan failed: ${next.error}');
+    }
     final config = next.value;
     if (config == null || next.isLoading || config == last) return;
     last = config;
+    debugPrint('Daily limits lock plan sent (${config.length} chars)');
     unawaited(
       ref.read(salahLockApiProvider).setDailyLimits(config).catchError((
         Object e,
