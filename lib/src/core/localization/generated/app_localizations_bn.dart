@@ -5423,6 +5423,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get widgetRowFard => 'ফরজ:';
 
   @override
+  String get routineWidgetTitle => 'আজকের রুটিন';
+
+  @override
+  String get routineWidgetNow => 'এখন';
+
+  @override
+  String get routineWidgetEmpty => 'আজ রুটিনে কিছু নেই';
+
+  @override
   String get widgetRowExtra => 'সুন্নাহ:';
 
   @override

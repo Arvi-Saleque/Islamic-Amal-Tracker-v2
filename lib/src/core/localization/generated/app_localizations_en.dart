@@ -5433,6 +5433,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetRowFard => 'FARD:';
 
   @override
+  String get routineWidgetTitle => 'Today\'s routine';
+
+  @override
+  String get routineWidgetNow => 'Now';
+
+  @override
+  String get routineWidgetEmpty => 'Nothing in today\'s routine';
+
+  @override
   String get widgetRowExtra => 'EXTRA:';
 
   @override

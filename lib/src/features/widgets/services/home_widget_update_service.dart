@@ -17,6 +17,7 @@ import '../../prayer/domain/prayer_window_resolver.dart';
 import 'amal_widget_snapshot_service.dart';
 import 'dhikir_widget_snapshot_service.dart';
 import 'prayer_widget_snapshot_service.dart';
+import 'routine_widget_snapshot_service.dart';
 import 'widget_action_sync_service.dart';
 
 final homeWidgetUpdateServiceProvider = Provider<HomeWidgetUpdateService>(
@@ -110,6 +111,7 @@ class HomeWidgetUpdateService {
     await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
     await _ref.read(amalWidgetSnapshotServiceProvider).refreshSnapshot();
     await _ref.read(dhikirWidgetSnapshotServiceProvider).refreshSnapshot();
+    await _ref.read(routineWidgetSnapshotServiceProvider).refreshSnapshot();
     await scheduleHomeWidgetMidnightRefresh();
     await schedulePrayerWidgetRefreshes();
   }
