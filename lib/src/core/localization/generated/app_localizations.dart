@@ -9648,6 +9648,24 @@ abstract class AppLocalizations {
   /// **'FARD:'**
   String get widgetRowFard;
 
+  /// No description provided for @routineWidgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s routine'**
+  String get routineWidgetTitle;
+
+  /// No description provided for @routineWidgetNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get routineWidgetNow;
+
+  /// No description provided for @routineWidgetEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in today\'s routine'**
+  String get routineWidgetEmpty;
+
   /// No description provided for @widgetRowExtra.
   ///
   /// In en, this message translates to:

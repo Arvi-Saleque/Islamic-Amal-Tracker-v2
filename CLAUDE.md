@@ -2037,6 +2037,28 @@ mock's dark teal + gold look becomes a full app theme; app-wide undo
   The prayer countdown is a Chronometer drawn by the launcher, so it uses
   the phone's digits, not the app's (Android limit).
 
+### 61. Widgets W4: "আজকের রুটিন" snapshot (2026-11-09, branch feat/widgets-w4)
+Data for the coming routine widget (W5); nothing visible yet.
+- `models/routine_widget_snapshot.dart`, `services/routine_widget_snapshot_service.dart`
+  (`buildRoutineWidgetSnapshot`, pure). Key `routine_widget_snapshot_json`
+  (private, cleared on sign-out), provider name
+  `com.amaltracker.app.widgets.RoutineWidgetProvider` (W5 adds it; the
+  update call is wrapped until then). Refreshed in `refreshOnly()` with the
+  other widgets.
+- Rows: prayers and routine times by start (prayer first at the same
+  minute), each time followed by its amal and dhikr items (reading and
+  reflection left out, user's choice). Times in minutes from 00:00 so the
+  native side can place the "now" line; labels in the app's clock format
+  and digits. Prayer state from today's logs (excused/done with jamaat
+  label/kaza/missed/open); own times without items carry their
+  done/partial/skipped mark, times with items "done/total"; dhikr
+  "count/target" with the dhikr screen's target. Progress = done (prayed or
+  kaza, items complete) / countable (non-excused prayers + unique items).
+- Hijri date is not in the snapshot: the native widget will compute it
+  (rolls over without the app).
+- l10n: `routineWidgetTitle`, `routineWidgetNow`, `routineWidgetEmpty`.
+- Test: `test/features/widgets/routine_widget_snapshot_test.dart`.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

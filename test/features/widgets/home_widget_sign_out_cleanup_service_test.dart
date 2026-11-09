@@ -7,6 +7,7 @@ void main() {
       'current_prayer_widget_snapshot_json',
       'amal_widget_snapshot_json',
       'dhikir_widget_snapshot_json',
+      'routine_widget_snapshot_json',
       'pending_prayer_widget_actions_json',
       'pending_amal_widget_actions_json',
       'pending_dhikir_widget_actions_json',
