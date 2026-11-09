@@ -2011,6 +2011,32 @@ lock and daily limits all failed the same way.
   G1, G2, G5, G7, H1, H4, I3-I7 pass. Not tested yet: G3 (default), G6, G8,
   G9, G10, H2 (task under a routine time), H3, H5, I2, K6, O.
 
+### 60. Widgets W1: shared look, Bangla digits (2026-11-09, branch feat/widgets-w1)
+Plan and the user's decisions: `docs/notes/widget_plan_claude.md` (project
+doc `claude/widget_plan_claude.md`). Widgets keep following the app theme
+(user's decision); order W1 -> W4/W5 ("আজকের রুটিন") -> W2/W3. Later: the
+mock's dark teal + gold look becomes a full app theme; app-wide undo
+(dhikr reset first).
+- Corner radius 22dp; Android 12+ uses the launcher's
+  `system_app_widget_background_radius` (`values-v31/dimens.xml`).
+- Amal: header "৩/৭ · ৪ বাকি" + progress bar (snapshot `doneCount`,
+  `totalCount`, `progressLabel`; Bangla digits in `remainingLabel`); rows
+  are 40dp cards (`widget_row_background`, tinted from the accent) with an
+  empty tick circle (`widget_check_circle`, a vector: a colour filter on a
+  stroke-only shape fills it). The circle (36dp tap area) marks done; the
+  rest of the row opens the Amal page (`EXTRA_OPEN_AMAL`, user's request).
+  Header meta 12sp, item text 13sp.
+- Dhikir: one-line rows (name, 20sp count / target, 36dp "+" with
+  `widget_tap_button`, accent tint) so a x1 widget shows a whole row; Bangla
+  digits (`WidgetThemeUtils.localizeDigits`, snapshot `localeCode`).
+- Prayer: sunnah/witr pills show just the name until done ("আগে",
+  "আগে ✓"); the old "○" wrapped onto a second line. Regenerate the parity
+  fixture after this change.
+- Widget picker descriptions for all three (`android:description`).
+- Not done yet: `previewLayout` previews, responsive size layouts (W2/W3).
+  The prayer countdown is a Chronometer drawn by the launcher, so it uses
+  the phone's digits, not the app's (Android limit).
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

@@ -2,6 +2,7 @@
 <resources>
     <string name="current_prayer_widget_description">হোম স্ক্রিন থেকে বর্তমান নামাজ ট্র্যাক করুন</string>
     <string name="daily_amal_widget_description">হোম স্ক্রিন থেকে বাকি দৈনিক আমল ট্র্যাক করুন</string>
+    <string name="dhikir_widget_description">হোম স্ক্রিন থেকে যিকির গুনুন</string>
     <string name="widget_prayer_title">নামাজ উইজেট</string>
     <string name="widget_amal_title">আমল</string>
     <string name="widget_amal_done">সম্পন্ন</string>

@@ -85,6 +85,10 @@ object DhikirWidgetRenderer {
             // Set Remote Adapter for ListView
             val intent = Intent(context, DhikirWidgetRemoteViewsService::class.java).apply {
                 putExtra(AppWidgetManagerExtra.APP_WIDGET_ID, widgetId)
+                // Narrow widgets stack the name over the count (a ×2 wide one
+                // has no room for name, count and "+" on one line). Part of the
+                // data URI, so each width gets its own list factory.
+                putExtra(DhikirRemoteViewsFactory.EXTRA_NARROW, isNarrow(context, widgetId))
                 data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
             }
             views.setRemoteAdapter(R.id.list_dhikir_items, intent)
@@ -124,5 +128,13 @@ object DhikirWidgetRenderer {
         val blue = Color.blue(color) / 255.0
         val luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
         return luminance < 0.45
+    }
+
+    /** True below ~3 cells of width (launcher-reported minimum width, dp). */
+    private fun isNarrow(context: Context, widgetId: Int): Boolean {
+        val width = android.appwidget.AppWidgetManager.getInstance(context)
+            .getAppWidgetOptions(widgetId)
+            .getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+        return width in 1 until 220
     }
 }

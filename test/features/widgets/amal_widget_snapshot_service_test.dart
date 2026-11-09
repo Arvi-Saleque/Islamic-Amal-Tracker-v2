@@ -87,6 +87,23 @@ void main() {
         pendingId,
       ]);
       expect(snapshot.pendingItems.single.title, 'Give sadaqah');
+      expect(snapshot.doneCount, 1);
+      expect(snapshot.totalCount, 2);
+      expect(snapshot.progressLabel, '1/2');
+      final roundTrip = AmalWidgetSnapshot.fromJson(snapshot.toJson());
+      expect(roundTrip.progressLabel, '1/2');
+
+      final bangla = buildAmalWidgetSnapshot(
+        snapshotDateIso: '2026-05-30',
+        l10n: AppLocalizationsEn(),
+        localeCode: 'bn',
+        tokens: AppTheme.tokensForPreset(AppThemePreset.iamLight),
+        items: await repository.getItems(TrackerSection.dailyAmal),
+        logs: await repository.watchDailyAmalLogsForDate(date).first,
+        categories: await repository.getCategories(TrackerSection.dailyAmal),
+      );
+      expect(bangla.remainingLabel, '১ বাকি');
+      expect(bangla.progressLabel, '১/২');
     },
   );
 

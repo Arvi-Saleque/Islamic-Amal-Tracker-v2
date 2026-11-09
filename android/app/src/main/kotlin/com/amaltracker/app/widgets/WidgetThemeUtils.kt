@@ -30,6 +30,18 @@ object WidgetThemeUtils {
         }
     }
 
+    /** [color] with [alpha] (0-255), for soft row and button backgrounds. */
+    fun withAlpha(color: Int, alpha: Int): Int =
+        Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
+
+    /** Western digits as Bangla ones when the app is in Bangla ([localeCode] "bn"). */
+    fun localizeDigits(text: String, localeCode: String?): String {
+        if (localeCode != "bn") return text
+        val out = StringBuilder(text.length)
+        for (ch in text) out.append(if (ch in '0'..'9') ('\u09E6' + (ch - '0')) else ch)
+        return out.toString()
+    }
+
     fun applyProgressTint(views: RemoteViews, progressId: Int, progressColor: Int, trackColor: Int) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             views.setColorStateList(progressId, "setProgressTintList", ColorStateList.valueOf(progressColor))

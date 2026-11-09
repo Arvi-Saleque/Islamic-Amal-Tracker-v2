@@ -43,16 +43,26 @@ class DailyAmalRemoteViewsFactory(
             views.setTextColor(R.id.tv_amal_widget_row_title, it)
         }
         accentColor?.let {
-            views.setTextColor(R.id.tv_amal_widget_row_bullet, it)
+            views.setInt(R.id.iv_amal_widget_row_check, "setColorFilter", it)
+            WidgetThemeUtils.applyViewBackgroundTint(
+                views,
+                R.id.amal_widget_row_card,
+                WidgetThemeUtils.withAlpha(it, 0x1A)
+            )
         }
 
-        val fillInIntent = Intent().apply {
+        val markIntent = Intent().apply {
             putExtra(
                 DailyAmalWidgetActionReceiver.EXTRA_TRACKER_ITEM_ID,
                 item.trackerItemId
             )
         }
-        views.setOnClickFillInIntent(R.id.amal_widget_row_root, fillInIntent)
+        views.setOnClickFillInIntent(R.id.amal_widget_row_check_area, markIntent)
+        // The rest of the row opens the Amal page (user, 2026-11-09).
+        val openIntent = Intent().apply {
+            putExtra(DailyAmalWidgetActionReceiver.EXTRA_OPEN_AMAL, true)
+        }
+        views.setOnClickFillInIntent(R.id.amal_widget_row_card, openIntent)
 
         return views
     }

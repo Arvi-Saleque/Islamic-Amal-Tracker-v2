@@ -1322,7 +1322,7 @@
             "status": "not_marked",
             "actionLabel": "আগের সুন্নাহ: 2 রাকাত",
             "completedActionLabel": "আগের সুন্নাহ: 2 রাকাত ✓",
-            "compactActionLabel": "আগে ○",
+            "compactActionLabel": "আগে",
             "compactCompletedLabel": "আগে ✓",
             "isPrimary": false,
             "isActionEnabled": true
@@ -1356,7 +1356,7 @@
             "status": "not_marked",
             "actionLabel": "আগের সুন্নাহ: 4 রাকাত",
             "completedActionLabel": "আগের সুন্নাহ: 4 রাকাত ✓",
-            "compactActionLabel": "আগে ○",
+            "compactActionLabel": "আগে",
             "compactCompletedLabel": "আগে ✓",
             "isPrimary": false,
             "isActionEnabled": true
@@ -1384,7 +1384,7 @@
             "status": "not_marked",
             "actionLabel": "পরের সুন্নাহ: 2 রাকাত",
             "completedActionLabel": "পরের সুন্নাহ: 2 রাকাত ✓",
-            "compactActionLabel": "পরে ○",
+            "compactActionLabel": "পরে",
             "compactCompletedLabel": "পরে ✓",
             "isPrimary": false,
             "isActionEnabled": true
@@ -1438,7 +1438,7 @@
             "status": "not_marked",
             "actionLabel": "পরের সুন্নাহ: 2 রাকাত",
             "completedActionLabel": "পরের সুন্নাহ: 2 রাকাত ✓",
-            "compactActionLabel": "পরে ○",
+            "compactActionLabel": "পরে",
             "compactCompletedLabel": "পরে ✓",
             "isPrimary": false,
             "isActionEnabled": true
@@ -1472,7 +1472,7 @@
             "status": "not_marked",
             "actionLabel": "পরের সুন্নাহ: 2 রাকাত",
             "completedActionLabel": "পরের সুন্নাহ: 2 রাকাত ✓",
-            "compactActionLabel": "পরে ○",
+            "compactActionLabel": "পরে",
             "compactCompletedLabel": "পরে ✓",
             "isPrimary": false,
             "isActionEnabled": true
@@ -1486,7 +1486,7 @@
             "status": "not_marked",
             "actionLabel": "বিতর: 3 রাকাত",
             "completedActionLabel": "বিতর: 3 রাকাত ✓",
-            "compactActionLabel": "বিতর ○",
+            "compactActionLabel": "বিতর",
             "compactCompletedLabel": "বিতর ✓",
             "isPrimary": false,
             "isActionEnabled": true
@@ -1507,7 +1507,7 @@
           "status": "not_marked",
           "actionLabel": "আগের সুন্নাহ: 4 রাকাত",
           "completedActionLabel": "আগের সুন্নাহ: 4 রাকাত ✓",
-          "compactActionLabel": "আগে ○",
+          "compactActionLabel": "আগে",
           "compactCompletedLabel": "আগে ✓",
           "isPrimary": false,
           "isActionEnabled": true
@@ -1535,7 +1535,7 @@
           "status": "not_marked",
           "actionLabel": "পরের সুন্নাহ: 4 রাকাত",
           "completedActionLabel": "পরের সুন্নাহ: 4 রাকাত ✓",
-          "compactActionLabel": "পরে ○",
+          "compactActionLabel": "পরে",
           "compactCompletedLabel": "পরে ✓",
           "isPrimary": false,
           "isActionEnabled": true

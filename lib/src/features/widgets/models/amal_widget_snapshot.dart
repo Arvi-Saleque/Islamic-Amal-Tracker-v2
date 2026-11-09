@@ -12,6 +12,9 @@ class AmalWidgetSnapshot {
     required this.secondaryTextColor,
     required this.accentColor,
     required this.borderColor,
+    this.doneCount = 0,
+    this.totalCount = 0,
+    this.progressLabel = '',
   });
 
   final String snapshotDateIso;
@@ -27,6 +30,13 @@ class AmalWidgetSnapshot {
   final String accentColor;
   final String borderColor;
 
+  /// Items done today / items due today (the header shows "3/7" and a bar).
+  final int doneCount;
+  final int totalCount;
+
+  /// [doneCount]/[totalCount] in the app's digits, e.g. "৩/৭".
+  final String progressLabel;
+
   Map<String, dynamic> toJson() {
     return {
       'snapshotDateIso': snapshotDateIso,
@@ -41,6 +51,9 @@ class AmalWidgetSnapshot {
       'secondaryTextColor': secondaryTextColor,
       'accentColor': accentColor,
       'borderColor': borderColor,
+      'doneCount': doneCount,
+      'totalCount': totalCount,
+      'progressLabel': progressLabel,
     };
   }
 
@@ -61,6 +74,9 @@ class AmalWidgetSnapshot {
       secondaryTextColor: json['secondaryTextColor'] as String? ?? '#4B5563',
       accentColor: json['accentColor'] as String? ?? '#E4B007',
       borderColor: json['borderColor'] as String? ?? '#E6E3DA',
+      doneCount: json['doneCount'] as int? ?? 0,
+      totalCount: json['totalCount'] as int? ?? 0,
+      progressLabel: json['progressLabel'] as String? ?? '',
     );
   }
 }

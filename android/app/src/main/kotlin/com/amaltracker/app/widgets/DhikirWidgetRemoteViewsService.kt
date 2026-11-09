@@ -11,18 +11,27 @@ import org.json.JSONArray
 
 class DhikirWidgetRemoteViewsService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
-        return DhikirRemoteViewsFactory(applicationContext)
+        return DhikirRemoteViewsFactory(
+            applicationContext,
+            narrow = intent.getBooleanExtra(DhikirRemoteViewsFactory.EXTRA_NARROW, false)
+        )
     }
 }
 
 class DhikirRemoteViewsFactory(
-    private val context: Context
+    private val context: Context,
+    private val narrow: Boolean = false
 ) : RemoteViewsService.RemoteViewsFactory {
+    companion object {
+        const val EXTRA_NARROW = "dhikir_narrow"
+    }
+
     private var itemsJson: JSONArray = JSONArray()
     private var primaryTextColor: Int? = null
     private var secondaryTextColor: Int? = null
     private var accentColor: Int? = null
     private var isDark: Boolean = false
+    private var localeCode: String? = null
 
     override fun onCreate() {
         load()
@@ -39,7 +48,10 @@ class DhikirRemoteViewsFactory(
     override fun getCount(): Int = itemsJson.length()
 
     override fun getViewAt(position: Int): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_dhikir_item)
+        val views = RemoteViews(
+            context.packageName,
+            if (narrow) R.layout.widget_dhikir_item_stacked else R.layout.widget_dhikir_item
+        )
         val item = itemsJson.optJSONObject(position) ?: return views
 
         val id = item.getString("trackerItemId")
@@ -52,19 +64,31 @@ class DhikirRemoteViewsFactory(
 
 
 
-        views.setTextViewText(R.id.tv_dhikir_count, completedCount.toString())
+        views.setTextViewText(
+            R.id.tv_dhikir_count,
+            WidgetThemeUtils.localizeDigits(completedCount.toString(), localeCode)
+        )
         primaryTextColor?.let { views.setTextColor(R.id.tv_dhikir_count, it) }
 
         if (targetCount > 0) {
-            views.setTextViewText(R.id.tv_dhikir_target, " / $targetCount")
+            views.setTextViewText(
+                R.id.tv_dhikir_target,
+                WidgetThemeUtils.localizeDigits(" / $targetCount", localeCode)
+            )
             secondaryTextColor?.let { views.setTextColor(R.id.tv_dhikir_target, it) }
             views.setViewVisibility(R.id.tv_dhikir_target, View.VISIBLE)
         } else {
             views.setViewVisibility(R.id.tv_dhikir_target, View.GONE)
         }
 
-        val btnBg = if (isDark) R.drawable.widget_action_button_secondary_dark else R.drawable.widget_action_button_secondary_light
-        views.setInt(R.id.btn_increment, "setBackgroundResource", btnBg)
+        // The big "+" takes the theme's accent (soft) on Android 12+.
+        accentColor?.let {
+            WidgetThemeUtils.applyViewBackgroundTint(
+                views,
+                R.id.btn_increment,
+                WidgetThemeUtils.withAlpha(it, if (isDark) 0x40 else 0x2E)
+            )
+        }
 
         // Setup row click intent to open input dialog
         val rowFillInIntent = Intent().apply {
@@ -110,6 +134,7 @@ class DhikirRemoteViewsFactory(
                 primaryTextColor = parseColorOrNull(snapshot.optString("primaryTextColor"))
                 secondaryTextColor = parseColorOrNull(snapshot.optString("secondaryTextColor"))
                 accentColor = parseColorOrNull(snapshot.optString("accentColor"))
+                localeCode = snapshot.optString("localeCode", "")
 
                 val bgColorStr = snapshot.optString("bgColor", "#FFFFFF")
                 isDark = isDarkColor(parseColorOrNull(bgColorStr) ?: Color.WHITE)

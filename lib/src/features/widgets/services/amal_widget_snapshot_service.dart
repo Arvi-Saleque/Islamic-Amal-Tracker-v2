@@ -136,12 +136,28 @@ AmalWidgetSnapshot buildAmalWidgetSnapshot({
     secondaryTextColor: _hexColor(tokens.textSecondary),
     accentColor: _hexColor(tokens.amalAccent),
     borderColor: _hexColor(tokens.borderColor),
+    doneCount: items.length - pendingItems.length,
+    totalCount: items.length,
+    progressLabel: _digits(
+      localeCode,
+      '${items.length - pendingItems.length}/${items.length}',
+    ),
   );
 }
 
 String _remainingLabel(String localeCode, int count) {
-  if (localeCode == 'bn') return '$count বাকি';
+  if (localeCode == 'bn') return '${_digits(localeCode, '$count')} বাকি';
   return '$count left';
+}
+
+/// Western digits to Bangla ones for the Bangla app.
+String _digits(String localeCode, String text) {
+  if (localeCode != 'bn') return text;
+  const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+  return text.replaceAllMapped(
+    RegExp('[0-9]'),
+    (m) => bn[m.group(0)!.codeUnitAt(0) - 48],
+  );
 }
 
 String _effectiveLocaleCode(AppLocalizations l10n) {

@@ -9,4 +9,5 @@
     android:minResizeHeight="90dp"
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
+    android:description="@string/dhikir_widget_description"
     android:widgetCategory="home_screen" />

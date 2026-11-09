@@ -29,7 +29,7 @@
             android:maxLines="1"
             android:text="AMAL"
             android:textColor="@color/iam_widget_accent_light"
-            android:textSize="@dimen/widget_text_size_title"
+            android:textSize="@dimen/widget_list_title_size"
             android:textStyle="bold" />
 
         <TextView
@@ -41,18 +41,21 @@
             android:maxLines="1"
             android:text="5 left"
             android:textColor="@color/iam_widget_secondary_text"
-            android:textSize="@dimen/widget_text_size_subtitle"
+            android:textSize="@dimen/widget_list_meta_size"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Unified Divider Style -->
-    <FrameLayout
-        android:id="@+id/amal_widget_divider"
+    <!-- Done today / due today -->
+    <ProgressBar
+        android:id="@+id/amal_widget_progress"
+        style="@android:style/Widget.ProgressBar.Horizontal"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/widget_divider_height"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="6dp"
-        android:background="@color/iam_widget_accent_light" />
+        android:layout_height="6dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:max="100"
+        android:progress="0"
+        android:progressDrawable="@drawable/widget_progress_bar" />
 
     <!-- List View for Amal items -->
     <ListView
