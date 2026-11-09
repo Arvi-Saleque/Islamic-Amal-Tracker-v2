@@ -297,9 +297,13 @@ final salahLockConfigProvider = FutureProvider<String>((ref) async {
 final salahLockSyncProvider = Provider<void>((ref) {
   String? last;
   ref.listen(salahLockConfigProvider, (_, next) {
+    if (next.hasError) {
+      debugPrint('Salah lock plan failed: ${next.error}');
+    }
     final config = next.value;
     if (config == null || next.isLoading || config == last) return;
     last = config;
+    debugPrint('Salah lock plan sent (${config.length} chars)');
     unawaited(
       ref.read(salahLockApiProvider).setConfig(config).catchError((Object e) {
         debugPrint('Salah lock sync failed: $e');

@@ -10520,7 +10520,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get salahLockCardOn => 'চালু';
 
   @override
-  String get salahLockSentence => 'আমি জেনে-বুঝে নামাজের সময়ে এই app খুলছি';
+  String get salahLockSentence =>
+      'I am opening this app at prayer time knowingly';
 
   @override
   String salahLockScreenTitle(String prayer) {
@@ -10662,8 +10663,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get focusLockDefaultTitle => 'ফোকাস';
 
   @override
-  String get focusLockSentence =>
-      'আমি জেনে-বুঝে ফোকাসের সময় ছেড়ে এই app খুলছি';
+  String get focusLockSentence => 'I am leaving my focus time knowingly';
 
   @override
   String focusLockScreenTitle(String title) {
@@ -10722,7 +10722,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sleepLockCardOff => 'বন্ধ · রাতে ফজর পর্যন্ত app লক করুন';
 
   @override
-  String get sleepLockSentence => 'আমি জেনে-বুঝে ঘুমের সময়ে এই app খুলছি';
+  String get sleepLockSentence =>
+      'I am staying up knowingly instead of sleeping';
 
   @override
   String get sleepLockScreenTitle => 'এখন ঘুমের সময়';
@@ -10812,8 +10813,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dailyLimitWarnBody => 'তারপর রাত ১২টা পর্যন্ত লক থাকবে।';
 
   @override
-  String get dailyLimitSentence =>
-      'আমি জেনে-বুঝে আজকের সীমার বেশি এই app চালাচ্ছি';
+  String get dailyLimitSentence => 'I am going over my daily limit knowingly';
 
   @override
   String dailyLimitScreenTitle(String title) {

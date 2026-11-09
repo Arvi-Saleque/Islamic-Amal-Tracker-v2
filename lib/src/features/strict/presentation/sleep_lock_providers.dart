@@ -159,9 +159,13 @@ final sleepLockConfigProvider = FutureProvider<String>((ref) async {
 final sleepLockSyncProvider = Provider<void>((ref) {
   String? last;
   ref.listen(sleepLockConfigProvider, (_, next) {
+    if (next.hasError) {
+      debugPrint('Sleep lock plan failed: ${next.error}');
+    }
     final config = next.value;
     if (config == null || next.isLoading || config == last) return;
     last = config;
+    debugPrint('Sleep lock plan sent (${config.length} chars)');
     unawaited(
       ref
           .read(salahLockApiProvider)

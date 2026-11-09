@@ -125,6 +125,10 @@ class StrictLockPolicyTest {
         assertTrue(StrictLockPolicy.sentenceMatches("I open  this app", "  I open this  app "))
         assertFalse(StrictLockPolicy.sentenceMatches("I open this app", "I open this"))
         assertFalse(StrictLockPolicy.sentenceMatches("", ""))
+        // Case, punctuation and hidden joiners don't count.
+        assertTrue(StrictLockPolicy.sentenceMatches("I am leaving my focus time knowingly", "i am leaving my focus time knowingly."))
+        assertTrue(StrictLockPolicy.sentenceMatches("জেনে-বুঝে খুলছি", "জেনে বুঝে\u200C খুলছি"))
+        assertFalse(StrictLockPolicy.sentenceMatches("...", "!!"))
         assertEquals("Time for Dhuhr", StrictLockPolicy.fill("Time for {prayer}", mapOf("prayer" to "Dhuhr")))
     }
 }

@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import androidx.core.content.ContextCompat
 import org.json.JSONObject
 import java.time.LocalDate
@@ -31,6 +32,7 @@ object StrictLockScheduler {
     private const val KEY_UNLOCK_DAY = "unlock_day"
     private const val KEY_UNLOCK_COUNT = "unlock_count"
     private const val REQUEST_START = 7401
+    private const val TAG = "IamStrict"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -51,6 +53,8 @@ object StrictLockScheduler {
     fun setConfig(context: Context, raw: String?, kind: String = StrictLockConfig.KIND_SALAH) {
         if (kind !in StrictLockConfig.KINDS) return
         prefs(context).edit().putString(configKey(kind), raw ?: "").apply()
+        val parsed = StrictLockConfig.parse(raw)
+        Log.i(TAG, "setConfig kind=$kind windows=${parsed.windows.size} blocked=${parsed.blocked.size}")
         // Ended ids of windows that are gone are dropped.
         val ids = configs(context).flatMap { it.windows }.map { it.id }.toSet()
         saveEnded(context, endedWindows(context).intersect(ids))
@@ -175,8 +179,14 @@ object StrictLockScheduler {
         val now = System.currentTimeMillis()
         val ended = effectiveEnded(context, configs)
         cancelAlarm(context)
+        val active = StrictLockPolicy.activeLocks(configs, now, ended)
+        Log.i(
+            TAG,
+            "reschedule active=${active.map { it.window.id }} limits=${limits(context).isActive} " +
+                "next=${StrictLockPolicy.nextStart(configs, now, ended)} ended=${ended.size}",
+        )
         // Daily limits need the service all day.
-        if (StrictLockPolicy.activeLocks(configs, now, ended).isNotEmpty() || limits(context).isActive) {
+        if (active.isNotEmpty() || limits(context).isActive) {
             startService(context)
             return
         }
@@ -193,6 +203,7 @@ object StrictLockScheduler {
                 Intent(context, StrictLockService::class.java),
             )
         } catch (error: Exception) {
+            Log.w(TAG, "startService failed", error)
             // Not allowed to start from here (background limits): try again
             // in a minute from an exact alarm, which is allowed to.
             armAlarm(context, System.currentTimeMillis() + 60_000L)

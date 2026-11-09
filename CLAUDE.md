@@ -1964,6 +1964,33 @@ already handled excused (section 25); only the UI was missing.
 - Test: `test/features/prayer/prayer_day_excused_test.dart`. No Kotlin change.
   Flag fix: branch fix/prayer-excused-flag.
 
+### 58. Strict locks never showed on ColorOS: overlay lock screen (2026-11-08, branch fix/strict-lock-overlay)
+Found with adb on the OnePlus 9RT (Android 14, ColorOS). Salah, focus, sleep
+lock and daily limits all failed the same way.
+- The service saw the blocked app (`front=youtube blocked=true`) but
+  `startActivity(StrictLockActivity)` from the foreground service was
+  refused by ColorOS (`BackgroundActivityStartControllerExtImpl ...
+  checkBackgroundActivityPermission deny!`, `BAL_BLOCK`), although stock
+  Android allowed it for SYSTEM_ALERT_WINDOW.
+- Now the lock is a window (`StrictLockOverlay`, TYPE_APPLICATION_OVERLAY,
+  focusable for typing, Back = home, asks for transient audio focus so the
+  app under it stops playing). The service hides it when the front app is
+  not blocked any more, on unlock and in `onDestroy`. The content moved to
+  `StrictLockScreen` (host interface); `StrictLockActivity` is only a
+  fallback when the window can't be added.
+- Logs (tag `IamStrict`): plan received, reschedule (active windows,
+  next start), service start, front app changes, overlay shown/hidden.
+  Dart logs "<kind> lock plan sent/failed".
+- Unlock sentences are English in Bangla too (user: Bangla typing does not
+  match reliably), and `sentenceMatches` ignores case, punctuation and
+  zero-width joiners and NFC-normalizes.
+- Test trap: a salah lock never covers a prayer that is already marked
+  (also "missed"). The D1 date-forward test had marked 7-8 Nov missed, so
+  those Isha locks were (correctly) skipped.
+- adb N1 after the fix: K2, K5, K7, K8, L1-L4 all as expected.
+- Small leftovers: the counts on the lock screen use Latin digits; the
+  status bar of the app underneath shows through.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

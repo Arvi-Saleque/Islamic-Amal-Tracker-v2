@@ -173,9 +173,13 @@ final focusLockConfigProvider = FutureProvider<String>((ref) async {
 final focusLockSyncProvider = Provider<void>((ref) {
   String? last;
   ref.listen(focusLockConfigProvider, (_, next) {
+    if (next.hasError) {
+      debugPrint('Focus lock plan failed: ${next.error}');
+    }
     final config = next.value;
     if (config == null || next.isLoading || config == last) return;
     last = config;
+    debugPrint('Focus lock plan sent (${config.length} chars)');
     unawaited(
       ref
           .read(salahLockApiProvider)

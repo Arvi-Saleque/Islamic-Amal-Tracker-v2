@@ -256,8 +256,15 @@ object StrictLockPolicy {
 
     /** The typed text matches (spaces at the ends and doubled spaces do not count). */
     fun sentenceMatches(expected: String, typed: String): Boolean {
-        fun clean(s: String) = s.trim().replace(Regex("\\s+"), " ")
-        return expected.isNotBlank() && clean(expected) == clean(typed)
+        // Keyboards differ in case, punctuation, hidden joiners and how they
+        // compose letters, so only the words count.
+        fun clean(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC)
+            .replace(Regex("[\\u200B-\\u200D\\uFEFF]"), "")
+            .replace(Regex("[\\p{P}\\p{S}]"), " ")
+            .lowercase()
+            .trim()
+            .replace(Regex("\\s+"), " ")
+        return clean(expected).isNotEmpty() && clean(expected) == clean(typed)
     }
 
     /** Fills {name} placeholders. */
