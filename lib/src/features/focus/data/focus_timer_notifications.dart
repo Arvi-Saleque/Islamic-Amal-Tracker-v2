@@ -197,8 +197,11 @@ Future<void> renderFocusTimerNotifications({
   Future<void> run(Future<void> Function() call) =>
       schedule == null ? call() : schedule(call);
   final title = _title(state, l);
+  // An alarm clock: phones like ColorOS stretch exactAllowWhileIdle by up
+  // to 20 minutes, so the break / end notice (and its sound) came late or
+  // looked missing (adb test on 2026-11-09).
   final mode = exactAllowed
-      ? AndroidScheduleMode.exactAllowWhileIdle
+      ? AndroidScheduleMode.alarmClock
       : AndroidScheduleMode.inexactAllowWhileIdle;
 
   if (state.isFinished(now)) {
@@ -338,13 +341,28 @@ Future<bool> handleFocusTimerResponse(
       plugin: plugin,
       state: next,
       now: now,
-      exactAllowed: false,
+      // Was always false here, so a pause / resume from the notification
+      // planned the coming phase changes inexactly.
+      exactAllowed: await _canScheduleExact(plugin),
     );
     focusTimerChanges.value++;
   } catch (error) {
     debugPrint('Focus timer action failed: $error');
   }
   return true;
+}
+
+Future<bool> _canScheduleExact(FlutterLocalNotificationsPlugin plugin) async {
+  try {
+    return await plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >()
+            ?.canScheduleExactNotifications() ??
+        false;
+  } catch (_) {
+    return false;
+  }
 }
 
 Future<void> _prepareBackground(FlutterLocalNotificationsPlugin plugin) async {

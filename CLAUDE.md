@@ -1991,6 +1991,26 @@ lock and daily limits all failed the same way.
 - Small leftovers: the counts on the lock screen use Latin digits; the
   status bar of the app underneath shows through.
 
+### 59. Routine / focus fixes from the adb test (2026-11-09, branch fix/routine-focus-test)
+- G4: an own time with no items showed only the block card, so testers
+  found no way to add items (only from the amal/dhikr sheets). Today's
+  empty own times now also show "আমল, যিকির, পাঠ… থেকে আইটেম যুক্ত করুন"
+  (`routine_body.dart`, `showAddToRoutineSheet(context, time.key)`).
+- I1: after Pause/Resume from the timer notification, the background
+  handler re-planned the phase changes with `exactAllowed: false`
+  (inexact), so the break notice and its sound came late. It now asks the
+  plugin (`_canScheduleExact`), and exact phase changes use
+  `AndroidScheduleMode.alarmClock` (ColorOS stretches exactAllowWhileIdle).
+- I1 (user): no button on the focus timer notification did anything.
+  The manifest lacked flutter_local_notifications'
+  `ActionBroadcastReceiver`, so every plugin notification action was
+  dropped (focus timer Pause/Resume/Stop, routine nudge buttons). Added.
+  Native notifications (alarms, full screen, Durood) have their own
+  receivers and were not affected.
+- Board results of 2026-11-09: J1-J4, K1-K8 (not K6), L1-L4, M1-M3, N1-N4,
+  G1, G2, G5, G7, H1, H4, I3-I7 pass. Not tested yet: G3 (default), G6, G8,
+  G9, G10, H2 (task under a routine time), H3, H5, I2, K6, O.
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next
