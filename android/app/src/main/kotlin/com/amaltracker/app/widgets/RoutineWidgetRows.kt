@@ -5,6 +5,13 @@ import org.json.JSONObject
 /** One list entry of the routine widget: the "now" line or a snapshot row. */
 data class RoutineDisplayRow(val isNow: Boolean, val row: JSONObject?)
 
+/**
+ * What the short routine widget shows instead of the list: the open amal /
+ * dhikr item of the latest time that has started ([item], under [parent]),
+ * else the next prayer or time ([next]).
+ */
+data class RoutineFocus(val item: JSONObject?, val parent: JSONObject?, val next: JSONObject?)
+
 /** Pure list rules of the routine widget (unit tested). */
 object RoutineWidgetRows {
     /**
@@ -28,6 +35,32 @@ object RoutineWidgetRows {
         }
         if (!placed) out.add(RoutineDisplayRow(true, null))
         return out
+    }
+
+    /** See [RoutineFocus]. */
+    fun focus(snapshot: JSONObject, nowMinute: Int): RoutineFocus {
+        val rows = snapshot.optJSONArray("rows") ?: return RoutineFocus(null, null, null)
+        var parent: JSONObject? = null
+        var item: JSONObject? = null
+        var itemParent: JSONObject? = null
+        var itemStart = Int.MIN_VALUE
+        var next: JSONObject? = null
+        for (i in 0 until rows.length()) {
+            val row = rows.optJSONObject(i) ?: continue
+            val start = row.optInt("start", 0)
+            when (row.optString("kind")) {
+                "prayer", "time" -> {
+                    if (row.optString("kind") == "time") parent = row
+                    if (next == null && start > nowMinute) next = row
+                }
+                "amal", "dhikr" -> if (row.optString("state") != "done" && start <= nowMinute && start > itemStart) {
+                    item = row
+                    itemParent = parent
+                    itemStart = start
+                }
+            }
+        }
+        return RoutineFocus(item, itemParent, next)
     }
 
     /** Index of the "now" line in [list] (where the widget scrolls to). */

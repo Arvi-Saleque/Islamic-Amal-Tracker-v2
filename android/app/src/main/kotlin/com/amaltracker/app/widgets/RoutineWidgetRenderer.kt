@@ -28,8 +28,24 @@ object RoutineWidgetRenderer {
         return t.hour * 60 + t.minute
     }
 
+    /** Below this height (dp) the widget shows [R.layout.widget_routine_compact]. */
+    private const val COMPACT_MAX_HEIGHT_DP = 190
+
+    /** Short widget (about two rows high): no list, one focus row. */
+    private fun isCompact(context: Context, widgetId: Int): Boolean {
+        // Portrait height; 0 while the launcher has not told us yet.
+        val height = android.appwidget.AppWidgetManager.getInstance(context)
+            .getAppWidgetOptions(widgetId)
+            .getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+        return height in 1 until COMPACT_MAX_HEIGHT_DP
+    }
+
     fun render(context: Context, widgetId: Int): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_routine)
+        val compact = isCompact(context, widgetId)
+        val views = RemoteViews(
+            context.packageName,
+            if (compact) R.layout.widget_routine_compact else R.layout.widget_routine
+        )
         val raw = RoutineWidgetDataStore.readCurrentSnapshot(context)
         views.setOnClickPendingIntent(R.id.routine_widget_header, openIntent(context, "routines", 7600 + widgetId))
         if (raw == null) {
@@ -99,25 +115,16 @@ object RoutineWidgetRenderer {
         views.setTextViewText(R.id.tv_routine_progress, WidgetThemeUtils.localizeDigits("$percent%", locale))
         views.setTextColor(R.id.tv_routine_progress, primary)
 
-        // The list.
-        val display = RoutineWidgetRows.displayRows(snapshot, nowMinute())
-        val onlyNow = display.size <= 1
-        views.setViewVisibility(R.id.list_routine_rows, if (onlyNow) View.GONE else View.VISIBLE)
-        views.setViewVisibility(R.id.tv_routine_empty, if (onlyNow) View.VISIBLE else View.GONE)
-        views.setTextViewText(R.id.tv_routine_empty, snapshot.optString("emptyTitle"))
-        views.setTextColor(R.id.tv_routine_empty, secondary)
-        if (!onlyNow) {
-            val service = Intent(context, RoutineWidgetRemoteViewsService::class.java).apply {
-                putExtra(AppWidgetManagerExtra.APP_WIDGET_ID, widgetId)
-                data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
-            }
-            views.setRemoteAdapter(R.id.list_routine_rows, service)
-            views.setPendingIntentTemplate(R.id.list_routine_rows, templateIntent(context, widgetId))
-            views.setScrollPosition(R.id.list_routine_rows, (RoutineWidgetRows.nowIndex(display) - 1).coerceAtLeast(0))
+        val undo = RoutineWidgetDataStore.pendingUndo(context)
+        if (compact) {
+            // One focus row instead of the list (hidden while the undo bar shows).
+            views.setViewVisibility(R.id.tv_routine_empty, View.GONE)
+            renderFocus(context, views, widgetId, snapshot, strings, colors, hide = undo != null)
+        } else {
+            renderList(context, views, widgetId, snapshot, secondary)
         }
 
         // Undo bar for a few seconds after a mark.
-        val undo = RoutineWidgetDataStore.pendingUndo(context)
         if (undo != null) {
             views.setViewVisibility(R.id.routine_undo_bar, View.VISIBLE)
             val what = if (undo.optString("kind") == "dhikr") "+1" else "✓"
@@ -139,6 +146,81 @@ object RoutineWidgetRenderer {
     @Suppress("DEPRECATION")
     private fun localeOf(strings: Context): String =
         strings.resources.configuration.locale?.language ?: ""
+
+    private fun renderList(context: Context, views: RemoteViews, widgetId: Int, snapshot: JSONObject, secondary: Int) {
+        val display = RoutineWidgetRows.displayRows(snapshot, nowMinute())
+        val onlyNow = display.size <= 1
+        views.setViewVisibility(R.id.list_routine_rows, if (onlyNow) View.GONE else View.VISIBLE)
+        views.setViewVisibility(R.id.tv_routine_empty, if (onlyNow) View.VISIBLE else View.GONE)
+        views.setTextViewText(R.id.tv_routine_empty, snapshot.optString("emptyTitle"))
+        views.setTextColor(R.id.tv_routine_empty, secondary)
+        if (onlyNow) return
+        val service = Intent(context, RoutineWidgetRemoteViewsService::class.java).apply {
+            putExtra(AppWidgetManagerExtra.APP_WIDGET_ID, widgetId)
+            data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+        }
+        views.setRemoteAdapter(R.id.list_routine_rows, service)
+        views.setPendingIntentTemplate(R.id.list_routine_rows, templateIntent(context, widgetId))
+        views.setScrollPosition(R.id.list_routine_rows, (RoutineWidgetRows.nowIndex(display) - 1).coerceAtLeast(0))
+    }
+
+    /**
+     * The short widget's one row: the open amal / dhikr of the time now with
+     * its circle / "+", else "Next" and the next prayer or time.
+     */
+    private fun renderFocus(
+        context: Context,
+        views: RemoteViews,
+        widgetId: Int,
+        snapshot: JSONObject,
+        strings: Context,
+        colors: HeaderColors,
+        hide: Boolean
+    ) {
+        val focus = RoutineWidgetRows.focus(snapshot, nowMinute())
+        val item = focus.item
+        val next = focus.next
+        if (hide || (item == null && next == null)) {
+            views.setViewVisibility(R.id.routine_focus_row, View.GONE)
+            return
+        }
+        views.setViewVisibility(R.id.routine_focus_row, View.VISIBLE)
+        WidgetThemeUtils.applyViewBackgroundTint(views, R.id.routine_focus_row, WidgetThemeUtils.withAlpha(colors.accent, 0x1C))
+        views.setOnClickPendingIntent(R.id.routine_focus_row, openIntent(context, "routines", 7680 + widgetId))
+        views.setTextColor(R.id.tv_routine_focus_meta, colors.secondary)
+        views.setTextColor(R.id.tv_routine_focus_title, colors.primary)
+        views.setTextColor(R.id.tv_routine_focus_count, colors.secondary)
+        views.setViewVisibility(R.id.iv_routine_focus_circle, View.GONE)
+        views.setViewVisibility(R.id.routine_focus_plus, View.GONE)
+        views.setViewVisibility(R.id.tv_routine_focus_count, View.GONE)
+        if (item != null) {
+            val parent = focus.parent
+            views.setTextViewText(
+                R.id.tv_routine_focus_meta,
+                listOfNotNull(parent?.optString("timeLabel"), parent?.optString("title"))
+                    .filter { it.isNotBlank() }
+                    .joinToString(" · ")
+            )
+            views.setTextViewText(R.id.tv_routine_focus_title, item.optString("title"))
+            val id = item.optString("id")
+            if (item.optString("kind") == "dhikr") {
+                views.setViewVisibility(R.id.tv_routine_focus_count, View.VISIBLE)
+                views.setTextViewText(R.id.tv_routine_focus_count, item.optString("countLabel"))
+                views.setViewVisibility(R.id.routine_focus_plus, View.VISIBLE)
+                views.setInt(R.id.iv_routine_focus_plus, "setColorFilter", colors.accent)
+                WidgetThemeUtils.applyViewBackgroundTint(views, R.id.routine_focus_plus, WidgetThemeUtils.withAlpha(colors.accent, 0x2E))
+                views.setOnClickPendingIntent(R.id.routine_focus_action, actionIntent(context, RoutineWidgetActionReceiver.OP_DHIKR, id, 7690 + widgetId))
+            } else {
+                views.setViewVisibility(R.id.iv_routine_focus_circle, View.VISIBLE)
+                views.setInt(R.id.iv_routine_focus_circle, "setColorFilter", colors.accent)
+                views.setOnClickPendingIntent(R.id.routine_focus_action, actionIntent(context, RoutineWidgetActionReceiver.OP_AMAL, id, 7690 + widgetId))
+            }
+        } else if (next != null) {
+            views.setTextViewText(R.id.tv_routine_focus_meta, strings.getString(R.string.routine_widget_next))
+            views.setTextViewText(R.id.tv_routine_focus_title, "${next.optString("timeLabel")} · ${next.optString("title")}")
+            views.setOnClickPendingIntent(R.id.routine_focus_action, openIntent(context, "routines", 7680 + widgetId))
+        }
+    }
 
     private class HeaderColors(val primary: Int, val secondary: Int, val accent: Int, val bg: Int)
 
@@ -299,6 +381,7 @@ object RoutineWidgetRenderer {
         views.setViewVisibility(R.id.routine_prayer_actions, View.GONE)
         views.setViewVisibility(R.id.tv_routine_progress, View.GONE)
         views.setViewVisibility(R.id.list_routine_rows, View.GONE)
+        views.setViewVisibility(R.id.routine_focus_row, View.GONE)
         views.setViewVisibility(R.id.routine_undo_bar, View.GONE)
         views.setViewVisibility(R.id.tv_routine_empty, View.VISIBLE)
         views.setTextViewText(R.id.tv_routine_empty, strings.getString(R.string.widget_open_app_to_update))
@@ -351,6 +434,9 @@ object RoutineWidgetRenderer {
     private fun actionIntent(context: Context, op: String, id: String, requestCode: Int): PendingIntent {
         val intent = Intent(context, RoutineWidgetActionReceiver::class.java).apply {
             action = RoutineWidgetActionReceiver.ACTION
+            // Unique per op and code: PendingIntents that differ only in
+            // extras are the same one, and FLAG_UPDATE_CURRENT would swap them.
+            data = Uri.parse("amaltracker-routine://$op/$requestCode")
             putExtra(RoutineWidgetActionReceiver.EXTRA_OP, op)
             putExtra(RoutineWidgetActionReceiver.EXTRA_ID, id)
         }

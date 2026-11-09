@@ -2098,6 +2098,13 @@ Native widget over the W4 snapshot (4x3, min 250x180dp).
   was written only via `refreshOnly()`; it now refreshes it too
   (`_refreshRoutineSnapshot`, errors ignored). The stale state uses the
   app's language from the last snapshot (`lastLocaleCode`).
+- Short size (portrait height < 190dp, `isCompact`; min resize height
+  100dp): `widget_routine_compact` keeps the header and shows one focus
+  row instead of the list: the open amal/dhikr of the latest started time
+  (circle / "+"), else "পরবর্তী" and the next prayer or time
+  (`RoutineWidgetRows.focus`). Hidden while the undo bar shows.
+- Note: Bangla ৩ and ০ look alike at widget size; check minutes in the
+  data before calling a time wrong.
 - Test: Kotlin `RoutineWidgetRowsTest`.
 
 ## Open items (in priority order)

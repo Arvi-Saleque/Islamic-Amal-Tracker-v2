@@ -10,6 +10,7 @@
     <string name="routine_widget_late">Late</string>
     <string name="routine_widget_left">Left</string>
     <string name="routine_widget_sunnah">Sunnah</string>
+    <string name="routine_widget_next">Next</string>
     <string name="routine_widget_undo">Undo</string>
     <string name="widget_prayer_title">Prayer Widget</string>
     <string name="widget_amal_title">AMAL</string>

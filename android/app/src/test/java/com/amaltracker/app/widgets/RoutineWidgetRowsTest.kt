@@ -112,4 +112,27 @@ class RoutineWidgetRowsTest {
         assertEquals(25, RoutineWidgetRows.windowPercent(prayers[1], 4_000))
         assertEquals(100, RoutineWidgetRows.windowPercent(prayers[1], 9_000))
     }
+
+    @Test
+    fun focusIsTheOpenItemOfTheLatestStartedTimeElseTheNextTime() {
+        val snap = JSONObject().put(
+            "rows",
+            JSONArray()
+                .put(stated("time", "b1", "open").put("start", 300))
+                .put(stated("amal", "a1", "open").put("start", 300))
+                .put(stated("time", "b2", "open").put("start", 600))
+                .put(stated("amal", "a2", "done").put("start", 600))
+                .put(stated("dhikr", "d2", "open").put("start", 600))
+                .put(stated("prayer", "asr", "open").put("start", 900))
+        )
+        val now = RoutineWidgetRows.focus(snap, 700)
+        assertEquals("d2", now.item?.optString("id"))
+        assertEquals("b2", now.parent?.optString("id"))
+        assertEquals("asr", now.next?.optString("id"))
+        // Before b2 starts, b1's open amal; before everything, only the next.
+        assertEquals("a1", RoutineWidgetRows.focus(snap, 400).item?.optString("id"))
+        val early = RoutineWidgetRows.focus(snap, 100)
+        assertNull(early.item)
+        assertEquals("b1", early.next?.optString("id"))
+    }
 }
