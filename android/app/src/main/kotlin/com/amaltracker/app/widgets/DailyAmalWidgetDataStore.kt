@@ -16,7 +16,10 @@ data class AmalWidgetSnapshot(
     val primaryTextColor: String,
     val secondaryTextColor: String,
     val accentColor: String,
-    val borderColor: String
+    val borderColor: String,
+    val doneCount: Int = 0,
+    val totalCount: Int = 0,
+    val progressLabel: String = ""
 )
 
 data class AmalWidgetItem(
@@ -120,7 +123,15 @@ object DailyAmalWidgetDataStore {
                 }
             }
             json.put("pendingItems", nextItems)
-            json.put("remainingLabel", remainingLabel(json.optString("localeCode"), nextItems.length()))
+            val localeCode = json.optString("localeCode")
+            json.put("remainingLabel", remainingLabel(localeCode, nextItems.length()))
+            // Keep "3/7" and the bar in step until the app sends a new snapshot.
+            val total = json.optInt("totalCount", 0)
+            if (total > 0 && nextItems.length() < items.length()) {
+                val done = (json.optInt("doneCount", 0) + 1).coerceAtMost(total)
+                json.put("doneCount", done)
+                json.put("progressLabel", WidgetThemeUtils.localizeDigits("$done/$total", localeCode))
+            }
             preferences.edit().putString(SNAPSHOT_KEY, json.toString()).commit()
         }
     }
@@ -129,7 +140,11 @@ object DailyAmalWidgetDataStore {
         if (count == 0) {
             return if (localeCode == "bn") "সম্পন্ন" else "Done"
         }
-        return if (localeCode == "bn") "$count বাকি" else "$count left"
+        return if (localeCode == "bn") {
+            "${WidgetThemeUtils.localizeDigits(count.toString(), localeCode)} বাকি"
+        } else {
+            "$count left"
+        }
     }
 
     private fun parseSnapshot(json: JSONObject): AmalWidgetSnapshot {
@@ -145,7 +160,10 @@ object DailyAmalWidgetDataStore {
             primaryTextColor = json.optString("primaryTextColor", "#1F2937"),
             secondaryTextColor = json.optString("secondaryTextColor", "#4B5563"),
             accentColor = json.optString("accentColor", "#E4B007"),
-            borderColor = json.optString("borderColor", "#E6E3DA")
+            borderColor = json.optString("borderColor", "#E6E3DA"),
+            doneCount = json.optInt("doneCount", 0),
+            totalCount = json.optInt("totalCount", 0),
+            progressLabel = json.optString("progressLabel", "")
         )
     }
 

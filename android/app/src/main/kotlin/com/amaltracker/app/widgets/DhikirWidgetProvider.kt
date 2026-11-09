@@ -24,6 +24,17 @@ class DhikirWidgetProvider : AppWidgetProvider() {
         )
     }
 
+    // Resizing can switch between the one-line and the stacked rows.
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        appWidgetManager.updateAppWidget(appWidgetId, DhikirWidgetRenderer.render(context, appWidgetId))
+        appWidgetManager.notifyAppWidgetViewDataChanged(intArrayOf(appWidgetId), R.id.list_dhikir_items)
+    }
+
     companion object {
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)

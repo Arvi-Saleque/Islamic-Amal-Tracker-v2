@@ -2,6 +2,7 @@
 <resources>
     <string name="current_prayer_widget_description">Track the current prayer from your home screen</string>
     <string name="daily_amal_widget_description">Track pending daily Amal from your home screen</string>
+    <string name="dhikir_widget_description">Count your dhikr from your home screen</string>
     <string name="widget_prayer_title">Prayer Widget</string>
     <string name="widget_amal_title">AMAL</string>
     <string name="widget_amal_done">Done</string>

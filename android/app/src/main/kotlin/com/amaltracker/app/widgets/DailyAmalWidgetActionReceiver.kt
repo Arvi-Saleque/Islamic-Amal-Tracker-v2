@@ -9,6 +9,17 @@ import java.time.OffsetDateTime
 class DailyAmalWidgetActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_MARK_DAILY_AMAL_DONE) return
+        if (intent.getBooleanExtra(EXTRA_OPEN_AMAL, false)) {
+            context.startActivity(
+                Intent(context, com.amaltracker.app.MainActivity::class.java).apply {
+                    action = Intent.ACTION_VIEW
+                    data = android.net.Uri.parse("homeWidget://amal")
+                    putExtra("initial_route", "/amal")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                }
+            )
+            return
+        }
 
         val trackerItemId = intent.getStringExtra(EXTRA_TRACKER_ITEM_ID) ?: return
         if (!DailyAmalWidgetDataStore.isItemPending(context, trackerItemId)) return
@@ -34,5 +45,6 @@ class DailyAmalWidgetActionReceiver : BroadcastReceiver() {
         const val ACTION_MARK_DAILY_AMAL_DONE =
             "com.amaltracker.app.widget.ACTION_MARK_DAILY_AMAL_DONE"
         const val EXTRA_TRACKER_ITEM_ID = "extra_tracker_item_id"
+        const val EXTRA_OPEN_AMAL = "extra_open_amal"
     }
 }

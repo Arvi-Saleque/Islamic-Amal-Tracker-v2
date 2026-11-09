@@ -451,16 +451,18 @@ String _compactPrayerPartLabel(
   String type,
   bool completed,
 ) {
-  final symbol = completed ? '✓' : '○';
+  // Not done: just the name (the pill's colour shows the state); the old
+  // "○" wrapped onto its own line on the widget (W1, 2026-11).
+  String mark(String label) => completed ? '$label ✓' : label;
   switch (type) {
     case 'sunnah_before':
-      return '${l10n.widgetBeforeShort} $symbol';
+      return mark(l10n.widgetBeforeShort);
     case 'sunnah_after':
-      return '${l10n.widgetAfterShort} $symbol';
+      return mark(l10n.widgetAfterShort);
     case 'witr':
-      return '${l10n.widgetWitrShort} $symbol';
+      return mark(l10n.widgetWitrShort);
     default:
-      return symbol;
+      return completed ? '✓' : '○';
   }
 }
 

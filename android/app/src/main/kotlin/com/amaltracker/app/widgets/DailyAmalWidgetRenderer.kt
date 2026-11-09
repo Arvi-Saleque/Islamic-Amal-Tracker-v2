@@ -31,7 +31,18 @@ object DailyAmalWidgetRenderer {
 
         applyColors(views, snapshot)
         views.setTextViewText(R.id.tv_amal_widget_title, snapshot.title.uppercase())
-        views.setTextViewText(R.id.tv_amal_widget_count, snapshot.remainingLabel)
+        views.setTextViewText(R.id.tv_amal_widget_count, countText(snapshot))
+        if (snapshot.totalCount > 0) {
+            views.setViewVisibility(R.id.amal_widget_progress, View.VISIBLE)
+            views.setProgressBar(
+                R.id.amal_widget_progress,
+                snapshot.totalCount,
+                snapshot.doneCount.coerceIn(0, snapshot.totalCount),
+                false
+            )
+        } else {
+            views.setViewVisibility(R.id.amal_widget_progress, View.GONE)
+        }
 
         if (snapshot.pendingItems.isEmpty()) {
             views.setViewVisibility(R.id.list_amal_widget_items, View.GONE)
@@ -60,7 +71,16 @@ object DailyAmalWidgetRenderer {
         return views
     }
 
+    /** "3/7 · 4 left" (snapshots from older app builds have only "4 left"). */
+    private fun countText(snapshot: AmalWidgetSnapshot): String =
+        if (snapshot.progressLabel.isBlank() || snapshot.pendingItems.isEmpty()) {
+            snapshot.remainingLabel
+        } else {
+            "${snapshot.progressLabel} · ${snapshot.remainingLabel}"
+        }
+
     private fun renderFallback(context: Context, views: RemoteViews) {
+        views.setViewVisibility(R.id.amal_widget_progress, View.GONE)
         views.setTextViewText(R.id.tv_amal_widget_title, context.getString(R.string.widget_amal_title).uppercase())
         views.setTextViewText(R.id.tv_amal_widget_count, context.getString(R.string.widget_amal_done))
         views.setViewVisibility(R.id.list_amal_widget_items, View.GONE)
@@ -83,6 +103,7 @@ object DailyAmalWidgetRenderer {
         applyColors(views, snapshot)
         views.setTextViewText(R.id.tv_amal_widget_title, snapshot.title.uppercase())
         views.setTextViewText(R.id.tv_amal_widget_count, "")
+        views.setViewVisibility(R.id.amal_widget_progress, View.GONE)
         views.setViewVisibility(R.id.list_amal_widget_items, View.GONE)
         views.setViewVisibility(R.id.amal_widget_empty_container, View.VISIBLE)
         views.setTextViewText(
@@ -112,9 +133,12 @@ object DailyAmalWidgetRenderer {
         views.setTextColor(R.id.tv_amal_widget_count, secondary)
         views.setTextColor(R.id.tv_amal_widget_empty_title, primary)
         views.setTextColor(R.id.tv_amal_widget_empty_subtitle, secondary)
-        if (border != Color.TRANSPARENT) {
-            views.setInt(R.id.amal_widget_divider, "setBackgroundColor", border)
-        }
+        WidgetThemeUtils.applyProgressTint(
+            views,
+            R.id.amal_widget_progress,
+            accent,
+            if (border != Color.TRANSPARENT) border else WidgetThemeUtils.withAlpha(accent, 0x33)
+        )
     }
 
     private fun parseColor(value: String): Int {
