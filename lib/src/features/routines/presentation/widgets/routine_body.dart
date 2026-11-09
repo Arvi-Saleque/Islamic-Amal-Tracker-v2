@@ -121,7 +121,7 @@ class RoutineTimeline extends ConsumerWidget {
       // An own time with nothing in it is marked done / partial / skipped;
       // a time with items shows them (its progress is theirs).
       if (time == null || (time.isCustom && !hasItems(time))) {
-        return PlannerBlockCard(
+        final card = PlannerBlockCard(
           block: block,
           look: plannerCategoryLook(l10n, tokens, custom, block.rule.category),
           state:
@@ -137,6 +137,24 @@ class RoutineTimeline extends ConsumerWidget {
           ),
           onTap: () =>
               showBlockEditorSheet(context, day: plan.day, initial: block.rule),
+        );
+        // An empty own time: items can be added right here too (before,
+        // only from the amal/dhikr sheets, which testers did not find).
+        if (time == null || !isToday) return card;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            card,
+            TextButton.icon(
+              onPressed: () => showAddToRoutineSheet(context, time.key),
+              icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+              label: Text(l10n.assignRoutineSlotHint),
+              style: TextButton.styleFrom(
+                foregroundColor: tokens.primaryAccent,
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+          ],
         );
       }
       return _RoutineSlotSection(
