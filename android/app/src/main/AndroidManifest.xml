@@ -215,6 +215,25 @@
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 
+        <!-- "আজকের রুটিন" widget (W5). -->
+        <receiver
+            android:name=".widgets.RoutineWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/routine_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.RoutineWidgetActionReceiver"
+            android:exported="false" />
+        <service
+            android:name=".widgets.RoutineWidgetRemoteViewsService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
         <!-- Salah lock: runs only during the user's lock windows, checks the
              app in front once a second and covers blocked apps. -->
         <service

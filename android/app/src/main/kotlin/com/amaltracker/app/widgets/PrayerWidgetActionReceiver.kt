@@ -18,45 +18,60 @@ class PrayerWidgetActionReceiver : BroadcastReceiver() {
         val prayerKey = intent.getStringExtra(EXTRA_PRAYER_KEY) ?: return
         val partId = intent.getStringExtra(EXTRA_PART_ID) ?: return
         val partType = intent.getStringExtra(EXTRA_PART_TYPE) ?: return
-        if (PrayerWidgetDataStore.isPartCompleted(context, partId)) return
-
-        val event = WidgetActionEvent(
-            id = generateWidgetEventId(),
-            type = "mark_prayer_part",
-            prayerKey = prayerKey,
-            partId = partId,
-            partType = partType,
-            // The prayer day the tapped part belongs to (yesterday's Isha can
-            // still be marked after midnight); older widgets send no date.
-            dateIso = intent.getStringExtra(EXTRA_DATE_ISO) ?: LocalDate.now().toString(),
-            createdAtIso = OffsetDateTime.now().toString()
-        )
-
-        PrayerWidgetDataStore.appendPendingAction(context, event)
-        PrayerWidgetDataStore.optimisticallyMarkPartCompleted(context, partId, partType)
+        if (!markPart(context, prayerKey, partId, partType, intent.getStringExtra(EXTRA_DATE_ISO))) return
         CurrentPrayerWidgetProvider.updateAll(context)
+        RoutineWidgetProvider.updateAll(context)
     }
 
     private fun handleUndo(context: Context) {
-        PrayerWidgetDataStore.restoreLastOptimisticSnapshot(context)
-        val event = WidgetActionEvent(
-            id = generateWidgetEventId(),
-            type = "undo_last_prayer_widget_action",
-            prayerKey = null,
-            partId = null,
-            partType = null,
-            dateIso = LocalDate.now().toString(),
-            createdAtIso = OffsetDateTime.now().toString()
-        )
-        PrayerWidgetDataStore.appendPendingAction(context, event)
+        undoLast(context)
         CurrentPrayerWidgetProvider.updateAll(context)
-    }
-
-    private fun generateWidgetEventId(): String {
-        return "widget_${System.currentTimeMillis()}"
+        RoutineWidgetProvider.updateAll(context)
     }
 
     companion object {
+        /**
+         * Queues a prayer part mark for the app and shows it at once. Shared
+         * by the prayer widget and the routine widget (W5). False when the
+         * part is already marked.
+         */
+        fun markPart(context: Context, prayerKey: String, partId: String, partType: String, dateIso: String?): Boolean {
+            if (PrayerWidgetDataStore.isPartCompleted(context, partId)) return false
+            val event = WidgetActionEvent(
+                id = generateWidgetEventId(),
+                type = "mark_prayer_part",
+                prayerKey = prayerKey,
+                partId = partId,
+                partType = partType,
+                // The prayer day the tapped part belongs to (yesterday's Isha can
+                // still be marked after midnight); older widgets send no date.
+                dateIso = dateIso ?: LocalDate.now().toString(),
+                createdAtIso = OffsetDateTime.now().toString()
+            )
+            PrayerWidgetDataStore.appendPendingAction(context, event)
+            PrayerWidgetDataStore.optimisticallyMarkPartCompleted(context, partId, partType)
+            return true
+        }
+
+        /** Takes back the last prayer widget mark (restores the snapshot, queues the undo). */
+        fun undoLast(context: Context) {
+            PrayerWidgetDataStore.restoreLastOptimisticSnapshot(context)
+            val event = WidgetActionEvent(
+                id = generateWidgetEventId(),
+                type = "undo_last_prayer_widget_action",
+                prayerKey = null,
+                partId = null,
+                partType = null,
+                dateIso = LocalDate.now().toString(),
+                createdAtIso = OffsetDateTime.now().toString()
+            )
+            PrayerWidgetDataStore.appendPendingAction(context, event)
+        }
+
+        private fun generateWidgetEventId(): String {
+            return "widget_${System.currentTimeMillis()}"
+        }
+
         const val ACTION_MARK_PRAYER_PART = "com.amaltracker.app.widget.ACTION_MARK_PRAYER_PART"
         const val ACTION_NO_OP = "com.amaltracker.app.widget.ACTION_NO_OP"
         const val ACTION_UNDO_LAST_PRAYER_WIDGET_ACTION =

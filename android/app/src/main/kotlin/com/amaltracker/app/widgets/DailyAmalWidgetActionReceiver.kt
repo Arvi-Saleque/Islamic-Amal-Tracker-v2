@@ -12,9 +12,10 @@ class DailyAmalWidgetActionReceiver : BroadcastReceiver() {
         if (intent.getBooleanExtra(EXTRA_OPEN_AMAL, false)) {
             context.startActivity(
                 Intent(context, com.amaltracker.app.MainActivity::class.java).apply {
-                    action = Intent.ACTION_VIEW
+                    // home_widget only reports this action to Dart (which then
+                    // goes to /amal); ACTION_VIEW just opened the app.
+                    action = "es.antonborri.home_widget.action.LAUNCH"
                     data = android.net.Uri.parse("homeWidget://amal")
-                    putExtra("initial_route", "/amal")
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 }
             )

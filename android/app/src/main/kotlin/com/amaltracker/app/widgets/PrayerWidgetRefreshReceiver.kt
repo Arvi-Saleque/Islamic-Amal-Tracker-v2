@@ -9,6 +9,8 @@ class PrayerWidgetRefreshReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_REFRESH_PRAYER_WIDGET -> {
                 CurrentPrayerWidgetProvider.updateAll(context)
+                // The routine widget's header shows the same prayer window.
+                RoutineWidgetProvider.updateAll(context)
             }
             ACTION_REFRESH_ALL_HOME_WIDGETS,
             Intent.ACTION_TIME_CHANGED,
@@ -19,6 +21,7 @@ class PrayerWidgetRefreshReceiver : BroadcastReceiver() {
                 CurrentPrayerWidgetProvider.updateAll(context)
                 DailyAmalWidgetProvider.updateAll(context)
                 DhikirWidgetProvider.updateAll(context)
+                RoutineWidgetProvider.updateAll(context)
                 PrayerWidgetRefreshScheduler.scheduleMidnightRefresh(context)
             }
         }

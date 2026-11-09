@@ -20,6 +20,7 @@ import '../models/widget_action_event.dart';
 import 'amal_widget_snapshot_service.dart';
 import 'dhikir_widget_snapshot_service.dart';
 import 'prayer_widget_snapshot_service.dart';
+import 'routine_widget_snapshot_service.dart';
 
 final widgetActionSyncServiceProvider = Provider<WidgetActionSyncService>(
   (ref) => WidgetActionSyncService(ref),
@@ -63,6 +64,7 @@ class WidgetActionSyncService {
       await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
       await _ref.read(amalWidgetSnapshotServiceProvider).refreshSnapshot();
       await _ref.read(dhikirWidgetSnapshotServiceProvider).refreshSnapshot();
+      await _refreshRoutineSnapshot();
       return;
     }
 
@@ -118,6 +120,17 @@ class WidgetActionSyncService {
     await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
     await _ref.read(amalWidgetSnapshotServiceProvider).refreshSnapshot();
     await _ref.read(dhikirWidgetSnapshotServiceProvider).refreshSnapshot();
+    await _refreshRoutineSnapshot();
+  }
+
+  /// The routine widget (W5) is drawn from its own snapshot, so it is
+  /// refreshed with the others; a failure there must not undo this sync.
+  Future<void> _refreshRoutineSnapshot() async {
+    try {
+      await _ref.read(routineWidgetSnapshotServiceProvider).refreshSnapshot();
+    } catch (_) {
+      // Best effort: the next sync writes it again.
+    }
   }
 
   Future<void> _removeHandled(String key, Map<String, int> handled) async {

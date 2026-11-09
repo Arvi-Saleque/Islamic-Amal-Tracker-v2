@@ -3,6 +3,14 @@
     <string name="current_prayer_widget_description">Track the current prayer from your home screen</string>
     <string name="daily_amal_widget_description">Track pending daily Amal from your home screen</string>
     <string name="dhikir_widget_description">Count your dhikr from your home screen</string>
+    <string name="routine_widget_description">Today\'s prayers, routine, amal and dhikr in one place</string>
+    <string name="routine_widget_title">Today\'s routine</string>
+    <string name="routine_widget_jamaah">Jamaat</string>
+    <string name="routine_widget_awal">Awal</string>
+    <string name="routine_widget_late">Late</string>
+    <string name="routine_widget_left">Left</string>
+    <string name="routine_widget_sunnah">Sunnah</string>
+    <string name="routine_widget_undo">Undo</string>
     <string name="widget_prayer_title">Prayer Widget</string>
     <string name="widget_amal_title">AMAL</string>
     <string name="widget_amal_done">Done</string>

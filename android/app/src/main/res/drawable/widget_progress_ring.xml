@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The round progress badge in the routine widget's header. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="#1AE4B007" />
+    <stroke
+        android:width="3dp"
+        android:color="#FFE4B007" />
+</shape>
