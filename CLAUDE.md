@@ -2087,7 +2087,8 @@ Native widget over the W4 snapshot (4x3, min 250x180dp).
   prayer page, other rows open Routines. Marks go into the amal / dhikr
   widget queues (source `android_routine_widget`) and update the amal and
   dhikr widgets optimistically, so the app applies them like taps there.
-- Undo ("ফিরিয়ে নিন"): the last mark can be taken back for 8 s while it is
+- Undo ("ফিরিয়ে নিন"): the last mark can be taken back for 4 s (user: 8 s
+  was too long) while it is
   still in its queue (`routine_widget_undo_json`); dhikr undo lowers the
   merged amount by one, amal undo puts the item back on the amal widget.
 - Fix: `DailyAmalWidgetActionReceiver` opened the amal page with
@@ -2106,6 +2107,31 @@ Native widget over the W4 snapshot (4x3, min 250x180dp).
 - Note: Bangla ৩ and ০ look alike at widget size; check minutes in the
   data before calling a time wrong.
 - Test: Kotlin `RoutineWidgetRowsTest`.
+
+### 63. Widgets W2: the prayer widget's wide design (2026-11-09, branch feat/widgets-w2-prayer)
+User's decisions: the amal and dhikr widgets stay as they are (the routine
+widget covers them; removing them would break placed widgets), no more work
+on them (W3 dropped). The prayer widget gets the routine widget's header.
+- `PrayerWidgetLargeRenderer` + `widget_current_prayer_large`, used when the
+  portrait size is at least 250x140dp (`isLarge`; resize re-renders via
+  `onAppWidgetOptionsChanged`). Narrower sizes keep the old layout. New
+  placements default to 4x2.
+- Shows: date with Hijri, the window now with bar and "বাকি" countdown
+  (start-end line from 185dp), between windows "পরবর্তী <prayer>" with a
+  countdown; জামাত/আউয়াল/দেরি and up to two parts with rakats
+  ("সুন্নত ৪", "বিতর ৩"); today's five fard prayers (the one now tinted;
+  জুমু'আ on Friday; "জামাত ✓", "✓", "দেরি ✓", কাজা, বাদ, ছাড়, ○); the
+  missed line from 165dp. Forbidden window: red title, no buttons.
+- Undo: a mark from this widget stores `prayer_widget_undo_json` (4 s,
+  `EXTRA_UNDO_TITLE`); the bar replaces the day row; undo runs
+  `PrayerWidgetActionReceiver.undoLast`. A 5-minute tick inside a window
+  (and at undo expiry) redraws via `PrayerWidgetRefreshReceiver` with a
+  distinct data URI, so the refresh scheduler's cancels don't touch it.
+- Language: Bangla when the snapshot's own labels are Bangla.
+- Timing (both widgets): the undo bar is hidden by `runAfter` (goAsync +
+  Handler) in the receiver, not an alarm; redraw alarms use
+  `setWidgetRefreshAlarm` (exact when allowed). Inexact `setWindow` can be
+  stretched by minutes on Android 12+, which kept the bar up too long.
 
 ## Open items (in priority order)
 

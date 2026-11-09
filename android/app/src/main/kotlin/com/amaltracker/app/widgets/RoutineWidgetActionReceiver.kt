@@ -12,8 +12,8 @@ class RoutineWidgetActionReceiver : BroadcastReceiver() {
         if (intent.action != ACTION) return
         val id = intent.getStringExtra(EXTRA_ID) ?: ""
         when (intent.getStringExtra(EXTRA_OP)) {
-            OP_AMAL -> if (RoutineWidgetDataStore.markAmalDone(context, id)) refreshAll(context)
-            OP_DHIKR -> if (RoutineWidgetDataStore.incrementDhikr(context, id)) refreshAll(context)
+            OP_AMAL -> if (RoutineWidgetDataStore.markAmalDone(context, id)) afterMark(context)
+            OP_DHIKR -> if (RoutineWidgetDataStore.incrementDhikr(context, id)) afterMark(context)
             OP_PRAYER -> {
                 val prayerKey = intent.getStringExtra(EXTRA_PRAYER_KEY) ?: return
                 val partType = intent.getStringExtra(EXTRA_PART_TYPE) ?: return
@@ -25,7 +25,7 @@ class RoutineWidgetActionReceiver : BroadcastReceiver() {
                     intent.getStringExtra(EXTRA_DATE_ISO),
                     intent.getStringExtra(EXTRA_TITLE) ?: ""
                 )
-                if (marked) refreshAll(context)
+                if (marked) afterMark(context)
             }
             OP_NOOP -> Unit
             OP_UNDO -> {
@@ -41,6 +41,12 @@ class RoutineWidgetActionReceiver : BroadcastReceiver() {
                 }
             )
         }
+    }
+
+    /** Redraw now with the undo bar, and again the moment it ends. */
+    private fun afterMark(context: Context) {
+        refreshAll(context)
+        runAfter(RoutineWidgetDataStore.UNDO_WINDOW_MS + 150L) { RoutineWidgetProvider.updateAll(context) }
     }
 
     /** The routine widget and the amal / dhikir widgets show the same marks. */

@@ -27,6 +27,10 @@ object PrayerWidgetRenderer {
             renderFallback(context, views, widgetId)
             return views
         }
+        // Wide sizes get the full design (W2); narrow ones keep this layout.
+        if (PrayerWidgetLargeRenderer.isLarge(context, widgetId)) {
+            return PrayerWidgetLargeRenderer.render(context, widgetId, snapshot)
+        }
 
         // Re-arm the refresh alarms on every render, so alarms the system
         // dropped or delayed (battery savers, app not opened for days) are

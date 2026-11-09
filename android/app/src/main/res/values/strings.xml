@@ -11,6 +11,15 @@
     <string name="routine_widget_left">Left</string>
     <string name="routine_widget_sunnah">Sunnah</string>
     <string name="routine_widget_next">Next</string>
+    <string name="prayer_widget_fajr">Fajr</string>
+    <string name="prayer_widget_dhuhr">Dhuhr</string>
+    <string name="prayer_widget_jumuah">Jumu\'ah</string>
+    <string name="prayer_widget_asr">Asr</string>
+    <string name="prayer_widget_maghrib">Maghrib</string>
+    <string name="prayer_widget_isha">Isha</string>
+    <string name="prayer_widget_kaza">Kaza</string>
+    <string name="prayer_widget_missed">Missed</string>
+    <string name="prayer_widget_excused">Excused</string>
     <string name="routine_widget_undo">Undo</string>
     <string name="widget_prayer_title">Prayer Widget</string>
     <string name="widget_amal_title">AMAL</string>
