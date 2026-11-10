@@ -8,6 +8,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/data/logout_privacy_guard.dart';
 
+import '../core/feature_flags.dart';
 import '../core/localization/generated/app_localizations.dart';
 import '../core/localization/locale_controller.dart';
 import '../core/theme/app_theme.dart';
@@ -234,10 +235,12 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
       ref.watch(sleepLockSyncProvider);
       // Daily limits (off until the user turns them on).
       ref.watch(dailyLimitSyncProvider);
-      // Mentor summary upload (only while the user shares with a mentor).
-      ref.watch(mentorSnapshotSyncProvider);
-      // Hard mode: the student's mentors' code seeds on this phone.
-      ref.watch(mentorSeedSyncProvider);
+      // Mentor (held back, see FeatureFlags.mentor): summary upload and
+      // the student's mentors' code seeds for hard mode.
+      if (FeatureFlags.mentor) {
+        ref.watch(mentorSnapshotSyncProvider);
+        ref.watch(mentorSeedSyncProvider);
+      }
     }
 
     return onboardingCompleted.when(

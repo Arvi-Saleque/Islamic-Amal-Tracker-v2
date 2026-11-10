@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/feature_flags.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
@@ -60,6 +61,9 @@ class StudentMentorSeeds extends Notifier<List<String>> {
 
 /// Whether the hard mode can be used (a mentor's code is on this phone).
 final hardModeAvailableProvider = Provider<bool>((ref) {
+  // No hard level while mentors are held back: a saved "hard" acts as
+  // medium (StrictDifficulty.effective), so nobody is locked out.
+  if (!FeatureFlags.mentor) return false;
   return ref.watch(studentMentorSeedsProvider).isNotEmpty;
 });
 
