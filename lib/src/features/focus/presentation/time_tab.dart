@@ -10,6 +10,7 @@ import '../../day_planner/presentation/planner_visuals.dart';
 import '../../day_planner/presentation/providers/day_planner_providers.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../screen_time/presentation/screen_time_section.dart';
+import '../../../core/feature_flags.dart';
 import '../../mentor/presentation/mentor_screen.dart';
 import '../../strict/presentation/daily_limits_screen.dart';
 import '../../strict/presentation/focus_lock_screen.dart';
@@ -206,9 +207,12 @@ class TimeTab extends ConsumerWidget {
               // Phase 5c-2: daily limits.
               const SizedBox(height: AppSpacing.sm),
               const DailyLimitsTimeCard(),
-              // Phase 6a: sharing with a mentor (always shown while sharing).
-              const SizedBox(height: AppSpacing.sm),
-              const MentorTimeCard(),
+              // Phase 6a: sharing with a mentor (always shown while sharing;
+              // held back, see FeatureFlags.mentor).
+              if (FeatureFlags.mentor) ...[
+                const SizedBox(height: AppSpacing.sm),
+                const MentorTimeCard(),
+              ],
             ],
           ],
         ],
