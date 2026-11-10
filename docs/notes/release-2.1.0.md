@@ -21,7 +21,10 @@ mentor sharing (`FeatureFlags.mentor = false`, next release).
    `ACCESS_NOTIFICATION_POLICY` (sleep lock Do Not Disturb). Review the
    Data safety form for the new synced data (day planner, goals, weekly
    reviews, focus sessions).
+   (2026-11-10: the user skipped the Play upgrade test and went straight
+   to production; schema migration tests cover the upgrade.)
 7. Production with a staged rollout (e.g. 20%, then 100%).
+   (Sent on 2026-11-10 as a full 100% rollout, the user's choice.)
 8. Supabase: nothing to apply; 0058-0068 are live. Old builds keep working.
 
 ## Release notes (Play, under 500 characters each)

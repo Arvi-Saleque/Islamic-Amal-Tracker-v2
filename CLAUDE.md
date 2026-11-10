@@ -2141,6 +2141,14 @@ on them (W3 dropped). The prayer widget gets the routine widget's header.
   `hardModeAvailableProvider` false (a saved "hard" acts as medium). Code,
   tests and the live server side (0065-0068) stay. Flip it to ship.
 - Checklist, Play declarations and release notes: `docs/notes/release-2.1.0.md`.
+- 2026-11-10: AAB built (cert SHA-256 matches), all tests green, sent for
+  review as a **full (100%) rollout** (user's choice) with the foreground
+  service declaration: MEDIA_PLAYBACK (strong alarm; the promo video) and
+  SPECIAL_USE (locks; a real focus-lock recording). The Play upgrade test
+  from 2.0.5+55 was skipped (user). Watch Android vitals after it goes live.
+- Next release: turn `FeatureFlags.mentor` on after testing; English prayer
+  widget cuts "Sunnah 2" to "Sunna..." (shorter label or smaller text); W2
+  step খ (narrow 2x2 prayer widget); app-wide undo; teal+gold theme.
 
 ## Open items (in priority order)
 
