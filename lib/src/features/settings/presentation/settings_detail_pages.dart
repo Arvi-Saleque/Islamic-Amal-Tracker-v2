@@ -10,6 +10,7 @@ import 'widgets/settings_section_card.dart';
 import '../../../../core/auth/application/auth_notifier.dart';
 import '../../../../core/auth/application/auth_state.dart';
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../../core/platform/app_platform.dart';
 import '../../../../core/sync/application/app_sync_service.dart';
 import '../../../../core/sync/application/phase6_manual_push_controller.dart';
 import '../../../core/theme/app_theme_tokens.dart';
@@ -132,12 +133,15 @@ class RemindersSettingsPage extends StatelessWidget {
       subtitle: l10n.settingsRemindersSubtitle,
       icon: Icons.notifications_active_rounded,
       accent: tokens.warningColor,
-      children: const [
-        NotificationSettingsCard(),
-        SizedBox(height: AppSpacing.lg),
-        FullScreenReminderSettingsCard(),
-        SizedBox(height: AppSpacing.lg),
-        DhikrIntervalSettingsCard(),
+      children: [
+        const NotificationSettingsCard(),
+        // Both run on Android-native code; iOS gets its own later.
+        if (hasAndroidNativeFeatures) ...const [
+          SizedBox(height: AppSpacing.lg),
+          FullScreenReminderSettingsCard(),
+          SizedBox(height: AppSpacing.lg),
+          DhikrIntervalSettingsCard(),
+        ],
       ],
     );
   }

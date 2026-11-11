@@ -5,6 +5,7 @@ import '../../../../core/onboarding/domain/showcase_tour_config.dart';
 import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../../../../core/onboarding/domain/showcase_tour_step.dart';
 import '../../../../core/onboarding/presentation/iam_showcase_target.dart';
+import '../../../../core/platform/app_platform.dart';
 
 class SettingsShowcase {
   static final GlobalKey appearanceKey = GlobalKey();
@@ -26,15 +27,17 @@ class SettingsShowcase {
               ? 'পছন্দের কালার থিম, ডার্ক মোড এবং বাংলা/ইংরেজি ভাষা পরিবর্তন করুন।'
               : 'Customize app color theme, dark mode, and language options.',
         ),
-        ShowcaseTourStep(
-          key: widgetKey,
-          title: isBn
-              ? 'হোম উইজেট ও ডিভাইস পারমিশন'
-              : 'Widgets & Device Permissions',
-          description: isBn
-              ? 'সালাত, আমল ও জিকির উইজেট হোম স্ক্রিনে যোগ করুন এবং ডিভাইস পারমিশন সেটআপ করুন।'
-              : 'Add Prayer, Amal and Dhikr widgets to home screen and check device permissions.',
-        ),
+        // The widget tile is only there on Android.
+        if (hasAndroidNativeFeatures)
+          ShowcaseTourStep(
+            key: widgetKey,
+            title: isBn
+                ? 'হোম উইজেট ও ডিভাইস পারমিশন'
+                : 'Widgets & Device Permissions',
+            description: isBn
+                ? 'সালাত, আমল ও জিকির উইজেট হোম স্ক্রিনে যোগ করুন এবং ডিভাইস পারমিশন সেটআপ করুন।'
+                : 'Add Prayer, Amal and Dhikr widgets to home screen and check device permissions.',
+          ),
         ShowcaseTourStep(
           key: profileKey,
           title: l10n.settingsShowcaseProfileTitle,

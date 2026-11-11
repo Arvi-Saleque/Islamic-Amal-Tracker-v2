@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'notification_platform_settings.dart';
 import 'reminder_notification_service.dart';
 
 // Automatic routine reminders ("nudges"): plain gentle notifications before
@@ -265,11 +266,7 @@ Future<void> _prepareBackground(FlutterLocalNotificationsPlugin plugin) async {
   } catch (_) {
     tz.setLocalLocation(tz.UTC);
   }
-  await plugin.initialize(
-    settings: const InitializationSettings(
-      android: AndroidInitializationSettings('ic_stat_notification'),
-    ),
-  );
+  await plugin.initialize(settings: notificationInitializationSettings);
 }
 
 /// Replaces the scheduled nudges with [nudges]: ids no longer planned are
