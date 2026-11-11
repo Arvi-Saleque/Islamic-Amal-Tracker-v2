@@ -88,6 +88,7 @@ Future<PrayerWindowScheduleResult> _scheduleWindow(
 
   return runPrayerWindowSchedulingAttempts(
     from: from,
+    days: await scheduler._windowDays(),
     scheduleDay: (date) async {
       final times = scheduler._calculateTimes(settings, date);
       // Tomorrow's Fajr is the end of tonight's Isha (before_prayer_end).
@@ -127,7 +128,7 @@ Future<void> _scheduleWindowExpiryNotice(
   final lastDay = DateTime(
     windowStart.year,
     windowStart.month,
-    windowStart.day + prayerRelativeScheduleWindowDays - 1,
+    windowStart.day + await scheduler._windowDays() - 1,
   );
   final at = tz.TZDateTime(
     tz.local,

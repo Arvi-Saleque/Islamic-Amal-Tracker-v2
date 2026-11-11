@@ -14,6 +14,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/sync/sync_metadata_dao.dart';
 import '../../../../core/utils/app_date_utils.dart';
 import '../../../reminders/data/reminder_repository.dart';
+import '../../../reminders/data/notification_budget.dart';
 import '../../../reminders/data/notification_platform_settings.dart';
 import '../../../reminders/data/reminder_message_text.dart';
 import '../../../reminders/data/reminder_notification_service.dart';
@@ -82,6 +83,34 @@ class PrayerNotificationScheduler {
   final ReminderNotificationService _notificationService;
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
+
+  /// How many days ahead prayer-linked reminders are scheduled: the whole
+  /// window on Android; on iOS as many days as its 64 pending notifications
+  /// hold next to the other reminders (see notification_budget.dart).
+  Future<int> _windowDays() async {
+    if (!limitsPendingNotifications) return prayerRelativeScheduleWindowDays;
+    try {
+      final rules = await (_database.select(
+        _database.reminderRules,
+      )..where((r) => r.isEnabled.equals(true))).get();
+      final perDay = rules
+          .where(
+            (rule) =>
+                rule.deletedAt == null &&
+                rule.scheduleType != ReminderScheduleType.fixedTime.value,
+          )
+          .length;
+      return iosPrayerWindowDays(
+        rulesPerDay: perDay,
+        repeatingReminders: await _notificationService
+            .repeatingReminderNotificationCount(),
+        maxDays: prayerRelativeScheduleWindowDays,
+      );
+    } catch (error) {
+      debugPrint('Prayer window length fell back to 3 days: $error');
+      return 3;
+    }
+  }
 
   Future<void> _ensureInitialized() async {
     if (_initialized) return;

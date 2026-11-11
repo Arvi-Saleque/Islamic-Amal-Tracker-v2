@@ -29,6 +29,7 @@ import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../prayer/data/prayer_time_service.dart';
 import 'native_pending_events.dart';
+import 'notification_budget.dart';
 import 'notification_platform_settings.dart';
 import 'reminder_message_text.dart';
 import 'reminder_occurrence_metadata.dart';
@@ -1970,6 +1971,16 @@ class ReminderNotificationService with WidgetsBindingObserver {
   }
 
   final Set<String> _sameMinuteQuietedRuleIds = <String>{};
+
+  /// Places the fixed-time reminders take among iOS's 64 pending
+  /// notifications (see notification_budget.dart).
+  Future<int> repeatingReminderNotificationCount() async {
+    final rules = await _activeFixedRules();
+    return repeatingNotificationCount([
+      for (final rule in rules)
+        decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek).length,
+    ]);
+  }
 
   Future<List<ReminderRule>> _activeFixedRules() async {
     final db = _database;
