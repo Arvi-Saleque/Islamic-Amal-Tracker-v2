@@ -16,16 +16,24 @@ import org.json.JSONObject
 import java.time.LocalDate
 
 /**
- * The prayer widget at a wide size (W2): the same header as the routine
- * widget (date with Hijri, the window now with its bar and time left), full
- * mark buttons, today's five prayers and the missed ones, and an undo bar
- * after a mark. Narrower sizes keep [PrayerWidgetRenderer]'s layout.
+ * The prayer widget (W2). Wide: the same header as the routine widget (date
+ * with Hijri, the window now with its bar and time left), full mark
+ * buttons, today's five prayers and the missed ones, and an undo bar after
+ * a mark. Narrow (`widget_current_prayer_small`, same ids): the window now,
+ * the fard buttons (short labels when very narrow), a row of sunnah / witr
+ * buttons, the date when there is room. Without any snapshot,
+ * [PrayerWidgetRenderer]'s fallback is shown.
  */
 object PrayerWidgetLargeRenderer {
     private const val MIN_WIDTH_DP = 250
     private const val MIN_HEIGHT_DP = 140
     private const val MISSED_MIN_HEIGHT_DP = 165
     private const val RANGE_MIN_HEIGHT_DP = 185
+    /** Narrow layout: below this width the fard buttons say জা / আ / দে. */
+    private const val SHORT_FARD_MAX_WIDTH_DP = 170
+    /** Narrow layout: the date line from this height, the parts row from the next. */
+    private const val NARROW_DATE_MIN_HEIGHT_DP = 165
+    private const val NARROW_PARTS_MIN_HEIGHT_DP = 130
     private const val PREFS = "HomeWidgetPreferences"
     private const val UNDO_KEY = "prayer_widget_undo_json"
     const val UNDO_WINDOW_MS = 4_000L
@@ -82,9 +90,13 @@ object PrayerWidgetLargeRenderer {
     )
 
     fun render(context: Context, widgetId: Int, snapshot: PrayerWidgetSnapshot): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_current_prayer_large)
+        val (width, height) = sizeDp(context, widgetId)
+        val narrow = !(width >= MIN_WIDTH_DP && height >= MIN_HEIGHT_DP)
+        val views = RemoteViews(
+            context.packageName,
+            if (narrow) R.layout.widget_current_prayer_small else R.layout.widget_current_prayer_large
+        )
         PrayerWidgetRefreshScheduler.ensureScheduled(context, snapshot)
-        val (_, height) = sizeDp(context, widgetId)
         val nowMs = System.currentTimeMillis()
 
         val isDark = snapshot.isDark
@@ -130,7 +142,10 @@ object PrayerWidgetLargeRenderer {
             val range = listOf(active.startText, active.endText).filter { it.isNotBlank() }.joinToString(" – ")
             views.setTextViewText(R.id.tv_pwl_range, range)
             views.setViewVisibility(R.id.tv_pwl_range, if (range.isNotBlank() && height >= RANGE_MIN_HEIGHT_DP) View.VISIBLE else View.GONE)
-            renderButtons(context, views, widgetId, snapshot, active, strings, locale, colors)
+            renderButtons(
+                context, views, widgetId, snapshot, active, strings, locale, colors,
+                shortFard = narrow && width in 1 until SHORT_FARD_MAX_WIDTH_DP
+            )
         } else {
             views.setViewVisibility(R.id.pb_pwl_window, View.GONE)
             views.setViewVisibility(R.id.pwl_actions, View.GONE)
@@ -169,6 +184,17 @@ object PrayerWidgetLargeRenderer {
             views.setTextViewText(R.id.tv_pwl_missed, "${snapshot.rowMissedLabel} ${missed.ifBlank { "—" }}".trim())
             views.setViewVisibility(R.id.tv_pwl_missed, if (isToday && height >= MISSED_MIN_HEIGHT_DP) View.VISIBLE else View.GONE)
         }
+        if (narrow) {
+            // 0 = size not known yet: show everything.
+            val hasParts = active?.parts?.any { !it.isPrimary } == true
+            val partsFit = height == 0 || height >= NARROW_PARTS_MIN_HEIGHT_DP
+            views.setViewVisibility(R.id.pwl_parts, if (hasParts && partsFit && undo == null) View.VISIBLE else View.GONE)
+            views.setViewVisibility(
+                R.id.tv_pwl_date,
+                if (height == 0 || height >= NARROW_DATE_MIN_HEIGHT_DP) View.VISIBLE else View.GONE
+            )
+            if (active?.parts?.none { it.isPrimary } != false) views.setViewVisibility(R.id.pwl_actions, View.GONE)
+        }
         scheduleTick(context, active != null, undo)
         return views
     }
@@ -196,7 +222,8 @@ object PrayerWidgetLargeRenderer {
         active: PrayerWidgetPrayerSnapshot,
         strings: Context,
         locale: String,
-        colors: Colors
+        colors: Colors,
+        shortFard: Boolean = false
     ) {
         val fard = active.parts.firstOrNull { it.isPrimary }
         val extras = active.parts.filter { !it.isPrimary }.take(2)
@@ -242,8 +269,13 @@ object PrayerWidgetLargeRenderer {
             for (i in fardIds.indices) {
                 val id = fardIds[i]
                 val label = strings.getString(fardLabels[i])
+                val shortLabel = when (i) {
+                    0 -> snapshot.fardJamaahShort
+                    1 -> snapshot.fardAwalShort
+                    else -> snapshot.fardLateShort
+                }
                 views.setViewVisibility(id, View.VISIBLE)
-                views.setTextViewText(id, label)
+                views.setTextViewText(id, if (shortFard && shortLabel.isNotBlank()) shortLabel else label)
                 style(id, completed && i == selected, completed || fard.isActionEnabled)
                 views.setOnClickPendingIntent(
                     id,

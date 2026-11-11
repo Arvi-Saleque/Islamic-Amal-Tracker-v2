@@ -2146,9 +2146,32 @@ on them (W3 dropped). The prayer widget gets the routine widget's header.
   service declaration: MEDIA_PLAYBACK (strong alarm; the promo video) and
   SPECIAL_USE (locks; a real focus-lock recording). The Play upgrade test
   from 2.0.5+55 was skipped (user). Watch Android vitals after it goes live.
-- Next release: turn `FeatureFlags.mentor` on after testing; English prayer
-  widget cuts "Sunnah 2" to "Sunna..." (shorter label or smaller text); W2
-  step খ (narrow 2x2 prayer widget); app-wide undo; teal+gold theme.
+- Next release: turn `FeatureFlags.mentor` on after testing; app-wide undo;
+  teal+gold theme. (Sunna..., W2 step খ and the Amal block toggle: done in 65.)
+- Bug (user, 2026-11-10), Amal page by-time view: tapping an open time
+  block does not close it. Cause: `_AmalTimeSection.onTap` calls
+  `onOpen(group)` -> `AmalViewChoiceController.pick(AmalViewChoice.group(g))`
+  with the same group, so nothing changes; `open` is `group == openGroup`,
+  so there is no closed state and all times of one prayer open together
+  (`daily_amal_dashboard.dart` ~382-390, `amal_view_controller.dart`).
+  Fix idea: a per-session set of open time keys toggled on tap, starting
+  with the picked/current group's times; the arrow follows that set.
+
+### 65. After 2.1.0: small fixes (2026-11-10, branch fix/after-2.1.0)
+- Amal page by-time view: each time block opens and closes on its own
+  (`amalSectionToggleProvider` in `amal_view_controller.dart`, key = the
+  routine time's key value or `anytime`; `amalSectionOpen`: a tap wins,
+  else open when in the picked prayer). Picking on the sun path clears the
+  toggles. Test: `test/features/tracker/daily_amal/amal_section_toggle_test.dart`.
+- Mark buttons in the prayer and routine widgets autosize 12 -> 9sp
+  (API 26+), so English "Sunnah 2" no longer becomes "Sunna...".
+- W2 step 2: every prayer widget with a snapshot is drawn by
+  `PrayerWidgetLargeRenderer`; narrow sizes (under 250x140dp) use
+  `widget_current_prayer_small` (same ids): title and time left, bar,
+  fard buttons (জা / আ / দে under 170dp wide), a sunnah/witr row from
+  130dp high, the date from 165dp; undo bar replaces the parts row. The old
+  `widget_current_prayer` layout is only the no-snapshot fallback; its
+  old render code was removed.
 
 ## Open items (in priority order)
 

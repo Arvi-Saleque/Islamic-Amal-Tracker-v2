@@ -207,7 +207,10 @@ class DailyAmalDashboard extends ConsumerWidget {
             prayers: prayers,
             openGroup: choice.group!,
             currentGroup: currentGroup,
-            onOpen: (group) => viewController.pick(AmalViewChoice.group(group)),
+            toggles: ref.watch(amalSectionToggleProvider),
+            onToggle: (key, open) => ref
+                .read(amalSectionToggleProvider.notifier)
+                .toggle(key, open: open),
           )
         else if (visibleItems.isEmpty)
           const NoItemsInCategoryCard()
@@ -336,7 +339,8 @@ class DailyAmalDashboard extends ConsumerWidget {
   }
 
   /// The by-time view: one section per routine time (then "any time"),
-  /// in day order; the sections of [openGroup] are open.
+  /// in day order; the sections of [openGroup] start open, and a tap opens
+  /// or closes one section.
   List<Widget> _timeSections(
     BuildContext context,
     WidgetRef ref, {
@@ -349,7 +353,8 @@ class DailyAmalDashboard extends ConsumerWidget {
     required PrayerMinutes prayers,
     required AmalTimeGroup openGroup,
     required AmalTimeGroup? currentGroup,
-    required ValueChanged<AmalTimeGroup> onOpen,
+    required Map<String, bool> toggles,
+    required void Function(String key, bool open) onToggle,
   }) {
     final l10n = AppLocalizations.of(context);
     final byTime = <RoutineTime?, List<TrackerItem>>{};
@@ -375,6 +380,14 @@ class DailyAmalDashboard extends ConsumerWidget {
       final inSlot = byTime[time];
       if (inSlot == null || inSlot.isEmpty) continue;
       final group = time?.groupOn(prayers) ?? AmalTimeGroup.anytime;
+      // Each time opens and closes on its own; the picked prayer's times
+      // start open.
+      final key = time?.key.value ?? 'anytime';
+      final open = amalSectionOpen(
+        toggles,
+        key,
+        inPickedGroup: group == openGroup,
+      );
       final done = inSlot
           .where((item) => logsByItemId[item.id]?.isCompleted ?? false)
           .length;
@@ -386,8 +399,8 @@ class DailyAmalDashboard extends ConsumerWidget {
           done: done,
           total: inSlot.length,
           isNow: group == currentGroup,
-          open: group == openGroup,
-          onTap: () => onOpen(group),
+          open: open,
+          onTap: () => onToggle(key, open),
           children: [
             for (var i = 0; i < inSlot.length; i++)
               _amalItem(
