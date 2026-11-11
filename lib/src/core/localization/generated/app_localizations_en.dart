@@ -11263,4 +11263,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mentorAlertHardOff => 'Hard mode was turned off';
+
+  @override
+  String get reminderIosStrongNote =>
+      'On iPhone this reminder comes as a notification with a long alarm sound; it makes no sound while the phone is on silent. The full-screen alarm, missions and snooze work on Android only for now.';
+
+  @override
+  String get reminderIosFullScreenNote =>
+      'On iPhone this reminder comes as a normal notification. Showing it full screen on the lock screen works on Android only for now.';
 }

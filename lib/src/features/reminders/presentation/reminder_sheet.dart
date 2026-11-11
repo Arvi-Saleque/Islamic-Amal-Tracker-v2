@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../../core/platform/app_platform.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import 'controllers/reminder_form_controller.dart';
 import 'controllers/reminder_sheet_submit_controller.dart';
@@ -693,8 +694,22 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                           ),
                         ],
 
-                        if (form.deliveryMode.isStrong ||
-                            form.deliveryMode.isFullScreen) ...[
+                        // iOS has no native alarm or full-screen side yet:
+                        // say what the reminder does there instead of the
+                        // Android permission checks.
+                        if (!hasAndroidNativeFeatures &&
+                            (form.deliveryMode.isStrong ||
+                                form.deliveryMode.isFullScreen)) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          _IosDeliveryNote(
+                            text: form.deliveryMode.isStrong
+                                ? l10n.reminderIosStrongNote
+                                : l10n.reminderIosFullScreenNote,
+                          ),
+                        ],
+                        if (hasAndroidNativeFeatures &&
+                            (form.deliveryMode.isStrong ||
+                                form.deliveryMode.isFullScreen)) ...[
                           const SizedBox(height: AppSpacing.sm),
                           readinessAsync.when(
                             data: (readiness) {
@@ -760,7 +775,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                             error: (e, stack) => const SizedBox.shrink(),
                           ),
                         ],
-                        if (form.deliveryMode.isFullScreen) ...[
+                        if (hasAndroidNativeFeatures &&
+                            form.deliveryMode.isFullScreen) ...[
                           const SizedBox(height: AppSpacing.sm),
                           SizedBox(
                             width: double.infinity,
@@ -1360,7 +1376,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     if (clashes.isEmpty) return const SizedBox.shrink();
     final names = clashes
         .map(
-          (rule) => getLocalizedReminderTitle(context, rule.titleKey, rule.title),
+          (rule) =>
+              getLocalizedReminderTitle(context, rule.titleKey, rule.title),
         )
         .join(', ');
     return Padding(
@@ -1385,9 +1402,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
             ),
             TextButton(
               onPressed: () {
-                final moved = form.selectedTime.hour * 60 +
-                    form.selectedTime.minute +
-                    5;
+                final moved =
+                    form.selectedTime.hour * 60 + form.selectedTime.minute + 5;
                 _formController.setTime(
                   TimeOfDay(hour: (moved ~/ 60) % 24, minute: moved % 60),
                 );
@@ -1668,7 +1684,10 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   }
 
   Future<void> _saveReminder() async {
-    if (_formController.value.deliveryMode == DeliveryMode.strongAlarm) {
+    // The readiness checks are Android settings; on iOS saving asks for the
+    // notification permission like any other reminder.
+    if (hasAndroidNativeFeatures &&
+        _formController.value.deliveryMode == DeliveryMode.strongAlarm) {
       final controller = ref.read(strongAlarmReadinessProvider.notifier);
       await controller.refresh();
       final readiness = ref.read(strongAlarmReadinessProvider).asData?.value;
@@ -2473,6 +2492,43 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What a Strong or full-screen reminder does on iOS (see the l10n texts).
+class _IosDeliveryNote extends StatelessWidget {
+  const _IosDeliveryNote({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: tokens.warningColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: tokens.warningColor.withValues(alpha: 0.22)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.info_outline_rounded,
+            color: tokens.warningColor,
+            size: 16,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(color: tokens.textPrimary, fontSize: 12),
             ),
           ),
         ],
