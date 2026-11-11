@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/app_theme_preset.dart';
@@ -77,6 +80,8 @@ class OnboardingScreen extends ConsumerWidget {
                   : controller.next,
             ),
             const SizedBox(height: AppSpacing.sm),
+            if (state.currentStep == OnboardingStep.welcome && !isReplay)
+              const _ExistingAccountLink(),
             if (state.currentStep != OnboardingStep.welcome)
               OnboardingSecondaryButton(
                 label: l10n.onboardingBack,
@@ -154,5 +159,40 @@ class OnboardingScreen extends ConsumerWidget {
         selectedTheme: selectedTheme,
       ),
     };
+  }
+}
+
+/// For someone who already has an account (a new phone, a reinstall): the
+/// app no longer opens with a sign-in screen, so this is the way to sign in
+/// before the steps. Their data is then restored first and the starter
+/// preset is not added next to it. Everyone else just goes on as a guest;
+/// signing in stays possible from Settings.
+class _ExistingAccountLink extends ConsumerWidget {
+  const _ExistingAccountLink();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(authNotifierProvider) is AuthAuthenticated) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(
+          child: Text(
+            l10n.splashAlreadyHaveAccount,
+            style: TextStyle(color: tokens.textSecondary, fontSize: 13),
+          ),
+        ),
+        TextButton(
+          key: const ValueKey('onboarding-existing-account-sign-in'),
+          onPressed: () => context.push('/auth/signin'),
+          child: Text(l10n.splashSignIn),
+        ),
+      ],
+    );
   }
 }

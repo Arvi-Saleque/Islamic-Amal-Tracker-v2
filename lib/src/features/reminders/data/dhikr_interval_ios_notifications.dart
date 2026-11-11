@@ -245,6 +245,17 @@ Future<bool> handleDhikrIosResponse(NotificationResponse response) async {
   return true;
 }
 
+/// Drops the stored taps (sign-out). The notifications themselves go with
+/// the plugin's cancelAll; the id list is checked against what is pending.
+Future<void> clearDhikrIosPendingTaps() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_pendingKey);
+  } catch (error) {
+    debugPrint('Dhikr reminder taps were not cleared: $error');
+  }
+}
+
 /// The stored "Recited" taps, removed from the store.
 Future<List<DhikrIosPendingTap>> takeDhikrIosPendingTaps() async {
   final prefs = await SharedPreferences.getInstance();

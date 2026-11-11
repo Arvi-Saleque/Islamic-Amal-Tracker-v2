@@ -254,7 +254,8 @@ void main() {
       appRouterInitialLocation(
         const AppRouterParams(onboardingCompleted: false, replayActive: false),
       ),
-      splashAuthPath,
+      // A new install starts with onboarding, not a sign-in screen.
+      onboardingPath,
     );
     expect(
       appRouterInitialLocation(
