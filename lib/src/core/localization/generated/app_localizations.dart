@@ -19895,6 +19895,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hard mode was turned off'**
   String get mentorAlertHardOff;
+
+  /// No description provided for @reminderIosStrongNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On iPhone this reminder comes as a notification with a long alarm sound; it makes no sound while the phone is on silent. The full-screen alarm, missions and snooze work on Android only for now.'**
+  String get reminderIosStrongNote;
+
+  /// No description provided for @reminderIosFullScreenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On iPhone this reminder comes as a normal notification. Showing it full screen on the lock screen works on Android only for now.'**
+  String get reminderIosFullScreenNote;
 }
 
 class _AppLocalizationsDelegate

@@ -20,7 +20,8 @@ const darwinCategoryFocusPaused = 'iam_focus_paused';
 
 /// Notification sounds on iOS. The files are copied from the Flutter assets
 /// into the app's Library/Sounds folder, where iOS looks for them.
-const darwinSoundAlarm = 'alarm.wav';
+/// 28 seconds (iOS plays at most 30): the short alarm sound, repeated.
+const darwinSoundAlarm = 'alarm_long.wav';
 const darwinSoundGentle = 'gentle_beep_once.wav';
 
 const _actionLabelsKey = 'notification_action_labels';

@@ -5457,5 +5457,7 @@
   "hardEnterCode": "Enter the 6-digit code from your mentor",
   "hardWrongCode": "That code does not match",
   "hardNoCode": "Your mentor's code is not on this phone yet. Open the app once with internet.",
-  "mentorAlertHardOff": "Hard mode was turned off"
+  "mentorAlertHardOff": "Hard mode was turned off",
+  "reminderIosStrongNote": "On iPhone this reminder comes as a notification with a long alarm sound; it makes no sound while the phone is on silent. The full-screen alarm, missions and snooze work on Android only for now.",
+  "reminderIosFullScreenNote": "On iPhone this reminder comes as a normal notification. Showing it full screen on the lock screen works on Android only for now."
 }
