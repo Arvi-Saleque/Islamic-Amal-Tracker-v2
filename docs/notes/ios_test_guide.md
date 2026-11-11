@@ -4,6 +4,22 @@
 
 পরিকল্পনা আর কী কী বানানো হয়েছে: `docs/notes/ios_port_plan.md`।
 
+## ০. Mac ছাড়া বসানো (Windows PC থেকে)
+
+Mac না থাকলে এই পথ; থাকলে ধাপ ১ থেকে ৪ ধরুন। দুই পথেই ধাপ ৫ থেকে পরেরটা একই।
+
+যা লাগবে: একটা Windows PC, iPhone, cable, আর একটা Apple ID। **নিজের মূল Apple ID না দিয়ে শুধু এই কাজের জন্য একটা আলাদা Apple ID খুলে নিন**, কারণ নিচের tool-টা Apple-এর নয় আর এতে password দিতে হয়।
+
+1. **app-এর ফাইল নামানো:** GitHub-এ repo-র Actions → "iOS build check" → সবচেয়ে নতুন সবুজ run → নিচে Artifacts-এ **ios-app** download করুন। zip খুললে `AmalTracker-unsigned.ipa` পাবেন। (run না থাকলে আলিফ "Run workflow" চাপবে।)
+2. **PC প্রস্তুত:** Apple-এর সাইট থেকে iTunes বসান (Microsoft Store-এর সংস্করণ নয়), তারপর https://sideloadly.io থেকে Sideloadly বসান।
+3. **iPhone:** cable দিয়ে PC-তে লাগান, "Trust This Computer" চাপুন।
+4. **বসানো:** Sideloadly খুলুন, `.ipa` ফাইলটা টেনে আনুন, Apple ID দিন, Start চাপুন।
+5. **iPhone-এ:** Settings → General → VPN & Device Management → নিজের Apple ID → Trust। iOS 16 বা পরের হলে Settings → Privacy & Security → Developer Mode চালু করুন (ফোন restart চাইবে)।
+
+মনে রাখুন: এভাবে বসানো app ৭ দিন পরে আর খোলে না; তখন Sideloadly দিয়ে আবার বসাতে হয় (ডেটা থাকে)। একটা বিনামূল্যের Apple ID-তে একসাথে তিনটার বেশি app বসানো যায় না।
+
+Sideloadly কোনো error দিলে তার পুরো লেখাটা আলিফকে পাঠান।
+
 ## ১. Mac-এ যা লাগবে (একবারই)
 
 1. **Xcode**: App Store থেকে। বসানোর পরে একবার খুলে license মেনে নিন, আর iOS platform নামাতে দিন।

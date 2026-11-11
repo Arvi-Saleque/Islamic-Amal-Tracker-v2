@@ -1,12 +1,24 @@
-# Compiles the iOS app on a GitHub Mac, without code signing. It proves the
-# project builds (pods, Swift, minimum iOS version) when no Mac is at hand.
-# It does not install or test anything: that needs a Mac with Xcode or
-# TestFlight. Started by hand only (Actions -> iOS build check -> Run
-# workflow), because Mac minutes are limited on a private repo.
+# Builds the iOS app on a GitHub Mac, without code signing.
+#
+# Two uses, both started by hand (Actions -> iOS build check -> Run
+# workflow), because Mac minutes are limited on a private repo:
+# - "Make an installable .ipa" ticked (the default): builds with the cloud
+#   settings from the repository secrets SUPABASE_URL and SUPABASE_ANON_KEY
+#   and keeps an unsigned .ipa. A tool like Sideloadly signs it with an
+#   Apple ID and installs it on an iPhone over a cable, no Mac needed
+#   (docs/notes/ios_test_guide.md).
+# - unticked: only proves the project compiles (pods, Swift, minimum iOS
+#   version); needs no secrets. That build cannot start: a release build
+#   without the cloud settings stops at launch.
 name: iOS build check
 
 on:
   workflow_dispatch:
+    inputs:
+      ipa:
+        description: Make an installable .ipa (needs the two Supabase secrets)
+        type: boolean
+        default: true
 
 jobs:
   build:
@@ -30,13 +42,47 @@ jobs:
       - name: Packages
         run: flutter pub get
 
+      # The same two values as the laptop's .env.release; never printed.
+      - name: Cloud settings
+        if: ${{ inputs.ipa }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Add the repository secrets SUPABASE_URL and SUPABASE_ANON_KEY (Settings -> Secrets and variables -> Actions), or untick the .ipa option."
+            exit 1
+          fi
+          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\n' "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > .env.release
+
       - name: Build (no code signing)
         run: |
           set -o pipefail
-          flutter build ios --release --no-codesign 2>&1 | tee ios-build.log
+          if [ -f .env.release ]; then
+            flutter build ios --release --no-codesign --dart-define-from-file=.env.release 2>&1 | tee ios-build.log
+          else
+            flutter build ios --release --no-codesign 2>&1 | tee ios-build.log
+          fi
 
-      # The log, and the Podfile Flutter writes on the first Mac build (it
-      # belongs in the repo once it exists).
+      # An .ipa is a zip with the app inside a Payload folder.
+      - name: Package the .ipa
+        if: ${{ inputs.ipa }}
+        run: |
+          rm -rf Payload
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry AmalTracker-unsigned.ipa Payload
+          ls -lh AmalTracker-unsigned.ipa
+
+      - name: Keep the .ipa
+        if: ${{ inputs.ipa }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-app
+          path: AmalTracker-unsigned.ipa
+          retention-days: 14
+
+      # The log, and the Podfile.lock in case the pods changed.
       - name: Keep the log
         if: always()
         uses: actions/upload-artifact@v4
@@ -44,6 +90,5 @@ jobs:
           name: ios-build-log
           path: |
             ios-build.log
-            ios/Podfile
             ios/Podfile.lock
           if-no-files-found: ignore
