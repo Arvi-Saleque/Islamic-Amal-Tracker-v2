@@ -32,7 +32,7 @@
 - [x] 1a. branch `feat/ios-base`, `flutter create --platforms=ios` দিয়ে `ios/` ফোল্ডার (laptop-এ)। 2026-11-11। `flutter create` বাড়তি `test/widget_test.dart` বানায় আর `.metadata` বদলায়: দুটোই ফেরত নেওয়া হয়েছে।
 - [ ] 1b. `ios/` সাজানো। হয়েছে (2026-11-11): bundle ID `com.amaltracker.app`, নাম "Amal Tracker", `Info.plist`-এ location-এর কারণ, login-এর URL scheme `io.supabase.amaltracker`, `FlutterDeepLinkingEnabled` false (Android-এর মতো), en ও bn locale; `AppDelegate`-এ notification delegate। বাকি: ন্যূনতম iOS version (এখন 13.0, Mac-এর build log দেখে ঠিক হবে), app icon, launch screen।
 - [ ] 1c. Dart। হয়েছে (2026-11-11): তিন জায়গার plugin init এক settings থেকে (`notification_platform_settings.dart`, iOS সহ); iOS-এ notification-এর অনুমতি চাওয়া ও দেখা; `hasAndroidNativeFeatures` (`core/platform/app_platform.dart`) দিয়ে iOS-এ লুকানো: Home Screen Widgets tile ও তার tour ধাপ, Device Permissions tile, রিমাইন্ডার settings-এর full-screen card ও দরুদ/ইস্তিগফার card। native channel-এর সব call আগে থেকেই try/catch-এ, তাই আর কিছু ভাঙার কথা নয়। বাকি: iPhone-এ চালিয়ে যা চোখে পড়ে।
-- [ ] 1d. Mac-এ প্রথম build: `pod install`, signing, simulator, তারপর iPhone। build-এর error log দেখে ঠিক করা।
+- [ ] 1d. প্রথম build। user-এর সিদ্ধান্ত (2026-11-11): Mac হাতের কাছে নেই, তাই আগে যতটা সম্ভব Mac ছাড়া করা হবে, তারপর একবারে partner-এর iPhone-এ test। compile যাচাইয়ের জন্য GitHub Actions: `.github/workflows/ios-build.yml` ("iOS build check", হাতে চালাতে হয়, signing ছাড়া build, log আর `Podfile` artifact হিসেবে থাকে)। workflow `main`-এ না থাকলে Actions পাতায় দেখা যায় না। প্রথম সফল build-এর পরে artifact-এর `Podfile` ও `Podfile.lock` repo-তে commit করতে হবে।
 - [ ] 1e. iPhone-এ smoke test-এর তালিকা (onboarding থেকে sync পর্যন্ত) আর যা পাওয়া যায় তার fix।
 
 ## ধাপ ২: রিমাইন্ডার
@@ -59,5 +59,5 @@
 
 ## খোলা প্রশ্ন
 
-- partner-এর Mac-এ Xcode আর Flutter বসানো আছে কি? সেখানে কি Claude দিয়ে কাজ হবে, নাকি partner শুধু command চালিয়ে log পাঠাবে?
-- Apple Developer account আছে কি?
+- partner-এর Mac-এ Xcode আর Flutter আছে কি না নিশ্চিত নয় (2026-11-11)। iPhone-এ test-এর আগে দুটোই বসাতে হবে।
+- Apple Developer account এখনো নেই (2026-11-11)। partner-এর নিজের iPhone-এ Xcode দিয়ে চালাতে এটা লাগে না; TestFlight আর App Store-এর জন্য লাগবে।

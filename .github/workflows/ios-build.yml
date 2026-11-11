@@ -1,0 +1,49 @@
+# Compiles the iOS app on a GitHub Mac, without code signing. It proves the
+# project builds (pods, Swift, minimum iOS version) when no Mac is at hand.
+# It does not install or test anything: that needs a Mac with Xcode or
+# TestFlight. Started by hand only (Actions -> iOS build check -> Run
+# workflow), because Mac minutes are limited on a private repo.
+name: iOS build check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.1'
+          channel: stable
+          cache: true
+
+      - name: Versions
+        run: |
+          flutter --version
+          xcodebuild -version
+          pod --version
+
+      - name: Packages
+        run: flutter pub get
+
+      - name: Build (no code signing)
+        run: |
+          set -o pipefail
+          flutter build ios --release --no-codesign 2>&1 | tee ios-build.log
+
+      # The log, and the Podfile Flutter writes on the first Mac build (it
+      # belongs in the repo once it exists).
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-log
+          path: |
+            ios-build.log
+            ios/Podfile
+            ios/Podfile.lock
+          if-no-files-found: ignore
