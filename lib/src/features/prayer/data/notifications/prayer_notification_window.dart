@@ -327,7 +327,11 @@ Future<void> _scheduleDayRule(
   final countdownPrayer = countdownPrayerFor(rule);
   final windowEnd = countdownPrayer == null
       ? null
-      : prayerWindowEndAt(prayerName: countdownPrayer, date: date, times: times);
+      : prayerWindowEndAt(
+          prayerName: countdownPrayer,
+          date: date,
+          times: times,
+        );
   final resolved = await _resolveTitleAndBody(
     scheduler,
     rule,
@@ -425,7 +429,10 @@ Future<void> _scheduleDayRule(
       title: titleText,
       body: bodyText,
       scheduledDate: notifyTime,
-      notificationDetails: NotificationDetails(android: details),
+      notificationDetails: NotificationDetails(
+        android: details,
+        iOS: darwinDetailsForMode(rule.deliveryMode),
+      ),
       androidScheduleMode: mode,
       payload: payload,
     ),
