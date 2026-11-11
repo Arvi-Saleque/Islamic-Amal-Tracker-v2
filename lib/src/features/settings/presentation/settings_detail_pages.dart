@@ -135,13 +135,13 @@ class RemindersSettingsPage extends StatelessWidget {
       accent: tokens.warningColor,
       children: [
         const NotificationSettingsCard(),
-        // Both run on Android-native code; iOS gets its own later.
+        // Full-screen reminders run on Android-native code only.
         if (hasAndroidNativeFeatures) ...const [
           SizedBox(height: AppSpacing.lg),
           FullScreenReminderSettingsCard(),
-          SizedBox(height: AppSpacing.lg),
-          DhikrIntervalSettingsCard(),
         ],
+        const SizedBox(height: AppSpacing.lg),
+        const DhikrIntervalSettingsCard(),
       ],
     );
   }

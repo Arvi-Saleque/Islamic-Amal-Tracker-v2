@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/database/database_enums.dart';
 import '../../focus/data/focus_timer_notifications.dart';
+import 'dhikr_interval_ios_notifications.dart';
 import 'routine_nudge_notifications.dart';
 
 /// iOS shows a notification's buttons from a category registered when the
@@ -17,6 +18,9 @@ import 'routine_nudge_notifications.dart';
 const darwinCategoryRoutineNudge = 'iam_routine_nudge';
 const darwinCategoryFocusRunning = 'iam_focus_running';
 const darwinCategoryFocusPaused = 'iam_focus_paused';
+const darwinCategoryDhikrDurood = 'iam_dhikr_durood';
+const darwinCategoryDhikrIstighfar = 'iam_dhikr_istighfar';
+const darwinCategoryDhikrBoth = 'iam_dhikr_both';
 
 /// Notification sounds on iOS. The files are copied from the Flutter assets
 /// into the app's Library/Sounds folder, where iOS looks for them.
@@ -34,6 +38,8 @@ class NotificationActionLabels {
     required this.focusPause,
     required this.focusResume,
     required this.focusStop,
+    this.duroodDone = 'Durood recited',
+    this.istighfarDone = 'Istighfar recited',
   });
 
   /// Used until the app has stored its own (and on Android, which takes
@@ -52,12 +58,19 @@ class NotificationActionLabels {
   final String focusResume;
   final String focusStop;
 
+  /// "Recited" on a Durood/Istighfar reminder, with what a tap adds. Set
+  /// by the dhikr reminder code ([writeDhikrDoneLabels]), kept by the rest.
+  final String duroodDone;
+  final String istighfarDone;
+
   Map<String, String> toJson() => {
     'nudgeSnooze': nudgeSnooze,
     'nudgeSkip': nudgeSkip,
     'focusPause': focusPause,
     'focusResume': focusResume,
     'focusStop': focusStop,
+    'duroodDone': duroodDone,
+    'istighfarDone': istighfarDone,
   };
 
   static NotificationActionLabels fromJson(Object? json) {
@@ -73,6 +86,8 @@ class NotificationActionLabels {
       focusPause: read('focusPause', fallback.focusPause),
       focusResume: read('focusResume', fallback.focusResume),
       focusStop: read('focusStop', fallback.focusStop),
+      duroodDone: read('duroodDone', fallback.duroodDone),
+      istighfarDone: read('istighfarDone', fallback.istighfarDone),
     );
   }
 }
@@ -95,6 +110,31 @@ Future<NotificationActionLabels> readNotificationActionLabels() async {
   } catch (_) {
     return NotificationActionLabels.fallback;
   }
+}
+
+/// Stores the "Recited" button texts; they take effect the next time the
+/// plugin starts (`ReminderNotificationService.refreshNotificationButtonTexts`).
+/// Returns whether anything changed.
+Future<bool> writeDhikrDoneLabels({
+  required String durood,
+  required String istighfar,
+}) async {
+  final current = await readNotificationActionLabels();
+  if (current.duroodDone == durood && current.istighfarDone == istighfar) {
+    return false;
+  }
+  await writeNotificationActionLabels(
+    NotificationActionLabels(
+      nudgeSnooze: current.nudgeSnooze,
+      nudgeSkip: current.nudgeSkip,
+      focusPause: current.focusPause,
+      focusResume: current.focusResume,
+      focusStop: current.focusStop,
+      duroodDone: durood,
+      istighfarDone: istighfar,
+    ),
+  );
+  return true;
 }
 
 /// Plugin settings shared by the app and the background isolates.
@@ -136,6 +176,37 @@ InitializationSettings notificationInitializationSettings([
         actions: [
           DarwinNotificationAction.plain(focusResumeAction, labels.focusResume),
           DarwinNotificationAction.plain(focusStopAction, labels.focusStop),
+        ],
+      ),
+      DarwinNotificationCategory(
+        darwinCategoryDhikrDurood,
+        actions: [
+          DarwinNotificationAction.plain(
+            dhikrIosDoneDuroodAction,
+            labels.duroodDone,
+          ),
+        ],
+      ),
+      DarwinNotificationCategory(
+        darwinCategoryDhikrIstighfar,
+        actions: [
+          DarwinNotificationAction.plain(
+            dhikrIosDoneIstighfarAction,
+            labels.istighfarDone,
+          ),
+        ],
+      ),
+      DarwinNotificationCategory(
+        darwinCategoryDhikrBoth,
+        actions: [
+          DarwinNotificationAction.plain(
+            dhikrIosDoneDuroodAction,
+            labels.duroodDone,
+          ),
+          DarwinNotificationAction.plain(
+            dhikrIosDoneIstighfarAction,
+            labels.istighfarDone,
+          ),
         ],
       ),
     ],

@@ -11271,4 +11271,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderIosFullScreenNote =>
       'On iPhone this reminder comes as a normal notification. Showing it full screen on the lock screen works on Android only for now.';
+
+  @override
+  String get dhikrIntervalIosNote =>
+      'On iPhone these come as notifications, at most 14 a day: a shorter interval is spread out to fit. \"Recited\" is a button on the notification; the count is added when the app is next opened.';
 }

@@ -14,13 +14,20 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/utils/app_time_formatter.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../tracker/data/tracker_repository.dart';
+import '../../smart/data/smart_event_types.dart';
+import 'dhikr_interval_ios.dart';
+import 'dhikr_interval_ios_notifications.dart';
 import 'dhikr_interval_settings.dart';
+import 'notification_budget.dart';
 
 final dhikrIntervalServiceProvider = Provider<DhikrIntervalService>((ref) {
   return DhikrIntervalService(
     settingsRepository: ref.watch(settingsRepositoryProvider),
     trackerRepository: ref.watch(trackerRepositoryProvider),
     loadL10n: () => loadBackgroundL10n(ref.read(appDatabaseProvider)),
+    scheduleOnIos: limitsPendingNotifications
+        ? (settings, l10n) => scheduleDhikrOnIos(ref, settings, l10n)
+        : null,
   );
 });
 
@@ -34,6 +41,7 @@ class DhikrIntervalService {
     required Future<AppLocalizations> Function() loadL10n,
     MethodChannel channel = const MethodChannel('iam/native_alarm'),
     bool? isAndroid,
+    this.scheduleOnIos,
   }) : _settings = settingsRepository,
        _tracker = trackerRepository,
        _loadL10n = loadL10n,
@@ -45,6 +53,14 @@ class DhikrIntervalService {
   final Future<AppLocalizations> Function() _loadL10n;
   final MethodChannel _channel;
   final bool _isAndroid;
+
+  /// Plans the reminders as iOS notifications (`dhikr_interval_ios.dart`);
+  /// null off iOS.
+  final Future<bool> Function(
+    List<DhikrIntervalSettings> settings,
+    AppLocalizations l10n,
+  )?
+  scheduleOnIos;
 
   Stream<DhikrIntervalSettings> watch(DhikrIntervalKind kind) => _settings
       .watchSettingValue(kind.settingKey)
@@ -174,7 +190,7 @@ class DhikrIntervalService {
   Future<bool> pushToNative({
     List<DhikrIntervalKind> resumeKinds = const [],
   }) async {
-    if (!_isAndroid) return false;
+    if (!_isAndroid) return _pushToIos();
     try {
       final l10n = await _loadL10n();
       final settings = [
@@ -197,6 +213,46 @@ class DhikrIntervalService {
     } catch (error) {
       debugPrint('Dhikr reminder native update failed: $error');
       return false;
+    }
+  }
+
+  /// iOS: adds the "Recited" taps made on notifications to the tracker,
+  /// then plans the day's reminders again.
+  Future<bool> _pushToIos() async {
+    final schedule = scheduleOnIos;
+    if (schedule == null) return false;
+    try {
+      await applyIosPendingTaps();
+      final settings = [
+        for (final kind in DhikrIntervalKind.values) await read(kind),
+      ];
+      return await schedule(settings, await _loadL10n());
+    } catch (error) {
+      debugPrint('Dhikr reminder iOS update failed: $error');
+      return false;
+    }
+  }
+
+  /// Adds every stored "Recited" tap to its Durood/Istighfar item (made if
+  /// there is none yet). A tap that cannot be added (the day is no longer
+  /// editable, no item) is dropped, not retried.
+  Future<void> applyIosPendingTaps() async {
+    final taps = await takeDhikrIosPendingTaps();
+    for (final tap in taps) {
+      try {
+        final settings = await read(tap.kind);
+        final item = await ensureTrackerItem(tap.kind, settings.trackerItemId);
+        if (item == null) continue;
+        await _tracker.addDhikrCount(
+          trackerItemId: item.id,
+          date: DateTime(tap.at.year, tap.at.month, tap.at.day),
+          amount: tap.amount,
+          source: SmartEventSource.reminder,
+          actionAt: tap.at,
+        );
+      } catch (error) {
+        debugPrint('Dhikr reminder tap was not added: $error');
+      }
     }
   }
 
