@@ -119,10 +119,11 @@ extension PrayerNotificationSchedulerRescheduleExtension
   Future<void> scheduleRuleForDays(
     ReminderRule rule,
     PrayerTimeSettings settings, {
-    int daysAhead = prayerRelativeScheduleWindowDays,
+    int? daysAhead,
   }) async {
     if (!settings.hasLocation) return;
     await _ensureInitialized();
+    final days = daysAhead ?? await _windowDays();
 
     final jamaahRepo = JamaahSettingsRepository(database: _database);
     final jamaahSettings = await jamaahRepo.getJamaahSettings();
@@ -130,7 +131,7 @@ extension PrayerNotificationSchedulerRescheduleExtension
     final today = DateTime.now();
     Object? firstError;
     StackTrace? firstStackTrace;
-    for (var i = 0; i < daysAhead; i++) {
+    for (var i = 0; i < days; i++) {
       final date = _dateOnly(AppDateUtils.addCalendarDays(today, i));
       try {
         final times = _calculateTimes(settings, date);
@@ -225,6 +226,7 @@ extension PrayerNotificationSchedulerRescheduleExtension
     // expose incomplete days to callers instead of silently discarding them.
     return runPrayerWindowSchedulingAttempts(
       from: today,
+      days: await _windowDays(),
       scheduleDay: (date) async {
         final times = _calculateTimes(settings, date);
         final tomorrowTimes = _calculateTimes(

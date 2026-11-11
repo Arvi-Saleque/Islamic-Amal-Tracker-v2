@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../reminders/data/notification_budget.dart';
 import '../../reminders/data/notification_platform_settings.dart';
 import '../../reminders/data/reminder_notification_service.dart';
 import '../domain/focus_timer.dart';
@@ -292,7 +293,10 @@ Future<void> renderFocusTimerNotifications({
 
   // Each coming change shows itself (with a sound) and lasts until the
   // next one.
-  for (var i = 0; i < boundaries.length && i < _maxBoundaries; i++) {
+  // On iOS only the nearest changes are planned (64 pending notifications
+  // in all); the rest follow when the timer is drawn again.
+  final planned = focusBoundaryLimit(_maxBoundaries);
+  for (var i = 0; i < boundaries.length && i < planned; i++) {
     final b = boundaries[i];
     final following = i + 1 < boundaries.length ? boundaries[i + 1].at : null;
     final next = b.next;

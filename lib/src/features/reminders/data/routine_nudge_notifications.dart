@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'notification_budget.dart';
 import 'notification_platform_settings.dart';
 import 'reminder_notification_service.dart';
 
@@ -293,7 +294,9 @@ Future<void> replaceRoutineNudges({
       if (entry.split('=') case [final id, final sig]) ?int.tryParse(id): sig,
   };
   final next = <int, String>{};
-  for (final nudge in nudges) {
+  // iOS holds 64 pending notifications in all: the nearest ones get the
+  // routine's share, the later ones are planned when the app runs again.
+  for (final nudge in routineNudgesWithinBudget(nudges, (n) => n.at)) {
     final payload = encodeRoutineNudgePayload(nudge, labels);
     final sig = '${nudge.at.millisecondsSinceEpoch}:${payload.hashCode}';
     next[nudge.id] = sig;
