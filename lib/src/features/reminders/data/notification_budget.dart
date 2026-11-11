@@ -8,21 +8,25 @@ import 'package:flutter/foundation.dart';
 /// The places are shared out like this:
 /// - every fixed-time reminder (one per daily rule, one per weekday of a
 ///   weekly rule) always gets its place;
-/// - the focus timer, the automatic routine reminders and the odd ones
-///   (weekly review, the "open the app" notice, a snooze, a test) get the
-///   fixed shares below;
+/// - the focus timer, the automatic routine reminders, the Durood and
+///   Istighfar reminders and the odd ones (weekly review, the "open the
+///   app" notice, a snooze, a test) get the fixed shares below;
 /// - prayer-linked reminders, which need a place per rule per day, get the
 ///   rest: as many whole days ahead as fit, at most the Android window.
 const iosPendingNotificationLimit = 64;
 
 /// The running timer's status notification plus its coming phase changes.
-const iosFocusTimerSlots = 10;
+const iosFocusTimerSlots = 8;
 
 /// Automatic routine reminders: the nearest ones win.
-const iosRoutineNudgeSlots = 12;
+const iosRoutineNudgeSlots = 8;
 
-/// Weekly review (2), the prayer window notice (1), snoozes and tests.
-const iosSpareSlots = 6;
+/// Durood/Istighfar: every reminder time of the day is one daily repeating
+/// notification, so a day with more times is thinned out to this many.
+const iosDhikrSlots = 14;
+
+/// Weekly review (2), the prayer window notice (1), a snooze or a test.
+const iosSpareSlots = 4;
 
 /// True where pending notifications are limited (iOS).
 bool get limitsPendingNotifications =>
@@ -51,6 +55,7 @@ int iosPrayerWindowDays({
       iosPendingNotificationLimit -
       iosFocusTimerSlots -
       iosRoutineNudgeSlots -
+      iosDhikrSlots -
       iosSpareSlots -
       repeatingReminders;
   final days = free ~/ rulesPerDay;

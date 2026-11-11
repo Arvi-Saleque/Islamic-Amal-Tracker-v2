@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/platform/app_platform.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../shared/widgets/time_picker/app_time_picker.dart';
@@ -23,9 +24,11 @@ String dhikrIntervalNextText(
 ) {
   final time = AppTimeFormatter.formatDateTime(next, l10n.localeName);
   final days =
-      (DateTime(next.year, next.month, next.day)
-                  .difference(DateTime(now.year, now.month, now.day))
-                  .inHours /
+      (DateTime(
+                next.year,
+                next.month,
+                next.day,
+              ).difference(DateTime(now.year, now.month, now.day)).inHours /
               24)
           .round();
   if (days <= 0) return l10n.dhikrIntervalNext(time);
@@ -64,7 +67,11 @@ class DhikrIntervalSettingsCard extends ConsumerWidget {
     final paused = status?.paused ?? const <DhikrIntervalKind>{};
     final anyOn = DhikrIntervalKind.values.any(
       (kind) =>
-          ref.watch(dhikrIntervalSettingsProvider(kind)).asData?.value.enabled ??
+          ref
+              .watch(dhikrIntervalSettingsProvider(kind))
+              .asData
+              ?.value
+              .enabled ??
           false,
     );
 
@@ -118,30 +125,37 @@ class DhikrIntervalSettingsCard extends ConsumerWidget {
               ),
             ),
           ],
-          const SizedBox(height: AppSpacing.sm),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              key: const ValueKey('dhikr-interval-preview-both'),
-              icon: const Icon(Icons.timer_rounded, size: 18),
-              label: Text(l10n.dhikrIntervalPreviewBoth),
-              onPressed: () async {
-                final scheduled = await ref
-                    .read(dhikrIntervalServiceProvider)
-                    .previewTogether();
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      scheduled
-                          ? l10n.dhikrIntervalPreviewBothScheduled
-                          : l10n.dhikrIntervalPreviewFailed,
+          if (hasAndroidNativeFeatures) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                key: const ValueKey('dhikr-interval-preview-both'),
+                icon: const Icon(Icons.timer_rounded, size: 18),
+                label: Text(l10n.dhikrIntervalPreviewBoth),
+                onPressed: () async {
+                  final scheduled = await ref
+                      .read(dhikrIntervalServiceProvider)
+                      .previewTogether();
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        scheduled
+                            ? l10n.dhikrIntervalPreviewBothScheduled
+                            : l10n.dhikrIntervalPreviewFailed,
+                      ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
-          ),
+          ],
+          // iOS: what differs there (fewer reminders a day, no full screen).
+          if (!hasAndroidNativeFeatures) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(l10n.dhikrIntervalIosNote, style: note()),
+          ],
           const SizedBox(height: AppSpacing.md),
           const _KindSection(kind: DhikrIntervalKind.durood),
           const SizedBox(height: AppSpacing.md),
@@ -161,7 +175,10 @@ class _KindSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final settings = ref.watch(dhikrIntervalSettingsProvider(kind)).asData?.value;
+    final settings = ref
+        .watch(dhikrIntervalSettingsProvider(kind))
+        .asData
+        ?.value;
     final fullScreenAllowed =
         ref
             .watch(reminderReliabilityStatusProvider)
@@ -230,7 +247,10 @@ class _KindSection extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       status,
-                      style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+                      style: TextStyle(
+                        color: tokens.textSecondary,
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
@@ -323,49 +343,56 @@ class _KindSection extends ConsumerWidget {
                   save(settings.copyWith(audio: value.first)),
             ),
             const SizedBox(height: AppSpacing.xs),
-            SwitchListTile(
-              key: ValueKey('dhikr-interval-${kind.id}-full-screen'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                l10n.dhikrIntervalFullScreen,
-                style: TextStyle(
-                  color: tokens.textPrimary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
+            if (hasAndroidNativeFeatures) ...[
+              SwitchListTile(
+                key: ValueKey('dhikr-interval-${kind.id}-full-screen'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  l10n.dhikrIntervalFullScreen,
+                  style: TextStyle(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
                 ),
+                subtitle: Text(
+                  l10n.dhikrIntervalFullScreenDesc,
+                  style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+                ),
+                value: settings.fullScreen,
+                onChanged: (value) =>
+                    save(settings.copyWith(fullScreen: value)),
               ),
-              subtitle: Text(
-                l10n.dhikrIntervalFullScreenDesc,
-                style: TextStyle(color: tokens.textSecondary, fontSize: 12),
-              ),
-              value: settings.fullScreen,
-              onChanged: (value) => save(settings.copyWith(fullScreen: value)),
-            ),
-            if (settings.fullScreen && !fullScreenAllowed)
-              Row(
-                children: [
-                  Icon(
-                    Icons.warning_amber_rounded,
-                    color: tokens.warningColor,
-                    size: 18,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      l10n.fullScreenPermissionOff,
-                      style: TextStyle(color: tokens.textPrimary, fontSize: 12),
+              if (settings.fullScreen && !fullScreenAllowed)
+                Row(
+                  children: [
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      color: tokens.warningColor,
+                      size: 18,
                     ),
-                  ),
-                  TextButton(
-                    onPressed: () => ref
-                        .read(reminderReliabilityStatusProvider.notifier)
-                        .openAction(
-                          ReminderReliabilityAction.openFullScreenIntentSettings,
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Text(
+                        l10n.fullScreenPermissionOff,
+                        style: TextStyle(
+                          color: tokens.textPrimary,
+                          fontSize: 12,
                         ),
-                    child: Text(l10n.fullScreenPermissionOpenSettings),
-                  ),
-                ],
-              ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => ref
+                          .read(reminderReliabilityStatusProvider.notifier)
+                          .openAction(
+                            ReminderReliabilityAction
+                                .openFullScreenIntentSettings,
+                          ),
+                      child: Text(l10n.fullScreenPermissionOpenSettings),
+                    ),
+                  ],
+                ),
+            ],
             const SizedBox(height: AppSpacing.sm),
             _Label(l10n.dhikrIntervalQuietSlots),
             Text(
@@ -385,7 +412,9 @@ class _KindSection extends ConsumerWidget {
                     ),
                   ),
                   IconButton(
-                    key: ValueKey('dhikr-interval-${kind.id}-quiet-$index-remove'),
+                    key: ValueKey(
+                      'dhikr-interval-${kind.id}-quiet-$index-remove',
+                    ),
                     icon: const Icon(Icons.close_rounded, size: 18),
                     onPressed: () => save(
                       settings.copyWith(
@@ -395,7 +424,8 @@ class _KindSection extends ConsumerWidget {
                   ),
                 ],
               ),
-            if (settings.quietSlots.length < DhikrIntervalSettings.maxQuietSlots)
+            if (settings.quietSlots.length <
+                DhikrIntervalSettings.maxQuietSlots)
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
@@ -442,24 +472,26 @@ class _KindSection extends ConsumerWidget {
                 }
               },
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton.icon(
-                key: ValueKey('dhikr-interval-${kind.id}-preview'),
-                icon: const Icon(Icons.visibility_rounded, size: 18),
-                label: Text(l10n.dhikrIntervalPreview),
-                onPressed: () async {
-                  final shown = await ref
-                      .read(dhikrIntervalServiceProvider)
-                      .preview(kind);
-                  if (shown || !context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.dhikrIntervalPreviewFailed)),
-                  );
-                },
+            if (hasAndroidNativeFeatures) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  key: ValueKey('dhikr-interval-${kind.id}-preview'),
+                  icon: const Icon(Icons.visibility_rounded, size: 18),
+                  label: Text(l10n.dhikrIntervalPreview),
+                  onPressed: () async {
+                    final shown = await ref
+                        .read(dhikrIntervalServiceProvider)
+                        .preview(kind);
+                    if (shown || !context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.dhikrIntervalPreviewFailed)),
+                    );
+                  },
+                ),
               ),
-            ),
+            ],
           ],
         ],
       ),

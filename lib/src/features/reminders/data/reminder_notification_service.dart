@@ -28,6 +28,7 @@ import 'models/native_strong_alarm_session.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../prayer/data/prayer_time_service.dart';
+import 'dhikr_interval_ios_notifications.dart';
 import 'native_pending_events.dart';
 import 'notification_budget.dart';
 import 'notification_platform_settings.dart';
@@ -214,6 +215,7 @@ void reminderNotificationBackgroundResponse(NotificationResponse response) {
 Future<void> _handleBackgroundNotificationResponse(
   NotificationResponse response,
 ) async {
+  if (await handleDhikrIosResponse(response)) return;
   if (await handleRoutineNudgeResponse(
     ReminderNotificationService.sharedPlugin,
     response,
@@ -592,12 +594,17 @@ class ReminderNotificationService with WidgetsBindingObserver {
     if (_isIos) {
       try {
         final l10n = await loadL10n();
+        // The "Recited" texts carry a count; the dhikr reminder code
+        // stores them, this keeps them.
+        final stored = await readNotificationActionLabels();
         labels = NotificationActionLabels(
           nudgeSnooze: l10n.routineNudgeSnooze,
           nudgeSkip: l10n.routineNudgeSkip,
           focusPause: l10n.focusPause,
           focusResume: l10n.focusResume,
           focusStop: l10n.focusStop,
+          duroodDone: stored.duroodDone,
+          istighfarDone: stored.istighfarDone,
         );
         await writeNotificationActionLabels(labels);
       } catch (error) {
@@ -923,6 +930,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
   }
 
   Future<void> handleNotificationResponse(NotificationResponse response) async {
+    if (await handleDhikrIosResponse(response)) return;
     if (await handleRoutineNudgeResponse(_plugin, response)) return;
     if (handleWeeklyReviewResponse(response)) return;
     if (await handleFocusTimerResponse(_plugin, response)) return;

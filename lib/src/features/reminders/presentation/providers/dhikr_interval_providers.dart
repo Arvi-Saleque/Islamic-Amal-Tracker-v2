@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/locale_controller.dart';
+import '../../data/dhikr_interval_ios_notifications.dart';
 import '../../data/dhikr_interval_service.dart';
 import '../../data/dhikr_interval_settings.dart';
 
@@ -59,9 +60,10 @@ final dhikrIntervalNativeSyncProvider = Provider<void>((ref) {
     for (final kind in DhikrIntervalKind.values)
       service.watch(kind).listen((_) => unawaited(push())),
     // "Recited" must point at an item that exists on this phone.
-    service.watchTrackerItemsSignature().skip(1).listen(
-      (_) => unawaited(push()),
-    ),
+    service
+        .watchTrackerItemsSignature()
+        .skip(1)
+        .listen((_) => unawaited(push())),
   ];
   ref.listen(localeControllerProvider, (previous, next) {
     if (previous != next) unawaited(push());
@@ -70,7 +72,11 @@ final dhikrIntervalNativeSyncProvider = Provider<void>((ref) {
   unawaited(push());
   final observer = _ResumeObserver(() => unawaited(push()));
   WidgetsBinding.instance.addObserver(observer);
+  // iOS: a "Recited" tap on a notification while the app is open.
+  void onIosTap() => unawaited(push());
+  dhikrIosPendingChanges.addListener(onIosTap);
   ref.onDispose(() {
+    dhikrIosPendingChanges.removeListener(onIosTap);
     for (final subscription in subscriptions) {
       subscription.cancel();
     }

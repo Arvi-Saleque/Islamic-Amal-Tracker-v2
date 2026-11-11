@@ -19907,6 +19907,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On iPhone this reminder comes as a normal notification. Showing it full screen on the lock screen works on Android only for now.'**
   String get reminderIosFullScreenNote;
+
+  /// No description provided for @dhikrIntervalIosNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On iPhone these come as notifications, at most 14 a day: a shorter interval is spread out to fit. \"Recited\" is a button on the notification; the count is added when the app is next opened.'**
+  String get dhikrIntervalIosNote;
 }
 
 class _AppLocalizationsDelegate

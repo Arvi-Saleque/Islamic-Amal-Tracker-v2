@@ -11265,4 +11265,8 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get reminderIosFullScreenNote =>
       'iPhone-এ এই রিমাইন্ডার সাধারণ নোটিফিকেশন হিসেবে আসবে। লক-স্ক্রিনে পুরো স্ক্রিনে দেখানো আপাতত শুধু Android-এ কাজ করে।';
+
+  @override
+  String get dhikrIntervalIosNote =>
+      'iPhone-এ এগুলো নোটিফিকেশন হিসেবে আসে, দিনে সর্বোচ্চ ১৪টা: বিরতি ছোট হলে সময়গুলো ছড়িয়ে দেওয়া হয়। \"পড়েছি\" নোটিফিকেশনের একটা বোতাম; অ্যাপ পরেরবার খুললে গণনা যোগ হয়।';
 }

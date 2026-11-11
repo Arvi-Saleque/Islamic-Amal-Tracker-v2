@@ -15,10 +15,10 @@ void main() {
 
   group('iosPrayerWindowDays', () {
     test('the usual set of rules gets several days', () {
-      // 64 - 10 - 12 - 6 = 36 free; 3 fixed reminders leave 33.
+      // 64 - 8 - 8 - 14 - 4 = 30 free; 3 fixed reminders leave 27.
       expect(
         iosPrayerWindowDays(rulesPerDay: 7, repeatingReminders: 3, maxDays: 7),
-        4,
+        3,
       );
     });
 
@@ -57,6 +57,7 @@ void main() {
               repeating +
               iosFocusTimerSlots +
               iosRoutineNudgeSlots +
+              iosDhikrSlots +
               iosSpareSlots;
           if (days > 1) {
             expect(total, lessThanOrEqualTo(iosPendingNotificationLimit));
@@ -87,7 +88,7 @@ void main() {
       expect(limitsPendingNotifications, isTrue);
       expect(
         prayerWindowDaysFor(rulesPerDay: 7, repeatingReminders: 3, maxDays: 7),
-        4,
+        3,
       );
       expect(focusBoundaryLimit(48), iosFocusTimerSlots - 1);
       expect(focusBoundaryLimit(4), 4);
