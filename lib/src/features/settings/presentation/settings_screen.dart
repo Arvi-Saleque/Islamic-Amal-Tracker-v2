@@ -18,6 +18,7 @@ import 'widgets/settings_showcase.dart';
 import 'widgets/debug_data_card.dart';
 import '../../app_guide/presentation/app_guide_screen.dart';
 import '../../../core/feature_flags.dart';
+import '../../../core/platform/app_platform.dart';
 import '../../mentor/presentation/mentor_screen.dart';
 import '../../strict/presentation/daily_limits_screen.dart';
 import '../../strict/presentation/focus_lock_screen.dart';
@@ -125,22 +126,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onTap: () =>
                     _openDetail(context, const TextReadingSettingsPage()),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              SettingsShowcase.buildWidgetTarget(
-                context: context,
-                child: SettingsActionTile(
-                  icon: Icons.widgets_rounded,
-                  title: l10n.localeName == 'bn'
-                      ? 'Home Screen Widgets'
-                      : 'Home Screen Widgets',
-                  subtitle: l10n.localeName == 'bn'
-                      ? 'Prayer, Amal ও Dhikr widget সেটআপ করুন'
-                      : 'Set up Prayer, Amal and Dhikr widgets',
-                  accent: tokens.amalAccent,
-                  onTap: () =>
-                      _openDetail(context, const HomeScreenWidgetsPage()),
+              if (hasAndroidNativeFeatures) ...[
+                const SizedBox(height: AppSpacing.sm),
+                SettingsShowcase.buildWidgetTarget(
+                  context: context,
+                  child: SettingsActionTile(
+                    icon: Icons.widgets_rounded,
+                    title: l10n.localeName == 'bn'
+                        ? 'Home Screen Widgets'
+                        : 'Home Screen Widgets',
+                    subtitle: l10n.localeName == 'bn'
+                        ? 'Prayer, Amal ও Dhikr widget সেটআপ করুন'
+                        : 'Set up Prayer, Amal and Dhikr widgets',
+                    accent: tokens.amalAccent,
+                    onTap: () =>
+                        _openDetail(context, const HomeScreenWidgetsPage()),
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
@@ -168,7 +171,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onTap: () =>
                     _openDetail(context, const RemindersSettingsPage()),
               ),
-              if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
+              if (!kIsWeb &&
+                  defaultTargetPlatform == TargetPlatform.android) ...[
                 const SizedBox(height: AppSpacing.sm),
                 SettingsActionTile(
                   icon: Icons.lock_clock_rounded,
@@ -201,20 +205,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   accent: tokens.warningColor,
                   onTap: () => _openDetail(context, const DailyLimitsScreen()),
                 ),
+                const SizedBox(height: AppSpacing.sm),
+                SettingsActionTile(
+                  icon: Icons.admin_panel_settings_rounded,
+                  title: l10n.localeName == 'bn'
+                      ? 'Device Permissions'
+                      : 'Device Permissions',
+                  subtitle: l10n.localeName == 'bn'
+                      ? 'Alarm, notification ও background access পরীক্ষা করুন'
+                      : 'Check alarm, notification and background access',
+                  accent: tokens.warningColor,
+                  onTap: () =>
+                      _openDetail(context, const DevicePermissionsPage()),
+                ),
               ],
-              const SizedBox(height: AppSpacing.sm),
-              SettingsActionTile(
-                icon: Icons.admin_panel_settings_rounded,
-                title: l10n.localeName == 'bn'
-                    ? 'Device Permissions'
-                    : 'Device Permissions',
-                subtitle: l10n.localeName == 'bn'
-                    ? 'Alarm, notification ও background access পরীক্ষা করুন'
-                    : 'Check alarm, notification and background access',
-                accent: tokens.warningColor,
-                onTap: () =>
-                    _openDetail(context, const DevicePermissionsPage()),
-              ),
             ],
           ),
         ),

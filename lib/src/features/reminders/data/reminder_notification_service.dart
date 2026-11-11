@@ -29,6 +29,7 @@ import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../prayer/data/prayer_time_service.dart';
 import 'native_pending_events.dart';
+import 'notification_platform_settings.dart';
 import 'reminder_message_text.dart';
 import 'reminder_occurrence_metadata.dart';
 import 'reminder_repository.dart';
@@ -441,11 +442,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
       tz.setLocalLocation(tz.UTC);
     }
 
-    const androidSettings = AndroidInitializationSettings(
-      _androidNotificationIcon,
-    );
     await _plugin.initialize(
-      settings: const InitializationSettings(android: androidSettings),
+      settings: notificationInitializationSettings,
       onDidReceiveNotificationResponse: handleNotificationResponse,
       onDidReceiveBackgroundNotificationResponse:
           reminderNotificationBackgroundResponse,
@@ -1053,8 +1051,22 @@ class ReminderNotificationService with WidgetsBindingObserver {
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
         >();
-    final granted = await androidPlugin?.requestNotificationsPermission();
-    return granted ?? true;
+    if (androidPlugin != null) {
+      return await androidPlugin.requestNotificationsPermission() ?? true;
+    }
+    final iosPlugin = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
+    if (iosPlugin != null) {
+      final granted = await iosPlugin.requestPermissions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+      return granted ?? false;
+    }
+    return true;
   }
 
   Future<bool> areNotificationsAllowed() => checkNotificationPermission();
@@ -1067,6 +1079,14 @@ class ReminderNotificationService with WidgetsBindingObserver {
     if (androidPlugin != null) {
       final enabled = await androidPlugin.areNotificationsEnabled();
       return enabled ?? false;
+    }
+    final iosPlugin = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
+    if (iosPlugin != null) {
+      final options = await iosPlugin.checkPermissions();
+      return options?.isEnabled ?? false;
     }
     return true;
   }

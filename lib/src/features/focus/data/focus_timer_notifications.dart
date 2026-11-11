@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../reminders/data/notification_platform_settings.dart';
 import '../../reminders/data/reminder_notification_service.dart';
 import '../domain/focus_timer.dart';
 
@@ -176,7 +177,9 @@ List<AndroidNotificationAction> _runningActions(FocusTimerLabels l) => [
 ];
 
 String _title(FocusTimerState state, FocusTimerLabels labels) =>
-    state.link.label?.trim().isNotEmpty == true ? state.link.label! : labels.title;
+    state.link.label?.trim().isNotEmpty == true
+    ? state.link.label!
+    : labels.title;
 
 /// Shows the timer as it is at [now] and plans its coming changes. Every
 /// earlier timer notification is replaced. Nothing is shown for no timer.
@@ -375,9 +378,5 @@ Future<void> _prepareBackground(FlutterLocalNotificationsPlugin plugin) async {
   } catch (_) {
     tz.setLocalLocation(tz.UTC);
   }
-  await plugin.initialize(
-    settings: const InitializationSettings(
-      android: AndroidInitializationSettings('ic_stat_notification'),
-    ),
-  );
+  await plugin.initialize(settings: notificationInitializationSettings);
 }
