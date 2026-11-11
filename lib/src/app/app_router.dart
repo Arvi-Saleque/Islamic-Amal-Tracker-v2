@@ -10,9 +10,12 @@ import '../features/auth/presentation/update_password_screen.dart';
 import '../features/home/presentation/app_shell.dart';
 import '../features/home/presentation/section_page.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
-import '../features/onboarding/presentation/splash_auth_screen.dart';
 
 const onboardingPath = '/onboarding';
+
+/// The old first screen (create account / sign in / start offline). A new
+/// install now starts with onboarding as a guest; signing in is in Settings
+/// (Profile, Cloud sync). The path still exists so old links land somewhere.
 const splashAuthPath = '/splash_auth';
 
 class AppRouterParams {
@@ -38,7 +41,7 @@ class AppRouterParams {
 
 String appRouterInitialLocation(AppRouterParams params) {
   if (params.replayActive) return onboardingPath;
-  if (!params.onboardingCompleted) return splashAuthPath;
+  if (!params.onboardingCompleted) return onboardingPath;
   return AppRoute.today.path;
 }
 
@@ -61,11 +64,8 @@ final appRouterProvider = Provider.autoDispose
             return null;
           }
 
-          if (!params.onboardingCompleted &&
-              !onOnboarding &&
-              !onSplash &&
-              !isAuthRoute) {
-            return splashAuthPath;
+          if (!params.onboardingCompleted && !onOnboarding && !isAuthRoute) {
+            return onboardingPath;
           }
           if (params.onboardingCompleted && (onOnboarding || onSplash)) {
             return AppRoute.today.path;
@@ -75,7 +75,7 @@ final appRouterProvider = Provider.autoDispose
         routes: [
           GoRoute(
             path: splashAuthPath,
-            builder: (context, state) => const SplashAuthScreen(),
+            redirect: (context, state) => onboardingPath,
           ),
           GoRoute(
             path: onboardingPath,

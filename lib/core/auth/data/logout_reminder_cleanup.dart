@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../src/core/platform/app_platform.dart';
+import '../../../src/features/reminders/data/dhikr_interval_ios_notifications.dart';
 import '../../../src/features/reminders/data/reminder_notification_service.dart';
 
 abstract interface class LogoutReminderCleanup {
@@ -28,13 +30,19 @@ class PlatformLogoutReminderCleanup implements LogoutReminderCleanup {
     await _service.pauseSchedulingForSignOut();
     await _service.initialize();
     await _service.plugin.cancelAll();
-    final cancelled = await _channel.invokeMethod<bool>(
-      'cancelAllAccountAlarmsForSignOut',
-    );
-    if (cancelled != true) {
-      throw StateError('Native reminder cancellation was incomplete.');
+    // The native alarm store exists on Android only; iOS has nothing but
+    // the plugin notifications cancelled above.
+    if (hasAndroidNativeFeatures) {
+      final cancelled = await _channel.invokeMethod<bool>(
+        'cancelAllAccountAlarmsForSignOut',
+      );
+      if (cancelled != true) {
+        throw StateError('Native reminder cancellation was incomplete.');
+      }
     }
     await _service.clearPendingActionsForSignOut();
+    // "Recited" taps not yet added to the tracker belong to this account.
+    await clearDhikrIosPendingTaps();
     ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
     ReminderNotificationService.activeStrongAlarmSessionNotifier.value = null;
     ReminderNotificationService.activeStrongAlarmTriggerNotifier.value = null;
@@ -43,11 +51,13 @@ class PlatformLogoutReminderCleanup implements LogoutReminderCleanup {
 
   @override
   Future<void> resumeForAuthenticatedUser() async {
-    final resumed = await _channel.invokeMethod<bool>(
-      'resumeAccountAlarmsForAuthenticatedUser',
-    );
-    if (resumed != true) {
-      throw StateError('Native reminder scheduling could not resume.');
+    if (hasAndroidNativeFeatures) {
+      final resumed = await _channel.invokeMethod<bool>(
+        'resumeAccountAlarmsForAuthenticatedUser',
+      );
+      if (resumed != true) {
+        throw StateError('Native reminder scheduling could not resume.');
+      }
     }
     await _service.resumeSchedulingAfterSignOutAttempt();
   }
