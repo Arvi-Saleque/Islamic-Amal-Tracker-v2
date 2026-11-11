@@ -442,12 +442,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
       tz.setLocalLocation(tz.UTC);
     }
 
-    await _plugin.initialize(
-      settings: notificationInitializationSettings,
-      onDidReceiveNotificationResponse: handleNotificationResponse,
-      onDidReceiveBackgroundNotificationResponse:
-          reminderNotificationBackgroundResponse,
-    );
+    await _startPlugin();
+    await ensureDarwinNotificationSounds();
 
     try {
       final launchDetails = await _plugin.getNotificationAppLaunchDetails();
@@ -586,6 +582,46 @@ class ReminderNotificationService with WidgetsBindingObserver {
     } catch (_) {}
 
     _initialized = true;
+  }
+
+  /// Starts the plugin with this isolate's tap handlers. On iOS it also
+  /// registers the notification buttons, in the app's language.
+  Future<void> _startPlugin() async {
+    var labels = NotificationActionLabels.fallback;
+    if (_isIos) {
+      try {
+        final l10n = await loadL10n();
+        labels = NotificationActionLabels(
+          nudgeSnooze: l10n.routineNudgeSnooze,
+          nudgeSkip: l10n.routineNudgeSkip,
+          focusPause: l10n.focusPause,
+          focusResume: l10n.focusResume,
+          focusStop: l10n.focusStop,
+        );
+        await writeNotificationActionLabels(labels);
+      } catch (error) {
+        debugPrint('Notification button texts fell back to English: $error');
+      }
+    }
+    await _plugin.initialize(
+      settings: notificationInitializationSettings(labels),
+      onDidReceiveNotificationResponse: handleNotificationResponse,
+      onDidReceiveBackgroundNotificationResponse:
+          reminderNotificationBackgroundResponse,
+    );
+  }
+
+  static bool get _isIos => Platform.isIOS;
+
+  /// iOS keeps the button texts it was given when the plugin started, so a
+  /// language change registers them again. Nothing to do on Android.
+  Future<void> refreshNotificationButtonTexts() async {
+    if (!_isIos || !_initialized) return;
+    try {
+      await _startPlugin();
+    } catch (error) {
+      debugPrint('Notification button texts were not refreshed: $error');
+    }
   }
 
   static String? _nonBlankString(Object? value) {
@@ -2277,6 +2313,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
             l10n: l10n,
             exactAlarmAllowed: hasExact,
           ),
+          iOS: darwinDetailsForMode(DeliveryMode.silentNotification.value),
         ),
         androidScheduleMode: mode,
         payload: payload,
@@ -2368,6 +2405,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
             l10n: l10n,
             exactAlarmAllowed: hasExact,
           ),
+          iOS: darwinDetailsForMode(DeliveryMode.gentleBeep.value),
         ),
         androidScheduleMode: mode,
         payload: payload,
@@ -3013,6 +3051,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
             l10n: l10n,
             exactAlarmAllowed: hasExact,
           ),
+          iOS: darwinDetailsForMode(rule.deliveryMode),
         ),
         androidScheduleMode: mode,
         // A snooze rings once; no matchDateTimeComponents (dateAndTime would
@@ -3074,6 +3113,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
             l10n: l10n,
             exactAlarmAllowed: hasExact,
           ),
+          iOS: darwinDetailsForMode(rule.deliveryMode),
         ),
         androidScheduleMode: mode,
         matchDateTimeComponents: DateTimeComponents.time,
@@ -3123,6 +3163,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
             l10n: l10n,
             exactAlarmAllowed: hasExact,
           ),
+          iOS: darwinDetailsForMode(rule.deliveryMode),
         ),
         androidScheduleMode: mode,
         matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,

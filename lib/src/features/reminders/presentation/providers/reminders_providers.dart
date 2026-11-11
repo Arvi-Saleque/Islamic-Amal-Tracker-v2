@@ -1139,6 +1139,7 @@ Future<void> _rescheduleNotificationsAfterLocaleChange(Ref ref) =>
 Future<void> _rescheduleAllReminders(Ref ref) async {
   try {
     final service = ref.read(reminderNotificationServiceProvider);
+    await service.refreshNotificationButtonTexts();
     final rules = await ref
         .read(reminderRepositoryProvider)
         .watchEnabledRules()

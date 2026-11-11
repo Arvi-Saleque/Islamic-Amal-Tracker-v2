@@ -171,6 +171,18 @@ AndroidNotificationDetails _android(
   actions: actions,
 );
 
+/// The timer on iOS. The status notification (running, paused, finished)
+/// goes to the list without a banner or a sound; a phase change shows
+/// itself with a sound. [category] names the buttons.
+DarwinNotificationDetails _darwin({required bool silent, String? category}) =>
+    DarwinNotificationDetails(
+      presentAlert: !silent,
+      presentBanner: !silent,
+      presentList: true,
+      presentSound: !silent,
+      categoryIdentifier: category,
+    );
+
 List<AndroidNotificationAction> _runningActions(FocusTimerLabels l) => [
   AndroidNotificationAction(focusPauseAction, l.pause),
   AndroidNotificationAction(focusStopAction, l.stop),
@@ -215,6 +227,7 @@ Future<void> renderFocusTimerNotifications({
         body: l.finished,
         notificationDetails: NotificationDetails(
           android: _android(l, body: l.finished, ongoing: false, silent: true),
+          iOS: _darwin(silent: true),
         ),
         payload: focusTimerPayload,
       ),
@@ -244,6 +257,7 @@ Future<void> renderFocusTimerNotifications({
               AndroidNotificationAction(focusStopAction, l.stop),
             ],
           ),
+          iOS: _darwin(silent: true, category: darwinCategoryFocusPaused),
         ),
         payload: focusTimerPayload,
       ),
@@ -269,6 +283,7 @@ Future<void> renderFocusTimerNotifications({
             timeout: nextAt?.difference(now),
             actions: _runningActions(l),
           ),
+          iOS: _darwin(silent: true, category: darwinCategoryFocusRunning),
         ),
         payload: focusTimerPayload,
       ),
@@ -299,7 +314,13 @@ Future<void> renderFocusTimerNotifications({
         title: next == null ? title : '$title · $body',
         body: body,
         scheduledDate: tz.TZDateTime.from(b.at, tz.local),
-        notificationDetails: NotificationDetails(android: details),
+        notificationDetails: NotificationDetails(
+          android: details,
+          iOS: _darwin(
+            silent: false,
+            category: next == null ? null : darwinCategoryFocusRunning,
+          ),
+        ),
         androidScheduleMode: mode,
         payload: focusTimerPayload,
       ),
@@ -378,5 +399,9 @@ Future<void> _prepareBackground(FlutterLocalNotificationsPlugin plugin) async {
   } catch (_) {
     tz.setLocalLocation(tz.UTC);
   }
-  await plugin.initialize(settings: notificationInitializationSettings);
+  await plugin.initialize(
+    settings: notificationInitializationSettings(
+      await readNotificationActionLabels(),
+    ),
+  );
 }

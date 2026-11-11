@@ -190,6 +190,9 @@ NotificationDetails routineNudgeDetails(
       ),
     ],
   ),
+  iOS: const DarwinNotificationDetails(
+    categoryIdentifier: darwinCategoryRoutineNudge,
+  ),
 );
 
 /// "Skip today" choices: `day|key` (kept for a few days only).
@@ -266,7 +269,11 @@ Future<void> _prepareBackground(FlutterLocalNotificationsPlugin plugin) async {
   } catch (_) {
     tz.setLocalLocation(tz.UTC);
   }
-  await plugin.initialize(settings: notificationInitializationSettings);
+  await plugin.initialize(
+    settings: notificationInitializationSettings(
+      await readNotificationActionLabels(),
+    ),
+  );
 }
 
 /// Replaces the scheduled nudges with [nudges]: ids no longer planned are
