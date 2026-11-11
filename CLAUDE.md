@@ -254,7 +254,7 @@ all their items are done and summed up below (sections 8-25).
 
 - Flutter **3.41.1**, Dart, Riverpod 3, Drift/SQLite (local DB is the source
   of truth, offline-first), Supabase for cloud backup/sync. Android-first app
-  on Google Play.
+  on Google Play. An iOS port is under way (section 66).
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
@@ -2172,6 +2172,48 @@ on them (W3 dropped). The prayer widget gets the routine widget's header.
   130dp high, the date from 165dp; undo bar replaces the parts row. The old
   `widget_current_prayer` layout is only the no-snapshot fallback; its
   old render code was removed.
+
+### 66. iOS port, steps 1 and 2 (2026-11-11, PRs #145-#152)
+Plan, audit, decisions and what is left: `docs/notes/ios_port_plan.md`
+(Bangla; read it before any iOS work). The partner's test steps:
+`docs/notes/ios_test_guide.md`. **Nothing has run on an iPhone yet**; only
+the unsigned CI build and the Dart tests prove it.
+- `ios/` exists (bundle id `com.amaltracker.app`, minimum iOS 15,
+  `Podfile` and `Podfile.lock` committed). The first `pod install` on a Mac
+  changes `project.pbxproj`; that change still has to be committed from
+  the Mac (without the personal Team / bundle id edits).
+- No Mac at hand: `.github/workflows/ios-build.yml` ("iOS build check",
+  started by hand in Actions) builds without code signing and keeps the
+  log as an artifact. Run it after Swift changes or before handing over.
+- `hasAndroidNativeFeatures` (`lib/src/core/platform/app_platform.dart`)
+  hides what has no iOS side yet: widgets, Device Permissions, full-screen
+  reminder settings, the Android checks in the reminder sheet, and guards
+  the native calls of sign-in and sign-out (`logout_reminder_cleanup.dart`;
+  unguarded they broke both on iOS).
+- Notifications on iOS (`reminders/data/notification_platform_settings.dart`):
+  one init for every isolate, button categories in the app's language,
+  sounds copied to Library/Sounds. Strong = a notification with a 28 s
+  alarm sound, full-screen = a normal notification; alarm screen, missions
+  and snooze need the native side (plan step 4, AlarmKit).
+- 64 pending notifications on iOS (`notification_budget.dart`): Durood and
+  Istighfar 14, focus timer 8, routine reminders 8, spare 4, fixed-time
+  reminders always, the rest for prayer-linked reminders (3 days ahead in
+  the usual case; Android keeps 7).
+- Durood/Istighfar on iOS (`dhikr_interval_ios*.dart`): daily repeating
+  notifications planned in Dart, a "Recited" button whose count is added
+  when the app next runs; no "Not today", no full screen.
+- Both platforms (user's decision): the app no longer opens with the
+  sign-in screen. A new install starts with onboarding as a guest; the
+  first step has a small "Already have an account? Sign in" link; signing
+  in is otherwise in Settings. `splash_auth_screen.dart` is unused.
+- Next: the partner's first iPhone run and fixes from it; then plan step 3
+  (WidgetKit widgets), 4 (AlarmKit), 5 (Screen Time, needs Apple's Family
+  Controls approval). Before the App Store: in-app account deletion (none
+  exists), an Apple Developer account, a longer alarm sound if wanted.
+- Working rule learned here: after a squash merge, sync `main` and make
+  the new branch BEFORE editing files (a dirty tree made `git checkout
+  main` fail unseen and stacked branches); send every git command's
+  output to a log.
 
 ## Open items (in priority order)
 
