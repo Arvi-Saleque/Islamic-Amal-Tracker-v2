@@ -20,6 +20,7 @@ import 'widgets/dhikr_sanctuary_header.dart';
 import '../dhikr_showcase.dart';
 import '../../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../../core/onboarding/domain/showcase_tour_id.dart';
+import '../daily_amal/providers/amal_view_controller.dart';
 
 class DhikrScreen extends ConsumerStatefulWidget {
   const DhikrScreen({super.key});
@@ -29,7 +30,7 @@ class DhikrScreen extends ConsumerStatefulWidget {
 }
 
 class _DhikrScreenState extends ConsumerState<DhikrScreen> {
-  void _handleDhikrShowcaseStart() {
+  Future<void> _handleDhikrShowcaseStart() async {
     final selectedDate = ref.read(selectedDhikrDateProvider);
     final progressAsync = ref.read(dhikrDailyProgressProvider(selectedDate));
     final categories = ref.read(dhikrCategoriesProvider);
@@ -43,11 +44,21 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen> {
     final tourController = ref.read(showcaseTourControllerProvider);
     final config = DhikrShowcase.config(context, hasItems: hasItems);
 
+    // The tour points at the whole page, not the by-time view.
+    void showAll() => ref
+        .read(dhikrViewChoiceProvider.notifier)
+        .pick(const AmalViewChoice.all());
     if (pendingReplay == ShowcaseTourId.dhikr) {
       ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
-      tourController.startTour(context, config, force: true);
+      showAll();
+      await tourController.startTour(context, config, force: true);
     } else {
-      tourController.startTourIfNeeded(context, config);
+      final shouldStart = await tourController.shouldAutoStart(
+        ShowcaseTourId.dhikr,
+      );
+      if (!mounted) return;
+      if (shouldStart) showAll();
+      await tourController.startTourIfNeeded(context, config);
     }
   }
 

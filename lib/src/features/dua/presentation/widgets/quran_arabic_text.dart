@@ -41,6 +41,8 @@ class QuranArabicText extends StatelessWidget {
 
   static const _fallbackFonts = ['Hafs', 'QuranIndopak', 'NotoNaskhArabic'];
 
+  static final _hafsMissingPunctuation = RegExp('[،؛]');
+
   @override
   Widget build(BuildContext context) {
     final fontFamily = fontFamilyFor(fontMode);
@@ -68,6 +70,44 @@ class QuranArabicText extends StatelessWidget {
           backgroundColor: Theme.of(
             context,
           ).colorScheme.primary.withValues(alpha: 0.3),
+        ),
+      );
+    }
+
+    // The Hafs font draws the Arabic comma and semicolon as a dotted
+    // circle (it is a mushaf font); hadith duas have them, so those two
+    // come from Noto Naskh.
+    final punctuation = fontFamily == 'Hafs'
+        ? _hafsMissingPunctuation.allMatches(text).toList()
+        : const <Match>[];
+    if (punctuation.isNotEmpty) {
+      final spans = <TextSpan>[];
+      var start = 0;
+      for (final match in punctuation) {
+        if (match.start > start) {
+          spans.add(TextSpan(text: text.substring(start, match.start)));
+        }
+        spans.add(
+          TextSpan(
+            text: match.group(0),
+            style: const TextStyle(fontFamily: 'NotoNaskhArabic'),
+          ),
+        );
+        start = match.end;
+      }
+      if (start < text.length) spans.add(TextSpan(text: text.substring(start)));
+      return Text.rich(
+        TextSpan(children: spans),
+        textDirection: TextDirection.rtl,
+        textAlign: textAlign,
+        maxLines: maxLines,
+        overflow: overflow,
+        locale: const Locale('ar'),
+        style: style,
+        strutStyle: StrutStyle(
+          forceStrutHeight: false,
+          height: 1.9,
+          fontSize: fontSize,
         ),
       );
     }

@@ -17,6 +17,7 @@ import 'widgets/reading_sanctuary_header.dart';
 import '../reading_showcase.dart';
 import '../../../../core/onboarding/application/showcase_tour_providers.dart';
 import '../../../../core/onboarding/domain/showcase_tour_id.dart';
+import '../daily_amal/providers/amal_view_controller.dart';
 
 class ReadingScreen extends ConsumerStatefulWidget {
   const ReadingScreen({super.key});
@@ -26,7 +27,7 @@ class ReadingScreen extends ConsumerStatefulWidget {
 }
 
 class _ReadingScreenState extends ConsumerState<ReadingScreen> {
-  void _handleReadingShowcaseStart() {
+  Future<void> _handleReadingShowcaseStart() async {
     final selectedDate = ref.read(selectedReadingDateProvider);
     final items = ref.read(readingItemsProvider);
     final logs = ref.read(readingLogsProvider(selectedDate));
@@ -43,11 +44,21 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
       hasItems: items.value?.isNotEmpty ?? false,
     );
 
+    // The tour points at the whole page, not the by-time view.
+    void showAll() => ref
+        .read(readingViewChoiceProvider.notifier)
+        .pick(const AmalViewChoice.all());
     if (pendingReplay == ShowcaseTourId.reading) {
       ref.read(pendingShowcaseReplayProvider.notifier).queueReplay(null);
-      tourController.startTour(context, config, force: true);
+      showAll();
+      await tourController.startTour(context, config, force: true);
     } else {
-      tourController.startTourIfNeeded(context, config);
+      final shouldStart = await tourController.shouldAutoStart(
+        ShowcaseTourId.reading,
+      );
+      if (!mounted) return;
+      if (shouldStart) showAll();
+      await tourController.startTourIfNeeded(context, config);
     }
   }
 

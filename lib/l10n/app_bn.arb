@@ -4729,5 +4729,17 @@
   "jamaahCoreLeadLabel": "মূল রিমাইন্ডার জামাতের কত মিনিট আগে",
   "jamaahCoreHint": "জামাতের সময় দেওয়া থাকলে এই নামাজের মূল রিমাইন্ডার নিজের সময়ের বদলে জামাতের আগে বাজে। সময় মুছলে আগের সময়ে ফিরে যায়।",
   "jamaahCoreHintNoTime": "জামাতের সময় দিলে এই নামাজের মূল রিমাইন্ডার জামাতের আগে বাজবে।",
-  "jamaahJumuahFollowsDhuhr": "শুক্রবারে যোহরের মূল রিমাইন্ডার জুমু'আর জামাতের আগে বাজবে।"
+  "jamaahJumuahFollowsDhuhr": "শুক্রবারে যোহরের মূল রিমাইন্ডার জুমু'আর জামাতের আগে বাজবে।",
+  "dhikrSunDone": "{done}/{total} যিকির পূর্ণ",
+  "dhikrSunAll": "সব যিকির",
+  "readingSunDone": "{done}/{total} পড়া পূর্ণ",
+  "readingSunAll": "সব পড়া",
+  "timeSunDotSemantics": "{prayer}: {total}টির মধ্যে {done}টি পূর্ণ",
+  "timeGroupEmpty": "এই সময়ে এখনো কিছু রাখা নেই",
+  "timeGroupEmptyBody": "কোনো কিছুর \"রুটিনে যোগ করুন\" থেকে এই সময় দিলে এখানে আসবে।",
+  "timeOwnCount": "এই সময়ে: {done}/{target}",
+  "arabicEnlargeHint": "বড় করে দেখুন",
+  "arabicSmaller": "আরবি লেখা ছোট",
+  "arabicBigger": "আরবি লেখা বড়",
+  "routineOrderNotSaved": "নতুন ক্রম সেভ হয়নি, আবার চেষ্টা করুন।"
 }

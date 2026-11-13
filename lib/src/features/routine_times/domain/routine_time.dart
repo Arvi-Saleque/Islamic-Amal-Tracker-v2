@@ -293,6 +293,30 @@ RoutineTime? firstRoutineTimeOf(String? routineSlot, List<RoutineTime> times) {
   return null;
 }
 
+/// Every stored time of an item that exists, in stored order without
+/// repeats (unknown keys are skipped). Empty = "any time". The Dhikr and
+/// Reading pages list an item under each of these.
+List<RoutineTime> routineTimesOf(String? routineSlot, List<RoutineTime> times) {
+  final byKey = {for (final time in times) time.key: time};
+  final seen = <RoutineTimeKey>{};
+  return [
+    for (final key in RoutineTimeKey.listFromValue(routineSlot))
+      if (byKey[key] != null && seen.add(key)) byKey[key]!,
+  ];
+}
+
+/// [times] in day order for the by-time views: each prayer's built-in
+/// times, then the user's own times that start in that prayer's time.
+List<RoutineTime> routineTimesInDayOrder(
+  List<RoutineTime> times,
+  PrayerMinutes prayers,
+) => [
+  for (final group in AmalTimeGroup.prayers) ...[
+    for (final slot in group.slots) ...times.where((time) => time.builtin == slot),
+    ...times.where((time) => time.isCustom && time.groupOn(prayers) == group),
+  ],
+];
+
 /// The sun path group of an item ([firstRoutineTimeOf] placed by
 /// [RoutineTime.groupOn]).
 AmalTimeGroup amalGroupOfItem(

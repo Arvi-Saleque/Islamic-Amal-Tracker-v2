@@ -11316,4 +11316,49 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get jamaahJumuahFollowsDhuhr =>
       'শুক্রবারে যোহরের মূল রিমাইন্ডার জুমু\'আর জামাতের আগে বাজবে।';
+
+  @override
+  String dhikrSunDone(String done, String total) {
+    return '$done/$total যিকির পূর্ণ';
+  }
+
+  @override
+  String get dhikrSunAll => 'সব যিকির';
+
+  @override
+  String readingSunDone(String done, String total) {
+    return '$done/$total পড়া পূর্ণ';
+  }
+
+  @override
+  String get readingSunAll => 'সব পড়া';
+
+  @override
+  String timeSunDotSemantics(String prayer, String done, String total) {
+    return '$prayer: $totalটির মধ্যে $doneটি পূর্ণ';
+  }
+
+  @override
+  String get timeGroupEmpty => 'এই সময়ে এখনো কিছু রাখা নেই';
+
+  @override
+  String get timeGroupEmptyBody =>
+      'কোনো কিছুর \"রুটিনে যোগ করুন\" থেকে এই সময় দিলে এখানে আসবে।';
+
+  @override
+  String timeOwnCount(String done, String target) {
+    return 'এই সময়ে: $done/$target';
+  }
+
+  @override
+  String get arabicEnlargeHint => 'বড় করে দেখুন';
+
+  @override
+  String get arabicSmaller => 'আরবি লেখা ছোট';
+
+  @override
+  String get arabicBigger => 'আরবি লেখা বড়';
+
+  @override
+  String get routineOrderNotSaved => 'নতুন ক্রম সেভ হয়নি, আবার চেষ্টা করুন।';
 }

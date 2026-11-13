@@ -9,18 +9,24 @@ import '../../../../../shared/widgets/premium_widgets.dart';
 import '../providers/selected_dhikr_item_controller.dart';
 import '../utils/dhikr_l10n_helper.dart';
 import 'dhikr_helpers.dart';
+import '../../widgets/arabic_name.dart';
 
 class DhikrSelectorCarousel extends ConsumerWidget {
   const DhikrSelectorCarousel({
     required this.items,
     required this.logsByItemId,
     required this.categories,
+    this.selectedId,
     super.key,
   });
 
   final List<TrackerItem> items;
   final Map<String, DhikrLog> logsByItemId;
   final List<TrackerCategory> categories;
+
+  /// The highlighted dhikr when the page decides it (the by-time view);
+  /// else the picked one or the first.
+  final String? selectedId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,7 +37,8 @@ class DhikrSelectorCarousel extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    final effectiveSelectedId = selectedItemId ?? items.firstOrNull?.id;
+    final effectiveSelectedId =
+        selectedId ?? selectedItemId ?? items.firstOrNull?.id;
 
     return SizedBox(
       height: 90,
@@ -158,8 +165,9 @@ class _CarouselCard extends StatelessWidget {
               ],
             ),
             const Spacer(),
-            Text(
+            ArabicAwareName(
               DhikrL10nHelper.localizeItemTitle(context, item.title),
+              enlargeOnTap: false,
               style: textTheme.labelMedium?.copyWith(
                 color: tokens.textPrimary,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w700,

@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/amal_time_group.dart';
 
-/// What the Amal page shows under the sun path: the whole list, or the
-/// by-time view opened at one group.
+/// What a page with a sun path (Amal, Dhikr, Reading) shows under it: the
+/// whole list, or the by-time view opened at one group.
 class AmalViewChoice {
   const AmalViewChoice.all() : group = null;
   const AmalViewChoice.group(AmalTimeGroup this.group);
@@ -20,14 +20,27 @@ class AmalViewChoice {
   int get hashCode => group.hashCode;
 }
 
-/// The user's pick on the sun path; null = not picked yet, then the page
-/// opens at the time of day it is (or the list, see the dashboard).
-final amalViewChoiceProvider =
-    NotifierProvider<AmalViewChoiceController, AmalViewChoice?>(
-      AmalViewChoiceController.new,
-    );
+typedef SectionToggleProvider =
+    NotifierProvider<AmalSectionToggleController, Map<String, bool>>;
+
+/// The user's pick on a page's sun path; null = not picked yet, then the
+/// page opens at the time of day it is (or the list, see the dashboard).
+/// One pair of providers per page, so each page keeps its own pick.
+final amalViewChoiceProvider = _viewChoice(amalSectionToggleProvider);
+final dhikrViewChoiceProvider = _viewChoice(dhikrSectionToggleProvider);
+final readingViewChoiceProvider = _viewChoice(readingSectionToggleProvider);
+
+NotifierProvider<AmalViewChoiceController, AmalViewChoice?> _viewChoice(
+  SectionToggleProvider toggles,
+) => NotifierProvider<AmalViewChoiceController, AmalViewChoice?>(
+  () => AmalViewChoiceController(toggles),
+);
 
 class AmalViewChoiceController extends Notifier<AmalViewChoice?> {
+  AmalViewChoiceController(this._toggles);
+
+  final SectionToggleProvider _toggles;
+
   @override
   AmalViewChoice? build() => null;
 
@@ -35,17 +48,22 @@ class AmalViewChoiceController extends Notifier<AmalViewChoice?> {
   /// picked prayer's times are open again.
   void pick(AmalViewChoice? choice) {
     state = choice;
-    ref.read(amalSectionToggleProvider.notifier).clear();
+    ref.read(_toggles.notifier).clear();
   }
 }
 
 /// In the by-time view, the times the user opened or closed by tapping
 /// (key -> open). A time not in here is open when it belongs to the picked
-/// prayer. Kept for the session.
-final amalSectionToggleProvider =
-    NotifierProvider<AmalSectionToggleController, Map<String, bool>>(
-      AmalSectionToggleController.new,
-    );
+/// prayer. Kept for the session, one per page.
+final amalSectionToggleProvider = SectionToggleProvider(
+  AmalSectionToggleController.new,
+);
+final dhikrSectionToggleProvider = SectionToggleProvider(
+  AmalSectionToggleController.new,
+);
+final readingSectionToggleProvider = SectionToggleProvider(
+  AmalSectionToggleController.new,
+);
 
 class AmalSectionToggleController extends Notifier<Map<String, bool>> {
   @override

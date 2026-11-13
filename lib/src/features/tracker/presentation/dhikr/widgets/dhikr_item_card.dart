@@ -12,6 +12,7 @@ import '../utils/dhikr_l10n_helper.dart';
 import 'dhikr_helpers.dart';
 import 'dhikr_item_menu.dart';
 import '../../../../../core/database/routine_time_key.dart';
+import '../../widgets/arabic_name.dart';
 
 class DhikrItemCard extends StatefulWidget {
   const DhikrItemCard({
@@ -23,6 +24,7 @@ class DhikrItemCard extends StatefulWidget {
     required this.selected,
     required this.onSelected,
     required this.onIncrement,
+    this.timeNote,
     super.key,
   });
 
@@ -34,6 +36,10 @@ class DhikrItemCard extends StatefulWidget {
   final bool selected;
   final VoidCallback onSelected;
   final Future<void> Function(int amount) onIncrement;
+
+  /// A line under the progress, e.g. this routine time's own count in the
+  /// Dhikr page's by-time view.
+  final String? timeNote;
 
   @override
   State<DhikrItemCard> createState() => _DhikrItemCardState();
@@ -152,8 +158,14 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    ArabicAwareName(
                       localizedTitle,
+                      maxLines: hasArabicText(localizedTitle) ? 3 : null,
+                      overflow: hasArabicText(localizedTitle)
+                          ? TextOverflow.ellipsis
+                          : null,
+                      note: widget.item.description,
+                      accent: tokens.dhikrAccent,
                       style: textTheme.titleMedium?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: widget.selected
@@ -233,6 +245,16 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
                             ? tokens.dhikrAccent
                             : tokens.textSecondary,
                         height: 6,
+                      ),
+                    ],
+                    if (widget.timeNote != null) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        widget.timeNote!,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: tokens.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ],

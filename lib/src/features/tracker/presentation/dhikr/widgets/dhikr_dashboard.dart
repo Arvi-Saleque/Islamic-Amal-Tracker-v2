@@ -17,6 +17,17 @@ import 'dhikr_milestone_row.dart';
 import 'dhikr_selector_carousel.dart';
 import '../../dhikr_showcase.dart';
 import '../providers/dhikr_daily_progress_provider.dart';
+import '../../../../../core/database/routine_time_key.dart';
+import '../../../../../core/utils/app_time_formatter.dart';
+import '../../../../day_planner/domain/plan_block_time.dart';
+import '../../../../routine_times/domain/routine_time.dart';
+import '../../../../routine_times/routine_times_providers.dart';
+import '../../daily_amal/models/amal_time_group.dart';
+import '../../daily_amal/providers/amal_view_controller.dart';
+import '../../daily_amal/widgets/sun_path/amal_sun_path_card.dart';
+import '../../widgets/sun_path_day.dart';
+import '../../widgets/time_entries.dart';
+import '../../widgets/time_section_card.dart';
 
 class DhikrDashboard extends ConsumerWidget {
   const DhikrDashboard({
@@ -32,8 +43,238 @@ class DhikrDashboard extends ConsumerWidget {
   final List<TrackerCategory> categories;
   final List<ReminderRule> reminders;
 
+  /// The sun path on top, then the whole page as before ("all dhikr"), or
+  /// the picked prayer's dhikr: the carousel and counter for those, and
+  /// each routine time's dhikr (a dhikr in several times is in each).
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final items = progress.items;
+    if (items.isEmpty) return _buildAllView(context, ref);
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final day = watchSunPathDay(ref, date);
+    final logsByItemId = progress.logsByItemId;
+    final sections = itemsByEveryTime(items, day.times, day.prayers);
+    final groupProgress = timeGroupProgress(
+      sections,
+      day.prayers,
+      (item, time) => dhikrTimeProgress(item, logsByItemId[item.id], time),
+    );
+    final current = day.currentGroup;
+    // Not picked yet: open at the time of day it is when that time has
+    // dhikr, else the whole page.
+    final choice =
+        ref.watch(dhikrViewChoiceProvider) ??
+        (current != null && groupProgress[current]!.total > 0
+            ? AmalViewChoice.group(current)
+            : const AmalViewChoice.all());
+    final viewController = ref.read(dhikrViewChoiceProvider.notifier);
+    String n(int value) =>
+        AppTimeFormatter.localizeDigits('$value', l10n.localeName);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AmalSunPathCard(
+          accent: tokens.dhikrAccent,
+          headline: l10n.dhikrSunDone(
+            n(progress.completedItems),
+            n(progress.totalItems),
+          ),
+          allLabel: l10n.dhikrSunAll,
+          dotSemantics: l10n.timeSunDotSemantics,
+          progress: groupProgress,
+          completed: progress.completedItems,
+          total: progress.totalItems,
+          selected: choice.group,
+          isAll: choice.isAll,
+          currentGroup: current,
+          sunPosition: day.sunPosition,
+          nowMinute: day.nowMinute,
+          onPickGroup: (group) =>
+              viewController.pick(AmalViewChoice.group(group)),
+          onPickAll: () => viewController.pick(const AmalViewChoice.all()),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        if (choice.isAll)
+          _buildAllView(context, ref)
+        else
+          ..._buildTimeView(
+            context,
+            ref,
+            sections: [
+              for (final section in sections)
+                if (section.groupOn(day.prayers) == choice.group) section,
+            ],
+            openGroup: choice.group!,
+            currentGroup: current,
+            prayers: day.prayers,
+          ),
+      ],
+    );
+  }
+
+  List<Widget> _buildTimeView(
+    BuildContext context,
+    WidgetRef ref, {
+    required List<TimeSectionItems> sections,
+    required AmalTimeGroup openGroup,
+    required AmalTimeGroup? currentGroup,
+    required PrayerMinutes prayers,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    if (sections.isEmpty) {
+      return [
+        PremiumEmptyState(
+          icon: Icons.schedule_rounded,
+          title: l10n.timeGroupEmpty,
+          body: l10n.timeGroupEmptyBody,
+          accentColor: tokens.dhikrAccent,
+        ),
+      ];
+    }
+    String n(num value) => AppTimeFormatter.localizeDigits(
+      value % 1 == 0 ? '${value.round()}' : value.toStringAsFixed(1),
+      l10n.localeName,
+    );
+    final logsByItemId = progress.logsByItemId;
+    final remindersByItemId = {
+      for (final reminder in reminders) reminder.targetId: reminder,
+    };
+    double progressIn(TrackerItem item, RoutineTime? time) =>
+        dhikrTimeProgress(item, logsByItemId[item.id], time);
+
+    // The dhikr of this prayer, each once, and the routine time each first
+    // shows under (the counter counts into that time, like the routine page).
+    final shown = <TrackerItem>[];
+    final firstTime = <String, RoutineTime?>{};
+    for (final section in sections) {
+      for (final item in section.items) {
+        if (firstTime.containsKey(item.id)) continue;
+        firstTime[item.id] = section.time;
+        shown.add(item);
+      }
+    }
+    final selectedId = ref.watch(selectedDhikrItemIdProvider);
+    final effective =
+        shown.where((item) => item.id == selectedId).firstOrNull ??
+        shown
+            .where((item) => progressIn(item, firstTime[item.id]) < 1)
+            .firstOrNull ??
+        shown.first;
+    final counterTime = firstTime[effective.id]?.key;
+    final log = logsByItemId[effective.id];
+    final target = dhikrTargetFor(effective, log);
+    final category = findDhikrCategory(categories, effective.categoryId);
+    final toggles = ref.watch(dhikrSectionToggleProvider);
+
+    return [
+      Transform.translate(
+        offset: const Offset(-AppSpacing.lg, 0),
+        child: SizedBox(
+          width: MediaQuery.sizeOf(context).width,
+          child: DhikrSelectorCarousel(
+            items: shown,
+            logsByItemId: logsByItemId,
+            categories: categories,
+            selectedId: effective.id,
+          ),
+        ),
+      ),
+      const SizedBox(height: AppSpacing.xxl),
+      DhikrTasbihCounter(
+        key: ValueKey('${effective.id}-${shortDhikrDate(date)}'),
+        title: DhikrL10nHelper.localizeItemTitle(context, effective.title),
+        subtitle: category?.name != null
+            ? DhikrL10nHelper.localizeCategoryName(context, category!.name)
+            : null,
+        completed: log?.completedCount ?? 0,
+        target: target,
+        onAdd: () => _addCount(ref, effective, log, 1, routineSlot: counterTime),
+        onMinus: () =>
+            _addCount(ref, effective, log, -1, routineSlot: counterTime),
+        onPlusTen: () =>
+            _addCount(ref, effective, log, 10, routineSlot: counterTime),
+        onCustomAmount: (amount) =>
+            _addCount(ref, effective, log, amount, routineSlot: counterTime),
+        onReset: () => _resetCount(ref, effective, log),
+      ),
+      const SizedBox(height: AppSpacing.xl),
+      DhikrMilestoneRow(completed: log?.completedCount ?? 0, target: target),
+      const SizedBox(height: AppSpacing.xxl),
+      for (final section in sections) ...[
+        TimeSectionCard(
+          accent: tokens.dhikrAccent,
+          title: section.time == null
+              ? l10n.amalSunAnytime
+              : routineTimeName(l10n, section.time!),
+          done: section.items
+              .where((item) => progressIn(item, section.time) >= 1)
+              .length,
+          total: section.items.length,
+          isNow: section.groupOn(prayers) == currentGroup,
+          open: amalSectionOpen(
+            toggles,
+            section.key,
+            inPickedGroup: section.groupOn(prayers) == openGroup,
+          ),
+          onTap: () => ref
+              .read(dhikrSectionToggleProvider.notifier)
+              .toggle(
+                section.key,
+                open: amalSectionOpen(
+                  toggles,
+                  section.key,
+                  inPickedGroup: section.groupOn(prayers) == openGroup,
+                ),
+              ),
+          children: [
+            for (final item in section.items) ...[
+              DhikrItemCard(
+                key: ValueKey(
+                  '${item.id}-${section.key}-${shortDhikrDate(date)}',
+                ),
+                date: date,
+                item: item,
+                log: logsByItemId[item.id],
+                category: findDhikrCategory(categories, item.categoryId),
+                reminder: remindersByItemId[item.id],
+                selected: item.id == effective.id,
+                onSelected: () => ref
+                    .read(selectedDhikrItemIdProvider.notifier)
+                    .select(item.id),
+                onIncrement: (amount) => _addCount(
+                  ref,
+                  item,
+                  logsByItemId[item.id],
+                  amount,
+                  routineSlot: section.time?.key,
+                ),
+                timeNote: () {
+                  final own = ownTimeTarget(item, section.time);
+                  if (own == null) return null;
+                  return l10n.timeOwnCount(
+                    n(
+                      sessionAmount(
+                        logsByItemId[item.id]?.sessionCountsJson,
+                        section.time!,
+                      ),
+                    ),
+                    n(own),
+                  );
+                }(),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+      ],
+    ];
+  }
+
+  Widget _buildAllView(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final selectedItemId = ref.watch(selectedDhikrItemIdProvider);
     final items = progress.items;
@@ -281,8 +522,9 @@ class DhikrDashboard extends ConsumerWidget {
     WidgetRef ref,
     TrackerItem item,
     DhikrLog? log,
-    int amount,
-  ) {
+    int amount, {
+    RoutineTimeKey? routineSlot,
+  }) {
     final target = dhikrTargetFor(item, log);
     return ref
         .read(trackerRepositoryProvider)
@@ -291,6 +533,7 @@ class DhikrDashboard extends ConsumerWidget {
           date: date,
           amount: amount,
           targetCount: target == 0 ? null : target,
+          routineSlot: routineSlot,
         );
   }
 

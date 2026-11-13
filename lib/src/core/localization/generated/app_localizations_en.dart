@@ -11322,4 +11322,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get jamaahJumuahFollowsDhuhr =>
       'On Fridays, Dhuhr\'s main reminder rings before the Jumu\'ah jamaat.';
+
+  @override
+  String dhikrSunDone(String done, String total) {
+    return '$done/$total dhikr complete';
+  }
+
+  @override
+  String get dhikrSunAll => 'All dhikr';
+
+  @override
+  String readingSunDone(String done, String total) {
+    return '$done/$total readings complete';
+  }
+
+  @override
+  String get readingSunAll => 'All reading';
+
+  @override
+  String timeSunDotSemantics(String prayer, String done, String total) {
+    return '$prayer: $done of $total complete';
+  }
+
+  @override
+  String get timeGroupEmpty => 'Nothing set for this time yet';
+
+  @override
+  String get timeGroupEmptyBody =>
+      'Use \"Add to routine\" on an item to put it here.';
+
+  @override
+  String timeOwnCount(String done, String target) {
+    return 'This time: $done/$target';
+  }
+
+  @override
+  String get arabicEnlargeHint => 'Show it big';
+
+  @override
+  String get arabicSmaller => 'Smaller Arabic';
+
+  @override
+  String get arabicBigger => 'Bigger Arabic';
+
+  @override
+  String get routineOrderNotSaved =>
+      'The new order was not saved. Please try again.';
 }

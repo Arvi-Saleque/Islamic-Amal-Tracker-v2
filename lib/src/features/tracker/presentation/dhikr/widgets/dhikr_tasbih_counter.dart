@@ -8,6 +8,7 @@ import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../../core/utils/app_number_formatter.dart';
 
 import '../utils/dhikr_l10n_helper.dart';
+import '../../widgets/arabic_name.dart';
 
 class DhikrTasbihCounter extends StatefulWidget {
   const DhikrTasbihCounter({
@@ -184,8 +185,9 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              ArabicAwareName(
                 localizedTitle,
+                accent: tokens.dhikrAccent,
                 style: textTheme.titleMedium?.copyWith(
                   color: tokens.textPrimary,
                   fontWeight: FontWeight.w700,
