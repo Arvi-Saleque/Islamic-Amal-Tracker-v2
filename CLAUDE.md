@@ -2148,6 +2148,14 @@ on them (W3 dropped). The prayer widget gets the routine widget's header.
   from 2.0.5+55 was skipped (user). Watch Android vitals after it goes live.
 - Next release: turn `FeatureFlags.mentor` on after testing; app-wide undo;
   teal+gold theme. (Sunna..., W2 step খ and the Amal block toggle: done in 65.)
+- Found 2026-11-12: there is no place to set jamaat times. `JamaahSettingsPanel`
+  (`prayer/presentation/jamaah_settings_panel.dart`: regular jamaat time per
+  prayer, today-only override, jamaat reminders) left the reminders screen in
+  commit 687a6d61 (2026-05-29, "Refine reminder scheduling UI") and was never
+  placed again. Still offered and dead-ending without it: reminder modes
+  "জামাতের আগে/পরে" (warning `jamaahTimeNotConfigured`), salah lock start
+  "জামাত" (falls back to the prayer start), jamaat time in reminder texts.
+  Users who set it before May keep it (synced setting). Fixed in 67.
 - Bug (user, 2026-11-10), Amal page by-time view: tapping an open time
   block does not close it. Cause: `_AmalTimeSection.onTap` calls
   `onOpen(group)` -> `AmalViewChoiceController.pick(AmalViewChoice.group(g))`
@@ -2214,6 +2222,44 @@ the unsigned CI build and the Dart tests prove it.
   the new branch BEFORE editing files (a dirty tree made `git checkout
   main` fail unseen and stacked branches); send every git command's
   output to a log.
+
+### 67. Jamaat times page is back (2026-11-12, branch fix/jamaat-times)
+- `prayer/presentation/jamaah_times_screen.dart`: `JamaahTimesScreen`
+  ("জামাতের সময়", `SettingsDetailScaffold`: what jamaat times are used
+  for, then `JamaahSettingsPanel(showHeader: false)`), `openJamaahTimes`,
+  `JamaahTimesLink` (a "জামাতের সময় সেট করুন" button).
+- Entry: Settings → ইবাদত ও ডিভাইস, right under the prayer time settings;
+  and the link under the two dead ends: the reminder sheet's
+  `jamaahTimeNotConfigured` note and the salah lock's `salahLockNoJamaah`.
+- Panel: `showHeader`, and "সময় মুছুন" clears a regular time (and today's
+  change for that prayer).
+- l10n `jamaahTimes*`, `jamaahClearTime` (run `flutter gen-l10n`).
+- Test: `test/features/prayer/presentation/jamaah_times_screen_test.dart`.
+- Same branch, user's decision: every "which routine time" choice is called
+  "রুটিনে যোগ করুন" (`assignToRoutine`). The amal sheet's chips
+  (`DailyAmalRoutineSelector`, was "কখন করবেন", one time) now pick several
+  times like dhikr/reading and save with `setItemTimeKeys` (unknown keys
+  kept; "যেকোনো সময়" clears the shown ones). The reflection sheet keeps one
+  time but uses the same label. Test: `amal_routine_selector_test.dart`.
+- "Jamaat first" (user's decision, option 3): a prayer with a regular
+  jamaat time has its CORE reminder moved to `before_jamaah` (default 10
+  min, lead chosen in the jamaat panel), so there is no second jamaat
+  reminder and still 8 core reminders. `reminders/data/jamaah_core_reminders.dart`
+  (`JamaahCoreReminders.follow/followAll/setLead`, provider
+  `jamaahCoreRemindersProvider`). The old schedule is put aside in the
+  synced setting `reminders.core_before_jamaah.<prayer>` and restored when
+  the time is cleared (none saved: Dhuhr 13:00 fixed, others +30, Maghrib
+  +5). That key also means "already moved": app starts (`followAll` in
+  `reminderStartupProvider`) don't move it again if the user changed it by
+  hand; only setting the jamaat time again does (`userSetJamaah`). An old
+  separate `<prayer>_jamaah` (and `jumuah_jamaah` for Dhuhr) before-jamaat
+  reminder hands over its minutes and is turned off. Friday: Dhuhr's core
+  reminder follows the Jumu'ah time (resolver already does that); the
+  Jumu'ah row in the panel then only shows a note. The schedule is
+  replaced by id (`replaceReminderSchedule`, `ReminderScheduleSnapshot`),
+  not `savePrayerRelativeReminder` (that dedupes by target). Body: the
+  jamaat time text when the core rule is jamaah-type. Test:
+  `test/features/reminders/jamaah_core_reminders_test.dart`.
 
 ## Open items (in priority order)
 

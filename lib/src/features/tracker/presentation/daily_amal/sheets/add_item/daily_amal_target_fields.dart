@@ -14,18 +14,18 @@ class DailyAmalTargetFields extends StatelessWidget {
     required this.titleController,
     required this.categories,
     required this.selectedCategoryId,
-    required this.selectedRoutineSlot,
+    required this.selectedRoutineKeys,
     required this.onCategoryChanged,
-    required this.onRoutineSlotChanged,
+    required this.onRoutineKeysChanged,
     super.key,
   });
 
   final TextEditingController titleController;
   final AsyncValue<List<TrackerCategory>> categories;
   final String? selectedCategoryId;
-  final RoutineTimeKey? selectedRoutineSlot;
+  final List<RoutineTimeKey> selectedRoutineKeys;
   final ValueChanged<String?> onCategoryChanged;
-  final ValueChanged<RoutineTimeKey?> onRoutineSlotChanged;
+  final ValueChanged<List<RoutineTimeKey>> onRoutineKeysChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -40,8 +40,8 @@ class DailyAmalTargetFields extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         DailyAmalRoutineSelector(
-          slot: selectedRoutineSlot,
-          onChanged: onRoutineSlotChanged,
+          keys: selectedRoutineKeys,
+          onChanged: onRoutineKeysChanged,
         ),
       ],
     );

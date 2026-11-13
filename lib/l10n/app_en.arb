@@ -5460,5 +5460,18 @@
   "mentorAlertHardOff": "Hard mode was turned off",
   "reminderIosStrongNote": "On iPhone this reminder comes as a notification with a long alarm sound; it makes no sound while the phone is on silent. The full-screen alarm, missions and snooze work on Android only for now.",
   "reminderIosFullScreenNote": "On iPhone this reminder comes as a normal notification. Showing it full screen on the lock screen works on Android only for now.",
-  "dhikrIntervalIosNote": "On iPhone these come as notifications, at most 14 a day: a shorter interval is spread out to fit. \"Recited\" is a button on the notification; the count is added when the app is next opened."
+  "dhikrIntervalIosNote": "On iPhone these come as notifications, at most 14 a day: a shorter interval is spread out to fit. \"Recited\" is a button on the notification; the count is added when the app is next opened.",
+  "jamaahTimesTitle": "Jamaat times",
+  "jamaahTimesSubtitle": "Your mosque's jamaat times and jamaat reminders",
+  "jamaahTimesIntro": "Set when each prayer's jamaat is held at your mosque. Then:",
+  "jamaahTimesUseReminder": "the prayer's main reminder rings a few minutes before the jamaat",
+  "jamaahTimesUseLock": "the salah lock can follow the jamaat time",
+  "jamaahTimesUseText": "any reminder can be set before or after the jamaat",
+  "jamaahTimesHowTo": "Tap a prayer and set its regular time. If the jamaat is at another time on some day, set a time for today only.",
+  "jamaahTimesSetButton": "Set jamaat times",
+  "jamaahClearTime": "Clear time",
+  "jamaahCoreLeadLabel": "Main reminder, minutes before the jamaat",
+  "jamaahCoreHint": "With a jamaat time, this prayer's main reminder rings before the jamaat instead of at its own time. Clear the time and it goes back.",
+  "jamaahCoreHintNoTime": "Set a jamaat time and this prayer's main reminder will ring before the jamaat.",
+  "jamaahJumuahFollowsDhuhr": "On Fridays, Dhuhr's main reminder rings before the Jumu'ah jamaat."
 }

@@ -7,6 +7,7 @@ import '../../../shared/widgets/premium_widgets.dart';
 import '../../focus/presentation/focus_text.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../mentor/presentation/mentor_unlock.dart';
+import '../../prayer/presentation/jamaah_times_screen.dart';
 import '../../settings/presentation/widgets/settings_detail_scaffold.dart';
 import '../domain/focus_lock.dart';
 import '../domain/salah_lock.dart';
@@ -345,6 +346,7 @@ class _PrayerRuleCard extends ConsumerWidget {
                   color: tokens.warningColor,
                 ),
               ),
+              const JamaahTimesLink(),
             ],
             const SizedBox(height: AppSpacing.sm),
             _Stepper(

@@ -7,18 +7,18 @@ import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../../shared/widgets/premium_widgets.dart';
 import '../../../../../routine_times/routine_times_providers.dart';
 
-/// "When will you do it": any time, or one routine time (built-in or the
-/// user's own). Shown as chips so the choice is in view (it also puts the
-/// amal in that routine time).
+/// "রুটিনে যোগ করুন": any time, or one or more routine times (built-in or
+/// the user's own), like the dhikr and reading sheets. Keys no chip shows
+/// (a time from a newer app version) are kept.
 class DailyAmalRoutineSelector extends ConsumerWidget {
   const DailyAmalRoutineSelector({
-    required this.slot,
+    required this.keys,
     required this.onChanged,
     super.key,
   });
 
-  final RoutineTimeKey? slot;
-  final ValueChanged<RoutineTimeKey?> onChanged;
+  final List<RoutineTimeKey> keys;
+  final ValueChanged<List<RoutineTimeKey>> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,6 +30,7 @@ class DailyAmalRoutineSelector extends ConsumerWidget {
       l10n,
       ref.watch(routineTimesForPickersProvider),
     );
+    final shown = {for (final option in options) option.key};
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,7 +44,7 @@ class DailyAmalRoutineSelector extends ConsumerWidget {
             ),
             const SizedBox(width: AppSpacing.xs),
             Text(
-              l10n.amalWhenLabel,
+              l10n.assignToRoutine,
               style: textTheme.labelLarge?.copyWith(
                 color: tokens.textSecondary,
                 fontWeight: FontWeight.w700,
@@ -58,18 +59,28 @@ class DailyAmalRoutineSelector extends ConsumerWidget {
           children: [
             PremiumSelectablePill(
               label: l10n.amalSunAnytime,
-              selected: slot == null,
+              selected: !keys.any(shown.contains),
               accent: accent,
               filledWhenSelected: true,
-              onTap: () => onChanged(null),
+              onTap: () => onChanged([
+                for (final key in keys)
+                  if (!shown.contains(key)) key,
+              ]),
             ),
             for (final option in options)
               PremiumSelectablePill(
                 label: option.label,
-                selected: slot == option.key,
+                selected: keys.contains(option.key),
                 accent: accent,
                 filledWhenSelected: true,
-                onTap: () => onChanged(option.key),
+                onTap: () => onChanged(
+                  keys.contains(option.key)
+                      ? [
+                          for (final key in keys)
+                            if (key != option.key) key,
+                        ]
+                      : [...keys, option.key],
+                ),
               ),
           ],
         ),

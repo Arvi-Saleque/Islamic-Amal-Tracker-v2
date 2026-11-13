@@ -17,6 +17,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/database/database_provider.dart';
 import '../../../../shared/providers/minute_ticker_provider.dart';
+import '../../data/jamaah_core_reminders.dart';
 import '../../data/reminder_notification_service.dart';
 import '../../data/reminder_repository.dart';
 import '../../data/reminder_category_repository.dart';
@@ -864,6 +865,14 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
       await _migrateLegacyCoreReminderDefaults(reminderRepository, service) ||
       didChange;
   await _repairDuplicateReminderRulesOnStartup(ref);
+  // Jamaat first: a prayer with a jamaat time (set on an older version or
+  // on another phone) gets its core reminder before the jamaat.
+  try {
+    didChange =
+        await ref.read(jamaahCoreRemindersProvider).followAll() || didChange;
+  } catch (error) {
+    debugPrint('Core reminders could not follow the jamaat times: $error');
+  }
 
   // 3. load active reminders
   final rules = await reminderRepository.watchEnabledRules().first;

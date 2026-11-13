@@ -312,7 +312,7 @@ class _AddEditReflectionSheetState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          l10n.reflectionRoutineSlot,
+          l10n.assignToRoutine,
           style: textTheme.bodySmall?.copyWith(
             color: tokens.textSecondary,
             fontWeight: FontWeight.bold,

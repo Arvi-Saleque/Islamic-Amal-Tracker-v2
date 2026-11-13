@@ -7,6 +7,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/time_picker/app_time_picker.dart';
+import '../../reminders/data/jamaah_core_reminders.dart';
 import '../../reminders/data/reminder_repository.dart';
 import '../../reminders/presentation/controllers/reminder_sheet_submit_controller.dart';
 import '../../reminders/presentation/providers/reminders_providers.dart';
@@ -15,8 +16,15 @@ import '../data/prayer_notification_scheduler.dart';
 import '../data/prayer_settings_repository.dart';
 import 'widgets/prayer_helpers.dart';
 
+/// Jamaat time per prayer (and Jumu'ah): the regular time, a today-only
+/// change and a reminder before the jamaat. Shown on [JamaahTimesScreen]
+/// (`jamaah_times_screen.dart`); it had no place in the app from 2026-05-29
+/// until that screen (2026-11-12).
 class JamaahSettingsPanel extends ConsumerStatefulWidget {
-  const JamaahSettingsPanel({super.key});
+  const JamaahSettingsPanel({super.key, this.showHeader = true});
+
+  /// The panel's own title and subtitle (off when a page already has them).
+  final bool showHeader;
 
   @override
   ConsumerState<JamaahSettingsPanel> createState() =>
@@ -53,6 +61,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (widget.showHeader) ...[
         Row(
           children: [
             Icon(Icons.group_rounded, color: tokens.primaryAccent, size: 20),
@@ -74,6 +83,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
           style: TextStyle(color: tokens.textSecondary, fontSize: 12),
         ),
         const SizedBox(height: AppSpacing.md),
+        ],
         ...prayers.map((prayer) {
           final isExpanded = _expandedPrayerKey == prayer;
           final regularTime = settings.getRegular(prayer);
@@ -100,6 +110,21 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
           final offset = rule != null
               ? (rule.anchorOffset ?? rule.offsetMinutes ?? 0)
               : 0;
+          // Jamaat first: the five prayers' core reminder rings before the
+          // jamaat (JamaahCoreReminders); Jumu'ah keeps its own reminder
+          // unless Dhuhr has a jamaat time (then Friday's Dhuhr core
+          // reminder goes before the Jumu'ah jamaat).
+          final isCorePrayer = JamaahCoreReminders.prayers.contains(prayer);
+          final jumuahFollowsDhuhr =
+              prayer == 'jumuah' && settings.getRegular('dhuhr') != null;
+          int? coreLead;
+          for (final r in allRules) {
+            if (r.isCore &&
+                r.targetId == prayer &&
+                r.scheduleType == ReminderScheduleType.beforeJamaah.value) {
+              coreLead = r.offsetMinutes ?? r.anchorOffset;
+            }
+          }
           final modeVal = rule != null
               ? rule.deliveryMode
               : DeliveryMode.gentleBeep.value;
@@ -306,6 +331,18 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                 ),
                               ],
                             ),
+                            if (regularTime != null)
+                              Align(
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: tokens.textMuted,
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                  onPressed: () => _clearRegularTime(prayer),
+                                  child: Text(l10n.jamaahClearTime),
+                                ),
+                              ),
                             const SizedBox(height: AppSpacing.sm),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -380,6 +417,23 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                               ],
                             ),
                             const SizedBox(height: AppSpacing.md),
+                            if (isCorePrayer)
+                              ..._coreLeadSection(
+                                l10n,
+                                tokens,
+                                prayer: prayer,
+                                hasRegular: regularTime != null,
+                                lead: coreLead,
+                              )
+                            else if (jumuahFollowsDhuhr)
+                              Text(
+                                l10n.jamaahJumuahFollowsDhuhr,
+                                style: TextStyle(
+                                  color: tokens.textSecondary,
+                                  fontSize: 12,
+                                ),
+                              )
+                            else ...[
                             Text(
                               l10n.beforeJamaahOffset,
                               style: TextStyle(
@@ -422,6 +476,7 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                   rule,
                                 ),
                               ),
+                            ],
                             ],
                           ],
                         ),
@@ -499,6 +554,19 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
 
     final repo = ref.read(jamaahSettingsRepositoryProvider);
     await repo.saveRegularTime(prayer, picked);
+    await _followJamaah(prayer, userSetJamaah: true);
+    _showReminderUpdateWarning(await _reschedulePrayer(prayer));
+  }
+
+  /// No jamaat for this prayer any more (its today-only change goes too).
+  Future<void> _clearRegularTime(String prayer) async {
+    final repo = ref.read(jamaahSettingsRepositoryProvider);
+    await repo.saveRegularTime(prayer, null);
+    await _followJamaah(prayer);
+    final now = DateTime.now();
+    if ((await repo.getJamaahSettings()).getOverride(now, prayer) != null) {
+      await repo.saveOverrideTime(now, prayer, null);
+    }
     _showReminderUpdateWarning(await _reschedulePrayer(prayer));
   }
 
@@ -529,6 +597,62 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
     _showReminderUpdateWarning(await _reschedulePrayer(prayer));
   }
 
+  /// Jamaat first: the core reminder of [prayer] moves before the jamaat
+  /// (or back). Errors only show the usual warning.
+  Future<void> _followJamaah(String prayer, {bool userSetJamaah = false}) async {
+    try {
+      await ref
+          .read(jamaahCoreRemindersProvider)
+          .follow(prayer, userSetJamaah: userSetJamaah);
+    } catch (error) {
+      _showReminderUpdateWarning(
+        PrayerNotificationRescheduleOutcome.partial(error: error),
+      );
+    }
+  }
+
+  Future<void> _setCoreLead(String prayer, int minutes) async {
+    try {
+      await ref.read(jamaahCoreRemindersProvider).setLead(prayer, minutes);
+    } catch (error) {
+      _showReminderUpdateWarning(
+        PrayerNotificationRescheduleOutcome.partial(error: error),
+      );
+    }
+  }
+
+  List<Widget> _coreLeadSection(
+    AppLocalizations l10n,
+    AppThemeTokens tokens, {
+    required String prayer,
+    required bool hasRegular,
+    required int? lead,
+  }) {
+    final hintStyle = TextStyle(color: tokens.textSecondary, fontSize: 12);
+    if (!hasRegular) {
+      return [Text(l10n.jamaahCoreHintNoTime, style: hintStyle)];
+    }
+    return [
+      Text(
+        l10n.jamaahCoreLeadLabel,
+        style: TextStyle(
+          color: tokens.textSecondary,
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 0.3,
+        ),
+      ),
+      const SizedBox(height: 6),
+      _OffsetSelector(
+        allowNone: false,
+        selectedOffset: lead ?? JamaahCoreReminders.defaultLeadMinutes,
+        onSelected: (minutes) => _setCoreLead(prayer, minutes),
+      ),
+      const SizedBox(height: 6),
+      Text(l10n.jamaahCoreHint, style: hintStyle),
+    ];
+  }
+
   Future<PrayerNotificationRescheduleOutcome> _reschedulePrayer(String prayer) {
     return runPrayerWindowReschedule(() async {
       final settings = await ref.read(prayerTimeSettingsProvider.future);
@@ -538,8 +662,17 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
       final jamaah = await ref
           .read(jamaahSettingsRepositoryProvider)
           .getJamaahSettings();
-      return ref
-          .read(prayerNotificationSchedulerProvider)
+      final scheduler = ref.read(prayerNotificationSchedulerProvider);
+      // Friday's Dhuhr core reminder can follow the Jumu'ah jamaat.
+      if (prayer == 'jumuah') {
+        await scheduler.rescheduleJamaahRemindersForPrayer(
+          prayer: 'dhuhr',
+          settings: settings,
+          jamaahSettings: jamaah,
+          prayerRelativeRules: rules,
+        );
+      }
+      return scheduler
           .rescheduleJamaahRemindersForPrayer(
             prayer: prayer,
             settings: settings,
@@ -565,16 +698,20 @@ class _OffsetSelector extends StatelessWidget {
   const _OffsetSelector({
     required this.selectedOffset,
     required this.onSelected,
+    this.allowNone = true,
   });
 
   final int selectedOffset;
   final ValueChanged<int> onSelected;
 
+  /// "None" turns the reminder off; a core reminder cannot be.
+  final bool allowNone;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
-    final offsets = [0, 5, 10, 15, 20, 30, 45, 60];
+    final offsets = [if (allowNone) 0, 5, 10, 15, 20, 30, 45, 60];
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
