@@ -20,6 +20,7 @@ import '../../app_guide/presentation/app_guide_screen.dart';
 import '../../../core/feature_flags.dart';
 import '../../../core/platform/app_platform.dart';
 import '../../mentor/presentation/mentor_screen.dart';
+import '../../prayer/presentation/jamaah_times_screen.dart';
 import '../../strict/presentation/daily_limits_screen.dart';
 import '../../strict/presentation/focus_lock_screen.dart';
 import '../../strict/presentation/salah_lock_screen.dart';
@@ -161,6 +162,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 accent: tokens.prayerAccent,
                 onTap: () =>
                     _openDetail(context, const PrayerTimeSettingsPage()),
+              ),
+              // The mosque's jamaat times (reminders, salah lock, texts).
+              const SizedBox(height: AppSpacing.sm),
+              SettingsActionTile(
+                icon: Icons.groups_rounded,
+                title: l10n.jamaahTimesTitle,
+                subtitle: l10n.jamaahTimesSubtitle,
+                accent: tokens.prayerAccent,
+                onTap: () => _openDetail(context, const JamaahTimesScreen()),
               ),
               const SizedBox(height: AppSpacing.sm),
               SettingsActionTile(

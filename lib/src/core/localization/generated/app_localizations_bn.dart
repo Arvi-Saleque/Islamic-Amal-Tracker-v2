@@ -11269,4 +11269,51 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get dhikrIntervalIosNote =>
       'iPhone-এ এগুলো নোটিফিকেশন হিসেবে আসে, দিনে সর্বোচ্চ ১৪টা: বিরতি ছোট হলে সময়গুলো ছড়িয়ে দেওয়া হয়। \"পড়েছি\" নোটিফিকেশনের একটা বোতাম; অ্যাপ পরেরবার খুললে গণনা যোগ হয়।';
+
+  @override
+  String get jamaahTimesTitle => 'জামাতের সময়';
+
+  @override
+  String get jamaahTimesSubtitle =>
+      'মসজিদের জামাতের সময় আর জামাতের রিমাইন্ডার';
+
+  @override
+  String get jamaahTimesIntro =>
+      'আপনার মসজিদে কোন নামাজের জামাত কখন হয়, এখানে দিয়ে রাখুন। তাহলে:';
+
+  @override
+  String get jamaahTimesUseReminder =>
+      'নামাজের মূল রিমাইন্ডার জামাতের কয়েক মিনিট আগে বাজবে';
+
+  @override
+  String get jamaahTimesUseLock => 'সালাত লক জামাতের সময় ধরে চলতে পারবে';
+
+  @override
+  String get jamaahTimesUseText =>
+      'যেকোনো রিমাইন্ডার জামাতের আগে বা পরে রাখতে পারবেন';
+
+  @override
+  String get jamaahTimesHowTo =>
+      'একটা নামাজে চাপ দিয়ে নিয়মিত সময় দিন। কোনো দিন জামাত অন্য সময়ে হলে শুধু আজকের জন্য আলাদা সময় দিন।';
+
+  @override
+  String get jamaahTimesSetButton => 'জামাতের সময় সেট করুন';
+
+  @override
+  String get jamaahClearTime => 'সময় মুছুন';
+
+  @override
+  String get jamaahCoreLeadLabel => 'মূল রিমাইন্ডার জামাতের কত মিনিট আগে';
+
+  @override
+  String get jamaahCoreHint =>
+      'জামাতের সময় দেওয়া থাকলে এই নামাজের মূল রিমাইন্ডার নিজের সময়ের বদলে জামাতের আগে বাজে। সময় মুছলে আগের সময়ে ফিরে যায়।';
+
+  @override
+  String get jamaahCoreHintNoTime =>
+      'জামাতের সময় দিলে এই নামাজের মূল রিমাইন্ডার জামাতের আগে বাজবে।';
+
+  @override
+  String get jamaahJumuahFollowsDhuhr =>
+      'শুক্রবারে যোহরের মূল রিমাইন্ডার জুমু\'আর জামাতের আগে বাজবে।';
 }

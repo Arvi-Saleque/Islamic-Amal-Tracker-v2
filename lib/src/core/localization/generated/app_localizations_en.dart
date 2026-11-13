@@ -11275,4 +11275,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dhikrIntervalIosNote =>
       'On iPhone these come as notifications, at most 14 a day: a shorter interval is spread out to fit. \"Recited\" is a button on the notification; the count is added when the app is next opened.';
+
+  @override
+  String get jamaahTimesTitle => 'Jamaat times';
+
+  @override
+  String get jamaahTimesSubtitle =>
+      'Your mosque\'s jamaat times and jamaat reminders';
+
+  @override
+  String get jamaahTimesIntro =>
+      'Set when each prayer\'s jamaat is held at your mosque. Then:';
+
+  @override
+  String get jamaahTimesUseReminder =>
+      'the prayer\'s main reminder rings a few minutes before the jamaat';
+
+  @override
+  String get jamaahTimesUseLock => 'the salah lock can follow the jamaat time';
+
+  @override
+  String get jamaahTimesUseText =>
+      'any reminder can be set before or after the jamaat';
+
+  @override
+  String get jamaahTimesHowTo =>
+      'Tap a prayer and set its regular time. If the jamaat is at another time on some day, set a time for today only.';
+
+  @override
+  String get jamaahTimesSetButton => 'Set jamaat times';
+
+  @override
+  String get jamaahClearTime => 'Clear time';
+
+  @override
+  String get jamaahCoreLeadLabel => 'Main reminder, minutes before the jamaat';
+
+  @override
+  String get jamaahCoreHint =>
+      'With a jamaat time, this prayer\'s main reminder rings before the jamaat instead of at its own time. Clear the time and it goes back.';
+
+  @override
+  String get jamaahCoreHintNoTime =>
+      'Set a jamaat time and this prayer\'s main reminder will ring before the jamaat.';
+
+  @override
+  String get jamaahJumuahFollowsDhuhr =>
+      'On Fridays, Dhuhr\'s main reminder rings before the Jumu\'ah jamaat.';
 }

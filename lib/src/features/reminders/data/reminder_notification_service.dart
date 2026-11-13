@@ -3376,6 +3376,14 @@ class ReminderNotificationService with WidgetsBindingObserver {
           rule.descriptionKey!.isNotEmpty) {
         body = resolveNoteFromKey(l10n, rule.descriptionKey!, '');
       }
+      // A reminder before or after the jamaat says when the jamaat is (a
+      // core prayer reminder too, once it follows the jamaat time).
+      final isJamaahRule =
+          rule.scheduleType == ReminderScheduleType.beforeJamaah.value ||
+          rule.scheduleType == ReminderScheduleType.afterJamaah.value;
+      if (body.isEmpty && isJamaahRule && jamaahAt != null) {
+        body = jamaahReminderBodyText(l10n, jamaahAt);
+      }
       if (body.isEmpty) {
         body =
             coreReminderBody(

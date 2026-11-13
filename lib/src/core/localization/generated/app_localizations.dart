@@ -19913,6 +19913,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On iPhone these come as notifications, at most 14 a day: a shorter interval is spread out to fit. \"Recited\" is a button on the notification; the count is added when the app is next opened.'**
   String get dhikrIntervalIosNote;
+
+  /// No description provided for @jamaahTimesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat times'**
+  String get jamaahTimesTitle;
+
+  /// No description provided for @jamaahTimesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mosque\'s jamaat times and jamaat reminders'**
+  String get jamaahTimesSubtitle;
+
+  /// No description provided for @jamaahTimesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Set when each prayer\'s jamaat is held at your mosque. Then:'**
+  String get jamaahTimesIntro;
+
+  /// No description provided for @jamaahTimesUseReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'the prayer\'s main reminder rings a few minutes before the jamaat'**
+  String get jamaahTimesUseReminder;
+
+  /// No description provided for @jamaahTimesUseLock.
+  ///
+  /// In en, this message translates to:
+  /// **'the salah lock can follow the jamaat time'**
+  String get jamaahTimesUseLock;
+
+  /// No description provided for @jamaahTimesUseText.
+  ///
+  /// In en, this message translates to:
+  /// **'any reminder can be set before or after the jamaat'**
+  String get jamaahTimesUseText;
+
+  /// No description provided for @jamaahTimesHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a prayer and set its regular time. If the jamaat is at another time on some day, set a time for today only.'**
+  String get jamaahTimesHowTo;
+
+  /// No description provided for @jamaahTimesSetButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Set jamaat times'**
+  String get jamaahTimesSetButton;
+
+  /// No description provided for @jamaahClearTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear time'**
+  String get jamaahClearTime;
+
+  /// No description provided for @jamaahCoreLeadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Main reminder, minutes before the jamaat'**
+  String get jamaahCoreLeadLabel;
+
+  /// No description provided for @jamaahCoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With a jamaat time, this prayer\'s main reminder rings before the jamaat instead of at its own time. Clear the time and it goes back.'**
+  String get jamaahCoreHint;
+
+  /// No description provided for @jamaahCoreHintNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a jamaat time and this prayer\'s main reminder will ring before the jamaat.'**
+  String get jamaahCoreHintNoTime;
+
+  /// No description provided for @jamaahJumuahFollowsDhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'On Fridays, Dhuhr\'s main reminder rings before the Jumu\'ah jamaat.'**
+  String get jamaahJumuahFollowsDhuhr;
 }
 
 class _AppLocalizationsDelegate

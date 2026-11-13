@@ -753,6 +753,7 @@ const _allowedReminderMutationPaths = <String>{
   'lib/src/features/reminders/data/reminder_repository_disable.dart',
   'lib/src/features/reminders/data/reminder_repository_save_fixed_time.dart',
   'lib/src/features/reminders/data/reminder_repository_save_prayer_relative.dart',
+  'lib/src/features/reminders/data/reminder_repository_schedule.dart',
   // Tracker archive cascades reminder-rule tombstones inside the same sync transaction.
   'lib/src/features/tracker/data/tracker_repository.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',

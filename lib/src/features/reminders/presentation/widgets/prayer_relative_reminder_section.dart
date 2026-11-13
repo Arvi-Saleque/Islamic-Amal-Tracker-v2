@@ -9,6 +9,7 @@ import '../../../prayer/data/prayer_time_anchor.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/data/prayer_time_service.dart';
 import '../../../prayer/data/jamaah_settings_repository.dart';
+import '../../../prayer/presentation/jamaah_times_screen.dart';
 import '../controllers/reminder_form_controller.dart';
 import '../models/reminder_mode.dart';
 import 'reminder_prayer_offset_controls.dart';
@@ -129,6 +130,8 @@ class PrayerRelativeReminderSection extends ConsumerWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
+          // There was no way to set it from here (or anywhere) before.
+          const JamaahTimesLink(),
         ],
       ],
     );

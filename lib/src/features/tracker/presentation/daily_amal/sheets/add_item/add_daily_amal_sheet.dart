@@ -24,8 +24,8 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   String? _selectedCategoryId;
-  RoutineTimeKey? _selectedRoutineSlot;
-  RoutineTimeKey? _initialRoutineSlot;
+  List<RoutineTimeKey> _selectedRoutineKeys = const [];
+  List<RoutineTimeKey> _initialRoutineKeys = const [];
   bool _saving = false;
   bool _isInitialized = false;
 
@@ -39,9 +39,11 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
       if (item != null) {
         _titleController.text = item.title;
         _selectedCategoryId = item.categoryId;
-        // An item can be in several routines; the picker shows the first.
-        _initialRoutineSlot = RoutineTimeKey.firstFromValue(item.routineSlot);
-        _selectedRoutineSlot = _initialRoutineSlot;
+        // An item can be in several routine times; the chips show them all.
+        _initialRoutineKeys = RoutineTimeKey.listFromValue(
+          item.routineSlot,
+        ).toList();
+        _selectedRoutineKeys = _initialRoutineKeys;
       }
       _isInitialized = true;
     }
@@ -80,12 +82,12 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
                 titleController: _titleController,
                 categories: categories,
                 selectedCategoryId: _selectedCategoryId,
-                selectedRoutineSlot: _selectedRoutineSlot,
+                selectedRoutineKeys: _selectedRoutineKeys,
                 onCategoryChanged: (value) {
                   setState(() => _selectedCategoryId = value);
                 },
-                onRoutineSlotChanged: (slot) {
-                  setState(() => _selectedRoutineSlot = slot);
+                onRoutineKeysChanged: (keys) {
+                  setState(() => _selectedRoutineKeys = keys);
                 },
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -153,11 +155,11 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
         newItemId = item.id;
       }
 
-      if (item == null || _selectedRoutineSlot != _initialRoutineSlot) {
-        await repository.moveItemTime(
+      if (RoutineTimeKey.joinValue(_selectedRoutineKeys) !=
+          RoutineTimeKey.joinValue(_initialRoutineKeys)) {
+        await repository.setItemTimeKeys(
           trackerItemId: newItemId,
-          from: _initialRoutineSlot,
-          to: _selectedRoutineSlot,
+          keys: _selectedRoutineKeys,
         );
       }
 

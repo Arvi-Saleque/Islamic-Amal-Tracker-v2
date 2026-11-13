@@ -16,6 +16,7 @@ import '../../../core/sync/sync_write_identity.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
 import '../../tracker/data/tracker_repository.dart';
+import 'reminder_schedule_snapshot.dart';
 import 'sync/reminder_sync_mapper.dart';
 
 part 'reminder_repository_queries.dart';
@@ -26,6 +27,7 @@ part 'reminder_repository_tracker_flags.dart';
 part 'reminder_repository_target_key.dart';
 part 'reminder_repository_core_repair.dart';
 part 'reminder_repository_core_defaults.dart';
+part 'reminder_repository_schedule.dart';
 
 final reminderRepositoryProvider = Provider<ReminderRepository>((ref) {
   final database = ref.watch(appDatabaseProvider);
