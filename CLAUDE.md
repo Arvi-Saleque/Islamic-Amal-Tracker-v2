@@ -2261,6 +2261,59 @@ the unsigned CI build and the Dart tests prove it.
   jamaat time text when the core rule is jamaah-type. Test:
   `test/features/reminders/jamaah_core_reminders_test.dart`.
 
+
+### 68. Sun path and by-time view on the Dhikr and Reading pages (2026-11-13, branch feat/time-groups-dhikr-reading)
+User's request (from a reviewer): the Amal page's split by prayer time on
+the Dhikr and Reading pages too. User's decision: a dhikr/reading in
+several routine times is listed under EACH of them (the Amal page keeps
+"first time only").
+- Shared: `AmalSunPathCard` takes `accent`, `headline`, `allLabel`,
+  `dotSemantics`; `AmalGroupProgress(fraction:)` (Dhikr/Reading rings =
+  average progress); `TimeSectionCard` (`tracker/presentation/widgets/`,
+  was the Amal dashboard's private section); `watchSunPathDay`
+  (`widgets/sun_path_day.dart`); `widgets/time_entries.dart`
+  (`itemsByEveryTime`, `timeGroupProgress`, `ownTimeTarget`,
+  `sessionAmount`, `dhikrTimeProgress`, `readingTimeProgress`);
+  `routineTimesOf` / `routineTimesInDayOrder` in `routine_time.dart`.
+  View state per page: `dhikrViewChoiceProvider` /
+  `readingViewChoiceProvider` and their section toggles in
+  `amal_view_controller.dart`.
+- "All" = the old page unchanged (Dhikr: summary card, carousel, counter,
+  list). A prayer picked: Dhikr shows the carousel of that prayer's dhikr,
+  the counter (the picked dhikr, else the first unfinished) and one
+  `TimeSectionCard` per routine time; counting there passes
+  `routineSlot`, so it fills that time's session count like the routine
+  page. A time with its own target (`slot_targets` / `sessionTarget`)
+  counts that time's amount and the card shows "এই সময়ে x/y". Reading:
+  sections; the log sheet gets the time (`ReadingItemCard.routineTime`).
+- Not picked yet: opens at the current prayer when it has items. The
+  tours switch to "all" first.
+- Test: `test/features/tracker/time_entries_test.dart`.
+- Same branch, the reviewer's other two points:
+  - Routine reorder jumped and the page scrolled to the top: any item
+    change reloads `routineDayViewProvider` (it watches
+    `visibleRoutineTimesProvider` -> `routineItemsByTimeProvider`), and the
+    page showed a loading card meanwhile. Now `skipLoadingOnReload: true`
+    in `routines_screen.dart`, plus `_routineOrderOverrideProvider` in
+    `routine_body.dart`: the dragged order shows at once (for 5 s, the
+    saved order is the same by then), a failed save drops it and shows
+    `routineOrderNotSaved`. The save itself was right. Test:
+    `test/features/routines/routine_reorder_test.dart`.
+  - Arabic names (user's decision: no setting, a popup): 
+    `tracker/presentation/widgets/arabic_name.dart`. `ArabicAwareName`
+    shows a name with Arabic letters in Noto Naskh (x1.1; at most 3 lines
+    on cards) with a zoom icon; a tap opens `showArabicTextPopup` (the
+    whole text big, A-/A+ 20..60 saved as the app's one Arabic size
+    `ArabicFontSettings.fontSize`, the description under it). Used on
+    routine cards (a card tap opens it too; dua-linked items keep the dua
+    sheet), dhikr cards, tasbih counter, carousel (font only), amal and
+    reading cards. Names never use the mushaf fonts. Test:
+    `test/features/tracker/arabic_name_test.dart`.
+  - Found on the phone: the Hafs font draws the Arabic comma "،" and
+    semicolon "؛" as a dotted circle. 10 dua-book entries have the comma in
+    `arabicText`; `QuranArabicText` now takes those two characters from
+    Noto Naskh when the font is Hafs (not in the search-highlight path).
+
 ## Open items (in priority order)
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next

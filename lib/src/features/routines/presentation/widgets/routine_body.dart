@@ -39,6 +39,7 @@ import '../../../dua/presentation/sheets/dua_detail_sheet.dart';
 import '../routine_showcase.dart';
 import '../../../focus/domain/focus_timer.dart';
 import '../../../focus/presentation/focus_start_sheet.dart';
+import '../../../tracker/presentation/widgets/arabic_name.dart';
 
 /// The routine page's day: the prayers and the routine times in time
 /// order, the "now" line, and each time with its items (built-in times) or
@@ -235,6 +236,59 @@ class _NowEntry extends _TimelineEntry {
   const _NowEntry(super.start);
 }
 
+/// A reorder the user just made in one routine time (key value -> item ids
+/// in the new order). The list shows it right away, until the saved order
+/// arrives from the database (it is the same then), so it does not jump
+/// back in between. Dropped on a failed save.
+class _RoutineOrderOverride {
+  const _RoutineOrderOverride(this.ids, this.at);
+
+  final List<String> ids;
+  final DateTime at;
+}
+
+final _routineOrderOverrideProvider =
+    NotifierProvider<
+      _RoutineOrderOverrideController,
+      Map<String, _RoutineOrderOverride>
+    >(_RoutineOrderOverrideController.new);
+
+class _RoutineOrderOverrideController
+    extends Notifier<Map<String, _RoutineOrderOverride>> {
+  @override
+  Map<String, _RoutineOrderOverride> build() => const {};
+
+  void set(RoutineTimeKey key, List<String> ids) =>
+      state = {...state, key.value: _RoutineOrderOverride(ids, DateTime.now())};
+
+  void drop(RoutineTimeKey key) =>
+      state = {...state}..remove(key.value);
+}
+
+/// [summary] in the order of a fresh reorder override, if there is one for
+/// the same items (an item added or removed meanwhile ends it).
+RoutineSlotSummary _withRoutineOrderOverride(
+  RoutineSlotSummary summary,
+  _RoutineOrderOverride? override,
+) {
+  if (override == null ||
+      DateTime.now().difference(override.at) > const Duration(seconds: 5)) {
+    return summary;
+  }
+  final byId = {for (final entry in summary.items) entry.item.id: entry};
+  if (byId.length != override.ids.length ||
+      !override.ids.every(byId.containsKey)) {
+    return summary;
+  }
+  return RoutineSlotSummary(
+    time: summary.time,
+    items: [for (final id in override.ids) byId[id]!],
+    completedCount: summary.completedCount,
+    totalCount: summary.totalCount,
+    progress: summary.progress,
+  );
+}
+
 class _RoutineSlotSection extends ConsumerWidget {
   const _RoutineSlotSection({
     required this.summary,
@@ -266,6 +320,10 @@ class _RoutineSlotSection extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
+    final summary = _withRoutineOrderOverride(
+      this.summary,
+      ref.watch(_routineOrderOverrideProvider)[this.summary.time.value],
+    );
     final items = summary.items;
     bool hasAmal = false;
     bool hasDhikr = false;
@@ -535,9 +593,19 @@ class _RoutineSlotSection extends ConsumerWidget {
         items.insert(newIndex, item);
 
         final orderedIds = items.map((i) => i.item.id).toList();
-        await ref
-            .read(trackerRepositoryProvider)
-            .reorderTimeItems(key: summary.time, orderedItemIds: orderedIds);
+        final overrides = ref.read(_routineOrderOverrideProvider.notifier);
+        overrides.set(summary.time, orderedIds);
+        try {
+          await ref
+              .read(trackerRepositoryProvider)
+              .reorderTimeItems(key: summary.time, orderedItemIds: orderedIds);
+        } catch (_) {
+          overrides.drop(summary.time);
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.routineOrderNotSaved)),
+          );
+        }
       },
       children: [
         for (var i = 0; i < summary.items.length; i++)
@@ -822,8 +890,19 @@ class _RoutineItemCard extends ConsumerWidget {
                   if (entry != null && context.mounted) {
                     showDuaDetailSheet(context, entry, null, null, null);
                   }
+                  return;
                 }
               } catch (_) {}
+            }
+            // A name written in Arabic opens big (the dua sheet above
+            // already has its own size buttons).
+            if (hasArabicText(item.title) && context.mounted) {
+              await showArabicTextPopup(
+                context,
+                text: item.title,
+                note: item.description,
+                accent: sectionColor,
+              );
             }
           },
           child: Container(
@@ -856,8 +935,14 @@ class _RoutineItemCard extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Flexible(
-                            child: Text(
+                            child: ArabicAwareName(
                               item.title,
+                              maxLines: hasArabicText(item.title) ? 3 : null,
+                              overflow: hasArabicText(item.title)
+                                  ? TextOverflow.ellipsis
+                                  : null,
+                              note: item.description,
+                              accent: sectionColor,
                               style: textTheme.bodyMedium?.copyWith(
                                 color: isDone
                                     ? colorScheme.onSurfaceVariant.withValues(

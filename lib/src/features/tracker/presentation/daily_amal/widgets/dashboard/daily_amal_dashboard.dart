@@ -16,7 +16,6 @@ import '../../../../../day_planner/domain/plan_block_time.dart';
 import '../../../../../day_planner/presentation/providers/day_planner_providers.dart';
 import '../../../../../home/presentation/providers/home_date_provider.dart';
 import '../../../../../../core/utils/app_date_utils.dart';
-import '../../../../../../core/utils/app_time_formatter.dart';
 import '../../../../../routine_times/domain/routine_time.dart';
 import '../../../../../routine_times/routine_times_providers.dart';
 import '../../models/amal_time_group.dart';
@@ -28,6 +27,7 @@ import '../timeline/timeline_amal_item.dart';
 import '../../../amal_showcase.dart';
 import '../../providers/amal_daily_progress_provider.dart';
 import '../../../../../routine_times/presentation/item_reminder_sheet.dart';
+import '../../../widgets/time_section_card.dart';
 
 class DailyAmalDashboard extends ConsumerWidget {
   const DailyAmalDashboard({
@@ -366,13 +366,7 @@ class DailyAmalDashboard extends ConsumerWidget {
     // Day order: each prayer's built-in times, then the own times starting
     // in that prayer's time; "any time" last.
     final order = <RoutineTime?>[
-      for (final group in AmalTimeGroup.prayers) ...[
-        for (final slot in group.slots)
-          ...times.where((time) => time.builtin == slot),
-        ...times.where(
-          (time) => time.isCustom && time.groupOn(prayers) == group,
-        ),
-      ],
+      ...routineTimesInDayOrder(times, prayers),
       null,
     ];
     final sections = <Widget>[];
@@ -392,7 +386,7 @@ class DailyAmalDashboard extends ConsumerWidget {
           .where((item) => logsByItemId[item.id]?.isCompleted ?? false)
           .length;
       sections.add(
-        _AmalTimeSection(
+        TimeSectionCard(
           title: time == null
               ? l10n.amalSunAnytime
               : routineTimeName(l10n, time),
@@ -518,123 +512,4 @@ Future<bool> _showConfirmDialog({
   );
 
   return result ?? false;
-}
-
-/// One routine time in the by-time view: a header with its progress, and
-/// its amal when open.
-class _AmalTimeSection extends StatelessWidget {
-  const _AmalTimeSection({
-    required this.title,
-    required this.done,
-    required this.total,
-    required this.isNow,
-    required this.open,
-    required this.onTap,
-    required this.children,
-  });
-
-  final String title;
-  final int done;
-  final int total;
-  final bool isNow;
-  final bool open;
-  final VoidCallback onTap;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    final accent = tokens.amal;
-    String n(int value) =>
-        AppTimeFormatter.localizeDigits('$value', l10n.localeName);
-    final complete = total > 0 && done == total;
-
-    return PremiumCard(
-      accent: accent,
-      selected: open,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            button: true,
-            expanded: open,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(tokens.cardRadius),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: complete ? accent : tokens.borderStrongColor,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: textTheme.titleSmall?.copyWith(
-                          color: tokens.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    if (isNow) ...[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: accent.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(
-                            tokens.pillRadius,
-                          ),
-                        ),
-                        child: Text(
-                          l10n.amalSunNow,
-                          style: textTheme.labelSmall?.copyWith(
-                            color: tokens.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                    ],
-                    Text(
-                      '${n(done)}/${n(total)}',
-                      style: textTheme.labelMedium?.copyWith(
-                        color: tokens.textSecondary,
-                      ),
-                    ),
-                    Icon(
-                      open
-                          ? Icons.expand_less_rounded
-                          : Icons.expand_more_rounded,
-                      color: tokens.textMuted,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (open) ...[
-            const SizedBox(height: AppSpacing.xs),
-            ...children,
-            const SizedBox(height: AppSpacing.xs),
-          ],
-        ],
-      ),
-    );
-  }
 }

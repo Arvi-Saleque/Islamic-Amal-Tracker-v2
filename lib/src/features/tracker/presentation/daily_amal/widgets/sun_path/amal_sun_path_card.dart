@@ -30,9 +30,11 @@ Offset _dotCentre(AmalTimeGroup group) => group == AmalTimeGroup.isha
     ? _ishaPoint
     : _onArc(amalSunPathPosition(group));
 
-/// The Amal page's head: the day as the sun's path, with a dot per prayer
-/// whose ring fills as that time's amal get done, the sun where it is now,
-/// and the switches between the whole list and "any time".
+/// The head of the Amal, Dhikr and Reading pages: the day as the sun's
+/// path, with a dot per prayer whose ring fills as that time's items get
+/// done, the sun where it is now, and the switches between the whole list
+/// and "any time". Defaults are the Amal page's; the other pages pass
+/// their [accent] and words.
 class AmalSunPathCard extends StatelessWidget {
   const AmalSunPathCard({
     required this.progress,
@@ -45,6 +47,10 @@ class AmalSunPathCard extends StatelessWidget {
     required this.nowMinute,
     required this.onPickGroup,
     required this.onPickAll,
+    this.accent,
+    this.headline,
+    this.allLabel,
+    this.dotSemantics,
     super.key,
   });
 
@@ -65,13 +71,27 @@ class AmalSunPathCard extends StatelessWidget {
   final ValueChanged<AmalTimeGroup> onPickGroup;
   final VoidCallback onPickAll;
 
+  /// The page's colour (default: amal).
+  final Color? accent;
+
+  /// The line on top (default: "x/y আমল হয়েছে").
+  final String? headline;
+
+  /// The "whole list" pill (default: "সব আমল").
+  final String? allLabel;
+
+  /// A dot's screen-reader label from the prayer and its done/total
+  /// (default: the amal wording).
+  final String Function(String prayer, String done, String total)?
+  dotSemantics;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final locale = l10n.localeName;
-    final accent = tokens.amal;
+    final accent = this.accent ?? tokens.amal;
     String n(int value) => AppTimeFormatter.localizeDigits('$value', locale);
     final anytime =
         progress[AmalTimeGroup.anytime] ?? const AmalGroupProgress(0, 0);
@@ -91,7 +111,7 @@ class AmalSunPathCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  l10n.amalSunDone(n(completed), n(total)),
+                  headline ?? l10n.amalSunDone(n(completed), n(total)),
                   style: textTheme.titleSmall?.copyWith(
                     color: tokens.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -123,6 +143,8 @@ class AmalSunPathCard extends StatelessWidget {
                     progress: progress[group] ?? const AmalGroupProgress(0, 0),
                     selected: !isAll && selected == group,
                     isNow: currentGroup == group,
+                    accent: accent,
+                    semantics: dotSemantics ?? l10n.amalSunDotSemantics,
                     onTap: () => onPickGroup(group),
                   ),
                 );
@@ -162,7 +184,7 @@ class AmalSunPathCard extends StatelessWidget {
             runSpacing: AppSpacing.sm,
             children: [
               PremiumSelectablePill(
-                label: l10n.amalSunAll,
+                label: allLabel ?? l10n.amalSunAll,
                 icon: Icons.format_list_bulleted_rounded,
                 selected: isAll,
                 accent: accent,
@@ -193,6 +215,8 @@ class _SunPathDot extends StatelessWidget {
     required this.progress,
     required this.selected,
     required this.isNow,
+    required this.accent,
+    required this.semantics,
     required this.onTap,
   });
 
@@ -200,6 +224,8 @@ class _SunPathDot extends StatelessWidget {
   final AmalGroupProgress progress;
   final bool selected;
   final bool isNow;
+  final Color accent;
+  final String Function(String prayer, String done, String total) semantics;
   final VoidCallback onTap;
 
   @override
@@ -208,18 +234,13 @@ class _SunPathDot extends StatelessWidget {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final locale = l10n.localeName;
-    final accent = tokens.amal;
     String n(int value) => AppTimeFormatter.localizeDigits('$value', locale);
     final count = '${n(progress.done)}/${n(progress.total)}';
 
     return Semantics(
       button: true,
       selected: selected,
-      label: l10n.amalSunDotSemantics(
-        label,
-        n(progress.done),
-        n(progress.total),
-      ),
+      label: semantics(label, n(progress.done), n(progress.total)),
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,

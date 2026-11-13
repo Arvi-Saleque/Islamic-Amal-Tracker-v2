@@ -5473,5 +5473,21 @@
   "jamaahCoreLeadLabel": "Main reminder, minutes before the jamaat",
   "jamaahCoreHint": "With a jamaat time, this prayer's main reminder rings before the jamaat instead of at its own time. Clear the time and it goes back.",
   "jamaahCoreHintNoTime": "Set a jamaat time and this prayer's main reminder will ring before the jamaat.",
-  "jamaahJumuahFollowsDhuhr": "On Fridays, Dhuhr's main reminder rings before the Jumu'ah jamaat."
+  "jamaahJumuahFollowsDhuhr": "On Fridays, Dhuhr's main reminder rings before the Jumu'ah jamaat.",
+  "dhikrSunDone": "{done}/{total} dhikr complete",
+  "@dhikrSunDone": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+  "dhikrSunAll": "All dhikr",
+  "readingSunDone": "{done}/{total} readings complete",
+  "@readingSunDone": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+  "readingSunAll": "All reading",
+  "timeSunDotSemantics": "{prayer}: {done} of {total} complete",
+  "@timeSunDotSemantics": {"placeholders": {"prayer": {"type": "String"}, "done": {"type": "String"}, "total": {"type": "String"}}},
+  "timeGroupEmpty": "Nothing set for this time yet",
+  "timeGroupEmptyBody": "Use \"Add to routine\" on an item to put it here.",
+  "timeOwnCount": "This time: {done}/{target}",
+  "@timeOwnCount": {"placeholders": {"done": {"type": "String"}, "target": {"type": "String"}}},
+  "arabicEnlargeHint": "Show it big",
+  "arabicSmaller": "Smaller Arabic",
+  "arabicBigger": "Bigger Arabic",
+  "routineOrderNotSaved": "The new order was not saved. Please try again."
 }

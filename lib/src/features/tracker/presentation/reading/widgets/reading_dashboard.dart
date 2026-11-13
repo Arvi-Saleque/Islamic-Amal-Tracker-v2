@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/database_enums.dart';
@@ -10,8 +11,16 @@ import 'reading_helpers.dart';
 import 'reading_item_card.dart';
 import 'reading_list_title.dart';
 import '../../reading_showcase.dart';
+import '../../../../day_planner/domain/plan_block_time.dart';
+import '../../../../routine_times/routine_times_providers.dart';
+import '../../daily_amal/models/amal_time_group.dart';
+import '../../daily_amal/providers/amal_view_controller.dart';
+import '../../daily_amal/widgets/sun_path/amal_sun_path_card.dart';
+import '../../widgets/sun_path_day.dart';
+import '../../widgets/time_entries.dart';
+import '../../widgets/time_section_card.dart';
 
-class ReadingDashboard extends StatelessWidget {
+class ReadingDashboard extends ConsumerWidget {
   const ReadingDashboard({
     required this.date,
     required this.items,
@@ -27,8 +36,169 @@ class ReadingDashboard extends StatelessWidget {
   final List<TrackerCategory> categories;
   final List<ReminderRule> reminders;
 
+  /// The sun path on top, then the whole page as before ("all reading"),
+  /// or the picked prayer's readings by routine time (a reading in several
+  /// times is in each).
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (items.isEmpty) return _buildAllView(context);
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final day = watchSunPathDay(ref, date);
+    final logsByItemId = {for (final log in logs) log.trackerItemId: log};
+    final sections = itemsByEveryTime(items, day.times, day.prayers);
+    final groupProgress = timeGroupProgress(
+      sections,
+      day.prayers,
+      (item, time) => readingTimeProgress(item, logsByItemId[item.id], time),
+    );
+    final completed = items
+        .where((item) => readingProgressFor(item, logsByItemId[item.id]) >= 1)
+        .length;
+    final current = day.currentGroup;
+    // Not picked yet: open at the time of day it is when that time has
+    // readings, else the whole page.
+    final choice =
+        ref.watch(readingViewChoiceProvider) ??
+        (current != null && groupProgress[current]!.total > 0
+            ? AmalViewChoice.group(current)
+            : const AmalViewChoice.all());
+    final viewController = ref.read(readingViewChoiceProvider.notifier);
+    String n(int value) =>
+        AppTimeFormatter.localizeDigits('$value', l10n.localeName);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AmalSunPathCard(
+          accent: tokens.readingAccent,
+          headline: l10n.readingSunDone(n(completed), n(items.length)),
+          allLabel: l10n.readingSunAll,
+          dotSemantics: l10n.timeSunDotSemantics,
+          progress: groupProgress,
+          completed: completed,
+          total: items.length,
+          selected: choice.group,
+          isAll: choice.isAll,
+          currentGroup: current,
+          sunPosition: day.sunPosition,
+          nowMinute: day.nowMinute,
+          onPickGroup: (group) =>
+              viewController.pick(AmalViewChoice.group(group)),
+          onPickAll: () => viewController.pick(const AmalViewChoice.all()),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        if (choice.isAll)
+          _buildAllView(context)
+        else
+          ..._buildTimeView(
+            context,
+            ref,
+            sections: [
+              for (final section in sections)
+                if (section.groupOn(day.prayers) == choice.group) section,
+            ],
+            logsByItemId: logsByItemId,
+            openGroup: choice.group!,
+            currentGroup: current,
+            prayers: day.prayers,
+          ),
+      ],
+    );
+  }
+
+  List<Widget> _buildTimeView(
+    BuildContext context,
+    WidgetRef ref, {
+    required List<TimeSectionItems> sections,
+    required Map<String, ReadingLog> logsByItemId,
+    required AmalTimeGroup openGroup,
+    required AmalTimeGroup? currentGroup,
+    required PrayerMinutes prayers,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    if (sections.isEmpty) {
+      return [
+        PremiumEmptyState(
+          icon: Icons.schedule_rounded,
+          title: l10n.timeGroupEmpty,
+          body: l10n.timeGroupEmptyBody,
+          accentColor: tokens.readingAccent,
+        ),
+      ];
+    }
+    final remindersByItemId = {
+      for (final reminder in reminders) reminder.targetId: reminder,
+    };
+    String amount(double value) =>
+        AppTimeFormatter.localizeDigits(numberText(value), l10n.localeName);
+    final toggles = ref.watch(readingSectionToggleProvider);
+    return [
+      for (final section in sections) ...[
+        () {
+          final open = amalSectionOpen(
+            toggles,
+            section.key,
+            inPickedGroup: section.groupOn(prayers) == openGroup,
+          );
+          return TimeSectionCard(
+            accent: tokens.readingAccent,
+            title: section.time == null
+                ? l10n.amalSunAnytime
+                : routineTimeName(l10n, section.time!),
+            done: section.items
+                .where(
+                  (item) =>
+                      readingTimeProgress(
+                        item,
+                        logsByItemId[item.id],
+                        section.time,
+                      ) >=
+                      1,
+                )
+                .length,
+            total: section.items.length,
+            isNow: section.groupOn(prayers) == currentGroup,
+            open: open,
+            onTap: () => ref
+                .read(readingSectionToggleProvider.notifier)
+                .toggle(section.key, open: open),
+            children: [
+              for (final item in section.items) ...[
+                ReadingItemCard(
+                  key: ValueKey('${item.id}-${section.key}'),
+                  date: date,
+                  item: item,
+                  log: logsByItemId[item.id],
+                  category: findReadingCategory(categories, item.categoryId),
+                  reminder: remindersByItemId[item.id],
+                  routineTime: section.time?.key,
+                  timeNote: () {
+                    final own = ownTimeTarget(item, section.time);
+                    if (own == null) return null;
+                    return l10n.timeOwnCount(
+                      amount(
+                        sessionAmount(
+                          logsByItemId[item.id]?.sessionValuesJson,
+                          section.time!,
+                        ),
+                      ),
+                      amount(own),
+                    );
+                  }(),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+            ],
+          );
+        }(),
+        const SizedBox(height: AppSpacing.md),
+      ],
+    ];
+  }
+
+  Widget _buildAllView(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final logsByItemId = {for (final log in logs) log.trackerItemId: log};
     final remindersByItemId = {

@@ -235,7 +235,11 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
           const SizedBox(height: AppSpacing.md),
           showcase(RoutineShowcase.nudgeKey, const RoutineNudgeBanner()),
           const SizedBox(height: AppSpacing.lg),
+          // A change to the routine (a reorder, an edit) recomputes the day;
+          // keep showing the page meanwhile, so it does not collapse to a
+          // loading card and lose the scroll position.
           viewAsync.when(
+            skipLoadingOnReload: true,
             data: (view) {
               if (!_showcaseStarted && routineProgress.hasValue) {
                 WidgetsBinding.instance.addPostFrameCallback(

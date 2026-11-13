@@ -19991,6 +19991,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On Fridays, Dhuhr\'s main reminder rings before the Jumu\'ah jamaat.'**
   String get jamaahJumuahFollowsDhuhr;
+
+  /// No description provided for @dhikrSunDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} dhikr complete'**
+  String dhikrSunDone(String done, String total);
+
+  /// No description provided for @dhikrSunAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All dhikr'**
+  String get dhikrSunAll;
+
+  /// No description provided for @readingSunDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} readings complete'**
+  String readingSunDone(String done, String total);
+
+  /// No description provided for @readingSunAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All reading'**
+  String get readingSunAll;
+
+  /// No description provided for @timeSunDotSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer}: {done} of {total} complete'**
+  String timeSunDotSemantics(String prayer, String done, String total);
+
+  /// No description provided for @timeGroupEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing set for this time yet'**
+  String get timeGroupEmpty;
+
+  /// No description provided for @timeGroupEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use \"Add to routine\" on an item to put it here.'**
+  String get timeGroupEmptyBody;
+
+  /// No description provided for @timeOwnCount.
+  ///
+  /// In en, this message translates to:
+  /// **'This time: {done}/{target}'**
+  String timeOwnCount(String done, String target);
+
+  /// No description provided for @arabicEnlargeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show it big'**
+  String get arabicEnlargeHint;
+
+  /// No description provided for @arabicSmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller Arabic'**
+  String get arabicSmaller;
+
+  /// No description provided for @arabicBigger.
+  ///
+  /// In en, this message translates to:
+  /// **'Bigger Arabic'**
+  String get arabicBigger;
+
+  /// No description provided for @routineOrderNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The new order was not saved. Please try again.'**
+  String get routineOrderNotSaved;
 }
 
 class _AppLocalizationsDelegate

@@ -89,12 +89,17 @@ double? amalSunPosition(int minute, PrayerMinutes prayers) {
   return null;
 }
 
-/// Done and total amal of one group.
+/// Done and total of one group (amal, or dhikr/reading entries). The ring
+/// fills by [fraction]: done/total, unless a page gives its own (Dhikr and
+/// Reading: the average progress, so a half-done count shows).
 class AmalGroupProgress {
-  const AmalGroupProgress(this.done, this.total);
+  const AmalGroupProgress(this.done, this.total, {double? fraction})
+    : _fraction = fraction;
 
   final int done;
   final int total;
+  final double? _fraction;
 
-  double get fraction => total == 0 ? 0 : done / total;
+  double get fraction =>
+      (_fraction ?? (total == 0 ? 0 : done / total)).clamp(0.0, 1.0);
 }

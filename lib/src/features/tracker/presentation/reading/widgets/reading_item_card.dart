@@ -16,6 +16,7 @@ import 'reading_helpers.dart';
 import 'reading_item_menu.dart';
 import '../utils/reading_l10n_helper.dart';
 import '../../../../../core/database/routine_time_key.dart';
+import '../../widgets/arabic_name.dart';
 
 class ReadingItemCard extends ConsumerWidget {
   const ReadingItemCard({
@@ -24,6 +25,8 @@ class ReadingItemCard extends ConsumerWidget {
     required this.log,
     required this.category,
     required this.reminder,
+    this.routineTime,
+    this.timeNote,
     super.key,
   });
 
@@ -32,6 +35,13 @@ class ReadingItemCard extends ConsumerWidget {
   final ReadingLog? log;
   final TrackerCategory? category;
   final ReminderRule? reminder;
+
+  /// The routine time this card is shown under (the Reading page's by-time
+  /// view): progress logged here also counts for that time.
+  final RoutineTimeKey? routineTime;
+
+  /// A line under the progress, e.g. that time's own count.
+  final String? timeNote;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,7 +75,7 @@ class ReadingItemCard extends ConsumerWidget {
 
     return PremiumCard(
       onTap: () =>
-          showReadingLogSheet(context, date, item, log, category, null),
+          showReadingLogSheet(context, date, item, log, category, routineTime),
       padding: const EdgeInsets.all(AppSpacing.md),
       glow: true,
       child: Column(
@@ -83,8 +93,14 @@ class ReadingItemCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    ArabicAwareName(
                       item.title,
+                      maxLines: hasArabicText(item.title) ? 3 : null,
+                      overflow: hasArabicText(item.title)
+                          ? TextOverflow.ellipsis
+                          : null,
+                      note: item.description,
+                      accent: tokens.readingAccent,
                       style: textTheme.titleMedium?.copyWith(
                         color: colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -194,7 +210,7 @@ class ReadingItemCard extends ConsumerWidget {
                   item,
                   log,
                   category,
-                  null,
+                  routineTime,
                 ),
                 icon: const Icon(Icons.edit_note_rounded),
                 label: Text(l10n.updateProgress),
@@ -206,6 +222,16 @@ class ReadingItemCard extends ConsumerWidget {
               ),
             ],
           ),
+          if (timeNote != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              timeNote!,
+              style: textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           if (log?.note != null && log!.note!.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(

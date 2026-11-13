@@ -9,6 +9,7 @@ import '../../utils/daily_amal_l10n_helper.dart';
 import 'timeline_amal_menu_button.dart';
 import 'timeline_amal_status_badge.dart';
 import '../../../../../../core/database/routine_time_key.dart';
+import '../../../widgets/arabic_name.dart';
 
 class TimelineAmalContent extends StatefulWidget {
   const TimelineAmalContent({
@@ -128,11 +129,18 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                                   : null,
                               decorationColor: tokens.amal,
                             ),
-                            child: Text(
+                            child: ArabicAwareName(
                               DailyAmalL10nHelper.localizeItemTitle(
                                 context,
                                 widget.item.title,
                               ),
+                              note: widget.item.description,
+                              accent: tokens.amal,
+                              maxLines:
+                                  hasArabicText(widget.item.title) ? 3 : null,
+                              overflow: hasArabicText(widget.item.title)
+                                  ? TextOverflow.ellipsis
+                                  : null,
                             ),
                           ),
                           if ((widget.item.description ?? '')
