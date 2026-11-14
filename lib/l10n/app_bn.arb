@@ -4879,5 +4879,16 @@
   "duaReaderSomeLeft": "কিছু দোয়া বাকি আছে",
   "duaReaderReadCount": "আজ {total}টির মধ্যে {read}টি দোয়া পড়া হয়েছে",
   "duaReaderReadRest": "বাকিগুলো পড়ুন",
-  "duaReaderBack": "রুটিনে ফিরে যান"
+  "duaReaderBack": "রুটিনে ফিরে যান",
+  "routineStartDhikr": "যিকির শুরু করুন",
+  "routineDhikrRest": "চালিয়ে যান: বাকি {count}টি",
+  "routineDhikrAgain": "যিকির আবার করুন",
+  "routineDhikrShort": "শুরু",
+  "dhikrSessionTitle": "{time} · যিকির",
+  "dhikrSessionAutoNext": "লক্ষ্য পূরণ হলে নিজে থেকেই পরেরটায় যাবে",
+  "dhikrSessionPrevious": "আগের যিকির",
+  "dhikrSessionNext": "পরের যিকির",
+  "dhikrSessionSomeLeft": "কিছু যিকির বাকি আছে",
+  "dhikrSessionDoneCount": "আজ {total}টির মধ্যে {done}টি যিকির পূর্ণ হয়েছে",
+  "dhikrSessionRest": "বাকিগুলো শেষ করুন"
 }

@@ -5645,5 +5645,19 @@
   "duaReaderReadCount": "{read} of {total} duas read today",
   "@duaReaderReadCount": {"placeholders": {"read": {"type": "String"}, "total": {"type": "String"}}},
   "duaReaderReadRest": "Read the ones left",
-  "duaReaderBack": "Back to the routine"
+  "duaReaderBack": "Back to the routine",
+  "routineStartDhikr": "Start the dhikr",
+  "routineDhikrRest": "Continue: {count} left",
+  "@routineDhikrRest": {"placeholders": {"count": {"type": "String"}}},
+  "routineDhikrAgain": "Do the dhikr again",
+  "routineDhikrShort": "Start",
+  "dhikrSessionTitle": "{time} · dhikr",
+  "@dhikrSessionTitle": {"placeholders": {"time": {"type": "String"}}},
+  "dhikrSessionAutoNext": "At the target it moves on by itself",
+  "dhikrSessionPrevious": "Previous dhikr",
+  "dhikrSessionNext": "Next dhikr",
+  "dhikrSessionSomeLeft": "Some are left",
+  "dhikrSessionDoneCount": "{done} of {total} dhikr finished today",
+  "@dhikrSessionDoneCount": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+  "dhikrSessionRest": "Finish the ones left"
 }

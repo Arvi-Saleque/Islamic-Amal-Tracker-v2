@@ -250,3 +250,27 @@ List<String> reorderWithinSubset(
     for (final id in all) inSubset.contains(id) ? moved[next++] : id,
   ];
 }
+
+/// A dhikr's count in routine time [slot] and the target it counts to: the
+/// time's own target when it has one (`slot_targets`), else the day's.
+({int current, int target}) routineDhikrCount(
+  RoutineItemProgress progress,
+  RoutineTimeKey slot,
+) {
+  final sessionTarget =
+      getSessionTargetForSlot(progress.item, slot)?.toInt() ?? 0;
+  if (sessionTarget > 0) {
+    return (
+      current: progress.sessionCounts?[slot.value] ?? 0,
+      target: sessionTarget,
+    );
+  }
+  return (
+    current: progress.completedCount?.toInt() ?? 0,
+    target: routineDhikrOverallTarget(progress),
+  );
+}
+
+/// The day's target of a dhikr (0 when it has none).
+int routineDhikrOverallTarget(RoutineItemProgress progress) =>
+    progress.targetCount?.toInt() ?? progress.item.targetValue?.toInt() ?? 0;

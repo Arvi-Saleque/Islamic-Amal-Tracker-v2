@@ -11822,4 +11822,43 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get duaReaderBack => 'রুটিনে ফিরে যান';
+
+  @override
+  String get routineStartDhikr => 'যিকির শুরু করুন';
+
+  @override
+  String routineDhikrRest(String count) {
+    return 'চালিয়ে যান: বাকি $countটি';
+  }
+
+  @override
+  String get routineDhikrAgain => 'যিকির আবার করুন';
+
+  @override
+  String get routineDhikrShort => 'শুরু';
+
+  @override
+  String dhikrSessionTitle(String time) {
+    return '$time · যিকির';
+  }
+
+  @override
+  String get dhikrSessionAutoNext => 'লক্ষ্য পূরণ হলে নিজে থেকেই পরেরটায় যাবে';
+
+  @override
+  String get dhikrSessionPrevious => 'আগের যিকির';
+
+  @override
+  String get dhikrSessionNext => 'পরের যিকির';
+
+  @override
+  String get dhikrSessionSomeLeft => 'কিছু যিকির বাকি আছে';
+
+  @override
+  String dhikrSessionDoneCount(String done, String total) {
+    return 'আজ $totalটির মধ্যে $doneটি যিকির পূর্ণ হয়েছে';
+  }
+
+  @override
+  String get dhikrSessionRest => 'বাকিগুলো শেষ করুন';
 }
