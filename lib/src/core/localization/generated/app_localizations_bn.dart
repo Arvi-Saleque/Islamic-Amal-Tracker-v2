@@ -11754,4 +11754,72 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get routineHideDone => 'সম্পন্নগুলো লুকান';
+
+  @override
+  String get routineReadAllDuas => 'সব দোয়া পড়ুন';
+
+  @override
+  String routineReadRestDuas(String count) {
+    return 'বাকি $countটি দোয়া পড়ুন';
+  }
+
+  @override
+  String get routineReadDuasAgain => 'দোয়াগুলো আবার পড়ুন';
+
+  @override
+  String get routineReadDuasShort => 'পড়ুন';
+
+  @override
+  String duaReaderTitle(String time) {
+    return '$time · দোয়া';
+  }
+
+  @override
+  String get duaReaderMissing => 'দোয়াটি পাওয়া যায়নি।';
+
+  @override
+  String get duaReaderReadNext => 'পড়েছি, পরেরটা';
+
+  @override
+  String get duaReaderRead => 'পড়েছি';
+
+  @override
+  String get duaReaderNext => 'পরেরটা';
+
+  @override
+  String get duaReaderFinish => 'শেষ';
+
+  @override
+  String get duaReaderMarkedRead => 'পড়া হয়েছে';
+
+  @override
+  String get duaReaderUndo => 'বাতিল';
+
+  @override
+  String duaReaderUpNext(String title) {
+    return 'পরের: $title';
+  }
+
+  @override
+  String get duaReaderPrevious => 'আগের দোয়া';
+
+  @override
+  String get duaReaderNextTooltip => 'পরের দোয়া';
+
+  @override
+  String get duaReaderAllReadTitle => 'মাশাআল্লাহ!';
+
+  @override
+  String get duaReaderSomeLeft => 'কিছু দোয়া বাকি আছে';
+
+  @override
+  String duaReaderReadCount(String read, String total) {
+    return 'আজ $totalটির মধ্যে $readটি দোয়া পড়া হয়েছে';
+  }
+
+  @override
+  String get duaReaderReadRest => 'বাকিগুলো পড়ুন';
+
+  @override
+  String get duaReaderBack => 'রুটিনে ফিরে যান';
 }

@@ -134,6 +134,20 @@ bool isRoutineDuaItem(TrackerItem item) {
   }
 }
 
+/// The dua-book id of an item added from the dua book, else null.
+String? routineDuaId(TrackerItem item) {
+  final raw = item.metadataJson;
+  if (raw == null || raw.isEmpty) return null;
+  try {
+    final meta = jsonDecode(raw);
+    if (meta is Map && meta['source'] == 'dua') {
+      final id = meta['duaId'];
+      if (id is String && id.isNotEmpty) return id;
+    }
+  } catch (_) {}
+  return null;
+}
+
 /// The kind of [item]: a dua from the dua book, a dhikr, a reading, else an
 /// amal (reflection and muhasabah items count as amal).
 RoutineItemCategory routineItemCategory(TrackerItem item) {

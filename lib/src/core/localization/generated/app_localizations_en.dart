@@ -11765,4 +11765,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routineHideDone => 'Hide the done ones';
+
+  @override
+  String get routineReadAllDuas => 'Read all the duas';
+
+  @override
+  String routineReadRestDuas(String count) {
+    return 'Read the $count left';
+  }
+
+  @override
+  String get routineReadDuasAgain => 'Read the duas again';
+
+  @override
+  String get routineReadDuasShort => 'Read';
+
+  @override
+  String duaReaderTitle(String time) {
+    return '$time · duas';
+  }
+
+  @override
+  String get duaReaderMissing => 'This dua was not found.';
+
+  @override
+  String get duaReaderReadNext => 'Read, next';
+
+  @override
+  String get duaReaderRead => 'Read';
+
+  @override
+  String get duaReaderNext => 'Next';
+
+  @override
+  String get duaReaderFinish => 'Finish';
+
+  @override
+  String get duaReaderMarkedRead => 'Read';
+
+  @override
+  String get duaReaderUndo => 'Undo';
+
+  @override
+  String duaReaderUpNext(String title) {
+    return 'Next: $title';
+  }
+
+  @override
+  String get duaReaderPrevious => 'Previous dua';
+
+  @override
+  String get duaReaderNextTooltip => 'Next dua';
+
+  @override
+  String get duaReaderAllReadTitle => 'MashaAllah!';
+
+  @override
+  String get duaReaderSomeLeft => 'Some are left';
+
+  @override
+  String duaReaderReadCount(String read, String total) {
+    return '$read of $total duas read today';
+  }
+
+  @override
+  String get duaReaderReadRest => 'Read the ones left';
+
+  @override
+  String get duaReaderBack => 'Back to the routine';
 }
