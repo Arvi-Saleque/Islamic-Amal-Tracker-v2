@@ -33,6 +33,7 @@ import '../../../tracker/presentation/reflection/sheets/log_reflection_sheet.dar
 import '../models/routine_item_progress.dart';
 import '../providers/routine_focus_provider.dart';
 import '../providers/routine_view_providers.dart';
+import '../dua_reader/routine_dua_reader.dart';
 import '../../../../core/database/routine_time_key.dart';
 import 'routine_helpers.dart';
 import '../sheets/add_to_routine_sheet.dart';
@@ -643,6 +644,16 @@ class _RoutineSlotSection extends ConsumerWidget {
       ],
     );
 
+    // The time's duas open in the reader, one after another (step 2).
+    final duaCount = kindCounts[RoutineItemCategory.dua];
+    void openDuaReader([String? startItemId]) => openRoutineDuaReader(
+      context,
+      slot: summary.time,
+      timeName: routineTimeName(l10n, time),
+      items: summary.items,
+      startItemId: startItemId,
+    );
+
     Widget buildList(List<RoutineItemProgress> list) => ReorderableListView(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -693,6 +704,7 @@ class _RoutineSlotSection extends ConsumerWidget {
                     _RoutineItemCard(
                       progressData: list[i],
                       slot: summary.time,
+                      onOpenDua: () => openDuaReader(list[i].item.id),
                       onRemove: () async {
                         final confirm = await showPremiumConfirmDialog(
                           context: context,
@@ -768,6 +780,10 @@ class _RoutineSlotSection extends ConsumerWidget {
               showDone: showDone,
               buildList: buildList,
               ofKind: ofKind,
+              onReadDuas: duaCount == null ? null : openDuaReader,
+              duasOnly: filter == RoutineItemCategory.dua,
+              duasLeft: duaCount == null ? 0 : duaCount.total - duaCount.done,
+              duasTotal: duaCount?.total ?? 0,
             )
           : buildList(summary.items);
     } else if (!isToday && otherDayItems.isNotEmpty) {
@@ -952,11 +968,15 @@ class _RoutineItemCard extends ConsumerWidget {
     required this.progressData,
     required this.slot,
     required this.onRemove,
+    this.onOpenDua,
   });
 
   final RoutineItemProgress progressData;
   final RoutineTimeKey slot;
   final VoidCallback onRemove;
+
+  /// Opens the time's dua reader at this dua (a dua from the dua book).
+  final VoidCallback? onOpenDua;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1002,6 +1022,10 @@ class _RoutineItemCard extends ConsumerWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(tokens.cardRadius - 1),
           onTap: () async {
+            if (onOpenDua != null && routineDuaId(item) != null) {
+              onOpenDua!();
+              return;
+            }
             final metadataRaw = item.metadataJson;
             if (metadataRaw != null && metadataRaw.isNotEmpty) {
               try {
@@ -1714,7 +1738,19 @@ class _FocusedItems extends ConsumerWidget {
     required this.showDone,
     required this.buildList,
     required this.ofKind,
+    this.onReadDuas,
+    this.duasOnly = false,
+    this.duasLeft = 0,
+    this.duasTotal = 0,
   });
+
+  /// Opens the dua reader (null when the time has no duas).
+  final void Function([String? startItemId])? onReadDuas;
+
+  /// Only the duas are shown: a big "read the duas" button on top.
+  final bool duasOnly;
+  final int duasLeft;
+  final int duasTotal;
 
   final List<RoutineItemProgress> shown;
   final List<RoutineItemProgress> folded;
@@ -1742,9 +1778,31 @@ class _FocusedItems extends ConsumerWidget {
         shown.any((e) => !e.isComplete);
     final showDoneController = ref.read(routineShowDoneProvider.notifier);
 
+    final readDuas = onReadDuas;
+    final readLabel = duasLeft <= 0
+        ? l10n.routineReadDuasAgain
+        : duasLeft >= duasTotal
+        ? l10n.routineReadAllDuas
+        : l10n.routineReadRestDuas(digits(duasLeft));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (duasOnly && readDuas != null) ...[
+          FilledButton.icon(
+            onPressed: () => readDuas(),
+            style: FilledButton.styleFrom(
+              backgroundColor: tokens.primaryAccent,
+              minimumSize: const Size.fromHeight(48),
+            ),
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: Text(
+              readLabel,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         if (allDone)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -1785,6 +1843,16 @@ class _FocusedItems extends ConsumerWidget {
                           ),
                         ),
                       ),
+                      if (kind == RoutineItemCategory.dua && readDuas != null)
+                        TextButton.icon(
+                          onPressed: () => readDuas(),
+                          icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                          label: Text(l10n.routineReadDuasShort),
+                          style: TextButton.styleFrom(
+                            foregroundColor: tokens.primaryAccent,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ),
                       Text(
                         '${digits(kindCounts[kind]?.done ?? 0)}/'
                         '${digits(kindCounts[kind]?.total ?? 0)}',

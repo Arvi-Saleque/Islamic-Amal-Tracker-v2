@@ -46,8 +46,14 @@ class DuaDetailSheet extends ConsumerStatefulWidget {
     required this.reminder,
     this.searchQuery = '',
     this.accentColor,
+    this.embedded = false,
     super.key,
   });
+
+  /// Shown inside a page (the routine's dua reader) instead of a bottom
+  /// sheet: no sheet corners or height cap, it fills its space, and the
+  /// action dock is left out (favourite and reminder stay in the header).
+  final bool embedded;
 
   final DuaEntry entry;
   final DuaCategory? category;
@@ -203,18 +209,21 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
 
     final accentColor = widget.accentColor ?? tokens.dua;
 
+    final corners = widget.embedded
+        ? BorderRadius.zero
+        : const BorderRadius.vertical(top: Radius.circular(24));
     return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.92,
-      ),
+      constraints: widget.embedded
+          ? null
+          : BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.92),
       decoration: BoxDecoration(
         color: tokens.pageBackground,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: corners,
       ),
       child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: corners,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: widget.embedded ? MainAxisSize.max : MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // 1. Refined Top Header Card
@@ -233,10 +242,12 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
               favoriteTooltip: isFavorite ? l10n.removeFavorite : l10n.favorite,
               reminderTooltip: l10n.reminder,
               searchQuery: widget.searchQuery,
+              showHandle: !widget.embedded,
             ),
 
             // Scrollable Content
             Flexible(
+              fit: widget.embedded ? FlexFit.tight : FlexFit.loose,
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: EdgeInsets.only(
@@ -338,7 +349,8 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     const Divider(),
                     const SizedBox(height: AppSpacing.lg),
 
-                    // 8. Action buttons dock
+                    // 8. Action buttons dock (not in the reader)
+                    if (!widget.embedded)
                     DuaDetailActionBar(
                       isFavorite: isFavorite,
                       hasReminder: currentReminder?.isEnabled ?? false,

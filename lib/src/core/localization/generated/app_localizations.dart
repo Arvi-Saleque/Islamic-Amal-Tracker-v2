@@ -20771,6 +20771,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide the done ones'**
   String get routineHideDone;
+
+  /// No description provided for @routineReadAllDuas.
+  ///
+  /// In en, this message translates to:
+  /// **'Read all the duas'**
+  String get routineReadAllDuas;
+
+  /// No description provided for @routineReadRestDuas.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the {count} left'**
+  String routineReadRestDuas(String count);
+
+  /// No description provided for @routineReadDuasAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the duas again'**
+  String get routineReadDuasAgain;
+
+  /// No description provided for @routineReadDuasShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get routineReadDuasShort;
+
+  /// No description provided for @duaReaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · duas'**
+  String duaReaderTitle(String time);
+
+  /// No description provided for @duaReaderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This dua was not found.'**
+  String get duaReaderMissing;
+
+  /// No description provided for @duaReaderReadNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Read, next'**
+  String get duaReaderReadNext;
+
+  /// No description provided for @duaReaderRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get duaReaderRead;
+
+  /// No description provided for @duaReaderNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get duaReaderNext;
+
+  /// No description provided for @duaReaderFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get duaReaderFinish;
+
+  /// No description provided for @duaReaderMarkedRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get duaReaderMarkedRead;
+
+  /// No description provided for @duaReaderUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get duaReaderUndo;
+
+  /// No description provided for @duaReaderUpNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {title}'**
+  String duaReaderUpNext(String title);
+
+  /// No description provided for @duaReaderPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous dua'**
+  String get duaReaderPrevious;
+
+  /// No description provided for @duaReaderNextTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next dua'**
+  String get duaReaderNextTooltip;
+
+  /// No description provided for @duaReaderAllReadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MashaAllah!'**
+  String get duaReaderAllReadTitle;
+
+  /// No description provided for @duaReaderSomeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Some are left'**
+  String get duaReaderSomeLeft;
+
+  /// No description provided for @duaReaderReadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{read} of {total} duas read today'**
+  String duaReaderReadCount(String read, String total);
+
+  /// No description provided for @duaReaderReadRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the ones left'**
+  String get duaReaderReadRest;
+
+  /// No description provided for @duaReaderBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the routine'**
+  String get duaReaderBack;
 }
 
 class _AppLocalizationsDelegate

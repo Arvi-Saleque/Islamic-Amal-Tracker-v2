@@ -19,6 +19,7 @@ class DuaDetailHeader extends StatelessWidget {
     required this.favoriteTooltip,
     required this.reminderTooltip,
     this.searchQuery = '',
+    this.showHandle = true,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class DuaDetailHeader extends StatelessWidget {
   final String favoriteTooltip;
   final String reminderTooltip;
   final String searchQuery;
+
+  /// The sheet's drag handle; off when shown inside a page (the reader).
+  final bool showHandle;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +60,7 @@ class DuaDetailHeader extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           // Drag Handle
+          if (showHandle)
           Container(
             width: 36,
             height: 4,

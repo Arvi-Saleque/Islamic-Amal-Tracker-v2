@@ -2405,6 +2405,45 @@ redesign (steps 2-3 below in Open items).
   easy mode, text scaler, tap-target guidelines, no overflow at 2x),
   `quran_text_test.dart` updated.
 
+### 70. Routine: one time at a time (2026-11-14, PR #159)
+User's idea (the routine page was "one huge page"), mock approved.
+- Today tab: a row of time chips (`widgets/routine_time_chips.dart`) right
+  under the day switcher: every routine time of the day with done/total or
+  its start, a dot and "এখন" on the running one, last night's carried-over
+  block as "(গত রাত)", and "পুরো দিন" (the old whole-day timeline). Then the
+  day total + "নতুন সময়", the picked time, untimed tasks, and the nudge
+  switch at the end.
+- Picked chip: `routineSelectedChipProvider` (null = follow the clock:
+  running, else next, else last; `routineAutoBlock`, `routineShownBlock`,
+  `routineChipId` in `routine_helpers.dart`). A sideways swipe moves to the
+  time before/after. Home's "routine now" card selects its time.
+- One time shown alone (`_RoutineSlotSection.focused`): full width, a
+  progress bar, kind filter (সব/আমল/যিকির/পড়া/দোয়া with counts,
+  `routineCategoryFilterProvider`, `routineItemCategory`), items grouped by
+  kind, done ones folded under "সম্পন্ন Nটি · দেখুন"
+  (`routineShowDoneProvider`, `routineFocusedItems`), "মাশাআল্লাহ" when all
+  done. Dragging inside a part of a time keeps the rest in place
+  (`reorderWithinSubset`). The tour follows the shown time.
+- Tests: `test/features/routines/routine_focus_view_test.dart`.
+
+### 71. Routine: dua reader (2026-11-14, branch feat/routine-dua-reader)
+- `dua_reader/routine_dua_reader.dart`: full screen (root navigator) pager
+  over the duas of one routine time in routine order. Opens at the tapped
+  dua, or from "সব দোয়া পড়ুন" / "বাকি Nটি দোয়া পড়ুন" (dua filter) and
+  "পড়ুন ▶" (dua group header) at the first unread one
+  (`routineDuaRefs`, `routineDuaReaderStart`, `routineDuaId`).
+- Swipe or ‹ ›; "পড়েছি, পরেরটা" marks the dua done for today
+  (`setDailyAmalCompletion`) and moves on; "বাতিল" unmarks; dots (read =
+  green) and "পরের: …"; a last page "মাশাআল্লাহ" / "বাকিগুলো পড়ুন".
+- Each page is `DuaDetailSheet(embedded: true)` (no sheet corners or height
+  cap, no action dock), so fonts, size, easy mode and IndoPak notes are the
+  same as in the dua book.
+- Tapping any dua item of a routine time now opens the reader (before: one
+  dua sheet).
+- Test: `test/features/routines/routine_dua_reader_test.dart`.
+- Next (planned, user agreed): the same session mode for dhikr (tap
+  anywhere to count, auto next at the target).
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** steps 1-3
