@@ -4741,5 +4741,13 @@
   "arabicEnlargeHint": "বড় করে দেখুন",
   "arabicSmaller": "আরবি লেখা ছোট",
   "arabicBigger": "আরবি লেখা বড়",
-  "routineOrderNotSaved": "নতুন ক্রম সেভ হয়নি, আবার চেষ্টা করুন।"
+  "routineOrderNotSaved": "নতুন ক্রম সেভ হয়নি, আবার চেষ্টা করুন।",
+  "routineChipNow": "এখন",
+  "routineChipLastNight": "গত রাত",
+  "routineChipWholeDay": "পুরো দিন",
+  "routineChipWholeDayDetail": "সব সময়",
+  "routineFilterAll": "সব",
+  "routineTimeAllDone": "মাশাআল্লাহ, এই সময়ের সব শেষ",
+  "routineDoneFolded": "সম্পন্ন {count}টি · দেখুন",
+  "routineHideDone": "সম্পন্নগুলো লুকান"
 }

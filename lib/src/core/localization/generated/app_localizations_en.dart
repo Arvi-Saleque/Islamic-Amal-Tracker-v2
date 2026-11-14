@@ -11368,4 +11368,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get routineOrderNotSaved =>
       'The new order was not saved. Please try again.';
+
+  @override
+  String get routineChipNow => 'now';
+
+  @override
+  String get routineChipLastNight => 'last night';
+
+  @override
+  String get routineChipWholeDay => 'Whole day';
+
+  @override
+  String get routineChipWholeDayDetail => 'all times';
+
+  @override
+  String get routineFilterAll => 'All';
+
+  @override
+  String get routineTimeAllDone => 'MashaAllah, everything here is done';
+
+  @override
+  String routineDoneFolded(String count) {
+    return '$count done · show';
+  }
+
+  @override
+  String get routineHideDone => 'Hide the done ones';
 }

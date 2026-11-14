@@ -11361,4 +11361,30 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get routineOrderNotSaved => 'নতুন ক্রম সেভ হয়নি, আবার চেষ্টা করুন।';
+
+  @override
+  String get routineChipNow => 'এখন';
+
+  @override
+  String get routineChipLastNight => 'গত রাত';
+
+  @override
+  String get routineChipWholeDay => 'পুরো দিন';
+
+  @override
+  String get routineChipWholeDayDetail => 'সব সময়';
+
+  @override
+  String get routineFilterAll => 'সব';
+
+  @override
+  String get routineTimeAllDone => 'মাশাআল্লাহ, এই সময়ের সব শেষ';
+
+  @override
+  String routineDoneFolded(String count) {
+    return 'সম্পন্ন $countটি · দেখুন';
+  }
+
+  @override
+  String get routineHideDone => 'সম্পন্নগুলো লুকান';
 }
