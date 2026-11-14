@@ -11861,4 +11861,440 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dhikrSessionRest => 'বাকিগুলো শেষ করুন';
+
+  @override
+  String get widgetsPageStatusCheckFailed =>
+      'উইজেটের অবস্থা দেখা যায়নি। নিচের নিয়মে নিজে যোগ করুন।';
+
+  @override
+  String get widgetsPageRefreshed =>
+      'উইজেটের তথ্য ও অবস্থা নতুন করে আনা হয়েছে।';
+
+  @override
+  String get widgetsPageRefreshFailed =>
+      'উইজেট রিফ্রেশ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get widgetsPagePinGuideTitle => 'উইজেট যোগ করার নির্দেশিকা';
+
+  @override
+  String get widgetsPageNoDialogTitle => 'নিশ্চিত করার পপআপ দেখতে পাচ্ছেন না?';
+
+  @override
+  String get widgetsPageNoDialogBody =>
+      'Xiaomi, POCO, Vivo, Realme বা Samsung ফোনে নিজস্ব নিরাপত্তা ব্যবস্থার কারণে সরাসরি পপআপ আটকে যেতে পারে।';
+
+  @override
+  String get widgetsPageGrantPopup => 'অ্যাপ সেটিংসে পপআপের অনুমতি দিন';
+
+  @override
+  String get widgetsPageOrManual => 'অথবা নিজে যোগ করুন (সবচেয়ে সহজ)';
+
+  @override
+  String get widgetsPageGuideStep1 =>
+      'হোম স্ক্রিনের খালি জায়গায় কিছুক্ষণ চেপে ধরে রাখুন।';
+
+  @override
+  String get widgetsPageGuideStep2 =>
+      'উইজেট অপশনে গিয়ে \"Islamic Amal Tracker\" খুঁজুন।';
+
+  @override
+  String widgetsPageGuideStep3(String title) {
+    return '$title টেনে এনে হোম স্ক্রিনে বসিয়ে দিন।';
+  }
+
+  @override
+  String get widgetsPageGotIt => 'বুঝেছি';
+
+  @override
+  String get widgetsPageDirectAddUnsupported =>
+      'এই লঞ্চারে সরাসরি যোগ করা যায় না। নিচের নিয়মে নিজে যোগ করুন।';
+
+  @override
+  String get widgetsPagePinRequestFailed =>
+      'উইজেট যোগ করার অনুরোধ পাঠানো যায়নি। নিচের নিয়মে নিজে যোগ করুন।';
+
+  @override
+  String get widgetsPageAddFailed => 'উইজেট যোগ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get widgetsPagePrayerDescription =>
+      'এখনকার আর পরের নামাজের সময় দেখায়।';
+
+  @override
+  String get widgetsPageAmalDescription =>
+      'আজকের বাকি আমল দেখায়, সেখান থেকেই দ্রুত শেষ করা যায়।';
+
+  @override
+  String get widgetsPageDhikrDescription =>
+      'যিকিরের অগ্রগতি দেখায়, হোম স্ক্রিন থেকেই গোনা যায়।';
+
+  @override
+  String get widgetsPageSubtitle =>
+      'নামাজ, আমল ও যিকিরের উইজেট সরাসরি হোম স্ক্রিনে যোগ করুন';
+
+  @override
+  String get widgetsPageCheckingSupport =>
+      'সরাসরি যোগ করা যায় কি না দেখা হচ্ছে';
+
+  @override
+  String get widgetsPageOneTap => 'এক চাপে উইজেট যোগ করুন';
+
+  @override
+  String get widgetsPageManualNeeded => 'নিজে যোগ করতে হবে';
+
+  @override
+  String get widgetsPageCheckingDescription =>
+      'লঞ্চার আর উইজেটের বর্তমান অবস্থা দেখা হচ্ছে।';
+
+  @override
+  String get widgetsPageOneTapDescription =>
+      'যোগ করার বোতাম চাপলে Android নিশ্চিত করতে বলবে, সেখানে Add চাপুন।';
+
+  @override
+  String get widgetsPageManualDescription =>
+      'এই ফোনের লঞ্চারে সরাসরি উইজেট যোগ করা যায় না। নিচের নিয়মে নিজে যোগ করুন।';
+
+  @override
+  String get widgetsPageAvailableDescription =>
+      'কোনটি যোগ করা আছে দেখুন, অথবা দরকারি উইজেট সরাসরি যোগ করুন।';
+
+  @override
+  String widgetsPageBrandSetupTitle(String brand) {
+    return '$brand ফোনে উইজেটের বিশেষ অনুমতি';
+  }
+
+  @override
+  String widgetsPageBrandSetupDescription(String brand) {
+    return 'আপনার $brand ফোনে পপআপ আর সরাসরি উইজেট যোগ করার জন্য দরকারি সেটিং।';
+  }
+
+  @override
+  String get widgetsPageManualSetupDescription =>
+      'সরাসরি যোগ না হলে বা লঞ্চার সমর্থন না করলে এই নিয়মে যোগ করুন।';
+
+  @override
+  String get widgetsPageManualStep1 =>
+      'ফোনের হোম স্ক্রিনের খালি জায়গায় কিছুক্ষণ চেপে ধরুন।';
+
+  @override
+  String get widgetsPageManualStep2 => 'উইজেট বা Add widgets অপশন খুলুন।';
+
+  @override
+  String get widgetsPageManualStep3 =>
+      'Islamic Amal Tracker বেছে নিয়ে দরকারি উইজেটটি টেনে আনুন।';
+
+  @override
+  String get widgetsPageManualStep4 =>
+      'তথ্য পুরোনো দেখালে নিচের রিফ্রেশ বোতাম চাপুন।';
+
+  @override
+  String get widgetsPageRefreshButton => 'উইজেটের তথ্য ও অবস্থা রিফ্রেশ করুন';
+
+  @override
+  String get settingsCheckingStatus => 'দেখা হচ্ছে…';
+
+  @override
+  String get widgetsPageAdded => 'যোগ করা আছে';
+
+  @override
+  String get widgetsPageNotAdded => 'যোগ করা হয়নি';
+
+  @override
+  String get widgetsPageUseManual => 'নিজে যোগ করুন';
+
+  @override
+  String get widgetsPageAddAnother => 'আরেকটি যোগ করুন';
+
+  @override
+  String get widgetsPageAddToHome => 'হোম স্ক্রিনে যোগ করুন';
+
+  @override
+  String get permissionsPageLocationOff => 'লোকেশন বন্ধ';
+
+  @override
+  String get permissionsPageAllowFromSettings => 'সেটিংস থেকে অনুমতি দিন';
+
+  @override
+  String get permissionsPagePermissionNeeded => 'অনুমতি দরকার';
+
+  @override
+  String get permissionsPageSubtitle =>
+      'অ্যালার্ম, নোটিফিকেশন, ব্যাকগ্রাউন্ড আর লোকেশনের অনুমতি দেখুন';
+
+  @override
+  String get permissionsPageAlarmDescription =>
+      'স্ট্রং অ্যালার্ম আর রিমাইন্ডার ঠিকমতো বাজার জন্য দরকারি Android সেটিং।';
+
+  @override
+  String permissionsPageBrandGuideTitle(String brand) {
+    return '$brand ফোনের বিশেষ অনুমতি';
+  }
+
+  @override
+  String permissionsPageBrandGuideDescription(String brand) {
+    return 'আপনার $brand ফোনে পপআপ, অটো-স্টার্ট আর ব্যাটারি সেটিংয়ের নির্দেশিকা।';
+  }
+
+  @override
+  String get permissionsPageLocationDescription =>
+      'সঠিক নামাজের সময় হিসাবের জন্য লোকেশন চালু রাখা আর অনুমতি দেওয়া দরকার।';
+
+  @override
+  String get permissionsPageTurnOnLocation => 'লোকেশন চালু করুন';
+
+  @override
+  String get permissionsPageAllow => 'অনুমতি দিন';
+
+  @override
+  String get permissionsPageSeparateTitle => 'ফিচারের সেটিং আলাদা থাকবে';
+
+  @override
+  String get permissionsPageSeparateDescription =>
+      'এই পাতায় শুধু ফোনের অনুমতি আর নির্ভরযোগ্যতা দেখায়। রিমাইন্ডার বানাতে বা বদলাতে রিমাইন্ডার পাতায় যান।';
+
+  @override
+  String get faqPageSubtitle => 'সাধারণ প্রশ্নের উত্তর';
+
+  @override
+  String contactOpenFailedCopied(String link) {
+    return 'অ্যাপটি সরাসরি খোলা যায়নি। লিংকটি কপি করা হয়েছে: $link';
+  }
+
+  @override
+  String get contactPageSubtitle =>
+      'সমস্যা জানান, পরামর্শ দিন বা সরাসরি যোগাযোগ করুন';
+
+  @override
+  String get contactReportIssue => 'সমস্যা জানান';
+
+  @override
+  String get contactReportIssueSubtitle =>
+      'WhatsApp, Facebook বা ইমেইলে সমস্যার কথা জানান';
+
+  @override
+  String get contactSendFeedback => 'মতামত ও পরামর্শ';
+
+  @override
+  String get contactSendFeedbackSubtitle =>
+      'ফেসবুক গ্রুপ, পেজ বা ইমেইলে মতামত দিন';
+
+  @override
+  String get contactUs => 'যোগাযোগ করুন';
+
+  @override
+  String get contactReportIssuePageSubtitle =>
+      'কোনো সমস্যা বা ত্রুটি সরাসরি আমাদের জানান';
+
+  @override
+  String get contactReportIssueBody =>
+      'আমরা আপনার মতামতকে গুরুত্ব দিই এবং আপনাকে সবচেয়ে ভালো অভিজ্ঞতা দিতে চেষ্টা করি। অ্যাপ ব্যবহারের সময় কোনো সমস্যা বা ত্রুটি পেলে বিস্তারিত লিখে স্ক্রিনশট বা ভিডিওসহ জানান। এতে সমস্যাটি দ্রুত খুঁজে বের করে ঠিক করা সহজ হয়।\n\nঅ্যাপকে আরও ভালো করতে সাহায্য করার জন্য ধন্যবাদ। জাযাকাল্লাহু খাইরান!';
+
+  @override
+  String get contactWhatsApp => 'WhatsApp-এ মেসেজ দিন';
+
+  @override
+  String get contactFacebookChat => 'ফেসবুক পেজে কথা বলুন';
+
+  @override
+  String get contactEmail => 'ইমেইল পাঠান';
+
+  @override
+  String get contactIssueEmailPrompt =>
+      'সমস্যার বিবরণ:\n\nকীভাবে আবার ঘটে:\n\nযা হওয়ার কথা ছিল:\n\nযা হয়েছে:';
+
+  @override
+  String get contactSendFeedbackPageSubtitle =>
+      'অ্যাপকে আরও ভালো করতে আপনার পরামর্শ দিন';
+
+  @override
+  String get contactSendFeedbackBody =>
+      'আপনার যেকোনো গঠনমূলক পরামর্শ বা নতুন ফিচারের ভাবনা অ্যাপকে আরও সুন্দর করতে সাহায্য করবে। আপনার মূল্যবান মতামত আমাদের জানান।\n\nঅ্যাপকে আরও ভালো করতে সাহায্য করার জন্য ধন্যবাদ। জাযাকাল্লাহু খাইরান!';
+
+  @override
+  String get contactJoinFacebookGroup => 'ফেসবুক গ্রুপে যুক্ত হন';
+
+  @override
+  String get contactMessageFacebookPage => 'ফেসবুক পেজে মেসেজ দিন';
+
+  @override
+  String get contactFeedbackEmailPrompt => 'আপনার পরামর্শ বা মতামত:\n';
+
+  @override
+  String supportShareText(String url) {
+    return 'Islamic Amal Tracker দিয়ে নামাজ, প্রতিদিনের আমল, যিকির, পড়া আর ইসলামি রুটিনের হিসাব রাখুন।\n$url';
+  }
+
+  @override
+  String get supportLinkCopied => 'প্লে স্টোরের লিংক কপি হয়েছে।';
+
+  @override
+  String get supportStoreOpenFailed => 'প্লে স্টোর খোলা যায়নি।';
+
+  @override
+  String get supportPageSubtitle =>
+      'অ্যাপটি শেয়ার করুন আর প্লে স্টোরে রেটিং দিন';
+
+  @override
+  String get supportMattersTitle => 'আপনার সহযোগিতা গুরুত্বপূর্ণ';
+
+  @override
+  String get supportMattersDescription =>
+      'অ্যাপটি শেয়ার করলে আর সৎ রেটিং দিলে এটি আরও মানুষের কাছে পৌঁছায়।';
+
+  @override
+  String get supportShareSubtitle =>
+      'পরিবার ও বন্ধুদের সাথে অ্যাপটি শেয়ার করুন';
+
+  @override
+  String get supportRateSubtitle => 'প্লে স্টোরে আপনার সৎ রেটিং দিন';
+
+  @override
+  String get aboutPrivacyOverviewBody =>
+      '• আপনার হিসাবের ডেটা প্রথমে আপনার ফোনেই রাখা হয়।\n\n• সাইন ইন করলে সমর্থিত ডেটা ক্লাউডের সাথে সিঙ্ক হতে পারে।\n\n• পার্টনার শেয়ারিং চালু করলে শুধু নির্ধারিত সারাংশ আপনার যুক্ত পার্টনারের সাথে শেয়ার হয়।\n\n• আত্মমূল্যায়নের (Reflection) ব্যক্তিগত লেখা ফোনেই থাকে, যদি না অ্যাপের কোনো নির্দিষ্ট সিঙ্ক নিয়ম স্পষ্ট করে অন্য কিছু বলে।';
+
+  @override
+  String get aboutDeveloperName => 'সালেক বিন হোসাইন';
+
+  @override
+  String get aboutPrivacyInfoSubtitle =>
+      'ফোনে রাখা ডেটা, ক্লাউড সিঙ্ক ও পার্টনার শেয়ারিং';
+
+  @override
+  String get aboutLicensesSubtitle =>
+      'অ্যাপে ব্যবহৃত সফটওয়্যার প্যাকেজ ও লাইসেন্স দেখুন';
+
+  @override
+  String supportEmailCopied(String email) {
+    return 'মেইল অ্যাপ খোলা যায়নি। ইমেইল ঠিকানা কপি করা হয়েছে: $email';
+  }
+
+  @override
+  String get faqQ1 => 'সাইন ইন না করেও কি অ্যাপ ব্যবহার করা যাবে?';
+
+  @override
+  String get faqA1 =>
+      'হ্যাঁ। অ্যাপটি ইন্টারনেট ছাড়াই চলে, তাই হিসাব রাখার মূল সব কিছু সাইন ইন ছাড়াই করা যায়। সাইন ইন করলে সমর্থিত ডেটা ক্লাউডে সিঙ্ক হয় আর নতুন ফোনে ফিরিয়ে আনা যায়।';
+
+  @override
+  String get faqQ2 => 'আমার ডেটা কোথায় রাখা হয়?';
+
+  @override
+  String get faqA2 =>
+      'হিসাবের ডেটা প্রথমে ফোনের নিজস্ব ডেটাবেসে রাখা হয়। সাইন ইন করা থাকলে সমর্থিত ডেটা পরে ক্লাউডের সাথে সিঙ্ক হতে পারে।';
+
+  @override
+  String get faqQ3 => 'অ্যালার্ম বা রিমাইন্ডার কাজ না করলে কী করব?';
+
+  @override
+  String get faqA3 =>
+      'সেটিংস → ডিভাইস পারমিশন খুলে নোটিফিকেশন, Exact Alarm, পূর্ণ স্ক্রিন আর ব্যাটারি/অটো-স্টার্টের অবস্থা দেখুন। রিমাইন্ডার বানানো বা সময় বদলানো রিমাইন্ডার পাতা থেকে করুন।';
+
+  @override
+  String get faqQ4 => 'লোকেশনের অনুমতি কেন দরকার?';
+
+  @override
+  String get faqA4 =>
+      'আপনার এলাকার সঠিক নামাজের সময় হিসাবের জন্য লোকেশন ব্যবহার হয়। নামাজের সেটিংসে নিজে থেকে বা হাতে লোকেশন বেছে নেওয়া যায়।';
+
+  @override
+  String get faqQ5 => 'কত দিন আগের হিসাব বদলানো যায়?';
+
+  @override
+  String get faqA5 =>
+      'দৈনিক আমল, যিকির, পড়া ও আত্মমূল্যায়নে আজসহ শেষ ৭ দিনের হিসাব বদলানো যায়। ভবিষ্যতের দিন বা এর আগের হিসাব বদলানো যায় না।';
+
+  @override
+  String get faqQ6 => 'হোম স্ক্রিনের উইজেট হালনাগাদ না হলে কী করব?';
+
+  @override
+  String get faqA6 =>
+      'সেটিংস → হোম স্ক্রিন উইজেট থেকে রিফ্রেশ বোতাম চাপুন। তারপরও না হলে ব্যাটারির সীমা আর ব্যাকগ্রাউন্ডের অনুমতি দেখুন।';
+
+  @override
+  String get faqQ7 => 'পার্টনার শেয়ারিংয়ে কী শেয়ার হয়?';
+
+  @override
+  String get faqA7 =>
+      'শুধু এই ফিচারের জন্য নির্ধারিত সারাংশ আর পরিসংখ্যান যুক্ত পার্টনারের সাথে শেয়ার হয়। আত্মমূল্যায়নের ব্যক্তিগত লেখা নিজে থেকে প্রকাশ করা হয় না।';
+
+  @override
+  String get widgetsPagePrayerWidget => 'নামাজের উইজেট';
+
+  @override
+  String get widgetsPageAmalWidget => 'দৈনিক আমলের উইজেট';
+
+  @override
+  String get widgetsPageDhikrWidget => 'যিকিরের উইজেট';
+
+  @override
+  String get widgetsPageAvailable => 'যেসব উইজেট আছে';
+
+  @override
+  String get settingsDeviceFallback => 'ডিভাইস';
+
+  @override
+  String get widgetsPageManualSetupTitle => 'নিজে উইজেট যোগ করার নিয়ম';
+
+  @override
+  String get permissionsPageReady => 'ঠিক আছে';
+
+  @override
+  String get permissionsPageAlarmTitle => 'অ্যালার্ম ও নোটিফিকেশন ঠিকমতো আসা';
+
+  @override
+  String get permissionsPagePrayerLocation => 'নামাজের সময়ের জন্য লোকেশন';
+
+  @override
+  String get permissionsPageLocationAccess => 'লোকেশনের অনুমতি';
+
+  @override
+  String get faqSectionTitle => 'সাধারণ প্রশ্ন';
+
+  @override
+  String get supportActionsTitle => 'যেভাবে সাহায্য করবেন';
+
+  @override
+  String get supportShareTitle => 'Islamic Amal Tracker শেয়ার করুন';
+
+  @override
+  String get supportRateTitle => 'অ্যাপকে রেটিং দিন';
+
+  @override
+  String get supportCopyLinkTitle => 'অ্যাপের লিংক কপি করুন';
+
+  @override
+  String get aboutPrivacyOverviewTitle => 'গোপনীয়তার সংক্ষেপ';
+
+  @override
+  String get aboutApplicationTitle => 'অ্যাপ';
+
+  @override
+  String get aboutDeveloperTitle => 'ডেভেলপার';
+
+  @override
+  String get aboutContactDeveloper => 'ডেভেলপারের সাথে যোগাযোগ';
+
+  @override
+  String get aboutPrivacyLegalTitle => 'গোপনীয়তা ও নীতিমালা';
+
+  @override
+  String get aboutPrivacyInfoTitle => 'গোপনীয়তার তথ্য';
+
+  @override
+  String get aboutLicensesTitle => 'ওপেন সোর্স লাইসেন্স';
+
+  @override
+  String get settingsShowcaseAppearanceTitle => 'অ্যাপের থিম ও ভাষা';
+
+  @override
+  String get settingsShowcaseAppearanceDesc =>
+      'পছন্দের রঙের থিম, ডার্ক মোড আর বাংলা/ইংরেজি ভাষা বদলান।';
+
+  @override
+  String get settingsShowcaseWidgetsTitle => 'হোম উইজেট ও ডিভাইস পারমিশন';
+
+  @override
+  String get settingsShowcaseWidgetsDesc =>
+      'নামাজ, আমল ও যিকিরের উইজেট হোম স্ক্রিনে যোগ করুন আর ডিভাইসের অনুমতিগুলো ঠিক করুন।';
 }

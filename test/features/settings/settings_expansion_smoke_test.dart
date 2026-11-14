@@ -50,7 +50,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('আমার data কোথায় সংরক্ষিত হয়?'), findsOneWidget);
+    expect(find.text('আমার ডেটা কোথায় রাখা হয়?'), findsOneWidget);
   });
 
   testWidgets('Contact & Feedback page exposes issue, feedback and email actions', (

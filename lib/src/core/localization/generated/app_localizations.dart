@@ -20957,6 +20957,750 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finish the ones left'**
   String get dhikrSessionRest;
+
+  /// No description provided for @widgetsPageStatusCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check widget status. Use manual setup instead.'**
+  String get widgetsPageStatusCheckFailed;
+
+  /// No description provided for @widgetsPageRefreshed.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget data and status have been refreshed.'**
+  String get widgetsPageRefreshed;
+
+  /// No description provided for @widgetsPageRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not refresh widgets. Please try again.'**
+  String get widgetsPageRefreshFailed;
+
+  /// No description provided for @widgetsPagePinGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget Pinning Guide'**
+  String get widgetsPagePinGuideTitle;
+
+  /// No description provided for @widgetsPageNoDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t see a confirmation dialog?'**
+  String get widgetsPageNoDialogTitle;
+
+  /// No description provided for @widgetsPageNoDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Due to OEM launcher restrictions on Xiaomi, POCO, Vivo, Realme, or Samsung devices, the direct dialog may be blocked.'**
+  String get widgetsPageNoDialogBody;
+
+  /// No description provided for @widgetsPageGrantPopup.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant Pop-up Permission in App Settings'**
+  String get widgetsPageGrantPopup;
+
+  /// No description provided for @widgetsPageOrManual.
+  ///
+  /// In en, this message translates to:
+  /// **'OR Add Manually (Easiest)'**
+  String get widgetsPageOrManual;
+
+  /// No description provided for @widgetsPageGuideStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press an empty space on your phone home screen.'**
+  String get widgetsPageGuideStep1;
+
+  /// No description provided for @widgetsPageGuideStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Widgets and find \"Islamic Amal Tracker\".'**
+  String get widgetsPageGuideStep2;
+
+  /// No description provided for @widgetsPageGuideStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag {title} onto your home screen.'**
+  String widgetsPageGuideStep3(String title);
+
+  /// No description provided for @widgetsPageGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got It'**
+  String get widgetsPageGotIt;
+
+  /// No description provided for @widgetsPageDirectAddUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct add is not supported by this launcher. Use the manual setup below.'**
+  String get widgetsPageDirectAddUnsupported;
+
+  /// No description provided for @widgetsPagePinRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the widget add request. Use manual setup instead.'**
+  String get widgetsPagePinRequestFailed;
+
+  /// No description provided for @widgetsPageAddFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the widget. Please try again.'**
+  String get widgetsPageAddFailed;
+
+  /// No description provided for @widgetsPagePrayerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the current and next prayer times.'**
+  String get widgetsPagePrayerDescription;
+
+  /// No description provided for @widgetsPageAmalDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows today’s pending Amal and supports quick completion.'**
+  String get widgetsPageAmalDescription;
+
+  /// No description provided for @widgetsPageDhikrDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows Dhikr progress and supports counting from the home screen.'**
+  String get widgetsPageDhikrDescription;
+
+  /// No description provided for @widgetsPageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Prayer, Amal and Dhikr widgets directly to the Home Screen'**
+  String get widgetsPageSubtitle;
+
+  /// No description provided for @widgetsPageCheckingSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking direct add support'**
+  String get widgetsPageCheckingSupport;
+
+  /// No description provided for @widgetsPageOneTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Add widgets in one tap'**
+  String get widgetsPageOneTap;
+
+  /// No description provided for @widgetsPageManualNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual setup required'**
+  String get widgetsPageManualNeeded;
+
+  /// No description provided for @widgetsPageCheckingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking launcher support and current widget status.'**
+  String get widgetsPageCheckingDescription;
+
+  /// No description provided for @widgetsPageOneTapDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an Add button to open Android’s confirmation dialog, then confirm Add.'**
+  String get widgetsPageOneTapDescription;
+
+  /// No description provided for @widgetsPageManualDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone launcher does not support direct widget pinning. Use the manual setup below.'**
+  String get widgetsPageManualDescription;
+
+  /// No description provided for @widgetsPageAvailableDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the added status or add the required widget directly.'**
+  String get widgetsPageAvailableDescription;
+
+  /// No description provided for @widgetsPageBrandSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{brand} Special Widget Permission Setup'**
+  String widgetsPageBrandSetupTitle(String brand);
+
+  /// No description provided for @widgetsPageBrandSetupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Required device settings for background popups and direct widget addition on your {brand} phone.'**
+  String widgetsPageBrandSetupDescription(String brand);
+
+  /// No description provided for @widgetsPageManualSetupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this method if direct add does not work or the launcher does not support it.'**
+  String get widgetsPageManualSetupDescription;
+
+  /// No description provided for @widgetsPageManualStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press an empty area of the phone home screen.'**
+  String get widgetsPageManualStep1;
+
+  /// No description provided for @widgetsPageManualStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Widgets or Add widgets.'**
+  String get widgetsPageManualStep2;
+
+  /// No description provided for @widgetsPageManualStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Islamic Amal Tracker and drag the required widget.'**
+  String get widgetsPageManualStep3;
+
+  /// No description provided for @widgetsPageManualStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the Refresh button below if the data appears outdated.'**
+  String get widgetsPageManualStep4;
+
+  /// No description provided for @widgetsPageRefreshButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Widget Data and Status'**
+  String get widgetsPageRefreshButton;
+
+  /// No description provided for @settingsCheckingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get settingsCheckingStatus;
+
+  /// No description provided for @widgetsPageAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get widgetsPageAdded;
+
+  /// No description provided for @widgetsPageNotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added'**
+  String get widgetsPageNotAdded;
+
+  /// No description provided for @widgetsPageUseManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Manual Setup'**
+  String get widgetsPageUseManual;
+
+  /// No description provided for @widgetsPageAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Another'**
+  String get widgetsPageAddAnother;
+
+  /// No description provided for @widgetsPageAddToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Home Screen'**
+  String get widgetsPageAddToHome;
+
+  /// No description provided for @permissionsPageLocationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location off'**
+  String get permissionsPageLocationOff;
+
+  /// No description provided for @permissionsPageAllowFromSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow from settings'**
+  String get permissionsPageAllowFromSettings;
+
+  /// No description provided for @permissionsPagePermissionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission required'**
+  String get permissionsPagePermissionNeeded;
+
+  /// No description provided for @permissionsPageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check alarm, notification, background and location access'**
+  String get permissionsPageSubtitle;
+
+  /// No description provided for @permissionsPageAlarmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Android settings required for reliable Strong Alarm and reminder delivery.'**
+  String get permissionsPageAlarmDescription;
+
+  /// No description provided for @permissionsPageBrandGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{brand} Device Specific Guide'**
+  String permissionsPageBrandGuideTitle(String brand);
+
+  /// No description provided for @permissionsPageBrandGuideDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Device-specific guide for background popups, auto-start and battery settings on {brand} phones.'**
+  String permissionsPageBrandGuideDescription(String brand);
+
+  /// No description provided for @permissionsPageLocationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Location service and permission are required for accurate prayer times.'**
+  String get permissionsPageLocationDescription;
+
+  /// No description provided for @permissionsPageTurnOnLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn On Location'**
+  String get permissionsPageTurnOnLocation;
+
+  /// No description provided for @permissionsPageAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get permissionsPageAllow;
+
+  /// No description provided for @permissionsPageSeparateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature settings remain separate'**
+  String get permissionsPageSeparateTitle;
+
+  /// No description provided for @permissionsPageSeparateDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This page only shows phone permissions and reliability. Use the Reminders page to create or edit reminders.'**
+  String get permissionsPageSeparateDescription;
+
+  /// No description provided for @faqPageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequently Asked Questions (FAQ)'**
+  String get faqPageSubtitle;
+
+  /// No description provided for @contactOpenFailedCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open app directly. Copied to clipboard: {link}'**
+  String contactOpenFailedCopied(String link);
+
+  /// No description provided for @contactPageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug reports, feedback and direct contact'**
+  String get contactPageSubtitle;
+
+  /// No description provided for @contactReportIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an Issue'**
+  String get contactReportIssue;
+
+  /// No description provided for @contactReportIssueSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report issues via WhatsApp, Facebook or Email'**
+  String get contactReportIssueSubtitle;
+
+  /// No description provided for @contactSendFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Feedback'**
+  String get contactSendFeedback;
+
+  /// No description provided for @contactSendFeedbackSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share ideas via FB Group, Page or Email'**
+  String get contactSendFeedbackSubtitle;
+
+  /// No description provided for @contactUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Us'**
+  String get contactUs;
+
+  /// No description provided for @contactReportIssuePageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report any issue or bug directly to us'**
+  String get contactReportIssuePageSubtitle;
+
+  /// No description provided for @contactReportIssueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We value your feedback and strive to provide you with the best user experience. If you encounter any issue or bug while using our app, please report it in detail along with screenshots or videos. This will help us quickly identify and resolve the issue.\n\nThank you for helping us improve our app. Jazakallah Khair!'**
+  String get contactReportIssueBody;
+
+  /// No description provided for @contactWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat on WhatsApp'**
+  String get contactWhatsApp;
+
+  /// No description provided for @contactFacebookChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat With Us'**
+  String get contactFacebookChat;
+
+  /// No description provided for @contactEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a Mail to Us'**
+  String get contactEmail;
+
+  /// No description provided for @contactIssueEmailPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue description:\n\nSteps to reproduce:\n\nExpected result:\n\nActual result:'**
+  String get contactIssueEmailPrompt;
+
+  /// No description provided for @contactSendFeedbackPageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your ideas and suggestions to improve the app'**
+  String get contactSendFeedbackPageSubtitle;
+
+  /// No description provided for @contactSendFeedbackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Any constructive suggestions or new feature ideas will help us make the app even better. Please share your valuable thoughts with us.\n\nThank you for helping us improve our app. Jazakallah Khair!'**
+  String get contactSendFeedbackBody;
+
+  /// No description provided for @contactJoinFacebookGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Facebook Group'**
+  String get contactJoinFacebookGroup;
+
+  /// No description provided for @contactMessageFacebookPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message Facebook Page'**
+  String get contactMessageFacebookPage;
+
+  /// No description provided for @contactFeedbackEmailPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Your suggestion or feedback:\n'**
+  String get contactFeedbackEmailPrompt;
+
+  /// No description provided for @supportShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Prayer, Daily Amal, Dhikr, Reading and Islamic routines with Islamic Amal Tracker.\n{url}'**
+  String supportShareText(String url);
+
+  /// No description provided for @supportLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Store link copied.'**
+  String get supportLinkCopied;
+
+  /// No description provided for @supportStoreOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the Play Store.'**
+  String get supportStoreOpenFailed;
+
+  /// No description provided for @supportPageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the app and rate it on the Play Store'**
+  String get supportPageSubtitle;
+
+  /// No description provided for @supportMattersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your support matters'**
+  String get supportMattersTitle;
+
+  /// No description provided for @supportMattersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing the app and leaving an honest rating helps it reach more users.'**
+  String get supportMattersDescription;
+
+  /// No description provided for @supportShareSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the app with family and friends'**
+  String get supportShareSubtitle;
+
+  /// No description provided for @supportRateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave an honest rating on the Play Store'**
+  String get supportRateSubtitle;
+
+  /// No description provided for @aboutPrivacyOverviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'• Tracking data is stored on your device first.\n\n• When you sign in, supported data may sync with the cloud.\n\n• Partner Sharing sends only the designated summary data to your connected partner.\n\n• Sensitive Reflection content remains local-first unless a specific sync policy clearly states otherwise.'**
+  String get aboutPrivacyOverviewBody;
+
+  /// No description provided for @aboutDeveloperName.
+  ///
+  /// In en, this message translates to:
+  /// **'Salek Bin Hossain'**
+  String get aboutDeveloperName;
+
+  /// No description provided for @aboutPrivacyInfoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local storage, cloud sync and Partner Sharing'**
+  String get aboutPrivacyInfoSubtitle;
+
+  /// No description provided for @aboutLicensesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View software packages and licenses used by the app'**
+  String get aboutLicensesSubtitle;
+
+  /// No description provided for @supportEmailCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open mail app. Email address copied: {email}'**
+  String supportEmailCopied(String email);
+
+  /// No description provided for @faqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I use the app without signing in?'**
+  String get faqQ1;
+
+  /// No description provided for @faqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes. The app is offline-first, so core tracking works without signing in. Signing in enables supported cloud sync and device recovery.'**
+  String get faqA1;
+
+  /// No description provided for @faqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is my data stored?'**
+  String get faqQ2;
+
+  /// No description provided for @faqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking data is stored in the device’s local database first. Supported data for signed-in users may then sync with the cloud.'**
+  String get faqA2;
+
+  /// No description provided for @faqQ3.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I do if alarms or reminders do not work?'**
+  String get faqQ3;
+
+  /// No description provided for @faqA3.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings → Device Permissions and check Notification, Exact Alarm, Full-screen and Battery/Auto-start status. Create or edit reminder times from the Reminders page.'**
+  String get faqA3;
+
+  /// No description provided for @faqQ4.
+  ///
+  /// In en, this message translates to:
+  /// **'Why is location permission needed?'**
+  String get faqQ4;
+
+  /// No description provided for @faqA4.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is used to calculate accurate prayer times for your area. Prayer settings support automatic or manual location selection.'**
+  String get faqA4;
+
+  /// No description provided for @faqQ5.
+  ///
+  /// In en, this message translates to:
+  /// **'How far back can tracking data be edited?'**
+  String get faqQ5;
+
+  /// No description provided for @faqA5.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Amal, Dhikr, Reading and Reflection can be edited for the latest 7 days including today. Future dates and older records cannot be edited.'**
+  String get faqA5;
+
+  /// No description provided for @faqQ6.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I do if a home screen widget does not update?'**
+  String get faqQ6;
+
+  /// No description provided for @faqA6.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Widget Data Refresh under Settings → Home Screen Widgets. If the issue remains, check battery restrictions and background access.'**
+  String get faqA6;
+
+  /// No description provided for @faqQ7.
+  ///
+  /// In en, this message translates to:
+  /// **'What is shared through Partner Sharing?'**
+  String get faqQ7;
+
+  /// No description provided for @faqA7.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the summary/stat data designated for the feature is shared with a connected partner. Sensitive Reflection content is not made public by default.'**
+  String get faqA7;
+
+  /// No description provided for @widgetsPagePrayerWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Widget'**
+  String get widgetsPagePrayerWidget;
+
+  /// No description provided for @widgetsPageAmalWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Amal Widget'**
+  String get widgetsPageAmalWidget;
+
+  /// No description provided for @widgetsPageDhikrWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr Widget'**
+  String get widgetsPageDhikrWidget;
+
+  /// No description provided for @widgetsPageAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available Widgets'**
+  String get widgetsPageAvailable;
+
+  /// No description provided for @settingsDeviceFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get settingsDeviceFallback;
+
+  /// No description provided for @widgetsPageManualSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Widget Setup'**
+  String get widgetsPageManualSetupTitle;
+
+  /// No description provided for @permissionsPageReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get permissionsPageReady;
+
+  /// No description provided for @permissionsPageAlarmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm & Notification Reliability'**
+  String get permissionsPageAlarmTitle;
+
+  /// No description provided for @permissionsPagePrayerLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Location'**
+  String get permissionsPagePrayerLocation;
+
+  /// No description provided for @permissionsPageLocationAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Access'**
+  String get permissionsPageLocationAccess;
+
+  /// No description provided for @faqSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequently Asked Questions'**
+  String get faqSectionTitle;
+
+  /// No description provided for @supportActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support Actions'**
+  String get supportActionsTitle;
+
+  /// No description provided for @supportShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Islamic Amal Tracker'**
+  String get supportShareTitle;
+
+  /// No description provided for @supportRateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the App'**
+  String get supportRateTitle;
+
+  /// No description provided for @supportCopyLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy App Link'**
+  String get supportCopyLinkTitle;
+
+  /// No description provided for @aboutPrivacyOverviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Overview'**
+  String get aboutPrivacyOverviewTitle;
+
+  /// No description provided for @aboutApplicationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Application'**
+  String get aboutApplicationTitle;
+
+  /// No description provided for @aboutDeveloperTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get aboutDeveloperTitle;
+
+  /// No description provided for @aboutContactDeveloper.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Developer'**
+  String get aboutContactDeveloper;
+
+  /// No description provided for @aboutPrivacyLegalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & Legal'**
+  String get aboutPrivacyLegalTitle;
+
+  /// No description provided for @aboutPrivacyInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Information'**
+  String get aboutPrivacyInfoTitle;
+
+  /// No description provided for @aboutLicensesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source Licenses'**
+  String get aboutLicensesTitle;
+
+  /// No description provided for @settingsShowcaseAppearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & Language'**
+  String get settingsShowcaseAppearanceTitle;
+
+  /// No description provided for @settingsShowcaseAppearanceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize app color theme, dark mode, and language options.'**
+  String get settingsShowcaseAppearanceDesc;
+
+  /// No description provided for @settingsShowcaseWidgetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Widgets & Device Permissions'**
+  String get settingsShowcaseWidgetsTitle;
+
+  /// No description provided for @settingsShowcaseWidgetsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Prayer, Amal and Dhikr widgets to home screen and check device permissions.'**
+  String get settingsShowcaseWidgetsDesc;
 }
 
 class _AppLocalizationsDelegate

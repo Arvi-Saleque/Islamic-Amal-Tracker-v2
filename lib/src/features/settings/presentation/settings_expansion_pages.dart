@@ -158,9 +158,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
 
       if (showError) {
         _showMessage(
-          _isBangla(context)
-              ? 'Widget status পরীক্ষা করা যায়নি। Manual setup ব্যবহার করুন।'
-              : 'Could not check widget status. Use manual setup instead.',
+          AppLocalizations.of(context).widgetsPageStatusCheckFailed,
         );
       }
     }
@@ -189,18 +187,14 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
         return;
       }
       _showMessage(
-        _isBangla(context)
-            ? 'Widget data ও status refresh করা হয়েছে।'
-            : 'Widget data and status have been refreshed.',
+        AppLocalizations.of(context).widgetsPageRefreshed,
       );
     } catch (_) {
       if (!mounted) {
         return;
       }
       _showMessage(
-        _isBangla(context)
-            ? 'Widget refresh করা যায়নি। আবার চেষ্টা করুন।'
-            : 'Could not refresh widgets. Please try again.',
+        AppLocalizations.of(context).widgetsPageRefreshFailed,
       );
     } finally {
       if (mounted) {
@@ -210,7 +204,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
   }
 
   void _showPinGuideSheet(_HomeWidgetDefinition definition) {
-    final isBn = _isBangla(context);
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
     showModalBottomSheet<void>(
@@ -260,9 +254,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Text(
-                      isBn
-                          ? 'উইজেট যোগ করার নির্দেশিকা'
-                          : 'Widget Pinning Guide',
+                      l10n.widgetsPagePinGuideTitle,
                       style: TextStyle(
                         color: tokens.textPrimary,
                         fontWeight: FontWeight.w900,
@@ -295,9 +287,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            isBn
-                                ? 'ডায়ালগ পপআপ দেখতে পাচ্ছেন না?'
-                                : 'Don’t see a confirmation dialog?',
+                            l10n.widgetsPageNoDialogTitle,
                             style: TextStyle(
                               color: tokens.textPrimary,
                               fontWeight: FontWeight.w800,
@@ -309,9 +299,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      isBn
-                          ? 'Xiaomi, POCO, Vivo, Realme বা Samsung ফোনে কাস্টম সিকিউরিটির কারণে সরাসরি পপআপ ব্লক থাকতে পারে।'
-                          : 'Due to OEM launcher restrictions on Xiaomi, POCO, Vivo, Realme, or Samsung devices, the direct dialog may be blocked.',
+                      l10n.widgetsPageNoDialogBody,
                       style: TextStyle(
                         color: tokens.textSecondary,
                         fontSize: 12.5,
@@ -342,9 +330,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
                 ),
                 icon: const Icon(Icons.settings_suggest_rounded),
                 label: Text(
-                  isBn
-                      ? '১-ক্লিকে পপআপ পারমিশন দিন (App Settings)'
-                      : 'Grant Pop-up Permission in App Settings',
+                  l10n.widgetsPageGrantPopup,
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
@@ -355,9 +341,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Text(
-                      isBn
-                          ? 'অথবা ম্যানুয়ালি যোগ করুন (সহজতম)'
-                          : 'OR Add Manually (Easiest)',
+                      l10n.widgetsPageOrManual,
                       style: TextStyle(
                         color: tokens.textMuted,
                         fontSize: 11,
@@ -372,23 +356,17 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
               _NumberedInstruction(
                 number: '১',
                 englishNumber: '1',
-                text: isBn
-                    ? 'Home Screen-এর খালি জায়গায় চেপে ধরে থাকুন (Long press)।'
-                    : 'Long-press an empty space on your phone home screen.',
+                text: l10n.widgetsPageGuideStep1,
               ),
               _NumberedInstruction(
                 number: '২',
                 englishNumber: '2',
-                text: isBn
-                    ? 'Widgets অপশন সিলেক্ট করে "Islamic Amal Tracker" খুঁজুন।'
-                    : 'Tap Widgets and find "Islamic Amal Tracker".',
+                text: l10n.widgetsPageGuideStep2,
               ),
               _NumberedInstruction(
                 number: '৩',
                 englishNumber: '3',
-                text: isBn
-                    ? '${definition.title} টি টেনে (Drag) হোম স্ক্রিনে বসিয়ে দিন।'
-                    : 'Drag ${definition.title} onto your home screen.',
+                text: l10n.widgetsPageGuideStep3(definition.title),
               ),
               const SizedBox(height: AppSpacing.lg),
               FilledButton(
@@ -401,7 +379,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
                   ),
                 ),
                 child: Text(
-                  isBn ? 'ঠিক আছে / বুঝেছি' : 'Got It',
+                  l10n.widgetsPageGotIt,
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
@@ -419,9 +397,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
 
     if (!_pinSupported) {
       _showMessage(
-        _isBangla(context)
-            ? 'এই launcher-এ direct add support নেই। নিচের manual setup অনুসরণ করুন।'
-            : 'Direct add is not supported by this launcher. Use the manual setup below.',
+        AppLocalizations.of(context).widgetsPageDirectAddUnsupported,
       );
       return;
     }
@@ -444,18 +420,14 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
         return;
       }
       _showMessage(
-        _isBangla(context)
-            ? 'Widget add request পাঠানো যায়নি। Manual setup ব্যবহার করুন।'
-            : 'Could not send the widget add request. Use manual setup instead.',
+        AppLocalizations.of(context).widgetsPagePinRequestFailed,
       );
     } catch (_) {
       if (!mounted) {
         return;
       }
       _showMessage(
-        _isBangla(context)
-            ? 'Widget add করা যায়নি। আবার চেষ্টা করুন।'
-            : 'Could not add the widget. Please try again.',
+        AppLocalizations.of(context).widgetsPageAddFailed,
       );
     } finally {
       if (mounted) {
@@ -494,17 +466,15 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
 
   @override
   Widget build(BuildContext context) {
-    final isBn = _isBangla(context);
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final definitions = [
       _HomeWidgetDefinition(
         keyName: 'prayer',
         icon: Icons.mosque_rounded,
         accent: tokens.prayerAccent,
-        title: 'Prayer Widget',
-        description: isBn
-            ? 'বর্তমান ও পরবর্তী সালাতের সময় দেখায়।'
-            : 'Shows the current and next prayer times.',
+        title: l10n.widgetsPagePrayerWidget,
+        description: l10n.widgetsPagePrayerDescription,
         qualifiedAndroidName:
             PrayerWidgetSnapshotService.androidWidgetQualifiedName,
       ),
@@ -512,10 +482,8 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
         keyName: 'amal',
         icon: Icons.checklist_rounded,
         accent: tokens.amalAccent,
-        title: 'Daily Amal Widget',
-        description: isBn
-            ? 'আজকের pending Amal দেখায় এবং দ্রুত complete করতে দেয়।'
-            : 'Shows today’s pending Amal and supports quick completion.',
+        title: l10n.widgetsPageAmalWidget,
+        description: l10n.widgetsPageAmalDescription,
         qualifiedAndroidName:
             AmalWidgetSnapshotService.androidWidgetQualifiedName,
       ),
@@ -523,20 +491,16 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
         keyName: 'dhikr',
         icon: Icons.touch_app_rounded,
         accent: tokens.dhikrAccent,
-        title: 'Dhikr Widget',
-        description: isBn
-            ? 'Dhikr progress দেখায় এবং home screen থেকে count করতে দেয়।'
-            : 'Shows Dhikr progress and supports counting from the home screen.',
+        title: l10n.widgetsPageDhikrWidget,
+        description: l10n.widgetsPageDhikrDescription,
         qualifiedAndroidName:
             DhikirWidgetSnapshotService.androidWidgetQualifiedName,
       ),
     ];
 
     return SettingsDetailScaffold(
-      title: 'Home Screen Widgets',
-      subtitle: isBn
-          ? 'Prayer, Amal ও Dhikr widget সরাসরি Home Screen-এ যোগ করুন'
-          : 'Add Prayer, Amal and Dhikr widgets directly to the Home Screen',
+      title: l10n.settingsWidgetsTitle,
+      subtitle: l10n.widgetsPageSubtitle,
       icon: Icons.widgets_rounded,
       accent: tokens.amalAccent,
       onRefresh: _refreshWidgets,
@@ -547,23 +511,15 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
               : Icons.android_rounded,
           accent: _pinSupported ? tokens.successColor : tokens.warningColor,
           title: _checkingPinStatus
-              ? (isBn
-                    ? 'Direct add support পরীক্ষা হচ্ছে'
-                    : 'Checking direct add support')
+              ? l10n.widgetsPageCheckingSupport
               : _pinSupported
-              ? (isBn ? 'এক tap-এ widget যোগ করুন' : 'Add widgets in one tap')
-              : (isBn ? 'Manual setup প্রয়োজন' : 'Manual setup required'),
+              ? l10n.widgetsPageOneTap
+              : l10n.widgetsPageManualNeeded,
           description: _checkingPinStatus
-              ? (isBn
-                    ? 'Launcher support ও বর্তমান widget status পরীক্ষা করা হচ্ছে।'
-                    : 'Checking launcher support and current widget status.')
+              ? l10n.widgetsPageCheckingDescription
               : _pinSupported
-              ? (isBn
-                    ? 'Add button চাপলে Android-এর confirmation dialog খুলবে। সেখানে Add confirm করুন।'
-                    : 'Tap an Add button to open Android’s confirmation dialog, then confirm Add.')
-              : (isBn
-                    ? 'এই phone launcher direct widget pinning support করে না। নিচের manual setup ব্যবহার করুন।'
-                    : 'This phone launcher does not support direct widget pinning. Use the manual setup below.'),
+              ? l10n.widgetsPageOneTapDescription
+              : l10n.widgetsPageManualDescription,
         ),
         if (_isInstalled(
           PrayerWidgetSnapshotService.androidWidgetQualifiedName,
@@ -573,16 +529,13 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
         ],
         const SizedBox(height: AppSpacing.lg),
         SettingsSectionCard(
-          title: 'Available Widgets',
-          description: isBn
-              ? 'Added status দেখুন অথবা প্রয়োজনীয় widget সরাসরি যোগ করুন।'
-              : 'Check the added status or add the required widget directly.',
+          title: l10n.widgetsPageAvailable,
+          description: l10n.widgetsPageAvailableDescription,
           child: Column(
             children: [
               for (var index = 0; index < definitions.length; index++) ...[
                 _HomeWidgetPinRow(
                   definition: definitions[index],
-                  isBangla: isBn,
                   installed: _isInstalled(
                     definitions[index].qualifiedAndroidName,
                   ),
@@ -605,17 +558,13 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
             .watch(reminderReliabilityStatusProvider)
             .when(
               data: (status) {
-                final mBrand = (status.manufacturer ?? 'Device').toUpperCase();
+                final mBrand = (status.manufacturer ?? l10n.settingsDeviceFallback).toUpperCase();
                 final rawBrand = status.manufacturer ?? '';
                 return Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.lg),
                   child: SettingsSectionCard(
-                    title: isBn
-                        ? '$mBrand বিশেষ উইজেট পারমিশন সেটআপ'
-                        : '$mBrand Special Widget Permission Setup',
-                    description: isBn
-                        ? 'আপনার $rawBrand ফোনে ব্যাকগ্রাউন্ড পপআপ বা উইজেট উইন্ডো ডাইরেক্ট যোগ করার জন্য প্রয়োজনীয় ডিভাইস সেটিং।'
-                        : 'Required device settings for background popups and direct widget addition on your $rawBrand phone.',
+                    title: l10n.widgetsPageBrandSetupTitle(mBrand),
+                    description: l10n.widgetsPageBrandSetupDescription(rawBrand),
                     child: DeviceAlarmSettingsCard(manufacturer: rawBrand),
                   ),
                 );
@@ -624,40 +573,30 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
               error: (_, __) => const SizedBox.shrink(),
             ),
         SettingsSectionCard(
-          title: 'Manual Widget Setup',
-          description: isBn
-              ? 'Direct add না চললে অথবা launcher support না করলে এই পদ্ধতি ব্যবহার করুন।'
-              : 'Use this method if direct add does not work or the launcher does not support it.',
+          title: l10n.widgetsPageManualSetupTitle,
+          description: l10n.widgetsPageManualSetupDescription,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _NumberedInstruction(
                 number: '১',
                 englishNumber: '1',
-                text: isBn
-                    ? 'Phone-এর home screen-এর খালি জায়গায় long press করুন।'
-                    : 'Long-press an empty area of the phone home screen.',
+                text: l10n.widgetsPageManualStep1,
               ),
               _NumberedInstruction(
                 number: '২',
                 englishNumber: '2',
-                text: isBn
-                    ? 'Widgets অথবা Add widgets option খুলুন।'
-                    : 'Open Widgets or Add widgets.',
+                text: l10n.widgetsPageManualStep2,
               ),
               _NumberedInstruction(
                 number: '৩',
                 englishNumber: '3',
-                text: isBn
-                    ? 'Islamic Amal Tracker নির্বাচন করে প্রয়োজনীয় widget drag করুন।'
-                    : 'Choose Islamic Amal Tracker and drag the required widget.',
+                text: l10n.widgetsPageManualStep3,
               ),
               _NumberedInstruction(
                 number: '৪',
                 englishNumber: '4',
-                text: isBn
-                    ? 'Data পুরোনো দেখালে নিচের Refresh button চাপুন।'
-                    : 'Use the Refresh button below if the data appears outdated.',
+                text: l10n.widgetsPageManualStep4,
               ),
               const SizedBox(height: AppSpacing.md),
               SizedBox(
@@ -671,9 +610,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
                         )
                       : const Icon(Icons.refresh_rounded),
                   label: Text(
-                    isBn
-                        ? 'Widget Data ও Status Refresh করুন'
-                        : 'Refresh Widget Data and Status',
+                    l10n.widgetsPageRefreshButton,
                   ),
                 ),
               ),
@@ -706,7 +643,6 @@ class _HomeWidgetDefinition {
 class _HomeWidgetPinRow extends StatelessWidget {
   const _HomeWidgetPinRow({
     required this.definition,
-    required this.isBangla,
     required this.installed,
     required this.checking,
     required this.supported,
@@ -716,7 +652,6 @@ class _HomeWidgetPinRow extends StatelessWidget {
   });
 
   final _HomeWidgetDefinition definition;
-  final bool isBangla;
   final bool installed;
   final bool checking;
   final bool supported;
@@ -727,21 +662,22 @@ class _HomeWidgetPinRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final statusText = checking
-        ? (isBangla ? 'পরীক্ষা হচ্ছে…' : 'Checking…')
+        ? l10n.settingsCheckingStatus
         : installed
-        ? (isBangla ? 'যোগ করা আছে' : 'Added')
-        : (isBangla ? 'যোগ করা হয়নি' : 'Not added');
+        ? l10n.widgetsPageAdded
+        : l10n.widgetsPageNotAdded;
     final statusColor = checking
         ? tokens.textSecondary
         : installed
         ? tokens.successColor
         : tokens.warningColor;
     final buttonLabel = !supported && !checking
-        ? (isBangla ? 'Manual Setup ব্যবহার করুন' : 'Use Manual Setup')
+        ? l10n.widgetsPageUseManual
         : installed
-        ? (isBangla ? 'আরেকটি যোগ করুন' : 'Add Another')
-        : (isBangla ? 'Home Screen-এ যোগ করুন' : 'Add to Home Screen');
+        ? l10n.widgetsPageAddAnother
+        : l10n.widgetsPageAddToHome;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -891,7 +827,7 @@ class _DevicePermissionsPageState extends ConsumerState<DevicePermissionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isBn = _isBangla(context);
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final locationReady =
         _locationServiceEnabled &&
@@ -900,34 +836,30 @@ class _DevicePermissionsPageState extends ConsumerState<DevicePermissionsPage> {
 
     String locationStatus() {
       if (_checkingLocation) {
-        return 'Checking…';
+        return l10n.settingsCheckingStatus;
       }
       if (!_locationServiceEnabled) {
-        return isBn ? 'Location বন্ধ' : 'Location off';
+        return l10n.permissionsPageLocationOff;
       }
       if (_locationPermission == LocationPermission.deniedForever) {
-        return isBn ? 'Settings থেকে Allow করুন' : 'Allow from settings';
+        return l10n.permissionsPageAllowFromSettings;
       }
       if (_locationPermission == LocationPermission.denied) {
-        return isBn ? 'Permission প্রয়োজন' : 'Permission required';
+        return l10n.permissionsPagePermissionNeeded;
       }
-      return 'Ready';
+      return l10n.permissionsPageReady;
     }
 
     return SettingsDetailScaffold(
-      title: 'Device Permissions',
-      subtitle: isBn
-          ? 'Alarm, notification, background ও location access পরীক্ষা করুন'
-          : 'Check alarm, notification, background and location access',
+      title: l10n.settingsTileDevicePermissions,
+      subtitle: l10n.permissionsPageSubtitle,
       icon: Icons.admin_panel_settings_rounded,
       accent: tokens.warningColor,
       onRefresh: _refreshAll,
       children: [
         SettingsSectionCard(
-          title: 'Alarm & Notification Reliability',
-          description: isBn
-              ? 'Strong Alarm ও reminder নির্ভরযোগ্যভাবে কাজ করার জন্য প্রয়োজনীয় Android settings।'
-              : 'Android settings required for reliable Strong Alarm and reminder delivery.',
+          title: l10n.permissionsPageAlarmTitle,
+          description: l10n.permissionsPageAlarmDescription,
           child: const StrongAlarmReadinessCard(),
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -935,17 +867,13 @@ class _DevicePermissionsPageState extends ConsumerState<DevicePermissionsPage> {
             .watch(reminderReliabilityStatusProvider)
             .when(
               data: (status) {
-                final mBrand = (status.manufacturer ?? 'Device').toUpperCase();
+                final mBrand = (status.manufacturer ?? l10n.settingsDeviceFallback).toUpperCase();
                 final rawBrand = status.manufacturer ?? '';
                 return Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.lg),
                   child: SettingsSectionCard(
-                    title: isBn
-                        ? '$mBrand বিশেষ পারমিশন গাইড'
-                        : '$mBrand Device Specific Guide',
-                    description: isBn
-                        ? 'আপনার $rawBrand ফোনে ব্যাকগ্রাউন্ড পপআপ, অটো-স্টার্ট ও ব্যাটারি সেটিং নির্দেশিকা।'
-                        : 'Device-specific guide for background popups, auto-start and battery settings on $rawBrand phones.',
+                    title: l10n.permissionsPageBrandGuideTitle(mBrand),
+                    description: l10n.permissionsPageBrandGuideDescription(rawBrand),
                     child: DeviceAlarmSettingsCard(manufacturer: rawBrand),
                   ),
                 );
@@ -955,21 +883,19 @@ class _DevicePermissionsPageState extends ConsumerState<DevicePermissionsPage> {
             ),
         const SizedBox(height: AppSpacing.lg),
         SettingsSectionCard(
-          title: 'Prayer Location',
-          description: isBn
-              ? 'সঠিক prayer time হিসাবের জন্য location service ও permission প্রয়োজন।'
-              : 'Location service and permission are required for accurate prayer times.',
+          title: l10n.permissionsPagePrayerLocation,
+          description: l10n.permissionsPageLocationDescription,
           child: _PermissionStatusRow(
             icon: Icons.location_on_rounded,
             accent: locationReady ? tokens.successColor : tokens.warningColor,
-            title: 'Location Access',
+            title: l10n.permissionsPageLocationAccess,
             description: locationStatus(),
             ready: locationReady,
             actionLabel: locationReady
                 ? null
                 : (!_locationServiceEnabled
-                      ? (isBn ? 'Location চালু করুন' : 'Turn On Location')
-                      : (isBn ? 'Allow করুন' : 'Allow')),
+                      ? l10n.permissionsPageTurnOnLocation
+                      : l10n.permissionsPageAllow),
             onPressed: locationReady ? null : _handleLocationAction,
           ),
         ),
@@ -977,12 +903,8 @@ class _DevicePermissionsPageState extends ConsumerState<DevicePermissionsPage> {
         _NoticeCard(
           icon: Icons.info_outline_rounded,
           accent: tokens.infoColor,
-          title: isBn
-              ? 'Feature settings আলাদা থাকবে'
-              : 'Feature settings remain separate',
-          description: isBn
-              ? 'এই page শুধু phone permission ও reliability দেখায়। Reminder তৈরি বা edit করতে Reminders page ব্যবহার করুন।'
-              : 'This page only shows phone permissions and reliability. Use the Reminders page to create or edit reminders.',
+          title: l10n.permissionsPageSeparateTitle,
+          description: l10n.permissionsPageSeparateDescription,
         ),
       ],
     );
@@ -994,20 +916,18 @@ class HelpSupportPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isBn = _isBangla(context);
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final faqItems = _faqItems(isBn);
+    final faqItems = _faqItems(l10n);
 
     return SettingsDetailScaffold(
-      title: 'Help & Support',
-      subtitle: isBn
-          ? 'FAQ ও সাধারণ প্রশ্নের উত্তর'
-          : 'Frequently Asked Questions (FAQ)',
+      title: l10n.settingsFaqTitle,
+      subtitle: l10n.faqPageSubtitle,
       icon: Icons.support_agent_rounded,
       accent: tokens.infoColor,
       children: [
         SettingsSectionCard(
-          title: 'Frequently Asked Questions',
+          title: l10n.faqSectionTitle,
           child: Column(
             children: [
               for (var index = 0; index < faqItems.length; index++) ...[
@@ -1072,12 +992,11 @@ Future<void> _openExternalUrl(BuildContext context, String urlString) async {
       displayCopy = urlString.replaceFirst('mailto:', '').split('?').first;
     }
     await Clipboard.setData(ClipboardData(text: displayCopy));
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          _isBangla(context)
-              ? 'অ্যাপটি সরাসরি খোলা যায়নি। লিংকটি কপি করা হয়েছে: $displayCopy'
-              : 'Could not open app directly. Copied to clipboard: $displayCopy',
+          AppLocalizations.of(context).contactOpenFailedCopied(displayCopy),
         ),
         behavior: SnackBarBehavior.floating,
       ),
@@ -1090,14 +1009,12 @@ class ContactFeedbackPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isBn = _isBangla(context);
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
     return SettingsDetailScaffold(
-      title: isBn ? 'যোগাযোগ ও ফিডব্যাক' : 'Contact & Feedback',
-      subtitle: isBn
-          ? 'Bug report, feedback ও সরাসরি যোগাযোগ'
-          : 'Bug reports, feedback and direct contact',
+      title: l10n.settingsContactTitle,
+      subtitle: l10n.contactPageSubtitle,
       icon: Icons.mark_email_unread_rounded,
       accent: tokens.warningColor,
       children: const [ContactFeedbackCard()],
@@ -1110,19 +1027,17 @@ class ContactFeedbackCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isBn = _isBangla(context);
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
     return SettingsSectionCard(
-      title: isBn ? 'যোগাযোগ ও ফিডব্যাক' : 'CONTACT & FEEDBACK',
+      title: l10n.settingsContactTitle,
       child: Column(
         children: [
           SettingsActionTile(
             icon: Icons.bug_report_rounded,
-            title: isBn ? 'বাগ রিপোর্ট করুন' : 'Report an Issue',
-            subtitle: isBn
-                ? 'WhatsApp, Facebook বা Email-এ সমস্যা জানান'
-                : 'Report issues via WhatsApp, Facebook or Email',
+            title: l10n.contactReportIssue,
+            subtitle: l10n.contactReportIssueSubtitle,
             accent: tokens.dangerColor,
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const ReportIssuePage()),
@@ -1131,10 +1046,8 @@ class ContactFeedbackCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           SettingsActionTile(
             icon: Icons.rate_review_rounded,
-            title: isBn ? 'ফিডব্যাক ও পরামর্শ' : 'Send Feedback',
-            subtitle: isBn
-                ? 'FB Group, Page বা Email-এ মতামত শেয়ার করুন'
-                : 'Share ideas via FB Group, Page or Email',
+            title: l10n.contactSendFeedback,
+            subtitle: l10n.contactSendFeedbackSubtitle,
             accent: tokens.primaryAccent,
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const SendFeedbackPage()),
@@ -1143,7 +1056,7 @@ class ContactFeedbackCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           SettingsActionTile(
             icon: Icons.email_rounded,
-            title: isBn ? 'যোগাযোগ করুন' : 'Contact Us',
+            title: l10n.contactUs,
             subtitle: _facebookPageUrl,
             accent: tokens.successColor,
             onTap: () => _openExternalUrl(context, _facebookPageUrl),
@@ -1159,28 +1072,24 @@ class ReportIssuePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isBn = _isBangla(context);
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
     return SettingsDetailScaffold(
-      title: isBn ? 'বাগ রিপোর্ট করুন' : 'Report an Issue',
-      subtitle: isBn
-          ? 'সমস্যা বা ক্রুটি আমাদের সরাসরি জানান'
-          : 'Report any issue or bug directly to us',
+      title: l10n.contactReportIssue,
+      subtitle: l10n.contactReportIssuePageSubtitle,
       icon: Icons.bug_report_rounded,
       accent: tokens.dangerColor,
       children: [
         _SupportFormCard(
           icon: Icons.bug_report_rounded,
           accentColor: tokens.dangerColor,
-          title: isBn ? 'বাগ রিপোর্ট করুন' : 'Report an Issue',
-          description: isBn
-              ? 'আমরা আপনার মতামতকে মূল্য দিয়ে থাকি এবং আপনাকে সেরা ইউজার এক্সপেরিয়েন্স দেয়ার জন্য চেষ্টা করি। আমাদের অ্যাপ ব্যবহার করার সময় যদি কোনো সমস্যা বা ত্রুটির সম্মুখীন হন,তাহলে এখানে সমস্যাটি বিস্তারিত জানিয়ে স্ক্রিনশট /ভিডিও-সহ রিপোর্ট করুন। এতে বাগ দ্রুত শনাক্ত করতে এবং সমাধান করতে সাহায্য করবে।\n\nআমাদের অ্যাপ উন্নত করতে সাহায্য করার জন্য আপনাকে ধন্যবাদ। জাজাকাল্লাহু খায়ের!'
-              : 'We value your feedback and strive to provide you with the best user experience. If you encounter any issue or bug while using our app, please report it in detail along with screenshots or videos. This will help us quickly identify and resolve the issue.\n\nThank you for helping us improve our app. Jazakallah Khair!',
+          title: l10n.contactReportIssue,
+          description: l10n.contactReportIssueBody,
           buttons: [
             _ContactActionButton(
               icon: Icons.chat_rounded,
-              label: isBn ? 'WhatsApp-এ মেসেজ দিন' : 'Chat on WhatsApp',
+              label: l10n.contactWhatsApp,
               gradient: const LinearGradient(
                 colors: [Color(0xFF25D366), Color(0xFF128C7E)],
               ),
@@ -1189,7 +1098,7 @@ class ReportIssuePage extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             _ContactActionButton(
               icon: Icons.forum_rounded,
-              label: isBn ? 'Facebook Page-এ কথা বলুন' : 'Chat With Us',
+              label: l10n.contactFacebookChat,
               gradient: const LinearGradient(
                 colors: [
                   Color(0xFF0084FF),
@@ -1202,16 +1111,14 @@ class ReportIssuePage extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             _ContactActionButton(
               icon: Icons.mail_rounded,
-              label: isBn ? 'ইমেইল পাঠান' : 'Write a Mail to Us',
+              label: l10n.contactEmail,
               backgroundColor: const Color(0xFFFCE8E6),
               textColor: const Color(0xFFC5221F),
               iconColor: const Color(0xFFEA4335),
               onTap: () => _sendSupportEmail(
                 context,
                 subject: 'Islamic Amal Tracker Issue Report',
-                prompt: isBn
-                    ? 'সমস্যার বিবরণ:\n\nকীভাবে আবার ঘটানো যায়:\n\nExpected result:\n\nActual result:'
-                    : 'Issue description:\n\nSteps to reproduce:\n\nExpected result:\n\nActual result:',
+                prompt: l10n.contactIssueEmailPrompt,
               ),
             ),
           ],
@@ -1226,28 +1133,24 @@ class SendFeedbackPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isBn = _isBangla(context);
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
     return SettingsDetailScaffold(
-      title: isBn ? 'ফিডব্যাক ও পরামর্শ' : 'Send Feedback',
-      subtitle: isBn
-          ? 'অ্যাপ উন্নয়নে আপনার পরামর্শ প্রদান করুন'
-          : 'Share your ideas and suggestions to improve the app',
+      title: l10n.contactSendFeedback,
+      subtitle: l10n.contactSendFeedbackPageSubtitle,
       icon: Icons.rate_review_rounded,
       accent: tokens.primaryAccent,
       children: [
         _SupportFormCard(
           icon: Icons.rate_review_rounded,
           accentColor: tokens.primaryAccent,
-          title: isBn ? 'ফিডব্যাক ও পরামর্শ' : 'Send Feedback',
-          description: isBn
-              ? 'আপনার যেকোনো গঠনমূলক পরামর্শ বা নতুন ফিচারের আইডিয়া আমাদের অ্যাপকে আরও সুন্দর করতে সাহায্য করবে। আপনার মূল্যবান মতামত আমাদের সাথে শেয়ার করুন।\n\nআমাদের অ্যাপ উন্নত করতে সাহায্য করার জন্য আপনাকে ধন্যবাদ। জাজাকাল্লাহু খায়ের!'
-              : 'Any constructive suggestions or new feature ideas will help us make the app even better. Please share your valuable thoughts with us.\n\nThank you for helping us improve our app. Jazakallah Khair!',
+          title: l10n.contactSendFeedback,
+          description: l10n.contactSendFeedbackBody,
           buttons: [
             _ContactActionButton(
               icon: Icons.groups_rounded,
-              label: isBn ? 'Facebook Group-এ যুক্ত হন' : 'Join Facebook Group',
+              label: l10n.contactJoinFacebookGroup,
               gradient: const LinearGradient(
                 colors: [Color(0xFF1877F2), Color(0xFF0056B3)],
               ),
@@ -1256,9 +1159,7 @@ class SendFeedbackPage extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             _ContactActionButton(
               icon: Icons.forum_rounded,
-              label: isBn
-                  ? 'Facebook Page-এ মেসেজ দিন'
-                  : 'Message Facebook Page',
+              label: l10n.contactMessageFacebookPage,
               gradient: const LinearGradient(
                 colors: [
                   Color(0xFF0084FF),
@@ -1271,16 +1172,14 @@ class SendFeedbackPage extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             _ContactActionButton(
               icon: Icons.mail_rounded,
-              label: isBn ? 'ইমেইল পাঠান' : 'Write a Mail to Us',
+              label: l10n.contactEmail,
               backgroundColor: const Color(0xFFFCE8E6),
               textColor: const Color(0xFFC5221F),
               iconColor: const Color(0xFFEA4335),
               onTap: () => _sendSupportEmail(
                 context,
                 subject: 'Islamic Amal Tracker Feedback',
-                prompt: isBn
-                    ? 'আপনার পরামর্শ বা feedback:\n'
-                    : 'Your suggestion or feedback:\n',
+                prompt: l10n.contactFeedbackEmailPrompt,
               ),
             ),
           ],
@@ -1453,15 +1352,13 @@ class SupportAppPage extends StatelessWidget {
   const SupportAppPage({super.key});
 
   Future<void> _shareApp(BuildContext context) async {
-    final isBn = _isBangla(context);
+    final l10n = AppLocalizations.of(context);
     try {
       await SharePlus.instance.share(
         ShareParams(
           title: 'Islamic Amal Tracker',
           subject: 'Islamic Amal Tracker',
-          text: isBn
-              ? 'Islamic Amal Tracker দিয়ে Prayer, Daily Amal, Dhikr, Reading ও Islamic routine track করুন।\n$_playStoreUrl'
-              : 'Track Prayer, Daily Amal, Dhikr, Reading and Islamic routines with Islamic Amal Tracker.\n$_playStoreUrl',
+          text: l10n.supportShareText(_playStoreUrl),
         ),
       );
     } catch (_) {
@@ -1476,9 +1373,7 @@ class SupportAppPage extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          _isBangla(context)
-              ? 'Play Store link copy হয়েছে।'
-              : 'Play Store link copied.',
+          AppLocalizations.of(context).supportLinkCopied,
         ),
         behavior: SnackBarBehavior.floating,
       ),
@@ -1504,9 +1399,7 @@ class SupportAppPage extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _isBangla(context)
-                ? 'Play Store খোলা যায়নি।'
-                : 'Could not open the Play Store.',
+            AppLocalizations.of(context).supportStoreOpenFailed,
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -1516,53 +1409,45 @@ class SupportAppPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isBn = _isBangla(context);
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
     return SettingsDetailScaffold(
-      title: 'Support the App',
-      subtitle: isBn
-          ? 'App share করুন এবং Play Store-এ rating দিন'
-          : 'Share the app and rate it on the Play Store',
+      title: l10n.settingsSupportAppTitle,
+      subtitle: l10n.supportPageSubtitle,
       icon: Icons.favorite_rounded,
       accent: tokens.primaryAccent,
       children: [
         _NoticeCard(
           icon: Icons.volunteer_activism_rounded,
           accent: tokens.primaryAccent,
-          title: isBn ? 'আপনার support গুরুত্বপূর্ণ' : 'Your support matters',
-          description: isBn
-              ? 'Appটি share করা ও একটি honest rating দেওয়া নতুন ব্যবহারকারীদের কাছে পৌঁছাতে সাহায্য করে।'
-              : 'Sharing the app and leaving an honest rating helps it reach more users.',
+          title: l10n.supportMattersTitle,
+          description: l10n.supportMattersDescription,
         ),
         const SizedBox(height: AppSpacing.lg),
         SettingsSectionCard(
-          title: 'Support Actions',
+          title: l10n.supportActionsTitle,
           child: Column(
             children: [
               SettingsActionTile(
                 icon: Icons.share_rounded,
-                title: 'Share Islamic Amal Tracker',
-                subtitle: isBn
-                    ? 'পরিবার ও বন্ধুদের সঙ্গে appটি share করুন'
-                    : 'Share the app with family and friends',
+                title: l10n.supportShareTitle,
+                subtitle: l10n.supportShareSubtitle,
                 accent: tokens.primaryAccent,
                 onTap: () => _shareApp(context),
               ),
               const SizedBox(height: AppSpacing.sm),
               SettingsActionTile(
                 icon: Icons.star_rounded,
-                title: 'Rate the App',
-                subtitle: isBn
-                    ? 'Play Store-এ আপনার honest rating দিন'
-                    : 'Leave an honest rating on the Play Store',
+                title: l10n.supportRateTitle,
+                subtitle: l10n.supportRateSubtitle,
                 accent: tokens.warningColor,
                 onTap: () => _rateApp(context),
               ),
               const SizedBox(height: AppSpacing.sm),
               SettingsActionTile(
                 icon: Icons.link_rounded,
-                title: 'Copy App Link',
+                title: l10n.supportCopyLinkTitle,
                 subtitle: _playStoreUrl,
                 accent: tokens.infoColor,
                 onTap: () => _copyAppLink(context),
@@ -1587,28 +1472,20 @@ class AboutLegalPage extends StatelessWidget {
   }
 
   void _showPrivacyOverview(BuildContext context) {
-    final isBn = _isBangla(context);
+    final l10n = AppLocalizations.of(context);
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Privacy Overview'),
+        title: Text(l10n.aboutPrivacyOverviewTitle),
         content: SingleChildScrollView(
           child: Text(
-            isBn
-                ? '• Tracking data প্রথমে আপনার device-এ সংরক্ষিত হয়।\n\n'
-                      '• Sign in করলে supported data cloud-এর সঙ্গে sync হতে পারে।\n\n'
-                      '• Partner Sharing চালু করলে শুধু নির্ধারিত summary data আপনার connected partner-এর সঙ্গে share হয়।\n\n'
-                      '• Reflection-এর sensitive content local-first রাখা হয়, যদি না app-এর নির্দিষ্ট sync policy অন্যভাবে স্পষ্টভাবে জানায়।'
-                : '• Tracking data is stored on your device first.\n\n'
-                      '• When you sign in, supported data may sync with the cloud.\n\n'
-                      '• Partner Sharing sends only the designated summary data to your connected partner.\n\n'
-                      '• Sensitive Reflection content remains local-first unless a specific sync policy clearly states otherwise.',
+            l10n.aboutPrivacyOverviewBody,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(isBn ? 'বন্ধ করুন' : 'Close'),
+            child: Text(l10n.close),
           ),
         ],
       ),
@@ -1617,49 +1494,47 @@ class AboutLegalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isBn = _isBangla(context);
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
     return SettingsDetailScaffold(
-      title: 'About & Legal',
-      subtitle: isBn
-          ? 'App version, developer, privacy ও licenses'
-          : 'App version, developer, privacy and licenses',
+      title: l10n.settingsAboutTitle,
+      subtitle: l10n.settingsAboutSubtitle,
       icon: Icons.info_outline_rounded,
       accent: tokens.successColor,
       children: [
         SettingsSectionCard(
-          title: 'Application',
+          title: l10n.aboutApplicationTitle,
           child: FutureBuilder<PackageInfo>(
             future: PackageInfo.fromPlatform(),
             builder: (context, snapshot) {
               final version = snapshot.hasData
                   ? '${snapshot.data!.version} (${snapshot.data!.buildNumber})'
-                  : '2.0.1 (35)';
+                  : '…';
               return _InformationRow(
                 icon: Icons.mosque_rounded,
                 accent: tokens.successColor,
                 title: 'Islamic Amal Tracker',
-                description: 'Version: $version',
+                description: l10n.settingsVersion(version),
               );
             },
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
         SettingsSectionCard(
-          title: 'Developer',
+          title: l10n.aboutDeveloperTitle,
           child: Column(
             children: [
               _InformationRow(
                 icon: Icons.code_rounded,
                 accent: tokens.primaryAccent,
-                title: isBn ? 'সালেক বিন হোসাইন' : 'Salek Bin Hossain',
+                title: l10n.aboutDeveloperName,
                 description: 'Effy Tech',
               ),
               const Divider(height: AppSpacing.lg),
               SettingsActionTile(
                 icon: Icons.email_rounded,
-                title: 'Contact Developer',
+                title: l10n.aboutContactDeveloper,
                 subtitle: _supportEmail,
                 accent: tokens.primaryAccent,
                 onTap: () => _contactDeveloper(context),
@@ -1671,25 +1546,21 @@ class AboutLegalPage extends StatelessWidget {
         const PrivacyDataCard(),
         const SizedBox(height: AppSpacing.lg),
         SettingsSectionCard(
-          title: 'Privacy & Legal',
+          title: l10n.aboutPrivacyLegalTitle,
           child: Column(
             children: [
               SettingsActionTile(
                 icon: Icons.privacy_tip_rounded,
-                title: 'Privacy Information',
-                subtitle: isBn
-                    ? 'Local storage, cloud sync ও Partner Sharing'
-                    : 'Local storage, cloud sync and Partner Sharing',
+                title: l10n.aboutPrivacyInfoTitle,
+                subtitle: l10n.aboutPrivacyInfoSubtitle,
                 accent: tokens.successColor,
                 onTap: () => _showPrivacyOverview(context),
               ),
               const SizedBox(height: AppSpacing.sm),
               SettingsActionTile(
                 icon: Icons.article_outlined,
-                title: 'Open-source Licenses',
-                subtitle: isBn
-                    ? 'ব্যবহৃত software package ও license দেখুন'
-                    : 'View software packages and licenses used by the app',
+                title: l10n.aboutLicensesTitle,
+                subtitle: l10n.aboutLicensesSubtitle,
                 accent: tokens.textSecondary,
                 onTap: () => showLicensePage(
                   context: context,
@@ -1713,7 +1584,7 @@ Future<void> _sendSupportEmail(
   required String subject,
   required String prompt,
 }) async {
-  final isBn = _isBangla(context);
+  final l10n = AppLocalizations.of(context);
   final localeName = AppLocalizations.of(context).localeName;
   final packageInfo = await PackageInfo.fromPlatform();
   final diagnostics = <String>[
@@ -1754,9 +1625,7 @@ Future<void> _sendSupportEmail(
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          isBn
-              ? 'Mail app খোলা যায়নি। Email address copy করা হয়েছে: $_supportEmail'
-              : 'Could not open mail app. Email address copied: $_supportEmail',
+          l10n.supportEmailCopied(_supportEmail),
         ),
         behavior: SnackBarBehavior.floating,
       ),
@@ -1764,62 +1633,34 @@ Future<void> _sendSupportEmail(
   }
 }
 
-List<_FaqItem> _faqItems(bool isBn) => [
+List<_FaqItem> _faqItems(AppLocalizations l10n) => [
   _FaqItem(
-    question: isBn
-        ? 'Sign in না করলে কি app ব্যবহার করা যাবে?'
-        : 'Can I use the app without signing in?',
-    answer: isBn
-        ? 'হ্যাঁ। App offline-first, তাই মূল tracking feature sign in ছাড়াই ব্যবহার করা যায়। Sign in করলে supported data cloud sync ও device recovery সুবিধা পাওয়া যায়।'
-        : 'Yes. The app is offline-first, so core tracking works without signing in. Signing in enables supported cloud sync and device recovery.',
+    question: l10n.faqQ1,
+    answer: l10n.faqA1,
   ),
   _FaqItem(
-    question: isBn
-        ? 'আমার data কোথায় সংরক্ষিত হয়?'
-        : 'Where is my data stored?',
-    answer: isBn
-        ? 'Tracking data প্রথমে device-এর local database-এ সংরক্ষিত হয়। Signed-in user-এর supported data পরে cloud-এর সঙ্গে sync হতে পারে।'
-        : 'Tracking data is stored in the device’s local database first. Supported data for signed-in users may then sync with the cloud.',
+    question: l10n.faqQ2,
+    answer: l10n.faqA2,
   ),
   _FaqItem(
-    question: isBn
-        ? 'Alarm বা reminder কাজ না করলে কী করব?'
-        : 'What should I do if alarms or reminders do not work?',
-    answer: isBn
-        ? 'Settings → Device Permissions খুলে Notification, Exact Alarm, Full-screen এবং Battery/Auto-start status পরীক্ষা করুন। Reminder তৈরি বা সময় পরিবর্তন Reminders page থেকে করুন।'
-        : 'Open Settings → Device Permissions and check Notification, Exact Alarm, Full-screen and Battery/Auto-start status. Create or edit reminder times from the Reminders page.',
+    question: l10n.faqQ3,
+    answer: l10n.faqA3,
   ),
   _FaqItem(
-    question: isBn
-        ? 'Location permission কেন প্রয়োজন?'
-        : 'Why is location permission needed?',
-    answer: isBn
-        ? 'আপনার এলাকার সঠিক prayer time হিসাবের জন্য location ব্যবহৃত হয়। Prayer settings-এ automatic অথবা manual location বেছে নেওয়া যায়।'
-        : 'Location is used to calculate accurate prayer times for your area. Prayer settings support automatic or manual location selection.',
+    question: l10n.faqQ4,
+    answer: l10n.faqA4,
   ),
   _FaqItem(
-    question: isBn
-        ? 'কত দিনের পুরোনো tracking data edit করা যাবে?'
-        : 'How far back can tracking data be edited?',
-    answer: isBn
-        ? 'Daily Amal, Dhikr, Reading ও Reflection-এ আজসহ সর্বশেষ ৭ দিনের data edit করা যায়। Future date এবং এর চেয়ে পুরোনো data edit করা যায় না।'
-        : 'Daily Amal, Dhikr, Reading and Reflection can be edited for the latest 7 days including today. Future dates and older records cannot be edited.',
+    question: l10n.faqQ5,
+    answer: l10n.faqA5,
   ),
   _FaqItem(
-    question: isBn
-        ? 'Home screen widget update না হলে কী করব?'
-        : 'What should I do if a home screen widget does not update?',
-    answer: isBn
-        ? 'Settings → Home Screen Widgets থেকে Widget Data Refresh চাপুন। এরপরও সমস্যা থাকলে battery restriction ও background access পরীক্ষা করুন।'
-        : 'Use Widget Data Refresh under Settings → Home Screen Widgets. If the issue remains, check battery restrictions and background access.',
+    question: l10n.faqQ6,
+    answer: l10n.faqA6,
   ),
   _FaqItem(
-    question: isBn
-        ? 'Partner Sharing-এ কী share হয়?'
-        : 'What is shared through Partner Sharing?',
-    answer: isBn
-        ? 'শুধু feature-এর জন্য নির্ধারিত summary/stat data connected partner-এর সঙ্গে share হয়। Sensitive Reflection content defaultভাবে public করা হয় না।'
-        : 'Only the summary/stat data designated for the feature is shared with a connected partner. Sensitive Reflection content is not made public by default.',
+    question: l10n.faqQ7,
+    answer: l10n.faqA7,
   ),
 ];
 
