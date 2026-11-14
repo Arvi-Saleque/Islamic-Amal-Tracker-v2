@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
+import 'package:islamic_amal_tracker_v2/src/features/dua/presentation/widgets/quran_arabic_text.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/text_reading_settings_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/widgets/arabic_name.dart';
 
@@ -56,10 +57,12 @@ void main() {
     await tester.tap(find.text(_dua));
     await tester.pumpAndSettle();
 
-    final big = tester.widget<Text>(find.byKey(arabicPopupTextKey));
-    expect(big.data, _dua);
-    expect(big.style?.fontSize, 30);
-    expect(big.style?.fontFamily, arabicNameFont);
+    final big = tester.widget<QuranArabicText>(
+      find.byKey(arabicPopupTextKey),
+    );
+    expect(big.text, _dua);
+    expect(big.fontSize, 30);
+    expect(big.fontMode, ArabicFontMode.notoNaskh);
     expect(find.text('আল্লাহ ছাড়া কোনো ইলাহ নেই'), findsOneWidget);
     expect(find.byIcon(Icons.text_increase_rounded), findsOneWidget);
     expect(find.byIcon(Icons.text_decrease_rounded), findsOneWidget);

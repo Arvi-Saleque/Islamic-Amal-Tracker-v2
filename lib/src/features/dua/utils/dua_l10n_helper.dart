@@ -401,8 +401,10 @@ class DuaL10nHelper {
         settings.scriptMode == ArabicScriptMode.indopak &&
         hasIndoPakText(entry);
     if (showsIndoPak) return ArabicFontMode.noorehuda;
+    // The IndoPak mushaf font only fits the IndoPak text; everything else
+    // uses the chosen font.
     return settings.fontMode == ArabicFontMode.noorehuda
-        ? ArabicFontMode.notoNaskh
+        ? ArabicFontMode.noorehudaText
         : settings.fontMode;
   }
 

@@ -16,6 +16,8 @@ class DuaArabicCard extends StatefulWidget {
     required this.recommendedCount,
     required this.onCompleted,
     required this.accentColor,
+    this.bold = false,
+    this.lineHeight = 1.9,
     super.key,
   });
 
@@ -25,6 +27,8 @@ class DuaArabicCard extends StatefulWidget {
   final int recommendedCount;
   final VoidCallback onCompleted;
   final Color accentColor;
+  final bool bold;
+  final double lineHeight;
 
   @override
   State<DuaArabicCard> createState() => _DuaArabicCardState();
@@ -159,6 +163,8 @@ class _DuaArabicCardState extends State<DuaArabicCard>
                   text: widget.arabicText,
                   fontSize: widget.fontSize,
                   fontMode: widget.fontMode,
+                  bold: widget.bold,
+                  lineHeight: widget.lineHeight,
                   color: tokens.textPrimary,
                 ),
               ],

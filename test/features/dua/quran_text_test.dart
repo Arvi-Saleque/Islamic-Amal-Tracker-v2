@@ -169,6 +169,9 @@ void main() {
       expect(QuranArabicText.fontFamilyFor(ArabicFontMode.noorehuda), 'QuranIndopak');
       expect(QuranArabicText.fontFamilyFor(ArabicFontMode.amiriQuran), 'AmiriQuran');
       expect(QuranArabicText.fontFamilyFor(ArabicFontMode.scheherazade), 'ScheherazadeNew');
+      expect(QuranArabicText.fontFamilyFor(ArabicFontMode.noorehudaText), 'Noorehuda');
+      expect(QuranArabicText.fontFamilyFor(ArabicFontMode.notoNaskhPlain), 'NotoNaskhArabic');
+      expect(QuranArabicText.fontFamilyFor(ArabicFontMode.amiriColored), 'AmiriQuranColored');
     });
 
     test('IndoPak mode falls back to the Uthmani font when there is no IndoPak text', () {
@@ -183,9 +186,11 @@ void main() {
         DuaL10nHelper.entryArabicFontMode(withIndopak, indopakSettings),
         ArabicFontMode.noorehuda,
       );
+      // No IndoPak text: the chosen font (a saved legacy "noorehuda" reads
+      // as the Noorehuda font).
       expect(
         DuaL10nHelper.entryArabicFontMode(without, indopakSettings),
-        ArabicFontMode.notoNaskh,
+        ArabicFontMode.noorehudaText,
       );
     });
   });

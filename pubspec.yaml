@@ -162,14 +162,23 @@ flutter:
     - family: NotoNaskhArabic
       fonts:
         - asset: assets/fonts/Arabic/NotoNaskhArabic-Regular.ttf
+        - asset: assets/fonts/NotoNaskhArabic-Bold.ttf
+          weight: 700
         
     - family: ScheherazadeNew
       fonts:
         - asset: assets/fonts/Arabic/ScheherazadeNew-Regular.ttf
+        - asset: assets/fonts/Arabic/ScheherazadeNew-Bold.ttf
+          weight: 700
         
     - family: AmiriQuran
       fonts:
         - asset: assets/fonts/Arabic/AmiriQuran-Regular.ttf
+
+    # Amiri Quran with coloured marks (COLR); OFL, see OFL-Amiri.txt.
+    - family: AmiriQuranColored
+      fonts:
+        - asset: assets/fonts/Arabic/AmiriQuranColored.ttf
 
     - family: QuranIndopak
       fonts:
@@ -177,6 +186,11 @@ flutter:
           weight: 400
 
     # KFGQPC Hafs (v18), as TTF: Flutter does not reliably load woff2.
+    # Bold: the official KFGQPC "HAFS Uthmanic Script Bold" (v0.13, from
+    # github.com/nuqayah/qpc-fonts). KFGQPC licence: free to use, copy and
+    # distribute, not to sell or modify (KFGQPC-EULA.txt).
     - family: Hafs
       fonts:
         - asset: assets/fonts/Arabic/hafs.18.ttf
+        - asset: assets/fonts/Arabic/UthmanicHafs1B-Ver13.ttf
+          weight: 700
