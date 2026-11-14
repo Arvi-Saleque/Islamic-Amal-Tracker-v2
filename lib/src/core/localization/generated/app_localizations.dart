@@ -20891,6 +20891,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to the routine'**
   String get duaReaderBack;
+
+  /// No description provided for @routineStartDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the dhikr'**
+  String get routineStartDhikr;
+
+  /// No description provided for @routineDhikrRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue: {count} left'**
+  String routineDhikrRest(String count);
+
+  /// No description provided for @routineDhikrAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Do the dhikr again'**
+  String get routineDhikrAgain;
+
+  /// No description provided for @routineDhikrShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get routineDhikrShort;
+
+  /// No description provided for @dhikrSessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · dhikr'**
+  String dhikrSessionTitle(String time);
+
+  /// No description provided for @dhikrSessionAutoNext.
+  ///
+  /// In en, this message translates to:
+  /// **'At the target it moves on by itself'**
+  String get dhikrSessionAutoNext;
+
+  /// No description provided for @dhikrSessionPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous dhikr'**
+  String get dhikrSessionPrevious;
+
+  /// No description provided for @dhikrSessionNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next dhikr'**
+  String get dhikrSessionNext;
+
+  /// No description provided for @dhikrSessionSomeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Some are left'**
+  String get dhikrSessionSomeLeft;
+
+  /// No description provided for @dhikrSessionDoneCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} dhikr finished today'**
+  String dhikrSessionDoneCount(String done, String total);
+
+  /// No description provided for @dhikrSessionRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the ones left'**
+  String get dhikrSessionRest;
 }
 
 class _AppLocalizationsDelegate

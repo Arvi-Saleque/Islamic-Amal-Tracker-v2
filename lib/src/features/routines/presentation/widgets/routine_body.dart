@@ -34,6 +34,7 @@ import '../models/routine_item_progress.dart';
 import '../providers/routine_focus_provider.dart';
 import '../providers/routine_view_providers.dart';
 import '../dua_reader/routine_dua_reader.dart';
+import '../dhikr_session/routine_dhikr_session.dart';
 import '../../../../core/database/routine_time_key.dart';
 import 'routine_helpers.dart';
 import '../sheets/add_to_routine_sheet.dart';
@@ -654,6 +655,16 @@ class _RoutineSlotSection extends ConsumerWidget {
       startItemId: startItemId,
     );
 
+    // The time's dhikr run in the tasbih session, one after another (step 3).
+    final dhikrCount = kindCounts[RoutineItemCategory.dhikr];
+    void openDhikrSession([String? startItemId]) => openRoutineDhikrSession(
+      context,
+      slot: summary.time,
+      timeName: routineTimeName(l10n, time),
+      items: summary.items,
+      startItemId: startItemId,
+    );
+
     Widget buildList(List<RoutineItemProgress> list) => ReorderableListView(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -705,6 +716,7 @@ class _RoutineSlotSection extends ConsumerWidget {
                       progressData: list[i],
                       slot: summary.time,
                       onOpenDua: () => openDuaReader(list[i].item.id),
+                      onOpenDhikr: () => openDhikrSession(list[i].item.id),
                       onRemove: () async {
                         final confirm = await showPremiumConfirmDialog(
                           context: context,
@@ -784,6 +796,12 @@ class _RoutineSlotSection extends ConsumerWidget {
               duasOnly: filter == RoutineItemCategory.dua,
               duasLeft: duaCount == null ? 0 : duaCount.total - duaCount.done,
               duasTotal: duaCount?.total ?? 0,
+              onStartDhikr: dhikrCount == null ? null : openDhikrSession,
+              dhikrOnly: filter == RoutineItemCategory.dhikr,
+              dhikrLeft: dhikrCount == null
+                  ? 0
+                  : dhikrCount.total - dhikrCount.done,
+              dhikrTotal: dhikrCount?.total ?? 0,
             )
           : buildList(summary.items);
     } else if (!isToday && otherDayItems.isNotEmpty) {
@@ -969,6 +987,7 @@ class _RoutineItemCard extends ConsumerWidget {
     required this.slot,
     required this.onRemove,
     this.onOpenDua,
+    this.onOpenDhikr,
   });
 
   final RoutineItemProgress progressData;
@@ -977,6 +996,9 @@ class _RoutineItemCard extends ConsumerWidget {
 
   /// Opens the time's dua reader at this dua (a dua from the dua book).
   final VoidCallback? onOpenDua;
+
+  /// Opens the time's dhikr session at this dhikr.
+  final VoidCallback? onOpenDhikr;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1024,6 +1046,11 @@ class _RoutineItemCard extends ConsumerWidget {
           onTap: () async {
             if (onOpenDua != null && routineDuaId(item) != null) {
               onOpenDua!();
+              return;
+            }
+            if (onOpenDhikr != null &&
+                routineItemCategory(item) == RoutineItemCategory.dhikr) {
+              onOpenDhikr!();
               return;
             }
             final metadataRaw = item.metadataJson;
@@ -1742,7 +1769,17 @@ class _FocusedItems extends ConsumerWidget {
     this.duasOnly = false,
     this.duasLeft = 0,
     this.duasTotal = 0,
+    this.onStartDhikr,
+    this.dhikrOnly = false,
+    this.dhikrLeft = 0,
+    this.dhikrTotal = 0,
   });
+
+  /// Opens the dhikr session (null when the time has no dhikr).
+  final void Function([String? startItemId])? onStartDhikr;
+  final bool dhikrOnly;
+  final int dhikrLeft;
+  final int dhikrTotal;
 
   /// Opens the dua reader (null when the time has no duas).
   final void Function([String? startItemId])? onReadDuas;
@@ -1785,9 +1822,31 @@ class _FocusedItems extends ConsumerWidget {
         ? l10n.routineReadAllDuas
         : l10n.routineReadRestDuas(digits(duasLeft));
 
+    final startDhikr = onStartDhikr;
+    final dhikrLabel = dhikrLeft <= 0
+        ? l10n.routineDhikrAgain
+        : dhikrLeft >= dhikrTotal
+        ? l10n.routineStartDhikr
+        : l10n.routineDhikrRest(digits(dhikrLeft));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (dhikrOnly && startDhikr != null) ...[
+          FilledButton.icon(
+            onPressed: () => startDhikr(),
+            style: FilledButton.styleFrom(
+              backgroundColor: tokens.dhikrAccent,
+              minimumSize: const Size.fromHeight(48),
+            ),
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: Text(
+              dhikrLabel,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         if (duasOnly && readDuas != null) ...[
           FilledButton.icon(
             onPressed: () => readDuas(),
@@ -1843,6 +1902,17 @@ class _FocusedItems extends ConsumerWidget {
                           ),
                         ),
                       ),
+                      if (kind == RoutineItemCategory.dhikr &&
+                          startDhikr != null)
+                        TextButton.icon(
+                          onPressed: () => startDhikr(),
+                          icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                          label: Text(l10n.routineDhikrShort),
+                          style: TextButton.styleFrom(
+                            foregroundColor: tokens.dhikrAccent,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ),
                       if (kind == RoutineItemCategory.dua && readDuas != null)
                         TextButton.icon(
                           onPressed: () => readDuas(),

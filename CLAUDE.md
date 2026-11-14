@@ -1,9 +1,9 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-11-01 (app
-flow rework steps 1-3 finished, PR #103; see "Where things stand
-(2026-11-01)" below).
+user likes to work, and what is still open. Last updated: 2026-11-14
+(routine redesign step 3, dhikr session, section 72; see "Where things
+stand (2026-11-14)" below).
 
 The full work log (research, every issue found, test history, decisions) is in
 `docs/notes/claude-work-log-2026-10.md` (Bangla), and a copy is in the claude.ai
@@ -21,7 +21,42 @@ another account, so everything needed to continue is in this file and in
 notification texts exist only as project docs of the user's own account, but
 all their items are done and summed up below (sections 8-25).
 
-### Where things stand (2026-11-01)
+### Where things stand (2026-11-14)
+- `main` ends at #160 (dua reader). Check with
+  `git log --oneline -12 origin/main`. Since 11-01 everything below was
+  built and merged:
+  - Routine phases 2-6, one PR each (sections 35-48): goals and tasks,
+    their sync, weekly review, focus timer, time stats, screen time, the
+    four locks (salah, focus, sleep + DND, daily limits), mentor link,
+    dashboard, assignments, hard mode.
+  - Phone test fixes (49-59), widgets W1/W4/W5/W2 (60-63).
+  - Release **2.1.0+64** sent to Play production on 2026-11-10 as a full
+    rollout (64). Mentor is hidden behind `FeatureFlags.mentor = false`.
+    Version in `pubspec.yaml` is still `2.1.0+64`: bump the build number
+    before the next upload.
+  - iOS port steps 1-2 (66, #145-#154): nothing has run on an iPhone yet.
+  - Jamaat times page and "jamaat first" core reminders (67, #155).
+  - Sun path and by-time view on Dhikr and Reading, routine reorder fix,
+    Arabic name popup (68, #156).
+  - "লেখা ও পড়া": fonts, app text size, easy reading, settings redesign
+    (69, #157/#158).
+  - Routine redesign: one time at a time (70, #159), dua reader (71, #160).
+- Now: branch `feat/routine-dhikr-session` (section 72), routine redesign
+  step 3: the dhikr session. Code, l10n and test written; full suite on
+  2026-11-14: 1667 pass; analyze on routines: only the old
+  `unnecessary_underscores` info in `add_to_routine_sheet.dart`. Left:
+  commit and PR (the user does git).
+- Next candidates (ask the user): settings leftovers (open item 00), next
+  release items (64: mentor flag on, app-wide undo, teal+gold theme), iOS
+  after the partner's first iPhone run (66), the Quran feature
+  (`docs/notes/claude_quran.md`, needs answers Q1-Q9).
+- Supabase live: migrations up to 0068 (mentor server side is live). The
+  next one is 0069, written from fresh live function definitions.
+- Waiting on the user (don't remind unasked): phone tests, the IndoPak
+  font licence (written permission from QuranWBW, 69), scholar review of
+  the Bangla dua meanings.
+
+### Where things stood (2026-11-01)
 - `main` has the app flow rework (sections 32-34): Amal back on the bottom
   bar with the sun path (#94, #95); routine time registry, schema 30 and
   migration 0061, applied live (#96); My Day merged into Routines (#97);
@@ -128,8 +163,9 @@ all their items are done and summed up below (sections 8-25).
   to a Play production release before the two-phone tests.
 - Bangla meanings of the duas are not scholar-reviewed (see the dua list
   below). Postponed.
-- Planner Phase 2 (goals, milestones, tasks, weekly review) starts only when
-  the user says so. The flow rework before it is done (#94-#103). Since My
+- (Done since: Phases 2-6 are sections 35-48; this bullet and the next are
+  kept as history.) Planner Phase 2 (goals, milestones, tasks, weekly
+  review) starts only when the user says so. The flow rework before it is done (#94-#103). Since My
   Day merged into Routines, Phase 2 tasks attach to routine times (own
   times are `plan_blocks` rows; a task can reference the block id), goals
   likely get their own page or a section of the routine page (ask).
@@ -139,6 +175,8 @@ all their items are done and summed up below (sections 8-25).
   declaration), 6a-6c mentor mode (server tables, RPC, RLS).
 
 ### How to start planner Phase 2 (when the user asks)
+(Done on 2026-11-01..02, sections 35-48. The sync recipe in step 4 is still
+the way to add any new synced table.)
 1. Read `docs/notes/dynamic_routine_claude.md`: 3.1 (goals and tasks), 5.1
    (tables `goals`, `goal_milestones`, `plan_tasks`), section 10 (Phase 2 =
    `feat/goals-tasks`, then 3a focus timer, 3b time stats, ...).
@@ -160,9 +198,15 @@ all their items are done and summed up below (sections 8-25).
 
 ### Continuing on another machine or account
 - Paths: the user's own laptop `D:\Amal-Tracker\Amal-Tracker` (toolchain on
-  `D:\tools`); the friend's PC
-  `D:\work\app development\Amal-Tracker-project\Amal-Tracker`. On any other
-  machine ask for the path first.
+  `D:\tools`); the friend's PC, since 2026-11-14
+  `D:\work\app development\Amal-Tracker\Amal-Tracker` (earlier
+  `D:\work\app development\Amal-Tracker-project\Amal-Tracker`). On any
+  other machine ask for the path first.
+- `flutter gen-l10n` formats its output with `dart format`, which reads
+  `flutter_lints` from the pub cache. On a fresh copy it crashed
+  ("PathNotFoundException ... flutter_lints-6.0.0\lib\flutter.yaml") and
+  left the generated files unformatted (a huge diff). Run `flutter pub get`
+  first, then `flutter gen-l10n` again.
 - First steps of a new session: the user runs `git status` (local changes
   on that machine? ask before touching them), `git checkout main`,
   `git pull`, `flutter pub get`, then
@@ -2442,7 +2486,33 @@ User's idea (the routine page was "one huge page"), mock approved.
   dua sheet).
 - Test: `test/features/routines/routine_dua_reader_test.dart`.
 - Next (planned, user agreed): the same session mode for dhikr (tap
-  anywhere to count, auto next at the target).
+  anywhere to count, auto next at the target). Done in 72.
+
+### 72. Routine: dhikr session (2026-11-14, branch feat/routine-dhikr-session)
+Routine redesign step 3.
+- `dhikr_session/routine_dhikr_session.dart`: full screen (root navigator)
+  pager over the dhikr of one routine time in routine order
+  (`routineDhikrIds`), each page the big `DhikrTasbihCounter`. Opens at the
+  tapped dhikr, else at the first unfinished one
+  (`routineDhikrSessionStart`).
+- Counting goes through `addDhikrCount(routineSlot:)` like the routine
+  page, clamped to 0..target. The count and target are the time's own
+  (`slot_targets`) when it has one, else the day's (`routineDhikrCount`,
+  `routineDhikrOverallTarget` in `routine_helpers.dart`).
+- Reaching the target buzzes (heavy haptic) and moves to the next page
+  after 0.9 s, once per dhikr, and not for a dhikr that was already done
+  when its page opened (`_doneOnArrival`, `_advanced`).
+- Header "{time} · যিকির" with n/total, dots (done = green, up to 15),
+  bottom bar ‹ "পরেরটা" › with "পরের: …"; a last page "মাশাআল্লাহ" or
+  "কিছু যিকির বাকি আছে" with "বাকিগুলো শেষ করুন" and "রুটিনে ফিরে যান".
+- Entry points (`routine_body.dart`): tapping a dhikr item of a routine
+  time opens the session at it; the dhikr filter shows "যিকির শুরু করুন" /
+  "চালিয়ে যান: বাকি Nটি" / "যিকির আবার করুন"; the dhikr group header has
+  "শুরু".
+- l10n: `routineStartDhikr`, `routineDhikrRest`, `routineDhikrAgain`,
+  `routineDhikrShort`, `dhikrSession*` (reuses the `duaReader*` texts for
+  next/finish/back).
+- Test: `test/features/routines/routine_dhikr_session_test.dart`.
 
 ## Open items (in priority order)
 

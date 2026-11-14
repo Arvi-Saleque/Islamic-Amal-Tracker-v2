@@ -11833,4 +11833,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get duaReaderBack => 'Back to the routine';
+
+  @override
+  String get routineStartDhikr => 'Start the dhikr';
+
+  @override
+  String routineDhikrRest(String count) {
+    return 'Continue: $count left';
+  }
+
+  @override
+  String get routineDhikrAgain => 'Do the dhikr again';
+
+  @override
+  String get routineDhikrShort => 'Start';
+
+  @override
+  String dhikrSessionTitle(String time) {
+    return '$time · dhikr';
+  }
+
+  @override
+  String get dhikrSessionAutoNext => 'At the target it moves on by itself';
+
+  @override
+  String get dhikrSessionPrevious => 'Previous dhikr';
+
+  @override
+  String get dhikrSessionNext => 'Next dhikr';
+
+  @override
+  String get dhikrSessionSomeLeft => 'Some are left';
+
+  @override
+  String dhikrSessionDoneCount(String done, String total) {
+    return '$done of $total dhikr finished today';
+  }
+
+  @override
+  String get dhikrSessionRest => 'Finish the ones left';
 }
