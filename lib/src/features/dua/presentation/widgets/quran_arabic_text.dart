@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 import '../../../settings/data/text_reading_settings_repository.dart';
 import 'dua_highlight_text.dart';
@@ -14,6 +13,8 @@ class QuranArabicText extends StatelessWidget {
     this.textAlign = TextAlign.center,
     this.maxLines,
     this.overflow,
+    this.bold = false,
+    this.lineHeight = 1.9,
   });
 
   final String text;
@@ -25,19 +26,31 @@ class QuranArabicText extends StatelessWidget {
   final int? maxLines;
   final TextOverflow? overflow;
 
-  /// The font for [fontMode]. IndoPak text needs the IndoPak Nastaleeq font:
-  /// it uses private-use code points that only that font has (Hafs and
-  /// Noorehuda show boxes for them). Uthmani text defaults to the KFGQPC Hafs
-  /// font; Noorehuda can't show the Uthmani alef wasla.
-  @visibleForTesting
+  /// Bold weight: the real bold of Hafs (KFGQPC Bold), Scheherazade and
+  /// Noto Naskh, a drawn bold for the fonts that have none.
+  final bool bold;
+  final double lineHeight;
+
+  /// The font for [fontMode]. IndoPak Quran text needs the IndoPak
+  /// Nastaleeq font ([ArabicFontMode.noorehuda], a legacy name): it uses
+  /// private-use code points that only that font has.
   static String fontFamilyFor(ArabicFontMode fontMode) {
     return switch (fontMode) {
       ArabicFontMode.noorehuda => 'QuranIndopak',
       ArabicFontMode.amiriQuran => 'AmiriQuran',
       ArabicFontMode.scheherazade => 'ScheherazadeNew',
       ArabicFontMode.notoNaskh => 'Hafs',
+      ArabicFontMode.noorehudaText => 'Noorehuda',
+      ArabicFontMode.notoNaskhPlain => 'NotoNaskhArabic',
+      ArabicFontMode.amiriColored => 'AmiriQuranColored',
     };
   }
+
+  /// [text] as drawn in [fontFamily]. Noorehuda has no alef wasla (U+0671,
+  /// in the Uthmani text); the plain alef stands in for it there, as in
+  /// IndoPak print. The stored text is never changed.
+  static String displayTextFor(String text, String fontFamily) =>
+      fontFamily == 'Noorehuda' ? text.replaceAll('\u0671', '\u0627') : text;
 
   static const _fallbackFonts = ['Hafs', 'QuranIndopak', 'NotoNaskhArabic'];
 
@@ -47,11 +60,12 @@ class QuranArabicText extends StatelessWidget {
   Widget build(BuildContext context) {
     final fontFamily = fontFamilyFor(fontMode);
     final textColor = color ?? Theme.of(context).colorScheme.onSurface;
+    final text = displayTextFor(this.text, fontFamily);
 
     final style = TextStyle(
       fontSize: fontSize,
-      height: 1.9,
-      fontWeight: FontWeight.w400,
+      height: lineHeight,
+      fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
       fontFamily: fontFamily,
       fontFamilyFallback: _fallbackFonts,
       color: textColor,
@@ -106,7 +120,7 @@ class QuranArabicText extends StatelessWidget {
         style: style,
         strutStyle: StrutStyle(
           forceStrutHeight: false,
-          height: 1.9,
+          height: lineHeight,
           fontSize: fontSize,
         ),
       );
@@ -122,7 +136,7 @@ class QuranArabicText extends StatelessWidget {
       style: style,
       strutStyle: StrutStyle(
         forceStrutHeight: false,
-        height: 1.9,
+        height: lineHeight,
         fontSize: fontSize,
       ),
     );

@@ -7413,7 +7413,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'থিম, ভাষা, সংখ্যা ও সময় ফরম্যাট';
 
   @override
-  String get settingsTileTextReading => 'লেখা ও পাঠ';
+  String get settingsTileTextReading => 'লেখা ও পড়া';
 
   @override
   String get settingsTileTextReadingSubtitle => 'ফন্ট, লেখার আকার ও আরবি পাঠ';
@@ -11361,6 +11361,373 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get routineOrderNotSaved => 'নতুন ক্রম সেভ হয়নি, আবার চেষ্টা করুন।';
+
+  @override
+  String get readingAppTextSizeTitle => 'অ্যাপের লেখার আকার';
+
+  @override
+  String get readingAppTextSizeHint =>
+      'পুরো অ্যাপের লেখা ছোট-বড় করে। ফোনের নিজের লেখার আকারের সাথে মিলে কাজ করে।';
+
+  @override
+  String get textSizeSmall => 'ছোট';
+
+  @override
+  String get textSizeNormal => 'স্বাভাবিক';
+
+  @override
+  String get textSizeLarge => 'বড়';
+
+  @override
+  String get textSizeExtraLarge => 'খুব বড়';
+
+  @override
+  String get readingPreviewSample => 'আজকের আমল · ফজরের পর ৩টি বাকি';
+
+  @override
+  String get arabicScriptTitle => 'লিপি';
+
+  @override
+  String get arabicScriptIndoPakDesi => 'ইন্দোপাক (দেশি)';
+
+  @override
+  String get arabicScriptUthmaniMadina => 'উসমানি (মদিনা)';
+
+  @override
+  String get arabicScriptHint =>
+      'ইন্দোপাক বাছলে কুরআনের আয়াত হাফেজি কুরআনের লিপিতে দেখায়, যেখানে সেই লেখা আছে।';
+
+  @override
+  String get arabicFontTitle => 'ফন্ট';
+
+  @override
+  String get arabicSizeTitle => 'আরবির আকার';
+
+  @override
+  String get arabicBoldTitle => 'মোটা লেখা';
+
+  @override
+  String get fontNoorehuda => 'নূরেহুদা';
+
+  @override
+  String get fontNoorehudaHint => 'দেশি ধাঁচ, সবার পরিচিত';
+
+  @override
+  String get fontHafs => 'মুসহাফ (হাফস)';
+
+  @override
+  String get fontHafsHint => 'মদিনার ছাপা কুরআনের মতো';
+
+  @override
+  String get fontScheherazade => 'শাহারাজাদ';
+
+  @override
+  String get fontScheherazadeHint => 'পরিষ্কার, বড় অক্ষর';
+
+  @override
+  String get fontNotoNaskh => 'নোটো নাসখ';
+
+  @override
+  String get fontNotoNaskhHint => 'সাধারণ বইয়ের মতো, সহজ';
+
+  @override
+  String get fontAmiriQuran => 'আমিরি কুরআন';
+
+  @override
+  String get fontAmiriQuranHint => 'ক্যালিগ্রাফির মতো';
+
+  @override
+  String get fontAmiriColored => 'আমিরি (রঙিন চিহ্ন)';
+
+  @override
+  String get fontAmiriColoredHint => 'হরকত আর মদ আলাদা রঙে, শিখতে সুবিধা';
+
+  @override
+  String get fontIndoPakMushaf => 'ইন্দোপাক মুসহাফ';
+
+  @override
+  String get lineSpacingTitle => 'লাইনের ফাঁক';
+
+  @override
+  String get lineSpacingCompact => 'ঘন';
+
+  @override
+  String get lineSpacingNormal => 'স্বাভাবিক';
+
+  @override
+  String get lineSpacingWide => 'খোলা';
+
+  @override
+  String get banglaReadingTitle => 'বাংলা অর্থ ও উচ্চারণ';
+
+  @override
+  String get banglaReadingHint => 'দোয়ার অর্থ আর উচ্চারণের লেখার আকার।';
+
+  @override
+  String get banglaSizeTitle => 'বাংলার আকার';
+
+  @override
+  String get banglaReadingSample =>
+      'আল্লাহ ছাড়া কোনো ইলাহ নেই, তিনি এক, তাঁর কোনো শরিক নেই।';
+
+  @override
+  String get easyReadingTitle => 'সহজে পড়ার মোড';
+
+  @override
+  String get easyReadingHint =>
+      'এক টাপে আরবি আর বাংলা বড়, মোটা আর খোলা হয়। বন্ধ করলে আপনার আগের সেটিং ফিরে আসে।';
+
+  @override
+  String get easyReadingOnSnack => 'সহজে পড়ার মোড চালু';
+
+  @override
+  String get easyReadingOffSnack => 'সহজে পড়ার মোড বন্ধ';
+
+  @override
+  String textReadingSummary(String size, String font) {
+    return 'লেখা: $size · আরবি: $font';
+  }
+
+  @override
+  String get settingsSearchHint => 'সেটিং খুঁজুন (যেমন: আরবি, অ্যালার্ম)';
+
+  @override
+  String get settingsSearchEmpty => 'এই নামে কোনো সেটিং পাওয়া যায়নি';
+
+  @override
+  String get settingsSearchResults => 'খোঁজার ফল';
+
+  @override
+  String get settingsSearchClear => 'খোঁজা মুছুন';
+
+  @override
+  String get settingsGroupDisplay => 'প্রদর্শন';
+
+  @override
+  String get settingsGroupPrayer => 'নামাজ';
+
+  @override
+  String get settingsGroupReminders => 'রিমাইন্ডার';
+
+  @override
+  String get settingsGroupFocus => 'মনোযোগ';
+
+  @override
+  String get settingsGroupHelp => 'সাহায্য';
+
+  @override
+  String get settingsGroupAccount => 'অ্যাকাউন্ট';
+
+  @override
+  String get settingsAccountSignedOut =>
+      'সাইন ইন করলে ক্লাউডে ব্যাকআপ আর সিঙ্ক চালু হবে';
+
+  @override
+  String get settingsSyncOk => 'সিঙ্ক হয়েছে';
+
+  @override
+  String get settingsSyncProblem => 'সিঙ্কে সমস্যা';
+
+  @override
+  String settingsAppearanceSummary(String theme, String language) {
+    return '$theme · $language';
+  }
+
+  @override
+  String get settingsWidgetsTitle => 'হোম স্ক্রিন উইজেট';
+
+  @override
+  String get settingsWidgetsSubtitle => 'নামাজ, আমল আর যিকিরের উইজেট';
+
+  @override
+  String settingsJamaahSummary(String count) {
+    return '$countটি ওয়াক্তে সেট করা';
+  }
+
+  @override
+  String get settingsReliabilityTitle => 'ফোন যেন রিমাইন্ডার না আটকায়';
+
+  @override
+  String get settingsReliabilitySubtitle =>
+      'অ্যালার্ম, নোটিফিকেশন, ব্যাটারি আর অটো-স্টার্ট';
+
+  @override
+  String settingsReliabilityBadge(String count) {
+    return '$countটি বাকি';
+  }
+
+  @override
+  String get settingsLocksTitle => 'মনোযোগ ও লক';
+
+  @override
+  String get settingsLocksSubtitle => 'নামাজ, ফোকাস আর ঘুমের লক, দৈনিক সীমা';
+
+  @override
+  String settingsLocksOnCount(String count) {
+    return '$countটি চালু';
+  }
+
+  @override
+  String get lockStatusOn => 'চালু';
+
+  @override
+  String get lockStatusOff => 'বন্ধ';
+
+  @override
+  String get settingsLocksPermissionsTitle => 'দরকারি অনুমতি';
+
+  @override
+  String get settingsLocksPermissionsSubtitle =>
+      'লক দেখাতে আর অ্যাপের ব্যবহার জানতে যে অনুমতি লাগে';
+
+  @override
+  String get settingsFaqTitle => 'প্রশ্নোত্তর';
+
+  @override
+  String get settingsFaqSubtitle => 'সাধারণ প্রশ্নের উত্তর';
+
+  @override
+  String get settingsContactTitle => 'যোগাযোগ ও ফিডব্যাক';
+
+  @override
+  String get settingsContactSubtitle => 'সমস্যা জানান, পরামর্শ দিন';
+
+  @override
+  String get settingsSupportAppTitle => 'অ্যাপকে সাহায্য করুন';
+
+  @override
+  String get settingsSupportAppSubtitle => 'শেয়ার করুন আর রেটিং দিন';
+
+  @override
+  String get settingsAboutTitle => 'অ্যাপ পরিচিতি ও নীতিমালা';
+
+  @override
+  String get settingsAboutSubtitle =>
+      'সংস্করণ, ডেভেলপার, গোপনীয়তা আর লাইসেন্স';
+
+  @override
+  String settingsVersion(String version) {
+    return 'সংস্করণ $version';
+  }
+
+  @override
+  String get signOutConfirmTitle => 'সাইন আউট করবেন?';
+
+  @override
+  String get signOutConfirmBody =>
+      'এই ফোন থেকে আপনার তথ্য সরে যাবে। ক্লাউডে যা সিঙ্ক হয়েছে তা থেকে যাবে, আবার সাইন ইন করলে ফিরে আসবে।';
+
+  @override
+  String settingsWidgetsCount(String count) {
+    return '$countটি যোগ করা';
+  }
+
+  @override
+  String settingsDuroodEvery(String minutes) {
+    return 'দরূদ: প্রতি $minutes মিনিট';
+  }
+
+  @override
+  String get settingsFullScreenOn => 'পূর্ণ স্ক্রিন চালু';
+
+  @override
+  String lockOnNamed(String name) {
+    return '$name চালু';
+  }
+
+  @override
+  String settingsDailyLimitCount(String count) {
+    return 'দৈনিক সীমা $countটি';
+  }
+
+  @override
+  String dailyLimitAppsCount(String count) {
+    return '$countটি অ্যাপে';
+  }
+
+  @override
+  String get settingsHelpContactTitle => 'প্রশ্নোত্তর ও যোগাযোগ';
+
+  @override
+  String get settingsHelpContactSubtitle => 'সমস্যা জানান, পরামর্শ দিন';
+
+  @override
+  String get settingsProfileAndSync => 'প্রোফাইল ও সিঙ্ক';
+
+  @override
+  String settingsVersionLine(String version) {
+    return 'আমল ট্র্যাকার · $version';
+  }
+
+  @override
+  String get madhabShortStandard => 'শাফেয়ী';
+
+  @override
+  String get textSizeFollowPhone => 'ফোনের সেটিং মেনে চলুন';
+
+  @override
+  String get textSizeFollowPhoneShort => 'ফোনের মতো';
+
+  @override
+  String get readingPreviewNote => 'এভাবে দেখাবে পুরো অ্যাপে';
+
+  @override
+  String get showTransliterationTitle => 'উচ্চারণ দেখান';
+
+  @override
+  String get arabicScriptIndoPakShort => 'ইন্দোপাক';
+
+  @override
+  String get arabicScriptUthmaniShort => 'উসমানি';
+
+  @override
+  String get sleepUntilFajr => 'ফজর পর্যন্ত';
+
+  @override
+  String get locksHubHint =>
+      'সুইচে টাপ করলে চালু বা বন্ধ, নামে টাপ করলে বিস্তারিত পাতা।';
+
+  @override
+  String get permissionGiven => 'দেওয়া আছে';
+
+  @override
+  String get permissionGive => 'দিন';
+
+  @override
+  String get usageAccessTitle => 'ব্যবহারের তথ্য (Usage access)';
+
+  @override
+  String get usageAccessNeeded => 'কোন অ্যাপ কতক্ষণ চলছে জানতে লাগে';
+
+  @override
+  String get overlayTitle => 'অন্য অ্যাপের উপর দেখানো';
+
+  @override
+  String get overlayNeeded => 'লক দেখাতে লাগে';
+
+  @override
+  String get settingsPickTitle => 'বেছে নিন';
+
+  @override
+  String get indopakFontShort => 'ইন্দোপাক ফন্ট';
+
+  @override
+  String get indopakFontDialogTitle => 'ইন্দোপাক লিপির ফন্ট';
+
+  @override
+  String indopakFontDialogBody(String font) {
+    return 'ইন্দোপাক লিপির কিছু বিশেষ চিহ্ন শুধু ইন্দোপাক ফন্টেই ঠিকমতো দেখা যায়, তাই এই আয়াতে ফন্ট বদলায় না। আপনার বাছাই করা ফন্ট ($font) বাকি দোয়াগুলোতে খাটবে।\n\nএই আয়াত অন্য ফন্টে পড়তে চাইলে উসমানী পাঠ বেছে নিন।';
+  }
+
+  @override
+  String get indopakFontShowUthmani => 'উসমানী পাঠে দেখুন';
+
+  @override
+  String get indopakFontOk => 'ঠিক আছে';
+
+  @override
+  String get indopakFontSettingsNote =>
+      'ইন্দোপাক লিপিতে কুরআনের আয়াত সবসময় ইন্দোপাক ফন্টে দেখায়, কারণ এর বিশেষ চিহ্ন অন্য ফন্টে নেই। এখানে বাছাই করা ফন্ট বাকি দোয়া ও আরবি লেখায় খাটবে।';
 
   @override
   String get routineChipNow => 'এখন';

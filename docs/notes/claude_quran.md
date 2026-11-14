@@ -124,7 +124,45 @@ App-এ ব্যবহার আর বাণিজ্যিক ব্যবহ
 
 ### ৪.৭ Font-এর license
 - Amiri, Scheherazade আর Noto: OFL, সমস্যা নেই।
-- KFGQPC Hafs আর IndoPak Nastaleeq: Quran Complex-এর নিজস্ব শর্ত, "কৃতজ্ঞতা" পাতায় উল্লেখ করব। লেখা যাচাই করতে হবে।
+- KFGQPC Hafs (আর Hafs Bold): Quran Complex-এর EULA। বিনা মূল্যে ব্যবহার, কপি আর বিতরণ চলে; বিক্রি বা বদলানো চলে না। "কৃতজ্ঞতা" পাতায় উল্লেখ করব (`assets/fonts/Arabic/KFGQPC-EULA.txt`)।
+- IndoPak (`indopak_nastaleeq.ttf` = "AlQuran IndoPak by QuranWBW", Ayman Siddiqui): ফন্টের ভেতরে লেখা আছে, QuranWBW-এর লিখিত সম্মতি ছাড়া বিতরণ বা development-এ ব্যবহার না। **আমরা এটা এখনই app-এ দিচ্ছি, তাই quranwbw@gmail.com থেকে লিখিত অনুমতি নিতে হবে** (২০২৬-১১-১৪ ধরা পড়েছে)।
+- Noorehuda (noorehidayat.org): app-এর সাথে বিনা মূল্যে বিতরণ চলে।
+
+### ৪.৮ ফন্ট আর মুসহাফ গবেষণা (২০২৬-১১-১৪, কুরআন ফিচারের জন্য রেখে দেওয়া)
+অন্য অ্যাপ দেখে যা পাওয়া গেছে (ফোনের ১০টা অ্যাপের APK থেকে ফন্ট চেনা হয়েছে; ফাইলগুলো রিপোর বাইরে `D:\claude resources\font ss\`-এ, প্রিভিউ `font-preview-apps.png`)। **অন্য অ্যাপের APK থেকে কোনো ফন্ট সরাসরি নেওয়া যাবে না**, শুধু আসল উৎস থেকে।
+
+**ক. ছবিভিত্তিক মুসহাফ (হুবহু ছাপা কুরআনের পাতা)**
+- একটা বাংলা কুরআন অ্যাপ "মুসহাফ নির্বাচন করুন"-এ এগুলো আলাদা ডাউনলোড হিসেবে দেয়: মাদানী, মাদানী ১৪৪১, কালার কোডেড (তাজবিদ), ওয়ারশ, কালুন, শেমেরলি, নূরানী (কোলকাতা প্রিন্ট), হাফেজি ১৫ লাইন (এমদাদিয়া), নাসখ (ইন্দোপাক)।
+- Hefz Quran (`com.golap.hefzquran`) পুরো ১৫ লাইনের হাফেজি কুরআন ৬০৪টা GIF ছবি হিসেবে APK-তেই রাখে (~৫০ MB)।
+- আমাদের জন্য: বাংলাদেশে হাফেজি ১৫ লাইন আর নূরানী সবচেয়ে পরিচিত। এগুলো ঐচ্ছিক ডাউনলোড প্যাক হতে পারে (৪.৩-এর B)। ছবির উৎস আর অনুমতি আলাদা করে খুঁজতে হবে (এমদাদিয়া লাইব্রেরি, Quran Complex)। Reader-এ "পৃষ্ঠা মোড"-এ ছবি, "পড়ার মোড"-এ Tanzil লেখা।
+
+**খ. পাতাভিত্তিক KFGQPC ফন্ট (QCF)**
+- QCF V1/V2/V4: প্রতি পাতার জন্য একটা ফন্ট (৬০৪টা), প্রতিটা শব্দ একটা glyph। হুবহু মাদানী পাতা দেখায়। পাওয়া যায় `github.com/nuqayah/qpc-fonts` (mushaf, mushaf-v2, mushaf-v4-hafs, mushaf-v4-warsh) আর QUL (`qul.tarteel.ai`, glyph-based fonts + layout data)। ছবির চেয়ে অনেক ছোট।
+- Quranic অ্যাপ (`com.pnw.quranic`) "QCF Uthmanic" নামে এটা দেয়।
+
+**গ. তাজবিদ রঙের ফন্ট (COLR)**
+- "Uthmanic Neo COLOR" (KFGQPC, Quranic অ্যাপে), "Nastaleeq_COLOR" আর "NastaleeqB_COLOR" (KFGQPC, QuranWBW-এর repo-তে), "Majidi5_QWBW-Bold" (Understand Quran)।
+- শুধু ফন্ট দিলে রঙ আসে না (Chromium-এ পরীক্ষায় কালো এল); রঙের জন্য বিশেষ এনকোডিং বা তাজবিদ data লাগে (QUL-এ tajweed script আছে)। ধাপ ৫-এ (শেখা) কাজে লাগবে।
+
+**ঘ. লেখার ফন্ট (reader-এর ফন্ট বাছাই)**
+| ফন্ট | কোথায় | আমাদের লেখায় | লাইসেন্স |
+|---|---|---|---|
+| KFGQPC Hafs v0.18 (আছে), v2.2, Bold v0.13 (যোগ হয়েছে) | nuqayah/qpc-fonts | Tanzil Uthmani পুরো চলে | KFGQPC EULA, বিতরণ চলে |
+| KFGQPC Uthman Taha Naskh (+Bold) | nuqayah/qpc-fonts `various/` | কুরআনের চিহ্ন নেই (ٱ বাদ পড়ে) | KFGQPC EULA |
+| KFGQPC Nastaleeq v0.10 | nuqayah/qpc-fonts `text-mushafs/` | আমাদের IndoPak লেখায় ভাঙে (অন্য এনকোডিং) | KFGQPC EULA |
+| AlQuran IndoPak v2.1 (আছে), v4.2.1 | QuranWBW | IndoPak পুরো চলে | QuranWBW অনুমতি লাগবে |
+| **AlQuran Neo 5x3 / Neo 5BD** (স্ক্রিনশটের "Al-Quran Neo IndoPak") | `github.com/marwan/quranwbw` `static/fonts/` | IndoPak পুরো চলে (PUA সহ) | QuranWBW অনুমতি লাগবে |
+| LPMQ Isep Misbah (ইন্দোনেশিয়া সরকার) | QuranWBW repo, Muslim Pro | Uthmani চলে, মোটা আর স্পষ্ট | ফন্টে লাইসেন্স নেই; Kemenag-কে জিজ্ঞেস |
+| Noorani Quran | Greentech Al Quran | দুই লেখাতেই চলে, মোটা দেশি ধাঁচ | ফন্টে লাইসেন্স নেই; Greentech-কে জিজ্ঞেস |
+| me_quran | Tanzil-এর পরিচিত | দুই লেখাতেই চলে | শুধু অ-বাণিজ্যিক |
+| PDMS Saleem, Al Qalam Quran Majeed | Muslim Pro, Quranic | IndoPak | মালিকানাধীন, এড়িয়ে চলা ভালো |
+
+**ঙ. জানা সমস্যা**
+- সব KFGQPC Hafs version-এ (v0.18, v2.2, Bold) Tanzil লেখার "ا۟" (U+0627 U+06DF, যেমন قَالُوٓا۟) চিহ্নটা আলাদা গোল চিহ্ন হয়ে বসে। দোয়ার কার্ডে কমা/সেমিকোলনের মতো span দিয়ে বা অন্য ফন্টে দেখানো যায়; কুরআন reader-এর আগে ঠিক করতে হবে।
+
+**চ. যা করা বাকি**
+- QuranWBW-কে মেইল: বর্তমান IndoPak ফন্ট + Neo + v4.2.1 ব্যবহারের লিখিত অনুমতি।
+- Greentech (Noorani Quran) আর LPMQ Kemenag (Isep Misbah)-কে অনুমতির মেইল।
 
 ---
 

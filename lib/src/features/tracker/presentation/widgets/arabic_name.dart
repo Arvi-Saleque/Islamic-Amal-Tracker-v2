@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
+import '../../../dua/presentation/widgets/quran_arabic_text.dart';
 import '../../../settings/data/text_reading_settings_repository.dart';
+import '../../../settings/presentation/widgets/reading_settings_cards.dart'
+    show readingBanglaStyle;
 
 // Item names the user writes in Arabic (a dua or dhikr as its name): shown
 // in an Arabic font, and a tap opens them big with A-/A+ (reviewer's
@@ -36,11 +39,7 @@ const arabicPopupMinSize = 20.0;
 const arabicPopupMaxSize = 60.0;
 const _sizeStep = 2.0;
 
-const _defaultArabicFont = ArabicFontSettings(
-  fontSize: 34,
-  scriptMode: ArabicScriptMode.uthmani,
-  fontMode: ArabicFontMode.notoNaskh,
-);
+const _defaultArabicFont = ArabicFontSettings.defaults;
 
 const arabicNameFont = 'NotoNaskhArabic';
 const _arabicNameFallback = ['NotoNaskhArabic', 'Hafs'];
@@ -166,7 +165,8 @@ class _ArabicTextPopup extends ConsumerWidget {
     final color = accent ?? tokens.primaryAccent;
     final settings =
         ref.watch(arabicFontSettingsProvider).value ?? _defaultArabicFont;
-    final size = settings.fontSize
+    final shown = settings.effective;
+    final size = shown.fontSize
         .clamp(arabicPopupMinSize, arabicPopupMaxSize)
         .toDouble();
     void setSize(double value) => ref
@@ -235,30 +235,28 @@ class _ArabicTextPopup extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      text,
+                    // The popup is a reading surface: the chosen Arabic
+                    // font, bold and line spacing (easy mode included).
+                    QuranArabicText(
                       key: arabicPopupTextKey,
-                      textAlign: TextAlign.center,
-                      textDirection: startsInArabic(text)
-                          ? TextDirection.rtl
-                          : null,
-                      locale: const Locale('ar'),
-                      style: TextStyle(
-                        fontFamily: arabicNameFont,
-                        fontFamilyFallback: _arabicNameFallback,
-                        fontSize: size,
-                        height: 1.9,
-                        color: tokens.textPrimary,
-                      ),
+                      text: text,
+                      fontSize: size,
+                      fontMode: shown.fontMode,
+                      bold: shown.bold,
+                      lineHeight: shown.lineHeight,
+                      color: tokens.textPrimary,
                     ),
                     if (trimmedNote.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.md),
                       Text(
                         trimmedNote,
                         textAlign: TextAlign.center,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: tokens.textSecondary,
-                          height: 1.5,
+                        style: readingBanglaStyle(
+                          textTheme.bodyMedium,
+                          settings,
+                          color: shown.easyMode
+                              ? tokens.textPrimary
+                              : tokens.textSecondary,
                         ),
                       ),
                     ],

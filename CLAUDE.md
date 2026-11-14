@@ -2156,14 +2156,8 @@ on them (W3 dropped). The prayer widget gets the routine widget's header.
   "জামাতের আগে/পরে" (warning `jamaahTimeNotConfigured`), salah lock start
   "জামাত" (falls back to the prayer start), jamaat time in reminder texts.
   Users who set it before May keep it (synced setting). Fixed in 67.
-- Bug (user, 2026-11-10), Amal page by-time view: tapping an open time
-  block does not close it. Cause: `_AmalTimeSection.onTap` calls
-  `onOpen(group)` -> `AmalViewChoiceController.pick(AmalViewChoice.group(g))`
-  with the same group, so nothing changes; `open` is `group == openGroup`,
-  so there is no closed state and all times of one prayer open together
-  (`daily_amal_dashboard.dart` ~382-390, `amal_view_controller.dart`).
-  Fix idea: a per-session set of open time keys toggled on tap, starting
-  with the picked/current group's times; the arrow follows that set.
+- Bug (user, 2026-11-10): an open time block on the Amal page did not
+  close on tap. Fixed in 65 (`amalSectionToggleProvider`).
 
 ### 65. After 2.1.0: small fixes (2026-11-10, branch fix/after-2.1.0)
 - Amal page by-time view: each time block opens and closes on its own
@@ -2314,7 +2308,116 @@ several routine times is listed under EACH of them (the Amal page keeps
     `arabicText`; `QuranArabicText` now takes those two characters from
     Noto Naskh when the font is Hafs (not in the search-highlight path).
 
+
+### 69. "লেখা ও পড়া": fonts, app text size, easy reading (2026-11-13, branch feat/reading-text)
+User's decisions after a font study (fonts inside Muslim Bangla, GTAF
+Hisnul Muslim and Muslim Pro on the user's phone; previews rendered with
+the real files): Noorehuda is the default font, IndoPak the default script
+(both only when nothing is saved); settings is step 1 of a settings
+redesign (steps 2-3 below in Open items).
+- Fonts: `assets/fonts/Arabic/noorehuda_Regular.ttf` is now Noorehuda
+  v1.001 (the version GTAF and Muslim Bangla ship; noorehidayat.org was
+  down; its licence in the font allows free distribution with any app).
+  New: `ScheherazadeNew-Bold.ttf` (4.500, weight 700), Noto Naskh Bold
+  (weight 700, existing file), family `AmiriQuranColored` (Amiri 1.003,
+  COLR marks). OFL texts beside them. PDMS Saleem, Al Qalam, Al Mushaf,
+  Me Quran were not taken (licence forbids or unknown).
+- `ArabicFontMode` (stored by name, names never change): `noorehuda` is the
+  legacy name of the IndoPak mushaf font (`QuranIndopak`), now used only
+  for Quranic IndoPak text (it is in a private-use encoding only that font
+  has); a saved `noorehuda` reads as `noorehudaText`. `notoNaskh` = Hafs
+  (legacy name). New `noorehudaText`, `notoNaskhPlain`, `amiriColored`;
+  picker order `arabicFontChoices`. Noorehuda has no alef wasla: 
+  `QuranArabicText.displayTextFor` shows a plain alef there (display only).
+- `ArabicFontSettings` gained `bold`, `lineSpacing` (`ReadingLineSpacing`),
+  `banglaSize`, `easyMode`; `effective` applies easy mode (Arabic >= 40,
+  Bangla >= 20, bold, wide lines; the chosen font stays, synthetic bold
+  where a font has none). Parsing in `arabicFontSettingsFromMap`. Keys
+  `arabic_font.bold`, `reading.line_spacing`, `reading.bangla_size`,
+  `reading.easy_mode` (synced app settings).
+- App text size: `AppTextScale` (0.9/1/1.15/1.3, key `app.text_scale`),
+  `appTextScaleProvider`, applied in the root builder with
+  `withAppTextScale` (`core/theme/app_text_scaler.dart`): normal keeps the
+  phone's scaler, others multiply it, capped at 2.4. Never disables the
+  phone's text size. Home screen widgets are native and not affected.
+- UI: Settings → "লেখা ও পড়া" = `EasyReadingCard`, `AppTextSizeCard`,
+  `ArabicFontSettingsCard` (script, font tiles with samples, size, bold,
+  line spacing, live preview), `BanglaReadingCard`
+  (`widgets/reading_settings_cards.dart`, `readingBanglaStyle`). Its tile
+  subtitle shows the current choice. Dua sheet: effective size/bold/line
+  height, easy-mode eye button, the new font menu; meaning and
+  pronunciation follow the Bangla size (pronunciation upright in easy
+  mode). The Arabic popup uses the chosen font and easy mode.
+- Same branch, settings redesign steps 2-3 (user: "setting e kisui update
+  hoy nai"): `settings_screen.dart` rebuilt from a list of `_SettingsEntry`
+  (group, icon, title, current-state subtitle, keywords): a search bar
+  (filters title/subtitle/keywords, results show the group), an account
+  card with a sync chip, groups প্রদর্শন / নামাজ / রিমাইন্ডার / মনোযোগ /
+  অ্যাকাউন্ট (mentor, flag) / সাহায্য, a sign-out button with a confirm,
+  the version. Subtitles: theme · language, text size · Arabic font,
+  location, jamaat count, "N টি বাকি" chip from `strongAlarmReadinessProvider`
+  (notifications, exact alarm, full screen, alarm channel, battery). New
+  `locks_hub_page.dart` (`LocksHubPage`: the four locks with on/off chips,
+  then device permissions; `SettingsStatusChip`, `locksOnCount`). Lock
+  switches stay on each lock's page (they ask for permissions). The
+  reliability row opens `DevicePermissionsPage` (merging it with the
+  strong-alarm readiness page is still open). No hard-coded strings left
+  on the Settings home; the sub-pages still have some.
+- Then made exactly like the approved mock (user: "erokom vabe full ta"):
+  new list look `widgets/settings_list.dart` (`SettingsPlainScaffold`,
+  `SettingsGroupLabel`, `SettingsGroup`, `SettingsRow`, `SettingsSwitchRow`,
+  `SettingsValueLine`, `SettingsSwitchLine`). Home: plain title, search,
+  avatar account row with sync chip, groups, sign-out row, version line;
+  subtitles: widgets installed count, place · madhab, "দরূদ: প্রতি N মিনিট
+  · পূর্ণ স্ক্রিন চালু", locks on by name, version on About. Help: one row
+  to `HelpContactPage` (FAQ, contact, support the app). "লেখা ও পড়া": app
+  text size with "ফোনের সেটিং মেনে চলুন" (`AppTextSettings`, keys
+  `app.text_scale` + `app.text_follow_phone`, default follow; provider
+  `appTextSettingsProvider`), Arabic card with লিপি / ফন্ট / লাইনের ফাঁক
+  pickers (bottom sheets), size, bold, preview; Bangla size + "উচ্চারণ
+  দেখান" (`showTransliteration`, key `reading.show_transliteration`, the
+  dua sheet hides the section); easy mode card last. Locks: switches
+  (hard mode asks via `confirmLeaveHardMode`), daily limits row, usage
+  access and overlay rows with ✓ or "দিন" (re-read on resume).
+- Bottom bar rule (checked 2026-11-14): sub-pages are pushed inside the
+  tab, so the bar stays on screen everywhere (no hide rule). Lists must end
+  with room for it: `PremiumPageScaffold` reserves 192, `SettingsPlainScaffold`
+  uses `settingsBottomBarReserve` (bar + gap + 24). Bottom sheets that
+  should cover the bar use `useRootNavigator: true` (the font/লিপি pickers).
+- IndoPak font (user: "most user friendly", 2026-11-14): IndoPak Quran text
+  always uses the IndoPak font (its PUA marks). The dua sheet's font button
+  then reads "ইন্দোপাক ফন্ট" (i) and opens a dialog explaining it, with
+  "উসমানী পাঠে দেখুন" (switches the script). Settings: an info line under
+  the font row and in the font picker while লিপি = ইন্দোপাক (the picked
+  font still applies to the other duas). l10n keys `indopakFont*`.
+- Font research (2026-11-14): fonts of 10 Quran apps on the user's phone
+  identified (files outside the repo in `D:\claude resources\font ss\`).
+  Added the official KFGQPC Hafs Bold v0.13 (`UthmanicHafs1B-Ver13.ttf`,
+  Hafs weight 700, from github.com/nuqayah/qpc-fonts; licence
+  `KFGQPC-EULA.txt`). Test `test/core/font_assets_test.dart` (every font
+  asset exists with exact case). Licence finding: our IndoPak font is
+  QuranWBW's ("not for distribution without written notice"), so the user
+  should get written permission from quranwbw@gmail.com (also for AlQuran
+  Neo, the "Neo IndoPak" font). All findings for the Quran feature (image
+  mushafs, QCF page fonts, tajweed COLR fonts, licence table, the U+06DF
+  mark issue in every Hafs version) are in `docs/notes/claude_quran.md` 4.8.
+- Tests: `test/features/settings/reading_settings_test.dart` (parsing,
+  easy mode, text scaler, tap-target guidelines, no overflow at 2x),
+  `quran_text_test.dart` updated.
+
 ## Open items (in priority order)
+
+00. **Settings redesign (user approved the mock, 2026-11-13):** steps 1-3
+   mostly done in 69. Left: hard-coded strings on the sub-pages (widgets,
+   device permissions, help, about), one page for reliability (device
+   permissions + strong alarm readiness + reliability prompt), the two
+   unreachable pages below. Original step list: Step 2: settings home in 5 groups with search, an account card,
+   subtitles showing the current state, all strings in l10n (about 50 are
+   hard-coded, some English in Bangla), one "ফোন যেন রিমাইন্ডার না আটকায়"
+   page (device permissions + strong alarm readiness + reliability prompt).
+   Step 3: one "মনোযোগ ও লক" page for the four locks and daily limits;
+   `CloudBackupSyncPage` and `PrivacyDataPage` are not reachable from
+   anywhere (decide: link or remove).
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next
    build: snooze a gentle/full-screen reminder, reopen the app, the snooze

@@ -20064,6 +20064,666 @@ abstract class AppLocalizations {
   /// **'The new order was not saved. Please try again.'**
   String get routineOrderNotSaved;
 
+  /// No description provided for @readingAppTextSizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App text size'**
+  String get readingAppTextSizeTitle;
+
+  /// No description provided for @readingAppTextSizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes text across the app smaller or bigger. Works together with your phone\'s own text size.'**
+  String get readingAppTextSizeHint;
+
+  /// No description provided for @textSizeSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get textSizeSmall;
+
+  /// No description provided for @textSizeNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get textSizeNormal;
+
+  /// No description provided for @textSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get textSizeLarge;
+
+  /// No description provided for @textSizeExtraLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra large'**
+  String get textSizeExtraLarge;
+
+  /// No description provided for @readingPreviewSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s amal · 3 left after Fajr'**
+  String get readingPreviewSample;
+
+  /// No description provided for @arabicScriptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Script'**
+  String get arabicScriptTitle;
+
+  /// No description provided for @arabicScriptIndoPakDesi.
+  ///
+  /// In en, this message translates to:
+  /// **'IndoPak (South Asian)'**
+  String get arabicScriptIndoPakDesi;
+
+  /// No description provided for @arabicScriptUthmaniMadina.
+  ///
+  /// In en, this message translates to:
+  /// **'Uthmani (Madinah)'**
+  String get arabicScriptUthmaniMadina;
+
+  /// No description provided for @arabicScriptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With IndoPak, Quran verses use the script of the South Asian (Hafezi) mushaf where that text is available.'**
+  String get arabicScriptHint;
+
+  /// No description provided for @arabicFontTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get arabicFontTitle;
+
+  /// No description provided for @arabicSizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic size'**
+  String get arabicSizeTitle;
+
+  /// No description provided for @arabicBoldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold text'**
+  String get arabicBoldTitle;
+
+  /// No description provided for @fontNoorehuda.
+  ///
+  /// In en, this message translates to:
+  /// **'Noorehuda'**
+  String get fontNoorehuda;
+
+  /// No description provided for @fontNoorehudaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'South Asian style, familiar'**
+  String get fontNoorehudaHint;
+
+  /// No description provided for @fontHafs.
+  ///
+  /// In en, this message translates to:
+  /// **'Mushaf (Hafs)'**
+  String get fontHafs;
+
+  /// No description provided for @fontHafsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Like the Madinah print'**
+  String get fontHafsHint;
+
+  /// No description provided for @fontScheherazade.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheherazade'**
+  String get fontScheherazade;
+
+  /// No description provided for @fontScheherazadeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear, large letters'**
+  String get fontScheherazadeHint;
+
+  /// No description provided for @fontNotoNaskh.
+  ///
+  /// In en, this message translates to:
+  /// **'Noto Naskh'**
+  String get fontNotoNaskh;
+
+  /// No description provided for @fontNotoNaskhHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Like an ordinary book, easy'**
+  String get fontNotoNaskhHint;
+
+  /// No description provided for @fontAmiriQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Amiri Quran'**
+  String get fontAmiriQuran;
+
+  /// No description provided for @fontAmiriQuranHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Calligraphic'**
+  String get fontAmiriQuranHint;
+
+  /// No description provided for @fontAmiriColored.
+  ///
+  /// In en, this message translates to:
+  /// **'Amiri (coloured marks)'**
+  String get fontAmiriColored;
+
+  /// No description provided for @fontAmiriColoredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Vowel and madd marks in colour, good for learning'**
+  String get fontAmiriColoredHint;
+
+  /// No description provided for @fontIndoPakMushaf.
+  ///
+  /// In en, this message translates to:
+  /// **'IndoPak mushaf'**
+  String get fontIndoPakMushaf;
+
+  /// No description provided for @lineSpacingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Line spacing'**
+  String get lineSpacingTitle;
+
+  /// No description provided for @lineSpacingCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Tight'**
+  String get lineSpacingCompact;
+
+  /// No description provided for @lineSpacingNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get lineSpacingNormal;
+
+  /// No description provided for @lineSpacingWide.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide'**
+  String get lineSpacingWide;
+
+  /// No description provided for @banglaReadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning and pronunciation'**
+  String get banglaReadingTitle;
+
+  /// No description provided for @banglaReadingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size of a dua\'s meaning and pronunciation.'**
+  String get banglaReadingHint;
+
+  /// No description provided for @banglaSizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get banglaSizeTitle;
+
+  /// No description provided for @banglaReadingSample.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no god but Allah, alone, without partner.'**
+  String get banglaReadingSample;
+
+  /// No description provided for @easyReadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy reading mode'**
+  String get easyReadingTitle;
+
+  /// No description provided for @easyReadingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap makes Arabic and its meaning big, bold and widely spaced. Turn it off and your own settings come back.'**
+  String get easyReadingHint;
+
+  /// No description provided for @easyReadingOnSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy reading mode on'**
+  String get easyReadingOnSnack;
+
+  /// No description provided for @easyReadingOffSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy reading mode off'**
+  String get easyReadingOffSnack;
+
+  /// No description provided for @textReadingSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Text: {size} · Arabic: {font}'**
+  String textReadingSummary(String size, String font);
+
+  /// No description provided for @settingsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings (e.g. Arabic, alarm)'**
+  String get settingsSearchHint;
+
+  /// No description provided for @settingsSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No setting matches'**
+  String get settingsSearchEmpty;
+
+  /// No description provided for @settingsSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get settingsSearchResults;
+
+  /// No description provided for @settingsSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get settingsSearchClear;
+
+  /// No description provided for @settingsGroupDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get settingsGroupDisplay;
+
+  /// No description provided for @settingsGroupPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get settingsGroupPrayer;
+
+  /// No description provided for @settingsGroupReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingsGroupReminders;
+
+  /// No description provided for @settingsGroupFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get settingsGroupFocus;
+
+  /// No description provided for @settingsGroupHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get settingsGroupHelp;
+
+  /// No description provided for @settingsGroupAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsGroupAccount;
+
+  /// No description provided for @settingsAccountSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to turn on cloud backup and sync'**
+  String get settingsAccountSignedOut;
+
+  /// No description provided for @settingsSyncOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get settingsSyncOk;
+
+  /// No description provided for @settingsSyncProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync problem'**
+  String get settingsSyncProblem;
+
+  /// No description provided for @settingsAppearanceSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{theme} · {language}'**
+  String settingsAppearanceSummary(String theme, String language);
+
+  /// No description provided for @settingsWidgetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen widgets'**
+  String get settingsWidgetsTitle;
+
+  /// No description provided for @settingsWidgetsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer, amal and dhikr widgets'**
+  String get settingsWidgetsSubtitle;
+
+  /// No description provided for @settingsJamaahSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Set for {count} prayers'**
+  String settingsJamaahSummary(String count);
+
+  /// No description provided for @settingsReliabilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep reminders from being blocked'**
+  String get settingsReliabilityTitle;
+
+  /// No description provided for @settingsReliabilitySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms, notifications, battery and auto-start'**
+  String get settingsReliabilitySubtitle;
+
+  /// No description provided for @settingsReliabilityBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to fix'**
+  String settingsReliabilityBadge(String count);
+
+  /// No description provided for @settingsLocksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus & locks'**
+  String get settingsLocksTitle;
+
+  /// No description provided for @settingsLocksSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Salah, focus and sleep locks, daily limits'**
+  String get settingsLocksSubtitle;
+
+  /// No description provided for @settingsLocksOnCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on'**
+  String settingsLocksOnCount(String count);
+
+  /// No description provided for @lockStatusOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get lockStatusOn;
+
+  /// No description provided for @lockStatusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get lockStatusOff;
+
+  /// No description provided for @settingsLocksPermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions needed'**
+  String get settingsLocksPermissionsTitle;
+
+  /// No description provided for @settingsLocksPermissionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the locks need to show and to see app use'**
+  String get settingsLocksPermissionsSubtitle;
+
+  /// No description provided for @settingsFaqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FAQ'**
+  String get settingsFaqTitle;
+
+  /// No description provided for @settingsFaqSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers to common questions'**
+  String get settingsFaqSubtitle;
+
+  /// No description provided for @settingsContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact & feedback'**
+  String get settingsContactTitle;
+
+  /// No description provided for @settingsContactSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem, send a suggestion'**
+  String get settingsContactSubtitle;
+
+  /// No description provided for @settingsSupportAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support the app'**
+  String get settingsSupportAppTitle;
+
+  /// No description provided for @settingsSupportAppSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share it and leave a rating'**
+  String get settingsSupportAppSubtitle;
+
+  /// No description provided for @settingsAboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About & policies'**
+  String get settingsAboutTitle;
+
+  /// No description provided for @settingsAboutSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version, developer, privacy and licences'**
+  String get settingsAboutSubtitle;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String settingsVersion(String version);
+
+  /// No description provided for @signOutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutConfirmTitle;
+
+  /// No description provided for @signOutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data leaves this phone. What is synced stays in the cloud and comes back when you sign in again.'**
+  String get signOutConfirmBody;
+
+  /// No description provided for @settingsWidgetsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} added'**
+  String settingsWidgetsCount(String count);
+
+  /// No description provided for @settingsDuroodEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood: every {minutes} min'**
+  String settingsDuroodEvery(String minutes);
+
+  /// No description provided for @settingsFullScreenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'full screen on'**
+  String get settingsFullScreenOn;
+
+  /// No description provided for @lockOnNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} on'**
+  String lockOnNamed(String name);
+
+  /// No description provided for @settingsDailyLimitCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limit: {count}'**
+  String settingsDailyLimitCount(String count);
+
+  /// No description provided for @dailyLimitAppsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'On {count} apps'**
+  String dailyLimitAppsCount(String count);
+
+  /// No description provided for @settingsHelpContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FAQ & contact'**
+  String get settingsHelpContactTitle;
+
+  /// No description provided for @settingsHelpContactSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem, send a suggestion'**
+  String get settingsHelpContactSubtitle;
+
+  /// No description provided for @settingsProfileAndSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & sync'**
+  String get settingsProfileAndSync;
+
+  /// No description provided for @settingsVersionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal Tracker · {version}'**
+  String settingsVersionLine(String version);
+
+  /// No description provided for @madhabShortStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Shafi'**
+  String get madhabShortStandard;
+
+  /// No description provided for @textSizeFollowPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the phone\'s setting'**
+  String get textSizeFollowPhone;
+
+  /// No description provided for @textSizeFollowPhoneShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Like the phone'**
+  String get textSizeFollowPhoneShort;
+
+  /// No description provided for @readingPreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how the whole app will look'**
+  String get readingPreviewNote;
+
+  /// No description provided for @showTransliterationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show pronunciation'**
+  String get showTransliterationTitle;
+
+  /// No description provided for @arabicScriptIndoPakShort.
+  ///
+  /// In en, this message translates to:
+  /// **'IndoPak'**
+  String get arabicScriptIndoPakShort;
+
+  /// No description provided for @arabicScriptUthmaniShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Uthmani'**
+  String get arabicScriptUthmaniShort;
+
+  /// No description provided for @sleepUntilFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'until Fajr'**
+  String get sleepUntilFajr;
+
+  /// No description provided for @locksHubHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a switch to turn it on or off, tap a name for its page.'**
+  String get locksHubHint;
+
+  /// No description provided for @permissionGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Given'**
+  String get permissionGiven;
+
+  /// No description provided for @permissionGive.
+  ///
+  /// In en, this message translates to:
+  /// **'Give'**
+  String get permissionGive;
+
+  /// No description provided for @usageAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage access'**
+  String get usageAccessTitle;
+
+  /// No description provided for @usageAccessNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed to know which app runs how long'**
+  String get usageAccessNeeded;
+
+  /// No description provided for @overlayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Display over other apps'**
+  String get overlayTitle;
+
+  /// No description provided for @overlayNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed to show the lock'**
+  String get overlayNeeded;
+
+  /// No description provided for @settingsPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get settingsPickTitle;
+
+  /// No description provided for @indopakFontShort.
+  ///
+  /// In en, this message translates to:
+  /// **'IndoPak font'**
+  String get indopakFontShort;
+
+  /// No description provided for @indopakFontDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IndoPak script font'**
+  String get indopakFontDialogTitle;
+
+  /// No description provided for @indopakFontDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Some marks of the IndoPak script show correctly only in the IndoPak font, so this ayah keeps that font. Your chosen font ({font}) is used for the other duas.\n\nTo read this ayah in another font, choose the Uthmani script.'**
+  String indopakFontDialogBody(String font);
+
+  /// No description provided for @indopakFontShowUthmani.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Uthmani'**
+  String get indopakFontShowUthmani;
+
+  /// No description provided for @indopakFontOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get indopakFontOk;
+
+  /// No description provided for @indopakFontSettingsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'With the IndoPak script, Quran ayahs always use the IndoPak font, because its marks don\'t exist in other fonts. The font you pick is used for the other duas and Arabic text.'**
+  String get indopakFontSettingsNote;
+
   /// No description provided for @routineChipNow.
   ///
   /// In en, this message translates to:
