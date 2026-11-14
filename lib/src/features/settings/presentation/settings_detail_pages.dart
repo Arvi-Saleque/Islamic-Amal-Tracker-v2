@@ -17,6 +17,8 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'widgets/appearance_settings_card.dart';
 import 'widgets/arabic_font_settings_card.dart';
+import 'widgets/reading_settings_cards.dart';
+import 'widgets/settings_list.dart';
 import 'widgets/cloud_sync_auth_card.dart';
 import 'widgets/debug_data_card.dart';
 import 'widgets/force_repair_sync_card.dart';
@@ -89,15 +91,18 @@ class TextReadingSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
-
-    return SettingsDetailScaffold(
+    return SettingsPlainScaffold(
       title: l10n.settingsTileTextReading,
-      subtitle: l10n.settingsTileTextReadingSubtitle,
-      icon: Icons.text_fields_rounded,
-      accent: tokens.duaAccent,
-      children: const [ArabicFontSettingsCard()],
+      children: const [
+        AppTextSizeCard(),
+        SizedBox(height: AppSpacing.md),
+        ArabicFontSettingsCard(),
+        SizedBox(height: AppSpacing.md),
+        BanglaReadingCard(),
+        SizedBox(height: AppSpacing.md),
+        EasyReadingCard(),
+      ],
     );
   }
 }

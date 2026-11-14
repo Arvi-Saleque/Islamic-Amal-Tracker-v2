@@ -4,179 +4,546 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_number_formatter.dart';
-import '../../../dua/utils/dua_l10n_helper.dart';
 import '../../../dua/presentation/widgets/quran_arabic_text.dart';
 import '../../data/text_reading_settings_repository.dart';
-import 'settings_section_card.dart';
+import 'settings_list.dart';
 
+// "লেখা ও পড়া" (Settings): the Arabic card. The other cards of the page
+// are in reading_settings_cards.dart.
+
+/// The name of an Arabic font in the pickers.
+String arabicFontLabel(AppLocalizations l10n, ArabicFontMode mode) =>
+    switch (mode) {
+      ArabicFontMode.noorehudaText => l10n.fontNoorehuda,
+      ArabicFontMode.notoNaskh => l10n.fontHafs,
+      ArabicFontMode.scheherazade => l10n.fontScheherazade,
+      ArabicFontMode.notoNaskhPlain => l10n.fontNotoNaskh,
+      ArabicFontMode.amiriQuran => l10n.fontAmiriQuran,
+      ArabicFontMode.amiriColored => l10n.fontAmiriColored,
+      ArabicFontMode.noorehuda => l10n.fontIndoPakMushaf,
+    };
+
+String _arabicFontHint(AppLocalizations l10n, ArabicFontMode mode) =>
+    switch (mode) {
+      ArabicFontMode.noorehudaText => l10n.fontNoorehudaHint,
+      ArabicFontMode.notoNaskh => l10n.fontHafsHint,
+      ArabicFontMode.scheherazade => l10n.fontScheherazadeHint,
+      ArabicFontMode.notoNaskhPlain => l10n.fontNotoNaskhHint,
+      ArabicFontMode.amiriQuran => l10n.fontAmiriQuranHint,
+      ArabicFontMode.amiriColored => l10n.fontAmiriColoredHint,
+      ArabicFontMode.noorehuda => '',
+    };
+
+/// A short dua for previews, in the spelling of [script].
+String arabicPreviewText(ArabicScriptMode script) =>
+    script == ArabicScriptMode.indopak
+    ? 'لَاۤ اِلٰهَ اِلَّا اللّٰهُ وَحْدَهٗ لَا شَرِيْكَ لَهٗ'
+    : 'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ';
+
+const _bismillahSample = 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ';
+
+Future<void> saveReadingSettings(WidgetRef ref, ArabicFontSettings settings) =>
+    ref.read(arabicFontSettingsRepositoryProvider).saveArabicFontSettings(
+      settings,
+    );
+
+/// The card title inside a padded settings group.
+class ReadingCardTitle extends StatelessWidget {
+  const ReadingCardTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          color: context.tokens.textPrimary,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+String _lineSpacingLabel(AppLocalizations l10n, ReadingLineSpacing spacing) =>
+    switch (spacing) {
+      ReadingLineSpacing.compact => l10n.lineSpacingCompact,
+      ReadingLineSpacing.normal => l10n.lineSpacingNormal,
+      ReadingLineSpacing.wide => l10n.lineSpacingWide,
+    };
+
+/// "আরবি লেখা": script, font and line spacing open a picker; size and bold
+/// are set in place; a live preview below.
 class ArabicFontSettingsCard extends ConsumerWidget {
   const ArabicFontSettingsCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
-    final fontSettingsAsync = ref.watch(arabicFontSettingsProvider);
+    final tokens = context.tokens;
+    final settings =
+        ref.watch(arabicFontSettingsProvider).value ??
+        ArabicFontSettings.defaults;
+    final shown = settings.effective;
+    void save(ArabicFontSettings next) => saveReadingSettings(ref, next);
 
-    return SettingsSectionCard(
-      title: l10n.arabicFontSettingsTitle,
-      description: l10n.arabicFontSettingsDescription,
-      child: fontSettingsAsync.when(
-        data: (settings) {
-          return Column(
+    return SettingsGroup(
+      padded: true,
+      children: [
+        ReadingCardTitle(l10n.arabicFontSettingsTitle),
+        SettingsValueLine(
+          label: l10n.arabicScriptTitle,
+          value: settings.scriptMode == ArabicScriptMode.indopak
+              ? l10n.arabicScriptIndoPakShort
+              : l10n.arabicScriptUthmaniShort,
+          onTap: () => _pick<ArabicScriptMode>(
+            context,
+            title: l10n.arabicScriptTitle,
+            note: l10n.arabicScriptHint,
+            options: ArabicScriptMode.values,
+            selected: settings.scriptMode,
+            label: (m) => m == ArabicScriptMode.indopak
+                ? l10n.arabicScriptIndoPakDesi
+                : l10n.arabicScriptUthmaniMadina,
+            onPicked: (m) => save(settings.copyWith(scriptMode: m)),
+          ),
+        ),
+        SettingsValueLine(
+          label: l10n.arabicFontTitle,
+          value: arabicFontLabel(l10n, settings.fontMode),
+          onTap: () => showModalBottomSheet<void>(
+            context: context,
+            // Above the app's bottom bar, not under it.
+            useRootNavigator: true,
+            isScrollControlled: true,
+            useSafeArea: true,
+            showDragHandle: true,
+            builder: (sheetContext) => _FontPickerSheet(
+              selected: settings.fontMode,
+              indoPakNote: settings.scriptMode == ArabicScriptMode.indopak,
+              onPicked: (mode) {
+                save(settings.copyWith(fontMode: mode));
+                Navigator.of(sheetContext).pop();
+              },
+            ),
+          ),
+        ),
+        if (settings.scriptMode == ArabicScriptMode.indopak)
+          _IndoPakFontNote(text: l10n.indopakFontSettingsNote),
+        ReadingSizeStepper(
+          label: l10n.arabicSizeTitle,
+          value: settings.fontSize,
+          min: ArabicFontSettings.minFontSize,
+          max: ArabicFontSettings.maxFontSize,
+          step: 2,
+          decreaseTooltip: l10n.arabicSmaller,
+          increaseTooltip: l10n.arabicBigger,
+          onChanged: (value) => save(settings.copyWith(fontSize: value)),
+        ),
+        SettingsSwitchLine(
+          label: l10n.arabicBoldTitle,
+          value: settings.bold,
+          onChanged: (value) => save(settings.copyWith(bold: value)),
+        ),
+        SettingsValueLine(
+          label: l10n.lineSpacingTitle,
+          value: _lineSpacingLabel(l10n, settings.lineSpacing),
+          onTap: () => _pick<ReadingLineSpacing>(
+            context,
+            title: l10n.lineSpacingTitle,
+            options: ReadingLineSpacing.values,
+            selected: settings.lineSpacing,
+            label: (s) => _lineSpacingLabel(l10n, s),
+            onPicked: (s) => save(settings.copyWith(lineSpacing: s)),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        ReadingPreviewBox(
+          child: QuranArabicText(
+            text: arabicPreviewText(settings.scriptMode),
+            fontSize: shown.fontSize,
+            fontMode: shown.fontMode,
+            bold: shown.bold,
+            lineHeight: shown.lineHeight,
+            color: tokens.textPrimary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A bottom sheet of choices with a tick on the current one.
+Future<void> _pick<T>(
+  BuildContext context, {
+  required String title,
+  required List<T> options,
+  required T selected,
+  required String Function(T) label,
+  required ValueChanged<T> onPicked,
+  String? note,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (sheetContext) {
+      final tokens = sheetContext.tokens;
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Font Size Adjuster
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.fontSize,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: tokens.textPrimary,
-                    ),
+              ReadingCardTitle(title),
+              if (note != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Text(
+                    note,
+                    style: Theme.of(sheetContext).textTheme.bodySmall
+                        ?.copyWith(color: tokens.textSecondary),
                   ),
-                  Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.remove_circle_outline_rounded),
-                        onPressed: () {
-                          if (settings.fontSize > 18) {
-                            ref
-                                .read(arabicFontSettingsRepositoryProvider)
-                                .saveArabicFontSettings(
-                                  settings.copyWith(
-                                    fontSize: settings.fontSize - 2,
-                                  ),
-                                );
-                          }
-                        },
-                        color: tokens.primaryAccent,
-                        tooltip: DuaL10nHelper.decreaseFontSize(context),
-                      ),
-                      SizedBox(
-                        width: 32,
-                        child: Text(
-                          AppNumberFormatter.localizeDigits(
-                            '${settings.fontSize.toInt()}',
-                            l10n.localeName,
-                          ),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: tokens.textPrimary,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.add_circle_outline_rounded),
-                        onPressed: () {
-                          if (settings.fontSize < 40) {
-                            ref
-                                .read(arabicFontSettingsRepositoryProvider)
-                                .saveArabicFontSettings(
-                                  settings.copyWith(
-                                    fontSize: settings.fontSize + 2,
-                                  ),
-                                );
-                          }
-                        },
-                        color: tokens.primaryAccent,
-                        tooltip: DuaL10nHelper.increaseFontSize(context),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              const Divider(),
-              const SizedBox(height: AppSpacing.md),
-
-              // Script Mode Toggle
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Reading Mode',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: tokens.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<ArabicScriptMode>(
-                      segments: [
-                        ButtonSegment(
-                          value: ArabicScriptMode.uthmani,
-                          label: Text(l10n.arabicScriptUthmani),
-                        ),
-                        ButtonSegment(
-                          value: ArabicScriptMode.indopak,
-                          label: Text(l10n.arabicScriptIndoPak),
-                        ),
-                      ],
-                      selected: {settings.scriptMode},
-                      onSelectionChanged: (selected) {
-                        final mode = selected.first;
-                        ref
-                            .read(arabicFontSettingsRepositoryProvider)
-                            .saveArabicFontSettings(
-                              settings.copyWith(
-                                scriptMode: mode,
-                                fontMode: mode == ArabicScriptMode.indopak
-                                    ? ArabicFontMode.noorehuda
-                                    : ArabicFontMode.notoNaskh,
-                              ),
-                            );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              const Divider(),
-              const SizedBox(height: AppSpacing.md),
-
-              const SizedBox(height: AppSpacing.xl),
-
-              // Preview Box
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: tokens.cardBackground,
-                  borderRadius: BorderRadius.circular(tokens.cardRadius),
-                  border: Border.all(color: tokens.borderColor),
                 ),
-                child: Column(
+              for (final option in options)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  minTileHeight: 52,
+                  title: Text(label(option)),
+                  trailing: Icon(
+                    option == selected
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    color: option == selected
+                        ? tokens.primaryAccent
+                        : tokens.textMuted,
+                  ),
+                  selected: option == selected,
+                  onTap: () {
+                    onPicked(option);
+                    Navigator.of(sheetContext).pop();
+                  },
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// A small info line: with IndoPak script, Quran ayahs use the IndoPak
+/// font whatever font is picked.
+class _IndoPakFontNote extends StatelessWidget {
+  const _IndoPakFontNote({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(
+              Icons.info_outline_rounded,
+              size: 16,
+              color: tokens.textSecondary,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: tokens.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FontPickerSheet extends StatelessWidget {
+  const _FontPickerSheet({
+    required this.selected,
+    required this.onPicked,
+    this.indoPakNote = false,
+  });
+
+  final ArabicFontMode selected;
+  final ValueChanged<ArabicFontMode> onPicked;
+
+  /// IndoPak script is on: Quran ayahs keep their own font.
+  final bool indoPakNote;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.8,
+      maxChildSize: 0.95,
+      builder: (context, controller) => ListView(
+        controller: controller,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.xl,
+        ),
+        children: [
+          ReadingCardTitle(l10n.arabicFontTitle),
+          if (indoPakNote) _IndoPakFontNote(text: l10n.indopakFontSettingsNote),
+          for (final mode in arabicFontChoices) ...[
+            _FontChoiceTile(
+              mode: mode,
+              selected: selected == mode,
+              onTap: () => onPicked(mode),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _FontChoiceTile extends StatelessWidget {
+  const _FontChoiceTile({
+    required this.mode,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final ArabicFontMode mode;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final accent = tokens.primaryAccent;
+    final radius = BorderRadius.circular(tokens.cardRadius);
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: arabicFontLabel(l10n, mode),
+      excludeSemantics: true,
+      child: Material(
+        color: selected
+            ? accent.withValues(alpha: 0.08)
+            : tokens.cardBackgroundSoft,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: selected ? accent : tokens.borderColor,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              AppSpacing.xs,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    Text(
-                      l10n.preview,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: tokens.textSecondary,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            arabicFontLabel(l10n, mode),
+                            style: textTheme.titleSmall?.copyWith(
+                              color: tokens.textPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            _arabicFontHint(l10n, mode),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: tokens.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.md),
-                    QuranArabicText(
-                      text: settings.scriptMode == ArabicScriptMode.indopak
-                          ? 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ'
-                          : 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-                      fontSize: settings.fontSize,
-                      fontMode: settings.fontMode,
-                      color: tokens.textPrimary,
+                    Icon(
+                      selected
+                          ? Icons.check_circle_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      color: selected ? accent : tokens.textMuted,
                     ),
                   ],
                 ),
-              ),
-            ],
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const SizedBox.shrink(),
+                QuranArabicText(
+                  text: _bismillahSample,
+                  fontSize: 24,
+                  fontMode: mode,
+                  lineHeight: 1.8,
+                  textAlign: TextAlign.right,
+                  maxLines: 1,
+                  overflow: TextOverflow.fade,
+                  color: tokens.textPrimary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small heading above a control.
+class ReadingFieldLabel extends StatelessWidget {
+  const ReadingFieldLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+          color: context.tokens.textPrimary,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+/// "− 32 +" for a text size.
+class ReadingSizeStepper extends StatelessWidget {
+  const ReadingSizeStepper({
+    required this.label,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.step,
+    required this.decreaseTooltip,
+    required this.increaseTooltip,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String label;
+  final double value;
+  final double min;
+  final double max;
+  final double step;
+  final String decreaseTooltip;
+  final String increaseTooltip;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: textTheme.bodyLarge?.copyWith(color: tokens.textPrimary),
+          ),
+        ),
+        IconButton(
+          tooltip: decreaseTooltip,
+          onPressed: value > min
+              ? () => onChanged((value - step).clamp(min, max).toDouble())
+              : null,
+          icon: const Icon(Icons.remove_circle_outline_rounded),
+          color: tokens.primaryAccent,
+        ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 32),
+          child: Text(
+            AppNumberFormatter.localizeDigits(
+              '${value.round()}',
+              l10n.localeName,
+            ),
+            textAlign: TextAlign.center,
+            style: textTheme.titleMedium?.copyWith(
+              color: tokens.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        IconButton(
+          tooltip: increaseTooltip,
+          onPressed: value < max
+              ? () => onChanged((value + step).clamp(min, max).toDouble())
+              : null,
+          icon: const Icon(Icons.add_circle_outline_rounded),
+          color: tokens.primaryAccent,
+        ),
+      ],
+    );
+  }
+}
+
+/// The framed area that shows a live preview.
+class ReadingPreviewBox extends StatelessWidget {
+  const ReadingPreviewBox({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: tokens.cardBackgroundSoft,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: tokens.borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.preview,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: tokens.textSecondary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          child,
+        ],
       ),
     );
   }

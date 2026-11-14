@@ -257,6 +257,7 @@ class DuaCard extends ConsumerWidget {
                 ? QuranArabicText(
                     text: configuredArabic,
                     fontSize: 26.0,
+                    bold: fontSettings.effective.bold,
                     fontMode: DuaL10nHelper.entryArabicFontMode(
                       entry,
                       fontSettings,
@@ -304,7 +305,7 @@ class DuaCard extends ConsumerWidget {
                     matchedArabic ==
                         DuaL10nHelper.metadataOf(entry)['arabic_indopak']
                     ? ArabicFontMode.noorehuda
-                    : (fontSettings?.fontMode ?? ArabicFontMode.notoNaskh),
+                    : (fontSettings ?? ArabicFontSettings.defaults).fontMode,
                 searchQuery: searchQuery,
                 color: tokens.textSecondary,
                 textAlign: TextAlign.right,

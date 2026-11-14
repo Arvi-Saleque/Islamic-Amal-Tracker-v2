@@ -11,10 +11,12 @@ import 'package:islamic_amal_tracker_v2/core/auth/data/logout_privacy_guard.dart
 import '../core/feature_flags.dart';
 import '../core/localization/generated/app_localizations.dart';
 import '../core/localization/locale_controller.dart';
+import '../core/theme/app_text_scaler.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/app_theme_tokens.dart';
 import '../core/theme/theme_controller.dart';
 import '../features/onboarding/data/onboarding_repository.dart';
+import '../features/settings/data/text_reading_settings_repository.dart';
 import '../features/partner_sharing/application/partner_stats_snapshot_sync_service.dart';
 import '../features/reminders/application/strong_alarm_readiness_controller.dart';
 import '../features/reminders/presentation/alarm_ring_screen.dart';
@@ -204,6 +206,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     }
     final selectedTheme = ref.watch(themeControllerProvider);
     final selectedLocale = ref.watch(localeControllerProvider);
+    // The app's own text size (Settings → লেখা ও পড়া), on top of the phone's.
+    final textFactor = ref.watch(appTextSettingsProvider).value?.factor ?? 1;
     final onboardingCompleted = ref.watch(onboardingCompletedProvider);
     final onboardingReplayActive = ref.watch(onboardingReplayActiveProvider);
 
@@ -265,11 +269,15 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           builder: (context, child) {
             final tokens = Theme.of(context).extension<AppThemeTokens>()!;
-            return Stack(
-              children: [
-                child ?? const SizedBox.shrink(),
-                ActiveAlarmOverlayWatcher(accentColor: tokens.primaryAccent),
-              ],
+            return withAppTextScale(
+              context,
+              Stack(
+                children: [
+                  child ?? const SizedBox.shrink(),
+                  ActiveAlarmOverlayWatcher(accentColor: tokens.primaryAccent),
+                ],
+              ),
+              textFactor,
             );
           },
         );

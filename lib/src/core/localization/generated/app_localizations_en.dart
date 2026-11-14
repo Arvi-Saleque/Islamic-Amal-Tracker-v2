@@ -11368,4 +11368,375 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get routineOrderNotSaved =>
       'The new order was not saved. Please try again.';
+
+  @override
+  String get readingAppTextSizeTitle => 'App text size';
+
+  @override
+  String get readingAppTextSizeHint =>
+      'Makes text across the app smaller or bigger. Works together with your phone\'s own text size.';
+
+  @override
+  String get textSizeSmall => 'Small';
+
+  @override
+  String get textSizeNormal => 'Normal';
+
+  @override
+  String get textSizeLarge => 'Large';
+
+  @override
+  String get textSizeExtraLarge => 'Extra large';
+
+  @override
+  String get readingPreviewSample => 'Today\'s amal · 3 left after Fajr';
+
+  @override
+  String get arabicScriptTitle => 'Script';
+
+  @override
+  String get arabicScriptIndoPakDesi => 'IndoPak (South Asian)';
+
+  @override
+  String get arabicScriptUthmaniMadina => 'Uthmani (Madinah)';
+
+  @override
+  String get arabicScriptHint =>
+      'With IndoPak, Quran verses use the script of the South Asian (Hafezi) mushaf where that text is available.';
+
+  @override
+  String get arabicFontTitle => 'Font';
+
+  @override
+  String get arabicSizeTitle => 'Arabic size';
+
+  @override
+  String get arabicBoldTitle => 'Bold text';
+
+  @override
+  String get fontNoorehuda => 'Noorehuda';
+
+  @override
+  String get fontNoorehudaHint => 'South Asian style, familiar';
+
+  @override
+  String get fontHafs => 'Mushaf (Hafs)';
+
+  @override
+  String get fontHafsHint => 'Like the Madinah print';
+
+  @override
+  String get fontScheherazade => 'Scheherazade';
+
+  @override
+  String get fontScheherazadeHint => 'Clear, large letters';
+
+  @override
+  String get fontNotoNaskh => 'Noto Naskh';
+
+  @override
+  String get fontNotoNaskhHint => 'Like an ordinary book, easy';
+
+  @override
+  String get fontAmiriQuran => 'Amiri Quran';
+
+  @override
+  String get fontAmiriQuranHint => 'Calligraphic';
+
+  @override
+  String get fontAmiriColored => 'Amiri (coloured marks)';
+
+  @override
+  String get fontAmiriColoredHint =>
+      'Vowel and madd marks in colour, good for learning';
+
+  @override
+  String get fontIndoPakMushaf => 'IndoPak mushaf';
+
+  @override
+  String get lineSpacingTitle => 'Line spacing';
+
+  @override
+  String get lineSpacingCompact => 'Tight';
+
+  @override
+  String get lineSpacingNormal => 'Normal';
+
+  @override
+  String get lineSpacingWide => 'Wide';
+
+  @override
+  String get banglaReadingTitle => 'Meaning and pronunciation';
+
+  @override
+  String get banglaReadingHint =>
+      'Text size of a dua\'s meaning and pronunciation.';
+
+  @override
+  String get banglaSizeTitle => 'Text size';
+
+  @override
+  String get banglaReadingSample =>
+      'There is no god but Allah, alone, without partner.';
+
+  @override
+  String get easyReadingTitle => 'Easy reading mode';
+
+  @override
+  String get easyReadingHint =>
+      'One tap makes Arabic and its meaning big, bold and widely spaced. Turn it off and your own settings come back.';
+
+  @override
+  String get easyReadingOnSnack => 'Easy reading mode on';
+
+  @override
+  String get easyReadingOffSnack => 'Easy reading mode off';
+
+  @override
+  String textReadingSummary(String size, String font) {
+    return 'Text: $size · Arabic: $font';
+  }
+
+  @override
+  String get settingsSearchHint => 'Search settings (e.g. Arabic, alarm)';
+
+  @override
+  String get settingsSearchEmpty => 'No setting matches';
+
+  @override
+  String get settingsSearchResults => 'Results';
+
+  @override
+  String get settingsSearchClear => 'Clear search';
+
+  @override
+  String get settingsGroupDisplay => 'Display';
+
+  @override
+  String get settingsGroupPrayer => 'Prayer';
+
+  @override
+  String get settingsGroupReminders => 'Reminders';
+
+  @override
+  String get settingsGroupFocus => 'Focus';
+
+  @override
+  String get settingsGroupHelp => 'Help';
+
+  @override
+  String get settingsGroupAccount => 'Account';
+
+  @override
+  String get settingsAccountSignedOut =>
+      'Sign in to turn on cloud backup and sync';
+
+  @override
+  String get settingsSyncOk => 'Synced';
+
+  @override
+  String get settingsSyncProblem => 'Sync problem';
+
+  @override
+  String settingsAppearanceSummary(String theme, String language) {
+    return '$theme · $language';
+  }
+
+  @override
+  String get settingsWidgetsTitle => 'Home screen widgets';
+
+  @override
+  String get settingsWidgetsSubtitle => 'Prayer, amal and dhikr widgets';
+
+  @override
+  String settingsJamaahSummary(String count) {
+    return 'Set for $count prayers';
+  }
+
+  @override
+  String get settingsReliabilityTitle => 'Keep reminders from being blocked';
+
+  @override
+  String get settingsReliabilitySubtitle =>
+      'Alarms, notifications, battery and auto-start';
+
+  @override
+  String settingsReliabilityBadge(String count) {
+    return '$count to fix';
+  }
+
+  @override
+  String get settingsLocksTitle => 'Focus & locks';
+
+  @override
+  String get settingsLocksSubtitle =>
+      'Salah, focus and sleep locks, daily limits';
+
+  @override
+  String settingsLocksOnCount(String count) {
+    return '$count on';
+  }
+
+  @override
+  String get lockStatusOn => 'On';
+
+  @override
+  String get lockStatusOff => 'Off';
+
+  @override
+  String get settingsLocksPermissionsTitle => 'Permissions needed';
+
+  @override
+  String get settingsLocksPermissionsSubtitle =>
+      'What the locks need to show and to see app use';
+
+  @override
+  String get settingsFaqTitle => 'FAQ';
+
+  @override
+  String get settingsFaqSubtitle => 'Answers to common questions';
+
+  @override
+  String get settingsContactTitle => 'Contact & feedback';
+
+  @override
+  String get settingsContactSubtitle => 'Report a problem, send a suggestion';
+
+  @override
+  String get settingsSupportAppTitle => 'Support the app';
+
+  @override
+  String get settingsSupportAppSubtitle => 'Share it and leave a rating';
+
+  @override
+  String get settingsAboutTitle => 'About & policies';
+
+  @override
+  String get settingsAboutSubtitle =>
+      'Version, developer, privacy and licences';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get signOutConfirmTitle => 'Sign out?';
+
+  @override
+  String get signOutConfirmBody =>
+      'Your data leaves this phone. What is synced stays in the cloud and comes back when you sign in again.';
+
+  @override
+  String settingsWidgetsCount(String count) {
+    return '$count added';
+  }
+
+  @override
+  String settingsDuroodEvery(String minutes) {
+    return 'Durood: every $minutes min';
+  }
+
+  @override
+  String get settingsFullScreenOn => 'full screen on';
+
+  @override
+  String lockOnNamed(String name) {
+    return '$name on';
+  }
+
+  @override
+  String settingsDailyLimitCount(String count) {
+    return 'Daily limit: $count';
+  }
+
+  @override
+  String dailyLimitAppsCount(String count) {
+    return 'On $count apps';
+  }
+
+  @override
+  String get settingsHelpContactTitle => 'FAQ & contact';
+
+  @override
+  String get settingsHelpContactSubtitle =>
+      'Report a problem, send a suggestion';
+
+  @override
+  String get settingsProfileAndSync => 'Profile & sync';
+
+  @override
+  String settingsVersionLine(String version) {
+    return 'Amal Tracker · $version';
+  }
+
+  @override
+  String get madhabShortStandard => 'Shafi';
+
+  @override
+  String get textSizeFollowPhone => 'Follow the phone\'s setting';
+
+  @override
+  String get textSizeFollowPhoneShort => 'Like the phone';
+
+  @override
+  String get readingPreviewNote => 'This is how the whole app will look';
+
+  @override
+  String get showTransliterationTitle => 'Show pronunciation';
+
+  @override
+  String get arabicScriptIndoPakShort => 'IndoPak';
+
+  @override
+  String get arabicScriptUthmaniShort => 'Uthmani';
+
+  @override
+  String get sleepUntilFajr => 'until Fajr';
+
+  @override
+  String get locksHubHint =>
+      'Tap a switch to turn it on or off, tap a name for its page.';
+
+  @override
+  String get permissionGiven => 'Given';
+
+  @override
+  String get permissionGive => 'Give';
+
+  @override
+  String get usageAccessTitle => 'Usage access';
+
+  @override
+  String get usageAccessNeeded => 'Needed to know which app runs how long';
+
+  @override
+  String get overlayTitle => 'Display over other apps';
+
+  @override
+  String get overlayNeeded => 'Needed to show the lock';
+
+  @override
+  String get settingsPickTitle => 'Choose';
+
+  @override
+  String get indopakFontShort => 'IndoPak font';
+
+  @override
+  String get indopakFontDialogTitle => 'IndoPak script font';
+
+  @override
+  String indopakFontDialogBody(String font) {
+    return 'Some marks of the IndoPak script show correctly only in the IndoPak font, so this ayah keeps that font. Your chosen font ($font) is used for the other duas.\n\nTo read this ayah in another font, choose the Uthmani script.';
+  }
+
+  @override
+  String get indopakFontShowUthmani => 'Show in Uthmani';
+
+  @override
+  String get indopakFontOk => 'OK';
+
+  @override
+  String get indopakFontSettingsNote =>
+      'With the IndoPak script, Quran ayahs always use the IndoPak font, because its marks don\'t exist in other fonts. The font you pick is used for the other duas and Arabic text.';
 }

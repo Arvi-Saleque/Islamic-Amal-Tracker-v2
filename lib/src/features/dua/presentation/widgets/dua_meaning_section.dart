@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../settings/data/text_reading_settings_repository.dart';
+import '../../../settings/presentation/widgets/reading_settings_cards.dart'
+    show readingBanglaStyle;
 import '../../../../core/theme/app_theme_tokens.dart';
 import 'search_highlight_text.dart';
 
 /// A reusable meaning display section.
 /// Displays the section title with gold/accent styling and meaning text.
-class DuaMeaningSection extends StatelessWidget {
+class DuaMeaningSection extends ConsumerWidget {
   const DuaMeaningSection({
     required this.title,
     required this.meaning,
@@ -19,9 +23,12 @@ class DuaMeaningSection extends StatelessWidget {
   final String searchQuery;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final reading =
+        ref.watch(arabicFontSettingsProvider).value ??
+        ArabicFontSettings.defaults;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,10 +46,10 @@ class DuaMeaningSection extends StatelessWidget {
         SearchHighlightText(
           text: meaning,
           searchQuery: searchQuery,
-          style: textTheme.bodyLarge?.copyWith(
+          style: readingBanglaStyle(
+            textTheme.bodyLarge,
+            reading,
             color: tokens.textPrimary,
-            height: AppLineHeights.relaxed,
-            fontSize: 14.5,
           ),
           highlightColor: accentColor.withValues(alpha: 0.3),
         ),
