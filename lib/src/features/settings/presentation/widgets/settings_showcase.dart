@@ -15,28 +15,21 @@ class SettingsShowcase {
 
   static ShowcaseTourConfig config(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isBn = l10n.localeName == 'bn';
 
     return ShowcaseTourConfig(
       tourId: ShowcaseTourId.settings,
       steps: [
         ShowcaseTourStep(
           key: appearanceKey,
-          title: isBn ? 'অ্যাপ থিম ও ভাষা' : 'Appearance & Language',
-          description: isBn
-              ? 'পছন্দের কালার থিম, ডার্ক মোড এবং বাংলা/ইংরেজি ভাষা পরিবর্তন করুন।'
-              : 'Customize app color theme, dark mode, and language options.',
+          title: l10n.settingsShowcaseAppearanceTitle,
+          description: l10n.settingsShowcaseAppearanceDesc,
         ),
         // The widget tile is only there on Android.
         if (hasAndroidNativeFeatures)
           ShowcaseTourStep(
             key: widgetKey,
-            title: isBn
-                ? 'হোম উইজেট ও ডিভাইস পারমিশন'
-                : 'Widgets & Device Permissions',
-            description: isBn
-                ? 'সালাত, আমল ও জিকির উইজেট হোম স্ক্রিনে যোগ করুন এবং ডিভাইস পারমিশন সেটআপ করুন।'
-                : 'Add Prayer, Amal and Dhikr widgets to home screen and check device permissions.',
+            title: l10n.settingsShowcaseWidgetsTitle,
+            description: l10n.settingsShowcaseWidgetsDesc,
           ),
         ShowcaseTourStep(
           key: profileKey,

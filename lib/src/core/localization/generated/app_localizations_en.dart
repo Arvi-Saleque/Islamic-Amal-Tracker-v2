@@ -11872,4 +11872,439 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dhikrSessionRest => 'Finish the ones left';
+
+  @override
+  String get widgetsPageStatusCheckFailed =>
+      'Could not check widget status. Use manual setup instead.';
+
+  @override
+  String get widgetsPageRefreshed =>
+      'Widget data and status have been refreshed.';
+
+  @override
+  String get widgetsPageRefreshFailed =>
+      'Could not refresh widgets. Please try again.';
+
+  @override
+  String get widgetsPagePinGuideTitle => 'Widget Pinning Guide';
+
+  @override
+  String get widgetsPageNoDialogTitle => 'Don’t see a confirmation dialog?';
+
+  @override
+  String get widgetsPageNoDialogBody =>
+      'Due to OEM launcher restrictions on Xiaomi, POCO, Vivo, Realme, or Samsung devices, the direct dialog may be blocked.';
+
+  @override
+  String get widgetsPageGrantPopup => 'Grant Pop-up Permission in App Settings';
+
+  @override
+  String get widgetsPageOrManual => 'OR Add Manually (Easiest)';
+
+  @override
+  String get widgetsPageGuideStep1 =>
+      'Long-press an empty space on your phone home screen.';
+
+  @override
+  String get widgetsPageGuideStep2 =>
+      'Tap Widgets and find \"Islamic Amal Tracker\".';
+
+  @override
+  String widgetsPageGuideStep3(String title) {
+    return 'Drag $title onto your home screen.';
+  }
+
+  @override
+  String get widgetsPageGotIt => 'Got It';
+
+  @override
+  String get widgetsPageDirectAddUnsupported =>
+      'Direct add is not supported by this launcher. Use the manual setup below.';
+
+  @override
+  String get widgetsPagePinRequestFailed =>
+      'Could not send the widget add request. Use manual setup instead.';
+
+  @override
+  String get widgetsPageAddFailed =>
+      'Could not add the widget. Please try again.';
+
+  @override
+  String get widgetsPagePrayerDescription =>
+      'Shows the current and next prayer times.';
+
+  @override
+  String get widgetsPageAmalDescription =>
+      'Shows today’s pending Amal and supports quick completion.';
+
+  @override
+  String get widgetsPageDhikrDescription =>
+      'Shows Dhikr progress and supports counting from the home screen.';
+
+  @override
+  String get widgetsPageSubtitle =>
+      'Add Prayer, Amal and Dhikr widgets directly to the Home Screen';
+
+  @override
+  String get widgetsPageCheckingSupport => 'Checking direct add support';
+
+  @override
+  String get widgetsPageOneTap => 'Add widgets in one tap';
+
+  @override
+  String get widgetsPageManualNeeded => 'Manual setup required';
+
+  @override
+  String get widgetsPageCheckingDescription =>
+      'Checking launcher support and current widget status.';
+
+  @override
+  String get widgetsPageOneTapDescription =>
+      'Tap an Add button to open Android’s confirmation dialog, then confirm Add.';
+
+  @override
+  String get widgetsPageManualDescription =>
+      'This phone launcher does not support direct widget pinning. Use the manual setup below.';
+
+  @override
+  String get widgetsPageAvailableDescription =>
+      'Check the added status or add the required widget directly.';
+
+  @override
+  String widgetsPageBrandSetupTitle(String brand) {
+    return '$brand Special Widget Permission Setup';
+  }
+
+  @override
+  String widgetsPageBrandSetupDescription(String brand) {
+    return 'Required device settings for background popups and direct widget addition on your $brand phone.';
+  }
+
+  @override
+  String get widgetsPageManualSetupDescription =>
+      'Use this method if direct add does not work or the launcher does not support it.';
+
+  @override
+  String get widgetsPageManualStep1 =>
+      'Long-press an empty area of the phone home screen.';
+
+  @override
+  String get widgetsPageManualStep2 => 'Open Widgets or Add widgets.';
+
+  @override
+  String get widgetsPageManualStep3 =>
+      'Choose Islamic Amal Tracker and drag the required widget.';
+
+  @override
+  String get widgetsPageManualStep4 =>
+      'Use the Refresh button below if the data appears outdated.';
+
+  @override
+  String get widgetsPageRefreshButton => 'Refresh Widget Data and Status';
+
+  @override
+  String get settingsCheckingStatus => 'Checking…';
+
+  @override
+  String get widgetsPageAdded => 'Added';
+
+  @override
+  String get widgetsPageNotAdded => 'Not added';
+
+  @override
+  String get widgetsPageUseManual => 'Use Manual Setup';
+
+  @override
+  String get widgetsPageAddAnother => 'Add Another';
+
+  @override
+  String get widgetsPageAddToHome => 'Add to Home Screen';
+
+  @override
+  String get permissionsPageLocationOff => 'Location off';
+
+  @override
+  String get permissionsPageAllowFromSettings => 'Allow from settings';
+
+  @override
+  String get permissionsPagePermissionNeeded => 'Permission required';
+
+  @override
+  String get permissionsPageSubtitle =>
+      'Check alarm, notification, background and location access';
+
+  @override
+  String get permissionsPageAlarmDescription =>
+      'Android settings required for reliable Strong Alarm and reminder delivery.';
+
+  @override
+  String permissionsPageBrandGuideTitle(String brand) {
+    return '$brand Device Specific Guide';
+  }
+
+  @override
+  String permissionsPageBrandGuideDescription(String brand) {
+    return 'Device-specific guide for background popups, auto-start and battery settings on $brand phones.';
+  }
+
+  @override
+  String get permissionsPageLocationDescription =>
+      'Location service and permission are required for accurate prayer times.';
+
+  @override
+  String get permissionsPageTurnOnLocation => 'Turn On Location';
+
+  @override
+  String get permissionsPageAllow => 'Allow';
+
+  @override
+  String get permissionsPageSeparateTitle => 'Feature settings remain separate';
+
+  @override
+  String get permissionsPageSeparateDescription =>
+      'This page only shows phone permissions and reliability. Use the Reminders page to create or edit reminders.';
+
+  @override
+  String get faqPageSubtitle => 'Frequently Asked Questions (FAQ)';
+
+  @override
+  String contactOpenFailedCopied(String link) {
+    return 'Could not open app directly. Copied to clipboard: $link';
+  }
+
+  @override
+  String get contactPageSubtitle => 'Bug reports, feedback and direct contact';
+
+  @override
+  String get contactReportIssue => 'Report an Issue';
+
+  @override
+  String get contactReportIssueSubtitle =>
+      'Report issues via WhatsApp, Facebook or Email';
+
+  @override
+  String get contactSendFeedback => 'Send Feedback';
+
+  @override
+  String get contactSendFeedbackSubtitle =>
+      'Share ideas via FB Group, Page or Email';
+
+  @override
+  String get contactUs => 'Contact Us';
+
+  @override
+  String get contactReportIssuePageSubtitle =>
+      'Report any issue or bug directly to us';
+
+  @override
+  String get contactReportIssueBody =>
+      'We value your feedback and strive to provide you with the best user experience. If you encounter any issue or bug while using our app, please report it in detail along with screenshots or videos. This will help us quickly identify and resolve the issue.\n\nThank you for helping us improve our app. Jazakallah Khair!';
+
+  @override
+  String get contactWhatsApp => 'Chat on WhatsApp';
+
+  @override
+  String get contactFacebookChat => 'Chat With Us';
+
+  @override
+  String get contactEmail => 'Write a Mail to Us';
+
+  @override
+  String get contactIssueEmailPrompt =>
+      'Issue description:\n\nSteps to reproduce:\n\nExpected result:\n\nActual result:';
+
+  @override
+  String get contactSendFeedbackPageSubtitle =>
+      'Share your ideas and suggestions to improve the app';
+
+  @override
+  String get contactSendFeedbackBody =>
+      'Any constructive suggestions or new feature ideas will help us make the app even better. Please share your valuable thoughts with us.\n\nThank you for helping us improve our app. Jazakallah Khair!';
+
+  @override
+  String get contactJoinFacebookGroup => 'Join Facebook Group';
+
+  @override
+  String get contactMessageFacebookPage => 'Message Facebook Page';
+
+  @override
+  String get contactFeedbackEmailPrompt => 'Your suggestion or feedback:\n';
+
+  @override
+  String supportShareText(String url) {
+    return 'Track Prayer, Daily Amal, Dhikr, Reading and Islamic routines with Islamic Amal Tracker.\n$url';
+  }
+
+  @override
+  String get supportLinkCopied => 'Play Store link copied.';
+
+  @override
+  String get supportStoreOpenFailed => 'Could not open the Play Store.';
+
+  @override
+  String get supportPageSubtitle =>
+      'Share the app and rate it on the Play Store';
+
+  @override
+  String get supportMattersTitle => 'Your support matters';
+
+  @override
+  String get supportMattersDescription =>
+      'Sharing the app and leaving an honest rating helps it reach more users.';
+
+  @override
+  String get supportShareSubtitle => 'Share the app with family and friends';
+
+  @override
+  String get supportRateSubtitle => 'Leave an honest rating on the Play Store';
+
+  @override
+  String get aboutPrivacyOverviewBody =>
+      '• Tracking data is stored on your device first.\n\n• When you sign in, supported data may sync with the cloud.\n\n• Partner Sharing sends only the designated summary data to your connected partner.\n\n• Sensitive Reflection content remains local-first unless a specific sync policy clearly states otherwise.';
+
+  @override
+  String get aboutDeveloperName => 'Salek Bin Hossain';
+
+  @override
+  String get aboutPrivacyInfoSubtitle =>
+      'Local storage, cloud sync and Partner Sharing';
+
+  @override
+  String get aboutLicensesSubtitle =>
+      'View software packages and licenses used by the app';
+
+  @override
+  String supportEmailCopied(String email) {
+    return 'Could not open mail app. Email address copied: $email';
+  }
+
+  @override
+  String get faqQ1 => 'Can I use the app without signing in?';
+
+  @override
+  String get faqA1 =>
+      'Yes. The app is offline-first, so core tracking works without signing in. Signing in enables supported cloud sync and device recovery.';
+
+  @override
+  String get faqQ2 => 'Where is my data stored?';
+
+  @override
+  String get faqA2 =>
+      'Tracking data is stored in the device’s local database first. Supported data for signed-in users may then sync with the cloud.';
+
+  @override
+  String get faqQ3 => 'What should I do if alarms or reminders do not work?';
+
+  @override
+  String get faqA3 =>
+      'Open Settings → Device Permissions and check Notification, Exact Alarm, Full-screen and Battery/Auto-start status. Create or edit reminder times from the Reminders page.';
+
+  @override
+  String get faqQ4 => 'Why is location permission needed?';
+
+  @override
+  String get faqA4 =>
+      'Location is used to calculate accurate prayer times for your area. Prayer settings support automatic or manual location selection.';
+
+  @override
+  String get faqQ5 => 'How far back can tracking data be edited?';
+
+  @override
+  String get faqA5 =>
+      'Daily Amal, Dhikr, Reading and Reflection can be edited for the latest 7 days including today. Future dates and older records cannot be edited.';
+
+  @override
+  String get faqQ6 =>
+      'What should I do if a home screen widget does not update?';
+
+  @override
+  String get faqA6 =>
+      'Use Widget Data Refresh under Settings → Home Screen Widgets. If the issue remains, check battery restrictions and background access.';
+
+  @override
+  String get faqQ7 => 'What is shared through Partner Sharing?';
+
+  @override
+  String get faqA7 =>
+      'Only the summary/stat data designated for the feature is shared with a connected partner. Sensitive Reflection content is not made public by default.';
+
+  @override
+  String get widgetsPagePrayerWidget => 'Prayer Widget';
+
+  @override
+  String get widgetsPageAmalWidget => 'Daily Amal Widget';
+
+  @override
+  String get widgetsPageDhikrWidget => 'Dhikr Widget';
+
+  @override
+  String get widgetsPageAvailable => 'Available Widgets';
+
+  @override
+  String get settingsDeviceFallback => 'Device';
+
+  @override
+  String get widgetsPageManualSetupTitle => 'Manual Widget Setup';
+
+  @override
+  String get permissionsPageReady => 'Ready';
+
+  @override
+  String get permissionsPageAlarmTitle => 'Alarm & Notification Reliability';
+
+  @override
+  String get permissionsPagePrayerLocation => 'Prayer Location';
+
+  @override
+  String get permissionsPageLocationAccess => 'Location Access';
+
+  @override
+  String get faqSectionTitle => 'Frequently Asked Questions';
+
+  @override
+  String get supportActionsTitle => 'Support Actions';
+
+  @override
+  String get supportShareTitle => 'Share Islamic Amal Tracker';
+
+  @override
+  String get supportRateTitle => 'Rate the App';
+
+  @override
+  String get supportCopyLinkTitle => 'Copy App Link';
+
+  @override
+  String get aboutPrivacyOverviewTitle => 'Privacy Overview';
+
+  @override
+  String get aboutApplicationTitle => 'Application';
+
+  @override
+  String get aboutDeveloperTitle => 'Developer';
+
+  @override
+  String get aboutContactDeveloper => 'Contact Developer';
+
+  @override
+  String get aboutPrivacyLegalTitle => 'Privacy & Legal';
+
+  @override
+  String get aboutPrivacyInfoTitle => 'Privacy Information';
+
+  @override
+  String get aboutLicensesTitle => 'Open-source Licenses';
+
+  @override
+  String get settingsShowcaseAppearanceTitle => 'Appearance & Language';
+
+  @override
+  String get settingsShowcaseAppearanceDesc =>
+      'Customize app color theme, dark mode, and language options.';
+
+  @override
+  String get settingsShowcaseWidgetsTitle => 'Widgets & Device Permissions';
+
+  @override
+  String get settingsShowcaseWidgetsDesc =>
+      'Add Prayer, Amal and Dhikr widgets to home screen and check device permissions.';
 }

@@ -41,11 +41,10 @@ all their items are done and summed up below (sections 8-25).
   - "লেখা ও পড়া": fonts, app text size, easy reading, settings redesign
     (69, #157/#158).
   - Routine redesign: one time at a time (70, #159), dua reader (71, #160).
-- Now: branch `feat/routine-dhikr-session` (section 72), routine redesign
-  step 3: the dhikr session. Code, l10n and test written; full suite on
-  2026-11-14: 1667 pass; analyze on routines: only the old
-  `unnecessary_underscores` info in `add_to_routine_sheet.dart`. Left:
-  commit and PR (the user does git).
+- Merged since: dhikr session (section 72, #161).
+- Now: branch `fix/settings-l10n` (section 73): the settings sub-pages'
+  hard-coded texts moved to l10n. Then open item 00 (reliability page,
+  the unreachable pages) when the user says.
 - Next candidates (ask the user): settings leftovers (open item 00), next
   release items (64: mentor flag on, app-wide undo, teal+gold theme), iOS
   after the partner's first iPhone run (66), the Quran feature
@@ -2514,19 +2513,67 @@ Routine redesign step 3.
   next/finish/back).
 - Test: `test/features/routines/routine_dhikr_session_test.dart`.
 
+### 73. Settings sub-pages: texts to l10n (2026-11-14, branch fix/settings-l10n)
+Open item 00, first part (user's request).
+- `settings_expansion_pages.dart` (Home screen widgets, Device
+  Permissions, FAQ, Contact & feedback, Report an issue, Send feedback,
+  Support the app, About & policies): every `isBn ? '...' : '...'` and the
+  English-only titles now come from l10n (about 120 keys, prefixes
+  `widgetsPage*`, `permissionsPage*`, `faq*` (`faqQ1..7`, `faqA1..7`),
+  `contact*`, `support*`, `about*`, plus `settingsCheckingStatus`,
+  `settingsDeviceFallback`). Page titles reuse the Settings home keys
+  (`settingsWidgetsTitle`, `settingsTileDevicePermissions`,
+  `settingsFaqTitle`, `settingsContactTitle`, `settingsSupportAppTitle`,
+  `settingsAboutTitle`, `settingsAboutSubtitle`, `settingsVersion`,
+  `close`), so a page title matches its row.
+- English texts are unchanged (tests look for them). Bangla texts were
+  rewritten in plain Bangla (they were half English: "Widget status
+  পরীক্ষা করা যায়নি। Manual setup ..."). `_HomeWidgetPinRow` lost its
+  `isBangla` parameter, `_faqItems` takes `AppLocalizations`.
+  `_NumberedInstruction` still picks Bangla or English digits.
+- `settings_showcase.dart`: the two tour steps with inline texts use
+  `settingsShowcaseAppearance*` / `settingsShowcaseWidgets*`.
+- About page fallback version (before `PackageInfo` loads) was a stale
+  "2.0.1 (35)"; now "…".
+- Left in English on purpose: support email subjects and the diagnostics
+  block (they go to the developer), the app name, `StateError` texts, the
+  bilingual search keywords in `settings_screen.dart`, and the debug
+  cards (`debug_data_card.dart`, `force_repair_sync_card.dart`) that only
+  the unreachable `CloudBackupSyncPage` shows.
+- Test: `settings_expansion_smoke_test.dart` (Bangla FAQ question
+  updated).
+- Found, not changed (ask first): the widgets page lists only the prayer,
+  daily amal and dhikr widgets; the routine widget (`RoutineWidgetProvider`,
+  W4/W5, section 62) has no row there.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** steps 1-3
-   mostly done in 69. Left: hard-coded strings on the sub-pages (widgets,
-   device permissions, help, about), one page for reliability (device
-   permissions + strong alarm readiness + reliability prompt), the two
-   unreachable pages below. Original step list: Step 2: settings home in 5 groups with search, an account card,
-   subtitles showing the current state, all strings in l10n (about 50 are
-   hard-coded, some English in Bangla), one "ফোন যেন রিমাইন্ডার না আটকায়"
-   page (device permissions + strong alarm readiness + reliability prompt).
-   Step 3: one "মনোযোগ ও লক" page for the four locks and daily limits;
-   `CloudBackupSyncPage` and `PrivacyDataPage` are not reachable from
-   anywhere (decide: link or remove).
+   done in 69, the sub-pages' texts in 73. Two parts left, the user said
+   "later" (2026-11-14):
+   - **One reliability page.** Today the same phone settings show in three
+     places: `DevicePermissionsPage` (settings_expansion_pages.dart, with
+     `StrongAlarmReadinessCard`), the strong alarm readiness screen
+     (`strong_alarm_readiness_screen.dart`, the Settings "N টি বাকি" chip
+     from `strongAlarmReadinessProvider`) and the reliability prompt
+     (`widgets/application/reliability_prompt.dart`, sheet
+     `reliability_prompt_sheet.dart`). Suggestion: one page "ফোন যেন
+     রিমাইন্ডার না আটকায়" built from one list (notifications, exact alarm,
+     full screen, alarm channel, battery, auto-start, overlay, usage
+     access, location), each row with ✓ or a "দিন" button and the
+     manufacturer guide under it; the Settings row, the chip, the
+     readiness screen and the prompt all open or reuse it; the prompt
+     only shows the missing rows. Re-read on resume like the locks page.
+   - **Pages nothing opens.** `CloudBackupSyncPage` (sign-in card, "Force
+     repair sync", debug card, pull to sync) and `PrivacyDataPage` (only
+     `PrivacyDataCard`) in `settings_detail_pages.dart`; also the old
+     `AboutPage` there (replaced by `AboutLegalPage`). Suggestion: link
+     the sync page from the account card / account group as "সিঙ্ক ও
+     ব্যাকআপ" (useful when sync is stuck and for support), with the debug
+     card shown only in debug builds or after a long press, and its texts
+     moved to l10n; remove `PrivacyDataPage` and `AboutPage`, because
+     `AboutLegalPage` already shows `PrivacyDataCard` and the privacy
+     overview. The user decides; removing files is their `git rm`.
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next
    build: snooze a gentle/full-screen reminder, reopen the app, the snooze
