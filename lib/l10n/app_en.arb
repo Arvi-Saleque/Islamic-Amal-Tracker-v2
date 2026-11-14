@@ -5612,5 +5612,14 @@
   "@indopakFontDialogBody": {"placeholders": {"font": {"type": "String"}}},
   "indopakFontShowUthmani": "Show in Uthmani",
   "indopakFontOk": "OK",
-  "indopakFontSettingsNote": "With the IndoPak script, Quran ayahs always use the IndoPak font, because its marks don't exist in other fonts. The font you pick is used for the other duas and Arabic text."
+  "indopakFontSettingsNote": "With the IndoPak script, Quran ayahs always use the IndoPak font, because its marks don't exist in other fonts. The font you pick is used for the other duas and Arabic text.",
+  "routineChipNow": "now",
+  "routineChipLastNight": "last night",
+  "routineChipWholeDay": "Whole day",
+  "routineChipWholeDayDetail": "all times",
+  "routineFilterAll": "All",
+  "routineTimeAllDone": "MashaAllah, everything here is done",
+  "routineDoneFolded": "{count} done · show",
+  "@routineDoneFolded": {"placeholders": {"count": {"type": "String"}}},
+  "routineHideDone": "Hide the done ones"
 }

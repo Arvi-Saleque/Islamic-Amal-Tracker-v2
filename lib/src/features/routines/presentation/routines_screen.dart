@@ -26,12 +26,15 @@ import '../../routine_times/presentation/new_time_sheet.dart';
 import '../../routine_times/presentation/routine_nudge_banner.dart';
 import '../../routine_times/routine_times_providers.dart';
 import 'models/routine_item_progress.dart';
+import 'providers/routine_focus_provider.dart';
 import 'providers/routine_progress_provider.dart';
+import 'providers/routine_view_providers.dart';
 import 'routine_showcase.dart';
 import '../../focus/presentation/focus_widgets.dart';
 import '../../focus/presentation/time_tab.dart';
 import 'widgets/routine_body.dart';
 import 'widgets/routine_helpers.dart';
+import 'widgets/routine_time_chips.dart';
 
 export 'models/routine_slot_pick_result.dart';
 export 'sheets/routine_slot_picker_dialog.dart';
@@ -60,9 +63,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
     if (summaryMap == null) {
       return (amal: amal, dhikr: dhikr, reading: reading, dua: dua);
     }
-    final first = summaryMap.values
-        .where((summary) => summary.items.isNotEmpty)
-        .firstOrNull;
+    final first = _tourSummary(summaryMap);
     bool isDua(TrackerItem item) {
       final metaRaw = item.metadataJson;
       if (metaRaw == null || metaRaw.isEmpty) return false;
@@ -74,7 +75,10 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
       }
     }
 
-    for (final progress in first?.items ?? const <RoutineItemProgress>[]) {
+    final items = first == null
+        ? const <RoutineItemProgress>[]
+        : (_showsOneTime() ? routineFocusedItems(first.items).shown : first.items);
+    for (final progress in items) {
       final item = progress.item;
       final sec = item.section.toLowerCase().trim();
       final itemIsDua = isDua(item);
@@ -90,6 +94,34 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
       }
     }
     return (amal: amal, dhikr: dhikr, reading: reading, dua: dua);
+  }
+
+  /// The tour shows the time on screen: the picked one, or on the whole
+  /// day the first time with items.
+  bool _showsOneTime() =>
+      ref.read(routineSelectedChipProvider) != routineWholeDayChipId;
+
+  RoutineSlotSummary? _tourSummary(
+    Map<RoutineTimeKey, RoutineSlotSummary> summaryMap,
+  ) {
+    final day = ref.read(plannerShownDayProvider);
+    final view = ref.read(routineDayViewProvider(day)).value;
+    if (_showsOneTime() && view != null && view.plan.blocks.isNotEmpty) {
+      final isToday = day == ref.read(todayDateProvider);
+      final now = isToday
+          ? plannerMinuteNow(ref.read(minuteTickerProvider), view.timezone)
+          : null;
+      final block = routineShownBlock(
+        view.plan,
+        ref.read(routineSelectedChipProvider),
+        now,
+      );
+      final time = block == null ? null : view.timeOf(block);
+      return time == null ? null : summaryMap[time.key];
+    }
+    return summaryMap.values
+        .where((summary) => summary.items.isNotEmpty)
+        .firstOrNull;
   }
 
   void _tryStartShowcase() {
@@ -131,6 +163,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
       if (next == ShowcaseTourId.routine) {
         _showcaseStarted = false;
         ref.read(routinePageTabProvider.notifier).show(RoutinePageTab.today);
+        ref.read(routineCategoryFilterProvider.notifier).show(null);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _tryStartShowcase();
         });
@@ -144,6 +177,8 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
     final isToday = day == today;
     final routineProgress = ref.watch(routineProgressProvider);
     final viewAsync = ref.watch(routineDayViewProvider(day));
+    // The tour's steps follow the time on screen.
+    ref.watch(routineSelectedChipProvider);
     final kinds = _kinds(routineProgress.value);
     final tab = ref.watch(routinePageTabProvider);
 
@@ -155,6 +190,42 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
       hasReading: kinds.reading,
       hasDua: kinds.dua,
       child: child,
+    );
+
+    final summaryRow = Row(
+        children: [
+          Expanded(
+            child: showcase(
+              RoutineShowcase.summaryKey,
+              _RoutineSummary(
+                isToday: isToday,
+                summaryMap: routineProgress.value,
+                todayKeys: switch (viewAsync.value) {
+                  final RoutineDayView view => {
+                    for (final block in view.plan.blocks)
+                      if (!block.carriedOver) ?view.timeOf(block)?.key,
+                  },
+                  null => null,
+                },
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          showcase(
+            RoutineShowcase.newTimeKey,
+            PremiumPillButton(
+              label: l10n.routineNewTime,
+              leadingIcon: Icons.add_rounded,
+              accentColor: tokens.primaryAccent,
+              onPressed: () => showNewRoutineTimeSheet(context, day: day),
+            ),
+          ),
+        ],
+      );
+
+    final nudgeBanner = showcase(
+      RoutineShowcase.nudgeKey,
+      const RoutineNudgeBanner(),
     );
 
     return PremiumPageScaffold(
@@ -202,42 +273,8 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
         if (tab == RoutinePageTab.today) ...[
           PlannerDaySwitcher(day: day, today: today),
           const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              Expanded(
-                child: showcase(
-                  RoutineShowcase.summaryKey,
-                  _RoutineSummary(
-                    isToday: isToday,
-                    summaryMap: routineProgress.value,
-                    todayKeys: switch (viewAsync.value) {
-                      final RoutineDayView view => {
-                        for (final block in view.plan.blocks)
-                          if (!block.carriedOver) ?view.timeOf(block)?.key,
-                      },
-                      null => null,
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              showcase(
-                RoutineShowcase.newTimeKey,
-                PremiumPillButton(
-                  label: l10n.routineNewTime,
-                  leadingIcon: Icons.add_rounded,
-                  accentColor: tokens.primaryAccent,
-                  onPressed: () => showNewRoutineTimeSheet(context, day: day),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          showcase(RoutineShowcase.nudgeKey, const RoutineNudgeBanner()),
-          const SizedBox(height: AppSpacing.lg),
-          // A change to the routine (a reorder, an edit) recomputes the day;
-          // keep showing the page meanwhile, so it does not collapse to a
-          // loading card and lose the scroll position.
+          // The time chips come first (inside the day's content), then the
+          // day's total; the nudge switch closes the page.
           viewAsync.when(
             skipLoadingOnReload: true,
             data: (view) {
@@ -250,9 +287,18 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                 view: view,
                 isToday: isToday,
                 summaryMap: routineProgress.value ?? const {},
+                summaryRow: summaryRow,
+                nudgeBanner: nudgeBanner,
               );
             },
-            loading: () => PremiumLoadingCard(accentColor: tokens.primaryAccent),
+            loading: () => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                summaryRow,
+                const SizedBox(height: AppSpacing.lg),
+                PremiumLoadingCard(accentColor: tokens.primaryAccent),
+              ],
+            ),
             error: (_, _) =>
                 PremiumErrorCard(message: l10n.commonSomethingWentWrong),
           ),
@@ -332,11 +378,19 @@ class _DayContent extends ConsumerWidget {
     required this.view,
     required this.isToday,
     required this.summaryMap,
+    required this.summaryRow,
+    required this.nudgeBanner,
   });
 
   final RoutineDayView view;
   final bool isToday;
   final Map<RoutineTimeKey, RoutineSlotSummary> summaryMap;
+
+  /// The day's total and the "new time" button, under the time chips.
+  final Widget summaryRow;
+
+  /// The routine nudge switch, at the end of the page.
+  final Widget nudgeBanner;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -351,6 +405,43 @@ class _DayContent extends ConsumerWidget {
     final runningSummary = running == null
         ? null
         : summaryMap[view.timeOf(running)?.key];
+
+    // One time at a time (2026-11-14): the picked chip's time, else the
+    // running or next one. Home's "routine now" card picks its time.
+    final chipController = ref.read(routineSelectedChipProvider.notifier);
+    final focusId = isToday ? ref.watch(routineFocusRequestProvider) : null;
+    if (focusId != null) {
+      final focusBlock = plan.blocks
+          .where((block) => block.rule.id == focusId && !block.carriedOver)
+          .firstOrNull;
+      if (focusBlock != null) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => chipController.select(routineChipId(focusBlock)),
+        );
+      }
+    }
+    final chosen = ref.watch(routineSelectedChipProvider);
+    final shownBlock = routineShownBlock(plan, chosen, nowMinute);
+    final wholeDay = shownBlock == null;
+    final shownChipId = shownBlock == null
+        ? routineWholeDayChipId
+        : routineChipId(shownBlock);
+    void step(int by) {
+      if (shownBlock == null) return;
+      final at = plan.blocks.indexOf(shownBlock);
+      final next = at + by;
+      if (next < 0 || next >= plan.blocks.length) return;
+      chipController.select(routineChipId(plan.blocks[next]));
+    }
+
+    final dayTasks = DayTasksCard(
+      day: plan.day,
+      isToday: isToday,
+      timelineKeys: {
+        for (final block in plan.blocks)
+          if (!block.carriedOver) ?view.timeOf(block)?.key,
+      },
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -368,7 +459,20 @@ class _DayContent extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
         ],
-        if (running != null && nowMinute != null) ...[
+        if (plan.blocks.isNotEmpty) ...[
+          RoutineTimeChips(
+            view: view,
+            summaryMap: summaryMap,
+            selectedChipId: shownChipId,
+            runningChipId: running == null ? null : routineChipId(running),
+            isToday: isToday,
+            onSelected: chipController.select,
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        summaryRow,
+        const SizedBox(height: AppSpacing.lg),
+        if (wholeDay && running != null && nowMinute != null) ...[
           PlannerNowCard(
             block: running,
             look: plannerCategoryLook(
@@ -421,15 +525,38 @@ class _DayContent extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
         ],
-        DayTasksCard(
-          day: plan.day,
-          isToday: isToday,
-          timelineKeys: {
-            for (final block in plan.blocks)
-              if (!block.carriedOver) ?view.timeOf(block)?.key,
-          },
+        if (wholeDay) dayTasks,
+        // On one time a sideways swipe moves to the time before or after.
+        GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragEnd: wholeDay
+              ? null
+              : (details) {
+                  final velocity = details.primaryVelocity ?? 0;
+                  if (velocity.abs() < 300) return;
+                  // Right-to-left goes forward (on an RTL layout too, the
+                  // finger follows the time order on screen).
+                  final forward = velocity < 0;
+                  final rtl = Directionality.of(context) == TextDirection.rtl;
+                  step(forward != rtl ? 1 : -1);
+                },
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            child: KeyedSubtree(
+              key: ValueKey(shownChipId),
+              child: RoutineTimeline(
+                view: view,
+                summaryMap: summaryMap,
+                isToday: isToday,
+                shownBlock: shownBlock,
+              ),
+            ),
+          ),
         ),
-        RoutineTimeline(view: view, summaryMap: summaryMap, isToday: isToday),
+        // Tasks without a time stay on every time's page, after it.
+        if (!wholeDay) ...[const SizedBox(height: AppSpacing.md), dayTasks],
+        const SizedBox(height: AppSpacing.lg),
+        nudgeBanner,
       ],
     );
   }

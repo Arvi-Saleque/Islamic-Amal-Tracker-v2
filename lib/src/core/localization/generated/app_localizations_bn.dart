@@ -11728,4 +11728,30 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get indopakFontSettingsNote =>
       'ইন্দোপাক লিপিতে কুরআনের আয়াত সবসময় ইন্দোপাক ফন্টে দেখায়, কারণ এর বিশেষ চিহ্ন অন্য ফন্টে নেই। এখানে বাছাই করা ফন্ট বাকি দোয়া ও আরবি লেখায় খাটবে।';
+
+  @override
+  String get routineChipNow => 'এখন';
+
+  @override
+  String get routineChipLastNight => 'গত রাত';
+
+  @override
+  String get routineChipWholeDay => 'পুরো দিন';
+
+  @override
+  String get routineChipWholeDayDetail => 'সব সময়';
+
+  @override
+  String get routineFilterAll => 'সব';
+
+  @override
+  String get routineTimeAllDone => 'মাশাআল্লাহ, এই সময়ের সব শেষ';
+
+  @override
+  String routineDoneFolded(String count) {
+    return 'সম্পন্ন $countটি · দেখুন';
+  }
+
+  @override
+  String get routineHideDone => 'সম্পন্নগুলো লুকান';
 }

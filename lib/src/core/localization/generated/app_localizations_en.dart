@@ -11739,4 +11739,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get indopakFontSettingsNote =>
       'With the IndoPak script, Quran ayahs always use the IndoPak font, because its marks don\'t exist in other fonts. The font you pick is used for the other duas and Arabic text.';
+
+  @override
+  String get routineChipNow => 'now';
+
+  @override
+  String get routineChipLastNight => 'last night';
+
+  @override
+  String get routineChipWholeDay => 'Whole day';
+
+  @override
+  String get routineChipWholeDayDetail => 'all times';
+
+  @override
+  String get routineFilterAll => 'All';
+
+  @override
+  String get routineTimeAllDone => 'MashaAllah, everything here is done';
+
+  @override
+  String routineDoneFolded(String count) {
+    return '$count done · show';
+  }
+
+  @override
+  String get routineHideDone => 'Hide the done ones';
 }

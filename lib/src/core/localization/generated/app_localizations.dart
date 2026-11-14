@@ -20723,6 +20723,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'With the IndoPak script, Quran ayahs always use the IndoPak font, because its marks don\'t exist in other fonts. The font you pick is used for the other duas and Arabic text.'**
   String get indopakFontSettingsNote;
+
+  /// No description provided for @routineChipNow.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get routineChipNow;
+
+  /// No description provided for @routineChipLastNight.
+  ///
+  /// In en, this message translates to:
+  /// **'last night'**
+  String get routineChipLastNight;
+
+  /// No description provided for @routineChipWholeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole day'**
+  String get routineChipWholeDay;
+
+  /// No description provided for @routineChipWholeDayDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'all times'**
+  String get routineChipWholeDayDetail;
+
+  /// No description provided for @routineFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get routineFilterAll;
+
+  /// No description provided for @routineTimeAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'MashaAllah, everything here is done'**
+  String get routineTimeAllDone;
+
+  /// No description provided for @routineDoneFolded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done · show'**
+  String routineDoneFolded(String count);
+
+  /// No description provided for @routineHideDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the done ones'**
+  String get routineHideDone;
 }
 
 class _AppLocalizationsDelegate

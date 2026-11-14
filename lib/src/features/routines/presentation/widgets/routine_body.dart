@@ -32,6 +32,7 @@ import '../../../tracker/presentation/reading/sheets/log_reading/log_reading_she
 import '../../../tracker/presentation/reflection/sheets/log_reflection_sheet.dart';
 import '../models/routine_item_progress.dart';
 import '../providers/routine_focus_provider.dart';
+import '../providers/routine_view_providers.dart';
 import '../../../../core/database/routine_time_key.dart';
 import 'routine_helpers.dart';
 import '../sheets/add_to_routine_sheet.dart';
@@ -50,10 +51,15 @@ class RoutineTimeline extends ConsumerWidget {
     required this.view,
     required this.summaryMap,
     required this.isToday,
+    this.shownBlock,
     super.key,
   });
 
   final RoutineDayView view;
+
+  /// The one time to show (picked with the time chips), with the prayers
+  /// just before it; null shows the whole day.
+  final PlannedBlock? shownBlock;
 
   /// Today's progress of the items of each built-in time.
   final Map<RoutineTimeKey, RoutineSlotSummary> summaryMap;
@@ -99,14 +105,37 @@ class RoutineTimeline extends ConsumerWidget {
           if (byStart != 0) return byStart;
           return rank(a).compareTo(rank(b));
         });
-    bool isPast(int end) => nowMinute != null && end <= nowMinute;
+    final focused = shownBlock != null;
+    // A picked time is shown as it is, never greyed out as past.
+    bool isPast(int end) => !focused && nowMinute != null && end <= nowMinute;
 
-    // The tour points at the first built-in time that has items.
+    // One time: its entry and the prayers (and "now" line) just before it.
+    var shownEntries = entries;
+    if (focused) {
+      final at = entries.indexWhere(
+        (entry) => entry is _TimeEntry && identical(entry.block, shownBlock),
+      );
+      if (at >= 0) {
+        var from = at;
+        while (from > 0 && entries[from - 1] is! _TimeEntry) {
+          from--;
+        }
+        shownEntries = [
+          for (final entry in entries.sublist(from, at + 1))
+            if (entry is! _NowEntry) entry,
+        ];
+      }
+    }
+
+    // The tour points at the shown time, or on the whole day at the first
+    // built-in time that has items.
     final firstWithItems = plan.blocks.indexWhere((block) {
       final time = view.timeOf(block);
       return time != null && hasItems(time);
     });
-    final tourBlock = firstWithItems < 0 ? null : plan.blocks[firstWithItems];
+    final tourBlock =
+        shownBlock ??
+        (firstWithItems < 0 ? null : plan.blocks[firstWithItems]);
 
     // Home's card asked to show this time: the running one when it matches,
     // else its first block today.
@@ -175,13 +204,14 @@ class RoutineTimeline extends ConsumerWidget {
         otherDayItems: itemsByTime[time.key] ?? const [],
         isFirstVisible: identical(block, tourBlock),
         hasReminder: withReminder.contains(blockReminderTargetId(block.rule)),
+        focused: focused,
       );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final entry in entries) ...[
+        for (final entry in shownEntries) ...[
           switch (entry) {
             _PrayerEntry(:final spot) => PlannerDimmed(
               dimmed: isPast(spot.span.end),
@@ -299,7 +329,12 @@ class _RoutineSlotSection extends ConsumerWidget {
     required this.otherDayItems,
     required this.isFirstVisible,
     this.hasReminder = false,
+    this.focused = false,
   });
+
+  /// Shown alone (picked with the time chips): full width, a kind filter,
+  /// the items split by kind and the done ones folded.
+  final bool focused;
 
   /// Today's progress of the time's items (empty when it has none).
   final RoutineSlotSummary summary;
@@ -324,7 +359,40 @@ class _RoutineSlotSection extends ConsumerWidget {
       this.summary,
       ref.watch(_routineOrderOverrideProvider)[this.summary.time.value],
     );
-    final items = summary.items;
+    // Shown alone: the kind picked and the open items first (the done ones
+    // fold away); split by kind when every kind is shown.
+    final kindCounts = <RoutineItemCategory, ({int done, int total})>{};
+    for (final entry in summary.items) {
+      final kind = routineItemCategory(entry.item);
+      final count = kindCounts[kind] ?? (done: 0, total: 0);
+      kindCounts[kind] = (
+        done: count.done + (entry.isComplete ? 1 : 0),
+        total: count.total + 1,
+      );
+    }
+    final withKinds = focused && isToday;
+    final filterChoice = withKinds
+        ? ref.watch(routineCategoryFilterProvider)
+        : null;
+    final showDone = withKinds && ref.watch(routineShowDoneProvider);
+    final filter = kindCounts.containsKey(filterChoice) ? filterChoice : null;
+    final focusedView = withKinds
+        ? routineFocusedItems(summary.items, filter: filter, showDone: showDone)
+        : (shown: summary.items, folded: const <RoutineItemProgress>[]);
+    final grouped = withKinds && filter == null && kindCounts.length > 1;
+    List<RoutineItemProgress> ofKind(
+      List<RoutineItemProgress> list,
+      RoutineItemCategory kind,
+    ) => [
+      for (final entry in list)
+        if (routineItemCategory(entry.item) == kind) entry,
+    ];
+    final items = grouped
+        ? [
+            for (final kind in RoutineItemCategory.values)
+              ...ofKind(focusedView.shown, kind),
+          ]
+        : focusedView.shown;
     bool hasAmal = false;
     bool hasDhikr = false;
     bool hasReading = false;
@@ -363,25 +431,25 @@ class _RoutineSlotSection extends ConsumerWidget {
     ) {
       if (!isFirstVisible) return cardChild;
 
-      final firstAmalIndex = summary.items.indexWhere((x) {
+      final firstAmalIndex = items.indexWhere((x) {
         final s = x.item.section.toLowerCase().trim();
         final isD = isDua(x.item);
         return (s == 'daily_amal' || s == 'amal' || s == 'dailyamal') && !isD;
       });
 
-      final firstDhikrIndex = summary.items.indexWhere((x) {
+      final firstDhikrIndex = items.indexWhere((x) {
         return x.item.section.toLowerCase().trim() == 'dhikr';
       });
 
-      final firstReadingIndex = summary.items.indexWhere((x) {
+      final firstReadingIndex = items.indexWhere((x) {
         return x.item.section.toLowerCase().trim() == 'reading';
       });
 
-      final firstDuaIndex = summary.items.indexWhere((x) {
+      final firstDuaIndex = items.indexWhere((x) {
         return isDua(x.item);
       });
 
-      final itemIndexInList = summary.items.indexOf(progress);
+      final itemIndexInList = items.indexOf(progress);
 
       if (itemIndexInList == firstAmalIndex) {
         return RoutineShowcase.buildTarget(
@@ -575,7 +643,7 @@ class _RoutineSlotSection extends ConsumerWidget {
       ],
     );
 
-    final listWidget = ReorderableListView(
+    Widget buildList(List<RoutineItemProgress> list) => ReorderableListView(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       buildDefaultDragHandles: false,
@@ -588,11 +656,14 @@ class _RoutineSlotSection extends ConsumerWidget {
         }
         if (oldIndex == newIndex) return;
 
-        final items = List<RoutineItemProgress>.from(summary.items);
-        final item = items.removeAt(oldIndex);
-        items.insert(newIndex, item);
-
-        final orderedIds = items.map((i) => i.item.id).toList();
+        // Only part of the time may be on screen (one kind, the open
+        // ones): the rest keep their places.
+        final orderedIds = reorderWithinSubset(
+          [for (final entry in summary.items) entry.item.id],
+          [for (final entry in list) entry.item.id],
+          oldIndex,
+          newIndex,
+        );
         final overrides = ref.read(_routineOrderOverrideProvider.notifier);
         overrides.set(summary.time, orderedIds);
         try {
@@ -608,19 +679,19 @@ class _RoutineSlotSection extends ConsumerWidget {
         }
       },
       children: [
-        for (var i = 0; i < summary.items.length; i++)
+        for (var i = 0; i < list.length; i++)
           Padding(
-            key: ValueKey(summary.items[i].item.id),
+            key: ValueKey(list[i].item.id),
             padding: EdgeInsets.only(
-              bottom: i < summary.items.length - 1 ? AppSpacing.sm : 0,
+              bottom: i < list.length - 1 ? AppSpacing.sm : 0,
             ),
             child: Row(
               children: [
                 Expanded(
                   child: wrapWithShowcaseIfNeeded(
-                    summary.items[i],
+                    list[i],
                     _RoutineItemCard(
-                      progressData: summary.items[i],
+                      progressData: list[i],
                       slot: summary.time,
                       onRemove: () async {
                         final confirm = await showPremiumConfirmDialog(
@@ -632,7 +703,7 @@ class _RoutineSlotSection extends ConsumerWidget {
                         );
                         if (confirm != true) return;
 
-                        final item = summary.items[i].item;
+                        final item = list[i].item;
 
                         await ref
                             .read(trackerRepositoryProvider)
@@ -688,7 +759,17 @@ class _RoutineSlotSection extends ConsumerWidget {
 
     final Widget body;
     if (isToday && summary.items.isNotEmpty) {
-      body = listWidget;
+      body = withKinds
+          ? _FocusedItems(
+              shown: items,
+              folded: focusedView.folded,
+              grouped: grouped,
+              kindCounts: kindCounts,
+              showDone: showDone,
+              buildList: buildList,
+              ofKind: ofKind,
+            )
+          : buildList(summary.items);
     } else if (!isToday && otherDayItems.isNotEmpty) {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -724,53 +805,98 @@ class _RoutineSlotSection extends ConsumerWidget {
       );
     }
 
+    final badge = PremiumRoundIconBadge(
+      icon: switch (time.builtin) {
+        final RoutineSlot slot => routineSlotIcon(slot),
+        null => plannerCategoryLook(
+          l10n,
+          tokens,
+          ref.watch(plannerCustomCategoriesProvider).value ?? const [],
+          time.category,
+        ).icon,
+      },
+      accent: tokens.primaryAccent,
+      size: 38,
+      iconSize: 18,
+    );
+    final header = isFirstVisible
+        ? RoutineShowcase.buildTarget(
+            context,
+            key: RoutineShowcase.slotHeaderKey,
+            hasAmal: hasAmal,
+            hasDhikr: hasDhikr,
+            hasReading: hasReading,
+            hasDua: hasDua,
+            child: headerRow,
+          )
+        : headerRow;
+    final add = isFirstVisible
+        ? RoutineShowcase.buildTarget(
+            context,
+            key: RoutineShowcase.addTaskKey,
+            hasAmal: hasAmal,
+            hasDhikr: hasDhikr,
+            hasReading: hasReading,
+            hasDua: hasDua,
+            child: addBtn,
+          )
+        : addBtn;
+
+    if (focused) {
+      // Alone on the page: the items get the full width.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              badge,
+              const SizedBox(width: AppSpacing.md),
+              Expanded(child: header),
+            ],
+          ),
+          if (isToday && summary.totalCount > 0) ...[
+            const SizedBox(height: AppSpacing.sm),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              child: LinearProgressIndicator(
+                value: summary.progress,
+                minHeight: 6,
+                color: tokens.primaryAccent,
+                backgroundColor: tokens.primaryAccent.withValues(alpha: 0.12),
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          if (withKinds && kindCounts.length > 1) ...[
+            _KindFilterRow(
+              kindCounts: kindCounts,
+              total: summary.items.length,
+              selected: filter,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          body,
+          const SizedBox(height: AppSpacing.xs),
+          Align(alignment: AlignmentDirectional.centerStart, child: add),
+        ],
+      );
+    }
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        PremiumRoundIconBadge(
-          icon: switch (time.builtin) {
-            final RoutineSlot slot => routineSlotIcon(slot),
-            null => plannerCategoryLook(
-              l10n,
-              tokens,
-              ref.watch(plannerCustomCategoriesProvider).value ?? const [],
-              time.category,
-            ).icon,
-          },
-          accent: tokens.primaryAccent,
-          size: 38,
-          iconSize: 18,
-        ),
+        badge,
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              isFirstVisible
-                  ? RoutineShowcase.buildTarget(
-                      context,
-                      key: RoutineShowcase.slotHeaderKey,
-                      hasAmal: hasAmal,
-                      hasDhikr: hasDhikr,
-                      hasReading: hasReading,
-                      hasDua: hasDua,
-                      child: headerRow,
-                    )
-                  : headerRow,
+              header,
               const SizedBox(height: AppSpacing.sm),
               body,
               const SizedBox(height: AppSpacing.xs),
-              isFirstVisible
-                  ? RoutineShowcase.buildTarget(
-                      context,
-                      key: RoutineShowcase.addTaskKey,
-                      hasAmal: hasAmal,
-                      hasDhikr: hasDhikr,
-                      hasReading: hasReading,
-                      hasDua: hasDua,
-                      child: addBtn,
-                    )
-                  : addBtn,
+              add,
             ],
           ),
         ),
@@ -1571,6 +1697,283 @@ class _TimeBadge extends StatelessWidget {
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: tokens.textSecondary,
           fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+/// A time's items on its own page: split by kind (or one kind), the done
+/// ones folded under a bar, "all done" when nothing is left.
+class _FocusedItems extends ConsumerWidget {
+  const _FocusedItems({
+    required this.shown,
+    required this.folded,
+    required this.grouped,
+    required this.kindCounts,
+    required this.showDone,
+    required this.buildList,
+    required this.ofKind,
+  });
+
+  final List<RoutineItemProgress> shown;
+  final List<RoutineItemProgress> folded;
+  final bool grouped;
+  final Map<RoutineItemCategory, ({int done, int total})> kindCounts;
+  final bool showDone;
+  final Widget Function(List<RoutineItemProgress> list) buildList;
+  final List<RoutineItemProgress> Function(
+    List<RoutineItemProgress> list,
+    RoutineItemCategory kind,
+  )
+  ofKind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    String digits(int value) =>
+        AppTimeFormatter.localizeDigits(value.toString(), l10n.localeName);
+    final allDone = shown.isNotEmpty && shown.every((e) => e.isComplete);
+    final canHide =
+        showDone &&
+        shown.any((e) => e.isComplete) &&
+        shown.any((e) => !e.isComplete);
+    final showDoneController = ref.read(routineShowDoneProvider.notifier);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (allDone)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 18,
+                  color: tokens.successColor,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    l10n.routineTimeAllDone,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: tokens.successColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (grouped)
+          ...[
+            for (final kind in RoutineItemCategory.values)
+              if (ofKind(shown, kind).isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          routineCategoryLabel(l10n, kind),
+                          style: textTheme.labelLarge?.copyWith(
+                            color: tokens.primaryAccent,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '${digits(kindCounts[kind]?.done ?? 0)}/'
+                        '${digits(kindCounts[kind]?.total ?? 0)}',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: tokens.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                buildList(ofKind(shown, kind)),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+          ]
+        else
+          buildList(shown),
+        if (folded.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          _DoneFoldBar(
+            label: l10n.routineDoneFolded(digits(folded.length)),
+            onTap: () => showDoneController.set(true),
+          ),
+        ] else if (canHide)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => showDoneController.set(false),
+              icon: const Icon(Icons.expand_less_rounded, size: 18),
+              label: Text(l10n.routineHideDone),
+              style: TextButton.styleFrom(
+                foregroundColor: tokens.textSecondary,
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// "✓ N done: show": the folded done items of a time.
+class _DoneFoldBar extends StatelessWidget {
+  const _DoneFoldBar({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final radius = BorderRadius.circular(tokens.cardRadius);
+    return Material(
+      color: tokens.successColor.withValues(alpha: 0.06),
+      borderRadius: radius,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(
+              color: tokens.successColor.withValues(alpha: 0.25),
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.check_circle_outline_rounded,
+                size: 18,
+                color: tokens.successColor,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Icon(Icons.expand_more_rounded, color: tokens.textSecondary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "All 9 · Amal 1 · Dhikr 2 ...": which kind of the time's items to show.
+class _KindFilterRow extends ConsumerWidget {
+  const _KindFilterRow({
+    required this.kindCounts,
+    required this.total,
+    required this.selected,
+  });
+
+  final Map<RoutineItemCategory, ({int done, int total})> kindCounts;
+  final int total;
+  final RoutineItemCategory? selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    String digits(int value) =>
+        AppTimeFormatter.localizeDigits(value.toString(), l10n.localeName);
+    final controller = ref.read(routineCategoryFilterProvider.notifier);
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          _KindFilterPill(
+            label: '${l10n.routineFilterAll} ${digits(total)}',
+            selected: selected == null,
+            onTap: () => controller.show(null),
+          ),
+          for (final kind in RoutineItemCategory.values)
+            if (kindCounts[kind] case final count?) ...[
+              const SizedBox(width: AppSpacing.xs),
+              _KindFilterPill(
+                label: '${routineCategoryLabel(l10n, kind)} '
+                    '${digits(count.total)}',
+                selected: selected == kind,
+                onTap: () => controller.show(selected == kind ? null : kind),
+              ),
+            ],
+        ],
+      ),
+    );
+  }
+}
+
+class _KindFilterPill extends StatelessWidget {
+  const _KindFilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final accent = tokens.primaryAccent;
+    final radius = BorderRadius.circular(AppRadius.pill);
+    // A 48dp tall tap area around a smaller pill.
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: 6,
+              ),
+              decoration: BoxDecoration(
+                color: selected
+                    ? accent.withValues(alpha: 0.14)
+                    : tokens.cardBackground,
+                borderRadius: radius,
+                border: Border.all(
+                  color: selected
+                      ? accent.withValues(alpha: 0.55)
+                      : tokens.borderColor,
+                ),
+              ),
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: selected ? accent : tokens.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
