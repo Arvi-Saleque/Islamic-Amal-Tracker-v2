@@ -2487,6 +2487,17 @@ User's idea (the routine page was "one huge page"), mock approved.
 - Next (planned, user agreed): the same session mode for dhikr (tap
   anywhere to count, auto next at the target). Done in 72.
 
+- Dua names in the app's language (2026-11-15, branch
+  fix/routine-dua-names): a dua item keeps the title of the language it was
+  added in. When that title is in the other app language (English letters
+  only in a Bangla app, Bangla letters in an English one), the routine card,
+  the other-day list and the reader's "পরের: …" show the dua's name in the
+  app's language (`routine_dua_title.dart`: `routineItemTitle`,
+  `routineTitleInOtherLanguage`, `routineDuaEntryProvider`). A title in the
+  app's language or in Arabic is the user's and stays. Stored titles are not
+  changed (sync). Not done yet: the Amal page and widgets still show the
+  stored title. Test: `routine_dua_title_test.dart`.
+
 ### 72. Routine: dhikr session (2026-11-14, branch feat/routine-dhikr-session)
 Routine redesign step 3.
 - `dhikr_session/routine_dhikr_session.dart`: full screen (root navigator)
