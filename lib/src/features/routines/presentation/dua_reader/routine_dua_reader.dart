@@ -9,6 +9,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../../dua/presentation/sheets/dua_detail_sheet.dart';
+import '../../../dua/utils/dua_l10n_helper.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import '../models/routine_item_progress.dart';
 import '../providers/routine_progress_provider.dart';
@@ -137,6 +138,12 @@ class _RoutineDuaReaderPageState extends ConsumerState<RoutineDuaReaderPage> {
   void dispose() {
     _pages.dispose();
     super.dispose();
+  }
+
+  /// The dua's name in the app's language once its entry is loaded.
+  String _titleOf(RoutineDuaRef dua) {
+    final entry = _entries?[dua.duaId];
+    return entry == null ? dua.title : DuaL10nHelper.entryTitle(context, entry);
   }
 
   void _goTo(int page) {
@@ -296,7 +303,7 @@ class _RoutineDuaReaderPageState extends ConsumerState<RoutineDuaReaderPage> {
                 isLast: _index == _count - 1,
                 busy: _saving,
                 nextTitle: _index + 1 < _count
-                    ? widget.duas[_index + 1].title
+                    ? _titleOf(widget.duas[_index + 1])
                     : null,
                 onPrevious: () => _goTo(_index - 1),
                 onNext: () => _goTo(_index + 1),
