@@ -32,8 +32,9 @@ all their items are done and summed up below (sections 8-25).
   - Phone test fixes (49-59), widgets W1/W4/W5/W2 (60-63).
   - Release **2.1.0+64** sent to Play production on 2026-11-10 as a full
     rollout (64). Mentor is hidden behind `FeatureFlags.mentor = false`.
-    Version in `pubspec.yaml` is still `2.1.0+64`: bump the build number
-    before the next upload.
+  - Release **2.2.0+2078** built for production on 2026-11-15 (74):
+    reading/fonts, settings redesign, routine one-time-at-a-time, dua
+    reader, dhikr session. Bump the build number before the next upload.
   - iOS port steps 1-2 (66, #145-#154): nothing has run on an iPhone yet.
   - Jamaat times page and "jamaat first" core reminders (67, #155).
   - Sun path and by-time view on Dhikr and Reading, routine reorder fix,
@@ -301,7 +302,7 @@ the way to add any new synced table.)
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.1.0+64** (production release, section 64; Play had 2.0.5+55 before it; +63 = excused prayers and the strict-lock/widget fixes; +62 = password rule 12+/capital/digit and app icons, section 53; Supabase Auth set to "Letters and digits" on 2026-11-03; +61 = all routine phases 1a-6c-2 (planner, focus, screen time, strict locks, mentor) plus the first phone-test fixes, sections 49-52; +60 = Quranic dua label/cleanup and the day planner 1a-1c, internal sharing only; +59 = Quranic text from Tanzil, fonts, dua/message split; +58 = audit batch 6: sync Y2/Y3/Y8/Y9, A10, S8; needs Supabase migration 0059 for Y2; +57 = audit batch 5; +56 = audit batch 4 + default-on Durood/Istighfar; +54/+55 were local AABs built with CLI overrides; +53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.2.0+2078** (production release, section 74; the build number jumped from 64 because local test builds 2065-2077 were installed on the test phone, so Play's update installs over them; +64 = 2.1.0, section 64; Play had 2.0.5+55 before it; +63 = excused prayers and the strict-lock/widget fixes; +62 = password rule 12+/capital/digit and app icons, section 53; Supabase Auth set to "Letters and digits" on 2026-11-03; +61 = all routine phases 1a-6c-2 (planner, focus, screen time, strict locks, mentor) plus the first phone-test fixes, sections 49-52; +60 = Quranic dua label/cleanup and the day planner 1a-1c, internal sharing only; +59 = Quranic text from Tanzil, fonts, dua/message split; +58 = audit batch 6: sync Y2/Y3/Y8/Y9, A10, S8; needs Supabase migration 0059 for Y2; +57 = audit batch 5; +56 = audit batch 4 + default-on Durood/Istighfar; +54/+55 were local AABs built with CLI overrides; +53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, day_planner, dua, home,
   onboarding, partner_sharing, prayer, profile, reminders, routines,
@@ -2556,6 +2557,15 @@ Open item 00, first part (user's request).
 - Found, not changed (ask first): the widgets page lists only the prayer,
   daily amal and dhikr widgets; the routine widget (`RoutineWidgetProvider`,
   W4/W5, section 62) has no row there.
+
+### 74. Release 2.2.0+2078 to production (2026-11-15)
+- Ships everything since 2.1.0+64 (#145-#163): iOS port steps 1-2 (no
+  effect on Android), jamaat times page, sun path on Dhikr/Reading, fonts
+  and "লেখা ও পড়া", settings redesign and texts, routine time chips, dua
+  reader, dhikr session, dua names in the app's language.
+- No AndroidManifest, Gradle or Supabase change since 2.1.0: no new Play
+  declarations, nothing to apply on the server.
+- Checklist and Play release notes: `docs/notes/release-2.2.0.md`.
 
 ## Open items (in priority order)
 
