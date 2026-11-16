@@ -21701,6 +21701,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add Prayer, Amal and Dhikr widgets to home screen and check device permissions.'**
   String get settingsShowcaseWidgetsDesc;
+
+  /// No description provided for @widgetsPageRoutineWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Routine Widget'**
+  String get widgetsPageRoutineWidget;
+
+  /// No description provided for @widgetsPageRoutineDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows today\'s prayers and routine times with their amal and dhikr; tick them from the home screen.'**
+  String get widgetsPageRoutineDescription;
 }
 
 class _AppLocalizationsDelegate

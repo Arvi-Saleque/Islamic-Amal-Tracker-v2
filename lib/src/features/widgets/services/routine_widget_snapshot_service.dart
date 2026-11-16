@@ -19,6 +19,7 @@ import '../../../core/utils/app_date_utils.dart';
 import '../../day_planner/data/day_planner_repository.dart';
 import '../../day_planner/domain/day_plan.dart';
 import '../../day_planner/presentation/planner_visuals.dart';
+import '../../dua/utils/dua_item_title.dart';
 import '../../prayer/data/prayer_repository.dart';
 import '../../prayer/presentation/widgets/prayer_day_excused.dart';
 import '../../prayer/presentation/widgets/prayer_helpers.dart';
@@ -62,6 +63,10 @@ class RoutineWidgetSnapshotService {
       await _ref.read(databaseSeedProvider.future);
       final view = await _ref.read(routineDayViewProvider(today).future);
       final tracker = _ref.read(trackerRepositoryProvider);
+      final itemsByTime = await _ref
+          .read(routineTimesRepositoryProvider)
+          .watchItemsByTime()
+          .first;
       snapshot = buildRoutineWidgetSnapshot(
         snapshotDateIso: _dateIso(today),
         localeCode: localeCode,
@@ -69,10 +74,12 @@ class RoutineWidgetSnapshotService {
         tokens: tokens,
         plan: view.plan,
         timesByRuleId: view.timesByRuleId,
-        itemsByTime: await _ref
-            .read(routineTimesRepositoryProvider)
-            .watchItemsByTime()
-            .first,
+        itemsByTime: itemsByTime,
+        titleOverrides: await duaAwareItemTitles(
+          database,
+          [for (final list in itemsByTime.values) ...list],
+          bangla: localeCode == 'bn',
+        ),
         amalLogs: await tracker.watchDailyAmalLogsForDate(today).first,
         dhikrLogs: await tracker.watchDhikrLogsForDate(today).first,
         prayerLogs: await _ref
@@ -129,6 +136,10 @@ RoutineWidgetSnapshot buildRoutineWidgetSnapshot({
   required List<DhikrLog> dhikrLogs,
   required List<PrayerLog> prayerLogs,
   required Map<String, BlockDayState> statuses,
+
+  /// Item id to the title to show instead (a dua's name in the app's
+  /// language, `duaAwareItemTitles`).
+  Map<String, String> titleOverrides = const {},
 }) {
   String digits(String text) => _localizeDigits(text, localeCode);
   String clock(int minute) => plannerClock(minute, localeCode);
@@ -200,7 +211,10 @@ RoutineWidgetSnapshot buildRoutineWidgetSnapshot({
           kind: isAmal ? RoutineWidgetRowKind.amal : RoutineWidgetRowKind.dhikr,
           id: item.id,
           title: isAmal
-              ? DailyAmalL10nHelper.localizeItemTitleWithL10n(l10n, item.title)
+              ? DailyAmalL10nHelper.localizeItemTitleWithL10n(
+                  l10n,
+                  titleOverrides[item.id] ?? item.title,
+                )
               : DhikrL10nHelper.localizeItemTitleWithL10n(l10n, item.title),
           start: block.span.start,
           end: block.span.end,

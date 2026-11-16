@@ -12307,4 +12307,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsShowcaseWidgetsDesc =>
       'Add Prayer, Amal and Dhikr widgets to home screen and check device permissions.';
+
+  @override
+  String get widgetsPageRoutineWidget => 'Today\'s Routine Widget';
+
+  @override
+  String get widgetsPageRoutineDescription =>
+      'Shows today\'s prayers and routine times with their amal and dhikr; tick them from the home screen.';
 }

@@ -6,6 +6,7 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/presentation/settings_expansion_pages.dart';
 import 'package:islamic_amal_tracker_v2/src/features/widgets/services/prayer_widget_snapshot_service.dart';
+import 'package:islamic_amal_tracker_v2/src/features/widgets/services/routine_widget_snapshot_service.dart';
 
 class _FakeHomeWidgetPinGateway extends HomeWidgetPinGateway {
   _FakeHomeWidgetPinGateway({
@@ -82,6 +83,34 @@ void main() {
     }
   });
 
+  testWidgets('Routine widget is listed and pins its own provider', (
+    tester,
+  ) async {
+    final gateway = _FakeHomeWidgetPinGateway(supported: true);
+    // The routine row is the last one: a tall screen keeps it in view.
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    try {
+      await tester.pumpWidget(_testApp(gateway));
+      await tester.pumpAndSettle();
+
+      final button = find.byKey(const ValueKey('widget-pin-routine'));
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+
+      expect(gateway.pinRequests, [
+        RoutineWidgetSnapshotService.androidWidgetQualifiedName,
+      ]);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    } finally {
+      await _disposeTestApp(tester);
+    }
+  });
+
   testWidgets('Installed Prayer widget shows Added and Add Another', (
     tester,
   ) async {
@@ -121,7 +150,8 @@ void main() {
 
       expect(button.onPressed, isNull);
       expect(find.text('Manual setup required'), findsOneWidget);
-      expect(find.text('Use Manual Setup'), findsNWidgets(3));
+      // Prayer, amal, dhikr and today's routine.
+      expect(find.text('Use Manual Setup'), findsNWidgets(4));
     } finally {
       await _disposeTestApp(tester);
     }

@@ -34,6 +34,7 @@ import '../models/routine_item_progress.dart';
 import '../providers/routine_focus_provider.dart';
 import '../providers/routine_view_providers.dart';
 import '../providers/routine_dua_title.dart';
+import '../../../dua/utils/dua_item_title.dart';
 import '../dua_reader/routine_dua_reader.dart';
 import '../dhikr_session/routine_dhikr_session.dart';
 import '../../../../core/database/routine_time_key.dart';
@@ -1011,6 +1012,7 @@ class _RoutineItemCard extends ConsumerWidget {
     final item = progressData.item;
     // A dua's name in the app's language (2026-11-15).
     final title = routineItemTitle(context, ref, item);
+    final note = duaAwareItemDescription(context, ref, item);
     final sectionColor = _sectionColor(tokens, item.section);
     final isDone = progressData.isComplete;
     final categoryChip = _buildCategoryChip(
@@ -1080,7 +1082,7 @@ class _RoutineItemCard extends ConsumerWidget {
               await showArabicTextPopup(
                 context,
                 text: title,
-                note: item.description,
+                note: note,
                 accent: sectionColor,
               );
             }
@@ -1121,7 +1123,7 @@ class _RoutineItemCard extends ConsumerWidget {
                               overflow: hasArabicText(title)
                                   ? TextOverflow.ellipsis
                                   : null,
-                              note: item.description,
+                              note: note,
                               accent: sectionColor,
                               style: textTheme.bodyMedium?.copyWith(
                                 color: isDone

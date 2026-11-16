@@ -272,42 +272,46 @@ class DuaL10nHelper {
     return null;
   }
 
-  static String entryTitle(BuildContext context, DuaEntry entry) {
-    if (isBangla(context) && _bnOverrides.containsKey(entry.id)) {
+  static String entryTitle(BuildContext context, DuaEntry entry) =>
+      entryTitleFor(entry, bangla: isBangla(context));
+
+  /// [entryTitle] without a context (widgets, background work).
+  static String entryTitleFor(DuaEntry entry, {required bool bangla}) {
+    if (bangla && _bnOverrides.containsKey(entry.id)) {
       final override = _bnOverrides[entry.id]?['title'];
       if (override != null && override.isNotEmpty) {
         return override;
       }
     }
     final metadata = metadataOf(entry);
-    final text = isBangla(context)
+    final text = bangla
         ? _firstText(metadata['heading_bn'], entry.title)
         : _firstText(metadata['heading_en'], entry.title);
 
-    final result = isBangla(context)
-        ? AppTimeFormatter.localizeDigits(text, 'bn')
-        : text;
+    final result = bangla ? AppTimeFormatter.localizeDigits(text, 'bn') : text;
 
-    return isBangla(context) ? result : result.replaceAll('আল্লাহ', 'Allah');
+    return bangla ? result : result.replaceAll('আল্লাহ', 'Allah');
   }
 
-  static String entryMeaning(BuildContext context, DuaEntry entry) {
-    if (isBangla(context) && _bnOverrides.containsKey(entry.id)) {
+  static String entryMeaning(BuildContext context, DuaEntry entry) =>
+      entryMeaningFor(entry, bangla: isBangla(context));
+
+  /// [entryMeaning] without a context.
+  static String entryMeaningFor(DuaEntry entry, {required bool bangla}) {
+    if (bangla && _bnOverrides.containsKey(entry.id)) {
       final override = _bnOverrides[entry.id]?['meaning'];
       if (override != null && override.isNotEmpty) {
         return override;
       }
     }
     final metadata = metadataOf(entry);
-    final text = isBangla(context)
+    final text = bangla
         ? _firstText(metadata['meaning_bn'], entry.banglaMeaning)
         : _firstText(metadata['meaning_en'], entry.englishMeaning);
 
-    final result = isBangla(context)
-        ? AppTimeFormatter.localizeDigits(text, 'bn')
-        : text;
+    final result = bangla ? AppTimeFormatter.localizeDigits(text, 'bn') : text;
 
-    return isBangla(context) ? result : result.replaceAll('আল্লাহ', 'Allah');
+    return bangla ? result : result.replaceAll('আল্লাহ', 'Allah');
   }
 
   static String entryShortMeaning(BuildContext context, DuaEntry entry) {
