@@ -2496,8 +2496,8 @@ User's idea (the routine page was "one huge page"), mock approved.
   app's language (`routine_dua_title.dart`: `routineItemTitle`,
   `routineTitleInOtherLanguage`, `routineDuaEntryProvider`). A title in the
   app's language or in Arabic is the user's and stays. Stored titles are not
-  changed (sync). Not done yet: the Amal page and widgets still show the
-  stored title. Test: `routine_dua_title_test.dart`.
+  changed (sync). The Amal page and the widgets followed in 75. Test:
+  `routine_dua_title_test.dart`.
 
 ### 72. Routine: dhikr session (2026-11-14, branch feat/routine-dhikr-session)
 Routine redesign step 3.
@@ -2566,6 +2566,28 @@ Open item 00, first part (user's request).
 - No AndroidManifest, Gradle or Supabase change since 2.1.0: no new Play
   declarations, nothing to apply on the server.
 - Checklist and Play release notes: `docs/notes/release-2.2.0.md`.
+
+### 75. Small fixes after 2.2.0 (2026-11-16, branch fix/small-after-2.2.0)
+- Dua names in the app's language everywhere: the rules moved to
+  `dua/utils/dua_item_title.dart` (`duaIdOfItem`, `titleInOtherLanguage`,
+  `duaEntryByIdProvider`, `duaAwareItemTitle` for screens,
+  `duaAwareItemTitles` for code without a context);
+  `DuaL10nHelper.entryTitleFor(entry, bangla:)` is `entryTitle` without a
+  context. Used by the routine (wrapper `routine_dua_title.dart`), the
+  Amal page card (`TimelineAmalContent`, now a ConsumerStatefulWidget),
+  and the Amal and routine home widgets (`buildAmalWidgetSnapshot` /
+  `buildRoutineWidgetSnapshot` take `titleOverrides`).
+  The note under the name too (`duaAwareItemDescription`: a dua item's
+  description is the meaning in the language it was added in; the Amal
+  card and the routine card show the meaning in the app's language,
+  `DuaL10nHelper.entryMeaningFor`).
+- Settings → widgets page lists "আজকের রুটিনের উইজেট" too (keyName
+  `routine`, pins `RoutineWidgetProvider`); l10n `widgetsPageRoutine*`.
+- Hafs: KFGQPC fonts (v0.18, Bold, v2.2) draw U+06DF as a base glyph, a
+  ring after words like قَالُوٓا۟; `QuranArabicText.displayTextFor` shows it
+  as U+06E0 (the mark KFGQPC's own text uses) in Hafs only.
+- Tests: `test/features/dua/dua_item_title_test.dart`,
+  `widget_pin_request_test.dart` (routine row, 4 manual-setup buttons).
 
 ## Open items (in priority order)
 

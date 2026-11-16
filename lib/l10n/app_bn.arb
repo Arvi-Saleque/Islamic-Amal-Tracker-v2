@@ -5014,5 +5014,7 @@
   "settingsShowcaseAppearanceTitle": "অ্যাপের থিম ও ভাষা",
   "settingsShowcaseAppearanceDesc": "পছন্দের রঙের থিম, ডার্ক মোড আর বাংলা/ইংরেজি ভাষা বদলান।",
   "settingsShowcaseWidgetsTitle": "হোম উইজেট ও ডিভাইস পারমিশন",
-  "settingsShowcaseWidgetsDesc": "নামাজ, আমল ও যিকিরের উইজেট হোম স্ক্রিনে যোগ করুন আর ডিভাইসের অনুমতিগুলো ঠিক করুন।"
+  "settingsShowcaseWidgetsDesc": "নামাজ, আমল ও যিকিরের উইজেট হোম স্ক্রিনে যোগ করুন আর ডিভাইসের অনুমতিগুলো ঠিক করুন।",
+  "widgetsPageRoutineWidget": "আজকের রুটিনের উইজেট",
+  "widgetsPageRoutineDescription": "আজকের নামাজ আর রুটিনের সময়গুলো, সাথে আমল ও যিকির দেখায়; হোম স্ক্রিন থেকেই টিক দেওয়া যায়।"
 }

@@ -12297,4 +12297,11 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get settingsShowcaseWidgetsDesc =>
       'নামাজ, আমল ও যিকিরের উইজেট হোম স্ক্রিনে যোগ করুন আর ডিভাইসের অনুমতিগুলো ঠিক করুন।';
+
+  @override
+  String get widgetsPageRoutineWidget => 'আজকের রুটিনের উইজেট';
+
+  @override
+  String get widgetsPageRoutineDescription =>
+      'আজকের নামাজ আর রুটিনের সময়গুলো, সাথে আমল ও যিকির দেখায়; হোম স্ক্রিন থেকেই টিক দেওয়া যায়।';
 }

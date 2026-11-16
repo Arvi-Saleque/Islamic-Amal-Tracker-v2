@@ -50,7 +50,14 @@ class QuranArabicText extends StatelessWidget {
   /// in the Uthmani text); the plain alef stands in for it there, as in
   /// IndoPak print. The stored text is never changed.
   static String displayTextFor(String text, String fontFamily) =>
-      fontFamily == 'Noorehuda' ? text.replaceAll('\u0671', '\u0627') : text;
+      switch (fontFamily) {
+        'Noorehuda' => text.replaceAll('\u0671', '\u0627'),
+        // KFGQPC Hafs draws U+06DF (Tanzil's "small high rounded zero" on a
+        // silent alef, as in قَالُوٓا۟) as a separate base glyph, a ring after
+        // the word; its own text uses U+06E0, a mark it places on the alef.
+        'Hafs' => text.replaceAll('\u06DF', '\u06E0'),
+        _ => text,
+      };
 
   static const _fallbackFonts = ['Hafs', 'QuranIndopak', 'NotoNaskhArabic'];
 

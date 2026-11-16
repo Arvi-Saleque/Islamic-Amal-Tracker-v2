@@ -15,6 +15,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/utils/app_date_utils.dart';
+import '../../dua/utils/dua_item_title.dart';
 import '../../tracker/data/tracker_repository.dart';
 import '../../tracker/presentation/daily_amal/utils/daily_amal_l10n_helper.dart';
 import '../models/amal_widget_snapshot.dart';
@@ -60,6 +61,11 @@ class AmalWidgetSnapshotService {
           items: items,
           logs: logs,
           categories: categories,
+          titleOverrides: await duaAwareItemTitles(
+            database,
+            items,
+            bangla: localeCode == 'bn',
+          ),
         ),
       );
     } catch (_) {
@@ -96,6 +102,10 @@ AmalWidgetSnapshot buildAmalWidgetSnapshot({
   required List<TrackerItem> items,
   required List<DailyAmalLog> logs,
   required List<TrackerCategory> categories,
+
+  /// Item id to the title to show instead (a dua's name in the app's
+  /// language, `duaAwareItemTitles`).
+  Map<String, String> titleOverrides = const {},
 }) {
   final logsByItemId = {for (final log in logs) log.trackerItemId: log};
   final categoriesById = {
@@ -109,7 +119,7 @@ AmalWidgetSnapshot buildAmalWidgetSnapshot({
           trackerItemId: item.id,
           title: DailyAmalL10nHelper.localizeItemTitleWithL10n(
             l10n,
-            item.title,
+            titleOverrides[item.id] ?? item.title,
           ),
           categoryName: category == null
               ? null

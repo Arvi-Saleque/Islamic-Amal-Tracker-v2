@@ -19,6 +19,7 @@ import '../../reminders/presentation/settings/device_alarm_settings_card.dart';
 import '../../reminders/presentation/widgets/strong_alarm_readiness_card.dart';
 import '../../widgets/services/amal_widget_snapshot_service.dart';
 import '../../widgets/services/dhikir_widget_snapshot_service.dart';
+import '../../widgets/services/routine_widget_snapshot_service.dart';
 import '../../widgets/services/home_widget_update_service.dart';
 import '../../widgets/application/reliability_prompt.dart';
 import '../../widgets/presentation/reliability_prompt_sheet.dart';
@@ -495,6 +496,16 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
         description: l10n.widgetsPageDhikrDescription,
         qualifiedAndroidName:
             DhikirWidgetSnapshotService.androidWidgetQualifiedName,
+      ),
+      // "Today's routine" (W4/W5): was missing from this list.
+      _HomeWidgetDefinition(
+        keyName: 'routine',
+        icon: Icons.view_timeline_rounded,
+        accent: tokens.primaryAccent,
+        title: l10n.widgetsPageRoutineWidget,
+        description: l10n.widgetsPageRoutineDescription,
+        qualifiedAndroidName:
+            RoutineWidgetSnapshotService.androidWidgetQualifiedName,
       ),
     ];
 

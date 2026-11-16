@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../../core/database/app_database.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
@@ -10,8 +11,9 @@ import 'timeline_amal_menu_button.dart';
 import 'timeline_amal_status_badge.dart';
 import '../../../../../../core/database/routine_time_key.dart';
 import '../../../widgets/arabic_name.dart';
+import '../../../../../dua/utils/dua_item_title.dart';
 
-class TimelineAmalContent extends StatefulWidget {
+class TimelineAmalContent extends ConsumerStatefulWidget {
   const TimelineAmalContent({
     required this.item,
     required this.category,
@@ -38,14 +40,18 @@ class TimelineAmalContent extends StatefulWidget {
   final VoidCallback? onRemove;
 
   @override
-  State<TimelineAmalContent> createState() => _TimelineAmalContentState();
+  ConsumerState<TimelineAmalContent> createState() =>
+      _TimelineAmalContentState();
 }
 
-class _TimelineAmalContentState extends State<TimelineAmalContent> {
+class _TimelineAmalContentState extends ConsumerState<TimelineAmalContent> {
   bool _isPressed = false;
 
   @override
   Widget build(BuildContext context) {
+    // A dua from the dua book shows its name in the app's language.
+    final itemTitle = duaAwareItemTitle(context, ref, widget.item);
+    final itemNote = duaAwareItemDescription(context, ref, widget.item);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
@@ -132,18 +138,18 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                             child: ArabicAwareName(
                               DailyAmalL10nHelper.localizeItemTitle(
                                 context,
-                                widget.item.title,
+                                itemTitle,
                               ),
-                              note: widget.item.description,
+                              note: itemNote,
                               accent: tokens.amal,
                               maxLines:
-                                  hasArabicText(widget.item.title) ? 3 : null,
-                              overflow: hasArabicText(widget.item.title)
+                                  hasArabicText(itemTitle) ? 3 : null,
+                              overflow: hasArabicText(itemTitle)
                                   ? TextOverflow.ellipsis
                                   : null,
                             ),
                           ),
-                          if ((widget.item.description ?? '')
+                          if ((itemNote ?? '')
                               .trim()
                               .isNotEmpty) ...[
                             const SizedBox(height: AppSpacing.xs),
@@ -160,7 +166,7 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                               ),
                               child: Text(
                                 _truncateWords(
-                                  widget.item.description!.trim(),
+                                  itemNote!.trim(),
                                   10,
                                 ),
                               ),
