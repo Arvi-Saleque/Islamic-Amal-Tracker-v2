@@ -1080,8 +1080,9 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
     final l10n = AppLocalizations.of(context);
     // Label and style come from the rules themselves, so a user change (or
     // the full-screen default for prayers) shows up here.
-    final groupModes =
-        rules.map((rule) => deliveryModeFromValue(rule.deliveryMode)).toList();
+    final groupModes = rules
+        .map((rule) => deliveryModeFromValue(rule.deliveryMode))
+        .toList();
     final distinctModes = <DeliveryMode>{...groupModes};
     final isSilentGroup =
         groupModes.isNotEmpty && groupModes.every((mode) => mode.isSilent);
@@ -1102,130 +1103,105 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
           ),
         );
       },
-      child: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
-              children: [
-                PremiumRoundIconBadge(icon: icon, accent: accent, size: 48),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      // Name and count on one line, then what it covers and how it rings.
+      // (The count used to float over the name and a second copy of the
+      // ring label squeezed the text into a narrow column.)
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            PremiumRoundIconBadge(icon: icon, accent: accent, size: 48),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Text(
-                        title,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: tokens.textPrimary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            color: tokens.textPrimary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          color: tokens.textSecondary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                      const SizedBox(width: AppSpacing.sm),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Icon(
-                            isSilentGroup
-                                ? Icons.notifications_off_rounded
-                                : Icons.notifications_active_rounded,
-                            color: tokens.textMuted,
-                            size: 14,
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(
+                            tokens.pillRadius,
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            l10n.reminderDefaultDelivery(deliveryLabel),
-                            style: TextStyle(
-                              color: tokens.textMuted,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
+                        ),
+                        child: Text(
+                          countLabel,
+                          style: TextStyle(
+                            color: accent,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
                           ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSilentGroup
-                        ? tokens.cardBackgroundSoft
-                        : tokens.warningColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(tokens.pillRadius),
-                    border: Border.all(
-                      color: isSilentGroup
-                          ? tokens.borderColor
-                          : tokens.warningColor.withValues(alpha: 0.2),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      color: tokens.textSecondary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                  child: Row(
+                  const SizedBox(height: 6),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        isSilentGroup
-                            ? Icons.notifications_off_rounded
-                            : Icons.notifications_active_rounded,
-                        color: isSilentGroup
-                            ? tokens.textSecondary
-                            : tokens.warningColor,
-                        size: 12,
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Icon(
+                          isSilentGroup
+                              ? Icons.notifications_off_rounded
+                              : Icons.notifications_active_rounded,
+                          color: isSilentGroup
+                              ? tokens.textMuted
+                              : tokens.warningColor,
+                          size: 14,
+                        ),
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        deliveryLabel,
-                        style: TextStyle(
-                          color: isSilentGroup
-                              ? tokens.textSecondary
-                              : tokens.warningColor,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                      Expanded(
+                        child: Text(
+                          l10n.reminderDefaultDelivery(deliveryLabel),
+                          style: TextStyle(
+                            color: isSilentGroup
+                                ? tokens.textMuted
+                                : tokens.warningColor,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: tokens.textMuted,
-                  size: 20,
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            top: AppSpacing.md,
-            right: AppSpacing.md,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(tokens.pillRadius),
-              ),
-              child: Text(
-                countLabel,
-                style: TextStyle(
-                  color: accent,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                ),
+                ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: AppSpacing.sm),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: tokens.textMuted,
+              size: 20,
+            ),
+          ],
+        ),
       ),
     );
   }

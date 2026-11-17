@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -247,11 +249,14 @@ void main() {
       expect(await database.select(database.reminderRules).get(), hasLength(1));
     });
 
-    test('missing category causes rollback without orphan items', () async {
-      final missingCategoryId = '30000000-0000-4000-8000-000000000099';
+    // 2026-11-16: a row whose parent is missing no longer fails the whole
+    // restore; it waits for its parent (a later pull) and the rest is kept.
+    test(
+      'a missing category leaves the item waiting, the rest is restored',
+      () async {
+        final missingCategoryId = '30000000-0000-4000-8000-000000000099';
 
-      await expectLater(
-        applicator.applyBootstrapRestore(
+        await applicator.applyBootstrapRestore(
           response: _response(
             appSettings: [_settingRow(key: 'rollback.setting')],
             trackerCategories: const [],
@@ -261,25 +266,17 @@ void main() {
           userId: _userId,
           deviceId: _deviceId,
           clearLocalDatabase: true,
-        ),
-        throwsA(
-          isA<BootstrapRestoreApplyException>().having(
-            (error) => error.message,
-            'message',
-            contains('Restore failed while applying table: tracker_items'),
-          ),
-        ),
-      );
+        );
 
-      expect(await database.select(database.appSettings).get(), isEmpty);
-      expect(await database.select(database.trackerCategories).get(), isEmpty);
-      expect(await database.select(database.trackerItems).get(), isEmpty);
-      expect(await database.select(database.dailyAmalLogs).get(), isEmpty);
-      expect(
-        await metadataDao.getValue(SyncMetadataKeys.lastPullCursor),
-        isNull,
-      );
-    });
+        expect(await database.select(database.appSettings).get(), isNotEmpty);
+        expect(await database.select(database.trackerItems).get(), isEmpty);
+        expect(await database.select(database.dailyAmalLogs).get(), isEmpty);
+        final waiting = await metadataDao.getValue(
+          Phase7SyncRemoteApplier.deferredChangesMetadataKey,
+        );
+        expect(jsonDecode(waiting!) as List<dynamic>, hasLength(2));
+      },
+    );
 
     test('does not enqueue outbox operations', () async {
       await applicator.applyBootstrapRestore(

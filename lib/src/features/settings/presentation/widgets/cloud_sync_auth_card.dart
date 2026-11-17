@@ -44,65 +44,125 @@ class CloudSyncAuthCard extends ConsumerWidget {
                     ? autoSyncHealth.errorMessage
                     : authState.restoreMessage;
 
-                return SettingsActionTile(
-                  icon: autoSyncFailed
-                      ? Icons.cloud_off_rounded
-                      : _cloudIcon(authState.restoreStatus),
-                  title: authState.user.displayName ?? l10n.cloudLinkedAccount,
-                  subtitle:
-                      '${autoSyncFailed ? l10n.cloudStatusSyncFailed : _cloudStatusLabel(authState.restoreStatus, l10n)} '
-                      '(${authState.user.email})'
-                      '${errorMessage != null ? '\nError: $errorMessage' : ''}',
-                  accent: autoSyncFailed
-                      ? colorScheme.error
-                      : _cloudAccent(
-                          authState.restoreStatus,
-                          tokens.primaryAccent,
-                          colorScheme,
+                final accent = autoSyncFailed
+                    ? colorScheme.error
+                    : _cloudAccent(
+                        authState.restoreStatus,
+                        tokens.primaryAccent,
+                        colorScheme,
+                      );
+                final busy =
+                    authState.restoreStatus == AuthRestoreStatus.restoring ||
+                    autoSyncRunning;
+                final textTheme = Theme.of(context).textTheme;
+                // Text on its own full-width lines, the buttons below it (a
+                // trailing button row squeezed the text into one narrow
+                // column).
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          autoSyncFailed
+                              ? Icons.cloud_off_rounded
+                              : _cloudIcon(authState.restoreStatus),
+                          color: accent,
                         ),
-                  onTap: () {},
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (authState.restoreStatus ==
-                              AuthRestoreStatus.restoring ||
-                          autoSyncRunning)
-                        SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              tokens.primaryAccent,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                authState.user.displayName ??
+                                    l10n.cloudLinkedAccount,
+                                style: textTheme.titleSmall?.copyWith(
+                                  color: tokens.textPrimary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Text(
+                                authState.user.email,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: tokens.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (busy)
+                          SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                tokens.primaryAccent,
+                              ),
                             ),
                           ),
-                        )
-                      else if (autoSyncFailed ||
-                          _canRetryRestore(authState.restoreStatus))
-                        TextButton(
-                          onPressed: () {
-                            if (autoSyncFailed) {
-                              ref.read(appSyncServiceProvider).requestSync();
-                            } else {
-                              ref
-                                  .read(authNotifierProvider.notifier)
-                                  .retryBootstrapRestore();
-                            }
-                          },
-                          child: Text(l10n.cloudRetryBtn),
-                        ),
-                      TextButton(
-                        onPressed: () => runSignOutFlow(context, ref),
-                        child: Text(
-                          l10n.signOut,
-                          style: TextStyle(
-                            color: colorScheme.error,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      autoSyncFailed
+                          ? l10n.cloudStatusSyncFailed
+                          : _cloudStatusLabel(authState.restoreStatus, l10n),
+                      key: const ValueKey('cloud-sync.status'),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: accent,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (errorMessage != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.cloudSyncErrorLabel(errorMessage),
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: tokens.textSecondary,
                         ),
                       ),
                     ],
-                  ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        if (!busy &&
+                            (autoSyncFailed ||
+                                _canRetryRestore(authState.restoreStatus)))
+                          TextButton.icon(
+                            onPressed: () {
+                              if (autoSyncFailed) {
+                                ref.read(appSyncServiceProvider).requestSync();
+                              } else {
+                                ref
+                                    .read(authNotifierProvider.notifier)
+                                    .retryBootstrapRestore();
+                              }
+                            },
+                            icon: const Icon(Icons.refresh_rounded),
+                            label: Text(l10n.cloudRetryBtn),
+                          ),
+                        TextButton.icon(
+                          onPressed: () => runSignOutFlow(context, ref),
+                          icon: Icon(
+                            Icons.logout_rounded,
+                            color: colorScheme.error,
+                          ),
+                          label: Text(
+                            l10n.signOut,
+                            style: TextStyle(
+                              color: colorScheme.error,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 );
               },
             ),

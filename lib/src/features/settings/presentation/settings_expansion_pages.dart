@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
@@ -13,10 +12,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
-import '../../reminders/application/strong_alarm_readiness_controller.dart';
 import '../../reminders/data/reminder_reliability_service.dart';
 import '../../reminders/presentation/settings/device_alarm_settings_card.dart';
-import '../../reminders/presentation/widgets/strong_alarm_readiness_card.dart';
 import '../../widgets/services/amal_widget_snapshot_service.dart';
 import '../../widgets/services/dhikir_widget_snapshot_service.dart';
 import '../../widgets/services/routine_widget_snapshot_service.dart';
@@ -24,6 +21,7 @@ import '../../widgets/services/home_widget_update_service.dart';
 import '../../widgets/application/reliability_prompt.dart';
 import '../../widgets/presentation/reliability_prompt_sheet.dart';
 import '../../widgets/services/prayer_widget_snapshot_service.dart';
+import 'phone_reliability_page.dart';
 import 'widgets/privacy_data_card.dart';
 import 'widgets/settings_action_tile.dart';
 import 'widgets/settings_detail_scaffold.dart';
@@ -773,149 +771,6 @@ class _HomeWidgetPinRow extends StatelessWidget {
                       : Icons.add_to_home_screen_rounded,
                 ),
           label: Text(buttonLabel),
-        ),
-      ],
-    );
-  }
-}
-
-class DevicePermissionsPage extends ConsumerStatefulWidget {
-  const DevicePermissionsPage({super.key});
-
-  @override
-  ConsumerState<DevicePermissionsPage> createState() =>
-      _DevicePermissionsPageState();
-}
-
-class _DevicePermissionsPageState extends ConsumerState<DevicePermissionsPage> {
-  bool _locationServiceEnabled = false;
-  LocationPermission _locationPermission = LocationPermission.denied;
-  bool _checkingLocation = true;
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(_refreshLocationStatus);
-  }
-
-  Future<void> _refreshLocationStatus() async {
-    try {
-      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      final permission = await Geolocator.checkPermission();
-      if (!mounted) return;
-      setState(() {
-        _locationServiceEnabled = serviceEnabled;
-        _locationPermission = permission;
-        _checkingLocation = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _checkingLocation = false);
-    }
-  }
-
-  Future<void> _handleLocationAction() async {
-    if (!_locationServiceEnabled) {
-      await Geolocator.openLocationSettings();
-      return;
-    }
-
-    if (_locationPermission == LocationPermission.denied) {
-      await Geolocator.requestPermission();
-      await _refreshLocationStatus();
-      return;
-    }
-
-    if (_locationPermission == LocationPermission.deniedForever) {
-      await Geolocator.openAppSettings();
-    }
-  }
-
-  Future<void> _refreshAll() async {
-    ref.invalidate(strongAlarmReadinessProvider);
-    await _refreshLocationStatus();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final locationReady =
-        _locationServiceEnabled &&
-        (_locationPermission == LocationPermission.always ||
-            _locationPermission == LocationPermission.whileInUse);
-
-    String locationStatus() {
-      if (_checkingLocation) {
-        return l10n.settingsCheckingStatus;
-      }
-      if (!_locationServiceEnabled) {
-        return l10n.permissionsPageLocationOff;
-      }
-      if (_locationPermission == LocationPermission.deniedForever) {
-        return l10n.permissionsPageAllowFromSettings;
-      }
-      if (_locationPermission == LocationPermission.denied) {
-        return l10n.permissionsPagePermissionNeeded;
-      }
-      return l10n.permissionsPageReady;
-    }
-
-    return SettingsDetailScaffold(
-      title: l10n.settingsTileDevicePermissions,
-      subtitle: l10n.permissionsPageSubtitle,
-      icon: Icons.admin_panel_settings_rounded,
-      accent: tokens.warningColor,
-      onRefresh: _refreshAll,
-      children: [
-        SettingsSectionCard(
-          title: l10n.permissionsPageAlarmTitle,
-          description: l10n.permissionsPageAlarmDescription,
-          child: const StrongAlarmReadinessCard(),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        ref
-            .watch(reminderReliabilityStatusProvider)
-            .when(
-              data: (status) {
-                final mBrand = (status.manufacturer ?? l10n.settingsDeviceFallback).toUpperCase();
-                final rawBrand = status.manufacturer ?? '';
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                  child: SettingsSectionCard(
-                    title: l10n.permissionsPageBrandGuideTitle(mBrand),
-                    description: l10n.permissionsPageBrandGuideDescription(rawBrand),
-                    child: DeviceAlarmSettingsCard(manufacturer: rawBrand),
-                  ),
-                );
-              },
-              loading: () => const SizedBox.shrink(),
-              error: (_, __) => const SizedBox.shrink(),
-            ),
-        const SizedBox(height: AppSpacing.lg),
-        SettingsSectionCard(
-          title: l10n.permissionsPagePrayerLocation,
-          description: l10n.permissionsPageLocationDescription,
-          child: _PermissionStatusRow(
-            icon: Icons.location_on_rounded,
-            accent: locationReady ? tokens.successColor : tokens.warningColor,
-            title: l10n.permissionsPageLocationAccess,
-            description: locationStatus(),
-            ready: locationReady,
-            actionLabel: locationReady
-                ? null
-                : (!_locationServiceEnabled
-                      ? l10n.permissionsPageTurnOnLocation
-                      : l10n.permissionsPageAllow),
-            onPressed: locationReady ? null : _handleLocationAction,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        _NoticeCard(
-          icon: Icons.info_outline_rounded,
-          accent: tokens.infoColor,
-          title: l10n.permissionsPageSeparateTitle,
-          description: l10n.permissionsPageSeparateDescription,
         ),
       ],
     );
@@ -1783,75 +1638,6 @@ class _InformationRow extends StatelessWidget {
   }
 }
 
-class _PermissionStatusRow extends StatelessWidget {
-  const _PermissionStatusRow({
-    required this.icon,
-    required this.accent,
-    required this.title,
-    required this.description,
-    required this.ready,
-    this.actionLabel,
-    this.onPressed,
-  });
-
-  final IconData icon;
-  final Color accent;
-  final String title;
-  final String description;
-  final bool ready;
-  final String? actionLabel;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        PremiumRoundIconBadge(
-          icon: icon,
-          accent: accent,
-          size: 36,
-          iconSize: 18,
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 2),
-              Row(
-                children: [
-                  Icon(
-                    ready ? Icons.check_circle_rounded : Icons.warning_rounded,
-                    size: 15,
-                    color: accent,
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      description,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: context.tokens.textSecondary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        if (actionLabel != null && onPressed != null)
-          TextButton(onPressed: onPressed, child: Text(actionLabel!)),
-      ],
-    );
-  }
-}
-
 class _NumberedInstruction extends StatelessWidget {
   const _NumberedInstruction({
     required this.number,
@@ -1921,8 +1707,9 @@ class _WidgetReliabilityStatusTile extends ConsumerWidget {
       child: InkWell(
         key: const ValueKey('widget-reliability-status'),
         borderRadius: BorderRadius.circular(tokens.cardRadius),
-        onTap: () =>
-            showReliabilityPromptSheet(context, ref, fromSettings: true),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const PhoneReliabilityPage()),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(

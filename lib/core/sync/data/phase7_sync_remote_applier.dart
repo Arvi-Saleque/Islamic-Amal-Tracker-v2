@@ -23,6 +23,14 @@ import '../../../src/features/tracker/data/sync/dhikr_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/reading_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/reflection_sync_mapper.dart';
 
+/// A pulled row whose parent (tracker item, category) is not on this phone
+/// yet. The applier keeps such rows aside and tries them again with later
+/// pages, instead of failing the whole page (which kept the pull cursor in
+/// place, so sync stayed broken until reinstall).
+final class SyncMissingParentException extends FormatException {
+  const SyncMissingParentException(super.message, [super.source]);
+}
+
 final class Phase7SyncRemoteApplier {
   const Phase7SyncRemoteApplier(
     this._database, {
@@ -35,11 +43,42 @@ final class Phase7SyncRemoteApplier {
   final AppDatabase _database;
   final DuaUserStateSyncMapper duaUserStateMapper;
 
+  /// Pulled rows waiting for their parent (see [SyncMissingParentException]):
+  /// a JSON list of `{"change": SyncPullChange.toJson(), "deferredAt": iso}`.
+  static const deferredChangesMetadataKey = 'phase7_pull_deferred_changes';
+
+  /// A row still waiting after this long is dropped (its parent was deleted
+  /// on the server, or never existed).
+  static const deferredChangeMaxAge = Duration(days: 60);
+
+  /// At most this many waiting rows are kept (the newest).
+  static const deferredChangeMaxCount = 1000;
+
   Future<void> applyChanges(
     List<SyncPullChange> changes, {
     required DateTime lastSyncedAt,
   }) async {
-    final ordered = changes.toList()
+    final now = DateTime.now().toUtc();
+    final waiting = await _readDeferredChanges();
+
+    // Rows kept aside earlier go in with this page, so a parent that came
+    // now is applied first (table order). A newer copy of the same row in
+    // this page replaces the old one.
+    final inPage = <String, int>{
+      for (final change in changes) _deferredKey(change): change.serverVersion,
+    };
+    final retried = <_DeferredChange>[
+      for (final entry in waiting)
+        if ((inPage[_deferredKey(entry.change)] ?? -1) <
+                entry.change.serverVersion &&
+            now.difference(entry.deferredAt) <= deferredChangeMaxAge)
+          entry,
+    ];
+    final deferredAt = <String, DateTime>{
+      for (final entry in retried) _deferredKey(entry.change): entry.deferredAt,
+    };
+
+    final ordered = [...changes, for (final entry in retried) entry.change]
       ..sort((a, b) {
         final tableCompare = Phase7PullTables.applyPriority(
           a.tableName,
@@ -48,9 +87,80 @@ final class Phase7SyncRemoteApplier {
         return a.serverVersion.compareTo(b.serverVersion);
       });
 
+    final stillWaiting = <_DeferredChange>[];
     for (final change in ordered) {
-      await _applyChange(change, lastSyncedAt: lastSyncedAt);
+      try {
+        await _applyChange(change, lastSyncedAt: lastSyncedAt);
+      } on SyncMissingParentException {
+        stillWaiting.add(
+          _DeferredChange(change, deferredAt[_deferredKey(change)] ?? now),
+        );
+      }
     }
+
+    if (waiting.isNotEmpty || stillWaiting.isNotEmpty) {
+      await _writeDeferredChanges(stillWaiting);
+    }
+  }
+
+  static String _deferredKey(SyncPullChange change) =>
+      '${change.tableName}/${change.remoteId}';
+
+  Future<List<_DeferredChange>> _readDeferredChanges() async {
+    final row =
+        await (_database.select(_database.syncMetadata)
+              ..where((row) => row.key.equals(deferredChangesMetadataKey)))
+            .getSingleOrNull();
+    final raw = row?.value;
+    if (raw == null || raw.trim().isEmpty) return const [];
+    try {
+      final list = jsonDecode(raw) as List<dynamic>;
+      return [
+        for (final item in list)
+          if (item is Map)
+            _DeferredChange(
+              SyncPullChange.fromJson(
+                Map<String, dynamic>.from(item['change'] as Map),
+              ),
+              DateTime.parse(item['deferredAt'] as String).toUtc(),
+            ),
+      ];
+    } catch (_) {
+      // A broken list must not block sync; start over.
+      return const [];
+    }
+  }
+
+  Future<void> _writeDeferredChanges(List<_DeferredChange> entries) async {
+    if (entries.isEmpty) {
+      await (_database.delete(
+        _database.syncMetadata,
+      )..where((row) => row.key.equals(deferredChangesMetadataKey))).go();
+      return;
+    }
+    final kept = entries.length <= deferredChangeMaxCount
+        ? entries
+        : (entries.toList()
+                ..sort((a, b) => b.deferredAt.compareTo(a.deferredAt)))
+              .take(deferredChangeMaxCount)
+              .toList();
+    await _database
+        .into(_database.syncMetadata)
+        .insertOnConflictUpdate(
+          SyncMetadataCompanion.insert(
+            key: deferredChangesMetadataKey,
+            value: Value(
+              jsonEncode([
+                for (final entry in kept)
+                  {
+                    'change': entry.change.toJson(),
+                    'deferredAt': entry.deferredAt.toIso8601String(),
+                  },
+              ]),
+            ),
+            updatedAt: Value(DateTime.now().toUtc()),
+          ),
+        );
   }
 
   Future<void> _applyChange(
@@ -265,9 +375,9 @@ final class Phase7SyncRemoteApplier {
       syncStatus: SyncRecordStatuses.pending,
       deletedAt: const Value(null),
     );
-    await (_database.update(
-      _database.appSettings,
-    )..where((row) => row.key.equals(local.key))).write(adopted.toCompanion(false));
+    await (_database.update(_database.appSettings)
+          ..where((row) => row.key.equals(local.key)))
+        .write(adopted.toCompanion(false));
 
     await SyncOutboxWriter(SyncOutboxDao(_database)).enqueueUpsert(
       tableName: SyncTableNames.appSettings,
@@ -1492,7 +1602,7 @@ final class Phase7SyncRemoteApplier {
 
     if (fallbackLocalId != null) return fallbackLocalId;
 
-    throw FormatException(
+    throw SyncMissingParentException(
       'Remote tracker item references a category that is not in local Drift.',
       payload,
     );
@@ -1519,7 +1629,7 @@ final class Phase7SyncRemoteApplier {
 
     if (fallbackLocalId != null) return fallbackLocalId;
 
-    throw FormatException(
+    throw SyncMissingParentException(
       'Remote reflection log references a tracker item that is not in local Drift.',
       payload,
     );
@@ -1541,7 +1651,7 @@ final class Phase7SyncRemoteApplier {
 
     if (fallbackLocalId != null) return fallbackLocalId;
 
-    throw FormatException(
+    throw SyncMissingParentException(
       'Remote tracker log references a tracker item that is not in local Drift. Missing remote ID: $trackerItemRemoteId',
       payload,
     );
@@ -1558,7 +1668,7 @@ final class Phase7SyncRemoteApplier {
     if (categoryRemoteId != null) {
       final category = await _findReminderCategoryByRemoteId(categoryRemoteId);
       if (category != null) return category.id;
-      throw FormatException(
+      throw SyncMissingParentException(
         'Remote reminder rule references a category that is not in local Drift.',
         payload,
       );
@@ -1844,4 +1954,11 @@ final class Phase7SyncRemoteApplier {
         .into(_database.duaUserStates)
         .insertOnConflictUpdate(companion);
   }
+}
+
+final class _DeferredChange {
+  const _DeferredChange(this.change, this.deferredAt);
+
+  final SyncPullChange change;
+  final DateTime deferredAt;
 }

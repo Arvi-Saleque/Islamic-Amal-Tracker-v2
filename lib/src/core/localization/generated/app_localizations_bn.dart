@@ -12304,4 +12304,105 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get widgetsPageRoutineDescription =>
       'আজকের নামাজ আর রুটিনের সময়গুলো, সাথে আমল ও যিকির দেখায়; হোম স্ক্রিন থেকেই টিক দেওয়া যায়।';
+
+  @override
+  String get phoneCheckIntro =>
+      'অ্যাপ বন্ধ থাকলেও রিমাইন্ডার, অ্যালার্ম আর উইজেট যেন ঠিক সময়ে চলে, সেজন্য ফোনের এই সেটিংগুলো লাগে। যেটা বাকি, তার পাশের বোতামে চাপ দিন।';
+
+  @override
+  String get phoneCheckAllReadyTitle => 'সব ঠিক আছে';
+
+  @override
+  String get phoneCheckAllReadyBody => 'রিমাইন্ডার আর উইজেট ঠিক সময়ে চলবে।';
+
+  @override
+  String phoneCheckMissingTitle(String count) {
+    return '$countটি সেটিং বাকি';
+  }
+
+  @override
+  String get phoneCheckMissingBody =>
+      'নিচে যেগুলোর পাশে বোতাম আছে, সেগুলো চালু করুন।';
+
+  @override
+  String get phoneCheckGroupAlerts => 'রিমাইন্ডার ও অ্যালার্ম';
+
+  @override
+  String get phoneCheckGroupBackground => 'অ্যাপ বন্ধ থাকলেও';
+
+  @override
+  String get phoneCheckGroupLocks => 'লকের জন্য';
+
+  @override
+  String get phoneCheckGroupOther => 'অন্যান্য';
+
+  @override
+  String get phoneCheckGroupMore => 'আরও';
+
+  @override
+  String get phoneCheckNotificationsTitle => 'নোটিফিকেশন';
+
+  @override
+  String get phoneCheckNotificationsNeed => 'রিমাইন্ডার দেখাতে লাগে';
+
+  @override
+  String get phoneCheckExactTitle => 'ঠিক মিনিটে অ্যালার্ম';
+
+  @override
+  String get phoneCheckExactNeed =>
+      'রিমাইন্ডার বাজা আর নামাজের উইজেট বদলানো যেন ঠিক সময়ে হয়';
+
+  @override
+  String get phoneCheckFullScreenTitle => 'লক-স্ক্রিনে পুরো স্ক্রিন';
+
+  @override
+  String get phoneCheckFullScreenNeed =>
+      'ফোন লক থাকলেও অ্যালার্ম আর ফুল-স্ক্রিন রিমাইন্ডার দেখাতে লাগে';
+
+  @override
+  String get phoneCheckAlarmChannelTitle => 'অ্যালার্মের নোটিফিকেশন জরুরি';
+
+  @override
+  String get phoneCheckAlarmChannelNeed =>
+      'স্ট্রং অ্যালার্মের নোটিফিকেশন যেন চুপচাপ না আসে';
+
+  @override
+  String get phoneCheckAutoStartDone => 'চালু করেছেন বলে জানিয়েছেন';
+
+  @override
+  String get phoneCheckLocationNeed =>
+      'নিজের জায়গা থেকে নামাজের সময় নিতে লাগে; শহর বেছে নিলে লাগে না';
+
+  @override
+  String phoneCheckBrandGuide(String brand) {
+    return '$brand ফোনে ধাপে ধাপে';
+  }
+
+  @override
+  String get phoneCheckReadFailed => 'ফোনের সেটিং পড়া যায়নি।';
+
+  @override
+  String get phoneCheckSeeAll => 'সব সেটিং দেখুন';
+
+  @override
+  String get profileSyncBackupTitle => 'সিঙ্ক ও ব্যাকআপ';
+
+  @override
+  String get profileSyncBackupSubtitle =>
+      'এখনই সিঙ্ক করুন, আটকে গেলে আবার চেষ্টা করুন';
+
+  @override
+  String get syncNowButton => 'এখনই সিঙ্ক করুন';
+
+  @override
+  String get syncNowDone => 'সিঙ্ক হয়ে গেছে';
+
+  @override
+  String get syncNowFailed =>
+      'সিঙ্ক শেষ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String cloudSyncErrorLabel(String message) {
+    return 'সমস্যা: $message';
+  }
 }

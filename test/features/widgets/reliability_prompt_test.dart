@@ -214,9 +214,20 @@ void main() {
       );
       expect(find.byKey(const ValueKey('reliability.later')), findsOneWidget);
 
-      await tester.tap(find.text('চালু করুন'));
-      await tester.tap(find.text('অনুমতি দিন'));
+      // Each row has its own "দিন" button (the same rows as the page).
+      Finder giveIn(String key) => find.descendant(
+        of: find.byKey(ValueKey(key)),
+        matching: find.byType(FilledButton),
+      );
+      await tester.tap(giveIn('reliability.exact'));
+      await tester.tap(giveIn('reliability.battery'));
       await tester.pump();
+      // Only what is missing; a link to the full page.
+      expect(
+        find.byKey(const ValueKey('reliability.notifications')),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('reliability.see-all')), findsOneWidget);
       expect(controller.opened, [
         ReminderReliabilityAction.openExactAlarmSettings,
         ReminderReliabilityAction.requestIgnoreBatteryOptimizations,

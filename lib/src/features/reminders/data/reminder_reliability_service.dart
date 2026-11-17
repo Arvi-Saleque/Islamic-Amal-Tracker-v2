@@ -53,8 +53,9 @@ class ReminderReliabilityStatusController
     }
   }
 
+  /// Reads the status again. The old value stays shown meanwhile, so rows
+  /// and the Settings chip don't flicker every time the app comes back.
   Future<void> refresh() async {
-    state = const AsyncValue.loading();
     state = await AsyncValue.guard(
       () => ref.read(reminderReliabilityServiceProvider).getStatus(),
     );
