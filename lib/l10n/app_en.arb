@@ -5852,5 +5852,7 @@
   "takbirUlaCardToday": "Today: {count}/{total} prayers with takbir-e-ula",
   "@takbirUlaCardToday": {"placeholders": {"count": {"type": "String"}, "total": {"type": "String"}}},
   "takbirUlaCardRule": "A day counts when all five prayers have takbir-e-ula; one day without it starts again.",
-  "takbirUlaCardHadith": "\"Whoever prays for Allah's sake for forty days in congregation, catching the first takbir, two freedoms are written for him: freedom from the Fire and freedom from hypocrisy.\" (Tirmidhi 241)"
+  "takbirUlaCardHadith": "\"Whoever prays for Allah's sake for forty days in congregation, catching the first takbir, two freedoms are written for him: freedom from the Fire and freedom from hypocrisy.\" (Tirmidhi 241)",
+  "dhikrResetDone": "Count reset to 0",
+  "dhikrResetUndo": "Undo"
 }

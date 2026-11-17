@@ -12501,4 +12501,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get takbirUlaCardHadith =>
       '\"Whoever prays for Allah\'s sake for forty days in congregation, catching the first takbir, two freedoms are written for him: freedom from the Fire and freedom from hypocrisy.\" (Tirmidhi 241)';
+
+  @override
+  String get dhikrResetDone => 'Count reset to 0';
+
+  @override
+  String get dhikrResetUndo => 'Undo';
 }
