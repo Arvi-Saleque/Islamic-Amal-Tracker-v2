@@ -12478,4 +12478,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetFardMasbuqShort => 'M';
+
+  @override
+  String takbirUlaCardTitle(String days, String goal) {
+    return 'Takbir-e-ula: $days/$goal days';
+  }
+
+  @override
+  String takbirUlaCardDone(String days) {
+    return 'Alhamdulillah! $days days in a row with takbir-e-ula';
+  }
+
+  @override
+  String takbirUlaCardToday(String count, String total) {
+    return 'Today: $count/$total prayers with takbir-e-ula';
+  }
+
+  @override
+  String get takbirUlaCardRule =>
+      'A day counts when all five prayers have takbir-e-ula; one day without it starts again.';
+
+  @override
+  String get takbirUlaCardHadith =>
+      '\"Whoever prays for Allah\'s sake for forty days in congregation, catching the first takbir, two freedoms are written for him: freedom from the Fire and freedom from hypocrisy.\" (Tirmidhi 241)';
 }

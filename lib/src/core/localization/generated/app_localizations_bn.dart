@@ -12467,4 +12467,27 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get widgetFardMasbuqShort => 'মা';
+
+  @override
+  String takbirUlaCardTitle(String days, String goal) {
+    return 'তাকবীরে উলা: $days/$goal দিন';
+  }
+
+  @override
+  String takbirUlaCardDone(String days) {
+    return 'আলহামদুলিল্লাহ! টানা $days দিন তাকবীরে উলা';
+  }
+
+  @override
+  String takbirUlaCardToday(String count, String total) {
+    return 'আজ: $count/$total ওয়াক্ত তাকবীরে উলা সহ';
+  }
+
+  @override
+  String get takbirUlaCardRule =>
+      'পাঁচ ওয়াক্তই তাকবীরে উলা সহ হলে একটা দিন গোনা হয়; একদিন বাদ পড়লে আবার শুরু।';
+
+  @override
+  String get takbirUlaCardHadith =>
+      '\"যে ব্যক্তি আল্লাহর জন্য চল্লিশ দিন জামাতে তাকবীরে উলা সহ নামাজ পড়ে, তার জন্য দুটি মুক্তি লেখা হয়: জাহান্নাম থেকে মুক্তি আর নিফাক থেকে মুক্তি।\" (তিরমিযী ২৪১)';
 }

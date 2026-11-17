@@ -22001,6 +22001,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'M'**
   String get widgetFardMasbuqShort;
+
+  /// No description provided for @takbirUlaCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Takbir-e-ula: {days}/{goal} days'**
+  String takbirUlaCardTitle(String days, String goal);
+
+  /// No description provided for @takbirUlaCardDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Alhamdulillah! {days} days in a row with takbir-e-ula'**
+  String takbirUlaCardDone(String days);
+
+  /// No description provided for @takbirUlaCardToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {count}/{total} prayers with takbir-e-ula'**
+  String takbirUlaCardToday(String count, String total);
+
+  /// No description provided for @takbirUlaCardRule.
+  ///
+  /// In en, this message translates to:
+  /// **'A day counts when all five prayers have takbir-e-ula; one day without it starts again.'**
+  String get takbirUlaCardRule;
+
+  /// No description provided for @takbirUlaCardHadith.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Whoever prays for Allah\'s sake for forty days in congregation, catching the first takbir, two freedoms are written for him: freedom from the Fire and freedom from hypocrisy.\" (Tirmidhi 241)'**
+  String get takbirUlaCardHadith;
 }
 
 class _AppLocalizationsDelegate

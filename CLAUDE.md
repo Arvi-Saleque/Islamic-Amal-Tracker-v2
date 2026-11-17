@@ -2705,6 +2705,19 @@ Step 2 of `docs/notes/gender_jamaat_plan.md` (decisions J1-J3).
   in the functions. A table CHECK constraint was still to be checked.
 - Tests: `prayer_gender_test.dart` (split group), Kotlin `FardButtonsTest`.
 
+### 79. Takbir-e-ula 40 days (2026-11-17, branch feat/takbir-ula-40)
+Decision J4 of `docs/notes/gender_jamaat_plan.md`.
+- `prayer/domain/takbir_ula_streak.dart`: `isTakbirUlaLog` (prayed,
+  congregation, not late; a Jumu'ah prayed counts), `takbirUlaProgress`
+  (full days in a row, all five; today in progress does not break it; a
+  day without marks breaks it), goal 40.
+- `PrayerRepository.watchPrayerLogsBetween`; `takbirUlaProgressProvider`
+  (family by today, looks back 120 days).
+- `TakbirUlaCard` on the prayer page (today only) for a man with the
+  jamaat split on: "তাকবীরে উলা: N/40 দিন", progress bar, today's N/5, the
+  rule and Tirmidhi 241; from 40 on "আলহামদুলিল্লাহ! টানা N দিন".
+- Test: `test/features/prayer/takbir_ula_streak_test.dart`.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

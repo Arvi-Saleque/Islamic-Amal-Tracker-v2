@@ -5064,5 +5064,10 @@
   "jamaatSplitTitle": "জামাতকে তাকবীরে উলা ও মাসবুকে ভাগ করুন",
   "jamaatSplitDescription": "তাকবীরে উলা (কোনো রাকাত ছোটেনি) ১ পয়েন্ট, মাসবুক (রাকাত ছুটেছে) ০.৮। উইজেটে বোতাম: তাকবীরে উলা, মাসবুক, আউয়াল।",
   "widgetFardTakbirUlaShort": "তা",
-  "widgetFardMasbuqShort": "মা"
+  "widgetFardMasbuqShort": "মা",
+  "takbirUlaCardTitle": "তাকবীরে উলা: {days}/{goal} দিন",
+  "takbirUlaCardDone": "আলহামদুলিল্লাহ! টানা {days} দিন তাকবীরে উলা",
+  "takbirUlaCardToday": "আজ: {count}/{total} ওয়াক্ত তাকবীরে উলা সহ",
+  "takbirUlaCardRule": "পাঁচ ওয়াক্তই তাকবীরে উলা সহ হলে একটা দিন গোনা হয়; একদিন বাদ পড়লে আবার শুরু।",
+  "takbirUlaCardHadith": "\"যে ব্যক্তি আল্লাহর জন্য চল্লিশ দিন জামাতে তাকবীরে উলা সহ নামাজ পড়ে, তার জন্য দুটি মুক্তি লেখা হয়: জাহান্নাম থেকে মুক্তি আর নিফাক থেকে মুক্তি।\" (তিরমিযী ২৪১)"
 }

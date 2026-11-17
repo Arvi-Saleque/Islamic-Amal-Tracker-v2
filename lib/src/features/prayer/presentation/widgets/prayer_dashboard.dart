@@ -15,6 +15,7 @@ import '../../domain/prayer_gender.dart';
 import 'prayer_day_excused.dart';
 import 'prayer_helpers.dart';
 import 'prayer_log_card.dart';
+import 'takbir_ula_card.dart';
 import '../prayer_showcase.dart';
 import '../../data/prayer_settings_repository.dart';
 
@@ -80,6 +81,11 @@ class PrayerDashboard extends ConsumerWidget {
           hasLocation: hasLocation,
         ),
         const SizedBox(height: AppSpacing.xl),
+        // Takbir-e-ula 40 days (J4): a man with the jamaat split, on today.
+        if (split && logs.isNotEmpty && _isToday(logs.first.prayerDate)) ...[
+          const TakbirUlaCard(),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         PrayerChecklistTitle(title: l10n.prayerChecklist),
         const SizedBox(height: AppSpacing.md),
         if (excusedAllowedFor(gender)) ...[
@@ -658,4 +664,9 @@ Widget _buildScoreRow(
       ],
     ),
   );
+}
+
+bool _isToday(DateTime day) {
+  final now = DateTime.now();
+  return day.year == now.year && day.month == now.month && day.day == now.day;
 }
