@@ -20,6 +20,7 @@ class DhikrTasbihCounter extends StatefulWidget {
     required this.onMinus,
     required this.onPlusTen,
     required this.onReset,
+    this.onRestore,
     this.onCustomAmount,
     this.isMissionMode = false,
     super.key,
@@ -35,6 +36,10 @@ class DhikrTasbihCounter extends StatefulWidget {
   final VoidCallback onMinus;
   final VoidCallback onPlusTen;
   final FutureOr<void> Function() onReset;
+
+  /// Puts the count back to what it was before "রিসেট" (the snackbar's
+  /// "ফিরিয়ে নিন", 2026-11-17). Without it no undo is offered.
+  final FutureOr<void> Function(int count)? onRestore;
   final FutureOr<void> Function(int amount)? onCustomAmount;
   final bool isMissionMode;
 
@@ -120,6 +125,38 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
     });
     _pulseController.forward().then((_) => _pulseController.reverse());
     _save(widget.onAdd);
+  }
+
+  /// Count to 0, with a few seconds to take it back (a mistaken tap lost
+  /// the whole count before).
+  void _reset() {
+    final before = _completed;
+    if (before == 0) return;
+    setState(() => _localCompleted = 0);
+    _save(widget.onReset);
+    final fallback = widget.onRestore;
+    if (fallback == null) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.maybeOf(context)
+      ?..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          key: const ValueKey('dhikr-reset-snackbar'),
+          content: Text(l10n.dhikrResetDone),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 6),
+          action: SnackBarAction(
+            label: l10n.dhikrResetUndo,
+            onPressed: () {
+              // The newest callback while the counter is on screen (it
+              // knows the current count); the one from the tap otherwise.
+              final restore = mounted ? widget.onRestore ?? fallback : fallback;
+              if (mounted) setState(() => _localCompleted = before);
+              _save(() => restore(before));
+            },
+          ),
+        ),
+      );
   }
 
   Future<void> _save(FutureOr<void> Function() action) async {
@@ -399,12 +436,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                 _ActionButton(
                   icon: Icons.refresh_rounded,
                   label: l10n.reset,
-                  onTap: () {
-                    setState(() {
-                      _localCompleted = 0;
-                    });
-                    _save(widget.onReset);
-                  },
+                  onTap: _reset,
                   color: tokens.textSecondary,
                   tokens: tokens,
                 ),

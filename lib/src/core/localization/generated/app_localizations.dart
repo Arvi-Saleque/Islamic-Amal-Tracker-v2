@@ -22031,6 +22031,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'\"Whoever prays for Allah\'s sake for forty days in congregation, catching the first takbir, two freedoms are written for him: freedom from the Fire and freedom from hypocrisy.\" (Tirmidhi 241)'**
   String get takbirUlaCardHadith;
+
+  /// No description provided for @dhikrResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Count reset to 0'**
+  String get dhikrResetDone;
+
+  /// No description provided for @dhikrResetUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get dhikrResetUndo;
 }
 
 class _AppLocalizationsDelegate

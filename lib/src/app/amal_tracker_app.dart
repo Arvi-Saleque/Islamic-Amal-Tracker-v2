@@ -36,6 +36,7 @@ import '../features/strict/presentation/daily_limits_providers.dart';
 import '../features/strict/presentation/focus_lock_providers.dart';
 import '../features/strict/presentation/salah_lock_providers.dart';
 import '../features/strict/presentation/sleep_lock_providers.dart';
+import 'meta_app_events_startup.dart';
 
 class AmalTrackerApp extends ConsumerStatefulWidget {
   const AmalTrackerApp({super.key});
@@ -224,6 +225,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     ref.watch(homeWidgetRefreshBindingsProvider);
     ref.watch(exactAlarmGrantRescheduleProvider);
     ref.watch(deviceTimeZoneRescheduleProvider);
+    // Meta install-ad measurement (Android; nothing personal is sent).
+    ref.watch(metaAppEventsStartupProvider);
     // Default reminders must not create tracker data before onboarding ends.
     if (onboardingCompleted.asData?.value == true) {
       ref.watch(dhikrIntervalNativeSyncProvider);

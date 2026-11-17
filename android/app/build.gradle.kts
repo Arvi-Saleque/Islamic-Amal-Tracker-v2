@@ -20,6 +20,19 @@ val keyPasswordVal = keystoreProperties.getProperty("keyPassword")?.trim()
 val storeFileVal = keystoreProperties.getProperty("storeFile")?.trim()
 val storePasswordVal = keystoreProperties.getProperty("storePassword")?.trim()
 val storeFileObj = if (!storeFileVal.isNullOrEmpty()) file(storeFileVal) else null
+// Meta SDK (install-ad measurement, 2026-11-17). The App ID is public; the
+// client token is read from android/local.properties (git-ignored) as
+// facebook.clientToken=... and never committed. Release builds stop without
+// it (see the release check below).
+val facebookAppId = "1598320554918228"
+val localPropertiesFile = rootProject.file("local.properties")
+val localProperties = Properties().apply {
+    if (localPropertiesFile.exists()) {
+        FileInputStream(localPropertiesFile).use { load(it) }
+    }
+}
+val facebookClientToken = localProperties.getProperty("facebook.clientToken")?.trim().orEmpty()
+
 val hasReleaseSigning = !keyAliasVal.isNullOrEmpty() &&
     !keyPasswordVal.isNullOrEmpty() &&
     !storePasswordVal.isNullOrEmpty() &&
@@ -46,6 +59,10 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Read by the manifest's com.facebook.sdk.* meta-data.
+        resValue("string", "facebook_app_id", facebookAppId)
+        resValue("string", "facebook_client_token", facebookClientToken)
     }
 
     signingConfigs {
@@ -107,6 +124,21 @@ gradle.taskGraph.whenReady {
                 | - ${missing.joinToString("\n| - ")}
                 |
                 | Please provide a valid android/key.properties file with production keystore details.
+                |========================================================================================
+                """.trimMargin()
+            )
+        }
+
+        if (facebookClientToken.isEmpty()) {
+            throw GradleException(
+                """
+                |========================================================================================
+                | RELEASE BUILD ABORTED: the Meta (Facebook) client token is missing.
+                |
+                | Add this line to android/local.properties (never commit it):
+                |   facebook.clientToken=<token>
+                | Where to find it: Meta App Dashboard -> App settings -> Advanced -> Security ->
+                | Client token (app "Islamic Amal Tracker", App ID $facebookAppId).
                 |========================================================================================
                 """.trimMargin()
             )

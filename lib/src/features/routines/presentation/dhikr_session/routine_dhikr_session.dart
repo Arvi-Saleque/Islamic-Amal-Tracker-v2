@@ -304,6 +304,8 @@ class _RoutineDhikrSessionPageState
                       onPlusTen: () => _add(progress, 10),
                       onCustomAmount: (amount) => _add(progress, amount),
                       onReset: () => _add(progress, -count.current),
+                      // After the reset the count is 0: add it back.
+                      onRestore: (amount) => _add(progress, amount),
                     ),
                   );
                 },
@@ -502,9 +504,7 @@ class _SessionFinish extends StatelessWidget {
             Text(
               l10n.dhikrSessionDoneCount(digits(done), digits(total)),
               textAlign: TextAlign.center,
-              style: textTheme.bodyLarge?.copyWith(
-                color: tokens.textSecondary,
-              ),
+              style: textTheme.bodyLarge?.copyWith(color: tokens.textSecondary),
             ),
             const SizedBox(height: AppSpacing.xl),
             if (onRest != null) ...[

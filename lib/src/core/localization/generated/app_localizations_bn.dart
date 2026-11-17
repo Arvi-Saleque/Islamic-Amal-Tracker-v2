@@ -12490,4 +12490,10 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get takbirUlaCardHadith =>
       '\"যে ব্যক্তি আল্লাহর জন্য চল্লিশ দিন জামাতে তাকবীরে উলা সহ নামাজ পড়ে, তার জন্য দুটি মুক্তি লেখা হয়: জাহান্নাম থেকে মুক্তি আর নিফাক থেকে মুক্তি।\" (তিরমিযী ২৪১)';
+
+  @override
+  String get dhikrResetDone => 'গোনা ০ করা হয়েছে';
+
+  @override
+  String get dhikrResetUndo => 'ফিরিয়ে নিন';
 }

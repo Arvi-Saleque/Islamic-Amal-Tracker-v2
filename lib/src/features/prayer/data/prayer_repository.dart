@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -17,6 +18,7 @@ import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/tracker_edit_date_policy.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
+import '../../../core/analytics/meta_app_events.dart';
 import '../../smart/data/smart_event_types.dart';
 import '../../tracker/data/tracker_action_event_repository.dart';
 import '../domain/prayer_window_resolver.dart';
@@ -34,6 +36,8 @@ final prayerRepositoryProvider = Provider<PrayerRepository>((ref) {
     deviceIdService: SyncDeviceIdService(metadataDao),
     currentUserIdReader: () =>
         metadataDao.getValue(SyncMetadataKeys.currentUserId),
+    // Meta install-ad measurement: the first prayed mark of an install.
+    onPrayedMark: () => ref.read(firstPrayerEventProvider).onPrayerMarked(),
   );
 });
 
@@ -46,7 +50,9 @@ class PrayerRepository {
     Future<String?> Function()? currentUserIdReader,
     TrackerActionEventRepository? actionEventRepository,
     DateTime Function()? nowProvider,
+    Future<void> Function()? onPrayedMark,
   }) : _database = database,
+       _onPrayedMark = onPrayedMark,
        _idGenerator = idGenerator,
        _outboxWriter = outboxWriter,
        _deviceIdService = deviceIdService,
@@ -70,7 +76,36 @@ class PrayerRepository {
   final DateTime Function() _nowProvider;
   final SyncRepositoryTransaction _syncTransaction;
   final TrackerActionEventRepository _actionEventRepository;
+  final Future<void> Function()? _onPrayedMark;
   static const _syncMapper = PrayerSyncMapper();
+
+  /// Tells [_onPrayedMark] about a prayed / kaza mark; never fails a save.
+  void _notifyPrayedMark() {
+    final callback = _onPrayedMark;
+    if (callback == null) return;
+    unawaited(Future<void>(callback).catchError((Object _) {}));
+  }
+
+  /// Any prayer on this phone marked prayed or kaza (fard, Jumu'ah, sunnah
+  /// or witr): the Meta first-prayer check at start-up.
+  Future<bool> hasAnyPrayedMark() async {
+    final prayed = FardStatus.prayed.value;
+    final query = _database.select(_database.prayerLogs)
+      ..where(
+        (log) =>
+            log.deletedAt.isNull() &
+            (log.fardStatus.isIn([prayed, FardStatus.kaza.value]) |
+                log.jumuahStatus.isIn([
+                  JumuahStatus.prayedJumuah.value,
+                  JumuahStatus.prayedDhuhrInstead.value,
+                ]) |
+                log.sunnahBeforeStatus.equals(prayed) |
+                log.sunnahAfterStatus.equals(prayed) |
+                log.witrStatus.equals(prayed)),
+      )
+      ..limit(1);
+    return (await query.get()).isNotEmpty;
+  }
 
   /// Rakat counts used for Friday Dhuhr when Jumu'ah tracking is enabled.
   static const jumuahFardRakat = 2;
@@ -517,6 +552,9 @@ class PrayerRepository {
       },
     );
     if (mutation == null) return;
+    if (fardStatus == FardStatus.prayed || fardStatus == FardStatus.kaza) {
+      _notifyPrayedMark();
+    }
     await _recordPrayerAction(
       log: mutation.previous,
       actionType: _actionTypeForFardStatus(
@@ -686,6 +724,7 @@ class PrayerRepository {
       },
     );
     if (mutation == null) return;
+    if (status == SunnahStatus.prayed) _notifyPrayedMark();
     await _recordSunnahActionIfTracked(
       log: mutation.previous,
       previousStatus: mutation.previous.sunnahBeforeStatus,
@@ -715,6 +754,7 @@ class PrayerRepository {
       },
     );
     if (mutation == null) return;
+    if (status == SunnahStatus.prayed) _notifyPrayedMark();
     await _recordSunnahActionIfTracked(
       log: mutation.previous,
       previousStatus: mutation.previous.sunnahAfterStatus,
@@ -730,7 +770,7 @@ class PrayerRepository {
     required WitrStatus status,
     bool enforcePrayerPageEditWindow = false,
   }) async {
-    await _updatePrayerLogAndEnqueue(
+    final mutation = await _updatePrayerLogAndEnqueue(
       prayerLogId: prayerLogId,
       enforcePrayerPageEditWindow: enforcePrayerPageEditWindow,
       update: (existing, now) {
@@ -741,6 +781,7 @@ class PrayerRepository {
         );
       },
     );
+    if (mutation != null && status == WitrStatus.prayed) _notifyPrayedMark();
   }
 
   Future<void> updateNote({
@@ -786,6 +827,10 @@ class PrayerRepository {
       },
     );
     if (mutation == null) return;
+    if (status == JumuahStatus.prayedJumuah ||
+        status == JumuahStatus.prayedDhuhrInstead) {
+      _notifyPrayedMark();
+    }
     await _recordPrayerAction(
       log: mutation.previous,
       actionType: _actionTypeForJumuahStatus(status),

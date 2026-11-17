@@ -191,7 +191,8 @@ class DhikrDashboard extends ConsumerWidget {
             : null,
         completed: log?.completedCount ?? 0,
         target: target,
-        onAdd: () => _addCount(ref, effective, log, 1, routineSlot: counterTime),
+        onAdd: () =>
+            _addCount(ref, effective, log, 1, routineSlot: counterTime),
         onMinus: () =>
             _addCount(ref, effective, log, -1, routineSlot: counterTime),
         onPlusTen: () =>
@@ -199,6 +200,7 @@ class DhikrDashboard extends ConsumerWidget {
         onCustomAmount: (amount) =>
             _addCount(ref, effective, log, amount, routineSlot: counterTime),
         onReset: () => _resetCount(ref, effective, log),
+        onRestore: (count) => _restoreCount(ref, effective, log, count),
       ),
       const SizedBox(height: AppSpacing.xl),
       DhikrMilestoneRow(completed: log?.completedCount ?? 0, target: target),
@@ -424,6 +426,12 @@ class DhikrDashboard extends ConsumerWidget {
                   effectiveItem,
                   logsByItemId[effectiveItem.id],
                 ),
+                onRestore: (count) => _restoreCount(
+                  ref,
+                  effectiveItem,
+                  logsByItemId[effectiveItem.id],
+                  count,
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -545,6 +553,24 @@ class DhikrDashboard extends ConsumerWidget {
           trackerItemId: item.id,
           date: date,
           completedCount: 0,
+          targetCount: target == 0 ? null : target,
+        );
+  }
+
+  /// "ফিরিয়ে নিন" after a reset: the count it had.
+  Future<void> _restoreCount(
+    WidgetRef ref,
+    TrackerItem item,
+    DhikrLog? log,
+    int count,
+  ) {
+    final target = dhikrTargetFor(item, log);
+    return ref
+        .read(trackerRepositoryProvider)
+        .setDhikrCount(
+          trackerItemId: item.id,
+          date: date,
+          completedCount: count,
           targetCount: target == 0 ? null : target,
         );
   }
