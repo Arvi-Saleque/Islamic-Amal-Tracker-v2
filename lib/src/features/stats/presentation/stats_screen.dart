@@ -1268,6 +1268,7 @@ String _statusText(String? status, AppLocalizations l10n) {
     'late_within_time' => l10n.late,
     'not_applicable' => l10n.notApplicable,
     'congregation' => l10n.congregation,
+    'congregation_masbuq' => l10n.fardMasbuq,
     'alone' => l10n.alone,
     'prayed_jumuah' => l10n.jumuahWithCongregation,
     'prayed_dhuhr_instead' => l10n.dhuhrPrayedInstead,

@@ -261,7 +261,7 @@ object PrayerWidgetLargeRenderer {
             fardIds.forEach { views.setViewVisibility(it, View.GONE) }
         } else {
             val completed = PrayerStatuses.isCompleted(fard.status)
-            val selected = fardTypes.indexOf(FardButtons.typeForStatus(fard.status))
+            val selected = fardTypes.indexOf(FardButtons.typeForStatus(fard.status, fardTypes))
             for (i in fardIds.indices) {
                 val id = fardIds[i]
                 val type = fardTypes.getOrNull(i)
@@ -269,7 +269,7 @@ object PrayerWidgetLargeRenderer {
                     views.setViewVisibility(id, View.GONE)
                     continue
                 }
-                val label = strings.getString(fardLabelRes(type))
+                val label = strings.getString(FardButtons.labelRes(type))
                 val shortLabel = FardButtons.shortLabel(snapshot, type)
                 views.setViewVisibility(id, View.VISIBLE)
                 views.setTextViewText(id, if (shortFard && shortLabel.isNotBlank()) shortLabel else label)
@@ -376,6 +376,7 @@ object PrayerWidgetLargeRenderer {
 
     private fun stateText(status: String, strings: Context, colors: Colors): Pair<String, Int> = when (status) {
         "jamaah" -> "${strings.getString(R.string.routine_widget_jamaah)} ✓" to colors.accent
+        "masbuq" -> "${strings.getString(R.string.routine_widget_masbuq)} ✓" to colors.accent
         "late", "late_within_time" -> "${strings.getString(R.string.routine_widget_late)} ✓" to colors.accent
         "awal", "prayed", "on_time", "completed_on_time" -> "✓" to colors.accent
         "kaza", "kaza_completed" -> strings.getString(R.string.prayer_widget_kaza) to colors.primary
@@ -400,12 +401,6 @@ object PrayerWidgetLargeRenderer {
         }
         val pending = PendingIntent.getBroadcast(context, REQUEST_TICK, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         setWidgetRefreshAlarm(context, at, pending)
-    }
-
-    private fun fardLabelRes(type: String): Int = when (type) {
-        FardButtons.JAMAAH -> R.string.routine_widget_jamaah
-        FardButtons.LATE -> R.string.routine_widget_late
-        else -> R.string.routine_widget_awal
     }
 
     private fun markIntent(

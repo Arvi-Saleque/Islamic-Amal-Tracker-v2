@@ -21959,6 +21959,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Late, within the time'**
   String get scoringLate;
+
+  /// No description provided for @fardTakbirUla.
+  ///
+  /// In en, this message translates to:
+  /// **'Takbir-e-ula'**
+  String get fardTakbirUla;
+
+  /// No description provided for @fardMasbuq.
+  ///
+  /// In en, this message translates to:
+  /// **'Masbuq'**
+  String get fardMasbuq;
+
+  /// No description provided for @fardJamaatSplitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Takbir-e-ula: from the first takbir, or no rakat missed · Masbuq: at least one rakat missed'**
+  String get fardJamaatSplitHint;
+
+  /// No description provided for @jamaatSplitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Split jamaat into takbir-e-ula and masbuq'**
+  String get jamaatSplitTitle;
+
+  /// No description provided for @jamaatSplitDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Takbir-e-ula (no rakat missed) 1 point, masbuq (a rakat missed) 0.8. Widget buttons: takbir-e-ula, masbuq, awal.'**
+  String get jamaatSplitDescription;
+
+  /// No description provided for @widgetFardTakbirUlaShort.
+  ///
+  /// In en, this message translates to:
+  /// **'T'**
+  String get widgetFardTakbirUlaShort;
+
+  /// No description provided for @widgetFardMasbuqShort.
+  ///
+  /// In en, this message translates to:
+  /// **'M'**
+  String get widgetFardMasbuqShort;
 }
 
 class _AppLocalizationsDelegate

@@ -39,6 +39,10 @@ class PrayerDashboard extends ConsumerWidget {
     // A woman: prayed at the start of the time instead of in congregation.
     final gender = ref.watch(prayerGenderProvider).value;
     final female = gender == PrayerGender.female;
+    final split = jamaatSplitApplies(
+      gender,
+      ref.watch(prayerJamaatSplitProvider).value ?? false,
+    );
     final jamaat = female
         ? countable.where(isPrayerOnTime).length
         : countable.where(isPrayerInCongregation).length;
@@ -71,6 +75,7 @@ class PrayerDashboard extends ConsumerWidget {
           missed: missed,
           jamaat: jamaat,
           female: female,
+          split: split,
           progress: progress,
           hasLocation: hasLocation,
         ),
@@ -109,6 +114,7 @@ Widget _buildPrayerProgressCard(
   required int missed,
   required int jamaat,
   required bool female,
+  required bool split,
   required double progress,
   required bool hasLocation,
 }) {
@@ -163,8 +169,12 @@ Widget _buildPrayerProgressCard(
                   Icons.info_outline_rounded,
                   color: tokens.textSecondary,
                 ),
-                onPressed: () =>
-                    _showScoringInfoSheet(context, tokens, female: female),
+                onPressed: () => _showScoringInfoSheet(
+                  context,
+                  tokens,
+                  female: female,
+                  split: split,
+                ),
                 tooltip: l10n.scoringSystemTitle,
                 visualDensity: VisualDensity.compact,
               ),
@@ -463,6 +473,7 @@ void _showScoringInfoSheet(
   BuildContext context,
   AppThemeTokens tokens, {
   required bool female,
+  required bool split,
 }) {
   showModalBottomSheet<void>(
     context: context,
@@ -508,7 +519,30 @@ void _showScoringInfoSheet(
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              if (!female)
+              if (split) ...[
+                _buildScoreRow(
+                  context,
+                  tokens,
+                  l10n.fardTakbirUla,
+                  AppTimeFormatter.localizeDigits(
+                    '+1.0 (20%)',
+                    AppLocalizations.of(context).localeName,
+                  ),
+                  Icons.groups_rounded,
+                  tokens.successColor,
+                ),
+                _buildScoreRow(
+                  context,
+                  tokens,
+                  l10n.fardMasbuq,
+                  AppTimeFormatter.localizeDigits(
+                    '+0.8 (16%)',
+                    AppLocalizations.of(context).localeName,
+                  ),
+                  Icons.group_add_rounded,
+                  tokens.successColor,
+                ),
+              ] else if (!female)
                 _buildScoreRow(
                   context,
                   tokens,

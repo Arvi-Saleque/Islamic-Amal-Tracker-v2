@@ -51,6 +51,8 @@ class PrayerWidgetSnapshot {
     this.fardJamaahShort = 'J',
     this.fardAwalShort = 'A',
     this.fardLateShort = 'L',
+    this.fardTakbirUlaShort = 'T',
+    this.fardMasbuqShort = 'M',
     this.fardButtons = defaultFardButtons,
     this.missedTracking,
   });
@@ -70,6 +72,10 @@ class PrayerWidgetSnapshot {
   final String fardJamaahShort;
   final String fardAwalShort;
   final String fardLateShort;
+
+  /// Short labels of the takbir-e-ula and masbuq buttons (jamaat split on).
+  final String fardTakbirUlaShort;
+  final String fardMasbuqShort;
 
   /// Today's fard deadlines, so the widget lists missed prayers live (a fard
   /// is missed once its deadline passed without a mark), the same rule as
@@ -158,6 +164,8 @@ class PrayerWidgetSnapshot {
       'fardJamaahShort': fardJamaahShort,
       'fardAwalShort': fardAwalShort,
       'fardLateShort': fardLateShort,
+      'fardTakbirUlaShort': fardTakbirUlaShort,
+      'fardMasbuqShort': fardMasbuqShort,
       'fardButtons': fardButtons,
       'missedTracking': ?missedTracking,
     };
@@ -230,6 +238,8 @@ class PrayerWidgetSnapshot {
       fardJamaahShort: json['fardJamaahShort'] as String? ?? 'J',
       fardAwalShort: json['fardAwalShort'] as String? ?? 'A',
       fardLateShort: json['fardLateShort'] as String? ?? 'L',
+      fardTakbirUlaShort: json['fardTakbirUlaShort'] as String? ?? 'T',
+      fardMasbuqShort: json['fardMasbuqShort'] as String? ?? 'M',
       fardButtons: json['fardButtons'] is List
           ? [
               for (final type in json['fardButtons'] as List)

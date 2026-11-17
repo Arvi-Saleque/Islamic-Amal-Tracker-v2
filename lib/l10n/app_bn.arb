@@ -5057,5 +5057,12 @@
   "prayerGenderNotSet": "বলা হয়নি",
   "profilePrayerGenderTitle": "নামাজের হিসাব (ভাই / বোন)",
   "scoringAwalOnTime": "আউয়াল ওয়াক্তে",
-  "scoringLate": "দেরিতে (ওয়াক্তের ভেতরে)"
+  "scoringLate": "দেরিতে (ওয়াক্তের ভেতরে)",
+  "fardTakbirUla": "তাকবীরে উলা",
+  "fardMasbuq": "মাসবুক",
+  "fardJamaatSplitHint": "তাকবীরে উলা: প্রথম তাকবীর পেয়েছি বা কোনো রাকাত ছোটেনি · মাসবুক: অন্তত এক রাকাত ছুটেছে",
+  "jamaatSplitTitle": "জামাতকে তাকবীরে উলা ও মাসবুকে ভাগ করুন",
+  "jamaatSplitDescription": "তাকবীরে উলা (কোনো রাকাত ছোটেনি) ১ পয়েন্ট, মাসবুক (রাকাত ছুটেছে) ০.৮। উইজেটে বোতাম: তাকবীরে উলা, মাসবুক, আউয়াল।",
+  "widgetFardTakbirUlaShort": "তা",
+  "widgetFardMasbuqShort": "মা"
 }

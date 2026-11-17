@@ -5837,5 +5837,12 @@
   "prayerGenderNotSet": "Not set",
   "profilePrayerGenderTitle": "Prayer tracking (brother / sister)",
   "scoringAwalOnTime": "At the start of the time",
-  "scoringLate": "Late, within the time"
+  "scoringLate": "Late, within the time",
+  "fardTakbirUla": "Takbir-e-ula",
+  "fardMasbuq": "Masbuq",
+  "fardJamaatSplitHint": "Takbir-e-ula: from the first takbir, or no rakat missed · Masbuq: at least one rakat missed",
+  "jamaatSplitTitle": "Split jamaat into takbir-e-ula and masbuq",
+  "jamaatSplitDescription": "Takbir-e-ula (no rakat missed) 1 point, masbuq (a rakat missed) 0.8. Widget buttons: takbir-e-ula, masbuq, awal.",
+  "widgetFardTakbirUlaShort": "T",
+  "widgetFardMasbuqShort": "M"
 }

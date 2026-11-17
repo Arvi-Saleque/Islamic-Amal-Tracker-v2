@@ -6,6 +6,7 @@ import '../../../core/utils/app_date_utils.dart';
 import 'day_detail_repository.dart';
 import 'prayer_stats_rules.dart';
 import 'stats_models.dart';
+import '../../prayer/domain/prayer_gender.dart';
 
 class CalendarStatsRepository {
   CalendarStatsRepository(AppDatabase database)
@@ -303,7 +304,7 @@ class CalendarStatsRepository {
       }
 
       if (record.fardStatus == FardStatus.prayed.value) {
-        if (record.jamaatStatus == JamaatStatus.congregation.value) {
+        if (isCongregationStatus(record.jamaatStatus)) {
           jamaatCount++;
         } else {
           // Alone, or a woman's prayer (congregation does not apply).

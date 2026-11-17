@@ -221,14 +221,15 @@ object NativePrayerSnapshotBuilder {
 object PrayerStatuses {
     private val COMPLETED = setOf(
         "prayed", "on_time", "completed_on_time", "late_within_time", "kaza",
-        "kaza_completed", "excused", "jamaah", "awal", "late"
+        "kaza_completed", "excused", "jamaah", "masbuq", "awal", "late"
     )
 
     fun isCompleted(status: String): Boolean = status in COMPLETED
 
     /** Status shown after the widget marks a part of [partType]. */
     fun markedStatus(partType: String): String = when (partType) {
-        "fard_jamaah" -> "jamaah"
+        "fard_jamaah", "fard_takbir_ula" -> "jamaah"
+        "fard_masbuq" -> "masbuq"
         "fard_awal" -> "awal"
         "fard_late" -> "late"
         else -> "prayed"

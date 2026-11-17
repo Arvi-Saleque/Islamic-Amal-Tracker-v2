@@ -12455,4 +12455,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scoringLate => 'Late, within the time';
+
+  @override
+  String get fardTakbirUla => 'Takbir-e-ula';
+
+  @override
+  String get fardMasbuq => 'Masbuq';
+
+  @override
+  String get fardJamaatSplitHint =>
+      'Takbir-e-ula: from the first takbir, or no rakat missed · Masbuq: at least one rakat missed';
+
+  @override
+  String get jamaatSplitTitle => 'Split jamaat into takbir-e-ula and masbuq';
+
+  @override
+  String get jamaatSplitDescription =>
+      'Takbir-e-ula (no rakat missed) 1 point, masbuq (a rakat missed) 0.8. Widget buttons: takbir-e-ula, masbuq, awal.';
+
+  @override
+  String get widgetFardTakbirUlaShort => 'T';
+
+  @override
+  String get widgetFardMasbuqShort => 'M';
 }

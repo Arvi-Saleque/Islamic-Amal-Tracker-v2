@@ -31,6 +31,7 @@ import '../../tracker/presentation/daily_amal/utils/daily_amal_l10n_helper.dart'
 import '../../tracker/presentation/dhikr/utils/dhikr_l10n_helper.dart';
 import '../../tracker/presentation/dhikr/widgets/dhikr_helpers.dart';
 import '../models/routine_widget_snapshot.dart';
+import '../../prayer/domain/prayer_gender.dart';
 
 final routineWidgetSnapshotServiceProvider =
     Provider<RoutineWidgetSnapshotService>(
@@ -75,21 +76,19 @@ class RoutineWidgetSnapshotService {
         plan: view.plan,
         timesByRuleId: view.timesByRuleId,
         itemsByTime: itemsByTime,
-        titleOverrides: await duaAwareItemTitles(
-          database,
-          [for (final list in itemsByTime.values) ...list],
-          bangla: localeCode == 'bn',
-        ),
+        titleOverrides: await duaAwareItemTitles(database, [
+          for (final list in itemsByTime.values) ...list,
+        ], bangla: localeCode == 'bn'),
         amalLogs: await tracker.watchDailyAmalLogsForDate(today).first,
         dhikrLogs: await tracker.watchDhikrLogsForDate(today).first,
         prayerLogs: await _ref
             .read(prayerRepositoryProvider)
             .watchPrayerLogsForDate(today)
             .first,
-        statuses: await _ref
-            .read(dayPlannerRepositoryProvider)
-            .watchStatuses([yesterday, today])
-            .first,
+        statuses: await _ref.read(dayPlannerRepositoryProvider).watchStatuses([
+          yesterday,
+          today,
+        ]).first,
       );
     } catch (_) {
       snapshot = buildRoutineWidgetSnapshot(
@@ -184,9 +183,10 @@ RoutineWidgetSnapshot buildRoutineWidgetSnapshot({
   for (final block in plan.blocks) {
     final time = timesByRuleId[block.rule.id];
     final items = [
-      for (final item in time == null
-          ? const <TrackerItem>[]
-          : itemsByTime[time.key] ?? const <TrackerItem>[])
+      for (final item
+          in time == null
+              ? const <TrackerItem>[]
+              : itemsByTime[time.key] ?? const <TrackerItem>[])
         if (item.section == TrackerSection.dailyAmal.value ||
             item.section == TrackerSection.dhikr.value)
           item,
@@ -225,7 +225,9 @@ RoutineWidgetSnapshot buildRoutineWidgetSnapshot({
           stateLabel: '',
           count: count,
           target: target,
-          countLabel: isAmal ? '' : digits(target > 0 ? '$count/$target' : '$count'),
+          countLabel: isAmal
+              ? ''
+              : digits(target > 0 ? '$count/$target' : '$count'),
         ),
       );
     }
@@ -331,7 +333,7 @@ PrayerLog? _logFor(List<PrayerLog> logs, String prayer) {
     return (RoutineWidgetRowState.excused, l10n.excused);
   }
   if (isPrayerCompleted(log)) {
-    final jamaat = log.jamaatStatus == JamaatStatus.congregation.value;
+    final jamaat = isCongregationStatus(log.jamaatStatus);
     return (
       RoutineWidgetRowState.done,
       jamaat ? '${l10n.congregation} ✓' : '✓',

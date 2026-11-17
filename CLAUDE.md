@@ -2683,6 +2683,28 @@ masbuq split, optional switch).
   with no listener stays paused in Riverpod 3 and never completes. Read
   the repository directly (or watch the provider) instead.
 
+### 78. Jamaat split: takbir-e-ula / masbuq (2026-11-17, branch feat/jamaat-split)
+Step 2 of `docs/notes/gender_jamaat_plan.md` (decisions J1-J3).
+- Synced setting `prayer.jamaat_split` ("1" = on, off by default), a man
+  only (`jamaatSplitApplies`); switch on the profile's prayer card
+  (`PrayerGenderService.setJamaatSplit`, widgets redrawn).
+- New `JamaatStatus.congregationMasbuq` (`congregation_masbuq`), score 0.8
+  (`prayedFardScore`). `congregation` is takbir-e-ula when the split is on
+  (old "jamaat" marks keep 1 point). Mudrik (first takbir missed, no rakat
+  missed) = takbir-e-ula (J1). `isCongregationStatus` counts both kinds
+  (dashboard, calendar, routine widget). Stats label "মাসবুক".
+- `FardMark.takbirUla` / `masbuq` (`fard_takbir_ula` / `fard_masbuq`);
+  page: তাকবীরে উলা, মাসবুক, আউয়াল, বাকি, দেরি, ... plus a one-line hint;
+  widgets (`widgetFardMarksFor`): তাকবীরে উলা, মাসবুক, আউয়াল ("late" only
+  in the app, J3). Kotlin `FardButtons` knows the two types
+  (`typeForStatus(status, types)`, `labelRes`, short labels T/M from the
+  snapshot), native mark status `masbuq`.
+- Scoring sheet shows তাকবীরে উলা +1.0 / মাসবুক +0.8 when on.
+- Supabase: the live `sync_push_v1` / `_phase9h_base` only list
+  `jamaat_status` as an allowed key (checked 2026-11-17); no value check
+  in the functions. A table CHECK constraint was still to be checked.
+- Tests: `prayer_gender_test.dart` (split group), Kotlin `FardButtonsTest`.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

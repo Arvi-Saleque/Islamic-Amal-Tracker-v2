@@ -12444,4 +12444,27 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get scoringLate => 'দেরিতে (ওয়াক্তের ভেতরে)';
+
+  @override
+  String get fardTakbirUla => 'তাকবীরে উলা';
+
+  @override
+  String get fardMasbuq => 'মাসবুক';
+
+  @override
+  String get fardJamaatSplitHint =>
+      'তাকবীরে উলা: প্রথম তাকবীর পেয়েছি বা কোনো রাকাত ছোটেনি · মাসবুক: অন্তত এক রাকাত ছুটেছে';
+
+  @override
+  String get jamaatSplitTitle => 'জামাতকে তাকবীরে উলা ও মাসবুকে ভাগ করুন';
+
+  @override
+  String get jamaatSplitDescription =>
+      'তাকবীরে উলা (কোনো রাকাত ছোটেনি) ১ পয়েন্ট, মাসবুক (রাকাত ছুটেছে) ০.৮। উইজেটে বোতাম: তাকবীরে উলা, মাসবুক, আউয়াল।';
+
+  @override
+  String get widgetFardTakbirUlaShort => 'তা';
+
+  @override
+  String get widgetFardMasbuqShort => 'মা';
 }

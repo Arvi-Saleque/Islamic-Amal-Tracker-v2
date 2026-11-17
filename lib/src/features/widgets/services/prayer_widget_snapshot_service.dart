@@ -48,12 +48,18 @@ class PrayerWidgetSnapshotService {
 
   Future<void> refreshSnapshot() async {
     try {
+      final settings = _ref.read(settingsRepositoryProvider);
       final gender = prayerGenderFromValue(
-        await _ref
-            .read(settingsRepositoryProvider)
-            .getSettingValue(prayerGenderSettingKey),
+        await settings.getSettingValue(prayerGenderSettingKey),
       );
-      _fardButtons = [for (final mark in fardMarksFor(gender)) mark.widgetType];
+      final split = jamaatSplitApplies(
+        gender,
+        await settings.getSettingValue(prayerJamaatSplitSettingKey) == '1',
+      );
+      _fardButtons = [
+        for (final mark in widgetFardMarksFor(gender, split: split))
+          mark.widgetType,
+      ];
     } catch (_) {
       _fardButtons = PrayerWidgetSnapshot.defaultFardButtons;
     }
@@ -366,6 +372,8 @@ class PrayerWidgetSnapshotService {
       fardJamaahShort: l10n.widgetFardJamaahShort,
       fardAwalShort: l10n.widgetFardAwalShort,
       fardLateShort: l10n.widgetFardLateShort,
+      fardTakbirUlaShort: l10n.widgetFardTakbirUlaShort,
+      fardMasbuqShort: l10n.widgetFardMasbuqShort,
       fardButtons: _fardButtons,
       missedTracking: missedTracking,
     );
@@ -442,6 +450,8 @@ class PrayerWidgetSnapshotService {
       fardJamaahShort: l10n.widgetFardJamaahShort,
       fardAwalShort: l10n.widgetFardAwalShort,
       fardLateShort: l10n.widgetFardLateShort,
+      fardTakbirUlaShort: l10n.widgetFardTakbirUlaShort,
+      fardMasbuqShort: l10n.widgetFardMasbuqShort,
       fardButtons: _fardButtons,
     );
   }
@@ -751,6 +761,9 @@ String _fardPartStatus(PrayerLog log) {
     }
     if (log.jamaatStatus == JamaatStatus.congregation.value) {
       return 'jamaah';
+    }
+    if (log.jamaatStatus == JamaatStatus.congregationMasbuq.value) {
+      return 'masbuq';
     }
     // Alone, or a woman's prayer (congregation does not apply).
     if (log.jamaatStatus == JamaatStatus.alone.value ||

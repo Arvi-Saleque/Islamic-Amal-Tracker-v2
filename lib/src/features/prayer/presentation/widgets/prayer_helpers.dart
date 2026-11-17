@@ -9,6 +9,7 @@ import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../core/utils/prayer_settings_localizer.dart';
 import '../../data/prayer_location_service.dart';
 import '../../data/prayer_settings_saver.dart';
+import '../../domain/prayer_gender.dart';
 
 int prayerOrder(String prayerName) {
   return switch (prayerName) {
@@ -98,7 +99,7 @@ bool isPrayerInCongregation(PrayerLog log) {
   }
 
   return log.fardStatus == FardStatus.prayed.value &&
-      log.jamaatStatus == JamaatStatus.congregation.value;
+      isCongregationStatus(log.jamaatStatus);
 }
 
 /// A fard prayed at the start of its time (alone or, for a woman, with
