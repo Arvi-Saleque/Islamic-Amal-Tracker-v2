@@ -88,5 +88,16 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- Meta SDK (Android-only for now, 2026-11-17): the plugin is in the
+	     shared Flutter code, so iOS gets the App ID with the SDK switched
+	     off. Nothing is started or sent on iOS until this is revisited. -->
+	<key>FacebookAppID</key>
+	<string>1598320554918228</string>
+	<key>FacebookAutoInitEnabled</key>
+	<false/>
+	<key>FacebookAutoLogAppEventsEnabled</key>
+	<false/>
+	<key>FacebookAdvertiserIDCollectionEnabled</key>
+	<false/>
 </dict>
 </plist>

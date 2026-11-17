@@ -2718,6 +2718,28 @@ Decision J4 of `docs/notes/gender_jamaat_plan.md`.
   rule and Tirmidhi 241; from 40 on "আলহামদুলিল্লাহ! টানা N দিন".
 - Test: `test/features/prayer/takbir_ula_streak_test.dart`.
 
+### 80. Dhikr reset can be undone (2026-11-17, branch feat/dhikr-reset-undo)
+- `DhikrTasbihCounter.onRestore(count)`: "রিসেট" (count > 0) shows a 6 s
+  snackbar "গোনা ০ করা হয়েছে" with "ফিরিয়ে নিন", which puts the old count
+  back (dhikr page: `setDhikrCount`; routine session: adds it back). No
+  confirm dialog. At 0 nothing happens. The alarm screen's counter has no
+  undo (its reset does nothing).
+- Test: `test/features/tracker/dhikr_reset_undo_test.dart`.
+
+### 81. Meta app events for install ads (2026-11-17, branch feat/meta-app-events)
+Full report and the owner texts (privacy policy, Data safety, AD_ID):
+`docs/notes/meta-app-events.md`. Version 2.2.1+2082.
+- `facebook_app_events` ^0.34.0 (Meta SDK 19, Install Referrer 2.2).
+  Android only; iOS Info.plist has the App ID with the SDK off.
+- Client token: `android/local.properties` `facebook.clientToken=...`
+  (git-ignored), into `resValue` in `android/app/build.gradle.kts`; a
+  release build without it stops. App ID 1598320554918228 hardcoded.
+- Sent: the SDK's install / app open (with the advertising ID) and
+  `first_prayer_logged` once per new install (`FirstPrayerEvent`,
+  `PrayerRepository.onPrayedMark`, start-up baseline check). Nothing
+  personal. SDK 19 metadata extras off; ADSERVICES audience/topics removed.
+- Test: `test/core/analytics/first_prayer_event_test.dart`.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done
