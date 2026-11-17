@@ -2642,6 +2642,47 @@ Open item 00, first part (user's request).
 - Tests: `test/features/settings/phone_reliability_test.dart`,
   `reliability_prompt_test.dart` updated.
 
+### 77. Brother / sister on the prayer page (2026-11-17, branch feat/prayer-gender)
+Plan and the user's decisions: `docs/notes/gender_jamaat_plan.md` (project
+doc `claude/gender_jamaat_plan.md`). Step 1 of 2 (step 2: takbir-e-ula /
+masbuq split, optional switch).
+- Login was already not the first screen (since #152 / 2.2.0); only the
+  small "already have an account?" link on the first onboarding step
+  stays (L1).
+- `prayer/domain/prayer_gender.dart`: `PrayerGender`, synced settings
+  `profile.gender` (male/female/none) and `profile.gender_asked`;
+  `FardMark` (jamaah, awal, late; `widgetType` fard_*), `fardMarksFor`,
+  `excusedAllowedFor`, `jumuahAllowedFor`, `fardMarkStatuses`,
+  `fardMarkOf`. None set = everything offered, as before.
+- A man: no "ছাড়" (fard, Jumu'ah, whole-day switch); an old excused mark
+  still shows. A woman: no jamaat button, no Jumu'ah mode; awal/late are
+  stored with jamaat `not_applicable`, so the record scores itself
+  (`prayedFardScore` in `prayer_stats_rules.dart`, also used by the prayer
+  page's progress): congregation 1, late 0.5, alone 0.5, on time with
+  not_applicable 1, kaza 0.3. Changing gender later leaves past days.
+  Dashboard's jamaat tile shows awal count for a woman; calendar counts
+  not_applicable prayers as alone.
+- `prayer/data/prayer_gender_service.dart`: `prayerGenderProvider`,
+  `prayerGenderAskedProvider`, `PrayerGenderService.save` (a woman:
+  Jumu'ah tracking off, separate jamaat reminders turned off but kept,
+  G3; core reminders follow the jamaat only for a man via
+  `JamaahCoreReminders.jamaatApplies`; widgets redrawn), `markAsked`.
+- Asked in onboarding (new step `gender` after language; "পরবর্তী" needs an
+  answer, saved at once), once on the prayer page for existing users
+  (`maybeAskPrayerGender`, "পরে" = never again), and changeable on the
+  profile page (`PrayerGenderCard`, signed in or not) and found from
+  Settings → নামাজ.
+- Widgets: the snapshot's `fardButtons` (Dart model and Kotlin
+  `FardButtons`) list the buttons; the large prayer widget and the
+  routine widget show only those (a woman: আউয়াল, দেরি). Native days
+  keep them through the engine template. Widget taps use
+  `fardMarkStatuses` too.
+- Tests: `test/features/prayer/prayer_gender_test.dart`,
+  `jamaah_core_reminders_test.dart` (2 new), Kotlin `FardButtonsTest`.
+- Lesson (first phone build never asked): `ref.read(streamProvider.future)`
+  with no listener stays paused in Riverpod 3 and never completes. Read
+  the repository directly (or watch the provider) instead.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

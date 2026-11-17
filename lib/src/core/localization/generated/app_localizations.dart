@@ -21887,6 +21887,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Problem: {message}'**
   String cloudSyncErrorLabel(String message);
+
+  /// No description provided for @onboardingStepGender.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get onboardingStepGender;
+
+  /// No description provided for @prayerGenderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Brother or sister?'**
+  String get prayerGenderTitle;
+
+  /// No description provided for @prayerGenderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The prayer page and the widgets fit your answer. You can change it later in Profile.'**
+  String get prayerGenderSubtitle;
+
+  /// No description provided for @prayerGenderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Brother'**
+  String get prayerGenderMale;
+
+  /// No description provided for @prayerGenderMaleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Full points in congregation, half alone. No \"excused\".'**
+  String get prayerGenderMaleDescription;
+
+  /// No description provided for @prayerGenderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sister'**
+  String get prayerGenderFemale;
+
+  /// No description provided for @prayerGenderFemaleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Full points for praying at the start of the time. No congregation or Jumu\'ah; \"excused\" is there.'**
+  String get prayerGenderFemaleDescription;
+
+  /// No description provided for @prayerGenderLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get prayerGenderLater;
+
+  /// No description provided for @prayerGenderNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get prayerGenderNotSet;
+
+  /// No description provided for @profilePrayerGenderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer tracking (brother / sister)'**
+  String get profilePrayerGenderTitle;
+
+  /// No description provided for @scoringAwalOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'At the start of the time'**
+  String get scoringAwalOnTime;
+
+  /// No description provided for @scoringLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late, within the time'**
+  String get scoringLate;
 }
 
 class _AppLocalizationsDelegate

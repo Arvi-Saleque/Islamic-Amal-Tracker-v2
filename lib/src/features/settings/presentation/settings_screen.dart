@@ -18,6 +18,8 @@ import '../../../shared/widgets/premium_widgets.dart';
 import 'help_contact_page.dart';
 import 'locks_hub_page.dart';
 import 'phone_reliability_page.dart';
+import '../../prayer/data/prayer_gender_service.dart';
+import '../../prayer/presentation/widgets/prayer_gender_choices.dart';
 import 'settings_detail_pages.dart';
 import 'settings_expansion_pages.dart';
 import 'widgets/settings_list.dart';
@@ -433,6 +435,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         keywords: 'jamaat mosque জামাত মসজিদ',
         accent: tokens.prayerAccent,
         onTap: () => _openDetail(context, const JamaahTimesScreen()),
+      ),
+      // ভাই / বোন lives on the profile page; listed here to be found.
+      _SettingsEntry(
+        group: l10n.settingsGroupPrayer,
+        icon: Icons.person_outline_rounded,
+        title: l10n.profilePrayerGenderTitle,
+        subtitle: prayerGenderLabel(
+          l10n,
+          ref.watch(prayerGenderProvider).value,
+        ),
+        keywords: 'gender male female brother sister ভাই বোন পুরুষ মহিলা',
+        accent: tokens.prayerAccent,
+        onTap: () => _openDetail(context, const ProfileDetailPage()),
       ),
       _SettingsEntry(
         group: l10n.settingsGroupReminders,

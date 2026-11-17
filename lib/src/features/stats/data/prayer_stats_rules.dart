@@ -8,6 +8,8 @@ import 'stats_models.dart';
 // - An excused prayer scores nothing and is left out of the totals (it does
 //   not lower the percentage and a fully excused day keeps the streak).
 // - Scores: in congregation 1, alone 0.5, kaza 0.3, Jumu'ah or Dhuhr instead 1.
+// - 2026-11-17: late within the time 0.5; a woman on time 1 (see
+//   [prayedFardScore]).
 // - Jumu'ah is 2 fard rakats; Dhuhr prayed instead of Jumu'ah is 4.
 
 bool isPrayerExcused(DayPrayerRecord record) {
@@ -33,9 +35,32 @@ bool isPrayerCompletedForStats(DayPrayerRecord record) {
 
 double prayerStatsScore(DayPrayerRecord record) {
   if (!isPrayerCompletedForStats(record)) return 0.0;
-  if (record.isJumuah) return 1.0;
-  if (record.fardStatus == FardStatus.kaza.value) return 0.3;
-  if (record.jamaatStatus == JamaatStatus.alone.value) return 0.5;
+  return prayedFardScore(
+    isJumuah: record.isJumuah,
+    fardStatus: record.fardStatus,
+    punctualityStatus: record.punctualityStatus,
+    jamaatStatus: record.jamaatStatus,
+  );
+}
+
+/// The score of a fard that was prayed (on time or kaza), or of a Jumu'ah
+/// prayed (Jumu'ah or Dhuhr instead). Also used by the prayer page's day
+/// progress so both agree.
+///
+/// 2026-11-17 (gender plan): late within the time is 0.5 for everyone; a
+/// woman's prayer on time is stored with congregation `not_applicable` and
+/// scores 1 (congregation does not apply to her).
+double prayedFardScore({
+  required bool isJumuah,
+  required String fardStatus,
+  required String punctualityStatus,
+  required String jamaatStatus,
+}) {
+  if (isJumuah) return 1.0;
+  if (fardStatus == FardStatus.kaza.value) return 0.3;
+  if (jamaatStatus == JamaatStatus.congregation.value) return 1.0;
+  if (punctualityStatus == PunctualityStatus.lateWithinTime.value) return 0.5;
+  if (jamaatStatus == JamaatStatus.alone.value) return 0.5;
   return 1.0;
 }
 

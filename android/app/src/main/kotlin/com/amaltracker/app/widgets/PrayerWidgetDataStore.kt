@@ -53,8 +53,41 @@ data class PrayerWidgetSnapshot(
     val rowMissedLabel: String = "MISSED:",
     val fardJamaahShort: String = "J",
     val fardAwalShort: String = "A",
-    val fardLateShort: String = "L"
+    val fardLateShort: String = "L",
+    /**
+     * The fard buttons in order (`fard_jamaah`, `fard_awal`, `fard_late`);
+     * a woman has no `fard_jamaah` (gender plan, 2026-11-17). Old snapshots
+     * have none: all three.
+     */
+    val fardButtons: List<String> = FardButtons.DEFAULT
 )
+
+/** The widgets' fard buttons: types, labels and which one a status selects. */
+object FardButtons {
+    const val JAMAAH = "fard_jamaah"
+    const val AWAL = "fard_awal"
+    const val LATE = "fard_late"
+    val DEFAULT = listOf(JAMAAH, AWAL, LATE)
+
+    fun parse(json: JSONArray?): List<String> {
+        if (json == null) return DEFAULT
+        val types = (0 until json.length()).map { json.optString(it) }.filter { it in DEFAULT }
+        return if (types.isEmpty()) DEFAULT else types.take(3)
+    }
+
+    /** The button a marked fard's snapshot status stands for. */
+    fun typeForStatus(status: String): String = when (status) {
+        "jamaah" -> JAMAAH
+        "late" -> LATE
+        else -> AWAL // "awal" or a plain "prayed"
+    }
+
+    fun shortLabel(snapshot: PrayerWidgetSnapshot, type: String): String = when (type) {
+        JAMAAH -> snapshot.fardJamaahShort
+        LATE -> snapshot.fardLateShort
+        else -> snapshot.fardAwalShort
+    }
+}
 
 /**
  * Lets the renderer list missed prayers live on widget-calculated days: a
@@ -439,7 +472,8 @@ object PrayerWidgetDataStore {
             rowMissedLabel = json.optString("rowMissedLabel", "MISSED:"),
             fardJamaahShort = json.optString("fardJamaahShort", "J"),
             fardAwalShort = json.optString("fardAwalShort", "A"),
-            fardLateShort = json.optString("fardLateShort", "L")
+            fardLateShort = json.optString("fardLateShort", "L"),
+            fardButtons = FardButtons.parse(json.optJSONArray("fardButtons"))
         )
     }
 

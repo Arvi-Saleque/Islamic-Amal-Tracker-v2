@@ -5045,5 +5045,17 @@
   "syncNowButton": "এখনই সিঙ্ক করুন",
   "syncNowDone": "সিঙ্ক হয়ে গেছে",
   "syncNowFailed": "সিঙ্ক শেষ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
-  "cloudSyncErrorLabel": "সমস্যা: {message}"
+  "cloudSyncErrorLabel": "সমস্যা: {message}",
+  "onboardingStepGender": "আপনি",
+  "prayerGenderTitle": "আপনি ভাই না বোন?",
+  "prayerGenderSubtitle": "নামাজের পাতা আর উইজেট এটা দেখে সাজানো হবে। পরে প্রোফাইল থেকে বদলাতে পারবেন।",
+  "prayerGenderMale": "ভাই",
+  "prayerGenderMaleDescription": "জামাতে পড়লে পুরো পয়েন্ট, একা পড়লে অর্ধেক। \"ছাড়\" থাকবে না।",
+  "prayerGenderFemale": "বোন",
+  "prayerGenderFemaleDescription": "আউয়াল ওয়াক্তে পড়লে পুরো পয়েন্ট। জামাত আর জুমু'আ থাকবে না; \"ছাড়\" থাকবে।",
+  "prayerGenderLater": "পরে",
+  "prayerGenderNotSet": "বলা হয়নি",
+  "profilePrayerGenderTitle": "নামাজের হিসাব (ভাই / বোন)",
+  "scoringAwalOnTime": "আউয়াল ওয়াক্তে",
+  "scoringLate": "দেরিতে (ওয়াক্তের ভেতরে)"
 }

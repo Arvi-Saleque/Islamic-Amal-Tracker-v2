@@ -12,7 +12,9 @@ import '../../prayer/data/prayer_repository.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../prayer/data/prayer_time_service.dart';
+import '../../prayer/domain/prayer_gender.dart';
 import '../../prayer/domain/prayer_window_resolver.dart';
+import '../../settings/data/settings_repository.dart';
 import '../../reminders/data/dhikr_interval_service.dart';
 import '../../smart/data/smart_event_types.dart';
 import '../../tracker/data/tracker_repository.dart';
@@ -71,7 +73,9 @@ class WidgetActionSyncService {
     // Every event read here is handled unless applying it failed for a
     // reason worth retrying. Undo pairs collapsed away count as handled.
     final handledPrayer = {for (final event in events) event.id: event.amount};
-    final handledAmal = {for (final event in amalEvents) event.id: event.amount};
+    final handledAmal = {
+      for (final event in amalEvents) event.id: event.amount,
+    };
     final handledDhikir = {
       for (final event in dhikirEvents) event.id: event.amount,
     };
@@ -329,12 +333,19 @@ class WidgetActionSyncService {
           );
     } else {
       final fardStatus = FardStatus.prayed;
-      final punctualityStatus = specificType == 'fard_late'
-          ? PunctualityStatus.lateWithinTime
-          : PunctualityStatus.onTime;
-      final jamaatStatus = specificType == 'fard_jamaah'
-          ? JamaatStatus.congregation
-          : JamaatStatus.alone;
+      // The same statuses as the prayer page's button (a woman's prayer
+      // keeps congregation "not applicable", gender plan 2026-11-17).
+      final gender = prayerGenderFromValue(
+        await _ref
+            .read(settingsRepositoryProvider)
+            .getSettingValue(prayerGenderSettingKey),
+      );
+      final statuses = fardMarkStatuses(
+        fardMarkForWidgetType(specificType) ?? FardMark.awal,
+        gender,
+      );
+      final punctualityStatus = statuses.punctuality;
+      final jamaatStatus = statuses.jamaat;
 
       await _ref
           .read(prayerRepositoryProvider)

@@ -305,7 +305,8 @@ class CalendarStatsRepository {
       if (record.fardStatus == FardStatus.prayed.value) {
         if (record.jamaatStatus == JamaatStatus.congregation.value) {
           jamaatCount++;
-        } else if (record.jamaatStatus == JamaatStatus.alone.value) {
+        } else {
+          // Alone, or a woman's prayer (congregation does not apply).
           aloneCount++;
         }
       } else if (record.fardStatus == FardStatus.kaza.value) {

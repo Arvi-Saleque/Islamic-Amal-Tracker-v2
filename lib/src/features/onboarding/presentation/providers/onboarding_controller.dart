@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,7 +12,9 @@ import '../../data/onboarding_repository.dart';
 import '../../../reminders/data/reminder_notification_service.dart';
 import '../../../reminders/data/reminder_repository.dart';
 import '../../../prayer/data/prayer_notification_scheduler.dart';
+import '../../../prayer/data/prayer_gender_service.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
+import '../../../prayer/domain/prayer_gender.dart';
 import '../models/onboarding_launch_mode.dart';
 import '../models/onboarding_mode.dart';
 import '../models/onboarding_prayer_setup_mode.dart';
@@ -40,10 +44,25 @@ class OnboardingController extends Notifier<OnboardingFormState> {
       launchMode: isReplay
           ? OnboardingLaunchMode.replay
           : OnboardingLaunchMode.firstRun,
+      // Known already (a replay, or signed in on the first step).
+      gender: ref.read(prayerGenderProvider).value,
     );
   }
 
+  /// "ভাই" / "বোন": saved right away, like the language.
+  void selectGender(PrayerGender gender) {
+    state = state.copyWith(gender: gender);
+    unawaited(
+      ref.read(prayerGenderServiceProvider).save(gender).catchError((_) {}),
+    );
+  }
+
+  /// The gender step needs an answer before "পরবর্তী".
+  bool get canGoNext =>
+      state.currentStep != OnboardingStep.gender || state.gender != null;
+
   void next() {
+    if (!canGoNext) return;
     final index = steps.indexOf(state.currentStep);
     if (index >= steps.length - 1) return;
     state = state.copyWith(currentStep: steps[index + 1]);
@@ -187,9 +206,7 @@ class OnboardingController extends Notifier<OnboardingFormState> {
         if (effectiveMode == OnboardingMode.guided) {
           // Item names in the language chosen during onboarding (or the
           // device language when "system" was picked).
-          final l10n = await loadBackgroundL10n(
-            ref.read(appDatabaseProvider),
-          );
+          final l10n = await loadBackgroundL10n(ref.read(appDatabaseProvider));
           await ref
               .read(onboardingPresetServiceProvider)
               .applyPreset(state.starterPreset, l10n: l10n);

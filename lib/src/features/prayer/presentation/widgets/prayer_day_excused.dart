@@ -7,7 +7,9 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../settings/data/settings_repository.dart';
+import '../../data/prayer_gender_service.dart';
 import '../../data/prayer_repository.dart';
+import '../../domain/prayer_gender.dart';
 import '../providers/prayer_mutation_controller.dart';
 import 'prayer_helpers.dart';
 
@@ -39,7 +41,9 @@ final prayerDayExcusedFlagProvider = StreamProvider.family<bool, String>((
 List<PrayerLog> dayExcusedTargets(List<PrayerLog> logs, {required bool on}) => [
   for (final log in logs)
     if (on
-        ? !isPrayerExcusedLog(log) && !isPrayerCompleted(log) && !isPrayerKaza(log)
+        ? !isPrayerExcusedLog(log) &&
+              !isPrayerCompleted(log) &&
+              !isPrayerKaza(log)
         : isPrayerExcusedLog(log))
       log,
 ];
@@ -54,6 +58,10 @@ class PrayerDayExcusedCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (logs.isEmpty) return const SizedBox.shrink();
+    // Not for men (gender plan, 2026-11-17).
+    if (!excusedAllowedFor(ref.watch(prayerGenderProvider).value)) {
+      return const SizedBox.shrink();
+    }
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;

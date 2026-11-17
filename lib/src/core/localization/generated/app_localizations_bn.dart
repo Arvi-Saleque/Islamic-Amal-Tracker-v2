@@ -12405,4 +12405,43 @@ class AppLocalizationsBn extends AppLocalizations {
   String cloudSyncErrorLabel(String message) {
     return 'সমস্যা: $message';
   }
+
+  @override
+  String get onboardingStepGender => 'আপনি';
+
+  @override
+  String get prayerGenderTitle => 'আপনি ভাই না বোন?';
+
+  @override
+  String get prayerGenderSubtitle =>
+      'নামাজের পাতা আর উইজেট এটা দেখে সাজানো হবে। পরে প্রোফাইল থেকে বদলাতে পারবেন।';
+
+  @override
+  String get prayerGenderMale => 'ভাই';
+
+  @override
+  String get prayerGenderMaleDescription =>
+      'জামাতে পড়লে পুরো পয়েন্ট, একা পড়লে অর্ধেক। \"ছাড়\" থাকবে না।';
+
+  @override
+  String get prayerGenderFemale => 'বোন';
+
+  @override
+  String get prayerGenderFemaleDescription =>
+      'আউয়াল ওয়াক্তে পড়লে পুরো পয়েন্ট। জামাত আর জুমু\'আ থাকবে না; \"ছাড়\" থাকবে।';
+
+  @override
+  String get prayerGenderLater => 'পরে';
+
+  @override
+  String get prayerGenderNotSet => 'বলা হয়নি';
+
+  @override
+  String get profilePrayerGenderTitle => 'নামাজের হিসাব (ভাই / বোন)';
+
+  @override
+  String get scoringAwalOnTime => 'আউয়াল ওয়াক্তে';
+
+  @override
+  String get scoringLate => 'দেরিতে (ওয়াক্তের ভেতরে)';
 }

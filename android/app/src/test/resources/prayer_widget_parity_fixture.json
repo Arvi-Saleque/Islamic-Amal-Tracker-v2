@@ -1585,7 +1585,12 @@
       "rowMissedLabel": "MISSED:",
       "fardJamaahShort": "J",
       "fardAwalShort": "A",
-      "fardLateShort": "L"
+      "fardLateShort": "L",
+      "fardButtons": [
+        "fard_jamaah",
+        "fard_awal",
+        "fard_late"
+      ]
     }
   }
 }

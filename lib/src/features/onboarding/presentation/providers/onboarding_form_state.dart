@@ -1,4 +1,5 @@
 import '../../../../core/theme/app_theme_preset.dart';
+import '../../../prayer/domain/prayer_gender.dart';
 import '../models/onboarding_launch_mode.dart';
 import '../models/onboarding_mode.dart';
 import '../models/onboarding_prayer_setup_mode.dart';
@@ -18,6 +19,7 @@ class OnboardingFormState {
     this.notificationPermissionGranted = false,
     this.saving = false,
     this.launchMode = OnboardingLaunchMode.firstRun,
+    this.gender,
   });
 
   final OnboardingStep currentStep;
@@ -32,6 +34,9 @@ class OnboardingFormState {
   final bool saving;
   final OnboardingLaunchMode launchMode;
 
+  /// "ভাই" / "বোন"; the step needs an answer (saved right away).
+  final PrayerGender? gender;
+
   OnboardingFormState copyWith({
     OnboardingStep? currentStep,
     OnboardingMode? mode,
@@ -45,6 +50,7 @@ class OnboardingFormState {
     bool? notificationPermissionGranted,
     bool? saving,
     OnboardingLaunchMode? launchMode,
+    PrayerGender? gender,
   }) {
     return OnboardingFormState(
       currentStep: currentStep ?? this.currentStep,
@@ -63,6 +69,7 @@ class OnboardingFormState {
           notificationPermissionGranted ?? this.notificationPermissionGranted,
       saving: saving ?? this.saving,
       launchMode: launchMode ?? this.launchMode,
+      gender: gender ?? this.gender,
     );
   }
 }

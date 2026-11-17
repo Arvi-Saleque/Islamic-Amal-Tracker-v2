@@ -12416,4 +12416,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String cloudSyncErrorLabel(String message) {
     return 'Problem: $message';
   }
+
+  @override
+  String get onboardingStepGender => 'You';
+
+  @override
+  String get prayerGenderTitle => 'Brother or sister?';
+
+  @override
+  String get prayerGenderSubtitle =>
+      'The prayer page and the widgets fit your answer. You can change it later in Profile.';
+
+  @override
+  String get prayerGenderMale => 'Brother';
+
+  @override
+  String get prayerGenderMaleDescription =>
+      'Full points in congregation, half alone. No \"excused\".';
+
+  @override
+  String get prayerGenderFemale => 'Sister';
+
+  @override
+  String get prayerGenderFemaleDescription =>
+      'Full points for praying at the start of the time. No congregation or Jumu\'ah; \"excused\" is there.';
+
+  @override
+  String get prayerGenderLater => 'Later';
+
+  @override
+  String get prayerGenderNotSet => 'Not set';
+
+  @override
+  String get profilePrayerGenderTitle => 'Prayer tracking (brother / sister)';
+
+  @override
+  String get scoringAwalOnTime => 'At the start of the time';
+
+  @override
+  String get scoringLate => 'Late, within the time';
 }

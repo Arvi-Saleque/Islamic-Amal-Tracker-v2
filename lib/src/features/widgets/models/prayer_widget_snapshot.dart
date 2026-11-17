@@ -51,8 +51,16 @@ class PrayerWidgetSnapshot {
     this.fardJamaahShort = 'J',
     this.fardAwalShort = 'A',
     this.fardLateShort = 'L',
+    this.fardButtons = defaultFardButtons,
     this.missedTracking,
   });
+
+  /// Jamaat, Awwal, Late.
+  static const defaultFardButtons = ['fard_jamaah', 'fard_awal', 'fard_late'];
+
+  /// The fard buttons in order (gender plan, 2026-11-17: a woman has no
+  /// `fard_jamaah`). The widget-calculated days keep them (engine template).
+  final List<String> fardButtons;
 
   /// Row labels and the short Jamaat / Awwal / Late buttons of the large
   /// widget, in the app's language (they were fixed English in the layout).
@@ -150,6 +158,7 @@ class PrayerWidgetSnapshot {
       'fardJamaahShort': fardJamaahShort,
       'fardAwalShort': fardAwalShort,
       'fardLateShort': fardLateShort,
+      'fardButtons': fardButtons,
       'missedTracking': ?missedTracking,
     };
   }
@@ -221,6 +230,12 @@ class PrayerWidgetSnapshot {
       fardJamaahShort: json['fardJamaahShort'] as String? ?? 'J',
       fardAwalShort: json['fardAwalShort'] as String? ?? 'A',
       fardLateShort: json['fardLateShort'] as String? ?? 'L',
+      fardButtons: json['fardButtons'] is List
+          ? [
+              for (final type in json['fardButtons'] as List)
+                if (type is String) type,
+            ]
+          : defaultFardButtons,
       missedTracking: json['missedTracking'] is Map
           ? Map<String, Object?>.from(json['missedTracking'] as Map)
           : null,

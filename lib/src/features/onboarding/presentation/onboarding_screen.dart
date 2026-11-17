@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme_preset.dart';
 import 'models/onboarding_step.dart';
 import 'providers/onboarding_controller.dart';
 import 'steps/finish_step.dart';
+import 'steps/gender_step.dart';
 import 'steps/language_step.dart';
 import 'steps/location_step.dart';
 import 'steps/notification_step.dart';
@@ -71,7 +72,7 @@ class OnboardingScreen extends ConsumerWidget {
                   ? Icons.check_rounded
                   : Icons.arrow_forward_rounded,
               accent: accent,
-              onPressed: state.saving
+              onPressed: state.saving || !controller.canGoNext
                   ? null
                   : state.currentStep == OnboardingStep.finish
                   ? () async {
@@ -137,6 +138,10 @@ class OnboardingScreen extends ConsumerWidget {
       OnboardingStep.language => LanguageStep(
         selectedLocaleCode: selectedLocaleCode,
         onSelected: controller.selectLanguage,
+      ),
+      OnboardingStep.gender => GenderStep(
+        selected: state.gender,
+        onSelected: controller.selectGender,
       ),
       OnboardingStep.theme => ThemeStep(
         selectedTheme: selectedTheme,
