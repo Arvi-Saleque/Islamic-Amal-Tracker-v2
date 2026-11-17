@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'widgets/settings_action_tile.dart';
-import 'widgets/settings_section_card.dart';
 
 import '../../../../core/auth/application/auth_notifier.dart';
 import '../../../../core/auth/application/auth_state.dart';
@@ -27,7 +24,6 @@ import 'widgets/notification_settings_card.dart';
 import 'widgets/full_screen_reminder_settings_card.dart';
 import 'widgets/dhikr_interval_settings_card.dart';
 import 'widgets/prayer_settings_summary_card.dart';
-import 'widgets/privacy_data_card.dart';
 import 'widgets/settings_detail_scaffold.dart';
 import 'widgets/sign_out_flow.dart';
 import 'widgets/time_picker_style_settings_card.dart';
@@ -54,10 +50,64 @@ class CloudBackupSyncPage extends ConsumerWidget {
       children: const [
         CloudSyncAuthCard(),
         SizedBox(height: AppSpacing.md),
+        _SyncNowButton(),
+        SizedBox(height: AppSpacing.md),
+        // Both cards below show only in debug builds.
         ForceRepairSyncCard(),
         SizedBox(height: AppSpacing.md),
         DebugDataCard(),
       ],
+    );
+  }
+}
+
+/// "এখনই সিঙ্ক করুন" (signed in only), then a short note how it went.
+class _SyncNowButton extends ConsumerStatefulWidget {
+  const _SyncNowButton();
+
+  @override
+  ConsumerState<_SyncNowButton> createState() => _SyncNowButtonState();
+}
+
+class _SyncNowButtonState extends ConsumerState<_SyncNowButton> {
+  bool _running = false;
+
+  Future<void> _sync() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _running = true);
+    try {
+      await ref.read(appSyncServiceProvider).requestSync();
+    } finally {
+      if (mounted) setState(() => _running = false);
+    }
+    final failed =
+        ref.read(autoSyncHealthProvider).status == AutoSyncHealthStatus.failed;
+    messenger.showSnackBar(
+      SnackBar(content: Text(failed ? l10n.syncNowFailed : l10n.syncNowDone)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (ref.watch(authNotifierProvider) is! AuthAuthenticated) {
+      return const SizedBox.shrink();
+    }
+    final running =
+        _running ||
+        ref.watch(autoSyncHealthProvider).status ==
+            AutoSyncHealthStatus.running;
+    return FilledButton.icon(
+      key: const ValueKey('sync-now'),
+      onPressed: running ? null : _sync,
+      icon: running
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.sync_rounded),
+      label: Text(AppLocalizations.of(context).syncNowButton),
     );
   }
 }
@@ -148,24 +198,6 @@ class RemindersSettingsPage extends StatelessWidget {
         const SizedBox(height: AppSpacing.lg),
         const DhikrIntervalSettingsCard(),
       ],
-    );
-  }
-}
-
-class PrivacyDataPage extends StatelessWidget {
-  const PrivacyDataPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = AppLocalizations.of(context);
-
-    return SettingsDetailScaffold(
-      title: l10n.settingsGroupPrivacyData,
-      subtitle: l10n.settingsPrivacySubtitle,
-      icon: Icons.lock_rounded,
-      accent: tokens.successColor,
-      children: const [PrivacyDataCard()],
     );
   }
 }
@@ -297,6 +329,19 @@ class ProfileDetailPage extends ConsumerWidget {
                     ? l10n.cloudStatusSyncFailed
                     : _getSyncStatusString(authState.restoreStatus, l10n),
               ),
+              const SizedBox(height: AppSpacing.lg),
+              SettingsActionTile(
+                key: const ValueKey('profile.sync-backup'),
+                icon: Icons.cloud_sync_rounded,
+                title: l10n.profileSyncBackupTitle,
+                subtitle: l10n.profileSyncBackupSubtitle,
+                accent: tokens.primaryAccent,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CloudBackupSyncPage(),
+                  ),
+                ),
+              ),
               const SizedBox(height: AppSpacing.xl),
 
               // Log Out Button
@@ -377,96 +422,6 @@ class ProfileDetailPage extends ConsumerWidget {
                   color: tokens.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class AboutPage extends StatelessWidget {
-  const AboutPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final l10n = AppLocalizations.of(context);
-    final isBn = l10n.localeName == 'bn';
-
-    return SettingsDetailScaffold(
-      title: isBn ? 'অ্যাপ পরিচিতি' : 'About App',
-      subtitle: isBn
-          ? 'অ্যাপ ও ডেভেলপার সম্পর্কিত তথ্য'
-          : 'Information about app and developer',
-      icon: Icons.info_outline_rounded,
-      accent: tokens.primaryAccent,
-      children: [
-        SettingsSectionCard(
-          title: isBn ? 'অ্যাপলিকেশন' : 'Application',
-          child: Column(
-            children: [
-              FutureBuilder<PackageInfo>(
-                future: PackageInfo.fromPlatform(),
-                builder: (context, snapshot) {
-                  final versionText = snapshot.hasData
-                      ? 'v${snapshot.data!.version} (${snapshot.data!.buildNumber})'
-                      : 'v2.0.0';
-                  return SettingsActionTile(
-                    icon: Icons.mosque_rounded,
-                    title: 'Islamic Amal Tracker',
-                    subtitle: '${isBn ? "ভার্সন" : "Version"}: $versionText',
-                    accent: tokens.successColor,
-                    onTap: () {
-                      showAboutDialog(
-                        context: context,
-                        applicationName: 'Islamic Amal Tracker',
-                        applicationVersion: snapshot.hasData
-                            ? snapshot.data!.version
-                            : '2.0.0',
-                        applicationIcon: PremiumRoundIconBadge(
-                          icon: Icons.mosque_rounded,
-                          accent: tokens.successColor,
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        SettingsSectionCard(
-          title: isBn ? 'ডেভেলপার' : 'Developer',
-          child: Column(
-            children: [
-              SettingsActionTile(
-                icon: Icons.code_rounded,
-                title: isBn ? 'সালেক বিন হোসাইন' : 'Salek Bin Hossain',
-                subtitle: 'Effy tech',
-                accent: tokens.primaryAccent,
-                onTap: () {},
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              SettingsActionTile(
-                icon: Icons.email_rounded,
-                title: isBn ? 'যোগাযোগ করুন' : 'Contact Developer',
-                subtitle: 'alifsalek.as@gmail.com',
-                accent: tokens.primaryAccent,
-                onTap: () async {
-                  final emailUri = Uri(
-                    scheme: 'mailto',
-                    path: 'alifsalek.as@gmail.com',
-                    queryParameters: {
-                      'subject': 'Islamic Amal Tracker Inquiry',
-                    },
-                  );
-                  if (await canLaunchUrl(emailUri)) {
-                    await launchUrl(emailUri);
-                  }
-                },
               ),
             ],
           ),

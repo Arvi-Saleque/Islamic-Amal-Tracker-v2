@@ -4,13 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../reminders/data/reminder_reliability_service.dart';
+import '../../settings/application/phone_reliability.dart';
+import '../../settings/presentation/phone_reliability_page.dart';
+import '../../settings/presentation/widgets/settings_list.dart';
 import '../application/reliability_prompt.dart';
 
-enum ReliabilityPromptResult { done, later, neverAgain }
+enum ReliabilityPromptResult { done, later, neverAgain, seeAll }
 
 /// Asks for the settings that keep the prayer widget and prayer reminders on
-/// time while the app is closed: exact alarms, no battery restriction and,
-/// on brands that need it, auto-start.
+/// time while the app is closed. It shows only the ones still missing, with
+/// the same rows as the "ফোন যেন রিমাইন্ডার না আটকায়" page, and a link to
+/// that page.
 ///
 /// From the automatic prompt, closing without finishing counts as "Later".
 /// From Settings ([fromSettings]) closing changes nothing.
@@ -27,9 +31,15 @@ Future<void> showReliabilityPromptSheet(
     backgroundColor: Colors.transparent,
     builder: (_) => ReliabilityPromptSheet(fromSettings: fromSettings),
   );
+  if (result == ReliabilityPromptResult.seeAll && context.mounted) {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const PhoneReliabilityPage()),
+    );
+  }
   if (fromSettings) return;
   switch (result) {
     case ReliabilityPromptResult.done:
+    case ReliabilityPromptResult.seeAll:
       break;
     case ReliabilityPromptResult.neverAgain:
       await store.neverAgain();
@@ -38,6 +48,15 @@ Future<void> showReliabilityPromptSheet(
       await store.snooze(DateTime.now());
   }
 }
+
+/// The prompt's row keys (kept from the first version, tests use them).
+String _rowKey(PhoneCheck check) => switch (check) {
+  PhoneCheck.exactAlarm => 'reliability.exact',
+  PhoneCheck.battery => 'reliability.battery',
+  PhoneCheck.fullScreen => 'reliability.fullscreen',
+  PhoneCheck.autoStart => 'reliability.autostart',
+  _ => 'reliability.${check.name}',
+};
 
 class ReliabilityPromptSheet extends ConsumerStatefulWidget {
   const ReliabilityPromptSheet({super.key, this.fromSettings = false});
@@ -51,43 +70,32 @@ class ReliabilityPromptSheet extends ConsumerStatefulWidget {
 
 class _ReliabilityPromptSheetState
     extends ConsumerState<ReliabilityPromptSheet> {
-  late bool _autoStartAcknowledged = ref
-      .read(reliabilityPromptStoreProvider)
-      .read()
-      .autoStartAcknowledged;
-
-  Future<void> _open(ReminderReliabilityAction action) {
-    return ref
-        .read(reminderReliabilityStatusProvider.notifier)
-        .openAction(action);
-  }
-
-  Future<void> _acknowledgeAutoStart({required bool canOpen}) async {
-    if (canOpen) {
-      await _open(ReminderReliabilityAction.openManufacturerSettings);
-    }
-    await ref.read(reliabilityPromptStoreProvider).acknowledgeAutoStart();
-    if (mounted) setState(() => _autoStartAcknowledged = true);
-  }
+  /// The checks missing when the sheet opened; they stay listed (with ✓)
+  /// once done, so the user sees what changed.
+  Set<PhoneCheck>? _asked;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final status = ref.watch(reminderReliabilityStatusProvider).asData?.value;
-
-    final exactOk = status?.exactAlarmAllowed ?? false;
-    final batteryOk = status?.batteryOptimizationIgnored ?? false;
-    final fullScreenOk = status?.fullScreenIntentLikelyAllowed ?? true;
-    final manufacturer = status?.manufacturer;
-    final showAutoStart = isAggressiveBatteryBrand(manufacturer);
-    final canOpenAutoStart = status?.canOpenManufacturerSettings ?? false;
-    final allDone =
-        status != null &&
-        exactOk &&
-        batteryOk &&
-        fullScreenOk &&
-        (!showAutoStart || _autoStartAcknowledged);
+    final facts = status == null
+        ? null
+        : phoneCheckFactsFromStatus(
+            status,
+            autoStartAcknowledged: ref.watch(autoStartAcknowledgedProvider),
+          );
+    final rows = facts == null
+        ? const <PhoneCheckRow>[]
+        : phoneCheckRows(facts);
+    if (facts != null) {
+      _asked ??= {for (final row in phoneCheckPromptRows(rows)) row.check};
+    }
+    final shown = [
+      for (final row in rows)
+        if (_asked?.contains(row.check) ?? false) row,
+    ];
+    final allDone = facts != null && shown.every((row) => row.ready);
 
     return Container(
       decoration: BoxDecoration(
@@ -148,61 +156,33 @@ class _ReliabilityPromptSheetState
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            if (status == null)
+            if (facts == null)
               const Padding(
                 padding: EdgeInsets.all(AppSpacing.lg),
                 child: Center(child: CircularProgressIndicator()),
               )
-            else ...[
-              _StepRow(
-                key: const ValueKey('reliability.exact'),
-                icon: Icons.alarm_on_rounded,
-                title: l10n.reliabilityPromptExactTitle,
-                description: l10n.reliabilityPromptExactDesc,
-                done: exactOk,
-                actionLabel: l10n.reliabilityPromptEnable,
-                onAction: () =>
-                    _open(ReminderReliabilityAction.openExactAlarmSettings),
+            else if (shown.isNotEmpty)
+              SettingsGroup(
+                color: tokens.cardBackgroundSoft,
+                children: [
+                  for (final row in shown)
+                    PhoneCheckTile(
+                      key: ValueKey(_rowKey(row.check)),
+                      row: row,
+                      facts: facts,
+                    ),
+                ],
               ),
-              _StepRow(
-                key: const ValueKey('reliability.battery'),
-                icon: Icons.battery_charging_full_rounded,
-                title: l10n.reliabilityPromptBatteryTitle,
-                description: l10n.reliabilityPromptBatteryDesc,
-                done: batteryOk,
-                actionLabel: l10n.reliabilityPromptAllow,
-                onAction: () => _open(
-                  ReminderReliabilityAction.requestIgnoreBatteryOptimizations,
-                ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('reliability.see-all'),
+                onPressed: () =>
+                    Navigator.of(context).pop(ReliabilityPromptResult.seeAll),
+                icon: const Icon(Icons.tune_rounded),
+                label: Text(l10n.phoneCheckSeeAll),
               ),
-              if (!fullScreenOk)
-                _StepRow(
-                  key: const ValueKey('reliability.fullscreen'),
-                  icon: Icons.fullscreen_rounded,
-                  title: l10n.reliabilityPromptFullScreenTitle,
-                  description: l10n.reliabilityPromptFullScreenDesc,
-                  done: false,
-                  actionLabel: l10n.reliabilityPromptAllow,
-                  onAction: () => _open(
-                    ReminderReliabilityAction.openFullScreenIntentSettings,
-                  ),
-                ),
-              if (showAutoStart)
-                _StepRow(
-                  key: const ValueKey('reliability.autostart'),
-                  icon: Icons.rocket_launch_rounded,
-                  title: l10n.reliabilityPromptAutoStartTitle,
-                  description: l10n.reliabilityPromptAutoStartDesc(
-                    _brandName(manufacturer!),
-                  ),
-                  done: _autoStartAcknowledged,
-                  actionLabel: canOpenAutoStart
-                      ? l10n.reliabilityPromptOpen
-                      : l10n.reliabilityPromptDoneIt,
-                  onAction: () =>
-                      _acknowledgeAutoStart(canOpen: canOpenAutoStart),
-                ),
-            ],
+            ),
             const SizedBox(height: AppSpacing.md),
             if (allDone || widget.fromSettings)
               FilledButton(
@@ -240,87 +220,6 @@ class _ReliabilityPromptSheetState
               ),
           ],
         ),
-      ),
-    );
-  }
-
-  static String _brandName(String manufacturer) {
-    final trimmed = manufacturer.trim();
-    if (trimmed.isEmpty) return trimmed;
-    return trimmed[0].toUpperCase() + trimmed.substring(1);
-  }
-}
-
-class _StepRow extends StatelessWidget {
-  const _StepRow({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.done,
-    required this.actionLabel,
-    required this.onAction,
-  });
-
-  final IconData icon;
-  final String title;
-  final String description;
-  final bool done;
-  final String actionLabel;
-  final VoidCallback onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final accent = done ? tokens.successColor : tokens.warningColor;
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: tokens.cardBackgroundSoft,
-        borderRadius: BorderRadius.circular(tokens.cardRadius),
-        border: Border.all(color: accent.withValues(alpha: 0.25)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: accent, size: 22),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: tokens.textPrimary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  description,
-                  style: TextStyle(
-                    color: tokens.textSecondary,
-                    fontSize: 12,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          if (done)
-            Icon(Icons.check_circle_rounded, color: tokens.successColor)
-          else
-            FilledButton.tonal(
-              style: FilledButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-              ),
-              onPressed: onAction,
-              child: Text(actionLabel),
-            ),
-        ],
       ),
     );
   }

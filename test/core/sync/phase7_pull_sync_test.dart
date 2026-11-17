@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_repository.dart';
@@ -683,11 +683,20 @@ void main() {
 
     test('cursor is only updated after successful local transaction', () async {
       await metadataRepository.setLastPullCursor('5');
+      // A broken row (no title) fails the page.
+      final valid = _itemChange(serverVersion: 30);
+      final broken = SyncPullChange(
+        tableName: valid.tableName,
+        remoteId: valid.remoteId,
+        operation: valid.operation,
+        serverVersion: valid.serverVersion,
+        version: valid.version,
+        deletedAt: valid.deletedAt,
+        payload: {...valid.payload}..remove('title'),
+      );
       pullClient.response = SyncPullResponse(
         serverCursor: '30',
-        changes: [
-          _itemChange(serverVersion: 30, categoryRemoteId: _missingCategoryId),
-        ],
+        changes: [_categoryChange(serverVersion: 29), broken],
       );
 
       final result = await engine.runPullOnce();
@@ -695,6 +704,86 @@ void main() {
       expect(result.status, SyncPullRunStatus.failed);
       expect(await metadataRepository.getLastPullCursor(), '5');
       expect(await database.select(database.trackerItems).get(), isEmpty);
+    });
+
+    // 2026-11-16: a log whose item was not on the phone failed every pull
+    // and kept the cursor in place, so sync stayed broken.
+    test(
+      'a row whose parent is missing waits instead of failing the pull',
+      () async {
+        await metadataRepository.setLastPullCursor('5');
+        pullClient.response = SyncPullResponse(
+          serverCursor: '30',
+          changes: [
+            _itemChange(serverVersion: 30),
+            _dailyAmalLogChange(serverVersion: 31),
+          ],
+        );
+
+        final first = await engine.runPullOnce();
+
+        expect(first.status, isNot(SyncPullRunStatus.failed));
+        expect(await metadataRepository.getLastPullCursor(), '30');
+        expect(await database.select(database.trackerItems).get(), isEmpty);
+        expect(await database.select(database.dailyAmalLogs).get(), isEmpty);
+        final waiting = await metadataDao.getValue(
+          Phase7SyncRemoteApplier.deferredChangesMetadataKey,
+        );
+        expect(jsonDecode(waiting!) as List<dynamic>, hasLength(2));
+
+        // The category comes in a later page: the item and its log follow.
+        pullClient.response = SyncPullResponse(
+          serverCursor: '40',
+          changes: [_categoryChange(serverVersion: 40)],
+        );
+        final second = await engine.runPullOnce();
+
+        expect(second.status, SyncPullRunStatus.pulled);
+        expect(
+          await database.select(database.trackerItems).get(),
+          hasLength(1),
+        );
+        final log = await _dailyAmalLogByRemoteId(database, _dailyLogRemoteId);
+        expect(log.isCompleted, isTrue);
+        expect(
+          await metadataDao.getValue(
+            Phase7SyncRemoteApplier.deferredChangesMetadataKey,
+          ),
+          isNull,
+        );
+      },
+    );
+
+    test('a newer copy of a waiting row replaces it', () async {
+      pullClient.response = SyncPullResponse(
+        serverCursor: '31',
+        changes: [_dailyAmalLogChange(serverVersion: 31, completedValue: 1)],
+      );
+      await engine.runPullOnce();
+
+      pullClient.response = SyncPullResponse(
+        serverCursor: '50',
+        changes: [
+          _categoryChange(serverVersion: 40),
+          _itemChange(serverVersion: 41),
+          _dailyAmalLogChange(
+            serverVersion: 50,
+            version: 3,
+            completedValue: 0,
+            isCompleted: false,
+          ),
+        ],
+      );
+      await engine.runPullOnce();
+
+      final log = await _dailyAmalLogByRemoteId(database, _dailyLogRemoteId);
+      expect(log.isCompleted, isFalse);
+      expect(
+        await metadataDao.getValue(
+          Phase7SyncRemoteApplier.deferredChangesMetadataKey,
+        ),
+        isNull,
+      );
     });
   });
 }
@@ -712,7 +801,6 @@ const _reflectionItemRemoteId = '30000000-0000-4000-8000-000000000010';
 const _reflectionLogRemoteId = '30000000-0000-4000-8000-000000000011';
 const _reminderCategoryRemoteId = '30000000-0000-4000-8000-000000000008';
 const _reminderRuleRemoteId = '30000000-0000-4000-8000-000000000009';
-const _missingCategoryId = '30000000-0000-4000-8000-000000000099';
 const _localCategoryId = 'local-category';
 const _localItemId = 'local-item';
 const _localDhikrItemId = 'local-dhikr-item';

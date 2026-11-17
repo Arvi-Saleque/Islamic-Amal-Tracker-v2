@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../settings/presentation/phone_reliability_page.dart';
 import '../../application/strong_alarm_readiness_controller.dart';
 
 class StrongAlarmReadinessCard extends ConsumerWidget {
@@ -23,6 +24,13 @@ class StrongAlarmReadinessCard extends ConsumerWidget {
     final readiness = ref.watch(strongAlarmReadinessProvider);
     final preferences = ref.watch(strongAlarmReliabilityPreferencesProvider);
     final tokens = context.tokens;
+    // "এখন ঠিক করুন" opens the one page with every phone setting (the
+    // ready card keeps its button only when the caller gives one).
+    final openSettings =
+        onOpenSettings ??
+        () => Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute<void>(builder: (_) => const PhoneReliabilityPage()),
+        );
 
     if (readiness.isLoading || preferences.isLoading) {
       return PremiumCard(
@@ -44,7 +52,7 @@ class StrongAlarmReadinessCard extends ConsumerWidget {
           context,
         ).strongAlarm_compactSetupNeededDescription,
         actionLabel: AppLocalizations.of(context).strongAlarm_fixNow,
-        onPressed: onOpenSettings,
+        onPressed: openSettings,
       );
     }
 
@@ -56,6 +64,7 @@ class StrongAlarmReadinessCard extends ConsumerWidget {
         readiness: readinessValue,
         preferences: preferenceValue,
         onOpenSettings: onOpenSettings,
+        onFix: openSettings,
       );
     }
 
@@ -70,12 +79,16 @@ class _CompactReadinessSummary extends StatelessWidget {
   const _CompactReadinessSummary({
     required this.readiness,
     required this.preferences,
+    required this.onFix,
     this.onOpenSettings,
   });
 
   final StrongAlarmReadiness readiness;
   final StrongAlarmReliabilityPreferences preferences;
   final VoidCallback? onOpenSettings;
+
+  /// "এখন ঠিক করুন" while something required is missing.
+  final VoidCallback onFix;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +105,7 @@ class _CompactReadinessSummary extends StatelessWidget {
         title: l10n.strongAlarm_compactSetupNeededTitle,
         description: l10n.strongAlarm_compactSetupNeededDescription,
         actionLabel: l10n.strongAlarm_fixNow,
-        onPressed: onOpenSettings,
+        onPressed: onFix,
       );
     }
 

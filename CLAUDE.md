@@ -1,7 +1,7 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-11-14
+user likes to work, and what is still open. Last updated: 2026-11-16
 (routine redesign step 3, dhikr session, section 72; see "Where things
 stand (2026-11-14)" below).
 
@@ -2589,34 +2589,64 @@ Open item 00, first part (user's request).
 - Tests: `test/features/dua/dua_item_title_test.dart`,
   `widget_pin_request_test.dart` (routine row, 4 manual-setup buttons).
 
+### 76. One phone-settings page; sync page linked and pull fix (2026-11-16, branch fix/phone-reliability-page)
+- "ফোন যেন রিমাইন্ডার না আটকায়" is one page now
+  (`settings/presentation/phone_reliability_page.dart`), built from one
+  list (`settings/application/phone_reliability.dart`: `PhoneCheck`,
+  `PhoneCheckFacts`, `phoneCheckRows`, `phoneChecksMissing`,
+  `phoneCheckPromptRows`). Rows: notifications, exact alarm, full screen,
+  alarm channel (group "রিমাইন্ডার ও অ্যালার্ম"); battery, auto-start only
+  on aggressive brands (group "অ্যাপ বন্ধ থাকলেও") with the brand guide
+  (`DeviceAlarmSettingsCard`) folded under it; usage access and overlay
+  only while a lock is on; location (shown, not counted: a city picked by
+  hand needs none); then the guidance switches and the screen-on note.
+  Each row has ✓ or a "দিন" button (`PhoneCheckTile`, `runPhoneCheck`).
+  Auto-start can't be read from Android: the button opens the brand page
+  and stores the user's word (`autoStartAcknowledgedProvider`, the
+  prompt's `reliability_prompt.auto_start_ack`). Notifications: the first
+  tap asks, later taps open the app's notification settings.
+- One source: `reminderReliabilityStatusProvider` (its `refresh` no longer
+  sets loading, so rows and the chip don't flicker on resume). The
+  Settings row's "N টি বাকি" is `watchPhoneChecksMissing` (same rows as
+  the page). Opened from the Settings row, the Reminders page tile
+  (`NotificationSettingsCard`), the widgets page status tile and the
+  compact strong-alarm card's "এখন ঠিক করুন" (it had no action before).
+- The reliability prompt uses the same tiles and shows only the missing
+  on-time rows (notifications, exact, full screen, battery, auto-start),
+  plus "সব সেটিং দেখুন" (opens the page; counts as done, no snooze).
+  Its rule for when to show is unchanged.
+- Removed: `DevicePermissionsPage`, `_PermissionStatusRow`,
+  `strong_alarm_readiness_screen.dart` (the user's `git rm`), and the
+  unreachable `PrivacyDataPage` and old `AboutPage`.
+- Sync: the profile page has "সিঙ্ক ও ব্যাকআপ" → `CloudBackupSyncPage`
+  with an "এখনই সিঙ্ক করুন" button (`_SyncNowButton`, snackbar
+  done/failed); its repair and developer cards still show only in debug
+  builds. The card's "Error:" is l10n `cloudSyncErrorLabel`.
+- Sync card (`CloudSyncAuthCard`): text on full-width lines, retry and
+  sign-out below (a trailing button row squeezed it into a one-letter
+  column); the error is cut at 4 lines.
+- Sync bug seen on the user's phone (2026-11-16): "Remote tracker log
+  references a tracker item that is not in local Drift" failed every
+  pull and kept the cursor, so sync stayed broken. Cause: a delete of an
+  item the phone never had is skipped, so its logs have no parent. Now
+  `Phase7SyncRemoteApplier.applyChanges` keeps rows whose parent is
+  missing (`SyncMissingParentException`) in sync metadata
+  `phase7_pull_deferred_changes`, retries them with every later page
+  (table order, a newer copy replaces the old), and drops them after 60
+  days; at most 1000 kept. The same holds for a bootstrap restore (it
+  no longer fails whole on one orphan row). Tests in
+  `phase7_pull_sync_test.dart` and `bootstrap_restore_applicator_test.dart`.
+- Reminder hub "পরিচালনা" group cards: name and count on one line, then
+  the subtitle and the default delivery (the floating count and a second
+  delivery chip squeezed the name into "ন...").
+- Tests: `test/features/settings/phone_reliability_test.dart`,
+  `reliability_prompt_test.dart` updated.
+
 ## Open items (in priority order)
 
-00. **Settings redesign (user approved the mock, 2026-11-13):** steps 1-3
-   done in 69, the sub-pages' texts in 73. Two parts left, the user said
-   "later" (2026-11-14):
-   - **One reliability page.** Today the same phone settings show in three
-     places: `DevicePermissionsPage` (settings_expansion_pages.dart, with
-     `StrongAlarmReadinessCard`), the strong alarm readiness screen
-     (`strong_alarm_readiness_screen.dart`, the Settings "N টি বাকি" chip
-     from `strongAlarmReadinessProvider`) and the reliability prompt
-     (`widgets/application/reliability_prompt.dart`, sheet
-     `reliability_prompt_sheet.dart`). Suggestion: one page "ফোন যেন
-     রিমাইন্ডার না আটকায়" built from one list (notifications, exact alarm,
-     full screen, alarm channel, battery, auto-start, overlay, usage
-     access, location), each row with ✓ or a "দিন" button and the
-     manufacturer guide under it; the Settings row, the chip, the
-     readiness screen and the prompt all open or reuse it; the prompt
-     only shows the missing rows. Re-read on resume like the locks page.
-   - **Pages nothing opens.** `CloudBackupSyncPage` (sign-in card, "Force
-     repair sync", debug card, pull to sync) and `PrivacyDataPage` (only
-     `PrivacyDataCard`) in `settings_detail_pages.dart`; also the old
-     `AboutPage` there (replaced by `AboutLegalPage`). Suggestion: link
-     the sync page from the account card / account group as "সিঙ্ক ও
-     ব্যাকআপ" (useful when sync is stuck and for support), with the debug
-     card shown only in debug builds or after a long press, and its texts
-     moved to l10n; remove `PrivacyDataPage` and `AboutPage`, because
-     `AboutLegalPage` already shows `PrivacyDataCard` and the privacy
-     overview. The user decides; removing files is their `git rm`.
+00. **Settings redesign (user approved the mock, 2026-11-13):** done
+   (69, 73, 76). Device check: the new reliability page on a Xiaomi/realme
+   phone (auto-start row, brand guide) and with a lock on (usage, overlay).
 
 0. **Reminder audit:** all 12 fixed (see 16). Device check after the next
    build: snooze a gentle/full-screen reminder, reopen the app, the snooze

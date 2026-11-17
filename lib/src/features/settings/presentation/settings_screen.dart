@@ -17,6 +17,7 @@ import '../../../core/utils/app_number_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'help_contact_page.dart';
 import 'locks_hub_page.dart';
+import 'phone_reliability_page.dart';
 import 'settings_detail_pages.dart';
 import 'settings_expansion_pages.dart';
 import 'widgets/settings_list.dart';
@@ -31,7 +32,6 @@ import '../../prayer/data/jamaah_settings_repository.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/presentation/jamaah_times_screen.dart';
 import '../../prayer/data/prayer_time_models.dart';
-import '../../reminders/application/strong_alarm_readiness_controller.dart';
 import '../../reminders/data/dhikr_interval_settings.dart';
 import '../../reminders/presentation/providers/dhikr_interval_providers.dart';
 
@@ -284,9 +284,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       l10n.localeName,
                     ),
                   ),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: tokens.textSecondary,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
                 ),
               );
             },
@@ -316,8 +316,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   List<_SettingsEntry> _entries(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final android =
-        !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
     final theme = ref.watch(themeControllerProvider);
     final locale = ref.watch(localeControllerProvider);
@@ -359,16 +358,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final version = ref.watch(_packageInfoProvider).value?.version;
     final jamaahCount =
         ref.watch(jamaahSettingsProvider).value?.regularTimes.length ?? 0;
-    final readiness = ref.watch(strongAlarmReadinessProvider).value;
-    final missing = readiness == null
-        ? 0
-        : [
-            readiness.notificationsAllowed,
-            readiness.exactAlarmAllowed,
-            readiness.fullScreenIntentAllowed,
-            readiness.alarmChannelHighImportance,
-            readiness.batteryOptimizationIgnored,
-          ].where((ok) => !ok).length;
+    // The same list as the page it opens (Android only).
+    final missing = android ? watchPhoneChecksMissing(ref) : 0;
     String n(int value) =>
         AppNumberFormatter.localizeDigits('$value', l10n.localeName);
 
@@ -384,8 +375,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         keywords: 'theme language dark color থিম ভাষা রং অন্ধকার',
         accent: tokens.settingsAccent,
         onTap: () => _openDetail(context, const AppearanceAndLanguagePage()),
-        wrap: (child) =>
-            SettingsShowcase.buildAppearanceTarget(context: context, child: child),
+        wrap: (child) => SettingsShowcase.buildAppearanceTarget(
+          context: context,
+          child: child,
+        ),
       ),
       _SettingsEntry(
         group: l10n.settingsGroupDisplay,
@@ -413,8 +406,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           keywords: 'widget home screen উইজেট হোম',
           accent: tokens.amalAccent,
           onTap: () => _openDetail(context, const HomeScreenWidgetsPage()),
-          wrap: (child) =>
-              SettingsShowcase.buildWidgetTarget(context: context, child: child),
+          wrap: (child) => SettingsShowcase.buildWidgetTarget(
+            context: context,
+            child: child,
+          ),
         ),
       _SettingsEntry(
         group: l10n.settingsGroupPrayer,
@@ -423,7 +418,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         subtitle: prayerSummary.isNotEmpty
             ? prayerSummary
             : l10n.settingsTilePrayerCalendarSubtitle,
-        keywords: 'prayer time location madhab নামাজের সময় লোকেশন মাযহাব হানাফি',
+        keywords:
+            'prayer time location madhab নামাজের সময় লোকেশন মাযহাব হানাফি',
         accent: tokens.prayerAccent,
         onTap: () => _openDetail(context, const PrayerTimeSettingsPage()),
       ),
@@ -463,7 +459,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   warning: true,
                 )
               : null,
-          onTap: () => _openDetail(context, const DevicePermissionsPage()),
+          onTap: () => _openDetail(context, const PhoneReliabilityPage()),
         ),
       if (android)
         _SettingsEntry(
@@ -471,8 +467,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           icon: Icons.lock_rounded,
           title: l10n.settingsLocksTitle,
           subtitle: locks ?? l10n.settingsLocksSubtitle,
-          keywords:
-              'lock salah focus sleep limit লক নামাজ ফোকাস ঘুম সীমা',
+          keywords: 'lock salah focus sleep limit লক নামাজ ফোকাস ঘুম সীমা',
           accent: tokens.primaryAccent,
           onTap: () => _openDetail(context, const LocksHubPage()),
         ),
@@ -495,8 +490,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         keywords: 'guide video help গাইড ভিডিও',
         accent: tokens.textSecondary,
         onTap: () => _openDetail(context, const AppGuideScreen()),
-        wrap: (child) =>
-            SettingsShowcase.buildAppGuideTarget(context: context, child: child),
+        wrap: (child) => SettingsShowcase.buildAppGuideTarget(
+          context: context,
+          child: child,
+        ),
       ),
       _SettingsEntry(
         group: l10n.settingsGroupHelp,
@@ -517,7 +514,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             : l10n.settingsVersion(
                 AppNumberFormatter.localizeDigits(version, l10n.localeName),
               ),
-        keywords: 'about privacy licence version পরিচিতি গোপনীয়তা লাইসেন্স সংস্করণ',
+        keywords:
+            'about privacy licence version পরিচিতি গোপনীয়তা লাইসেন্স সংস্করণ',
         accent: tokens.successColor,
         onTap: () => _openDetail(context, const AboutLegalPage()),
       ),
@@ -529,7 +527,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       icon: entry.icon,
       iconColor: entry.accent,
       title: entry.title,
-      subtitle: showGroup ? '${entry.group} · ${entry.subtitle}' : entry.subtitle,
+      subtitle: showGroup
+          ? '${entry.group} · ${entry.subtitle}'
+          : entry.subtitle,
       trailing: entry.trailing,
       onTap: entry.onTap,
     );

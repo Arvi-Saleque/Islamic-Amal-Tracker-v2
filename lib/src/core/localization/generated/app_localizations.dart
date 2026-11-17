@@ -21713,6 +21713,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shows today\'s prayers and routine times with their amal and dhikr; tick them from the home screen.'**
   String get widgetsPageRoutineDescription;
+
+  /// No description provided for @phoneCheckIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'So reminders, alarms and widgets run on time even while the app is closed, your phone needs these settings. Tap the button next to anything still missing.'**
+  String get phoneCheckIntro;
+
+  /// No description provided for @phoneCheckAllReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All set'**
+  String get phoneCheckAllReadyTitle;
+
+  /// No description provided for @phoneCheckAllReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders and widgets will run on time.'**
+  String get phoneCheckAllReadyBody;
+
+  /// No description provided for @phoneCheckMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} settings to fix'**
+  String phoneCheckMissingTitle(String count);
+
+  /// No description provided for @phoneCheckMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the ones with a button next to them below.'**
+  String get phoneCheckMissingBody;
+
+  /// No description provided for @phoneCheckGroupAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders and alarms'**
+  String get phoneCheckGroupAlerts;
+
+  /// No description provided for @phoneCheckGroupBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'While the app is closed'**
+  String get phoneCheckGroupBackground;
+
+  /// No description provided for @phoneCheckGroupLocks.
+  ///
+  /// In en, this message translates to:
+  /// **'For the locks'**
+  String get phoneCheckGroupLocks;
+
+  /// No description provided for @phoneCheckGroupOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get phoneCheckGroupOther;
+
+  /// No description provided for @phoneCheckGroupMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get phoneCheckGroupMore;
+
+  /// No description provided for @phoneCheckNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get phoneCheckNotificationsTitle;
+
+  /// No description provided for @phoneCheckNotificationsNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed to show reminders'**
+  String get phoneCheckNotificationsNeed;
+
+  /// No description provided for @phoneCheckExactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms on the minute'**
+  String get phoneCheckExactTitle;
+
+  /// No description provided for @phoneCheckExactNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'So reminders ring and the prayer widget changes on time'**
+  String get phoneCheckExactNeed;
+
+  /// No description provided for @phoneCheckFullScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen on the lock screen'**
+  String get phoneCheckFullScreenTitle;
+
+  /// No description provided for @phoneCheckFullScreenNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'To show alarms and full-screen reminders while the phone is locked'**
+  String get phoneCheckFullScreenNeed;
+
+  /// No description provided for @phoneCheckAlarmChannelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent alarm notifications'**
+  String get phoneCheckAlarmChannelTitle;
+
+  /// No description provided for @phoneCheckAlarmChannelNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'So the strong alarm\'s notification does not arrive silently'**
+  String get phoneCheckAlarmChannelNeed;
+
+  /// No description provided for @phoneCheckAutoStartDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You said it is on'**
+  String get phoneCheckAutoStartDone;
+
+  /// No description provided for @phoneCheckLocationNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'To take prayer times from where you are; not needed if you picked a city'**
+  String get phoneCheckLocationNeed;
+
+  /// No description provided for @phoneCheckBrandGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Step by step on {brand} phones'**
+  String phoneCheckBrandGuide(String brand);
+
+  /// No description provided for @phoneCheckReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the phone\'s settings.'**
+  String get phoneCheckReadFailed;
+
+  /// No description provided for @phoneCheckSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all settings'**
+  String get phoneCheckSeeAll;
+
+  /// No description provided for @profileSyncBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync and backup'**
+  String get profileSyncBackupTitle;
+
+  /// No description provided for @profileSyncBackupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now, or try again when it is stuck'**
+  String get profileSyncBackupSubtitle;
+
+  /// No description provided for @syncNowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNowButton;
+
+  /// No description provided for @syncNowDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync finished'**
+  String get syncNowDone;
+
+  /// No description provided for @syncNowFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync didn\'t finish. Check the internet and try again.'**
+  String get syncNowFailed;
+
+  /// No description provided for @cloudSyncErrorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem: {message}'**
+  String cloudSyncErrorLabel(String message);
 }
 
 class _AppLocalizationsDelegate

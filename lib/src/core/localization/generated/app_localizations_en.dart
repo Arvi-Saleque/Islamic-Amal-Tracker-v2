@@ -12314,4 +12314,106 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get widgetsPageRoutineDescription =>
       'Shows today\'s prayers and routine times with their amal and dhikr; tick them from the home screen.';
+
+  @override
+  String get phoneCheckIntro =>
+      'So reminders, alarms and widgets run on time even while the app is closed, your phone needs these settings. Tap the button next to anything still missing.';
+
+  @override
+  String get phoneCheckAllReadyTitle => 'All set';
+
+  @override
+  String get phoneCheckAllReadyBody =>
+      'Reminders and widgets will run on time.';
+
+  @override
+  String phoneCheckMissingTitle(String count) {
+    return '$count settings to fix';
+  }
+
+  @override
+  String get phoneCheckMissingBody =>
+      'Turn on the ones with a button next to them below.';
+
+  @override
+  String get phoneCheckGroupAlerts => 'Reminders and alarms';
+
+  @override
+  String get phoneCheckGroupBackground => 'While the app is closed';
+
+  @override
+  String get phoneCheckGroupLocks => 'For the locks';
+
+  @override
+  String get phoneCheckGroupOther => 'Other';
+
+  @override
+  String get phoneCheckGroupMore => 'More';
+
+  @override
+  String get phoneCheckNotificationsTitle => 'Notifications';
+
+  @override
+  String get phoneCheckNotificationsNeed => 'Needed to show reminders';
+
+  @override
+  String get phoneCheckExactTitle => 'Alarms on the minute';
+
+  @override
+  String get phoneCheckExactNeed =>
+      'So reminders ring and the prayer widget changes on time';
+
+  @override
+  String get phoneCheckFullScreenTitle => 'Full screen on the lock screen';
+
+  @override
+  String get phoneCheckFullScreenNeed =>
+      'To show alarms and full-screen reminders while the phone is locked';
+
+  @override
+  String get phoneCheckAlarmChannelTitle => 'Urgent alarm notifications';
+
+  @override
+  String get phoneCheckAlarmChannelNeed =>
+      'So the strong alarm\'s notification does not arrive silently';
+
+  @override
+  String get phoneCheckAutoStartDone => 'You said it is on';
+
+  @override
+  String get phoneCheckLocationNeed =>
+      'To take prayer times from where you are; not needed if you picked a city';
+
+  @override
+  String phoneCheckBrandGuide(String brand) {
+    return 'Step by step on $brand phones';
+  }
+
+  @override
+  String get phoneCheckReadFailed => 'Couldn\'t read the phone\'s settings.';
+
+  @override
+  String get phoneCheckSeeAll => 'See all settings';
+
+  @override
+  String get profileSyncBackupTitle => 'Sync and backup';
+
+  @override
+  String get profileSyncBackupSubtitle =>
+      'Sync now, or try again when it is stuck';
+
+  @override
+  String get syncNowButton => 'Sync now';
+
+  @override
+  String get syncNowDone => 'Sync finished';
+
+  @override
+  String get syncNowFailed =>
+      'Sync didn\'t finish. Check the internet and try again.';
+
+  @override
+  String cloudSyncErrorLabel(String message) {
+    return 'Problem: $message';
+  }
 }
