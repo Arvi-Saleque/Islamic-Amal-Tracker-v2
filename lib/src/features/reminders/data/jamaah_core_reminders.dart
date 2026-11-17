@@ -5,6 +5,7 @@ import '../../../core/database/database_enums.dart';
 import '../../prayer/data/jamaah_settings_repository.dart';
 import '../../prayer/data/prayer_notification_scheduler.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
+import '../../prayer/domain/prayer_gender.dart';
 import '../../settings/data/settings_repository.dart';
 import 'reminder_notification_service.dart';
 import 'reminder_repository.dart';
@@ -24,7 +25,14 @@ class JamaahCoreReminders {
     required this.settings,
     required this.reschedule,
     required this.turnOff,
-  });
+    Future<bool> Function()? jamaatApplies,
+    Future<void> Function(ReminderRule rule)? switchOff,
+  }) : jamaatApplies = jamaatApplies ?? _always,
+       switchOff =
+           switchOff ??
+           ((rule) => reminders.toggleReminderEnabled(rule.id, false));
+
+  static Future<bool> _always() async => true;
 
   final ReminderRepository reminders;
   final JamaahSettingsRepository jamaah;
@@ -36,6 +44,14 @@ class JamaahCoreReminders {
 
   /// Turns a reminder rule off and cancels what it scheduled.
   final Future<void> Function(ReminderRule rule) turnOff;
+
+  /// False for a woman (gender plan G3, 2026-11-17): jamaat times then do
+  /// not move the core reminders, which keep their own time.
+  final Future<bool> Function() jamaatApplies;
+
+  /// Switches a reminder off and cancels what it scheduled, keeping it in
+  /// the list so the user can switch it on again ([turnOff] removes it).
+  final Future<void> Function(ReminderRule rule) switchOff;
 
   static const prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
   static const defaultLeadMinutes = 10;
@@ -85,12 +101,14 @@ class JamaahCoreReminders {
     final core = await coreRuleFor(prayer);
     if (core == null) return false;
     final hasJamaah =
+        await jamaatApplies() &&
         (await jamaah.getJamaahSettings()).getRegular(prayer) != null;
     final current = ReminderScheduleSnapshot.of(core);
     final saved = await settings.getSettingValue(savedScheduleKey(prayer));
 
     if (!hasJamaah && !current.isJamaah) {
-      if (saved != null) await settings.clearSettingValue(savedScheduleKey(prayer));
+      if (saved != null)
+        await settings.clearSettingValue(savedScheduleKey(prayer));
       return false;
     }
     if (hasJamaah && !current.isJamaah) {
@@ -110,7 +128,9 @@ class JamaahCoreReminders {
       // the core reminder never goes silent for want of a jamaat time.
       return _apply(
         core,
-        before != null && !before.isJamaah ? before : defaultScheduleFor(prayer),
+        before != null && !before.isJamaah
+            ? before
+            : defaultScheduleFor(prayer),
       );
     }
     return false;
@@ -128,6 +148,32 @@ class JamaahCoreReminders {
       }
     }
     return changed;
+  }
+
+  /// Turns off the separate before/after-jamaat reminders (Jumu'ah's too),
+  /// without deleting them: "বোন" chosen (G3). The user can turn them on
+  /// again. How many were turned off.
+  Future<int> turnOffSeparateReminders() async {
+    var count = 0;
+    for (final target in [
+      for (final prayer in prayers) '${prayer}_jamaah',
+      'jumuah_jamaah',
+    ]) {
+      final rules = await reminders.getRulesForTarget(
+        targetType: ReminderTargetType.prayer,
+        targetId: target,
+      );
+      for (final rule in rules) {
+        if (rule.isCore || !rule.isEnabled || rule.deletedAt != null) continue;
+        if (rule.scheduleType != ReminderScheduleType.beforeJamaah.value &&
+            rule.scheduleType != ReminderScheduleType.afterJamaah.value) {
+          continue;
+        }
+        await switchOff(rule);
+        count++;
+      }
+    }
+    return count;
   }
 
   /// How many minutes before the jamaat [prayer]'s core reminder rings.
@@ -202,6 +248,13 @@ final jamaahCoreRemindersProvider = Provider<JamaahCoreReminders>((ref) {
     reminders: repository,
     jamaah: ref.read(jamaahSettingsRepositoryProvider),
     settings: ref.read(settingsRepositoryProvider),
+    jamaatApplies: () async =>
+        prayerGenderFromValue(
+          await ref
+              .read(settingsRepositoryProvider)
+              .getSettingValue(prayerGenderSettingKey),
+        ) !=
+        PrayerGender.female,
     reschedule: (before, after) async {
       await cancel(before);
       if (_isPrayerRelative(after)) {
@@ -212,6 +265,10 @@ final jamaahCoreRemindersProvider = Provider<JamaahCoreReminders>((ref) {
       } else {
         await service.scheduleReminder(after);
       }
+    },
+    switchOff: (rule) async {
+      await repository.toggleReminderEnabled(rule.id, false);
+      await cancel(rule);
     },
     turnOff: (rule) async {
       await repository.disableReminderForTarget(

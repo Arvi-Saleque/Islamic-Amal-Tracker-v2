@@ -17,6 +17,7 @@ import 'providers/selected_prayer_date_controller.dart';
 import 'widgets/prayer_date_switcher.dart';
 import 'widgets/prayer_helpers.dart';
 import 'widgets/prayer_dashboard.dart';
+import 'widgets/prayer_gender_choices.dart';
 import 'widgets/prayer_screen_header.dart';
 import 'widgets/prayer_times_horizontal_card.dart';
 import '../../../core/onboarding/application/showcase_tour_providers.dart';
@@ -43,6 +44,10 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _handlePrayerShowcaseStart();
+      // Once, for people who had the app before "ভাই / বোন" existed.
+      maybeAskPrayerGender(context, ref).catchError((Object error) {
+        debugPrint('Prayer gender question failed: $error');
+      });
     });
   }
 

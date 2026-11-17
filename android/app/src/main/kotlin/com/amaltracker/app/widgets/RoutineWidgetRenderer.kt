@@ -282,25 +282,32 @@ object RoutineWidgetRenderer {
 
         val noOp = actionIntent(context, RoutineWidgetActionReceiver.OP_NOOP, "", 7660 + widgetId)
         val fardIds = intArrayOf(R.id.btn_routine_fard_j, R.id.btn_routine_fard_a, R.id.btn_routine_fard_l)
-        val fardLabels = intArrayOf(R.string.routine_widget_jamaah, R.string.routine_widget_awal, R.string.routine_widget_late)
-        val fardTypes = arrayOf("fard_jamaah", "fard_awal", "fard_late")
+        // Which buttons (a woman has no Jamaat one): from the prayer snapshot.
+        val fardTypes = prayer.fardButtons
         if (fard == null) {
             fardIds.forEach { views.setViewVisibility(it, View.GONE) }
         } else {
             val completed = PrayerStatuses.isCompleted(fard.status)
-            val selected = when (fard.status) {
-                "jamaah" -> 0
-                "late" -> 2
-                else -> 1
-            }
+            val selected = fardTypes.indexOf(FardButtons.typeForStatus(fard.status))
             for (i in fardIds.indices) {
                 val id = fardIds[i]
-                val label = strings.getString(fardLabels[i])
+                val type = fardTypes.getOrNull(i)
+                if (type == null) {
+                    views.setViewVisibility(id, View.GONE)
+                    continue
+                }
+                val label = strings.getString(
+                    when (type) {
+                        FardButtons.JAMAAH -> R.string.routine_widget_jamaah
+                        FardButtons.LATE -> R.string.routine_widget_late
+                        else -> R.string.routine_widget_awal
+                    }
+                )
                 views.setViewVisibility(id, View.VISIBLE)
                 views.setTextViewText(id, label)
                 style(id, completed && i == selected, completed || fard.isActionEnabled)
                 val click = if (!completed && fard.isActionEnabled) {
-                    prayerIntent(context, widgetId, i, fard, fardTypes[i], "${active.prayerLabel} · $label", fard.dateIso ?: prayer.snapshotDateIso)
+                    prayerIntent(context, widgetId, i, fard, type, "${active.prayerLabel} · $label", fard.dateIso ?: prayer.snapshotDateIso)
                 } else {
                     noOp
                 }

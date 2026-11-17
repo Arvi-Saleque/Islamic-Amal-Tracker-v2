@@ -26,6 +26,7 @@ void main() {
   late JamaahCoreReminders link;
   late List<(String, String)> rescheduled;
   late List<String> turnedOff;
+  late bool jamaatApplies;
 
   setUp(() async {
     database = AppDatabase.forTesting(NativeDatabase.memory());
@@ -83,7 +84,9 @@ void main() {
     ]);
     rescheduled = [];
     turnedOff = [];
+    jamaatApplies = true;
     link = JamaahCoreReminders(
+      jamaatApplies: () async => jamaatApplies,
       reminders: reminders,
       jamaah: jamaah,
       settings: settings,
@@ -130,7 +133,10 @@ void main() {
   });
 
   test('Dhuhr goes back to its fixed 1 pm', () async {
-    await jamaah.saveRegularTime('dhuhr', const TimeOfDay(hour: 13, minute: 30));
+    await jamaah.saveRegularTime(
+      'dhuhr',
+      const TimeOfDay(hour: 13, minute: 30),
+    );
     await link.followAll();
     expect((await core('dhuhr')).scheduleType, 'before_jamaah');
 
@@ -170,5 +176,50 @@ void main() {
 
     expect(await link.followAll(), isFalse);
     expect((await core('fajr')).scheduleType, 'after_prayer_start');
+  });
+
+  // Gender plan G3 (2026-11-17): for a woman the jamaat does not move the
+  // core reminders, and the separate jamaat reminders are turned off.
+  test('a woman: core reminders keep their own time', () async {
+    await jamaah.saveRegularTime('fajr', const TimeOfDay(hour: 5, minute: 15));
+    await link.followAll();
+    expect((await core('fajr')).scheduleType, 'before_jamaah');
+
+    jamaatApplies = false;
+    expect(await link.followAll(), isTrue);
+    expect((await core('fajr')).scheduleType, 'after_prayer_start');
+    // The jamaat time itself stays (it is hers to clear).
+    expect((await jamaah.getJamaahSettings()).getRegular('fajr'), isNotNull);
+
+    jamaatApplies = true;
+    await link.followAll();
+    expect((await core('fajr')).scheduleType, 'before_jamaah');
+  });
+
+  test('the separate jamaat reminders are turned off, not deleted', () async {
+    for (final (target, type) in [
+      ('asr_jamaah', ReminderScheduleType.beforeJamaah),
+      ('jumuah_jamaah', ReminderScheduleType.afterJamaah),
+    ]) {
+      await reminders.savePrayerRelativeReminder(
+        targetType: ReminderTargetType.prayer,
+        targetId: target,
+        title: target,
+        scheduleType: type,
+        anchorPrayer: 'asr',
+        anchorOffset: 10,
+      );
+    }
+
+    expect(await link.turnOffSeparateReminders(), 2);
+    final asr = await reminders.getRulesForTarget(
+      targetType: ReminderTargetType.prayer,
+      targetId: 'asr_jamaah',
+    );
+    expect(asr, hasLength(1));
+    expect(asr.single.isEnabled, isFalse);
+    expect(asr.single.deletedAt, isNull);
+    // The core reminders are left alone.
+    expect((await core('fajr')).isEnabled, isTrue);
   });
 }

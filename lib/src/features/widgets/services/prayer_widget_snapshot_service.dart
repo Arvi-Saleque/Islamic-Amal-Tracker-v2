@@ -21,7 +21,9 @@ import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../prayer/data/prayer_time_service.dart';
 import '../../prayer/data/prayer_time_zone.dart';
+import '../../prayer/domain/prayer_gender.dart';
 import '../../prayer/domain/prayer_window_resolver.dart';
+import '../../settings/data/settings_repository.dart';
 import '../../prayer/presentation/widgets/prayer_helpers.dart';
 import '../models/prayer_widget_snapshot.dart';
 import 'prayer_widget_engine_config.dart';
@@ -40,7 +42,21 @@ class PrayerWidgetSnapshotService {
 
   final Ref _ref;
 
+  /// The fard buttons for this person, read at the start of every refresh
+  /// (gender plan: a woman has no Jamaat button).
+  List<String> _fardButtons = PrayerWidgetSnapshot.defaultFardButtons;
+
   Future<void> refreshSnapshot() async {
+    try {
+      final gender = prayerGenderFromValue(
+        await _ref
+            .read(settingsRepositoryProvider)
+            .getSettingValue(prayerGenderSettingKey),
+      );
+      _fardButtons = [for (final mark in fardMarksFor(gender)) mark.widgetType];
+    } catch (_) {
+      _fardButtons = PrayerWidgetSnapshot.defaultFardButtons;
+    }
     if (!Platform.isAndroid) return;
 
     final l10n = await loadBackgroundL10n(_ref.read(appDatabaseProvider));
@@ -350,6 +366,7 @@ class PrayerWidgetSnapshotService {
       fardJamaahShort: l10n.widgetFardJamaahShort,
       fardAwalShort: l10n.widgetFardAwalShort,
       fardLateShort: l10n.widgetFardLateShort,
+      fardButtons: _fardButtons,
       missedTracking: missedTracking,
     );
   }
@@ -425,6 +442,7 @@ class PrayerWidgetSnapshotService {
       fardJamaahShort: l10n.widgetFardJamaahShort,
       fardAwalShort: l10n.widgetFardAwalShort,
       fardLateShort: l10n.widgetFardLateShort,
+      fardButtons: _fardButtons,
     );
   }
 
@@ -734,7 +752,9 @@ String _fardPartStatus(PrayerLog log) {
     if (log.jamaatStatus == JamaatStatus.congregation.value) {
       return 'jamaah';
     }
-    if (log.jamaatStatus == JamaatStatus.alone.value) {
+    // Alone, or a woman's prayer (congregation does not apply).
+    if (log.jamaatStatus == JamaatStatus.alone.value ||
+        log.jamaatStatus == JamaatStatus.notApplicable.value) {
       return 'awal';
     }
   }

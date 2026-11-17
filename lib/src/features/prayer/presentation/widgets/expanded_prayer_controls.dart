@@ -7,7 +7,9 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../data/prayer_repository.dart';
+import '../../data/prayer_gender_service.dart';
 import '../../data/prayer_settings_repository.dart';
+import '../../domain/prayer_gender.dart';
 import '../providers/prayer_mutation_controller.dart';
 import 'jumuah_controls.dart';
 import 'prayer_helpers.dart';
@@ -153,13 +155,9 @@ class ExpandedPrayerControls extends ConsumerWidget {
     final tokens = context.tokens;
 
     final fardStatus = fardStatusFromValue(log.fardStatus);
-    final punctualityStatus = punctualityStatusFromValue(log.punctualityStatus);
-    final jamaatStatus = jamaatStatusFromValue(log.jamaatStatus);
     final sunnahBefore = sunnahStatusFromValue(log.sunnahBeforeStatus);
     final sunnahAfter = sunnahStatusFromValue(log.sunnahAfterStatus);
     final witr = witrStatusFromValue(log.witrStatus);
-
-    final isFardPrayed = fardStatus == FardStatus.prayed;
 
     // Harmonious curated color scheme matching the mockup using theme tokens
     final goldColor = tokens.primaryAccent;
@@ -171,11 +169,42 @@ class ExpandedPrayerControls extends ConsumerWidget {
     final isDhuhr = log.prayerName == 'dhuhr';
     final jumuahEnabledAsync = ref.watch(jumuahTrackingEnabledProvider);
     final jumuahEnabled = jumuahEnabledAsync.value ?? false;
+    // What fits the person (gender plan, 2026-11-17).
+    final gender = ref.watch(prayerGenderProvider).value;
+    final marks = fardMarksFor(gender);
+    final selectedMark = fardMarkOf(
+      fardStatus: log.fardStatus,
+      punctualityStatus: log.punctualityStatus,
+      jamaatStatus: log.jamaatStatus,
+    );
+    Widget markPill(FardMark mark) {
+      final statuses = fardMarkStatuses(mark, gender);
+      return MockupSelectablePill<FardStatus>(
+        key: ValueKey('fard-mark.${mark.name}'),
+        label: switch (mark) {
+          FardMark.jamaah => l10n.jamaah,
+          FardMark.awal => l10n.awal,
+          FardMark.late => l10n.late,
+        },
+        value: FardStatus.prayed,
+        selectedValue: selectedMark == mark
+            ? FardStatus.prayed
+            : FardStatus.notMarked,
+        activeColor: mark == FardMark.late ? goldColor : greenColor,
+        onTap: () => _updateFard(
+          context,
+          ref,
+          FardStatus.prayed,
+          punctuality: statuses.punctuality,
+          jamaat: statuses.jamaat,
+        ),
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (isFriday && isDhuhr) ...[
+        if (isFriday && isDhuhr && jumuahAllowedFor(gender)) ...[
           Container(
             width: double.infinity,
             margin: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -259,42 +288,8 @@ class ExpandedPrayerControls extends ConsumerWidget {
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
               children: [
-                MockupSelectablePill<FardStatus>(
-                  label: l10n.jamaah,
-                  value: FardStatus.prayed,
-                  selectedValue:
-                      isFardPrayed &&
-                          punctualityStatus == PunctualityStatus.onTime &&
-                          jamaatStatus == JamaatStatus.congregation
-                      ? FardStatus.prayed
-                      : FardStatus.notMarked,
-                  activeColor: greenColor,
-                  onTap: () => _updateFard(
-                    context,
-                    ref,
-                    FardStatus.prayed,
-                    punctuality: PunctualityStatus.onTime,
-                    jamaat: JamaatStatus.congregation,
-                  ),
-                ),
-                MockupSelectablePill<FardStatus>(
-                  label: l10n.awal,
-                  value: FardStatus.prayed,
-                  selectedValue:
-                      isFardPrayed &&
-                          punctualityStatus == PunctualityStatus.onTime &&
-                          jamaatStatus == JamaatStatus.alone
-                      ? FardStatus.prayed
-                      : FardStatus.notMarked,
-                  activeColor: greenColor,
-                  onTap: () => _updateFard(
-                    context,
-                    ref,
-                    FardStatus.prayed,
-                    punctuality: PunctualityStatus.onTime,
-                    jamaat: JamaatStatus.alone,
-                  ),
-                ),
+                for (final mark in marks)
+                  if (mark != FardMark.late) markPill(mark),
                 MockupSelectablePill<FardStatus>(
                   label: l10n.pending,
                   value: FardStatus.notMarked,
@@ -302,25 +297,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   activeColor: greyColor,
                   onTap: () => _updateFard(context, ref, FardStatus.notMarked),
                 ),
-                MockupSelectablePill<FardStatus>(
-                  label: l10n.late,
-                  value: FardStatus.prayed,
-                  selectedValue:
-                      isFardPrayed &&
-                          punctualityStatus == PunctualityStatus.lateWithinTime
-                      ? FardStatus.prayed
-                      : FardStatus.notMarked,
-                  activeColor: goldColor,
-                  onTap: () => _updateFard(
-                    context,
-                    ref,
-                    FardStatus.prayed,
-                    punctuality: PunctualityStatus.lateWithinTime,
-                    jamaat: jamaatStatus == JamaatStatus.notApplicable
-                        ? JamaatStatus.alone
-                        : jamaatStatus,
-                  ),
-                ),
+                if (marks.contains(FardMark.late)) markPill(FardMark.late),
                 MockupSelectablePill<FardStatus>(
                   label: l10n.kaza,
                   value: FardStatus.kaza,
@@ -335,15 +312,17 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   activeColor: redColor,
                   onTap: () => _updateFard(context, ref, FardStatus.missed),
                 ),
-                // A valid reason (period, illness, travel): left out of
-                // stats, streak, kaza and the salah lock.
-                MockupSelectablePill<FardStatus>(
-                  label: l10n.excused,
-                  value: FardStatus.excused,
-                  selectedValue: fardStatus,
-                  activeColor: greyColor,
-                  onTap: () => _updateFard(context, ref, FardStatus.excused),
-                ),
+                // A valid reason (a woman's period): left out of stats,
+                // streak, kaza and the salah lock. Not for men (gender plan).
+                if (excusedAllowedFor(gender) ||
+                    fardStatus == FardStatus.excused)
+                  MockupSelectablePill<FardStatus>(
+                    label: l10n.excused,
+                    value: FardStatus.excused,
+                    selectedValue: fardStatus,
+                    activeColor: greyColor,
+                    onTap: () => _updateFard(context, ref, FardStatus.excused),
+                  ),
               ],
             ),
           ),

@@ -101,6 +101,13 @@ bool isPrayerInCongregation(PrayerLog log) {
       log.jamaatStatus == JamaatStatus.congregation.value;
 }
 
+/// A fard prayed at the start of its time (alone or, for a woman, with
+/// congregation not applying); not Jumu'ah.
+bool isPrayerOnTime(PrayerLog log) =>
+    !log.isJumuah &&
+    log.fardStatus == FardStatus.prayed.value &&
+    log.punctualityStatus == PunctualityStatus.onTime.value;
+
 PunctualityStatus punctualityStatusFromValue(String value) {
   return PunctualityStatus.values.firstWhere(
     (status) => status.value == value,

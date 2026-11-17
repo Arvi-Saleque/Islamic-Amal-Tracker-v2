@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
-import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
@@ -10,6 +9,9 @@ import '../../data/prayer_time_models.dart';
 import '../kaza_screen.dart';
 import '../providers/expanded_prayer_log_controller.dart';
 import 'prayer_checklist_title.dart';
+import '../../../stats/data/prayer_stats_rules.dart';
+import '../../data/prayer_gender_service.dart';
+import '../../domain/prayer_gender.dart';
 import 'prayer_day_excused.dart';
 import 'prayer_helpers.dart';
 import 'prayer_log_card.dart';
@@ -34,20 +36,23 @@ class PrayerDashboard extends ConsumerWidget {
     final completeFard = countable.where(isPrayerCompleted).length;
     final kaza = countable.where(isPrayerKaza).length;
     final missed = countable.where(isPrayerMissed).length;
-    final jamaat = countable.where(isPrayerInCongregation).length;
+    // A woman: prayed at the start of the time instead of in congregation.
+    final gender = ref.watch(prayerGenderProvider).value;
+    final female = gender == PrayerGender.female;
+    final jamaat = female
+        ? countable.where(isPrayerOnTime).length
+        : countable.where(isPrayerInCongregation).length;
 
     double score = 0.0;
     for (final log in countable) {
       if (isPrayerCompleted(log) || isPrayerKaza(log)) {
-        if (log.isJumuah) {
-          score += 1.0;
-        } else if (log.fardStatus == FardStatus.kaza.value) {
-          score += 0.3;
-        } else if (log.jamaatStatus == JamaatStatus.alone.value) {
-          score += 0.5;
-        } else {
-          score += 1.0;
-        }
+        // The stats rule, so the page and the stats agree.
+        score += prayedFardScore(
+          isJumuah: log.isJumuah,
+          fardStatus: log.fardStatus,
+          punctualityStatus: log.punctualityStatus,
+          jamaatStatus: log.jamaatStatus,
+        );
       }
     }
 
@@ -65,14 +70,17 @@ class PrayerDashboard extends ConsumerWidget {
           kaza: kaza,
           missed: missed,
           jamaat: jamaat,
+          female: female,
           progress: progress,
           hasLocation: hasLocation,
         ),
         const SizedBox(height: AppSpacing.xl),
         PrayerChecklistTitle(title: l10n.prayerChecklist),
         const SizedBox(height: AppSpacing.md),
-        PrayerDayExcusedCard(logs: logs),
-        const SizedBox(height: AppSpacing.md),
+        if (excusedAllowedFor(gender)) ...[
+          PrayerDayExcusedCard(logs: logs),
+          const SizedBox(height: AppSpacing.md),
+        ],
         for (final log in logs) ...[
           (() {
             final matched =
@@ -100,6 +108,7 @@ Widget _buildPrayerProgressCard(
   required int kaza,
   required int missed,
   required int jamaat,
+  required bool female,
   required double progress,
   required bool hasLocation,
 }) {
@@ -154,7 +163,8 @@ Widget _buildPrayerProgressCard(
                   Icons.info_outline_rounded,
                   color: tokens.textSecondary,
                 ),
-                onPressed: () => _showScoringInfoSheet(context, tokens),
+                onPressed: () =>
+                    _showScoringInfoSheet(context, tokens, female: female),
                 tooltip: l10n.scoringSystemTitle,
                 visualDensity: VisualDensity.compact,
               ),
@@ -294,8 +304,10 @@ Widget _buildPrayerProgressCard(
                       Expanded(
                         child: _buildMiniMetricCard(
                           context,
-                          icon: Icons.people_outline_rounded,
-                          label: l10n.jamaah,
+                          icon: female
+                              ? Icons.schedule_rounded
+                              : Icons.people_outline_rounded,
+                          label: female ? l10n.awal : l10n.jamaah,
                           value: AppTimeFormatter.localizeDigits(
                             '$jamaat/$completed',
                             l10n.localeName,
@@ -445,7 +457,13 @@ Widget _buildKazaManagerButton(
   );
 }
 
-void _showScoringInfoSheet(BuildContext context, AppThemeTokens tokens) {
+/// The scores (prayer_stats_rules.dart): a woman's prayer at the start of
+/// its time is 1, she has no jamaat row (gender plan, 2026-11-17).
+void _showScoringInfoSheet(
+  BuildContext context,
+  AppThemeTokens tokens, {
+  required bool female,
+}) {
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -490,26 +508,38 @@ void _showScoringInfoSheet(BuildContext context, AppThemeTokens tokens) {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
+              if (!female)
+                _buildScoreRow(
+                  context,
+                  tokens,
+                  l10n.scoringJamaah,
+                  AppTimeFormatter.localizeDigits(
+                    '+1.0 (20%)',
+                    AppLocalizations.of(context).localeName,
+                  ),
+                  Icons.groups_rounded,
+                  tokens.successColor,
+                ),
               _buildScoreRow(
                 context,
                 tokens,
-                l10n.scoringJamaah,
+                female ? l10n.scoringAwalOnTime : l10n.scoringAwalAlone,
                 AppTimeFormatter.localizeDigits(
-                  '+1.0 (20%)',
+                  female ? '+1.0 (20%)' : '+0.5 (10%)',
                   AppLocalizations.of(context).localeName,
                 ),
-                Icons.groups_rounded,
-                tokens.successColor,
+                Icons.person_outline_rounded,
+                tokens.primaryAccent,
               ),
               _buildScoreRow(
                 context,
                 tokens,
-                l10n.scoringAwalAlone,
+                l10n.scoringLate,
                 AppTimeFormatter.localizeDigits(
                   '+0.5 (10%)',
                   AppLocalizations.of(context).localeName,
                 ),
-                Icons.person_outline_rounded,
+                Icons.hourglass_bottom_rounded,
                 tokens.primaryAccent,
               ),
               _buildScoreRow(

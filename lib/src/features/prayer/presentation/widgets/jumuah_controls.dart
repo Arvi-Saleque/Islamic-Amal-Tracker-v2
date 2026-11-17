@@ -6,7 +6,9 @@ import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../../data/prayer_gender_service.dart';
 import '../../data/prayer_repository.dart';
+import '../../domain/prayer_gender.dart';
 import '../providers/prayer_mutation_controller.dart';
 import 'prayer_helpers.dart';
 
@@ -59,12 +61,15 @@ class JumuahControls extends ConsumerWidget {
               accent: colorScheme.error,
               onTap: () => _updateJumuah(context, ref, JumuahStatus.missed),
             ),
-            PremiumSelectablePill(
-              label: l10n.excused,
-              selected: status == JumuahStatus.excused,
-              accent: colorScheme.onSurfaceVariant,
-              onTap: () => _updateJumuah(context, ref, JumuahStatus.excused),
-            ),
+            // Not for men (gender plan); an old mark still shows.
+            if (excusedAllowedFor(ref.watch(prayerGenderProvider).value) ||
+                status == JumuahStatus.excused)
+              PremiumSelectablePill(
+                label: l10n.excused,
+                selected: status == JumuahStatus.excused,
+                accent: colorScheme.onSurfaceVariant,
+                onTap: () => _updateJumuah(context, ref, JumuahStatus.excused),
+              ),
           ],
         ),
       ],

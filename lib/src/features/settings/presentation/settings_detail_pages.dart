@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'widgets/settings_action_tile.dart';
+import '../../prayer/data/prayer_gender_service.dart';
+import '../../prayer/domain/prayer_gender.dart';
 
 import '../../../../core/auth/application/auth_notifier.dart';
 import '../../../../core/auth/application/auth_state.dart';
@@ -266,6 +268,8 @@ class ProfileDetailPage extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: AppSpacing.lg),
+          const PrayerGenderCard(),
         ],
       );
     }
@@ -373,6 +377,8 @@ class ProfileDetailPage extends ConsumerWidget {
             ],
           ),
         ),
+        const SizedBox(height: AppSpacing.lg),
+        const PrayerGenderCard(),
       ],
     );
   }
@@ -427,6 +433,65 @@ class ProfileDetailPage extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// "নামাজের হিসাব: ভাই / বোন" (gender plan, 2026-11-17). Works signed out
+/// too; changing it fits the prayer page and the widgets.
+class PrayerGenderCard extends ConsumerWidget {
+  const PrayerGenderCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final gender = ref.watch(prayerGenderProvider).value;
+
+    return PremiumCard(
+      key: const ValueKey('profile.prayer-gender'),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.profilePrayerGenderTitle,
+            style: textTheme.titleMedium?.copyWith(
+              color: tokens.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(switch (gender) {
+            PrayerGender.male => l10n.prayerGenderMaleDescription,
+            PrayerGender.female => l10n.prayerGenderFemaleDescription,
+            null => l10n.prayerGenderSubtitle,
+          }, style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary)),
+          const SizedBox(height: AppSpacing.md),
+          SegmentedButton<PrayerGender>(
+            emptySelectionAllowed: true,
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: PrayerGender.male,
+                icon: const Icon(Icons.man_rounded),
+                label: Text(l10n.prayerGenderMale),
+              ),
+              ButtonSegment(
+                value: PrayerGender.female,
+                icon: const Icon(Icons.woman_rounded),
+                label: Text(l10n.prayerGenderFemale),
+              ),
+            ],
+            selected: {?gender},
+            onSelectionChanged: (picked) {
+              if (picked.isEmpty) return;
+              ref.read(prayerGenderServiceProvider).save(picked.first);
+            },
+          ),
+        ],
+      ),
     );
   }
 }

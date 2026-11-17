@@ -5825,5 +5825,17 @@
   "syncNowDone": "Sync finished",
   "syncNowFailed": "Sync didn't finish. Check the internet and try again.",
   "cloudSyncErrorLabel": "Problem: {message}",
-  "@cloudSyncErrorLabel": {"placeholders": {"message": {"type": "String"}}}
+  "@cloudSyncErrorLabel": {"placeholders": {"message": {"type": "String"}}},
+  "onboardingStepGender": "You",
+  "prayerGenderTitle": "Brother or sister?",
+  "prayerGenderSubtitle": "The prayer page and the widgets fit your answer. You can change it later in Profile.",
+  "prayerGenderMale": "Brother",
+  "prayerGenderMaleDescription": "Full points in congregation, half alone. No \"excused\".",
+  "prayerGenderFemale": "Sister",
+  "prayerGenderFemaleDescription": "Full points for praying at the start of the time. No congregation or Jumu'ah; \"excused\" is there.",
+  "prayerGenderLater": "Later",
+  "prayerGenderNotSet": "Not set",
+  "profilePrayerGenderTitle": "Prayer tracking (brother / sister)",
+  "scoringAwalOnTime": "At the start of the time",
+  "scoringLate": "Late, within the time"
 }

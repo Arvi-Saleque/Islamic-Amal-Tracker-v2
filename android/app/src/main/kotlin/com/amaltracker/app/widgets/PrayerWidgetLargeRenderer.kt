@@ -255,32 +255,29 @@ object PrayerWidgetLargeRenderer {
 
         val noOp = noOpIntent(context, 7640 + widgetId)
         val fardIds = intArrayOf(R.id.btn_pwl_fard_j, R.id.btn_pwl_fard_a, R.id.btn_pwl_fard_l)
-        val fardLabels = intArrayOf(R.string.routine_widget_jamaah, R.string.routine_widget_awal, R.string.routine_widget_late)
-        val fardTypes = arrayOf("fard_jamaah", "fard_awal", "fard_late")
+        // Which buttons (a woman has no Jamaat one): from the snapshot.
+        val fardTypes = snapshot.fardButtons
         if (fard == null) {
             fardIds.forEach { views.setViewVisibility(it, View.GONE) }
         } else {
             val completed = PrayerStatuses.isCompleted(fard.status)
-            val selected = when (fard.status) {
-                "jamaah" -> 0
-                "late" -> 2
-                else -> 1
-            }
+            val selected = fardTypes.indexOf(FardButtons.typeForStatus(fard.status))
             for (i in fardIds.indices) {
                 val id = fardIds[i]
-                val label = strings.getString(fardLabels[i])
-                val shortLabel = when (i) {
-                    0 -> snapshot.fardJamaahShort
-                    1 -> snapshot.fardAwalShort
-                    else -> snapshot.fardLateShort
+                val type = fardTypes.getOrNull(i)
+                if (type == null) {
+                    views.setViewVisibility(id, View.GONE)
+                    continue
                 }
+                val label = strings.getString(fardLabelRes(type))
+                val shortLabel = FardButtons.shortLabel(snapshot, type)
                 views.setViewVisibility(id, View.VISIBLE)
                 views.setTextViewText(id, if (shortFard && shortLabel.isNotBlank()) shortLabel else label)
                 style(id, completed && i == selected, completed || fard.isActionEnabled)
                 views.setOnClickPendingIntent(
                     id,
                     if (!completed && fard.isActionEnabled) {
-                        markIntent(context, widgetId, i, fard, fardTypes[i], "${active.prayerLabel} · $label", fard.dateIso ?: snapshot.snapshotDateIso)
+                        markIntent(context, widgetId, i, fard, type, "${active.prayerLabel} · $label", fard.dateIso ?: snapshot.snapshotDateIso)
                     } else {
                         noOp
                     }
@@ -403,6 +400,12 @@ object PrayerWidgetLargeRenderer {
         }
         val pending = PendingIntent.getBroadcast(context, REQUEST_TICK, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         setWidgetRefreshAlarm(context, at, pending)
+    }
+
+    private fun fardLabelRes(type: String): Int = when (type) {
+        FardButtons.JAMAAH -> R.string.routine_widget_jamaah
+        FardButtons.LATE -> R.string.routine_widget_late
+        else -> R.string.routine_widget_awal
     }
 
     private fun markIntent(
