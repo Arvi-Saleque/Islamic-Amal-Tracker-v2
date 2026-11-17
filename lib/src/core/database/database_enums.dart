@@ -142,7 +142,13 @@ enum PunctualityStatus {
 }
 
 enum JamaatStatus {
+  /// In congregation; with the jamaat split on: from the first takbir, or no
+  /// rakat missed (takbir-e-ula).
   congregation('congregation'),
+
+  /// In congregation, at least one rakat missed (masbuq). Only with the
+  /// jamaat split on (gender plan step 2, 2026-11-17).
+  congregationMasbuq('congregation_masbuq'),
   alone('alone'),
   notApplicable('not_applicable');
 

@@ -20,6 +20,10 @@ const prayerGenderSettingKey = 'profile.gender';
 /// so a phone that already had the app asks only once.
 const prayerGenderAskedSettingKey = 'profile.gender_asked';
 
+/// Synced app setting: "1" splits the jamaat into takbir-e-ula and masbuq
+/// (a man only; off by default, user's decision J3).
+const prayerJamaatSplitSettingKey = 'prayer.jamaat_split';
+
 PrayerGender? prayerGenderFromValue(String? value) {
   for (final gender in PrayerGender.values) {
     if (gender.value == value) return gender;
@@ -30,8 +34,14 @@ PrayerGender? prayerGenderFromValue(String? value) {
 /// One way of marking a fard prayed, as a button on the prayer page and the
 /// widgets.
 enum FardMark {
-  /// In congregation.
+  /// In congregation (the split off).
   jamaah('fard_jamaah'),
+
+  /// In congregation from the first takbir, or no rakat missed (split on).
+  takbirUla('fard_takbir_ula'),
+
+  /// In congregation, at least one rakat missed (split on).
+  masbuq('fard_masbuq'),
 
   /// On time, alone (a woman: on time, congregation does not apply).
   awal('fard_awal'),
@@ -45,11 +55,35 @@ enum FardMark {
   final String widgetType;
 }
 
-/// The marks offered, in order. A woman has no congregation button.
-List<FardMark> fardMarksFor(PrayerGender? gender) => switch (gender) {
-  PrayerGender.female => const [FardMark.awal, FardMark.late],
-  _ => const [FardMark.jamaah, FardMark.awal, FardMark.late],
-};
+/// The marks offered on the prayer page, in order. A woman has no
+/// congregation button; with the split on, a man has two.
+List<FardMark> fardMarksFor(PrayerGender? gender, {bool split = false}) =>
+    switch (gender) {
+      PrayerGender.female => const [FardMark.awal, FardMark.late],
+      _ when split => const [
+        FardMark.takbirUla,
+        FardMark.masbuq,
+        FardMark.awal,
+        FardMark.late,
+      ],
+      _ => const [FardMark.jamaah, FardMark.awal, FardMark.late],
+    };
+
+/// The widgets' buttons (at most three). With the split on: takbir-e-ula,
+/// masbuq, awal; "late" stays in the app (J3).
+List<FardMark> widgetFardMarksFor(PrayerGender? gender, {bool split = false}) {
+  final marks = fardMarksFor(gender, split: split);
+  return marks.length > 3 ? marks.take(3).toList() : marks;
+}
+
+/// The split only applies to a man (or someone who has not answered).
+bool jamaatSplitApplies(PrayerGender? gender, bool splitSetting) =>
+    splitSetting && gender != PrayerGender.female;
+
+/// In congregation, either kind.
+bool isCongregationStatus(String jamaatStatus) =>
+    jamaatStatus == JamaatStatus.congregation.value ||
+    jamaatStatus == JamaatStatus.congregationMasbuq.value;
 
 /// "ছাড়" (excused): not for men.
 bool excusedAllowedFor(PrayerGender? gender) => gender != PrayerGender.male;
@@ -74,13 +108,19 @@ FardMark? fardMarkForWidgetType(String type) {
   final alone = gender == PrayerGender.female
       ? JamaatStatus.notApplicable
       : JamaatStatus.alone;
+  // A woman has no congregation button; one from an old widget counts as
+  // awal.
+  final female = gender == PrayerGender.female;
   return switch (mark) {
-    // A woman has no Jamaat button; one from an old widget counts as awal.
-    FardMark.jamaah => (
+    FardMark.jamaah || FardMark.takbirUla => (
       punctuality: PunctualityStatus.onTime,
-      jamaat: gender == PrayerGender.female
+      jamaat: female ? JamaatStatus.notApplicable : JamaatStatus.congregation,
+    ),
+    FardMark.masbuq => (
+      punctuality: PunctualityStatus.onTime,
+      jamaat: female
           ? JamaatStatus.notApplicable
-          : JamaatStatus.congregation,
+          : JamaatStatus.congregationMasbuq,
     ),
     FardMark.awal => (punctuality: PunctualityStatus.onTime, jamaat: alone),
     FardMark.late => (
@@ -90,16 +130,23 @@ FardMark? fardMarkForWidgetType(String type) {
   };
 }
 
-/// Which mark a prayed fard shows as selected.
+/// Which mark a prayed fard shows as selected ([split]: the page offers
+/// takbir-e-ula and masbuq; without it both show as "jamaat").
 FardMark? fardMarkOf({
   required String fardStatus,
   required String punctualityStatus,
   required String jamaatStatus,
+  bool split = false,
 }) {
   if (fardStatus != FardStatus.prayed.value) return null;
   if (punctualityStatus == PunctualityStatus.lateWithinTime.value) {
     return FardMark.late;
   }
-  if (jamaatStatus == JamaatStatus.congregation.value) return FardMark.jamaah;
+  if (jamaatStatus == JamaatStatus.congregation.value) {
+    return split ? FardMark.takbirUla : FardMark.jamaah;
+  }
+  if (jamaatStatus == JamaatStatus.congregationMasbuq.value) {
+    return split ? FardMark.masbuq : FardMark.jamaah;
+  }
   return FardMark.awal;
 }

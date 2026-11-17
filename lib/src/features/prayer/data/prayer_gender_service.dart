@@ -23,6 +23,15 @@ final prayerGenderAskedProvider = StreamProvider<bool>((ref) {
       .map((value) => value == '1');
 });
 
+/// The jamaat split into takbir-e-ula and masbuq (setting on; a man only,
+/// see [jamaatSplitApplies]).
+final prayerJamaatSplitProvider = StreamProvider<bool>((ref) {
+  return ref
+      .watch(settingsRepositoryProvider)
+      .watchSettingValue(prayerJamaatSplitSettingKey)
+      .map((value) => value == '1');
+});
+
 final prayerGenderServiceProvider = Provider<PrayerGenderService>(
   PrayerGenderService.new,
 );
@@ -67,6 +76,19 @@ class PrayerGenderService {
     await _try(
       () => _ref.read(homeWidgetUpdateServiceProvider).syncAndRefresh(),
     );
+  }
+
+  /// The jamaat split on or off; the widgets get their buttons again.
+  Future<void> setJamaatSplit(bool on) async {
+    final settings = _ref.read(settingsRepositoryProvider);
+    if (on) {
+      await settings.setSettingValue(prayerJamaatSplitSettingKey, '1');
+    } else {
+      await settings.clearSettingValue(prayerJamaatSplitSettingKey);
+    }
+    await _try(() async {
+      await _ref.read(homeWidgetUpdateServiceProvider).syncAndRefresh();
+    });
   }
 
   /// "পরে": not asked again, nothing else changes.

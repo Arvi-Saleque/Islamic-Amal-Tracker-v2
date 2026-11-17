@@ -18,9 +18,17 @@ void main() {
   group('what is offered', () {
     test('a woman has no jamaat button, a man no excused', () {
       expect(fardMarksFor(PrayerGender.female), [FardMark.awal, FardMark.late]);
-      expect(fardMarksFor(PrayerGender.male), FardMark.values);
+      expect(fardMarksFor(PrayerGender.male), const [
+        FardMark.jamaah,
+        FardMark.awal,
+        FardMark.late,
+      ]);
       // Not answered: everything, as before.
-      expect(fardMarksFor(null), FardMark.values);
+      expect(fardMarksFor(null), const [
+        FardMark.jamaah,
+        FardMark.awal,
+        FardMark.late,
+      ]);
       expect(excusedAllowedFor(PrayerGender.male), isFalse);
       expect(excusedAllowedFor(PrayerGender.female), isTrue);
       expect(excusedAllowedFor(null), isTrue);
@@ -68,6 +76,59 @@ void main() {
     });
   });
 
+  group('jamaat split (takbir-e-ula / masbuq)', () {
+    test('a man with the split on gets two jamaat buttons', () {
+      expect(fardMarksFor(PrayerGender.male, split: true), [
+        FardMark.takbirUla,
+        FardMark.masbuq,
+        FardMark.awal,
+        FardMark.late,
+      ]);
+      // The widgets: takbir-e-ula, masbuq, awal; late stays in the app.
+      expect(widgetFardMarksFor(PrayerGender.male, split: true), [
+        FardMark.takbirUla,
+        FardMark.masbuq,
+        FardMark.awal,
+      ]);
+      // A woman never gets it.
+      expect(jamaatSplitApplies(PrayerGender.female, true), isFalse);
+      expect(fardMarksFor(PrayerGender.female, split: true), [
+        FardMark.awal,
+        FardMark.late,
+      ]);
+      expect(jamaatSplitApplies(PrayerGender.male, true), isTrue);
+      expect(jamaatSplitApplies(PrayerGender.male, false), isFalse);
+    });
+
+    test('stored and shown', () {
+      expect(
+        fardMarkStatuses(FardMark.takbirUla, PrayerGender.male).jamaat,
+        JamaatStatus.congregation,
+      );
+      expect(
+        fardMarkStatuses(FardMark.masbuq, PrayerGender.male).jamaat,
+        JamaatStatus.congregationMasbuq,
+      );
+      expect(
+        fardMarkStatuses(FardMark.masbuq, PrayerGender.female).jamaat,
+        JamaatStatus.notApplicable,
+      );
+      FardMark? of(String jamaat, {required bool split}) => fardMarkOf(
+        fardStatus: 'prayed',
+        punctualityStatus: 'on_time',
+        jamaatStatus: jamaat,
+        split: split,
+      );
+      // An old "jamaat" mark is takbir-e-ula once the split is on.
+      expect(of('congregation', split: true), FardMark.takbirUla);
+      expect(of('congregation_masbuq', split: true), FardMark.masbuq);
+      // Split off again: both show as jamaat.
+      expect(of('congregation_masbuq', split: false), FardMark.jamaah);
+      expect(isCongregationStatus('congregation_masbuq'), isTrue);
+      expect(isCongregationStatus('alone'), isFalse);
+    });
+  });
+
   test('scores: the record says it, not the gender', () {
     double score(String fard, String punctuality, String jamaat) =>
         prayedFardScore(
@@ -77,6 +138,8 @@ void main() {
           jamaatStatus: jamaat,
         );
     expect(score('prayed', 'on_time', 'congregation'), 1.0);
+    // Masbuq (a rakat missed) 0.8.
+    expect(score('prayed', 'on_time', 'congregation_masbuq'), 0.8);
     expect(score('prayed', 'on_time', 'alone'), 0.5);
     expect(score('prayed', 'late_within_time', 'alone'), 0.5);
     // A woman: on time 1, late 0.5.
@@ -127,11 +190,18 @@ void main() {
       isArchived: false,
     );
 
-    Future<void> pump(WidgetTester tester, PrayerGender? gender) async {
+    Future<void> pump(
+      WidgetTester tester,
+      PrayerGender? gender, {
+      bool split = false,
+    }) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             prayerGenderProvider.overrideWith((ref) => Stream.value(gender)),
+            prayerJamaatSplitProvider.overrideWith(
+              (ref) => Stream.value(split),
+            ),
             jumuahTrackingEnabledProvider.overrideWith(
               (ref) => Stream.value(false),
             ),
@@ -164,6 +234,22 @@ void main() {
       await pump(tester, PrayerGender.male);
       expect(find.byKey(const ValueKey('fard-mark.jamaah')), findsOneWidget);
       expect(find.text(excused), findsNothing);
+    });
+
+    testWidgets('a man with the split: takbir-e-ula and masbuq', (
+      tester,
+    ) async {
+      await pump(tester, PrayerGender.male, split: true);
+      expect(find.byKey(const ValueKey('fard-mark.jamaah')), findsNothing);
+      expect(find.byKey(const ValueKey('fard-mark.takbirUla')), findsOneWidget);
+      expect(find.byKey(const ValueKey('fard-mark.masbuq')), findsOneWidget);
+      expect(find.byKey(const ValueKey('fard-split-hint')), findsOneWidget);
+    });
+
+    testWidgets('a woman never gets the split', (tester) async {
+      await pump(tester, PrayerGender.female, split: true);
+      expect(find.byKey(const ValueKey('fard-mark.masbuq')), findsNothing);
+      expect(find.byKey(const ValueKey('fard-split-hint')), findsNothing);
     });
 
     testWidgets('not answered: everything', (tester) async {

@@ -85,7 +85,7 @@ object RoutineWidgetRows {
 
     /** Fard statuses that a widget mark gives (kaza / excused come from the app). */
     private val WIDGET_MARKED = setOf(
-        "jamaah", "awal", "late", "prayed", "on_time", "completed_on_time", "late_within_time"
+        "jamaah", "masbuq", "awal", "late", "prayed", "on_time", "completed_on_time", "late_within_time"
     )
 
     /**
@@ -123,7 +123,7 @@ object RoutineWidgetRows {
             val status = statuses[id] ?: (if (id == "jumuah") statuses["dhuhr"] else null) ?: continue
             if (status !in WIDGET_MARKED) continue
             row.put("state", "done")
-            row.put("stateLabel", if (status == "jamaah") "$jamaatLabel ✓" else "✓")
+            row.put("stateLabel", if (status == "jamaah" || status == "masbuq") "$jamaatLabel ✓" else "✓")
         }
         return snapshot
     }

@@ -23,4 +23,19 @@ class FardButtonsTest {
         assertEquals(1, types.indexOf(FardButtons.typeForStatus("late")))
         assertEquals(-1, types.indexOf(FardButtons.typeForStatus("jamaah")))
     }
+
+    @Test
+    fun `jamaat split - takbir-e-ula, masbuq, awal`() {
+        val types = FardButtons.parse(
+            JSONArray().put("fard_takbir_ula").put("fard_masbuq").put("fard_awal")
+        )
+        assertEquals(listOf(FardButtons.TAKBIR_ULA, FardButtons.MASBUQ, FardButtons.AWAL), types)
+        // An old "jamaah" mark selects takbir-e-ula; masbuq its own button.
+        assertEquals(0, types.indexOf(FardButtons.typeForStatus("jamaah", types)))
+        assertEquals(1, types.indexOf(FardButtons.typeForStatus("masbuq", types)))
+        // "late" is not on the widget then: nothing selected.
+        assertEquals(-1, types.indexOf(FardButtons.typeForStatus("late", types)))
+        // Split off again: a masbuq mark shows on the jamaat button.
+        assertEquals(FardButtons.JAMAAH, FardButtons.typeForStatus("masbuq"))
+    }
 }

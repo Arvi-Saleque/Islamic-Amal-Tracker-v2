@@ -9,7 +9,7 @@ import 'stats_models.dart';
 //   not lower the percentage and a fully excused day keeps the streak).
 // - Scores: in congregation 1, alone 0.5, kaza 0.3, Jumu'ah or Dhuhr instead 1.
 // - 2026-11-17: late within the time 0.5; a woman on time 1 (see
-//   [prayedFardScore]).
+//   [prayedFardScore]); in congregation as masbuq 0.8.
 // - Jumu'ah is 2 fard rakats; Dhuhr prayed instead of Jumu'ah is 4.
 
 bool isPrayerExcused(DayPrayerRecord record) {
@@ -59,6 +59,8 @@ double prayedFardScore({
   if (isJumuah) return 1.0;
   if (fardStatus == FardStatus.kaza.value) return 0.3;
   if (jamaatStatus == JamaatStatus.congregation.value) return 1.0;
+  // Masbuq: in congregation, a rakat missed (gender plan J2).
+  if (jamaatStatus == JamaatStatus.congregationMasbuq.value) return 0.8;
   if (punctualityStatus == PunctualityStatus.lateWithinTime.value) return 0.5;
   if (jamaatStatus == JamaatStatus.alone.value) return 0.5;
   return 1.0;

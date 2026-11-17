@@ -171,11 +171,16 @@ class ExpandedPrayerControls extends ConsumerWidget {
     final jumuahEnabled = jumuahEnabledAsync.value ?? false;
     // What fits the person (gender plan, 2026-11-17).
     final gender = ref.watch(prayerGenderProvider).value;
-    final marks = fardMarksFor(gender);
+    final split = jamaatSplitApplies(
+      gender,
+      ref.watch(prayerJamaatSplitProvider).value ?? false,
+    );
+    final marks = fardMarksFor(gender, split: split);
     final selectedMark = fardMarkOf(
       fardStatus: log.fardStatus,
       punctualityStatus: log.punctualityStatus,
       jamaatStatus: log.jamaatStatus,
+      split: split,
     );
     Widget markPill(FardMark mark) {
       final statuses = fardMarkStatuses(mark, gender);
@@ -183,6 +188,8 @@ class ExpandedPrayerControls extends ConsumerWidget {
         key: ValueKey('fard-mark.${mark.name}'),
         label: switch (mark) {
           FardMark.jamaah => l10n.jamaah,
+          FardMark.takbirUla => l10n.fardTakbirUla,
+          FardMark.masbuq => l10n.fardMasbuq,
           FardMark.awal => l10n.awal,
           FardMark.late => l10n.late,
         },
@@ -284,45 +291,63 @@ class ExpandedPrayerControls extends ConsumerWidget {
           // 1. Fard Tracking Section
           PillsSectionContainer(
             title: l10n.fard,
-            children: Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
+            children: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final mark in marks)
-                  if (mark != FardMark.late) markPill(mark),
-                MockupSelectablePill<FardStatus>(
-                  label: l10n.pending,
-                  value: FardStatus.notMarked,
-                  selectedValue: fardStatus,
-                  activeColor: greyColor,
-                  onTap: () => _updateFard(context, ref, FardStatus.notMarked),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (final mark in marks)
+                      if (mark != FardMark.late) markPill(mark),
+                    MockupSelectablePill<FardStatus>(
+                      label: l10n.pending,
+                      value: FardStatus.notMarked,
+                      selectedValue: fardStatus,
+                      activeColor: greyColor,
+                      onTap: () =>
+                          _updateFard(context, ref, FardStatus.notMarked),
+                    ),
+                    if (marks.contains(FardMark.late)) markPill(FardMark.late),
+                    MockupSelectablePill<FardStatus>(
+                      label: l10n.kaza,
+                      value: FardStatus.kaza,
+                      selectedValue: fardStatus,
+                      activeColor: goldColor,
+                      onTap: () => _updateFard(context, ref, FardStatus.kaza),
+                    ),
+                    MockupSelectablePill<FardStatus>(
+                      label: l10n.missed,
+                      value: FardStatus.missed,
+                      selectedValue: fardStatus,
+                      activeColor: redColor,
+                      onTap: () => _updateFard(context, ref, FardStatus.missed),
+                    ),
+                    // A valid reason (a woman's period): left out of stats,
+                    // streak, kaza and the salah lock. Not for men (gender plan).
+                    if (excusedAllowedFor(gender) ||
+                        fardStatus == FardStatus.excused)
+                      MockupSelectablePill<FardStatus>(
+                        label: l10n.excused,
+                        value: FardStatus.excused,
+                        selectedValue: fardStatus,
+                        activeColor: greyColor,
+                        onTap: () =>
+                            _updateFard(context, ref, FardStatus.excused),
+                      ),
+                  ],
                 ),
-                if (marks.contains(FardMark.late)) markPill(FardMark.late),
-                MockupSelectablePill<FardStatus>(
-                  label: l10n.kaza,
-                  value: FardStatus.kaza,
-                  selectedValue: fardStatus,
-                  activeColor: goldColor,
-                  onTap: () => _updateFard(context, ref, FardStatus.kaza),
-                ),
-                MockupSelectablePill<FardStatus>(
-                  label: l10n.missed,
-                  value: FardStatus.missed,
-                  selectedValue: fardStatus,
-                  activeColor: redColor,
-                  onTap: () => _updateFard(context, ref, FardStatus.missed),
-                ),
-                // A valid reason (a woman's period): left out of stats,
-                // streak, kaza and the salah lock. Not for men (gender plan).
-                if (excusedAllowedFor(gender) ||
-                    fardStatus == FardStatus.excused)
-                  MockupSelectablePill<FardStatus>(
-                    label: l10n.excused,
-                    value: FardStatus.excused,
-                    selectedValue: fardStatus,
-                    activeColor: greyColor,
-                    onTap: () => _updateFard(context, ref, FardStatus.excused),
+                // What the two jamaat buttons mean (decision J1).
+                if (split) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.fardJamaatSplitHint,
+                    key: const ValueKey('fard-split-hint'),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: tokens.textSecondary,
+                    ),
                   ),
+                ],
               ],
             ),
           ),

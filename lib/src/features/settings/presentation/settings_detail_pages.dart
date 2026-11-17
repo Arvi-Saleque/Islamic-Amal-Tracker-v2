@@ -490,6 +490,30 @@ class PrayerGenderCard extends ConsumerWidget {
               ref.read(prayerGenderServiceProvider).save(picked.first);
             },
           ),
+          // Takbir-e-ula / masbuq (decision J3): a man only, off by default.
+          if (gender == PrayerGender.male) ...[
+            const SizedBox(height: AppSpacing.sm),
+            SwitchListTile.adaptive(
+              key: const ValueKey('profile.jamaat-split'),
+              contentPadding: EdgeInsets.zero,
+              value: ref.watch(prayerJamaatSplitProvider).value ?? false,
+              onChanged: (on) =>
+                  ref.read(prayerGenderServiceProvider).setJamaatSplit(on),
+              title: Text(
+                l10n.jamaatSplitTitle,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              subtitle: Text(
+                l10n.jamaatSplitDescription,
+                style: textTheme.bodySmall?.copyWith(
+                  color: tokens.textSecondary,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

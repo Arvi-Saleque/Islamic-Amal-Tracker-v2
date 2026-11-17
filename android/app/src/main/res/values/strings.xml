@@ -8,6 +8,8 @@
     <string name="routine_widget_jamaah">Jamaat</string>
     <string name="routine_widget_awal">Awal</string>
     <string name="routine_widget_late">Late</string>
+    <string name="routine_widget_takbir_ula">Takbir</string>
+    <string name="routine_widget_masbuq">Masbuq</string>
     <string name="routine_widget_left">Left</string>
     <string name="routine_widget_sunnah">Sunnah</string>
     <string name="routine_widget_next">Next</string>

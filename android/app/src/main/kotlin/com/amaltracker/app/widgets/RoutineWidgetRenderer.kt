@@ -288,7 +288,7 @@ object RoutineWidgetRenderer {
             fardIds.forEach { views.setViewVisibility(it, View.GONE) }
         } else {
             val completed = PrayerStatuses.isCompleted(fard.status)
-            val selected = fardTypes.indexOf(FardButtons.typeForStatus(fard.status))
+            val selected = fardTypes.indexOf(FardButtons.typeForStatus(fard.status, fardTypes))
             for (i in fardIds.indices) {
                 val id = fardIds[i]
                 val type = fardTypes.getOrNull(i)
@@ -296,13 +296,7 @@ object RoutineWidgetRenderer {
                     views.setViewVisibility(id, View.GONE)
                     continue
                 }
-                val label = strings.getString(
-                    when (type) {
-                        FardButtons.JAMAAH -> R.string.routine_widget_jamaah
-                        FardButtons.LATE -> R.string.routine_widget_late
-                        else -> R.string.routine_widget_awal
-                    }
-                )
+                val label = strings.getString(FardButtons.labelRes(type))
                 views.setViewVisibility(id, View.VISIBLE)
                 views.setTextViewText(id, label)
                 style(id, completed && i == selected, completed || fard.isActionEnabled)

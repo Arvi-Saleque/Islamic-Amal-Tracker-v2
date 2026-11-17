@@ -1586,6 +1586,8 @@
       "fardJamaahShort": "J",
       "fardAwalShort": "A",
       "fardLateShort": "L",
+      "fardTakbirUlaShort": "T",
+      "fardMasbuqShort": "M",
       "fardButtons": [
         "fard_jamaah",
         "fard_awal",

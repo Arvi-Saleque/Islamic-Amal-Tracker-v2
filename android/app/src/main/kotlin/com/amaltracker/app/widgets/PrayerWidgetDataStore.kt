@@ -54,6 +54,8 @@ data class PrayerWidgetSnapshot(
     val fardJamaahShort: String = "J",
     val fardAwalShort: String = "A",
     val fardLateShort: String = "L",
+    val fardTakbirUlaShort: String = "T",
+    val fardMasbuqShort: String = "M",
     /**
      * The fard buttons in order (`fard_jamaah`, `fard_awal`, `fard_late`);
      * a woman has no `fard_jamaah` (gender plan, 2026-11-17). Old snapshots
@@ -67,25 +69,40 @@ object FardButtons {
     const val JAMAAH = "fard_jamaah"
     const val AWAL = "fard_awal"
     const val LATE = "fard_late"
+    /** Jamaat split on (a man's choice): from the first takbir / a rakat missed. */
+    const val TAKBIR_ULA = "fard_takbir_ula"
+    const val MASBUQ = "fard_masbuq"
     val DEFAULT = listOf(JAMAAH, AWAL, LATE)
+    private val KNOWN = setOf(JAMAAH, AWAL, LATE, TAKBIR_ULA, MASBUQ)
 
     fun parse(json: JSONArray?): List<String> {
         if (json == null) return DEFAULT
-        val types = (0 until json.length()).map { json.optString(it) }.filter { it in DEFAULT }
+        val types = (0 until json.length()).map { json.optString(it) }.filter { it in KNOWN }
         return if (types.isEmpty()) DEFAULT else types.take(3)
     }
 
-    /** The button a marked fard's snapshot status stands for. */
-    fun typeForStatus(status: String): String = when (status) {
-        "jamaah" -> JAMAAH
+    /** The button of [types] a marked fard's snapshot status stands for. */
+    fun typeForStatus(status: String, types: List<String> = DEFAULT): String = when (status) {
+        "jamaah" -> if (TAKBIR_ULA in types) TAKBIR_ULA else JAMAAH
+        "masbuq" -> if (MASBUQ in types) MASBUQ else JAMAAH
         "late" -> LATE
         else -> AWAL // "awal" or a plain "prayed"
     }
 
     fun shortLabel(snapshot: PrayerWidgetSnapshot, type: String): String = when (type) {
         JAMAAH -> snapshot.fardJamaahShort
+        TAKBIR_ULA -> snapshot.fardTakbirUlaShort
+        MASBUQ -> snapshot.fardMasbuqShort
         LATE -> snapshot.fardLateShort
         else -> snapshot.fardAwalShort
+    }
+
+    fun labelRes(type: String): Int = when (type) {
+        JAMAAH -> com.amaltracker.app.R.string.routine_widget_jamaah
+        TAKBIR_ULA -> com.amaltracker.app.R.string.routine_widget_takbir_ula
+        MASBUQ -> com.amaltracker.app.R.string.routine_widget_masbuq
+        LATE -> com.amaltracker.app.R.string.routine_widget_late
+        else -> com.amaltracker.app.R.string.routine_widget_awal
     }
 }
 
@@ -473,6 +490,8 @@ object PrayerWidgetDataStore {
             fardJamaahShort = json.optString("fardJamaahShort", "J"),
             fardAwalShort = json.optString("fardAwalShort", "A"),
             fardLateShort = json.optString("fardLateShort", "L"),
+            fardTakbirUlaShort = json.optString("fardTakbirUlaShort", "T"),
+            fardMasbuqShort = json.optString("fardMasbuqShort", "M"),
             fardButtons = FardButtons.parse(json.optJSONArray("fardButtons"))
         )
     }
