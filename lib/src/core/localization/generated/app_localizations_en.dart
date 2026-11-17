@@ -12160,7 +12160,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutPrivacyOverviewBody =>
-      '• Tracking data is stored on your device first.\n\n• When you sign in, supported data may sync with the cloud.\n\n• Partner Sharing sends only the designated summary data to your connected partner.\n\n• Sensitive Reflection content remains local-first unless a specific sync policy clearly states otherwise.';
+      '• Tracking data is stored on your device first.\n\n• When you sign in, supported data may sync with the cloud.\n\n• Partner Sharing sends only the designated summary data to your connected partner.\n\n• Sensitive Reflection content remains local-first unless a specific sync policy clearly states otherwise.\n\n• On Android, the Meta (Facebook) SDK measures whether our ads led to installs and app opens. Meta receives the device advertising ID, install and open events, one "first prayer logged" event and basic device information. No prayers, dhikr, notes, names or emails are sent. To delete or reset the advertising ID: phone Settings → Google → Ads.';
 
   @override
   String get aboutDeveloperName => 'Salek Bin Hossain';

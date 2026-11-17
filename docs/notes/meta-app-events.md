@@ -41,6 +41,8 @@ with events, sampled screen layouts).
 - `PrayerRepository`: `onPrayedMark` callback (fard prayed/kaza, Jumu'ah prayed or Dhuhr
   instead, sunnah/witr prayed), `hasAnyPrayedMark()`; never fails a save.
 - Test: `test/core/analytics/first_prayer_event_test.dart`.
+- In-app privacy text (Settings → অ্যাপ পরিচিতি → privacy overview, `aboutPrivacyOverviewBody`,
+  bn + en) has a Meta paragraph like the policy addition below.
 
 ## Android manifest and Gradle
 - `<application>` meta-data: `com.facebook.sdk.ApplicationId` (@string/facebook_app_id),
