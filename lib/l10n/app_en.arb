@@ -5844,5 +5844,13 @@
   "jamaatSplitTitle": "Split jamaat into takbir-e-ula and masbuq",
   "jamaatSplitDescription": "Takbir-e-ula (no rakat missed) 1 point, masbuq (a rakat missed) 0.8. Widget buttons: takbir-e-ula, masbuq, awal.",
   "widgetFardTakbirUlaShort": "T",
-  "widgetFardMasbuqShort": "M"
+  "widgetFardMasbuqShort": "M",
+  "takbirUlaCardTitle": "Takbir-e-ula: {days}/{goal} days",
+  "@takbirUlaCardTitle": {"placeholders": {"days": {"type": "String"}, "goal": {"type": "String"}}},
+  "takbirUlaCardDone": "Alhamdulillah! {days} days in a row with takbir-e-ula",
+  "@takbirUlaCardDone": {"placeholders": {"days": {"type": "String"}}},
+  "takbirUlaCardToday": "Today: {count}/{total} prayers with takbir-e-ula",
+  "@takbirUlaCardToday": {"placeholders": {"count": {"type": "String"}, "total": {"type": "String"}}},
+  "takbirUlaCardRule": "A day counts when all five prayers have takbir-e-ula; one day without it starts again.",
+  "takbirUlaCardHadith": "\"Whoever prays for Allah's sake for forty days in congregation, catching the first takbir, two freedoms are written for him: freedom from the Fire and freedom from hypocrisy.\" (Tirmidhi 241)"
 }

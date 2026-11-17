@@ -262,6 +262,22 @@ class PrayerRepository {
     return query.watch();
   }
 
+  /// Non-deleted logs from [from] to [to] (calendar days, both included).
+  Stream<List<PrayerLog>> watchPrayerLogsBetween(DateTime from, DateTime to) {
+    final query = _database.select(_database.prayerLogs)
+      ..where(
+        (log) =>
+            log.prayerDate.isBiggerOrEqualCalendarDayValue(
+              AppDateUtils.dateOnly(from),
+            ) &
+            log.prayerDate.isSmallerOrEqualCalendarDayValue(
+              AppDateUtils.dateOnly(to),
+            ) &
+            log.deletedAt.isNull(),
+      );
+    return query.watch();
+  }
+
   Future<List<PrayerLog>> getPrayerLogsForDate(DateTime date) async {
     final prayerDate = AppDateUtils.dateOnly(date);
     final query = _database.select(_database.prayerLogs)
