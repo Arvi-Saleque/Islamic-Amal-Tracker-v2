@@ -13,46 +13,54 @@ import '../widgets/routine_helpers.dart';
 import '../../../home/presentation/providers/home_date_provider.dart';
 import '../../../tracker/presentation/dhikr/widgets/dhikr_helpers.dart';
 
-final _dailyAmalLogsTodayProvider =
-    StreamProvider.autoDispose<List<DailyAmalLog>>((ref) {
-      final date = ref.watch(todayDateProvider);
-      return ref
+final _dailyAmalLogsProvider = StreamProvider.autoDispose
+    .family<List<DailyAmalLog>, DateTime>(
+      (ref, date) => ref
           .watch(trackerRepositoryProvider)
-          .watchDailyAmalLogsForDate(date);
-    });
+          .watchDailyAmalLogsForDate(date),
+    );
 
-final _dhikrLogsTodayProvider = StreamProvider.autoDispose<List<DhikrLog>>((
-  ref,
-) {
-  final date = ref.watch(todayDateProvider);
-  return ref.watch(trackerRepositoryProvider).watchDhikrLogsForDate(date);
-});
+final _dhikrLogsProvider = StreamProvider.autoDispose
+    .family<List<DhikrLog>, DateTime>(
+      (ref, date) =>
+          ref.watch(trackerRepositoryProvider).watchDhikrLogsForDate(date),
+    );
 
-final _readingLogsTodayProvider = StreamProvider.autoDispose<List<ReadingLog>>((
-  ref,
-) {
-  final date = ref.watch(todayDateProvider);
-  return ref.watch(trackerRepositoryProvider).watchReadingLogsForDate(date);
-});
+final _readingLogsProvider = StreamProvider.autoDispose
+    .family<List<ReadingLog>, DateTime>(
+      (ref, date) =>
+          ref.watch(trackerRepositoryProvider).watchReadingLogsForDate(date),
+    );
 
-final _gunahLogsTodayProvider = StreamProvider.autoDispose<List<GunahLog>>((
-  ref,
-) {
-  final date = ref.watch(todayDateProvider);
-  return ref.watch(trackerRepositoryProvider).watchGunahLogsForDate(date);
-});
+final _gunahLogsProvider = StreamProvider.autoDispose
+    .family<List<GunahLog>, DateTime>(
+      (ref, date) =>
+          ref.watch(trackerRepositoryProvider).watchGunahLogsForDate(date),
+    );
 
 /// Today's progress of every routine time's items (built-in and own times;
 /// keys of times that no longer exist are kept, the page leaves them out).
 final routineProgressProvider =
-    Provider.autoDispose<AsyncValue<Map<RoutineTimeKey, RoutineSlotSummary>>>((
+    Provider.autoDispose<AsyncValue<Map<RoutineTimeKey, RoutineSlotSummary>>>(
+      (ref) => ref.watch(
+        routineProgressForDayProvider(ref.watch(todayDateProvider)),
+      ),
+    );
+
+/// The routine progress of [day] (a date at 00:00). The day a routine time
+/// belongs to: a time carried over past midnight ("(গত রাত)") belongs to
+/// the day before until Fajr, so it shows and writes that day's logs
+/// (routine review #7, 2026-11-18: the day starts at Fajr).
+final routineProgressForDayProvider = Provider.autoDispose
+    .family<AsyncValue<Map<RoutineTimeKey, RoutineSlotSummary>>, DateTime>((
       ref,
+      day,
     ) {
       final routineItemsAsync = ref.watch(routineItemsByTimeProvider);
-      final dailyAmalAsync = ref.watch(_dailyAmalLogsTodayProvider);
-      final dhikrAsync = ref.watch(_dhikrLogsTodayProvider);
-      final readingAsync = ref.watch(_readingLogsTodayProvider);
-      final gunahAsync = ref.watch(_gunahLogsTodayProvider);
+      final dailyAmalAsync = ref.watch(_dailyAmalLogsProvider(day));
+      final dhikrAsync = ref.watch(_dhikrLogsProvider(day));
+      final readingAsync = ref.watch(_readingLogsProvider(day));
+      final gunahAsync = ref.watch(_gunahLogsProvider(day));
 
       if (routineItemsAsync.isLoading ||
           dailyAmalAsync.isLoading ||

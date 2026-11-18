@@ -19,15 +19,10 @@ class PrayerWidgetActionReceiver : BroadcastReceiver() {
         val partId = intent.getStringExtra(EXTRA_PART_ID) ?: return
         val partType = intent.getStringExtra(EXTRA_PART_TYPE) ?: return
         if (!markPart(context, prayerKey, partId, partType, intent.getStringExtra(EXTRA_DATE_ISO))) return
-        // The wide prayer widget shows an undo bar for its own marks.
-        val undoTitle = intent.getStringExtra(PrayerWidgetLargeRenderer.EXTRA_UNDO_TITLE)
-        undoTitle?.let { PrayerWidgetLargeRenderer.saveUndo(context, it) }
+        // No undo bar on the widgets any more (user, 2026-11-18): it hid the
+        // buttons for 4 s after every mark.
         CurrentPrayerWidgetProvider.updateAll(context)
         RoutineWidgetProvider.updateAll(context)
-        // Hide the undo bar right when it ends.
-        if (undoTitle != null) {
-            runAfter(PrayerWidgetLargeRenderer.UNDO_WINDOW_MS + 150L) { CurrentPrayerWidgetProvider.updateAll(context) }
-        }
     }
 
     private fun handleUndo(context: Context) {

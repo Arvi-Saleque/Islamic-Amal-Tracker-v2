@@ -146,7 +146,12 @@ object RoutineWidgetRows {
                     if (state == "done" || state == "kaza") done++
                 }
                 "amal", "dhikr" -> {
-                    val key = row.optString("kind") + ":" + row.optString("id")
+                    // A time carried over past midnight belongs to the day
+                    // before; a dhikr with its own target counts per time
+                    // (routine review #7, #9), as the app counts.
+                    if (row.optString("dateIso").isNotEmpty()) continue
+                    var key = row.optString("kind") + ":" + row.optString("id")
+                    if (row.optBoolean("slotOwn", false)) key += "@" + row.optString("slot")
                     if (key !in items) items[key] = state == "done"
                 }
             }

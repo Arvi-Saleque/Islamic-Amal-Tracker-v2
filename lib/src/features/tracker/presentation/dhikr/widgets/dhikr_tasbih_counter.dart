@@ -20,7 +20,7 @@ class DhikrTasbihCounter extends StatefulWidget {
     required this.onMinus,
     required this.onPlusTen,
     required this.onReset,
-    this.onRestore,
+    this.captureRestore,
     this.onCustomAmount,
     this.isMissionMode = false,
     super.key,
@@ -37,9 +37,11 @@ class DhikrTasbihCounter extends StatefulWidget {
   final VoidCallback onPlusTen;
   final FutureOr<void> Function() onReset;
 
-  /// Puts the count back to what it was before "রিসেট" (the snackbar's
-  /// "ফিরিয়ে নিন", 2026-11-17). Without it no undo is offered.
-  final FutureOr<void> Function(int count)? onRestore;
+  /// Called at "রিসেট", before it is saved: returns what puts the counts
+  /// back as they were (the snackbar's "ফিরিয়ে নিন", 2026-11-17). It is
+  /// taken at the reset, so it still works after the counter shows another
+  /// dhikr or is gone (routine review #4). Without it no undo is offered.
+  final FutureOr<void> Function() Function()? captureRestore;
   final FutureOr<void> Function(int amount)? onCustomAmount;
   final bool isMissionMode;
 
@@ -132,10 +134,10 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
   void _reset() {
     final before = _completed;
     if (before == 0) return;
+    final restore = widget.captureRestore?.call();
     setState(() => _localCompleted = 0);
     _save(widget.onReset);
-    final fallback = widget.onRestore;
-    if (fallback == null) return;
+    if (restore == null) return;
     final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.maybeOf(context)
       ?..clearSnackBars()
@@ -148,11 +150,8 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
           action: SnackBarAction(
             label: l10n.dhikrResetUndo,
             onPressed: () {
-              // The newest callback while the counter is on screen (it
-              // knows the current count); the one from the tap otherwise.
-              final restore = mounted ? widget.onRestore ?? fallback : fallback;
               if (mounted) setState(() => _localCompleted = before);
-              _save(() => restore(before));
+              _save(restore);
             },
           ),
         ),

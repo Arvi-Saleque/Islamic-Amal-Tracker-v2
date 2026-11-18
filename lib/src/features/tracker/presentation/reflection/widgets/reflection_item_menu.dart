@@ -48,21 +48,19 @@ class ReflectionItemMenu extends StatelessWidget {
             );
           case ReflectionItemAction.routine:
             if (!context.mounted) return;
-            final currentSlot = RoutineTimeKey.firstFromValue(item.routineSlot);
+            final current = RoutineTimeKey.listFromValue(item.routineSlot);
             final result = await showRoutineSlotPickerDialog(
               context: context,
-              currentSlot: currentSlot,
+              currentKeys: current,
             );
+            // Every picked time (an item may be in several).
             if (result != null &&
-                result.slot != currentSlot &&
+                RoutineTimeKey.joinValue(result.keys) !=
+                    RoutineTimeKey.joinValue(current) &&
                 context.mounted) {
               await ProviderScope.containerOf(context, listen: false)
                   .read(trackerRepositoryProvider)
-                  .moveItemTime(
-                    trackerItemId: item.id,
-                    from: currentSlot,
-                    to: result.slot,
-                  );
+                  .setItemTimeKeys(trackerItemId: item.id, keys: result.keys);
             }
           case ReflectionItemAction.remove:
             final confirmed = await showReflectionConfirmDialog(

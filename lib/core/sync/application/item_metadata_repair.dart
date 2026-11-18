@@ -22,14 +22,14 @@ final itemMetadataRepairProvider = Provider<ItemMetadataRepair>((ref) {
   );
 });
 
-/// What AppSyncService runs after a successful pull (tests override it).
-final syncRunItemMetadataRepairProvider =
-    Provider<Future<void> Function(String userId)>((ref) {
-      return (userId) async {
-        await ref.read(itemMetadataRepairProvider).runOnce(userId: userId);
-      };
-    });
-
+/// What AppSyncService runs after a successful pull (tests override it).
+final syncRunItemMetadataRepairProvider =
+    Provider<Future<void> Function(String userId)>((ref) {
+      return (userId) async {
+        await ref.read(itemMetadataRepairProvider).runOnce(userId: userId);
+      };
+    });
+
 /// What one repair run did.
 final class ItemMetadataRepairResult {
   const ItemMetadataRepairResult({

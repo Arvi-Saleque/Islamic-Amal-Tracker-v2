@@ -63,10 +63,13 @@ int routineDuaReaderStart(
 }
 
 /// Opens the reader over the whole screen (above the bottom bar) with the
-/// duas of routine time [slot].
+/// duas of routine time [slot], marked read on [day] (the day the time
+/// belongs to: the day before for a time carried over past midnight,
+/// routine review #7).
 Future<void> openRoutineDuaReader(
   BuildContext context, {
   required RoutineTimeKey slot,
+  required DateTime day,
   required String timeName,
   required List<RoutineItemProgress> items,
   String? startItemId,
@@ -77,6 +80,7 @@ Future<void> openRoutineDuaReader(
     MaterialPageRoute<void>(
       builder: (_) => RoutineDuaReaderPage(
         slot: slot,
+        day: day,
         timeName: timeName,
         duas: refs,
         initialIndex: routineDuaReaderStart(
@@ -92,6 +96,7 @@ Future<void> openRoutineDuaReader(
 class RoutineDuaReaderPage extends ConsumerStatefulWidget {
   const RoutineDuaReaderPage({
     required this.slot,
+    required this.day,
     required this.timeName,
     required this.duas,
     required this.initialIndex,
@@ -99,6 +104,9 @@ class RoutineDuaReaderPage extends ConsumerStatefulWidget {
   });
 
   final RoutineTimeKey slot;
+
+  /// The day the duas are marked read on.
+  final DateTime day;
   final String timeName;
   final List<RoutineDuaRef> duas;
   final int initialIndex;
@@ -163,7 +171,7 @@ class _RoutineDuaReaderPageState extends ConsumerState<RoutineDuaReaderPage> {
           .read(trackerRepositoryProvider)
           .setDailyAmalCompletion(
             trackerItemId: dua.trackerItemId,
-            date: DateTime.now(),
+            date: widget.day,
             isCompleted: read,
           );
       if (read) HapticFeedback.lightImpact();
@@ -185,7 +193,9 @@ class _RoutineDuaReaderPageState extends ConsumerState<RoutineDuaReaderPage> {
     String digits(int value) =>
         AppTimeFormatter.localizeDigits(value.toString(), l10n.localeName);
 
-    final summary = ref.watch(routineProgressProvider).value?[widget.slot];
+    final summary = ref
+        .watch(routineProgressForDayProvider(widget.day))
+        .value?[widget.slot];
     final readIds = {
       for (final entry in summary?.items ?? const <RoutineItemProgress>[])
         if (entry.isComplete) entry.item.id,

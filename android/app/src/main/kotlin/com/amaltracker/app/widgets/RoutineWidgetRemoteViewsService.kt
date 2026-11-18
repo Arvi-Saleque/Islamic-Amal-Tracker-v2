@@ -34,7 +34,7 @@ class RoutineRemoteViewsFactory(private val context: Context) : RemoteViewsServi
     override fun getItemId(position: Int): Long {
         val entry = rows.getOrNull(position) ?: return position.toLong()
         val row = entry.row ?: return -1L
-        return "${row.optString("kind")}:${row.optString("id")}:$position".hashCode().toLong()
+        return "${row.optString("kind")}:${row.optString("id")}:${row.optString("slot")}:${row.optString("dateIso")}:$position".hashCode().toLong()
     }
 
     override fun hasStableIds(): Boolean = false
@@ -53,6 +53,8 @@ class RoutineRemoteViewsFactory(private val context: Context) : RemoteViewsServi
         views.setViewVisibility(R.id.routine_row_card, View.VISIBLE)
         val kind = row.optString("kind")
         val id = row.optString("id")
+        val slot = row.optString("slot")
+        val rowDate = row.optString("dateIso")
         val state = row.optString("state")
         val done = state == "done"
 
@@ -94,7 +96,7 @@ class RoutineRemoteViewsFactory(private val context: Context) : RemoteViewsServi
             } else {
                 views.setViewVisibility(R.id.iv_routine_row_circle, View.VISIBLE)
                 views.setInt(R.id.iv_routine_row_circle, "setColorFilter", accent)
-                views.setOnClickFillInIntent(R.id.routine_row_action, fill(RoutineWidgetActionReceiver.OP_AMAL, id))
+                views.setOnClickFillInIntent(R.id.routine_row_action, fill(RoutineWidgetActionReceiver.OP_AMAL, id, slot, rowDate))
             }
             "dhikr" -> if (done) {
                 views.setViewVisibility(R.id.tv_routine_row_done, View.VISIBLE)
@@ -103,7 +105,7 @@ class RoutineRemoteViewsFactory(private val context: Context) : RemoteViewsServi
                 views.setViewVisibility(R.id.routine_row_plus, View.VISIBLE)
                 views.setInt(R.id.iv_routine_row_plus, "setColorFilter", accent)
                 WidgetThemeUtils.applyViewBackgroundTint(views, R.id.routine_row_plus, WidgetThemeUtils.withAlpha(accent, 0x2E))
-                views.setOnClickFillInIntent(R.id.routine_row_action, fill(RoutineWidgetActionReceiver.OP_DHIKR, id))
+                views.setOnClickFillInIntent(R.id.routine_row_action, fill(RoutineWidgetActionReceiver.OP_DHIKR, id, slot, rowDate))
             }
         }
         // The rest of the row opens the prayer page (prayers) or the routine page.
@@ -114,9 +116,11 @@ class RoutineRemoteViewsFactory(private val context: Context) : RemoteViewsServi
         return views
     }
 
-    private fun fill(op: String, id: String) = Intent().apply {
+    private fun fill(op: String, id: String, slot: String = "", rowDate: String = "") = Intent().apply {
         putExtra(RoutineWidgetActionReceiver.EXTRA_OP, op)
         putExtra(RoutineWidgetActionReceiver.EXTRA_ID, id)
+        putExtra(RoutineWidgetActionReceiver.EXTRA_SLOT, slot)
+        putExtra(RoutineWidgetActionReceiver.EXTRA_DATE_ISO, rowDate)
     }
 
     private fun load() {

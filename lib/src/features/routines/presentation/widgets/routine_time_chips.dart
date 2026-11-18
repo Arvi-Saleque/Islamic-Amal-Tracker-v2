@@ -16,6 +16,7 @@ class RoutineTimeChips extends StatefulWidget {
   const RoutineTimeChips({
     required this.view,
     required this.summaryMap,
+    this.previousSummaryMap = const {},
     required this.selectedChipId,
     required this.runningChipId,
     required this.isToday,
@@ -25,6 +26,10 @@ class RoutineTimeChips extends StatefulWidget {
 
   final RoutineDayView view;
   final Map<RoutineTimeKey, RoutineSlotSummary> summaryMap;
+
+  /// The day before's progress, for a time carried over past midnight
+  /// (routine review #7).
+  final Map<RoutineTimeKey, RoutineSlotSummary> previousSummaryMap;
 
   /// The chip shown now ([routineWholeDayChipId] for the whole day).
   final String selectedChipId;
@@ -78,7 +83,10 @@ class _RoutineTimeChipsState extends State<RoutineTimeChips> {
     for (final block in widget.view.plan.blocks) {
       final id = routineChipId(block);
       final time = widget.view.timeOf(block);
-      final summary = time == null ? null : widget.summaryMap[time.key];
+      final summaries = block.carriedOver
+          ? widget.previousSummaryMap
+          : widget.summaryMap;
+      final summary = time == null ? null : summaries[time.key];
       final total = summary?.totalCount ?? 0;
       final done = summary?.completedCount ?? 0;
       final running = id == widget.runningChipId;

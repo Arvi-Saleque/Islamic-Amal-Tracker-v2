@@ -5071,5 +5071,9 @@
   "takbirUlaCardRule": "পাঁচ ওয়াক্তই তাকবীরে উলা সহ হলে একটা দিন গোনা হয়; একদিন বাদ পড়লে আবার শুরু।",
   "takbirUlaCardHadith": "\"যে ব্যক্তি আল্লাহর জন্য চল্লিশ দিন জামাতে তাকবীরে উলা সহ নামাজ পড়ে, তার জন্য দুটি মুক্তি লেখা হয়: জাহান্নাম থেকে মুক্তি আর নিফাক থেকে মুক্তি।\" (তিরমিযী ২৪১)",
   "dhikrResetDone": "গোনা ০ করা হয়েছে",
-  "dhikrResetUndo": "ফিরিয়ে নিন"
+  "dhikrResetUndo": "ফিরিয়ে নিন",
+  "routineKindAllDone": "এই সময়ের সব {kind} শেষ",
+  "@routineKindAllDone": {"placeholders": {"kind": {"type": "String"}}},
+  "arabicEasyModeMinNote": "সহজ পড়া চালু: লেখা এর চেয়ে ছোট হবে না",
+  "routinePickTimesHint": "একাধিক সময় বাছতে পারেন"
 }

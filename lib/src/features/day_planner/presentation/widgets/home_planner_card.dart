@@ -39,7 +39,11 @@ class HomePlannerCard extends ConsumerWidget {
     final timeKey = view.timeOf(block)?.key;
     final summary = timeKey == null
         ? null
-        : ref.watch(routineProgressProvider).value?[timeKey];
+        // The day the time belongs to (the day before for a time carried
+        // over past midnight, routine review #7).
+        : ref
+              .watch(routineProgressForDayProvider(block.statusDay))
+              .value?[timeKey];
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),

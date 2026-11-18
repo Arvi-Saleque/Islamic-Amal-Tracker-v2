@@ -707,19 +707,19 @@ Future<void> addDuaToRoutine(
   RoutineSlotPickResult? slotResult;
   if (!markCompleted) {
     if (!context.mounted) return;
+    // Every time the dua is in is shown picked; it may be in several
+    // (after Fajr and after Maghrib, 2026-11-18).
     slotResult = await showRoutineSlotPickerDialog(
       context: context,
-      currentSlot: RoutineTimeKey.firstFromValue(existingItem?.routineSlot),
+      currentKeys: RoutineTimeKey.listFromValue(existingItem?.routineSlot),
     );
     if (slotResult == null) return; // User cancelled
   }
 
   // "Mark completed" has no picker, so it must leave the routines alone.
-  final result = await trackerRepo.addDuaToRoutine(
-    entry,
-    slotResult?.slot,
-    updateSlot: !markCompleted,
-  );
+  final result = slotResult == null
+      ? await trackerRepo.addDuaToRoutine(entry, null, updateSlot: false)
+      : await trackerRepo.setDuaRoutineTimes(entry, slotResult.keys);
 
   if (markCompleted) {
     await trackerRepo.setDailyAmalCompletion(
@@ -736,14 +736,13 @@ Future<void> addDuaToRoutine(
   String toastMessage;
   if (markCompleted) {
     toastMessage = l10n.duaMarkedCompletedToday;
-  } else if (slotResult?.slot != null) {
+  } else if (slotResult != null && slotResult.keys.isNotEmpty) {
+    final times = ref.read(routineTimesForPickersProvider);
     toastMessage = l10n.routineSlotAssigned(
-      routineTimeKeyName(
-            l10n,
-            slotResult!.slot!,
-            ref.read(routineTimesForPickersProvider),
-          ) ??
-          '',
+      [
+        for (final key in slotResult.keys)
+          ?routineTimeKeyName(l10n, key, times),
+      ].join(', '),
     );
   } else if (result.wasCreated) {
     toastMessage = l10n.duaAddedToDailyAmal;

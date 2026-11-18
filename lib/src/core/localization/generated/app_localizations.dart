@@ -22043,6 +22043,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get dhikrResetUndo;
+
+  /// No description provided for @routineKindAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All {kind} of this time done'**
+  String routineKindAllDone(String kind);
+
+  /// No description provided for @arabicEasyModeMinNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy reading is on: the text stays at least this big'**
+  String get arabicEasyModeMinNote;
+
+  /// No description provided for @routinePickTimesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can pick more than one time'**
+  String get routinePickTimesHint;
 }
 
 class _AppLocalizationsDelegate

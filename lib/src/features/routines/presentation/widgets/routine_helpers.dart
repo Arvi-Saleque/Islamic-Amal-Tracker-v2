@@ -190,6 +190,35 @@ PlannedBlock? routineAutoBlock(DayPlan plan, int? nowMinute) {
       plan.blocks.last;
 }
 
+/// What a time's page says about done items (routine review #8): "all
+/// done" only when every item of the time is ([timeDone]); with one kind
+/// picked ([filter]) and all of it done ([shown]), that this kind is done;
+/// else nothing.
+String? routineDoneText(
+  AppLocalizations l10n, {
+  required bool timeDone,
+  required List<RoutineItemProgress> shown,
+  RoutineItemCategory? filter,
+}) {
+  if (timeDone) return l10n.routineTimeAllDone;
+  if (filter == null || shown.isEmpty) return null;
+  if (!shown.every((entry) => entry.isComplete)) return null;
+  return l10n.routineKindAllDone(routineCategoryLabel(l10n, filter));
+}
+
+/// The time Home's "routine now" card asked for (rule [ruleId]): the
+/// running block when it is that rule (a time carried over past midnight
+/// too), else the rule's own block of the day, else any of its blocks.
+/// The chips and the timeline both use it, so they pick the same block
+/// (routine review #5).
+PlannedBlock? routineFocusBlock(DayPlan plan, String ruleId, int? nowMinute) {
+  final running = nowMinute == null ? null : plan.blockAt(nowMinute);
+  if (running != null && running.rule.id == ruleId) return running;
+  final ofRule = plan.blocks.where((block) => block.rule.id == ruleId);
+  return ofRule.where((block) => !block.carriedOver).firstOrNull ??
+      ofRule.firstOrNull;
+}
+
 /// The time the page shows for chip [chipId] (null: follow the clock), or
 /// null for the whole day (that chip, or a day without times).
 PlannedBlock? routineShownBlock(DayPlan plan, String? chipId, int? nowMinute) {

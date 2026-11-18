@@ -176,6 +176,12 @@ class _ArabicTextPopup extends ConsumerWidget {
             fontSize: value.clamp(arabicPopupMinSize, arabicPopupMaxSize),
           ),
         );
+    // Easy reading never shows less than its size: A− stops there, else it
+    // saved a size that changed nothing on screen and came back bigger once
+    // easy reading was off (routine review #10, 2026-11-18).
+    final easyFloor =
+        settings.easyMode && size <= ArabicFontSettings.easyFontSize;
+    final canShrink = size > arabicPopupMinSize && !easyFloor;
     final trimmedNote = note?.trim() ?? '';
 
     return ConstrainedBox(
@@ -196,10 +202,10 @@ class _ArabicTextPopup extends ConsumerWidget {
             Row(
               children: [
                 IconButton(
-                  tooltip: l10n.arabicSmaller,
-                  onPressed: size > arabicPopupMinSize
-                      ? () => setSize(size - _sizeStep)
-                      : null,
+                  tooltip: easyFloor
+                      ? l10n.arabicEasyModeMinNote
+                      : l10n.arabicSmaller,
+                  onPressed: canShrink ? () => setSize(size - _sizeStep) : null,
                   icon: const Icon(Icons.text_decrease_rounded),
                   color: color,
                 ),
@@ -229,6 +235,13 @@ class _ArabicTextPopup extends ConsumerWidget {
                 ),
               ],
             ),
+            if (easyFloor)
+              Text(
+                l10n.arabicEasyModeMinNote,
+                style: textTheme.bodySmall?.copyWith(
+                  color: tokens.textSecondary,
+                ),
+              ),
             const SizedBox(height: AppSpacing.sm),
             Flexible(
               child: SingleChildScrollView(

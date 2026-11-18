@@ -63,6 +63,19 @@ extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
     );
   }
 
+  /// Puts [dua] in exactly the routine times [keys] (none: in the daily
+  /// amal list without a time). A dua may be in several times (after Fajr
+  /// and after Maghrib); before 2026-11-18 a second time replaced the
+  /// first.
+  Future<AddDuaToRoutineResult> setDuaRoutineTimes(
+    DuaEntry dua,
+    List<RoutineTimeKey> keys,
+  ) async {
+    final result = await addDuaToRoutine(dua, null, updateSlot: false);
+    await setItemTimeKeys(trackerItemId: result.trackerItemId, keys: keys);
+    return result;
+  }
+
   Future<TrackerItem?> _relinkLostDuaItem(
     DuaEntry dua,
     List<TrackerItem> items,

@@ -179,4 +179,127 @@ void main() {
     expect(bn.rows[3].countLabel, '০/২');
     expect(bn.progressLabel, '০%');
   });
+
+  // Routine review #7 and #9 (2026-11-18).
+  test('a time carried over shows the day before; a dhikr with its own '
+      'target counts the time', () async {
+    final day = DateTime(2026, 11, 9);
+    final yesterday = DateTime(2026, 11, 8);
+    final timeKey = RoutineTimeKey.custom('b2');
+    final categoryId = await repository.createCategory(
+      section: TrackerSection.dailyAmal,
+      name: 'Custom',
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+    final amalId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: categoryId,
+      title: 'Sleep dua',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+    final dhikrCategory = await repository.createCategory(
+      section: TrackerSection.dhikr,
+      name: 'Dhikr',
+      iconKey: 'checklist',
+      colorToken: 'dhikr',
+    );
+    final dhikrId = await repository.createTrackerItem(
+      section: TrackerSection.dhikr,
+      categoryId: dhikrCategory,
+      title: 'SubhanAllah',
+      trackerType: TrackerType.counter,
+      targetValue: 33,
+      iconKey: 'checklist',
+      colorToken: 'dhikr',
+      metadataJson: '{"slot_targets":{"${timeKey.value}":11}}',
+    );
+    // Done last night.
+    await repository.setDailyAmalCompletion(
+      trackerItemId: amalId,
+      date: yesterday,
+      isCompleted: true,
+    );
+    await repository.addDhikrCount(
+      trackerItemId: dhikrId,
+      date: yesterday,
+      amount: 11,
+      routineSlot: timeKey,
+    );
+    final items = [
+      ...await repository.getItems(TrackerSection.dailyAmal),
+      ...await repository.getItems(TrackerSection.dhikr),
+    ];
+
+    final night = rule('b2', 'Night', 1380, 1500);
+    final plan = DayPlan(
+      day: day,
+      prayers: const [],
+      blocks: [
+        PlannedBlock(
+          rule: night,
+          span: const PlanBlockSpan(0, 60),
+          statusDay: yesterday,
+          overlappingPrayers: const [],
+          carriedOver: true,
+        ),
+        PlannedBlock(
+          rule: night,
+          span: const PlanBlockSpan(1380, 1500),
+          statusDay: day,
+          overlappingPrayers: const [],
+        ),
+      ],
+    );
+    final snapshot = buildRoutineWidgetSnapshot(
+      snapshotDateIso: '2026-11-09',
+      localeCode: 'en',
+      l10n: AppLocalizationsEn(),
+      tokens: AppTheme.tokensForPreset(AppThemePreset.iamLight),
+      plan: plan,
+      timesByRuleId: {
+        'b2': RoutineTime(
+          key: timeKey,
+          start: const PlanTimePoint(anchor: fixed, minutes: 1380),
+          end: const PlanTimePoint(anchor: fixed, minutes: 1500),
+          repeat: const PlanRepeat(),
+          category: 'study',
+          title: 'Night',
+        ),
+      },
+      itemsByTime: {timeKey: items},
+      amalLogs: await repository.watchDailyAmalLogsForDate(day).first,
+      dhikrLogs: await repository.watchDhikrLogsForDate(day).first,
+      prayerLogs: const [],
+      statuses: const {},
+      previousDateIso: '2026-11-08',
+      previousAmalLogs: await repository
+          .watchDailyAmalLogsForDate(yesterday)
+          .first,
+      previousDhikrLogs: await repository
+          .watchDhikrLogsForDate(yesterday)
+          .first,
+    );
+
+    final rows = snapshot.rows;
+    expect(rows.map((r) => r.id), ['b2', amalId, dhikrId, 'b2', amalId, dhikrId]);
+    // Last night's time: the day before's marks, and marked on it.
+    expect(rows[0].state, RoutineWidgetRowState.done);
+    expect(rows[1].state, RoutineWidgetRowState.done);
+    expect(rows[1].dateIso, '2026-11-08');
+    expect(rows[2].countLabel, '11/11');
+    expect(rows[2].slotOwn, isTrue);
+    expect(rows[2].slot, timeKey.value);
+    // Tonight's time: nothing yet; the dhikr counts to the time's 11.
+    expect(rows[4].state, RoutineWidgetRowState.open);
+    expect(rows[4].dateIso, isEmpty);
+    expect(rows[5].countLabel, '0/11');
+    // Today's progress leaves last night out.
+    expect(snapshot.progressPercent, 0);
+    final back = RoutineWidgetSnapshot.fromJson(snapshot.toJson()).rows[2];
+    expect(back.slotOwn, isTrue);
+    expect(back.dateIso, '2026-11-08');
+  });
 }
