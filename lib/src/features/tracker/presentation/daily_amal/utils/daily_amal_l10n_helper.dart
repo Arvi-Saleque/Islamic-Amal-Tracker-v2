@@ -66,6 +66,8 @@ class DailyAmalL10nHelper {
       case 'মিসওয়াক ব্যবহার':
       case 'মিসওয়াক ব্যবহার':
         return l10n.presetUseMiswak;
+      case 'surah mulk':
+      case 'সূরা মুলক':
       case 'read surah mulk':
       case 'সূরা মুলক পড়া':
       case 'সূরা মুলক পাঠ':
@@ -136,9 +138,21 @@ class DailyAmalL10nHelper {
       case 'আয়াতুল কুরসি (এশা)':
       case 'আয়াতুল কুরসি (এশা)':
         return l10n.presetAyatulKursiIsha;
+      case 'ayatul kursi':
+      case 'আয়াতুল কুরসি':
+      case 'আয়াতুল কুরসি':
+      case 'আয়াতুল কুরসী':
+      case 'আয়াতুল কুরসী':
+        return l10n.presetAyatulKursi;
+      case 'surah yasin':
+      case 'সূরা ইয়াসিন':
+      case 'সূরা ইয়াসিন':
       case 'surah yasin reminder':
       case 'সূরা ইয়াসিন রিমাইন্ডার':
         return l10n.presetSurahYasin;
+      case 'surah waqiah':
+      case 'সূরা ওয়াকিয়াহ':
+      case 'সূরা ওয়াকিয়াহ':
       case 'surah waqiah reminder':
       case 'সূরা ওয়াকিয়াহ রিমাইন্ডার':
         return l10n.presetSurahWaqiah;
@@ -206,6 +220,8 @@ class DailyAmalL10nHelper {
       case 'মিসওয়াক ব্যবহার':
       case 'মিসওয়াক ব্যবহার':
         return 'use_miswak';
+      case 'surah mulk':
+      case 'সূরা মুলক':
       case 'read surah mulk':
       case 'সূরা মুলক পড়া':
       case 'সূরা মুলক পাঠ':
@@ -271,9 +287,21 @@ class DailyAmalL10nHelper {
       case 'আয়াতুল কুরসি (এশা)':
       case 'আয়াতুল কুরসি (এশা)':
         return 'ayatul_kursi_isha';
+      case 'ayatul kursi':
+      case 'আয়াতুল কুরসি':
+      case 'আয়াতুল কুরসী':
+      case 'আয়াতুল কুরসি':
+      case 'আয়াতুল কুরসী':
+        return 'ayatul_kursi';
+      case 'surah yasin':
+      case 'সূরা ইয়াসিন':
+      case 'সূরা ইয়াসিন':
       case 'surah yasin reminder':
       case 'সূরা ইয়াসিন রিমাইন্ডার':
         return 'surah_yasin_reminder';
+      case 'surah waqiah':
+      case 'সূরা ওয়াকিয়াহ':
+      case 'সূরা ওয়াকিয়াহ':
       case 'surah waqiah reminder':
       case 'সূরা ওয়াকিয়াহ রিমাইন্ডার':
         return 'surah_waqiah_reminder';

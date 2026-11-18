@@ -8,7 +8,8 @@ class DailyAmalPresetItem {
     required this.title,
     required this.categoryName,
     required this.iconKey,
-    this.routineSlot,
+    this.routineSlots = const [],
+    this.legacyKeys = const [],
     this.onCreated,
   });
 
@@ -16,6 +17,13 @@ class DailyAmalPresetItem {
   final String title;
   final String categoryName;
   final String iconKey;
-  final RoutineSlot? routineSlot;
+
+  /// The routine times the item is put in (one item can be in several).
+  final List<RoutineSlot> routineSlots;
+
+  /// Keys of older presets that this one replaces (e.g. the five
+  /// "Ayatul Kursi (Fajr)" ... items): an item with one of them counts as
+  /// already added.
+  final List<String> legacyKeys;
   final Future<void> Function(WidgetRef ref, String trackerItemId)? onCreated;
 }

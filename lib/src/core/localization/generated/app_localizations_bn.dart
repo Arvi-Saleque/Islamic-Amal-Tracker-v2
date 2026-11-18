@@ -812,18 +812,18 @@ class AppLocalizationsBn extends AppLocalizations {
   String get privateNoteSaved => 'ব্যক্তিগত নোট সংরক্ষিত';
 
   @override
-  String get presetMiswakStarter => 'মেসওয়াক স্টার্টার';
+  String get presetMiswakStarter => 'মিসওয়াক স্টার্টার';
 
   @override
   String get presetMiswakStarterDescription =>
-      '৫ ওয়াক্ত নামাজের সাথে মেসওয়াক করার সুন্নাহ।';
+      'পাঁচ ওয়াক্তের সাথে মিসওয়াকের সুন্নাহ, একটা আমলে পাঁচ সময়ে।';
 
   @override
   String get presetAyatulKursiStarter => 'আয়াতুল কুরসি স্টার্টার';
 
   @override
   String get presetAyatulKursiStarterDescription =>
-      'প্রতি ফরজ নামাজের পর আয়াতুল কুরসি পড়া।';
+      'প্রতি ফরজ নামাজের পর আয়াতুল কুরসি, একটা আমলে পাঁচ সময়ে।';
 
   @override
   String get presetQuranStarter => 'কুরআন স্টার্টার';
@@ -883,6 +883,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get presetUseMiswak => 'মিসওয়াক ব্যবহার';
+
+  @override
+  String get presetAyatulKursi => 'আয়াতুল কুরসি';
+
+  @override
+  String get onboardingPresetAfterEveryPrayer => 'প্রতি নামাজের পর';
 
   @override
   String get presetCategoryMiswak => 'মিসওয়াক';
@@ -12518,7 +12524,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get routineNewHabit => 'নতুন অভ্যাস';
 
   @override
-  String get routineNewHabitHint => 'হাঁটা, ব্যায়াম, খাওয়া: শুধু রুটিনে দেখাবে';
+  String get routineNewHabitHint =>
+      'হাঁটা, ব্যায়াম, খাওয়া: শুধু রুটিনে দেখাবে';
 
   @override
   String get routineHabitName => 'অভ্যাসের নাম';
