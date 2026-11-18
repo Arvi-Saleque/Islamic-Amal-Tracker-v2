@@ -12,6 +12,7 @@ import '../../../src/features/prayer/data/sync/prayer_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
 import '../../../src/features/dua/data/sync/dua_user_state_sync_mapper.dart';
 import '../../../src/features/reminders/data/sync/reminder_sync_mapper.dart';
+import '../domain/item_metadata_sync.dart';
 import '../domain/sync_enums.dart';
 import '../domain/sync_pull_models.dart';
 import '../domain/sync_table_names.dart';
@@ -404,6 +405,15 @@ final class BootstrapRestoreTableMapper {
     _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
     payload['user_id'] = userId;
     payload['source_device_id'] = _sourceDeviceId(row, deviceId);
+    // The metadata as the server row carries it (metadata_json, or where
+    // older builds put it): the applier reads and merges it with
+    // ItemMetadataSync (CLAUDE.md section 82).
+    payload['metadata_json'] = ItemMetadataSync.decode(row['metadata_json']);
+    payload['schedule_json'] = ItemMetadataSync.decode(row['schedule_json']);
+    for (final key
+        in ItemMetadataSync.copiedColumns[tableName] ?? const <String>[]) {
+      payload[key] = row[key];
+    }
     return _changeFromRow(
       tableName: tableName,
       row: row,

@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 
 import '../../../src/core/database/app_database.dart';
 import '../../../src/core/database/database_enums.dart';
+import '../domain/item_metadata_sync.dart';
 import '../domain/phase7_pull_tables.dart';
 import '../domain/sync_enums.dart';
 import '../domain/sync_pull_models.dart';
@@ -22,6 +23,8 @@ import '../../../src/features/tracker/data/sync/daily_amal_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/dhikr_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/reading_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/reflection_sync_mapper.dart';
+import '../../../src/features/tracker/data/sync/tracker_sync_mapper.dart';
+import '../../../src/core/sync/local_sync_table_mapping.dart';
 
 /// A pulled row whose parent (tracker item, category) is not on this phone
 /// yet. The applier keeps such rows aside and tries them again with later
@@ -537,6 +540,13 @@ final class Phase7SyncRemoteApplier {
       change.payload,
       fallbackLocalId: existing?.categoryId,
     );
+    // Never `{}` over the phone's metadata (CLAUDE.md section 82): read it
+    // from metadata_json or what older builds sent, merged with the
+    // phone's.
+    final metadataJson = ItemMetadataSync.merge(
+      existing?.metadataJson,
+      ItemMetadataSync.fromRemote(change.payload, tableName: change.tableName),
+    );
     final companion = TrackerItemsCompanion(
       remoteId: Value(change.remoteId),
       userId: Value(_stringValue(change.payload, 'user_id')),
@@ -569,7 +579,7 @@ final class Phase7SyncRemoteApplier {
         _boolValue(change.payload, 'reminder_enabled') ?? false,
       ),
       routineSlot: Value(_stringValue(change.payload, 'routine_slot')),
-      metadataJson: Value(_metadataJson(change.payload['metadata_json'])),
+      metadataJson: Value(metadataJson),
       syncStatus: const Value(SyncRecordStatuses.synced),
       createdAt: Value(_dateValue(change.payload, 'created_at')),
       updatedAt: Value(_dateValue(change.payload, 'updated_at')),
@@ -583,6 +593,7 @@ final class Phase7SyncRemoteApplier {
       await (_database.update(
         _database.trackerItems,
       )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      await _pushMetadataTheServerLacks(change, existing: existing);
       return;
     }
 
@@ -624,7 +635,7 @@ final class Phase7SyncRemoteApplier {
               _boolValue(change.payload, 'reminder_enabled') ?? false,
             ),
             routineSlot: Value(_stringValue(change.payload, 'routine_slot')),
-            metadataJson: Value(_metadataJson(change.payload['metadata_json'])),
+            metadataJson: Value(metadataJson),
             syncStatus: const Value(SyncRecordStatuses.synced),
             createdAt: Value(_dateValue(change.payload, 'created_at')),
             updatedAt: Value(_dateValue(change.payload, 'updated_at')),
@@ -636,6 +647,62 @@ final class Phase7SyncRemoteApplier {
             ),
           ),
         );
+  }
+
+  /// The server row has no `metadata_json` (an older build pushed it) but
+  /// this phone has the item's metadata: push it back, so the server and
+  /// every phone that restores from it have it again (CLAUDE.md section 82).
+  /// It stops by itself: the pushed row carries the metadata, so the next
+  /// pull of it does not come here.
+  Future<void> _pushMetadataTheServerLacks(
+    SyncPullChange change, {
+    required TrackerItem existing,
+  }) async {
+    if (change.deletedAt != null) return;
+    if (ItemMetadataSync.decode(change.payload['metadata_json']).isNotEmpty) {
+      return;
+    }
+    if (ItemMetadataSync.decode(existing.metadataJson).isEmpty) return;
+    final row = await _findTrackerItemByRemoteId(change.remoteId);
+    if (row == null || row.deletedAt != null) return;
+    if (ItemMetadataSync.decode(row.metadataJson).isEmpty) return;
+
+    final healed = row.copyWith(
+      version: change.version + 1,
+      syncStatus: SyncRecordStatuses.pending,
+      updatedAt: DateTime.now().toUtc(),
+    );
+    await (_database.update(_database.trackerItems)
+          ..where((item) => item.remoteId.equals(change.remoteId)))
+        .write(healed.toCompanion(false));
+
+    final category = await (_database.select(
+      _database.trackerCategories,
+    )..where((item) => item.id.equals(healed.categoryId))).getSingleOrNull();
+    final categoryRemoteId = category?.remoteId;
+    final tableName = LocalSyncTableMappings.logicalWireNameForTrackerSection(
+      healed.section,
+    );
+    final payload = switch (tableName) {
+      SyncTableNames.dhikrItems => const DhikrSyncMapper().itemToPayload(
+        healed,
+        categoryRemoteId: categoryRemoteId,
+      ),
+      SyncTableNames.readingItems => const ReadingSyncMapper().itemToPayload(
+        healed,
+        categoryRemoteId: categoryRemoteId,
+      ),
+      _ => const TrackerSyncMapper().itemToPayload(
+        healed,
+        categoryRemoteId: categoryRemoteId,
+      ),
+    };
+    await SyncOutboxWriter(SyncOutboxDao(_database)).enqueueUpsert(
+      tableName: tableName,
+      recordRemoteId: healed.remoteId,
+      payloadJson: payload,
+      baseVersion: change.version,
+    );
   }
 
   Future<void> _applyDailyAmalLog(
@@ -1884,12 +1951,6 @@ final class Phase7SyncRemoteApplier {
       'Remote payload requires ISO timestamp "$key".',
       payload,
     );
-  }
-
-  String? _metadataJson(Object? value) {
-    if (value == null) return null;
-    if (value is String) return value;
-    return jsonEncode(value);
   }
 
   Future<void> _applyDuaUserState(

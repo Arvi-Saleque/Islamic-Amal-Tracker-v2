@@ -43,9 +43,9 @@ all their items are done and summed up below (sections 8-25).
     (69, #157/#158).
   - Routine redesign: one time at a time (70, #159), dua reader (71, #160).
 - Merged since: dhikr session (section 72, #161).
-- Now: branch `fix/settings-l10n` (section 73): the settings sub-pages'
-  hard-coded texts moved to l10n. Then open item 00 (reliability page,
-  the unreachable pages) when the user says.
+- Now (2026-11-17): branch `fix/item-metadata-sync` (section 82): item
+  metadata (dua links, per-time targets) was lost on every sync; fix and
+  one-time repair. Sections 73-81 were done on their own branches.
 - Next candidates (ask the user): settings leftovers (open item 00), next
   release items (64: mentor flag on, app-wide undo, teal+gold theme), iOS
   after the partner's first iPhone run (66), the Quran feature
@@ -2739,6 +2739,56 @@ Full report and the owner texts (privacy policy, Data safety, AD_ID):
   `PrayerRepository.onPrayedMark`, start-up baseline check). Nothing
   personal. SDK 19 metadata extras off; ADSERVICES audience/topics removed.
 - Test: `test/core/analytics/first_prayer_event_test.dart`.
+
+### 82. Item metadata sync fix (2026-11-17, branch fix/item-metadata-sync)
+Bug: after a sync, routine duas showed as plain amal, per-time targets and
+order were gone, and adding a dua again made a copy. `tracker_items.metadata_json`
+on the phone (dua link `source`/`duaId`/`sourceReference`, `slot_targets`,
+`slot_sort_orders`, preset `key`/`preset`) never reached the server's
+`metadata_json`: daily amal items sent it only as `schedule_json`, dhikr and
+reading items only as `arabic_text`/`translation`/`transliteration` /
+`source_type`. Pull, restore and conflicts read only `metadata_json` and
+wrote `{}` over the phone's (pull applies this phone's own rows too).
+Confirmed on the live DB: three "নিদ্রা যাইবার সময়ের দু'আ" rows, all
+`metadata_json = {}`, the dua data in `schedule_json`. The live push
+function (`sync_push_v1_phase9h_base`) already allows and updates
+`metadata_json` for all three tables (checked 2026-11-17), so no migration.
+- `lib/core/sync/domain/item_metadata_sync.dart`: one place for it.
+  `forPush` (whole metadata), `fromRemote` (`metadata_json`, else
+  `schedule_json` for tracker_items = complete, else the copied columns for
+  dhikr/reading = partial), `merge` (no remote metadata: keep the phone's;
+  complete: remote wins but identity keys the remote lacks are kept;
+  partial: laid over), `fill` (repair: phone keys win), `sameMetadata`.
+- Push: the three item mappers send `metadata_json`;
+  `PendingSyncOperation.toJson` makes it an object, and for old queued
+  tracker_items ops without it sends their `schedule_json` as it.
+- Pull (`Phase7SyncRemoteApplier._applyTrackerItem`), restore
+  (`BootstrapRestoreTableMapper.trackerItemChange` passes the row's
+  `metadata_json`/`schedule_json`/copied columns as they are) and
+  conflicts (`SyncConflictResolver._applyServerPayload`; it also cast a
+  Map to String before) all store `ItemMetadataSync.merge`.
+- Self-heal: a pulled row with empty `metadata_json` while the phone has
+  metadata is pushed back (`_pushMetadataTheServerLacks`, base = pulled
+  version). An older build (another phone, the PC) that pushes `{}` gets
+  it back on its next pull; it stops because the pushed row has metadata.
+- `addDuaToRoutine` links a "Dua"-category item with the same title and no
+  `source` again instead of making a copy.
+- One-time repair per account (`lib/core/sync/application/item_metadata_repair.dart`,
+  repository part `tracker_repository_metadata_repair.dart`), run by
+  `AppSyncService.requestSync` after a successful pull (through
+  `syncRunItemMetadataRepairProvider`; `app_sync_service_test` overrides it):
+  1. reads all item rows with the bootstrap restore RPC (read only),
+     `fill`s each local item, pushes items whose row has no
+     `metadata_json`;
+  2. relinks "Dua"-category items without `source` by title (stored,
+     Bangla or English title of exactly one dua);
+  3. merges copies of the same `duaId`: keeps the one with a reminder,
+     else the oldest; takes all their routine times; archives the others
+     (their history stays). Two or more copies with reminders: left alone.
+  Flag `item_metadata_repair_v1:<userId>` in sync_metadata: `done`, or the
+  attempt count (at most 3).
+- Tests: `test/core/sync/item_metadata_sync_test.dart`,
+  `test/features/tracker/item_metadata_repair_test.dart`.
 
 ## Open items (in priority order)
 
