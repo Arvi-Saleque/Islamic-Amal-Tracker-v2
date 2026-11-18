@@ -402,25 +402,53 @@ class _DayContent extends ConsumerWidget {
         : null;
     final running = nowMinute == null ? null : plan.blockAt(nowMinute);
     final custom = ref.watch(plannerCustomCategoriesProvider).value ?? const [];
+    // A time carried over past midnight ("(গত রাত)") belongs to the day
+    // before until Fajr: its items show and write that day (routine review
+    // #7, 2026-11-18).
+    final hasCarried = plan.blocks.any((block) => block.carriedOver);
+    final previousDay = DateTime(
+      plan.day.year,
+      plan.day.month,
+      plan.day.day - 1,
+    );
+    final previousSummaryMap = isToday && hasCarried
+        ? ref.watch(routineProgressForDayProvider(previousDay)).value ??
+              const <RoutineTimeKey, RoutineSlotSummary>{}
+        : const <RoutineTimeKey, RoutineSlotSummary>{};
     final runningSummary = running == null
         ? null
-        : summaryMap[view.timeOf(running)?.key];
+        : (running.carriedOver
+              ? previousSummaryMap
+              : summaryMap)[view.timeOf(running)?.key];
 
     // One time at a time (2026-11-14): the picked chip's time, else the
-    // running or next one. Home's "routine now" card picks its time.
+    // running or next one. Home's "routine now" card picks its time, the
+    // same block the timeline scrolls to (routine review #5).
     final chipController = ref.read(routineSelectedChipProvider.notifier);
+    final clockBlock = routineAutoBlock(plan, nowMinute);
+    final clockChipId = clockBlock == null ? null : routineChipId(clockBlock);
+    void select(String chipId) =>
+        chipController.select(chipId, clockChipId: clockChipId);
     final focusId = isToday ? ref.watch(routineFocusRequestProvider) : null;
     if (focusId != null) {
-      final focusBlock = plan.blocks
-          .where((block) => block.rule.id == focusId && !block.carriedOver)
-          .firstOrNull;
-      if (focusBlock != null) {
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => chipController.select(routineChipId(focusBlock)),
-        );
-      }
+      final focusBlock = routineFocusBlock(plan, focusId, nowMinute);
+      final focusController = ref.read(routineFocusRequestProvider.notifier);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        if (focusBlock != null) {
+          select(routineChipId(focusBlock));
+        } else {
+          focusController.clear();
+        }
+      });
     }
     final chosen = ref.watch(routineSelectedChipProvider);
+    // A pick lasts until the clock moves on to another time (#6).
+    if (chosen != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) chipController.followClock(clockChipId);
+      });
+    }
     final shownBlock = routineShownBlock(plan, chosen, nowMinute);
     final wholeDay = shownBlock == null;
     final shownChipId = shownBlock == null
@@ -431,7 +459,7 @@ class _DayContent extends ConsumerWidget {
       final at = plan.blocks.indexOf(shownBlock);
       final next = at + by;
       if (next < 0 || next >= plan.blocks.length) return;
-      chipController.select(routineChipId(plan.blocks[next]));
+      select(routineChipId(plan.blocks[next]));
     }
 
     final dayTasks = DayTasksCard(
@@ -463,10 +491,11 @@ class _DayContent extends ConsumerWidget {
           RoutineTimeChips(
             view: view,
             summaryMap: summaryMap,
+            previousSummaryMap: previousSummaryMap,
             selectedChipId: shownChipId,
             runningChipId: running == null ? null : routineChipId(running),
             isToday: isToday,
-            onSelected: chipController.select,
+            onSelected: select,
           ),
           const SizedBox(height: AppSpacing.md),
         ],
@@ -547,6 +576,7 @@ class _DayContent extends ConsumerWidget {
               child: RoutineTimeline(
                 view: view,
                 summaryMap: summaryMap,
+                previousSummaryMap: previousSummaryMap,
                 isToday: isToday,
                 shownBlock: shownBlock,
               ),

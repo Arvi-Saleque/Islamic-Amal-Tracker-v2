@@ -200,7 +200,7 @@ class DhikrDashboard extends ConsumerWidget {
         onCustomAmount: (amount) =>
             _addCount(ref, effective, log, amount, routineSlot: counterTime),
         onReset: () => _resetCount(ref, effective, log),
-        onRestore: (count) => _restoreCount(ref, effective, log, count),
+        captureRestore: () => _captureRestore(ref, effective, log),
       ),
       const SizedBox(height: AppSpacing.xl),
       DhikrMilestoneRow(completed: log?.completedCount ?? 0, target: target),
@@ -426,11 +426,10 @@ class DhikrDashboard extends ConsumerWidget {
                   effectiveItem,
                   logsByItemId[effectiveItem.id],
                 ),
-                onRestore: (count) => _restoreCount(
+                captureRestore: () => _captureRestore(
                   ref,
                   effectiveItem,
                   logsByItemId[effectiveItem.id],
-                  count,
                 ),
               ),
             ),
@@ -557,21 +556,23 @@ class DhikrDashboard extends ConsumerWidget {
         );
   }
 
-  /// "ফিরিয়ে নিন" after a reset: the count it had.
-  Future<void> _restoreCount(
+  /// What "ফিরিয়ে নিন" after a reset does: puts the log back as it is now,
+  /// the day's count and every routine time's (the reset clears both;
+  /// routine review #3). Needs no ref later (#4).
+  Future<void> Function() _captureRestore(
     WidgetRef ref,
     TrackerItem item,
     DhikrLog? log,
-    int count,
   ) {
+    final repository = ref.read(trackerRepositoryProvider);
+    final counts = DhikrLogCounts.of(log);
     final target = dhikrTargetFor(item, log);
-    return ref
-        .read(trackerRepositoryProvider)
-        .setDhikrCount(
-          trackerItemId: item.id,
-          date: date,
-          completedCount: count,
-          targetCount: target == 0 ? null : target,
-        );
+    final day = date;
+    return () => repository.restoreDhikrLog(
+      trackerItemId: item.id,
+      date: day,
+      counts: counts,
+      targetCount: target == 0 ? null : target,
+    );
   }
 }

@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
@@ -60,6 +62,18 @@ void main() {
       // A chip of a time that is gone falls back to the clock.
       expect(routineShownBlock(plan, 'gone', 750), same(dhuhr));
       expect(routineChipId(night), isNot(routineChipId(isha)));
+    });
+
+    // Routine review #5 (2026-11-18): Home's card, the chips and the
+    // timeline pick the same block.
+    test("Home's request: the running block of the rule, else tonight's", () {
+      // 00:20, last night's isha time is running: that one.
+      expect(routineFocusBlock(plan, 'isha', 20), same(night));
+      // In the day: tonight's.
+      expect(routineFocusBlock(plan, 'isha', 750), same(isha));
+      expect(routineFocusBlock(plan, 'fajr', 750), same(fajr));
+      expect(routineFocusBlock(plan, 'isha', null), same(isha));
+      expect(routineFocusBlock(plan, 'gone', 750), isNull);
     });
   });
 
@@ -174,6 +188,40 @@ void main() {
       );
       expect(allDone.shown, [amalDone]);
       expect(allDone.folded, isEmpty);
+    });
+
+    // Routine review #8 (2026-11-18).
+    test('"all done" only when the whole time is', () async {
+      final l10n = lookupAppLocalizations(const Locale('bn'));
+      final duaDone = entry(
+        await item(TrackerSection.dailyAmal, 'D', dua: true),
+        done: true,
+      );
+      final amalOpen = entry(await item(TrackerSection.dailyAmal, 'E'));
+
+      // Duas picked, all read, an amal left: the duas are done, not all.
+      expect(
+        routineDoneText(
+          l10n,
+          timeDone: false,
+          shown: [duaDone],
+          filter: RoutineItemCategory.dua,
+        ),
+        l10n.routineKindAllDone(l10n.dua),
+      );
+      expect(
+        routineDoneText(l10n, timeDone: false, shown: [duaDone, amalOpen]),
+        isNull,
+      );
+      expect(
+        routineDoneText(
+          l10n,
+          timeDone: true,
+          shown: [duaDone],
+          filter: RoutineItemCategory.dua,
+        ),
+        l10n.routineTimeAllDone,
+      );
     });
   });
 }

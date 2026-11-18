@@ -11,6 +11,7 @@ class WidgetActionEvent {
     required this.source,
     required this.synced,
     this.amount = 1,
+    this.routineSlot,
   });
 
   final String id;
@@ -28,6 +29,10 @@ class WidgetActionEvent {
   /// taps add more than one.
   final int amount;
 
+  /// The routine time a routine-widget "+" counted in (its key value);
+  /// null for other widgets (routine review #9).
+  final String? routineSlot;
+
   WidgetActionEvent copyWith({bool? synced, int? amount}) {
     return WidgetActionEvent(
       id: id,
@@ -41,6 +46,7 @@ class WidgetActionEvent {
       source: source,
       synced: synced ?? this.synced,
       amount: amount ?? this.amount,
+      routineSlot: routineSlot,
     );
   }
 
@@ -57,6 +63,7 @@ class WidgetActionEvent {
       'source': source,
       'synced': synced,
       if (amount != 1) 'amount': amount,
+      if (routineSlot != null) 'routineSlot': routineSlot,
     };
   }
 
@@ -73,6 +80,7 @@ class WidgetActionEvent {
       source: json['source'] as String? ?? 'android_home_widget',
       synced: json['synced'] as bool? ?? false,
       amount: _amountFrom(json['amount']),
+      routineSlot: json['routineSlot'] as String?,
     );
   }
 

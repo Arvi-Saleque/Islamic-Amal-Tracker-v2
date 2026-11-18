@@ -55,6 +55,7 @@ class RoutineTimeline extends ConsumerWidget {
     required this.view,
     required this.summaryMap,
     required this.isToday,
+    this.previousSummaryMap = const {},
     this.shownBlock,
     super.key,
   });
@@ -67,6 +68,10 @@ class RoutineTimeline extends ConsumerWidget {
 
   /// Today's progress of the items of each built-in time.
   final Map<RoutineTimeKey, RoutineSlotSummary> summaryMap;
+
+  /// The day before's progress: a time carried over past midnight
+  /// ("(গত রাত)") belongs to it until Fajr (routine review #7).
+  final Map<RoutineTimeKey, RoutineSlotSummary> previousSummaryMap;
   final bool isToday;
 
   @override
@@ -141,14 +146,12 @@ class RoutineTimeline extends ConsumerWidget {
         shownBlock ??
         (firstWithItems < 0 ? null : plan.blocks[firstWithItems]);
 
-    // Home's card asked to show this time: the running one when it matches,
-    // else its first block today.
+    // Home's card asked to show this time (same pick as the chips, routine
+    // review #5).
     final focusId = isToday ? ref.watch(routineFocusRequestProvider) : null;
     final focusBlock = focusId == null
         ? null
-        : (running?.rule.id == focusId
-              ? running
-              : plan.blocks.where((b) => b.rule.id == focusId).firstOrNull);
+        : routineFocusBlock(plan, focusId, nowMinute);
 
     Widget timeEntry(PlannedBlock block) {
       final time = view.timeOf(block);
@@ -191,9 +194,11 @@ class RoutineTimeline extends ConsumerWidget {
           ],
         );
       }
+      final summaries = block.carriedOver ? previousSummaryMap : summaryMap;
       return _RoutineSlotSection(
+        logDay: block.statusDay,
         summary:
-            summaryMap[time.key] ??
+            summaries[time.key] ??
             RoutineSlotSummary(
               time: time.key,
               items: const [],
@@ -325,6 +330,7 @@ RoutineSlotSummary _withRoutineOrderOverride(
 
 class _RoutineSlotSection extends ConsumerWidget {
   const _RoutineSlotSection({
+    required this.logDay,
     required this.summary,
     required this.time,
     required this.block,
@@ -340,7 +346,11 @@ class _RoutineSlotSection extends ConsumerWidget {
   /// the items split by kind and the done ones folded.
   final bool focused;
 
-  /// Today's progress of the time's items (empty when it has none).
+  /// The day the time belongs to: its items are ticked and counted on it
+  /// (the day before for a time carried over past midnight, #7).
+  final DateTime logDay;
+
+  /// The progress of the time's items on [logDay] (empty when it has none).
   final RoutineSlotSummary summary;
   final RoutineTime time;
   final PlannedBlock block;
@@ -652,6 +662,7 @@ class _RoutineSlotSection extends ConsumerWidget {
     void openDuaReader([String? startItemId]) => openRoutineDuaReader(
       context,
       slot: summary.time,
+      day: logDay,
       timeName: routineTimeName(l10n, time),
       items: summary.items,
       startItemId: startItemId,
@@ -662,6 +673,7 @@ class _RoutineSlotSection extends ConsumerWidget {
     void openDhikrSession([String? startItemId]) => openRoutineDhikrSession(
       context,
       slot: summary.time,
+      day: logDay,
       timeName: routineTimeName(l10n, time),
       items: summary.items,
       startItemId: startItemId,
@@ -717,6 +729,7 @@ class _RoutineSlotSection extends ConsumerWidget {
                     _RoutineItemCard(
                       progressData: list[i],
                       slot: summary.time,
+                      logDay: logDay,
                       onOpenDua: () => openDuaReader(list[i].item.id),
                       onOpenDhikr: () => openDhikrSession(list[i].item.id),
                       onRemove: () async {
@@ -788,6 +801,10 @@ class _RoutineSlotSection extends ConsumerWidget {
       body = withKinds
           ? _FocusedItems(
               shown: items,
+              // "All done" is about the whole time, not the kind on
+              // screen (routine review #8).
+              timeDone: summary.items.every((entry) => entry.isComplete),
+              filter: filter,
               folded: focusedView.folded,
               grouped: grouped,
               kindCounts: kindCounts,
@@ -987,6 +1004,7 @@ class _RoutineItemCard extends ConsumerWidget {
   const _RoutineItemCard({
     required this.progressData,
     required this.slot,
+    required this.logDay,
     required this.onRemove,
     this.onOpenDua,
     this.onOpenDhikr,
@@ -994,6 +1012,9 @@ class _RoutineItemCard extends ConsumerWidget {
 
   final RoutineItemProgress progressData;
   final RoutineTimeKey slot;
+
+  /// The day ticks and counts are written to (routine review #7).
+  final DateTime logDay;
   final VoidCallback onRemove;
 
   /// Opens the time's dua reader at this dua (a dua from the dua book).
@@ -1277,7 +1298,7 @@ class _RoutineItemCard extends ConsumerWidget {
               .read(trackerRepositoryProvider)
               .setDailyAmalCompletion(
                 trackerItemId: item.id,
-                date: DateTime.now(),
+                date: logDay,
                 isCompleted: !isDone,
               );
         },
@@ -1289,6 +1310,7 @@ class _RoutineItemCard extends ConsumerWidget {
         item: item,
         progressData: progressData,
         slot: slot,
+        logDay: logDay,
         sectionColor: sectionColor,
         textTheme: textTheme,
       );
@@ -1298,7 +1320,7 @@ class _RoutineItemCard extends ConsumerWidget {
       return IconButton(
         onPressed: () => showReadingLogSheet(
           context,
-          DateTime.now(),
+          logDay,
           item,
           progressData.readingLog,
           null,
@@ -1314,7 +1336,7 @@ class _RoutineItemCard extends ConsumerWidget {
       return IconButton(
         onPressed: () => showReflectionLogSheet(
           context,
-          DateTime.now(),
+          logDay,
           item,
           progressData.gunahLog,
         ),
@@ -1563,6 +1585,7 @@ class _DhikrActionButton extends ConsumerStatefulWidget {
     required this.item,
     required this.progressData,
     required this.slot,
+    required this.logDay,
     required this.sectionColor,
     required this.textTheme,
   });
@@ -1570,6 +1593,7 @@ class _DhikrActionButton extends ConsumerStatefulWidget {
   final TrackerItem item;
   final RoutineItemProgress progressData;
   final RoutineTimeKey slot;
+  final DateTime logDay;
   final Color sectionColor;
   final TextTheme textTheme;
 
@@ -1646,7 +1670,7 @@ class _DhikrActionButtonState extends ConsumerState<_DhikrActionButton> {
               .read(trackerRepositoryProvider)
               .addDhikrCount(
                 trackerItemId: widget.item.id,
-                date: DateTime.now(),
+                date: widget.logDay,
                 amount: delta,
                 targetCount: overallTarget == 0 ? null : overallTarget,
                 routineSlot: widget.slot,
@@ -1764,6 +1788,8 @@ class _TimeBadge extends StatelessWidget {
 class _FocusedItems extends ConsumerWidget {
   const _FocusedItems({
     required this.shown,
+    required this.timeDone,
+    required this.filter,
     required this.folded,
     required this.grouped,
     required this.kindCounts,
@@ -1795,6 +1821,12 @@ class _FocusedItems extends ConsumerWidget {
   final int duasTotal;
 
   final List<RoutineItemProgress> shown;
+
+  /// Every item of the time is done (whatever kind is on screen).
+  final bool timeDone;
+
+  /// The kind on screen (null: every kind).
+  final RoutineItemCategory? filter;
   final List<RoutineItemProgress> folded;
   final bool grouped;
   final Map<RoutineItemCategory, ({int done, int total})> kindCounts;
@@ -1813,7 +1845,12 @@ class _FocusedItems extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     String digits(int value) =>
         AppTimeFormatter.localizeDigits(value.toString(), l10n.localeName);
-    final allDone = shown.isNotEmpty && shown.every((e) => e.isComplete);
+    final doneText = routineDoneText(
+      l10n,
+      timeDone: timeDone,
+      shown: shown,
+      filter: filter,
+    );
     final canHide =
         showDone &&
         shown.any((e) => e.isComplete) &&
@@ -1867,7 +1904,7 @@ class _FocusedItems extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
-        if (allDone)
+        if (doneText != null)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Row(
@@ -1880,7 +1917,7 @@ class _FocusedItems extends ConsumerWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    l10n.routineTimeAllDone,
+                    doneText,
                     style: textTheme.bodyMedium?.copyWith(
                       color: tokens.successColor,
                       fontWeight: FontWeight.w600,

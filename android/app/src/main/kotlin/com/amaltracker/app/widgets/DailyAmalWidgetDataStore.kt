@@ -37,7 +37,9 @@ data class AmalWidgetActionEvent(
     val source: String = "android_home_widget",
     val synced: Boolean = false,
     /** How much an increment_dhikir_count adds (Durood/Istighfar reminder). */
-    val amount: Int = 1
+    val amount: Int = 1,
+    /** The routine time a routine-widget "+" counted in (its key value). */
+    val routineSlot: String? = null
 ) {
     fun toJson(): JSONObject {
         val json = JSONObject()
@@ -49,6 +51,7 @@ data class AmalWidgetActionEvent(
             .put("source", source)
             .put("synced", synced)
         if (amount != 1) json.put("amount", amount)
+        if (!routineSlot.isNullOrEmpty()) json.put("routineSlot", routineSlot)
         return json
     }
 }

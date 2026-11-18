@@ -234,7 +234,7 @@ void main() {
       final result = await repair.runOnce(userId: _userId);
 
       expect(result, isNotNull);
-      // The copy already has all its row has, and the row has metadata_json.
+      // The copy already has all its row has, and the row has metadata_json.
       expect(result!.repairedFromServer, 1);
       expect(result.archivedCopies, 1);
       expect(client.calls, 2);

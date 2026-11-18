@@ -11,6 +11,20 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     return query.watch();
   }
 
+  /// Adds [amount] (may be negative) to the day's count of a dhikr. With
+  /// [routineSlot] the count of that routine time changes too.
+  ///
+  /// The cap (routine review #2, 2026-11-18): in a routine time with its
+  /// own target (`slot_targets`) the time's count stops at that target and
+  /// the day's count is not capped (the times' targets may add up to more
+  /// than the day's); otherwise the day's count stops at the day's target.
+  /// The cap is applied to the saved counts inside the write, so fast taps
+  /// never pass it (#11).
+  ///
+  /// Taking away with [routineSlot]: with [limitToSlot] (a time with its
+  /// own target, whose counter shows the time's count) at most the time's
+  /// count is taken; without it (the counter shows the day's count) the
+  /// day's count goes down by [amount] and the time's by as much as it has.
   Future<void> addDhikrCount({
     required String trackerItemId,
     required DateTime date,
@@ -19,6 +33,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     SmartEventSource source = SmartEventSource.manual,
     DateTime? actionAt,
     RoutineTimeKey? routineSlot,
+    bool limitToSlot = true,
   }) async {
     _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);
@@ -29,6 +44,12 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
       expectedSection: TrackerSection.dhikr.value,
     );
     final syncIdentity = await _syncIdentity();
+    final slotTarget = routineSlot == null
+        ? 0
+        : dhikrRoutineSlotTarget(
+            await _getTrackerItem(trackerItemId),
+            routineSlot,
+          );
 
     await _syncTransaction.runSyncWrite(() async {
       final existing =
@@ -51,10 +72,11 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         final remoteId = const Uuid().v4();
         final logId = _idGenerator.newId();
         int insertedCompletedCount = amount < 0 ? 0 : amount;
-        if (resolvedTargetCount != null &&
-            resolvedTargetCount > 0 &&
-            insertedCompletedCount > resolvedTargetCount) {
-          insertedCompletedCount = resolvedTargetCount;
+        final insertCap = slotTarget > 0 ? slotTarget : resolvedTargetCount;
+        if (insertCap != null &&
+            insertCap > 0 &&
+            insertedCompletedCount > insertCap) {
+          insertedCompletedCount = insertCap;
         }
         final resolvedActionAt = actionAt ?? now;
 
@@ -169,6 +191,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
       } else {
         int effectiveAmount = amount;
         Map<String, dynamic> countsMap = {};
+        var slotCountBefore = 0;
         if (routineSlot != null) {
           if (existing.sessionCountsJson != null &&
               existing.sessionCountsJson!.isNotEmpty) {
@@ -176,12 +199,19 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               countsMap = jsonDecode(existing.sessionCountsJson!);
             } catch (_) {}
           }
-          if (effectiveAmount < 0) {
-            final currentSlotCount =
-                (countsMap[routineSlot.value] as num?)?.toInt() ?? 0;
-            if (currentSlotCount + effectiveAmount < 0) {
-              effectiveAmount = -currentSlotCount;
-            }
+          slotCountBefore =
+              (countsMap[routineSlot.value] as num?)?.toInt() ?? 0;
+          if (effectiveAmount < 0 &&
+              limitToSlot &&
+              slotCountBefore + effectiveAmount < 0) {
+            effectiveAmount = -slotCountBefore;
+          }
+          // The time's own target caps the time's count.
+          if (effectiveAmount > 0 && slotTarget > 0) {
+            final room = slotTarget - slotCountBefore;
+            effectiveAmount = room <= 0
+                ? 0
+                : (effectiveAmount > room ? room : effectiveAmount);
           }
         }
 
@@ -189,8 +219,10 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         final effectiveTargetCount = resolvedTargetCount;
         int safeNextCount = nextCount < 0 ? 0 : nextCount;
         // Adding stops at the target, but never takes away what is already
-        // counted (e.g. 50 before the target was lowered to 33).
+        // counted (e.g. 50 before the target was lowered to 33). A time
+        // with its own target was capped above instead.
         if (effectiveAmount > 0 &&
+            slotTarget <= 0 &&
             effectiveTargetCount != null &&
             effectiveTargetCount > 0) {
           final cap = existing.completedCount > effectiveTargetCount
@@ -206,10 +238,12 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
 
         String? updatedSessionCountsJson;
         if (routineSlot != null) {
-          final currentSlotCount =
-              (countsMap[routineSlot.value] as num?)?.toInt() ?? 0;
-
-          final nextSlotCount = currentSlotCount + appliedDelta;
+          final currentSlotCount = slotCountBefore;
+          // Taken from the day's count beyond the time's: the time keeps 0.
+          final slotDelta = appliedDelta < -currentSlotCount
+              ? -currentSlotCount
+              : appliedDelta;
+          final nextSlotCount = currentSlotCount + slotDelta;
 
           if (nextSlotCount <= 0) {
             countsMap.remove(routineSlot.value);
@@ -751,6 +785,198 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     });
   }
 
+  /// Sets the count of routine time [routineSlot] to [count]; the day's
+  /// count goes up or down by as much (routine review #1: the session's
+  /// reset of a time with its own target).
+  Future<void> setDhikrSlotCount({
+    required String trackerItemId,
+    required DateTime date,
+    required RoutineTimeKey routineSlot,
+    required int count,
+    int? targetCount,
+  }) {
+    final safeCount = count < 0 ? 0 : count;
+    return _writeDhikrCounts(
+      trackerItemId: trackerItemId,
+      date: date,
+      targetCount: targetCount,
+      isReset: safeCount == 0,
+      next: (log) {
+        final counts = DhikrLogCounts.of(log);
+        final before = counts.sessionCounts[routineSlot.value] ?? 0;
+        return DhikrLogCounts(
+          completedCount: counts.completedCount + safeCount - before,
+          sessionCounts: {
+            ...counts.sessionCounts,
+            routineSlot.value: safeCount,
+          },
+        );
+      },
+    );
+  }
+
+  /// Puts a dhikr's log back to [counts] (the day's count and every
+  /// routine time's): the undo of a reset (routine review #1, #3, #4).
+  Future<void> restoreDhikrLog({
+    required String trackerItemId,
+    required DateTime date,
+    required DhikrLogCounts counts,
+    int? targetCount,
+  }) {
+    return _writeDhikrCounts(
+      trackerItemId: trackerItemId,
+      date: date,
+      targetCount: targetCount,
+      next: (_) => counts,
+    );
+  }
+
+  /// Writes the counts [next] gives for the day's log (made when missing),
+  /// as they are: no cap.
+  Future<void> _writeDhikrCounts({
+    required String trackerItemId,
+    required DateTime date,
+    required DhikrLogCounts Function(DhikrLog? log) next,
+    int? targetCount,
+    bool isReset = false,
+  }) async {
+    _requireEditableLogDate(date);
+    final logDate = AppDateUtils.dateOnly(date);
+    final now = DateTime.now();
+    final snapshot = await loadTrackerLogSnapshot(
+      _database,
+      trackerItemId,
+      expectedSection: TrackerSection.dhikr.value,
+    );
+    final syncIdentity = await _syncIdentity();
+
+    await _syncTransaction.runSyncWrite(() async {
+      final existing =
+          await (_database.select(_database.dhikrLogs)..where(
+                (log) =>
+                    log.trackerItemId.equals(trackerItemId) &
+                    log.logDate.equalsValue(logDate),
+              ))
+              .getSingleOrNull();
+      final counts = next(existing);
+      final completed = counts.completedCount < 0 ? 0 : counts.completedCount;
+      final sessions = {
+        for (final entry in counts.sessionCounts.entries)
+          if (entry.value > 0) entry.key: entry.value,
+      };
+      final sessionsJson = sessions.isEmpty ? null : jsonEncode(sessions);
+      final target =
+          targetCount ??
+          existing?.targetCount ??
+          defaultDhikrTargetCount(
+            logDate: logDate,
+            today: AppDateUtils.dateOnly(now),
+            itemTarget: snapshot.targetValue,
+            logTarget: null,
+          );
+      final done = _isCompletedCount(
+        completedCount: completed,
+        targetCount: target,
+      );
+
+      if (existing == null) {
+        if (completed == 0) return;
+        final log = DhikrLog(
+          id: _idGenerator.newId(),
+          remoteId: const Uuid().v4(),
+          trackerItemId: trackerItemId,
+          logDate: logDate,
+          snapshotItemTitle: snapshot.itemTitle,
+          snapshotItemDescription: snapshot.itemDescription,
+          snapshotItemCategoryId: snapshot.categoryId,
+          snapshotItemCategoryName: snapshot.categoryName,
+          snapshotCategoryIconKey: snapshot.categoryIconKey,
+          snapshotCategoryColorToken: snapshot.categoryColorToken,
+          snapshotTrackerType: snapshot.trackerType,
+          snapshotTargetValue: snapshot.targetValue,
+          snapshotUnit: snapshot.unit,
+          snapshotItemIconKey: snapshot.iconKey,
+          snapshotItemColorToken: snapshot.colorToken,
+          itemTitleSnapshot: snapshot.itemTitle,
+          categoryNameSnapshot: snapshot.categoryName,
+          iconKeySnapshot: snapshot.iconKey,
+          colorTokenSnapshot: snapshot.colorToken,
+          unitSnapshot: snapshot.unit ?? 'times',
+          trackerTypeSnapshot: snapshot.trackerType,
+          loggedAt: now,
+          completedAt: done ? now : null,
+          targetCount: target,
+          completedCount: completed,
+          sessionCount: 1,
+          sessionCountsJson: sessionsJson,
+          syncStatus: syncIdentity.syncStatus,
+          createdAt: now,
+          updatedAt: now,
+          version: 1,
+          sourceDeviceId: syncIdentity.deviceId,
+        );
+        await _database
+            .into(_database.dhikrLogs)
+            .insert(log.toCompanion(false));
+        if (syncIdentity.shouldEnqueueSync) {
+          await _enqueueDhikrLogUpsert(log, baseVersion: 0);
+        }
+        await _recordDhikrCountChange(
+          snapshot: snapshot,
+          trackerItemId: trackerItemId,
+          source: SmartEventSource.manual,
+          actionAt: now,
+          valueBefore: 0,
+          valueAfter: completed,
+          targetCount: target,
+        );
+        return;
+      }
+
+      if (completed == existing.completedCount &&
+          sessionsJson == existing.sessionCountsJson &&
+          target == existing.targetCount &&
+          existing.deletedAt == null) {
+        return;
+      }
+      final updated = existing.copyWith(
+        completedCount: completed,
+        sessionCountsJson: Value(sessionsJson),
+        targetCount: Value(target),
+        completedAt: Value(done ? existing.completedAt ?? now : null),
+        sessionCount: completed == 0
+            ? 0
+            : (existing.sessionCount == 0 ? 1 : existing.sessionCount),
+        syncStatus: syncIdentity.syncStatus,
+        updatedAt: now,
+        deletedAt: const Value(null),
+        version: existing.version + 1,
+        sourceDeviceId: Value(syncIdentity.deviceId),
+      );
+      await (_database.update(
+        _database.dhikrLogs,
+      )..where((log) => log.id.equals(existing.id))).write(
+        updated.toCompanion(false),
+      );
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueDhikrLogUpsert(
+          updated,
+          baseVersion: _baseVersionForLocalSyncRow(existing),
+        );
+      }
+      await _recordDhikrCountChange(
+        snapshot: snapshot,
+        trackerItemId: trackerItemId,
+        source: SmartEventSource.manual,
+        actionAt: now,
+        valueBefore: existing.completedCount,
+        valueAfter: completed,
+        targetCount: target,
+        isReset: isReset,
+      );
+    });
+  }
+
   Future<void> _recordDhikrCountChange({
     required TrackerLogSnapshot snapshot,
     required String trackerItemId,
@@ -826,4 +1052,55 @@ int? defaultDhikrTargetCount({
       : itemTarget.round();
   if (logDate == today) return fromItem;
   return logTarget ?? fromItem;
+}
+
+/// A dhikr log's counts at one moment: the day's count and each routine
+/// time's (`session_counts_json`). What "ফিরিয়ে নিন" puts back after a
+/// reset (routine review #3).
+final class DhikrLogCounts {
+  const DhikrLogCounts({
+    required this.completedCount,
+    this.sessionCounts = const {},
+  });
+
+  /// The counts of [log] (none for a missing log).
+  factory DhikrLogCounts.of(DhikrLog? log) => DhikrLogCounts.fromJson(
+    log?.completedCount ?? 0,
+    log?.sessionCountsJson,
+  );
+
+  /// [completedCount] with the routine times' counts of [sessionCounts]
+  /// (a `session_counts_json` value).
+  factory DhikrLogCounts.fromJson(int completedCount, String? sessionCounts) {
+    final map = <String, int>{};
+    if (sessionCounts != null && sessionCounts.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(sessionCounts);
+        if (decoded is Map) {
+          for (final entry in decoded.entries) {
+            final value = entry.value;
+            if (value is num) map['${entry.key}'] = value.toInt();
+          }
+        }
+      } catch (_) {}
+    }
+    return DhikrLogCounts(completedCount: completedCount, sessionCounts: map);
+  }
+
+  final int completedCount;
+  final Map<String, int> sessionCounts;
+}
+
+/// A dhikr's own target in routine time [slot] (its `slot_targets`, else
+/// its per-session target); 0 when it has none. Same rule as the routine
+/// page's `getSessionTargetForSlot`.
+int dhikrRoutineSlotTarget(TrackerItem? item, RoutineTimeKey slot) {
+  if (item == null) return 0;
+  final targets = _decodeMetadata(item.metadataJson)['slot_targets'];
+  if (targets is Map && targets.containsKey(slot.value)) {
+    final value = targets[slot.value];
+    return value is num && value > 0 ? value.round() : 0;
+  }
+  final session = item.sessionTarget;
+  return session != null && session > 0 ? session.round() : 0;
 }

@@ -8,22 +8,25 @@ import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../routine_times/routine_times_providers.dart';
 import '../models/routine_slot_pick_result.dart';
 
-/// "When": no routine time, or one routine time (built-in or the user's
-/// own). Returns null when cancelled.
+/// "When": no routine time, or any number of routine times (built-in or
+/// the user's own), [currentKeys] picked to start with (2026-11-18: a dua
+/// may be in several times; picking one used to move it out of the
+/// others). Returns null when cancelled. Keys the dialog does not list
+/// (a time that is gone) are kept.
 Future<RoutineSlotPickResult?> showRoutineSlotPickerDialog({
   required BuildContext context,
-  RoutineTimeKey? currentSlot,
+  List<RoutineTimeKey> currentKeys = const [],
 }) {
   return showDialog<RoutineSlotPickResult>(
     context: context,
-    builder: (ctx) => _RoutineSlotPickerDialog(currentSlot: currentSlot),
+    builder: (ctx) => _RoutineSlotPickerDialog(currentKeys: currentKeys),
   );
 }
 
 class _RoutineSlotPickerDialog extends ConsumerStatefulWidget {
-  const _RoutineSlotPickerDialog({this.currentSlot});
+  const _RoutineSlotPickerDialog({required this.currentKeys});
 
-  final RoutineTimeKey? currentSlot;
+  final List<RoutineTimeKey> currentKeys;
 
   @override
   ConsumerState<_RoutineSlotPickerDialog> createState() =>
@@ -32,13 +35,17 @@ class _RoutineSlotPickerDialog extends ConsumerStatefulWidget {
 
 class _RoutineSlotPickerDialogState
     extends ConsumerState<_RoutineSlotPickerDialog> {
-  RoutineTimeKey? _selected;
+  late final Set<RoutineTimeKey> _selected;
 
   @override
   void initState() {
     super.initState();
-    _selected = widget.currentSlot;
+    _selected = {...widget.currentKeys};
   }
+
+  void _toggle(RoutineTimeKey key) => setState(() {
+    if (!_selected.remove(key)) _selected.add(key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +79,7 @@ class _RoutineSlotPickerDialogState
             ),
             const SizedBox(height: 4),
             Text(
-              l10n.assignRoutineSlotHint,
+              l10n.routinePickTimesHint,
               style: textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
               ),
@@ -86,18 +93,18 @@ class _RoutineSlotPickerDialogState
                     _SlotSelectionTile(
                       label: l10n.routineSlotNone,
                       icon: Icons.block_rounded,
-                      selected: _selected == null,
+                      selected: _selected.isEmpty,
                       accent: tokens.primaryAccent,
-                      onTap: () => setState(() => _selected = null),
+                      onTap: () => setState(_selected.clear),
                     ),
                     for (final option in options) ...[
                       const SizedBox(height: AppSpacing.sm),
                       _SlotSelectionTile(
                         label: option.label,
                         icon: option.icon,
-                        selected: _selected == option.key,
+                        selected: _selected.contains(option.key),
                         accent: tokens.primaryAccent,
-                        onTap: () => setState(() => _selected = option.key),
+                        onTap: () => _toggle(option.key),
                       ),
                     ],
                   ],
@@ -123,9 +130,19 @@ class _RoutineSlotPickerDialogState
                 Expanded(
                   child: FilledButton(
                     onPressed: () {
-                      Navigator.of(
-                        context,
-                      ).pop(RoutineSlotPickResult(_selected));
+                      // The item's own order first, new times after in
+                      // the list's order; unlisted keys stay.
+                      final listed = {for (final o in options) o.key};
+                      final keys = <RoutineTimeKey>[
+                        for (final key in widget.currentKeys)
+                          if (_selected.contains(key) || !listed.contains(key))
+                            key,
+                        for (final option in options)
+                          if (_selected.contains(option.key) &&
+                              !widget.currentKeys.contains(option.key))
+                            option.key,
+                      ];
+                      Navigator.of(context).pop(RoutineSlotPickResult(keys));
                     },
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),

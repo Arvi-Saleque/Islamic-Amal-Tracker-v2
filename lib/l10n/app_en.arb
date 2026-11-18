@@ -5854,5 +5854,9 @@
   "takbirUlaCardRule": "A day counts when all five prayers have takbir-e-ula; one day without it starts again.",
   "takbirUlaCardHadith": "\"Whoever prays for Allah's sake for forty days in congregation, catching the first takbir, two freedoms are written for him: freedom from the Fire and freedom from hypocrisy.\" (Tirmidhi 241)",
   "dhikrResetDone": "Count reset to 0",
-  "dhikrResetUndo": "Undo"
+  "dhikrResetUndo": "Undo",
+  "routineKindAllDone": "All {kind} of this time done",
+  "@routineKindAllDone": {"placeholders": {"kind": {"type": "String"}}},
+  "arabicEasyModeMinNote": "Easy reading is on: the text stays at least this big",
+  "routinePickTimesHint": "You can pick more than one time"
 }

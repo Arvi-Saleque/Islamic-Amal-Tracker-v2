@@ -12496,4 +12496,15 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dhikrResetUndo => 'ফিরিয়ে নিন';
+
+  @override
+  String routineKindAllDone(String kind) {
+    return 'এই সময়ের সব $kind শেষ';
+  }
+
+  @override
+  String get arabicEasyModeMinNote => 'সহজ পড়া চালু: লেখা এর চেয়ে ছোট হবে না';
+
+  @override
+  String get routinePickTimesHint => 'একাধিক সময় বাছতে পারেন';
 }

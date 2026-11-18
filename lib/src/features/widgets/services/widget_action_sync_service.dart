@@ -7,6 +7,7 @@ import 'package:islamic_amal_tracker_v2/core/widgets/home_widget_data_contract.d
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
+import '../../../core/database/routine_time_key.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../prayer/data/prayer_repository.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
@@ -250,6 +251,7 @@ class WidgetActionSyncService {
 
     final date = AppDateUtils.dateOnly(DateTime.parse(event.dateIso));
     final actionAt = DateTime.parse(event.createdAtIso);
+    final slot = event.routineSlot;
     await _ref
         .read(trackerRepositoryProvider)
         .addDhikrCount(
@@ -258,6 +260,8 @@ class WidgetActionSyncService {
           amount: event.amount,
           source: SmartEventSource.widget,
           actionAt: actionAt,
+          // The routine widget's "+" counts in its time too (#9).
+          routineSlot: slot == null ? null : RoutineTimeKey.tryParse(slot),
         );
   }
 

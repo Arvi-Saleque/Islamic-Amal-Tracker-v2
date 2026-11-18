@@ -81,6 +81,13 @@ class RoutineWidgetSnapshotService {
         ], bangla: localeCode == 'bn'),
         amalLogs: await tracker.watchDailyAmalLogsForDate(today).first,
         dhikrLogs: await tracker.watchDhikrLogsForDate(today).first,
+        // A time carried over past midnight belongs to the day before
+        // (routine review #7).
+        previousDateIso: _dateIso(yesterday),
+        previousAmalLogs: await tracker
+            .watchDailyAmalLogsForDate(yesterday)
+            .first,
+        previousDhikrLogs: await tracker.watchDhikrLogsForDate(yesterday).first,
         prayerLogs: await _ref
             .read(prayerRepositoryProvider)
             .watchPrayerLogsForDate(today)
@@ -139,15 +146,27 @@ RoutineWidgetSnapshot buildRoutineWidgetSnapshot({
   /// Item id to the title to show instead (a dua's name in the app's
   /// language, `duaAwareItemTitles`).
   Map<String, String> titleOverrides = const {},
+
+  /// The day before (yyyy-MM-dd) and its logs: the items of a time carried
+  /// over past midnight show and mark that day (routine review #7). They
+  /// are not part of today's progress.
+  String previousDateIso = '',
+  List<DailyAmalLog> previousAmalLogs = const [],
+  List<DhikrLog> previousDhikrLogs = const [],
 }) {
   String digits(String text) => _localizeDigits(text, localeCode);
   String clock(int minute) => plannerClock(minute, localeCode);
 
-  final amalDone = {
-    for (final log in amalLogs)
+  Set<String> doneIds(List<DailyAmalLog> logs) => {
+    for (final log in logs)
       if (log.isCompleted) log.trackerItemId,
   };
+  final amalDone = doneIds(amalLogs);
   final dhikrById = {for (final log in dhikrLogs) log.trackerItemId: log};
+  final previousAmalDone = doneIds(previousAmalLogs);
+  final previousDhikrById = {
+    for (final log in previousDhikrLogs) log.trackerItemId: log,
+  };
 
   final entries = <_Entry>[];
   var countable = 0;
@@ -193,16 +212,32 @@ RoutineWidgetSnapshot buildRoutineWidgetSnapshot({
     ];
     final rows = <RoutineWidgetRow>[];
     var itemsDone = 0;
+    final carried = block.carriedOver;
     for (final item in items) {
       final isAmal = item.section == TrackerSection.dailyAmal.value;
-      final log = dhikrById[item.id];
-      final count = isAmal ? 0 : (log?.completedCount ?? 0);
-      final target = isAmal ? 0 : dhikrTargetFor(item, log);
+      final log = (carried ? previousDhikrById : dhikrById)[item.id];
+      // A dhikr with its own target in this time counts the time's count
+      // to it, as the routine page does (routine review #9).
+      final slotTarget = isAmal || time == null
+          ? 0
+          : dhikrRoutineSlotTarget(item, time.key);
+      final slotOwn = slotTarget > 0;
+      final count = isAmal
+          ? 0
+          : slotOwn
+          ? DhikrLogCounts.of(log).sessionCounts[time!.key.value] ?? 0
+          : (log?.completedCount ?? 0);
+      final target = isAmal
+          ? 0
+          : slotOwn
+          ? slotTarget
+          : dhikrTargetFor(item, log);
       final complete = isAmal
-          ? amalDone.contains(item.id)
+          ? (carried ? previousAmalDone : amalDone).contains(item.id)
           : (target > 0 && count >= target);
       if (complete) itemsDone++;
-      if (countedItems.add(item.id)) {
+      final countKey = slotOwn ? '${item.id}@${time!.key.value}' : item.id;
+      if (!carried && countedItems.add(countKey)) {
         countable++;
         if (complete) done++;
       }
@@ -228,6 +263,9 @@ RoutineWidgetSnapshot buildRoutineWidgetSnapshot({
           countLabel: isAmal
               ? ''
               : digits(target > 0 ? '$count/$target' : '$count'),
+          slot: time?.key.value ?? '',
+          slotOwn: slotOwn,
+          dateIso: carried ? previousDateIso : '',
         ),
       );
     }

@@ -12507,4 +12507,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dhikrResetUndo => 'Undo';
+
+  @override
+  String routineKindAllDone(String kind) {
+    return 'All $kind of this time done';
+  }
+
+  @override
+  String get arabicEasyModeMinNote =>
+      'Easy reading is on: the text stays at least this big';
+
+  @override
+  String get routinePickTimesHint => 'You can pick more than one time';
 }

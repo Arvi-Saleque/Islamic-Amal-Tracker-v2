@@ -11,9 +11,13 @@ class RoutineWidgetActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION) return
         val id = intent.getStringExtra(EXTRA_ID) ?: ""
+        // The row's routine time and, for a time carried over past
+        // midnight, its day (routine review #7 and #9).
+        val slot = intent.getStringExtra(EXTRA_SLOT) ?: ""
+        val rowDate = intent.getStringExtra(EXTRA_DATE_ISO) ?: ""
         when (intent.getStringExtra(EXTRA_OP)) {
-            OP_AMAL -> if (RoutineWidgetDataStore.markAmalDone(context, id)) afterMark(context)
-            OP_DHIKR -> if (RoutineWidgetDataStore.incrementDhikr(context, id)) afterMark(context)
+            OP_AMAL -> if (RoutineWidgetDataStore.markAmalDone(context, id, slot, rowDate)) afterMark(context)
+            OP_DHIKR -> if (RoutineWidgetDataStore.incrementDhikr(context, id, slot, rowDate)) afterMark(context)
             OP_PRAYER -> {
                 val prayerKey = intent.getStringExtra(EXTRA_PRAYER_KEY) ?: return
                 val partType = intent.getStringExtra(EXTRA_PART_TYPE) ?: return
@@ -43,10 +47,12 @@ class RoutineWidgetActionReceiver : BroadcastReceiver() {
         }
     }
 
-    /** Redraw now with the undo bar, and again the moment it ends. */
+    /**
+     * Redraw now. No undo bar any more (user, 2026-11-18): it covered the
+     * rows for 4 s, so the next "+" did nothing.
+     */
     private fun afterMark(context: Context) {
         refreshAll(context)
-        runAfter(RoutineWidgetDataStore.UNDO_WINDOW_MS + 150L) { RoutineWidgetProvider.updateAll(context) }
     }
 
     /** The routine widget and the amal / dhikir widgets show the same marks. */
@@ -65,6 +71,7 @@ class RoutineWidgetActionReceiver : BroadcastReceiver() {
         const val EXTRA_PART_TYPE = "routine_part_type"
         const val EXTRA_DATE_ISO = "routine_date_iso"
         const val EXTRA_TITLE = "routine_title"
+        const val EXTRA_SLOT = "routine_slot"
         const val OP_PRAYER = "prayer"
         const val OP_NOOP = "noop"
         const val OP_AMAL = "amal"

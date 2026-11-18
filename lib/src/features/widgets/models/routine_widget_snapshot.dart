@@ -114,6 +114,9 @@ class RoutineWidgetRow {
     this.count = 0,
     this.target = 0,
     this.countLabel = '',
+    this.slot = '',
+    this.slotOwn = false,
+    this.dateIso = '',
   });
 
   final String kind;
@@ -139,6 +142,17 @@ class RoutineWidgetRow {
   /// "১২/৩৩" for dhikr, "১/৩" for a time with items, else empty.
   final String countLabel;
 
+  /// Amal and dhikr: the routine time's key value (a "+" counts in it).
+  final String slot;
+
+  /// Dhikr: [count] and [target] are the time's own (its `slot_targets`),
+  /// not the day's (routine review #9).
+  final bool slotOwn;
+
+  /// Amal and dhikr of a time carried over past midnight: the day they are
+  /// marked on (yyyy-MM-dd, the day before); empty for today (#7).
+  final String dateIso;
+
   Map<String, dynamic> toJson() => {
     'kind': kind,
     'id': id,
@@ -151,6 +165,9 @@ class RoutineWidgetRow {
     'count': count,
     'target': target,
     'countLabel': countLabel,
+    if (slot.isNotEmpty) 'slot': slot,
+    if (slotOwn) 'slotOwn': true,
+    if (dateIso.isNotEmpty) 'dateIso': dateIso,
   };
 
   factory RoutineWidgetRow.fromJson(Map<String, dynamic> json) =>
@@ -166,5 +183,8 @@ class RoutineWidgetRow {
         count: json['count'] as int? ?? 0,
         target: json['target'] as int? ?? 0,
         countLabel: json['countLabel'] as String? ?? '',
+        slot: json['slot'] as String? ?? '',
+        slotOwn: json['slotOwn'] as bool? ?? false,
+        dateIso: json['dateIso'] as String? ?? '',
       );
 }

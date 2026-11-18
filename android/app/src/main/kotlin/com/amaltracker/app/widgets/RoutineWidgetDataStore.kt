@@ -65,75 +65,74 @@ object RoutineWidgetDataStore {
         return if (nowMs - json.optLong("at", 0L) in 0 until UNDO_WINDOW_MS) json else null
     }
 
-    /** Marks an amal row done. False when it is not open (or no snapshot). */
-    fun markAmalDone(context: Context, itemId: String): Boolean {
+    /**
+     * Marks an amal row done ([slot]: its routine time; [rowDate]: the day
+     * of a time carried over past midnight, empty for today). Every copy of
+     * the item on that day is done. False when it is not open (or no
+     * snapshot).
+     */
+    fun markAmalDone(context: Context, itemId: String, slot: String = "", rowDate: String = ""): Boolean {
         synchronized(lock) {
             val snapshot = readCurrentSnapshot(context) ?: return false
-            val row = findRow(snapshot, "amal", itemId) ?: return false
+            val row = findRow(snapshot, "amal", itemId, slot, rowDate) ?: return false
             if (row.optString("state") == "done") return false
-            row.put("state", "done")
+            setAmalState(snapshot, itemId, rowDate, "done")
             writeSnapshot(context, snapshot)
+            val today = rowDate.isEmpty()
             DailyAmalWidgetDataStore.appendPendingAction(
                 context,
                 AmalWidgetActionEvent(
                     id = "routine_widget_${System.currentTimeMillis()}",
                     type = "mark_daily_amal_done",
                     trackerItemId = itemId,
-                    dateIso = LocalDate.now().toString(),
+                    dateIso = if (today) LocalDate.now().toString() else rowDate,
                     createdAtIso = OffsetDateTime.now().toString(),
                     source = SOURCE
                 )
             )
-            val removed = amalSnapshotItem(context, itemId)
-            DailyAmalWidgetDataStore.optimisticallyMarkItemDone(context, itemId)
-            saveUndo(
-                context,
-                JSONObject()
-                    .put("kind", "amal")
-                    .put("id", itemId)
-                    .put("title", row.optString("title"))
-                    .put("at", System.currentTimeMillis())
-                    .put("amalItem", removed ?: JSONObject.NULL)
-            )
+            // The amal widget shows today only.
+            if (today) DailyAmalWidgetDataStore.optimisticallyMarkItemDone(context, itemId)
             return true
         }
     }
 
-    /** Adds one to a dhikr row. False when there is no such row. */
-    fun incrementDhikr(context: Context, itemId: String): Boolean {
+    /**
+     * Adds one to a dhikr row, in its routine time [slot] (routine review
+     * #9: a time with its own target counts the time's count). False when
+     * there is no such row or it is at its target already.
+     */
+    fun incrementDhikr(context: Context, itemId: String, slot: String = "", rowDate: String = ""): Boolean {
         synchronized(lock) {
             val snapshot = readCurrentSnapshot(context) ?: return false
-            val row = findRow(snapshot, "dhikr", itemId) ?: return false
-            setDhikrCount(snapshot, row, row.optInt("count", 0) + 1)
+            val row = findRow(snapshot, "dhikr", itemId, slot, rowDate) ?: return false
+            val target = row.optInt("target", 0)
+            if (target > 0 && row.optInt("count", 0) >= target) return false
+            val rowSlot = row.optString("slot")
+            addDhikrCount(snapshot, itemId, rowSlot, rowDate, 1)
             writeSnapshot(context, snapshot)
+            val today = rowDate.isEmpty()
             DhikirWidgetDataStore.appendPendingAction(
                 context,
                 AmalWidgetActionEvent(
                     id = "routine_widget_${System.currentTimeMillis()}",
                     type = "increment_dhikir_count",
                     trackerItemId = itemId,
-                    dateIso = LocalDate.now().toString(),
+                    dateIso = if (today) LocalDate.now().toString() else rowDate,
                     createdAtIso = OffsetDateTime.now().toString(),
-                    source = SOURCE
+                    source = SOURCE,
+                    routineSlot = rowSlot.ifEmpty { null }
                 )
             )
-            DhikirWidgetDataStore.optimisticallyIncrementCount(context, itemId)
-            saveUndo(
-                context,
-                JSONObject()
-                    .put("kind", "dhikr")
-                    .put("id", itemId)
-                    .put("title", row.optString("title"))
-                    .put("at", System.currentTimeMillis())
-            )
+            // The dhikir widget shows today's day count.
+            if (today) DhikirWidgetDataStore.optimisticallyIncrementCount(context, itemId)
             return true
         }
     }
 
     /**
      * Marks a prayer part (fard as jamaat / awal / late, or a sunnah) through
-     * the prayer widget's queue, so both widgets and the app agree. [title]
-     * is what the undo bar shows. False when it was already marked.
+     * the prayer widget's queue, so both widgets and the app agree. False
+     * when it was already marked.
      */
     fun markPrayerPart(
         context: Context,
@@ -145,14 +144,6 @@ object RoutineWidgetDataStore {
     ): Boolean {
         synchronized(lock) {
             if (!PrayerWidgetActionReceiver.markPart(context, prayerKey, partId, partType, dateIso)) return false
-            saveUndo(
-                context,
-                JSONObject()
-                    .put("kind", "prayer")
-                    .put("id", partId)
-                    .put("title", title)
-                    .put("at", System.currentTimeMillis())
-            )
             return true
         }
     }
@@ -166,28 +157,29 @@ object RoutineWidgetDataStore {
             val record = pendingUndo(context) ?: return false
             prefs(context).edit().remove(UNDO_KEY).commit()
             val itemId = record.optString("id")
+            val slot = record.optString("slot")
+            val rowDate = record.optString("dateIso")
+            val day = rowDate.ifEmpty { LocalDate.now().toString() }
             when (record.optString("kind")) {
                 "amal" -> {
-                    if (!removeLastQueued(context, DailyAmalWidgetDataStore.PENDING_ACTIONS_KEY, itemId, decrement = false)) {
+                    if (!removeLastQueued(context, DailyAmalWidgetDataStore.PENDING_ACTIONS_KEY, itemId, decrement = false, dateIso = day)) {
                         return false
                     }
                     readCurrentSnapshot(context)?.let { snapshot ->
-                        findRow(snapshot, "amal", itemId)?.put("state", "open")
+                        setAmalState(snapshot, itemId, rowDate, "open")
                         writeSnapshot(context, snapshot)
                     }
-                    restoreAmalItem(context, record.optJSONObject("amalItem"))
+                    if (rowDate.isEmpty()) restoreAmalItem(context, record.optJSONObject("amalItem"))
                 }
                 "dhikr" -> {
-                    if (!removeLastQueued(context, DhikirWidgetDataStore.PENDING_ACTIONS_KEY, itemId, decrement = true)) {
+                    if (!removeLastQueued(context, DhikirWidgetDataStore.PENDING_ACTIONS_KEY, itemId, decrement = true, dateIso = day, routineSlot = slot)) {
                         return false
                     }
                     readCurrentSnapshot(context)?.let { snapshot ->
-                        findRow(snapshot, "dhikr", itemId)?.let { row ->
-                            setDhikrCount(snapshot, row, (row.optInt("count", 0) - 1).coerceAtLeast(0))
-                        }
+                        addDhikrCount(snapshot, itemId, slot, rowDate, -1)
                         writeSnapshot(context, snapshot)
                     }
-                    DhikirWidgetDataStore.optimisticallyIncrementCount(context, itemId, -1)
+                    if (rowDate.isEmpty()) DhikirWidgetDataStore.optimisticallyIncrementCount(context, itemId, -1)
                 }
                 "prayer" -> PrayerWidgetActionReceiver.undoLast(context)
                 else -> return false
@@ -196,40 +188,71 @@ object RoutineWidgetDataStore {
         }
     }
 
-    private fun saveUndo(context: Context, record: JSONObject) {
-        prefs(context).edit().putString(UNDO_KEY, record.toString()).commit()
-    }
-
     private fun writeSnapshot(context: Context, snapshot: JSONObject) {
         prefs(context).edit().putString(SNAPSHOT_KEY, snapshot.toString()).commit()
     }
 
-    private fun findRow(snapshot: JSONObject, kind: String, id: String): JSONObject? {
+    /**
+     * The row of [kind] and [id] on day [rowDate] (empty: today) in routine
+     * time [slot] (empty: the first one; taps from older widgets).
+     */
+    internal fun findRow(snapshot: JSONObject, kind: String, id: String, slot: String = "", rowDate: String = ""): JSONObject? {
         val rows = snapshot.optJSONArray("rows") ?: return null
         for (i in 0 until rows.length()) {
             val row = rows.optJSONObject(i) ?: continue
-            if (row.optString("kind") == kind && row.optString("id") == id) return row
+            if (row.optString("kind") != kind || row.optString("id") != id) continue
+            if (row.optString("dateIso") != rowDate) continue
+            if (slot.isNotEmpty() && row.optString("slot") != slot) continue
+            return row
         }
         return null
     }
 
-    /** Updates a dhikr row's count, its label and done state (every copy of the item). */
-    private fun setDhikrCount(snapshot: JSONObject, row: JSONObject, count: Int) {
+    /** Every amal row of [itemId] on day [rowDate]: done is per day. */
+    private fun setAmalState(snapshot: JSONObject, itemId: String, rowDate: String, state: String) {
         val rows = snapshot.optJSONArray("rows") ?: return
-        val locale = snapshot.optString("localeCode")
-        val id = row.optString("id")
         for (i in 0 until rows.length()) {
             val r = rows.optJSONObject(i) ?: continue
-            if (r.optString("kind") != "dhikr" || r.optString("id") != id) continue
+            if (r.optString("kind") == "amal" && r.optString("id") == itemId && r.optString("dateIso") == rowDate) {
+                r.put("state", state)
+            }
+        }
+    }
+
+    /**
+     * Adds [delta] to the dhikr rows of [itemId] on day [rowDate] that a
+     * count in routine time [slot] changes, as the app counts it: the rows
+     * showing the day's count, and the row of [slot] when it shows the
+     * time's own count (`slotOwn`). Labels and done states follow.
+     */
+    internal fun addDhikrCount(snapshot: JSONObject, itemId: String, slot: String, rowDate: String, delta: Int) {
+        val rows = snapshot.optJSONArray("rows") ?: return
+        val locale = snapshot.optString("localeCode")
+        for (i in 0 until rows.length()) {
+            val r = rows.optJSONObject(i) ?: continue
+            if (r.optString("kind") != "dhikr" || r.optString("id") != itemId) continue
+            if (r.optString("dateIso") != rowDate) continue
+            if (r.optBoolean("slotOwn", false) && r.optString("slot") != slot) continue
             val target = r.optInt("target", 0)
+            val count = (r.optInt("count", 0) + delta).coerceAtLeast(0)
             r.put("count", count)
             r.put("countLabel", WidgetThemeUtils.localizeDigits(if (target > 0) "$count/$target" else "$count", locale))
             r.put("state", if (target in 1..count) "done" else "open")
         }
     }
 
-    /** Removes the last unsynced queue entry of [itemId] (or one from its amount). */
-    private fun removeLastQueued(context: Context, key: String, itemId: String, decrement: Boolean): Boolean {
+    /**
+     * Removes the last unsynced queue entry of [itemId] on [dateIso] (and
+     * in [routineSlot] when given), or one from its amount.
+     */
+    private fun removeLastQueued(
+        context: Context,
+        key: String,
+        itemId: String,
+        decrement: Boolean,
+        dateIso: String,
+        routineSlot: String? = null
+    ): Boolean {
         val raw = prefs(context).getString(key, "[]") ?: "[]"
         val queue = try {
             JSONArray(raw)
@@ -239,6 +262,8 @@ object RoutineWidgetDataStore {
         for (i in queue.length() - 1 downTo 0) {
             val entry = queue.optJSONObject(i) ?: continue
             if (entry.optString("trackerItemId") != itemId || entry.optBoolean("synced", false)) continue
+            if (entry.optString("dateIso") != dateIso) continue
+            if (routineSlot != null && entry.optString("routineSlot") != routineSlot) continue
             val amount = entry.optInt("amount", 1)
             val next = JSONArray()
             for (j in 0 until queue.length()) {
@@ -252,21 +277,6 @@ object RoutineWidgetDataStore {
             return true
         }
         return false
-    }
-
-    /** The amal widget's entry for [itemId] (to put back on undo). */
-    private fun amalSnapshotItem(context: Context, itemId: String): JSONObject? {
-        val raw = prefs(context).getString(DailyAmalWidgetDataStore.SNAPSHOT_KEY, null) ?: return null
-        val items = try {
-            JSONObject(raw).optJSONArray("pendingItems")
-        } catch (_: Exception) {
-            null
-        } ?: return null
-        for (i in 0 until items.length()) {
-            val item = items.optJSONObject(i) ?: continue
-            if (item.optString("trackerItemId") == itemId) return JSONObject(item.toString())
-        }
-        return null
     }
 
     /** Puts an amal item back on the amal widget after an undo. */

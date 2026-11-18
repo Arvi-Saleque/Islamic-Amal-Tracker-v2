@@ -446,20 +446,19 @@ class DailyAmalDashboard extends ConsumerWidget {
     WidgetRef ref,
     TrackerItem item,
   ) async {
-    final currentSlot = RoutineTimeKey.firstFromValue(item.routineSlot);
+    final current = RoutineTimeKey.listFromValue(item.routineSlot);
     final pickResult = await showRoutineSlotPickerDialog(
       context: context,
-      currentSlot: currentSlot,
+      currentKeys: current,
     );
 
-    if (pickResult != null && pickResult.slot != currentSlot) {
+    // Every picked time (an item may be in several).
+    if (pickResult != null &&
+        RoutineTimeKey.joinValue(pickResult.keys) !=
+            RoutineTimeKey.joinValue(current)) {
       await ref
           .read(trackerRepositoryProvider)
-          .moveItemTime(
-            trackerItemId: item.id,
-            from: currentSlot,
-            to: pickResult.slot,
-          );
+          .setItemTimeKeys(trackerItemId: item.id, keys: pickResult.keys);
     }
   }
 

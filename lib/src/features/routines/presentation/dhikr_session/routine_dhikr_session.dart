@@ -43,10 +43,12 @@ int routineDhikrSessionStart(
 }
 
 /// Opens the session over the whole screen with the dhikr of routine time
-/// [slot].
+/// [slot], counted on [day] (the day the time belongs to: the day before
+/// for a time carried over past midnight, routine review #7).
 Future<void> openRoutineDhikrSession(
   BuildContext context, {
   required RoutineTimeKey slot,
+  required DateTime day,
   required String timeName,
   required List<RoutineItemProgress> items,
   String? startItemId,
@@ -57,6 +59,7 @@ Future<void> openRoutineDhikrSession(
     MaterialPageRoute<void>(
       builder: (_) => RoutineDhikrSessionPage(
         slot: slot,
+        day: day,
         timeName: timeName,
         itemIds: ids,
         initialIndex: routineDhikrSessionStart(
@@ -72,6 +75,7 @@ Future<void> openRoutineDhikrSession(
 class RoutineDhikrSessionPage extends ConsumerStatefulWidget {
   const RoutineDhikrSessionPage({
     required this.slot,
+    required this.day,
     required this.timeName,
     required this.itemIds,
     required this.initialIndex,
@@ -79,6 +83,9 @@ class RoutineDhikrSessionPage extends ConsumerStatefulWidget {
   });
 
   final RoutineTimeKey slot;
+
+  /// The day the counts are written to.
+  final DateTime day;
   final String timeName;
   final List<String> itemIds;
   final int initialIndex;
@@ -117,7 +124,9 @@ class _RoutineDhikrSessionPageState
   }
 
   Map<String, RoutineItemProgress> _progressById() {
-    final summary = ref.read(routineProgressProvider).value?[widget.slot];
+    final summary = ref
+        .read(routineProgressForDayProvider(widget.day))
+        .value?[widget.slot];
     return {
       for (final entry in summary?.items ?? const <RoutineItemProgress>[])
         entry.item.id: entry,
@@ -139,25 +148,82 @@ class _RoutineDhikrSessionPageState
     );
   }
 
+  /// The time has its own target: the counter shows the time's count, else
+  /// the day's.
+  bool _ownTarget(RoutineItemProgress progress) =>
+      (getSessionTargetForSlot(progress.item, widget.slot) ?? 0) > 0;
+
+  int? _overallTarget(RoutineItemProgress progress) {
+    final overall = routineDhikrOverallTarget(progress);
+    return overall == 0 ? null : overall;
+  }
+
   Future<void> _add(RoutineItemProgress progress, int amount) {
     final current = routineDhikrCount(progress, widget.slot);
     var delta = amount;
-    // Never below zero, never past the target.
+    // Never below zero, never past the target. The repository caps the
+    // saved counts again inside the write, so fast taps that see an older
+    // count never pass the target (routine review #11).
     if (current.current + delta < 0) delta = -current.current;
     if (current.target > 0 && current.current + delta > current.target) {
       delta = current.target - current.current;
     }
     if (delta == 0) return Future.value();
-    final overall = routineDhikrOverallTarget(progress);
     return ref
         .read(trackerRepositoryProvider)
         .addDhikrCount(
           trackerItemId: progress.item.id,
-          date: DateTime.now(),
+          date: widget.day,
           amount: delta,
-          targetCount: overall == 0 ? null : overall,
+          targetCount: _overallTarget(progress),
           routineSlot: widget.slot,
+          // "−" on the day's count takes from the day, not only from what
+          // this time counted (routine review #1).
+          limitToSlot: _ownTarget(progress),
         );
+  }
+
+  /// "রিসেট": the time's count to 0 when the time has its own target (the
+  /// day's count goes down by as much), else the day's count to 0, as the
+  /// dhikr page does (routine review #1).
+  Future<void> _reset(RoutineItemProgress progress) {
+    final repository = ref.read(trackerRepositoryProvider);
+    if (_ownTarget(progress)) {
+      return repository.setDhikrSlotCount(
+        trackerItemId: progress.item.id,
+        date: widget.day,
+        routineSlot: widget.slot,
+        count: 0,
+        targetCount: _overallTarget(progress),
+      );
+    }
+    return repository.setDhikrCount(
+      trackerItemId: progress.item.id,
+      date: widget.day,
+      completedCount: 0,
+      targetCount: _overallTarget(progress),
+    );
+  }
+
+  /// "ফিরিয়ে নিন" after [_reset]: the log as it is now (the day's count and
+  /// every time's). Taken at the reset with the repository in hand, so it
+  /// works after another dhikr is shown or the session is closed (routine
+  /// review #4).
+  Future<void> Function() _captureRestore(RoutineItemProgress progress) {
+    final repository = ref.read(trackerRepositoryProvider);
+    final counts = DhikrLogCounts(
+      completedCount: progress.completedCount?.toInt() ?? 0,
+      sessionCounts: {...?progress.sessionCounts},
+    );
+    final itemId = progress.item.id;
+    final day = widget.day;
+    final target = _overallTarget(progress);
+    return () => repository.restoreDhikrLog(
+      trackerItemId: itemId,
+      date: day,
+      counts: counts,
+      targetCount: target,
+    );
   }
 
   /// Moves on once the dhikr on screen reaches its target (once, and not
@@ -182,7 +248,9 @@ class _RoutineDhikrSessionPageState
     String digits(int value) =>
         AppTimeFormatter.localizeDigits(value.toString(), l10n.localeName);
 
-    final summary = ref.watch(routineProgressProvider).value?[widget.slot];
+    final summary = ref
+        .watch(routineProgressForDayProvider(widget.day))
+        .value?[widget.slot];
     final byId = {
       for (final entry in summary?.items ?? const <RoutineItemProgress>[])
         entry.item.id: entry,
@@ -303,9 +371,8 @@ class _RoutineDhikrSessionPageState
                       onMinus: () => _add(progress, -1),
                       onPlusTen: () => _add(progress, 10),
                       onCustomAmount: (amount) => _add(progress, amount),
-                      onReset: () => _add(progress, -count.current),
-                      // After the reset the count is 0: add it back.
-                      onRestore: (amount) => _add(progress, amount),
+                      onReset: () => _reset(progress),
+                      captureRestore: () => _captureRestore(progress),
                     ),
                   );
                 },

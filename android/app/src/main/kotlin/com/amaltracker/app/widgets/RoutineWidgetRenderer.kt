@@ -202,17 +202,19 @@ object RoutineWidgetRenderer {
             )
             views.setTextViewText(R.id.tv_routine_focus_title, item.optString("title"))
             val id = item.optString("id")
+            val slot = item.optString("slot")
+            val rowDate = item.optString("dateIso")
             if (item.optString("kind") == "dhikr") {
                 views.setViewVisibility(R.id.tv_routine_focus_count, View.VISIBLE)
                 views.setTextViewText(R.id.tv_routine_focus_count, item.optString("countLabel"))
                 views.setViewVisibility(R.id.routine_focus_plus, View.VISIBLE)
                 views.setInt(R.id.iv_routine_focus_plus, "setColorFilter", colors.accent)
                 WidgetThemeUtils.applyViewBackgroundTint(views, R.id.routine_focus_plus, WidgetThemeUtils.withAlpha(colors.accent, 0x2E))
-                views.setOnClickPendingIntent(R.id.routine_focus_action, actionIntent(context, RoutineWidgetActionReceiver.OP_DHIKR, id, 7690 + widgetId))
+                views.setOnClickPendingIntent(R.id.routine_focus_action, actionIntent(context, RoutineWidgetActionReceiver.OP_DHIKR, id, 7690 + widgetId, slot, rowDate))
             } else {
                 views.setViewVisibility(R.id.iv_routine_focus_circle, View.VISIBLE)
                 views.setInt(R.id.iv_routine_focus_circle, "setColorFilter", colors.accent)
-                views.setOnClickPendingIntent(R.id.routine_focus_action, actionIntent(context, RoutineWidgetActionReceiver.OP_AMAL, id, 7690 + widgetId))
+                views.setOnClickPendingIntent(R.id.routine_focus_action, actionIntent(context, RoutineWidgetActionReceiver.OP_AMAL, id, 7690 + widgetId, slot, rowDate))
             }
         } else if (next != null) {
             views.setTextViewText(R.id.tv_routine_focus_meta, strings.getString(R.string.routine_widget_next))
@@ -424,7 +426,14 @@ object RoutineWidgetRenderer {
         setWidgetRefreshAlarm(context, at, actionIntent(context, RoutineWidgetActionReceiver.OP_REFRESH, "", REQUEST_REFRESH))
     }
 
-    private fun actionIntent(context: Context, op: String, id: String, requestCode: Int): PendingIntent {
+    private fun actionIntent(
+        context: Context,
+        op: String,
+        id: String,
+        requestCode: Int,
+        slot: String = "",
+        rowDate: String = ""
+    ): PendingIntent {
         val intent = Intent(context, RoutineWidgetActionReceiver::class.java).apply {
             action = RoutineWidgetActionReceiver.ACTION
             // Unique per op and code: PendingIntents that differ only in
@@ -432,6 +441,8 @@ object RoutineWidgetRenderer {
             data = Uri.parse("amaltracker-routine://$op/$requestCode")
             putExtra(RoutineWidgetActionReceiver.EXTRA_OP, op)
             putExtra(RoutineWidgetActionReceiver.EXTRA_ID, id)
+            putExtra(RoutineWidgetActionReceiver.EXTRA_SLOT, slot)
+            putExtra(RoutineWidgetActionReceiver.EXTRA_DATE_ISO, rowDate)
         }
         return PendingIntent.getBroadcast(context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }

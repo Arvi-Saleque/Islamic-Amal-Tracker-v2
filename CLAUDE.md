@@ -43,9 +43,9 @@ all their items are done and summed up below (sections 8-25).
     (69, #157/#158).
   - Routine redesign: one time at a time (70, #159), dua reader (71, #160).
 - Merged since: dhikr session (section 72, #161).
-- Now (2026-11-17): branch `fix/item-metadata-sync` (section 82): item
-  metadata (dua links, per-time targets) was lost on every sync; fix and
-  one-time repair. Sections 73-81 were done on their own branches.
+- Merged: item metadata sync fix (section 82, #172).
+- Now (2026-11-18): branch `fix/routine-review` (section 83): the 11
+  routine review findings. Sections 73-81 were done on their own branches.
 - Next candidates (ask the user): settings leftovers (open item 00), next
   release items (64: mentor flag on, app-wide undo, teal+gold theme), iOS
   after the partner's first iPhone run (66), the Quran feature
@@ -2789,6 +2789,75 @@ function (`sync_push_v1_phase9h_base`) already allows and updates
   attempt count (at most 3).
 - Tests: `test/core/sync/item_metadata_sync_test.dart`,
   `test/features/tracker/item_metadata_repair_test.dart`.
+
+### 83. Routine review fixes #1-#11 (2026-11-18, branch fix/routine-review)
+The 11 findings of the routine code review (2026-11-17). The user decided
+#7: the day starts at Fajr.
+- #1, #2, #11 (`tracker_repository_dhikr.dart`, `addDhikrCount`): in a
+  routine time with its own target (`slot_targets`, `dhikrRoutineSlotTarget`)
+  the time's count is capped at that target and the day's count is not
+  capped (times' targets may add up to more than the day's); otherwise the
+  day target caps as before. The cap is applied to the saved counts inside
+  the write, so fast taps never pass it. New `limitToSlot` (default true):
+  false takes "−" from the day's count (the counter shows the day's count),
+  the time's count losing only what it has. `setDhikrSlotCount` (a time's
+  count absolute, the day's changes by as much) and `restoreDhikrLog`
+  (`DhikrLogCounts`: the day's count and every time's) write through
+  `_writeDhikrCounts` with no cap.
+- Session (`routine_dhikr_session.dart`): "−" uses `limitToSlot` = time has
+  its own target; reset = `setDhikrSlotCount(0)` with an own target, else
+  `setDhikrCount(0)` like the dhikr page.
+- #3, #4 (`DhikrTasbihCounter.captureRestore`, replaces `onRestore`): called
+  at the reset, before it is saved; returns what puts the counts back. The
+  dhikr page and the session capture `DhikrLogCounts` and the repository
+  then, so undo restores the times' counts too and works after the counter
+  shows another dhikr or the session is closed.
+- #5: `routineFocusBlock` (running block of the rule, else its own block of
+  the day) for both the chips and the timeline; `select` clears Home's
+  request.
+- #6: `routineSelectedChipProvider` is autoDispose, rebuilds (no pick) on a
+  new `todayDateProvider` day, and `followClock` drops a pick once the clock
+  moves to another time than when it was picked.
+- #7: `routineProgressForDayProvider(day)` (family; `routineProgressProvider`
+  = today). A carried-over block ("(গত রাত)") uses the day before's
+  progress (`previousSummaryMap` in chips and timeline) and writes on
+  `block.statusDay` (`logDay` through the time section, item card, dhikr
+  input, reading/reflection sheets, dua reader and dhikr session). Home's
+  card uses the block's day too. The widget: carried rows get `dateIso`
+  (the day before) and the day before's logs, are left out of today's
+  progress, and their taps are queued on that day.
+- #8: `routineDoneText`: "all done" only when every item of the time is;
+  a picked kind that is done says `routineKindAllDone(kind)`.
+- #9: widget dhikr rows carry `slot`/`slotOwn`; with an own target they show
+  the time's count and target. "+" sends `routineSlot` in the queue entry
+  (`AmalWidgetActionEvent.routineSlot`, `WidgetActionEvent.routineSlot`,
+  merged only with the same slot) and the app adds it with that slot; "+"
+  stops at the row's target. Kotlin: `findRow(kind, id, slot, dateIso)`,
+  `addDhikrCount` (day rows and the slot's own row), amal done per day,
+  undo matches slot and day.
+- #10 (`arabic_name.dart`): with easy reading on, A− stops at the easy size
+  (40) and says so (`arabicEasyModeMinNote`); it no longer saves a size
+  that changes nothing on screen.
+- Several routine times (user, 2026-11-18): the "when" dialog
+  (`showRoutineSlotPickerDialog`) picks any number of times, the item's
+  times picked to start with (unlisted keys kept). The dua book
+  (`setDuaRoutineTimes`), the amal list and the reading/reflection menus
+  save them with `setItemTimeKeys`; before, a second time moved the item
+  out of the first (`moveItemTime`).
+- No undo bar on the widgets (user, 2026-11-18): the routine widget's
+  and the wide prayer widget's 4 s "ফিরিয়ে নিন" bar hid the rows, so the
+  next "+" did nothing. Marks no longer save an undo record
+  (`RoutineWidgetDataStore`, `PrayerWidgetActionReceiver`); the undo code
+  paths stay but are never reached. Undo is only in the app, for the
+  dhikr reset.
+- New l10n: `routineKindAllDone`, `arabicEasyModeMinNote`,
+  `routinePickTimesHint` (generated files updated by hand).
+- Tests: `test/features/tracker/dhikr_routine_counts_test.dart`,
+  `dhikr_reset_undo_test.dart`, `test/features/routines/routine_focus_view_test.dart`,
+  `routine_chip_pick_test.dart`, `routine_progress_day_test.dart`,
+  `test/features/tracker/dua_routine_times_test.dart`,
+  `test/features/widgets/routine_widget_snapshot_test.dart`, Kotlin
+  `RoutineWidgetDataStoreRowsTest`.
 
 ## Open items (in priority order)
 

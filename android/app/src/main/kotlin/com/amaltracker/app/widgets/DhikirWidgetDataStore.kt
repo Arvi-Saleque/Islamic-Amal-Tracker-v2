@@ -123,6 +123,7 @@ object DhikirWidgetDataStore {
             !last.optBoolean("synced", false) &&
             last.optString("trackerItemId") == event.trackerItemId &&
             last.optString("dateIso") == event.dateIso &&
+            last.optString("routineSlot") == (event.routineSlot ?: "") &&
             last.optString("source", "android_home_widget") == event.source
 
     private const val INCREMENT_TYPE = "increment_dhikir_count"
