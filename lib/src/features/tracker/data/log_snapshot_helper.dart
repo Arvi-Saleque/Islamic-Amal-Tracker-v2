@@ -1,4 +1,5 @@
 import '../../../core/database/app_database.dart';
+import '../../../core/database/database_enums.dart';
 
 class TrackerLogSnapshot {
   const TrackerLogSnapshot({
@@ -15,7 +16,12 @@ class TrackerLogSnapshot {
     this.categoryColorToken,
     this.userId,
     this.routineSlot,
+    this.isHabit = false,
   });
+
+  /// A routine habit (`TrackerSection.habit`): ticked like an amal, but not
+  /// part of the amal stats or smart events.
+  final bool isHabit;
 
   final String? itemTitle;
   final String? itemDescription;
@@ -49,7 +55,11 @@ Future<TrackerLogSnapshot> loadTrackerLogSnapshot(
     );
   }
 
-  if (item.section != expectedSection) {
+  // Habits are ticked like amal (daily_amal_logs, 2026-11-18).
+  final habitAsAmal =
+      expectedSection == TrackerSection.dailyAmal.value &&
+      item.section == TrackerSection.habit.value;
+  if (item.section != expectedSection && !habitAsAmal) {
     throw ArgumentError.value(
       trackerItemId,
       'trackerItemId',
@@ -76,5 +86,6 @@ Future<TrackerLogSnapshot> loadTrackerLogSnapshot(
     trackerType: item.trackerType,
     targetValue: item.targetValue,
     unit: item.unit,
+    isHabit: habitAsAmal,
   );
 }

@@ -12507,4 +12507,45 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get routinePickTimesHint => 'একাধিক সময় বাছতে পারেন';
+
+  @override
+  String get routineKindHabit => 'অভ্যাস';
+
+  @override
+  String get routineKindReflection => 'আত্মপর্যালোচনা';
+
+  @override
+  String get routineNewHabit => 'নতুন অভ্যাস';
+
+  @override
+  String get routineNewHabitHint => 'হাঁটা, ব্যায়াম, খাওয়া: শুধু রুটিনে দেখাবে';
+
+  @override
+  String get routineHabitName => 'অভ্যাসের নাম';
+
+  @override
+  String get routineRenameItem => 'নাম বদলান';
+
+  @override
+  String get routineChangeTimes => 'সময় বদলান';
+
+  @override
+  String get routineMoveToHabit => 'অভ্যাসে সরান';
+
+  @override
+  String get routineMoveToAmal => 'আমলে ফেরান';
+
+  @override
+  String get routineMovedToHabit => 'অভ্যাসে সরানো হলো: এখন শুধু রুটিনে দেখাবে';
+
+  @override
+  String get routineMovedToAmal => 'আমলে ফেরানো হলো';
+
+  @override
+  String get routineDeleteHabit => 'অভ্যাস মুছুন';
+
+  @override
+  String routineDeleteHabitBody(String name) {
+    return '$name মুছবেন? সব রুটিন সময় থেকে সরে যাবে।';
+  }
 }

@@ -8,6 +8,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../routine_times/routine_times_providers.dart';
 import '../../../tracker/data/tracker_repository.dart';
+import 'routine_habit_name_dialog.dart';
 
 final allActiveItemsProvider = StreamProvider.autoDispose<List<TrackerItem>>((
   ref,
@@ -55,6 +56,34 @@ class _AddToRoutineSheet extends ConsumerWidget {
           title: l10n.routineAddToSlot(nameOf(slot)),
           subtitle: l10n.routineSelectItemToAdd,
           children: [
+            // A habit (walk, exercise, meals) lives only in the routine.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                0,
+              ),
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  final name = await showRoutineHabitNameDialog(
+                    context,
+                    title: l10n.routineNewHabit,
+                  );
+                  if (name == null) return;
+                  await ref
+                      .read(trackerRepositoryProvider)
+                      .createRoutineHabit(title: name, keys: [slot]);
+                  if (context.mounted) Navigator.of(context).pop();
+                },
+                icon: const Icon(Icons.add_rounded),
+                label: Text(l10n.routineNewHabit),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: tokens.primaryAccent,
+                  minimumSize: const Size.fromHeight(44),
+                ),
+              ),
+            ),
             asyncItems.when(
               data: (items) {
                 final unassignedItems = items.where((i) {

@@ -8,7 +8,11 @@ Future<List<DayAmalRecord>> _loadAmalRecords(
   final categories = await _loadCategoriesById(database);
   final logs =
       await (database.select(database.dailyAmalLogs)..where(
-            (log) => log.logDate.equalsValue(day) & log.deletedAt.isNull(),
+            (log) =>
+                log.logDate.equalsValue(day) &
+                log.deletedAt.isNull() &
+                // Routine habits are not amal.
+                notRoutineHabitItem(database, log.trackerItemId),
           ))
           .get();
   final logsByItemId = {for (final log in logs) log.trackerItemId: log};

@@ -22061,6 +22061,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can pick more than one time'**
   String get routinePickTimesHint;
+
+  /// No description provided for @routineKindHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits'**
+  String get routineKindHabit;
+
+  /// No description provided for @routineKindReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-review'**
+  String get routineKindReflection;
+
+  /// No description provided for @routineNewHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'New habit'**
+  String get routineNewHabit;
+
+  /// No description provided for @routineNewHabitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Walking, exercise, meals: shows only in the routine'**
+  String get routineNewHabitHint;
+
+  /// No description provided for @routineHabitName.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit name'**
+  String get routineHabitName;
+
+  /// No description provided for @routineRenameItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get routineRenameItem;
+
+  /// No description provided for @routineChangeTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Change times'**
+  String get routineChangeTimes;
+
+  /// No description provided for @routineMoveToHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to habits'**
+  String get routineMoveToHabit;
+
+  /// No description provided for @routineMoveToAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Move back to amal'**
+  String get routineMoveToAmal;
+
+  /// No description provided for @routineMovedToHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to habits: it now shows only in the routine'**
+  String get routineMovedToHabit;
+
+  /// No description provided for @routineMovedToAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Back in amal'**
+  String get routineMovedToAmal;
+
+  /// No description provided for @routineDeleteHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete habit'**
+  String get routineDeleteHabit;
+
+  /// No description provided for @routineDeleteHabitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? It leaves every routine time.'**
+  String routineDeleteHabitBody(String name);
 }
 
 class _AppLocalizationsDelegate

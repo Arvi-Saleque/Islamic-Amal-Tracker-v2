@@ -108,7 +108,11 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
         );
       }
 
-      if (parentCategory.section != section.value) {
+      // A routine habit lives in the hidden daily-amal category.
+      final habitInAmalCategory =
+          section == TrackerSection.habit &&
+          parentCategory.section == TrackerSection.dailyAmal.value;
+      if (parentCategory.section != section.value && !habitInAmalCategory) {
         throw ArgumentError.value(
           categoryId,
           'categoryId',

@@ -79,13 +79,14 @@ class RoutineWidgetSnapshotService {
         titleOverrides: await duaAwareItemTitles(database, [
           for (final list in itemsByTime.values) ...list,
         ], bangla: localeCode == 'bn'),
-        amalLogs: await tracker.watchDailyAmalLogsForDate(today).first,
+        // Habits' ticks too (they show as amal rows).
+        amalLogs: await tracker.watchRoutineTickLogsForDate(today).first,
         dhikrLogs: await tracker.watchDhikrLogsForDate(today).first,
         // A time carried over past midnight belongs to the day before
         // (routine review #7).
         previousDateIso: _dateIso(yesterday),
         previousAmalLogs: await tracker
-            .watchDailyAmalLogsForDate(yesterday)
+            .watchRoutineTickLogsForDate(yesterday)
             .first,
         previousDhikrLogs: await tracker.watchDhikrLogsForDate(yesterday).first,
         prayerLogs: await _ref
@@ -207,6 +208,7 @@ RoutineWidgetSnapshot buildRoutineWidgetSnapshot({
               ? const <TrackerItem>[]
               : itemsByTime[time.key] ?? const <TrackerItem>[])
         if (item.section == TrackerSection.dailyAmal.value ||
+            item.section == TrackerSection.habit.value ||
             item.section == TrackerSection.dhikr.value)
           item,
     ];
@@ -214,7 +216,8 @@ RoutineWidgetSnapshot buildRoutineWidgetSnapshot({
     var itemsDone = 0;
     final carried = block.carriedOver;
     for (final item in items) {
-      final isAmal = item.section == TrackerSection.dailyAmal.value;
+      // A habit ticks like an amal.
+      final isAmal = item.section != TrackerSection.dhikr.value;
       final log = (carried ? previousDhikrById : dhikrById)[item.id];
       // A dhikr with its own target in this time counts the time's count
       // to it, as the routine page does (routine review #9).

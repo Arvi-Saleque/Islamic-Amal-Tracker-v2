@@ -5075,5 +5075,19 @@
   "routineKindAllDone": "এই সময়ের সব {kind} শেষ",
   "@routineKindAllDone": {"placeholders": {"kind": {"type": "String"}}},
   "arabicEasyModeMinNote": "সহজ পড়া চালু: লেখা এর চেয়ে ছোট হবে না",
-  "routinePickTimesHint": "একাধিক সময় বাছতে পারেন"
+  "routinePickTimesHint": "একাধিক সময় বাছতে পারেন",
+  "routineKindHabit": "অভ্যাস",
+  "routineKindReflection": "আত্মপর্যালোচনা",
+  "routineNewHabit": "নতুন অভ্যাস",
+  "routineNewHabitHint": "হাঁটা, ব্যায়াম, খাওয়া: শুধু রুটিনে দেখাবে",
+  "routineHabitName": "অভ্যাসের নাম",
+  "routineRenameItem": "নাম বদলান",
+  "routineChangeTimes": "সময় বদলান",
+  "routineMoveToHabit": "অভ্যাসে সরান",
+  "routineMoveToAmal": "আমলে ফেরান",
+  "routineMovedToHabit": "অভ্যাসে সরানো হলো: এখন শুধু রুটিনে দেখাবে",
+  "routineMovedToAmal": "আমলে ফেরানো হলো",
+  "routineDeleteHabit": "অভ্যাস মুছুন",
+  "routineDeleteHabitBody": "{name} মুছবেন? সব রুটিন সময় থেকে সরে যাবে।",
+  "@routineDeleteHabitBody": {"placeholders": {"name": {"type": "String"}}}
 }

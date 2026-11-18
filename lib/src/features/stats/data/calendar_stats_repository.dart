@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
+import '../../../core/database/routine_habit_filter.dart';
 import '../../../core/utils/app_date_utils.dart';
 import 'day_detail_repository.dart';
 import 'prayer_stats_rules.dart';
@@ -124,7 +125,11 @@ class CalendarStatsRepository {
       ..addColumns([minimumDate])
       ..where(
         _database.dailyAmalLogs.deletedAt.isNull() &
-            _database.dailyAmalLogs.loggedAt.isNotNull(),
+            _database.dailyAmalLogs.loggedAt.isNotNull() &
+            notRoutineHabitItem(
+              _database,
+              _database.dailyAmalLogs.trackerItemId,
+            ),
       );
 
     final row = await query.getSingle();

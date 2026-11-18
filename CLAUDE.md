@@ -44,8 +44,9 @@ all their items are done and summed up below (sections 8-25).
   - Routine redesign: one time at a time (70, #159), dua reader (71, #160).
 - Merged since: dhikr session (section 72, #161).
 - Merged: item metadata sync fix (section 82, #172).
-- Now (2026-11-18): branch `fix/routine-review` (section 83): the 11
-  routine review findings. Sections 73-81 were done on their own branches.
+- Merged: routine review fixes (section 83).
+- Now (2026-11-18): branch `feat/routine-habits` (section 84): habits that
+  live only in the routine. Sections 73-81 were done on their own branches.
 - Next candidates (ask the user): settings leftovers (open item 00), next
   release items (64: mentor flag on, app-wide undo, teal+gold theme), iOS
   after the partner's first iPhone run (66), the Quran feature
@@ -2858,6 +2859,44 @@ The 11 findings of the routine code review (2026-11-17). The user decided
   `test/features/tracker/dua_routine_times_test.dart`,
   `test/features/widgets/routine_widget_snapshot_test.dart`, Kotlin
   `RoutineWidgetDataStoreRowsTest`.
+
+### 84. Routine habits (2026-11-18, branch feat/routine-habits)
+Everyday things that are not ibadah (walk, exercise, eating eggs) live
+only in the routine (user, 2026-11-18): no page of their own, not in the
+amal list or widget, not in the amal stats, calendar, day detail, Home
+progress, partner stats or smart reminders. They show in the routine's
+time pages, slot counts, "পুরো দিন" and the routine widget.
+- Data: `TrackerSection.habit` ('habit'), ticked yes/no in
+  `daily_amal_logs`. No migration: the server's push function does not
+  check `tracker_items.section` (checked with SQL on 2026-11-18). It does
+  check category sections, so habits belong to one hidden daily-amal
+  category (`iconKey` `routine_habit`, `routineHabitCategoryIconKey` in
+  `core/database/routine_habit_filter.dart`), made on first use and left
+  out of `watchCategories`/`getCategories`.
+- `notRoutineHabitItem(db, logItemIdColumn)` keeps habit logs out:
+  `watchDailyAmalLogsForDate`, day detail (`day_amal_loader.dart`), the
+  calendar's first-amal date, the smart engine's low-progress count.
+  `watchRoutineTickLogsForDate` returns amal and habit ticks (routine
+  progress, routine widget). `loadTrackerLogSnapshot` lets a habit take an
+  amal log (`isHabit`); habit ticks write no smart completion event.
+- `tracker_repository_habits.dart`: `createRoutineHabit`,
+  `setRoutineHabit(id, habit:)` (an amal item moves to habits and back with
+  its ticks, times and reminder; its old category is kept in metadata
+  `habitFromCategoryId` and restored), `renameTrackerItem`.
+  `createTrackerItem` takes a habit in a daily-amal category.
+- Routine UI: kinds are amal · dhikr · reading · dua · habit · self-review
+  (`RoutineItemCategory`; reflection/gunah items are their own
+  "আত্মপর্যালোচনা" kind now). "+ যুক্ত করুন" has "নতুন অভ্যাস" (name, then
+  in that time). The ⋮ menu (`routine_item_menu.dart`): habits get rename,
+  change times, reminder, back to amal, delete; an amal gets "অভ্যাসে
+  সরান". The user moves items by hand; nothing is moved automatically.
+- Old builds (partner, PC) show habits as amal until they update.
+- New l10n: `routineKindHabit`, `routineKindReflection`, `routineNewHabit`,
+  `routineNewHabitHint`, `routineHabitName`, `routineRenameItem`,
+  `routineChangeTimes`, `routineMoveToHabit`, `routineMoveToAmal`,
+  `routineMovedToHabit`, `routineMovedToAmal`, `routineDeleteHabit`,
+  `routineDeleteHabitBody` (generated files updated by hand).
+- Tests: `test/features/routines/routine_habits_test.dart`.
 
 ## Open items (in priority order)
 

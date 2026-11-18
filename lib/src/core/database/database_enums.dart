@@ -195,7 +195,13 @@ enum TrackerSection {
   dailyAmal('daily_amal'),
   dhikr('dhikr'),
   reading('reading'),
-  gunah('gunah');
+  gunah('gunah'),
+
+  /// Everyday habits (walk, exercise, meals) that live only in the routine
+  /// (2026-11-18): no page of their own, not part of the amal stats or the
+  /// amal list. Ticked like an amal (daily_amal_logs). Their category is
+  /// the hidden one (`routineHabitCategoryIconKey`).
+  habit('habit');
 
   const TrackerSection(this.value);
 

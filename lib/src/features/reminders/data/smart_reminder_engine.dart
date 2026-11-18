@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
+import '../../../core/database/routine_habit_filter.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/sync/sync_metadata_dao.dart';
 import '../../../core/utils/app_date_formatter.dart';
@@ -307,7 +308,10 @@ class SmartReminderEngine {
         // Count active non-archived checklist trackers
         final trackersCountList =
             await (_database.select(_database.trackerItems)..where(
-                  (t) => t.isArchived.equals(false) & t.deletedAt.isNull(),
+                  (t) =>
+                      t.isArchived.equals(false) &
+                      t.deletedAt.isNull() &
+                      t.section.equals(TrackerSection.habit.value).not(),
                 ))
                 .get();
         final totalChecklists = trackersCountList.length;
@@ -319,7 +323,8 @@ class SmartReminderEngine {
                         DateTime(now.year, now.month, now.day),
                       ) &
                       l.isCompleted.equals(true) &
-                      l.deletedAt.isNull(),
+                      l.deletedAt.isNull() &
+                      notRoutineHabitItem(_database, l.trackerItemId),
                 ))
                 .get();
         final completed = completedCountList.length;
