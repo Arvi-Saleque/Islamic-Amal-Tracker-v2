@@ -1,26 +1,32 @@
 part of 'tracker_repository.dart';
 
 extension TrackerRepositoryCategoriesExtension on TrackerRepository {
+  /// The categories of [section]; the hidden routine-habit category is
+  /// left out.
   Stream<List<TrackerCategory>> watchCategories(TrackerSection section) {
     final query = _database.select(_database.trackerCategories)
       ..where(
         (category) =>
             category.section.equals(section.value) &
             category.isArchived.equals(false) &
-            category.deletedAt.isNull(),
+            category.deletedAt.isNull() &
+            category.iconKey.equals(routineHabitCategoryIconKey).not(),
       )
       ..orderBy([(category) => OrderingTerm.asc(category.sortOrder)]);
 
     return query.watch();
   }
 
+  /// The categories of [section]; the hidden routine-habit category is
+  /// left out.
   Future<List<TrackerCategory>> getCategories(TrackerSection section) {
     final query = _database.select(_database.trackerCategories)
       ..where(
         (category) =>
             category.section.equals(section.value) &
             category.isArchived.equals(false) &
-            category.deletedAt.isNull(),
+            category.deletedAt.isNull() &
+            category.iconKey.equals(routineHabitCategoryIconKey).not(),
       )
       ..orderBy([(category) => OrderingTerm.asc(category.sortOrder)]);
 

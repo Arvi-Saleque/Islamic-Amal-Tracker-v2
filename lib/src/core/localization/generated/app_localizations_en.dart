@@ -12519,4 +12519,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routinePickTimesHint => 'You can pick more than one time';
+
+  @override
+  String get routineKindHabit => 'Habits';
+
+  @override
+  String get routineKindReflection => 'Self-review';
+
+  @override
+  String get routineNewHabit => 'New habit';
+
+  @override
+  String get routineNewHabitHint => 'Walking, exercise, meals: shows only in the routine';
+
+  @override
+  String get routineHabitName => 'Habit name';
+
+  @override
+  String get routineRenameItem => 'Rename';
+
+  @override
+  String get routineChangeTimes => 'Change times';
+
+  @override
+  String get routineMoveToHabit => 'Move to habits';
+
+  @override
+  String get routineMoveToAmal => 'Move back to amal';
+
+  @override
+  String get routineMovedToHabit => 'Moved to habits: it now shows only in the routine';
+
+  @override
+  String get routineMovedToAmal => 'Back in amal';
+
+  @override
+  String get routineDeleteHabit => 'Delete habit';
+
+  @override
+  String routineDeleteHabitBody(String name) {
+    return 'Delete $name? It leaves every routine time.';
+  }
 }

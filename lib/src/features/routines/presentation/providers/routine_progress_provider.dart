@@ -17,7 +17,9 @@ final _dailyAmalLogsProvider = StreamProvider.autoDispose
     .family<List<DailyAmalLog>, DateTime>(
       (ref, date) => ref
           .watch(trackerRepositoryProvider)
-          .watchDailyAmalLogsForDate(date),
+          // Habits' ticks too: they are amal-style logs the amal lists
+          // leave out.
+          .watchRoutineTickLogsForDate(date),
     );
 
 final _dhikrLogsProvider = StreamProvider.autoDispose
@@ -134,6 +136,7 @@ final routineProgressForDayProvider = Provider.autoDispose
 
           switch (section) {
             case TrackerSection.dailyAmal:
+            case TrackerSection.habit:
               final log = dailyAmalLogs
                   .where((l) => l.trackerItemId == item.id)
                   .firstOrNull;

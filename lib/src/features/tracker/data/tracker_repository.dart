@@ -8,6 +8,7 @@ import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
+import '../../../core/database/routine_habit_filter.dart';
 import '../../../core/database/routine_time_key.dart';
 import '../../../core/sync/sync_device_id_service.dart';
 import '../../../core/sync/sync_metadata_dao.dart';
@@ -41,6 +42,7 @@ part 'tracker_repository_routines.dart';
 part 'tracker_repository_dua_bridge.dart';
 part 'tracker_repository_metadata.dart';
 part 'tracker_repository_metadata_repair.dart';
+part 'tracker_repository_habits.dart';
 
 final trackerRepositoryProvider = Provider<TrackerRepository>((ref) {
   final database = ref.watch(appDatabaseProvider);

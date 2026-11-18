@@ -120,7 +120,7 @@ String routineSlotLabel(AppLocalizations l10n, RoutineSlot slot) {
 // the chosen time only, its items split by kind, the open ones first.
 
 /// The kinds of items a routine time holds, in the order they are shown.
-enum RoutineItemCategory { amal, dhikr, reading, dua }
+enum RoutineItemCategory { amal, dhikr, reading, dua, habit, reflection }
 
 /// An item added from the dua book (`metadata.source == 'dua'`).
 bool isRoutineDuaItem(TrackerItem item) {
@@ -148,13 +148,15 @@ String? routineDuaId(TrackerItem item) {
   return null;
 }
 
-/// The kind of [item]: a dua from the dua book, a dhikr, a reading, else an
-/// amal (reflection and muhasabah items count as amal).
+/// The kind of [item]: a dua from the dua book, a dhikr, a reading, a
+/// habit, a self-review (reflection and muhasabah) item, else an amal.
 RoutineItemCategory routineItemCategory(TrackerItem item) {
   if (isRoutineDuaItem(item)) return RoutineItemCategory.dua;
   return switch (item.section.toLowerCase().trim()) {
     'dhikr' => RoutineItemCategory.dhikr,
     'reading' => RoutineItemCategory.reading,
+    'habit' => RoutineItemCategory.habit,
+    'reflection' || 'gunah' => RoutineItemCategory.reflection,
     _ => RoutineItemCategory.amal,
   };
 }
@@ -167,6 +169,8 @@ String routineCategoryLabel(
   RoutineItemCategory.dhikr => l10n.dhikr,
   RoutineItemCategory.reading => l10n.reading,
   RoutineItemCategory.dua => l10n.dua,
+  RoutineItemCategory.habit => l10n.routineKindHabit,
+  RoutineItemCategory.reflection => l10n.routineKindReflection,
 };
 
 /// The chip that shows the whole day on one timeline (the old page).
@@ -275,9 +279,7 @@ List<String> reorderWithinSubset(
   moved.insert(newIndex.clamp(0, moved.length), item);
   final inSubset = subset.toSet();
   var next = 0;
-  return [
-    for (final id in all) inSubset.contains(id) ? moved[next++] : id,
-  ];
+  return [for (final id in all) inSubset.contains(id) ? moved[next++] : id];
 }
 
 /// A dhikr's count in routine time [slot] and the target it counts to: the

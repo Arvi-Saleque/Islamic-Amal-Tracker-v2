@@ -5858,5 +5858,19 @@
   "routineKindAllDone": "All {kind} of this time done",
   "@routineKindAllDone": {"placeholders": {"kind": {"type": "String"}}},
   "arabicEasyModeMinNote": "Easy reading is on: the text stays at least this big",
-  "routinePickTimesHint": "You can pick more than one time"
+  "routinePickTimesHint": "You can pick more than one time",
+  "routineKindHabit": "Habits",
+  "routineKindReflection": "Self-review",
+  "routineNewHabit": "New habit",
+  "routineNewHabitHint": "Walking, exercise, meals: shows only in the routine",
+  "routineHabitName": "Habit name",
+  "routineRenameItem": "Rename",
+  "routineChangeTimes": "Change times",
+  "routineMoveToHabit": "Move to habits",
+  "routineMoveToAmal": "Move back to amal",
+  "routineMovedToHabit": "Moved to habits: it now shows only in the routine",
+  "routineMovedToAmal": "Back in amal",
+  "routineDeleteHabit": "Delete habit",
+  "routineDeleteHabitBody": "Delete {name}? It leaves every routine time.",
+  "@routineDeleteHabitBody": {"placeholders": {"name": {"type": "String"}}}
 }

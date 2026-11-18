@@ -1,7 +1,24 @@
 part of 'tracker_repository.dart';
 
 extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
+  /// The day's amal ticks. Routine habits are left out (they are ticked in
+  /// the same table); the routine reads them with [watchRoutineTickLogsForDate].
   Stream<List<DailyAmalLog>> watchDailyAmalLogsForDate(DateTime date) {
+    final logDate = AppDateUtils.dateOnly(date);
+    final query = _database.select(_database.dailyAmalLogs)
+      ..where(
+        (log) =>
+            log.logDate.equalsValue(logDate) &
+            log.deletedAt.isNull() &
+            notRoutineHabitItem(_database, log.trackerItemId),
+      );
+
+    return query.watch();
+  }
+
+  /// The day's ticks of amal and routine habits (the routine page and the
+  /// routine widget).
+  Stream<List<DailyAmalLog>> watchRoutineTickLogsForDate(DateTime date) {
     final logDate = AppDateUtils.dateOnly(date);
     final query = _database.select(_database.dailyAmalLogs)
       ..where(
@@ -228,6 +245,8 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
     required bool isCompleted,
   }) {
     if (wasCompleted == isCompleted) return Future.value();
+    // Habits are not amal: no smart events (they feed insights and stats).
+    if (snapshot.isHabit) return Future.value();
     return _recordTrackerAction(
       snapshot: snapshot,
       itemType: SmartItemType.amal,

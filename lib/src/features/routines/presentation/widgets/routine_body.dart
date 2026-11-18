@@ -37,6 +37,7 @@ import '../providers/routine_dua_title.dart';
 import '../../../dua/utils/dua_item_title.dart';
 import '../dua_reader/routine_dua_reader.dart';
 import '../dhikr_session/routine_dhikr_session.dart';
+import 'routine_item_menu.dart';
 import '../../../../core/database/routine_time_key.dart';
 import 'routine_helpers.dart';
 import '../sheets/add_to_routine_sheet.dart';
@@ -143,8 +144,7 @@ class RoutineTimeline extends ConsumerWidget {
       return time != null && hasItems(time);
     });
     final tourBlock =
-        shownBlock ??
-        (firstWithItems < 0 ? null : plan.blocks[firstWithItems]);
+        shownBlock ?? (firstWithItems < 0 ? null : plan.blocks[firstWithItems]);
 
     // Home's card asked to show this time (same pick as the chips, routine
     // review #5).
@@ -300,8 +300,7 @@ class _RoutineOrderOverrideController
   void set(RoutineTimeKey key, List<String> ids) =>
       state = {...state, key.value: _RoutineOrderOverride(ids, DateTime.now())};
 
-  void drop(RoutineTimeKey key) =>
-      state = {...state}..remove(key.value);
+  void drop(RoutineTimeKey key) => state = {...state}..remove(key.value);
 }
 
 /// [summary] in the order of a fresh reorder override, if there is one for
@@ -709,9 +708,9 @@ class _RoutineSlotSection extends ConsumerWidget {
         } catch (_) {
           overrides.drop(summary.time);
           if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.routineOrderNotSaved)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.routineOrderNotSaved)));
         }
       },
       children: [
@@ -1217,46 +1216,8 @@ class _RoutineItemCard extends ConsumerWidget {
                   slot,
                 ),
 
-                // Overflow / remove menu
-                PopupMenuButton<String>(
-                  tooltip: l10n.moreOptions,
-                  icon: Icon(
-                    Icons.more_vert_rounded,
-                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-                    size: 20,
-                  ),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(
-                    minWidth: 40,
-                    maxWidth: 200,
-                  ),
-                  onSelected: (value) {
-                    if (value == 'remove') {
-                      onRemove();
-                    }
-                  },
-                  itemBuilder: (ctx) => [
-                    PopupMenuItem(
-                      value: 'remove',
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.remove_circle_outline_rounded,
-                            color: colorScheme.error,
-                            size: 18,
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(
-                            l10n.removeFromRoutine,
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.error,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                // Overflow menu: leave this time, habit actions.
+                RoutineItemMenu(item: item, title: title, onRemove: onRemove),
               ],
             ),
           ),
@@ -1280,7 +1241,8 @@ class _RoutineItemCard extends ConsumerWidget {
 
     if (section == 'daily_amal' ||
         section == 'amal' ||
-        section == 'dailyamal') {
+        section == 'dailyamal' ||
+        section == 'habit') {
       return IconButton(
         visualDensity: VisualDensity.compact,
         padding: EdgeInsets.zero,
@@ -1927,60 +1889,57 @@ class _FocusedItems extends ConsumerWidget {
               ],
             ),
           ),
-        if (grouped)
-          ...[
-            for (final kind in RoutineItemCategory.values)
-              if (ofKind(shown, kind).isNotEmpty) ...[
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          routineCategoryLabel(l10n, kind),
-                          style: textTheme.labelLarge?.copyWith(
-                            color: tokens.primaryAccent,
-                            fontWeight: FontWeight.w700,
-                          ),
+        if (grouped) ...[
+          for (final kind in RoutineItemCategory.values)
+            if (ofKind(shown, kind).isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        routineCategoryLabel(l10n, kind),
+                        style: textTheme.labelLarge?.copyWith(
+                          color: tokens.primaryAccent,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      if (kind == RoutineItemCategory.dhikr &&
-                          startDhikr != null)
-                        TextButton.icon(
-                          onPressed: () => startDhikr(),
-                          icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                          label: Text(l10n.routineDhikrShort),
-                          style: TextButton.styleFrom(
-                            foregroundColor: tokens.dhikrAccent,
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        ),
-                      if (kind == RoutineItemCategory.dua && readDuas != null)
-                        TextButton.icon(
-                          onPressed: () => readDuas(),
-                          icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                          label: Text(l10n.routineReadDuasShort),
-                          style: TextButton.styleFrom(
-                            foregroundColor: tokens.primaryAccent,
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        ),
-                      Text(
-                        '${digits(kindCounts[kind]?.done ?? 0)}/'
-                        '${digits(kindCounts[kind]?.total ?? 0)}',
-                        style: textTheme.labelSmall?.copyWith(
-                          color: tokens.textSecondary,
-                          fontWeight: FontWeight.w600,
+                    ),
+                    if (kind == RoutineItemCategory.dhikr && startDhikr != null)
+                      TextButton.icon(
+                        onPressed: () => startDhikr(),
+                        icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                        label: Text(l10n.routineDhikrShort),
+                        style: TextButton.styleFrom(
+                          foregroundColor: tokens.dhikrAccent,
+                          visualDensity: VisualDensity.compact,
                         ),
                       ),
-                    ],
-                  ),
+                    if (kind == RoutineItemCategory.dua && readDuas != null)
+                      TextButton.icon(
+                        onPressed: () => readDuas(),
+                        icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                        label: Text(l10n.routineReadDuasShort),
+                        style: TextButton.styleFrom(
+                          foregroundColor: tokens.primaryAccent,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
+                    Text(
+                      '${digits(kindCounts[kind]?.done ?? 0)}/'
+                      '${digits(kindCounts[kind]?.total ?? 0)}',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: tokens.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
-                buildList(ofKind(shown, kind)),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-          ]
-        else
+              ),
+              buildList(ofKind(shown, kind)),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+        ] else
           buildList(shown),
         if (folded.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
@@ -2090,7 +2049,8 @@ class _KindFilterRow extends ConsumerWidget {
             if (kindCounts[kind] case final count?) ...[
               const SizedBox(width: AppSpacing.xs),
               _KindFilterPill(
-                label: '${routineCategoryLabel(l10n, kind)} '
+                label:
+                    '${routineCategoryLabel(l10n, kind)} '
                     '${digits(count.total)}',
                 selected: selected == kind,
                 onTap: () => controller.show(selected == kind ? null : kind),
