@@ -2898,6 +2898,26 @@ time pages, slot counts, "পুরো দিন" and the routine widget.
   `routineDeleteHabitBody` (generated files updated by hand).
 - Tests: `test/features/routines/routine_habits_test.dart`.
 
+### 85. Dhikr page counter in a routine time (2026-11-18, branch fix/dhikr-page-time-counter)
+Left over from the routine review: on the Dhikr page with a prayer picked
+on the sun path, the big counter showed the day's count against the day's
+target but counted into the routine time. When that time had its own
+target and was full (after Fajr 33/33, day 33/100), a tap showed 34 and
+saved nothing. User's rule: "সব যিকির" shows the day, a picked time shows
+that time.
+- `dhikrCounterIn(item, log, time)` (`tracker/presentation/widgets/time_entries.dart`):
+  the time's count and own target when it has one (like
+  `routineDhikrCount` in the session), else the day's.
+- `dhikr_dashboard.dart` by-time view: the counter and milestone row use
+  it; "−" passes `limitToSlot: own`; reset with an own target is
+  `setDhikrSlotCount(0)` (only that time; the day goes down by as much),
+  else `setDhikrCount(0)`; undo (`captureRestore`) as before. Under the
+  counter, when it shows a time, a line with the day's count
+  (`dhikrDayTotal` / `dhikrDayTotalNoTarget`, "আজ মোট: 53/100"). The
+  "সব যিকির" view is unchanged.
+- Tests: `test/features/tracker/time_entries_test.dart` (group "Dhikr page
+  counter in a routine time").
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

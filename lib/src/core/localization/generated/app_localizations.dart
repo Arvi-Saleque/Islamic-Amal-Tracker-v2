@@ -22139,6 +22139,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete {name}? It leaves every routine time.'**
   String routineDeleteHabitBody(String name);
+
+  /// No description provided for @dhikrDayTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Today in all: {done}/{target}'**
+  String dhikrDayTotal(String done, String target);
+
+  /// No description provided for @dhikrDayTotalNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Today in all: {done}'**
+  String dhikrDayTotalNoTarget(String done);
 }
 
 class _AppLocalizationsDelegate

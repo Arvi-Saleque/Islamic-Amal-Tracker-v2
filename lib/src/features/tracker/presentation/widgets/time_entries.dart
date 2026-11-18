@@ -121,6 +121,30 @@ double dhikrTimeProgress(TrackerItem item, DhikrLog? log, RoutineTime? time) {
   return completed > 0 ? 1 : 0;
 }
 
+/// What the Dhikr page's big counter shows when it counts into routine
+/// time [time] (the by-time view, 2026-11-18): that time's count against its
+/// own target when the time has one, as the routine's dhikr session does;
+/// else the day's count against the day's target. [own] says which.
+({int current, int target, bool own}) dhikrCounterIn(
+  TrackerItem item,
+  DhikrLog? log,
+  RoutineTime? time,
+) {
+  final own = ownTimeTarget(item, time);
+  if (own != null) {
+    return (
+      current: sessionAmount(log?.sessionCountsJson, time!).round(),
+      target: own.round(),
+      own: true,
+    );
+  }
+  return (
+    current: log?.completedCount ?? 0,
+    target: dhikrTargetFor(item, log),
+    own: false,
+  );
+}
+
 /// A reading's progress under [time], like [dhikrTimeProgress].
 double readingTimeProgress(
   TrackerItem item,

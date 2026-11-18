@@ -163,9 +163,16 @@ class DhikrDashboard extends ConsumerWidget {
             .where((item) => progressIn(item, firstTime[item.id]) < 1)
             .firstOrNull ??
         shown.first;
-    final counterTime = firstTime[effective.id]?.key;
+    final counterRoutineTime = firstTime[effective.id];
+    final counterTime = counterRoutineTime?.key;
     final log = logsByItemId[effective.id];
     final target = dhikrTargetFor(effective, log);
+    // The counter counts into that routine time: when the time has its own
+    // target it shows the time's count (like the routine's dhikr session),
+    // so a full time takes no more taps and reset takes only that time's
+    // count; else the day's count, as before.
+    final counter = dhikrCounterIn(effective, log, counterRoutineTime);
+    final ownTime = counter.own ? counterTime : null;
     final category = findDhikrCategory(categories, effective.categoryId);
     final toggles = ref.watch(dhikrSectionToggleProvider);
 
@@ -184,26 +191,65 @@ class DhikrDashboard extends ConsumerWidget {
       ),
       const SizedBox(height: AppSpacing.xxl),
       DhikrTasbihCounter(
-        key: ValueKey('${effective.id}-${shortDhikrDate(date)}'),
+        key: ValueKey(
+          '${effective.id}-${counterTime?.value ?? 'day'}-'
+          '${shortDhikrDate(date)}',
+        ),
         title: DhikrL10nHelper.localizeItemTitle(context, effective.title),
         subtitle: category?.name != null
             ? DhikrL10nHelper.localizeCategoryName(context, category!.name)
             : null,
-        completed: log?.completedCount ?? 0,
-        target: target,
-        onAdd: () =>
-            _addCount(ref, effective, log, 1, routineSlot: counterTime),
-        onMinus: () =>
-            _addCount(ref, effective, log, -1, routineSlot: counterTime),
-        onPlusTen: () =>
-            _addCount(ref, effective, log, 10, routineSlot: counterTime),
-        onCustomAmount: (amount) =>
-            _addCount(ref, effective, log, amount, routineSlot: counterTime),
-        onReset: () => _resetCount(ref, effective, log),
+        completed: counter.current,
+        target: counter.target,
+        onAdd: () => _addCount(
+          ref,
+          effective,
+          log,
+          1,
+          routineSlot: counterTime,
+          limitToSlot: counter.own,
+        ),
+        onMinus: () => _addCount(
+          ref,
+          effective,
+          log,
+          -1,
+          routineSlot: counterTime,
+          limitToSlot: counter.own,
+        ),
+        onPlusTen: () => _addCount(
+          ref,
+          effective,
+          log,
+          10,
+          routineSlot: counterTime,
+          limitToSlot: counter.own,
+        ),
+        onCustomAmount: (amount) => _addCount(
+          ref,
+          effective,
+          log,
+          amount,
+          routineSlot: counterTime,
+          limitToSlot: counter.own,
+        ),
+        onReset: () => _resetCount(ref, effective, log, routineSlot: ownTime),
         captureRestore: () => _captureRestore(ref, effective, log),
       ),
+      if (counter.own) ...[
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          target > 0
+              ? l10n.dhikrDayTotal(n(log?.completedCount ?? 0), n(target))
+              : l10n.dhikrDayTotalNoTarget(n(log?.completedCount ?? 0)),
+          textAlign: TextAlign.center,
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: tokens.textMuted),
+        ),
+      ],
       const SizedBox(height: AppSpacing.xl),
-      DhikrMilestoneRow(completed: log?.completedCount ?? 0, target: target),
+      DhikrMilestoneRow(completed: counter.current, target: counter.target),
       const SizedBox(height: AppSpacing.xxl),
       for (final section in sections) ...[
         TimeSectionCard(
@@ -531,6 +577,7 @@ class DhikrDashboard extends ConsumerWidget {
     DhikrLog? log,
     int amount, {
     RoutineTimeKey? routineSlot,
+    bool limitToSlot = true,
   }) {
     final target = dhikrTargetFor(item, log);
     return ref
@@ -541,19 +588,38 @@ class DhikrDashboard extends ConsumerWidget {
           amount: amount,
           targetCount: target == 0 ? null : target,
           routineSlot: routineSlot,
+          // "−" on a counter that shows the day's count takes from the day.
+          limitToSlot: limitToSlot,
         );
   }
 
-  Future<void> _resetCount(WidgetRef ref, TrackerItem item, DhikrLog? log) {
+  /// "রিসেট": with [routineSlot] (a time with its own target, whose count
+  /// the counter shows) only that time's count goes to 0 and the day's goes
+  /// down by as much, as in the routine's dhikr session; else the day's
+  /// count goes to 0.
+  Future<void> _resetCount(
+    WidgetRef ref,
+    TrackerItem item,
+    DhikrLog? log, {
+    RoutineTimeKey? routineSlot,
+  }) {
     final target = dhikrTargetFor(item, log);
-    return ref
-        .read(trackerRepositoryProvider)
-        .setDhikrCount(
-          trackerItemId: item.id,
-          date: date,
-          completedCount: 0,
-          targetCount: target == 0 ? null : target,
-        );
+    final repository = ref.read(trackerRepositoryProvider);
+    if (routineSlot != null) {
+      return repository.setDhikrSlotCount(
+        trackerItemId: item.id,
+        date: date,
+        routineSlot: routineSlot,
+        count: 0,
+        targetCount: target == 0 ? null : target,
+      );
+    }
+    return repository.setDhikrCount(
+      trackerItemId: item.id,
+      date: date,
+      completedCount: 0,
+      targetCount: target == 0 ? null : target,
+    );
   }
 
   /// What "ফিরিয়ে নিন" after a reset does: puts the log back as it is now,

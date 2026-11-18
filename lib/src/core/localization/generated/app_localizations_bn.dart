@@ -12548,4 +12548,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String routineDeleteHabitBody(String name) {
     return '$name মুছবেন? সব রুটিন সময় থেকে সরে যাবে।';
   }
+
+  @override
+  String dhikrDayTotal(String done, String target) {
+    return 'আজ মোট: $done/$target';
+  }
+
+  @override
+  String dhikrDayTotalNoTarget(String done) {
+    return 'আজ মোট: $done';
+  }
 }

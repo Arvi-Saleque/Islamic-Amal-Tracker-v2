@@ -12560,4 +12560,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String routineDeleteHabitBody(String name) {
     return 'Delete $name? It leaves every routine time.';
   }
+
+  @override
+  String dhikrDayTotal(String done, String target) {
+    return 'Today in all: $done/$target';
+  }
+
+  @override
+  String dhikrDayTotalNoTarget(String done) {
+    return 'Today in all: $done';
+  }
 }
