@@ -24,9 +24,8 @@ final onboardingPresetServiceProvider = Provider<OnboardingPresetService>((
 /// bedtime; people add more themselves), no pre-filled progress, and item
 /// names in the app language.
 class OnboardingPresetService {
-  const OnboardingPresetService({
-    required TrackerRepository trackerRepository,
-  }) : _trackerRepository = trackerRepository;
+  const OnboardingPresetService({required TrackerRepository trackerRepository})
+    : _trackerRepository = trackerRepository;
 
   final TrackerRepository _trackerRepository;
 
@@ -41,9 +40,9 @@ class OnboardingPresetService {
       if (slots != null && slots.isNotEmpty) {
         // An item the user already had keeps its routines; the preset only
         // adds its own.
-        final current = (await _trackerRepository.getItems(item.section))
-            .where((existing) => existing.id == createdItemId)
-            .firstOrNull;
+        final current = (await _trackerRepository.getItems(
+          item.section,
+        )).where((existing) => existing.id == createdItemId).firstOrNull;
         final kept = RoutineSlot.listFromValue(current?.routineSlot);
         await _trackerRepository.updateTrackerItemRoutineSlots(
           trackerItemId: createdItemId,
@@ -142,6 +141,16 @@ Map<String, Object?> _decodePresetMetadata(String? metadataJson) {
 
 String _normalize(String value) => value.trim().toLowerCase();
 
+/// The five "after the prayer" routine times (tasbih after every prayer,
+/// Muslim 597).
+const _afterEveryPrayer = [
+  RoutineSlot.afterFajr,
+  RoutineSlot.afterDhuhr,
+  RoutineSlot.afterAsr,
+  RoutineSlot.afterMaghrib,
+  RoutineSlot.afterIsha,
+];
+
 /// What the preset adds, in the app language. Also shown as the preview on
 /// the onboarding finish step, so the list there is exactly what is created.
 List<OnboardingPresetItem> onboardingPresetItems(
@@ -155,18 +164,21 @@ List<OnboardingPresetItem> onboardingPresetItems(
         title: l10n.onboardingItemSubhanallah,
         categoryName: 'Tasbih',
         targetValue: 33,
+        routineSlots: _afterEveryPrayer,
       ),
       OnboardingPresetItem.dhikr(
         key: 'dhikr_quran_alhamdulillah_33',
         title: l10n.onboardingItemAlhamdulillah,
         categoryName: 'Tasbih',
         targetValue: 33,
+        routineSlots: _afterEveryPrayer,
       ),
       OnboardingPresetItem.dhikr(
         key: 'dhikr_quran_allahu_akbar_34',
         title: l10n.onboardingItemAllahuAkbar,
         categoryName: 'Tasbih',
         targetValue: 34,
+        routineSlots: _afterEveryPrayer,
       ),
       OnboardingPresetItem.dhikr(
         key: 'dhikr_quran_astaghfirullah_100',
@@ -186,6 +198,7 @@ List<OnboardingPresetItem> onboardingPresetItems(
         categoryName: 'Quran',
         targetValue: 10,
         unit: 'minutes',
+        routineSlots: const [RoutineSlot.afterFajr],
       ),
       OnboardingPresetItem.reading(
         key: 'dhikr_quran_hadith_1_2',
@@ -193,6 +206,7 @@ List<OnboardingPresetItem> onboardingPresetItems(
         categoryName: 'Hadith',
         targetValue: 2,
         unit: 'hadith_count',
+        routineSlots: const [RoutineSlot.afterIsha],
       ),
       OnboardingPresetItem.reading(
         key: 'dhikr_quran_tafsir_10_min',
@@ -200,6 +214,7 @@ List<OnboardingPresetItem> onboardingPresetItems(
         categoryName: 'Tafsir',
         targetValue: 10,
         unit: 'minutes',
+        routineSlots: const [RoutineSlot.afterMaghrib],
       ),
       OnboardingPresetItem.dailyAmal(
         key: 'dhikr_quran_surah_yasin',

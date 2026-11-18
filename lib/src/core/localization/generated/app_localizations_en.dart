@@ -811,14 +811,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get presetMiswakStarterDescription =>
-      'Sunnah of using Miswak with 5 daily prayers.';
+      'Sunnah of miswak with the five prayers, one amal in all five times.';
 
   @override
   String get presetAyatulKursiStarter => 'Ayatul Kursi Starter';
 
   @override
   String get presetAyatulKursiStarterDescription =>
-      'Read Ayatul Kursi after every obligatory prayer.';
+      'Ayatul Kursi after every obligatory prayer, one amal in all five times.';
 
   @override
   String get presetQuranStarter => 'Quran Starter';
@@ -878,6 +878,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get presetUseMiswak => 'Use miswak';
+
+  @override
+  String get presetAyatulKursi => 'Ayatul Kursi';
+
+  @override
+  String get onboardingPresetAfterEveryPrayer => 'after every prayer';
 
   @override
   String get presetCategoryMiswak => 'Miswak';
@@ -12530,7 +12536,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routineNewHabit => 'New habit';
 
   @override
-  String get routineNewHabitHint => 'Walking, exercise, meals: shows only in the routine';
+  String get routineNewHabitHint =>
+      'Walking, exercise, meals: shows only in the routine';
 
   @override
   String get routineHabitName => 'Habit name';
@@ -12548,7 +12555,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routineMoveToAmal => 'Move back to amal';
 
   @override
-  String get routineMovedToHabit => 'Moved to habits: it now shows only in the routine';
+  String get routineMovedToHabit =>
+      'Moved to habits: it now shows only in the routine';
 
   @override
   String get routineMovedToAmal => 'Back in amal';

@@ -1533,7 +1533,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetMiswakStarterDescription.
   ///
   /// In en, this message translates to:
-  /// **'Sunnah of using Miswak with 5 daily prayers.'**
+  /// **'Sunnah of miswak with the five prayers, one amal in all five times.'**
   String get presetMiswakStarterDescription;
 
   /// No description provided for @presetAyatulKursiStarter.
@@ -1545,7 +1545,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetAyatulKursiStarterDescription.
   ///
   /// In en, this message translates to:
-  /// **'Read Ayatul Kursi after every obligatory prayer.'**
+  /// **'Ayatul Kursi after every obligatory prayer, one amal in all five times.'**
   String get presetAyatulKursiStarterDescription;
 
   /// No description provided for @presetQuranStarter.
@@ -1661,6 +1661,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use miswak'**
   String get presetUseMiswak;
+
+  /// No description provided for @presetAyatulKursi.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayatul Kursi'**
+  String get presetAyatulKursi;
+
+  /// No description provided for @onboardingPresetAfterEveryPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'after every prayer'**
+  String get onboardingPresetAfterEveryPrayer;
 
   /// No description provided for @presetCategoryMiswak.
   ///

@@ -183,17 +183,22 @@ class _PresetPreview extends StatelessWidget {
 
     String detail(OnboardingPresetItem item) {
       if (item.section == TrackerSection.dhikr && item.targetValue != null) {
-        return l10n.onboardingPresetTimes(
+        final times = l10n.onboardingPresetTimes(
           AppTimeFormatter.localizeDigits(
             item.targetValue!.round().toString(),
             l10n.localeName,
           ),
         );
+        // Tasbih after every prayer: "৩৩ বার · প্রতি নামাজের পর".
+        return (item.routineSlots?.length ?? 0) >= 5
+            ? '$times · ${l10n.onboardingPresetAfterEveryPrayer}'
+            : times;
       }
       final slot = item.routineSlots?.firstOrNull;
       return switch (slot) {
         RoutineSlot.afterFajr => l10n.routineSlotAfterFajr,
         RoutineSlot.afterMaghrib => l10n.routineSlotAfterMaghrib,
+        RoutineSlot.afterIsha => l10n.routineSlotAfterIsha,
         RoutineSlot.beforeSleep => l10n.routineSlotBeforeSleep,
         _ => '',
       };

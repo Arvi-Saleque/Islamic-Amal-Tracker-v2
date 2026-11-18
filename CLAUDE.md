@@ -2927,6 +2927,34 @@ that time.
 - No AndroidManifest, Gradle or Supabase change since 2.2.1+2082.
 - Checklist and Play release notes: `docs/notes/release-2.2.2.md`.
 
+### 87. Preset quick fixes (2026-11-18, branch feat/preset-quick-fixes)
+Step 1 of the preset plan in the Claude Doc "আমল ট্র্যাকার — প্রিসেট ও
+ডিফল্ট তালিকা" (section "প্রস্তাব", part 1; the user approved the plan
+2026-11-18). Presets only: items users already have are not changed.
+- Amal page: "মিসওয়াক স্টার্টার" and "আয়াতুল কুরসি স্টার্টার" now add ONE
+  item each (`use_miswak` = "মিসওয়াক ব্যবহার", new `ayatul_kursi` =
+  `presetAyatulKursi`) in all five "after the prayer" times instead of five
+  items. `DailyAmalPresetItem.routineSlots` (list) and `legacyKeys` (an old
+  per-prayer item counts as already added). Surah Mulk preset: before sleep
+  (Tirmidhi 2892, as in onboarding).
+- Dhikr page: categories are the built-in Tasbih / Istighfar / Durood (no
+  more new "প্রশংসা" / "ক্ষমা প্রার্থনা" categories); SubhanAllah,
+  Alhamdulillah, Allahu Akbar after every prayer (Muslim 597).
+  `DhikrPresetItem.routineSlots`.
+- Reading page and onboarding: Quran after Fajr, tafsir after Maghrib,
+  hadith after Isha; onboarding tasbih after every prayer. The finish step
+  shows "৩৩ বার · প্রতি নামাজের পর" (`onboardingPresetAfterEveryPrayer`).
+- Fixed on the way: the amal preset's dedupe never matched the Bangla
+  titles "সূরা ইয়াসিন", "সূরা ওয়াকিয়াহ", "সূরা মুলক" (adding the pack twice
+  made copies); `DailyAmalL10nHelper` knows them now.
+- Spelling: "মিসওয়াক স্টার্টার" (was মেসওয়াক). Other spellings (দরুদ/দরূদ,
+  যিকির/জিকির) left for later: they are in many strings.
+- Packs are public for tests: `dailyAmalPresetPacks`, `dhikrPresetPacks`,
+  `readingPresetPacks`. Test: `test/features/tracker/preset_quick_fixes_test.dart`.
+- Next steps of the plan: reminders by brother/sister (awal for sisters,
+  jamaat for brothers), evening azkar before Maghrib, own message on any
+  reminder, new routine times (Duha, last third), new presets, templates.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done
