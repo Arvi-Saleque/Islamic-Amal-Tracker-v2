@@ -44,9 +44,10 @@ all their items are done and summed up below (sections 8-25).
   - Routine redesign: one time at a time (70, #159), dua reader (71, #160).
 - Merged since: dhikr session (section 72, #161).
 - Merged: item metadata sync fix (section 82, #172).
-- Merged: routine review fixes (section 83).
-- Now (2026-11-18): branch `feat/routine-habits` (section 84): habits that
-  live only in the routine. Sections 73-81 were done on their own branches.
+- Merged: routine review fixes (section 83), routine habits (84, #174),
+  Dhikr page per-time counter (85, #175).
+- Now (2026-11-18): branch `release/2.2.2` (section 86): 2.2.2+2083 to
+  production with #172-#175. Sections 73-81 were done on their own branches.
 - Next candidates (ask the user): settings leftovers (open item 00), next
   release items (64: mentor flag on, app-wide undo, teal+gold theme), iOS
   after the partner's first iPhone run (66), the Quran feature
@@ -2917,6 +2918,14 @@ that time.
   "সব যিকির" view is unchanged.
 - Tests: `test/features/tracker/time_entries_test.dart` (group "Dhikr page
   counter in a routine time").
+
+### 86. Release 2.2.2+2083 to production (2026-11-18)
+- Ships #172-#175: item metadata sync fix, routine review fixes, routine
+  habits, Dhikr page per-time counter. Most urgent: older builds lose
+  per-time dhikr targets and other item metadata on every sync (a user's
+  report on 2026-11-18 was this bug on 2.2.1).
+- No AndroidManifest, Gradle or Supabase change since 2.2.1+2082.
+- Checklist and Play release notes: `docs/notes/release-2.2.2.md`.
 
 ## Open items (in priority order)
 
