@@ -2073,6 +2073,25 @@
   "core_reminder_morning_azkar_body": "Read the masnun dhikr and duas after Fajr.",
   "core_reminder_evening_azkar_body": "Read the masnun dhikr and duas after Maghrib.",
   "core_reminder_night_amal_body": "Log today's amal in the tracker before sleeping. Make wudu with miswak and read the bedtime azkar.",
+  "coreReminderAwalBody": "Pray early in its time. Don't forget miswak during wudu. Time left in this prayer: {remaining}.",
+  "@coreReminderAwalBody": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "coreReminderAwalBodyPlain": "Pray early in its time. Don't forget miswak during wudu.",
+  "coreReminderJamaatBody": "Try to pray with the jama'ah in the mosque. Don't forget miswak during wudu. Time left in this prayer: {remaining}.",
+  "@coreReminderJamaatBody": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "coreReminderJamaatBodyPlain": "Try to pray with the jama'ah in the mosque. Don't forget miswak during wudu.",
+  "coreReminderJumuahBody": "It's Jumu'ah. Take a ghusl, go to the mosque early and listen to the khutbah.",
   "core_reminder_fajr_body_plain": "Pray Fajr now. Don't forget miswak during wudu.",
   "core_reminder_dhuhr_body_plain": "Pray Dhuhr now. Don't forget miswak during wudu.",
   "core_reminder_asr_body_plain": "Pray Asr now. Don't forget miswak during wudu.",
@@ -5845,6 +5864,16 @@
   "fardJamaatSplitHint": "Takbir-e-ula: from the first takbir, or no rakat missed · Masbuq: at least one rakat missed",
   "jamaatSplitTitle": "Split jamaat into takbir-e-ula and masbuq",
   "jamaatSplitDescription": "Takbir-e-ula (no rakat missed) 1 point, masbuq (a rakat missed) 0.8. Widget buttons: takbir-e-ula, masbuq, awal.",
+  "excusedPeriodTitle": "Excused days (no prayers)",
+  "excusedPeriodDescription": "Turn on during your period or postnatal bleeding: the five prayer reminders stay quiet and the prayers count as excused. Turns off by itself after 10 days.",
+  "excusedPeriodOn": "On, {days} more days. Turn it off when they end, or it turns off by itself.",
+  "@excusedPeriodOn": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "widgetFardTakbirUlaShort": "T",
   "widgetFardMasbuqShort": "M",
   "takbirUlaCardTitle": "Takbir-e-ula: {days}/{goal} days",

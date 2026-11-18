@@ -4029,6 +4029,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Log today\'s amal in the tracker before sleeping. Make wudu with miswak and read the bedtime azkar.';
 
   @override
+  String coreReminderAwalBody(String remaining) {
+    return 'Pray early in its time. Don\'t forget miswak during wudu. Time left in this prayer: $remaining.';
+  }
+
+  @override
+  String get coreReminderAwalBodyPlain =>
+      'Pray early in its time. Don\'t forget miswak during wudu.';
+
+  @override
+  String coreReminderJamaatBody(String remaining) {
+    return 'Try to pray with the jama\'ah in the mosque. Don\'t forget miswak during wudu. Time left in this prayer: $remaining.';
+  }
+
+  @override
+  String get coreReminderJamaatBodyPlain =>
+      'Try to pray with the jama\'ah in the mosque. Don\'t forget miswak during wudu.';
+
+  @override
+  String get coreReminderJumuahBody =>
+      'It\'s Jumu\'ah. Take a ghusl, go to the mosque early and listen to the khutbah.';
+
+  @override
   String get core_reminder_fajr_body_plain =>
       'Pray Fajr now. Don\'t forget miswak during wudu.';
 
@@ -12478,6 +12500,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get jamaatSplitDescription =>
       'Takbir-e-ula (no rakat missed) 1 point, masbuq (a rakat missed) 0.8. Widget buttons: takbir-e-ula, masbuq, awal.';
+
+  @override
+  String get excusedPeriodTitle => 'Excused days (no prayers)';
+
+  @override
+  String get excusedPeriodDescription =>
+      'Turn on during your period or postnatal bleeding: the five prayer reminders stay quiet and the prayers count as excused. Turns off by itself after 10 days.';
+
+  @override
+  String excusedPeriodOn(String days) {
+    return 'On, $days more days. Turn it off when they end, or it turns off by itself.';
+  }
 
   @override
   String get widgetFardTakbirUlaShort => 'T';

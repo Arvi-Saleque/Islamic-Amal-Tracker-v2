@@ -7200,6 +7200,36 @@ abstract class AppLocalizations {
   /// **'Log today\'s amal in the tracker before sleeping. Make wudu with miswak and read the bedtime azkar.'**
   String get core_reminder_night_amal_body;
 
+  /// No description provided for @coreReminderAwalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray early in its time. Don't forget miswak during wudu. Time left in this prayer: {remaining}.'**
+  String coreReminderAwalBody(String remaining);
+
+  /// No description provided for @coreReminderAwalBodyPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray early in its time. Don't forget miswak during wudu.'**
+  String get coreReminderAwalBodyPlain;
+
+  /// No description provided for @coreReminderJamaatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try to pray with the jama'ah in the mosque. Don't forget miswak during wudu. Time left in this prayer: {remaining}.'**
+  String coreReminderJamaatBody(String remaining);
+
+  /// No description provided for @coreReminderJamaatBodyPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try to pray with the jama'ah in the mosque. Don't forget miswak during wudu.'**
+  String get coreReminderJamaatBodyPlain;
+
+  /// No description provided for @coreReminderJumuahBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It's Jumu'ah. Take a ghusl, go to the mosque early and listen to the khutbah.'**
+  String get coreReminderJumuahBody;
+
   /// No description provided for @core_reminder_fajr_body_plain.
   ///
   /// In en, this message translates to:
@@ -22001,6 +22031,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Takbir-e-ula (no rakat missed) 1 point, masbuq (a rakat missed) 0.8. Widget buttons: takbir-e-ula, masbuq, awal.'**
   String get jamaatSplitDescription;
+
+  /// No description provided for @excusedPeriodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused days (no prayers)'**
+  String get excusedPeriodTitle;
+
+  /// No description provided for @excusedPeriodDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on during your period or postnatal bleeding: the five prayer reminders stay quiet and the prayers count as excused. Turns off by itself after 10 days.'**
+  String get excusedPeriodDescription;
+
+  /// No description provided for @excusedPeriodOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On, {days} more days. Turn it off when they end, or it turns off by itself.'**
+  String excusedPeriodOn(String days);
 
   /// No description provided for @widgetFardTakbirUlaShort.
   ///

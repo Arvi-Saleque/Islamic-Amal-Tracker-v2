@@ -6,6 +6,7 @@ import '../../../core/utils/app_time_formatter.dart';
 import '../../prayer/data/prayer_time_anchor.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../prayer/data/prayer_time_zone.dart';
+import '../../prayer/domain/prayer_gender.dart';
 
 /// Core prayer reminders whose text shows how long the prayer window has
 /// left (user's choice: not Isha).
@@ -54,18 +55,53 @@ String formatReminderRemaining(AppLocalizations l10n, Duration remaining) {
   return l10n.reminderRemainingHoursMinutes(digits(hours), digits(minutes));
 }
 
+const _corePrayerTitleKeys = {
+  'core_reminder_fajr',
+  'corePrayerFajr',
+  'core_reminder_dhuhr',
+  'corePrayerDhuhr',
+  'core_reminder_asr',
+  'corePrayerAsr',
+  'core_reminder_maghrib',
+  'corePrayerMaghrib',
+  'core_reminder_isha',
+  'corePrayerIsha',
+};
+
 /// Body of a core reminder. Prayer reminders get the time left until
 /// [windowEnd] when it is known and still ahead of [notifyAt]; otherwise the
 /// same text without it.
+///
+/// By [gender] (reminder plan, 2026-11-18): a woman's say "pray at awal",
+/// a man's "with the jamaat in the mosque", and a man's Dhuhr on a Friday
+/// is about Jumu'ah. Not answered: the texts per prayer, as before.
 String? coreReminderBody(
   AppLocalizations l10n,
   String? titleKey, {
   DateTime? notifyAt,
   DateTime? windowEnd,
+  PrayerGender? gender,
 }) {
   String? remaining;
   if (notifyAt != null && windowEnd != null && windowEnd.isAfter(notifyAt)) {
     remaining = formatReminderRemaining(l10n, windowEnd.difference(notifyAt));
+  }
+  if (gender != null && _corePrayerTitleKeys.contains(titleKey)) {
+    final isDhuhr =
+        titleKey == 'core_reminder_dhuhr' || titleKey == 'corePrayerDhuhr';
+    if (gender == PrayerGender.male &&
+        isDhuhr &&
+        notifyAt?.toLocal().weekday == DateTime.friday) {
+      return l10n.coreReminderJumuahBody;
+    }
+    if (gender == PrayerGender.female) {
+      return remaining == null
+          ? l10n.coreReminderAwalBodyPlain
+          : l10n.coreReminderAwalBody(remaining);
+    }
+    return remaining == null
+        ? l10n.coreReminderJamaatBodyPlain
+        : l10n.coreReminderJamaatBody(remaining);
   }
   return switch (titleKey) {
     'core_reminder_fajr' || 'corePrayerFajr' =>

@@ -26,13 +26,16 @@ class JamaahCoreReminders {
     required this.reschedule,
     required this.turnOff,
     Future<bool> Function()? jamaatApplies,
+    Future<PrayerGender?> Function()? gender,
     Future<void> Function(ReminderRule rule)? switchOff,
   }) : jamaatApplies = jamaatApplies ?? _always,
+       gender = gender ?? _noGender,
        switchOff =
            switchOff ??
            ((rule) => reminders.toggleReminderEnabled(rule.id, false));
 
   static Future<bool> _always() async => true;
+  static Future<PrayerGender?> _noGender() async => null;
 
   final ReminderRepository reminders;
   final JamaahSettingsRepository jamaah;
@@ -49,6 +52,10 @@ class JamaahCoreReminders {
   /// not move the core reminders, which keep their own time.
   final Future<bool> Function() jamaatApplies;
 
+  /// "ভাই" / "বোন" (null: not answered). Picks the core reminders' own
+  /// time: awal for a woman (reminder plan, 2026-11-18).
+  final Future<PrayerGender?> Function() gender;
+
   /// Switches a reminder off and cancels what it scheduled, keeping it in
   /// the list so the user can switch it on again ([turnOff] removes it).
   final Future<void> Function(ReminderRule rule) switchOff;
@@ -60,23 +67,66 @@ class JamaahCoreReminders {
   static String savedScheduleKey(String prayer) =>
       'reminders.core_before_jamaah.$prayer';
 
-  /// The core reminder's schedule when nothing was put aside.
-  static ReminderScheduleSnapshot defaultScheduleFor(String prayer) =>
-      switch (prayer) {
-        'dhuhr' => const ReminderScheduleSnapshot(
-          scheduleType: 'fixed_time',
-          hour: coreDhuhrFixedTimeMinutes ~/ 60,
-          minute: coreDhuhrFixedTimeMinutes % 60,
-          fixedTimeMinutes: coreDhuhrFixedTimeMinutes,
-        ),
-        _ => ReminderScheduleSnapshot(
-          scheduleType: 'after_prayer_start',
-          prayerName: prayer,
-          anchorPrayer: prayer,
-          offsetMinutes: prayer == 'maghrib' ? coreMaghribOffsetMinutes : 30,
-          anchorOffset: prayer == 'maghrib' ? coreMaghribOffsetMinutes : 30,
-        ),
-      };
+  /// Minutes after the start of the time for a woman's core reminders
+  /// (awal: early in the time). Maghrib: [coreMaghribOffsetMinutes] for
+  /// everyone.
+  static const awalOffsetMinutes = 10;
+
+  /// Minutes after the start of the time for the other core reminders
+  /// (Maghrib: [coreMaghribOffsetMinutes]).
+  static const coreOffsetMinutes = 30;
+
+  /// The core reminder's own schedule (no jamaat): Maghrib 5 minutes after
+  /// the start for everyone; the others at awal (10) for a woman, 30 after
+  /// for the rest. Dhuhr is no longer a fixed 1 pm (reminder plan,
+  /// 2026-11-18).
+  static ReminderScheduleSnapshot defaultScheduleFor(
+    String prayer, {
+    PrayerGender? gender,
+  }) {
+    final offset = prayer == 'maghrib'
+        ? coreMaghribOffsetMinutes
+        : gender == PrayerGender.female
+        ? awalOffsetMinutes
+        : coreOffsetMinutes;
+    return ReminderScheduleSnapshot(
+      scheduleType: 'after_prayer_start',
+      prayerName: prayer,
+      anchorPrayer: prayer,
+      offsetMinutes: offset,
+      anchorOffset: offset,
+    );
+  }
+
+  /// A time the app gave [prayer]'s core reminder (now or before), not one
+  /// the user chose: those follow ভাই/বোন, others are left alone. A clock
+  /// time on Dhuhr counts at any minute: the user cannot pick a clock time
+  /// for a prayer reminder, it only came from the old 1 pm default (user's
+  /// decision, 2026-11-18), so the sister's excused days reach it too.
+  static bool isAppDefault(String prayer, ReminderScheduleSnapshot schedule) {
+    if (schedule.isFixedTime) return prayer == 'dhuhr';
+    if (schedule.scheduleType != 'after_prayer_start') return false;
+    if ((schedule.prayerName ?? schedule.anchorPrayer) != prayer) return false;
+    final offset = schedule.offsetMinutes ?? schedule.anchorOffset;
+    return offset == awalOffsetMinutes ||
+        offset ==
+            (prayer == 'maghrib'
+                ? coreMaghribOffsetMinutes
+                : coreOffsetMinutes) ||
+        (prayer == 'maghrib' && offset == legacyCoreMaghribOffsetMinutes);
+  }
+
+  static bool _sameSchedule(
+    ReminderScheduleSnapshot a,
+    ReminderScheduleSnapshot b,
+  ) =>
+      a.scheduleType == b.scheduleType &&
+      (a.prayerName ?? a.anchorPrayer) == (b.prayerName ?? b.anchorPrayer) &&
+      (a.offsetMinutes ?? a.anchorOffset) ==
+          (b.offsetMinutes ?? b.anchorOffset) &&
+      // A clock time only counts for a clock-time schedule: a rule moved
+      // off the old 1 pm keeps its stale fixed_time_minutes column.
+      (!a.isFixedTime || a.fixedTimeMinutes == b.fixedTimeMinutes);
 
   Future<ReminderRule?> coreRuleFor(String prayer) async {
     final rules = await reminders.getRulesForTarget(
@@ -130,7 +180,7 @@ class JamaahCoreReminders {
         core,
         before != null && !before.isJamaah
             ? before
-            : defaultScheduleFor(prayer),
+            : defaultScheduleFor(prayer, gender: await gender()),
       );
     }
     return false;
@@ -148,6 +198,75 @@ class JamaahCoreReminders {
       }
     }
     return changed;
+  }
+
+  /// Gives every core prayer reminder that still has an app time (see
+  /// [isAppDefault]) the time for the current ভাই/বোন: awal for a woman.
+  /// Reminders before the jamaat and times the user chose stay. True when
+  /// any changed.
+  Future<bool> followGenderDefaults() async {
+    final current = await gender();
+    var changed = false;
+    for (final prayer in prayers) {
+      try {
+        final core = await coreRuleFor(prayer);
+        if (core == null) continue;
+        final schedule = ReminderScheduleSnapshot.of(core);
+        if (schedule.isJamaah || !isAppDefault(prayer, schedule)) continue;
+        final target = defaultScheduleFor(prayer, gender: current);
+        if (_sameSchedule(schedule, target)) continue;
+        changed = await _apply(core, target) || changed;
+      } catch (_) {
+        // One prayer failing must not stop the others.
+      }
+    }
+    return changed;
+  }
+
+  /// Synced setting: the 2026-11-18 defaults were applied once.
+  static const defaultsV3Key = 'reminders.core_defaults_v3';
+
+  /// The evening azkar's new time: 25 minutes after the start of Maghrib,
+  /// 20 minutes after the Maghrib prayer reminder (+5; user's decision,
+  /// 2026-11-18).
+  static const eveningAzkarDefault = ReminderScheduleSnapshot(
+    scheduleType: 'after_prayer_start',
+    prayerName: 'maghrib',
+    anchorPrayer: 'maghrib',
+    offsetMinutes: 25,
+    anchorOffset: 25,
+  );
+
+  /// Once per install (app start): the core prayer reminders follow
+  /// ভাই/বোন ([followGenderDefaults]; Dhuhr leaves its fixed 1 pm), and
+  /// the evening azkar moves from 30 to 25 minutes after Maghrib (20 after
+  /// the Maghrib reminder), if it still has the old app time. True when any
+  /// changed.
+  Future<bool> applyDefaultsV3Once() async {
+    if (await settings.getSettingValue(defaultsV3Key) == '1') return false;
+    var changed = await followGenderDefaults();
+    try {
+      changed = await _moveEveningAzkar() || changed;
+    } catch (_) {}
+    await settings.setSettingValue(defaultsV3Key, '1');
+    return changed;
+  }
+
+  Future<bool> _moveEveningAzkar() async {
+    final rules = await reminders.getRulesForTarget(
+      targetType: ReminderTargetType.custom,
+      targetId: 'evening_azkar',
+    );
+    for (final rule in rules) {
+      if (!rule.isCore || rule.deletedAt != null) continue;
+      final schedule = ReminderScheduleSnapshot.of(rule);
+      if (schedule.scheduleType == 'after_prayer_start' &&
+          (schedule.prayerName ?? schedule.anchorPrayer) == 'maghrib' &&
+          (schedule.offsetMinutes ?? schedule.anchorOffset) == 30) {
+        return _apply(rule, eveningAzkarDefault);
+      }
+    }
+    return false;
   }
 
   /// Turns off the separate before/after-jamaat reminders (Jumu'ah's too),
@@ -255,6 +374,11 @@ final jamaahCoreRemindersProvider = Provider<JamaahCoreReminders>((ref) {
               .getSettingValue(prayerGenderSettingKey),
         ) !=
         PrayerGender.female,
+    gender: () async => prayerGenderFromValue(
+      await ref
+          .read(settingsRepositoryProvider)
+          .getSettingValue(prayerGenderSettingKey),
+    ),
     reschedule: (before, after) async {
       await cancel(before);
       if (_isPrayerRelative(after)) {

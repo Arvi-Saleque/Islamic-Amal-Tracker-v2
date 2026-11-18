@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'widgets/settings_action_tile.dart';
+import '../../prayer/data/excused_period_service.dart';
 import '../../prayer/data/prayer_gender_service.dart';
+import '../../prayer/domain/excused_period.dart';
 import '../../prayer/domain/prayer_gender.dart';
 
 import '../../../../core/auth/application/auth_notifier.dart';
@@ -13,6 +15,7 @@ import '../../../core/platform/app_platform.dart';
 import '../../../../core/sync/application/app_sync_service.dart';
 import '../../../../core/sync/application/phase6_manual_push_controller.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'widgets/appearance_settings_card.dart';
 import 'widgets/arabic_font_settings_card.dart';
@@ -439,6 +442,50 @@ class ProfileDetailPage extends ConsumerWidget {
 
 /// "নামাজের হিসাব: ভাই / বোন" (gender plan, 2026-11-17). Works signed out
 /// too; changing it fits the prayer page and the widgets.
+/// A sister's excused days (haiz / nifas): the five prayer reminders stay
+/// quiet, the prayers count as excused, and it turns itself off after
+/// [excusedPeriodDays] days.
+class _ExcusedPeriodSwitch extends ConsumerWidget {
+  const _ExcusedPeriodSwitch();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final start = ref.watch(prayerExcusedPeriodStartProvider).value;
+    final daysLeft = start == null
+        ? 0
+        : excusedPeriodDaysLeft(start, DateTime.now());
+    final on = daysLeft > 0;
+
+    return SwitchListTile.adaptive(
+      key: const ValueKey('profile.excused-period'),
+      contentPadding: EdgeInsets.zero,
+      value: on,
+      onChanged: (value) {
+        final service = ref.read(excusedPeriodServiceProvider);
+        value ? service.turnOn() : service.turnOff();
+      },
+      title: Text(
+        l10n.excusedPeriodTitle,
+        style: textTheme.bodyMedium?.copyWith(
+          color: tokens.textPrimary,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      subtitle: Text(
+        on
+            ? l10n.excusedPeriodOn(
+                AppTimeFormatter.localizeDigits('$daysLeft', l10n.localeName),
+              )
+            : l10n.excusedPeriodDescription,
+        style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
+      ),
+    );
+  }
+}
+
 class PrayerGenderCard extends ConsumerWidget {
   const PrayerGenderCard({super.key});
 
@@ -490,6 +537,11 @@ class PrayerGenderCard extends ConsumerWidget {
               ref.read(prayerGenderServiceProvider).save(picked.first);
             },
           ),
+          // Excused days (haiz / nifas): a woman only, 2026-11-18.
+          if (gender == PrayerGender.female) ...[
+            const SizedBox(height: AppSpacing.sm),
+            const _ExcusedPeriodSwitch(),
+          ],
           // Takbir-e-ula / masbuq (decision J3): a man only, off by default.
           if (gender == PrayerGender.male) ...[
             const SizedBox(height: AppSpacing.sm),
