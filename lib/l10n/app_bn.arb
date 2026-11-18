@@ -2035,6 +2035,25 @@
   "core_reminder_morning_azkar_body": "ফজরের সালাতের পরের মাসনুন যিকির ও দোয়াগুলো পড়ে নিন।",
   "core_reminder_evening_azkar_body": "মাগরিবের সালাতের পরের মাসনুন যিকির ও দোয়াগুলো পড়ে নিন।",
   "core_reminder_night_amal_body": "ঘুমানোর আগে আজকের আমলগুলো ট্র্যাকারে লিখে রাখুন। মিসওয়াকের সাথে অজু করুন এবং ঘুমানোর আগের আযকার পড়ে ঘুমান।",
+  "coreReminderAwalBody": "আউয়াল ওয়াক্তেই সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
+  "@coreReminderAwalBody": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "coreReminderAwalBodyPlain": "আউয়াল ওয়াক্তেই সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
+  "coreReminderJamaatBody": "মসজিদে জামাতের সাথে সালাত আদায়ের চেষ্টা করুন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
+  "@coreReminderJamaatBody": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "coreReminderJamaatBodyPlain": "মসজিদে জামাতের সাথে সালাত আদায়ের চেষ্টা করুন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
+  "coreReminderJumuahBody": "আজ জুমুআ। গোসল করে আগে আগে মসজিদে যান, মন দিয়ে খুতবা শুনুন।",
   "core_reminder_fajr_body_plain": "ফজরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
   "core_reminder_dhuhr_body_plain": "যোহরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
   "core_reminder_asr_body_plain": "আসরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
@@ -5065,6 +5084,16 @@
   "fardJamaatSplitHint": "তাকবীরে উলা: প্রথম তাকবীর পেয়েছি বা কোনো রাকাত ছোটেনি · মাসবুক: অন্তত এক রাকাত ছুটেছে",
   "jamaatSplitTitle": "জামাতকে তাকবীরে উলা ও মাসবুকে ভাগ করুন",
   "jamaatSplitDescription": "তাকবীরে উলা (কোনো রাকাত ছোটেনি) ১ পয়েন্ট, মাসবুক (রাকাত ছুটেছে) ০.৮। উইজেটে বোতাম: তাকবীরে উলা, মাসবুক, আউয়াল।",
+  "excusedPeriodTitle": "নামাজে ছাড়ের দিন চলছে",
+  "excusedPeriodDescription": "হায়েজ বা নিফাসের দিনে চালু করুন: পাঁচ ওয়াক্তের রিমাইন্ডার বাজবে না, আর নামাজ \"ছাড়\" হিসেবে গোনা হবে। ১০ দিন পরে নিজে বন্ধ হবে।",
+  "excusedPeriodOn": "চালু আছে, আরও {days} দিন। শেষ হলে বন্ধ করে দিন, নইলে নিজে বন্ধ হবে।",
+  "@excusedPeriodOn": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "widgetFardTakbirUlaShort": "তা",
   "widgetFardMasbuqShort": "মা",
   "takbirUlaCardTitle": "তাকবীরে উলা: {days}/{goal} দিন",

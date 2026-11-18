@@ -153,15 +153,21 @@ void main() {
         reason: prayer,
       );
     }
-    for (final id in ['core_azkar_morning', 'core_azkar_evening',
-        'core_night_amal']) {
+    for (final id in [
+      'core_azkar_morning',
+      'core_azkar_evening',
+      'core_night_amal',
+    ]) {
       expect(
         (await stored(id)).deliveryMode,
         DeliveryMode.silentNotification.value,
         reason: id,
       );
     }
-    expect((await stored('core_prayer_dhuhr')).fixedTimeMinutes, 13 * 60);
+    // Since 2026-11-18 a new install's Dhuhr is 30 minutes after its start.
+    final dhuhr = await stored('core_prayer_dhuhr');
+    expect(dhuhr.scheduleType, 'after_prayer_start');
+    expect(dhuhr.offsetMinutes ?? dhuhr.anchorOffset, 30);
     expect((await stored('core_prayer_maghrib')).offsetMinutes, 5);
   });
 }

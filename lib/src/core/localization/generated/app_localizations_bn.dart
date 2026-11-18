@@ -4002,6 +4002,28 @@ class AppLocalizationsBn extends AppLocalizations {
       'ঘুমানোর আগে আজকের আমলগুলো ট্র্যাকারে লিখে রাখুন। মিসওয়াকের সাথে অজু করুন এবং ঘুমানোর আগের আযকার পড়ে ঘুমান।';
 
   @override
+  String coreReminderAwalBody(String remaining) {
+    return 'আউয়াল ওয়াক্তেই সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
+  }
+
+  @override
+  String get coreReminderAwalBodyPlain =>
+      'আউয়াল ওয়াক্তেই সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+
+  @override
+  String coreReminderJamaatBody(String remaining) {
+    return 'মসজিদে জামাতের সাথে সালাত আদায়ের চেষ্টা করুন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
+  }
+
+  @override
+  String get coreReminderJamaatBodyPlain =>
+      'মসজিদে জামাতের সাথে সালাত আদায়ের চেষ্টা করুন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+
+  @override
+  String get coreReminderJumuahBody =>
+      'আজ জুমুআ। গোসল করে আগে আগে মসজিদে যান, মন দিয়ে খুতবা শুনুন।';
+
+  @override
   String get core_reminder_fajr_body_plain =>
       'ফজরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
 
@@ -12467,6 +12489,18 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get jamaatSplitDescription =>
       'তাকবীরে উলা (কোনো রাকাত ছোটেনি) ১ পয়েন্ট, মাসবুক (রাকাত ছুটেছে) ০.৮। উইজেটে বোতাম: তাকবীরে উলা, মাসবুক, আউয়াল।';
+
+  @override
+  String get excusedPeriodTitle => 'নামাজে ছাড়ের দিন চলছে';
+
+  @override
+  String get excusedPeriodDescription =>
+      'হায়েজ বা নিফাসের দিনে চালু করুন: পাঁচ ওয়াক্তের রিমাইন্ডার বাজবে না, আর নামাজ "ছাড়" হিসেবে গোনা হবে। ১০ দিন পরে নিজে বন্ধ হবে।';
+
+  @override
+  String excusedPeriodOn(String days) {
+    return 'চালু আছে, আরও $days দিন। শেষ হলে বন্ধ করে দিন, নইলে নিজে বন্ধ হবে।';
+  }
 
   @override
   String get widgetFardTakbirUlaShort => 'তা';

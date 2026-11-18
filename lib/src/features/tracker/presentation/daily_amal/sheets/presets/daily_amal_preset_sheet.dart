@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../../core/database/app_database.dart';
 import '../../../../../../core/database/database_enums.dart';
+import '../../../../../../core/database/routine_time_key.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../data/tracker_repository.dart';
 import '../../utils/daily_amal_l10n_helper.dart';
 import '../../../../../reminders/data/reminder_repository.dart';
+import '../../../../../routine_times/presentation/routine_nudge_sync.dart';
+import '../../../../../settings/data/settings_repository.dart';
 import '../../models/daily_amal_preset_item.dart';
 import '../../models/daily_amal_preset_pack.dart';
 import 'daily_amal_preset_pack_card.dart';
@@ -95,6 +98,20 @@ class DailyAmalPresetSheet extends ConsumerWidget {
 
     int reminderFailedCount = 0;
 
+    // The routine's own reminders already ring at these times: an item in
+    // such a time gets no second reminder of its own (plan, 2026-11-18).
+    final nudges = RoutineNudgeSettings.decode(
+      await ref
+          .read(settingsRepositoryProvider)
+          .getSettingValue(routineNudgeSettingKey),
+    );
+    bool routineRemindsIt(DailyAmalPresetItem item) =>
+        nudges.on &&
+        item.routineSlots.isNotEmpty &&
+        item.routineSlots.every(
+          (slot) => !nudges.off.contains(RoutineTimeKey.builtin(slot).value),
+        );
+
     for (final presetItem in selectedItems) {
       if (existingTitleKeys.contains(presetItem.key) ||
           presetItem.legacyKeys.any(existingTitleKeys.contains)) {
@@ -131,7 +148,7 @@ class DailyAmalPresetSheet extends ConsumerWidget {
         );
       }
       try {
-        if (presetItem.onCreated != null) {
+        if (presetItem.onCreated != null && !routineRemindsIt(presetItem)) {
           await presetItem.onCreated!(ref, itemId);
         }
       } catch (_) {

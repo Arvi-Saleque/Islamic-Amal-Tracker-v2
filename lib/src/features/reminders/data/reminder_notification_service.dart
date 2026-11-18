@@ -28,6 +28,7 @@ import 'models/native_strong_alarm_session.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../prayer/data/prayer_time_service.dart';
+import '../../prayer/domain/prayer_gender.dart';
 import 'dhikr_interval_ios_notifications.dart';
 import 'native_pending_events.dart';
 import 'notification_budget.dart';
@@ -3270,10 +3271,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
         targetId: 'dhuhr',
         title: 'Dhuhr Prayer',
         titleKey: 'core_reminder_dhuhr',
-        scheduleType: 'fixed_time',
-        fixedTimeMinutes: coreDhuhrFixedTimeMinutes,
-        hour: coreDhuhrFixedTimeMinutes ~/ 60,
-        minute: coreDhuhrFixedTimeMinutes % 60,
+        scheduleType: 'after_prayer_start',
+        prayerName: 'dhuhr',
+        offsetMinutes: 30,
         deliveryMode: DeliveryMode.gentleFullScreen.value,
       ),
       ReminderCoreDefinition(
@@ -3328,7 +3328,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         titleKey: 'core_reminder_evening_azkar',
         scheduleType: 'after_prayer_start',
         prayerName: 'maghrib',
-        offsetMinutes: 30,
+        offsetMinutes: 25,
         deliveryMode: DeliveryMode.silentNotification.value,
       ),
       ReminderCoreDefinition(
@@ -3391,6 +3391,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
               rule.titleKey,
               notifyAt: notifyAt,
               windowEnd: windowEnd,
+              gender: rule.isCore ? await _readPrayerGender() : null,
             ) ??
             '';
       }
@@ -3404,6 +3405,22 @@ class ReminderNotificationService with WidgetsBindingObserver {
       return (title, body);
     } catch (_) {
       return (rule.title, rule.note ?? '');
+    }
+  }
+
+  /// "ভাই" / "বোন" from the synced setting, or null (not answered, or no
+  /// database here).
+  Future<PrayerGender?> _readPrayerGender() async {
+    final database = _database;
+    if (database == null) return null;
+    try {
+      final rows = await (database.select(
+        database.appSettings,
+      )..where((setting) => setting.key.equals(prayerGenderSettingKey))).get();
+      final row = rows.where((setting) => setting.deletedAt == null);
+      return prayerGenderFromValue(row.firstOrNull?.value);
+    } catch (_) {
+      return null;
     }
   }
 

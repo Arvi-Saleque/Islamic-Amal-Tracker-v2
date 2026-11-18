@@ -2951,9 +2951,60 @@ Step 1 of the preset plan in the Claude Doc "আমল ট্র্যাকা�
   যিকির/জিকির) left for later: they are in many strings.
 - Packs are public for tests: `dailyAmalPresetPacks`, `dhikrPresetPacks`,
   `readingPresetPacks`. Test: `test/features/tracker/preset_quick_fixes_test.dart`.
-- Next steps of the plan: reminders by brother/sister (awal for sisters,
-  jamaat for brothers), evening azkar before Maghrib, own message on any
-  reminder, new routine times (Duha, last third), new presets, templates.
+- Next steps of the plan: see 88, then own message on any reminder, new
+  routine times (Duha, last third), new presets, templates.
+
+### 88. Reminder defaults by brother / sister (2026-11-18, branch feat/reminder-gender-defaults)
+Step 2 of the preset plan (doc section 6; the user's decisions 2026-11-18:
+brothers follow the jamaat, sisters get awal, messages to match).
+- `JamaahCoreReminders.defaultScheduleFor(prayer, gender:)`: Maghrib 5
+  minutes after the start for everyone; a woman's other core prayer
+  reminders 10 after (`awalOffsetMinutes`, awal), the rest 30 after. Dhuhr is no longer a fixed 1 pm.
+  `isAppDefault` (an app time now or before: +30, +10, Maghrib +5/+10, Dhuhr
+  13:00/14:00) and `followGenderDefaults()` (only those move; before-jamaat
+  and the user's own times stay). Called after `followAll()` when ভাই/বোন
+  is saved (`PrayerGenderService.save`). A man with a jamaat time keeps the
+  "before the jamaat" reminder (already there since 2026-11-13).
+- `applyDefaultsV3Once()` on app start (synced setting
+  `reminders.core_defaults_v3`): `followGenderDefaults()` plus the evening
+  azkar from 30 to 25 minutes after Maghrib, 20 after the Maghrib reminder
+  (`eveningAzkarDefault`; the user's choice, not "before Maghrib"), only if
+  it still has the old time. The seed and
+  `verifyCoreReminders` still say Dhuhr 13:00 / evening +30; this one-time
+  step moves them on the first start.
+- Texts (`coreReminderBody(..., gender:)`, read from the synced setting in
+  `ReminderNotificationService._readPrayerGender`): a woman "আউয়াল ওয়াক্তেই
+  সালাত আদায় করে নিন…", a man "মসজিদে জামাতের সাথে…", a man's Dhuhr on a
+  Friday "আজ জুমুআ…"; not answered: the old per-prayer texts. The user's
+  own note still wins.
+- "ফজরের জন্য ঘুম" preset: 9:30 pm (was 10 pm, the same minute as the core
+  "before sleep"). Amal presets: an item in a routine time whose automatic
+  routine reminders are on gets no reminder of its own.
+- Test: `test/features/reminders/reminder_gender_defaults_test.dart`.
+- A sister's excused days (user's decisions 2026-11-18: the prayers are
+  marked excused every day, the switch turns itself off after 10 days):
+  switch "নামাজে ছাড়ের দিন চলছে" on the profile's prayer card for "বোন"
+  only (`_ExcusedPeriodSwitch` in `settings_detail_pages.dart`), synced
+  setting `prayer.excused_period_start` (yyyy-MM-dd).
+  `prayer/domain/excused_period.dart` (10 days, `excusedPeriodCovers`,
+  `excusedPeriodDaysLeft`), `prayer/data/excused_period_store.dart`
+  (`isExcusedPeriodDay`, read straight from the database),
+  `prayer/data/excused_period_service.dart` (`turnOn`, `turnOff`,
+  `syncDays`). The prayer scheduler's `_scheduleDayRule` skips the five
+  core prayer reminders on those days (the azkar and her own reminders
+  still ring); on/off reschedules the coming days. `syncDays()` on app
+  start marks every covered day up to today with the prayer page's
+  whole-day switch (`prayer.day_excused.<date>`, open prayers to excused),
+  and clears the switch when the 10 days are over or she is no longer
+  "বোন" (`PrayerGenderService.save` turns it off too). Off by hand: today's
+  switch-excused prayers go back to "not marked"; earlier days stay.
+  A prayer reminder's type cannot be changed in the editor, so a clock-time
+  Dhuhr can only come from the old 1 pm default: `isAppDefault` counts any
+  clock-time Dhuhr, and `applyDefaultsV3Once` moves it after the start
+  (user's decision 2026-11-18), so the switch reaches all five. New
+  installs: the seed and `verifyCoreReminders` now give Dhuhr +30 after
+  its start and the evening azkar +25, the same as an updated phone.
+  Test: `test/features/prayer/excused_period_test.dart`.
 
 ## Open items (in priority order)
 

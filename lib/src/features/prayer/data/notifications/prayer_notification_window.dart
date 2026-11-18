@@ -307,6 +307,13 @@ Future<void> _scheduleDayRule(
   final anchor = rule.prayerName ?? rule.anchorPrayer;
   final offset = rule.offsetMinutes ?? rule.anchorOffset;
   if (anchor == null || offset == null || !rule.isEnabled) return;
+  // A sister's excused days (profile switch): the five core prayer
+  // reminders do not ring; the azkar and her own reminders still do.
+  if (rule.isCore &&
+      rule.targetType == ReminderTargetType.prayer.value &&
+      await isExcusedPeriodDay(scheduler._database, date)) {
+    return;
+  }
   final notifyTime = resolvePrayerRuleNotifyTime(
     rule,
     times,
