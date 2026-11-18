@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/item_metadata_sync.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 
 class TrackerSyncMapper {
@@ -52,7 +53,10 @@ class TrackerSyncMapper {
       'is_archived': row.isArchived,
       'reminder_enabled': row.reminderEnabled,
       'routine_slot': row.routineSlot,
+      // Older builds read the metadata from here; it is also sent whole
+      // as metadata_json (ItemMetadataSync).
       'schedule_json': _decodeSchedule(row.metadataJson),
+      'metadata_json': ItemMetadataSync.forPush(row.metadataJson),
     };
   }
 

@@ -7,6 +7,7 @@ import '../../../src/core/database/database_enums.dart';
 import '../../../src/core/database/database_provider.dart';
 import '../../../src/core/sync/sync_outbox_dao.dart';
 import '../../../src/core/sync/sync_outbox_writer.dart';
+import '../domain/item_metadata_sync.dart';
 import '../domain/sync_enums.dart';
 import '../domain/sync_push_models.dart';
 import '../domain/sync_local_delta.dart';
@@ -708,6 +709,12 @@ class SyncConflictResolver {
         }
         effectivePayload['category_local_id'] =
             categoryLocalId ?? categoryRemoteId;
+        // The server row's metadata merged with the phone's; never `{}`
+        // over it (CLAUDE.md section 82).
+        effectivePayload['metadata_json'] = ItemMetadataSync.merge(
+          existing?.metadataJson,
+          ItemMetadataSync.fromRemote(payload, tableName: tableName),
+        );
 
         final companion = _itemPayloadToCompanion(
           effectivePayload,
@@ -1133,6 +1140,7 @@ class SyncConflictResolver {
       isArchived: Value(payload['is_archived'] as bool? ?? false),
       reminderEnabled: Value(payload['reminder_enabled'] as bool? ?? false),
       routineSlot: Value(payload['routine_slot'] as String?),
+      // Set by _applyServerPayload (ItemMetadataSync.merge).
       metadataJson: Value(payload['metadata_json'] as String?),
       syncStatus: Value(
         payload['sync_status'] as String? ?? SyncRecordStatuses.synced,

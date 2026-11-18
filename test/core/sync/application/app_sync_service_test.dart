@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/data/supabase_auth_repository.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/item_metadata_repair.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_account_generation.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/phase6_manual_push_controller.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
@@ -77,6 +78,7 @@ void main() {
   int pullCallCount = 0;
   Completer<void>? blockPush;
   Completer<void>? blockPull;
+  final repairCalls = <String>[];
 
   setUp(() {
     ConnectivityPlatform.instance = MockConnectivityPlatform();
@@ -88,10 +90,14 @@ void main() {
     pullCallCount = 0;
     blockPush = null;
     blockPull = null;
+    repairCalls.clear();
 
     container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+        syncRunItemMetadataRepairProvider.overrideWithValue((userId) async {
+          repairCalls.add(userId);
+        }),
         syncMetadataRepositoryProvider.overrideWithValue(
           metadataRepo as dynamic,
         ),
@@ -180,6 +186,9 @@ void main() {
       container = ProviderContainer(
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+          syncRunItemMetadataRepairProvider.overrideWithValue((userId) async {
+            repairCalls.add(userId);
+          }),
           syncMetadataRepositoryProvider.overrideWithValue(
             metadataRepo as dynamic,
           ),
@@ -202,6 +211,9 @@ void main() {
       container = ProviderContainer(
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+          syncRunItemMetadataRepairProvider.overrideWithValue((userId) async {
+            repairCalls.add(userId);
+          }),
           syncMetadataRepositoryProvider.overrideWithValue(
             metadataRepo as dynamic,
           ),
@@ -267,6 +279,8 @@ void main() {
     expect(metadataRepo.values['last_auto_pull_error'], isNull);
     expect(metadataRepo.values['last_auto_sync_status'], equals('succeeded'));
     expect(metadataRepo.values['last_auto_sync_error'], isNull);
+    // The one-time item metadata repair (CLAUDE.md section 82).
+    expect(repairCalls, [authRepo.userId]);
   });
 
   test('account switch during push stops the old automatic sync run', () async {
@@ -291,6 +305,9 @@ void main() {
     container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+        syncRunItemMetadataRepairProvider.overrideWithValue((userId) async {
+          repairCalls.add(userId);
+        }),
         syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
         syncMetadataRepositoryProvider.overrideWithValue(
           metadataRepo as dynamic,
@@ -324,6 +341,9 @@ void main() {
     container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+        syncRunItemMetadataRepairProvider.overrideWithValue((userId) async {
+          repairCalls.add(userId);
+        }),
         syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
         syncMetadataRepositoryProvider.overrideWithValue(
           metadataRepo as dynamic,
@@ -369,6 +389,9 @@ void main() {
       container = ProviderContainer(
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+          syncRunItemMetadataRepairProvider.overrideWithValue((userId) async {
+            repairCalls.add(userId);
+          }),
           syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
           syncMetadataRepositoryProvider.overrideWithValue(
             metadataRepo as dynamic,
@@ -399,11 +422,16 @@ void main() {
         metadataRepo.values['last_auto_pull_error'],
         contains('Pull error'),
       );
+      // No repair after a failed pull.
+      expect(repairCalls, isEmpty);
 
       // Verify it doesn't break future sync
       container = ProviderContainer(
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+          syncRunItemMetadataRepairProvider.overrideWithValue((userId) async {
+            repairCalls.add(userId);
+          }),
           syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
           syncMetadataRepositoryProvider.overrideWithValue(
             metadataRepo as dynamic,
@@ -439,6 +467,9 @@ void main() {
     container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+        syncRunItemMetadataRepairProvider.overrideWithValue((userId) async {
+          repairCalls.add(userId);
+        }),
         syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
         syncMetadataRepositoryProvider.overrideWithValue(
           metadataRepo as dynamic,
@@ -473,6 +504,9 @@ void main() {
     container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+        syncRunItemMetadataRepairProvider.overrideWithValue((userId) async {
+          repairCalls.add(userId);
+        }),
         syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
         syncMetadataRepositoryProvider.overrideWithValue(
           metadataRepo as dynamic,

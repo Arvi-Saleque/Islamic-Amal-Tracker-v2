@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/item_metadata_sync.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_contracts.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_date_utils.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
@@ -160,6 +161,9 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
       'routine_slot': row.routineSlot,
       'source_type': _extractMetadata(row.metadataJson, 'source_type'),
       'schedule_json': _decodeSchedule(row.metadataJson),
+      // The whole metadata; before 2026-11-17 only source_type reached the
+      // server.
+      'metadata_json': ItemMetadataSync.forPush(row.metadataJson),
     };
   }
 

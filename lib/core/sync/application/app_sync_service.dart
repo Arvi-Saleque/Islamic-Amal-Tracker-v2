@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:islamic_amal_tracker_v2/core/auth/data/supabase_auth_repository.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/phase6_manual_push_controller.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/item_metadata_repair.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_engine.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_account_generation.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/sync_metadata_repository.dart';
@@ -290,6 +291,19 @@ class AppSyncService with WidgetsBindingObserver {
         );
         await _safeSetMetadata(SyncMetadataKeys.lastAutoPullError, pullError);
         await _safeSetMetadata(SyncMetadataKeys.lastPullError, pullError);
+      }
+
+      // 3. One-time repair of item metadata lost before 2026-11-17
+      // (CLAUDE.md section 82). It only enqueues; the next sync pushes.
+      if (!_isCurrent(account)) return;
+      if (pushStatus != SyncPushRunStatus.failed &&
+          (pullStatus == SyncPullRunStatus.pulled ||
+              pullStatus == SyncPullRunStatus.noOp)) {
+        try {
+          await _ref.read(syncRunItemMetadataRepairProvider)(account.userId);
+        } catch (e) {
+          debugPrint('Item metadata repair error: ${_safeErrorMessage(e)}');
+        }
       }
 
       final health = _classifyAutoSync(

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/item_metadata_sync.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_contracts.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_date_utils.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
@@ -120,6 +121,9 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
       'translation': _extractMetadata(row.metadataJson, 'translation'),
       'transliteration': _extractMetadata(row.metadataJson, 'transliteration'),
       'schedule_json': _decodeSchedule(row.metadataJson),
+      // The whole metadata (per-time targets, routine order, ...); before
+      // 2026-11-17 only the three columns above reached the server.
+      'metadata_json': ItemMetadataSync.forPush(row.metadataJson),
     };
   }
 

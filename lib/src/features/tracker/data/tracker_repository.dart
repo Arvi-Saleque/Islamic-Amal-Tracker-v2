@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/item_metadata_sync.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 
 import '../../../core/database/app_database.dart';
@@ -39,6 +40,7 @@ part 'tracker_repository_reflection.dart';
 part 'tracker_repository_routines.dart';
 part 'tracker_repository_dua_bridge.dart';
 part 'tracker_repository_metadata.dart';
+part 'tracker_repository_metadata_repair.dart';
 
 final trackerRepositoryProvider = Provider<TrackerRepository>((ref) {
   final database = ref.watch(appDatabaseProvider);

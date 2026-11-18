@@ -19,6 +19,9 @@ extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
         break;
       }
     }
+    // An item of this dua that lost its link (CLAUDE.md section 82) is
+    // linked again instead of being copied.
+    existingItem ??= await _relinkLostDuaItem(dua, existingItems);
 
     if (existingItem != null) {
       if (updateSlot) {
@@ -58,6 +61,36 @@ extension TrackerRepositoryDuaBridgeExtension on TrackerRepository {
       trackerItemId: trackerItemId,
       wasCreated: true,
     );
+  }
+
+  Future<TrackerItem?> _relinkLostDuaItem(
+    DuaEntry dua,
+    List<TrackerItem> items,
+  ) async {
+    final categories = await getCategories(TrackerSection.dailyAmal);
+    final duaCategoryIds = {
+      for (final category in categories)
+        if (category.name.trim().toLowerCase() == 'dua') category.id,
+    };
+    final title = dua.title.trim();
+    final lost = [
+      for (final item in items)
+        if (duaCategoryIds.contains(item.categoryId) &&
+            item.title.trim() == title &&
+            !_decodeMetadata(item.metadataJson).containsKey('source'))
+          item,
+    ];
+    if (lost.length != 1) return null;
+
+    final metadata = ItemMetadataSync.decode(lost.single.metadataJson)
+      ..['source'] = 'dua'
+      ..['duaId'] = dua.id
+      ..['sourceReference'] = dua.sourceReference;
+    await _writeRepairedMetadata(
+      lost.single.id,
+      ItemMetadataSync.encode(metadata),
+    );
+    return _getTrackerItem(lost.single.id);
   }
 
   Future<void> addDuaToRoutineById(String duaId, RoutineTimeKey? slot) async {

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'item_metadata_sync.dart';
 import 'phase6_sync_tables.dart';
 import 'sync_enums.dart';
 import 'sync_local_delta.dart';
@@ -101,6 +102,20 @@ final class PendingSyncOperation {
                 decoded['schedule_json'] = <String, dynamic>{};
               }
             }
+          }
+        }
+        // The server stores metadata_json only when it is a JSON object,
+        // and writes `{}` when it is missing. Operations queued by builds
+        // before 2026-11-17 lack it; for daily amal items their
+        // schedule_json is the whole metadata (CLAUDE.md section 82).
+        if (ItemMetadataSync.itemTables.contains(tableName)) {
+          if (decoded.containsKey('metadata_json')) {
+            decoded['metadata_json'] = ItemMetadataSync.decode(
+              decoded['metadata_json'],
+            );
+          } else if (tableName == 'tracker_items') {
+            final schedule = ItemMetadataSync.decode(decoded['schedule_json']);
+            if (schedule.isNotEmpty) decoded['metadata_json'] = schedule;
           }
         }
         finalPayload = decoded;
