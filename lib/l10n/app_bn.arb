@@ -5089,5 +5089,9 @@
   "routineMovedToAmal": "আমলে ফেরানো হলো",
   "routineDeleteHabit": "অভ্যাস মুছুন",
   "routineDeleteHabitBody": "{name} মুছবেন? সব রুটিন সময় থেকে সরে যাবে।",
-  "@routineDeleteHabitBody": {"placeholders": {"name": {"type": "String"}}}
+  "@routineDeleteHabitBody": {"placeholders": {"name": {"type": "String"}}},
+  "dhikrDayTotal": "আজ মোট: {done}/{target}",
+  "@dhikrDayTotal": {"placeholders": {"done": {"type": "String"}, "target": {"type": "String"}}},
+  "dhikrDayTotalNoTarget": "আজ মোট: {done}",
+  "@dhikrDayTotalNoTarget": {"placeholders": {"done": {"type": "String"}}}
 }

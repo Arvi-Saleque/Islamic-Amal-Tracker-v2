@@ -38,6 +38,7 @@ void main() {
     String title,
     List<RoutineSlot> slots, {
     Map<String, double> slotTargets = const {},
+    double target = 33,
   }) async {
     final category = (await tracker.getCategories(TrackerSection.dhikr)).first;
     final id = await tracker.createTrackerItem(
@@ -45,7 +46,7 @@ void main() {
       categoryId: category.id,
       title: title,
       trackerType: TrackerType.counter,
-      targetValue: 33,
+      targetValue: target,
       unit: 'count',
       iconKey: 'repeat',
       colorToken: 'dhikr',
@@ -73,35 +74,35 @@ void main() {
         ))
           time.builtin,
       ],
-      [
-        for (final group in AmalTimeGroup.prayers) ...group.slots,
-      ],
+      [for (final group in AmalTimeGroup.prayers) ...group.slots],
     );
   });
 
-  test('a dhikr in two times is under both; one with none is any time', () async {
-    final both = await dhikr('SubhanAllah', [
-      RoutineSlot.afterAsr,
-      RoutineSlot.afterFajr,
-    ]);
-    final loose = await dhikr('Durood', const []);
+  test(
+    'a dhikr in two times is under both; one with none is any time',
+    () async {
+      final both = await dhikr('SubhanAllah', [
+        RoutineSlot.afterAsr,
+        RoutineSlot.afterFajr,
+      ]);
+      final loose = await dhikr('Durood', const []);
 
-    final sections = itemsByEveryTime(
-      [both, loose],
-      times,
-      PrayerMinutes.fallback,
-    );
+      final sections = itemsByEveryTime(
+        [both, loose],
+        times,
+        PrayerMinutes.fallback,
+      );
 
-    expect([for (final s in sections) s.time?.builtin], [
-      RoutineSlot.afterFajr,
-      RoutineSlot.afterAsr,
-      null,
-    ]);
-    expect(sections[0].items.single.id, both.id);
-    expect(sections[1].items.single.id, both.id);
-    expect(sections[2].items.single.id, loose.id);
-    expect(sections[2].key, 'anytime');
-  });
+      expect(
+        [for (final s in sections) s.time?.builtin],
+        [RoutineSlot.afterFajr, RoutineSlot.afterAsr, null],
+      );
+      expect(sections[0].items.single.id, both.id);
+      expect(sections[1].items.single.id, both.id);
+      expect(sections[2].items.single.id, loose.id);
+      expect(sections[2].key, 'anytime');
+    },
+  );
 
   test('a time with its own target counts that time only', () async {
     final item = await dhikr(
@@ -138,6 +139,109 @@ void main() {
     expect(progress[AmalTimeGroup.fajr]!.total, 1);
     expect(progress[AmalTimeGroup.fajr]!.fraction, closeTo(10 / 33, 1e-9));
     expect(progress[AmalTimeGroup.isha]!.total, 0);
+  });
+
+  // The Dhikr page's big counter in the by-time view (2026-11-18): a time
+  // with its own target shows that time's count, like the routine's dhikr
+  // session, so a full time never shows a count that was not saved.
+  group('Dhikr page counter in a routine time', () {
+    Future<DhikrLog?> log() =>
+        database.select(database.dhikrLogs).getSingleOrNull();
+
+    test(
+      'a time with its own target: its count, cap, reset and undo',
+      () async {
+        // The day's target 100; after Fajr its own 33.
+        final item = await dhikr(
+          'SubhanAllah',
+          [RoutineSlot.afterFajr],
+          slotTargets: {RoutineSlot.afterFajr.value: 33},
+          target: 100,
+        );
+        final fajr = time(RoutineSlot.afterFajr);
+        final today = DateTime.now();
+
+        // 20 counted with no time ("সব যিকির"), 33 into after Fajr.
+        await tracker.addDhikrCount(
+          trackerItemId: item.id,
+          date: today,
+          amount: 20,
+          targetCount: 100,
+        );
+        await tracker.addDhikrCount(
+          trackerItemId: item.id,
+          date: today,
+          amount: 33,
+          targetCount: 100,
+          routineSlot: fajr.key,
+        );
+        expect(dhikrCounterIn(item, await log(), fajr), (
+          current: 33,
+          target: 33,
+          own: true,
+        ));
+        expect((await log())!.completedCount, 53);
+
+        // The time is full: another tap is not saved, and the counter still
+        // says 33/33 (it showed 33/100 before and let the tap through).
+        await tracker.addDhikrCount(
+          trackerItemId: item.id,
+          date: today,
+          amount: 1,
+          targetCount: 100,
+          routineSlot: fajr.key,
+        );
+        expect(dhikrCounterIn(item, await log(), fajr).current, 33);
+        expect((await log())!.completedCount, 53);
+
+        // Reset takes only this time's count; undo puts everything back.
+        final before = DhikrLogCounts.of(await log());
+        await tracker.setDhikrSlotCount(
+          trackerItemId: item.id,
+          date: today,
+          routineSlot: fajr.key,
+          count: 0,
+          targetCount: 100,
+        );
+        expect(dhikrCounterIn(item, await log(), fajr).current, 0);
+        expect((await log())!.completedCount, 20);
+
+        await tracker.restoreDhikrLog(
+          trackerItemId: item.id,
+          date: today,
+          counts: before,
+          targetCount: 100,
+        );
+        expect(dhikrCounterIn(item, await log(), fajr).current, 33);
+        expect((await log())!.completedCount, 53);
+      },
+    );
+
+    test('a time without its own target shows the day', () async {
+      final item = await dhikr('Alhamdulillah', [
+        RoutineSlot.afterFajr,
+      ], target: 100);
+      final fajr = time(RoutineSlot.afterFajr);
+      expect(dhikrCounterIn(item, null, fajr), (
+        current: 0,
+        target: 100,
+        own: false,
+      ));
+
+      await tracker.addDhikrCount(
+        trackerItemId: item.id,
+        date: DateTime.now(),
+        amount: 40,
+        targetCount: 100,
+        routineSlot: fajr.key,
+        limitToSlot: false,
+      );
+      expect(dhikrCounterIn(item, await log(), fajr), (
+        current: 40,
+        target: 100,
+        own: false,
+      ));
+    });
   });
 
   test('a ring fills by its own fraction when one is given', () {

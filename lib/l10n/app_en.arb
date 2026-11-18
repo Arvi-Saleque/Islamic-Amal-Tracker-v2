@@ -5872,5 +5872,9 @@
   "routineMovedToAmal": "Back in amal",
   "routineDeleteHabit": "Delete habit",
   "routineDeleteHabitBody": "Delete {name}? It leaves every routine time.",
-  "@routineDeleteHabitBody": {"placeholders": {"name": {"type": "String"}}}
+  "@routineDeleteHabitBody": {"placeholders": {"name": {"type": "String"}}},
+  "dhikrDayTotal": "Today in all: {done}/{target}",
+  "@dhikrDayTotal": {"placeholders": {"done": {"type": "String"}, "target": {"type": "String"}}},
+  "dhikrDayTotalNoTarget": "Today in all: {done}",
+  "@dhikrDayTotalNoTarget": {"placeholders": {"done": {"type": "String"}}}
 }
