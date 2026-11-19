@@ -125,6 +125,7 @@ class _DhikrPresetSheetState extends ConsumerState<DhikrPresetSheet> {
           section: TrackerSection.dhikr,
           categoryId: categoryId,
           title: presetItem.title,
+          description: presetItem.description,
           trackerType: TrackerType.counter,
           targetValue: presetItem.targetValue,
           unit: 'count',
@@ -224,6 +225,50 @@ List<DhikrPresetPack> dhikrPresetPacks(AppLocalizations l10n) {
           categoryName: 'Durood',
           targetValue: 100,
           iconKey: 'favorite',
+        ),
+      ],
+    ),
+    // Morning and evening (preset plan step 5, the user's list
+    // 2026-11-19): after Fajr and after Maghrib. The name has the Arabic,
+    // the description the pronunciation and meaning.
+    DhikrPresetPack(
+      title: l10n.presetSunnahDhikrPack,
+      description: l10n.presetSunnahDhikrPackDescription,
+      items: [
+        DhikrPresetItem(
+          title: l10n.presetAllahummaAjirni,
+          description: l10n.presetAllahummaAjirniNote,
+          categoryName: 'Istighfar',
+          targetValue: 7,
+          iconKey: 'repeat',
+          // Abu Dawud 5079 (Al-Albani: weak).
+          routineSlots: const [RoutineSlot.afterFajr, RoutineSlot.afterMaghrib],
+        ),
+        DhikrPresetItem(
+          title: l10n.presetSayyidulIstighfar,
+          description: l10n.presetSayyidulIstighfarNote,
+          categoryName: 'Istighfar',
+          targetValue: 1,
+          iconKey: 'repeat',
+          // Bukhari 6306: in the morning and in the evening.
+          routineSlots: const [RoutineSlot.afterFajr, RoutineSlot.afterMaghrib],
+        ),
+        DhikrPresetItem(
+          title: l10n.presetLaIlahaIllallahWahdahu,
+          description: l10n.presetLaIlahaIllallahWahdahuNote,
+          categoryName: 'Tasbih',
+          targetValue: 10,
+          iconKey: 'auto_awesome',
+          routineSlots: const [RoutineSlot.afterFajr, RoutineSlot.afterMaghrib],
+        ),
+        DhikrPresetItem(
+          title: l10n.presetSubhanAllahiWaBihamdihi,
+          description: l10n.presetSubhanAllahiWaBihamdihiNote,
+          categoryName: 'Tasbih',
+          targetValue: 100,
+          iconKey: 'fingerprint',
+          // Bukhari 6405: a hundred times a day.
+          routineSlots: const [RoutineSlot.afterFajr],
         ),
       ],
     ),

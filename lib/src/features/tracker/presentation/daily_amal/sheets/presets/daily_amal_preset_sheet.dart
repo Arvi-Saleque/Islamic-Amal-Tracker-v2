@@ -290,6 +290,37 @@ List<DailyAmalPresetPack> dailyAmalPresetPacks(AppLocalizations l10n) {
         ),
       ],
     ),
+    // Authentic list (preset plan step 5, 2026-11-19).
+    DailyAmalPresetPack(
+      title: l10n.presetDaySunnahPack,
+      description: l10n.presetDaySunnahPackDescription,
+      items: [
+        DailyAmalPresetItem(
+          key: 'duha_prayer',
+          title: l10n.presetDuhaPrayer,
+          categoryName: l10n.presetCategoryNaflPrayer,
+          iconKey: 'checklist',
+          // Muslim 720.
+          routineSlots: const [RoutineSlot.duha],
+        ),
+        DailyAmalPresetItem(
+          key: 'baqarah_last_two',
+          title: l10n.presetBaqarahLastTwo,
+          categoryName: l10n.presetCategoryQuran,
+          iconKey: 'menu_book',
+          // Bukhari 5009: recited at night, they suffice.
+          routineSlots: const [RoutineSlot.afterIsha],
+        ),
+        DailyAmalPresetItem(
+          key: 'surah_sajdah',
+          title: l10n.presetSurahSajdah,
+          categoryName: l10n.presetCategoryQuran,
+          iconKey: 'menu_book',
+          // Tirmidhi 2892: with Al-Mulk before sleeping.
+          routineSlots: const [RoutineSlot.beforeSleep],
+        ),
+      ],
+    ),
     DailyAmalPresetPack(
       title: l10n.presetBasicDailyStarter,
       description: l10n.presetBasicDailyStarterDescription,

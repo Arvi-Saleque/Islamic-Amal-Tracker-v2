@@ -12539,6 +12539,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sleepTimeOther => 'Other time';
 
   @override
+  String get presetSunnahDhikrPack => 'Morning & evening sunnah dhikr';
+
+  @override
+  String get presetSunnahDhikrPackDescription => 'After Fajr and Maghrib: refuge from the Fire 7 times, Sayyidul Istighfar, tahlil 10 times; after Fajr SubhanAllahi wa bihamdihi 100 times';
+
+  @override
+  String get presetSayyidulIstighfar => 'Sayyidul Istighfar · اللَّهُمَّ أَنْتَ رَبِّي، لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ';
+
+  @override
+  String get presetSubhanAllahiWaBihamdihi => 'SubhanAllahi wa bihamdihi · سُبْحَانَ اللَّهِ وَبِحَمْدِهِ';
+
+  @override
+  String get presetLaIlahaIllallahWahdahu => 'La ilaha illallahu wahdahu · لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
+
+  @override
+  String get presetDaySunnahPack => 'Sunnah amal of the day and night';
+
+  @override
+  String get presetDaySunnahPackDescription => 'Duha prayer, the last 2 ayat of Al-Baqarah after Isha, Surah As-Sajdah before sleep';
+
+  @override
+  String get presetDuhaPrayer => 'Duha prayer';
+
+  @override
+  String get presetBaqarahLastTwo => 'Last 2 ayat of Al-Baqarah';
+
+  @override
+  String get presetSurahSajdah => 'Surah As-Sajdah';
+
+  @override
+  String get presetAllahummaAjirni => 'Allahumma ajirni minan-nar · اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ';
+
+  @override
+  String get presetAllahummaAjirniNote => 'Allahumma ajirni minan-nar.\nO Allah, protect me from the Fire.\nSeven times after Fajr and Maghrib (Abu Dawud 5079).';
+
+  @override
+  String get presetSayyidulIstighfarNote => 'Allahumma anta rabbi, la ilaha illa anta, khalaqtani wa ana \'abduka, wa ana \'ala \'ahdika wa wa\'dika mastata\'tu, a\'udhu bika min sharri ma sana\'tu, abu\'u laka bini\'matika \'alayya, wa abu\'u laka bidhanbi, faghfir li, fa innahu la yaghfirudh-dhunuba illa anta.\nO Allah, You are my Lord, there is no god but You. You created me and I am Your servant, and I keep Your covenant and promise as much as I can. I seek refuge in You from the evil of what I have done. I acknowledge Your blessings upon me and I admit my sins, so forgive me, for none forgives sins but You.\nMorning and evening (Bukhari 6306).';
+
+  @override
+  String get presetLaIlahaIllallahWahdahuNote => 'La ilaha illallahu wahdahu la sharika lahu, lahul-mulku wa lahul-hamdu, wa huwa \'ala kulli shay\'in qadir.\nNone has the right to be worshipped but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.\nTen times after Fajr and Maghrib.';
+
+  @override
+  String get presetSubhanAllahiWaBihamdihiNote => 'SubhanAllahi wa bihamdihi.\nGlory be to Allah, and praise be to Him.\nA hundred times a day (Bukhari 6405).';
+
+  @override
   String get excusedPeriodTitle => 'Excused days (no prayers)';
 
   @override

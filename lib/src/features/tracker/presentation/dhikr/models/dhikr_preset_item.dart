@@ -7,6 +7,7 @@ class DhikrPresetItem {
     required this.targetValue,
     required this.iconKey,
     this.routineSlots = const [],
+    this.description,
   });
 
   final String title;
@@ -16,4 +17,8 @@ class DhikrPresetItem {
 
   /// The routine times the dhikr is put in (none: no time).
   final List<RoutineSlot> routineSlots;
+
+  /// Shown under the name when it is opened big: the pronunciation, the
+  /// meaning and when to say it.
+  final String? description;
 }
