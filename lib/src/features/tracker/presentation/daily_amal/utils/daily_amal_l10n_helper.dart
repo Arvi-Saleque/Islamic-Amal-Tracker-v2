@@ -172,6 +172,9 @@ class DailyAmalL10nHelper {
       case 'surah as-sajdah':
       case 'সূরা সাজদা':
         return l10n.presetSurahSajdah;
+      case 'tahajjud 2 rakah':
+      case 'তাহাজ্জুদ ২ রাকাত':
+        return l10n.presetTahajjudTwoRakah;
       default:
         return title;
     }
@@ -331,6 +334,9 @@ class DailyAmalL10nHelper {
       case 'surah as-sajdah':
       case 'সূরা সাজদা':
         return 'surah_sajdah';
+      case 'tahajjud 2 rakah':
+      case 'তাহাজ্জুদ ২ রাকাত':
+        return 'tahajjud_two_rakah';
       default:
         return key;
     }

@@ -11,8 +11,11 @@ import '../../domain/plan_block_time.dart';
 import '../../domain/plan_templates.dart';
 import '../planner_visuals.dart';
 import '../providers/day_planner_providers.dart';
+import '../../../../core/database/database_enums.dart';
+import '../../../routine_times/data/routine_amal_set.dart';
 import '../../../routine_times/domain/routine_time.dart';
 import '../../../routine_times/routine_times_providers.dart';
+import '../../../routines/presentation/widgets/routine_helpers.dart';
 
 /// Lets the user pick a ready-made day, untick what they don't need and add
 /// the rest next to their own blocks. [day] is the day shown on the screen
@@ -44,8 +47,31 @@ class _PlanTemplateSheetState extends ConsumerState<PlanTemplateSheet> {
   Set<int> _picked = {};
   bool _saving = false;
 
+  /// The regular amal every template brings (routine plan step 6).
+  List<RoutineAmalItem> _amal = const [];
+  Map<String, RoutineAmalState> _amalStates = const {};
+  Set<String> _amalPicked = {};
+
+  Future<void> _loadAmal(AppLocalizations l10n) async {
+    final set = routineAmalSet(l10n);
+    final states = await ref.read(routineAmalSetServiceProvider).states(set);
+    if (!mounted) return;
+    setState(() {
+      _amal = set;
+      _amalStates = {
+        for (final entry in states.entries) entry.key: entry.value.$1,
+      };
+      _amalPicked = {
+        for (final amal in set)
+          if (_amalStates[amal.key] != RoutineAmalState.present) amal.key,
+      };
+    });
+  }
+
   void _open(PlanTemplate template) {
-    final locale = AppLocalizations.of(context).localeName;
+    final l10n = AppLocalizations.of(context);
+    final locale = l10n.localeName;
+    _loadAmal(l10n);
     final titles = <String>[
       for (final rule
           in ref.read(plannerRulesProvider).value ?? const <PlanBlockRule>[])
@@ -70,21 +96,34 @@ class _PlanTemplateSheetState extends ConsumerState<PlanTemplateSheet> {
 
   Future<void> _add() async {
     final template = _template;
-    if (template == null || _picked.isEmpty || _saving) return;
+    if (template == null ||
+        (_picked.isEmpty && _amalPicked.isEmpty) ||
+        _saving) {
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
     setState(() => _saving = true);
     final picked = _picked.toList()..sort();
-    final ids = await ref.read(dayPlannerRepositoryProvider).addTemplateBlocks([
-      for (final i in picked) template.blocks[i],
-    ], locale: l10n.localeName);
+    final ids = picked.isEmpty
+        ? const <String>[]
+        : await ref.read(dayPlannerRepositoryProvider).addTemplateBlocks([
+            for (final i in picked) template.blocks[i],
+          ], locale: l10n.localeName);
+    final amalChanged = await ref.read(routineAmalSetServiceProvider).apply([
+      for (final amal in _amal)
+        if (_amalPicked.contains(amal.key)) amal,
+    ]);
     if (!mounted) return;
     Navigator.of(context).pop();
     messenger?.showSnackBar(
       SnackBar(
         content: Text(
-          l10n.plannerTemplateAdded(
-            AppTimeFormatter.localizeDigits('${ids.length}', l10n.localeName),
+          l10n.plannerTemplateAddedAll(
+            AppTimeFormatter.localizeDigits(
+              '${ids.length + amalChanged}',
+              l10n.localeName,
+            ),
           ),
         ),
       ),
@@ -109,6 +148,16 @@ class _PlanTemplateSheetState extends ConsumerState<PlanTemplateSheet> {
                   _picked.add(index);
                 } else {
                   _picked.remove(index);
+                }
+              }),
+              amal: _amal,
+              amalStates: _amalStates,
+              amalPicked: _amalPicked,
+              onToggleAmal: (key, value) => setState(() {
+                if (value) {
+                  _amalPicked.add(key);
+                } else {
+                  _amalPicked.remove(key);
                 }
               }),
               onAdd: _add,
@@ -209,6 +258,10 @@ class _TemplateReview extends ConsumerWidget {
     required this.saving,
     required this.onBack,
     required this.onToggle,
+    required this.amal,
+    required this.amalStates,
+    required this.amalPicked,
+    required this.onToggleAmal,
     required this.onAdd,
   });
 
@@ -218,6 +271,10 @@ class _TemplateReview extends ConsumerWidget {
   final bool saving;
   final VoidCallback onBack;
   final void Function(int index, bool value) onToggle;
+  final List<RoutineAmalItem> amal;
+  final Map<String, RoutineAmalState> amalStates;
+  final Set<String> amalPicked;
+  final void Function(String key, bool value) onToggleAmal;
   final VoidCallback onAdd;
 
   @override
@@ -237,7 +294,8 @@ class _TemplateReview extends ConsumerWidget {
           in ref.watch(plannerRulesProvider).value ?? const <PlanBlockRule>[])
         rule.title,
     ];
-    final count = AppTimeFormatter.localizeDigits('${picked.length}', locale);
+    final total = picked.length + amalPicked.length;
+    final count = AppTimeFormatter.localizeDigits('$total', locale);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -287,6 +345,27 @@ class _TemplateReview extends ConsumerWidget {
             selected: picked.contains(i),
             onChanged: saving ? null : (value) => onToggle(i, value),
           ),
+        if (amal.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            l10n.plannerTemplateAmalTitle,
+            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.plannerTemplateAmalBody,
+            style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
+          ),
+          for (final item in amal)
+            _TemplateAmalRow(
+              amal: item,
+              state: amalStates[item.key] ?? RoutineAmalState.missing,
+              selected: amalPicked.contains(item.key),
+              onChanged: saving
+                  ? null
+                  : (value) => onToggleAmal(item.key, value),
+            ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         Row(
           children: [
@@ -299,8 +378,8 @@ class _TemplateReview extends ConsumerWidget {
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: FilledButton(
-                onPressed: saving || picked.isEmpty ? null : onAdd,
-                child: Text(l10n.plannerTemplateAdd(count)),
+                onPressed: saving || total == 0 ? null : onAdd,
+                child: Text(l10n.plannerTemplateAddAll(count)),
               ),
             ),
           ],
@@ -366,6 +445,68 @@ class _TemplateBlockRow extends StatelessWidget {
           '$range · $repeat',
           if (block.start.anchor.isPrayer || block.end.anchor.isPrayer) when,
           if (exists) l10n.plannerTemplateAlreadyAdded,
+        ].join('\n'),
+        style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
+      ),
+    );
+  }
+}
+
+/// One amal of the set: its name, its times and whether the user has it.
+class _TemplateAmalRow extends StatelessWidget {
+  const _TemplateAmalRow({
+    required this.amal,
+    required this.state,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final RoutineAmalItem amal;
+  final RoutineAmalState state;
+  final bool selected;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final present = state == RoutineAmalState.present;
+    final times = amal.slots
+        .map((slot) => routineSlotLabel(l10n, slot))
+        .join(', ');
+    final page = switch (amal.section) {
+      TrackerSection.dhikr => l10n.dhikr,
+      TrackerSection.reading => l10n.reading,
+      _ => l10n.amal,
+    };
+
+    return CheckboxListTile(
+      key: ValueKey('template-amal-${amal.key}'),
+      value: present ? false : selected,
+      onChanged: present
+          ? null
+          : switch (onChanged) {
+              final onChanged? => (value) => onChanged(value ?? false),
+              null => null,
+            },
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      title: Text(
+        amal.title,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: textTheme.titleSmall?.copyWith(
+          color: present ? tokens.textMuted : tokens.textPrimary,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      subtitle: Text(
+        [
+          '$page · $times',
+          if (present) l10n.plannerTemplateAlreadyAdded,
+          if (state == RoutineAmalState.missingTimes)
+            l10n.plannerTemplateAmalAddTimes,
         ].join('\n'),
         style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
       ),

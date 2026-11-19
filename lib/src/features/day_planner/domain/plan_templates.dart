@@ -117,14 +117,6 @@ const _skillAfterAsr = PlanTemplateBlock(
   end: _Prayer(_maghrib, -10),
 );
 
-const _playAfterAsr = PlanTemplateBlock(
-  titleBn: 'খেলা বা ব্যায়াম',
-  titleEn: 'Play or exercise',
-  category: LifeCategoryDefault.health,
-  start: _Prayer(_asr, 20),
-  end: _Prayer(_maghrib, -10),
-);
-
 PlanTemplateBlock _sleep(PlanTimePoint start, PlanTimePoint end) =>
     PlanTemplateBlock(
       titleBn: 'ঘুম',
@@ -135,48 +127,6 @@ PlanTemplateBlock _sleep(PlanTimePoint start, PlanTimePoint end) =>
     );
 
 final planTemplates = <PlanTemplate>[
-  PlanTemplate(
-    key: 'school',
-    nameBn: 'স্কুল বা কলেজের ছাত্র',
-    nameEn: 'School or college student',
-    hintBn: 'ভোরে পড়া, দিনে ক্লাস, বিকেলে খেলা, সন্ধ্যায় বাড়ির কাজ',
-    hintEn: 'Study at dawn, classes by day, play after Asr, homework at night',
-    iconKey: 'school',
-    blocks: [
-      _quranAfterFajr,
-      const PlanTemplateBlock(
-        titleBn: 'সকালের পড়া',
-        titleEn: 'Morning study',
-        category: LifeCategoryDefault.study,
-        start: _Prayer(_fajr, 50),
-        end: _At(7, 30),
-      ),
-      const PlanTemplateBlock(
-        titleBn: 'স্কুল বা কলেজ',
-        titleEn: 'School or college',
-        category: LifeCategoryDefault.study,
-        start: _At(8),
-        end: _Prayer(_dhuhr),
-        weekdays: _workDays,
-      ),
-      _playAfterAsr,
-      const PlanTemplateBlock(
-        titleBn: 'বাড়ির কাজ ও পড়া',
-        titleEn: 'Homework and study',
-        category: LifeCategoryDefault.study,
-        start: _Prayer(_maghrib, 20),
-        end: _Prayer(_isha),
-      ),
-      const PlanTemplateBlock(
-        titleBn: 'পরিবারের সাথে সময়',
-        titleEn: 'Family time',
-        category: LifeCategoryDefault.family,
-        start: _Prayer(_isha, 20),
-        end: _At(21, 30),
-      ),
-      _sleep(const _At(22), const _Prayer(_fajr, -10)),
-    ],
-  ),
   PlanTemplate(
     key: 'university',
     nameBn: 'বিশ্ববিদ্যালয়ের ছাত্র',
@@ -271,63 +221,6 @@ final planTemplates = <PlanTemplate>[
     ],
   ),
   PlanTemplate(
-    key: 'madrasa',
-    nameBn: 'মাদ্রাসার ছাত্র',
-    nameEn: 'Madrasa student',
-    hintBn: 'তাহাজ্জুদ, সবক, তাকরার আর মুতালাআ',
-    hintEn: "Tahajjud, sabaq, takrar and mutala'a",
-    iconKey: 'mosque',
-    blocks: [
-      const PlanTemplateBlock(
-        titleBn: 'তাহাজ্জুদ',
-        titleEn: 'Tahajjud',
-        category: LifeCategoryDefault.ibadah,
-        start: _Prayer(_fajr, -60),
-        end: _Prayer(_fajr, -10),
-        builtinKey: 'tahajjud',
-      ),
-      const PlanTemplateBlock(
-        titleBn: 'সবক',
-        titleEn: 'Sabaq (lesson)',
-        category: LifeCategoryDefault.study,
-        start: _Prayer(_fajr, 20),
-        end: _At(7, 30),
-      ),
-      const PlanTemplateBlock(
-        titleBn: 'মাদ্রাসার ক্লাস',
-        titleEn: 'Madrasa classes',
-        category: LifeCategoryDefault.study,
-        start: _At(8),
-        end: _Prayer(_dhuhr),
-        weekdays: _workDays,
-      ),
-      const PlanTemplateBlock(
-        titleBn: 'কাইলুলা (দুপুরের বিশ্রাম)',
-        titleEn: 'Qailulah (midday rest)',
-        category: LifeCategoryDefault.rest,
-        start: _Prayer(_dhuhr, 20),
-        end: _Prayer(_dhuhr, 60),
-        weekdays: _workDays,
-      ),
-      const PlanTemplateBlock(
-        titleBn: 'তাকরার',
-        titleEn: 'Takrar (revision)',
-        category: LifeCategoryDefault.study,
-        start: _Prayer(_dhuhr, 60),
-        end: _Prayer(_asr),
-      ),
-      _playAfterAsr,
-      const PlanTemplateBlock(
-        titleBn: 'মুতালাআ',
-        titleEn: "Mutala'a (self-study)",
-        category: LifeCategoryDefault.study,
-        start: _Prayer(_maghrib, 20),
-        end: _Prayer(_isha),
-      ),
-      _sleep(const _Prayer(_isha, 60), const _Prayer(_fajr, -70)),
-    ],
-  ),
-  PlanTemplate(
     key: 'freelancer',
     nameBn: 'Freelancer',
     nameEn: 'Freelancer',
@@ -364,6 +257,64 @@ final planTemplates = <PlanTemplate>[
         weekdays: _workDays,
       ),
       _sleep(const _At(23), const _Prayer(_fajr, -10)),
+    ],
+  ),
+  // For sisters (the user's list, 2026-11-19): home, Duha, study and
+  // family.
+  PlanTemplate(
+    key: 'sister',
+    nameBn: 'বোনদের জন্য',
+    nameEn: 'For sisters',
+    hintBn: 'সংসারের কাজ, দুহা, পড়া বা skill আর পরিবার',
+    hintEn: 'Home, Duha, study or a skill, and family',
+    iconKey: 'family',
+    blocks: [
+      const PlanTemplateBlock(
+        titleBn: 'ফজরের পরে কুরআন ও যিকির',
+        titleEn: "Qur'an and dhikr after Fajr",
+        category: LifeCategoryDefault.ibadah,
+        start: _Prayer(_fajr, 20),
+        end: _Prayer(_fajr, 50),
+        builtinKey: 'after_fajr',
+      ),
+      const PlanTemplateBlock(
+        titleBn: 'সংসারের কাজ',
+        titleEn: 'Housework',
+        category: LifeCategoryDefault.family,
+        start: _Prayer(_fajr, 50),
+        end: _At(10),
+      ),
+      const PlanTemplateBlock(
+        titleBn: 'দুহার নামাজ',
+        titleEn: 'Duha prayer',
+        category: LifeCategoryDefault.ibadah,
+        start: _At(10),
+        end: _At(10, 30),
+        builtinKey: 'duha',
+      ),
+      const PlanTemplateBlock(
+        titleBn: 'পড়া বা skill শেখা',
+        titleEn: 'Study or learn a skill',
+        category: LifeCategoryDefault.skill,
+        start: _At(10, 30),
+        end: _Prayer(_dhuhr),
+      ),
+      _lunchRest,
+      const PlanTemplateBlock(
+        titleBn: 'সন্তান ও পরিবারের সাথে সময়',
+        titleEn: 'Time with children and family',
+        category: LifeCategoryDefault.family,
+        start: _Prayer(_asr, 20),
+        end: _Prayer(_maghrib, -10),
+      ),
+      const PlanTemplateBlock(
+        titleBn: 'দ্বীনি পড়া (তাফসির/হাদিস)',
+        titleEn: 'Islamic study (tafsir/hadith)',
+        category: LifeCategoryDefault.study,
+        start: _Prayer(_maghrib, 20),
+        end: _Prayer(_isha),
+      ),
+      _sleep(const _At(22, 30), const _Prayer(_fajr, -10)),
     ],
   ),
 ];

@@ -22194,6 +22194,42 @@ abstract class AppLocalizations {
   /// **'SubhanAllahi wa bihamdihi.\nGlory be to Allah, and praise be to Him.\nA hundred times a day (Bukhari 6405).'**
   String get presetSubhanAllahiWaBihamdihiNote;
 
+  /// No description provided for @presetTahajjudTwoRakah.
+  ///
+  /// In en, this message translates to:
+  /// **'Tahajjud 2 rakah'**
+  String get presetTahajjudTwoRakah;
+
+  /// No description provided for @plannerTemplateAmalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'These amal come with it'**
+  String get plannerTemplateAmalTitle;
+
+  /// No description provided for @plannerTemplateAmalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each goes into its routine time. Ones you already have are not added again; only their missing times are added.'**
+  String get plannerTemplateAmalBody;
+
+  /// No description provided for @plannerTemplateAmalAddTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Already there · its times will be added'**
+  String get plannerTemplateAmalAddTimes;
+
+  /// No description provided for @plannerTemplateAddAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count}'**
+  String plannerTemplateAddAll(String count);
+
+  /// No description provided for @plannerTemplateAddedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} added'**
+  String plannerTemplateAddedAll(String count);
+
   /// No description provided for @excusedPeriodTitle.
   ///
   /// In en, this message translates to:

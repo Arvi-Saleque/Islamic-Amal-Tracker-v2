@@ -12584,6 +12584,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetSubhanAllahiWaBihamdihiNote => 'SubhanAllahi wa bihamdihi.\nGlory be to Allah, and praise be to Him.\nA hundred times a day (Bukhari 6405).';
 
   @override
+  String get presetTahajjudTwoRakah => 'Tahajjud 2 rakah';
+
+  @override
+  String get plannerTemplateAmalTitle => 'These amal come with it';
+
+  @override
+  String get plannerTemplateAmalBody => 'Each goes into its routine time. Ones you already have are not added again; only their missing times are added.';
+
+  @override
+  String get plannerTemplateAmalAddTimes => 'Already there · its times will be added';
+
+  @override
+  String plannerTemplateAddAll(String count) {
+    return 'Add $count';
+  }
+
+  @override
+  String plannerTemplateAddedAll(String count) {
+    return '$count added';
+  }
+
+  @override
   String get excusedPeriodTitle => 'Excused days (no prayers)';
 
   @override

@@ -103,11 +103,25 @@ void main() {
     });
   }
 
+  test('the templates: university, job, freelancer, sisters', () {
+    expect(planTemplates.map((t) => t.key), [
+      'university',
+      'job',
+      'freelancer',
+      'sister',
+    ]);
+    final sister = planTemplates.last;
+    expect(
+      sister.blocks.where((b) => b.builtinKey != null).map((b) => b.builtinKey),
+      ['after_fajr', 'duha'],
+    );
+  });
+
   test('an existing block with the same title is recognised', () {
     final study = planTemplates.first.blocks[1];
     expect(study.builtinKey, isNull);
-    expect(planTemplateBlockExists(study, ['  সকালের   পড়া '], 'bn'), isTrue);
-    expect(planTemplateBlockExists(study, ['MORNING study'], 'en'), isTrue);
+    expect(planTemplateBlockExists(study, ['  ক্লাস '], 'bn'), isTrue);
+    expect(planTemplateBlockExists(study, ['CLASSES'], 'en'), isTrue);
     expect(planTemplateBlockExists(study, ['Math'], 'en'), isFalse);
     expect(study.title('bn_BD'), study.titleBn);
     expect(study.title('en'), study.titleEn);
@@ -143,11 +157,11 @@ void main() {
     // 04:00: last night's sleep is running (carried over), Qur'an is next.
     expect(plan.blockAt(_m(4, 0))?.rule.title, 'Sleep');
     expect(plan.blockAt(_m(4, 0))?.carriedOver, isTrue);
-    expect(plan.nextAfter(_m(4, 0))?.rule.title, "Qur'an after Fajr");
-    // 07:45, between morning study and school.
+    expect(plan.nextAfter(_m(4, 0))?.rule.title, "Qur'an and dhikr after Fajr");
+    // 07:45, between the Qur'an and the classes.
     expect(plan.blockAt(_m(7, 45)), isNull);
-    expect(plan.nextAfter(_m(7, 45))?.rule.title, 'School or college');
+    expect(plan.nextAfter(_m(7, 45))?.rule.title, 'Classes');
     // After the night's sleep has started nothing else comes today.
-    expect(plan.nextAfter(_m(22, 30)), isNull);
+    expect(plan.nextAfter(_m(23, 30)), isNull);
   });
 }
