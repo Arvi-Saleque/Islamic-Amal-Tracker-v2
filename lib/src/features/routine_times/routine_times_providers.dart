@@ -132,7 +132,7 @@ class RoutineTimeOption {
   final IconData icon;
 }
 
-/// Every routine time a "when" picker offers: the eight built-in ones in
+/// Every routine time a "when" picker offers: the built-in ones in
 /// day order, then the user's own (the one list every picker uses).
 List<RoutineTimeOption> routineTimeOptions(
   AppLocalizations l10n,

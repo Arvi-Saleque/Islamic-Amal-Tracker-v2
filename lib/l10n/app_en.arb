@@ -5914,5 +5914,10 @@
   "reminderOwnMessageReset": "Use the app's message",
   "dhikrIntervalOwnMessage": "Your own message",
   "dhikrIntervalOwnMessageApp": "App's message",
-  "dhikrIntervalOwnMessageMine": "Your text"
+  "dhikrIntervalOwnMessageMine": "Your text",
+  "routineSlotDuha": "Duha",
+  "plannerNightLastThird": "Last third of the night",
+  "sleepTimeQuestion": "When do you usually sleep?",
+  "sleepTimeBody": "\"Before sleep\" will be the 30 minutes before it. You can change it later on the routine page.",
+  "sleepTimeOther": "Other time"
 }

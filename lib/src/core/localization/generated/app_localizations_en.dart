@@ -12524,6 +12524,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dhikrIntervalOwnMessageMine => 'Your text';
 
   @override
+  String get routineSlotDuha => 'Duha';
+
+  @override
+  String get plannerNightLastThird => 'Last third of the night';
+
+  @override
+  String get sleepTimeQuestion => 'When do you usually sleep?';
+
+  @override
+  String get sleepTimeBody => '"Before sleep" will be the 30 minutes before it. You can change it later on the routine page.';
+
+  @override
+  String get sleepTimeOther => 'Other time';
+
+  @override
   String get excusedPeriodTitle => 'Excused days (no prayers)';
 
   @override

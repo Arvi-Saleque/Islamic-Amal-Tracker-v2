@@ -44,7 +44,9 @@ void main() {
       times.firstWhere((t) => t.builtin == RoutineSlot.tahajjud).start,
     );
     expect(tahajjud.scheduleType, ReminderScheduleType.beforePrayerStart.value);
-    expect(tahajjud.offset, 60);
+    // The night's last third can't move a reminder: a usual third before
+    // Fajr (routine times plan, 2026-11-19).
+    expect(tahajjud.offset, 220);
 
     final own = times.last.toEditableRule();
     final atOwn = reminderStartAt(

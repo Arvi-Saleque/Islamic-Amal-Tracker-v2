@@ -67,7 +67,7 @@ void main() {
   test('own times are keyed by their remote id', () async {
     final blockId = await newCustomTime();
     final all = await times.watchTimes().first;
-    expect(all, hasLength(9));
+    expect(all, hasLength(10));
     expect(all.last.key.value, 'time:$blockId');
     expect(all.last.blockId, blockId);
   });
@@ -83,7 +83,7 @@ void main() {
     expect(await times.deleteCustomTime(blockId), 2);
     expect(await slotOf(only), isNull, reason: 'now "any time"');
     expect(await slotOf(both), 'after_fajr');
-    expect(await times.watchTimes().first, hasLength(8));
+    expect(await times.watchTimes().first, hasLength(9));
     final block = await database.select(database.planBlocks).getSingle();
     expect(block.deletedAt, isNotNull);
 

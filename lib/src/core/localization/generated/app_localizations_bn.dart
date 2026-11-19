@@ -12513,6 +12513,21 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dhikrIntervalOwnMessageMine => 'নিজের লেখা';
 
   @override
+  String get routineSlotDuha => 'দুহা (চাশত)';
+
+  @override
+  String get plannerNightLastThird => 'রাতের শেষ তৃতীয়াংশ';
+
+  @override
+  String get sleepTimeQuestion => 'সাধারণত কখন ঘুমান?';
+
+  @override
+  String get sleepTimeBody => '"ঘুমানোর আগে" সময়টা আপনার ঘুমের ৩০ মিনিট আগে বসবে। পরে রুটিন পাতা থেকে বদলাতে পারবেন।';
+
+  @override
+  String get sleepTimeOther => 'অন্য সময়';
+
+  @override
   String get excusedPeriodTitle => 'নামাজে ছাড়ের দিন চলছে';
 
   @override

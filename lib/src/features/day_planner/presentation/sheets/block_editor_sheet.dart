@@ -360,6 +360,7 @@ class _BlockEditorSheetState extends ConsumerState<BlockEditorSheet> {
                 point: _start,
                 prayers: prayers,
                 accent: accent,
+                allowNightLastThird: widget.builtin == RoutineSlot.tahajjud,
                 onChanged: (point) => setState(() => _start = point),
               ),
               sectionLabel(l10n.plannerEnd),
@@ -528,12 +529,16 @@ class _TimePointEditor extends StatelessWidget {
     required this.prayers,
     required this.accent,
     required this.onChanged,
+    this.allowNightLastThird = false,
   });
 
   final PlanTimePoint point;
   final PrayerMinutes prayers;
   final Color accent;
   final ValueChanged<PlanTimePoint> onChanged;
+
+  /// Offers "the night's last third" (Tahajjud's start only).
+  final bool allowNightLastThird;
 
   static const _prayerAnchors = [
     PlanAnchor.fajr,
@@ -548,9 +553,7 @@ class _TimePointEditor extends StatelessWidget {
   static const _maxOffset = 300;
 
   int get _resolvedMinute {
-    final minute = point.anchor == PlanAnchor.fixed
-        ? point.minutes
-        : prayers.of(point.anchor) + point.minutes;
+    final minute = prayers.minuteOf(point);
     return ((minute % 1440) + 1440) % 1440;
   }
 
@@ -630,14 +633,33 @@ class _TimePointEditor extends StatelessWidget {
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
+              if (allowNightLastThird || point.isNightLastThird)
+                PremiumSelectablePill(
+                  key: const ValueKey('planner-night-last-third'),
+                  label: l10n.plannerNightLastThird,
+                  accent: accent,
+                  dense: true,
+                  selected: point.isNightLastThird,
+                  onTap: () => onChanged(PlanTimePoint.nightLastThird),
+                ),
               for (final anchor in _prayerAnchors)
                 PremiumSelectablePill(
                   label: plannerAnchorName(l10n, anchor),
                   accent: accent,
                   dense: true,
-                  selected: point.anchor == anchor,
+                  selected: point.anchor == anchor && !point.isNightLastThird,
                   onTap: () => onChanged(
-                    PlanTimePoint(anchor: anchor, minutes: point.minutes),
+                    PlanTimePoint(
+                      anchor: anchor,
+                      // From the last third: Fajr keeps the old default
+                      // (an hour before), other prayers start at the
+                      // prayer.
+                      minutes: !point.isNightLastThird
+                          ? point.minutes
+                          : anchor == PlanAnchor.fajr
+                          ? -60
+                          : 0,
+                    ),
                   ),
                 ),
             ],
@@ -646,7 +668,7 @@ class _TimePointEditor extends StatelessWidget {
           Row(
             children: [
               IconButton.filledTonal(
-                onPressed: point.minutes <= _minOffset
+                onPressed: point.isNightLastThird || point.minutes <= _minOffset
                     ? null
                     : () => onChanged(
                         PlanTimePoint(
@@ -677,7 +699,7 @@ class _TimePointEditor extends StatelessWidget {
                 ),
               ),
               IconButton.filledTonal(
-                onPressed: point.minutes >= _maxOffset
+                onPressed: point.isNightLastThird || point.minutes >= _maxOffset
                     ? null
                     : () => onChanged(
                         PlanTimePoint(

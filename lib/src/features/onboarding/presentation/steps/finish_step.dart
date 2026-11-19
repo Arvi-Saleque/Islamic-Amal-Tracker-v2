@@ -8,6 +8,7 @@ import '../../../../core/utils/prayer_settings_localizer.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/utils/app_time_formatter.dart';
+import '../../../routine_times/presentation/sleep_time.dart';
 import '../../data/onboarding_preset_service.dart';
 import '../models/onboarding_mode.dart';
 import '../models/onboarding_starter_preset.dart';
@@ -107,6 +108,21 @@ class FinishStep extends ConsumerWidget {
               : l10n.onboardingNotNow,
           accent: tokens.warningColor,
         ),
+        const SizedBox(height: AppSpacing.xl),
+        Text(
+          l10n.sleepTimeQuestion,
+          style: textTheme.titleMedium?.copyWith(
+            color: tokens.textPrimary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          l10n.sleepTimeBody,
+          style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        const SleepTimeChips(),
         const SizedBox(height: AppSpacing.xl),
         _StarterChoice(formState: formState),
       ],
