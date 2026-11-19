@@ -45,7 +45,9 @@ SunPathDay watchSunPathDay(WidgetRef ref, DateTime date) {
   return SunPathDay(
     prayers: prayers,
     nowMinute: nowMinute,
-    currentGroup: nowMinute == null ? null : amalTimeGroupAt(nowMinute, prayers),
+    currentGroup: nowMinute == null
+        ? null
+        : amalTimeGroupAt(nowMinute, prayers),
     times:
         ref.watch(routineTimesProvider).value ?? resolveRoutineTimes(const []),
   );

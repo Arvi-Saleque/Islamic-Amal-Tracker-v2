@@ -38,23 +38,26 @@ void main() {
       ]);
     });
 
-    test('only work time counts as focus; it finishes after the last round', () {
-      final timer = FocusTimerState.start(
-        id: 'x',
-        mode: FocusMode.pomodoro,
-        now: _t0,
-        pomodoro: const PomodoroConfig(rounds: 2),
-      );
-      expect(timer.phaseAt(_at(10))!.kind, FocusPhaseKind.work);
-      expect(timer.secondsLeft(_at(10)), 15 * 60);
-      expect(timer.phaseAt(_at(27))!.kind, FocusPhaseKind.shortBreak);
-      expect(timer.focusSeconds(_at(27)), 25 * 60);
-      expect(timer.focusSeconds(_at(40)), 35 * 60);
-      expect(timer.isFinished(_at(54)), isFalse);
-      expect(timer.isFinished(_at(55)), isTrue);
-      expect(timer.focusSeconds(_at(90)), 50 * 60);
-      expect(timer.sessionPlannedMinutes, 50);
-    });
+    test(
+      'only work time counts as focus; it finishes after the last round',
+      () {
+        final timer = FocusTimerState.start(
+          id: 'x',
+          mode: FocusMode.pomodoro,
+          now: _t0,
+          pomodoro: const PomodoroConfig(rounds: 2),
+        );
+        expect(timer.phaseAt(_at(10))!.kind, FocusPhaseKind.work);
+        expect(timer.secondsLeft(_at(10)), 15 * 60);
+        expect(timer.phaseAt(_at(27))!.kind, FocusPhaseKind.shortBreak);
+        expect(timer.focusSeconds(_at(27)), 25 * 60);
+        expect(timer.focusSeconds(_at(40)), 35 * 60);
+        expect(timer.isFinished(_at(54)), isFalse);
+        expect(timer.isFinished(_at(55)), isTrue);
+        expect(timer.focusSeconds(_at(90)), 50 * 60);
+        expect(timer.sessionPlannedMinutes, 50);
+      },
+    );
 
     test('boundaries: each phase end, the last one finishes it', () {
       final timer = FocusTimerState.start(

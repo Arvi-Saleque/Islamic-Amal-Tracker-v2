@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../data/reminder_reliability_service.dart';
-import '../providers/reminders_providers.dart';
 
 class _DeviceGuide {
   final String title;

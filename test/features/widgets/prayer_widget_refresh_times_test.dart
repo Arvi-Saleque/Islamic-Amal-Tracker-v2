@@ -36,7 +36,10 @@ void main() {
     final transitions = at(maghrib);
     expect(transitions, isNot(contains(maghrib.millisecondsSinceEpoch)));
     expect(transitions, isNotEmpty);
-    expect(transitions.every((t) => t > maghrib.millisecondsSinceEpoch), isTrue);
+    expect(
+      transitions.every((t) => t > maghrib.millisecondsSinceEpoch),
+      isTrue,
+    );
   });
 
   test('sorted, unique and ending at the next midnight', () {

@@ -733,7 +733,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
           'sessionToken': sessionToken,
           'missionPhase': missionPhase,
           'missionProgress': missionProgress,
-          if (missionSnapshot != null) 'missionSnapshot': missionSnapshot,
+          'missionSnapshot': ?missionSnapshot,
         },
       );
       return result != null
@@ -1584,12 +1584,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
           ? AndroidNotificationCategory.alarm
           : AndroidNotificationCategory.reminder,
       visibility: isAlarm ? null : NotificationVisibility.public,
-      when: hasCountdown ? countdownTo!.millisecondsSinceEpoch : null,
+      when: hasCountdown ? countdownTo.millisecondsSinceEpoch : null,
       showWhen: true,
       usesChronometer: hasCountdown,
       chronometerCountDown: hasCountdown,
       timeoutAfter: hasCountdown
-          ? countdownTo!.difference(notifyAt!).inMilliseconds
+          ? countdownTo.difference(notifyAt).inMilliseconds
           : null,
     );
   }
@@ -1605,10 +1605,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String snoozeLabel,
   }) {
     if (rule.id.trim().isEmpty) throw ArgumentError('ruleId must not be blank');
-    if (occurrenceId.trim().isEmpty)
+    if (occurrenceId.trim().isEmpty) {
       throw ArgumentError('occurrenceId must not be blank');
-    if (triggerAtMillis <= 0)
+    }
+    if (triggerAtMillis <= 0) {
       throw ArgumentError('triggerAtMillis must be positive');
+    }
 
     final mode = deliveryModeFromValue(rule.deliveryMode);
     final bool missionRequired =
@@ -1627,10 +1629,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
     // We will validate the actual values going into the map.
     const int inactivityTimeout = 10;
     const int maxSnoozeCount = 2;
-    if (inactivityTimeout <= 0)
+    if (inactivityTimeout <= 0) {
       throw ArgumentError('inactivity timeout must be positive');
-    if (maxSnoozeCount < 0)
+    }
+    if (maxSnoozeCount < 0) {
       throw ArgumentError('maxSnoozeCount cannot be negative');
+    }
 
     return {
       'ruleId': rule.id,

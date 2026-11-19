@@ -203,11 +203,24 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
   }
 
   void setMode(ReminderMode mode) {
-    value = value.copyWith(mode: mode);
+    value = value.copyWith(
+      mode: mode,
+      offsetMinutes: _offsetWithin(mode, value.anchorPrayer),
+    );
   }
 
   void setAnchorPrayer(String anchorPrayer) {
-    value = value.copyWith(anchorPrayer: anchorPrayer);
+    value = value.copyWith(
+      anchorPrayer: anchorPrayer,
+      offsetMinutes: _offsetWithin(value.mode, anchorPrayer),
+    );
+  }
+
+  /// The offset, cut to what the slider allows for [mode] and [anchorPrayer]
+  /// (four hours before Fajr fits Tahajjud, not Asr).
+  int _offsetWithin(ReminderMode mode, String anchorPrayer) {
+    final max = reminderOffsetSliderMax(mode, anchorPrayer, 0);
+    return value.offsetMinutes > max ? max : value.offsetMinutes;
   }
 
   void setOffsetMinutes(int offsetMinutes) {

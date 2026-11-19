@@ -234,7 +234,9 @@ class GoalsRepository {
           version: existing.version + 1,
           sourceDeviceId: Value(identity.deviceId),
         );
-        await _db.into(_db.goals).insertOnConflictUpdate(row.toCompanion(false));
+        await _db
+            .into(_db.goals)
+            .insertOnConflictUpdate(row.toCompanion(false));
       }
       await _queue(
         identity,
@@ -621,10 +623,8 @@ class GoalsRepository {
   );
 
   /// Moves a task to [day] (null = no day), e.g. an overdue one to today.
-  Future<void> moveTaskToDay(String id, DateTime? day) => _changeTask(
-    id,
-    (task, now) => task.copyWith(day: Value(_dateOnly(day))),
-  );
+  Future<void> moveTaskToDay(String id, DateTime? day) =>
+      _changeTask(id, (task, now) => task.copyWith(day: Value(_dateOnly(day))));
 
   Future<void> deleteTask(String id) =>
       _changeTask(id, (task, now) => task, removing: true);
@@ -719,9 +719,10 @@ class GoalsRepository {
     final identity = await _syncIdentity();
     final now = _nowUtc;
     await _syncTransaction.runSyncWrite(() async {
-      final row = await (_db.select(
-        _db.weeklyReviews,
-      )..where((r) => r.id.equals(id) & r.deletedAt.isNull())).getSingleOrNull();
+      final row =
+          await (_db.select(_db.weeklyReviews)
+                ..where((r) => r.id.equals(id) & r.deletedAt.isNull()))
+              .getSingleOrNull();
       if (row == null) return;
       await _putReview(row, row, now, identity, removing: true);
     });
@@ -906,9 +907,10 @@ class GoalsRepository {
     final identity = await _syncIdentity();
     final now = _nowUtc;
     await _syncTransaction.runSyncWrite(() async {
-      final row = await (_db.select(
-        _db.focusSessions,
-      )..where((s) => s.id.equals(id) & s.deletedAt.isNull())).getSingleOrNull();
+      final row =
+          await (_db.select(_db.focusSessions)
+                ..where((s) => s.id.equals(id) & s.deletedAt.isNull()))
+              .getSingleOrNull();
       if (row == null) return;
       await _putSession(row, row, now, identity, removing: true);
     });
@@ -948,7 +950,10 @@ class GoalsRepository {
 
   /// The statuses (`done`, `partial`, `skipped`) of "my day" blocks marked
   /// from [start] to [end] (calendar days, both included).
-  Future<List<String>> blockStatusesBetween(DateTime start, DateTime end) async {
+  Future<List<String>> blockStatusesBetween(
+    DateTime start,
+    DateTime end,
+  ) async {
     final rows = await (_db.select(
       _db.blockDayStatuses,
     )..where((s) => s.deletedAt.isNull())).get();

@@ -50,18 +50,24 @@ class SupabaseConfig {
       if (uri == null || uri.host.isEmpty || !uri.hasScheme) {
         errors.add('SUPABASE_URL "$trimmedUrl" is not a valid URL.');
       } else if (isRelease && !uri.isScheme('https')) {
-        errors.add('SUPABASE_URL must use https:// in release builds. Got scheme: "${uri.scheme}".');
+        errors.add(
+          'SUPABASE_URL must use https:// in release builds. Got scheme: "${uri.scheme}".',
+        );
       } else if (!uri.isScheme('https') && !uri.isScheme('http')) {
         errors.add('SUPABASE_URL scheme must be http or https.');
       } else if (!uri.host.contains('.') && uri.host != 'localhost') {
-        errors.add('SUPABASE_URL host "${uri.host}" is not a valid domain or localhost.');
+        errors.add(
+          'SUPABASE_URL host "${uri.host}" is not a valid domain or localhost.',
+        );
       }
     }
 
     if (trimmedKey.isEmpty) {
       errors.add('SUPABASE_ANON_KEY is missing or empty.');
     } else if (trimmedKey.length < 20) {
-      errors.add('SUPABASE_ANON_KEY is suspiciously short (less than 20 characters).');
+      errors.add(
+        'SUPABASE_ANON_KEY is suspiciously short (less than 20 characters).',
+      );
     } else {
       final lowerKey = trimmedKey.toLowerCase();
       if (lowerKey.contains('your-') ||
@@ -100,4 +106,3 @@ class SupabaseConfig {
     }
   }
 }
-

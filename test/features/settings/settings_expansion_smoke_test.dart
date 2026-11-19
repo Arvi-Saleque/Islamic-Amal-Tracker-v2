@@ -15,16 +15,6 @@ Widget _testApp(Widget child, {Locale locale = const Locale('en')}) {
   );
 }
 
-Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
-  await tester.scrollUntilVisible(
-    finder,
-    400,
-    scrollable: find.byType(Scrollable).first,
-    maxScrolls: 20,
-  );
-  await tester.pumpAndSettle();
-}
-
 void main() {
   testWidgets('Help & Support exposes FAQ questions', (tester) async {
     await tester.pumpWidget(_testApp(const HelpSupportPage()));
@@ -53,14 +43,15 @@ void main() {
     expect(find.text('আমার ডেটা কোথায় রাখা হয়?'), findsOneWidget);
   });
 
-  testWidgets('Contact & Feedback page exposes issue, feedback and email actions', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_testApp(const ContactFeedbackPage()));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'Contact & Feedback page exposes issue, feedback and email actions',
+    (tester) async {
+      await tester.pumpWidget(_testApp(const ContactFeedbackPage()));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Report an Issue'), findsOneWidget);
-    expect(find.text('Send Feedback'), findsOneWidget);
-    expect(find.text('Contact Us'), findsOneWidget);
-  });
+      expect(find.text('Report an Issue'), findsOneWidget);
+      expect(find.text('Send Feedback'), findsOneWidget);
+      expect(find.text('Contact Us'), findsOneWidget);
+    },
+  );
 }

@@ -420,9 +420,7 @@ class AuthNotifier extends Notifier<AuthState> {
       if (currentUser == null || currentUser.id != pendingUserId) {
         // Already signed out remotely: changes the server refuses can never
         // be uploaded, so they must not keep the cleanup stuck.
-        await _localAccountDataCleanup.clearForSignOut(
-          discardUnsyncable: true,
-        );
+        await _localAccountDataCleanup.clearForSignOut(discardUnsyncable: true);
         if (currentUser == null) state = const AuthUnauthenticated();
       } else {
         await _logoutReminderCleanup.resumeForAuthenticatedUser();

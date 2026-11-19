@@ -101,20 +101,40 @@ void main() {
         ],
         milestones: const [],
         tasks: [
-          _task('done-in-week', day: DateTime(2026, 11, 2), doneAt: DateTime(2026, 11, 2, 9), goalId: 'flutter'),
-          _task('done-early-task', day: DateTime(2026, 11, 20), doneAt: DateTime(2026, 11, 1, 9)),
-          _task('open-this-week', day: DateTime(2026, 11, 4), goalId: 'flutter'),
+          _task(
+            'done-in-week',
+            day: DateTime(2026, 11, 2),
+            doneAt: DateTime(2026, 11, 2, 9),
+            goalId: 'flutter',
+          ),
+          _task(
+            'done-early-task',
+            day: DateTime(2026, 11, 20),
+            doneAt: DateTime(2026, 11, 1, 9),
+          ),
+          _task(
+            'open-this-week',
+            day: DateTime(2026, 11, 4),
+            goalId: 'flutter',
+          ),
           _task('open-older', day: DateTime(2026, 10, 20)),
           _task('later', day: DateTime(2026, 11, 12)),
           _task('no-day'),
-          _task('gone', day: DateTime(2026, 11, 3), deletedAt: DateTime.utc(2026, 11, 3)),
+          _task(
+            'gone',
+            day: DateTime(2026, 11, 3),
+            deletedAt: DateTime.utc(2026, 11, 3),
+          ),
         ],
         blockStatuses: const ['done', 'done', 'partial', 'skipped'],
       );
 
       expect(summary.tasksDone, 2);
       expect(summary.tasksPlanned, 2);
-      expect(summary.leftover.map((t) => t.id), ['open-older', 'open-this-week']);
+      expect(summary.leftover.map((t) => t.id), [
+        'open-older',
+        'open-this-week',
+      ]);
       expect(summary.goals.map((g) => g.goal.id), ['flutter', 'reached']);
       final flutter = summary.goals.first;
       expect(flutter.doneThisWeek, 1);
@@ -214,4 +234,3 @@ void main() {
     });
   });
 }
-

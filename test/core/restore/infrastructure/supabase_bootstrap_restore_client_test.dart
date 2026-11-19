@@ -51,23 +51,23 @@ void main() {
     test('steps down from schemaVersion 3 to 1 on an older server', () async {
       final httpClient = _SequenceHttpClient([
         (
-            400,
-            jsonEncode({
-              'code': '22023',
-              'message': 'sync_bootstrap_restore_v2 unsupported schemaVersion',
-              'details': null,
-              'hint': null,
-            }),
-          ),
+          400,
+          jsonEncode({
+            'code': '22023',
+            'message': 'sync_bootstrap_restore_v2 unsupported schemaVersion',
+            'details': null,
+            'hint': null,
+          }),
+        ),
         (
-            400,
-            jsonEncode({
-              'code': '22023',
-              'message': 'sync_bootstrap_restore_v2 unsupported schemaVersion',
-              'details': null,
-              'hint': null,
-            }),
-          ),
+          400,
+          jsonEncode({
+            'code': '22023',
+            'message': 'sync_bootstrap_restore_v2 unsupported schemaVersion',
+            'details': null,
+            'hint': null,
+          }),
+        ),
         (200, jsonEncode(_response())),
       ]);
       final client = SupabaseBootstrapRestoreClient(

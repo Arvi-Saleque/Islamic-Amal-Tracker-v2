@@ -20,7 +20,10 @@ void main() {
     expect(kindOf(app('com.android.chrome', 5), const {}), AppKind.neutral);
     expect(kindOf(app('com.whatsapp', 4), const {}), AppKind.neutral);
     expect(kindOf(app('com.google.android.gm', 4), const {}), AppKind.work);
-    expect(kindOf(app('com.google.android.youtube', 2), const {}), AppKind.waste);
+    expect(
+      kindOf(app('com.google.android.youtube', 2), const {}),
+      AppKind.waste,
+    );
     expect(
       kindOf(app('com.whatsapp', 4), const {'com.whatsapp': AppKind.waste}),
       AppKind.waste,
@@ -52,15 +55,35 @@ void main() {
 
   test('summary: waste, overrides, blocks and prayer windows', () {
     final now = DateTime(2026, 11, 2, 22);
-    final raw = ScreenTimeRaw(
-      apps: const [
-        AppUsage(packageName: 'yt', label: 'YouTube', category: 2, ms: 60 * _min),
-        AppUsage(packageName: 'fb', label: 'Facebook', category: 4, ms: 30 * _min),
-        AppUsage(packageName: 'docs', label: 'Docs', category: 7, ms: 40 * _min),
-        AppUsage(packageName: 'quran', label: 'Quran', category: 2, ms: 20 * _min),
+    final raw = const ScreenTimeRaw(
+      apps: [
+        AppUsage(
+          packageName: 'yt',
+          label: 'YouTube',
+          category: 2,
+          ms: 60 * _min,
+        ),
+        AppUsage(
+          packageName: 'fb',
+          label: 'Facebook',
+          category: 4,
+          ms: 30 * _min,
+        ),
+        AppUsage(
+          packageName: 'docs',
+          label: 'Docs',
+          category: 7,
+          ms: 40 * _min,
+        ),
+        AppUsage(
+          packageName: 'quran',
+          label: 'Quran',
+          category: 2,
+          ms: 20 * _min,
+        ),
       ],
       unlocks: 30,
-      windows: const [
+      windows: [
         {'yt': 15 * _min, 'docs': 30 * _min},
         {'fb': 5 * _min},
       ],

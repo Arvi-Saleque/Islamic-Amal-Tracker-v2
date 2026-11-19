@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
@@ -10,7 +9,6 @@ import '../../data/kaza_repository.dart';
 import '../../../../core/onboarding/domain/showcase_tour_id.dart';
 import '../dialogs/edit_lifetime_backlog_dialog.dart';
 import '../kaza_showcase.dart';
-import '../providers/selected_kaza_date_controller.dart';
 import '../providers/prayer_mutation_controller.dart';
 
 class KazaOlderBalanceCard extends ConsumerWidget {
@@ -55,23 +53,10 @@ class KazaOlderBalanceCard extends ConsumerWidget {
               completedThisMonth += log.count;
             }
 
-            // Find most completed prayer this month
-            String mostCompletedPrayer = '—';
-            int mostCompletedCount = 0;
             final Map<String, int> completedMap = {};
             for (final log in kazaLogs) {
               completedMap[log.prayerName] =
                   (completedMap[log.prayerName] ?? 0) + log.count;
-            }
-            if (completedMap.isNotEmpty) {
-              final mostCompletedEntry = completedMap.entries.reduce(
-                (a, b) => a.value > b.value ? a : b,
-              );
-              mostCompletedPrayer = _localizePrayerName(
-                context,
-                mostCompletedEntry.key,
-              );
-              mostCompletedCount = mostCompletedEntry.value;
             }
 
             return Column(
@@ -219,26 +204,6 @@ class KazaOlderBalanceCard extends ConsumerWidget {
       },
     );
   }
-
-  String _localizePrayerName(BuildContext context, String prayerVal) {
-    final l10n = AppLocalizations.of(context);
-    switch (prayerVal) {
-      case 'fajr':
-        return l10n.fajr;
-      case 'dhuhr':
-        return l10n.dhuhr;
-      case 'asr':
-        return l10n.asr;
-      case 'maghrib':
-        return l10n.maghrib;
-      case 'isha':
-        return l10n.isha;
-      default:
-        return prayerVal;
-    }
-  }
-
-
 }
 
 class _StatBlock extends StatelessWidget {
@@ -390,7 +355,8 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
           OutlinedButton.icon(
-            onPressed: pendingCount > 0 &&
+            onPressed:
+                pendingCount > 0 &&
                     !ref
                         .watch(prayerMutationControllerProvider)
                         .contains('kaza_older_${prayer.value}')
@@ -456,8 +422,6 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
         return l10n.maghrib;
       case PrayerName.isha:
         return l10n.isha;
-      default:
-        return prayer.value;
     }
   }
 
@@ -473,8 +437,6 @@ class _PrayerOlderBalanceCard extends ConsumerWidget {
         return Icons.nights_stay_outlined;
       case PrayerName.isha:
         return Icons.bedtime_outlined;
-      default:
-        return Icons.access_time;
     }
   }
 }

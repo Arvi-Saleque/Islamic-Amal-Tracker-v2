@@ -13,12 +13,13 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
 import 'package:islamic_amal_tracker_v2/src/features/onboarding/data/onboarding_preset_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/onboarding/presentation/models/onboarding_starter_preset.dart';
+import 'package:islamic_amal_tracker_v2/src/features/routine_times/data/routine_amal_set.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 
 import '../../../helpers/tracker_repository_test_factory.dart';
 
-/// One preset (dhikr, Quran, three surahs), names in the app language,
-/// no reminders and no pre-filled progress.
+/// One preset (the template's regular amal plus Yasin and Waqiah), names in
+/// the app language, no reminders and no pre-filled progress.
 void main() {
   late AppDatabase database;
   late TrackerRepository trackerRepository;
@@ -49,37 +50,47 @@ void main() {
     await database.close();
   });
 
-  test('adds the dhikr, reading and surah items in Bangla', () async {
-    await presetService.applyPreset(OnboardingStarterPreset.dhikrQuran, l10n: bn);
+  test('adds the regular set, Yasin and Waqiah, each in its time', () async {
+    await presetService.applyPreset(
+      OnboardingStarterPreset.dhikrQuran,
+      l10n: bn,
+    );
+
+    final amal = await trackerRepository.getItems(TrackerSection.dailyAmal);
+    final slots = {for (final item in amal) item.title: item.routineSlot};
+    expect(slots[bn.presetSurahYasin], 'after_fajr');
+    expect(slots[bn.presetSurahWaqiah], 'after_maghrib');
+    expect(slots[bn.presetReadSurahMulk], 'before_sleep');
+    expect(slots[bn.presetDuhaPrayer], 'duha');
+    expect(slots[bn.presetTahajjudTwoRakah], 'tahajjud');
 
     final dhikr = await trackerRepository.getItems(TrackerSection.dhikr);
     final targets = {for (final item in dhikr) item.title: item.targetValue};
-    expect(targets, {
-      'সুবহানাল্লাহ': 33,
-      'আলহামদুলিল্লাহ': 33,
-      'আল্লাহু আকবার': 34,
-      'আস্তাগফিরুল্লাহ': 100,
-      'দরুদ': 100,
-    });
+    expect(targets[bn.presetSubhanAllah], 33);
+    expect(targets[bn.presetAllahummaAjirni], 7);
+    expect(targets[bn.presetSubhanAllahiWaBihamdihi], 100);
 
+    // The old onboarding's hadith and tafsir are not part of it any more.
     final reading = await trackerRepository.getItems(TrackerSection.reading);
-    expect(reading.map((item) => item.title).toSet(), {
-      'কুরআন ১০ মিনিট',
-      'হাদিস ১–২টি',
-      'তাফসির ১০ মিনিট',
-    });
+    expect(reading.map((item) => item.title), [bn.presetDailyQuran10Min]);
+  });
 
-    final surahs = await trackerRepository.getItems(TrackerSection.dailyAmal);
-    final slots = {for (final item in surahs) item.title: item.routineSlot};
-    expect(slots, {
-      'সূরা ইয়াসিন': 'after_fajr',
-      'সূরা ওয়াকিয়াহ': 'after_maghrib',
-      'সূরা মুলক': 'before_sleep',
-    });
+  test('a template after onboarding adds nothing twice', () async {
+    await presetService.applyPreset(
+      OnboardingStarterPreset.dhikrQuran,
+      l10n: bn,
+    );
+    final added = await RoutineAmalSetService(
+      trackerRepository,
+    ).apply(routineAmalSet(bn));
+    expect(added, 0);
   });
 
   test('adds no reminders and no progress', () async {
-    await presetService.applyPreset(OnboardingStarterPreset.dhikrQuran, l10n: bn);
+    await presetService.applyPreset(
+      OnboardingStarterPreset.dhikrQuran,
+      l10n: bn,
+    );
 
     final rules = await database.select(database.reminderRules).get();
     expect(rules.where((rule) => !rule.isCore), isEmpty);
@@ -89,20 +100,38 @@ void main() {
   });
 
   test('applying twice does not duplicate items', () async {
-    await presetService.applyPreset(OnboardingStarterPreset.dhikrQuran, l10n: bn);
-    await presetService.applyPreset(OnboardingStarterPreset.dhikrQuran, l10n: bn);
-
-    expect(await trackerRepository.getItems(TrackerSection.dhikr), hasLength(5));
-    expect(await trackerRepository.getItems(TrackerSection.reading), hasLength(3));
-    expect(
-      await trackerRepository.getItems(TrackerSection.dailyAmal),
-      hasLength(3),
+    await presetService.applyPreset(
+      OnboardingStarterPreset.dhikrQuran,
+      l10n: bn,
     );
+    await presetService.applyPreset(
+      OnboardingStarterPreset.dhikrQuran,
+      l10n: bn,
+    );
+
+    final set = onboardingPresetItems(OnboardingStarterPreset.dhikrQuran, bn);
+    for (final section in [
+      TrackerSection.dhikr,
+      TrackerSection.reading,
+      TrackerSection.dailyAmal,
+    ]) {
+      expect(
+        await trackerRepository.getItems(section),
+        hasLength(set.where((item) => item.section == section).length),
+        reason: section.value,
+      );
+    }
   });
 
   test('the preview list is exactly what gets created', () async {
-    final preview = onboardingPresetItems(OnboardingStarterPreset.dhikrQuran, bn);
-    await presetService.applyPreset(OnboardingStarterPreset.dhikrQuran, l10n: bn);
+    final preview = onboardingPresetItems(
+      OnboardingStarterPreset.dhikrQuran,
+      bn,
+    );
+    await presetService.applyPreset(
+      OnboardingStarterPreset.dhikrQuran,
+      l10n: bn,
+    );
 
     final created = [
       ...await trackerRepository.getItems(TrackerSection.dhikr),

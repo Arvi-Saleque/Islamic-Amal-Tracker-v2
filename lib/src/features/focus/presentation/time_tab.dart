@@ -74,8 +74,7 @@ class TimeTab extends ConsumerWidget {
                 selected: view.period == p,
                 dense: true,
                 filledWhenSelected: true,
-                onTap: () =>
-                    ref.read(timeViewProvider.notifier).setPeriod(p),
+                onTap: () => ref.read(timeViewProvider.notifier).setPeriod(p),
               ),
           ],
         ),
@@ -238,7 +237,9 @@ class _RoutineScoreCard extends ConsumerWidget {
       value: score == null
           ? '–'
           : '${focusDigits(l10n, (score * 100).round())}%',
-      subtitle: score == null ? l10n.timeRoutineScoreNone : l10n.timeRoutineScoreHint,
+      subtitle: score == null
+          ? l10n.timeRoutineScoreNone
+          : l10n.timeRoutineScoreHint,
       accent: tokens.secondaryAccent,
     );
   }
@@ -298,7 +299,11 @@ class _CategoryLine extends StatelessWidget {
           ),
           if (ratio != null) ...[
             const SizedBox(height: AppSpacing.sm),
-            PremiumProgressBar(progress: ratio.clamp(0.0, 1.0), color: color, height: 6),
+            PremiumProgressBar(
+              progress: ratio.clamp(0.0, 1.0),
+              color: color,
+              height: 6,
+            ),
           ],
           if (details.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),

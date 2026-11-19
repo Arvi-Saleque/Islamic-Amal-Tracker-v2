@@ -41,8 +41,11 @@ void main() {
       await tracker.setItemTimeKeys(trackerItemId: id, keys: [afterFajr]);
       ids.add(id);
     }
-    Future<List<String>> listed() async =>
-        [for (final item in (await tracker.watchItemsByTimeKey().first)[afterFajr]!) item.id];
+    Future<List<String>> listed() async => [
+      for (final item
+          in (await tracker.watchItemsByTimeKey().first)[afterFajr]!)
+        item.id,
+    ];
 
     expect(await listed(), ids);
 

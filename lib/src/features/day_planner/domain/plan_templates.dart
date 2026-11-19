@@ -1,3 +1,4 @@
+import '../../prayer/domain/prayer_gender.dart';
 import 'life_category.dart';
 import 'plan_block_time.dart';
 
@@ -125,6 +126,16 @@ PlanTemplateBlock _sleep(PlanTimePoint start, PlanTimePoint end) =>
       start: start,
       end: end,
     );
+
+/// The templates offered to a user of [gender]: the sisters' day is left out
+/// for a brother (an unanswered gender offers everything, as elsewhere).
+List<PlanTemplate> planTemplatesFor(PrayerGender? gender) => [
+  for (final template in planTemplates)
+    if (template.key != sisterTemplateKey || gender != PrayerGender.male)
+      template,
+];
+
+const sisterTemplateKey = 'sister';
 
 final planTemplates = <PlanTemplate>[
   PlanTemplate(
@@ -262,7 +273,7 @@ final planTemplates = <PlanTemplate>[
   // For sisters (the user's list, 2026-11-19): home, Duha, study and
   // family.
   PlanTemplate(
-    key: 'sister',
+    key: sisterTemplateKey,
     nameBn: 'বোনদের জন্য',
     nameEn: 'For sisters',
     hintBn: 'সংসারের কাজ, দুহা, পড়া বা skill আর পরিবার',

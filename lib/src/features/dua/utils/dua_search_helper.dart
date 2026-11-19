@@ -401,21 +401,25 @@ class DuaSearchHelper {
       bool isArabic = false,
     }) {
       final bnPrimary = checkMatches(textBn, primaryTerms, isArabic: isArabic);
-      if (bnPrimary != null)
+      if (bnPrimary != null) {
         return DuaFieldMatch(text: bnPrimary, type: DuaTermMatchType.primary);
+      }
 
       final enPrimary = checkMatches(textEn, primaryTerms, isArabic: isArabic);
-      if (enPrimary != null)
+      if (enPrimary != null) {
         return DuaFieldMatch(text: enPrimary, type: DuaTermMatchType.primary);
+      }
 
       if (aliasTerms.isNotEmpty) {
         final bnAlias = checkMatches(textBn, aliasTerms, isArabic: isArabic);
-        if (bnAlias != null)
+        if (bnAlias != null) {
           return DuaFieldMatch(text: bnAlias, type: DuaTermMatchType.alias);
+        }
 
         final enAlias = checkMatches(textEn, aliasTerms, isArabic: isArabic);
-        if (enAlias != null)
+        if (enAlias != null) {
           return DuaFieldMatch(text: enAlias, type: DuaTermMatchType.alias);
+        }
       }
       return null;
     }
@@ -504,18 +508,22 @@ class DuaSearchHelper {
 
       DuaFieldMatch? bestRefMatch(String? textBn, String? textEn) {
         final normBn = normalizeReference(textBn);
-        if (checkMatches(normBn, primaryRefTerms) != null)
+        if (checkMatches(normBn, primaryRefTerms) != null) {
           return DuaFieldMatch(text: textBn!, type: DuaTermMatchType.primary);
+        }
 
         final normEn = normalizeReference(textEn);
-        if (checkMatches(normEn, primaryRefTerms) != null)
+        if (checkMatches(normEn, primaryRefTerms) != null) {
           return DuaFieldMatch(text: textEn!, type: DuaTermMatchType.primary);
+        }
 
         if (aliasRefTerms.isNotEmpty) {
-          if (checkMatches(normBn, aliasRefTerms) != null)
+          if (checkMatches(normBn, aliasRefTerms) != null) {
             return DuaFieldMatch(text: textBn!, type: DuaTermMatchType.alias);
-          if (checkMatches(normEn, aliasRefTerms) != null)
+          }
+          if (checkMatches(normEn, aliasRefTerms) != null) {
             return DuaFieldMatch(text: textEn!, type: DuaTermMatchType.alias);
+          }
         }
         return null;
       }

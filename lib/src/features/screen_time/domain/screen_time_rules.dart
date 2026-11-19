@@ -1,5 +1,6 @@
 /// Screen time (phase 4): the phone's own usage numbers, read on the phone
 /// and kept there (never synced or shared). Pure rules here.
+library;
 
 /// How the user sees an app.
 enum AppKind {
@@ -89,7 +90,8 @@ class ScreenTimeRaw {
         ?AppUsage.fromJson(a),
     ];
     final windows = [
-      for (final w in json['windows'] is List ? json['windows'] as List : const [])
+      for (final w
+          in json['windows'] is List ? json['windows'] as List : const [])
         if (w is Map)
           {
             for (final entry in w.entries)
@@ -202,7 +204,9 @@ ScreenTimeSummary summarizeScreenTime({
 }) {
   final apps = [...raw.apps]..sort((a, b) => b.ms.compareTo(a.ms));
   final kinds = {for (final a in apps) a.packageName: kindOf(a, overrides)};
-  final waste = apps.where((a) => kinds[a.packageName] == AppKind.waste).toList();
+  final waste = apps
+      .where((a) => kinds[a.packageName] == AppKind.waste)
+      .toList();
 
   int notWork(Map<String, int> totals) => totals.entries
       .where(

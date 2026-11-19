@@ -70,8 +70,9 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
     if (statesAsync.isLoading || remindersAsync.isLoading) return;
 
     final pendingReplay = ref.read(pendingShowcaseReplayProvider);
-    if (pendingReplay != ShowcaseTourId.duaBookIndex && _showcaseChecked)
+    if (pendingReplay != ShowcaseTourId.duaBookIndex && _showcaseChecked) {
       return;
+    }
     _showcaseChecked = true;
 
     final isQuranicBook = widget.book.id.contains('quranic');

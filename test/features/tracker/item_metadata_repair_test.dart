@@ -68,13 +68,13 @@ void main() {
       }),
     );
     await repository.setItemTimeKeys(trackerItemId: copyId, keys: [key]);
-    await (database.update(database.trackerItems)
-          ..where((item) => item.id.equals(copyId)))
-        .write(
-          TrackerItemsCompanion(
-            createdAt: Value(first.createdAt.add(const Duration(days: 1))),
-          ),
-        );
+    await (database.update(
+      database.trackerItems,
+    )..where((item) => item.id.equals(copyId))).write(
+      TrackerItemsCompanion(
+        createdAt: Value(first.createdAt.add(const Duration(days: 1))),
+      ),
+    );
     return copyId;
   }
 
@@ -89,42 +89,47 @@ void main() {
       );
 
       expect(linked, 1);
-      final metadata = ItemMetadataSync.decode((await itemById(id)).metadataJson);
+      final metadata = ItemMetadataSync.decode(
+        (await itemById(id)).metadataJson,
+      );
       expect(metadata['source'], 'dua');
       expect(metadata['duaId'], dua.id);
       expect(metadata['sourceReference'], dua.sourceReference);
     });
 
-    test('addDuaToRoutine links a lost item again instead of copying it',
-        () async {
-      final id = await addDua(isha);
-      await setMetadata(id, null);
+    test(
+      'addDuaToRoutine links a lost item again instead of copying it',
+      () async {
+        final id = await addDua(isha);
+        await setMetadata(id, null);
 
-      final result = await repository.addDuaToRoutine(dua, sleep);
+        final result = await repository.addDuaToRoutine(dua, sleep);
 
-      expect(result.wasCreated, isFalse);
-      expect(result.trackerItemId, id);
-      final items = await repository.getItems(TrackerSection.dailyAmal);
-      expect(items.where((item) => item.title == dua.title), hasLength(1));
-      final metadata = ItemMetadataSync.decode((await itemById(id)).metadataJson);
-      expect(metadata['duaId'], dua.id);
-    });
+        expect(result.wasCreated, isFalse);
+        expect(result.trackerItemId, id);
+        final items = await repository.getItems(TrackerSection.dailyAmal);
+        expect(items.where((item) => item.title == dua.title), hasLength(1));
+        final metadata = ItemMetadataSync.decode(
+          (await itemById(id)).metadataJson,
+        );
+        expect(metadata['duaId'], dua.id);
+      },
+    );
 
-    test('copies of a dua merge into the oldest, with all their times',
-        () async {
-      final first = await addDua(isha);
-      final copy = await copyOf(first, sleep);
+    test(
+      'copies of a dua merge into the oldest, with all their times',
+      () async {
+        final first = await addDua(isha);
+        final copy = await copyOf(first, sleep);
 
-      expect(await repository.mergeDuplicateDuaItems(), 1);
+        expect(await repository.mergeDuplicateDuaItems(), 1);
 
-      final kept = await itemById(first);
-      expect(
-        RoutineTimeKey.listFromValue(kept.routineSlot),
-        [isha, sleep],
-      );
-      expect((await itemById(copy)).isArchived, isTrue);
-      expect(await repository.mergeDuplicateDuaItems(), 0);
-    });
+        final kept = await itemById(first);
+        expect(RoutineTimeKey.listFromValue(kept.routineSlot), [isha, sleep]);
+        expect((await itemById(copy)).isArchived, isTrue);
+        expect(await repository.mergeDuplicateDuaItems(), 0);
+      },
+    );
 
     test('the copy with a reminder is the one kept', () async {
       final first = await addDua(isha);
@@ -141,9 +146,9 @@ void main() {
     test('copies that each have a reminder are left alone', () async {
       final first = await addDua(isha);
       final copy = await copyOf(first, sleep);
-      await database.update(database.trackerItems).write(
-        const TrackerItemsCompanion(reminderEnabled: Value(true)),
-      );
+      await database
+          .update(database.trackerItems)
+          .write(const TrackerItemsCompanion(reminderEnabled: Value(true)));
 
       expect(await repository.mergeDuplicateDuaItems(), 0);
       expect((await itemById(first)).isArchived, isFalse);
@@ -163,7 +168,9 @@ void main() {
       );
 
       expect(written, 1);
-      final metadata = ItemMetadataSync.decode((await itemById(id)).metadataJson);
+      final metadata = ItemMetadataSync.decode(
+        (await itemById(id)).metadataJson,
+      );
       expect(metadata, {
         ...lost,
         'slot_targets': {'after_isha': 3},
@@ -179,15 +186,12 @@ void main() {
       final item = await itemById(id);
       await database.delete(database.syncOutbox).go();
 
-      final written = await repository.repairItemMetadataFromServer(
-        {
-          item.remoteId: RemoteItemMetadata(
-            ItemMetadataSync.decode(item.metadataJson),
-            complete: true,
-          ),
-        },
-        serverLacksMetadataJson: const {},
-      );
+      final written = await repository.repairItemMetadataFromServer({
+        item.remoteId: RemoteItemMetadata(
+          ItemMetadataSync.decode(item.metadataJson),
+          complete: true,
+        ),
+      }, serverLacksMetadataJson: const {});
 
       expect(written, 0);
       expect(await database.select(database.syncOutbox).get(), isEmpty);
@@ -253,7 +257,11 @@ void main() {
 
     test('a failed run is tried again, at most three times', () async {
       client.fail = true;
-      for (var attempt = 0; attempt < ItemMetadataRepair.maxAttempts; attempt++) {
+      for (
+        var attempt = 0;
+        attempt < ItemMetadataRepair.maxAttempts;
+        attempt++
+      ) {
         await expectLater(repair.runOnce(userId: _userId), throwsStateError);
       }
       expect(await repair.runOnce(userId: _userId), isNull);

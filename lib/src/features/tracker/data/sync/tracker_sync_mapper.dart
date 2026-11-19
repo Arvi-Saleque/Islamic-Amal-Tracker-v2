@@ -61,8 +61,9 @@ class TrackerSyncMapper {
   }
 
   dynamic _decodeSchedule(String? jsonString) {
-    if (jsonString == null || jsonString.trim().isEmpty)
+    if (jsonString == null || jsonString.trim().isEmpty) {
       return <String, dynamic>{};
+    }
     try {
       final decoded = jsonDecode(jsonString);
       if (decoded is Map || decoded is List) return decoded;

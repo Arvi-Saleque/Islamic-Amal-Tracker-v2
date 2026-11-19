@@ -86,7 +86,7 @@ void main() {
       await tester.pumpWidget(
         createWidget(
           overallProgress: const AsyncValue.data(0.5),
-          yesterdayProgress: AsyncValue.error('error', StackTrace.empty),
+          yesterdayProgress: const AsyncValue.error('error', StackTrace.empty),
         ),
       );
       await tester.pumpAndSettle();

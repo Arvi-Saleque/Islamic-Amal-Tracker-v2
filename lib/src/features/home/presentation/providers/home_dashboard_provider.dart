@@ -394,8 +394,9 @@ final homeAmalSummaryProvider = Provider<AsyncValue<HomeAmalSummary>>((ref) {
   final categoriesAsync = ref.watch(dailyAmalCategoriesProvider);
 
   if (progressAsync.isLoading) return const AsyncValue.loading();
-  if (progressAsync.hasError)
+  if (progressAsync.hasError) {
     return AsyncValue.error(progressAsync.error!, progressAsync.stackTrace!);
+  }
 
   return progressAsync.whenData((progress) {
     final items = progress.items;
@@ -484,8 +485,9 @@ final homeDhikrSummaryProvider = Provider<AsyncValue<HomeDhikrSummary>>((ref) {
   final progressAsync = ref.watch(dhikrDailyProgressProvider(today));
 
   if (progressAsync.isLoading) return const AsyncValue.loading();
-  if (progressAsync.hasError)
+  if (progressAsync.hasError) {
     return AsyncValue.error(progressAsync.error!, progressAsync.stackTrace!);
+  }
 
   return progressAsync.whenData((progress) {
     final items = progress.items;

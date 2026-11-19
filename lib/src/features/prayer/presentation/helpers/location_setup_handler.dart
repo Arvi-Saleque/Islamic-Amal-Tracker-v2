@@ -42,11 +42,7 @@ Future<void> handleLocationSetupFlow(
       permission == LocationPermission.deniedForever) {
     if (context.mounted) {
       scaffoldMessenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.locationServicesDisabled ?? 'Location permission denied',
-          ),
-        ),
+        SnackBar(content: Text(l10n.locationServicesDisabled)),
       );
     }
     return;
@@ -62,9 +58,7 @@ Future<void> handleLocationSetupFlow(
       if (context.mounted) {
         scaffoldMessenger.showSnackBar(
           SnackBar(
-            content: Text(
-              l10n.locationServicesDisabled ?? 'Location services disabled',
-            ),
+            content: Text(l10n.locationServicesDisabled),
             action: SnackBarAction(
               label: 'Settings',
               onPressed: () => Geolocator.openLocationSettings(),

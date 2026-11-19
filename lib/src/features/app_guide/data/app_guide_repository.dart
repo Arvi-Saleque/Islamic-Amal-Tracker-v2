@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/onboarding/domain/showcase_tour_id.dart';
-import '../../../core/theme/app_theme_tokens.dart';
 import '../../settings/data/settings_repository.dart';
 import '../domain/feature_guide.dart';
 
@@ -752,7 +750,7 @@ class AppGuideRepository {
         timestampLabel: '16:02',
         showcaseTourId: ShowcaseTourId.reminders,
       ),
-      TutorialVideo(
+      const TutorialVideo(
         id: 't_strong_alarm',
         categoryId: 'reminders',
         title: 'Special Strong Alarm',

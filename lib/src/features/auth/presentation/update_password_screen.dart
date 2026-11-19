@@ -46,8 +46,7 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
   void _validatePassword() {
     final value = _passwordController.text;
     setState(() {
-      _hasMinLength =
-          value.length >= AuthValidator.minSignUpPasswordLength;
+      _hasMinLength = value.length >= AuthValidator.minSignUpPasswordLength;
       _hasUppercase = value.contains(RegExp(r'[A-Z]'));
       _hasDigit = value.contains(RegExp(r'[0-9]'));
     });
@@ -119,7 +118,7 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
-                l10n.passwordUpdatedTitle ?? 'Password Updated',
+                l10n.passwordUpdatedTitle,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: colorScheme.onSurface,
@@ -128,8 +127,7 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                l10n.passwordUpdatedSubtitle ??
-                    'Your password has been changed successfully.',
+                l10n.passwordUpdatedSubtitle,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
                 ),
@@ -192,7 +190,7 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(
-                  l10n.updatePasswordTitle ?? 'Create New Password',
+                  l10n.updatePasswordTitle,
                   style: textTheme.headlineMedium?.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w700,
@@ -202,8 +200,7 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  l10n.updatePasswordSubtitle ??
-                      'Your new password must be different from previous used passwords.',
+                  l10n.updatePasswordSubtitle,
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
                   ),
@@ -216,7 +213,7 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
                     children: [
                       PremiumTextField(
                         controller: _passwordController,
-                        labelText: l10n.newPassword ?? 'New Password',
+                        labelText: l10n.newPassword,
                         hintText: '••••••••',
                         prefixIcon: Icons.lock_outline_rounded,
                         textInputAction: TextInputAction.next,
@@ -265,7 +262,7 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
                       const SizedBox(height: AppSpacing.lg),
                       PremiumTextField(
                         controller: _confirmPasswordController,
-                        labelText: l10n.confirmPassword ?? 'Confirm Password',
+                        labelText: l10n.confirmPassword,
                         hintText: '••••••••',
                         prefixIcon: Icons.lock_rounded,
                         textInputAction: TextInputAction.done,
@@ -335,7 +332,7 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
                   const Center(child: CircularProgressIndicator())
                 else
                   PremiumPillButton(
-                    label: l10n.updatePasswordBtn ?? 'Update Password',
+                    label: l10n.updatePasswordBtn,
                     onPressed: _submit,
                     accentColor: tokens.primaryAccent,
                   ),
@@ -355,8 +352,7 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
       case 'authErrorWeakPassword':
         return l10n.authErrorWeakPassword;
       case 'authErrorSamePassword':
-        return l10n.authErrorSamePassword ??
-            'New password should be different from the old password.';
+        return l10n.authErrorSamePassword;
       case 'authErrorNetworkFailure':
         return l10n.authErrorNetworkFailure;
       case 'authErrorCloudUnavailable':
@@ -366,7 +362,7 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
       case 'authErrorUnknown':
         return l10n.authErrorUnknown;
       case 'authErrorPasswordsDoNotMatch':
-        return l10n.authErrorPasswordsDoNotMatch ?? 'Passwords do not match.';
+        return l10n.authErrorPasswordsDoNotMatch;
       default:
         // Try falling back to existing mapping from auth_screens.dart if needed,
         // but typically Update Password only encounters weak password or network errors.

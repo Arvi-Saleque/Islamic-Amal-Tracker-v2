@@ -102,9 +102,7 @@ class _EditLifetimeBacklogDialogState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            AppLocalizations.of(context).failedToSavePrayer,
-          ),
+          content: Text(AppLocalizations.of(context).failedToSavePrayer),
         ),
       );
     } finally {

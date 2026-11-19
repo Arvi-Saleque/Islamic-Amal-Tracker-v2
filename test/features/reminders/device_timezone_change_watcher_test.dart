@@ -45,14 +45,17 @@ void main() {
     expect(changes, isEmpty);
   });
 
-  test('a change while the app was closed is noticed on the next start', () async {
-    zones = ['Asia/Dhaka'];
-    await watcher(persist: true).check();
-    expect(stored, 'Asia/Dhaka');
+  test(
+    'a change while the app was closed is noticed on the next start',
+    () async {
+      zones = ['Asia/Dhaka'];
+      await watcher(persist: true).check();
+      expect(stored, 'Asia/Dhaka');
 
-    zones = ['Europe/London'];
-    expect(await watcher(persist: true).check(), isTrue);
-    expect(changes, ['Europe/London']);
-    expect(stored, 'Europe/London');
-  });
+      zones = ['Europe/London'];
+      expect(await watcher(persist: true).check(), isTrue);
+      expect(changes, ['Europe/London']);
+      expect(stored, 'Europe/London');
+    },
+  );
 }

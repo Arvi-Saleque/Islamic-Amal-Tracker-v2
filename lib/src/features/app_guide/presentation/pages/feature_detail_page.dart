@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../../../shared/widgets/premium_widgets.dart';
 import '../../application/app_guide_providers.dart';
 import '../../data/app_guide_repository.dart';
 import '../../domain/feature_guide.dart';
@@ -28,7 +27,7 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final detail = ref
         .watch(appGuideRepositoryProvider)
@@ -428,44 +427,39 @@ class _FeatureDetailPageState extends ConsumerState<FeatureDetailPage> {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        ...detail.faqs
-            .map(
-              (faq) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Theme(
-                  data: Theme.of(
-                    context,
-                  ).copyWith(dividerColor: Colors.transparent),
-                  child: ExpansionTile(
-                    title: Text(
-                      faq.question,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: tokens.textPrimary,
-                      ),
-                    ),
-                    iconColor: tokens.primaryAccent,
-                    collapsedIconColor: tokens.textSecondary,
-                    childrenPadding: const EdgeInsets.only(
-                      left: AppSpacing.md,
-                      right: AppSpacing.md,
-                      bottom: AppSpacing.md,
-                    ),
-                    children: [
-                      Text(
-                        faq.answer,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: tokens.textSecondary,
-                        ),
-                      ),
-                    ],
+        ...detail.faqs.map(
+          (faq) => Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Theme(
+              data: Theme.of(
+                context,
+              ).copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                title: Text(
+                  faq.question,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: tokens.textPrimary,
                   ),
                 ),
+                iconColor: tokens.primaryAccent,
+                collapsedIconColor: tokens.textSecondary,
+                childrenPadding: const EdgeInsets.only(
+                  left: AppSpacing.md,
+                  right: AppSpacing.md,
+                  bottom: AppSpacing.md,
+                ),
+                children: [
+                  Text(
+                    faq.answer,
+                    style: TextStyle(fontSize: 14, color: tokens.textSecondary),
+                  ),
+                ],
               ),
-            )
-            .toList(),
+            ),
+          ),
+        ),
       ],
     );
   }

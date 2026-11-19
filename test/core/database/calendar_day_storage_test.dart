@@ -2,7 +2,6 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
-import 'package:islamic_amal_tracker_v2/src/core/database/type_converters/calendar_day_converter.dart';
 
 void main() {
   group('CalendarDayConverter', () {

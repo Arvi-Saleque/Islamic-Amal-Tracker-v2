@@ -253,7 +253,9 @@ void main() {
     expect(row.id, id);
     expect(row.focusSeconds, 1800);
     await (database.update(database.focusSessions)).write(
-      const FocusSessionsCompanion(syncStatus: Value(SyncRecordStatuses.synced)),
+      const FocusSessionsCompanion(
+        syncStatus: Value(SyncRecordStatuses.synced),
+      ),
     );
   });
 }

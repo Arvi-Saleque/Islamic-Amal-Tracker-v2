@@ -10,7 +10,6 @@ import '../../data/prayer_settings_repository.dart';
 import '../../data/prayer_time_models.dart';
 import '../../data/prayer_time_service.dart';
 import '../../domain/prayer_window_resolver.dart';
-import '../helpers/location_setup_handler.dart';
 import '../prayer_times_card.dart';
 import '../sheets/all_prayer_times_sheet.dart';
 import '../prayer_showcase.dart';

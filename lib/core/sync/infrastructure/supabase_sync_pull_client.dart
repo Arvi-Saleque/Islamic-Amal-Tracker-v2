@@ -73,10 +73,7 @@ final class SupabaseSyncPullClient implements SyncPullClient {
         return await _client.rpc<Object?>(
           rpcName,
           params: {
-            'request': {
-              ...request.toJson(),
-              'schemaVersion': ?version,
-            },
+            'request': {...request.toJson(), 'schemaVersion': ?version},
           },
         );
       } on PostgrestException catch (error) {

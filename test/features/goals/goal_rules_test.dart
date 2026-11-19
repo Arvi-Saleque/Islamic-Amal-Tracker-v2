@@ -45,8 +45,14 @@ void main() {
   group('goalProgress', () {
     test('counts milestones when the goal has any', () {
       final progress = goalProgress(
-        milestones: [_step('a', doneAt: done), _step('b')],
-        tasks: [_task('t1', doneAt: done), _task('t2', doneAt: done)],
+        milestones: [
+          _step('a', doneAt: done),
+          _step('b'),
+        ],
+        tasks: [
+          _task('t1', doneAt: done),
+          _task('t2', doneAt: done),
+        ],
       );
       expect(progress.fromMilestones, isTrue);
       expect(progress.done, 1);

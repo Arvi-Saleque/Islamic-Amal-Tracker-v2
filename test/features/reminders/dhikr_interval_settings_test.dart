@@ -7,19 +7,22 @@ import 'package:islamic_amal_tracker_v2/src/features/settings/presentation/widge
 void main() {
   const kind = DhikrIntervalKind.durood;
 
-  test('both kinds default ON, every 30m, until 10pm, sound, lock screen, 11/tap', () {
-    for (final kind in DhikrIntervalKind.values) {
-      final s = DhikrIntervalSettings.decode(kind, null);
-      expect(s.enabled, isTrue);
-      expect(s.intervalMinutes, 30);
-      expect(s.endMinute, 22 * 60);
-      expect(s.audio, isTrue);
-      expect(s.fullScreen, isTrue);
-      expect(s.countPerTap, 11);
-      expect(s.quietSlots, isEmpty);
-      expect(kind.settingKey, 'dhikr_interval.${kind.id}');
-    }
-  });
+  test(
+    'both kinds default ON, every 30m, until 10pm, sound, lock screen, 11/tap',
+    () {
+      for (final kind in DhikrIntervalKind.values) {
+        final s = DhikrIntervalSettings.decode(kind, null);
+        expect(s.enabled, isTrue);
+        expect(s.intervalMinutes, 30);
+        expect(s.endMinute, 22 * 60);
+        expect(s.audio, isTrue);
+        expect(s.fullScreen, isTrue);
+        expect(s.countPerTap, 11);
+        expect(s.quietSlots, isEmpty);
+        expect(kind.settingKey, 'dhikr_interval.${kind.id}');
+      }
+    },
+  );
 
   test('explicitly disabled settings stay disabled across updates', () {
     const saved = DhikrIntervalSettings(
@@ -36,18 +39,21 @@ void main() {
     expect(reloaded.fullScreen, isFalse);
   });
 
-  test('missing fields inherit the new defaults without changing explicit OFF', () {
-    final missing = DhikrIntervalSettings.decode(kind, '{}');
-    expect(missing.enabled, isTrue);
-    expect(missing.intervalMinutes, 30);
-    expect(missing.fullScreen, isTrue);
-    final explicitlyOff = DhikrIntervalSettings.decode(
-      kind,
-      jsonEncode({'enabled': false, 'fullScreen': false}),
-    );
-    expect(explicitlyOff.enabled, isFalse);
-    expect(explicitlyOff.fullScreen, isFalse);
-  });
+  test(
+    'missing fields inherit the new defaults without changing explicit OFF',
+    () {
+      final missing = DhikrIntervalSettings.decode(kind, '{}');
+      expect(missing.enabled, isTrue);
+      expect(missing.intervalMinutes, 30);
+      expect(missing.fullScreen, isTrue);
+      final explicitlyOff = DhikrIntervalSettings.decode(
+        kind,
+        jsonEncode({'enabled': false, 'fullScreen': false}),
+      );
+      expect(explicitlyOff.enabled, isFalse);
+      expect(explicitlyOff.fullScreen, isFalse);
+    },
+  );
 
   test('round trip keeps every field', () {
     const s = DhikrIntervalSettings(
@@ -55,9 +61,7 @@ void main() {
       enabled: true,
       intervalMinutes: 90,
       endMinute: 30,
-      quietSlots: [
-        DhikrQuietSlot(startMinute: 14 * 60, endMinute: 17 * 60),
-      ],
+      quietSlots: [DhikrQuietSlot(startMinute: 14 * 60, endMinute: 17 * 60)],
       audio: false,
       fullScreen: true,
       countPerTap: 33,
@@ -97,7 +101,10 @@ void main() {
     expect(s.endMinute, DhikrIntervalSettings.defaultEndMinute);
     expect(s.countPerTap, 1);
     expect(s.quietSlots.length, DhikrIntervalSettings.maxQuietSlots);
-    expect(s.quietSlots.first, const DhikrQuietSlot(startMinute: 60, endMinute: 120));
+    expect(
+      s.quietSlots.first,
+      const DhikrQuietSlot(startMinute: 60, endMinute: 120),
+    );
   });
 
   test('native config carries both kinds and the texts', () {

@@ -51,7 +51,11 @@ bool titleInOtherLanguage(String title, {required bool bangla}) {
 
 /// The name to show for [item] on screen (the dua's name in the app's
 /// language when needed, else the item's own title).
-String duaAwareItemTitle(BuildContext context, WidgetRef ref, TrackerItem item) {
+String duaAwareItemTitle(
+  BuildContext context,
+  WidgetRef ref,
+  TrackerItem item,
+) {
   final duaId = duaIdOfItem(item);
   if (duaId == null) return item.title;
   final bangla = DuaL10nHelper.isBangla(context);

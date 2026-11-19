@@ -59,11 +59,12 @@ void main() {
           ) async {
             if (call.method == 'dismissStrongAlarm' ||
                 call.method == 'snoozeStrongAlarm') {
-              if (!nativeActionSuccess)
+              if (!nativeActionSuccess) {
                 throw PlatformException(
                   code: 'ERROR',
                   message: 'Simulated failure',
                 );
+              }
               return true;
             }
             if (call.method == 'getPendingActions') return '';
@@ -227,9 +228,6 @@ void main() {
           hour: 10,
           minute: 0,
           deliveryMode: DeliveryMode.strongAlarm,
-        );
-        final req = const MethodChannel('dummy').codec.decodeEnvelope(
-          const StandardMethodCodec().encodeSuccessEnvelope(null),
         );
         // We can invoke _handlePendingAction using reflection or its test-visible alias
         final res = await service.handlePendingActionForTesting(

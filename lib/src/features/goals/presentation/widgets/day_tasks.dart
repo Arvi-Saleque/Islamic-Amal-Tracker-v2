@@ -74,10 +74,7 @@ class DayTasksCard extends ConsumerWidget {
                 if (isToday)
                   IconButton(
                     tooltip: l10n.goalsNewTask,
-                    icon: Icon(
-                      Icons.add_rounded,
-                      color: tokens.primaryAccent,
-                    ),
+                    icon: Icon(Icons.add_rounded, color: tokens.primaryAccent),
                     onPressed: () => showTaskEditorSheet(context, day: day),
                   ),
               ],

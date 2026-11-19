@@ -1,7 +1,7 @@
 import '../../../../core/localization/generated/app_localizations.dart';
 
-/// The single onboarding starter preset: dhikr, Quran and three surahs,
-/// without reminders. "Manual" (OnboardingMode.manual) adds nothing.
+/// The single onboarding starter preset: the day templates' regular amal
+/// plus Surah Yasin and Waqiah, without reminders. "Manual" (OnboardingMode.manual) adds nothing.
 enum OnboardingStarterPreset {
   dhikrQuran;
 

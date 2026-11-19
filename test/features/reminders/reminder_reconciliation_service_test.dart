@@ -59,12 +59,12 @@ class FakeFlutterLocalNotificationsPlugin
 DailyPrayerTimes fakePrayerTimes(PrayerTimeSettings settings, DateTime date) {
   return DailyPrayerTimes(
     date: date,
-    fajr: TimeOfDay(hour: 5, minute: 0),
-    sunrise: TimeOfDay(hour: 6, minute: 0),
-    dhuhr: TimeOfDay(hour: 12, minute: 0),
-    asr: TimeOfDay(hour: 15, minute: 0),
-    maghrib: TimeOfDay(hour: 18, minute: 0),
-    isha: TimeOfDay(hour: 19, minute: 0),
+    fajr: const TimeOfDay(hour: 5, minute: 0),
+    sunrise: const TimeOfDay(hour: 6, minute: 0),
+    dhuhr: const TimeOfDay(hour: 12, minute: 0),
+    asr: const TimeOfDay(hour: 15, minute: 0),
+    maghrib: const TimeOfDay(hour: 18, minute: 0),
+    isha: const TimeOfDay(hour: 19, minute: 0),
     timezone: 'UTC',
     methodName: 'Test',
   );

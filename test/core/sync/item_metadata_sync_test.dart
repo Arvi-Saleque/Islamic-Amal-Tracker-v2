@@ -123,7 +123,10 @@ void main() {
 
     test('sameMetadata ignores key order', () {
       expect(
-        ItemMetadataSync.sameMetadata('{"a":1,"b":{"c":2,"d":3}}', '{"b":{"d":3,"c":2},"a":1}'),
+        ItemMetadataSync.sameMetadata(
+          '{"a":1,"b":{"c":2,"d":3}}',
+          '{"b":{"d":3,"c":2},"a":1}',
+        ),
         isTrue,
       );
       expect(ItemMetadataSync.sameMetadata('{"a":1}', '{"a":2}'), isFalse);
@@ -148,11 +151,15 @@ void main() {
 
     test('metadata_json is sent as an object', () {
       expect(
-        sent(op(SyncTableNames.dhikrItems, {'metadata_json': '{"a":1}'}))['metadata_json'],
+        sent(
+          op(SyncTableNames.dhikrItems, {'metadata_json': '{"a":1}'}),
+        )['metadata_json'],
         {'a': 1},
       );
       expect(
-        sent(op(SyncTableNames.readingItems, {'metadata_json': null}))['metadata_json'],
+        sent(
+          op(SyncTableNames.readingItems, {'metadata_json': null}),
+        )['metadata_json'],
         <String, dynamic>{},
       );
     });
@@ -166,9 +173,11 @@ void main() {
       );
       expect(payload['metadata_json'], {'duaId': 'd1'});
       expect(
-        sent(op(SyncTableNames.dhikrItems, {
-          'schedule_json': {'days': 1},
-        })).containsKey('metadata_json'),
+        sent(
+          op(SyncTableNames.dhikrItems, {
+            'schedule_json': {'days': 1},
+          }),
+        ).containsKey('metadata_json'),
         isFalse,
       );
     });
@@ -308,33 +317,37 @@ void main() {
         'schedule_json': schedule,
       });
 
-      final after = ItemMetadataSync.decode((await itemById(item.id)).metadataJson);
+      final after = ItemMetadataSync.decode(
+        (await itemById(item.id)).metadataJson,
+      );
       expect(after['duaId'], 'masnun_dua_01_sleep');
       expect(after['slot_sort_orders'], {'after_isha': 52});
       expect(after['sourceReference'], isNotNull);
     });
 
-    test('metadata_json wins and keeps identity keys, with nothing to push',
-        () async {
-      final item = await syncedDuaItem();
-      final before = ItemMetadataSync.decode(item.metadataJson);
-      await pull(item, {
-        'metadata_json': {
-          'slot_targets': {'after_isha': 33},
-        },
-        'schedule_json': <String, dynamic>{},
-      });
+    test(
+      'metadata_json wins and keeps identity keys, with nothing to push',
+      () async {
+        final item = await syncedDuaItem();
+        final before = ItemMetadataSync.decode(item.metadataJson);
+        await pull(item, {
+          'metadata_json': {
+            'slot_targets': {'after_isha': 33},
+          },
+          'schedule_json': <String, dynamic>{},
+        });
 
-      final after = await itemById(item.id);
-      expect(ItemMetadataSync.decode(after.metadataJson), {
-        'slot_targets': {'after_isha': 33},
-        'source': before['source'],
-        'duaId': before['duaId'],
-        'sourceReference': before['sourceReference'],
-      });
-      expect(after.syncStatus, SyncRecordStatuses.synced);
-      expect(await outbox(), isEmpty);
-    });
+        final after = await itemById(item.id);
+        expect(ItemMetadataSync.decode(after.metadataJson), {
+          'slot_targets': {'after_isha': 33},
+          'source': before['source'],
+          'duaId': before['duaId'],
+          'sourceReference': before['sourceReference'],
+        });
+        expect(after.syncStatus, SyncRecordStatuses.synced);
+        expect(await outbox(), isEmpty);
+      },
+    );
 
     test('a dhikr row with only copied columns is laid over the phone '
         'metadata', () async {
@@ -345,7 +358,9 @@ void main() {
         'arabic_text': 'new text',
       }, tableName: SyncTableNames.dhikrItems);
 
-      final after = ItemMetadataSync.decode((await itemById(item.id)).metadataJson);
+      final after = ItemMetadataSync.decode(
+        (await itemById(item.id)).metadataJson,
+      );
       expect(after, {...before, 'arabic_text': 'new text'});
       final ops = await outbox();
       expect(ops.single.recordTableName, SyncTableNames.dhikrItems);
@@ -434,7 +449,10 @@ void main() {
     test('push sends the whole metadata as metadata_json', () async {
       final item = await syncedDuaItem();
       final payload = const TrackerSyncMapper().itemToPayload(item);
-      expect(payload['metadata_json'], ItemMetadataSync.decode(item.metadataJson));
+      expect(
+        payload['metadata_json'],
+        ItemMetadataSync.decode(item.metadataJson),
+      );
     });
   });
 }

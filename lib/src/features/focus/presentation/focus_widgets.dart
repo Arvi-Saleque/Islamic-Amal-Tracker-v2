@@ -77,7 +77,9 @@ class _FocusBarState extends ConsumerState<FocusBar> {
           child: Row(
             children: [
               Icon(
-                timer.isPaused ? Icons.pause_circle_rounded : Icons.timer_rounded,
+                timer.isPaused
+                    ? Icons.pause_circle_rounded
+                    : Icons.timer_rounded,
                 color: tokens.primaryAccent,
               ),
               const SizedBox(width: AppSpacing.sm),

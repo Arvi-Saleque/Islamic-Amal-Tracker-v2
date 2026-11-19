@@ -191,8 +191,8 @@ void main() {
       expect(initialIndicator.value, greaterThan(0.0));
 
       ReminderNotificationService.activeStrongAlarmUiStateNotifier.value =
-          ActiveStrongAlarmUiState(
-            trigger: const NativeStrongAlarmTrigger(
+          const ActiveStrongAlarmUiState(
+            trigger: NativeStrongAlarmTrigger(
               ruleId: 'r1',
               occurrenceId: 'o1',
               triggerAtMillis: 0,
@@ -248,8 +248,8 @@ void main() {
         };
 
         ReminderNotificationService.activeStrongAlarmUiStateNotifier.value =
-            ActiveStrongAlarmUiState(
-              trigger: const NativeStrongAlarmTrigger(
+            const ActiveStrongAlarmUiState(
+              trigger: NativeStrongAlarmTrigger(
                 ruleId: 'r1',
                 occurrenceId: 'o1',
                 triggerAtMillis: 0,
@@ -322,8 +322,8 @@ void main() {
         };
 
         ReminderNotificationService.activeStrongAlarmUiStateNotifier.value =
-            ActiveStrongAlarmUiState(
-              trigger: const NativeStrongAlarmTrigger(
+            const ActiveStrongAlarmUiState(
+              trigger: NativeStrongAlarmTrigger(
                 ruleId: 'r1',
                 occurrenceId: 'o1',
                 triggerAtMillis: 0,

@@ -87,12 +87,17 @@ final screenWindowsProvider =
         if (!start.isBefore(now)) continue;
         if (end.isAfter(now)) end = now;
         windows.add(
-          ScreenWindow(kind: ScreenWindowKind.focusBlock, start: start, end: end),
+          ScreenWindow(
+            kind: ScreenWindowKind.focusBlock,
+            start: start,
+            end: end,
+          ),
         );
       }
 
-      final prayers = (await ref.watch(plannerPrayerDayProvider(day).future))
-          .minutes;
+      final prayers = (await ref.watch(
+        plannerPrayerDayProvider(day).future,
+      )).minutes;
       final logs = await ref.watch(_prayerLogsOfDayProvider(day).future);
       DateTime? markedAt(String name) {
         for (final log in logs) {

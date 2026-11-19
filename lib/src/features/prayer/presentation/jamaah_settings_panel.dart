@@ -62,27 +62,27 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (widget.showHeader) ...[
-        Row(
-          children: [
-            Icon(Icons.group_rounded, color: tokens.primaryAccent, size: 20),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              l10n.jamaahReminderHubTitle,
-              style: TextStyle(
-                color: tokens.textPrimary,
-                fontWeight: FontWeight.w700,
-                fontSize: 16,
-                letterSpacing: -0.3,
+          Row(
+            children: [
+              Icon(Icons.group_rounded, color: tokens.primaryAccent, size: 20),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                l10n.jamaahReminderHubTitle,
+                style: TextStyle(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  letterSpacing: -0.3,
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(
-          l10n.jamaahReminderHubSubtitle,
-          style: TextStyle(color: tokens.textSecondary, fontSize: 12),
-        ),
-        const SizedBox(height: AppSpacing.md),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.jamaahReminderHubSubtitle,
+            style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+          ),
+          const SizedBox(height: AppSpacing.md),
         ],
         ...prayers.map((prayer) {
           final isExpanded = _expandedPrayerKey == prayer;
@@ -434,30 +434,8 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                 ),
                               )
                             else ...[
-                            Text(
-                              l10n.beforeJamaahOffset,
-                              style: TextStyle(
-                                color: tokens.textSecondary,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            _OffsetSelector(
-                              selectedOffset: offset,
-                              onSelected: (newOffset) => _updateJamaahReminder(
-                                prayer,
-                                displayName,
-                                newOffset,
-                                deliveryMode,
-                                rule,
-                              ),
-                            ),
-                            if (offset > 0) ...[
-                              const SizedBox(height: AppSpacing.md),
                               Text(
-                                l10n.deliveryMode,
+                                l10n.beforeJamaahOffset,
                                 style: TextStyle(
                                   color: tokens.textSecondary,
                                   fontSize: 11,
@@ -466,17 +444,41 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              _AlertStyleSelector(
-                                selectedMode: deliveryMode,
-                                onSelected: (newMode) => _updateJamaahReminder(
-                                  prayer,
-                                  displayName,
-                                  offset,
-                                  newMode,
-                                  rule,
-                                ),
+                              _OffsetSelector(
+                                selectedOffset: offset,
+                                onSelected: (newOffset) =>
+                                    _updateJamaahReminder(
+                                      prayer,
+                                      displayName,
+                                      newOffset,
+                                      deliveryMode,
+                                      rule,
+                                    ),
                               ),
-                            ],
+                              if (offset > 0) ...[
+                                const SizedBox(height: AppSpacing.md),
+                                Text(
+                                  l10n.deliveryMode,
+                                  style: TextStyle(
+                                    color: tokens.textSecondary,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                _AlertStyleSelector(
+                                  selectedMode: deliveryMode,
+                                  onSelected: (newMode) =>
+                                      _updateJamaahReminder(
+                                        prayer,
+                                        displayName,
+                                        offset,
+                                        newMode,
+                                        rule,
+                                      ),
+                                ),
+                              ],
                             ],
                           ],
                         ),
@@ -599,7 +601,10 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
 
   /// Jamaat first: the core reminder of [prayer] moves before the jamaat
   /// (or back). Errors only show the usual warning.
-  Future<void> _followJamaah(String prayer, {bool userSetJamaah = false}) async {
+  Future<void> _followJamaah(
+    String prayer, {
+    bool userSetJamaah = false,
+  }) async {
     try {
       await ref
           .read(jamaahCoreRemindersProvider)
@@ -672,13 +677,12 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
           prayerRelativeRules: rules,
         );
       }
-      return scheduler
-          .rescheduleJamaahRemindersForPrayer(
-            prayer: prayer,
-            settings: settings,
-            jamaahSettings: jamaah,
-            prayerRelativeRules: rules,
-          );
+      return scheduler.rescheduleJamaahRemindersForPrayer(
+        prayer: prayer,
+        settings: settings,
+        jamaahSettings: jamaah,
+        prayerRelativeRules: rules,
+      );
     });
   }
 

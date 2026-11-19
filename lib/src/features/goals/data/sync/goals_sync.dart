@@ -215,10 +215,9 @@ class GoalsSyncRefs {
   }
 
   Future<String> localMilestoneId(String milestoneRemoteId) async {
-    final row =
-        await (_db.select(_db.goalMilestones)
-              ..where((m) => m.remoteId.equals(milestoneRemoteId)))
-            .getSingleOrNull();
+    final row = await (_db.select(
+      _db.goalMilestones,
+    )..where((m) => m.remoteId.equals(milestoneRemoteId))).getSingleOrNull();
     return row?.id ?? milestoneRemoteId;
   }
 
@@ -264,17 +263,14 @@ class GoalsSyncRefs {
     return row?.id ?? taskRemoteId;
   }
 
-  Future<Map<String, dynamic>> sessionPayload(FocusSession row) async =>
-      GoalsSyncMapper.sessionPayload(
-        row,
-        goalRemoteId: row.goalId == null
-            ? null
-            : await remoteGoalId(row.goalId!),
-        taskRemoteId: row.taskId == null
-            ? null
-            : await remoteTaskId(row.taskId!),
-        category: await remoteCategory(row.category),
-      );
+  Future<Map<String, dynamic>> sessionPayload(
+    FocusSession row,
+  ) async => GoalsSyncMapper.sessionPayload(
+    row,
+    goalRemoteId: row.goalId == null ? null : await remoteGoalId(row.goalId!),
+    taskRemoteId: row.taskId == null ? null : await remoteTaskId(row.taskId!),
+    category: await remoteCategory(row.category),
+  );
 }
 
 /// Writes server rows of the goal tables into the local database. Like the
@@ -535,8 +531,7 @@ class GoalsRemoteWriter {
         final existing = await (_db.select(
           _db.focusSessions,
         )..where((r) => r.remoteId.equals(remoteId))).getSingleOrNull();
-        final day =
-            PlannerSyncMapper.calendarDay(p, 'day') ?? existing?.day;
+        final day = PlannerSyncMapper.calendarDay(p, 'day') ?? existing?.day;
         if (day == null) {
           throw FormatException('focus_sessions needs day.', p);
         }

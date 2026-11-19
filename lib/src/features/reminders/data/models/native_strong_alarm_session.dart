@@ -36,14 +36,17 @@ class NativeStrongAlarmSession {
   static NativeStrongAlarmSession? tryParse(Map<Object?, Object?>? map) {
     if (map == null) return null;
 
-    if (map['ruleId'] is! String || (map['ruleId'] as String).trim().isEmpty)
+    if (map['ruleId'] is! String || (map['ruleId'] as String).trim().isEmpty) {
       return null;
+    }
     if (map['occurrenceId'] is! String ||
-        (map['occurrenceId'] as String).trim().isEmpty)
+        (map['occurrenceId'] as String).trim().isEmpty) {
       return null;
+    }
     if (map['sessionToken'] is! String ||
-        (map['sessionToken'] as String).trim().isEmpty)
+        (map['sessionToken'] as String).trim().isEmpty) {
       return null;
+    }
 
     final ruleId = (map['ruleId'] as String).trim();
     final occurrenceId = (map['occurrenceId'] as String).trim();
@@ -59,22 +62,26 @@ class NativeStrongAlarmSession {
           'DUA_RINGING',
           'DISMISSED',
           'SNOOZED',
-        ].contains(stateStr))
+        ].contains(stateStr)) {
       return null;
+    }
 
     final phaseStr = map['missionPhase'];
     if (phaseStr is! String ||
-        !const ['NONE', 'CHALLENGE', 'WAKE_UP_DUA'].contains(phaseStr))
+        !const ['NONE', 'CHALLENGE', 'WAKE_UP_DUA'].contains(phaseStr)) {
       return null;
+    }
 
     // Validate state/phase combinations
     if (stateStr == 'RINGING' && phaseStr != 'NONE') return null;
     if ((stateStr == 'MISSION_MUTED' || stateStr == 'MISSION_RINGING') &&
-        phaseStr != 'CHALLENGE')
+        phaseStr != 'CHALLENGE') {
       return null;
+    }
     if ((stateStr == 'DUA_MUTED' || stateStr == 'DUA_RINGING') &&
-        phaseStr != 'WAKE_UP_DUA')
+        phaseStr != 'WAKE_UP_DUA') {
       return null;
+    }
     // Terminal states (DISMISSED, SNOOZED) can have any phase (whichever they ended at).
 
     if (map['missionRequired'] is! bool) return null;
@@ -105,8 +112,9 @@ class NativeStrongAlarmSession {
       if (missionType == null || missionType.isEmpty) return null;
       // Typing missions do not have a missionTarget
       if (missionType != 'typing' &&
-          (missionTarget == null || missionTarget <= 0))
+          (missionTarget == null || missionTarget <= 0)) {
         return null;
+      }
     }
 
     return NativeStrongAlarmSession(

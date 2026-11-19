@@ -553,9 +553,11 @@ bool currentStreakReachesPeriodStart(
   }
   final start = AppDateUtils.dateOnly(report.startDate);
   final span =
-      DateTime.utc(lastCounted.year, lastCounted.month, lastCounted.day)
-          .difference(DateTime.utc(start.year, start.month, start.day))
-          .inDays +
+      DateTime.utc(
+        lastCounted.year,
+        lastCounted.month,
+        lastCounted.day,
+      ).difference(DateTime.utc(start.year, start.month, start.day)).inDays +
       1;
   return span > 0 && report.currentStreak >= span;
 }

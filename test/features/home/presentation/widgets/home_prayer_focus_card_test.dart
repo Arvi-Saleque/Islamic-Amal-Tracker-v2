@@ -188,7 +188,7 @@ void main() {
     );
 
     test('resolver null output becomes unavailable', () {
-      final state = HomePrayerHeroState(
+      final state = const HomePrayerHeroState(
         status: HomePrayerHeroStatus.unavailable,
         summary: _emptySummary,
       );
@@ -196,7 +196,7 @@ void main() {
     });
 
     test('tomorrow loading after Isha produces loading, not blank UI', () {
-      final state = HomePrayerHeroState(
+      final state = const HomePrayerHeroState(
         status: HomePrayerHeroStatus.loading,
         summary: _emptySummary,
       );
@@ -204,7 +204,7 @@ void main() {
     });
 
     test('tomorrow error after Isha produces a visible error state', () {
-      final state = HomePrayerHeroState(
+      final state = const HomePrayerHeroState(
         status: HomePrayerHeroStatus.error,
         errorType: HomePrayerHeroError.unknown,
         summary: _emptySummary,

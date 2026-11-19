@@ -416,76 +416,6 @@ class _ReliabilityGroupedSections extends ConsumerWidget {
   }
 }
 
-bool _hasBackgroundIssue(ReminderReliabilityStatus status) {
-  return status.issues.any(
-    (issue) => issue.type == ReminderReliabilityIssueType.background,
-  );
-}
-
-class _SetupSection extends StatelessWidget {
-  const _SetupSection({
-    required this.title,
-    required this.description,
-    required this.accent,
-    required this.children,
-  });
-
-  final String title;
-  final String description;
-  final Color accent;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final radius = BorderRadius.circular(tokens.cardRadius);
-    return Material(
-      color: tokens.cardBackground,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide(color: accent.withValues(alpha: 0.16)),
-      ),
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs,
-          ),
-          childrenPadding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            0,
-            AppSpacing.md,
-            AppSpacing.md,
-          ),
-          iconColor: accent,
-          collapsedIconColor: tokens.textMuted,
-          title: Text(
-            title,
-            style: TextStyle(
-              color: tokens.textPrimary,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(
-              description,
-              style: TextStyle(
-                color: tokens.textSecondary,
-                fontSize: 12,
-                height: 1.3,
-              ),
-            ),
-          ),
-          children: children,
-        ),
-      ),
-    );
-  }
-}
-
 Future<void> showReminderReliabilitySheet(BuildContext context, WidgetRef ref) {
   return showModalBottomSheet<void>(
     context: context,
@@ -608,104 +538,6 @@ class _ReliabilitySheetContent extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         _ReliabilityGroupedSections(status: status),
       ],
-    );
-  }
-}
-
-class _ReliabilityRow extends ConsumerWidget {
-  const _ReliabilityRow({
-    required this.type,
-    required this.ok,
-    required this.action,
-    this.recommended = false,
-    this.channelHealth,
-    this.optional = false,
-    this.compact = false,
-    this.customTitle,
-    this.customMessage,
-  });
-
-  final ReminderReliabilityIssueType type;
-  final bool ok;
-  final ReminderReliabilityAction action;
-  final bool recommended;
-  final ReminderChannelHealth? channelHealth;
-  final bool optional;
-  final bool compact;
-  final String? customTitle;
-  final String? customMessage;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final l10n = AppLocalizations.of(context);
-    final accent = ok
-        ? tokens.successColor
-        : (recommended || optional ? tokens.infoColor : tokens.warningColor);
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: compact ? AppSpacing.xs : AppSpacing.sm),
-      child: Container(
-        padding: EdgeInsets.all(compact ? AppSpacing.sm : AppSpacing.md),
-        decoration: BoxDecoration(
-          color: tokens.cardBackgroundSoft,
-          borderRadius: BorderRadius.circular(tokens.cardRadius),
-          border: Border.all(color: accent.withValues(alpha: 0.18)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              ok ? Icons.check_circle_rounded : Icons.info_outline_rounded,
-              color: accent,
-              size: compact ? 18 : 20,
-            ),
-            SizedBox(width: compact ? AppSpacing.sm : AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    customTitle ?? _titleForIssue(l10n, type),
-                    style: TextStyle(
-                      color: tokens.textPrimary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  if (!compact) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      customMessage ??
-                          _messageForIssue(
-                            l10n,
-                            type,
-                            channelHealth,
-                            optional: optional,
-                          ),
-                      style: TextStyle(
-                        color: tokens.textSecondary,
-                        fontSize: 12,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            if (!ok && action != ReminderReliabilityAction.none) ...[
-              const SizedBox(width: AppSpacing.sm),
-              TextButton(
-                onPressed: () async {
-                  await ref
-                      .read(reminderReliabilityStatusProvider.notifier)
-                      .openAction(action);
-                },
-                child: Text(_labelForAction(l10n, action)),
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }
@@ -1018,9 +850,6 @@ class _ModernReliabilityRow extends ConsumerWidget {
     required this.icon,
     required this.iconColor,
     this.isLast = false,
-    this.customTitle,
-    this.customMessage,
-    this.customActionLabel,
   });
 
   final ReminderReliabilityIssueType type;
@@ -1029,9 +858,6 @@ class _ModernReliabilityRow extends ConsumerWidget {
   final IconData icon;
   final Color iconColor;
   final bool isLast;
-  final String? customTitle;
-  final String? customMessage;
-  final String? customActionLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1073,7 +899,7 @@ class _ModernReliabilityRow extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    customTitle ?? _titleForIssue(l10n, type),
+                    _titleForIssue(l10n, type),
                     style: TextStyle(
                       color: tokens.textPrimary,
                       fontWeight: FontWeight.w800,
@@ -1082,7 +908,7 @@ class _ModernReliabilityRow extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    customMessage ?? _messageForIssue(l10n, type, null),
+                    _messageForIssue(l10n, type, null),
                     style: TextStyle(
                       color: tokens.textSecondary,
                       fontSize: 12,
@@ -1114,7 +940,7 @@ class _ModernReliabilityRow extends ConsumerWidget {
               )
             else if (action != ReminderReliabilityAction.none)
               Text(
-                customActionLabel ?? _labelForAction(l10n, action),
+                _labelForAction(l10n, action),
                 style: TextStyle(
                   color: tokens.dangerColor,
                   fontWeight: FontWeight.bold,

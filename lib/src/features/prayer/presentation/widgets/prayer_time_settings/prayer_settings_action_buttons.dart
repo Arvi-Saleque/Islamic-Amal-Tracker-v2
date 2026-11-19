@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/localization/generated/app_localizations.dart';
-import '../../../../../core/theme/app_theme_tokens.dart';
 
 class PrayerSettingsActionButtons extends StatelessWidget {
   const PrayerSettingsActionButtons({

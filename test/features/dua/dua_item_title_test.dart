@@ -27,8 +27,9 @@ void main() {
 
   Future<TrackerItem> item(String title, {String? duaId}) async {
     final tracker = buildTestTrackerRepository(database: database);
-    final category = (await tracker.getCategories(TrackerSection.dailyAmal))
-        .first;
+    final category = (await tracker.getCategories(
+      TrackerSection.dailyAmal,
+    )).first;
     final id = await tracker.createTrackerItem(
       section: TrackerSection.dailyAmal,
       categoryId: category.id,

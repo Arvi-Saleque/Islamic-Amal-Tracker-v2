@@ -886,9 +886,9 @@ void main() {
 
         // 3. User edits the same setting locally while push is in flight
         final localEditTimestamp = DateTime.utc(2026, 6, 2, 12, 5);
-        await (database.update(database.appSettings)
-              ..where((row) => row.remoteId.equals(_recordRemoteId(1))))
-            .write(
+        await (database.update(
+          database.appSettings,
+        )..where((row) => row.remoteId.equals(_recordRemoteId(1)))).write(
           AppSettingsCompanion(
             value: const Value('newer_local_value'),
             syncStatus: const Value(SyncRecordStatuses.pending),
@@ -898,7 +898,9 @@ void main() {
         );
 
         // Enqueue Op 2 for this second edit (index: 2, same recordRemoteId)
-        await database.into(database.syncOutbox).insert(
+        await database
+            .into(database.syncOutbox)
+            .insert(
               SyncOutboxCompanion.insert(
                 id: Value(_rowId(2)),
                 operationId: Value(_operationId(2)),

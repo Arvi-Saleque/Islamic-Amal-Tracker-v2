@@ -258,7 +258,9 @@ void main() {
         ),
         baseVersion: base,
       );
-      return (await database.select(database.syncOutbox).get()).last.operationId;
+      return (await database.select(database.syncOutbox).get())
+          .last
+          .operationId;
     }
 
     SyncPushConflict conflictFor(String operationId) => SyncPushConflict(
@@ -337,30 +339,34 @@ void main() {
       expect(jsonDecode(op.payloadJson)['completed_count'], 3);
     });
 
-    test('an operation without a recorded change keeps the server values',
-        () async {
-      await insertTracker(pending: 12, done: 0);
-      await outboxDao.insertOperation(
-        tableName: SyncTableNames.kazaTrackers,
-        recordRemoteId: _trackerId,
-        operationType: SyncOperationTypes.upsert,
-        payloadJson: jsonEncode({
-          'remote_id': _trackerId,
-          'prayer_name': PrayerName.fajr.value,
-          'pending_count': 12,
-          'completed_count': 0,
-        }),
-        baseVersion: 5,
-      );
-      final opId =
-          (await database.select(database.syncOutbox).getSingle()).operationId;
+    test(
+      'an operation without a recorded change keeps the server values',
+      () async {
+        await insertTracker(pending: 12, done: 0);
+        await outboxDao.insertOperation(
+          tableName: SyncTableNames.kazaTrackers,
+          recordRemoteId: _trackerId,
+          operationType: SyncOperationTypes.upsert,
+          payloadJson: jsonEncode({
+            'remote_id': _trackerId,
+            'prayer_name': PrayerName.fajr.value,
+            'pending_count': 12,
+            'completed_count': 0,
+          }),
+          baseVersion: 5,
+        );
+        final opId = (await database.select(database.syncOutbox).getSingle())
+            .operationId;
 
-      await resolver.resolveConflict(conflictFor(opId));
+        await resolver.resolveConflict(conflictFor(opId));
 
-      final tracker = await database.select(database.kazaTrackers).getSingle();
-      expect(tracker.pendingCount, 9);
-      expect(tracker.completedCount, 1);
-    });
+        final tracker = await database
+            .select(database.kazaTrackers)
+            .getSingle();
+        expect(tracker.pendingCount, 9);
+        expect(tracker.completedCount, 1);
+      },
+    );
 
     test('the change is never sent to the server', () {
       final op = PendingSyncOperation(

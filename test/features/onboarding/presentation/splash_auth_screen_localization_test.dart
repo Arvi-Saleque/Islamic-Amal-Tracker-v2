@@ -24,15 +24,18 @@ Widget _buildTestApp({required Locale locale}) {
       ),
       GoRoute(
         path: '/auth/signup',
-        builder: (context, state) => const Scaffold(body: Text('signup_screen')),
+        builder: (context, state) =>
+            const Scaffold(body: Text('signup_screen')),
       ),
       GoRoute(
         path: '/auth/signin',
-        builder: (context, state) => const Scaffold(body: Text('signin_screen')),
+        builder: (context, state) =>
+            const Scaffold(body: Text('signin_screen')),
       ),
       GoRoute(
         path: '/onboarding',
-        builder: (context, state) => const Scaffold(body: Text('onboarding_screen')),
+        builder: (context, state) =>
+            const Scaffold(body: Text('onboarding_screen')),
       ),
     ],
   );
@@ -53,7 +56,9 @@ Widget _buildTestApp({required Locale locale}) {
 
 void main() {
   group('E1 Enforcement: SplashAuthScreen Localization', () {
-    testWidgets('renders all strings in English when locale is en', (tester) async {
+    testWidgets('renders all strings in English when locale is en', (
+      tester,
+    ) async {
       await tester.pumpWidget(_buildTestApp(locale: const Locale('en')));
       await tester.pumpAndSettle();
 
@@ -66,7 +71,9 @@ void main() {
       expect(find.text('Start Offline'), findsOneWidget);
     });
 
-    testWidgets('renders all strings in Bengali when locale is bn', (tester) async {
+    testWidgets('renders all strings in Bengali when locale is bn', (
+      tester,
+    ) async {
       await tester.pumpWidget(_buildTestApp(locale: const Locale('bn')));
       await tester.pumpAndSettle();
 
@@ -93,7 +100,9 @@ void main() {
       expect(excludeSemanticsFinder, findsOneWidget);
     });
 
-    testWidgets('buttons are interactive and navigate correctly', (tester) async {
+    testWidgets('buttons are interactive and navigate correctly', (
+      tester,
+    ) async {
       await tester.pumpWidget(_buildTestApp(locale: const Locale('en')));
       await tester.pumpAndSettle();
 

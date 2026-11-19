@@ -112,7 +112,7 @@ class _AddToRoutineSheet extends ConsumerWidget {
                   physics: const NeverScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(AppSpacing.md),
                   itemCount: unassignedItems.length,
-                  separatorBuilder: (_, __) =>
+                  separatorBuilder: (_, _) =>
                       const SizedBox(height: AppSpacing.sm),
                   itemBuilder: (context, index) {
                     final item = unassignedItems[index];

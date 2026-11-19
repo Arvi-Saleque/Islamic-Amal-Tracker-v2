@@ -183,19 +183,22 @@ void main() {
     expect(task.version, 4);
   });
 
-  test('a task without a goal drops a step; zero estimate means none', () async {
-    final id = await repo.saveTask(
-      title: 'Task',
-      milestoneId: 'stray',
-      estimateMinutes: 0,
-      timeKey: '  ',
-    );
-    final task = (await repo.watchTasks().first).single;
-    expect(task.id, id);
-    expect(task.milestoneId, isNull);
-    expect(task.estimateMinutes, isNull);
-    expect(task.timeKey, isNull);
-  });
+  test(
+    'a task without a goal drops a step; zero estimate means none',
+    () async {
+      final id = await repo.saveTask(
+        title: 'Task',
+        milestoneId: 'stray',
+        estimateMinutes: 0,
+        timeKey: '  ',
+      );
+      final task = (await repo.watchTasks().first).single;
+      expect(task.id, id);
+      expect(task.milestoneId, isNull);
+      expect(task.estimateMinutes, isNull);
+      expect(task.timeKey, isNull);
+    },
+  );
 
   test('a deleted task leaves the lists', () async {
     final id = await repo.saveTask(title: 'Task');

@@ -49,29 +49,33 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
 
   @override
   Future<bool> hasUnsyncedAccountWork({bool ignoreUnsyncable = false}) async {
-    final outbox = await (_database.select(_database.syncOutbox)
-          ..where((row) {
-            final unsynced = row.status.isIn(const [
-              SyncOutboxStatuses.pending,
-              SyncOutboxStatuses.syncing,
-              SyncOutboxStatuses.failed,
-              SyncOutboxStatuses.conflict,
-            ]);
-            if (!ignoreUnsyncable) return unsynced;
-            return unsynced & _isUnsyncableOperation(row).not();
-          })
-          ..limit(1))
-        .get();
+    final outbox =
+        await (_database.select(_database.syncOutbox)
+              ..where((row) {
+                final unsynced = row.status.isIn(const [
+                  SyncOutboxStatuses.pending,
+                  SyncOutboxStatuses.syncing,
+                  SyncOutboxStatuses.failed,
+                  SyncOutboxStatuses.conflict,
+                ]);
+                if (!ignoreUnsyncable) return unsynced;
+                return unsynced & _isUnsyncableOperation(row).not();
+              })
+              ..limit(1))
+            .get();
     if (outbox.isNotEmpty) return true;
 
-    final conflicts = await (_database.select(_database.syncConflicts)
-          ..where((row) => row.resolutionStatus.isIn(const [
-            'pending',
-            'manual_required',
-            'failed_resolution',
-          ]))
-          ..limit(1))
-        .get();
+    final conflicts =
+        await (_database.select(_database.syncConflicts)
+              ..where(
+                (row) => row.resolutionStatus.isIn(const [
+                  'pending',
+                  'manual_required',
+                  'failed_resolution',
+                ]),
+              )
+              ..limit(1))
+            .get();
     if (conflicts.isNotEmpty) return true;
 
     // A failed write may have marked its local row before the outbox insert.
@@ -84,11 +88,13 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
               "AND error_message LIKE '${SyncRetryPolicy.serverRejectedPrefix}%')"
         : '';
     for (final table in _syncableAccountTables) {
-      final rows = await _database.customSelect(
-        "SELECT 1 FROM $table WHERE user_id IS NOT NULL AND sync_status IN "
-        "('pending', 'pending_create', 'pending_update', 'pending_delete', "
-        "'syncing', 'failed', 'conflict')$unsyncableRowFilter LIMIT 1",
-      ).get();
+      final rows = await _database
+          .customSelect(
+            "SELECT 1 FROM $table WHERE user_id IS NOT NULL AND sync_status IN "
+            "('pending', 'pending_create', 'pending_update', 'pending_delete', "
+            "'syncing', 'failed', 'conflict')$unsyncableRowFilter LIMIT 1",
+          )
+          .get();
       if (rows.isNotEmpty) return true;
     }
     return false;
@@ -103,10 +109,11 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
   @override
   Future<int> countUnsyncableOperations() async {
     final count = _database.syncOutbox.id.count();
-    final row = await (_database.selectOnly(_database.syncOutbox)
-          ..addColumns([count])
-          ..where(_isUnsyncableOperation(_database.syncOutbox)))
-        .getSingle();
+    final row =
+        await (_database.selectOnly(_database.syncOutbox)
+              ..addColumns([count])
+              ..where(_isUnsyncableOperation(_database.syncOutbox)))
+            .getSingle();
     return row.read(count) ?? 0;
   }
 
@@ -138,7 +145,7 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
       await _database.delete(_database.reminderCategories).go();
       await _database.delete(_database.appSettings).go();
       await _database.delete(_database.prayerTimeCaches).go();
-
+
       // Day planner (schema 29).
       await _database.delete(_database.blockDayStatuses).go();
       await _database.delete(_database.planBlocks).go();
@@ -161,9 +168,10 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
       // the version of the bundled dua content are installation-scoped and
       // safe to retain.
       await (_database.delete(_database.syncMetadata)..where(
-            (row) => row.key
-                .isIn([SyncMetadataKeys.deviceId, duaContentVersionKey])
-                .not(),
+            (row) => row.key.isIn([
+              SyncMetadataKeys.deviceId,
+              duaContentVersionKey,
+            ]).not(),
           ))
           .go();
 

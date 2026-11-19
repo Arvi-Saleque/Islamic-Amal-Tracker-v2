@@ -87,7 +87,7 @@ class _FocusLogSheet extends ConsumerWidget {
         if (s.goalId != null) ?goals[s.goalId]?.title,
         if (s.category != null && s.taskId == null && s.goalId == null)
           plannerCategoryLook(l10n, tokens, custom, s.category!).name,
-        if (s.note case final note?) note,
+        ?s.note,
       ];
       return parts.isEmpty ? l10n.focusNoLink : parts.join(' · ');
     }
@@ -234,9 +234,9 @@ class _FocusManualSheetState extends ConsumerState<_FocusManualSheet> {
     final l10n = AppLocalizations.of(context);
     final seconds = (_hours * 60 + _minutes) * 60;
     if (seconds <= 0) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(l10n.focusDurationRequired)),
-      );
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(l10n.focusDurationRequired)));
       return;
     }
     if (_saving) return;

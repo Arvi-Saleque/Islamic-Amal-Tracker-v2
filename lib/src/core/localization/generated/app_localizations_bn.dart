@@ -413,11 +413,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'প্রথমে নামাজের ধারাবাহিকতা, সুন্নাহ এবং কাজা ট্র্যাকিংয়ে ফোকাস করুন।';
 
   @override
-  String get onboardingPresetDhikrQuran => 'জিকির ও কুরআন';
+  String get onboardingPresetDhikrQuran => 'নিয়মিত আমল';
 
   @override
   String get onboardingPresetDhikrQuranDescription =>
-      'তাসবিহ, ইস্তিগফার, দরুদ, কুরআন-হাদিস-তাফসির আর তিনটি সূরা দিয়ে শুরু করুন।';
+      'সকাল-সন্ধ্যার আজকার, নামাজের পরের তাসবিহ, সুন্নাহ জিকির, কুরআন, দুহা, তাহাজ্জুদ আর কয়েকটি সূরা — প্রতিটি নিজের সময়ে।';
 
   @override
   String get onboardingItemSubhanallah => 'সুবহানাল্লাহ';
@@ -463,7 +463,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onboardingPresetGroupReading => 'কুরআন ও পড়া';
 
   @override
-  String get onboardingPresetGroupSurah => 'সূরা';
+  String get onboardingPresetGroupSurah => 'আমল ও সূরা';
 
   @override
   String onboardingPresetTimes(String count) {
@@ -5999,7 +5999,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get amalShowcasePresetAmalsDesc =>
-      'আপনার সুবিধার্থে মিসওয়াক, সূরা মুলক এবং নফল নামাজের মতো ৬টি প্রয়োজনীয় দৈনিক আমল আগে থেকেই যুক্ত করা হয়েছে!';
+      'সকাল-সন্ধ্যার আজকার, সূরা মুলকের মতো নিয়মিত আমলগুলো আগে থেকেই যোগ করা আছে, প্রতিটি নিজের রুটিনের সময়ে। চাইলে বদলাতে বা মুছতে পারবেন।';
 
   @override
   String get amalShowcaseInitialProgressTitle => 'প্রাথমিক অগ্রগতি';
@@ -12522,7 +12522,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sleepTimeQuestion => 'সাধারণত কখন ঘুমান?';
 
   @override
-  String get sleepTimeBody => '"ঘুমানোর আগে" সময়টা আপনার ঘুমের ৩০ মিনিট আগে বসবে। পরে রুটিন পাতা থেকে বদলাতে পারবেন।';
+  String get sleepTimeBody =>
+      '"ঘুমানোর আগে" সময়টা আপনার ঘুমের ৩০ মিনিট আগে বসবে। পরে রুটিন পাতা থেকে বদলাতে পারবেন।';
 
   @override
   String get sleepTimeOther => 'অন্য সময়';
@@ -12531,22 +12532,27 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetSunnahDhikrPack => 'সকাল-সন্ধ্যার সুন্নাহ জিকির';
 
   @override
-  String get presetSunnahDhikrPackDescription => 'ফজর ও মাগরিবের পর: জাহান্নাম থেকে আশ্রয় ৭ বার, সাইয়্যেদুল ইস্তিগফার, তাহলিল ১০ বার; ফজরের পর সুবহানাল্লাহি ওয়া বিহামদিহি ১০০ বার';
+  String get presetSunnahDhikrPackDescription =>
+      'ফজর ও মাগরিবের পর: জাহান্নাম থেকে আশ্রয় ৭ বার, সাইয়্যেদুল ইস্তিগফার, তাহলিল ১০ বার; ফজরের পর সুবহানাল্লাহি ওয়া বিহামদিহি ১০০ বার';
 
   @override
-  String get presetSayyidulIstighfar => 'সাইয়্যেদুল ইস্তিগফার · اللَّهُمَّ أَنْتَ رَبِّي، لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ';
+  String get presetSayyidulIstighfar =>
+      'সাইয়্যেদুল ইস্তিগফার · اللَّهُمَّ أَنْتَ رَبِّي، لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ';
 
   @override
-  String get presetSubhanAllahiWaBihamdihi => 'সুবহানাল্লাহি ওয়া বিহামদিহি · سُبْحَانَ اللَّهِ وَبِحَمْدِهِ';
+  String get presetSubhanAllahiWaBihamdihi =>
+      'সুবহানাল্লাহি ওয়া বিহামদিহি · سُبْحَانَ اللَّهِ وَبِحَمْدِهِ';
 
   @override
-  String get presetLaIlahaIllallahWahdahu => 'লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু · لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
+  String get presetLaIlahaIllallahWahdahu =>
+      'লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু · لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
 
   @override
   String get presetDaySunnahPack => 'দিন-রাতের সুন্নাহ আমল';
 
   @override
-  String get presetDaySunnahPackDescription => 'দুহার নামাজ, এশার পর সূরা বাকারার শেষ ২ আয়াত, ঘুমানোর আগে সূরা সাজদা';
+  String get presetDaySunnahPackDescription =>
+      'দুহার নামাজ, এশার পর সূরা বাকারার শেষ ২ আয়াত, ঘুমানোর আগে সূরা সাজদা';
 
   @override
   String get presetDuhaPrayer => 'দুহার নামাজ';
@@ -12558,19 +12564,24 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetSurahSajdah => 'সূরা সাজদা';
 
   @override
-  String get presetAllahummaAjirni => 'আল্লাহুম্মা আজিরনি মিনান নার · اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ';
+  String get presetAllahummaAjirni =>
+      'আল্লাহুম্মা আজিরনি মিনান নার · اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ';
 
   @override
-  String get presetAllahummaAjirniNote => 'উচ্চারণ: আল্লাহুম্মা আজিরনি মিনান নার।\nঅর্থ: হে আল্লাহ, আমাকে জাহান্নাম থেকে রক্ষা করুন।\nফজর ও মাগরিবের পর ৭ বার (আবু দাউদ ৫০৭৯)।';
+  String get presetAllahummaAjirniNote =>
+      'উচ্চারণ: আল্লাহুম্মা আজিরনি মিনান নার।\nঅর্থ: হে আল্লাহ, আমাকে জাহান্নাম থেকে রক্ষা করুন।\nফজর ও মাগরিবের পর ৭ বার (আবু দাউদ ৫০৭৯)।';
 
   @override
-  String get presetSayyidulIstighfarNote => 'উচ্চারণ: আল্লাহুম্মা আনতা রাব্বি, লা ইলাহা ইল্লা আনতা, খালাকতানি ওয়া আনা আবদুকা, ওয়া আনা আলা আহদিকা ওয়া ওয়াদিকা মাসতাতাতু, আউযু বিকা মিন শাররি মা সানাতু, আবুউ লাকা বিনিমাতিকা আলাইয়া, ওয়া আবুউ লাকা বিযাম্বি, ফাগফিরলি, ফাইন্নাহু লা ইয়াগফিরুয যুনুবা ইল্লা আনতা।\nঅর্থ: হে আল্লাহ, আপনি আমার রব, আপনি ছাড়া কোনো ইলাহ নেই। আপনি আমাকে সৃষ্টি করেছেন, আমি আপনার বান্দা। সাধ্যমতো আপনার অঙ্গীকার ও প্রতিশ্রুতির উপর আছি। আমার কাজের মন্দ থেকে আপনার আশ্রয় চাই। আমার উপর আপনার নিয়ামত স্বীকার করি, আমার গুনাহও স্বীকার করি। তাই আমাকে ক্ষমা করুন, আপনি ছাড়া কেউ গুনাহ ক্ষমা করে না।\nসকালে ও সন্ধ্যায় (বুখারি ৬৩০৬)।';
+  String get presetSayyidulIstighfarNote =>
+      'উচ্চারণ: আল্লাহুম্মা আনতা রাব্বি, লা ইলাহা ইল্লা আনতা, খালাকতানি ওয়া আনা আবদুকা, ওয়া আনা আলা আহদিকা ওয়া ওয়াদিকা মাসতাতাতু, আউযু বিকা মিন শাররি মা সানাতু, আবুউ লাকা বিনিমাতিকা আলাইয়া, ওয়া আবুউ লাকা বিযাম্বি, ফাগফিরলি, ফাইন্নাহু লা ইয়াগফিরুয যুনুবা ইল্লা আনতা।\nঅর্থ: হে আল্লাহ, আপনি আমার রব, আপনি ছাড়া কোনো ইলাহ নেই। আপনি আমাকে সৃষ্টি করেছেন, আমি আপনার বান্দা। সাধ্যমতো আপনার অঙ্গীকার ও প্রতিশ্রুতির উপর আছি। আমার কাজের মন্দ থেকে আপনার আশ্রয় চাই। আমার উপর আপনার নিয়ামত স্বীকার করি, আমার গুনাহও স্বীকার করি। তাই আমাকে ক্ষমা করুন, আপনি ছাড়া কেউ গুনাহ ক্ষমা করে না।\nসকালে ও সন্ধ্যায় (বুখারি ৬৩০৬)।';
 
   @override
-  String get presetLaIlahaIllallahWahdahuNote => 'উচ্চারণ: লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারিকা লাহু, লাহুল মুলকু ওয়া লাহুল হামদু, ওয়া হুয়া আলা কুল্লি শাইয়িন কাদির।\nঅর্থ: আল্লাহ ছাড়া কোনো ইলাহ নেই, তিনি একক, তাঁর কোনো শরিক নেই। রাজত্ব তাঁরই, প্রশংসাও তাঁরই, আর তিনি সব কিছুর উপর ক্ষমতাবান।\nফজর ও মাগরিবের পর ১০ বার।';
+  String get presetLaIlahaIllallahWahdahuNote =>
+      'উচ্চারণ: লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারিকা লাহু, লাহুল মুলকু ওয়া লাহুল হামদু, ওয়া হুয়া আলা কুল্লি শাইয়িন কাদির।\nঅর্থ: আল্লাহ ছাড়া কোনো ইলাহ নেই, তিনি একক, তাঁর কোনো শরিক নেই। রাজত্ব তাঁরই, প্রশংসাও তাঁরই, আর তিনি সব কিছুর উপর ক্ষমতাবান।\nফজর ও মাগরিবের পর ১০ বার।';
 
   @override
-  String get presetSubhanAllahiWaBihamdihiNote => 'উচ্চারণ: সুবহানাল্লাহি ওয়া বিহামদিহি।\nঅর্থ: আল্লাহ পবিত্র, আর সব প্রশংসা তাঁরই।\nদিনে ১০০ বার (বুখারি ৬৪০৫)।';
+  String get presetSubhanAllahiWaBihamdihiNote =>
+      'উচ্চারণ: সুবহানাল্লাহি ওয়া বিহামদিহি।\nঅর্থ: আল্লাহ পবিত্র, আর সব প্রশংসা তাঁরই।\nদিনে ১০০ বার (বুখারি ৬৪০৫)।';
 
   @override
   String get presetTahajjudTwoRakah => 'তাহাজ্জুদ ২ রাকাত';
@@ -12579,7 +12590,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get plannerTemplateAmalTitle => 'সাথে যোগ হবে এই আমল';
 
   @override
-  String get plannerTemplateAmalBody => 'প্রতিটা নিজের রুটিনের সময়ে বসবে। যেগুলো আগে থেকে আছে সেগুলো নতুন করে আসবে না, শুধু না-থাকা সময়গুলো যোগ হবে।';
+  String get plannerTemplateAmalBody =>
+      'প্রতিটা নিজের রুটিনের সময়ে বসবে। যেগুলো আগে থেকে আছে সেগুলো নতুন করে আসবে না, শুধু না-থাকা সময়গুলো যোগ হবে।';
 
   @override
   String get plannerTemplateAmalAddTimes => 'আগে থেকেই আছে · সময় যোগ হবে';

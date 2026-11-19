@@ -21,16 +21,19 @@ void main() {
       expect(settings.fontMode, ArabicFontMode.noorehudaText);
     });
 
-    test('a saved "noorehuda" (it meant IndoPak) reads as the Noorehuda font', () {
-      final settings = arabicFontSettingsFromMap(const {
-        'arabic_font.script_mode': 'indopak',
-        'arabic_font.font_mode': 'noorehuda',
-        'arabic_font.size': '30.0',
-      });
-      expect(settings.scriptMode, ArabicScriptMode.indopak);
-      expect(settings.fontMode, ArabicFontMode.noorehudaText);
-      expect(settings.fontSize, 30);
-    });
+    test(
+      'a saved "noorehuda" (it meant IndoPak) reads as the Noorehuda font',
+      () {
+        final settings = arabicFontSettingsFromMap(const {
+          'arabic_font.script_mode': 'indopak',
+          'arabic_font.font_mode': 'noorehuda',
+          'arabic_font.size': '30.0',
+        });
+        expect(settings.scriptMode, ArabicScriptMode.indopak);
+        expect(settings.fontMode, ArabicFontMode.noorehudaText);
+        expect(settings.fontSize, 30);
+      },
+    );
 
     test('a user who chose Uthmani + Hafs keeps it', () {
       final settings = arabicFontSettingsFromMap(const {

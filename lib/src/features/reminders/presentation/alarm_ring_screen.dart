@@ -396,8 +396,9 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   Future<void> _checkNativeStateSync() async {
     final isActive = await _reminderNotificationService.isNativeAlarmActive();
     if (!isActive && mounted) {
-      if (_showMission || _showWakeUpDua)
+      if (_showMission || _showWakeUpDua) {
         return; // Keep screen open during mission and dua
+      }
       ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
       ReminderNotificationService.activeStrongAlarmSessionNotifier.value = null;
       ReminderNotificationService.activeStrongAlarmTriggerNotifier.value = null;
@@ -1031,10 +1032,11 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                       targetProgress: reportValue,
                                     );
 
-                                    if (mounted)
+                                    if (mounted) {
                                       setState(
                                         () => _isReportingActivity = false,
                                       );
+                                    }
 
                                     if (success && mounted) {
                                       setState(() {

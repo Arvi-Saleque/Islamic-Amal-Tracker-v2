@@ -122,7 +122,7 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
           Icon(Icons.lock_reset_rounded, size: 48, color: tokens.primaryAccent),
           const SizedBox(height: AppSpacing.md),
           Text(
-            l10n.resetPasswordTitle ?? 'Reset Password',
+            l10n.resetPasswordTitle,
             style: textTheme.headlineSmall?.copyWith(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.w700,
@@ -131,8 +131,7 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            l10n.resetPasswordSubtitle ??
-                "Enter your email address and we'll send you a link to reset your password.",
+            l10n.resetPasswordSubtitle,
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
             ),
@@ -185,7 +184,7 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
             const Center(child: CircularProgressIndicator())
           else
             PremiumPillButton(
-              label: l10n.sendResetLink ?? 'Send Reset Link',
+              label: l10n.sendResetLink,
               onPressed: _submit,
               accentColor: tokens.primaryAccent,
             ),
@@ -230,7 +229,7 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
         ),
         const SizedBox(height: AppSpacing.xl),
         Text(
-          l10n.resetLinkSentTitle ?? 'Check Your Inbox',
+          l10n.resetLinkSentTitle,
           style: textTheme.headlineSmall?.copyWith(
             color: colorScheme.onSurface,
             fontWeight: FontWeight.w700,
@@ -239,8 +238,7 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          l10n.resetLinkSentSubtitle ??
-              'We have sent a password reset link to your email address. Please check your inbox and spam folder.',
+          l10n.resetLinkSentSubtitle,
           style: textTheme.bodyMedium?.copyWith(
             color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
             height: 1.5,
@@ -249,7 +247,7 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
         ),
         const SizedBox(height: AppSpacing.xxl),
         PremiumPillButton(
-          label: l10n.done ?? 'Done',
+          label: l10n.done,
           onPressed: () => Navigator.of(context).pop(),
           accentColor: tokens.primaryAccent,
         ),

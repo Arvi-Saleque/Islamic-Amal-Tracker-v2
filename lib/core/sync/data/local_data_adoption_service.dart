@@ -112,29 +112,24 @@ class LocalDataAdoptionService {
       final trackerCategories = allLocalCategories
           .where(
             (c) =>
-                c.isDefault &&
-                (c.userId == null || c.userId == currentUserId),
+                c.isDefault && (c.userId == null || c.userId == currentUserId),
           )
           .toList();
       final trackerItems = allLocalItems
           .where(
             (i) =>
-                i.isDefault &&
-                (i.userId == null || i.userId == currentUserId),
+                i.isDefault && (i.userId == null || i.userId == currentUserId),
           )
           .toList();
       final reminderCategories = allLocalReminderCategories
           .where(
             (c) =>
-                c.isDefault &&
-                (c.userId == null || c.userId == currentUserId),
+                c.isDefault && (c.userId == null || c.userId == currentUserId),
           )
           .toList();
       final reminderRules = allLocalReminderRules
           .where(
-            (r) =>
-                r.isCore &&
-                (r.userId == null || r.userId == currentUserId),
+            (r) => r.isCore && (r.userId == null || r.userId == currentUserId),
           )
           .toList();
 
@@ -187,10 +182,11 @@ class LocalDataAdoptionService {
             updated,
             categoryRemoteId: cat?.remoteId,
           ),
-          SyncTableNames.readingItems => const ReadingSyncMapper().itemToPayload(
-            updated,
-            categoryRemoteId: cat?.remoteId,
-          ),
+          SyncTableNames.readingItems =>
+            const ReadingSyncMapper().itemToPayload(
+              updated,
+              categoryRemoteId: cat?.remoteId,
+            ),
           _ => const TrackerSyncMapper().itemToPayload(
             updated,
             categoryRemoteId: cat?.remoteId,

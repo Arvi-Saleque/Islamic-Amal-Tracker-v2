@@ -567,9 +567,7 @@ void main() {
             .insert(
               TrackerCategoriesCompanion.insert(
                 id: catId,
-                remoteId: const Value(
-                  '55555555-5555-4555-8555-555555555555',
-                ),
+                remoteId: const Value('55555555-5555-4555-8555-555555555555'),
                 userId: const Value(null),
                 section: TrackerSection.dailyAmal.value,
                 name: 'Default Category',
@@ -618,9 +616,7 @@ void main() {
             .insert(
               TrackerCategoriesCompanion.insert(
                 id: 'default_dhikr_category',
-                remoteId: const Value(
-                  '66666666-6666-4666-8666-666666666666',
-                ),
+                remoteId: const Value('66666666-6666-4666-8666-666666666666'),
                 userId: const Value(null),
                 section: TrackerSection.dhikr.value,
                 name: 'Default Dhikr',
@@ -636,9 +632,7 @@ void main() {
             .insert(
               TrackerItemsCompanion.insert(
                 id: 'default_dhikr_item',
-                remoteId: const Value(
-                  '77777777-7777-4777-8777-777777777777',
-                ),
+                remoteId: const Value('77777777-7777-4777-8777-777777777777'),
                 userId: const Value(null),
                 section: TrackerSection.dhikr.value,
                 categoryId: 'default_dhikr_category',
@@ -682,9 +676,7 @@ void main() {
             .insert(
               ReminderCategoriesCompanion.insert(
                 id: 'default_reminder_category',
-                remoteId: const Value(
-                  '88888888-8888-4888-8888-888888888888',
-                ),
+                remoteId: const Value('88888888-8888-4888-8888-888888888888'),
                 userId: const Value(null),
                 name: 'Core Reminders',
                 isDefault: const Value(true),
@@ -696,9 +688,7 @@ void main() {
             .insert(
               ReminderRulesCompanion.insert(
                 id: 'core_reminder_rule',
-                remoteId: const Value(
-                  '99999999-9999-4999-8999-999999999999',
-                ),
+                remoteId: const Value('99999999-9999-4999-8999-999999999999'),
                 userId: const Value(null),
                 targetType: 'prayer',
                 targetId: 'fajr',
@@ -734,10 +724,7 @@ void main() {
           (operation) =>
               operation.recordTableName == SyncTableNames.reminderRules,
         );
-        expect(
-          jsonDecode(categoryOperation.payloadJson)['is_default'],
-          isTrue,
-        );
+        expect(jsonDecode(categoryOperation.payloadJson)['is_default'], isTrue);
         final rulePayload = jsonDecode(ruleOperation.payloadJson);
         expect(rulePayload['is_core'], isTrue);
         expect(rulePayload['category_remote_id'], category.remoteId);
@@ -752,9 +739,7 @@ void main() {
             .insert(
               TrackerCategoriesCompanion.insert(
                 id: 'legacy_default_category',
-                remoteId: const Value(
-                  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-                ),
+                remoteId: const Value('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
                 userId: const Value(userUuid),
                 section: TrackerSection.dhikr.value,
                 name: 'Legacy Default',
@@ -770,9 +755,7 @@ void main() {
             .insert(
               TrackerItemsCompanion.insert(
                 id: 'legacy_default_item',
-                remoteId: const Value(
-                  'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
-                ),
+                remoteId: const Value('dddddddd-dddd-4ddd-8ddd-dddddddddddd'),
                 userId: const Value(userUuid),
                 section: TrackerSection.dhikr.value,
                 categoryId: 'legacy_default_category',
@@ -790,9 +773,7 @@ void main() {
             .insert(
               ReminderCategoriesCompanion.insert(
                 id: 'legacy_reminder_category',
-                remoteId: const Value(
-                  'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
-                ),
+                remoteId: const Value('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'),
                 userId: const Value(userUuid),
                 name: 'Legacy Reminder Category',
                 isDefault: const Value(true),
@@ -804,9 +785,7 @@ void main() {
             .insert(
               ReminderRulesCompanion.insert(
                 id: 'legacy_core_rule',
-                remoteId: const Value(
-                  'ffffffff-ffff-4fff-8fff-ffffffffffff',
-                ),
+                remoteId: const Value('ffffffff-ffff-4fff-8fff-ffffffffffff'),
                 userId: const Value(userUuid),
                 targetType: 'prayer',
                 targetId: 'fajr',
@@ -847,7 +826,8 @@ void main() {
 
         final allOperations = await database.select(database.syncOutbox).get();
         final failedOperation = allOperations.singleWhere(
-          (operation) => operation.recordTableName == SyncTableNames.appSettings,
+          (operation) =>
+              operation.recordTableName == SyncTableNames.appSettings,
         );
         expect(failedOperation.status, SyncOutboxStatuses.failed);
         expect(
@@ -900,9 +880,7 @@ void main() {
           .insert(
             TrackerCategoriesCompanion.insert(
               id: 'custom_local_category',
-              remoteId: const Value(
-                'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
-              ),
+              remoteId: const Value('cccccccc-cccc-4ccc-8ccc-cccccccccccc'),
               userId: const Value(null),
               section: TrackerSection.dailyAmal.value,
               name: 'Custom Local',

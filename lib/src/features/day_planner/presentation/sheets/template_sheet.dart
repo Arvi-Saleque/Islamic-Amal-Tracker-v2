@@ -16,6 +16,7 @@ import '../../../routine_times/data/routine_amal_set.dart';
 import '../../../routine_times/domain/routine_time.dart';
 import '../../../routine_times/routine_times_providers.dart';
 import '../../../routines/presentation/widgets/routine_helpers.dart';
+import '../../../prayer/data/prayer_gender_service.dart';
 
 /// Lets the user pick a ready-made day, untick what they don't need and add
 /// the rest next to their own blocks. [day] is the day shown on the screen
@@ -166,13 +167,14 @@ class _PlanTemplateSheetState extends ConsumerState<PlanTemplateSheet> {
   }
 }
 
-class _TemplateList extends StatelessWidget {
+class _TemplateList extends ConsumerWidget {
   const _TemplateList({required this.onPick});
 
   final ValueChanged<PlanTemplate> onPick;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final templates = planTemplatesFor(ref.watch(prayerGenderProvider).value);
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
@@ -193,7 +195,7 @@ class _TemplateList extends StatelessWidget {
           style: textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
         ),
         const SizedBox(height: AppSpacing.lg),
-        for (final template in planTemplates) ...[
+        for (final template in templates) ...[
           PremiumCard(
             accent: accent,
             onTap: () => onPick(template),

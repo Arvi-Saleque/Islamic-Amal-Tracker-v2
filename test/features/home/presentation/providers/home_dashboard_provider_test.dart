@@ -106,7 +106,10 @@ void main() {
       final sub = container.listen(homeDailyProgressProvider(date), (_, _) {});
       await Future<void>.delayed(Duration.zero);
 
-      expect(container.read(homeDailyProgressProvider(date)).requireValue, isNull);
+      expect(
+        container.read(homeDailyProgressProvider(date)).requireValue,
+        isNull,
+      );
       sub.close();
     });
 
@@ -134,7 +137,9 @@ void main() {
 
       expect(container.read(homeDailyProgressProvider(date)).isLoading, isTrue);
       expect(
-        container.read(homeDailyProgressProvider(DateTime(2023, 1, 2))).hasError,
+        container
+            .read(homeDailyProgressProvider(DateTime(2023, 1, 2)))
+            .hasError,
         isTrue,
       );
       a.close();

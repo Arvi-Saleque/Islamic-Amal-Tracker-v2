@@ -169,10 +169,7 @@ void main() {
     expect(snapshot.rows[0].state, RoutineWidgetRowState.open);
     // 2 prayers + 2 items, 1 done.
     expect(snapshot.progressPercent, 25);
-    expect(
-      RoutineWidgetSnapshot.fromJson(snapshot.toJson()).rows.length,
-      6,
-    );
+    expect(RoutineWidgetSnapshot.fromJson(snapshot.toJson()).rows.length, 6);
 
     // Bangla digits; nothing done in the logs-free build.
     final bn = build('bn', const []);
@@ -284,7 +281,14 @@ void main() {
     );
 
     final rows = snapshot.rows;
-    expect(rows.map((r) => r.id), ['b2', amalId, dhikrId, 'b2', amalId, dhikrId]);
+    expect(rows.map((r) => r.id), [
+      'b2',
+      amalId,
+      dhikrId,
+      'b2',
+      amalId,
+      dhikrId,
+    ]);
     // Last night's time: the day before's marks, and marked on it.
     expect(rows[0].state, RoutineWidgetRowState.done);
     expect(rows[1].state, RoutineWidgetRowState.done);

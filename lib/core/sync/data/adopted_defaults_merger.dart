@@ -117,11 +117,11 @@ final class AdoptedDefaultsMerger {
       await (_database.update(_database.trackerItems)
             ..where((row) => row.categoryId.equals(guest.id)))
           .write(TrackerItemsCompanion(categoryId: Value(twin.id)));
-      await (_database.update(_database.dailyAmalLogs)
-            ..where((row) => row.snapshotItemCategoryId.equals(guest.id)))
-          .write(
-            DailyAmalLogsCompanion(snapshotItemCategoryId: Value(twin.id)),
-          );
+      await (_database.update(
+        _database.dailyAmalLogs,
+      )..where((row) => row.snapshotItemCategoryId.equals(guest.id))).write(
+        DailyAmalLogsCompanion(snapshotItemCategoryId: Value(twin.id)),
+      );
       await (_database.delete(
         _database.trackerCategories,
       )..where((row) => row.id.equals(guest.id))).go();

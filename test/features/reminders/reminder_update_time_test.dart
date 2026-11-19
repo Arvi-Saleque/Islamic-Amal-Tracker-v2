@@ -98,22 +98,25 @@ void main() {
     }
   });
 
-  test('updateFixedTimeReminderTime ignores missing rules and bad times', () async {
-    expect(
-      await repository.updateFixedTimeReminderTime(
-        ruleId: 'missing',
-        hour: 4,
-        minute: 0,
-      ),
-      isNull,
-    );
-    expect(
-      () => repository.updateFixedTimeReminderTime(
-        ruleId: 'missing',
-        hour: 24,
-        minute: 0,
-      ),
-      throwsArgumentError,
-    );
-  });
+  test(
+    'updateFixedTimeReminderTime ignores missing rules and bad times',
+    () async {
+      expect(
+        await repository.updateFixedTimeReminderTime(
+          ruleId: 'missing',
+          hour: 4,
+          minute: 0,
+        ),
+        isNull,
+      );
+      expect(
+        () => repository.updateFixedTimeReminderTime(
+          ruleId: 'missing',
+          hour: 24,
+          minute: 0,
+        ),
+        throwsArgumentError,
+      );
+    },
+  );
 }

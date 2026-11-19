@@ -12,7 +12,7 @@ import 'package:islamic_amal_tracker_v2/src/features/prayer/presentation/provide
 
 /// Minimal sheet widget used by tests 4 & 5.
 class _NoteSheet extends ConsumerWidget {
-  const _NoteSheet({required this.onSavePressed, super.key});
+  const _NoteSheet({required this.onSavePressed});
 
   final Future<void> Function(BuildContext, WidgetRef) onSavePressed;
 

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/prayer_settings_localizer.dart';
-import 'helpers/location_setup_handler.dart';
 import 'widgets/prayer_helpers.dart';
 import '../data/prayer_notification_scheduler.dart';
 import '../data/prayer_settings_repository.dart';

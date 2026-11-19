@@ -45,7 +45,9 @@ void main() {
       ]);
     });
 
-    testWidgets('Bengali configuration returns localized titles', (tester) async {
+    testWidgets('Bengali configuration returns localized titles', (
+      tester,
+    ) async {
       late BuildContext testContext;
 
       await tester.pumpWidget(
@@ -71,86 +73,89 @@ void main() {
   });
 
   group('RemindersShowcase mounting across IndexedStack tabs', () {
-    testWidgets('All 8 target wrappers remain mounted across tabs in IndexedStack', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: testTheme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: IamShowcaseScope(
-            child: Scaffold(
-              body: Builder(
-                builder: (context) {
-                  return IndexedStack(
-                    index: 0,
-                    children: [
-                      // Tab 0: Today
-                      Column(
-                        children: [
-                          RemindersShowcase.buildTabsTarget(
-                            context: context,
-                            child: const Text('Tabs'),
-                          ),
-                          RemindersShowcase.buildTimelineTarget(
-                            context: context,
-                            child: const Text('Timeline'),
-                          ),
-                        ],
-                      ),
-                      // Tab 1: Manage
-                      Column(
-                        children: [
-                          RemindersShowcase.buildPresetsTarget(
-                            context: context,
-                            child: const Text('Presets'),
-                          ),
-                          RemindersShowcase.buildCoreRemindersTarget(
-                            context: context,
-                            child: const Text('Core'),
-                          ),
-                          RemindersShowcase.buildStrongAlarmTarget(
-                            context: context,
-                            child: const Text('Strong Alarm'),
-                          ),
-                          RemindersShowcase.buildCustomReminderTarget(
-                            context: context,
-                            child: const Text('Custom'),
-                          ),
-                        ],
-                      ),
-                      // Tab 2: Setup
-                      Column(
-                        children: [
-                          RemindersShowcase.buildPermissionsTarget(
-                            context: context,
-                            child: const Text('Permissions'),
-                          ),
-                          RemindersShowcase.buildTestDeliveryTarget(
-                            context: context,
-                            child: const Text('Test Delivery'),
-                          ),
-                        ],
-                      ),
-                    ],
-                  );
-                },
+    testWidgets(
+      'All 8 target wrappers remain mounted across tabs in IndexedStack',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: testTheme,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: IamShowcaseScope(
+              child: Scaffold(
+                body: Builder(
+                  builder: (context) {
+                    return IndexedStack(
+                      index: 0,
+                      children: [
+                        // Tab 0: Today
+                        Column(
+                          children: [
+                            RemindersShowcase.buildTabsTarget(
+                              context: context,
+                              child: const Text('Tabs'),
+                            ),
+                            RemindersShowcase.buildTimelineTarget(
+                              context: context,
+                              child: const Text('Timeline'),
+                            ),
+                          ],
+                        ),
+                        // Tab 1: Manage
+                        Column(
+                          children: [
+                            RemindersShowcase.buildPresetsTarget(
+                              context: context,
+                              child: const Text('Presets'),
+                            ),
+                            RemindersShowcase.buildCoreRemindersTarget(
+                              context: context,
+                              child: const Text('Core'),
+                            ),
+                            RemindersShowcase.buildStrongAlarmTarget(
+                              context: context,
+                              child: const Text('Strong Alarm'),
+                            ),
+                            RemindersShowcase.buildCustomReminderTarget(
+                              context: context,
+                              child: const Text('Custom'),
+                            ),
+                          ],
+                        ),
+                        // Tab 2: Setup
+                        Column(
+                          children: [
+                            RemindersShowcase.buildPermissionsTarget(
+                              context: context,
+                              child: const Text('Permissions'),
+                            ),
+                            RemindersShowcase.buildTestDeliveryTarget(
+                              context: context,
+                              child: const Text('Test Delivery'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pump();
+        await tester.pump();
 
-      // Verify all 8 keys are mounted simultaneously in the widget tree thanks to IndexedStack
-      expect(RemindersShowcase.tabsKey.currentContext, isNotNull);
-      expect(RemindersShowcase.timelineKey.currentContext, isNotNull);
-      expect(RemindersShowcase.presetsKey.currentContext, isNotNull);
-      expect(RemindersShowcase.coreRemindersKey.currentContext, isNotNull);
-      expect(RemindersShowcase.strongAlarmKey.currentContext, isNotNull);
-      expect(RemindersShowcase.customReminderKey.currentContext, isNotNull);
-      expect(RemindersShowcase.permissionsKey.currentContext, isNotNull);
-      expect(RemindersShowcase.testDeliveryKey.currentContext, isNotNull);
-    });
+        // Verify all 8 keys are mounted simultaneously in the widget tree thanks to IndexedStack
+        expect(RemindersShowcase.tabsKey.currentContext, isNotNull);
+        expect(RemindersShowcase.timelineKey.currentContext, isNotNull);
+        expect(RemindersShowcase.presetsKey.currentContext, isNotNull);
+        expect(RemindersShowcase.coreRemindersKey.currentContext, isNotNull);
+        expect(RemindersShowcase.strongAlarmKey.currentContext, isNotNull);
+        expect(RemindersShowcase.customReminderKey.currentContext, isNotNull);
+        expect(RemindersShowcase.permissionsKey.currentContext, isNotNull);
+        expect(RemindersShowcase.testDeliveryKey.currentContext, isNotNull);
+      },
+    );
   });
 }

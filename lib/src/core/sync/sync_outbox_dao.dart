@@ -340,12 +340,14 @@ class SyncOutboxDao {
   }) async {
     final query = _database.select(_database.syncOutbox)
       ..where((tbl) {
-        Expression<bool> predicate = tbl.recordTableName.equals(tableName) &
+        Expression<bool> predicate =
+            tbl.recordTableName.equals(tableName) &
             (tbl.status.equals(SyncOutboxStatuses.pending) |
                 tbl.status.equals(SyncOutboxStatuses.syncing));
 
         if (alternateRemoteId != null && alternateRemoteId != recordRemoteId) {
-          predicate = predicate &
+          predicate =
+              predicate &
               (tbl.recordRemoteId.equals(recordRemoteId) |
                   tbl.recordRemoteId.equals(alternateRemoteId));
         } else {
@@ -379,11 +381,13 @@ class SyncOutboxDao {
   }) async {
     final query = _database.select(_database.syncOutbox)
       ..where((tbl) {
-        Expression<bool> predicate = tbl.recordTableName.equals(tableName) &
+        Expression<bool> predicate =
+            tbl.recordTableName.equals(tableName) &
             (tbl.status.equals(SyncOutboxStatuses.pending) |
                 tbl.status.equals(SyncOutboxStatuses.syncing));
         if (alternateRemoteId != null && alternateRemoteId != recordRemoteId) {
-          predicate = predicate &
+          predicate =
+              predicate &
               (tbl.recordRemoteId.equals(recordRemoteId) |
                   tbl.recordRemoteId.equals(alternateRemoteId));
         } else {
@@ -418,12 +422,14 @@ class SyncOutboxDao {
   }) async {
     final query = _database.update(_database.syncOutbox)
       ..where((tbl) {
-        Expression<bool> predicate = tbl.recordTableName.equals(tableName) &
+        Expression<bool> predicate =
+            tbl.recordTableName.equals(tableName) &
             (tbl.status.equals(SyncOutboxStatuses.pending) |
                 tbl.status.equals(SyncOutboxStatuses.syncing));
 
         if (alternateRemoteId != null && alternateRemoteId != recordRemoteId) {
-          predicate = predicate &
+          predicate =
+              predicate &
               (tbl.recordRemoteId.equals(recordRemoteId) |
                   tbl.recordRemoteId.equals(alternateRemoteId));
         } else {
@@ -438,11 +444,7 @@ class SyncOutboxDao {
         return predicate;
       });
 
-    await query.write(
-      SyncOutboxCompanion(
-        baseVersion: Value(newBaseVersion),
-      ),
-    );
+    await query.write(SyncOutboxCompanion(baseVersion: Value(newBaseVersion)));
   }
 }
 

@@ -82,8 +82,7 @@ class AmalSunPathCard extends StatelessWidget {
 
   /// A dot's screen-reader label from the prayer and its done/total
   /// (default: the amal wording).
-  final String Function(String prayer, String done, String total)?
-  dotSemantics;
+  final String Function(String prayer, String done, String total)? dotSemantics;
 
   @override
   Widget build(BuildContext context) {

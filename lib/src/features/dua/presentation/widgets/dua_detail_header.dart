@@ -61,15 +61,15 @@ class DuaDetailHeader extends StatelessWidget {
         children: [
           // Drag Handle
           if (showHandle)
-          Container(
-            width: 36,
-            height: 4,
-            margin: const EdgeInsets.only(bottom: AppSpacing.md),
-            decoration: BoxDecoration(
-              color: tokens.textSecondary.withValues(alpha: 0.25),
-              borderRadius: BorderRadius.circular(2),
+            Container(
+              width: 36,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: AppSpacing.md),
+              decoration: BoxDecoration(
+                color: tokens.textSecondary.withValues(alpha: 0.25),
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
-          ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [

@@ -294,9 +294,7 @@ final arabicFontSettingsProvider = StreamProvider<ArabicFontSettings>((ref) {
 
 /// The app-wide text size (applied in the app root's builder).
 final appTextSettingsProvider = StreamProvider<AppTextSettings>((ref) {
-  return ref
-      .watch(arabicFontSettingsRepositoryProvider)
-      .watchAppTextSettings();
+  return ref.watch(arabicFontSettingsRepositoryProvider).watchAppTextSettings();
 });
 
 class ArabicFontSettingsRepository {
@@ -311,9 +309,7 @@ class ArabicFontSettingsRepository {
 
   Stream<Map<String, String>> _watchKeys(List<String> keys) {
     final query = _database.select(_database.appSettings)
-      ..where(
-        (setting) => setting.deletedAt.isNull() & setting.key.isIn(keys),
-      );
+      ..where((setting) => setting.deletedAt.isNull() & setting.key.isIn(keys));
     return query.watch().map(
       (rows) => {for (final row in rows) row.key: row.value},
     );

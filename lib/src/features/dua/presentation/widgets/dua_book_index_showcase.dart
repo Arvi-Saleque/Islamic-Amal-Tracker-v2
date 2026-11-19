@@ -30,7 +30,7 @@ class DuaBookIndexShowcase {
     BuildContext context, {
     bool isQuranicBook = true,
   }) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final steps = <ShowcaseTourStep>[
       ShowcaseTourStep(
         key: headerKey,
