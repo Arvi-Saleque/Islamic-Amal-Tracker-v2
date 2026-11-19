@@ -455,7 +455,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         title: l10n.settingsRemindersTitle,
         subtitle: reminderSummary,
         keywords:
-            'reminder notification alarm durood istighfar full screen রিমাইন্ডার নোটিফিকেশন অ্যালার্ম দরূদ ইস্তিগফার',
+            'reminder notification alarm durood istighfar full screen রিমাইন্ডার নোটিফিকেশন অ্যালার্ম দরুদ দরূদ ইস্তিগফার ইস্তেগফার',
         accent: tokens.warningColor,
         onTap: () => _openDetail(context, const RemindersSettingsPage()),
       ),

@@ -59,14 +59,14 @@ void main() {
       'আলহামদুলিল্লাহ': 33,
       'আল্লাহু আকবার': 34,
       'আস্তাগফিরুল্লাহ': 100,
-      'দরূদ': 100,
+      'দরুদ': 100,
     });
 
     final reading = await trackerRepository.getItems(TrackerSection.reading);
     expect(reading.map((item) => item.title).toSet(), {
       'কুরআন ১০ মিনিট',
       'হাদিস ১–২টি',
-      'তাফসীর ১০ মিনিট',
+      'তাফসির ১০ মিনিট',
     });
 
     final surahs = await trackerRepository.getItems(TrackerSection.dailyAmal);

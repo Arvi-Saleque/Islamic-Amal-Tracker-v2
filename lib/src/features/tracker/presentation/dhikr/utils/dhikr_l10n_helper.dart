@@ -68,6 +68,7 @@ class DhikrL10nHelper {
       case 'durood shareef':
       case 'দরুদ শরীফ':
       case 'দরূদ শরীফ':
+      case 'দরুদ শরিফ':
         return l10n.presetDuroodShareef;
       case 'allahumma ajirni minan-nar · اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ':
       case 'আল্লাহুম্মা আজিরনি মিনান নার · اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ':
@@ -155,6 +156,7 @@ class DhikrL10nHelper {
       case 'durood shareef':
       case 'দরুদ শরীফ':
       case 'দরূদ শরীফ':
+      case 'দরুদ শরিফ':
         return 'durood_shareef';
       case 'allahumma ajirni minan-nar · اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ':
       case 'আল্লাহুম্মা আজিরনি মিনান নার · اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ':

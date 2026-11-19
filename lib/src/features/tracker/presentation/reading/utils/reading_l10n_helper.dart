@@ -15,6 +15,7 @@ class ReadingL10nHelper {
         return l10n.hadith;
       case 'tafsir':
       case 'তাফসির':
+      case 'তাফসীর':
         return l10n.tafsir;
       case 'seerah':
       case 'সিরাহ':
@@ -43,6 +44,9 @@ class ReadingL10nHelper {
         return l10n.presetHadith1_2;
       case 'tafsir 10 minutes':
       case '১০ মিনিট তাফসির':
+      // The onboarding item's Bangla name, old and new spelling.
+      case 'তাফসীর ১০ মিনিট':
+      case 'তাফসির ১০ মিনিট':
         return l10n.presetTafsir10Min;
       default:
         return title;
@@ -61,6 +65,7 @@ class ReadingL10nHelper {
         return 'hadith';
       case 'tafsir':
       case 'তাফসির':
+      case 'তাফসীর':
         return 'tafsir';
       case 'seerah':
       case 'সিরাহ':
@@ -90,6 +95,9 @@ class ReadingL10nHelper {
         return 'hadith_1_2';
       case 'tafsir 10 minutes':
       case '১০ মিনিট তাফসির':
+      // The onboarding item's Bangla name, old and new spelling.
+      case 'তাফসীর ১০ মিনিট':
+      case 'তাফসির ১০ মিনিট':
         return 'tafsir_10_minutes';
       default:
         return key;
