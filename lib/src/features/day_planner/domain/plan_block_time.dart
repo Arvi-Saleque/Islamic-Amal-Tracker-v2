@@ -35,6 +35,18 @@ class PlanTimePoint {
   final PlanAnchor anchor;
   final int minutes;
 
+  /// The start of the night's last third (Maghrib to Fajr in three),
+  /// Tahajjud's default start. Stored as Fajr minus a whole day, a value
+  /// no real time uses (the server accepts -1440..2880), so a stored
+  /// Tahajjud keeps following the season. Resolved by
+  /// [PrayerMinutes.minuteOf].
+  static const nightLastThird = PlanTimePoint(
+    anchor: PlanAnchor.fajr,
+    minutes: -1440,
+  );
+
+  bool get isNightLastThird => this == nightLastThird;
+
   @override
   bool operator ==(Object other) =>
       other is PlanTimePoint &&
@@ -86,6 +98,23 @@ class PrayerMinutes {
   final int maghrib;
   final int isha;
 
+  /// Minutes from the start of the night's last third to Fajr: the night
+  /// (Maghrib to Fajr) in three, rounded to 5 minutes.
+  int get nightLastThirdBeforeFajr {
+    final night = 1440 - maghrib + fajr;
+    return (night / 15).round() * 5;
+  }
+
+  /// Minute of the day of [point]: its clock time, or its prayer plus the
+  /// offset ([PlanTimePoint.nightLastThird] is that many minutes before
+  /// Fajr).
+  int minuteOf(PlanTimePoint point) {
+    if (point.isNightLastThird) return fajr - nightLastThirdBeforeFajr;
+    return point.anchor == PlanAnchor.fixed
+        ? point.minutes
+        : of(point.anchor) + point.minutes;
+  }
+
   int of(PlanAnchor anchor) => switch (anchor) {
     PlanAnchor.fixed => 0,
     PlanAnchor.fajr => fajr,
@@ -123,9 +152,7 @@ class PlanBlockSpan {
 }
 
 int _minuteOf(PlanTimePoint point, PrayerMinutes prayers) =>
-    point.anchor == PlanAnchor.fixed
-    ? point.minutes
-    : prayers.of(point.anchor) + point.minutes;
+    prayers.minuteOf(point);
 
 /// Where a block falls on a day. An end at or before the start is read as
 /// the next day's time, taken from [tomorrow]'s prayer times (e.g. "23:00 to

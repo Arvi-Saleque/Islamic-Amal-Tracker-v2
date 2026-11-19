@@ -52,7 +52,7 @@ int _minute(PlanTimePoint point) => point.anchor == PlanAnchor.fixed
     : _prayers.of(point.anchor) + point.minutes;
 
 void main() {
-  test('with no rows: the eight built-in times at their defaults', () {
+  test('with no rows: the built-in times at their defaults', () {
     final times = resolveRoutineTimes(const []);
     expect(times.map((t) => t.builtin), RoutineSlot.values);
     expect(times.every((t) => t.isBuiltin && !t.pinned), isTrue);
@@ -104,7 +104,7 @@ void main() {
         end: const PlanTimePoint(anchor: PlanAnchor.fajr, minutes: 90),
       ),
     ]);
-    expect(times, hasLength(9));
+    expect(times, hasLength(10));
     final fajr = times.firstWhere((t) => t.builtin == RoutineSlot.afterFajr);
     expect(fajr.pinned, isTrue);
     expect(fajr.blockId, 'row-after_fajr');
@@ -239,7 +239,8 @@ void main() {
     expect(at(9 * 60, _thursday)?.key, RoutineTimeKey.custom(_customId));
     expect(at(13 * 60 + 70, _friday)?.builtin, RoutineSlot.afterDhuhr);
     expect(at(13 * 60 + 30, _friday)?.builtin, isNot(RoutineSlot.afterDhuhr));
-    expect(at(3 * 60, _thursday), isNull);
+    expect(at(60, _thursday), isNull, reason: 'before the last third');
+    expect(at(3 * 60, _thursday)?.builtin, RoutineSlot.tahajjud);
   });
 
   test('the editor gets one rule with the time\'s own window and days', () {

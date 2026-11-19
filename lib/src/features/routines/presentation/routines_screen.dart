@@ -24,6 +24,7 @@ import '../../goals/presentation/widgets/day_tasks.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../routine_times/presentation/new_time_sheet.dart';
 import '../../routine_times/presentation/routine_nudge_banner.dart';
+import '../../routine_times/presentation/sleep_time.dart';
 import '../../routine_times/routine_times_providers.dart';
 import 'models/routine_item_progress.dart';
 import 'providers/routine_focus_provider.dart';
@@ -77,7 +78,9 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
 
     final items = first == null
         ? const <RoutineItemProgress>[]
-        : (_showsOneTime() ? routineFocusedItems(first.items).shown : first.items);
+        : (_showsOneTime()
+              ? routineFocusedItems(first.items).shown
+              : first.items);
     for (final progress in items) {
       final item = progress.item;
       final sec = item.section.toLowerCase().trim();
@@ -193,35 +196,35 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
     );
 
     final summaryRow = Row(
-        children: [
-          Expanded(
-            child: showcase(
-              RoutineShowcase.summaryKey,
-              _RoutineSummary(
-                isToday: isToday,
-                summaryMap: routineProgress.value,
-                todayKeys: switch (viewAsync.value) {
-                  final RoutineDayView view => {
-                    for (final block in view.plan.blocks)
-                      if (!block.carriedOver) ?view.timeOf(block)?.key,
-                  },
-                  null => null,
+      children: [
+        Expanded(
+          child: showcase(
+            RoutineShowcase.summaryKey,
+            _RoutineSummary(
+              isToday: isToday,
+              summaryMap: routineProgress.value,
+              todayKeys: switch (viewAsync.value) {
+                final RoutineDayView view => {
+                  for (final block in view.plan.blocks)
+                    if (!block.carriedOver) ?view.timeOf(block)?.key,
                 },
-              ),
+                null => null,
+              },
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          showcase(
-            RoutineShowcase.newTimeKey,
-            PremiumPillButton(
-              label: l10n.routineNewTime,
-              leadingIcon: Icons.add_rounded,
-              accentColor: tokens.primaryAccent,
-              onPressed: () => showNewRoutineTimeSheet(context, day: day),
-            ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        showcase(
+          RoutineShowcase.newTimeKey,
+          PremiumPillButton(
+            label: l10n.routineNewTime,
+            leadingIcon: Icons.add_rounded,
+            accentColor: tokens.primaryAccent,
+            onPressed: () => showNewRoutineTimeSheet(context, day: day),
           ),
-        ],
-      );
+        ),
+      ],
+    );
 
     final nudgeBanner = showcase(
       RoutineShowcase.nudgeKey,
@@ -417,9 +420,9 @@ class _DayContent extends ConsumerWidget {
         : const <RoutineTimeKey, RoutineSlotSummary>{};
     final runningSummary = running == null
         ? null
-        : (running.carriedOver
-              ? previousSummaryMap
-              : summaryMap)[view.timeOf(running)?.key];
+        : (running.carriedOver ? previousSummaryMap : summaryMap)[view
+              .timeOf(running)
+              ?.key];
 
     // One time at a time (2026-11-14): the picked chip's time, else the
     // running or next one. Home's "routine now" card picks its time, the
@@ -587,6 +590,7 @@ class _DayContent extends ConsumerWidget {
         if (!wholeDay) ...[const SizedBox(height: AppSpacing.md), dayTasks],
         const SizedBox(height: AppSpacing.lg),
         nudgeBanner,
+        const SleepTimeCard(),
       ],
     );
   }

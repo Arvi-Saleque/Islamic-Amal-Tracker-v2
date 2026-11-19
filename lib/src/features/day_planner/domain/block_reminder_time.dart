@@ -23,10 +23,22 @@ class BlockReminderTime {
   String toString() => 'BlockReminderTime(${anchor.value} $minutes)';
 }
 
+/// [start] as a reminder can ring at it. A reminder can't move with the
+/// night's last third, so Tahajjud's default start rings at a fixed time
+/// before Fajr (a usual night's third).
+PlanTimePoint blockReminderStartPoint(PlanTimePoint start) =>
+    start.isNightLastThird
+    ? PlanTimePoint(
+        anchor: PlanAnchor.fajr,
+        minutes: -PrayerMinutes.fallback.nightLastThirdBeforeFajr,
+      )
+    : start;
+
 /// How many minutes before [start] the reminder rings (negative = after),
 /// or null when the reminder is tied to something else than the block start
 /// (the user moved it to another prayer, say), so it can't follow the block.
-int? blockReminderLead(PlanTimePoint start, BlockReminderTime reminder) {
+int? blockReminderLead(PlanTimePoint blockStart, BlockReminderTime reminder) {
+  final start = blockReminderStartPoint(blockStart);
   if (start.anchor != reminder.anchor) return null;
   final difference = start.minutes - reminder.minutes;
   if (start.anchor == PlanAnchor.fixed) {
@@ -37,7 +49,8 @@ int? blockReminderLead(PlanTimePoint start, BlockReminderTime reminder) {
 }
 
 /// The reminder time [lead] minutes before [start] (after, when negative).
-BlockReminderTime blockReminderAt(PlanTimePoint start, int lead) {
+BlockReminderTime blockReminderAt(PlanTimePoint blockStart, int lead) {
+  final start = blockReminderStartPoint(blockStart);
   if (start.anchor == PlanAnchor.fixed) {
     return BlockReminderTime(PlanAnchor.fixed, (start.minutes - lead) % 1440);
   }

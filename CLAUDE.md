@@ -3026,6 +3026,34 @@ Plan step 3: the user can write their own text for any reminder.
   both texts are shown, one per line. Synced with the other app settings.
 - Test: `test/features/reminders/reminder_own_message_test.dart`.
 
+### 90. Routine times: Tahajjud, Duha, sleep time (2026-11-19, branch feat/routine-times)
+
+Plan step 4 (user's choices 2026-11-19).
+- Tahajjud starts at the night's last third: `PlanTimePoint.nightLastThird`
+  (Fajr -1440, a value no real time uses; the server accepts -1440..2880,
+  so a stored one follows the season). `PrayerMinutes.minuteOf` resolves
+  it: Fajr minus (Maghrib to Fajr)/3, rounded to 5 minutes (about 4 h in
+  a Dhaka winter, 3 h in summer). Every place that turned a point into a
+  minute goes through `minuteOf`. A stored Tahajjud row still at the old
+  default (Fajr -60 to -10, every day) reads as the new default
+  (`_atOldTahajjudDefault`); a moved one stays. The editor offers "রাতের
+  শেষ তৃতীয়াংশ" for Tahajjud's start (the offset buttons are off while
+  it is chosen). A reminder can't follow it: `blockReminderStartPoint`
+  rings it at the fallback third (Fajr -220). Known and accepted: an app
+  older than this on a second phone shows a stored marker as Fajr -24 h.
+- New built-in time `RoutineSlot.duha` ('duha', after "After Fajr"):
+  sunrise +20 to Dhuhr -15, sun path group Fajr. **Needs
+  `supabase/migrations/0069_routine_time_duha.sql` on the live project
+  before a release** (sync_routine_slot_valid, the builtin_key check, the
+  builtin_keys list in sync_push_planner_v1); the user runs it.
+- Sleep time: "সাধারণত কখন ঘুমান?" in onboarding's finish step and as a
+  routine page card (`SleepTimeCard`, under the nudge banner) while
+  "Before sleep" is at 10 pm and `routine.sleep_time_asked` (synced) is
+  not set. Choices 10 pm to midnight or any time; "Before sleep" becomes
+  the 30 minutes before it (`saveSleepTime` pins it with clock times).
+  Code: `routine_times/presentation/sleep_time.dart`.
+- Test: `test/features/routine_times/routine_times_plan_test.dart`.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

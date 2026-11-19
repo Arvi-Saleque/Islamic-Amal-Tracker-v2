@@ -22074,6 +22074,36 @@ abstract class AppLocalizations {
   /// **'Your text'**
   String get dhikrIntervalOwnMessageMine;
 
+  /// No description provided for @routineSlotDuha.
+  ///
+  /// In en, this message translates to:
+  /// **'Duha'**
+  String get routineSlotDuha;
+
+  /// No description provided for @plannerNightLastThird.
+  ///
+  /// In en, this message translates to:
+  /// **'Last third of the night'**
+  String get plannerNightLastThird;
+
+  /// No description provided for @sleepTimeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'When do you usually sleep?'**
+  String get sleepTimeQuestion;
+
+  /// No description provided for @sleepTimeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'"Before sleep" will be the 30 minutes before it. You can change it later on the routine page.'**
+  String get sleepTimeBody;
+
+  /// No description provided for @sleepTimeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other time'**
+  String get sleepTimeOther;
+
   /// No description provided for @excusedPeriodTitle.
   ///
   /// In en, this message translates to:

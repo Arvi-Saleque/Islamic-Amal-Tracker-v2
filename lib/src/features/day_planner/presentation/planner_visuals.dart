@@ -152,6 +152,7 @@ String plannerDuration(AppLocalizations l10n, int minutes) {
 
 /// "Dhuhr + 20 min" style description of one end of a block.
 String plannerPointLabel(AppLocalizations l10n, PlanTimePoint point) {
+  if (point.isNightLastThird) return l10n.plannerNightLastThird;
   if (point.anchor == PlanAnchor.fixed) {
     return plannerClock(point.minutes, l10n.localeName);
   }
