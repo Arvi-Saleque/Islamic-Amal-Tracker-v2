@@ -84,12 +84,17 @@ void main() {
           bn.presetAllahuAkbar: 'Tasbih',
           bn.presetAstaghfirullah: 'Istighfar',
           bn.presetDuroodShareef: 'Durood',
+          bn.presetAllahummaAjirni: 'Istighfar',
+          bn.presetSayyidulIstighfar: 'Istighfar',
+          bn.presetSubhanAllahiWaBihamdihi: 'Tasbih',
+          bn.presetLaIlahaIllallahWahdahu: 'Tasbih',
         },
       );
     });
 
     test('the tasbih is after every prayer', () {
-      for (final item in items.where((i) => i.categoryName == 'Tasbih')) {
+      final beginner = dhikrPresetPacks(bn).first.items;
+      for (final item in beginner.where((i) => i.categoryName == 'Tasbih')) {
         expect(item.routineSlots, afterEveryPrayer, reason: item.title);
       }
     });

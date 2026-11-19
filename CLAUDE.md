@@ -3054,6 +3054,32 @@ Plan step 4 (user's choices 2026-11-19).
   Code: `routine_times/presentation/sleep_time.dart`.
 - Test: `test/features/routine_times/routine_times_plan_test.dart`.
 
+### 91. Presets from the authentic list (2026-11-19, branch feat/authentic-presets)
+
+Plan step 5 (from the preset doc's list; Yasin/Waqiah stay as they are).
+- Dhikr pack "সকাল-সন্ধ্যার সুন্নাহ যিকির" (the user's list): after Fajr
+  and after Maghrib "Allahumma ajirni minan-nar" 7 (Abu Dawud 5079,
+  Al-Albani: weak), Sayyidul Istighfar 1 (Bukhari 6306), La ilaha
+  illallahu wahdahu 10; after Fajr SubhanAllahi wa bihamdihi 100 (Bukhari
+  6405). Built-in Istighfar/Tasbih categories. Each name is "Bangla name ·
+  Arabic" (the user wants the Arabic readable; `ArabicAwareName` shows it
+  in the Arabic font, a tap opens it big) and the item description is the
+  Bangla pronunciation, meaning and when (shown under it, big). Arabic
+  from sunnah.com.
+- Durood/Istighfar reminders: "Recited" never falls back to Sayyidul
+  Istighfar or "Allahumma ajirni" (`_otherPresetKeys`), and
+  `_withLocalTrackerItemId` now keeps the own message (§89's message was
+  dropped before it reached native).
+- Amal pack "দিন-রাতের সুন্নাহ আমল": Duha prayer (`duha` time, Nafl
+  Prayer category, Muslim 720), last 2 ayat of Al-Baqarah (After Isha,
+  Bukhari 5009), Surah As-Sajdah (Before sleep, Tirmidhi 2892). No
+  reminders of their own (the routine's nudges cover them).
+- Both helpers map the titles in both languages (and both spellings of
+  য়) to keys `sayyidul_istighfar`, `subhanallahi_wa_bihamdihi`,
+  `la_ilaha_wahdahu`, `allahumma_ajirni`, `duha_prayer`,
+  `baqarah_last_two`, `surah_sajdah`.
+- Test: `test/features/tracker/authentic_presets_test.dart`.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

@@ -14,6 +14,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/utils/app_time_formatter.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../tracker/data/tracker_repository.dart';
+import '../../tracker/presentation/dhikr/utils/dhikr_l10n_helper.dart';
 import '../../smart/data/smart_event_types.dart';
 import 'dhikr_interval_ios.dart';
 import 'dhikr_interval_ios_notifications.dart';
@@ -161,8 +162,20 @@ class DhikrIntervalService {
       section: TrackerSection.dhikr,
       canonicalName: _categoryName(kind),
     );
-    return items.where((item) => item.categoryId == categoryId).firstOrNull;
+    // Not a preset that only shares the category (Sayyidul Istighfar 1,
+    // "Allahumma ajirni" 7): "Recited" adds the plain Istighfar count.
+    return items
+        .where(
+          (item) =>
+              item.categoryId == categoryId &&
+              !_otherPresetKeys.contains(
+                DhikrL10nHelper.canonicalItemTitleKey(item.title),
+              ),
+        )
+        .firstOrNull;
   }
+
+  static const _otherPresetKeys = {'allahumma_ajirni', 'sayyidul_istighfar'};
 
   Future<String> _ensureCategory(
     DhikrIntervalKind kind,
@@ -273,15 +286,9 @@ class DhikrIntervalService {
     } catch (_) {
       item = null;
     }
-    return DhikrIntervalSettings(
-      kind: settings.kind,
-      enabled: settings.enabled,
-      intervalMinutes: settings.intervalMinutes,
-      endMinute: settings.endMinute,
-      quietSlots: settings.quietSlots,
-      audio: settings.audio,
-      fullScreen: settings.fullScreen,
-      countPerTap: settings.countPerTap,
+    // copyWith keeps every other setting, the own message too (it was
+    // dropped here before 2026-11-19, so native never got it).
+    return settings.copyWith(
       trackerItemId: item?.id ?? dhikrIntervalPendingItemId(settings.kind),
     );
   }

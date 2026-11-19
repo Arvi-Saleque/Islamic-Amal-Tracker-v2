@@ -162,6 +162,16 @@ class DailyAmalL10nHelper {
       case 'help someone':
       case 'কাউকে সাহায্য করা':
         return l10n.presetHelpSomeone;
+      case 'duha prayer':
+      case 'দুহার নামাজ':
+        return l10n.presetDuhaPrayer;
+      case 'last 2 ayat of al-baqarah':
+      case 'সূরা বাকারার শেষ ২ আয়াত':
+      case 'সূরা বাকারার শেষ ২ আয়াত':
+        return l10n.presetBaqarahLastTwo;
+      case 'surah as-sajdah':
+      case 'সূরা সাজদা':
+        return l10n.presetSurahSajdah;
       default:
         return title;
     }
@@ -311,6 +321,16 @@ class DailyAmalL10nHelper {
       case 'help someone':
       case 'কাউকে সাহায্য করা':
         return 'help_someone';
+      case 'duha prayer':
+      case 'দুহার নামাজ':
+        return 'duha_prayer';
+      case 'last 2 ayat of al-baqarah':
+      case 'সূরা বাকারার শেষ ২ আয়াত':
+      case 'সূরা বাকারার শেষ ২ আয়াত':
+        return 'baqarah_last_two';
+      case 'surah as-sajdah':
+      case 'সূরা সাজদা':
+        return 'surah_sajdah';
       default:
         return key;
     }

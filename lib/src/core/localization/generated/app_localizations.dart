@@ -22104,6 +22104,96 @@ abstract class AppLocalizations {
   /// **'Other time'**
   String get sleepTimeOther;
 
+  /// No description provided for @presetSunnahDhikrPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning & evening sunnah dhikr'**
+  String get presetSunnahDhikrPack;
+
+  /// No description provided for @presetSunnahDhikrPackDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'After Fajr and Maghrib: refuge from the Fire 7 times, Sayyidul Istighfar, tahlil 10 times; after Fajr SubhanAllahi wa bihamdihi 100 times'**
+  String get presetSunnahDhikrPackDescription;
+
+  /// No description provided for @presetSayyidulIstighfar.
+  ///
+  /// In en, this message translates to:
+  /// **'Sayyidul Istighfar · اللَّهُمَّ أَنْتَ رَبِّي، لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ'**
+  String get presetSayyidulIstighfar;
+
+  /// No description provided for @presetSubhanAllahiWaBihamdihi.
+  ///
+  /// In en, this message translates to:
+  /// **'SubhanAllahi wa bihamdihi · سُبْحَانَ اللَّهِ وَبِحَمْدِهِ'**
+  String get presetSubhanAllahiWaBihamdihi;
+
+  /// No description provided for @presetLaIlahaIllallahWahdahu.
+  ///
+  /// In en, this message translates to:
+  /// **'La ilaha illallahu wahdahu · لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ'**
+  String get presetLaIlahaIllallahWahdahu;
+
+  /// No description provided for @presetDaySunnahPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunnah amal of the day and night'**
+  String get presetDaySunnahPack;
+
+  /// No description provided for @presetDaySunnahPackDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Duha prayer, the last 2 ayat of Al-Baqarah after Isha, Surah As-Sajdah before sleep'**
+  String get presetDaySunnahPackDescription;
+
+  /// No description provided for @presetDuhaPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Duha prayer'**
+  String get presetDuhaPrayer;
+
+  /// No description provided for @presetBaqarahLastTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 2 ayat of Al-Baqarah'**
+  String get presetBaqarahLastTwo;
+
+  /// No description provided for @presetSurahSajdah.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah As-Sajdah'**
+  String get presetSurahSajdah;
+
+  /// No description provided for @presetAllahummaAjirni.
+  ///
+  /// In en, this message translates to:
+  /// **'Allahumma ajirni minan-nar · اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ'**
+  String get presetAllahummaAjirni;
+
+  /// No description provided for @presetAllahummaAjirniNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Allahumma ajirni minan-nar.\nO Allah, protect me from the Fire.\nSeven times after Fajr and Maghrib (Abu Dawud 5079).'**
+  String get presetAllahummaAjirniNote;
+
+  /// No description provided for @presetSayyidulIstighfarNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Allahumma anta rabbi, la ilaha illa anta, khalaqtani wa ana \'abduka, wa ana \'ala \'ahdika wa wa\'dika mastata\'tu, a\'udhu bika min sharri ma sana\'tu, abu\'u laka bini\'matika \'alayya, wa abu\'u laka bidhanbi, faghfir li, fa innahu la yaghfirudh-dhunuba illa anta.\nO Allah, You are my Lord, there is no god but You. You created me and I am Your servant, and I keep Your covenant and promise as much as I can. I seek refuge in You from the evil of what I have done. I acknowledge Your blessings upon me and I admit my sins, so forgive me, for none forgives sins but You.\nMorning and evening (Bukhari 6306).'**
+  String get presetSayyidulIstighfarNote;
+
+  /// No description provided for @presetLaIlahaIllallahWahdahuNote.
+  ///
+  /// In en, this message translates to:
+  /// **'La ilaha illallahu wahdahu la sharika lahu, lahul-mulku wa lahul-hamdu, wa huwa \'ala kulli shay\'in qadir.\nNone has the right to be worshipped but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.\nTen times after Fajr and Maghrib.'**
+  String get presetLaIlahaIllallahWahdahuNote;
+
+  /// No description provided for @presetSubhanAllahiWaBihamdihiNote.
+  ///
+  /// In en, this message translates to:
+  /// **'SubhanAllahi wa bihamdihi.\nGlory be to Allah, and praise be to Him.\nA hundred times a day (Bukhari 6405).'**
+  String get presetSubhanAllahiWaBihamdihiNote;
+
   /// No description provided for @excusedPeriodTitle.
   ///
   /// In en, this message translates to:
