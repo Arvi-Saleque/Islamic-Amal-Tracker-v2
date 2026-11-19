@@ -12491,6 +12491,28 @@ class AppLocalizationsBn extends AppLocalizations {
       'তাকবীরে উলা (কোনো রাকাত ছোটেনি) ১ পয়েন্ট, মাসবুক (রাকাত ছুটেছে) ০.৮। উইজেটে বোতাম: তাকবীরে উলা, মাসবুক, আউয়াল।';
 
   @override
+  String get reminderOwnMessageTitle => 'নিজের মেসেজ (ঐচ্ছিক)';
+
+  @override
+  String get reminderOwnMessageHelp =>
+      'নোটিফিকেশন আর ফুল-স্ক্রিনে এই লেখা দেখাবে। খালি রাখলে অ্যাপের মেসেজ যাবে।';
+
+  @override
+  String get reminderOwnMessageHint => 'নিজের মতো করে লিখুন';
+
+  @override
+  String get reminderOwnMessageReset => 'অ্যাপের মেসেজে ফিরুন';
+
+  @override
+  String get dhikrIntervalOwnMessage => 'নিজের মেসেজ';
+
+  @override
+  String get dhikrIntervalOwnMessageApp => 'অ্যাপের মেসেজ';
+
+  @override
+  String get dhikrIntervalOwnMessageMine => 'নিজের লেখা';
+
+  @override
   String get excusedPeriodTitle => 'নামাজে ছাড়ের দিন চলছে';
 
   @override

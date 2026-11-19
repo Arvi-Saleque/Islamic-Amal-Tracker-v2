@@ -404,25 +404,33 @@ DhikrIntervalNativeLabels dhikrIntervalNativeLabels(
   AppLocalizations l10n,
   List<DhikrIntervalSettings> settings,
 ) {
-  String countOf(DhikrIntervalKind kind) {
-    final count = settings
-        .firstWhere(
-          (s) => s.kind == kind,
-          orElse: () => DhikrIntervalSettings(kind: kind),
-        )
-        .countPerTap;
-    return AppTimeFormatter.localizeDigits('$count', l10n.localeName);
-  }
+  DhikrIntervalSettings of(DhikrIntervalKind kind) => settings.firstWhere(
+    (s) => s.kind == kind,
+    orElse: () => DhikrIntervalSettings(kind: kind),
+  );
+  String countOf(DhikrIntervalKind kind) => AppTimeFormatter.localizeDigits(
+    '${of(kind).countPerTap}',
+    l10n.localeName,
+  );
 
   final durood = countOf(DhikrIntervalKind.durood);
   final istighfar = countOf(DhikrIntervalKind.istighfar);
+  // The user's own text wins; when both are due together and either has
+  // its own text, both texts are shown, one per line.
+  final duroodMessage = of(DhikrIntervalKind.durood).message;
+  final istighfarMessage = of(DhikrIntervalKind.istighfar).message;
+  final duroodBody = duroodMessage ?? l10n.dhikrIntervalNotifDuroodBody;
+  final istighfarBody =
+      istighfarMessage ?? l10n.dhikrIntervalNotifIstighfarBody;
   return DhikrIntervalNativeLabels(
     duroodTitle: l10n.dhikrIntervalNotifDuroodTitle,
-    duroodBody: l10n.dhikrIntervalNotifDuroodBody,
+    duroodBody: duroodBody,
     istighfarTitle: l10n.dhikrIntervalNotifIstighfarTitle,
-    istighfarBody: l10n.dhikrIntervalNotifIstighfarBody,
+    istighfarBody: istighfarBody,
     bothTitle: l10n.dhikrIntervalNotifBothTitle,
-    bothBody: l10n.dhikrIntervalNotifBothBody,
+    bothBody: duroodMessage == null && istighfarMessage == null
+        ? l10n.dhikrIntervalNotifBothBody
+        : '$duroodBody\n$istighfarBody',
     duroodDone: l10n.dhikrIntervalNotifDuroodDone(durood),
     istighfarDone: l10n.dhikrIntervalNotifIstighfarDone(istighfar),
     notToday: l10n.dhikrIntervalNotifNotToday,

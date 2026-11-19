@@ -72,6 +72,10 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   late final AudioPlayer _audioPlayer;
   String _selectedSchedule = 'daily';
 
+  /// The app's own text for this reminder, shown as the hint of
+  /// "Your own message" (editing only).
+  String? _appMessage;
+
   bool get _isCore => widget.reminder?.isCore ?? false;
 
   @override
@@ -111,7 +115,23 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(strongAlarmReadinessProvider.notifier).refresh();
+      _loadAppMessage();
     });
+  }
+
+  Future<void> _loadAppMessage() async {
+    final rule = widget.reminder;
+    if (rule == null || widget.targetType == ReminderTargetType.custom) return;
+    try {
+      final resolved = await ref
+          .read(reminderNotificationServiceProvider)
+          .resolveTitleAndBody(rule.copyWith(note: const Value(null)));
+      final text = resolved.$2.trim();
+      if (!mounted || text.isEmpty) return;
+      setState(() => _appMessage = text);
+    } catch (_) {
+      // The hint falls back to the generic text.
+    }
   }
 
   void _onTitleChanged() {
@@ -1148,6 +1168,11 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                           const SizedBox(height: AppSpacing.lg),
                         ],
 
+                        if (!isCustom) ...[
+                          _buildOwnMessageSection(tokens),
+                          const SizedBox(height: AppSpacing.lg),
+                        ],
+
                         // PREVIEW
                         _buildStepHeader(
                           context,
@@ -1710,9 +1735,12 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     final titleToSave = widget.targetType == ReminderTargetType.custom
         ? _titleController.text.trim()
         : widget.title;
+    // Other reminders keep the user's own message; empty goes back to the
+    // app's text.
+    final typedNote = _noteController.text.trim();
     final noteToSave = widget.targetType == ReminderTargetType.custom
-        ? _noteController.text.trim()
-        : (widget.note ?? widget.reminder?.note);
+        ? typedNote
+        : (typedNote.isEmpty ? null : typedNote);
 
     final result = await ReminderSheetSubmitController(ref).save(
       form: _formController.value,
@@ -2115,6 +2143,52 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           ),
         ),
         _buildActionButtons(l10n, tokens, form.saving),
+      ],
+    );
+  }
+
+  /// "Your own message" for prayer, azkar, amal and other built-in
+  /// reminders: shown in the notification and on the full screen instead of
+  /// the app's text.
+  Widget _buildOwnMessageSection(AppThemeTokens tokens) {
+    final l10n = AppLocalizations.of(context);
+    final hasText = _noteController.text.trim().isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.reminderOwnMessageTitle,
+          style: TextStyle(
+            color: tokens.textSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          l10n.reminderOwnMessageHelp,
+          style: TextStyle(color: tokens.textMuted, fontSize: 11),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        PremiumTextField(
+          key: const ValueKey('reminder-own-message-field'),
+          controller: _noteController,
+          hintText: _appMessage ?? l10n.reminderOwnMessageHint,
+          minLines: 2,
+          maxLines: 4,
+          textInputAction: TextInputAction.done,
+          onChanged: (_) => setState(() {}),
+        ),
+        if (hasText)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              key: const ValueKey('reminder-own-message-reset'),
+              icon: const Icon(Icons.restart_alt_rounded, size: 16),
+              label: Text(l10n.reminderOwnMessageReset),
+              onPressed: () => setState(_noteController.clear),
+            ),
+          ),
       ],
     );
   }

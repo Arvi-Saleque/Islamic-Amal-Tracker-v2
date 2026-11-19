@@ -5907,5 +5907,12 @@
   "dhikrDayTotal": "Today in all: {done}/{target}",
   "@dhikrDayTotal": {"placeholders": {"done": {"type": "String"}, "target": {"type": "String"}}},
   "dhikrDayTotalNoTarget": "Today in all: {done}",
-  "@dhikrDayTotalNoTarget": {"placeholders": {"done": {"type": "String"}}}
+  "@dhikrDayTotalNoTarget": {"placeholders": {"done": {"type": "String"}}},
+  "reminderOwnMessageTitle": "Your own message (optional)",
+  "reminderOwnMessageHelp": "Shown in the notification and on the full screen. Leave it empty for the app's message.",
+  "reminderOwnMessageHint": "Write it your way",
+  "reminderOwnMessageReset": "Use the app's message",
+  "dhikrIntervalOwnMessage": "Your own message",
+  "dhikrIntervalOwnMessageApp": "App's message",
+  "dhikrIntervalOwnMessageMine": "Your text"
 }
