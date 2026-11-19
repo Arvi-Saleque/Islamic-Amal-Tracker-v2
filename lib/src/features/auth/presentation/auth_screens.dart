@@ -297,8 +297,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   void _validatePassword() {
     final value = _passwordController.text;
     setState(() {
-      _hasMinLength =
-          value.length >= AuthValidator.minSignUpPasswordLength;
+      _hasMinLength = value.length >= AuthValidator.minSignUpPasswordLength;
       _hasUppercase = value.contains(RegExp(r'[A-Z]'));
       _hasDigit = value.contains(RegExp(r'[0-9]'));
     });

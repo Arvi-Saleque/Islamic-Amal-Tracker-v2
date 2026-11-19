@@ -3117,6 +3117,30 @@ also know the new one (মিসওয়াক (ফজর)..., দরুদ শ
 dedupe and translation work for items made before and after. Test:
 `test/features/l10n_spelling_test.dart`.
 
+### 94. Small mismatches after the plan, and a cleanup (2026-11-19, branch chore/fixes-cleanup)
+
+- Reminder page Tahajjud preset (`tahajjud_wakeup`): rings 220 min before
+  Fajr (`tahajjudReminderMinutesBeforeFajr`, a usual night's last third),
+  the same time as the routine's Tahajjud block reminder
+  (`blockReminderStartPoint`). It used to ring 45 min before Fajr. The
+  offset slider (`reminderOffsetSliderMax` in `reminder_mode.dart`) now
+  goes to 240 min for "before Fajr" (60 elsewhere, never below a saved
+  offset); changing the prayer or mode cuts the offset to the new range.
+- The "For sisters" template is not offered to a brother
+  (`planTemplatesFor(gender)`; not answered = everything, as elsewhere).
+- Onboarding's preset is now the templates' 16 regular amal plus Surah
+  Yasin and Waqiah (`onboardingAmalSet`, the user's choice). It goes
+  through `RoutineAmalSetService`, so onboarding and a template never
+  make two copies. Hadith, tafsir and the 100 istighfar/durood are no
+  longer part of it (they stay in the page presets).
+- The Amal page tour text no longer says "6 amal / miswak".
+- Not changed: a deleted (archived) tracker item is soft-deleted, so a
+  template adding a fresh one is right, not a copy.
+- Known limit (documented only): a second phone on an older version shows
+  the Tahajjud marker time wrong until it updates.
+- Cleanup: `dart fix --apply` and `dart format lib test` over the whole
+  code, the remaining analyze issues fixed by hand.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

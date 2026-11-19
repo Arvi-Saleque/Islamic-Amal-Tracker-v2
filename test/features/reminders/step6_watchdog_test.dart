@@ -36,8 +36,9 @@ void main() {
           .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
             log.add(methodCall);
             if (methodCall.method == 'isNativeAlarmRunning') return true;
-            if (methodCall.method == 'recordStrongAlarmMissionActivity')
+            if (methodCall.method == 'recordStrongAlarmMissionActivity') {
               return nativeResponse;
+            }
             return null;
           });
     });
@@ -346,7 +347,7 @@ void main() {
     ) async {
       nativeResponse = {"result": "RECORDED", "state": "MISSION_RINGING"};
       await ReminderNotificationService.handleNativeAlarmMethodCall(
-        MethodCall('strongAlarmMissionStateChanged', {
+        const MethodCall('strongAlarmMissionStateChanged', {
           'ruleId': 'r1',
           'occurrenceId': 'o1',
           'state': 'MISSION_RINGING',
@@ -362,7 +363,7 @@ void main() {
     ) async {
       nativeResponse = {"result": "RECORDED", "state": "DUA_RINGING"};
       await ReminderNotificationService.handleNativeAlarmMethodCall(
-        MethodCall('strongAlarmMissionStateChanged', {
+        const MethodCall('strongAlarmMissionStateChanged', {
           'ruleId': 'r1',
           'occurrenceId': 'o1',
           'state': 'DUA_RINGING',
@@ -375,7 +376,7 @@ void main() {
     testWidgets('18. Stale event is ignored', (WidgetTester tester) async {
       // Assuming trigger is empty
       await ReminderNotificationService.handleNativeAlarmMethodCall(
-        MethodCall('strongAlarmMissionStateChanged', {
+        const MethodCall('strongAlarmMissionStateChanged', {
           'ruleId': 'r2',
           'occurrenceId': 'o2',
           'state': 'MISSION_MUTED',
@@ -388,7 +389,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await ReminderNotificationService.handleNativeAlarmMethodCall(
-        MethodCall('strongAlarmMissionStateChanged', {
+        const MethodCall('strongAlarmMissionStateChanged', {
           'ruleId': 'r1',
           'occurrenceId': 'o1',
           'state': 'MISSION_MUTED',

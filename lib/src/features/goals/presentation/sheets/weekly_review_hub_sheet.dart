@@ -142,10 +142,7 @@ class _WeeklyReviewHubSheet extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xl),
           PremiumSectionTitle(label: l10n.weeklyReviewSettingsTitle),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            l10n.weeklyReviewSettingDay,
-            style: textTheme.titleSmall,
-          ),
+          Text(l10n.weeklyReviewSettingDay, style: textTheme.titleSmall),
           Text(
             l10n.weeklyReviewSettingDayHint,
             style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
@@ -175,10 +172,8 @@ class _WeeklyReviewHubSheet extends ConsumerWidget {
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.weeklyReviewSettingNotify),
             value: settings.notify,
-            onChanged: (value) => saveWeeklyReviewSettings(
-              ref,
-              settings.copyWith(notify: value),
-            ),
+            onChanged: (value) =>
+                saveWeeklyReviewSettings(ref, settings.copyWith(notify: value)),
           ),
           if (settings.notify)
             ListTile(

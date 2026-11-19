@@ -21,7 +21,8 @@ class ReviewWeek {
 
   /// The 7 days in order.
   List<DateTime> get days => [
-    for (var i = 0; i < 7; i++) DateTime(start.year, start.month, start.day + i),
+    for (var i = 0; i < 7; i++)
+      DateTime(start.year, start.month, start.day + i),
   ];
 
   ReviewWeek get next =>
@@ -57,7 +58,10 @@ int _dayAfter(int reviewDay) => reviewDay % 7 + 1;
 ReviewWeek reviewWeekFor(DateTime today, int reviewDay) {
   final d = goalDateOnly(today);
   if (d.weekday == _dayAfter(reviewDay)) {
-    return reviewWeekContaining(DateTime(d.year, d.month, d.day - 1), reviewDay);
+    return reviewWeekContaining(
+      DateTime(d.year, d.month, d.day - 1),
+      reviewDay,
+    );
   }
   return reviewWeekContaining(d, reviewDay);
 }

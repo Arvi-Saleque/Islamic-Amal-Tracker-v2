@@ -134,19 +134,20 @@ final ownBlocksOfDayProvider =
     });
 
 /// Planned minutes per category of [day].
-final plannedOfDayProvider = FutureProvider.family<Map<String, int>, DateTime>(
-  (ref, day) async {
-    final own = await ref.watch(ownBlocksOfDayProvider(day).future);
-    final tasks = ref.watch(planTasksProvider).value ?? const <PlanTask>[];
-    final goals = ref.watch(goalsByIdProvider);
-    return plannedForDay(
-      day: day,
-      blocks: own.blocks,
-      tasks: tasks,
-      goalsById: goals,
-    );
-  },
-);
+final plannedOfDayProvider = FutureProvider.family<Map<String, int>, DateTime>((
+  ref,
+  day,
+) async {
+  final own = await ref.watch(ownBlocksOfDayProvider(day).future);
+  final tasks = ref.watch(planTasksProvider).value ?? const <PlanTask>[];
+  final goals = ref.watch(goalsByIdProvider);
+  return plannedForDay(
+    day: day,
+    blocks: own.blocks,
+    tasks: tasks,
+    goalsById: goals,
+  );
+});
 
 /// The stats of the shown period. The plan is only worked out for a day
 /// or a week (a month shows actual time only).
@@ -186,7 +187,8 @@ final routineTimeScoreProvider =
       final keys = {...planned.keys, ...targets.keys};
       final goalMinutes = keys.fold<int>(
         0,
-        (sum, k) => sum + ((targets[k] ?? 0) > 0 ? targets[k]! : planned[k] ?? 0),
+        (sum, k) =>
+            sum + ((targets[k] ?? 0) > 0 ? targets[k]! : planned[k] ?? 0),
       );
       return (
         score: routineTimeScore(

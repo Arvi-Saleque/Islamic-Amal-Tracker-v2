@@ -139,14 +139,16 @@ void main() {
       expect(review.dismissedAt, isNull);
     });
 
-    test('a guest keeps reviews local; delete of a local one sends nothing',
-        () async {
-      final guest = repo(userId: null);
-      final id = await guest.saveReview(weekStart: weekStart);
-      await guest.deleteReview(id);
-      expect(await outbox(), isEmpty);
-      expect(await guest.watchReviews().first, isEmpty);
-    });
+    test(
+      'a guest keeps reviews local; delete of a local one sends nothing',
+      () async {
+        final guest = repo(userId: null);
+        final id = await guest.saveReview(weekStart: weekStart);
+        await guest.deleteReview(id);
+        expect(await outbox(), isEmpty);
+        expect(await guest.watchReviews().first, isEmpty);
+      },
+    );
 
     test('leftover tasks move, lose their day or go in one go', () async {
       final r = repo(userId: null);

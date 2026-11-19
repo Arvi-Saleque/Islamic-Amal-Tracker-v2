@@ -38,9 +38,7 @@ class JamaahTimesScreen extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: textTheme.bodyMedium?.copyWith(
-                color: tokens.textPrimary,
-              ),
+              style: textTheme.bodyMedium?.copyWith(color: tokens.textPrimary),
             ),
           ),
         ],
@@ -65,7 +63,10 @@ class JamaahTimesScreen extends StatelessWidget {
                   color: tokens.textSecondary,
                 ),
               ),
-              use(Icons.notifications_active_rounded, l10n.jamaahTimesUseReminder),
+              use(
+                Icons.notifications_active_rounded,
+                l10n.jamaahTimesUseReminder,
+              ),
               use(Icons.lock_clock_rounded, l10n.jamaahTimesUseLock),
               use(Icons.short_text_rounded, l10n.jamaahTimesUseText),
               const SizedBox(height: AppSpacing.sm),

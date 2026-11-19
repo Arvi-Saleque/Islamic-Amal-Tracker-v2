@@ -100,7 +100,6 @@ class _ReminderTestTimingCardState
       ReminderTestType.silent => l10n.testSilentReminder,
       ReminderTestType.gentle => l10n.testGentleReminder,
       ReminderTestType.strong => l10n.reminderReliabilityTestAlarm,
-      _ => "Test",
     };
 
     return Padding(

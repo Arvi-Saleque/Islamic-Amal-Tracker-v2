@@ -80,10 +80,7 @@ void main() {
     // so it must be sent again.
     await service.schedulePrayerWidgetRefreshes();
     expect(scheduleCalls, hasLength(2));
-    expect(
-      scheduleCalls[1].arguments,
-      equals(scheduleCalls[0].arguments),
-    );
+    expect(scheduleCalls[1].arguments, equals(scheduleCalls[0].arguments));
   });
 
   test('an accepted schedule is not sent again for the same times', () async {

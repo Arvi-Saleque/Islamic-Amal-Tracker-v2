@@ -276,7 +276,7 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
             const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.warning_amber_rounded,
                   size: 14,
                   color: Colors.orange,
@@ -285,7 +285,7 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
                 Expanded(
                   child: Text(
                     l10n.typingMissionVerificationFailed,
-                    style: TextStyle(fontSize: 12, color: Colors.orange),
+                    style: const TextStyle(fontSize: 12, color: Colors.orange),
                   ),
                 ),
                 TextButton(

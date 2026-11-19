@@ -90,7 +90,9 @@ void main() {
         await queuedEvent(action, 'occ_dismiss'),
       );
 
-      final event = await database.select(database.smartReminderEvents).getSingle();
+      final event = await database
+          .select(database.smartReminderEvents)
+          .getSingle();
       expect(event.id, 'occ_dismiss');
       expect(event.dismissedAt, isNotNull);
       expect(event.actionTaken, SmartReminderActionTaken.dismissed.value);
@@ -103,7 +105,9 @@ void main() {
         await queuedEvent(action, 'occ_snooze'),
       );
 
-      final event = await database.select(database.smartReminderEvents).getSingle();
+      final event = await database
+          .select(database.smartReminderEvents)
+          .getSingle();
       expect(event.id, 'occ_snooze');
       expect(event.snoozedAt, isNotNull);
       expect(event.actionTaken, SmartReminderActionTaken.snoozed.value);

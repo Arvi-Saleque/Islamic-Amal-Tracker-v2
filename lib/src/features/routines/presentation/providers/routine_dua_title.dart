@@ -12,5 +12,8 @@ bool routineTitleInOtherLanguage(String title, {required bool bangla}) =>
     titleInOtherLanguage(title, bangla: bangla);
 
 /// The name to show for a routine [item] (see [duaAwareItemTitle]).
-String routineItemTitle(BuildContext context, WidgetRef ref, TrackerItem item) =>
-    duaAwareItemTitle(context, ref, item);
+String routineItemTitle(
+  BuildContext context,
+  WidgetRef ref,
+  TrackerItem item,
+) => duaAwareItemTitle(context, ref, item);

@@ -76,7 +76,7 @@ void main() {
         ],
       );
 
-      final sub = container.listen(amalDailyProgressProvider(date), (_, __) {});
+      final sub = container.listen(amalDailyProgressProvider(date), (_, _) {});
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
 
@@ -118,7 +118,7 @@ void main() {
         ],
       );
 
-      final sub = container.listen(amalDailyProgressProvider(date), (_, __) {});
+      final sub = container.listen(amalDailyProgressProvider(date), (_, _) {});
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
 
@@ -147,7 +147,7 @@ void main() {
         ],
       );
 
-      final sub = container.listen(amalDailyProgressProvider(date), (_, __) {});
+      final sub = container.listen(amalDailyProgressProvider(date), (_, _) {});
       await Future<void>.delayed(Duration.zero);
 
       final result = container.read(amalDailyProgressProvider(date));
@@ -172,7 +172,7 @@ void main() {
         ],
       );
 
-      final sub = container.listen(amalDailyProgressProvider(date), (_, __) {});
+      final sub = container.listen(amalDailyProgressProvider(date), (_, _) {});
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
 

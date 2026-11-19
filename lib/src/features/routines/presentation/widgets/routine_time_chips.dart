@@ -90,7 +90,9 @@ class _RoutineTimeChipsState extends State<RoutineTimeChips> {
       final total = summary?.totalCount ?? 0;
       final done = summary?.completedCount ?? 0;
       final running = id == widget.runningChipId;
-      final name = time == null ? block.rule.title : routineTimeName(l10n, time);
+      final name = time == null
+          ? block.rule.title
+          : routineTimeName(l10n, time);
       final counts = widget.isToday && total > 0;
       final allDone = counts && done >= total;
       final detail = [
@@ -103,7 +105,9 @@ class _RoutineTimeChipsState extends State<RoutineTimeChips> {
       chips.add(
         _TimeChip(
           key: _keyFor(id),
-          title: block.carriedOver ? '$name (${l10n.routineChipLastNight})' : name,
+          title: block.carriedOver
+              ? '$name (${l10n.routineChipLastNight})'
+              : name,
           detail: detail,
           selected: id == widget.selectedChipId,
           running: running,

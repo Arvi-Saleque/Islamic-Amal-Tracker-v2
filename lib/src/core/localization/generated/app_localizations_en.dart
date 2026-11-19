@@ -409,11 +409,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Focus first on prayer consistency, sunnah and kaza tracking.';
 
   @override
-  String get onboardingPresetDhikrQuran => 'Dhikr & Quran';
+  String get onboardingPresetDhikrQuran => 'Everyday amal';
 
   @override
   String get onboardingPresetDhikrQuranDescription =>
-      'Start with tasbih, istighfar, durood, Quran, hadith, tafsir and three surahs.';
+      'Morning and evening azkar, tasbih after prayers, sunnah dhikr, Quran, Duha, Tahajjud and a few surahs, each at its own time.';
 
   @override
   String get onboardingItemSubhanallah => 'SubhanAllah';
@@ -459,7 +459,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingPresetGroupReading => 'Quran & reading';
 
   @override
-  String get onboardingPresetGroupSurah => 'Surahs';
+  String get onboardingPresetGroupSurah => 'Amal & surahs';
 
   @override
   String onboardingPresetTimes(String count) {
@@ -6017,7 +6017,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get amalShowcasePresetAmalsDesc =>
-      'We pre-filled your list with 6 daily essential amals (like Miswak, Surah Mulk, and Nafl Prayers) to kickstart your routine!';
+      'Regular amals like the morning and evening azkar and Surah Mulk are already added, each at its routine time. Change or remove them any time.';
 
   @override
   String get amalShowcaseInitialProgressTitle => 'Initial Progress';
@@ -12533,7 +12533,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sleepTimeQuestion => 'When do you usually sleep?';
 
   @override
-  String get sleepTimeBody => '"Before sleep" will be the 30 minutes before it. You can change it later on the routine page.';
+  String get sleepTimeBody =>
+      '"Before sleep" will be the 30 minutes before it. You can change it later on the routine page.';
 
   @override
   String get sleepTimeOther => 'Other time';
@@ -12542,22 +12543,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetSunnahDhikrPack => 'Morning & evening sunnah dhikr';
 
   @override
-  String get presetSunnahDhikrPackDescription => 'After Fajr and Maghrib: refuge from the Fire 7 times, Sayyidul Istighfar, tahlil 10 times; after Fajr SubhanAllahi wa bihamdihi 100 times';
+  String get presetSunnahDhikrPackDescription =>
+      'After Fajr and Maghrib: refuge from the Fire 7 times, Sayyidul Istighfar, tahlil 10 times; after Fajr SubhanAllahi wa bihamdihi 100 times';
 
   @override
-  String get presetSayyidulIstighfar => 'Sayyidul Istighfar · اللَّهُمَّ أَنْتَ رَبِّي، لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ';
+  String get presetSayyidulIstighfar =>
+      'Sayyidul Istighfar · اللَّهُمَّ أَنْتَ رَبِّي، لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ';
 
   @override
-  String get presetSubhanAllahiWaBihamdihi => 'SubhanAllahi wa bihamdihi · سُبْحَانَ اللَّهِ وَبِحَمْدِهِ';
+  String get presetSubhanAllahiWaBihamdihi =>
+      'SubhanAllahi wa bihamdihi · سُبْحَانَ اللَّهِ وَبِحَمْدِهِ';
 
   @override
-  String get presetLaIlahaIllallahWahdahu => 'La ilaha illallahu wahdahu · لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
+  String get presetLaIlahaIllallahWahdahu =>
+      'La ilaha illallahu wahdahu · لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
 
   @override
   String get presetDaySunnahPack => 'Sunnah amal of the day and night';
 
   @override
-  String get presetDaySunnahPackDescription => 'Duha prayer, the last 2 ayat of Al-Baqarah after Isha, Surah As-Sajdah before sleep';
+  String get presetDaySunnahPackDescription =>
+      'Duha prayer, the last 2 ayat of Al-Baqarah after Isha, Surah As-Sajdah before sleep';
 
   @override
   String get presetDuhaPrayer => 'Duha prayer';
@@ -12569,19 +12575,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetSurahSajdah => 'Surah As-Sajdah';
 
   @override
-  String get presetAllahummaAjirni => 'Allahumma ajirni minan-nar · اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ';
+  String get presetAllahummaAjirni =>
+      'Allahumma ajirni minan-nar · اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ';
 
   @override
-  String get presetAllahummaAjirniNote => 'Allahumma ajirni minan-nar.\nO Allah, protect me from the Fire.\nSeven times after Fajr and Maghrib (Abu Dawud 5079).';
+  String get presetAllahummaAjirniNote =>
+      'Allahumma ajirni minan-nar.\nO Allah, protect me from the Fire.\nSeven times after Fajr and Maghrib (Abu Dawud 5079).';
 
   @override
-  String get presetSayyidulIstighfarNote => 'Allahumma anta rabbi, la ilaha illa anta, khalaqtani wa ana \'abduka, wa ana \'ala \'ahdika wa wa\'dika mastata\'tu, a\'udhu bika min sharri ma sana\'tu, abu\'u laka bini\'matika \'alayya, wa abu\'u laka bidhanbi, faghfir li, fa innahu la yaghfirudh-dhunuba illa anta.\nO Allah, You are my Lord, there is no god but You. You created me and I am Your servant, and I keep Your covenant and promise as much as I can. I seek refuge in You from the evil of what I have done. I acknowledge Your blessings upon me and I admit my sins, so forgive me, for none forgives sins but You.\nMorning and evening (Bukhari 6306).';
+  String get presetSayyidulIstighfarNote =>
+      'Allahumma anta rabbi, la ilaha illa anta, khalaqtani wa ana \'abduka, wa ana \'ala \'ahdika wa wa\'dika mastata\'tu, a\'udhu bika min sharri ma sana\'tu, abu\'u laka bini\'matika \'alayya, wa abu\'u laka bidhanbi, faghfir li, fa innahu la yaghfirudh-dhunuba illa anta.\nO Allah, You are my Lord, there is no god but You. You created me and I am Your servant, and I keep Your covenant and promise as much as I can. I seek refuge in You from the evil of what I have done. I acknowledge Your blessings upon me and I admit my sins, so forgive me, for none forgives sins but You.\nMorning and evening (Bukhari 6306).';
 
   @override
-  String get presetLaIlahaIllallahWahdahuNote => 'La ilaha illallahu wahdahu la sharika lahu, lahul-mulku wa lahul-hamdu, wa huwa \'ala kulli shay\'in qadir.\nNone has the right to be worshipped but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.\nTen times after Fajr and Maghrib.';
+  String get presetLaIlahaIllallahWahdahuNote =>
+      'La ilaha illallahu wahdahu la sharika lahu, lahul-mulku wa lahul-hamdu, wa huwa \'ala kulli shay\'in qadir.\nNone has the right to be worshipped but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.\nTen times after Fajr and Maghrib.';
 
   @override
-  String get presetSubhanAllahiWaBihamdihiNote => 'SubhanAllahi wa bihamdihi.\nGlory be to Allah, and praise be to Him.\nA hundred times a day (Bukhari 6405).';
+  String get presetSubhanAllahiWaBihamdihiNote =>
+      'SubhanAllahi wa bihamdihi.\nGlory be to Allah, and praise be to Him.\nA hundred times a day (Bukhari 6405).';
 
   @override
   String get presetTahajjudTwoRakah => 'Tahajjud 2 rakah';
@@ -12590,10 +12601,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerTemplateAmalTitle => 'These amal come with it';
 
   @override
-  String get plannerTemplateAmalBody => 'Each goes into its routine time. Ones you already have are not added again; only their missing times are added.';
+  String get plannerTemplateAmalBody =>
+      'Each goes into its routine time. Ones you already have are not added again; only their missing times are added.';
 
   @override
-  String get plannerTemplateAmalAddTimes => 'Already there · its times will be added';
+  String get plannerTemplateAmalAddTimes =>
+      'Already there · its times will be added';
 
   @override
   String plannerTemplateAddAll(String count) {

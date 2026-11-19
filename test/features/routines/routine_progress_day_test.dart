@@ -42,10 +42,7 @@ void main() {
   Future<Map<RoutineTimeKey, RoutineSlotSummary>> progressOn(
     DateTime day,
   ) async {
-    final sub = container.listen(
-      routineProgressForDayProvider(day),
-      (_, _) {},
-    );
+    final sub = container.listen(routineProgressForDayProvider(day), (_, _) {});
     for (var i = 0; i < 200 && !sub.read().hasValue; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 5));
     }

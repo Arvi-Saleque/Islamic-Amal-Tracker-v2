@@ -76,10 +76,7 @@ void main() {
     final ids = routineDhikrIds(items);
     expect(ids, [done.item.id, open.item.id]);
     expect(routineDhikrSessionStart(ids, items), 1);
-    expect(
-      routineDhikrSessionStart(ids, items, startItemId: done.item.id),
-      0,
-    );
+    expect(routineDhikrSessionStart(ids, items, startItemId: done.item.id), 0);
   });
 
   test('counts to the time\'s own target when it has one', () async {

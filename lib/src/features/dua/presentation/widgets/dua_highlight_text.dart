@@ -104,12 +104,13 @@ class DuaHighlightText extends StatelessWidget {
       }
 
       // Arabic letter normalization
-      if (RegExp(r'[أإآٱ]').hasMatch(char))
+      if (RegExp(r'[أإآٱ]').hasMatch(char)) {
         char = 'ا';
-      else if (char == 'ى' || char == 'ی')
+      } else if (char == 'ى' || char == 'ی') {
         char = 'ي';
-      else if (char == 'ک')
+      } else if (char == 'ک') {
         char = 'ك';
+      }
 
       // Digit mapping
       if (mapBnToEn.containsKey(char)) char = mapBnToEn[char]!;

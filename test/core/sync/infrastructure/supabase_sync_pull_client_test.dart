@@ -47,9 +47,11 @@ void main() {
       expect(response.changes.single.serverVersion, 9);
     });
 
-    test('steps down 5, 4, 3, 2, then no schemaVersion on an older server', () async {
-      final httpClient = _SequenceHttpClient([
-        (
+    test(
+      'steps down 5, 4, 3, 2, then no schemaVersion on an older server',
+      () async {
+        final httpClient = _SequenceHttpClient([
+          (
             400,
             jsonEncode({
               'code': '22023',
@@ -58,7 +60,7 @@ void main() {
               'hint': null,
             }),
           ),
-        (
+          (
             400,
             jsonEncode({
               'code': '22023',
@@ -67,7 +69,7 @@ void main() {
               'hint': null,
             }),
           ),
-        (
+          (
             400,
             jsonEncode({
               'code': '22023',
@@ -76,7 +78,7 @@ void main() {
               'hint': null,
             }),
           ),
-        (
+          (
             400,
             jsonEncode({
               'code': '22023',
@@ -85,25 +87,26 @@ void main() {
               'hint': null,
             }),
           ),
-        (200, jsonEncode({'serverCursor': '0', 'changes': []})),
-      ]);
-      final client = SupabaseSyncPullClient(_supabaseClient(httpClient));
+          (200, jsonEncode({'serverCursor': '0', 'changes': []})),
+        ]);
+        final client = SupabaseSyncPullClient(_supabaseClient(httpClient));
 
-      final response = await client.pull(_request);
+        final response = await client.pull(_request);
 
-      final bodies = [
-        for (final body in httpClient.bodies)
-          (jsonDecode(body) as Map<String, dynamic>)['request']
-              as Map<String, dynamic>,
-      ];
-      expect(bodies, hasLength(5));
-      expect(bodies[0]['schemaVersion'], 5);
-      expect(bodies[1]['schemaVersion'], 4);
-      expect(bodies[2]['schemaVersion'], 3);
-      expect(bodies[3]['schemaVersion'], 2);
-      expect(bodies[4].containsKey('schemaVersion'), isFalse);
-      expect(response.serverCursor, '0');
-    });
+        final bodies = [
+          for (final body in httpClient.bodies)
+            (jsonDecode(body) as Map<String, dynamic>)['request']
+                as Map<String, dynamic>,
+        ];
+        expect(bodies, hasLength(5));
+        expect(bodies[0]['schemaVersion'], 5);
+        expect(bodies[1]['schemaVersion'], 4);
+        expect(bodies[2]['schemaVersion'], 3);
+        expect(bodies[3]['schemaVersion'], 2);
+        expect(bodies[4].containsKey('schemaVersion'), isFalse);
+        expect(response.serverCursor, '0');
+      },
+    );
 
     test('accepts goal table changes from schemaVersion 3', () async {
       final httpClient = _FakeHttpClient(

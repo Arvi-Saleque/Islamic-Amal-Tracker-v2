@@ -185,6 +185,11 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           builder: (context, form, _) {
             // Determine active reminder type from form state
             final isPrayerMode = form.mode != ReminderMode.fixedTime;
+            final offsetSliderMax = reminderOffsetSliderMax(
+              form.mode,
+              form.anchorPrayer,
+              form.offsetMinutes,
+            );
             final isWeekly =
                 form.mode == ReminderMode.fixedTime &&
                 form.selectedDays.isNotEmpty &&
@@ -477,8 +482,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                 Slider.adaptive(
                                   value: form.offsetMinutes.toDouble(),
                                   min: 0,
-                                  max: 60,
-                                  divisions: 12,
+                                  max: offsetSliderMax.toDouble(),
+                                  divisions: offsetSliderMax ~/ 5,
                                   activeColor: widget.accentColor,
                                   onChanged: (val) => _formController
                                       .setOffsetMinutes(val.toInt()),

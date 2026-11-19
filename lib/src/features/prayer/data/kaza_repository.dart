@@ -387,51 +387,51 @@ class KazaRepository {
   }
 
   Stream<KazaDashboardData> watchKazaDashboard(DateTime selectedDate) {
-    return (_database.select(_database.prayerLogs)..where(
-          (l) => l.isArchived.equals(false) & l.deletedAt.isNull(),
-        ))
+    return (_database.select(_database.prayerLogs)
+          ..where((l) => l.isArchived.equals(false) & l.deletedAt.isNull()))
         .watch()
         .map((logs) {
-      final date = AppDateUtils.dateOnly(selectedDate);
-      final kazaLogs = logs.where(_isKazaRelevantPrayerLog).toList()
-        ..sort((a, b) {
-          final dateCompare = a.prayerDate.compareTo(b.prayerDate);
-          if (dateCompare != 0) return dateCompare;
-          return _prayerOrderIndex(
-            a.prayerName,
-          ).compareTo(_prayerOrderIndex(b.prayerName));
+          final date = AppDateUtils.dateOnly(selectedDate);
+          final kazaLogs = logs.where(_isKazaRelevantPrayerLog).toList()
+            ..sort((a, b) {
+              final dateCompare = a.prayerDate.compareTo(b.prayerDate);
+              if (dateCompare != 0) return dateCompare;
+              return _prayerOrderIndex(
+                a.prayerName,
+              ).compareTo(_prayerOrderIndex(b.prayerName));
+            });
+
+          final selectedLogs = logs
+              .where(
+                (log) =>
+                    AppDateUtils.isSameDate(log.prayerDate, date) &&
+                    !log.isJumuah,
+              )
+              .toList();
+          final weekStart = date.subtract(Duration(days: date.weekday - 1));
+          final weekEnd = weekStart.add(const Duration(days: 7));
+          final monthStart = DateTime(date.year, date.month);
+          final monthEnd = DateTime(date.year, date.month + 1);
+
+          return KazaDashboardData(
+            selectedDateLogs: selectedLogs,
+            daily: _statsForRange(
+              kazaLogs,
+              date,
+              date.add(const Duration(days: 1)),
+            ),
+            weekly: _statsForRange(kazaLogs, weekStart, weekEnd),
+            monthly: _statsForRange(kazaLogs, monthStart, monthEnd),
+            monthlyLogs: kazaLogs
+                .where(
+                  (log) =>
+                      !log.prayerDate.isBefore(monthStart) &&
+                      log.prayerDate.isBefore(monthEnd),
+                )
+                .toList(),
+            lifetime: _statsForLogs(kazaLogs),
+          );
         });
-
-      final selectedLogs = logs
-          .where(
-            (log) =>
-                AppDateUtils.isSameDate(log.prayerDate, date) && !log.isJumuah,
-          )
-          .toList();
-      final weekStart = date.subtract(Duration(days: date.weekday - 1));
-      final weekEnd = weekStart.add(const Duration(days: 7));
-      final monthStart = DateTime(date.year, date.month);
-      final monthEnd = DateTime(date.year, date.month + 1);
-
-      return KazaDashboardData(
-        selectedDateLogs: selectedLogs,
-        daily: _statsForRange(
-          kazaLogs,
-          date,
-          date.add(const Duration(days: 1)),
-        ),
-        weekly: _statsForRange(kazaLogs, weekStart, weekEnd),
-        monthly: _statsForRange(kazaLogs, monthStart, monthEnd),
-        monthlyLogs: kazaLogs
-            .where(
-              (log) =>
-                  !log.prayerDate.isBefore(monthStart) &&
-                  log.prayerDate.isBefore(monthEnd),
-            )
-            .toList(),
-        lifetime: _statsForLogs(kazaLogs),
-      );
-    });
   }
 
   Future<void> setPendingCount({
@@ -766,7 +766,7 @@ class KazaRepository {
       source: source,
       metadataJson: jsonEncode({
         'operation': operation,
-        if (kazaLogId != null) 'kazaLogId': kazaLogId,
+        'kazaLogId': ?kazaLogId,
       }),
     );
   }

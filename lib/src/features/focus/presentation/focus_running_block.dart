@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/background_l10n_loader.dart';
 import '../../../core/database/database_provider.dart';
-import '../../../shared/providers/minute_ticker_provider.dart';
 import '../../day_planner/data/planner_clock.dart';
 import '../../home/presentation/providers/home_date_provider.dart';
 import '../../routine_times/routine_times_providers.dart';
@@ -10,9 +9,9 @@ import '../../routine_times/routine_times_providers.dart';
 /// The routine time ("my day" block) running now: its end and name, or
 /// null. Used by the "until the time ends" focus mode.
 final focusRunningBlockProvider =
-    FutureProvider<({DateTime end, String name, String? timeKey, String? category})?>((
-      ref,
-    ) async {
+    FutureProvider<
+      ({DateTime end, String name, String? timeKey, String? category})?
+    >((ref) async {
       final today = ref.watch(todayDateProvider);
       final now = ref.watch(minuteTickerProvider);
       final view = await ref.watch(routineDayViewProvider(today).future);

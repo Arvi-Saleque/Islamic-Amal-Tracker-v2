@@ -27,21 +27,26 @@ FocusSession _session(
   version: 1,
 );
 
-PlanTask _task(String id, DateTime? day, int? estimate, {String? goalId, String? category}) =>
-    PlanTask(
-      id: id,
-      remoteId: id,
-      title: id,
-      goalId: goalId,
-      day: day,
-      estimateMinutes: estimate,
-      category: category,
-      sortOrder: 0,
-      syncStatus: 'local_only',
-      createdAt: DateTime.utc(2026, 11, 1),
-      updatedAt: DateTime.utc(2026, 11, 1),
-      version: 1,
-    );
+PlanTask _task(
+  String id,
+  DateTime? day,
+  int? estimate, {
+  String? goalId,
+  String? category,
+}) => PlanTask(
+  id: id,
+  remoteId: id,
+  title: id,
+  goalId: goalId,
+  day: day,
+  estimateMinutes: estimate,
+  category: category,
+  sortOrder: 0,
+  syncStatus: 'local_only',
+  createdAt: DateTime.utc(2026, 11, 1),
+  updatedAt: DateTime.utc(2026, 11, 1),
+  version: 1,
+);
 
 Goal _goal(String id, String? category) => Goal(
   id: id,
@@ -82,10 +87,22 @@ void main() {
       days: [d1, d2],
       sessions: [
         _session('1', d1, 60, category: 'study'),
-        _session('2', d2, 90, category: 'study', startedAt: DateTime(2026, 11, 2, 9, 10)),
+        _session(
+          '2',
+          d2,
+          90,
+          category: 'study',
+          startedAt: DateTime(2026, 11, 2, 9, 10),
+        ),
         _session('3', d2, 20, startedAt: DateTime(2026, 11, 2, 21)),
         _session('4', d3, 500, category: 'study'),
-        _session('5', d2, 999, category: 'study', deletedAt: DateTime.utc(2026, 11, 2)),
+        _session(
+          '5',
+          d2,
+          999,
+          category: 'study',
+          deletedAt: DateTime.utc(2026, 11, 2),
+        ),
       ],
       plannedByDay: {
         d2: {'study': 120, 'health': 30},
@@ -109,10 +126,7 @@ void main() {
   });
 
   test('the streak counts days with focus up to today', () {
-    final byDay = focusByDay([
-      _session('1', d1, 10),
-      _session('2', d2, 10),
-    ]);
+    final byDay = focusByDay([_session('1', d1, 10), _session('2', d2, 10)]);
     expect(focusStreak(byDay, d2), 2);
     expect(focusStreak(byDay, d3), 2, reason: 'today has none yet');
     expect(focusStreak(byDay, DateTime(2026, 11, 4)), 0);

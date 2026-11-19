@@ -97,7 +97,9 @@ class _ScreenTimeSectionState extends ConsumerState<ScreenTimeSection>
             const SizedBox(height: AppSpacing.sm),
             Text(
               l10n.screenTimeAskBody,
-              style: textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
+              style: textTheme.bodyMedium?.copyWith(
+                color: tokens.textSecondary,
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             Row(
@@ -106,9 +108,8 @@ class _ScreenTimeSectionState extends ConsumerState<ScreenTimeSection>
                   label: l10n.screenTimeAllow,
                   leadingIcon: Icons.settings_rounded,
                   accentColor: tokens.primaryAccent,
-                  onPressed: () => ref
-                      .read(screenTimeApiProvider)
-                      .openUsageAccessSettings(),
+                  onPressed: () =>
+                      ref.read(screenTimeApiProvider).openUsageAccessSettings(),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 TextButton(

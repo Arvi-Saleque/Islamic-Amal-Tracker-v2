@@ -550,9 +550,7 @@ class _ReaderFinish extends StatelessWidget {
             Text(
               l10n.duaReaderReadCount(digits(read), digits(total)),
               textAlign: TextAlign.center,
-              style: textTheme.bodyLarge?.copyWith(
-                color: tokens.textSecondary,
-              ),
+              style: textTheme.bodyLarge?.copyWith(color: tokens.textSecondary),
             ),
             const SizedBox(height: AppSpacing.xl),
             if (onReadRest != null) ...[

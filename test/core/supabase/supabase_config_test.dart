@@ -4,7 +4,8 @@ import 'package:islamic_amal_tracker_v2/core/supabase/supabase_config.dart';
 void main() {
   group('C6 Enforcement: SupabaseConfig validation and fail-fast checks', () {
     const validUrl = 'https://abcdefghijklm.supabase.co';
-    const validAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSJ9.validSignatureKey1234567890';
+    const validAnonKey =
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSJ9.validSignatureKey1234567890';
 
     group('isValidConfig', () {
       test('accepts valid production HTTPS url and 20+ char anon key', () {
@@ -18,16 +19,19 @@ void main() {
         );
       });
 
-      test('accepts valid HTTP localhost in debug mode (isRelease = false)', () {
-        expect(
-          SupabaseConfig.isValidConfig(
-            url: 'http://localhost:54321',
-            anonKey: validAnonKey,
-            isRelease: false,
-          ),
-          isTrue,
-        );
-      });
+      test(
+        'accepts valid HTTP localhost in debug mode (isRelease = false)',
+        () {
+          expect(
+            SupabaseConfig.isValidConfig(
+              url: 'http://localhost:54321',
+              anonKey: validAnonKey,
+              isRelease: false,
+            ),
+            isTrue,
+          );
+        },
+      );
 
       test('rejects HTTP in release mode (isRelease = true)', () {
         expect(
@@ -42,27 +46,18 @@ void main() {
 
       test('rejects empty or whitespace-only URL', () {
         expect(
-          SupabaseConfig.isValidConfig(
-            url: '',
-            anonKey: validAnonKey,
-          ),
+          SupabaseConfig.isValidConfig(url: '', anonKey: validAnonKey),
           isFalse,
         );
         expect(
-          SupabaseConfig.isValidConfig(
-            url: '   ',
-            anonKey: validAnonKey,
-          ),
+          SupabaseConfig.isValidConfig(url: '   ', anonKey: validAnonKey),
           isFalse,
         );
       });
 
       test('rejects invalid URL formats', () {
         expect(
-          SupabaseConfig.isValidConfig(
-            url: 'not-a-url',
-            anonKey: validAnonKey,
-          ),
+          SupabaseConfig.isValidConfig(url: 'not-a-url', anonKey: validAnonKey),
           isFalse,
         );
         expect(
@@ -76,27 +71,18 @@ void main() {
 
       test('rejects empty or whitespace-only anon key', () {
         expect(
-          SupabaseConfig.isValidConfig(
-            url: validUrl,
-            anonKey: '',
-          ),
+          SupabaseConfig.isValidConfig(url: validUrl, anonKey: ''),
           isFalse,
         );
         expect(
-          SupabaseConfig.isValidConfig(
-            url: validUrl,
-            anonKey: '    ',
-          ),
+          SupabaseConfig.isValidConfig(url: validUrl, anonKey: '    '),
           isFalse,
         );
       });
 
       test('rejects suspiciously short anon keys (< 20 characters)', () {
         expect(
-          SupabaseConfig.isValidConfig(
-            url: validUrl,
-            anonKey: 'short_key_123',
-          ),
+          SupabaseConfig.isValidConfig(url: validUrl, anonKey: 'short_key_123'),
           isFalse,
         );
       });
@@ -134,7 +120,10 @@ void main() {
           isRelease: true,
         );
         expect(errors, contains(contains('SUPABASE_URL is missing or empty')));
-        expect(errors, contains(contains('SUPABASE_ANON_KEY is missing or empty')));
+        expect(
+          errors,
+          contains(contains('SUPABASE_ANON_KEY is missing or empty')),
+        );
       });
 
       test('returns scheme warning when HTTP is used in release', () {
@@ -143,7 +132,12 @@ void main() {
           anonKey: validAnonKey,
           isRelease: true,
         );
-        expect(errors, contains(contains('SUPABASE_URL must use https:// in release builds')));
+        expect(
+          errors,
+          contains(
+            contains('SUPABASE_URL must use https:// in release builds'),
+          ),
+        );
       });
 
       test('returns empty list when all fields are valid', () {
@@ -157,24 +151,32 @@ void main() {
     });
 
     group('ensureValidForRelease', () {
-      test('does not throw when isRelease is false even if defines are empty', () {
-        expect(
-          () => SupabaseConfig.ensureValidForRelease(isRelease: false),
-          returnsNormally,
-        );
-      });
+      test(
+        'does not throw when isRelease is false even if defines are empty',
+        () {
+          expect(
+            () => SupabaseConfig.ensureValidForRelease(isRelease: false),
+            returnsNormally,
+          );
+        },
+      );
 
-      test('throws StateError when isRelease is true and environment defines are empty', () {
-        // By default during testing, fromEnvironment returns empty default strings
-        expect(
-          () => SupabaseConfig.ensureValidForRelease(isRelease: true),
-          throwsA(isA<StateError>().having(
-            (e) => e.message,
-            'message',
-            contains('C6 Enforcement'),
-          )),
-        );
-      });
+      test(
+        'throws StateError when isRelease is true and environment defines are empty',
+        () {
+          // By default during testing, fromEnvironment returns empty default strings
+          expect(
+            () => SupabaseConfig.ensureValidForRelease(isRelease: true),
+            throwsA(
+              isA<StateError>().having(
+                (e) => e.message,
+                'message',
+                contains('C6 Enforcement'),
+              ),
+            ),
+          );
+        },
+      );
     });
   });
 }

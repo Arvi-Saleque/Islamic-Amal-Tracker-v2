@@ -157,8 +157,9 @@ class JamaahCoreReminders {
     final saved = await settings.getSettingValue(savedScheduleKey(prayer));
 
     if (!hasJamaah && !current.isJamaah) {
-      if (saved != null)
+      if (saved != null) {
         await settings.clearSettingValue(savedScheduleKey(prayer));
+      }
       return false;
     }
     if (hasJamaah && !current.isJamaah) {

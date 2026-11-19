@@ -163,8 +163,9 @@ final class SyncBatcher {
       }
 
       if (syncStatus != SyncStatus.synced.name && !isParentInBatch) {
-        if (kDebugMode)
+        if (kDebugMode) {
           print('15. blocked: parent not synced and not in batch');
+        }
         await _failDependency(
           row.operationId,
           'Dependency blocked: tracker_items parent is not synced.',

@@ -233,18 +233,16 @@ class _FocusStartSheetState extends ConsumerState<_FocusStartSheet> {
                 min: 1,
                 max: 240,
                 step: 5,
-                onChanged: (v) => setState(
-                  () => _pomodoro = _withPomodoro(work: v),
-                ),
+                onChanged: (v) =>
+                    setState(() => _pomodoro = _withPomodoro(work: v)),
               ),
               FocusStepper(
                 label: l10n.focusShortBreakLength,
                 value: _pomodoro.shortBreakMinutes,
                 min: 0,
                 max: 120,
-                onChanged: (v) => setState(
-                  () => _pomodoro = _withPomodoro(shortBreak: v),
-                ),
+                onChanged: (v) =>
+                    setState(() => _pomodoro = _withPomodoro(shortBreak: v)),
               ),
               FocusStepper(
                 label: l10n.focusLongBreakLength,
@@ -252,27 +250,24 @@ class _FocusStartSheetState extends ConsumerState<_FocusStartSheet> {
                 min: 0,
                 max: 240,
                 step: 5,
-                onChanged: (v) => setState(
-                  () => _pomodoro = _withPomodoro(longBreak: v),
-                ),
+                onChanged: (v) =>
+                    setState(() => _pomodoro = _withPomodoro(longBreak: v)),
               ),
               FocusStepper(
                 label: l10n.focusLongBreakEvery,
                 value: _pomodoro.roundsBeforeLong,
                 min: 1,
                 max: 20,
-                onChanged: (v) => setState(
-                  () => _pomodoro = _withPomodoro(every: v),
-                ),
+                onChanged: (v) =>
+                    setState(() => _pomodoro = _withPomodoro(every: v)),
               ),
               FocusStepper(
                 label: l10n.focusRounds,
                 value: _pomodoro.rounds,
                 min: 1,
                 max: 20,
-                onChanged: (v) => setState(
-                  () => _pomodoro = _withPomodoro(rounds: v),
-                ),
+                onChanged: (v) =>
+                    setState(() => _pomodoro = _withPomodoro(rounds: v)),
               ),
             ],
             if (mode == FocusMode.block && runningBlock != null) ...[

@@ -10,7 +10,9 @@ import 'settings_section_card.dart';
 
 /// Whether Silent/Gentle full-screen reminders turn the screen on.
 final fullScreenWakeScreenProvider = FutureProvider.autoDispose<bool>((ref) {
-  return ref.read(reminderNotificationServiceProvider).getFullScreenWakeScreen();
+  return ref
+      .read(reminderNotificationServiceProvider)
+      .getFullScreenWakeScreen();
 });
 
 /// Lets the user pick how full-screen reminders appear on the lock screen
@@ -167,10 +169,7 @@ class FullScreenReminderSettingsCard extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       l10n.fullScreenPermissionOff,
-                      style: TextStyle(
-                        color: tokens.textPrimary,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: tokens.textPrimary, fontSize: 12),
                     ),
                   ),
                   TextButton(

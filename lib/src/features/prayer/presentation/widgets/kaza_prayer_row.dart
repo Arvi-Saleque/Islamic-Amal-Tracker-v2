@@ -65,7 +65,8 @@ class KazaPrayerRow extends ConsumerWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             TextButton.icon(
-              onPressed: ref.watch(prayerMutationControllerProvider).contains(log.id)
+              onPressed:
+                  ref.watch(prayerMutationControllerProvider).contains(log.id)
                   ? null
                   : () => _toggleKaza(context, ref, isDone),
               icon: Icon(
@@ -80,11 +81,19 @@ class KazaPrayerRow extends ConsumerWidget {
     );
   }
 
-  Future<void> _toggleKaza(BuildContext context, WidgetRef ref, bool isDone) async {
-    await ref.read(prayerMutationControllerProvider.notifier).runMutation(
+  Future<void> _toggleKaza(
+    BuildContext context,
+    WidgetRef ref,
+    bool isDone,
+  ) async {
+    await ref
+        .read(prayerMutationControllerProvider.notifier)
+        .runMutation(
           context: context,
           key: log.id,
-          action: () => ref.read(prayerRepositoryProvider).updateFardStatus(
+          action: () => ref
+              .read(prayerRepositoryProvider)
+              .updateFardStatus(
                 prayerLogId: log.id,
                 fardStatus: isDone ? FardStatus.missed : FardStatus.kaza,
               ),

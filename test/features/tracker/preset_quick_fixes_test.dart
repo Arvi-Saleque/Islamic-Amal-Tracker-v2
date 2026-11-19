@@ -113,18 +113,15 @@ void main() {
 
   test('onboarding: tasbih after every prayer, reading in its times', () {
     final items = onboardingPresetItems(OnboardingStarterPreset.dhikrQuran, bn);
-    final slots = {for (final item in items) item.key: item.routineSlots};
-    for (final key in [
-      'dhikr_quran_subhanallah_33',
-      'dhikr_quran_alhamdulillah_33',
-      'dhikr_quran_allahu_akbar_34',
-    ]) {
+    final slots = {for (final item in items) item.key: item.slots};
+    for (final key in ['subhanallah', 'alhamdulillah', 'allahu_akbar']) {
       expect(slots[key], afterEveryPrayer, reason: key);
     }
-    expect(slots['dhikr_quran_10_min'], [RoutineSlot.afterFajr]);
-    expect(slots['dhikr_quran_tafsir_10_min'], [RoutineSlot.afterMaghrib]);
-    expect(slots['dhikr_quran_hadith_1_2'], [RoutineSlot.afterIsha]);
-    expect(slots['dhikr_quran_astaghfirullah_100'], isNull);
-    expect(slots['dhikr_quran_surah_mulk'], [RoutineSlot.beforeSleep]);
+    expect(slots['quran_10_minutes'], [RoutineSlot.afterFajr]);
+    expect(slots['surah_yasin_reminder'], [RoutineSlot.afterFajr]);
+    expect(slots['surah_waqiah_reminder'], [RoutineSlot.afterMaghrib]);
+    expect(slots['read_surah_mulk'], [RoutineSlot.beforeSleep]);
+    // The template's set plus Yasin and Waqiah, nothing else.
+    expect(items, hasLength(18));
   });
 }

@@ -57,9 +57,7 @@ void main() {
     await tester.tap(find.text(_dua));
     await tester.pumpAndSettle();
 
-    final big = tester.widget<QuranArabicText>(
-      find.byKey(arabicPopupTextKey),
-    );
+    final big = tester.widget<QuranArabicText>(find.byKey(arabicPopupTextKey));
     expect(big.text, _dua);
     expect(big.fontSize, 30);
     expect(big.fontMode, ArabicFontMode.notoNaskh);

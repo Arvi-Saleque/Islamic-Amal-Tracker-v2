@@ -166,40 +166,46 @@ void main() {
       );
       await repository.archiveTrackerItem(itemId);
 
-      final report = await DayDetailRepository(database).loadDay(DateTime.now());
-      expect(report.amals.map((amal) => amal.trackerItemId), isNot(contains(itemId)));
+      final report = await DayDetailRepository(
+        database,
+      ).loadDay(DateTime.now());
+      expect(
+        report.amals.map((amal) => amal.trackerItemId),
+        isNot(contains(itemId)),
+      );
     });
   });
 
   group('S2: the current streak can start before the period', () {
-    CalendarDaySummary day(DateTime date, double progress) => CalendarDaySummary(
-      date: date,
-      overallProgress: progress,
-      completedCount: 1,
-      targetCount: 1,
-      partialCount: 0,
-      missedCount: 0,
-      notMarkedCount: 0,
-      prayerCompletedCount: 0,
-      prayerTargetCount: 0,
-      prayerScore: 0,
-      amalCompletedCount: 1,
-      amalTargetCount: 1,
-      dhikrCompletedTotal: 0,
-      dhikrTargetTotal: 0,
-      dhikrAverageProgress: 0,
-      readingCompletedTotal: 0,
-      readingTargetTotal: 0,
-      readingCompletedPlanCount: 0,
-      readingTotalPlanCount: 0,
-      readingAverageProgress: 0,
-      reflectionPositiveCount: 0,
-      reflectionTotalCount: 0,
-      kazaCompletedCount: 0,
-      hasAnyActivity: true,
-      hasAnyRecord: true,
-      hasPrivateReflection: false,
-    );
+    CalendarDaySummary day(DateTime date, double progress) =>
+        CalendarDaySummary(
+          date: date,
+          overallProgress: progress,
+          completedCount: 1,
+          targetCount: 1,
+          partialCount: 0,
+          missedCount: 0,
+          notMarkedCount: 0,
+          prayerCompletedCount: 0,
+          prayerTargetCount: 0,
+          prayerScore: 0,
+          amalCompletedCount: 1,
+          amalTargetCount: 1,
+          dhikrCompletedTotal: 0,
+          dhikrTargetTotal: 0,
+          dhikrAverageProgress: 0,
+          readingCompletedTotal: 0,
+          readingTargetTotal: 0,
+          readingCompletedPlanCount: 0,
+          readingTotalPlanCount: 0,
+          readingAverageProgress: 0,
+          reflectionPositiveCount: 0,
+          reflectionTotalCount: 0,
+          kazaCompletedCount: 0,
+          hasAnyActivity: true,
+          hasAnyRecord: true,
+          hasPrivateReflection: false,
+        );
 
     PeriodStatsReport report(
       DateTime start,

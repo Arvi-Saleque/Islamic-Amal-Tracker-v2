@@ -33,6 +33,9 @@ class ReminderPreset {
   });
 }
 
+/// Minutes before Fajr the Tahajjud preset rings: a usual night's last third.
+const tahajjudReminderMinutesBeforeFajr = 220;
+
 const List<ReminderPreset> reminderPresets = [
   ReminderPreset(
     id: 'tahajjud_wakeup',
@@ -44,7 +47,10 @@ const List<ReminderPreset> reminderPresets = [
     colorToken: 'prayer',
     scheduleType: ReminderScheduleType.beforePrayer,
     prayerAnchor: 'fajr',
-    offsetMinutes: 45,
+    // The night's last third, as the routine's Tahajjud block reminder rings
+    // (PrayerMinutes.fallback.nightLastThirdBeforeFajr): a reminder can't
+    // follow the third day by day.
+    offsetMinutes: tahajjudReminderMinutesBeforeFajr,
   ),
   ReminderPreset(
     id: 'suhur_reminder',

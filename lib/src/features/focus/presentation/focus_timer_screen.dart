@@ -239,9 +239,9 @@ class _FocusTimerScreenState extends ConsumerState<FocusTimerScreen> {
               if (timer.mode == FocusMode.block && timer.endAt != null)
                 Text(
                   l10n.focusBlockUntil(
-                    MaterialLocalizations.of(
-                      context,
-                    ).formatTimeOfDay(TimeOfDay.fromDateTime(timer.endAt!.toLocal())),
+                    MaterialLocalizations.of(context).formatTimeOfDay(
+                      TimeOfDay.fromDateTime(timer.endAt!.toLocal()),
+                    ),
                   ),
                   style: textTheme.bodySmall?.copyWith(color: tokens.textMuted),
                 ),

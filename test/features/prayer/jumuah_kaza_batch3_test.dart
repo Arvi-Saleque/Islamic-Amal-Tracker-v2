@@ -58,16 +58,17 @@ void main() {
         JumuahStatus.missed.value,
       );
       expect(
-        jumuahStatusForMarkedDhuhr(
-          _log(fardStatus: FardStatus.excused.value),
-        ),
+        jumuahStatusForMarkedDhuhr(_log(fardStatus: FardStatus.excused.value)),
         JumuahStatus.excused.value,
       );
     });
 
     test('turning tracking off maps Jumu\'ah back to Dhuhr', () async {
       final friday = DateTime(2026, 5, 15);
-      await prayers.ensurePrayerLogsForDate(friday, jumuahTrackingEnabled: true);
+      await prayers.ensurePrayerLogsForDate(
+        friday,
+        jumuahTrackingEnabled: true,
+      );
       await prayers.updateJumuahStatus(
         prayerLogId: (await dhuhrOf(friday)).id,
         status: JumuahStatus.prayedJumuah,
@@ -84,7 +85,10 @@ void main() {
 
     test('a Dhuhr prayed instead of Jumu\'ah comes back as alone', () async {
       final friday = DateTime(2026, 5, 15);
-      await prayers.ensurePrayerLogsForDate(friday, jumuahTrackingEnabled: true);
+      await prayers.ensurePrayerLogsForDate(
+        friday,
+        jumuahTrackingEnabled: true,
+      );
       await prayers.updateJumuahStatus(
         prayerLogId: (await dhuhrOf(friday)).id,
         status: JumuahStatus.prayedDhuhrInstead,
@@ -101,15 +105,24 @@ void main() {
   group('P3, P5, P8: the month-end move into the kaza balance', () {
     test('days still editable wait until they leave the 7-day window', () {
       // 3 Oct: 27–30 Sep can still be edited.
-      expect(monthEndSweepCutoff(DateTime(2026, 10, 3, 9)), DateTime(2026, 9, 27));
+      expect(
+        monthEndSweepCutoff(DateTime(2026, 10, 3, 9)),
+        DateTime(2026, 9, 27),
+      );
       // 10 Oct: all of September is final.
-      expect(monthEndSweepCutoff(DateTime(2026, 10, 10, 9)), DateTime(2026, 10));
+      expect(
+        monthEndSweepCutoff(DateTime(2026, 10, 10, 9)),
+        DateTime(2026, 10),
+      );
       expect(monthEndSweepCutoff(DateTime(2026, 10, 7)), DateTime(2026, 10));
     });
 
     test('a missed Jumu\'ah becomes a Dhuhr kaza', () async {
       final friday = DateTime(2026, 9, 11);
-      await prayers.ensurePrayerLogsForDate(friday, jumuahTrackingEnabled: true);
+      await prayers.ensurePrayerLogsForDate(
+        friday,
+        jumuahTrackingEnabled: true,
+      );
       await prayers.updateJumuahStatus(
         prayerLogId: (await dhuhrOf(friday)).id,
         status: JumuahStatus.missed,
@@ -131,9 +144,11 @@ void main() {
         prayerLogId: fajr.id,
         fardStatus: FardStatus.missed,
       );
-      await (database.update(database.prayerLogs)
-            ..where((row) => row.id.equals(fajr.id)))
-          .write(PrayerLogsCompanion(deletedAt: Value(DateTime.utc(2026, 9, 12))));
+      await (database.update(
+        database.prayerLogs,
+      )..where((row) => row.id.equals(fajr.id))).write(
+        PrayerLogsCompanion(deletedAt: Value(DateTime.utc(2026, 9, 12))),
+      );
 
       await kaza.ensureKazaTrackersExist();
 

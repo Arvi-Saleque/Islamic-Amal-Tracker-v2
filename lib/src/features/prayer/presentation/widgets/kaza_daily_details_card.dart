@@ -6,9 +6,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../../../core/utils/app_date_utils.dart';
 import '../../../../core/utils/app_time_formatter.dart';
-import '../../data/kaza_repository.dart';
 import '../../data/prayer_repository.dart';
 import '../providers/prayer_mutation_controller.dart';
 
@@ -31,8 +29,7 @@ class KazaDailyDetailsCard extends ConsumerWidget {
     final DateFormat formatter = DateFormat('d MMMM y', l10n.localeName);
     final DateFormat dayFormatter = DateFormat('EEEE', l10n.localeName);
 
-    // Calculate missed, completed, pending for the day
-    int missed = 0;
+    // Calculate completed and pending for the day
     int completed = 0;
     int pending = 0;
 
@@ -40,10 +37,8 @@ class KazaDailyDetailsCard extends ConsumerWidget {
     // Wait, the daily kaza logs only have Missed and Kaza status typically, or No Record.
     for (final log in logs) {
       if (log.fardStatus == FardStatus.missed.value) {
-        missed++;
         pending++; // If it's missed and not made up, it's pending
       } else if (log.fardStatus == FardStatus.kaza.value) {
-        missed++; // It was originally missed
         completed++;
       }
     }
@@ -151,7 +146,6 @@ class _StatBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -198,7 +192,6 @@ class _DailyPrayerRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context);
 
     final isMissed = log?.fardStatus == FardStatus.missed.value;
     final isKaza = log?.fardStatus == FardStatus.kaza.value;
@@ -312,8 +305,6 @@ class _DailyPrayerRow extends ConsumerWidget {
         return l10n.maghrib;
       case PrayerName.isha:
         return l10n.isha;
-      default:
-        return prayer.value;
     }
   }
 
@@ -329,8 +320,6 @@ class _DailyPrayerRow extends ConsumerWidget {
         return Icons.nights_stay_outlined;
       case PrayerName.isha:
         return Icons.bedtime_outlined;
-      default:
-        return Icons.access_time;
     }
   }
 }

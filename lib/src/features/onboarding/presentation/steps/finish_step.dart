@@ -8,7 +8,9 @@ import '../../../../core/utils/prayer_settings_localizer.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/utils/app_time_formatter.dart';
+import '../../../routine_times/data/routine_amal_set.dart';
 import '../../../routine_times/presentation/sleep_time.dart';
+import '../../../routines/presentation/widgets/routine_helpers.dart';
 import '../../data/onboarding_preset_service.dart';
 import '../models/onboarding_mode.dart';
 import '../models/onboarding_starter_preset.dart';
@@ -197,30 +199,24 @@ class _PresetPreview extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final items = onboardingPresetItems(preset, l10n);
 
-    String detail(OnboardingPresetItem item) {
-      if (item.section == TrackerSection.dhikr && item.targetValue != null) {
-        final times = l10n.onboardingPresetTimes(
-          AppTimeFormatter.localizeDigits(
-            item.targetValue!.round().toString(),
-            l10n.localeName,
-          ),
-        );
-        // Tasbih after every prayer: "৩৩ বার · প্রতি নামাজের পর".
-        return (item.routineSlots?.length ?? 0) >= 5
-            ? '$times · ${l10n.onboardingPresetAfterEveryPrayer}'
-            : times;
+    // "৩৩ বার · প্রতি নামাজের পর", "৭ বার · ফজরের পর, মাগরিবের পর".
+    String detail(RoutineAmalItem item) {
+      final when = item.slots.length >= 5
+          ? l10n.onboardingPresetAfterEveryPrayer
+          : item.slots.map((slot) => routineSlotLabel(l10n, slot)).join(', ');
+      if (item.section != TrackerSection.dhikr || item.targetValue == null) {
+        return when;
       }
-      final slot = item.routineSlots?.firstOrNull;
-      return switch (slot) {
-        RoutineSlot.afterFajr => l10n.routineSlotAfterFajr,
-        RoutineSlot.afterMaghrib => l10n.routineSlotAfterMaghrib,
-        RoutineSlot.afterIsha => l10n.routineSlotAfterIsha,
-        RoutineSlot.beforeSleep => l10n.routineSlotBeforeSleep,
-        _ => '',
-      };
+      final times = l10n.onboardingPresetTimes(
+        AppTimeFormatter.localizeDigits(
+          item.targetValue!.round().toString(),
+          l10n.localeName,
+        ),
+      );
+      return '$times · $when';
     }
 
-    Widget group(String title, Iterable<OnboardingPresetItem> groupItems) {
+    Widget group(String title, Iterable<RoutineAmalItem> groupItems) {
       return Padding(
         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
         child: Column(

@@ -79,17 +79,20 @@ void main() {
       expect(sameMinuteQuietModeFor(silent, all), isNull);
     });
 
-    test('different minute, disabled or prayer-relative rules do not count', () {
-      final mine = _rule('mine', createdAt: DateTime(2026, 6, 1));
-      final others = [
-        _rule('later', minute: 1),
-        _rule('off', enabled: false),
-        _rule('prayer', scheduleType: 'after_prayer_start'),
-        mine,
-      ];
+    test(
+      'different minute, disabled or prayer-relative rules do not count',
+      () {
+        final mine = _rule('mine', createdAt: DateTime(2026, 6, 1));
+        final others = [
+          _rule('later', minute: 1),
+          _rule('off', enabled: false),
+          _rule('prayer', scheduleType: 'after_prayer_start'),
+          mine,
+        ];
 
-      expect(sameMinuteQuietModeFor(mine, others), isNull);
-    });
+        expect(sameMinuteQuietModeFor(mine, others), isNull);
+      },
+    );
 
     test('quiet only when the louder rule covers every day', () {
       final fridayOnly = _rule('friday', days: '5');
@@ -99,7 +102,11 @@ void main() {
       expect(sameMinuteQuietModeFor(daily, [fridayOnly, daily]), isNull);
 
       final dailyOld = _rule('daily-old');
-      final fridayNew = _rule('friday-new', days: '5', createdAt: DateTime(2026, 6, 1));
+      final fridayNew = _rule(
+        'friday-new',
+        days: '5',
+        createdAt: DateTime(2026, 6, 1),
+      );
       expect(
         sameMinuteQuietModeFor(fridayNew, [dailyOld, fridayNew]),
         DeliveryMode.silentNotification,

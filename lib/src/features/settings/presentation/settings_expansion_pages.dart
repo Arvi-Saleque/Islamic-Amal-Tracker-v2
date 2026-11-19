@@ -156,9 +156,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
       });
 
       if (showError) {
-        _showMessage(
-          AppLocalizations.of(context).widgetsPageStatusCheckFailed,
-        );
+        _showMessage(AppLocalizations.of(context).widgetsPageStatusCheckFailed);
       }
     }
   }
@@ -185,16 +183,12 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
       if (!mounted) {
         return;
       }
-      _showMessage(
-        AppLocalizations.of(context).widgetsPageRefreshed,
-      );
+      _showMessage(AppLocalizations.of(context).widgetsPageRefreshed);
     } catch (_) {
       if (!mounted) {
         return;
       }
-      _showMessage(
-        AppLocalizations.of(context).widgetsPageRefreshFailed,
-      );
+      _showMessage(AppLocalizations.of(context).widgetsPageRefreshFailed);
     } finally {
       if (mounted) {
         setState(() => _refreshing = false);
@@ -418,16 +412,12 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
       if (!mounted) {
         return;
       }
-      _showMessage(
-        AppLocalizations.of(context).widgetsPagePinRequestFailed,
-      );
+      _showMessage(AppLocalizations.of(context).widgetsPagePinRequestFailed);
     } catch (_) {
       if (!mounted) {
         return;
       }
-      _showMessage(
-        AppLocalizations.of(context).widgetsPageAddFailed,
-      );
+      _showMessage(AppLocalizations.of(context).widgetsPageAddFailed);
     } finally {
       if (mounted) {
         setState(() => _pinningQualifiedName = null);
@@ -567,19 +557,23 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
             .watch(reminderReliabilityStatusProvider)
             .when(
               data: (status) {
-                final mBrand = (status.manufacturer ?? l10n.settingsDeviceFallback).toUpperCase();
+                final mBrand =
+                    (status.manufacturer ?? l10n.settingsDeviceFallback)
+                        .toUpperCase();
                 final rawBrand = status.manufacturer ?? '';
                 return Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.lg),
                   child: SettingsSectionCard(
                     title: l10n.widgetsPageBrandSetupTitle(mBrand),
-                    description: l10n.widgetsPageBrandSetupDescription(rawBrand),
+                    description: l10n.widgetsPageBrandSetupDescription(
+                      rawBrand,
+                    ),
                     child: DeviceAlarmSettingsCard(manufacturer: rawBrand),
                   ),
                 );
               },
               loading: () => const SizedBox.shrink(),
-              error: (_, __) => const SizedBox.shrink(),
+              error: (_, _) => const SizedBox.shrink(),
             ),
         SettingsSectionCard(
           title: l10n.widgetsPageManualSetupTitle,
@@ -618,9 +612,7 @@ class _HomeScreenWidgetsPageState extends ConsumerState<HomeScreenWidgetsPage>
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.refresh_rounded),
-                  label: Text(
-                    l10n.widgetsPageRefreshButton,
-                  ),
+                  label: Text(l10n.widgetsPageRefreshButton),
                 ),
               ),
             ],
@@ -1083,7 +1075,7 @@ class _SupportFormCard extends StatelessWidget {
         border: Border.all(color: tokens.borderColor),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -1097,10 +1089,10 @@ class _SupportFormCard extends StatelessWidget {
             width: double.infinity,
             height: 140,
             decoration: BoxDecoration(
-              color: accentColor.withOpacity(isDark ? 0.15 : 0.06),
+              color: accentColor.withValues(alpha: isDark ? 0.15 : 0.06),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: accentColor.withOpacity(isDark ? 0.3 : 0.2),
+                color: accentColor.withValues(alpha: isDark ? 0.3 : 0.2),
                 width: 1.5,
               ),
             ),
@@ -1113,7 +1105,7 @@ class _SupportFormCard extends StatelessWidget {
                     height: 90,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: accentColor.withOpacity(0.12),
+                      color: accentColor.withValues(alpha: 0.12),
                     ),
                   ),
                   Icon(icon, size: 56, color: accentColor),
@@ -1179,7 +1171,7 @@ class _ContactActionButton extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: (backgroundColor ?? gradient?.colors.first ?? Colors.black)
-                .withOpacity(0.15),
+                .withValues(alpha: 0.15),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -1238,9 +1230,7 @@ class SupportAppPage extends StatelessWidget {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          AppLocalizations.of(context).supportLinkCopied,
-        ),
+        content: Text(AppLocalizations.of(context).supportLinkCopied),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -1264,9 +1254,7 @@ class SupportAppPage extends StatelessWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            AppLocalizations.of(context).supportStoreOpenFailed,
-          ),
+          content: Text(AppLocalizations.of(context).supportStoreOpenFailed),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -1344,9 +1332,7 @@ class AboutLegalPage extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.aboutPrivacyOverviewTitle),
         content: SingleChildScrollView(
-          child: Text(
-            l10n.aboutPrivacyOverviewBody,
-          ),
+          child: Text(l10n.aboutPrivacyOverviewBody),
         ),
         actions: [
           TextButton(
@@ -1490,9 +1476,7 @@ Future<void> _sendSupportEmail(
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          l10n.supportEmailCopied(_supportEmail),
-        ),
+        content: Text(l10n.supportEmailCopied(_supportEmail)),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -1500,34 +1484,13 @@ Future<void> _sendSupportEmail(
 }
 
 List<_FaqItem> _faqItems(AppLocalizations l10n) => [
-  _FaqItem(
-    question: l10n.faqQ1,
-    answer: l10n.faqA1,
-  ),
-  _FaqItem(
-    question: l10n.faqQ2,
-    answer: l10n.faqA2,
-  ),
-  _FaqItem(
-    question: l10n.faqQ3,
-    answer: l10n.faqA3,
-  ),
-  _FaqItem(
-    question: l10n.faqQ4,
-    answer: l10n.faqA4,
-  ),
-  _FaqItem(
-    question: l10n.faqQ5,
-    answer: l10n.faqA5,
-  ),
-  _FaqItem(
-    question: l10n.faqQ6,
-    answer: l10n.faqA6,
-  ),
-  _FaqItem(
-    question: l10n.faqQ7,
-    answer: l10n.faqA7,
-  ),
+  _FaqItem(question: l10n.faqQ1, answer: l10n.faqA1),
+  _FaqItem(question: l10n.faqQ2, answer: l10n.faqA2),
+  _FaqItem(question: l10n.faqQ3, answer: l10n.faqA3),
+  _FaqItem(question: l10n.faqQ4, answer: l10n.faqA4),
+  _FaqItem(question: l10n.faqQ5, answer: l10n.faqA5),
+  _FaqItem(question: l10n.faqQ6, answer: l10n.faqA6),
+  _FaqItem(question: l10n.faqQ7, answer: l10n.faqA7),
 ];
 
 class _FaqItem {

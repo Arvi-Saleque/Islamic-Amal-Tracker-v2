@@ -142,16 +142,13 @@ class _TimelineAmalContentState extends ConsumerState<TimelineAmalContent> {
                               ),
                               note: itemNote,
                               accent: tokens.amal,
-                              maxLines:
-                                  hasArabicText(itemTitle) ? 3 : null,
+                              maxLines: hasArabicText(itemTitle) ? 3 : null,
                               overflow: hasArabicText(itemTitle)
                                   ? TextOverflow.ellipsis
                                   : null,
                             ),
                           ),
-                          if ((itemNote ?? '')
-                              .trim()
-                              .isNotEmpty) ...[
+                          if ((itemNote ?? '').trim().isNotEmpty) ...[
                             const SizedBox(height: AppSpacing.xs),
                             AnimatedDefaultTextStyle(
                               duration: const Duration(milliseconds: 300),
@@ -164,12 +161,7 @@ class _TimelineAmalContentState extends ConsumerState<TimelineAmalContent> {
                                     : colorScheme.onSurfaceVariant,
                                 height: AppLineHeights.normal,
                               ),
-                              child: Text(
-                                _truncateWords(
-                                  itemNote!.trim(),
-                                  10,
-                                ),
-                              ),
+                              child: Text(_truncateWords(itemNote!.trim(), 10)),
                             ),
                           ],
                           if ((widget.category?.name ?? '').isNotEmpty ||

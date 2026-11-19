@@ -31,13 +31,13 @@ final class Phase6SyncLocalApplier {
       version: preservePending
           ? const Value.absent()
           : (serverVersion == null
-              ? const Value.absent()
-              : Value(serverVersion)),
+                ? const Value.absent()
+                : Value(serverVersion)),
       updatedAt: preservePending
           ? const Value.absent()
           : (serverUpdatedAt == null
-              ? const Value.absent()
-              : Value(serverUpdatedAt.toUtc())),
+                ? const Value.absent()
+                : Value(serverUpdatedAt.toUtc())),
     );
   }
 

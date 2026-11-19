@@ -79,8 +79,7 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
     text: widget.initial?.note ?? '',
   );
   late String? _goalId = widget.initial?.goalId ?? widget.goalId;
-  late String? _milestoneId =
-      widget.initial?.milestoneId ?? widget.milestoneId;
+  late String? _milestoneId = widget.initial?.milestoneId ?? widget.milestoneId;
   late DateTime? _day = widget.initial != null
       ? widget.initial!.day
       : widget.day ??
@@ -310,8 +309,7 @@ class _TaskEditorSheetState extends ConsumerState<TaskEditorSheet> {
                       label: milestone.title,
                       accent: accent,
                       selected: _milestoneId == milestone.id,
-                      onTap: () =>
-                          setState(() => _milestoneId = milestone.id),
+                      onTap: () => setState(() => _milestoneId = milestone.id),
                     ),
                 ]),
               ],

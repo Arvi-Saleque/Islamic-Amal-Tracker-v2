@@ -43,9 +43,9 @@ String arabicPreviewText(ArabicScriptMode script) =>
 const _bismillahSample = 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ';
 
 Future<void> saveReadingSettings(WidgetRef ref, ArabicFontSettings settings) =>
-    ref.read(arabicFontSettingsRepositoryProvider).saveArabicFontSettings(
-      settings,
-    );
+    ref
+        .read(arabicFontSettingsRepositoryProvider)
+        .saveArabicFontSettings(settings);
 
 /// The card title inside a padded settings group.
 class ReadingCardTitle extends StatelessWidget {
@@ -211,8 +211,9 @@ Future<void> _pick<T>(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: Text(
                     note,
-                    style: Theme.of(sheetContext).textTheme.bodySmall
-                        ?.copyWith(color: tokens.textSecondary),
+                    style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
+                      color: tokens.textSecondary,
+                    ),
                   ),
                 ),
               for (final option in options)
@@ -269,9 +270,9 @@ class _IndoPakFontNote extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: tokens.textSecondary,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
             ),
           ),
         ],

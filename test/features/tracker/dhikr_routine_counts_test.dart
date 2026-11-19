@@ -71,15 +71,18 @@ void main() {
     limitToSlot: limitToSlot,
   );
 
-  test('#2: a time with its own target counts to it, past the day target', () async {
-    final id = await dhikr(slotTargets: {fajr.value: 33, maghrib.value: 33});
-    await add(id, 33, slot: fajr);
-    await add(id, 10, slot: maghrib);
+  test(
+    '#2: a time with its own target counts to it, past the day target',
+    () async {
+      final id = await dhikr(slotTargets: {fajr.value: 33, maghrib.value: 33});
+      await add(id, 33, slot: fajr);
+      await add(id, 10, slot: maghrib);
 
-    final after = await counts(id);
-    expect(after.completedCount, 43);
-    expect(after.sessionCounts, {fajr.value: 33, maghrib.value: 10});
-  });
+      final after = await counts(id);
+      expect(after.completedCount, 43);
+      expect(after.sessionCounts, {fajr.value: 33, maghrib.value: 10});
+    },
+  );
 
   test("#11: a time's count never passes its target", () async {
     final id = await dhikr(slotTargets: {fajr.value: 33});
@@ -104,23 +107,26 @@ void main() {
     expect(after.sessionCounts, {fajr.value: 30, maghrib.value: 3});
   });
 
-  test('#1: "−" on the day count takes from the day, not only the time', () async {
-    final id = await dhikr();
-    // 20 from the dhikr page, 5 in the fajr session.
-    await add(id, 20);
-    await add(id, 5, slot: fajr);
+  test(
+    '#1: "−" on the day count takes from the day, not only the time',
+    () async {
+      final id = await dhikr();
+      // 20 from the dhikr page, 5 in the fajr session.
+      await add(id, 20);
+      await add(id, 5, slot: fajr);
 
-    // The session shows the day's count (no time target): −8.
-    await add(id, -8, slot: fajr, limitToSlot: false);
-    var after = await counts(id);
-    expect(after.completedCount, 17);
-    expect(after.sessionCounts, isEmpty);
+      // The session shows the day's count (no time target): −8.
+      await add(id, -8, slot: fajr, limitToSlot: false);
+      var after = await counts(id);
+      expect(after.completedCount, 17);
+      expect(after.sessionCounts, isEmpty);
 
-    // Limited to the time (a time with its own target): nothing left there.
-    await add(id, -3, slot: fajr);
-    after = await counts(id);
-    expect(after.completedCount, 17);
-  });
+      // Limited to the time (a time with its own target): nothing left there.
+      await add(id, -3, slot: fajr);
+      after = await counts(id);
+      expect(after.completedCount, 17);
+    },
+  );
 
   test("#1: reset of a time's own count takes it off the day", () async {
     final id = await dhikr(slotTargets: {fajr.value: 33, maghrib.value: 33});

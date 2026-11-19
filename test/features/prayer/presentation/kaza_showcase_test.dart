@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/presentation/kaza_showcase.dart';
 import 'package:islamic_amal_tracker_v2/src/core/onboarding/domain/showcase_tour_id.dart';
@@ -52,7 +51,8 @@ void main() {
       expect(
         ShowcaseTourId.kaza.storageKey,
         'showcase_tour_kaza_v2_completed',
-        reason: 'Kaza main tour should use v2 storage key to reset only this tour for existing users',
+        reason:
+            'Kaza main tour should use v2 storage key to reset only this tour for existing users',
       );
 
       expect(

@@ -953,11 +953,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         version: existing.version + 1,
         sourceDeviceId: Value(syncIdentity.deviceId),
       );
-      await (_database.update(
-        _database.dhikrLogs,
-      )..where((log) => log.id.equals(existing.id))).write(
-        updated.toCompanion(false),
-      );
+      await (_database.update(_database.dhikrLogs)
+            ..where((log) => log.id.equals(existing.id)))
+          .write(updated.toCompanion(false));
       if (syncIdentity.shouldEnqueueSync) {
         await _enqueueDhikrLogUpsert(
           updated,
@@ -1064,10 +1062,8 @@ final class DhikrLogCounts {
   });
 
   /// The counts of [log] (none for a missing log).
-  factory DhikrLogCounts.of(DhikrLog? log) => DhikrLogCounts.fromJson(
-    log?.completedCount ?? 0,
-    log?.sessionCountsJson,
-  );
+  factory DhikrLogCounts.of(DhikrLog? log) =>
+      DhikrLogCounts.fromJson(log?.completedCount ?? 0, log?.sessionCountsJson);
 
   /// [completedCount] with the routine times' counts of [sessionCounts]
   /// (a `session_counts_json` value).

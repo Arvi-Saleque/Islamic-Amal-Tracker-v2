@@ -71,8 +71,11 @@ bool handleWeeklyReviewResponse(NotificationResponse response) {
   return true;
 }
 
-NotificationDetails _details(String channelName, String channelDescription,
-    String body) => NotificationDetails(
+NotificationDetails _details(
+  String channelName,
+  String channelDescription,
+  String body,
+) => NotificationDetails(
   android: AndroidNotificationDetails(
     ReminderNotificationService.channelGentleV6,
     channelName,

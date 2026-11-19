@@ -44,7 +44,8 @@ class PrayerSyncMapper implements SyncPayloadMapper<PrayerLog> {
     final updatedAtStr = _stringValue(payload, 'updated_at');
 
     final localDateStr =
-        _stringValue(payload, 'local_date') ?? _stringValue(payload, 'prayer_date');
+        _stringValue(payload, 'local_date') ??
+        _stringValue(payload, 'prayer_date');
     if (localDateStr == null) {
       throw FormatException(
         'Prayer log payload requires "local_date" or "prayer_date".',
@@ -76,7 +77,8 @@ class PrayerSyncMapper implements SyncPayloadMapper<PrayerLog> {
         ? DateTime.tryParse(completedAtStr)?.toUtc()
         : null;
 
-    final prayerKey = _stringValue(payload, 'prayer_key') ??
+    final prayerKey =
+        _stringValue(payload, 'prayer_key') ??
         _stringValue(payload, 'prayer_name') ??
         'fajr';
     final fardRakat = _intValue(payload, 'fard_rakat') ?? 2;
@@ -92,8 +94,7 @@ class PrayerSyncMapper implements SyncPayloadMapper<PrayerLog> {
     final sunnahAfterStatus =
         _stringValue(payload, 'sunnah_after_status') ?? 'not_applicable';
     final witrRakat = _intValue(payload, 'witr_rakat') ?? 0;
-    final witrStatus =
-        _stringValue(payload, 'witr_status') ?? 'not_applicable';
+    final witrStatus = _stringValue(payload, 'witr_status') ?? 'not_applicable';
 
     return PrayerLogsCompanion(
       id: Value(remoteId),
@@ -152,8 +153,7 @@ class PrayerSyncMapper implements SyncPayloadMapper<PrayerLog> {
         parts
             .skip(1)
             .map(
-              (e) =>
-                  e.isEmpty ? '' : '${e[0].toUpperCase()}${e.substring(1)}',
+              (e) => e.isEmpty ? '' : '${e[0].toUpperCase()}${e.substring(1)}',
             )
             .join('');
   }

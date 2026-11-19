@@ -138,8 +138,9 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
   }
 
   dynamic _decodeSchedule(String? jsonString) {
-    if (jsonString == null || jsonString.trim().isEmpty)
+    if (jsonString == null || jsonString.trim().isEmpty) {
       return <String, dynamic>{};
+    }
     try {
       final decoded = jsonDecode(jsonString) as Map<String, dynamic>;
       return decoded['schedule_json'] ?? <String, dynamic>{};

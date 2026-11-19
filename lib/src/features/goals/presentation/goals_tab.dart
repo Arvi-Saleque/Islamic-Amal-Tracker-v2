@@ -72,8 +72,7 @@ class _GoalsTabState extends ConsumerState<GoalsTab> {
       ..sort((a, b) => b.completedAt!.compareTo(a.completedAt!));
     final loose = sortedTasks(
       tasks.where(
-        (t) =>
-            t.goalId == null && taskBucket(t, today) == TaskBucket.noDate,
+        (t) => t.goalId == null && taskBucket(t, today) == TaskBucket.noDate,
       ),
     );
     final upcoming = sortedTasks(

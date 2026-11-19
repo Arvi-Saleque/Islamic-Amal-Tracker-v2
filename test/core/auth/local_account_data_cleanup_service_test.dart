@@ -79,10 +79,10 @@ void main() {
         for (final row in await database.select(database.syncMetadata).get())
           row.key: row.value,
       };
-      expect(metadata.keys, unorderedEquals([
-        SyncMetadataKeys.deviceId,
-        duaContentVersionKey,
-      ]));
+      expect(
+        metadata.keys,
+        unorderedEquals([SyncMetadataKeys.deviceId, duaContentVersionKey]),
+      );
       expect(metadata[SyncMetadataKeys.deviceId], 'device-1');
 
       final prayerDefinitions = await database
@@ -132,29 +132,32 @@ void main() {
   });
 
   for (final status in ['pending', 'failed', 'syncing', 'conflict']) {
-    test('logout guard retains $status outbox work and its local row', () async {
-      await database.customStatement(
-        "INSERT INTO app_settings "
-        "(key, remote_id, user_id, value, sync_status, created_at, "
-        "updated_at, version) VALUES "
-        "('private-setting', 'remote-setting', 'user-1', 'private-value', "
-        "'$status', 1, 1, 1)",
-      );
-      await database.customStatement(
-        "INSERT INTO sync_outbox "
-        "(id, operation_id, table_name, record_remote_id, operation_type, "
-        "payload_json, created_at, attempt_count, status) VALUES "
-        "('outbox-1', 'operation-1', 'app_settings', 'remote-setting', "
-        "'upsert', '{\"user_id\":\"user-1\"}', 1, 0, '$status')",
-      );
+    test(
+      'logout guard retains $status outbox work and its local row',
+      () async {
+        await database.customStatement(
+          "INSERT INTO app_settings "
+          "(key, remote_id, user_id, value, sync_status, created_at, "
+          "updated_at, version) VALUES "
+          "('private-setting', 'remote-setting', 'user-1', 'private-value', "
+          "'$status', 1, 1, 1)",
+        );
+        await database.customStatement(
+          "INSERT INTO sync_outbox "
+          "(id, operation_id, table_name, record_remote_id, operation_type, "
+          "payload_json, created_at, attempt_count, status) VALUES "
+          "('outbox-1', 'operation-1', 'app_settings', 'remote-setting', "
+          "'upsert', '{\"user_id\":\"user-1\"}', 1, 0, '$status')",
+        );
 
-      await expectLater(service.clearForSignOut(), throwsA(anything));
+        await expectLater(service.clearForSignOut(), throwsA(anything));
 
-      expect(await database.select(database.syncOutbox).get(), hasLength(1));
-      final settings = await database.select(database.appSettings).get();
-      expect(settings, hasLength(1));
-      expect(settings.single.value, 'private-value');
-    });
+        expect(await database.select(database.syncOutbox).get(), hasLength(1));
+        final settings = await database.select(database.appSettings).get();
+        expect(settings, hasLength(1));
+        expect(settings.single.value, 'private-value');
+      },
+    );
   }
 
   test('logout guard retains an unresolved sync conflict', () async {

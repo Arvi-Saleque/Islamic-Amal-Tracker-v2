@@ -7,7 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('logout waits for submitted plugin work and rejects later schedules', () async {
+  test(
+    'logout waits for submitted plugin work and rejects later schedules',
+    () async {
       final service = ReminderNotificationService();
       final scheduled = Completer<void>();
       final started = Completer<void>();
@@ -19,21 +21,24 @@ void main() {
       });
       await started.future;
 
-    var drained = false;
-    final pause = service.pauseSchedulingForSignOut().then((_) => drained = true);
-    await service.schedulePluginNotification(() async => calls++);
-    expect(calls, 1);
-    expect(drained, isFalse);
+      var drained = false;
+      final pause = service.pauseSchedulingForSignOut().then(
+        (_) => drained = true,
+      );
+      await service.schedulePluginNotification(() async => calls++);
+      expect(calls, 1);
+      expect(drained, isFalse);
 
-    scheduled.complete();
-    await inFlight;
-    await pause;
-    expect(drained, isTrue);
+      scheduled.complete();
+      await inFlight;
+      await pause;
+      expect(drained, isTrue);
 
-    await service.resumeSchedulingAfterSignOutAttempt();
-    await service.schedulePluginNotification(() async => calls++);
-    expect(calls, 2);
-  });
+      await service.resumeSchedulingAfterSignOutAttempt();
+      await service.schedulePluginNotification(() async => calls++);
+      expect(calls, 2);
+    },
+  );
 
   test('a new service instance honors the durable logout fence', () async {
     final first = ReminderNotificationService(persistScheduleFence: true);

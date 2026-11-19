@@ -62,7 +62,9 @@ void main() {
       times: timesFor(today, timezone),
       tomorrowTimes: timesFor(DateTime(2026, 10, 15), timezone),
       logs: [ishaLog(today, witrStatus: WitrStatus.notMarked.value)],
-      previousDayLogs: [ishaLog(yesterday, witrStatus: WitrStatus.prayed.value)],
+      previousDayLogs: [
+        ishaLog(yesterday, witrStatus: WitrStatus.prayed.value),
+      ],
       previousDateIso: '2026-10-13',
     );
     return prayers.where((p) => p.prayerKey == 'tahajjudNight').toList();

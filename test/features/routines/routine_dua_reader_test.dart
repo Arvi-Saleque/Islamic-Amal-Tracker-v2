@@ -28,8 +28,9 @@ void main() {
 
   Future<TrackerItem> item(String title, {String? duaId}) async {
     final tracker = buildTestTrackerRepository(database: database);
-    final category = (await tracker.getCategories(TrackerSection.dailyAmal))
-        .first;
+    final category = (await tracker.getCategories(
+      TrackerSection.dailyAmal,
+    )).first;
     final id = await tracker.createTrackerItem(
       section: TrackerSection.dailyAmal,
       categoryId: category.id,
@@ -61,10 +62,7 @@ void main() {
 
     // Opens at the first dua not read yet, or where the user tapped.
     expect(routineDuaReaderStart(refs, items), 1);
-    expect(
-      routineDuaReaderStart(refs, items, startItemId: first.item.id),
-      0,
-    );
+    expect(routineDuaReaderStart(refs, items, startItemId: first.item.id), 0);
 
     // All read: back to the first one.
     final allRead = [first, entry(second.item, done: true)];

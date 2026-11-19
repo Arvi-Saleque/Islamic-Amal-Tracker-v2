@@ -351,29 +351,29 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
 
                     // 8. Action buttons dock (not in the reader)
                     if (!widget.embedded)
-                    DuaDetailActionBar(
-                      isFavorite: isFavorite,
-                      hasReminder: currentReminder?.isEnabled ?? false,
-                      onFavoriteTap: () => ref
-                          .read(duaRepositoryProvider)
-                          .setFavorite(
-                            duaId: widget.entry.id,
-                            isFavorite: !isFavorite,
-                          ),
-                      onReminderTap: () => showDuaReminderSheet(
-                        context,
-                        widget.entry,
-                        currentReminder,
+                      DuaDetailActionBar(
+                        isFavorite: isFavorite,
+                        hasReminder: currentReminder?.isEnabled ?? false,
+                        onFavoriteTap: () => ref
+                            .read(duaRepositoryProvider)
+                            .setFavorite(
+                              duaId: widget.entry.id,
+                              isFavorite: !isFavorite,
+                            ),
+                        onReminderTap: () => showDuaReminderSheet(
+                          context,
+                          widget.entry,
+                          currentReminder,
+                        ),
+                        onAddToRoutineTap: () =>
+                            addDuaToRoutine(context, ref, widget.entry),
+                        favoriteLabel: isFavorite
+                            ? l10n.removeFavorite
+                            : l10n.favorite,
+                        reminderLabel: l10n.reminder,
+                        addToRoutineLabel: l10n.assignToRoutine,
+                        accentColor: accentColor,
                       ),
-                      onAddToRoutineTap: () =>
-                          addDuaToRoutine(context, ref, widget.entry),
-                      favoriteLabel: isFavorite
-                          ? l10n.removeFavorite
-                          : l10n.favorite,
-                      reminderLabel: l10n.reminder,
-                      addToRoutineLabel: l10n.assignToRoutine,
-                      accentColor: accentColor,
-                    ),
 
                     const SizedBox(height: AppSpacing.xl),
 
@@ -511,17 +511,16 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                 isSelected: fontSettings.easyMode,
                 onPressed: () {
                   final on = !fontSettings.easyMode;
-                  saveReadingSettings(
-                    ref,
-                    fontSettings.copyWith(easyMode: on),
-                  );
+                  saveReadingSettings(ref, fontSettings.copyWith(easyMode: on));
                   final l10n = AppLocalizations.of(context);
                   ScaffoldMessenger.of(context)
                     ..clearSnackBars()
                     ..showSnackBar(
                       SnackBar(
                         content: Text(
-                          on ? l10n.easyReadingOnSnack : l10n.easyReadingOffSnack,
+                          on
+                              ? l10n.easyReadingOnSnack
+                              : l10n.easyReadingOffSnack,
                         ),
                         duration: const Duration(seconds: 2),
                       ),
@@ -539,52 +538,52 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                   ),
                 )
               else
-              Flexible(
-                child: PopupMenuButton<ArabicFontSettings>(
-                onSelected: (settings) {
-                  ref
-                      .read(arabicFontSettingsRepositoryProvider)
-                      .saveArabicFontSettings(settings);
-                },
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                color: tokens.cardBackground,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.font_download_rounded,
-                      color: accentColor,
-                      size: 18,
+                Flexible(
+                  child: PopupMenuButton<ArabicFontSettings>(
+                    onSelected: (settings) {
+                      ref
+                          .read(arabicFontSettingsRepositoryProvider)
+                          .saveArabicFontSettings(settings);
+                    },
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        _getFontDisplayName(context, fontSettings),
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                    color: tokens.cardBackground,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.font_download_rounded,
                           color: accentColor,
-                          fontWeight: FontWeight.w700,
+                          size: 18,
                         ),
-                      ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            _getFontDisplayName(context, fontSettings),
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: accentColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                    itemBuilder: (context) {
+                      final l10n = AppLocalizations.of(context);
+                      return [
+                        for (final mode in arabicFontChoices)
+                          _buildFontMenuItem(
+                            context,
+                            fontSettings,
+                            mode,
+                            arabicFontLabel(l10n, mode),
+                          ),
+                      ];
+                    },
+                  ),
                 ),
-                itemBuilder: (context) {
-                  final l10n = AppLocalizations.of(context);
-                  return [
-                    for (final mode in arabicFontChoices)
-                      _buildFontMenuItem(
-                        context,
-                        fontSettings,
-                        mode,
-                        arabicFontLabel(l10n, mode),
-                      ),
-                  ];
-                },
-                ),
-              ),
             ],
           ),
         ),
@@ -739,10 +738,8 @@ Future<void> addDuaToRoutine(
   } else if (slotResult != null && slotResult.keys.isNotEmpty) {
     final times = ref.read(routineTimesForPickersProvider);
     toastMessage = l10n.routineSlotAssigned(
-      [
-        for (final key in slotResult.keys)
-          ?routineTimeKeyName(l10n, key, times),
-      ].join(', '),
+      [for (final key in slotResult.keys) ?routineTimeKeyName(l10n, key, times)]
+          .join(', '),
     );
   } else if (result.wasCreated) {
     toastMessage = l10n.duaAddedToDailyAmal;

@@ -259,6 +259,39 @@ List<RoutineAmalItem> routineAmalSet(AppLocalizations l10n) => [
   ),
 ];
 
+/// What onboarding adds (the user's decision 2026-11-19): the same regular
+/// set a day template brings, plus Surah Yasin and Surah Waqiah, which stay
+/// for new users. In day order, so the preview reads like the day.
+List<RoutineAmalItem> onboardingAmalSet(AppLocalizations l10n) {
+  final yasin = RoutineAmalItem(
+    key: 'surah_yasin_reminder',
+    section: TrackerSection.dailyAmal,
+    title: l10n.presetSurahYasin,
+    categoryName: 'Quran',
+    categoryCreateName: l10n.presetCategoryQuran,
+    iconKey: 'menu_book',
+    slots: const [RoutineSlot.afterFajr],
+    aliases: const ['dhikr_quran_surah_yasin'],
+  );
+  final waqiah = RoutineAmalItem(
+    key: 'surah_waqiah_reminder',
+    section: TrackerSection.dailyAmal,
+    title: l10n.presetSurahWaqiah,
+    categoryName: 'Quran',
+    categoryCreateName: l10n.presetCategoryQuran,
+    iconKey: 'menu_book',
+    slots: const [RoutineSlot.afterMaghrib],
+    aliases: const ['dhikr_quran_surah_waqiah'],
+  );
+  return [
+    for (final amal in routineAmalSet(l10n)) ...[
+      amal,
+      if (amal.key == 'quran_10_minutes') yasin,
+      if (amal.key == 'evening_azkar') waqiah,
+    ],
+  ];
+}
+
 /// Where an item of the set stands for this user.
 enum RoutineAmalState {
   /// Not there: it is created.

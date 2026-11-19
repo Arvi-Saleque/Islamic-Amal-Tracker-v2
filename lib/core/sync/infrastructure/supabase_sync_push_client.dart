@@ -71,10 +71,7 @@ final class SupabaseSyncPushClient implements SyncPushClient {
       try {
         return await _client.rpc<Object?>(
           rpcName,
-          params: {
-            ...request.toJson(),
-            'schemaVersion': requestSchemaVersion,
-          },
+          params: {...request.toJson(), 'schemaVersion': requestSchemaVersion},
         );
       } on PostgrestException catch (error) {
         if (!_isUnsupportedSchemaVersion(error)) rethrow;

@@ -21,8 +21,6 @@ class _LocationMethodSelectorSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final colorScheme = Theme.of(context).colorScheme;
 
     return PremiumBottomSheet(
       title: l10n.locationMethodTitle,

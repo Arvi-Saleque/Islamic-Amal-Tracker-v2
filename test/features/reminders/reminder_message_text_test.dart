@@ -12,7 +12,10 @@ void main() {
       formatReminderRemaining(bn, const Duration(hours: 1, minutes: 15)),
       '১ ঘণ্টা ১৫ মিনিট',
     );
-    expect(formatReminderRemaining(bn, const Duration(minutes: 45)), '৪৫ মিনিট');
+    expect(
+      formatReminderRemaining(bn, const Duration(minutes: 45)),
+      '৪৫ মিনিট',
+    );
     expect(formatReminderRemaining(bn, const Duration(hours: 2)), '২ ঘণ্টা');
   });
 

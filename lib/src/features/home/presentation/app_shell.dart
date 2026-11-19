@@ -44,72 +44,74 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return FocusTimerListener(
       child: WeeklyReviewOpenListener(
-      child: RoutineNudgeOpenListener(
-      child: IamShowcaseScope(
-        child: PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (didPop, result) async {
-            if (didPop) return;
+        child: RoutineNudgeOpenListener(
+          child: IamShowcaseScope(
+            child: PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, result) async {
+                if (didPop) return;
 
-            if (navigationShell.currentIndex != 0) {
-              navigationShell.goBranch(0);
-            } else {
-              final l10n = AppLocalizations.of(context);
-              final tokens = context.tokens;
-              final shouldExit = await showDialog<bool>(
-                context: context,
-                builder: (context) {
-                  return AlertDialog(
-                    backgroundColor: tokens.elevatedCardBackground,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(tokens.cardRadius),
-                    ),
-                    title: Text(
-                      l10n.exitAppTitle,
-                      style: TextStyle(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    content: Text(
-                      l10n.exitAppMessage,
-                      style: TextStyle(color: tokens.textSecondary),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.of(context).pop(false),
-                        child: Text(
-                          l10n.exitAppCancel,
-                          style: TextStyle(color: tokens.primaryAccent),
+                if (navigationShell.currentIndex != 0) {
+                  navigationShell.goBranch(0);
+                } else {
+                  final l10n = AppLocalizations.of(context);
+                  final tokens = context.tokens;
+                  final shouldExit = await showDialog<bool>(
+                    context: context,
+                    builder: (context) {
+                      return AlertDialog(
+                        backgroundColor: tokens.elevatedCardBackground,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            tokens.cardRadius,
+                          ),
                         ),
-                      ),
-                      TextButton(
-                        onPressed: () => Navigator.of(context).pop(true),
-                        child: Text(
-                          l10n.exitAppConfirm,
-                          style: TextStyle(color: tokens.dangerColor),
+                        title: Text(
+                          l10n.exitAppTitle,
+                          style: TextStyle(
+                            color: tokens.textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                    ],
+                        content: Text(
+                          l10n.exitAppMessage,
+                          style: TextStyle(color: tokens.textSecondary),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(context).pop(false),
+                            child: Text(
+                              l10n.exitAppCancel,
+                              style: TextStyle(color: tokens.primaryAccent),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.of(context).pop(true),
+                            child: Text(
+                              l10n.exitAppConfirm,
+                              style: TextStyle(color: tokens.dangerColor),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   );
-                },
-              );
 
-              if (shouldExit ?? false) {
-                SystemNavigator.pop();
-              }
-            }
-          },
-          child: Scaffold(
-            extendBody: true,
-            body: navigationShell,
-            bottomNavigationBar: _PremiumBottomBar(
-              navigationShell: navigationShell,
+                  if (shouldExit ?? false) {
+                    SystemNavigator.pop();
+                  }
+                }
+              },
+              child: Scaffold(
+                extendBody: true,
+                body: navigationShell,
+                bottomNavigationBar: _PremiumBottomBar(
+                  navigationShell: navigationShell,
+                ),
+              ),
             ),
           ),
         ),
-      ),
-      ),
       ),
     );
   }

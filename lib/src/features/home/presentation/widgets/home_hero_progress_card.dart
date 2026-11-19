@@ -47,7 +47,6 @@ class HomeHeroProgressCard extends ConsumerWidget {
         : 0.0;
     final isUp = delta > 0;
     final isDown = delta < 0;
-    final isNeutral = delta == 0;
     final int deltaPercent = (delta * 100).abs().round();
     final trendColor = isUp
         ? tokens.successColor

@@ -3,6 +3,7 @@ import 'package:islamic_amal_tracker_v2/src/features/day_planner/domain/day_plan
 import 'package:islamic_amal_tracker_v2/src/features/day_planner/domain/life_category.dart';
 import 'package:islamic_amal_tracker_v2/src/features/day_planner/domain/plan_block_time.dart';
 import 'package:islamic_amal_tracker_v2/src/features/day_planner/domain/plan_templates.dart';
+import 'package:islamic_amal_tracker_v2/src/features/prayer/domain/prayer_gender.dart';
 
 int _m(int hour, int minute) => hour * 60 + minute;
 
@@ -115,6 +116,17 @@ void main() {
       sister.blocks.where((b) => b.builtinKey != null).map((b) => b.builtinKey),
       ['after_fajr', 'duha'],
     );
+  });
+
+  test('the sisters\' template is not offered to a brother', () {
+    List<String> keys(PrayerGender? gender) =>
+        planTemplatesFor(gender).map((t) => t.key).toList();
+
+    expect(keys(PrayerGender.male), isNot(contains(sisterTemplateKey)));
+    expect(keys(PrayerGender.female), contains(sisterTemplateKey));
+    // Not answered yet: everything, as elsewhere in the app.
+    expect(keys(null), contains(sisterTemplateKey));
+    expect(keys(PrayerGender.male), hasLength(planTemplates.length - 1));
   });
 
   test('an existing block with the same title is recognised', () {

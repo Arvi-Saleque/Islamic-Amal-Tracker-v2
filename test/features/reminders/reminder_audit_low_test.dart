@@ -70,21 +70,22 @@ void main() {
 
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(const MethodChannel('iam/native_alarm'), (
-      call,
-    ) async {
-      nativeCalls.add(call);
-      switch (call.method) {
-        case 'scheduleStandardWake':
-        case 'cancelStandardWake':
-        case 'cancelStandardWakesForRule':
-        case 'cancelStrongAlarm':
-        case 'cancelFullScreenReminder':
-        case 'canScheduleExactAlarms':
-          return true;
-      }
-      return null;
-    });
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('iam/native_alarm'),
+      (call) async {
+        nativeCalls.add(call);
+        switch (call.method) {
+          case 'scheduleStandardWake':
+          case 'cancelStandardWake':
+          case 'cancelStandardWakesForRule':
+          case 'cancelStrongAlarm':
+          case 'cancelFullScreenReminder':
+          case 'canScheduleExactAlarms':
+            return true;
+        }
+        return null;
+      },
+    );
     messenger.setMockMethodCallHandler(
       const MethodChannel('dexterous.com/flutter/local_notifications'),
       (call) async {

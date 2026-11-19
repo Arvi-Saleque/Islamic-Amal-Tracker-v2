@@ -62,29 +62,32 @@ void main() {
     expect(after.sunnahAfterStatus, isNot(SunnahStatus.missed.value));
   });
 
-  test('A9: a new item goes after the last one, also after an archive', () async {
-    final tracker = buildTestTrackerRepository(database: database);
-    final category = (await tracker.getCategories(
-      TrackerSection.dailyAmal,
-    )).first;
-    Future<String> add(String title) => tracker.createTrackerItem(
-      section: TrackerSection.dailyAmal,
-      categoryId: category.id,
-      title: title,
-      trackerType: TrackerType.boolean,
-      iconKey: 'checklist',
-      colorToken: 'amal',
-    );
-    final first = await add('First');
-    await add('Second');
-    await tracker.archiveTrackerItem(first);
-    await add('Third');
+  test(
+    'A9: a new item goes after the last one, also after an archive',
+    () async {
+      final tracker = buildTestTrackerRepository(database: database);
+      final category = (await tracker.getCategories(
+        TrackerSection.dailyAmal,
+      )).first;
+      Future<String> add(String title) => tracker.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: category.id,
+        title: title,
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+      final first = await add('First');
+      await add('Second');
+      await tracker.archiveTrackerItem(first);
+      await add('Third');
 
-    final orders = (await tracker.getItems(
-      TrackerSection.dailyAmal,
-    )).map((item) => item.sortOrder).toList();
-    expect(orders.toSet(), hasLength(orders.length));
-  });
+      final orders = (await tracker.getItems(
+        TrackerSection.dailyAmal,
+      )).map((item) => item.sortOrder).toList();
+      expect(orders.toSet(), hasLength(orders.length));
+    },
+  );
 
   test('D9: counting on a deleted dhikr log brings it back', () async {
     final tracker = buildTestTrackerRepository(database: database);

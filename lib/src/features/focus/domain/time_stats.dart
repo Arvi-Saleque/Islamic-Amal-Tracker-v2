@@ -185,21 +185,22 @@ TimeStats timeStats({
     ...planned.keys,
     ...targets.entries.where((e) => e.value > 0).map((e) => e.key),
   };
-  final categories = [
-    for (final key in keys)
-      CategoryTime(
-        category: key,
-        actualSeconds: actual[key] ?? 0,
-        plannedMinutes: planned[key] ?? 0,
-        targetMinutes: (targets[key] ?? 0) > 0
-            ? targets[key]! * days.length
-            : null,
-      ),
-  ]..sort((a, b) {
-      final byActual = b.actualSeconds.compareTo(a.actualSeconds);
-      if (byActual != 0) return byActual;
-      return (b.goalMinutes ?? 0).compareTo(a.goalMinutes ?? 0);
-    });
+  final categories =
+      [
+        for (final key in keys)
+          CategoryTime(
+            category: key,
+            actualSeconds: actual[key] ?? 0,
+            plannedMinutes: planned[key] ?? 0,
+            targetMinutes: (targets[key] ?? 0) > 0
+                ? targets[key]! * days.length
+                : null,
+          ),
+      ]..sort((a, b) {
+        final byActual = b.actualSeconds.compareTo(a.actualSeconds);
+        if (byActual != 0) return byActual;
+        return (b.goalMinutes ?? 0).compareTo(a.goalMinutes ?? 0);
+      });
 
   return TimeStats(
     days: timeDays,

@@ -1180,11 +1180,7 @@ final class BootstrapRestoreTableMapper {
   }) {
     return [
       for (final row in rows)
-        plannerChange(
-          tableName,
-          row,
-          authenticatedUserId: authenticatedUserId,
-        ),
+        plannerChange(tableName, row, authenticatedUserId: authenticatedUserId),
     ];
   }
 

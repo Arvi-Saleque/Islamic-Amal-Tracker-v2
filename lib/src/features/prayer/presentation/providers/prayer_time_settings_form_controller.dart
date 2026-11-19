@@ -106,9 +106,4 @@ class PrayerTimeSettingsFormController extends ChangeNotifier {
     }
     return null;
   }
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
 }

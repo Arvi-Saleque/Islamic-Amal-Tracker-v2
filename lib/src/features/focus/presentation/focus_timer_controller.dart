@@ -125,7 +125,10 @@ class FocusTimerController extends Notifier<FocusTimerState?> {
 
   DateTime _now() => DateTime.now();
 
-  Future<void> _render(FocusTimerState? next, {FocusTimerLabels? labels}) async {
+  Future<void> _render(
+    FocusTimerState? next, {
+    FocusTimerLabels? labels,
+  }) async {
     try {
       final service = ref.read(reminderNotificationServiceProvider);
       await service.initialize();

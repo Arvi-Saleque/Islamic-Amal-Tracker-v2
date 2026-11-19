@@ -21,7 +21,7 @@ class ReflectionShowcase {
   static final correctionHistoryKey = GlobalKey();
 
   static ShowcaseTourConfig configDailyReflection(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     return ShowcaseTourConfig(
       tourId: ShowcaseTourId.reflection,
       steps: [
@@ -60,7 +60,7 @@ class ReflectionShowcase {
   }
 
   static ShowcaseTourConfig configSelfCorrection(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     return ShowcaseTourConfig(
       tourId: ShowcaseTourId.reflectionSelfCorrection,
       steps: [

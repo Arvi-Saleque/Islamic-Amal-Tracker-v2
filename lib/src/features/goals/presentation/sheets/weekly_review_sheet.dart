@@ -176,9 +176,7 @@ class _WeeklyReviewSheetState extends ConsumerState<_WeeklyReviewSheet> {
           };
 
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
@@ -194,9 +192,7 @@ class _WeeklyReviewSheetState extends ConsumerState<_WeeklyReviewSheet> {
             const SizedBox(height: AppSpacing.xs),
             Text(
               weeklyReviewRangeLabel(context, widget.week),
-              style: textTheme.bodySmall?.copyWith(
-                color: tokens.textSecondary,
-              ),
+              style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
             ),
             const SizedBox(height: AppSpacing.md),
             Wrap(
@@ -422,9 +418,7 @@ class _Tag extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(
-          context,
-        ).textTheme.labelSmall?.copyWith(color: color),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color),
       ),
     );
   }
@@ -450,8 +444,7 @@ class _LeftoverStep extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final today = ref.watch(todayDateProvider);
     final goals = ref.watch(goalsByIdProvider);
-    String dayName(DateTime day) =>
-        DateFormat.E(l10n.localeName).format(day);
+    String dayName(DateTime day) => DateFormat.E(l10n.localeName).format(day);
 
     if (tasks.isEmpty) {
       return PremiumInfoStrip(
@@ -516,7 +509,8 @@ class _LeftoverStep extends ConsumerWidget {
                 ),
                 Text(
                   [
-                    if (task.day != null) goalDayLabel(context, task.day!, today),
+                    if (task.day != null)
+                      goalDayLabel(context, task.day!, today),
                     if (task.goalId != null) ?goals[task.goalId]?.title,
                   ].join(' · '),
                   style: textTheme.bodySmall?.copyWith(
@@ -525,9 +519,8 @@ class _LeftoverStep extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 _LeftoverChoices(
-                  current: choices[task.id] ?? const _Leftover(
-                    LeftoverChoice.keep,
-                  ),
+                  current:
+                      choices[task.id] ?? const _Leftover(LeftoverChoice.keep),
                   targetDays: targetDays,
                   dayName: dayName,
                   onPick: (value) {
@@ -579,8 +572,7 @@ class _LeftoverChoices extends StatelessWidget {
         ),
         PopupMenuButton<DateTime>(
           tooltip: l10n.weeklyReviewMoveTo,
-          onSelected: (day) =>
-              onPick(_Leftover(LeftoverChoice.moveToDay, day)),
+          onSelected: (day) => onPick(_Leftover(LeftoverChoice.moveToDay, day)),
           itemBuilder: (context) => [
             for (final day in targetDays)
               PopupMenuItem(

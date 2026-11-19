@@ -86,7 +86,10 @@ void main() {
     'prayer-relative reminders also cancel their rolling-window notifications',
     () async {
       final fixedRule = _rule('rule-fixed');
-      final prayerRule = _rule('rule-prayer', scheduleType: 'after_prayer_start');
+      final prayerRule = _rule(
+        'rule-prayer',
+        scheduleType: 'after_prayer_start',
+      );
       final events = <String>[];
 
       final controller = TrackerArchiveController(
@@ -113,7 +116,10 @@ void main() {
   test(
     'a failed prayer-relative cancellation is reported after the rest ran',
     () async {
-      final prayerRule = _rule('rule-prayer', scheduleType: 'before_prayer_end');
+      final prayerRule = _rule(
+        'rule-prayer',
+        scheduleType: 'before_prayer_end',
+      );
       final secondRule = _rule('rule-2');
       final events = <String>[];
 

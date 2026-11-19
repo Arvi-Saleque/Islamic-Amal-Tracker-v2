@@ -63,8 +63,9 @@ void main() {
     );
     expect(decoded?.repeat, reminderRepeatWeekly);
     expect(
-      ReminderOccurrenceMetadata.tryDecodePayload(meta(first).encodePayload())
-          ?.repeat,
+      ReminderOccurrenceMetadata.tryDecodePayload(
+        meta(first).encodePayload(),
+      )?.repeat,
       isNull,
     );
   });

@@ -72,6 +72,9 @@ void main() {
         OnboardingStarterPreset.dhikrQuran,
         l10n: bn,
       );
+      final categoryCount = (await trackerRepository.getCategories(
+        TrackerSection.dailyAmal,
+      )).length;
       await presetService.applyPreset(
         OnboardingStarterPreset.dhikrQuran,
         l10n: bn,
@@ -86,13 +89,22 @@ void main() {
       final items = await trackerRepository.getItems(TrackerSection.dailyAmal);
       final yasinItems = items.where((item) => item.title == 'সূরা ইয়াসিন');
 
-      expect(categories, hasLength(9));
+      expect(categories, hasLength(categoryCount));
       expect(renamed.name, renamedCategory);
       expect(categories.where((category) => category.name == 'Quran'), isEmpty);
-      expect(items, hasLength(3));
       expect(yasinItems, hasLength(1));
       expect(yasinItems.single.id, existingYasinId);
-      expect(items.every((item) => item.categoryId == categoryId), isTrue);
+      // Every surah of the set goes into the renamed Quran category.
+      for (final title in [
+        bn.presetSurahWaqiah,
+        bn.presetReadSurahMulk,
+        bn.presetAyatulKursi,
+        bn.presetBaqarahLastTwo,
+        bn.presetSurahSajdah,
+      ]) {
+        final item = items.singleWhere((item) => item.title == title);
+        expect(item.categoryId, categoryId, reason: title);
+      }
     },
   );
 }

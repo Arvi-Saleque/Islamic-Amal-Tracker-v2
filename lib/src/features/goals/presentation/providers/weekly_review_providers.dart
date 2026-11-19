@@ -118,23 +118,24 @@ final focusGoalIdsProvider = Provider<List<String>>((ref) {
 });
 
 /// The summary of one week.
-final weeklySummaryProvider = FutureProvider.family<WeeklySummary, ReviewWeek>(
-  (ref, week) async {
-    final goals = await ref.watch(goalsProvider.future);
-    final milestones = await ref.watch(goalMilestonesProvider.future);
-    final tasks = await ref.watch(planTasksProvider.future);
-    final statuses = await ref
-        .watch(goalsRepositoryProvider)
-        .blockStatusesBetween(week.start, week.end);
-    return weeklySummary(
-      week: week,
-      goals: goals,
-      milestones: milestones,
-      tasks: tasks,
-      blockStatuses: statuses,
-    );
-  },
-);
+final weeklySummaryProvider = FutureProvider.family<WeeklySummary, ReviewWeek>((
+  ref,
+  week,
+) async {
+  final goals = await ref.watch(goalsProvider.future);
+  final milestones = await ref.watch(goalMilestonesProvider.future);
+  final tasks = await ref.watch(planTasksProvider.future);
+  final statuses = await ref
+      .watch(goalsRepositoryProvider)
+      .blockStatusesBetween(week.start, week.end);
+  return weeklySummary(
+    week: week,
+    goals: goals,
+    milestones: milestones,
+    tasks: tasks,
+    blockStatuses: statuses,
+  );
+});
 
 /// Set when a notification tap asks for the review; the Goals tab opens it
 /// and clears this.

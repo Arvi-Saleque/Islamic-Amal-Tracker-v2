@@ -174,10 +174,7 @@ void main() {
       expect(unfolded.folded, isEmpty);
 
       // One kind only.
-      final duas = routineFocusedItems(
-        items,
-        filter: RoutineItemCategory.dua,
-      );
+      final duas = routineFocusedItems(items, filter: RoutineItemCategory.dua);
       expect(duas.shown, [duaOpen]);
       expect(duas.folded, isEmpty);
 

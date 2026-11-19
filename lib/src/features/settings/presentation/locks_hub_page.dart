@@ -82,13 +82,14 @@ class _LocksHubPageState extends ConsumerState<LocksHubPage> {
     super.dispose();
   }
 
-  void _open(Widget page) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => page));
+  void _open(Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
   /// Turning a hard lock off asks first (the 5-minute wait).
   Future<bool> _mayTurnOff(bool on, StrictDifficulty level) async =>
-      on || level != StrictDifficulty.hard || await confirmLeaveHardMode(context);
+      on ||
+      level != StrictDifficulty.hard ||
+      await confirmLeaveHardMode(context);
 
   @override
   Widget build(BuildContext context) {
@@ -203,7 +204,8 @@ class _LocksHubPageState extends ConsumerState<LocksHubPage> {
               title: l10n.overlayTitle,
               need: l10n.overlayNeeded,
               given: overlay,
-              onGive: () => ref.read(salahLockApiProvider).openOverlaySettings(),
+              onGive: () =>
+                  ref.read(salahLockApiProvider).openOverlaySettings(),
             ),
           ],
         ),

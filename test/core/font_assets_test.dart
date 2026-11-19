@@ -22,10 +22,7 @@ void main() {
     for (final path in assets) {
       final file = File(path);
       final names = file.parent.existsSync()
-          ? file.parent
-                .listSync()
-                .map((e) => e.uri.pathSegments.last)
-                .toSet()
+          ? file.parent.listSync().map((e) => e.uri.pathSegments.last).toSet()
           : <String>{};
       if (!names.contains(file.uri.pathSegments.last)) missing.add(path);
     }

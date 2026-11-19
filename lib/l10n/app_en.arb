@@ -173,8 +173,8 @@
   "onboardingPresetFocusedDescription": "A stronger setup for users who already have a daily rhythm.",
   "onboardingPresetPrayerFocused": "Prayer-Focused Preset",
   "onboardingPresetPrayerFocusedDescription": "Focus first on prayer consistency, sunnah and kaza tracking.",
-  "onboardingPresetDhikrQuran": "Dhikr & Quran",
-  "onboardingPresetDhikrQuranDescription": "Start with tasbih, istighfar, durood, Quran, hadith, tafsir and three surahs.",
+  "onboardingPresetDhikrQuran": "Everyday amal",
+  "onboardingPresetDhikrQuranDescription": "Morning and evening azkar, tasbih after prayers, sunnah dhikr, Quran, Duha, Tahajjud and a few surahs, each at its own time.",
   "onboardingItemSubhanallah": "SubhanAllah",
   "onboardingItemAlhamdulillah": "Alhamdulillah",
   "onboardingItemAllahuAkbar": "Allahu Akbar",
@@ -189,7 +189,7 @@
   "onboardingPresetPreviewTitle": "This preset adds",
   "onboardingPresetGroupDhikr": "Dhikr",
   "onboardingPresetGroupReading": "Quran & reading",
-  "onboardingPresetGroupSurah": "Surahs",
+  "onboardingPresetGroupSurah": "Amal & surahs",
   "onboardingPresetTimes": "{count} times",
   "@onboardingPresetTimes": {
     "placeholders": {
@@ -2973,7 +2973,7 @@
   "amalShowcaseFabTitle": "Add Custom Amal",
   "amalShowcaseFabDesc": "Create new daily habits or pick from our curated presets.",
   "amalShowcasePresetAmalsTitle": "Everyday Amals Filled",
-  "amalShowcasePresetAmalsDesc": "We pre-filled your list with 6 daily essential amals (like Miswak, Surah Mulk, and Nafl Prayers) to kickstart your routine!",
+  "amalShowcasePresetAmalsDesc": "Regular amals like the morning and evening azkar and Surah Mulk are already added, each at its routine time. Change or remove them any time.",
   "amalShowcaseInitialProgressTitle": "Initial Progress",
   "amalShowcaseInitialProgressDesc": "To showcase completion and keep you motivated, we pre-marked 'Use miswak' and 'Dua for parents' as Done for today!",
   "amalShowcaseRoutineLinkedTitle": "Linked to Routines",

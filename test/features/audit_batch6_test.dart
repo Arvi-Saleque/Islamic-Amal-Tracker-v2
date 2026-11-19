@@ -124,7 +124,10 @@ void main() {
       );
 
       expect(result.total, 0);
-      expect(await database.select(database.trackerCategories).get(), hasLength(1));
+      expect(
+        await database.select(database.trackerCategories).get(),
+        hasLength(1),
+      );
       expect(await database.select(database.syncOutbox).get(), hasLength(3));
     });
 
@@ -417,42 +420,48 @@ void main() {
       outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
     );
 
-    test('the local row and its upload take the server id, then merge', () async {
-      final operation = await seedLocalLog();
+    test(
+      'the local row and its upload take the server id, then merge',
+      () async {
+        final operation = await seedLocalLog();
 
-      final status = await resolver().resolveConflict(conflictFor(operation));
+        final status = await resolver().resolveConflict(conflictFor(operation));
 
-      expect(status, SyncConflictResolutionStatus.autoResolved);
-      final log = await database.select(database.dailyAmalLogs).getSingle();
-      expect(log.id, 'local-log');
-      expect(log.remoteId, serverLogRemoteId);
-      expect(log.isCompleted, isTrue, reason: 'local progress was higher');
-      final retry = await database.select(database.syncOutbox).getSingle();
-      expect(retry.recordRemoteId, serverLogRemoteId);
-      expect(retry.status, SyncOutboxStatuses.pending);
-      expect(retry.baseVersion, 4);
-      expect(retry.payloadJson, isNot(contains(localLogRemoteId)));
-      final payload = jsonDecode(retry.payloadJson) as Map<String, dynamic>;
-      expect(payload.containsKey('id'), isFalse);
-    });
+        expect(status, SyncConflictResolutionStatus.autoResolved);
+        final log = await database.select(database.dailyAmalLogs).getSingle();
+        expect(log.id, 'local-log');
+        expect(log.remoteId, serverLogRemoteId);
+        expect(log.isCompleted, isTrue, reason: 'local progress was higher');
+        final retry = await database.select(database.syncOutbox).getSingle();
+        expect(retry.recordRemoteId, serverLogRemoteId);
+        expect(retry.status, SyncOutboxStatuses.pending);
+        expect(retry.baseVersion, 4);
+        expect(retry.payloadJson, isNot(contains(localLogRemoteId)));
+        final payload = jsonDecode(retry.payloadJson) as Map<String, dynamic>;
+        expect(payload.containsKey('id'), isFalse);
+      },
+    );
 
-    test('a write onto a row the other phone deleted is sent again as it is', () async {
-      final operation = await seedLocalLog();
+    test(
+      'a write onto a row the other phone deleted is sent again as it is',
+      () async {
+        final operation = await seedLocalLog();
 
-      await resolver().resolveConflict(
-        conflictFor(operation, serverDeletedAt: _now),
-      );
+        await resolver().resolveConflict(
+          conflictFor(operation, serverDeletedAt: _now),
+        );
 
-      final log = await database.select(database.dailyAmalLogs).getSingle();
-      expect(log.remoteId, serverLogRemoteId);
-      expect(log.deletedAt, isNull);
-      final retry = await database.select(database.syncOutbox).getSingle();
-      expect(retry.recordRemoteId, serverLogRemoteId);
-      expect(retry.baseVersion, 4);
-      final payload = jsonDecode(retry.payloadJson) as Map<String, dynamic>;
-      expect(payload['remote_id'], serverLogRemoteId);
-      expect(payload['completed_value'], 1);
-    });
+        final log = await database.select(database.dailyAmalLogs).getSingle();
+        expect(log.remoteId, serverLogRemoteId);
+        expect(log.deletedAt, isNull);
+        final retry = await database.select(database.syncOutbox).getSingle();
+        expect(retry.recordRemoteId, serverLogRemoteId);
+        expect(retry.baseVersion, 4);
+        final payload = jsonDecode(retry.payloadJson) as Map<String, dynamic>;
+        expect(payload['remote_id'], serverLogRemoteId);
+        expect(payload['completed_value'], 1);
+      },
+    );
 
     test('other conflicts keep their id', () async {
       final operation = await seedLocalLog();
@@ -478,25 +487,28 @@ void main() {
   });
 
   group('A10 widget refresh requests are not dropped', () {
-    test('a request during a running refresh runs once more after it', () async {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      final service = container.read(homeWidgetUpdateServiceProvider);
-      var runs = 0;
-      final gate = Completer<void>();
-      service.debugSyncAndRefreshOverride = () async {
-        runs++;
-        if (runs == 1) await gate.future;
-      };
+    test(
+      'a request during a running refresh runs once more after it',
+      () async {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        final service = container.read(homeWidgetUpdateServiceProvider);
+        var runs = 0;
+        final gate = Completer<void>();
+        service.debugSyncAndRefreshOverride = () async {
+          runs++;
+          if (runs == 1) await gate.future;
+        };
 
-      final first = service.syncAndRefresh();
-      final second = service.syncAndRefresh();
-      final third = service.syncAndRefresh();
-      gate.complete();
-      await Future.wait([first, second, third]);
+        final first = service.syncAndRefresh();
+        final second = service.syncAndRefresh();
+        final third = service.syncAndRefresh();
+        gate.complete();
+        await Future.wait([first, second, third]);
 
-      expect(runs, 2, reason: 'the two late requests share one extra run');
-    });
+        expect(runs, 2, reason: 'the two late requests share one extra run');
+      },
+    );
   });
 }
 
@@ -570,13 +582,15 @@ Future<void> _insertGuestDefaults(AppDatabase database) async {
   await database
       .into(database.reminderCategories)
       .insert(
-        ReminderCategoriesCompanion.insert(id: 'guest-reminder-category', name: 'Worship')
-            .copyWith(
-              remoteId: const Value(_guestReminderCategoryRemoteId),
-              userId: const Value(_userId),
-              isDefault: const Value(true),
-              syncStatus: const Value(SyncRecordStatuses.pending),
-            ),
+        ReminderCategoriesCompanion.insert(
+          id: 'guest-reminder-category',
+          name: 'Worship',
+        ).copyWith(
+          remoteId: const Value(_guestReminderCategoryRemoteId),
+          userId: const Value(_userId),
+          isDefault: const Value(true),
+          syncStatus: const Value(SyncRecordStatuses.pending),
+        ),
       );
   await database
       .into(database.reminderRules)
@@ -633,14 +647,16 @@ Future<void> _insertCloudTwins(AppDatabase database) async {
   await database
       .into(database.reminderCategories)
       .insert(
-        ReminderCategoriesCompanion.insert(id: 'cloud-reminder-category', name: 'Worship')
-            .copyWith(
-              remoteId: const Value(_cloudReminderCategoryRemoteId),
-              userId: const Value(_userId),
-              isDefault: const Value(true),
-              syncStatus: const Value(SyncRecordStatuses.synced),
-              lastSyncedAt: Value(_now),
-            ),
+        ReminderCategoriesCompanion.insert(
+          id: 'cloud-reminder-category',
+          name: 'Worship',
+        ).copyWith(
+          remoteId: const Value(_cloudReminderCategoryRemoteId),
+          userId: const Value(_userId),
+          isDefault: const Value(true),
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          lastSyncedAt: Value(_now),
+        ),
       );
   await database
       .into(database.reminderRules)

@@ -51,15 +51,18 @@ void main() {
     expect(reschedules, 1);
   });
 
-  test('a grant while the app was closed is noticed on the next start', () async {
-    answers = [false];
-    await watcher(persist: true).check();
-    expect(stored, isFalse);
+  test(
+    'a grant while the app was closed is noticed on the next start',
+    () async {
+      answers = [false];
+      await watcher(persist: true).check();
+      expect(stored, isFalse);
 
-    // New app process: the stored value is the starting point.
-    answers = [true];
-    expect(await watcher(persist: true).check(), isTrue);
-    expect(stored, isTrue);
-    expect(reschedules, 1);
-  });
+      // New app process: the stored value is the starting point.
+      answers = [true];
+      expect(await watcher(persist: true).check(), isTrue);
+      expect(stored, isTrue);
+      expect(reschedules, 1);
+    },
+  );
 }

@@ -3,49 +3,69 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('C6 Architecture Gate: Release Build Hardening', () {
-    test('android/app/build.gradle.kts never assigns debug signing to release build type', () {
-      final gradleFile = File('android/app/build.gradle.kts');
-      expect(gradleFile.existsSync(), isTrue, reason: 'android/app/build.gradle.kts must exist');
+    test(
+      'android/app/build.gradle.kts never assigns debug signing to release build type',
+      () {
+        final gradleFile = File('android/app/build.gradle.kts');
+        expect(
+          gradleFile.existsSync(),
+          isTrue,
+          reason: 'android/app/build.gradle.kts must exist',
+        );
 
-      final content = gradleFile.readAsStringSync();
-      // Ensure buildTypes release does not fallback to debug
-      final releaseBlockMatch = RegExp(r'buildTypes\s*\{[\s\S]*?release\s*\{([\s\S]*?)\}');
-      final match = releaseBlockMatch.firstMatch(content);
-      expect(match, isNotNull, reason: 'release block in buildTypes must be present');
+        final content = gradleFile.readAsStringSync();
+        // Ensure buildTypes release does not fallback to debug
+        final releaseBlockMatch = RegExp(
+          r'buildTypes\s*\{[\s\S]*?release\s*\{([\s\S]*?)\}',
+        );
+        final match = releaseBlockMatch.firstMatch(content);
+        expect(
+          match,
+          isNotNull,
+          reason: 'release block in buildTypes must be present',
+        );
 
-      final releaseBody = match!.group(1)!;
-      expect(
-        releaseBody.contains('signingConfigs.getByName("debug")'),
-        isFalse,
-        reason: 'buildTypes.release must NEVER fall back to debug signingConfig',
-      );
-      expect(
-        releaseBody.contains('signingConfigs.getByName("release")'),
-        isTrue,
-        reason: 'buildTypes.release must always use release signingConfig',
-      );
-    });
+        final releaseBody = match!.group(1)!;
+        expect(
+          releaseBody.contains('signingConfigs.getByName("debug")'),
+          isFalse,
+          reason:
+              'buildTypes.release must NEVER fall back to debug signingConfig',
+        );
+        expect(
+          releaseBody.contains('signingConfigs.getByName("release")'),
+          isTrue,
+          reason: 'buildTypes.release must always use release signingConfig',
+        );
+      },
+    );
 
-    test('android/app/build.gradle.kts includes taskGraph gate for release builds', () {
-      final gradleFile = File('android/app/build.gradle.kts');
-      final content = gradleFile.readAsStringSync();
+    test(
+      'android/app/build.gradle.kts includes taskGraph gate for release builds',
+      () {
+        final gradleFile = File('android/app/build.gradle.kts');
+        final content = gradleFile.readAsStringSync();
 
-      expect(
-        content.contains('gradle.taskGraph.whenReady'),
-        isTrue,
-        reason: 'build.gradle.kts must validate release signing at task execution time',
-      );
-      expect(
-        content.contains('hasReleaseSigning'),
-        isTrue,
-        reason: 'build.gradle.kts must check hasReleaseSigning before building release',
-      );
-      expect(
-        content.contains('dart-defines'),
-        isTrue,
-        reason: 'build.gradle.kts must verify dart-defines for release builds',
-      );
-    });
+        expect(
+          content.contains('gradle.taskGraph.whenReady'),
+          isTrue,
+          reason:
+              'build.gradle.kts must validate release signing at task execution time',
+        );
+        expect(
+          content.contains('hasReleaseSigning'),
+          isTrue,
+          reason:
+              'build.gradle.kts must check hasReleaseSigning before building release',
+        );
+        expect(
+          content.contains('dart-defines'),
+          isTrue,
+          reason:
+              'build.gradle.kts must verify dart-defines for release builds',
+        );
+      },
+    );
 
     test('key.properties is not tracked by git', () {
       final gitignoreFile = File('.gitignore');
@@ -82,7 +102,8 @@ void main() {
       expect(
         content.contains('rethrow'),
         isTrue,
-        reason: 'main.dart must not swallow Supabase init exceptions in release mode',
+        reason:
+            'main.dart must not swallow Supabase init exceptions in release mode',
       );
     });
   });

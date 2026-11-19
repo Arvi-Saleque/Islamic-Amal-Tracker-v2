@@ -201,7 +201,8 @@ class FocusLink {
 
   static FocusLink fromJson(Object? json) {
     if (json is! Map) return const FocusLink();
-    String? read(String key) => json[key] is String ? json[key] as String : null;
+    String? read(String key) =>
+        json[key] is String ? json[key] as String : null;
     return FocusLink(
       label: read('label'),
       category: read('category'),
@@ -309,12 +310,13 @@ class FocusTimerState {
   int focusSeconds(DateTime now) {
     final elapsed = runningSeconds(now);
     final seconds = switch (mode) {
-      FocusMode.pomodoro => pomodoroPhases(pomodoro)
-          .where((p) => p.isWork)
-          .fold<int>(
-            0,
-            (sum, p) => sum + math.max(0, math.min(elapsed, p.end) - p.start),
-          ),
+      FocusMode.pomodoro =>
+        pomodoroPhases(pomodoro)
+            .where((p) => p.isWork)
+            .fold<int>(
+              0,
+              (sum, p) => sum + math.max(0, math.min(elapsed, p.end) - p.start),
+            ),
       FocusMode.countdown => math.min(elapsed, totalSeconds!),
       FocusMode.block => _blockSeconds(now),
       FocusMode.stopwatch => elapsed,

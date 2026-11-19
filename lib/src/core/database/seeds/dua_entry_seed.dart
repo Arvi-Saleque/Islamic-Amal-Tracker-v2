@@ -26,8 +26,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_fatihah_001_001_bismillah",
         categoryId: 'dua_category_quranic',
         title: "Beginning in the Name of Allah",
-        arabicText:
-            "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",
+        arabicText: "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",
         transliteration: "Bismillahir-Rahmanir-Raheem",
         englishMeaning:
             "In the Name of Allah, the Most Compassionate, the Most Merciful.",
@@ -45,8 +44,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_fatihah_001_002_praise_allah",
         categoryId: 'dua_category_quranic',
         title: "Praise of Allah",
-        arabicText:
-            "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ",
+        arabicText: "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ",
         transliteration: "Alhamdu lillahi Rabbil-‘Alameen",
         englishMeaning: "All praise is for Allah, Lord of all worlds.",
         banglaMeaning: "সমস্ত প্রশংসা আল্লাহর, যিনি জগতসমূহের প্রতিপালক।",
@@ -62,8 +60,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_fatihah_001_005_worship_help",
         categoryId: 'dua_category_quranic',
         title: "Worshipping Allah Alone and Seeking His Help",
-        arabicText:
-            "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+        arabicText: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
         transliteration: "Iyyaka na‘budu wa iyyaka nasta‘een",
         englishMeaning: "You alone we worship and You alone we ask for help.",
         banglaMeaning:
@@ -120,8 +117,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_baqarah_002_058_hittah_forgiveness",
         categoryId: 'dua_category_quranic',
         title: "A Short Phrase for Seeking Forgiveness",
-        arabicText:
-            "حِطَّةٌۭ",
+        arabicText: "حِطَّةٌۭ",
         transliteration: "Hittah",
         englishMeaning: "Absolve us / remove our sins.",
         banglaMeaning: "(হে আল্লাহ!) আমরা আপনার কাছে ক্ষমাপ্রার্থী।",
@@ -137,11 +133,9 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_baqarah_002_067_refuge_ignorance",
         categoryId: 'dua_category_quranic',
         title: "Seeking Refuge from Ignorance",
-        arabicText:
-            "أَعُوذُ بِٱللَّهِ أَنْ أَكُونَ مِنَ ٱلْجَـٰهِلِينَ",
+        arabicText: "أَعُوذُ بِٱللَّهِ أَنْ أَكُونَ مِنَ ٱلْجَـٰهِلِينَ",
         transliteration: "A‘udhu billahi an akuna minal-jahileen",
-        englishMeaning:
-            "I seek refuge in Allah from being among the ignorant.",
+        englishMeaning: "I seek refuge in Allah from being among the ignorant.",
         banglaMeaning:
             "আমি আল্লাহর কাছে (এমন) অজ্ঞদের অন্তর্ভুক্ত হওয়া থেকে পানাহ চাই",
         sourceReference: "Surah Al-Baqarah 2:67",
@@ -800,8 +794,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_baqarah_002_156_inna_lillah",
         categoryId: 'dua_category_quranic',
         title: 'Inna Lillah During Calamity',
-        arabicText:
-            "إِنَّا لِلَّهِ وَإِنَّآ إِلَيْهِ رَٰجِعُونَ",
+        arabicText: "إِنَّا لِلَّهِ وَإِنَّآ إِلَيْهِ رَٰجِعُونَ",
         transliteration: 'Inna lillahi wa inna ilayhi raji‘un',
         englishMeaning: 'Surely to Allah we belong and to Him we will return.',
         banglaMeaning:
@@ -838,11 +831,9 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_baqarah_002_165_love_of_allah",
         categoryId: 'dua_category_quranic',
         title: 'The Believers\' Deep Love for Allah',
-        arabicText:
-            "وَٱلَّذِينَ ءَامَنُوٓا۟ أَشَدُّ حُبًّۭا لِّلَّهِ ۗ",
+        arabicText: "وَٱلَّذِينَ ءَامَنُوٓا۟ أَشَدُّ حُبًّۭا لِّلَّهِ ۗ",
         transliteration: 'Walladhina amanu ashaddu hubban lillah',
-        englishMeaning:
-            'But those who believe are stronger in love for Allah.',
+        englishMeaning: 'But those who believe are stronger in love for Allah.',
         banglaMeaning:
             'আর যারা ঈমান এনেছে, তারা আল্লাহকে সবচেয়ে গভীরভাবে ভালোবাসে।',
         sourceReference: 'Surah Al-Baqarah 2:165',
@@ -974,8 +965,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_baqarah_002_260_heart_reassurance",
         categoryId: 'dua_category_quranic',
         title: 'Ibrahim\'s Request for Reassurance of the Heart',
-        arabicText:
-            "رَبِّ أَرِنِى كَيْفَ تُحْىِ ٱلْمَوْتَىٰ ۖ",
+        arabicText: "رَبِّ أَرِنِى كَيْفَ تُحْىِ ٱلْمَوْتَىٰ ۖ",
         transliteration: 'Rabbi arini kayfa tuhyi al-mawta',
         englishMeaning: 'My Lord, show me how You give life to the dead.',
         banglaMeaning: 'হে আমার রব, আমাকে দেখান আপনি কীভাবে মৃতদের জীবিত করেন।',
@@ -1050,8 +1040,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_ali_imran_003_041_sign_request",
         categoryId: 'dua_category_quranic',
         title: 'Zakariya\'s Request for a Sign',
-        arabicText:
-            "رَبِّ ٱجْعَل لِّىٓ ءَايَةًۭ ۖ",
+        arabicText: "رَبِّ ٱجْعَل لِّىٓ ءَايَةًۭ ۖ",
         transliteration: 'Rabbij‘al li verse',
         englishMeaning: 'My Lord, appoint for me a sign.',
         banglaMeaning: 'হে আমার রব, আমার জন্য একটি নিদর্শন নির্ধারণ করুন।',
@@ -1228,8 +1217,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_ali_imran_003_150_allah_best_helper",
         categoryId: 'dua_category_quranic',
         title: 'Allah Is the Guardian and Best Helper',
-        arabicText:
-            "بَلِ ٱللَّهُ مَوْلَىٰكُمْ ۖ وَهُوَ خَيْرُ ٱلنَّـٰصِرِينَ",
+        arabicText: "بَلِ ٱللَّهُ مَوْلَىٰكُمْ ۖ وَهُوَ خَيْرُ ٱلنَّـٰصِرِينَ",
         transliteration: 'Balillahu Mawlakum, wa Huwa Khayrun-Nasireen',
         englishMeaning:
             'Rather, Allah is your Guardian, and He is the best Helper.',
@@ -1287,8 +1275,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_ali_imran_003_173_hasbunallah",
         categoryId: 'dua_category_quranic',
         title: 'Allah Is Sufficient and the Best Protector',
-        arabicText:
-            "حَسْبُنَا ٱللَّهُ وَنِعْمَ ٱلْوَكِيلُ",
+        arabicText: "حَسْبُنَا ٱللَّهُ وَنِعْمَ ٱلْوَكِيلُ",
         transliteration: 'Hasbunallahu wa ni‘mal-Wakeel',
         englishMeaning:
             'Allah alone is sufficient for us, and He is the best Protector.',
@@ -1626,8 +1613,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_nisa_004_079_good_from_allah",
         categoryId: 'dua_category_quranic',
         title: 'All Good Is from Allah',
-        arabicText:
-            "مَّآ أَصَابَكَ مِنْ حَسَنَةٍۢ فَمِنَ ٱللَّهِ ۖ",
+        arabicText: "مَّآ أَصَابَكَ مِنْ حَسَنَةٍۢ فَمِنَ ٱللَّهِ ۖ",
         transliteration: 'Ma asabaka min hasanatin faminallah',
         englishMeaning: 'Whatever good comes to you is from Allah.',
         banglaMeaning:
@@ -2024,8 +2010,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_almaidah_005_027",
         categoryId: 'dua_category_quranic',
         title: 'Allah Accepts from the Muttaqin',
-        arabicText:
-            "إِنَّمَا يَتَقَبَّلُ ٱللَّهُ مِنَ ٱلْمُتَّقِينَ",
+        arabicText: "إِنَّمَا يَتَقَبَّلُ ٱللَّهُ مِنَ ٱلْمُتَّقِينَ",
         transliteration: 'Innama yataqabbalullahu minal-muttaqin.',
         englishMeaning: 'Indeed, Allah only accepts from the people of taqwa.',
         banglaMeaning: 'নিশ্চয়ই আল্লাহ কেবল মুত্তাকীদের পক্ষ থেকেই কবুল করেন।',
@@ -2181,8 +2166,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_almaidah_005_083_we_believe",
         categoryId: 'dua_category_quranic',
         title: "Our Lord, We Believe",
-        arabicText:
-            "رَبَّنَآ ءَامَنَّا فَٱكْتُبْنَا مَعَ ٱلشَّـٰهِدِينَ",
+        arabicText: "رَبَّنَآ ءَامَنَّا فَٱكْتُبْنَا مَعَ ٱلشَّـٰهِدِينَ",
         transliteration: "Rabbana amanna faktubna ma'a ash-shahidin.",
         englishMeaning:
             "Our Lord, we have believed, so write us among the witnesses.",
@@ -2260,8 +2244,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         id: "quranic_dua_almaidah_005_093_allah_loves_doers_good",
         categoryId: 'dua_category_quranic',
         title: "Allah Loves the Doers of Good",
-        arabicText:
-            "وَٱللَّهُ يُحِبُّ ٱلْمُحْسِنِينَ",
+        arabicText: "وَٱللَّهُ يُحِبُّ ٱلْمُحْسِنِينَ",
         transliteration: "Wallahu yuhibbul-muhsinin.",
         englishMeaning: "And Allah loves the doers of good.",
         banglaMeaning: "আর আল্লাহ ইহসানকারীদের ভালোবাসেন।",
@@ -5841,8 +5824,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
         title: 'খানা খাওয়ার শুরুর দু\'আ',
         arabicText: 'بِسْمِ اللّٰهِ وَعَلٰى بَرَكَةِ اللّٰهِ',
         transliteration: 'Bismillahi wa \'ala barakatillah',
-        englishMeaning:
-            'In the Name of Allah and with the blessings of Allah.',
+        englishMeaning: 'In the Name of Allah and with the blessings of Allah.',
         banglaMeaning: 'আল্লাহর নামে ও আল্লাহর বরকত চাহিয়া শুরু করিলাম।',
         sourceReference: 'নূরানী পদ্ধতিতে কুরআন শিক্ষা',
         benefitNote: 'আল্লাহর নামে শুরু করা',
@@ -6675,9 +6657,9 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
     // on every start (that rewrote ~740 rows and re-ran every dua list), and
     // then for every collection: masnun and Ahmadullah fixes used to reach
     // new installs only.
-    final storedVersion = await (select(syncMetadata)
-          ..where((row) => row.key.equals(duaContentVersionKey)))
-        .getSingleOrNull();
+    final storedVersion = await (select(
+      syncMetadata,
+    )..where((row) => row.key.equals(duaContentVersionKey))).getSingleOrNull();
     if (storedVersion?.value == '$duaContentVersion') return;
 
     final existingEntries = uniqueEntries.values
@@ -6697,7 +6679,7 @@ extension AppDatabaseDuaEntrySeed on AppDatabase {
     await into(syncMetadata).insertOnConflictUpdate(
       SyncMetadataCompanion.insert(
         key: duaContentVersionKey,
-        value: Value('$duaContentVersion'),
+        value: const Value('$duaContentVersion'),
       ),
     );
   }

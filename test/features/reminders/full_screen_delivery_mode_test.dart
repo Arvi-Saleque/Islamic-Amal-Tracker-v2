@@ -64,8 +64,7 @@ void main() {
       updatedAt: DateTime(2026, 11, 2),
       version: 1,
     );
-    Map<String, Object?> build({String? localeCode}) =>
-        localeCode == null
+    Map<String, Object?> build({String? localeCode}) => localeCode == null
         ? ReminderNotificationService.buildFullScreenReminderScheduleArguments(
             rule: rule,
             occurrenceId: 'r1_2026-11-02_14-33',

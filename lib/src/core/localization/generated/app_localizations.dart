@@ -795,13 +795,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPresetDhikrQuran.
   ///
   /// In en, this message translates to:
-  /// **'Dhikr & Quran'**
+  /// **'Everyday amal'**
   String get onboardingPresetDhikrQuran;
 
   /// No description provided for @onboardingPresetDhikrQuranDescription.
   ///
   /// In en, this message translates to:
-  /// **'Start with tasbih, istighfar, durood, Quran, hadith, tafsir and three surahs.'**
+  /// **'Morning and evening azkar, tasbih after prayers, sunnah dhikr, Quran, Duha, Tahajjud and a few surahs, each at its own time.'**
   String get onboardingPresetDhikrQuranDescription;
 
   /// No description provided for @onboardingItemSubhanallah.
@@ -891,7 +891,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPresetGroupSurah.
   ///
   /// In en, this message translates to:
-  /// **'Surahs'**
+  /// **'Amal & surahs'**
   String get onboardingPresetGroupSurah;
 
   /// No description provided for @onboardingPresetTimes.
@@ -10617,7 +10617,7 @@ abstract class AppLocalizations {
   /// No description provided for @amalShowcasePresetAmalsDesc.
   ///
   /// In en, this message translates to:
-  /// **'We pre-filled your list with 6 daily essential amals (like Miswak, Surah Mulk, and Nafl Prayers) to kickstart your routine!'**
+  /// **'Regular amals like the morning and evening azkar and Surah Mulk are already added, each at its routine time. Change or remove them any time.'**
   String get amalShowcasePresetAmalsDesc;
 
   /// No description provided for @amalShowcaseInitialProgressTitle.

@@ -60,7 +60,8 @@ class KazaSyncMapper {
     final deletedAt = deletedAtStr != null
         ? DateTime.tryParse(deletedAtStr)?.toUtc()
         : null;
-    final prayerName = _stringValue(payload, 'prayer_name') ??
+    final prayerName =
+        _stringValue(payload, 'prayer_name') ??
         _stringValue(payload, 'prayer_key') ??
         'fajr';
 
@@ -87,7 +88,8 @@ class KazaSyncMapper {
     final updatedAtStr = _stringValue(payload, 'updated_at');
 
     final logDateStr =
-        _stringValue(payload, 'log_date') ?? _stringValue(payload, 'local_date');
+        _stringValue(payload, 'log_date') ??
+        _stringValue(payload, 'local_date');
     if (logDateStr == null) {
       throw FormatException(
         'Kaza log payload requires "log_date" or "local_date".',
@@ -115,7 +117,8 @@ class KazaSyncMapper {
     final loggedAt = loggedAtStr != null
         ? DateTime.tryParse(loggedAtStr)?.toUtc()
         : null;
-    final prayerName = _stringValue(payload, 'prayer_name') ??
+    final prayerName =
+        _stringValue(payload, 'prayer_name') ??
         _stringValue(payload, 'prayer_key') ??
         'fajr';
 
@@ -155,8 +158,7 @@ class KazaSyncMapper {
         parts
             .skip(1)
             .map(
-              (e) =>
-                  e.isEmpty ? '' : '${e[0].toUpperCase()}${e.substring(1)}',
+              (e) => e.isEmpty ? '' : '${e[0].toUpperCase()}${e.substring(1)}',
             )
             .join('');
   }
