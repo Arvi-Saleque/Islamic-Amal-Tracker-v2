@@ -3104,6 +3104,19 @@ Plan step 6 (the user's decisions 2026-11-19).
 - Test: `test/features/routine_times/routine_amal_set_test.dart`,
   `plan_templates_test.dart` updated.
 
+### 93. One spelling in the Bangla texts (2026-11-19, branch fix/spelling)
+
+The user asked for the correct spelling; the Bangla Academy standard (as
+Prothom Alo writes it, and like the app's own নামাজ): দরুদ, জিকির,
+মিসওয়াক, আজকার, ইস্তিগফার, তাসবিহ, তাফসির, দোয়া, শরিফ. Changed in
+`app_bn.arb` (+ the generated bn file), the bn widget strings, the app
+guide, the template block titles and the Dhikr widget. Not changed: the
+dua book seed (`dua_entry_seed.dart`), book names ("তাফসীর ইবনে কাসীর"),
+and users' own item titles. The title helpers keep every old spelling and
+also know the new one (মিসওয়াক (ফজর)..., দরুদ শরিফ, তাফসির ১০ মিনিট), so
+dedupe and translation work for items made before and after. Test:
+`test/features/l10n_spelling_test.dart`.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

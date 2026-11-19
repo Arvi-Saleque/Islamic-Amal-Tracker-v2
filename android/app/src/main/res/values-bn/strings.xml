@@ -2,8 +2,8 @@
 <resources>
     <string name="current_prayer_widget_description">হোম স্ক্রিন থেকে বর্তমান নামাজ ট্র্যাক করুন</string>
     <string name="daily_amal_widget_description">হোম স্ক্রিন থেকে বাকি দৈনিক আমল ট্র্যাক করুন</string>
-    <string name="dhikir_widget_description">হোম স্ক্রিন থেকে যিকির গুনুন</string>
-    <string name="routine_widget_description">আজকের নামাজ, রুটিন, আমল আর যিকির এক জায়গায়</string>
+    <string name="dhikir_widget_description">হোম স্ক্রিন থেকে জিকির গুনুন</string>
+    <string name="routine_widget_description">আজকের নামাজ, রুটিন, আমল আর জিকির এক জায়গায়</string>
     <string name="routine_widget_title">আজকের রুটিন</string>
     <string name="routine_widget_jamaah">জামাত</string>
     <string name="routine_widget_awal">আউয়াল</string>

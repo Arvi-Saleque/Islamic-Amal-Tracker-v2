@@ -31,7 +31,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get amal => 'আমল';
 
   @override
-  String get dhikr => 'যিকির';
+  String get dhikr => 'জিকির';
 
   @override
   String get reading => 'পড়া';
@@ -78,7 +78,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get dhikrCategories => 'যিকির ক্যাটাগরি';
+  String get dhikrCategories => 'জিকির ক্যাটাগরি';
 
   @override
   String counterGroupsReady(int count) {
@@ -130,7 +130,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dhikrSubtitle =>
-      'যিকির, দরুদ, মিসওয়াক এবং অন্যান্য কাউন্টার লক্ষ্য রাখুন।';
+      'জিকির, দরুদ, মিসওয়াক এবং অন্যান্য কাউন্টার লক্ষ্য রাখুন।';
 
   @override
   String get readingSubtitle =>
@@ -156,11 +156,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get onboardingWelcomeDescription =>
-      'নামাজ, দৈনিক আমল, যিকির, পাঠ, দোয়া ও প্রতিফলনের জন্য একটি শান্ত ও ব্যক্তিগত জায়গা তৈরি করুন।';
+      'নামাজ, দৈনিক আমল, জিকির, পাঠ, দোয়া ও প্রতিফলনের জন্য একটি শান্ত ও ব্যক্তিগত জায়গা তৈরি করুন।';
 
   @override
   String get onboardingWelcomeSubtitle =>
-      'আপনার দৈনিক নামাজ, যিকির, পাঠ ও আমলের রুটিন স্বচ্ছভাবে গড়ে তুলুন।';
+      'আপনার দৈনিক নামাজ, জিকির, পাঠ ও আমলের রুটিন স্বচ্ছভাবে গড়ে তুলুন।';
 
   @override
   String get onboardingPrivateTitle => 'আপনার ডেটা লোকাল থাকে';
@@ -312,7 +312,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get onboardingLocationTrackingInfo =>
-      'দৈনিক আমল, যিকির, পাঠ, দোয়া বা রিফ্লেকশন ট্র্যাক করার জন্য আমল ট্র্যাকার আপনার লোকেশন প্রয়োজন করে না। এই ফিচারগুলো লোকেশন ছাড়াই পুরোপুরি কাজ করে।';
+      'দৈনিক আমল, জিকির, পাঠ, দোয়া বা রিফ্লেকশন ট্র্যাক করার জন্য আমল ট্র্যাকার আপনার লোকেশন প্রয়োজন করে না। এই ফিচারগুলো লোকেশন ছাড়াই পুরোপুরি কাজ করে।';
 
   @override
   String get onboardingLocationDisabledWarning =>
@@ -375,7 +375,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get onboardingManualModeDescription =>
-      'একটি খালি ও নমনীয় সেটআপ দিয়ে শুরু করুন। দৈনিক আমল, যিকির, পাঠ এবং রিফ্লেকশন আইটেম আপনি নিজেই তৈরি করবেন।';
+      'একটি খালি ও নমনীয় সেটআপ দিয়ে শুরু করুন। দৈনিক আমল, জিকির, পাঠ এবং রিফ্লেকশন আইটেম আপনি নিজেই তৈরি করবেন।';
 
   @override
   String get onboardingPresetMode => 'প্রিসেট মোড';
@@ -396,7 +396,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get onboardingPresetBalancedDescription =>
-      'নামাজ, যিকির, পাঠ ও দৈনিক আমলের একটি ছোট ভারসাম্যপূর্ণ রুটিন দিয়ে শুরু করুন।';
+      'নামাজ, জিকির, পাঠ ও দৈনিক আমলের একটি ছোট ভারসাম্যপূর্ণ রুটিন দিয়ে শুরু করুন।';
 
   @override
   String get onboardingPresetFocused => 'ফোকাসড';
@@ -413,11 +413,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'প্রথমে নামাজের ধারাবাহিকতা, সুন্নাহ এবং কাজা ট্র্যাকিংয়ে ফোকাস করুন।';
 
   @override
-  String get onboardingPresetDhikrQuran => 'যিকির ও কুরআন';
+  String get onboardingPresetDhikrQuran => 'জিকির ও কুরআন';
 
   @override
   String get onboardingPresetDhikrQuranDescription =>
-      'তাসবিহ, ইস্তিগফার, দরূদ, কুরআন-হাদিস-তাফসীর আর তিনটি সূরা দিয়ে শুরু করুন।';
+      'তাসবিহ, ইস্তিগফার, দরুদ, কুরআন-হাদিস-তাফসির আর তিনটি সূরা দিয়ে শুরু করুন।';
 
   @override
   String get onboardingItemSubhanallah => 'সুবহানাল্লাহ';
@@ -432,7 +432,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onboardingItemAstaghfirullah => 'আস্তাগফিরুল্লাহ';
 
   @override
-  String get onboardingItemDurood => 'দরূদ';
+  String get onboardingItemDurood => 'দরুদ';
 
   @override
   String get onboardingItemQuran10 => 'কুরআন ১০ মিনিট';
@@ -441,7 +441,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onboardingItemHadith => 'হাদিস ১–২টি';
 
   @override
-  String get onboardingItemTafsir10 => 'তাফসীর ১০ মিনিট';
+  String get onboardingItemTafsir10 => 'তাফসির ১০ মিনিট';
 
   @override
   String get onboardingStarterChoiceTitle => 'কীভাবে শুরু করবেন?';
@@ -457,7 +457,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onboardingPresetPreviewTitle => 'এই প্রিসেট যা যোগ করবে';
 
   @override
-  String get onboardingPresetGroupDhikr => 'যিকির';
+  String get onboardingPresetGroupDhikr => 'জিকির';
 
   @override
   String get onboardingPresetGroupReading => 'কুরআন ও পড়া';
@@ -610,7 +610,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dynamicEngineDescription =>
-      'নামাজ, আমল, যিকির, পড়া, দোয়া এবং রিফ্লেকশন একই নমনীয় ভিত্তি ব্যবহার করবে।';
+      'নামাজ, আমল, জিকির, পড়া, দোয়া এবং রিফ্লেকশন একই নমনীয় ভিত্তি ব্যবহার করবে।';
 
   @override
   String get privacyFirst => 'প্রাইভেসি-ফার্স্ট';
@@ -840,19 +840,19 @@ class AppLocalizationsBn extends AppLocalizations {
       'দান-সদকা ও অন্যকে সাহায্য করার মতো প্রয়োজনীয় দৈনন্দিন অভ্যাস।';
 
   @override
-  String get presetMiswakFajr => 'মেসওয়াক (ফজর)';
+  String get presetMiswakFajr => 'মিসওয়াক (ফজর)';
 
   @override
-  String get presetMiswakDhuhr => 'মেসওয়াক (জোহর)';
+  String get presetMiswakDhuhr => 'মিসওয়াক (জোহর)';
 
   @override
-  String get presetMiswakAsr => 'মেসওয়াক (আসর)';
+  String get presetMiswakAsr => 'মিসওয়াক (আসর)';
 
   @override
-  String get presetMiswakMaghrib => 'মেসওয়াক (মাগরিব)';
+  String get presetMiswakMaghrib => 'মিসওয়াক (মাগরিব)';
 
   @override
-  String get presetMiswakIsha => 'মেসওয়াক (এশা)';
+  String get presetMiswakIsha => 'মিসওয়াক (এশা)';
 
   @override
   String get presetAyatulKursiFajr => 'আয়াতুল কুরসি (ফজর)';
@@ -930,11 +930,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetListenQuranRecitation => 'কুরআন তিলাওয়াত শোনা';
 
   @override
-  String get presetBeginnerDhikr => 'প্রাথমিক যিকির';
+  String get presetBeginnerDhikr => 'প্রাথমিক জিকির';
 
   @override
   String get presetBeginnerDhikrDescription =>
-      'সুবহানাল্লাহ, আলহামদুলিল্লাহ, আল্লাহু আকবার এর জন্য সহজ একটি দৈনিক যিকির কাউন্টার।';
+      'সুবহানাল্লাহ, আলহামদুলিল্লাহ, আল্লাহু আকবার এর জন্য সহজ একটি দৈনিক জিকির কাউন্টার।';
 
   @override
   String get presetSubhanAllah => 'সুবহানাল্লাহ';
@@ -949,7 +949,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetCategoryPraise => 'প্রশংসা';
 
   @override
-  String get presetDuroodShareef => 'দরুদ শরীফ';
+  String get presetDuroodShareef => 'দরুদ শরিফ';
 
   @override
   String get presetAstaghfirullah => 'আস্তাগফিরুল্লাহ';
@@ -958,11 +958,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetCategorySeekingForgiveness => 'ক্ষমা প্রার্থনা';
 
   @override
-  String get presetMorningEveningDhikr => 'সকাল-সন্ধ্যার যিকির';
+  String get presetMorningEveningDhikr => 'সকাল-সন্ধ্যার জিকির';
 
   @override
   String get presetMorningEveningDhikrDescription =>
-      'অপরিহার্য দৈনিক যিকিরসমূহ।';
+      'অপরিহার্য দৈনিক জিকিরসমূহ।';
 
   @override
   String categoryProgressValue(int completed, int total, int percent) {
@@ -987,7 +987,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'আপনার নিজের দৈনন্দিন আমল এবং সময়সূচী যোগ করুন';
 
   @override
-  String get addFromPresetsDescAmal => 'তাহাজ্জুদ, ইয়াসিন, মুলক, ইস্তেগফার...';
+  String get addFromPresetsDescAmal => 'তাহাজ্জুদ, ইয়াসিন, মুলক, ইস্তিগফার...';
 
   @override
   String get done => 'সম্পন্ন';
@@ -1273,16 +1273,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get isha => 'ইশা';
 
   @override
-  String get addDhikr => 'যিকির যোগ করুন';
+  String get addDhikr => 'জিকির যোগ করুন';
 
   @override
-  String get editDhikr => 'যিকির সম্পাদনা করুন';
+  String get editDhikr => 'জিকির সম্পাদনা করুন';
 
   @override
-  String get dhikrName => 'যিকিরের নাম';
+  String get dhikrName => 'জিকিরের নাম';
 
   @override
-  String get dhikrNameRequired => 'যিকিরের নাম লিখুন';
+  String get dhikrNameRequired => 'জিকিরের নাম লিখুন';
 
   @override
   String get optionalTarget => 'টার্গেট সংখ্যা';
@@ -1297,35 +1297,35 @@ class AppLocalizationsBn extends AppLocalizations {
   String get targetCountInvalid => 'পজিটিভ টার্গেট সংখ্যা লিখুন';
 
   @override
-  String get dhikrProgress => 'যিকির অগ্রগতি';
+  String get dhikrProgress => 'জিকির অগ্রগতি';
 
   @override
-  String get totalDhikrToday => 'আজকের মোট যিকির';
+  String get totalDhikrToday => 'আজকের মোট জিকির';
 
   @override
-  String get dhikrList => 'যিকির তালিকা';
+  String get dhikrList => 'জিকির তালিকা';
 
   @override
-  String get dhikrCounter => 'যিকির কাউন্টার';
+  String get dhikrCounter => 'জিকির কাউন্টার';
 
   @override
-  String get addNewDhikr => 'নতুন যিকির যোগ করুন';
+  String get addNewDhikr => 'নতুন জিকির যোগ করুন';
 
   @override
-  String get addDhikrTitle => 'যিকির যুক্ত করুন';
+  String get addDhikrTitle => 'জিকির যুক্ত করুন';
 
   @override
   String get addDhikrSubtitle =>
-      'আপনি কীভাবে নতুন যিকির যুক্ত করতে চান তা নির্বাচন করুন';
+      'আপনি কীভাবে নতুন জিকির যুক্ত করতে চান তা নির্বাচন করুন';
 
   @override
-  String get createCustomDhikr => 'কাস্টম যিকির তৈরি করুন';
+  String get createCustomDhikr => 'কাস্টম জিকির তৈরি করুন';
 
   @override
-  String get createCustomDhikrDesc => 'প্রতিদিনের জন্য কাস্টম যিকির তৈরি করুন';
+  String get createCustomDhikrDesc => 'প্রতিদিনের জন্য কাস্টম জিকির তৈরি করুন';
 
   @override
-  String get addFromPresetsDescDhikr => 'সকাল, সন্ধ্যা, নামাজের পরের যিকির...';
+  String get addFromPresetsDescDhikr => 'সকাল, সন্ধ্যা, নামাজের পরের জিকির...';
 
   @override
   String get morning => 'সকাল';
@@ -1345,27 +1345,27 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get noDhikrItems => 'এখনো কোনো যিকির নেই';
+  String get noDhikrItems => 'এখনো কোনো জিকির নেই';
 
   @override
   String get addFirstDhikr =>
-      'টার্গেট সংখ্যাসহ একটি যিকির যোগ করুন, তারপর প্রতিদিন এখান থেকে কাউন্ট করুন।';
+      'টার্গেট সংখ্যাসহ একটি জিকির যোগ করুন, তারপর প্রতিদিন এখান থেকে কাউন্ট করুন।';
 
   @override
-  String get startFirstRemembrance => 'আপনার প্রথম যিকির শুরু করুন';
+  String get startFirstRemembrance => 'আপনার প্রথম জিকির শুরু করুন';
 
   @override
   String get addDhikrTargetBegin =>
-      'একটি যিকির লক্ষ্য যুক্ত করুন এবং প্রশান্ত হৃদয়ে শুরু করুন।';
+      'একটি জিকির লক্ষ্য যুক্ত করুন এবং প্রশান্ত হৃদয়ে শুরু করুন।';
 
   @override
-  String get addFirstDhikrButton => 'প্রথম যিকির যুক্ত করুন';
+  String get addFirstDhikrButton => 'প্রথম জিকির যুক্ত করুন';
 
   @override
   String get progress => 'অগ্রগতি';
 
   @override
-  String get dhikrCategoryTasbih => 'তাসবীহ';
+  String get dhikrCategoryTasbih => 'তাসবিহ';
 
   @override
   String get dhikrCategoryIstighfar => 'ইস্তিগফার';
@@ -1374,17 +1374,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dhikrCategoryDurood => 'দরুদ';
 
   @override
-  String get dhikrCategoryMorning => 'সকালের যিকির';
+  String get dhikrCategoryMorning => 'সকালের জিকির';
 
   @override
-  String get dhikrCategoryEvening => 'সন্ধ্যার যিকির';
+  String get dhikrCategoryEvening => 'সন্ধ্যার জিকির';
 
   @override
-  String get removeDhikrTitle => 'যিকির রিমুভ করবেন?';
+  String get removeDhikrTitle => 'জিকির রিমুভ করবেন?';
 
   @override
   String removeDhikrMessage(String dhikrName) {
-    return '$dhikrName আপনার যিকির তালিকা থেকে রিমুভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।';
+    return '$dhikrName আপনার জিকির তালিকা থেকে রিমুভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।';
   }
 
   @override
@@ -1468,7 +1468,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get readingHeaderSubtitle =>
-      'আপনার কুরআন, হাদিস, তাফসীর এবং ইসলামিক বই পড়ার অগ্রগতি ট্র্যাক করুন।';
+      'আপনার কুরআন, হাদিস, তাফসির এবং ইসলামিক বই পড়ার অগ্রগতি ট্র্যাক করুন।';
 
   @override
   String get readingFocusSubtitle => 'জ্ঞানই আলো।';
@@ -2170,21 +2170,21 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get noRemindersDescription =>
-      'যেকোনো আমল, যিকর, পাঠ বা দোয়া থেকে রিমাইন্ডার যোগ করুন।';
+      'যেকোনো আমল, জিকির, পাঠ বা দোয়া থেকে রিমাইন্ডার যোগ করুন।';
 
   @override
   String get routines => 'রুটিন';
 
   @override
   String get routinesSubtitle =>
-      'দিনের সময় অনুযায়ী আমল, যিকর, পাঠ ও আত্মপর্যালোচনা সাজান।';
+      'দিনের সময় অনুযায়ী আমল, জিকির, পাঠ ও আত্মপর্যালোচনা সাজান।';
 
   @override
   String get noRoutinesYet => 'কোনো রুটিনে আইটেম নেই';
 
   @override
   String get noRoutinesDescription =>
-      'যেকোনো আমল, যিকর, পাঠ বা আত্মপর্যালোচনা আইটেম খুলে রুটিন স্লটে যুক্ত করুন।';
+      'যেকোনো আমল, জিকির, পাঠ বা আত্মপর্যালোচনা আইটেম খুলে রুটিন স্লটে যুক্ত করুন।';
 
   @override
   String get routineSlotLabel => 'রুটিন স্লট';
@@ -2244,7 +2244,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get assignRoutineSlotHint =>
-      'আমল, যিকর, পাঠ বা আত্মপর্যালোচনা থেকে আইটেম যুক্ত করুন';
+      'আমল, জিকির, পাঠ বা আত্মপর্যালোচনা থেকে আইটেম যুক্ত করুন';
 
   @override
   String get todaysRoutine => 'আজকের রুটিন';
@@ -2357,7 +2357,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get settingsRemindersDescription =>
-      'নামাজ, আমল, যিকর, দোয়া এবং কাস্টম রিমাইন্ডার পরিচালনা করুন।';
+      'নামাজ, আমল, জিকির, দোয়া এবং কাস্টম রিমাইন্ডার পরিচালনা করুন।';
 
   @override
   String get settingsRemindersManageTitle => 'রিমাইন্ডার পরিচালনা করুন';
@@ -2531,7 +2531,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String statsHeaderSubtitle(String date) {
-    return 'আপনার নামাজ, আমল, যিকর, পাঠ ও প্রতিফলনের যাত্রা ট্র্যাক করুন · $date';
+    return 'আপনার নামাজ, আমল, জিকির, পাঠ ও প্রতিফলনের যাত্রা ট্র্যাক করুন · $date';
   }
 
   @override
@@ -2692,7 +2692,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statsSectionDailyAmal => 'দৈনিক আমল';
 
   @override
-  String get statsSectionDhikr => 'যিকর';
+  String get statsSectionDhikr => 'জিকির';
 
   @override
   String get statsSectionReading => 'পাঠ';
@@ -2851,7 +2851,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeDailyAmalTitle => 'দৈনিক আমল';
 
   @override
-  String get homeDhikrTitle => 'যিকির';
+  String get homeDhikrTitle => 'জিকির';
 
   @override
   String get homeReadingTitle => 'পাঠ';
@@ -2974,11 +2974,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeSmartContinueDhikrSubtitle =>
-      'আপনি ইতিমধ্যে শুরু করেছেন। অল্প সময় ফিরে আসাও যিকিরের ছন্দ ধরে রাখতে পারে।';
+      'আপনি ইতিমধ্যে শুরু করেছেন। অল্প সময় ফিরে আসাও জিকিরের ছন্দ ধরে রাখতে পারে।';
 
   @override
   String get homeSmartContinueDhikrReason =>
-      'চলমান যিকিরে একবার মনোযোগ দিয়ে ফিরলে তা সম্পন্ন করা সহজ হয়।';
+      'চলমান জিকিরে একবার মনোযোগ দিয়ে ফিরলে তা সম্পন্ন করা সহজ হয়।';
 
   @override
   String homeSmartContinueAmalTitle(String itemTitle) {
@@ -3009,7 +3009,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeSmartStartDhikrReason =>
-      'শান্ত একটি মুহূর্ত পেলেই আপনার নির্ধারিত যিকির লক্ষ্যটি শুরু করতে পারেন।';
+      'শান্ত একটি মুহূর্ত পেলেই আপনার নির্ধারিত জিকির লক্ষ্যটি শুরু করতে পারেন।';
 
   @override
   String get homeSmartDoneTitle => 'আপনার ট্র্যাক করা অগ্রাধিকারগুলো সম্পন্ন';
@@ -3049,7 +3049,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeSmartLoadingSubtitle =>
-      'আজকের নামাজ, আমল ও যিকিরের অগ্রগতি যাচাই করা হচ্ছে।';
+      'আজকের নামাজ, আমল ও জিকিরের অগ্রগতি যাচাই করা হচ্ছে।';
 
   @override
   String get homeSmartLoadingReason =>
@@ -3110,7 +3110,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeOpenDailyAmal => 'দৈনিক আমল খুলুন';
 
   @override
-  String get homeOpenDhikr => 'যিকির খুলুন';
+  String get homeOpenDhikr => 'জিকির খুলুন';
 
   @override
   String get homeSetLocation => 'লোকেশন সেট করুন';
@@ -3127,7 +3127,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeAddFirstAmal => 'দৈনিক আমল যোগ করুন';
 
   @override
-  String get homeAddFirstDhikr => 'যিকির যোগ করুন';
+  String get homeAddFirstDhikr => 'জিকির যোগ করুন';
 
   @override
   String get homeStatsShortcut => 'পরিসংখ্যান';
@@ -3204,7 +3204,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeProgressNoTargets =>
-      'দৈনিক অগ্রগতি দেখতে নামাজ, আমল বা যিকির সেট করুন।';
+      'দৈনিক অগ্রগতি দেখতে নামাজ, আমল বা জিকির সেট করুন।';
 
   @override
   String get homeProgressFromYesterday => 'গতকাল থেকে';
@@ -3233,17 +3233,17 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get homeAllDhikrCompleted => 'আজকের সব যিকির সম্পন্ন। আলহামদুলিল্লাহ!';
+  String get homeAllDhikrCompleted => 'আজকের সব জিকির সম্পন্ন। আলহামদুলিল্লাহ!';
 
   @override
   String get homeDhikrTargetLabel => 'লক্ষ্য';
 
   @override
   String get homeDhikrEmptySubtitle =>
-      'ধারাবাহিক যিকিরের অভ্যাস গড়তে প্রথম লক্ষ্য শুরু করুন।';
+      'ধারাবাহিক জিকিরের অভ্যাস গড়তে প্রথম লক্ষ্য শুরু করুন।';
 
   @override
-  String get homeNoDhikrConfigured => 'এখনো কোনো যিকির কনফিগার করা হয়নি।';
+  String get homeNoDhikrConfigured => 'এখনো কোনো জিকির কনফিগার করা হয়নি।';
 
   @override
   String get homeAmalEmptySubtitle =>
@@ -3389,7 +3389,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get prayerFilter => 'নামাজ';
 
   @override
-  String get duaFilter => 'দুআ';
+  String get duaFilter => 'দোয়া';
 
   @override
   String get todayFilter => 'আজ';
@@ -3401,7 +3401,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get quranReading => 'কুরআন তিলাওয়াত';
 
   @override
-  String get duaAfterMaghrib => 'মাগরিবের পরের দুআ';
+  String get duaAfterMaghrib => 'মাগরিবের পরের দোয়া';
 
   @override
   String get chooseReminderTarget => 'টার্গেট বেছে নিন';
@@ -3425,7 +3425,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get typeTracker => 'ট্র্যাকার';
 
   @override
-  String get typeDua => 'দুআ';
+  String get typeDua => 'দোয়া';
 
   @override
   String get prayerTimeWarning =>
@@ -3607,14 +3607,14 @@ class AppLocalizationsBn extends AppLocalizations {
       'কিছুক্ষণ সময় নিয়ে \'আস্তাগফিরুল্লাহ\' বলুন।';
 
   @override
-  String get salawatReminder => 'সালাওয়াত / দুরুদ শরীফ';
+  String get salawatReminder => 'সালাওয়াত / দরুদ শরিফ';
 
   @override
-  String get salawatReminderSubtitle => 'রাসূলুল্লাহ ﷺ এর প্রতি দুরুদ প্রেরণ';
+  String get salawatReminderSubtitle => 'রাসূলুল্লাহ ﷺ এর প্রতি দরুদ প্রেরণ';
 
   @override
   String get salawatReminderNote =>
-      'রাসূলুল্লাহ ﷺ এর প্রতি সালাওয়াত ও দুরুদ প্রেরণ করুন।';
+      'রাসূলুল্লাহ ﷺ এর প্রতি সালাওয়াত ও দরুদ প্রেরণ করুন।';
 
   @override
   String get sadaqahReminder => 'সাদাকাহ / দান';
@@ -3923,7 +3923,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statsAccordionAmal => 'আমলের বিস্তারিত';
 
   @override
-  String get statsAccordionDhikr => 'যিকির ও ইস্তিগফার';
+  String get statsAccordionDhikr => 'জিকির ও ইস্তিগফার';
 
   @override
   String get statsAccordionReading => 'পড়ার অগ্রগতি';
@@ -3957,10 +3957,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get core_reminder_isha => 'ইশার নামাজ';
 
   @override
-  String get core_reminder_morning_azkar => 'সকালের আযকার';
+  String get core_reminder_morning_azkar => 'সকালের আজকার';
 
   @override
-  String get core_reminder_evening_azkar => 'সন্ধ্যার আযকার';
+  String get core_reminder_evening_azkar => 'সন্ধ্যার আজকার';
 
   @override
   String get core_reminder_night_amal => 'ঘুমের আগে করণীয়';
@@ -3991,15 +3991,15 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get core_reminder_morning_azkar_body =>
-      'ফজরের সালাতের পরের মাসনুন যিকির ও দোয়াগুলো পড়ে নিন।';
+      'ফজরের সালাতের পরের মাসনুন জিকির ও দোয়াগুলো পড়ে নিন।';
 
   @override
   String get core_reminder_evening_azkar_body =>
-      'মাগরিবের সালাতের পরের মাসনুন যিকির ও দোয়াগুলো পড়ে নিন।';
+      'মাগরিবের সালাতের পরের মাসনুন জিকির ও দোয়াগুলো পড়ে নিন।';
 
   @override
   String get core_reminder_night_amal_body =>
-      'ঘুমানোর আগে আজকের আমলগুলো ট্র্যাকারে লিখে রাখুন। মিসওয়াকের সাথে অজু করুন এবং ঘুমানোর আগের আযকার পড়ে ঘুমান।';
+      'ঘুমানোর আগে আজকের আমলগুলো ট্র্যাকারে লিখে রাখুন। মিসওয়াকের সাথে অজু করুন এবং ঘুমানোর আগের আজকার পড়ে ঘুমান।';
 
   @override
   String coreReminderAwalBody(String remaining) {
@@ -4795,7 +4795,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderReliabilityAzkarChannelMessage =>
-      'আজকার ও যিকির রিমাইন্ডার নোটিফিকেশনের শব্দ ও ভাইব্রেশন নিয়ন্ত্রণ করে।';
+      'আজকার ও জিকির রিমাইন্ডার নোটিফিকেশনের শব্দ ও ভাইব্রেশন নিয়ন্ত্রণ করে।';
 
   @override
   String get reminderReliabilityJamaahChannelTitle => 'জামাআত অ্যালার্ট সাউন্ড';
@@ -4960,7 +4960,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderHubSubtitle =>
-      'আপনার আজকের নামাজ, যিকির এবং আমলের রিমাইন্ডার।';
+      'আপনার আজকের নামাজ, জিকির এবং আমলের রিমাইন্ডার।';
 
   @override
   String get reminderTabToday => 'আজ';
@@ -5658,7 +5658,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'নেটিভ স্ট্রং অ্যালার্ম ব্যবহার করা না গেলে শব্দযুক্ত ফলব্যাক নোটিফিকেশন।';
 
   @override
-  String get reminderChannelAzkarName => 'আযকার রিমাইন্ডার';
+  String get reminderChannelAzkarName => 'আজকার রিমাইন্ডার';
 
   @override
   String get reminderChannelAzkarDescription =>
@@ -5848,7 +5848,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeShowcaseTodayProgressDescription =>
-      'নামাজ, আমল এবং যিকিরের অগ্রগতি এক নজরে দেখুন।';
+      'নামাজ, আমল এবং জিকিরের অগ্রগতি এক নজরে দেখুন।';
 
   @override
   String get homeShowcaseQuickActionsTitle => 'দ্রুত অ্যাকশন';
@@ -5999,14 +5999,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get amalShowcasePresetAmalsDesc =>
-      'আপনার সুবিধার্থে মেসওয়াক, সূরা মুলক এবং নফল নামাজের মতো ৬টি প্রয়োজনীয় দৈনিক আমল আগে থেকেই যুক্ত করা হয়েছে!';
+      'আপনার সুবিধার্থে মিসওয়াক, সূরা মুলক এবং নফল নামাজের মতো ৬টি প্রয়োজনীয় দৈনিক আমল আগে থেকেই যুক্ত করা হয়েছে!';
 
   @override
   String get amalShowcaseInitialProgressTitle => 'প্রাথমিক অগ্রগতি';
 
   @override
   String get amalShowcaseInitialProgressDesc =>
-      'আমল সম্পন্ন করার নিয়ম দেখাতে এবং আজকের প্রগ্রেস শুরু করতে মেসওয়াক ও মা-বাবার জন্য দোয়া আমল দুটিকে আগে থেকেই সম্পন্ন (Done) মার্ক করা হয়েছে।';
+      'আমল সম্পন্ন করার নিয়ম দেখাতে এবং আজকের প্রগ্রেস শুরু করতে মিসওয়াক ও মা-বাবার জন্য দোয়া আমল দুটিকে আগে থেকেই সম্পন্ন (Done) মার্ক করা হয়েছে।';
 
   @override
   String get amalShowcaseRoutineLinkedTitle => 'রুটিনের সাথে সংযুক্ত';
@@ -6062,7 +6062,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dhikrShowcaseInitialProgressDesc =>
-      'জিকির গণনার অগ্রগতি দেখাতে আজকের দিনে ইস্তিগফার ৭০ বার এবং দুরুদ শরীফ ৩০ বার সম্পন্ন হিসেবে গণনা করা হয়েছে।';
+      'জিকির গণনার অগ্রগতি দেখাতে আজকের দিনে ইস্তিগফার ৭০ বার এবং দরুদ শরিফ ৩০ বার সম্পন্ন হিসেবে গণনা করা হয়েছে।';
 
   @override
   String get dhikrShowcaseRoutineLinkedTitle => 'রুটিনের সাথে সংযুক্ত';
@@ -6442,7 +6442,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get statsShowcaseWeeklyConsistencyDesc =>
-      'নামাজ, যিকির, কুরআন ও আমল—প্রতিটি ক্যাটাগরিতে প্রতিদিন আপনার ধারাবাহিকতা কেমন ছিল তা ট্র্যাক করুন।';
+      'নামাজ, জিকির, কুরআন ও আমল—প্রতিটি ক্যাটাগরিতে প্রতিদিন আপনার ধারাবাহিকতা কেমন ছিল তা ট্র্যাক করুন।';
 
   @override
   String get statsShowcaseMonthlyCalendarTitle => 'মাসিক কার্যক্রম ক্যালেন্ডার';
@@ -7690,11 +7690,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই ফিচারটি Walkthrough অথবা ভিডিও দেখে শিখুন।';
 
   @override
-  String get appGuideFeatureCategoryDuaTitle => 'দোয়া ও যিকির';
+  String get appGuideFeatureCategoryDuaTitle => 'দোয়া ও জিকির';
 
   @override
   String get appGuideFeatureCategoryDuaDesc =>
-      'কুরআনের দোয়া, যিকির কাউন্টার, টার্গেট এবং ইতিহাস দেখুন ও জানুন।';
+      'কুরআনের দোয়া, জিকির কাউন্টার, টার্গেট এবং ইতিহাস দেখুন ও জানুন।';
 
   @override
   String get appGuideTutorialDuaTitle => 'দোয়া ট্র্যাকিং ব্যবহার';
@@ -7720,14 +7720,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appGuideTutorialRoutineTitle => 'রুটিন সেটআপ এর ব্যবহার';
 
   @override
-  String get appGuideFeatureCategoryDhikrTitle => 'যিকির';
+  String get appGuideFeatureCategoryDhikrTitle => 'জিকির';
 
   @override
   String get appGuideFeatureCategoryDhikrDesc =>
-      'যিকির ট্র্যাকিং সম্পর্কে জানুন।';
+      'জিকির ট্র্যাকিং সম্পর্কে জানুন।';
 
   @override
-  String get appGuideTutorialDhikrTitle => 'যিকির এর ব্যবহার';
+  String get appGuideTutorialDhikrTitle => 'জিকির এর ব্যবহার';
 
   @override
   String get appGuideFeatureCategoryReadingTitle => 'পড়া';
@@ -7969,7 +7969,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get appGuideDetail_dhikr_desc =>
-      'একটি ডিজিটাল তাসবিহ কাউন্টার যা আপনাকে যিকির করতে এবং দৈনিক টার্গেট ট্র্যাক করতে সাহায্য করবে।';
+      'একটি ডিজিটাল তাসবিহ কাউন্টার যা আপনাকে জিকির করতে এবং দৈনিক টার্গেট ট্র্যাক করতে সাহায্য করবে।';
 
   @override
   String get appGuideDetail_dhikr_cap1 => 'ডিজিটাল কাউন্টার';
@@ -7978,7 +7978,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appGuideDetail_dhikr_cap2 => 'দৈনিক টার্গেট সেট করুন';
 
   @override
-  String get appGuideDetail_dhikr_cap3 => 'বিভিন্ন ধরনের যিকির';
+  String get appGuideDetail_dhikr_cap3 => 'বিভিন্ন ধরনের জিকির';
 
   @override
   String get appGuideDetail_dhikr_cap4 => 'ভাইব্রেশন ফিডব্যাক';
@@ -7987,13 +7987,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appGuideDetail_dhikr_nav1 => 'টুলস';
 
   @override
-  String get appGuideDetail_dhikr_nav2 => 'যিকির';
+  String get appGuideDetail_dhikr_nav2 => 'জিকির';
 
   @override
   String get appGuideDetail_dhikr_nav3 => 'তাসবিহ';
 
   @override
-  String get appGuideDetail_dhikr_step1 => 'লিস্ট থেকে একটি যিকির সিলেক্ট করুন';
+  String get appGuideDetail_dhikr_step1 => 'লিস্ট থেকে একটি জিকির সিলেক্ট করুন';
 
   @override
   String get appGuideDetail_dhikr_step2 => 'একটি টার্গেট নির্ধারণ করুন';
@@ -8564,21 +8564,21 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get showcaseRoutineTaskListDesc =>
-      'এটি আপনার রুটিনের অল-ইন-ওয়ান কন্ট্রোল সেন্টার। এখান থেকেই সরাসরি সব কাজ করা যাবে: আমল সম্পন্ন (Done) করা, এক ট্যাপে জিকির কাউন্ট বাড়ানো, পড়ার অগ্রগতি আপডেট করা এবং সরাসরি দুয়াতে ট্যাপ করে তা পড়া! আইটেমগুলোর ক্রম পরিবর্তন করতে ডানপাশের হ্যান্ডেল ধরে ড্র্যাগ করতে পারেন।';
+      'এটি আপনার রুটিনের অল-ইন-ওয়ান কন্ট্রোল সেন্টার। এখান থেকেই সরাসরি সব কাজ করা যাবে: আমল সম্পন্ন (Done) করা, এক ট্যাপে জিকির কাউন্ট বাড়ানো, পড়ার অগ্রগতি আপডেট করা এবং সরাসরি দোয়াতে ট্যাপ করে তা পড়া! আইটেমগুলোর ক্রম পরিবর্তন করতে ডানপাশের হ্যান্ডেল ধরে ড্র্যাগ করতে পারেন।';
 
   @override
   String get routineShowcaseAmalTitle => 'আমল সম্পন্ন করুন';
 
   @override
   String get routineShowcaseAmalDesc =>
-      'আপনার রুটিন তালিকা থেকেই সরাসরি চ্যাপ্টা চেকবক্সে টিক দিয়ে মেসওয়াক বা সুন্নাহ নামাজের মতো আমলগুলো সম্পন্ন করতে পারবেন!';
+      'আপনার রুটিন তালিকা থেকেই সরাসরি চ্যাপ্টা চেকবক্সে টিক দিয়ে মিসওয়াক বা সুন্নাহ নামাজের মতো আমলগুলো সম্পন্ন করতে পারবেন!';
 
   @override
   String get routineShowcaseDhikrTitle => 'জিকির গণনা করুন';
 
   @override
   String get routineShowcaseDhikrDesc =>
-      'তালিকা থেকে সরাসরি \'+#\' বাটনটিতে ট্যাপ করে আপনার দৈনিক ইস্তিগফার ও দুরুদ শরীফের গণনা ইনপুট দিতে পারেন।';
+      'তালিকা থেকে সরাসরি \'+#\' বাটনটিতে ট্যাপ করে আপনার দৈনিক ইস্তিগফার ও দরুদ শরিফের গণনা ইনপুট দিতে পারেন।';
 
   @override
   String get routineShowcaseReadingTitle => 'পড়ার প্রগ্রেস আপডেট';
@@ -8588,11 +8588,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'সরাসরি এডিট বা পেন্সিল আইকনে ট্যাপ করে আপনার প্রতিদিনের কোরআন ও তাফসির পড়ার পৃষ্ঠা বা মিনিট আপডেট করে নিন।';
 
   @override
-  String get routineShowcaseDuaTitle => 'সরাসরি দুয়া পড়ুন';
+  String get routineShowcaseDuaTitle => 'সরাসরি দোয়া পড়ুন';
 
   @override
   String get routineShowcaseDuaDesc =>
-      'যেকোনো দুয়ার ওপর সরাসরি ট্যাপ করলেই তার সম্পূর্ণ আরবি, বাংলা উচ্চারণ ও অর্থ সহ বিস্তারিত শিট খুলে যাবে!';
+      'যেকোনো দোয়ার ওপর সরাসরি ট্যাপ করলেই তার সম্পূর্ণ আরবি, বাংলা উচ্চারণ ও অর্থ সহ বিস্তারিত শিট খুলে যাবে!';
 
   @override
   String get showcaseRoutineAddTaskTitle => 'কাজ যুক্ত করুন';
@@ -8776,10 +8776,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'GPS দিয়ে আপনার লোকেশন পাওয়া যায়নি। আবার চেষ্টা করুন অথবা ম্যানুয়ালি লোকেশন নির্বাচন করুন।';
 
   @override
-  String get alarmWakeUpDuaTitle => 'ঘুম থেকে ওঠার দুআ';
+  String get alarmWakeUpDuaTitle => 'ঘুম থেকে ওঠার দোয়া';
 
   @override
-  String get reminderMissionDhikrTextLabel => 'যিকিরের লেখা';
+  String get reminderMissionDhikrTextLabel => 'জিকিরের লেখা';
 
   @override
   String get reminderMissionTapCountLabel => 'ট্যাপ সংখ্যা';
@@ -9005,7 +9005,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'সেটআপ বাকি — দেরিতে আপডেট ঠিক করতে চাপুন।';
 
   @override
-  String get dhikrIntervalSettingsTitle => 'দরুদ ও ইস্তেগফার';
+  String get dhikrIntervalSettingsTitle => 'দরুদ ও ইস্তিগফার';
 
   @override
   String get dhikrIntervalSettingsSubtitle =>
@@ -9015,7 +9015,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dhikrIntervalKindDurood => 'দরুদ';
 
   @override
-  String get dhikrIntervalKindIstighfar => 'ইস্তেগফার';
+  String get dhikrIntervalKindIstighfar => 'ইস্তিগফার';
 
   @override
   String get dhikrIntervalStatusOff => 'বন্ধ';
@@ -9114,24 +9114,24 @@ class AppLocalizationsBn extends AppLocalizations {
       'দেখানো গেল না। নোটিফিকেশনের অনুমতি দেখুন।';
 
   @override
-  String get dhikrIntervalNotifDuroodTitle => 'দরুদ শরীফ';
+  String get dhikrIntervalNotifDuroodTitle => 'দরুদ শরিফ';
 
   @override
   String get dhikrIntervalNotifDuroodBody =>
       'একবার দরুদ পড়ে নিন: আল্লাহুম্মা সাল্লি আলা মুহাম্মাদ ﷺ';
 
   @override
-  String get dhikrIntervalNotifIstighfarTitle => 'ইস্তেগফার';
+  String get dhikrIntervalNotifIstighfarTitle => 'ইস্তিগফার';
 
   @override
   String get dhikrIntervalNotifIstighfarBody =>
       'আস্তাগফিরুল্লাহ। একটু সময় নিয়ে ক্ষমা চেয়ে নিন।';
 
   @override
-  String get dhikrIntervalNotifBothTitle => 'দরুদ ও ইস্তেগফার';
+  String get dhikrIntervalNotifBothTitle => 'দরুদ ও ইস্তিগফার';
 
   @override
-  String get dhikrIntervalNotifBothBody => 'দরুদ আর ইস্তেগফার পড়ে নিন';
+  String get dhikrIntervalNotifBothBody => 'দরুদ আর ইস্তিগফার পড়ে নিন';
 
   @override
   String dhikrIntervalNotifDuroodDone(String count) {
@@ -9140,7 +9140,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String dhikrIntervalNotifIstighfarDone(String count) {
-    return 'ইস্তেগফার পড়েছি (+$count)';
+    return 'ইস্তিগফার পড়েছি (+$count)';
   }
 
   @override
@@ -9153,21 +9153,21 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String dhikrIntervalNotifIstighfarAdded(String count) {
-    return 'ইস্তেগফার $count বার যোগ হলো';
+    return 'ইস্তিগফার $count বার যোগ হলো';
   }
 
   @override
-  String get dhikrIntervalChannelSilent => 'দরুদ ও ইস্তেগফার (নিঃশব্দ)';
+  String get dhikrIntervalChannelSilent => 'দরুদ ও ইস্তিগফার (নিঃশব্দ)';
 
   @override
   String get dhikrIntervalChannelDurood => 'দরুদের রিমাইন্ডার';
 
   @override
-  String get dhikrIntervalChannelIstighfar => 'ইস্তেগফারের রিমাইন্ডার';
+  String get dhikrIntervalChannelIstighfar => 'ইস্তিগফারের রিমাইন্ডার';
 
   @override
   String get dhikrIntervalChannelDescription =>
-      'দিনের বেলা দরুদ ও ইস্তেগফারের রিমাইন্ডার';
+      'দিনের বেলা দরুদ ও ইস্তিগফারের রিমাইন্ডার';
 
   @override
   String get dhikrIntervalCountInvalid =>
@@ -11347,11 +11347,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String dhikrSunDone(String done, String total) {
-    return '$done/$total যিকির পূর্ণ';
+    return '$done/$total জিকির পূর্ণ';
   }
 
   @override
-  String get dhikrSunAll => 'সব যিকির';
+  String get dhikrSunAll => 'সব জিকির';
 
   @override
   String readingSunDone(String done, String total) {
@@ -11565,7 +11565,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get settingsWidgetsTitle => 'হোম স্ক্রিন উইজেট';
 
   @override
-  String get settingsWidgetsSubtitle => 'নামাজ, আমল আর যিকিরের উইজেট';
+  String get settingsWidgetsSubtitle => 'নামাজ, আমল আর জিকিরের উইজেট';
 
   @override
   String settingsJamaahSummary(String count) {
@@ -11652,7 +11652,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String settingsDuroodEvery(String minutes) {
-    return 'দরূদ: প্রতি $minutes মিনিট';
+    return 'দরুদ: প্রতি $minutes মিনিট';
   }
 
   @override
@@ -11852,7 +11852,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get duaReaderBack => 'রুটিনে ফিরে যান';
 
   @override
-  String get routineStartDhikr => 'যিকির শুরু করুন';
+  String get routineStartDhikr => 'জিকির শুরু করুন';
 
   @override
   String routineDhikrRest(String count) {
@@ -11860,31 +11860,31 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get routineDhikrAgain => 'যিকির আবার করুন';
+  String get routineDhikrAgain => 'জিকির আবার করুন';
 
   @override
   String get routineDhikrShort => 'শুরু';
 
   @override
   String dhikrSessionTitle(String time) {
-    return '$time · যিকির';
+    return '$time · জিকির';
   }
 
   @override
   String get dhikrSessionAutoNext => 'লক্ষ্য পূরণ হলে নিজে থেকেই পরেরটায় যাবে';
 
   @override
-  String get dhikrSessionPrevious => 'আগের যিকির';
+  String get dhikrSessionPrevious => 'আগের জিকির';
 
   @override
-  String get dhikrSessionNext => 'পরের যিকির';
+  String get dhikrSessionNext => 'পরের জিকির';
 
   @override
-  String get dhikrSessionSomeLeft => 'কিছু যিকির বাকি আছে';
+  String get dhikrSessionSomeLeft => 'কিছু জিকির বাকি আছে';
 
   @override
   String dhikrSessionDoneCount(String done, String total) {
-    return 'আজ $totalটির মধ্যে $doneটি যিকির পূর্ণ হয়েছে';
+    return 'আজ $totalটির মধ্যে $doneটি জিকির পূর্ণ হয়েছে';
   }
 
   @override
@@ -11955,11 +11955,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get widgetsPageDhikrDescription =>
-      'যিকিরের অগ্রগতি দেখায়, হোম স্ক্রিন থেকেই গোনা যায়।';
+      'জিকিরের অগ্রগতি দেখায়, হোম স্ক্রিন থেকেই গোনা যায়।';
 
   @override
   String get widgetsPageSubtitle =>
-      'নামাজ, আমল ও যিকিরের উইজেট সরাসরি হোম স্ক্রিনে যোগ করুন';
+      'নামাজ, আমল ও জিকিরের উইজেট সরাসরি হোম স্ক্রিনে যোগ করুন';
 
   @override
   String get widgetsPageCheckingSupport =>
@@ -12150,7 +12150,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String supportShareText(String url) {
-    return 'Islamic Amal Tracker দিয়ে নামাজ, প্রতিদিনের আমল, যিকির, পড়া আর ইসলামি রুটিনের হিসাব রাখুন।\n$url';
+    return 'Islamic Amal Tracker দিয়ে নামাজ, প্রতিদিনের আমল, জিকির, পড়া আর ইসলামি রুটিনের হিসাব রাখুন।\n$url';
   }
 
   @override
@@ -12230,7 +12230,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get faqA5 =>
-      'দৈনিক আমল, যিকির, পড়া ও আত্মমূল্যায়নে আজসহ শেষ ৭ দিনের হিসাব বদলানো যায়। ভবিষ্যতের দিন বা এর আগের হিসাব বদলানো যায় না।';
+      'দৈনিক আমল, জিকির, পড়া ও আত্মমূল্যায়নে আজসহ শেষ ৭ দিনের হিসাব বদলানো যায়। ভবিষ্যতের দিন বা এর আগের হিসাব বদলানো যায় না।';
 
   @override
   String get faqQ6 => 'হোম স্ক্রিনের উইজেট হালনাগাদ না হলে কী করব?';
@@ -12253,7 +12253,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get widgetsPageAmalWidget => 'দৈনিক আমলের উইজেট';
 
   @override
-  String get widgetsPageDhikrWidget => 'যিকিরের উইজেট';
+  String get widgetsPageDhikrWidget => 'জিকিরের উইজেট';
 
   @override
   String get widgetsPageAvailable => 'যেসব উইজেট আছে';
@@ -12324,14 +12324,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get settingsShowcaseWidgetsDesc =>
-      'নামাজ, আমল ও যিকিরের উইজেট হোম স্ক্রিনে যোগ করুন আর ডিভাইসের অনুমতিগুলো ঠিক করুন।';
+      'নামাজ, আমল ও জিকিরের উইজেট হোম স্ক্রিনে যোগ করুন আর ডিভাইসের অনুমতিগুলো ঠিক করুন।';
 
   @override
   String get widgetsPageRoutineWidget => 'আজকের রুটিনের উইজেট';
 
   @override
   String get widgetsPageRoutineDescription =>
-      'আজকের নামাজ আর রুটিনের সময়গুলো, সাথে আমল ও যিকির দেখায়; হোম স্ক্রিন থেকেই টিক দেওয়া যায়।';
+      'আজকের নামাজ আর রুটিনের সময়গুলো, সাথে আমল ও জিকির দেখায়; হোম স্ক্রিন থেকেই টিক দেওয়া যায়।';
 
   @override
   String get phoneCheckIntro =>
@@ -12528,7 +12528,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sleepTimeOther => 'অন্য সময়';
 
   @override
-  String get presetSunnahDhikrPack => 'সকাল-সন্ধ্যার সুন্নাহ যিকির';
+  String get presetSunnahDhikrPack => 'সকাল-সন্ধ্যার সুন্নাহ জিকির';
 
   @override
   String get presetSunnahDhikrPackDescription => 'ফজর ও মাগরিবের পর: জাহান্নাম থেকে আশ্রয় ৭ বার, সাইয়্যেদুল ইস্তিগফার, তাহলিল ১০ বার; ফজরের পর সুবহানাল্লাহি ওয়া বিহামদিহি ১০০ বার';

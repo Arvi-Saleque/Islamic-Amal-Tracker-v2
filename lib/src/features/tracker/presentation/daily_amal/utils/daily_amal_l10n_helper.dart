@@ -100,18 +100,23 @@ class DailyAmalL10nHelper {
         return l10n.presetListenQuranRecitation;
       case 'miswak (fajr)':
       case 'মেসওয়াক (ফজর)':
+      case 'মিসওয়াক (ফজর)':
         return l10n.presetMiswakFajr;
       case 'miswak (dhuhr)':
       case 'মেসওয়াক (জোহর)':
+      case 'মিসওয়াক (জোহর)':
         return l10n.presetMiswakDhuhr;
       case 'miswak (asr)':
       case 'মেসওয়াক (আসর)':
+      case 'মিসওয়াক (আসর)':
         return l10n.presetMiswakAsr;
       case 'miswak (maghrib)':
       case 'মেসওয়াক (মাগরিব)':
+      case 'মিসওয়াক (মাগরিব)':
         return l10n.presetMiswakMaghrib;
       case 'miswak (isha)':
       case 'মেসওয়াক (এশা)':
+      case 'মিসওয়াক (এশা)':
         return l10n.presetMiswakIsha;
       case 'ayatul kursi (fajr)':
       case 'ayatal kursi (fajr)':
@@ -267,18 +272,23 @@ class DailyAmalL10nHelper {
         return 'listen_quran_recitation';
       case 'miswak (fajr)':
       case 'মেসওয়াক (ফজর)':
+      case 'মিসওয়াক (ফজর)':
         return 'miswak_fajr';
       case 'miswak (dhuhr)':
       case 'মেসওয়াক (জোহর)':
+      case 'মিসওয়াক (জোহর)':
         return 'miswak_dhuhr';
       case 'miswak (asr)':
       case 'মেসওয়াক (আসর)':
+      case 'মিসওয়াক (আসর)':
         return 'miswak_asr';
       case 'miswak (maghrib)':
       case 'মেসওয়াক (মাগরিব)':
+      case 'মিসওয়াক (মাগরিব)':
         return 'miswak_maghrib';
       case 'miswak (isha)':
       case 'মেসওয়াক (এশা)':
+      case 'মিসওয়াক (এশা)':
         return 'miswak_isha';
       case 'ayatul kursi (fajr)':
       case 'আয়াতুল কুরসি (ফজর)':

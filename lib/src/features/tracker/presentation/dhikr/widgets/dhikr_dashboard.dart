@@ -358,6 +358,7 @@ class DhikrDashboard extends ConsumerWidget {
           (meta.contains('durood') ||
               title.contains('durood') ||
               title.contains('দরূদ') ||
+              title.contains('দরুদ') ||
               title.contains('দুরুদ'))) {
         duroodIdx = idx;
       }

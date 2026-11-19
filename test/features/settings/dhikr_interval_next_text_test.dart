@@ -46,14 +46,14 @@ void main() {
     expect(dhikrIntervalPausedNames(bn, {DhikrIntervalKind.durood}), 'দরুদ');
     expect(
       dhikrIntervalPausedNames(bn, {DhikrIntervalKind.istighfar}),
-      'ইস্তেগফার',
+      'ইস্তিগফার',
     );
     expect(
       dhikrIntervalPausedNames(bn, {
         DhikrIntervalKind.durood,
         DhikrIntervalKind.istighfar,
       }),
-      'দরুদ ও ইস্তেগফার',
+      'দরুদ ও ইস্তিগফার',
     );
   });
 }

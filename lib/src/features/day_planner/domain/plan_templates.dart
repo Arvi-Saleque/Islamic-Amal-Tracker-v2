@@ -136,7 +136,7 @@ final planTemplates = <PlanTemplate>[
     iconKey: 'book',
     blocks: [
       const PlanTemplateBlock(
-        titleBn: 'ফজরের পরে কুরআন ও যিকির',
+        titleBn: 'ফজরের পরে কুরআন ও জিকির',
         titleEn: "Qur'an and dhikr after Fajr",
         category: LifeCategoryDefault.ibadah,
         start: _Prayer(_fajr, 20),
@@ -270,7 +270,7 @@ final planTemplates = <PlanTemplate>[
     iconKey: 'family',
     blocks: [
       const PlanTemplateBlock(
-        titleBn: 'ফজরের পরে কুরআন ও যিকির',
+        titleBn: 'ফজরের পরে কুরআন ও জিকির',
         titleEn: "Qur'an and dhikr after Fajr",
         category: LifeCategoryDefault.ibadah,
         start: _Prayer(_fajr, 20),

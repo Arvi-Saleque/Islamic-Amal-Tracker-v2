@@ -710,7 +710,7 @@ class AppGuideRepository {
       TutorialVideo(
         id: 't_dhikr',
         categoryId: 'dhikr',
-        title: isBn ? 'যিকির ট্র্যাকিং' : 'Dhikr Tracking',
+        title: isBn ? 'জিকির ট্র্যাকিং' : 'Dhikr Tracking',
         level: TutorialLevel.beginner,
         videoUrl: 'https://www.youtube.com/watch?v=Kxksq4ZrDtQ&t=467s',
         timestampLabel: '07:47',

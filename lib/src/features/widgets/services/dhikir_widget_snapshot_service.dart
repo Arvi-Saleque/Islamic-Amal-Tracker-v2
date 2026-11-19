@@ -126,8 +126,8 @@ DhikirWidgetSnapshot buildDhikirWidgetSnapshot({
   return DhikirWidgetSnapshot(
     snapshotDateIso: snapshotDateIso,
     localeCode: localeCode,
-    title: localeCode == 'bn' ? 'যিকির' : 'DHIKIR',
-    emptyTitle: localeCode == 'bn' ? 'কোনো যিকির নেই' : 'No Dhikir added',
+    title: localeCode == 'bn' ? 'জিকির' : 'DHIKIR',
+    emptyTitle: localeCode == 'bn' ? 'কোনো জিকির নেই' : 'No Dhikir added',
     emptySubtitle: localeCode == 'bn'
         ? 'অ্যাপ থেকে যুক্ত করুন'
         : 'Add from the app',
