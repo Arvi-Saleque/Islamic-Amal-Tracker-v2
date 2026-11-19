@@ -3080,6 +3080,30 @@ Plan step 5 (from the preset doc's list; Yasin/Waqiah stay as they are).
   `baqarah_last_two`, `surah_sajdah`.
 - Test: `test/features/tracker/authentic_presets_test.dart`.
 
+### 92. Day templates bring the regular amal (2026-11-19, branch feat/routine-templates)
+
+Plan step 6 (the user's decisions 2026-11-19).
+- Day templates (`plan_templates.dart`): school/college and madrasa are
+  gone; university, job, freelancer stay; new `sister` ("বোনদের জন্য":
+  Qur'an and dhikr after Fajr, housework, Duha 10:00-10:30 as the
+  built-in `duha` time, study or skill, lunch and rest, family after Asr,
+  Islamic study after Maghrib, sleep 22:30).
+- Every template brings one "regular" amal set
+  (`routine_times/data/routine_amal_set.dart`, 16 items over the Amal,
+  Dhikr and Reading pages, each in its routine time): morning/evening
+  azkar, tasbih 33/33/34 and Ayatul Kursi after every prayer, the four
+  morning-evening dhikr of §91, Quran 10 minutes, Duha, end of
+  Al-Baqarah, Mulk, As-Sajdah, Tahajjud 2 rakah.
+- Never a second copy (the user's rule: nothing redundant on any page):
+  an item is found by its page's canonical title key (both languages) or
+  an onboarding metadata key (`aliases`) and only gets its missing times;
+  the old five "Ayatul Kursi (Fajr)..." items count as having it
+  (`legacyKeys`, nothing added). A second template adds no amal.
+- The template sheet lists the set under the blocks with ticks ("আগে
+  থেকেই আছে" / "সময় যোগ হবে"); "{count}টা যোগ করুন" counts both.
+- Test: `test/features/routine_times/routine_amal_set_test.dart`,
+  `plan_templates_test.dart` updated.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

@@ -5934,5 +5934,13 @@
   "presetAllahummaAjirniNote": "Allahumma ajirni minan-nar.\nO Allah, protect me from the Fire.\nSeven times after Fajr and Maghrib (Abu Dawud 5079).",
   "presetSayyidulIstighfarNote": "Allahumma anta rabbi, la ilaha illa anta, khalaqtani wa ana 'abduka, wa ana 'ala 'ahdika wa wa'dika mastata'tu, a'udhu bika min sharri ma sana'tu, abu'u laka bini'matika 'alayya, wa abu'u laka bidhanbi, faghfir li, fa innahu la yaghfirudh-dhunuba illa anta.\nO Allah, You are my Lord, there is no god but You. You created me and I am Your servant, and I keep Your covenant and promise as much as I can. I seek refuge in You from the evil of what I have done. I acknowledge Your blessings upon me and I admit my sins, so forgive me, for none forgives sins but You.\nMorning and evening (Bukhari 6306).",
   "presetLaIlahaIllallahWahdahuNote": "La ilaha illallahu wahdahu la sharika lahu, lahul-mulku wa lahul-hamdu, wa huwa 'ala kulli shay'in qadir.\nNone has the right to be worshipped but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.\nTen times after Fajr and Maghrib.",
-  "presetSubhanAllahiWaBihamdihiNote": "SubhanAllahi wa bihamdihi.\nGlory be to Allah, and praise be to Him.\nA hundred times a day (Bukhari 6405)."
+  "presetSubhanAllahiWaBihamdihiNote": "SubhanAllahi wa bihamdihi.\nGlory be to Allah, and praise be to Him.\nA hundred times a day (Bukhari 6405).",
+  "presetTahajjudTwoRakah": "Tahajjud 2 rakah",
+  "plannerTemplateAmalTitle": "These amal come with it",
+  "plannerTemplateAmalBody": "Each goes into its routine time. Ones you already have are not added again; only their missing times are added.",
+  "plannerTemplateAmalAddTimes": "Already there · its times will be added",
+  "plannerTemplateAddAll": "Add {count}",
+  "@plannerTemplateAddAll": {"placeholders": {"count": {"type": "String"}}},
+  "plannerTemplateAddedAll": "{count} added",
+  "@plannerTemplateAddedAll": {"placeholders": {"count": {"type": "String"}}}
 }

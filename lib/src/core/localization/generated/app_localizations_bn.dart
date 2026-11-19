@@ -12573,6 +12573,28 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetSubhanAllahiWaBihamdihiNote => 'উচ্চারণ: সুবহানাল্লাহি ওয়া বিহামদিহি।\nঅর্থ: আল্লাহ পবিত্র, আর সব প্রশংসা তাঁরই।\nদিনে ১০০ বার (বুখারি ৬৪০৫)।';
 
   @override
+  String get presetTahajjudTwoRakah => 'তাহাজ্জুদ ২ রাকাত';
+
+  @override
+  String get plannerTemplateAmalTitle => 'সাথে যোগ হবে এই আমল';
+
+  @override
+  String get plannerTemplateAmalBody => 'প্রতিটা নিজের রুটিনের সময়ে বসবে। যেগুলো আগে থেকে আছে সেগুলো নতুন করে আসবে না, শুধু না-থাকা সময়গুলো যোগ হবে।';
+
+  @override
+  String get plannerTemplateAmalAddTimes => 'আগে থেকেই আছে · সময় যোগ হবে';
+
+  @override
+  String plannerTemplateAddAll(String count) {
+    return '$countটা যোগ করুন';
+  }
+
+  @override
+  String plannerTemplateAddedAll(String count) {
+    return '$countটা যোগ হয়েছে';
+  }
+
+  @override
   String get excusedPeriodTitle => 'নামাজে ছাড়ের দিন চলছে';
 
   @override
