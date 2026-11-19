@@ -90,6 +90,7 @@ String buildMetadataWithSlotTargets(
 IconData routineSlotIcon(RoutineSlot slot) {
   return switch (slot) {
     RoutineSlot.afterFajr => Icons.wb_twilight_rounded,
+    RoutineSlot.duha => Icons.wb_sunny_outlined,
 
     RoutineSlot.afterAsr => Icons.cloud_rounded,
     RoutineSlot.afterMaghrib => Icons.nights_stay_outlined,
@@ -104,6 +105,7 @@ IconData routineSlotIcon(RoutineSlot slot) {
 String routineSlotLabel(AppLocalizations l10n, RoutineSlot slot) {
   return switch (slot) {
     RoutineSlot.afterFajr => l10n.routineSlotAfterFajr,
+    RoutineSlot.duha => l10n.routineSlotDuha,
 
     RoutineSlot.afterAsr => l10n.routineSlotAfterAsr,
     RoutineSlot.afterMaghrib => l10n.routineSlotAfterMaghrib,

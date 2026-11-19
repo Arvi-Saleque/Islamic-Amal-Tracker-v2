@@ -13,7 +13,11 @@ enum AmalTimeGroup {
 
   /// The routine times shown under this group, in day order.
   List<RoutineSlot> get slots => switch (this) {
-    AmalTimeGroup.fajr => const [RoutineSlot.tahajjud, RoutineSlot.afterFajr],
+    AmalTimeGroup.fajr => const [
+      RoutineSlot.tahajjud,
+      RoutineSlot.afterFajr,
+      RoutineSlot.duha,
+    ],
     AmalTimeGroup.dhuhr => const [RoutineSlot.afterDhuhr, RoutineSlot.friday],
     AmalTimeGroup.asr => const [RoutineSlot.afterAsr],
     AmalTimeGroup.maghrib => const [RoutineSlot.afterMaghrib],
@@ -28,7 +32,9 @@ enum AmalTimeGroup {
   static const prayers = [fajr, dhuhr, asr, maghrib, isha];
 
   static AmalTimeGroup ofSlot(RoutineSlot slot) => switch (slot) {
-    RoutineSlot.tahajjud || RoutineSlot.afterFajr => AmalTimeGroup.fajr,
+    RoutineSlot.tahajjud ||
+    RoutineSlot.afterFajr ||
+    RoutineSlot.duha => AmalTimeGroup.fajr,
     RoutineSlot.afterDhuhr || RoutineSlot.friday => AmalTimeGroup.dhuhr,
     RoutineSlot.afterAsr => AmalTimeGroup.asr,
     RoutineSlot.afterMaghrib => AmalTimeGroup.maghrib,

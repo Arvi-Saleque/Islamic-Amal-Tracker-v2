@@ -25,17 +25,17 @@ extension CoreRemindersSeed on AppDatabase {
         createdAt: Value(now),
         updatedAt: Value(now),
       ),
-      // 2. Dhuhr: fixed 1:00 PM
+      // 2. Dhuhr: 30 minutes after its start (a fixed 1:00 PM before
+      // 2026-11-18; a sister's awal comes from JamaahCoreReminders).
       ReminderRulesCompanion.insert(
         id: 'core_prayer_dhuhr',
         targetType: ReminderTargetType.prayer.value,
         targetId: 'dhuhr',
         title: 'Dhuhr Prayer',
         titleKey: const Value('core_reminder_dhuhr'),
-        scheduleType: const Value(
-          'fixed_time',
-        ), // ReminderScheduleType.fixedTime.value
-        fixedTimeMinutes: const Value(13 * 60), // 1:00 PM
+        scheduleType: const Value('after_prayer_start'),
+        prayerName: const Value('dhuhr'),
+        offsetMinutes: const Value(30),
         isCore: const Value(true),
         canDisable: const Value(false),
         isEnabled: const Value(true),
@@ -118,7 +118,8 @@ extension CoreRemindersSeed on AppDatabase {
         createdAt: Value(now),
         updatedAt: Value(now),
       ),
-      // 7. Evening Dhikr: 30 minutes after Maghrib start
+      // 7. Evening Dhikr: 25 minutes after Maghrib start (20 after the
+      // Maghrib reminder; 30 before 2026-11-18)
       ReminderRulesCompanion.insert(
         id: 'core_azkar_evening',
         targetType: ReminderTargetType.custom.value,
@@ -127,7 +128,7 @@ extension CoreRemindersSeed on AppDatabase {
         titleKey: const Value('core_reminder_evening_azkar'),
         scheduleType: const Value('after_prayer_start'),
         prayerName: const Value('maghrib'),
-        offsetMinutes: const Value(30),
+        offsetMinutes: const Value(25),
         isCore: const Value(true),
         canDisable: const Value(false),
         isEnabled: const Value(true),

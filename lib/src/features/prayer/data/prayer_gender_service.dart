@@ -4,6 +4,7 @@ import '../../reminders/data/jamaah_core_reminders.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../widgets/services/home_widget_update_service.dart';
 import '../domain/prayer_gender.dart';
+import 'excused_period_service.dart';
 import 'prayer_repository.dart';
 import 'prayer_settings_repository.dart';
 
@@ -70,8 +71,17 @@ class PrayerGenderService {
         await _ref.read(jamaahCoreRemindersProvider).turnOffSeparateReminders();
       });
     }
+    // The excused-days switch is a sister's only.
+    if (gender != PrayerGender.female) {
+      await _try(() => _ref.read(excusedPeriodServiceProvider).turnOff());
+    }
     await _try(() async {
       await _ref.read(jamaahCoreRemindersProvider).followAll();
+    });
+    // Awal for a woman, 30 minutes after the start otherwise (only the
+    // reminders that still have an app time).
+    await _try(() async {
+      await _ref.read(jamaahCoreRemindersProvider).followGenderDefaults();
     });
     await _try(
       () => _ref.read(homeWidgetUpdateServiceProvider).syncAndRefresh(),

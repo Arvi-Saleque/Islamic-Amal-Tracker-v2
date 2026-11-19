@@ -8,6 +8,7 @@ import '../../../../core/utils/prayer_settings_localizer.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/utils/app_time_formatter.dart';
+import '../../../routine_times/presentation/sleep_time.dart';
 import '../../data/onboarding_preset_service.dart';
 import '../models/onboarding_mode.dart';
 import '../models/onboarding_starter_preset.dart';
@@ -108,6 +109,21 @@ class FinishStep extends ConsumerWidget {
           accent: tokens.warningColor,
         ),
         const SizedBox(height: AppSpacing.xl),
+        Text(
+          l10n.sleepTimeQuestion,
+          style: textTheme.titleMedium?.copyWith(
+            color: tokens.textPrimary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          l10n.sleepTimeBody,
+          style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        const SleepTimeChips(),
+        const SizedBox(height: AppSpacing.xl),
         _StarterChoice(formState: formState),
       ],
     );
@@ -183,17 +199,22 @@ class _PresetPreview extends StatelessWidget {
 
     String detail(OnboardingPresetItem item) {
       if (item.section == TrackerSection.dhikr && item.targetValue != null) {
-        return l10n.onboardingPresetTimes(
+        final times = l10n.onboardingPresetTimes(
           AppTimeFormatter.localizeDigits(
             item.targetValue!.round().toString(),
             l10n.localeName,
           ),
         );
+        // Tasbih after every prayer: "৩৩ বার · প্রতি নামাজের পর".
+        return (item.routineSlots?.length ?? 0) >= 5
+            ? '$times · ${l10n.onboardingPresetAfterEveryPrayer}'
+            : times;
       }
       final slot = item.routineSlots?.firstOrNull;
       return switch (slot) {
         RoutineSlot.afterFajr => l10n.routineSlotAfterFajr,
         RoutineSlot.afterMaghrib => l10n.routineSlotAfterMaghrib,
+        RoutineSlot.afterIsha => l10n.routineSlotAfterIsha,
         RoutineSlot.beforeSleep => l10n.routineSlotBeforeSleep,
         _ => '',
       };

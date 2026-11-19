@@ -35,7 +35,7 @@ class _DhikrPresetSheetState extends ConsumerState<DhikrPresetSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final packs = _presetPacks(l10n);
+    final packs = dhikrPresetPacks(l10n);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -121,16 +121,23 @@ class _DhikrPresetSheetState extends ConsumerState<DhikrPresetSheet> {
         }
 
         // Create the Dhikr item
-        await repository.createTrackerItem(
+        final itemId = await repository.createTrackerItem(
           section: TrackerSection.dhikr,
           categoryId: categoryId,
           title: presetItem.title,
+          description: presetItem.description,
           trackerType: TrackerType.counter,
           targetValue: presetItem.targetValue,
           unit: 'count',
           iconKey: presetItem.iconKey,
           colorToken: 'dhikr',
         );
+        if (presetItem.routineSlots.isNotEmpty) {
+          await repository.updateTrackerItemRoutineSlots(
+            trackerItemId: itemId,
+            slots: presetItem.routineSlots,
+          );
+        }
         existingTitleKeys.add(presetItemKey);
       }
 
@@ -153,7 +160,9 @@ class _DhikrPresetSheetState extends ConsumerState<DhikrPresetSheet> {
   }
 }
 
-List<DhikrPresetPack> _presetPacks(AppLocalizations l10n) {
+/// The dhikr page's preset packs (public for tests). Categories are the
+/// built-in ones (Tasbih, Istighfar, Durood), as in onboarding.
+List<DhikrPresetPack> dhikrPresetPacks(AppLocalizations l10n) {
   return [
     DhikrPresetPack(
       title: l10n.presetBeginnerDhikr,
@@ -161,21 +170,43 @@ List<DhikrPresetPack> _presetPacks(AppLocalizations l10n) {
       items: [
         DhikrPresetItem(
           title: l10n.presetSubhanAllah,
-          categoryName: l10n.presetCategoryPraise,
+          categoryName: 'Tasbih',
           targetValue: 33,
           iconKey: 'fingerprint',
+          // Muslim 597: after every prayer.
+          routineSlots: const [
+            RoutineSlot.afterFajr,
+            RoutineSlot.afterDhuhr,
+            RoutineSlot.afterAsr,
+            RoutineSlot.afterMaghrib,
+            RoutineSlot.afterIsha,
+          ],
         ),
         DhikrPresetItem(
           title: l10n.presetAlhamdulillah,
-          categoryName: l10n.presetCategoryPraise,
+          categoryName: 'Tasbih',
           targetValue: 33,
           iconKey: 'favorite',
+          routineSlots: const [
+            RoutineSlot.afterFajr,
+            RoutineSlot.afterDhuhr,
+            RoutineSlot.afterAsr,
+            RoutineSlot.afterMaghrib,
+            RoutineSlot.afterIsha,
+          ],
         ),
         DhikrPresetItem(
           title: l10n.presetAllahuAkbar,
-          categoryName: l10n.presetCategoryPraise,
+          categoryName: 'Tasbih',
           targetValue: 34,
           iconKey: 'auto_awesome',
+          routineSlots: const [
+            RoutineSlot.afterFajr,
+            RoutineSlot.afterDhuhr,
+            RoutineSlot.afterAsr,
+            RoutineSlot.afterMaghrib,
+            RoutineSlot.afterIsha,
+          ],
         ),
       ],
     ),
@@ -185,15 +216,59 @@ List<DhikrPresetPack> _presetPacks(AppLocalizations l10n) {
       items: [
         DhikrPresetItem(
           title: l10n.presetAstaghfirullah,
-          categoryName: l10n.presetCategorySeekingForgiveness,
+          categoryName: 'Istighfar',
           targetValue: 100,
           iconKey: 'repeat',
         ),
         DhikrPresetItem(
           title: l10n.presetDuroodShareef,
-          categoryName: l10n.presetCategoryPraise,
+          categoryName: 'Durood',
           targetValue: 100,
           iconKey: 'favorite',
+        ),
+      ],
+    ),
+    // Morning and evening (preset plan step 5, the user's list
+    // 2026-11-19): after Fajr and after Maghrib. The name has the Arabic,
+    // the description the pronunciation and meaning.
+    DhikrPresetPack(
+      title: l10n.presetSunnahDhikrPack,
+      description: l10n.presetSunnahDhikrPackDescription,
+      items: [
+        DhikrPresetItem(
+          title: l10n.presetAllahummaAjirni,
+          description: l10n.presetAllahummaAjirniNote,
+          categoryName: 'Istighfar',
+          targetValue: 7,
+          iconKey: 'repeat',
+          // Abu Dawud 5079 (Al-Albani: weak).
+          routineSlots: const [RoutineSlot.afterFajr, RoutineSlot.afterMaghrib],
+        ),
+        DhikrPresetItem(
+          title: l10n.presetSayyidulIstighfar,
+          description: l10n.presetSayyidulIstighfarNote,
+          categoryName: 'Istighfar',
+          targetValue: 1,
+          iconKey: 'repeat',
+          // Bukhari 6306: in the morning and in the evening.
+          routineSlots: const [RoutineSlot.afterFajr, RoutineSlot.afterMaghrib],
+        ),
+        DhikrPresetItem(
+          title: l10n.presetLaIlahaIllallahWahdahu,
+          description: l10n.presetLaIlahaIllallahWahdahuNote,
+          categoryName: 'Tasbih',
+          targetValue: 10,
+          iconKey: 'auto_awesome',
+          routineSlots: const [RoutineSlot.afterFajr, RoutineSlot.afterMaghrib],
+        ),
+        DhikrPresetItem(
+          title: l10n.presetSubhanAllahiWaBihamdihi,
+          description: l10n.presetSubhanAllahiWaBihamdihiNote,
+          categoryName: 'Tasbih',
+          targetValue: 100,
+          iconKey: 'fingerprint',
+          // Bukhari 6405: a hundred times a day.
+          routineSlots: const [RoutineSlot.afterFajr],
         ),
       ],
     ),

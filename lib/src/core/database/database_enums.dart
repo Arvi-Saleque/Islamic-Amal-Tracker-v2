@@ -353,6 +353,9 @@ enum ReminderTone {
 enum RoutineSlot {
   tahajjud('tahajjud'),
   afterFajr('after_fajr'),
+  // Needs supabase/migrations 0069 on the server (routine_slot and
+  // builtin_key checks) before a release.
+  duha('duha'),
   afterDhuhr('after_dhuhr'),
   afterAsr('after_asr'),
   afterMaghrib('after_maghrib'),

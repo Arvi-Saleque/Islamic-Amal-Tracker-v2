@@ -2927,6 +2927,183 @@ that time.
 - No AndroidManifest, Gradle or Supabase change since 2.2.1+2082.
 - Checklist and Play release notes: `docs/notes/release-2.2.2.md`.
 
+### 87. Preset quick fixes (2026-11-18, branch feat/preset-quick-fixes)
+Step 1 of the preset plan in the Claude Doc "আমল ট্র্যাকার — প্রিসেট ও
+ডিফল্ট তালিকা" (section "প্রস্তাব", part 1; the user approved the plan
+2026-11-18). Presets only: items users already have are not changed.
+- Amal page: "মিসওয়াক স্টার্টার" and "আয়াতুল কুরসি স্টার্টার" now add ONE
+  item each (`use_miswak` = "মিসওয়াক ব্যবহার", new `ayatul_kursi` =
+  `presetAyatulKursi`) in all five "after the prayer" times instead of five
+  items. `DailyAmalPresetItem.routineSlots` (list) and `legacyKeys` (an old
+  per-prayer item counts as already added). Surah Mulk preset: before sleep
+  (Tirmidhi 2892, as in onboarding).
+- Dhikr page: categories are the built-in Tasbih / Istighfar / Durood (no
+  more new "প্রশংসা" / "ক্ষমা প্রার্থনা" categories); SubhanAllah,
+  Alhamdulillah, Allahu Akbar after every prayer (Muslim 597).
+  `DhikrPresetItem.routineSlots`.
+- Reading page and onboarding: Quran after Fajr, tafsir after Maghrib,
+  hadith after Isha; onboarding tasbih after every prayer. The finish step
+  shows "৩৩ বার · প্রতি নামাজের পর" (`onboardingPresetAfterEveryPrayer`).
+- Fixed on the way: the amal preset's dedupe never matched the Bangla
+  titles "সূরা ইয়াসিন", "সূরা ওয়াকিয়াহ", "সূরা মুলক" (adding the pack twice
+  made copies); `DailyAmalL10nHelper` knows them now.
+- Spelling: "মিসওয়াক স্টার্টার" (was মেসওয়াক). Other spellings (দরুদ/দরূদ,
+  যিকির/জিকির) left for later: they are in many strings.
+- Packs are public for tests: `dailyAmalPresetPacks`, `dhikrPresetPacks`,
+  `readingPresetPacks`. Test: `test/features/tracker/preset_quick_fixes_test.dart`.
+- Next steps of the plan: see 88, then own message on any reminder, new
+  routine times (Duha, last third), new presets, templates.
+
+### 88. Reminder defaults by brother / sister (2026-11-18, branch feat/reminder-gender-defaults)
+Step 2 of the preset plan (doc section 6; the user's decisions 2026-11-18:
+brothers follow the jamaat, sisters get awal, messages to match).
+- `JamaahCoreReminders.defaultScheduleFor(prayer, gender:)`: Maghrib 5
+  minutes after the start for everyone; a woman's other core prayer
+  reminders 10 after (`awalOffsetMinutes`, awal), the rest 30 after. Dhuhr is no longer a fixed 1 pm.
+  `isAppDefault` (an app time now or before: +30, +10, Maghrib +5/+10, Dhuhr
+  13:00/14:00) and `followGenderDefaults()` (only those move; before-jamaat
+  and the user's own times stay). Called after `followAll()` when ভাই/বোন
+  is saved (`PrayerGenderService.save`). A man with a jamaat time keeps the
+  "before the jamaat" reminder (already there since 2026-11-13).
+- `applyDefaultsV3Once()` on app start (synced setting
+  `reminders.core_defaults_v3`): `followGenderDefaults()` plus the evening
+  azkar from 30 to 25 minutes after Maghrib, 20 after the Maghrib reminder
+  (`eveningAzkarDefault`; the user's choice, not "before Maghrib"), only if
+  it still has the old time. The seed and
+  `verifyCoreReminders` still say Dhuhr 13:00 / evening +30; this one-time
+  step moves them on the first start.
+- Texts (`coreReminderBody(..., gender:)`, read from the synced setting in
+  `ReminderNotificationService._readPrayerGender`): a woman "আউয়াল ওয়াক্তেই
+  সালাত আদায় করে নিন…", a man "মসজিদে জামাতের সাথে…", a man's Dhuhr on a
+  Friday "আজ জুমুআ…"; not answered: the old per-prayer texts. The user's
+  own note still wins.
+- "ফজরের জন্য ঘুম" preset: 9:30 pm (was 10 pm, the same minute as the core
+  "before sleep"). Amal presets: an item in a routine time whose automatic
+  routine reminders are on gets no reminder of its own.
+- Test: `test/features/reminders/reminder_gender_defaults_test.dart`.
+- A sister's excused days (user's decisions 2026-11-18: the prayers are
+  marked excused every day, the switch turns itself off after 10 days):
+  switch "নামাজে ছাড়ের দিন চলছে" on the profile's prayer card for "বোন"
+  only (`_ExcusedPeriodSwitch` in `settings_detail_pages.dart`), synced
+  setting `prayer.excused_period_start` (yyyy-MM-dd).
+  `prayer/domain/excused_period.dart` (10 days, `excusedPeriodCovers`,
+  `excusedPeriodDaysLeft`), `prayer/data/excused_period_store.dart`
+  (`isExcusedPeriodDay`, read straight from the database),
+  `prayer/data/excused_period_service.dart` (`turnOn`, `turnOff`,
+  `syncDays`). The prayer scheduler's `_scheduleDayRule` skips the five
+  core prayer reminders on those days (the azkar and her own reminders
+  still ring); on/off reschedules the coming days. `syncDays()` on app
+  start marks every covered day up to today with the prayer page's
+  whole-day switch (`prayer.day_excused.<date>`, open prayers to excused),
+  and clears the switch when the 10 days are over or she is no longer
+  "বোন" (`PrayerGenderService.save` turns it off too). Off by hand: today's
+  switch-excused prayers go back to "not marked"; earlier days stay.
+  A prayer reminder's type cannot be changed in the editor, so a clock-time
+  Dhuhr can only come from the old 1 pm default: `isAppDefault` counts any
+  clock-time Dhuhr, and `applyDefaultsV3Once` moves it after the start
+  (user's decision 2026-11-18), so the switch reaches all five. New
+  installs: the seed and `verifyCoreReminders` now give Dhuhr +30 after
+  its start and the evening azkar +25, the same as an updated phone.
+  Test: `test/features/prayer/excused_period_test.dart`.
+
+### 89. Own message on reminders (2026-11-19, branch feat/reminder-own-message)
+
+Plan step 3: the user can write their own text for any reminder.
+- Reminder sheet: every non-custom reminder (core prayer/azkar/night amal,
+  presets, amal, dua, day plan) has "নিজের মেসেজ (ঐচ্ছিক)" before the
+  preview. It is the rule's `note`, which `resolveTitleAndBody` already
+  puts before the app's text, so the notification and full screen use it.
+  Empty saves null (back to the app's text); "অ্যাপের মেসেজে ফিরুন"
+  clears it. When editing, the hint is the app's own text
+  (`resolveTitleAndBody` with the note removed). The save no longer takes
+  `widget.note` first for non-custom reminders: the field starts with
+  `reminder.note ?? widget.note`, so an untouched field saves the same.
+  `ensureCoreReminderRules` and `replaceReminderSchedule` keep the note.
+- Durood/Istighfar: `DhikrIntervalSettings.message` (JSON `message`,
+  trimmed, max 200, `copyWith(clearMessage: true)`), a "নিজের মেসেজ" row
+  with a dialog in the settings card. `dhikrIntervalNativeLabels` uses it
+  for the body; when both are due together and either has its own text,
+  both texts are shown, one per line. Synced with the other app settings.
+- Test: `test/features/reminders/reminder_own_message_test.dart`.
+
+### 90. Routine times: Tahajjud, Duha, sleep time (2026-11-19, branch feat/routine-times)
+
+Plan step 4 (user's choices 2026-11-19).
+- Tahajjud starts at the night's last third: `PlanTimePoint.nightLastThird`
+  (Fajr -1440, a value no real time uses; the server accepts -1440..2880,
+  so a stored one follows the season). `PrayerMinutes.minuteOf` resolves
+  it: Fajr minus (Maghrib to Fajr)/3, rounded to 5 minutes (about 4 h in
+  a Dhaka winter, 3 h in summer). Every place that turned a point into a
+  minute goes through `minuteOf`. A stored Tahajjud row still at the old
+  default (Fajr -60 to -10, every day) reads as the new default
+  (`_atOldTahajjudDefault`); a moved one stays. The editor offers "রাতের
+  শেষ তৃতীয়াংশ" for Tahajjud's start (the offset buttons are off while
+  it is chosen). A reminder can't follow it: `blockReminderStartPoint`
+  rings it at the fallback third (Fajr -220). Known and accepted: an app
+  older than this on a second phone shows a stored marker as Fajr -24 h.
+- New built-in time `RoutineSlot.duha` ('duha', after "After Fajr"):
+  sunrise +20 to Dhuhr -15, sun path group Fajr. **Needs
+  `supabase/migrations/0069_routine_time_duha.sql` on the live project
+  before a release** (sync_routine_slot_valid, the builtin_key check, the
+  builtin_keys list in sync_push_planner_v1); the user runs it.
+- Sleep time: "সাধারণত কখন ঘুমান?" in onboarding's finish step and as a
+  routine page card (`SleepTimeCard`, under the nudge banner) while
+  "Before sleep" is at 10 pm and `routine.sleep_time_asked` (synced) is
+  not set. Choices 10 pm to midnight or any time; "Before sleep" becomes
+  the 30 minutes before it (`saveSleepTime` pins it with clock times).
+  Code: `routine_times/presentation/sleep_time.dart`.
+- Test: `test/features/routine_times/routine_times_plan_test.dart`.
+
+### 91. Presets from the authentic list (2026-11-19, branch feat/authentic-presets)
+
+Plan step 5 (from the preset doc's list; Yasin/Waqiah stay as they are).
+- Dhikr pack "সকাল-সন্ধ্যার সুন্নাহ যিকির" (the user's list): after Fajr
+  and after Maghrib "Allahumma ajirni minan-nar" 7 (Abu Dawud 5079,
+  Al-Albani: weak), Sayyidul Istighfar 1 (Bukhari 6306), La ilaha
+  illallahu wahdahu 10; after Fajr SubhanAllahi wa bihamdihi 100 (Bukhari
+  6405). Built-in Istighfar/Tasbih categories. Each name is "Bangla name ·
+  Arabic" (the user wants the Arabic readable; `ArabicAwareName` shows it
+  in the Arabic font, a tap opens it big) and the item description is the
+  Bangla pronunciation, meaning and when (shown under it, big). Arabic
+  from sunnah.com.
+- Durood/Istighfar reminders: "Recited" never falls back to Sayyidul
+  Istighfar or "Allahumma ajirni" (`_otherPresetKeys`), and
+  `_withLocalTrackerItemId` now keeps the own message (§89's message was
+  dropped before it reached native).
+- Amal pack "দিন-রাতের সুন্নাহ আমল": Duha prayer (`duha` time, Nafl
+  Prayer category, Muslim 720), last 2 ayat of Al-Baqarah (After Isha,
+  Bukhari 5009), Surah As-Sajdah (Before sleep, Tirmidhi 2892). No
+  reminders of their own (the routine's nudges cover them).
+- Both helpers map the titles in both languages (and both spellings of
+  য়) to keys `sayyidul_istighfar`, `subhanallahi_wa_bihamdihi`,
+  `la_ilaha_wahdahu`, `allahumma_ajirni`, `duha_prayer`,
+  `baqarah_last_two`, `surah_sajdah`.
+- Test: `test/features/tracker/authentic_presets_test.dart`.
+
+### 92. Day templates bring the regular amal (2026-11-19, branch feat/routine-templates)
+
+Plan step 6 (the user's decisions 2026-11-19).
+- Day templates (`plan_templates.dart`): school/college and madrasa are
+  gone; university, job, freelancer stay; new `sister` ("বোনদের জন্য":
+  Qur'an and dhikr after Fajr, housework, Duha 10:00-10:30 as the
+  built-in `duha` time, study or skill, lunch and rest, family after Asr,
+  Islamic study after Maghrib, sleep 22:30).
+- Every template brings one "regular" amal set
+  (`routine_times/data/routine_amal_set.dart`, 16 items over the Amal,
+  Dhikr and Reading pages, each in its routine time): morning/evening
+  azkar, tasbih 33/33/34 and Ayatul Kursi after every prayer, the four
+  morning-evening dhikr of §91, Quran 10 minutes, Duha, end of
+  Al-Baqarah, Mulk, As-Sajdah, Tahajjud 2 rakah.
+- Never a second copy (the user's rule: nothing redundant on any page):
+  an item is found by its page's canonical title key (both languages) or
+  an onboarding metadata key (`aliases`) and only gets its missing times;
+  the old five "Ayatul Kursi (Fajr)..." items count as having it
+  (`legacyKeys`, nothing added). A second template adds no amal.
+- The template sheet lists the set under the blocks with ticks ("আগে
+  থেকেই আছে" / "সময় যোগ হবে"); "{count}টা যোগ করুন" counts both.
+- Test: `test/features/routine_times/routine_amal_set_test.dart`,
+  `plan_templates_test.dart` updated.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

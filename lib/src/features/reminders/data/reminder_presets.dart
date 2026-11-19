@@ -93,8 +93,9 @@ const List<ReminderPreset> reminderPresets = [
     iconKey: 'nights_stay_rounded',
     colorToken: 'settings',
     scheduleType: ReminderScheduleType.fixedTime,
-    defaultHour: 22,
-    defaultMinute: 0,
+    // 9:30 pm: not in the same minute as the core "before sleep" (10 pm).
+    defaultHour: 21,
+    defaultMinute: 30,
   ),
   ReminderPreset(
     id: 'streak_protection',

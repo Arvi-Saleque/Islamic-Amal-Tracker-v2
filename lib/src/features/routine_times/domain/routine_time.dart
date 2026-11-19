@@ -28,15 +28,23 @@ class BuiltinRoutineTimeDefault {
 /// Prayers take 20 minutes on the timeline (`prayerSpotsFor`), so no
 /// default window runs into a prayer.
 const builtinRoutineTimeDefaults = <RoutineSlot, BuiltinRoutineTimeDefault>{
+  // The night's last third (Bukhari 1145), up to 10 minutes before Fajr.
   RoutineSlot.tahajjud: BuiltinRoutineTimeDefault(
     slot: RoutineSlot.tahajjud,
-    start: PlanTimePoint(anchor: PlanAnchor.fajr, minutes: -60),
+    start: PlanTimePoint.nightLastThird,
     end: PlanTimePoint(anchor: PlanAnchor.fajr, minutes: -10),
   ),
   RoutineSlot.afterFajr: BuiltinRoutineTimeDefault(
     slot: RoutineSlot.afterFajr,
     start: PlanTimePoint(anchor: PlanAnchor.fajr, minutes: 20),
     end: PlanTimePoint(anchor: PlanAnchor.sunrise, minutes: 0),
+  ),
+  // Duha (Muslim 720): from 20 minutes after sunrise to 15 minutes before
+  // Dhuhr (the time just before noon is not for prayer).
+  RoutineSlot.duha: BuiltinRoutineTimeDefault(
+    slot: RoutineSlot.duha,
+    start: PlanTimePoint(anchor: PlanAnchor.sunrise, minutes: 20),
+    end: PlanTimePoint(anchor: PlanAnchor.dhuhr, minutes: -15),
   ),
   RoutineSlot.afterDhuhr: BuiltinRoutineTimeDefault(
     slot: RoutineSlot.afterDhuhr,
@@ -221,15 +229,28 @@ class RoutineTime {
   AmalTimeGroup groupOn(PrayerMinutes prayers) {
     final slot = builtin;
     if (slot != null) return AmalTimeGroup.ofSlot(slot);
-    final startMinute = start.anchor == PlanAnchor.fixed
-        ? start.minutes
-        : prayers.of(start.anchor) + start.minutes;
+    final startMinute = prayers.minuteOf(start);
     return amalTimeGroupAt(startMinute % 1440, prayers);
   }
 }
 
-/// Every routine time: the eight built-in ones in day order (the user's
-/// change where there is one), then the user's own times. [rules] are
+/// Tahajjud's default before 2026-11-19 (Fajr -60 to -10). A stored
+/// Tahajjud still at it was only added to the routine, not moved, so it
+/// reads as the new default and follows the night's last third.
+const _oldTahajjudStart = PlanTimePoint(anchor: PlanAnchor.fajr, minutes: -60);
+
+bool _atOldTahajjudDefault(
+  PlanBlockRule change,
+  BuiltinRoutineTimeDefault base,
+) =>
+    base.slot == RoutineSlot.tahajjud &&
+    change.start == _oldTahajjudStart &&
+    change.end == base.end &&
+    change.repeat.onDate == null &&
+    change.repeat.mask == base.repeat.mask;
+
+/// Every routine time: the built-in ones in day order (the user's change
+/// where there is one), then the user's own times. [rules] are
 /// `DayPlannerRepository.watchRoutineTimeRules` (live, not archived).
 List<RoutineTime> resolveRoutineTimes(List<PlanBlockRule> rules) {
   final changes = <String, PlanBlockRule>{
@@ -255,7 +276,9 @@ List<RoutineTime> resolveRoutineTimes(List<PlanBlockRule> rules) {
         blockId: change?.id,
         pinned: change != null,
         category: LifeCategoryDefault.ibadah.key,
-        start: change?.start ?? base.start,
+        start: change == null || _atOldTahajjudDefault(change, base)
+            ? base.start
+            : change.start,
         end: change?.end ?? base.end,
         repeat: change?.repeat ?? base.repeat,
         defaults: base,
@@ -312,7 +335,8 @@ List<RoutineTime> routineTimesInDayOrder(
   PrayerMinutes prayers,
 ) => [
   for (final group in AmalTimeGroup.prayers) ...[
-    for (final slot in group.slots) ...times.where((time) => time.builtin == slot),
+    for (final slot in group.slots)
+      ...times.where((time) => time.builtin == slot),
     ...times.where((time) => time.isCustom && time.groupOn(prayers) == group),
   ],
 ];

@@ -1533,7 +1533,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetMiswakStarterDescription.
   ///
   /// In en, this message translates to:
-  /// **'Sunnah of using Miswak with 5 daily prayers.'**
+  /// **'Sunnah of miswak with the five prayers, one amal in all five times.'**
   String get presetMiswakStarterDescription;
 
   /// No description provided for @presetAyatulKursiStarter.
@@ -1545,7 +1545,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetAyatulKursiStarterDescription.
   ///
   /// In en, this message translates to:
-  /// **'Read Ayatul Kursi after every obligatory prayer.'**
+  /// **'Ayatul Kursi after every obligatory prayer, one amal in all five times.'**
   String get presetAyatulKursiStarterDescription;
 
   /// No description provided for @presetQuranStarter.
@@ -1661,6 +1661,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use miswak'**
   String get presetUseMiswak;
+
+  /// No description provided for @presetAyatulKursi.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayatul Kursi'**
+  String get presetAyatulKursi;
+
+  /// No description provided for @onboardingPresetAfterEveryPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'after every prayer'**
+  String get onboardingPresetAfterEveryPrayer;
 
   /// No description provided for @presetCategoryMiswak.
   ///
@@ -7187,6 +7199,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log today\'s amal in the tracker before sleeping. Make wudu with miswak and read the bedtime azkar.'**
   String get core_reminder_night_amal_body;
+
+  /// No description provided for @coreReminderAwalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray early in its time. Don't forget miswak during wudu. Time left in this prayer: {remaining}.'**
+  String coreReminderAwalBody(String remaining);
+
+  /// No description provided for @coreReminderAwalBodyPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray early in its time. Don't forget miswak during wudu.'**
+  String get coreReminderAwalBodyPlain;
+
+  /// No description provided for @coreReminderJamaatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try to pray with the jama'ah in the mosque. Don't forget miswak during wudu. Time left in this prayer: {remaining}.'**
+  String coreReminderJamaatBody(String remaining);
+
+  /// No description provided for @coreReminderJamaatBodyPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try to pray with the jama'ah in the mosque. Don't forget miswak during wudu.'**
+  String get coreReminderJamaatBodyPlain;
+
+  /// No description provided for @coreReminderJumuahBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It's Jumu'ah. Take a ghusl, go to the mosque early and listen to the khutbah.'**
+  String get coreReminderJumuahBody;
 
   /// No description provided for @core_reminder_fajr_body_plain.
   ///
@@ -21989,6 +22031,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Takbir-e-ula (no rakat missed) 1 point, masbuq (a rakat missed) 0.8. Widget buttons: takbir-e-ula, masbuq, awal.'**
   String get jamaatSplitDescription;
+
+  /// No description provided for @reminderOwnMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own message (optional)'**
+  String get reminderOwnMessageTitle;
+
+  /// No description provided for @reminderOwnMessageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown in the notification and on the full screen. Leave it empty for the app\'s message.'**
+  String get reminderOwnMessageHelp;
+
+  /// No description provided for @reminderOwnMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it your way'**
+  String get reminderOwnMessageHint;
+
+  /// No description provided for @reminderOwnMessageReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the app\'s message'**
+  String get reminderOwnMessageReset;
+
+  /// No description provided for @dhikrIntervalOwnMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own message'**
+  String get dhikrIntervalOwnMessage;
+
+  /// No description provided for @dhikrIntervalOwnMessageApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App\'s message'**
+  String get dhikrIntervalOwnMessageApp;
+
+  /// No description provided for @dhikrIntervalOwnMessageMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your text'**
+  String get dhikrIntervalOwnMessageMine;
+
+  /// No description provided for @routineSlotDuha.
+  ///
+  /// In en, this message translates to:
+  /// **'Duha'**
+  String get routineSlotDuha;
+
+  /// No description provided for @plannerNightLastThird.
+  ///
+  /// In en, this message translates to:
+  /// **'Last third of the night'**
+  String get plannerNightLastThird;
+
+  /// No description provided for @sleepTimeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'When do you usually sleep?'**
+  String get sleepTimeQuestion;
+
+  /// No description provided for @sleepTimeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'"Before sleep" will be the 30 minutes before it. You can change it later on the routine page.'**
+  String get sleepTimeBody;
+
+  /// No description provided for @sleepTimeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other time'**
+  String get sleepTimeOther;
+
+  /// No description provided for @presetSunnahDhikrPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning & evening sunnah dhikr'**
+  String get presetSunnahDhikrPack;
+
+  /// No description provided for @presetSunnahDhikrPackDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'After Fajr and Maghrib: refuge from the Fire 7 times, Sayyidul Istighfar, tahlil 10 times; after Fajr SubhanAllahi wa bihamdihi 100 times'**
+  String get presetSunnahDhikrPackDescription;
+
+  /// No description provided for @presetSayyidulIstighfar.
+  ///
+  /// In en, this message translates to:
+  /// **'Sayyidul Istighfar · اللَّهُمَّ أَنْتَ رَبِّي، لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ'**
+  String get presetSayyidulIstighfar;
+
+  /// No description provided for @presetSubhanAllahiWaBihamdihi.
+  ///
+  /// In en, this message translates to:
+  /// **'SubhanAllahi wa bihamdihi · سُبْحَانَ اللَّهِ وَبِحَمْدِهِ'**
+  String get presetSubhanAllahiWaBihamdihi;
+
+  /// No description provided for @presetLaIlahaIllallahWahdahu.
+  ///
+  /// In en, this message translates to:
+  /// **'La ilaha illallahu wahdahu · لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ'**
+  String get presetLaIlahaIllallahWahdahu;
+
+  /// No description provided for @presetDaySunnahPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunnah amal of the day and night'**
+  String get presetDaySunnahPack;
+
+  /// No description provided for @presetDaySunnahPackDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Duha prayer, the last 2 ayat of Al-Baqarah after Isha, Surah As-Sajdah before sleep'**
+  String get presetDaySunnahPackDescription;
+
+  /// No description provided for @presetDuhaPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Duha prayer'**
+  String get presetDuhaPrayer;
+
+  /// No description provided for @presetBaqarahLastTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 2 ayat of Al-Baqarah'**
+  String get presetBaqarahLastTwo;
+
+  /// No description provided for @presetSurahSajdah.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah As-Sajdah'**
+  String get presetSurahSajdah;
+
+  /// No description provided for @presetAllahummaAjirni.
+  ///
+  /// In en, this message translates to:
+  /// **'Allahumma ajirni minan-nar · اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ'**
+  String get presetAllahummaAjirni;
+
+  /// No description provided for @presetAllahummaAjirniNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Allahumma ajirni minan-nar.\nO Allah, protect me from the Fire.\nSeven times after Fajr and Maghrib (Abu Dawud 5079).'**
+  String get presetAllahummaAjirniNote;
+
+  /// No description provided for @presetSayyidulIstighfarNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Allahumma anta rabbi, la ilaha illa anta, khalaqtani wa ana \'abduka, wa ana \'ala \'ahdika wa wa\'dika mastata\'tu, a\'udhu bika min sharri ma sana\'tu, abu\'u laka bini\'matika \'alayya, wa abu\'u laka bidhanbi, faghfir li, fa innahu la yaghfirudh-dhunuba illa anta.\nO Allah, You are my Lord, there is no god but You. You created me and I am Your servant, and I keep Your covenant and promise as much as I can. I seek refuge in You from the evil of what I have done. I acknowledge Your blessings upon me and I admit my sins, so forgive me, for none forgives sins but You.\nMorning and evening (Bukhari 6306).'**
+  String get presetSayyidulIstighfarNote;
+
+  /// No description provided for @presetLaIlahaIllallahWahdahuNote.
+  ///
+  /// In en, this message translates to:
+  /// **'La ilaha illallahu wahdahu la sharika lahu, lahul-mulku wa lahul-hamdu, wa huwa \'ala kulli shay\'in qadir.\nNone has the right to be worshipped but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.\nTen times after Fajr and Maghrib.'**
+  String get presetLaIlahaIllallahWahdahuNote;
+
+  /// No description provided for @presetSubhanAllahiWaBihamdihiNote.
+  ///
+  /// In en, this message translates to:
+  /// **'SubhanAllahi wa bihamdihi.\nGlory be to Allah, and praise be to Him.\nA hundred times a day (Bukhari 6405).'**
+  String get presetSubhanAllahiWaBihamdihiNote;
+
+  /// No description provided for @presetTahajjudTwoRakah.
+  ///
+  /// In en, this message translates to:
+  /// **'Tahajjud 2 rakah'**
+  String get presetTahajjudTwoRakah;
+
+  /// No description provided for @plannerTemplateAmalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'These amal come with it'**
+  String get plannerTemplateAmalTitle;
+
+  /// No description provided for @plannerTemplateAmalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each goes into its routine time. Ones you already have are not added again; only their missing times are added.'**
+  String get plannerTemplateAmalBody;
+
+  /// No description provided for @plannerTemplateAmalAddTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Already there · its times will be added'**
+  String get plannerTemplateAmalAddTimes;
+
+  /// No description provided for @plannerTemplateAddAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count}'**
+  String plannerTemplateAddAll(String count);
+
+  /// No description provided for @plannerTemplateAddedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} added'**
+  String plannerTemplateAddedAll(String count);
+
+  /// No description provided for @excusedPeriodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused days (no prayers)'**
+  String get excusedPeriodTitle;
+
+  /// No description provided for @excusedPeriodDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on during your period or postnatal bleeding: the five prayer reminders stay quiet and the prayers count as excused. Turns off by itself after 10 days.'**
+  String get excusedPeriodDescription;
+
+  /// No description provided for @excusedPeriodOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On, {days} more days. Turn it off when they end, or it turns off by itself.'**
+  String excusedPeriodOn(String days);
 
   /// No description provided for @widgetFardTakbirUlaShort.
   ///

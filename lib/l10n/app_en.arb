@@ -317,9 +317,9 @@
   "reflectionStatusRequired": "Choose a reflection status",
   "privateNoteSaved": "Private note saved",
   "presetMiswakStarter": "Miswak Starter",
-  "presetMiswakStarterDescription": "Sunnah of using Miswak with 5 daily prayers.",
+  "presetMiswakStarterDescription": "Sunnah of miswak with the five prayers, one amal in all five times.",
   "presetAyatulKursiStarter": "Ayatul Kursi Starter",
-  "presetAyatulKursiStarterDescription": "Read Ayatul Kursi after every obligatory prayer.",
+  "presetAyatulKursiStarterDescription": "Ayatul Kursi after every obligatory prayer, one amal in all five times.",
   "presetQuranStarter": "Quran Starter",
   "presetQuranStarterDescription": "Surah Yasin, Waqiah, and Mulk with reminders.",
   "presetBasicDailyStarter": "Basic Daily Starter",
@@ -339,6 +339,8 @@
   "presetGiveCharity": "Give Charity",
   "presetHelpSomeone": "Help Someone",
   "presetUseMiswak": "Use miswak",
+  "presetAyatulKursi": "Ayatul Kursi",
+  "onboardingPresetAfterEveryPrayer": "after every prayer",
   "presetCategoryMiswak": "Miswak",
   "presetReadSurahMulk": "Surah Mulk",
   "presetCategoryQuran": "Quran",
@@ -2071,6 +2073,25 @@
   "core_reminder_morning_azkar_body": "Read the masnun dhikr and duas after Fajr.",
   "core_reminder_evening_azkar_body": "Read the masnun dhikr and duas after Maghrib.",
   "core_reminder_night_amal_body": "Log today's amal in the tracker before sleeping. Make wudu with miswak and read the bedtime azkar.",
+  "coreReminderAwalBody": "Pray early in its time. Don't forget miswak during wudu. Time left in this prayer: {remaining}.",
+  "@coreReminderAwalBody": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "coreReminderAwalBodyPlain": "Pray early in its time. Don't forget miswak during wudu.",
+  "coreReminderJamaatBody": "Try to pray with the jama'ah in the mosque. Don't forget miswak during wudu. Time left in this prayer: {remaining}.",
+  "@coreReminderJamaatBody": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "coreReminderJamaatBodyPlain": "Try to pray with the jama'ah in the mosque. Don't forget miswak during wudu.",
+  "coreReminderJumuahBody": "It's Jumu'ah. Take a ghusl, go to the mosque early and listen to the khutbah.",
   "core_reminder_fajr_body_plain": "Pray Fajr now. Don't forget miswak during wudu.",
   "core_reminder_dhuhr_body_plain": "Pray Dhuhr now. Don't forget miswak during wudu.",
   "core_reminder_asr_body_plain": "Pray Asr now. Don't forget miswak during wudu.",
@@ -5843,6 +5864,16 @@
   "fardJamaatSplitHint": "Takbir-e-ula: from the first takbir, or no rakat missed · Masbuq: at least one rakat missed",
   "jamaatSplitTitle": "Split jamaat into takbir-e-ula and masbuq",
   "jamaatSplitDescription": "Takbir-e-ula (no rakat missed) 1 point, masbuq (a rakat missed) 0.8. Widget buttons: takbir-e-ula, masbuq, awal.",
+  "excusedPeriodTitle": "Excused days (no prayers)",
+  "excusedPeriodDescription": "Turn on during your period or postnatal bleeding: the five prayer reminders stay quiet and the prayers count as excused. Turns off by itself after 10 days.",
+  "excusedPeriodOn": "On, {days} more days. Turn it off when they end, or it turns off by itself.",
+  "@excusedPeriodOn": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "widgetFardTakbirUlaShort": "T",
   "widgetFardMasbuqShort": "M",
   "takbirUlaCardTitle": "Takbir-e-ula: {days}/{goal} days",
@@ -5876,5 +5907,40 @@
   "dhikrDayTotal": "Today in all: {done}/{target}",
   "@dhikrDayTotal": {"placeholders": {"done": {"type": "String"}, "target": {"type": "String"}}},
   "dhikrDayTotalNoTarget": "Today in all: {done}",
-  "@dhikrDayTotalNoTarget": {"placeholders": {"done": {"type": "String"}}}
+  "@dhikrDayTotalNoTarget": {"placeholders": {"done": {"type": "String"}}},
+  "reminderOwnMessageTitle": "Your own message (optional)",
+  "reminderOwnMessageHelp": "Shown in the notification and on the full screen. Leave it empty for the app's message.",
+  "reminderOwnMessageHint": "Write it your way",
+  "reminderOwnMessageReset": "Use the app's message",
+  "dhikrIntervalOwnMessage": "Your own message",
+  "dhikrIntervalOwnMessageApp": "App's message",
+  "dhikrIntervalOwnMessageMine": "Your text",
+  "routineSlotDuha": "Duha",
+  "plannerNightLastThird": "Last third of the night",
+  "sleepTimeQuestion": "When do you usually sleep?",
+  "sleepTimeBody": "\"Before sleep\" will be the 30 minutes before it. You can change it later on the routine page.",
+  "sleepTimeOther": "Other time",
+  "presetSunnahDhikrPack": "Morning & evening sunnah dhikr",
+  "presetSunnahDhikrPackDescription": "After Fajr and Maghrib: refuge from the Fire 7 times, Sayyidul Istighfar, tahlil 10 times; after Fajr SubhanAllahi wa bihamdihi 100 times",
+  "presetSayyidulIstighfar": "Sayyidul Istighfar · اللَّهُمَّ أَنْتَ رَبِّي، لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ",
+  "presetSubhanAllahiWaBihamdihi": "SubhanAllahi wa bihamdihi · سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+  "presetLaIlahaIllallahWahdahu": "La ilaha illallahu wahdahu · لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+  "presetDaySunnahPack": "Sunnah amal of the day and night",
+  "presetDaySunnahPackDescription": "Duha prayer, the last 2 ayat of Al-Baqarah after Isha, Surah As-Sajdah before sleep",
+  "presetDuhaPrayer": "Duha prayer",
+  "presetBaqarahLastTwo": "Last 2 ayat of Al-Baqarah",
+  "presetSurahSajdah": "Surah As-Sajdah",
+  "presetAllahummaAjirni": "Allahumma ajirni minan-nar · اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ",
+  "presetAllahummaAjirniNote": "Allahumma ajirni minan-nar.\nO Allah, protect me from the Fire.\nSeven times after Fajr and Maghrib (Abu Dawud 5079).",
+  "presetSayyidulIstighfarNote": "Allahumma anta rabbi, la ilaha illa anta, khalaqtani wa ana 'abduka, wa ana 'ala 'ahdika wa wa'dika mastata'tu, a'udhu bika min sharri ma sana'tu, abu'u laka bini'matika 'alayya, wa abu'u laka bidhanbi, faghfir li, fa innahu la yaghfirudh-dhunuba illa anta.\nO Allah, You are my Lord, there is no god but You. You created me and I am Your servant, and I keep Your covenant and promise as much as I can. I seek refuge in You from the evil of what I have done. I acknowledge Your blessings upon me and I admit my sins, so forgive me, for none forgives sins but You.\nMorning and evening (Bukhari 6306).",
+  "presetLaIlahaIllallahWahdahuNote": "La ilaha illallahu wahdahu la sharika lahu, lahul-mulku wa lahul-hamdu, wa huwa 'ala kulli shay'in qadir.\nNone has the right to be worshipped but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.\nTen times after Fajr and Maghrib.",
+  "presetSubhanAllahiWaBihamdihiNote": "SubhanAllahi wa bihamdihi.\nGlory be to Allah, and praise be to Him.\nA hundred times a day (Bukhari 6405).",
+  "presetTahajjudTwoRakah": "Tahajjud 2 rakah",
+  "plannerTemplateAmalTitle": "These amal come with it",
+  "plannerTemplateAmalBody": "Each goes into its routine time. Ones you already have are not added again; only their missing times are added.",
+  "plannerTemplateAmalAddTimes": "Already there · its times will be added",
+  "plannerTemplateAddAll": "Add {count}",
+  "@plannerTemplateAddAll": {"placeholders": {"count": {"type": "String"}}},
+  "plannerTemplateAddedAll": "{count} added",
+  "@plannerTemplateAddedAll": {"placeholders": {"count": {"type": "String"}}}
 }

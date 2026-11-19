@@ -58,6 +58,7 @@ class DhikrIntervalSettings {
     this.fullScreen = true,
     this.countPerTap = defaultCountPerTap,
     this.trackerItemId,
+    this.message,
   });
 
   static const defaultIntervalMinutes = 30;
@@ -67,6 +68,7 @@ class DhikrIntervalSettings {
   static const maxIntervalMinutes = 240;
   static const maxQuietSlots = 3;
   static const maxCountPerTap = 1000;
+  static const maxMessageLength = 200;
   static const intervalPresets = [30, 45, 60, 90, 120, 180];
 
   final DhikrIntervalKind kind;
@@ -88,6 +90,9 @@ class DhikrIntervalSettings {
   /// The dhikr tracker item "Recited" adds to.
   final String? trackerItemId;
 
+  /// The user's own notification text; null shows the app's text.
+  final String? message;
+
   DhikrIntervalSettings copyWith({
     bool? enabled,
     int? intervalMinutes,
@@ -97,6 +102,8 @@ class DhikrIntervalSettings {
     bool? fullScreen,
     int? countPerTap,
     String? trackerItemId,
+    String? message,
+    bool clearMessage = false,
   }) {
     return DhikrIntervalSettings(
       kind: kind,
@@ -108,7 +115,20 @@ class DhikrIntervalSettings {
       fullScreen: fullScreen ?? this.fullScreen,
       countPerTap: clampCount(countPerTap ?? this.countPerTap),
       trackerItemId: trackerItemId ?? this.trackerItemId,
+      message: clearMessage
+          ? null
+          : cleanMessage(message) ?? (message == null ? this.message : null),
     );
+  }
+
+  /// Trimmed and cut to [maxMessageLength]; empty becomes null.
+  static String? cleanMessage(Object? text) {
+    if (text is! String) return null;
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return null;
+    return trimmed.length > maxMessageLength
+        ? trimmed.substring(0, maxMessageLength)
+        : trimmed;
   }
 
   static int clampInterval(int minutes) =>
@@ -125,6 +145,7 @@ class DhikrIntervalSettings {
     'fullScreen': fullScreen,
     'countPerTap': countPerTap,
     if (trackerItemId != null) 'trackerItemId': trackerItemId,
+    if (message != null) 'message': message,
   };
 
   String encode() => jsonEncode(toJson());
@@ -167,6 +188,7 @@ class DhikrIntervalSettings {
         trackerItemId: trackerItemId is String && trackerItemId.isNotEmpty
             ? trackerItemId
             : null,
+        message: cleanMessage(json['message']),
       );
     } catch (_) {
       return defaults;

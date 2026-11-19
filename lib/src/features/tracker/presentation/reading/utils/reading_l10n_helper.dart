@@ -82,6 +82,8 @@ class ReadingL10nHelper {
     switch (key) {
       case 'quran 10 minutes':
       case '১০ মিনিট কুরআন':
+      // The onboarding item's Bangla name.
+      case 'কুরআন ১০ মিনিট':
         return 'quran_10_minutes';
       case 'hadith 1-2':
       case '১-২টি হাদিস':

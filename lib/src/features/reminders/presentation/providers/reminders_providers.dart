@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/utils/app_date_utils.dart';
+import '../../../prayer/data/excused_period_service.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../prayer/data/prayer_time_service.dart';
 import '../../../prayer/data/prayer_time_anchor.dart';
@@ -872,6 +873,20 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
         await ref.read(jamaahCoreRemindersProvider).followAll() || didChange;
   } catch (error) {
     debugPrint('Core reminders could not follow the jamaat times: $error');
+  }
+  // Once: core prayer reminders by ভাই/বোন, evening azkar before Maghrib.
+  try {
+    didChange =
+        await ref.read(jamaahCoreRemindersProvider).applyDefaultsV3Once() ||
+        didChange;
+  } catch (error) {
+    debugPrint('Core reminder defaults v3 failed: $error');
+  }
+  // A sister's excused days: mark the days, turn off after 10 days.
+  try {
+    await ref.read(excusedPeriodServiceProvider).syncDays();
+  } catch (error) {
+    debugPrint('Excused days sync failed: $error');
   }
 
   // 3. load active reminders

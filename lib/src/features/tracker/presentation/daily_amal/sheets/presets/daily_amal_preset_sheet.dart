@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../../core/database/app_database.dart';
 import '../../../../../../core/database/database_enums.dart';
+import '../../../../../../core/database/routine_time_key.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../data/tracker_repository.dart';
 import '../../utils/daily_amal_l10n_helper.dart';
 import '../../../../../reminders/data/reminder_repository.dart';
+import '../../../../../routine_times/presentation/routine_nudge_sync.dart';
+import '../../../../../settings/data/settings_repository.dart';
 import '../../models/daily_amal_preset_item.dart';
 import '../../models/daily_amal_preset_pack.dart';
 import 'daily_amal_preset_pack_card.dart';
@@ -43,7 +46,7 @@ class DailyAmalPresetSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final packs = _presetPacks(l10n);
+    final packs = dailyAmalPresetPacks(l10n);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -95,8 +98,23 @@ class DailyAmalPresetSheet extends ConsumerWidget {
 
     int reminderFailedCount = 0;
 
+    // The routine's own reminders already ring at these times: an item in
+    // such a time gets no second reminder of its own (plan, 2026-11-18).
+    final nudges = RoutineNudgeSettings.decode(
+      await ref
+          .read(settingsRepositoryProvider)
+          .getSettingValue(routineNudgeSettingKey),
+    );
+    bool routineRemindsIt(DailyAmalPresetItem item) =>
+        nudges.on &&
+        item.routineSlots.isNotEmpty &&
+        item.routineSlots.every(
+          (slot) => !nudges.off.contains(RoutineTimeKey.builtin(slot).value),
+        );
+
     for (final presetItem in selectedItems) {
-      if (existingTitleKeys.contains(presetItem.key)) {
+      if (existingTitleKeys.contains(presetItem.key) ||
+          presetItem.legacyKeys.any(existingTitleKeys.contains)) {
         continue;
       }
 
@@ -123,14 +141,14 @@ class DailyAmalPresetSheet extends ConsumerWidget {
       );
       existingTitleKeys.add(presetItem.key);
 
-      if (presetItem.routineSlot != null) {
-        await repository.updateRoutineSlot(
-          itemId,
-          presetItem.routineSlot!.value,
+      if (presetItem.routineSlots.isNotEmpty) {
+        await repository.updateTrackerItemRoutineSlots(
+          trackerItemId: itemId,
+          slots: presetItem.routineSlots,
         );
       }
       try {
-        if (presetItem.onCreated != null) {
+        if (presetItem.onCreated != null && !routineRemindsIt(presetItem)) {
           await presetItem.onCreated!(ref, itemId);
         }
       } catch (_) {
@@ -148,46 +166,32 @@ class DailyAmalPresetSheet extends ConsumerWidget {
   }
 }
 
-List<DailyAmalPresetPack> _presetPacks(AppLocalizations l10n) {
+/// The amal page's preset packs (public for tests).
+List<DailyAmalPresetPack> dailyAmalPresetPacks(AppLocalizations l10n) {
   return [
     DailyAmalPresetPack(
       title: l10n.presetMiswakStarter,
       description: l10n.presetMiswakStarterDescription,
       items: [
         DailyAmalPresetItem(
-          key: 'miswak_fajr',
-          title: l10n.presetMiswakFajr,
+          key: 'use_miswak',
+          title: l10n.presetUseMiswak,
           categoryName: l10n.presetCategoryMiswak,
           iconKey: 'checklist',
-          routineSlot: RoutineSlot.afterFajr,
-        ),
-        DailyAmalPresetItem(
-          key: 'miswak_dhuhr',
-          title: l10n.presetMiswakDhuhr,
-          categoryName: l10n.presetCategoryMiswak,
-          iconKey: 'checklist',
-          routineSlot: RoutineSlot.afterDhuhr,
-        ),
-        DailyAmalPresetItem(
-          key: 'miswak_asr',
-          title: l10n.presetMiswakAsr,
-          categoryName: l10n.presetCategoryMiswak,
-          iconKey: 'checklist',
-          routineSlot: RoutineSlot.afterAsr,
-        ),
-        DailyAmalPresetItem(
-          key: 'miswak_maghrib',
-          title: l10n.presetMiswakMaghrib,
-          categoryName: l10n.presetCategoryMiswak,
-          iconKey: 'checklist',
-          routineSlot: RoutineSlot.afterMaghrib,
-        ),
-        DailyAmalPresetItem(
-          key: 'miswak_isha',
-          title: l10n.presetMiswakIsha,
-          categoryName: l10n.presetCategoryMiswak,
-          iconKey: 'checklist',
-          routineSlot: RoutineSlot.afterIsha,
+          routineSlots: const [
+            RoutineSlot.afterFajr,
+            RoutineSlot.afterDhuhr,
+            RoutineSlot.afterAsr,
+            RoutineSlot.afterMaghrib,
+            RoutineSlot.afterIsha,
+          ],
+          legacyKeys: const [
+            'miswak_fajr',
+            'miswak_dhuhr',
+            'miswak_asr',
+            'miswak_maghrib',
+            'miswak_isha',
+          ],
         ),
       ],
     ),
@@ -196,39 +200,24 @@ List<DailyAmalPresetPack> _presetPacks(AppLocalizations l10n) {
       description: l10n.presetAyatulKursiStarterDescription,
       items: [
         DailyAmalPresetItem(
-          key: 'ayatul_kursi_fajr',
-          title: l10n.presetAyatulKursiFajr,
+          key: 'ayatul_kursi',
+          title: l10n.presetAyatulKursi,
           categoryName: l10n.presetCategoryQuran,
           iconKey: 'menu_book',
-          routineSlot: RoutineSlot.afterFajr,
-        ),
-        DailyAmalPresetItem(
-          key: 'ayatul_kursi_dhuhr',
-          title: l10n.presetAyatulKursiDhuhr,
-          categoryName: l10n.presetCategoryQuran,
-          iconKey: 'menu_book',
-          routineSlot: RoutineSlot.afterDhuhr,
-        ),
-        DailyAmalPresetItem(
-          key: 'ayatul_kursi_asr',
-          title: l10n.presetAyatulKursiAsr,
-          categoryName: l10n.presetCategoryQuran,
-          iconKey: 'menu_book',
-          routineSlot: RoutineSlot.afterAsr,
-        ),
-        DailyAmalPresetItem(
-          key: 'ayatul_kursi_maghrib',
-          title: l10n.presetAyatulKursiMaghrib,
-          categoryName: l10n.presetCategoryQuran,
-          iconKey: 'menu_book',
-          routineSlot: RoutineSlot.afterMaghrib,
-        ),
-        DailyAmalPresetItem(
-          key: 'ayatul_kursi_isha',
-          title: l10n.presetAyatulKursiIsha,
-          categoryName: l10n.presetCategoryQuran,
-          iconKey: 'menu_book',
-          routineSlot: RoutineSlot.afterIsha,
+          routineSlots: const [
+            RoutineSlot.afterFajr,
+            RoutineSlot.afterDhuhr,
+            RoutineSlot.afterAsr,
+            RoutineSlot.afterMaghrib,
+            RoutineSlot.afterIsha,
+          ],
+          legacyKeys: const [
+            'ayatul_kursi_fajr',
+            'ayatul_kursi_dhuhr',
+            'ayatul_kursi_asr',
+            'ayatul_kursi_maghrib',
+            'ayatul_kursi_isha',
+          ],
         ),
       ],
     ),
@@ -241,7 +230,7 @@ List<DailyAmalPresetPack> _presetPacks(AppLocalizations l10n) {
           title: l10n.presetSurahYasin,
           categoryName: l10n.presetCategoryQuran,
           iconKey: 'menu_book',
-          routineSlot: RoutineSlot.afterFajr,
+          routineSlots: const [RoutineSlot.afterFajr],
           onCreated: (ref, itemId) async {
             await ref
                 .read(reminderRepositoryProvider)
@@ -262,7 +251,7 @@ List<DailyAmalPresetPack> _presetPacks(AppLocalizations l10n) {
           title: l10n.presetSurahWaqiah,
           categoryName: l10n.presetCategoryQuran,
           iconKey: 'menu_book',
-          routineSlot: RoutineSlot.afterMaghrib,
+          routineSlots: const [RoutineSlot.afterMaghrib],
           onCreated: (ref, itemId) async {
             await ref
                 .read(reminderRepositoryProvider)
@@ -283,7 +272,8 @@ List<DailyAmalPresetPack> _presetPacks(AppLocalizations l10n) {
           title: l10n.presetReadSurahMulk,
           categoryName: l10n.presetCategoryQuran,
           iconKey: 'menu_book',
-          routineSlot: RoutineSlot.afterIsha,
+          // Tirmidhi 2892: read before sleeping (as in onboarding).
+          routineSlots: const [RoutineSlot.beforeSleep],
           onCreated: (ref, itemId) async {
             await ref
                 .read(reminderRepositoryProvider)
@@ -297,6 +287,37 @@ List<DailyAmalPresetPack> _presetPacks(AppLocalizations l10n) {
                   minute: 0,
                 );
           },
+        ),
+      ],
+    ),
+    // Authentic list (preset plan step 5, 2026-11-19).
+    DailyAmalPresetPack(
+      title: l10n.presetDaySunnahPack,
+      description: l10n.presetDaySunnahPackDescription,
+      items: [
+        DailyAmalPresetItem(
+          key: 'duha_prayer',
+          title: l10n.presetDuhaPrayer,
+          categoryName: l10n.presetCategoryNaflPrayer,
+          iconKey: 'checklist',
+          // Muslim 720.
+          routineSlots: const [RoutineSlot.duha],
+        ),
+        DailyAmalPresetItem(
+          key: 'baqarah_last_two',
+          title: l10n.presetBaqarahLastTwo,
+          categoryName: l10n.presetCategoryQuran,
+          iconKey: 'menu_book',
+          // Bukhari 5009: recited at night, they suffice.
+          routineSlots: const [RoutineSlot.afterIsha],
+        ),
+        DailyAmalPresetItem(
+          key: 'surah_sajdah',
+          title: l10n.presetSurahSajdah,
+          categoryName: l10n.presetCategoryQuran,
+          iconKey: 'menu_book',
+          // Tirmidhi 2892: with Al-Mulk before sleeping.
+          routineSlots: const [RoutineSlot.beforeSleep],
         ),
       ],
     ),

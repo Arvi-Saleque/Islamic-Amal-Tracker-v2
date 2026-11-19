@@ -41,7 +41,7 @@ class ReadingPresetSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final packs = _presetPacks(l10n);
+    final packs = readingPresetPacks(l10n);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -120,7 +120,7 @@ class ReadingPresetSheet extends ConsumerWidget {
       }
 
       // Create the Reading item
-      await repository.createTrackerItem(
+      final itemId = await repository.createTrackerItem(
         section: TrackerSection.reading,
         categoryId: categoryId,
         title: presetItem.title,
@@ -130,6 +130,12 @@ class ReadingPresetSheet extends ConsumerWidget {
         iconKey: 'menu_book',
         colorToken: 'reading',
       );
+      if (presetItem.routineSlots.isNotEmpty) {
+        await repository.updateTrackerItemRoutineSlots(
+          trackerItemId: itemId,
+          slots: presetItem.routineSlots,
+        );
+      }
       existingTitleKeys.add(presetItemKey);
     }
 
@@ -141,7 +147,10 @@ class ReadingPresetSheet extends ConsumerWidget {
   }
 }
 
-List<ReadingPresetPack> _presetPacks(AppLocalizations l10n) {
+/// The reading page's preset packs (public for tests). Times match the
+/// onboarding preset: Quran after Fajr, tafsir after Maghrib, hadith after
+/// Isha.
+List<ReadingPresetPack> readingPresetPacks(AppLocalizations l10n) {
   return [
     ReadingPresetPack(
       title: l10n.presetBasicReading,
@@ -152,18 +161,21 @@ List<ReadingPresetPack> _presetPacks(AppLocalizations l10n) {
           categoryName: l10n.quran,
           targetValue: 10,
           unit: 'minutes',
+          routineSlots: const [RoutineSlot.afterFajr],
         ),
         ReadingPresetItem(
           title: l10n.presetHadith1_2,
           categoryName: l10n.hadith,
           targetValue: 2,
           unit: 'hadith_count',
+          routineSlots: const [RoutineSlot.afterIsha],
         ),
         ReadingPresetItem(
           title: l10n.presetTafsir10Min,
           categoryName: l10n.tafsir,
           targetValue: 10,
           unit: 'minutes',
+          routineSlots: const [RoutineSlot.afterMaghrib],
         ),
       ],
     ),
@@ -176,6 +188,7 @@ List<ReadingPresetPack> _presetPacks(AppLocalizations l10n) {
           categoryName: l10n.quran,
           targetValue: 1,
           unit: 'pages',
+          routineSlots: const [RoutineSlot.afterFajr],
         ),
         ReadingPresetItem(
           title: l10n.presetReviewShortSurah,
