@@ -3006,6 +3006,26 @@ brothers follow the jamaat, sisters get awal, messages to match).
   its start and the evening azkar +25, the same as an updated phone.
   Test: `test/features/prayer/excused_period_test.dart`.
 
+### 89. Own message on reminders (2026-11-19, branch feat/reminder-own-message)
+
+Plan step 3: the user can write their own text for any reminder.
+- Reminder sheet: every non-custom reminder (core prayer/azkar/night amal,
+  presets, amal, dua, day plan) has "নিজের মেসেজ (ঐচ্ছিক)" before the
+  preview. It is the rule's `note`, which `resolveTitleAndBody` already
+  puts before the app's text, so the notification and full screen use it.
+  Empty saves null (back to the app's text); "অ্যাপের মেসেজে ফিরুন"
+  clears it. When editing, the hint is the app's own text
+  (`resolveTitleAndBody` with the note removed). The save no longer takes
+  `widget.note` first for non-custom reminders: the field starts with
+  `reminder.note ?? widget.note`, so an untouched field saves the same.
+  `ensureCoreReminderRules` and `replaceReminderSchedule` keep the note.
+- Durood/Istighfar: `DhikrIntervalSettings.message` (JSON `message`,
+  trimmed, max 200, `copyWith(clearMessage: true)`), a "নিজের মেসেজ" row
+  with a dialog in the settings card. `dhikrIntervalNativeLabels` uses it
+  for the body; when both are due together and either has its own text,
+  both texts are shown, one per line. Synced with the other app settings.
+- Test: `test/features/reminders/reminder_own_message_test.dart`.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

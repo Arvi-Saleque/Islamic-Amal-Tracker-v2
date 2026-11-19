@@ -472,6 +472,28 @@ class _KindSection extends ConsumerWidget {
                 }
               },
             ),
+            _Row(
+              key: ValueKey('dhikr-interval-${kind.id}-message'),
+              label: l10n.dhikrIntervalOwnMessage,
+              value: settings.message == null
+                  ? l10n.dhikrIntervalOwnMessageApp
+                  : l10n.dhikrIntervalOwnMessageMine,
+              onTap: () async {
+                final result = await _askMessage(
+                  context,
+                  initial: settings.message,
+                  appText: kind == DhikrIntervalKind.durood
+                      ? l10n.dhikrIntervalNotifDuroodBody
+                      : l10n.dhikrIntervalNotifIstighfarBody,
+                );
+                if (result == null) return;
+                await save(
+                  result.isEmpty
+                      ? settings.copyWith(clearMessage: true)
+                      : settings.copyWith(message: result),
+                );
+              },
+            ),
             if (hasAndroidNativeFeatures) ...[
               const SizedBox(height: AppSpacing.xs),
               Align(
@@ -577,6 +599,61 @@ int? parseDhikrIntervalNumber(String text) {
     ascii.write(index >= 0 ? '$index' : char);
   }
   return int.tryParse(ascii.toString());
+}
+
+/// The user's own reminder text. Returns the text, `''` to go back to the
+/// app's text, or null when cancelled.
+Future<String?> _askMessage(
+  BuildContext context, {
+  required String? initial,
+  required String appText,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final controller = TextEditingController(text: initial ?? '');
+  return showDialog<String>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(l10n.dhikrIntervalOwnMessage),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.reminderOwnMessageHelp,
+            style: TextStyle(color: context.tokens.textMuted, fontSize: 12),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            key: const ValueKey('dhikr-interval-message-field'),
+            controller: controller,
+            autofocus: true,
+            minLines: 2,
+            maxLines: 4,
+            maxLength: DhikrIntervalSettings.maxMessageLength,
+            decoration: InputDecoration(hintText: appText),
+          ),
+        ],
+      ),
+      actions: [
+        if (initial != null)
+          TextButton(
+            key: const ValueKey('dhikr-interval-message-reset'),
+            onPressed: () => Navigator.of(dialogContext).pop(''),
+            child: Text(l10n.reminderOwnMessageReset),
+          ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: Text(l10n.dhikrIntervalCancel),
+        ),
+        FilledButton(
+          key: const ValueKey('dhikr-interval-message-save'),
+          onPressed: () =>
+              Navigator.of(dialogContext).pop(controller.text.trim()),
+          child: Text(l10n.dhikrIntervalSave),
+        ),
+      ],
+    ),
+  );
 }
 
 Future<int?> _askNumber(

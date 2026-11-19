@@ -5124,5 +5124,12 @@
   "dhikrDayTotal": "আজ মোট: {done}/{target}",
   "@dhikrDayTotal": {"placeholders": {"done": {"type": "String"}, "target": {"type": "String"}}},
   "dhikrDayTotalNoTarget": "আজ মোট: {done}",
-  "@dhikrDayTotalNoTarget": {"placeholders": {"done": {"type": "String"}}}
+  "@dhikrDayTotalNoTarget": {"placeholders": {"done": {"type": "String"}}},
+  "reminderOwnMessageTitle": "নিজের মেসেজ (ঐচ্ছিক)",
+  "reminderOwnMessageHelp": "নোটিফিকেশন আর ফুল-স্ক্রিনে এই লেখা দেখাবে। খালি রাখলে অ্যাপের মেসেজ যাবে।",
+  "reminderOwnMessageHint": "নিজের মতো করে লিখুন",
+  "reminderOwnMessageReset": "অ্যাপের মেসেজে ফিরুন",
+  "dhikrIntervalOwnMessage": "নিজের মেসেজ",
+  "dhikrIntervalOwnMessageApp": "অ্যাপের মেসেজ",
+  "dhikrIntervalOwnMessageMine": "নিজের লেখা"
 }

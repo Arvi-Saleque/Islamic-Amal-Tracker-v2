@@ -12502,6 +12502,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Takbir-e-ula (no rakat missed) 1 point, masbuq (a rakat missed) 0.8. Widget buttons: takbir-e-ula, masbuq, awal.';
 
   @override
+  String get reminderOwnMessageTitle => 'Your own message (optional)';
+
+  @override
+  String get reminderOwnMessageHelp =>
+      'Shown in the notification and on the full screen. Leave it empty for the app\'s message.';
+
+  @override
+  String get reminderOwnMessageHint => 'Write it your way';
+
+  @override
+  String get reminderOwnMessageReset => 'Use the app\'s message';
+
+  @override
+  String get dhikrIntervalOwnMessage => 'Your own message';
+
+  @override
+  String get dhikrIntervalOwnMessageApp => 'App\'s message';
+
+  @override
+  String get dhikrIntervalOwnMessageMine => 'Your text';
+
+  @override
   String get excusedPeriodTitle => 'Excused days (no prayers)';
 
   @override

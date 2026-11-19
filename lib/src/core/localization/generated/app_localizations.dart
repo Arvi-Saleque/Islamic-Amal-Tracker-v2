@@ -22032,6 +22032,48 @@ abstract class AppLocalizations {
   /// **'Takbir-e-ula (no rakat missed) 1 point, masbuq (a rakat missed) 0.8. Widget buttons: takbir-e-ula, masbuq, awal.'**
   String get jamaatSplitDescription;
 
+  /// No description provided for @reminderOwnMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own message (optional)'**
+  String get reminderOwnMessageTitle;
+
+  /// No description provided for @reminderOwnMessageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown in the notification and on the full screen. Leave it empty for the app\'s message.'**
+  String get reminderOwnMessageHelp;
+
+  /// No description provided for @reminderOwnMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it your way'**
+  String get reminderOwnMessageHint;
+
+  /// No description provided for @reminderOwnMessageReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the app\'s message'**
+  String get reminderOwnMessageReset;
+
+  /// No description provided for @dhikrIntervalOwnMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own message'**
+  String get dhikrIntervalOwnMessage;
+
+  /// No description provided for @dhikrIntervalOwnMessageApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App\'s message'**
+  String get dhikrIntervalOwnMessageApp;
+
+  /// No description provided for @dhikrIntervalOwnMessageMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your text'**
+  String get dhikrIntervalOwnMessageMine;
+
   /// No description provided for @excusedPeriodTitle.
   ///
   /// In en, this message translates to:
