@@ -3189,6 +3189,29 @@ Plan doc step 2 (ক, খ, ঙ).
   the start when one of them is picked.
 - Tests: amal_routine_selector_test (own times group).
 
+### 97. Arabic samples, one time at a time, PR C (2026-11-20, branch feat/time-view)
+
+Plan doc step 2 (গ, ঘ). The user kept the sun path as it is (5 prayers);
+the 8-dot design was dropped.
+- Arabic settings: the preview (Quran 1:2) and the font picker's samples
+  (1:1) are the dua book's own text (`arabicSample*`, copied from the seed
+  with the IndoPak font's U+F5xx/U+F6xx signs), in the text and font the
+  dua pages use (`arabicPreviewFor`, as `entryArabicFontMode`;
+  `arabicFontSample`: IndoPak text only for the IndoPak font). Hand-typed
+  Unicode put the standing fatha and inverted damma in the wrong place.
+  Sunnah dhikr names have neither mark, left as they are.
+- By-time view (Amal, Dhikr, Reading): a picked prayer shows only its own
+  routine times, other times are not shown at all (`sectionsForChoice`).
+  Under the sun path, `TimeSectionChips`: "সব" + one chip per time of that
+  prayer with items, with done/total; a chip shows that time only
+  (`AmalViewChoice.timeKey`). No chips with fewer than two times.
+- Amal page: an amal is listed under every routine time it is in
+  (`itemsByEveryTime`, like Dhikr/Reading and the routine page); one tick,
+  done in all of them. The headline counts each amal once; the dots count
+  per time.
+- Tests: reading_settings_test (Arabic samples), time_entries_test
+  (picked prayer / time, chips).
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

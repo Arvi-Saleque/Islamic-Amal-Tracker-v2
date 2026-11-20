@@ -19,6 +19,7 @@ import '../../daily_amal/widgets/sun_path/amal_sun_path_card.dart';
 import '../../widgets/sun_path_day.dart';
 import '../../widgets/time_entries.dart';
 import '../../widgets/time_section_card.dart';
+import '../../widgets/time_section_chips.dart';
 
 class ReadingDashboard extends ConsumerWidget {
   const ReadingDashboard({
@@ -87,6 +88,26 @@ class ReadingDashboard extends ConsumerWidget {
               viewController.pick(AmalViewChoice.group(group)),
           onPickAll: () => viewController.pick(const AmalViewChoice.all()),
         ),
+        if (!choice.isAll)
+          TimeSectionChips(
+            accent: tokens.readingAccent,
+            sections: sectionsOfGroup(sections, choice.group, day.prayers),
+            selectedKey: choice.timeKey,
+            doneIn: (section) => section.items
+                .where(
+                  (item) =>
+                      readingTimeProgress(
+                        item,
+                        logsByItemId[item.id],
+                        section.time,
+                      ) >=
+                      1,
+                )
+                .length,
+            onPick: (key) => viewController.pick(
+              AmalViewChoice.group(choice.group!, timeKey: key),
+            ),
+          ),
         const SizedBox(height: AppSpacing.xl),
         if (choice.isAll)
           _buildAllView(context)
@@ -94,10 +115,7 @@ class ReadingDashboard extends ConsumerWidget {
           ..._buildTimeView(
             context,
             ref,
-            sections: [
-              for (final section in sections)
-                if (section.groupOn(day.prayers) == choice.group) section,
-            ],
+            sections: sectionsForChoice(sections, choice, day.prayers),
             logsByItemId: logsByItemId,
             openGroup: choice.group!,
             currentGroup: current,

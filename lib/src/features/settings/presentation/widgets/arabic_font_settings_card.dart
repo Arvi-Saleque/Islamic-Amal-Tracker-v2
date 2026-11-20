@@ -34,13 +34,38 @@ String _arabicFontHint(AppLocalizations l10n, ArabicFontMode mode) =>
       ArabicFontMode.noorehuda => '',
     };
 
-/// A short dua for previews, in the spelling of [script].
-String arabicPreviewText(ArabicScriptMode script) =>
-    script == ArabicScriptMode.indopak
-    ? 'لَاۤ اِلٰهَ اِلَّا اللّٰهُ وَحْدَهٗ لَا شَرِيْكَ لَهٗ'
-    : 'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ';
+// Quran 1:1 and 1:2 exactly as the dua book stores them (Tanzil Uthmani,
+// and the IndoPak text with that font's own marks and ayah signs, U+F5xx /
+// U+F6xx). Typed by hand in plain Unicode the standing fatha (ٰ) and the
+// inverted damma (ٗ) landed wrong in the mushaf fonts (user's phone test,
+// 2026-11-20). reading_settings_test checks they match the seed.
+const arabicSampleBismillahUthmani = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
+const arabicSampleBismillahIndoPak =
+    'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِیْمِ ۟\uF61E';
+const arabicSampleHamdUthmani = 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ';
+const arabicSampleHamdIndoPak =
+    'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِیْنَ ۟ۙ\uF500';
 
-const _bismillahSample = 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ';
+/// The preview under the Arabic settings: Quran 1:2 in the text and font
+/// the dua pages use for these settings (as
+/// `DuaL10nHelper.entryArabicFontMode`): IndoPak text in the IndoPak font,
+/// else the Uthmani text in the chosen font.
+({String text, ArabicFontMode fontMode}) arabicPreviewFor(
+  ArabicFontSettings settings,
+) => settings.scriptMode == ArabicScriptMode.indopak
+    ? (text: arabicSampleHamdIndoPak, fontMode: ArabicFontMode.noorehuda)
+    : (
+        text: arabicSampleHamdUthmani,
+        fontMode: settings.fontMode == ArabicFontMode.noorehuda
+            ? ArabicFontMode.noorehudaText
+            : settings.fontMode,
+      );
+
+/// A font's sample in the font picker: the IndoPak mushaf font shows the
+/// IndoPak text it is made for, the others the Uthmani text.
+String arabicFontSample(ArabicFontMode mode) => mode == ArabicFontMode.noorehuda
+    ? arabicSampleBismillahIndoPak
+    : arabicSampleBismillahUthmani;
 
 Future<void> saveReadingSettings(WidgetRef ref, ArabicFontSettings settings) =>
     ref
@@ -88,6 +113,7 @@ class ArabicFontSettingsCard extends ConsumerWidget {
         ref.watch(arabicFontSettingsProvider).value ??
         ArabicFontSettings.defaults;
     final shown = settings.effective;
+    final preview = arabicPreviewFor(shown);
     void save(ArabicFontSettings next) => saveReadingSettings(ref, next);
 
     return SettingsGroup(
@@ -163,9 +189,9 @@ class ArabicFontSettingsCard extends ConsumerWidget {
         const SizedBox(height: AppSpacing.sm),
         ReadingPreviewBox(
           child: QuranArabicText(
-            text: arabicPreviewText(settings.scriptMode),
+            text: preview.text,
             fontSize: shown.fontSize,
-            fontMode: shown.fontMode,
+            fontMode: preview.fontMode,
             bold: shown.bold,
             lineHeight: shown.lineHeight,
             color: tokens.textPrimary,
@@ -405,7 +431,7 @@ class _FontChoiceTile extends StatelessWidget {
                   ],
                 ),
                 QuranArabicText(
-                  text: _bismillahSample,
+                  text: arabicFontSample(mode),
                   fontSize: 24,
                   fontMode: mode,
                   lineHeight: 1.8,
