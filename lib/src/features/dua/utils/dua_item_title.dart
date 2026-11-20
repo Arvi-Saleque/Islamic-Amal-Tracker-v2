@@ -59,7 +59,9 @@ String duaAwareItemTitle(
   final duaId = duaIdOfItem(item);
   if (duaId == null) return item.title;
   final bangla = DuaL10nHelper.isBangla(context);
-  if (!titleInOtherLanguage(item.title, bangla: bangla)) return item.title;
+  if (!titleInOtherLanguage(item.title, bangla: bangla)) {
+    return bangla ? DuaL10nHelper.standardSpelling(item.title) : item.title;
+  }
   final entry = ref.watch(duaEntryByIdProvider(duaId)).value;
   if (entry == null) return item.title;
   final title = DuaL10nHelper.entryTitleFor(entry, bangla: bangla).trim();
@@ -95,18 +97,22 @@ Future<Map<String, String>> duaAwareItemTitles(
   required bool bangla,
 }) async {
   final wanted = <String, String>{}; // item id -> dua id
+  final titles = <String, String>{};
   for (final item in items) {
     final duaId = duaIdOfItem(item);
-    if (duaId != null && titleInOtherLanguage(item.title, bangla: bangla)) {
+    if (duaId == null) continue;
+    if (titleInOtherLanguage(item.title, bangla: bangla)) {
       wanted[item.id] = duaId;
+    } else if (bangla) {
+      final spelled = DuaL10nHelper.standardSpelling(item.title);
+      if (spelled != item.title) titles[item.id] = spelled;
     }
   }
-  if (wanted.isEmpty) return const {};
+  if (wanted.isEmpty) return titles;
   final rows = await (db.select(
     db.duaEntries,
   )..where((e) => e.id.isIn(wanted.values.toSet()))).get();
   final byId = {for (final row in rows) row.id: row};
-  final titles = <String, String>{};
   wanted.forEach((itemId, duaId) {
     final entry = byId[duaId];
     if (entry == null) return;

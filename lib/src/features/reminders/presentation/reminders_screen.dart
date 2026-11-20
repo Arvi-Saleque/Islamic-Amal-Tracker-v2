@@ -13,6 +13,12 @@ import '../data/reminder_reliability_service.dart';
 import '../data/today_reminder_occurrences.dart';
 import 'providers/reminders_providers.dart';
 import 'reminder_sheet.dart';
+import '../data/reminder_presets.dart' show tahajjudReminderMinutesBeforeFajr;
+import '../data/reminder_repository.dart';
+import '../../routine_times/presentation/item_reminder_sheet.dart';
+import '../../routine_times/routine_times_providers.dart';
+import '../../tracker/data/tracker_repository.dart';
+import '../../tracker/presentation/daily_amal/utils/daily_amal_l10n_helper.dart';
 import 'widgets/core_reminder_group_sheet.dart';
 
 import 'controllers/reminder_sheet_submit_controller.dart';
@@ -653,11 +659,12 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                               title: l10n.presetTahajjud,
                               icon: Icons.nights_stay_rounded,
                               accentColor: tokens.prayer,
-                              note: "Wake up before Fajr for Tahajjud and dua.",
+                              note: l10n.tahajjudWakeupPresetNote,
                               initialScheduleType:
                                   ReminderScheduleType.beforePrayerStart.value,
                               initialPrayerAnchor: PrayerName.fajr.value,
-                              initialOffsetMinutes: 40,
+                              initialOffsetMinutes:
+                                  tahajjudReminderMinutesBeforeFajr,
                               initialDeliveryMode: DeliveryMode.strongAlarm,
                             ),
                           ),
@@ -666,14 +673,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                             label: l10n.presetSurahWaqiah,
                             icon: Icons.menu_book_rounded,
                             accent: tokens.dhikr,
-                            onTap: () => _openPresetReminderFlow(
+                            onTap: () => _openAmalPresetReminder(
                               context: context,
-                              ref: ref,
+                              amalKey: 'surah_waqiah_reminder',
                               title: l10n.presetSurahWaqiah,
                               icon: Icons.menu_book_rounded,
                               accentColor: tokens.dhikr,
-                              note:
-                                  "Read Surah Al-Waqiah as part of your evening routine.",
+                              note: l10n.presetSurahWaqiahNote,
                               initialScheduleType:
                                   ReminderScheduleType.afterPrayerStart.value,
                               initialPrayerAnchor: PrayerName.maghrib.value,
@@ -686,14 +692,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                             label: l10n.presetSurahYasin,
                             icon: Icons.menu_book_rounded,
                             accent: tokens.dhikr,
-                            onTap: () => _openPresetReminderFlow(
+                            onTap: () => _openAmalPresetReminder(
                               context: context,
-                              ref: ref,
+                              amalKey: 'surah_yasin_reminder',
                               title: l10n.presetSurahYasin,
                               icon: Icons.menu_book_rounded,
                               accentColor: tokens.dhikr,
-                              note:
-                                  "Read Surah Yasin with your daily Quran routine.",
+                              note: l10n.presetSurahYasinNote,
                               initialScheduleType:
                                   ReminderScheduleType.afterPrayerStart.value,
                               initialPrayerAnchor: PrayerName.fajr.value,
@@ -706,17 +711,14 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
                             label: l10n.presetSurahMulk,
                             icon: Icons.nightlight_round,
                             accent: tokens.amal,
-                            onTap: () => _openPresetReminderFlow(
+                            onTap: () => _openAmalPresetReminder(
                               context: context,
-                              ref: ref,
+                              amalKey: 'read_surah_mulk',
                               title: l10n.presetSurahMulk,
                               icon: Icons.nightlight_round,
                               accentColor: tokens.amal,
-                              note: "Read Surah Al-Mulk before sleeping.",
-                              initialScheduleType:
-                                  ReminderScheduleType.fixedTime.value,
-                              initialHour: 22,
-                              initialMinute: 0,
+                              note: l10n.presetSurahMulkNote,
+                              beforeSleep: true,
                               initialDeliveryMode: DeliveryMode.gentleBeep,
                             ),
                           ),
@@ -1526,6 +1528,73 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
         icon: Icons.notifications_none_outlined,
         initialDeliveryMode: initialDeliveryMode,
       ),
+    );
+  }
+
+  /// A hub chip for a surah that is also an amal (Yasin, Waqiah, Mulk):
+  /// when the user has that amal, its own reminder opens (the one it has,
+  /// or a new one at its routine time), so one amal never rings twice.
+  /// Otherwise a new reminder as before; [beforeSleep] starts it at the
+  /// user's "before sleep" time instead of the given one.
+  Future<void> _openAmalPresetReminder({
+    required BuildContext context,
+    required String amalKey,
+    required String title,
+    required IconData icon,
+    required Color accentColor,
+    required String note,
+    bool beforeSleep = false,
+    String? initialScheduleType,
+    String? initialPrayerAnchor,
+    int? initialOffsetMinutes,
+    DeliveryMode? initialDeliveryMode,
+  }) async {
+    final items = await ref
+        .read(trackerRepositoryProvider)
+        .getItems(TrackerSection.dailyAmal);
+    final item = items
+        .where(
+          (item) =>
+              DailyAmalL10nHelper.canonicalItemTitleKey(item.title) == amalKey,
+        )
+        .firstOrNull;
+    if (!context.mounted) return;
+    if (item != null) {
+      final reminder = await ref
+          .read(reminderRepositoryProvider)
+          .getRuleForTarget(
+            targetType: ReminderTargetType.trackerItem,
+            targetId: item.id,
+          );
+      if (!context.mounted) return;
+      await showItemReminderSheet(
+        context,
+        item: item,
+        title: DailyAmalL10nHelper.localizeItemTitle(context, item.title),
+        accent: accentColor,
+        reminder: reminder,
+      );
+      return;
+    }
+    final sleepStart = beforeSleep
+        ? itemReminderStart(
+            RoutineSlot.beforeSleep.value,
+            ref.read(routineTimesForPickersProvider),
+          )
+        : null;
+    await _openPresetReminderFlow(
+      context: context,
+      ref: ref,
+      title: title,
+      icon: icon,
+      accentColor: accentColor,
+      note: note,
+      initialScheduleType: sleepStart?.scheduleType ?? initialScheduleType,
+      initialHour: sleepStart?.hour,
+      initialMinute: sleepStart?.minute,
+      initialPrayerAnchor: sleepStart?.prayer ?? initialPrayerAnchor,
+      initialOffsetMinutes: sleepStart?.offset ?? initialOffsetMinutes,
+      initialDeliveryMode: initialDeliveryMode,
     );
   }
 

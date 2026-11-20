@@ -35,6 +35,24 @@ bool startsInArabic(String text) {
   return first != null && _arabicLetter.hasMatch(first.group(0)!);
 }
 
+/// [text] cut where its Arabic starts: the name in front ("সাইয়্যেদুল
+/// ইস্তিগফার" of "সাইয়্যেদুল ইস্তিগফার · اللَّهُمَّ…", without the joining
+/// " · ") and the Arabic. Mixed in one right-to-left paragraph the Bangla
+/// words land between the Arabic ones, so the big view shows them apart.
+/// Text that starts in Arabic, or has none, has no name.
+({String? name, String arabic}) splitArabicName(String text) {
+  final first = _arabicLetter.firstMatch(text);
+  if (first == null || startsInArabic(text)) return (name: null, arabic: text);
+  final name = text
+      .substring(0, first.start)
+      .replaceAll(RegExp(r'[\s·•\-–—:|]+$'), '')
+      .trim();
+  return (
+    name: name.isEmpty ? null : name,
+    arabic: text.substring(first.start).trim(),
+  );
+}
+
 const arabicPopupMinSize = 20.0;
 const arabicPopupMaxSize = 60.0;
 const _sizeStep = 2.0;
@@ -183,6 +201,7 @@ class _ArabicTextPopup extends ConsumerWidget {
         settings.easyMode && size <= ArabicFontSettings.easyFontSize;
     final canShrink = size > arabicPopupMinSize && !easyFloor;
     final trimmedNote = note?.trim() ?? '';
+    final parts = splitArabicName(text);
 
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -248,11 +267,22 @@ class _ArabicTextPopup extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (parts.name != null) ...[
+                      Text(
+                        parts.name!,
+                        textAlign: TextAlign.center,
+                        style: textTheme.titleMedium?.copyWith(
+                          color: tokens.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
                     // The popup is a reading surface: the chosen Arabic
                     // font, bold and line spacing (easy mode included).
                     QuranArabicText(
                       key: arabicPopupTextKey,
-                      text: text,
+                      text: parts.arabic,
                       fontSize: size,
                       fontMode: shown.fontMode,
                       bold: shown.bold,

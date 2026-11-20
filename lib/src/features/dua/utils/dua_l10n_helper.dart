@@ -11,6 +11,14 @@ import 'quranic_dua_filter_helper.dart';
 class DuaL10nHelper {
   DuaL10nHelper._();
 
+  /// The app's one spelling of "dua" (দোয়া, CLAUDE.md section 93) in the
+  /// dua book's names, which spell it দু'আ / দু‘আ / দুআ: "নিদ্রা যাইবার সময়ের
+  /// দু'আ" shows as "…সময়ের দোয়া". Only names; the dua text is not touched.
+  static String standardSpelling(String text) =>
+      text.replaceAll(_duaVariant, 'দোয়া');
+
+  static final _duaVariant = RegExp("দু['‘’ʼ]?আ");
+
   static bool isBangla(BuildContext context) {
     try {
       return Localizations.localeOf(context).languageCode == 'bn';
@@ -288,7 +296,9 @@ class DuaL10nHelper {
         ? _firstText(metadata['heading_bn'], entry.title)
         : _firstText(metadata['heading_en'], entry.title);
 
-    final result = bangla ? AppTimeFormatter.localizeDigits(text, 'bn') : text;
+    final result = bangla
+        ? standardSpelling(AppTimeFormatter.localizeDigits(text, 'bn'))
+        : text;
 
     return bangla ? result : result.replaceAll('আল্লাহ', 'Allah');
   }
@@ -667,17 +677,17 @@ class DuaL10nHelper {
       : 'Messages and guidance from the Holy Quran';
 
   static String collectionMasnunDua(BuildContext context) =>
-      isBangla(context) ? 'রেগুলার মাসনূন দু‘আ' : 'Regular Masnun Dua';
+      isBangla(context) ? 'রেগুলার মাসনূন দোয়া' : 'Regular Masnun Dua';
   static String collectionMasnunDuaDesc(BuildContext context) =>
       isBangla(context)
-      ? 'নূরানী পদ্ধতির দৈনন্দিন মাসনূন দু‘আসমূহ'
+      ? 'নূরানী পদ্ধতির দৈনন্দিন মাসনূন দোয়াসমূহ'
       : 'Daily essential duas from authentic sources';
 
   static String collectionSavedDuas(BuildContext context) =>
       isBangla(context) ? 'সংরক্ষিত দোয়া' : 'Saved Duas';
   static String collectionSavedDuasDesc(BuildContext context) =>
       isBangla(context)
-      ? 'আপনার পছন্দ করা ও সেভ করা দু’আসমূহ'
+      ? 'আপনার পছন্দ করা ও সেভ করা দোয়াসমূহ'
       : 'Your bookmarked and favorite supplications';
 
   static String collectionHisnulMuslim(BuildContext context) =>

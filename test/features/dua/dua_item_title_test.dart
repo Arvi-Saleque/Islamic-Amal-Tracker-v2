@@ -7,6 +7,7 @@ import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/features/dua/presentation/widgets/quran_arabic_text.dart';
 import 'package:islamic_amal_tracker_v2/src/features/dua/utils/dua_item_title.dart';
+import 'package:islamic_amal_tracker_v2/src/features/dua/utils/dua_l10n_helper.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 
 import '../../helpers/tracker_repository_test_factory.dart';
@@ -77,5 +78,18 @@ void main() {
     expect(hafs.contains('۟'), isFalse);
     expect(hafs.contains('۠'), isTrue);
     expect(QuranArabicText.displayTextFor(word, 'AmiriQuran'), word);
+  });
+
+  test("the dua book's names spell dua as দোয়া (2026-11-20)", () {
+    expect(
+      DuaL10nHelper.standardSpelling("নিদ্রা যাইবার সময়ের দু'আ"),
+      'নিদ্রা যাইবার সময়ের দোয়া',
+    );
+    expect(
+      DuaL10nHelper.standardSpelling('মাসনূন দু‘আসমূহ'),
+      'মাসনূন দোয়াসমূহ',
+    );
+    expect(DuaL10nHelper.standardSpelling('দুআ'), 'দোয়া');
+    expect(DuaL10nHelper.standardSpelling('দোয়া'), 'দোয়া');
   });
 }

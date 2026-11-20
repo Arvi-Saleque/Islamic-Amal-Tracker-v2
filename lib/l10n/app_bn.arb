@@ -5157,5 +5157,8 @@
   "plannerTemplateAmalBody": "প্রতিটা নিজের রুটিনের সময়ে বসবে। যেগুলো আগে থেকে আছে সেগুলো নতুন করে আসবে না, শুধু না-থাকা সময়গুলো যোগ হবে।",
   "plannerTemplateAmalAddTimes": "আগে থেকেই আছে · সময় যোগ হবে",
   "plannerTemplateAddAll": "{count}টা যোগ করুন",
-  "plannerTemplateAddedAll": "{count}টা যোগ হয়েছে"
+  "plannerTemplateAddedAll": "{count}টা যোগ হয়েছে",
+  "duaIsDhikrCountThere": "এটা জিকির পাতায় আছে, সেখানে গুনে নিন।",
+  "duaIsDhikrTimesSet": "এটা জিকির পাতায় আগে থেকেই আছে, সেখানেই সময় বসানো হলো: {times}",
+  "duaIsAmalTimesSet": "এটা আমল পাতায় আগে থেকেই আছে, সেখানেই সময় বসানো হলো: {times}"
 }

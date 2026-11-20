@@ -65,4 +65,11 @@ void main() {
     expect(find.byIcon(Icons.text_increase_rounded), findsOneWidget);
     expect(find.byIcon(Icons.text_decrease_rounded), findsOneWidget);
   });
+
+  test('the big view shows the name apart from the Arabic', () {
+    final parts = splitArabicName('লা ইলাহা ইল্লাল্লাহু · $_dua');
+    expect(parts.name, 'লা ইলাহা ইল্লাল্লাহু');
+    expect(parts.arabic, _dua);
+    expect(splitArabicName(_dua), (name: null, arabic: _dua));
+  });
 }
