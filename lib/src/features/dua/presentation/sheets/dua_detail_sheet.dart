@@ -18,6 +18,7 @@ import '../../utils/dua_l10n_helper.dart';
 import '../providers/selected_dua_filter_controller.dart';
 import '../../../routines/presentation/sheets/routine_slot_picker_dialog.dart';
 import '../../../routines/presentation/models/routine_slot_pick_result.dart';
+import '../../../routine_times/data/routine_amal_set.dart';
 import '../../../routine_times/routine_times_providers.dart';
 
 import '../widgets/dua_detail_header.dart';
@@ -679,6 +680,57 @@ Future<void> showDuaReminderSheet(
   );
 }
 
+Future<void> _addDuaToItsAmal(
+  BuildContext context,
+  WidgetRef ref,
+  TrackerItem amal, {
+  required ScaffoldMessengerState messenger,
+  required bool markCompleted,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final trackerRepo = ref.read(trackerRepositoryProvider);
+  final isDhikr = amal.section == TrackerSection.dhikr.value;
+  void toast(String text) {
+    messenger.clearSnackBars();
+    messenger.showSnackBar(
+      SnackBar(content: Text(text), behavior: SnackBarBehavior.floating),
+    );
+  }
+
+  if (markCompleted) {
+    // A dhikr is counted, not ticked: that happens on its page.
+    if (isDhikr) {
+      toast(l10n.duaIsDhikrCountThere);
+      return;
+    }
+    await trackerRepo.setDailyAmalCompletion(
+      trackerItemId: amal.id,
+      date: DateTime.now(),
+      isCompleted: true,
+    );
+    toast(l10n.duaMarkedCompletedToday);
+    return;
+  }
+  final pick = await showRoutineSlotPickerDialog(
+    context: context,
+    currentKeys: RoutineTimeKey.listFromValue(amal.routineSlot),
+  );
+  if (pick == null) return;
+  await trackerRepo.setItemTimeKeys(trackerItemId: amal.id, keys: pick.keys);
+  if (!context.mounted) return;
+  final times = ref.read(routineTimesForPickersProvider);
+  final names = [
+    for (final key in pick.keys) ?routineTimeKeyName(l10n, key, times),
+  ].join(', ');
+  toast(
+    names.isEmpty
+        ? l10n.routineSlotRemoved
+        : isDhikr
+        ? l10n.duaIsDhikrTimesSet(names)
+        : l10n.duaIsAmalTimesSet(names),
+  );
+}
+
 Future<void> addDuaToRoutine(
   BuildContext context,
   WidgetRef ref,
@@ -688,6 +740,24 @@ Future<void> addDuaToRoutine(
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final trackerRepo = ref.read(trackerRepositoryProvider);
+
+  // A dua that is a dhikr or amal the user already has (আজিরনি, আয়াতুল
+  // কুরসি): it goes on that item, in as many times as picked, never as a
+  // second copy (one amal, one item; 2026-11-20).
+  final amal = await ref
+      .read(routineAmalSetServiceProvider)
+      .amalItemForDua(entry.id);
+  if (amal != null) {
+    if (!context.mounted) return;
+    await _addDuaToItsAmal(
+      context,
+      ref,
+      amal,
+      messenger: messenger,
+      markCompleted: markCompleted,
+    );
+    return;
+  }
 
   TrackerItem? existingItem;
   final existingItems = await trackerRepo.getItems(TrackerSection.dailyAmal);

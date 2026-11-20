@@ -128,4 +128,54 @@ void main() {
     expect(await service.apply(set), 0);
     expect(await tracker.getItems(TrackerSection.dailyAmal), hasLength(1));
   });
+
+  // One amal, one item (2026-11-20): a dua of the dua book that is an amal
+  // of the set is that amal.
+  group('a dua that is an amal', () {
+    Future<String> duaItem(String duaId, String title) async {
+      final categoryId = await tracker.createCategory(
+        section: TrackerSection.dailyAmal,
+        name: 'Dua',
+        iconKey: 'favorite',
+        colorToken: 'amal',
+      );
+      return tracker.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: categoryId,
+        title: title,
+        trackerType: TrackerType.boolean,
+        iconKey: 'favorite',
+        colorToken: 'amal',
+        metadataJson: '{"source":"dua","duaId":"$duaId"}',
+      );
+    }
+
+    test('a dua item of আজিরনি counts as the dhikr: no copy', () async {
+      await duaItem(
+        'masnun_dua_04_save_from_hell',
+        'ফজর ও মাগরিবের পর পড়ার দু\'আ',
+      );
+      final set = [
+        for (final amal in routineAmalSet(bn))
+          if (amal.key == 'allahumma_ajirni') amal,
+      ];
+      expect(
+        (await service.states(set))['allahumma_ajirni']!.$1,
+        RoutineAmalState.missingTimes,
+      );
+      await service.apply(set);
+      expect(await tracker.getItems(TrackerSection.dhikr), isEmpty);
+      final dua = (await tracker.getItems(TrackerSection.dailyAmal)).single;
+      expect(dua.routineSlot, 'after_fajr,after_maghrib');
+    });
+
+    test('adding the dua finds the dhikr the user has', () async {
+      final id = await newItem(TrackerSection.dhikr, bn.presetAllahummaAjirni);
+      expect(
+        (await service.amalItemForDua('masnun_dua_04_save_from_hell'))?.id,
+        id,
+      );
+      expect(await service.amalItemForDua('masnun_dua_01_sleep'), isNull);
+    });
+  });
 }

@@ -292,6 +292,29 @@ List<RoutineAmalItem> onboardingAmalSet(AppLocalizations l10n) {
   ];
 }
 
+/// Duas of the dua book that are an amal of the set in the same words
+/// (dua id → amal key). Adding one to the routine puts the time on that
+/// amal, and an amal of the set counts a dua item of it as itself: one amal
+/// is one item, in as many times as the user likes (2026-11-20).
+const routineAmalDuaIds = <String, String>{
+  'masnun_dua_04_save_from_hell': 'allahumma_ajirni',
+  'quranic_dua_baqarah_002_255_ayatul_kursi': 'ayatul_kursi',
+};
+
+/// The amal key of a dua book item ([routineAmalDuaIds]), or null.
+String? routineAmalKeyOfDuaItem(TrackerItem item) {
+  final raw = item.metadataJson;
+  if (raw == null || raw.trim().isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map || decoded['source'] != 'dua') return null;
+    final duaId = decoded['duaId'];
+    return duaId is String ? routineAmalDuaIds[duaId] : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Where an item of the set stands for this user.
 enum RoutineAmalState {
   /// Not there: it is created.
@@ -338,12 +361,23 @@ Map<String, (RoutineAmalState, TrackerItem?)> routineAmalStates(
 ) {
   final result = <String, (RoutineAmalState, TrackerItem?)>{};
   for (final amal in set) {
-    final items = itemsBySection[amal.section] ?? const <TrackerItem>[];
+    // Its page's items, and a dua book item of it, which lives on the Amal
+    // page whatever page the amal is on.
+    final items = [
+      ...?itemsBySection[amal.section],
+      if (amal.section != TrackerSection.dailyAmal)
+        for (final item
+            in itemsBySection[TrackerSection.dailyAmal] ??
+                const <TrackerItem>[])
+          if (routineAmalKeyOfDuaItem(item) == amal.key) item,
+    ];
     bool matches(TrackerItem item, Iterable<String> keys) {
       final titleKey = routineAmalTitleKey(amal.section, item.title);
       final metadataKey = _metadataKey(item);
+      final duaKey = routineAmalKeyOfDuaItem(item);
       return keys.contains(titleKey) ||
-          (metadataKey != null && keys.contains(metadataKey));
+          (metadataKey != null && keys.contains(metadataKey)) ||
+          (duaKey != null && keys.contains(duaKey));
     }
 
     final same = items
@@ -388,6 +422,21 @@ class RoutineAmalSetService {
     ])
       section: await _tracker.getItems(section),
   };
+
+  /// The user's dhikr or amal that [duaId] is ([routineAmalDuaIds]), found
+  /// by its title; null when the dua is no amal of the set or the user has
+  /// none (then the dua becomes its own item, as before).
+  Future<TrackerItem?> amalItemForDua(String duaId) async {
+    final key = routineAmalDuaIds[duaId];
+    if (key == null) return null;
+    final bySection = await _itemsBySection();
+    for (final entry in bySection.entries) {
+      for (final item in entry.value) {
+        if (routineAmalTitleKey(entry.key, item.title) == key) return item;
+      }
+    }
+    return null;
+  }
 
   Future<Map<String, (RoutineAmalState, TrackerItem?)>> states(
     List<RoutineAmalItem> set,

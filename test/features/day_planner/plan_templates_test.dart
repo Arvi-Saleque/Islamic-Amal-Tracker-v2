@@ -129,6 +129,38 @@ void main() {
     expect(keys(PrayerGender.male), hasLength(planTemplates.length - 1));
   });
 
+  test('the Bangla names have no English words', () {
+    final latin = RegExp('[A-Za-z]');
+    for (final template in planTemplates) {
+      expect(template.nameBn, isNot(contains(latin)), reason: template.key);
+      expect(template.hintBn, isNot(contains(latin)), reason: template.key);
+      for (final block in template.blocks) {
+        expect(block.titleBn, isNot(contains(latin)), reason: block.titleEn);
+      }
+    }
+  });
+
+  test('a block added under its old title is still recognised', () {
+    final skill = planTemplates
+        .expand((t) => t.blocks)
+        .firstWhere((b) => b.titleEn == 'Learn a skill');
+    expect(planTemplateBlockExists(skill, ['Skill শেখা'], 'bn'), isTrue);
+    expect(planTemplateBlockExists(skill, ['Learn a skill'], 'bn'), isTrue);
+  });
+
+  test('the sleep block starts at the user\'s bedtime', () {
+    final template = planTemplates.first;
+    final moved = template.withSleepAt(24 * 60 + 30);
+    final sleep = moved.blocks.firstWhere(
+      (b) => b.category == LifeCategoryDefault.sleep,
+    );
+    expect(
+      sleep.start,
+      const PlanTimePoint(anchor: PlanAnchor.fixed, minutes: 30),
+    );
+    expect(template.withSleepAt(null), same(template));
+  });
+
   test('an existing block with the same title is recognised', () {
     final study = planTemplates.first.blocks[1];
     expect(study.builtinKey, isNull);

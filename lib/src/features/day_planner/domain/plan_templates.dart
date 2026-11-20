@@ -39,6 +39,7 @@ class PlanTemplateBlock {
     required this.end,
     this.weekdays = PlanRepeat.everyDay,
     this.builtinKey,
+    this.formerTitles = const [],
   });
 
   final String titleBn;
@@ -52,6 +53,10 @@ class PlanTemplateBlock {
   /// adding it adds that time to the routine with this window, instead of
   /// an own time next to it (flow step 3d).
   final String? builtinKey;
+
+  /// Titles the block had before (English words made Bangla, 2026-11-20):
+  /// a block added under one of them is still recognised.
+  final List<String> formerTitles;
 
   String title(String locale) => _isBangla(locale) ? titleBn : titleEn;
 
@@ -111,8 +116,9 @@ const _lunchRest = PlanTemplateBlock(
 );
 
 const _skillAfterAsr = PlanTemplateBlock(
-  titleBn: 'Skill শেখা',
+  titleBn: 'দক্ষতা শেখা',
   titleEn: 'Learn a skill',
+  formerTitles: ['Skill শেখা'],
   category: LifeCategoryDefault.skill,
   start: _Prayer(_asr, 20),
   end: _Prayer(_maghrib, -10),
@@ -142,7 +148,7 @@ final planTemplates = <PlanTemplate>[
     key: 'university',
     nameBn: 'বিশ্ববিদ্যালয়ের ছাত্র',
     nameEn: 'University student',
-    hintBn: 'ক্লাস, নিজের পড়া, skill শেখা আর পরিবার',
+    hintBn: 'ক্লাস, নিজের পড়া, দক্ষতা শেখা আর পরিবার',
     hintEn: 'Classes, self-study, a skill and family',
     iconKey: 'book',
     blocks: [
@@ -172,8 +178,9 @@ final planTemplates = <PlanTemplate>[
       ),
       _skillAfterAsr,
       const PlanTemplateBlock(
-        titleBn: 'পড়া ও assignment',
+        titleBn: 'পড়া ও অ্যাসাইনমেন্ট',
         titleEn: 'Study and assignments',
+        formerTitles: ['পড়া ও assignment'],
         category: LifeCategoryDefault.study,
         start: _Prayer(_maghrib, 20),
         end: _Prayer(_isha),
@@ -192,7 +199,7 @@ final planTemplates = <PlanTemplate>[
     key: 'job',
     nameBn: 'চাকরিজীবী',
     nameEn: 'Office job',
-    hintBn: 'অফিসের আগে ইবাদত আর ব্যায়াম, পরে পরিবার আর skill',
+    hintBn: 'অফিসের আগে ইবাদত আর ব্যায়াম, পরে পরিবার আর দক্ষতা',
     hintEn: 'Ibadah and exercise before work, family and a skill after',
     iconKey: 'work',
     blocks: [
@@ -222,8 +229,9 @@ final planTemplates = <PlanTemplate>[
       ),
       _familyEvening,
       const PlanTemplateBlock(
-        titleBn: 'Skill বা পড়া',
+        titleBn: 'দক্ষতা বা পড়া',
         titleEn: 'Skill or reading',
+        formerTitles: ['Skill বা পড়া'],
         category: LifeCategoryDefault.skill,
         start: _Prayer(_isha, 20),
         end: _At(22),
@@ -233,9 +241,9 @@ final planTemplates = <PlanTemplate>[
   ),
   PlanTemplate(
     key: 'freelancer',
-    nameBn: 'Freelancer',
+    nameBn: 'ফ্রিল্যান্সার',
     nameEn: 'Freelancer',
-    hintBn: 'মনোযোগের কাজ, client-এর কাজ, skill আর পরিবার',
+    hintBn: 'মনোযোগের কাজ, ক্লায়েন্টের কাজ, দক্ষতা আর পরিবার',
     hintEn: 'Deep work, client work, a skill and family',
     iconKey: 'code',
     blocks: [
@@ -250,8 +258,9 @@ final planTemplates = <PlanTemplate>[
       ),
       _lunchRest,
       const PlanTemplateBlock(
-        titleBn: 'Client-এর কাজ',
+        titleBn: 'ক্লায়েন্টের কাজ',
         titleEn: 'Client work',
+        formerTitles: ['Client-এর কাজ'],
         category: LifeCategoryDefault.work,
         start: _Prayer(_dhuhr, 60),
         end: _Prayer(_asr),
@@ -276,7 +285,7 @@ final planTemplates = <PlanTemplate>[
     key: sisterTemplateKey,
     nameBn: 'বোনদের জন্য',
     nameEn: 'For sisters',
-    hintBn: 'সংসারের কাজ, দুহা, পড়া বা skill আর পরিবার',
+    hintBn: 'সংসারের কাজ, দুহা, পড়া বা দক্ষতা আর পরিবার',
     hintEn: 'Home, Duha, study or a skill, and family',
     iconKey: 'family',
     blocks: [
@@ -304,8 +313,9 @@ final planTemplates = <PlanTemplate>[
         builtinKey: 'duha',
       ),
       const PlanTemplateBlock(
-        titleBn: 'পড়া বা skill শেখা',
+        titleBn: 'পড়া বা দক্ষতা শেখা',
         titleEn: 'Study or learn a skill',
+        formerTitles: ['পড়া বা skill শেখা'],
         category: LifeCategoryDefault.skill,
         start: _At(10, 30),
         end: _Prayer(_dhuhr),
@@ -344,6 +354,48 @@ bool planTemplateBlockExists(
   }
   String norm(String value) =>
       value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-  final title = norm(block.title(locale));
-  return existingTitles.any((existing) => norm(existing) == title);
+  // Its title in either language or a former one: a block added in English,
+  // or before its words were made Bangla, is the same block.
+  final names = {
+    norm(block.title(locale)),
+    norm(block.titleBn),
+    norm(block.titleEn),
+    for (final title in block.formerTitles) norm(title),
+  };
+  return existingTitles.any((existing) => names.contains(norm(existing)));
+}
+
+extension PlanTemplateSleepAt on PlanTemplate {
+  /// This template with its sleep block starting at [minute] (the user's
+  /// own bedtime, minutes after 00:00, from "সাধারণত কখন ঘুমান?"); itself
+  /// when [minute] is null.
+  PlanTemplate withSleepAt(int? minute) {
+    if (minute == null) return this;
+    return PlanTemplate(
+      key: key,
+      nameBn: nameBn,
+      nameEn: nameEn,
+      hintBn: hintBn,
+      hintEn: hintEn,
+      iconKey: iconKey,
+      blocks: [
+        for (final block in blocks)
+          block.category == LifeCategoryDefault.sleep
+              ? PlanTemplateBlock(
+                  titleBn: block.titleBn,
+                  titleEn: block.titleEn,
+                  category: block.category,
+                  start: PlanTimePoint(
+                    anchor: PlanAnchor.fixed,
+                    minutes: minute % 1440,
+                  ),
+                  end: block.end,
+                  weekdays: block.weekdays,
+                  builtinKey: block.builtinKey,
+                  formerTitles: block.formerTitles,
+                )
+              : block,
+      ],
+    );
+  }
 }

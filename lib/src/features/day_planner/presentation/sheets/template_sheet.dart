@@ -14,6 +14,8 @@ import '../providers/day_planner_providers.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../routine_times/data/routine_amal_set.dart';
 import '../../../routine_times/domain/routine_time.dart';
+import '../../../routine_times/presentation/sleep_time.dart'
+    show chosenSleepMinute;
 import '../../../routine_times/routine_times_providers.dart';
 import '../../../routines/presentation/widgets/routine_helpers.dart';
 import '../../../prayer/data/prayer_gender_service.dart';
@@ -69,7 +71,11 @@ class _PlanTemplateSheetState extends ConsumerState<PlanTemplateSheet> {
     });
   }
 
-  void _open(PlanTemplate template) {
+  void _open(PlanTemplate picked) {
+    // Its sleep block starts at the user's own bedtime when they gave one.
+    final template = picked.withSleepAt(
+      chosenSleepMinute(ref.read(routineTimesProvider).value ?? const []),
+    );
     final l10n = AppLocalizations.of(context);
     final locale = l10n.localeName;
     _loadAmal(l10n);

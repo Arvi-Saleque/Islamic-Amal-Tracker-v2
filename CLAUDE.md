@@ -3141,6 +3141,36 @@ dedupe and translation work for items made before and after. Test:
 - Cleanup: `dart fix --apply` and `dart format lib test` over the whole
   code, the remaining analyze issues fixed by hand.
 
+### 95. Phone-test fixes, PR A (2026-11-20, branch fix/after-phone-test)
+
+From the user's phone-test video; plan in the Claude Doc "আমল ট্র্যাকার —
+টেস্টের পরের পরিকল্পনা" (step 1). Rule behind it, the user's words: one amal
+is one item, in as many routine times as wanted.
+- Reminder hub "প্রস্তাবিত প্রিসেট" (`reminders_screen.dart`, own code, not
+  `reminder_presets.dart`): Tahajjud rings `tahajjudReminderMinutesBeforeFajr`
+  (220) before Fajr, Bangla notes from l10n. Yasin / Waqiah / Mulk go through
+  `_openAmalPresetReminder`: when the user has that amal, its own reminder
+  opens (`showItemReminderSheet`, the one it has or a new one at its routine
+  time), else a new reminder; Mulk's starts at the "before sleep" time.
+- Big Arabic view (`showArabicTextPopup`): `splitArabicName` shows a
+  "name · Arabic" title as the name on its own line and the Arabic alone
+  (mixed in one RTL paragraph the words interleaved).
+- Dua book ↔ dhikr/amal: `routineAmalDuaIds` (Ajirni, Ayatul Kursi). Adding
+  such a dua to the routine puts the picked times on the user's dhikr/amal
+  (`amalItemForDua`, `_addDuaToItsAmal`, toast `duaIsDhikrTimesSet` /
+  `duaIsAmalTimesSet`; "mark done" on a dhikr says to count it there). The
+  set counts a dua item of it as itself (`routineAmalKeyOfDuaItem`), so
+  templates / onboarding add no copy. An older user may still have both.
+- Templates: sleep block starts at the user's bedtime
+  (`PlanTemplate.withSleepAt(chosenSleepMinute)`); Bangla names without
+  English words (দক্ষতা শেখা, পড়া ও অ্যাসাইনমেন্ট, ক্লায়েন্টের কাজ,
+  ফ্রিল্যান্সার); `formerTitles` + both languages keep old blocks recognised.
+- Dua book names: `DuaL10nHelper.standardSpelling` (দু'আ / দু‘আ / দুআ →
+  দোয়া) in `entryTitleFor`, the collection names and dua items' titles
+  (`duaAwareItemTitle(s)`); dua text untouched, stored titles untouched.
+- Tests: routine_amal_set_test (dua group), arabic_name_test,
+  plan_templates_test, dua_item_title_test.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

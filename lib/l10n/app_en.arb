@@ -5942,5 +5942,10 @@
   "plannerTemplateAddAll": "Add {count}",
   "@plannerTemplateAddAll": {"placeholders": {"count": {"type": "String"}}},
   "plannerTemplateAddedAll": "{count} added",
-  "@plannerTemplateAddedAll": {"placeholders": {"count": {"type": "String"}}}
+  "@plannerTemplateAddedAll": {"placeholders": {"count": {"type": "String"}}},
+  "duaIsDhikrCountThere": "This is on the Dhikr page; count it there.",
+  "duaIsDhikrTimesSet": "Already on the Dhikr page; its times there: {times}",
+  "@duaIsDhikrTimesSet": {"placeholders": {"times": {"type": "String"}}},
+  "duaIsAmalTimesSet": "Already on the Amal page; its times there: {times}",
+  "@duaIsAmalTimesSet": {"placeholders": {"times": {"type": "String"}}}
 }
