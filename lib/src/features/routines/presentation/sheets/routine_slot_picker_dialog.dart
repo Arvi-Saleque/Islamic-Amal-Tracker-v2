@@ -5,6 +5,7 @@ import '../../../../core/database/routine_time_key.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../routine_times/presentation/more_routine_times.dart';
 import '../../../routine_times/routine_times_providers.dart';
 import '../models/routine_slot_pick_result.dart';
 
@@ -57,6 +58,17 @@ class _RoutineSlotPickerDialogState
       l10n,
       ref.watch(routineTimesForPickersProvider),
     );
+    final own = [
+      for (final option in options)
+        if (option.own) option,
+    ];
+    Widget tile(RoutineTimeOption option) => _SlotSelectionTile(
+      label: option.label,
+      icon: option.icon,
+      selected: _selected.contains(option.key),
+      accent: tokens.primaryAccent,
+      onTap: () => _toggle(option.key),
+    );
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
@@ -97,16 +109,26 @@ class _RoutineSlotPickerDialogState
                       accent: tokens.primaryAccent,
                       onTap: () => setState(_selected.clear),
                     ),
-                    for (final option in options) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      _SlotSelectionTile(
-                        label: option.label,
-                        icon: option.icon,
-                        selected: _selected.contains(option.key),
-                        accent: tokens.primaryAccent,
-                        onTap: () => _toggle(option.key),
+                    for (final option in options)
+                      if (!option.own) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        tile(option),
+                      ],
+                    const SizedBox(height: AppSpacing.sm),
+                    MoreRoutineTimes(
+                      count: own.length,
+                      anyPicked: own.any(
+                        (option) => _selected.contains(option.key),
                       ),
-                    ],
+                      builder: (context) => Column(
+                        children: [
+                          for (final option in own) ...[
+                            tile(option),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),

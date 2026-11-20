@@ -3171,6 +3171,24 @@ is one item, in as many routine times as wanted.
 - Tests: routine_amal_set_test (dua group), arabic_name_test,
   plan_templates_test, dua_item_title_test.
 
+### 96. Preset picks everywhere, settings, own times folded, PR B (2026-11-20, branch feat/preset-picker)
+
+Plan doc step 2 (ক, খ, ঙ).
+- One preset pick sheet (`widgets/preset_pick_sheet.dart`,
+  `showPresetPickSheet`) for the Amal, Dhikr and Reading presets: each row
+  says "আগে থেকেই আছে" (present, not picked), "সময় যোগ হবে" (missing times)
+  or its own subtitle; the missing ones are picked. Built on
+  `RoutineAmalSetService.states/apply`, so a picked item that exists only
+  gets its times, never a copy. Amal keeps `_applyPreset` for new items
+  (their reminders). `daily_amal_preset_selection_sheet.dart` removed.
+- Settings: the ভাই/বোন row left the list (it is on the profile); still
+  found by search (`_SettingsEntry.searchOnly`).
+- Time pickers (amal, dhikr, dua, reflection): worship times first, the
+  user's own / template times under "আরও সময় (N)"
+  (`MoreRoutineTimes`, `RoutineTimeOption.own` = not built-in), open from
+  the start when one of them is picked.
+- Tests: amal_routine_selector_test (own times group).
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

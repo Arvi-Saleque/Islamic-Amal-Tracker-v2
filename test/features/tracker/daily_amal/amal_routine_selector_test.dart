@@ -66,4 +66,63 @@ void main() {
       [unknown],
     );
   });
+
+  group('own times sit under "More times"', () {
+    final own = RoutineTime(
+      key: RoutineTimeKey.custom('block-class'),
+      start: times.first.start,
+      end: times.first.end,
+      repeat: times.first.repeat,
+      category: 'study',
+      title: 'Class',
+      blockId: 'block-class',
+      pinned: true,
+    );
+    final withOwn = [...times, own];
+
+    Future<void> pump(
+      WidgetTester tester,
+      List<RoutineTimeKey> keys,
+    ) => tester.pumpWidget(
+      ProviderScope(
+        overrides: [routineTimesForPickersProvider.overrideWithValue(withOwn)],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.fromPreset(AppThemePreset.iamLight),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: DailyAmalRoutineSelector(keys: keys, onChanged: (_) {}),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    test('only the user\'s own times are marked own', () {
+      final marked = routineTimeOptions(l10n, withOwn);
+      expect(
+        [
+          for (final o in marked)
+            if (o.own) o.key,
+        ],
+        [own.key],
+      );
+    });
+
+    testWidgets('hidden until opened', (tester) async {
+      await pump(tester, const []);
+      expect(find.text('Class'), findsNothing);
+      await tester.tap(find.text(l10n.routineMoreTimes('1')));
+      await tester.pump();
+      expect(find.text('Class'), findsOneWidget);
+      expect(find.text(l10n.routineFewerTimes), findsOneWidget);
+    });
+
+    testWidgets('open from the start when one is picked', (tester) async {
+      await pump(tester, [own.key]);
+      expect(find.text('Class'), findsOneWidget);
+    });
+  });
 }

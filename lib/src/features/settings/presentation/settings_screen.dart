@@ -71,6 +71,7 @@ class _SettingsEntry {
     this.keywords = '',
     this.trailing,
     this.wrap,
+    this.searchOnly = false,
   });
 
   final String group;
@@ -82,6 +83,11 @@ class _SettingsEntry {
   final String keywords;
   final Widget? trailing;
   final Widget Function(Widget child)? wrap;
+
+  /// Only found by search, not listed: a setting that lives on another
+  /// page (ভাই / বোন on the profile page) listed twice reads as two
+  /// settings (the user's report, 2026-11-20).
+  final bool searchOnly;
 
   bool matches(String query) {
     final q = query.trim().toLowerCase();
@@ -240,11 +246,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
           for (final group in _groupOrder(l10n))
-            if (entries.any((e) => e.group == group)) ...[
+            if (entries.any((e) => e.group == group && !e.searchOnly)) ...[
               SettingsGroupLabel(group),
               SettingsGroup(
                 children: [
-                  for (final entry in entries.where((e) => e.group == group))
+                  for (final entry in entries.where(
+                    (e) => e.group == group && !e.searchOnly,
+                  ))
                     _tile(entry),
                 ],
               ),
@@ -436,8 +444,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         accent: tokens.prayerAccent,
         onTap: () => _openDetail(context, const JamaahTimesScreen()),
       ),
-      // ভাই / বোন lives on the profile page; listed here to be found.
+      // ভাই / বোন lives on the profile page; found here by search only.
       _SettingsEntry(
+        searchOnly: true,
         group: l10n.settingsGroupPrayer,
         icon: Icons.person_outline_rounded,
         title: l10n.profilePrayerGenderTitle,

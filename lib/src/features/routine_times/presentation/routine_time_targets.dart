@@ -7,6 +7,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../routines/presentation/widgets/routine_helpers.dart';
 import '../routine_times_providers.dart';
+import 'more_routine_times.dart';
 
 /// The routine times a dhikr or reading item is in, with an optional
 /// target in each. Keys no picker shows (a time from a newer app version)
@@ -101,6 +102,17 @@ class RoutineTimeTargetsField extends ConsumerWidget {
           for (final option in options)
             if (controller.contains(option.key)) option,
         ];
+        final own = [
+          for (final option in options)
+            if (option.own) option,
+        ];
+        Widget chip(RoutineTimeOption option) => FilterChip(
+          label: Text(option.label),
+          selected: controller.contains(option.key),
+          onSelected: (_) => controller.toggle(option.key),
+          selectedColor: accent.withValues(alpha: 0.15),
+          checkmarkColor: accent,
+        );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -116,14 +128,18 @@ class RoutineTimeTargetsField extends ConsumerWidget {
               runSpacing: AppSpacing.sm,
               children: [
                 for (final option in options)
-                  FilterChip(
-                    label: Text(option.label),
-                    selected: controller.contains(option.key),
-                    onSelected: (_) => controller.toggle(option.key),
-                    selectedColor: accent.withValues(alpha: 0.15),
-                    checkmarkColor: accent,
-                  ),
+                  if (!option.own) chip(option),
               ],
+            ),
+            MoreRoutineTimes(
+              count: own.length,
+              anyPicked: own.any((option) => controller.contains(option.key)),
+              accent: accent,
+              builder: (context) => Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [for (final option in own) chip(option)],
+              ),
             ),
             if (chosen.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.lg),

@@ -5160,5 +5160,8 @@
   "plannerTemplateAddedAll": "{count}টা যোগ হয়েছে",
   "duaIsDhikrCountThere": "এটা জিকির পাতায় আছে, সেখানে গুনে নিন।",
   "duaIsDhikrTimesSet": "এটা জিকির পাতায় আগে থেকেই আছে, সেখানেই সময় বসানো হলো: {times}",
-  "duaIsAmalTimesSet": "এটা আমল পাতায় আগে থেকেই আছে, সেখানেই সময় বসানো হলো: {times}"
+  "duaIsAmalTimesSet": "এটা আমল পাতায় আগে থেকেই আছে, সেখানেই সময় বসানো হলো: {times}",
+  "presetAllAlreadyAdded": "সব আগে থেকেই আছে",
+  "routineMoreTimes": "আরও সময় ({count})",
+  "routineFewerTimes": "কম দেখান"
 }

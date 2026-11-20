@@ -22427,6 +22427,24 @@ abstract class AppLocalizations {
   /// **'Already on the Amal page; its times there: {times}'**
   String duaIsAmalTimesSet(String times);
 
+  /// No description provided for @presetAllAlreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'All already added'**
+  String get presetAllAlreadyAdded;
+
+  /// No description provided for @routineMoreTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'More times ({count})'**
+  String routineMoreTimes(String count);
+
+  /// No description provided for @routineFewerTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get routineFewerTimes;
+
 }
 
 class _AppLocalizationsDelegate

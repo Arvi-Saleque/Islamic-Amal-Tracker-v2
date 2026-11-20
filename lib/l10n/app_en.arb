@@ -5947,5 +5947,9 @@
   "duaIsDhikrTimesSet": "Already on the Dhikr page; its times there: {times}",
   "@duaIsDhikrTimesSet": {"placeholders": {"times": {"type": "String"}}},
   "duaIsAmalTimesSet": "Already on the Amal page; its times there: {times}",
-  "@duaIsAmalTimesSet": {"placeholders": {"times": {"type": "String"}}}
+  "@duaIsAmalTimesSet": {"placeholders": {"times": {"type": "String"}}},
+  "presetAllAlreadyAdded": "All already added",
+  "routineMoreTimes": "More times ({count})",
+  "@routineMoreTimes": {"placeholders": {"count": {"type": "String"}}},
+  "routineFewerTimes": "Show fewer"
 }
