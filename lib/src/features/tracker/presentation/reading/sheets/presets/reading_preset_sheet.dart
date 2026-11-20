@@ -5,7 +5,8 @@ import '../../../../../../core/database/app_database.dart';
 import '../../../../../../core/database/database_enums.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
-import '../../../../data/tracker_repository.dart';
+import '../../../../../routine_times/data/routine_amal_set.dart';
+import '../../../widgets/preset_pick_sheet.dart';
 import '../../models/reading_preset_item.dart';
 import '../../models/reading_preset_pack.dart';
 import '../../utils/reading_l10n_helper.dart';
@@ -69,77 +70,50 @@ class ReadingPresetSheet extends ConsumerWidget {
     );
   }
 
+  /// The pack's items to pick, each with where it stands (the same sheet
+  /// as the Amal and Dhikr pages); nothing is made twice.
   Future<void> _addPack(
     BuildContext context,
     WidgetRef ref,
     ReadingPresetPack pack,
     AppLocalizations l10n,
   ) async {
-    final repository = ref.read(trackerRepositoryProvider);
-
-    // Build a map of existing categories by canonical key to avoid duplicates
-    final existingCategoriesByCanonical = {
-      for (final cat in categories)
-        ReadingL10nHelper.canonicalCategoryKey(cat.name): cat.id,
-    };
-
-    // Track existing items by their canonical title key to prevent duplicates
-    final existingTitleKeys = existingItems
-        .map((e) => ReadingL10nHelper.canonicalItemTitleKey(e.title))
-        .toSet();
-
-    // To track categories created during this batch
-    final categoryIdsByKey = <String, String>{};
-
-    for (final presetItem in pack.items) {
-      final presetItemKey = ReadingL10nHelper.canonicalItemTitleKey(
-        presetItem.title,
-      );
-
-      // Skip if this item title already exists
-      if (existingTitleKeys.contains(presetItemKey)) {
-        continue;
-      }
-
-      final presetCategoryKey = ReadingL10nHelper.canonicalCategoryKey(
-        presetItem.categoryName,
-      );
-      String? categoryId =
-          existingCategoriesByCanonical[presetCategoryKey] ??
-          categoryIdsByKey[presetCategoryKey];
-
-      // Create the category if it doesn't exist
-      if (categoryId == null) {
-        categoryId = await repository.createCategory(
+    final service = ref.read(routineAmalSetServiceProvider);
+    final set = [
+      for (final item in pack.items)
+        RoutineAmalItem(
+          key: ReadingL10nHelper.canonicalItemTitleKey(item.title),
           section: TrackerSection.reading,
-          name: presetItem.categoryName,
-          iconKey: 'menu_book', // Default category icon for reading
-          colorToken: 'reading',
-        );
-        categoryIdsByKey[presetCategoryKey] = categoryId;
-      }
-
-      // Create the Reading item
-      final itemId = await repository.createTrackerItem(
-        section: TrackerSection.reading,
-        categoryId: categoryId,
-        title: presetItem.title,
-        trackerType: TrackerType.readingProgress,
-        targetValue: presetItem.targetValue,
-        unit: presetItem.unit,
-        iconKey: 'menu_book',
-        colorToken: 'reading',
-      );
-      if (presetItem.routineSlots.isNotEmpty) {
-        await repository.updateTrackerItemRoutineSlots(
-          trackerItemId: itemId,
-          slots: presetItem.routineSlots,
-        );
-      }
-      existingTitleKeys.add(presetItemKey);
-    }
-
-    if (context.mounted) {
+          title: item.title,
+          categoryName: item.categoryName,
+          categoryCreateName: item.categoryName,
+          iconKey: 'menu_book',
+          slots: item.routineSlots,
+          targetValue: item.targetValue,
+          unit: item.unit,
+        ),
+    ];
+    final states = await service.states(set);
+    if (!context.mounted) return;
+    var added = false;
+    await showPresetPickSheet(
+      context: context,
+      title: pack.title,
+      rows: [
+        for (final amal in set)
+          PresetPickRow(
+            title: amal.title,
+            subtitle: amal.categoryName,
+            iconKey: amal.iconKey,
+            state: states[amal.key]?.$1 ?? RoutineAmalState.missing,
+          ),
+      ],
+      onApply: (picked) async {
+        await service.apply([for (final i in picked) set[i]]);
+        added = true;
+      },
+    );
+    if (added && context.mounted) {
       final messenger = ScaffoldMessenger.of(context);
       Navigator.of(context).pop();
       messenger.showSnackBar(SnackBar(content: Text(l10n.presetAdded)));

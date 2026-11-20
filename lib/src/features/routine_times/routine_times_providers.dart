@@ -125,11 +125,16 @@ class RoutineTimeOption {
     required this.key,
     required this.label,
     required this.icon,
+    this.own = false,
   });
 
   final RoutineTimeKey key;
   final String label;
   final IconData icon;
+
+  /// A time the user (or a day template) made, not one of the nine
+  /// worship times: pickers show these under "আরও সময়" (2026-11-20).
+  final bool own;
 }
 
 /// Every routine time a "when" picker offers: the built-in ones in
@@ -146,6 +151,7 @@ List<RoutineTimeOption> routineTimeOptions(
         final RoutineSlot slot => routineSlotIcon(slot),
         null => Icons.event_note_rounded,
       },
+      own: time.builtin == null,
     ),
 ];
 

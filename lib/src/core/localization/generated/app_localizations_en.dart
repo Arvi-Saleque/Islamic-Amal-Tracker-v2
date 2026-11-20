@@ -12742,4 +12742,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String duaIsAmalTimesSet(String times) {
     return 'Already on the Amal page; its times there: $times';
   }
+
+  @override
+  String get presetAllAlreadyAdded => 'All already added';
+
+  @override
+  String routineMoreTimes(String count) {
+    return 'More times ($count)';
+  }
+
+  @override
+  String get routineFewerTimes => 'Show fewer';
 }

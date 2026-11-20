@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../../core/database/database_enums.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
-import '../../../../data/tracker_repository.dart';
+import '../../../../../routine_times/data/routine_amal_set.dart';
+import '../../../widgets/preset_pick_sheet.dart';
 import '../../models/dhikr_preset_item.dart';
 import '../../models/dhikr_preset_pack.dart';
 
@@ -65,82 +66,56 @@ class _DhikrPresetSheetState extends ConsumerState<DhikrPresetSheet> {
     );
   }
 
+  /// The pack's items to pick, each with where it stands (the same sheet
+  /// as the Amal and Reading pages). Picked items are added, or get their
+  /// missing routine times; nothing is made twice.
   Future<void> _addPack(
     BuildContext context,
     DhikrPresetPack pack,
     AppLocalizations l10n,
   ) async {
     setState(() => _adding = true);
-
     try {
-      final repository = ref.read(trackerRepositoryProvider);
-      final categories = await repository.getCategories(TrackerSection.dhikr);
-      final existingItems = await repository.getItems(TrackerSection.dhikr);
-
-      // Build a map of existing categories by canonical key to avoid duplicates
-      final existingCategoriesByCanonical = {
-        for (final cat in categories)
-          DhikrL10nHelper.canonicalCategoryKey(cat.name): cat.id,
-      };
-
-      // Track existing items by their canonical title key to prevent duplicates
-      final existingTitleKeys = existingItems
-          .map((e) => DhikrL10nHelper.canonicalItemTitleKey(e.title))
-          .toSet();
-
-      // To track categories created during this batch
-      final categoryIdsByKey = <String, String>{};
-
-      for (final presetItem in pack.items) {
-        final presetItemKey = DhikrL10nHelper.canonicalItemTitleKey(
-          presetItem.title,
-        );
-
-        // Skip if this item title already exists
-        if (existingTitleKeys.contains(presetItemKey)) {
-          continue;
-        }
-
-        final presetCategoryKey = DhikrL10nHelper.canonicalCategoryKey(
-          presetItem.categoryName,
-        );
-        String? categoryId =
-            existingCategoriesByCanonical[presetCategoryKey] ??
-            categoryIdsByKey[presetCategoryKey];
-
-        // Create the category if it doesn't exist
-        if (categoryId == null) {
-          categoryId = await repository.createCategory(
+      final service = ref.read(routineAmalSetServiceProvider);
+      final set = [
+        for (final item in pack.items)
+          RoutineAmalItem(
+            key: DhikrL10nHelper.canonicalItemTitleKey(item.title),
             section: TrackerSection.dhikr,
-            name: presetItem.categoryName,
-            iconKey: 'favorite', // Default category icon for dhikr
-            colorToken: 'dhikr',
-          );
-          categoryIdsByKey[presetCategoryKey] = categoryId;
-        }
-
-        // Create the Dhikr item
-        final itemId = await repository.createTrackerItem(
-          section: TrackerSection.dhikr,
-          categoryId: categoryId,
-          title: presetItem.title,
-          description: presetItem.description,
-          trackerType: TrackerType.counter,
-          targetValue: presetItem.targetValue,
-          unit: 'count',
-          iconKey: presetItem.iconKey,
-          colorToken: 'dhikr',
-        );
-        if (presetItem.routineSlots.isNotEmpty) {
-          await repository.updateTrackerItemRoutineSlots(
-            trackerItemId: itemId,
-            slots: presetItem.routineSlots,
-          );
-        }
-        existingTitleKeys.add(presetItemKey);
-      }
-
-      if (context.mounted) {
+            title: item.title,
+            description: item.description,
+            categoryName: item.categoryName,
+            categoryCreateName: item.categoryName,
+            iconKey: item.iconKey,
+            slots: item.routineSlots,
+            targetValue: item.targetValue,
+            unit: 'count',
+          ),
+      ];
+      final states = await service.states(set);
+      if (!context.mounted) return;
+      var added = false;
+      await showPresetPickSheet(
+        context: context,
+        title: pack.title,
+        rows: [
+          for (final amal in set)
+            PresetPickRow(
+              title: amal.title,
+              subtitle: DhikrL10nHelper.localizeCategoryNameWithL10n(
+                l10n,
+                amal.categoryName,
+              ),
+              iconKey: amal.iconKey,
+              state: states[amal.key]?.$1 ?? RoutineAmalState.missing,
+            ),
+        ],
+        onApply: (picked) async {
+          await service.apply([for (final i in picked) set[i]]);
+          added = true;
+        },
+      );
+      if (added && context.mounted) {
         final messenger = ScaffoldMessenger.of(context);
         Navigator.of(context).pop();
         messenger.showSnackBar(SnackBar(content: Text(l10n.presetAdded)));

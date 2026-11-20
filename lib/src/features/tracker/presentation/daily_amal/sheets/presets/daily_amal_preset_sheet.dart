@@ -14,7 +14,8 @@ import '../../../../../settings/data/settings_repository.dart';
 import '../../models/daily_amal_preset_item.dart';
 import '../../models/daily_amal_preset_pack.dart';
 import 'daily_amal_preset_pack_card.dart';
-import 'daily_amal_preset_selection_sheet.dart';
+import '../../../../../routine_times/data/routine_amal_set.dart';
+import '../../../widgets/preset_pick_sheet.dart';
 
 Future<void> showDailyAmalPresetSheet({
   required BuildContext context,
@@ -64,20 +65,68 @@ class DailyAmalPresetSheet extends ConsumerWidget {
           for (final pack in packs) ...[
             DailyAmalPresetPackCard(
               pack: pack,
-              onTap: () => showDailyAmalPresetSelectionSheet(
-                context: context,
-                pack: pack,
-                categories: categories,
-                existingItems: existingItems,
-                onApply: (selectedItems) =>
-                    _applyPreset(context, ref, selectedItems),
-              ),
+              onTap: () => _openPack(context, ref, pack),
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
         ],
       ),
     );
+  }
+
+  /// The pack's items to pick, each with where it stands (the same sheet
+  /// as the Dhikr and Reading pages). An item the user has without some of
+  /// its times gets them; a new one is made as before, with its reminder.
+  Future<void> _openPack(
+    BuildContext context,
+    WidgetRef ref,
+    DailyAmalPresetPack pack,
+  ) async {
+    final service = ref.read(routineAmalSetServiceProvider);
+    final set = [
+      for (final item in pack.items)
+        RoutineAmalItem(
+          key: item.key,
+          section: TrackerSection.dailyAmal,
+          title: item.title,
+          categoryName: item.categoryName,
+          categoryCreateName: item.categoryName,
+          iconKey: item.iconKey,
+          slots: item.routineSlots,
+          legacyKeys: item.legacyKeys,
+        ),
+    ];
+    final states = await service.states(set);
+    if (!context.mounted) return;
+    RoutineAmalState stateOf(int i) =>
+        states[set[i].key]?.$1 ?? RoutineAmalState.missing;
+    var added = false;
+    await showPresetPickSheet(
+      context: context,
+      title: pack.title,
+      rows: [
+        for (var i = 0; i < set.length; i++)
+          PresetPickRow(
+            title: set[i].title,
+            subtitle: set[i].categoryName,
+            iconKey: set[i].iconKey,
+            state: stateOf(i),
+          ),
+      ],
+      onApply: (picked) async {
+        await service.apply([
+          for (final i in picked)
+            if (stateOf(i) == RoutineAmalState.missingTimes) set[i],
+        ]);
+        if (!context.mounted) return;
+        await _applyPreset(context, ref, [
+          for (final i in picked)
+            if (stateOf(i) == RoutineAmalState.missing) pack.items[i],
+        ]);
+        added = true;
+      },
+    );
+    if (added && context.mounted) Navigator.of(context).pop();
   }
 
   Future<void> _applyPreset(

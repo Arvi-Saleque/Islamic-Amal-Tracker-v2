@@ -12728,4 +12728,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String duaIsAmalTimesSet(String times) {
     return 'এটা আমল পাতায় আগে থেকেই আছে, সেখানেই সময় বসানো হলো: $times';
   }
+
+  @override
+  String get presetAllAlreadyAdded => 'সব আগে থেকেই আছে';
+
+  @override
+  String routineMoreTimes(String count) {
+    return 'আরও সময় ($count)';
+  }
+
+  @override
+  String get routineFewerTimes => 'কম দেখান';
 }

@@ -9,6 +9,7 @@ import '../../../../../core/database/routine_time_key.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
+import '../../../../routine_times/presentation/more_routine_times.dart';
 import '../../../../routine_times/routine_times_providers.dart';
 import '../../../data/tracker_repository.dart';
 import '../providers/selected_reflection_date_controller.dart';
@@ -304,10 +305,40 @@ class _AddEditReflectionSheetState
       l10n,
       ref.watch(routineTimesForPickersProvider),
     );
-    final slots = <RoutineTimeKey?>[null, ...options.map((o) => o.key)];
+    final slots = <RoutineTimeKey?>[
+      null,
+      for (final option in options)
+        if (!option.own) option.key,
+    ];
+    final own = [
+      for (final option in options)
+        if (option.own) option.key,
+    ];
     String labelOf(RoutineTimeKey? key) => key == null
         ? l10n.routineSlotNone
         : options.firstWhere((o) => o.key == key).label;
+    Widget chip(RoutineTimeKey? slot) {
+      final isSelected = _selectedRoutineSlot == slot;
+      return ChoiceChip(
+        label: Text(labelOf(slot)),
+        selected: isSelected,
+        selectedColor: tokens.reflectionAccent.withValues(alpha: 0.18),
+        labelStyle: TextStyle(
+          color: isSelected ? tokens.reflectionAccent : tokens.textSecondary,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          fontSize: 12,
+        ),
+        side: BorderSide(
+          color: isSelected ? tokens.reflectionAccent : tokens.borderColor,
+        ),
+        backgroundColor: tokens.cardBackground,
+        showCheckmark: false,
+        onSelected: (_) {
+          setState(() => _selectedRoutineSlot = slot);
+        },
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -322,32 +353,17 @@ class _AddEditReflectionSheetState
         Wrap(
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
-          children: slots.map((slot) {
-            final isSelected = _selectedRoutineSlot == slot;
-            final label = labelOf(slot);
-            return ChoiceChip(
-              label: Text(label),
-              selected: isSelected,
-              selectedColor: tokens.reflectionAccent.withValues(alpha: 0.18),
-              labelStyle: TextStyle(
-                color: isSelected
-                    ? tokens.reflectionAccent
-                    : tokens.textSecondary,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                fontSize: 12,
-              ),
-              side: BorderSide(
-                color: isSelected
-                    ? tokens.reflectionAccent
-                    : tokens.borderColor,
-              ),
-              backgroundColor: tokens.cardBackground,
-              showCheckmark: false,
-              onSelected: (_) {
-                setState(() => _selectedRoutineSlot = slot);
-              },
-            );
-          }).toList(),
+          children: [for (final slot in slots) chip(slot)],
+        ),
+        MoreRoutineTimes(
+          count: own.length,
+          anyPicked: own.contains(_selectedRoutineSlot),
+          accent: tokens.reflectionAccent,
+          builder: (context) => Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [for (final slot in own) chip(slot)],
+          ),
         ),
       ],
     );

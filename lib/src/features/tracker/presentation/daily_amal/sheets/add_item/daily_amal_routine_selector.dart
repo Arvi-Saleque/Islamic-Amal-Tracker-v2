@@ -5,6 +5,7 @@ import '../../../../../../core/database/routine_time_key.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../../shared/widgets/premium_widgets.dart';
+import '../../../../../routine_times/presentation/more_routine_times.dart';
 import '../../../../../routine_times/routine_times_providers.dart';
 
 /// "রুটিনে যোগ করুন": any time, or one or more routine times (built-in or
@@ -31,6 +32,24 @@ class DailyAmalRoutineSelector extends ConsumerWidget {
       ref.watch(routineTimesForPickersProvider),
     );
     final shown = {for (final option in options) option.key};
+    Widget pill(RoutineTimeOption option) => PremiumSelectablePill(
+      label: option.label,
+      selected: keys.contains(option.key),
+      accent: accent,
+      filledWhenSelected: true,
+      onTap: () => onChanged(
+        keys.contains(option.key)
+            ? [
+                for (final key in keys)
+                  if (key != option.key) key,
+              ]
+            : [...keys, option.key],
+      ),
+    );
+    final own = [
+      for (final option in options)
+        if (option.own) option,
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,21 +87,18 @@ class DailyAmalRoutineSelector extends ConsumerWidget {
               ]),
             ),
             for (final option in options)
-              PremiumSelectablePill(
-                label: option.label,
-                selected: keys.contains(option.key),
-                accent: accent,
-                filledWhenSelected: true,
-                onTap: () => onChanged(
-                  keys.contains(option.key)
-                      ? [
-                          for (final key in keys)
-                            if (key != option.key) key,
-                        ]
-                      : [...keys, option.key],
-                ),
-              ),
+              if (!option.own) pill(option),
           ],
+        ),
+        MoreRoutineTimes(
+          count: own.length,
+          anyPicked: own.any((option) => keys.contains(option.key)),
+          accent: accent,
+          builder: (context) => Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [for (final option in own) pill(option)],
+          ),
         ),
       ],
     );
