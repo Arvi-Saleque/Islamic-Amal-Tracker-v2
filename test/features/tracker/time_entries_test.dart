@@ -10,6 +10,7 @@ import 'package:islamic_amal_tracker_v2/src/features/day_planner/domain/plan_blo
 import 'package:islamic_amal_tracker_v2/src/features/routine_times/domain/routine_time.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/daily_amal/models/amal_time_group.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/daily_amal/providers/amal_view_controller.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/presentation/widgets/time_entries.dart';
 
 import '../../helpers/tracker_repository_test_factory.dart';
@@ -241,6 +242,69 @@ void main() {
         target: 100,
         own: false,
       ));
+    });
+  });
+
+  group('only the picked prayer, or the picked time of it', () {
+    late List<TimeSectionItems> sections;
+    const prayers = PrayerMinutes.fallback;
+    List<RoutineSlot?> shown(AmalViewChoice choice) => [
+      for (final s in sectionsForChoice(sections, choice, prayers))
+        s.time?.builtin,
+    ];
+
+    setUp(() async {
+      final ajirni = await dhikr('Ajirni', [
+        RoutineSlot.afterFajr,
+        RoutineSlot.afterMaghrib,
+      ]);
+      final tahajjud = await dhikr('Istighfar', [RoutineSlot.tahajjud]);
+      final loose = await dhikr('Durood', const []);
+      sections = itemsByEveryTime([ajirni, tahajjud, loose], times, prayers);
+    });
+
+    test('a prayer shows its own times and no other', () {
+      expect(shown(const AmalViewChoice.group(AmalTimeGroup.fajr)), [
+        RoutineSlot.tahajjud,
+        RoutineSlot.afterFajr,
+      ]);
+      expect(shown(const AmalViewChoice.group(AmalTimeGroup.maghrib)), [
+        RoutineSlot.afterMaghrib,
+      ]);
+      expect(shown(const AmalViewChoice.group(AmalTimeGroup.anytime)), [null]);
+      expect(shown(const AmalViewChoice.all()).length, 4);
+    });
+
+    test('a picked time shows only that time', () {
+      final key = RoutineSlot.afterFajr.value;
+      expect(shown(AmalViewChoice.group(AmalTimeGroup.fajr, timeKey: key)), [
+        RoutineSlot.afterFajr,
+      ]);
+      // A time with nothing in it any more: the whole prayer.
+      expect(
+        shown(
+          AmalViewChoice.group(
+            AmalTimeGroup.fajr,
+            timeKey: RoutineSlot.duha.value,
+          ),
+        ),
+        [RoutineSlot.tahajjud, RoutineSlot.afterFajr],
+      );
+    });
+
+    test('chips: the times of the picked prayer', () {
+      expect(
+        [
+          for (final s in sectionsOfGroup(
+            sections,
+            AmalTimeGroup.fajr,
+            prayers,
+          ))
+            s.key,
+        ],
+        [RoutineSlot.tahajjud.value, RoutineSlot.afterFajr.value],
+      );
+      expect(sectionsOfGroup(sections, null, prayers), isEmpty);
     });
   });
 

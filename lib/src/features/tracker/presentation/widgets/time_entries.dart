@@ -5,14 +5,15 @@ import '../../../day_planner/domain/plan_block_time.dart';
 import '../../../routine_times/domain/routine_time.dart';
 import '../../../routines/presentation/widgets/routine_helpers.dart';
 import '../daily_amal/models/amal_time_group.dart';
+import '../daily_amal/providers/amal_view_controller.dart';
 import '../dhikr/widgets/dhikr_helpers.dart';
 import '../reading/widgets/reading_helpers.dart';
 
-// The by-time views of the Dhikr and Reading pages (the Amal page has its
-// own: an amal is counted once, under its first time). A dhikr or reading
-// in several routine times is listed under each of them, like on the
-// routine page; with a target of its own in a time, that time's count is
-// what counts there.
+// The by-time views of the Amal, Dhikr and Reading pages. An item in
+// several routine times is listed under each of them, like on the routine
+// page (amal too since 2026-11-20: one amal, one tick, shown in every time
+// it is in); with a target of its own in a time, that time's count is what
+// counts there.
 
 /// One routine time (null = "any time") and the items listed under it.
 class TimeSectionItems {
@@ -53,6 +54,41 @@ List<TimeSectionItems> itemsByEveryTime(
         TimeSectionItems(time, byTime[time]!),
   ];
 }
+
+/// The sections a by-time view shows for [choice]: only the picked
+/// prayer's times, or only the picked time of them (the user's request,
+/// 2026-11-20: like the routine page, other times are not shown at all).
+/// A picked time that has no items any more shows the whole prayer.
+List<TimeSectionItems> sectionsForChoice(
+  List<TimeSectionItems> sections,
+  AmalViewChoice choice,
+  PrayerMinutes prayers,
+) {
+  if (choice.isAll) return sections;
+  final inGroup = [
+    for (final section in sections)
+      if (section.groupOn(prayers) == choice.group) section,
+  ];
+  final key = choice.timeKey;
+  if (key == null) return inGroup;
+  final picked = [
+    for (final section in inGroup)
+      if (section.key == key) section,
+  ];
+  return picked.isEmpty ? inGroup : picked;
+}
+
+/// The times of the picked prayer, for the chips under the sun path.
+List<TimeSectionItems> sectionsOfGroup(
+  List<TimeSectionItems> sections,
+  AmalTimeGroup? group,
+  PrayerMinutes prayers,
+) => group == null
+    ? const []
+    : [
+        for (final section in sections)
+          if (section.groupOn(prayers) == group) section,
+      ];
 
 /// Done/total and average progress per sun path group; every group is in
 /// the map (empty ones as 0/0).

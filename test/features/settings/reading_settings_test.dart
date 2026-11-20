@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +15,54 @@ import 'package:islamic_amal_tracker_v2/src/features/settings/presentation/widge
 
 /// "লেখা ও পড়া": saved values, easy reading mode, the app text size.
 void main() {
+  group('Arabic samples', () {
+    test('are the dua book\'s own text of Quran 1:1 and 1:2', () {
+      final seed = File(
+        'lib/src/core/database/seeds/dua_entry_seed.dart',
+      ).readAsStringSync();
+      for (final sample in [
+        arabicSampleBismillahUthmani,
+        arabicSampleBismillahIndoPak,
+        arabicSampleHamdUthmani,
+        arabicSampleHamdIndoPak,
+      ]) {
+        expect(seed, contains(sample));
+      }
+    });
+
+    test('preview uses the dua pages\' text and font', () {
+      const indoPak = ArabicFontSettings.defaults;
+      expect(arabicPreviewFor(indoPak), (
+        text: arabicSampleHamdIndoPak,
+        fontMode: ArabicFontMode.noorehuda,
+      ));
+      final hafs = indoPak.copyWith(
+        scriptMode: ArabicScriptMode.uthmani,
+        fontMode: ArabicFontMode.notoNaskh,
+      );
+      expect(arabicPreviewFor(hafs), (
+        text: arabicSampleHamdUthmani,
+        fontMode: ArabicFontMode.notoNaskh,
+      ));
+      final mushafFont = hafs.copyWith(fontMode: ArabicFontMode.noorehuda);
+      expect(
+        arabicPreviewFor(mushafFont).fontMode,
+        ArabicFontMode.noorehudaText,
+      );
+    });
+
+    test('font samples: IndoPak text only for the IndoPak font', () {
+      expect(
+        arabicFontSample(ArabicFontMode.noorehuda),
+        arabicSampleBismillahIndoPak,
+      );
+      for (final mode in ArabicFontMode.values) {
+        if (mode == ArabicFontMode.noorehuda) continue;
+        expect(arabicFontSample(mode), arabicSampleBismillahUthmani);
+      }
+    });
+  });
+
   group('saved values', () {
     test('nothing saved: IndoPak script, Noorehuda font', () {
       final settings = arabicFontSettingsFromMap(const {});

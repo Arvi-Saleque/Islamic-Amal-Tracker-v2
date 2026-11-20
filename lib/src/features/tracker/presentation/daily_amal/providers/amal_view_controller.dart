@@ -3,21 +3,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/amal_time_group.dart';
 
 /// What a page with a sun path (Amal, Dhikr, Reading) shows under it: the
-/// whole list, or the by-time view opened at one group.
+/// whole list, or one prayer's times only, or one of those times.
 class AmalViewChoice {
-  const AmalViewChoice.all() : group = null;
-  const AmalViewChoice.group(AmalTimeGroup this.group);
+  const AmalViewChoice.all() : group = null, timeKey = null;
+  const AmalViewChoice.group(AmalTimeGroup this.group, {this.timeKey});
 
   final AmalTimeGroup? group;
+
+  /// One routine time of [group], picked in the chips under the sun path
+  /// (a `TimeSectionItems.key`); null = all of the group's times.
+  final String? timeKey;
 
   bool get isAll => group == null;
 
   @override
   bool operator ==(Object other) =>
-      other is AmalViewChoice && other.group == group;
+      other is AmalViewChoice &&
+      other.group == group &&
+      other.timeKey == timeKey;
 
   @override
-  int get hashCode => group.hashCode;
+  int get hashCode => Object.hash(group, timeKey);
 }
 
 typedef SectionToggleProvider =

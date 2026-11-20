@@ -27,7 +27,9 @@ import '../timeline/timeline_amal_item.dart';
 import '../../../amal_showcase.dart';
 import '../../providers/amal_daily_progress_provider.dart';
 import '../../../../../routine_times/presentation/item_reminder_sheet.dart';
+import '../../../widgets/time_entries.dart';
 import '../../../widgets/time_section_card.dart';
+import '../../../widgets/time_section_chips.dart';
 
 class DailyAmalDashboard extends ConsumerWidget {
   const DailyAmalDashboard({
@@ -87,23 +89,17 @@ class DailyAmalDashboard extends ConsumerWidget {
     // Built-in times at their defaults until the user's changes load.
     final times =
         ref.watch(routineTimesProvider).value ?? resolveRoutineTimes(const []);
-    final groupProgress = <AmalTimeGroup, AmalGroupProgress>{
-      for (final group in AmalTimeGroup.values)
-        group: () {
-          final inGroup = items
-              .where(
-                (item) =>
-                    amalGroupOfItem(item.routineSlot, times, prayers) == group,
-              )
-              .toList(growable: false);
-          return AmalGroupProgress(
-            inGroup
-                .where((item) => logsByItemId[item.id]?.isCompleted ?? false)
-                .length,
-            inGroup.length,
-          );
-        }(),
-    };
+    bool isDone(TrackerItem item) =>
+        logsByItemId[item.id]?.isCompleted ?? false;
+    // An amal is listed under every routine time it is in, like on the
+    // routine page (2026-11-20); one tick, so it is done in all of them.
+    // The headline still counts each amal once.
+    final sections = itemsByEveryTime(items, times, prayers);
+    final groupProgress = timeGroupProgress(
+      sections,
+      prayers,
+      (item, _) => isDone(item) ? 1 : 0,
+    );
     // Not picked yet: open at the time of day it is when that time has
     // amal, else the whole list.
     final choice =
@@ -186,6 +182,15 @@ class DailyAmalDashboard extends ConsumerWidget {
             onPickAll: () => viewController.pick(const AmalViewChoice.all()),
           ),
         ),
+        if (!choice.isAll)
+          TimeSectionChips(
+            sections: sectionsOfGroup(sections, choice.group, prayers),
+            selectedKey: choice.timeKey,
+            doneIn: (section) => section.items.where(isDone).length,
+            onPick: (key) => viewController.pick(
+              AmalViewChoice.group(choice.group!, timeKey: key),
+            ),
+          ),
         const SizedBox(height: AppSpacing.xl),
         if (items.isEmpty)
           PremiumEmptyState(
@@ -198,12 +203,11 @@ class DailyAmalDashboard extends ConsumerWidget {
           ..._timeSections(
             context,
             ref,
-            items: items,
+            sections: sectionsForChoice(sections, choice, prayers),
             categories: categories,
             logsByItemId: logsByItemId,
             remindersByItemId: remindersByItemId,
             selectedDate: selectedDate,
-            times: times,
             prayers: prayers,
             openGroup: choice.group!,
             currentGroup: currentGroup,
@@ -304,9 +308,10 @@ class DailyAmalDashboard extends ConsumerWidget {
     required bool isFirst,
     required bool isLast,
     required int index,
+    String? sectionKey,
   }) {
     return TimelineAmalItem(
-      key: ValueKey(item.id),
+      key: ValueKey(sectionKey == null ? item.id : '${item.id}-$sectionKey'),
       item: item,
       category: _findCategory(categories, item.categoryId),
       isCompleted: logsByItemId[item.id]?.isCompleted ?? false,
@@ -338,18 +343,17 @@ class DailyAmalDashboard extends ConsumerWidget {
     );
   }
 
-  /// The by-time view: one section per routine time (then "any time"),
-  /// in day order; the sections of [openGroup] start open, and a tap opens
+  /// The by-time view: the picked prayer's routine times only (or the one
+  /// picked in the chips), in day order, each open at first; a tap opens
   /// or closes one section.
   List<Widget> _timeSections(
     BuildContext context,
     WidgetRef ref, {
-    required List<TrackerItem> items,
+    required List<TimeSectionItems> sections,
     required List<TrackerCategory> categories,
     required Map<String, DailyAmalLog> logsByItemId,
     required Map<String, ReminderRule> remindersByItemId,
     required DateTime selectedDate,
-    required List<RoutineTime> times,
     required PrayerMinutes prayers,
     required AmalTimeGroup openGroup,
     required AmalTimeGroup? currentGroup,
@@ -357,26 +361,23 @@ class DailyAmalDashboard extends ConsumerWidget {
     required void Function(String key, bool open) onToggle,
   }) {
     final l10n = AppLocalizations.of(context);
-    final byTime = <RoutineTime?, List<TrackerItem>>{};
-    for (final item in items) {
-      byTime
-          .putIfAbsent(firstRoutineTimeOf(item.routineSlot, times), () => [])
-          .add(item);
+    final tokens = context.tokens;
+    if (sections.isEmpty) {
+      return [
+        PremiumEmptyState(
+          icon: Icons.schedule_rounded,
+          title: l10n.timeGroupEmpty,
+          body: l10n.timeGroupEmptyBody,
+          accentColor: tokens.amal,
+        ),
+      ];
     }
-    // Day order: each prayer's built-in times, then the own times starting
-    // in that prayer's time; "any time" last.
-    final order = <RoutineTime?>[
-      ...routineTimesInDayOrder(times, prayers),
-      null,
-    ];
-    final sections = <Widget>[];
-    for (final time in order) {
-      final inSlot = byTime[time];
-      if (inSlot == null || inSlot.isEmpty) continue;
-      final group = time?.groupOn(prayers) ?? AmalTimeGroup.anytime;
-      // Each time opens and closes on its own; the picked prayer's times
-      // start open.
-      final key = time?.key.value ?? 'anytime';
+    final widgets = <Widget>[];
+    for (final section in sections) {
+      final time = section.time;
+      final inSlot = section.items;
+      final group = section.groupOn(prayers);
+      final key = section.key;
       final open = amalSectionOpen(
         toggles,
         key,
@@ -385,7 +386,7 @@ class DailyAmalDashboard extends ConsumerWidget {
       final done = inSlot
           .where((item) => logsByItemId[item.id]?.isCompleted ?? false)
           .length;
-      sections.add(
+      widgets.add(
         TimeSectionCard(
           title: time == null
               ? l10n.amalSunAnytime
@@ -408,13 +409,14 @@ class DailyAmalDashboard extends ConsumerWidget {
                 isFirst: i == 0,
                 isLast: i == inSlot.length - 1,
                 index: i,
+                sectionKey: key,
               ),
           ],
         ),
       );
-      sections.add(const SizedBox(height: AppSpacing.md));
+      widgets.add(const SizedBox(height: AppSpacing.md));
     }
-    return sections;
+    return widgets;
   }
 
   Future<void> _showEditItemSheet(BuildContext context, TrackerItem item) {
