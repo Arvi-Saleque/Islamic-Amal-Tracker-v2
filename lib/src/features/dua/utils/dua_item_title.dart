@@ -4,7 +4,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
+import '../../../core/localization/generated/app_localizations.dart';
+import '../../tracker/presentation/daily_amal/utils/daily_amal_l10n_helper.dart';
+import '../../tracker/presentation/dhikr/utils/dhikr_l10n_helper.dart';
+import '../../tracker/presentation/reading/utils/reading_l10n_helper.dart';
 import 'dua_l10n_helper.dart';
 
 // A dua added from the dua book is a tracker item that keeps the title of
@@ -49,15 +54,34 @@ bool titleInOtherLanguage(String title, {required bool bangla}) {
   return bangla ? !hasBengali && _latinLetter.hasMatch(title) : hasBengali;
 }
 
+/// The name of an item the app made (a preset, onboarding, a template's
+/// amal) in the app's language now, whatever language it was made in; a
+/// name the user typed stays as it is (2026-11-21: in English the routine,
+/// reading and widgets showed "সুবহানাল্লাহ", "১০ মিনিট কুরআন").
+String appItemTitle(AppLocalizations l10n, TrackerItem item) {
+  final section = item.section;
+  if (section == TrackerSection.dhikr.value) {
+    return DhikrL10nHelper.localizeItemTitleWithL10n(l10n, item.title);
+  }
+  if (section == TrackerSection.reading.value) {
+    return ReadingL10nHelper.localizeItemTitleWithL10n(l10n, item.title);
+  }
+  if (section == TrackerSection.dailyAmal.value ||
+      section == TrackerSection.habit.value) {
+    return DailyAmalL10nHelper.localizeItemTitleWithL10n(l10n, item.title);
+  }
+  return item.title;
+}
+
 /// The name to show for [item] on screen (the dua's name in the app's
-/// language when needed, else the item's own title).
+/// language when needed, else [appItemTitle]).
 String duaAwareItemTitle(
   BuildContext context,
   WidgetRef ref,
   TrackerItem item,
 ) {
   final duaId = duaIdOfItem(item);
-  if (duaId == null) return item.title;
+  if (duaId == null) return appItemTitle(AppLocalizations.of(context), item);
   final bangla = DuaL10nHelper.isBangla(context);
   if (!titleInOtherLanguage(item.title, bangla: bangla)) {
     return bangla ? DuaL10nHelper.standardSpelling(item.title) : item.title;
@@ -98,9 +122,14 @@ Future<Map<String, String>> duaAwareItemTitles(
 }) async {
   final wanted = <String, String>{}; // item id -> dua id
   final titles = <String, String>{};
+  final l10n = lookupAppLocalizations(Locale(bangla ? 'bn' : 'en'));
   for (final item in items) {
     final duaId = duaIdOfItem(item);
-    if (duaId == null) continue;
+    if (duaId == null) {
+      final title = appItemTitle(l10n, item);
+      if (title != item.title) titles[item.id] = title;
+      continue;
+    }
     if (titleInOtherLanguage(item.title, bangla: bangla)) {
       wanted[item.id] = duaId;
     } else if (bangla) {

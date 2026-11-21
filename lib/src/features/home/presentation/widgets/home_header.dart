@@ -28,7 +28,7 @@ class HomeHeader extends ConsumerWidget {
 
     final dateString = isBangla
         ? '${dateData.bengaliFull.split(', ').last} - $banglaDate - ${dateData.hijriFull}'
-        : '$gregorianDate - $banglaDate - $hijriEnglishDate';
+        : '$gregorianDate - ${dateData.banglaCalEnglish} - $hijriEnglishDate';
 
     final weekdayString = isBangla ? dateData.banglaWeekday : weekdayName;
 

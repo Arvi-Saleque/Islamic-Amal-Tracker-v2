@@ -6,6 +6,7 @@ import '../../core/database/database_enums.dart';
 import '../../core/database/routine_time_key.dart';
 import '../../core/localization/generated/app_localizations.dart';
 import '../day_planner/domain/day_plan.dart';
+import '../day_planner/domain/plan_templates.dart';
 import '../day_planner/presentation/providers/day_planner_providers.dart';
 import '../routines/presentation/widgets/routine_helpers.dart';
 import 'data/routine_times_repository.dart';
@@ -94,14 +95,18 @@ final routineDayViewProvider = FutureProvider.family<RoutineDayView, DateTime>((
 /// user's own time's title.
 String routineBlockTitle(AppLocalizations l10n, PlanBlockRule rule) {
   final slot = RoutineSlot.fromValue(rule.builtinKey);
-  return slot == null ? rule.title : routineSlotLabel(l10n, slot);
+  return slot == null
+      ? planBlockTitleFor(rule.title, l10n.localeName)
+      : routineSlotLabel(l10n, slot);
 }
 
 /// A routine time's name: a built-in time's from the translations, the
 /// user's own time's title.
 String routineTimeName(AppLocalizations l10n, RoutineTime time) {
   final slot = time.builtin;
-  return slot == null ? (time.title ?? '') : routineSlotLabel(l10n, slot);
+  return slot == null
+      ? planBlockTitleFor(time.title ?? '', l10n.localeName)
+      : routineSlotLabel(l10n, slot);
 }
 
 /// The name of the time [key] stands for, or null for a key that matches

@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
@@ -53,7 +55,7 @@ void main() {
       duaId: 'dua_rabbana_atina',
     );
     final ownBangla = await item('আমার দোয়া', duaId: 'dua_rabbana_atina');
-    final amal = await item('Sadaqah');
+    final amal = await item('Walk to the park');
 
     final bn = await duaAwareItemTitles(database, [
       english,
@@ -70,6 +72,22 @@ void main() {
     ], bangla: false);
     expect(en, isEmpty);
     expect(duaIdOfItem(amal), isNull);
+  });
+
+  // 2026-11-21: in English the routine and widgets showed preset names in
+  // Bangla. A name the app made follows the language; the user's does not.
+  test('a preset name follows the app language', () async {
+    final bnL10n = lookupAppLocalizations(const Locale('bn'));
+    final enL10n = lookupAppLocalizations(const Locale('en'));
+    final kursi = await item(bnL10n.presetAyatulKursi);
+    final own = await item('আমার নিজের আমল');
+
+    expect(appItemTitle(enL10n, kursi), enL10n.presetAyatulKursi);
+    expect(appItemTitle(bnL10n, kursi), bnL10n.presetAyatulKursi);
+    expect(appItemTitle(enL10n, own), 'আমার নিজের আমল');
+
+    final en = await duaAwareItemTitles(database, [kursi, own], bangla: false);
+    expect(en, {kursi.id: enL10n.presetAyatulKursi});
   });
 
   test('Hafs draws the silent-alef mark as its own U+06E0', () {

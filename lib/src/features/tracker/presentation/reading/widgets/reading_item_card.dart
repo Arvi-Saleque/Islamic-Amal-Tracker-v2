@@ -93,7 +93,7 @@ class ReadingItemCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ArabicAwareName(
-                      item.title,
+                      ReadingL10nHelper.localizeItemTitle(context, item.title),
                       maxLines: hasArabicText(item.title) ? 3 : null,
                       overflow: hasArabicText(item.title)
                           ? TextOverflow.ellipsis

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/database_enums.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
+import '../utils/reading_l10n_helper.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
@@ -506,7 +507,10 @@ Widget _buildReadingFocusCard(
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    nextReading.title,
+                    ReadingL10nHelper.localizeItemTitle(
+                      context,
+                      nextReading.title,
+                    ),
                     style: TextStyle(
                       color: tokens.textPrimary,
                       fontWeight: FontWeight.w700,

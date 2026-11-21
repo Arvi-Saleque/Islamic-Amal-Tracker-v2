@@ -18,7 +18,9 @@ class DayReadingRecordCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DayGenericRecordCard(
-          title: record.title,
+          // A past day keeps the name saved with its log; a preset's name
+          // shows in the app's language now (2026-11-21).
+          title: ReadingL10nHelper.localizeItemTitle(context, record.title),
           targetLabel: _targetLabel(record.targetValue, record.unit, l10n),
           completedLabel: _numberWithUnit(
             record.completedValue,

@@ -35,6 +35,14 @@ final homeDateProvider = Provider<HomeDateData>((ref) {
       ? '${bnParts[0]} ${bnParts[1]}'
       : rawBanglaDate;
 
+  // The same in English letters for the English header: "6 Agrahayan".
+  final englishBanglaParts = AppDateFormatter.computeBanglaDateEnglish(
+    now,
+  ).split(' ');
+  final banglaCalEnglish = englishBanglaParts.length >= 2
+      ? '${englishBanglaParts[0]} ${englishBanglaParts[1]}'
+      : englishBanglaParts.join(' ');
+
   // Hijri (arithmetic tabular)
   final (hYear, hMonth, hDay) = AppDateFormatter.gregorianToHijri(now);
   final hMonthName = (hMonth >= 1 && hMonth <= 12)
@@ -52,6 +60,7 @@ final homeDateProvider = Provider<HomeDateData>((ref) {
     gregorianShort: gregorianShort,
     bengaliFull: bengaliFull,
     bengaliBanglaFull: bengaliBanglaFull,
+    banglaCalEnglish: banglaCalEnglish,
     hijriFull: hijriFull,
     hijriEnglishFull: hijriEnglishFull,
     hijriMonthName: hMonthName,

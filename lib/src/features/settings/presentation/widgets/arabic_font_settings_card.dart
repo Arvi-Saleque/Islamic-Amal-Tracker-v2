@@ -46,6 +46,12 @@ const arabicSampleHamdUthmani = 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱ
 const arabicSampleHamdIndoPak =
     'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِیْنَ ۟ۙ\uF500';
 
+/// [text] without the ayah's end signs (waqf marks U+06D6-U+06ED and the
+/// IndoPak font's ayah circles, private use): alone on a second line of a
+/// short preview they looked like a stray symbol (phone check 2026-11-21).
+String arabicSampleWithoutAyahEnd(String text) =>
+    text.replaceFirst(RegExp(r'[\s\u06D6-\u06ED\uE000-\uF8FF]+$'), '');
+
 /// The preview under the Arabic settings: Quran 1:2 in the text and font
 /// the dua pages use for these settings (as
 /// `DuaL10nHelper.entryArabicFontMode`): IndoPak text in the IndoPak font,
@@ -53,9 +59,12 @@ const arabicSampleHamdIndoPak =
 ({String text, ArabicFontMode fontMode}) arabicPreviewFor(
   ArabicFontSettings settings,
 ) => settings.scriptMode == ArabicScriptMode.indopak
-    ? (text: arabicSampleHamdIndoPak, fontMode: ArabicFontMode.noorehuda)
+    ? (
+        text: arabicSampleWithoutAyahEnd(arabicSampleHamdIndoPak),
+        fontMode: ArabicFontMode.noorehuda,
+      )
     : (
-        text: arabicSampleHamdUthmani,
+        text: arabicSampleWithoutAyahEnd(arabicSampleHamdUthmani),
         fontMode: settings.fontMode == ArabicFontMode.noorehuda
             ? ArabicFontMode.noorehudaText
             : settings.fontMode,
@@ -63,9 +72,11 @@ const arabicSampleHamdIndoPak =
 
 /// A font's sample in the font picker: the IndoPak mushaf font shows the
 /// IndoPak text it is made for, the others the Uthmani text.
-String arabicFontSample(ArabicFontMode mode) => mode == ArabicFontMode.noorehuda
-    ? arabicSampleBismillahIndoPak
-    : arabicSampleBismillahUthmani;
+String arabicFontSample(ArabicFontMode mode) => arabicSampleWithoutAyahEnd(
+  mode == ArabicFontMode.noorehuda
+      ? arabicSampleBismillahIndoPak
+      : arabicSampleBismillahUthmani,
+);
 
 Future<void> saveReadingSettings(WidgetRef ref, ArabicFontSettings settings) =>
     ref

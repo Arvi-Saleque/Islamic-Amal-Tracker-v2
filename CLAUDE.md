@@ -3258,7 +3258,61 @@ Plan doc step 3; the user's decision: existing dhikr become per time
   (সূরা মুলক, সূরা সাজদা) বসবে ১১:৩০ PM থেকে ১২:০০ AM".
 - Tests: routine_amal_set_test (dua routine times).
 - Before a release: `RoutineSlot.duha` needs supabase/migrations 0069 on
-  the live project (see database_enums.dart); ask the user first.
+  the live project (see database_enums.dart); ask the user first. Done:
+  see 100.
+
+### 100. Release 2.3.0+2084 (2026-11-21, branch release/2.3.0)
+- Ships #183-#190 (sections 88-99). Checklist and Play notes:
+  `docs/notes/release-2.3.0.md`.
+- Phone check 2026-11-21 before the release: dhikr form (প্রতিবার ৩৩,
+  দিনে মোট ১৬৫), Arabic preview and font samples, preset pick sheet ("সব
+  আগে থেকেই আছে"), "আরও সময় (৭)", Ajirni's routine picker.
+- Fixed on the release branch from that check: own times from older
+  templates showed "Skill শেখা" / "পড়া ও assignment" (stored titles):
+  `planBlockTitleFor(title, locale)` shows a template block's name (either
+  language or a former one) in the app language in routine time names,
+  the planner timeline and the routine widget (stored titles unchanged).
+  The IndoPak preview showed the ayah-end sign alone on a second line:
+  `arabicSampleWithoutAyahEnd` drops the end signs from the samples.
+- Supabase: 0069 is live (all three parts accept "duha", checked in the
+  SQL Editor 2026-11-21). Its history row was missing; after a fresh
+  `npx --yes supabase@2 login` (the CLI had answered "login role status
+  403") `migration repair --status applied 0069 --linked` added it, and
+  `migration list --linked` shows 0001-0069 on both sides. Use
+  `npx --yes supabase@2` (3.x still says 403).
+- Language (the user's English-mode screenshots, saved in
+  `screenshots/english-mode-2026-11-21/`, gitignored):
+  - Default Bangla: no chosen language = `defaultAppLocale` (bn), not the
+    phone's; the "phone's language" option is gone (Settings and
+    onboarding show Bangla first). Someone who finished onboarding on an
+    older build keeps what they saw: on first start the phone's language
+    (en if the phone is English, else bn) is saved once.
+  - Names the app made follow the language, the user's do not:
+    `appItemTitle(l10n, item)` (dua_item_title.dart: the section helpers'
+    `localizeItemTitleWithL10n`), used by `duaAwareItemTitle` (routine
+    cards, Amal page) and `duaAwareItemTitles` (widgets); also the reading
+    card and "Next Reading", the routine dhikr session ("Next: …"), the add
+    to routine sheet, routine nudges (reading, habit).
+  - Home header in English: the Bangla date in English letters ("6
+    Agrahayan", `computeBanglaDateEnglish`).
+  - Stats day detail: the amal / dhikr / reading cards show a past day's
+    saved name (log snapshot) through the section helpers, so a preset's
+    name follows the language (a typed name stays). A Bangla-mode pass for
+    English words is next.
+- **Pending (the user, 2026-11-21: "pore korbo"), in this order:**
+  1. Phone check of this branch in both languages: `aab-install.ps1
+     -KeepData`, then `shots.ps1` in English (home, prayer, amal, dhikr,
+     reading, dua, stats, routine + a dhikr session, home widget, a
+     reminder), then in Bangla (the same + settings sub-pages, onboarding
+     steps). Save them as `screenshots/english-mode-<date>/` and
+     `screenshots/bangla-mode-<date>/` with English names; fix every word
+     in the other language.
+  2. Then open the PR of `release/2.3.0`, merge, build the AAB
+     (`docs/notes/release-2.3.0.md` step 3) and upload to production.
+  3. Dua card "রুটিনে আছে" chip: not seen on the phone yet.
+  4. (done on this branch: stats day detail names.)
+  5. (done 2026-11-21: Supabase CLI login, 0069 history row.)
+  6. Update the plan doc "আমল ট্র্যাকার — টেস্টের পরের পরিকল্পনা".
 - Tests: dhikr_per_time_test; time_entries_test updated (every time counts
   its own).
 

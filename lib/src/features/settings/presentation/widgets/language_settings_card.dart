@@ -19,12 +19,16 @@ class LanguageSettingsCard extends ConsumerWidget {
       description: l10n.settingsLanguageDescription,
       child: Column(
         children: [
+          // Bangla first, the default; no "phone's language" any more
+          // (2026-11-21).
           _LanguageOptionTile(
-            title: l10n.settingsLanguageSystem,
-            description: l10n.settingsLanguageSystemDescription,
-            selected: currentLocale == null,
+            title: l10n.settingsLanguageBangla,
+            description: l10n.settingsLanguageBanglaDescription,
+            selected: currentLocale?.languageCode != 'en',
             onTap: () {
-              ref.read(localeControllerProvider.notifier).useSystemLocale();
+              ref
+                  .read(localeControllerProvider.notifier)
+                  .setLocale(const Locale('bn'));
             },
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -36,17 +40,6 @@ class LanguageSettingsCard extends ConsumerWidget {
               ref
                   .read(localeControllerProvider.notifier)
                   .setLocale(const Locale('en'));
-            },
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          _LanguageOptionTile(
-            title: l10n.settingsLanguageBangla,
-            description: l10n.settingsLanguageBanglaDescription,
-            selected: currentLocale?.languageCode == 'bn',
-            onTap: () {
-              ref
-                  .read(localeControllerProvider.notifier)
-                  .setLocale(const Locale('bn'));
             },
           ),
         ],
