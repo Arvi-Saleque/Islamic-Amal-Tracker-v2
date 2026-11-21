@@ -1,9 +1,11 @@
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/item_metadata_sync.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/routine_time_key.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
@@ -14,6 +16,7 @@ import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
 import 'package:islamic_amal_tracker_v2/src/features/onboarding/data/onboarding_preset_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/onboarding/presentation/models/onboarding_starter_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/routine_times/data/routine_amal_set.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/data/dhikr_per_time.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 
 import '../../../helpers/tracker_repository_test_factory.dart';
@@ -64,11 +67,28 @@ void main() {
     expect(slots[bn.presetDuhaPrayer], 'duha');
     expect(slots[bn.presetTahajjudTwoRakah], 'tahajjud');
 
+    // "প্রতিবার" (2026-11-20): the preset's number is the count of each
+    // time; the day's target is the sum over the item's times.
     final dhikr = await trackerRepository.getItems(TrackerSection.dhikr);
-    final targets = {for (final item in dhikr) item.title: item.targetValue};
+    double? perTime(TrackerItem item) {
+      final stored = ItemMetadataSync.decode(
+        item.metadataJson,
+      )[dhikrPerTimeKey];
+      return stored is num ? stored.toDouble() : item.targetValue;
+    }
+
+    final targets = {for (final item in dhikr) item.title: perTime(item)};
     expect(targets[bn.presetSubhanAllah], 33);
     expect(targets[bn.presetAllahummaAjirni], 7);
     expect(targets[bn.presetSubhanAllahiWaBihamdihi], 100);
+    for (final item in dhikr) {
+      final times = RoutineTimeKey.listFromValue(item.routineSlot).length;
+      expect(
+        item.targetValue,
+        perTime(item)! * (times == 0 ? 1 : times),
+        reason: item.title,
+      );
+    }
 
     // The old onboarding's hadith and tafsir are not part of it any more.
     final reading = await trackerRepository.getItems(TrackerSection.reading);

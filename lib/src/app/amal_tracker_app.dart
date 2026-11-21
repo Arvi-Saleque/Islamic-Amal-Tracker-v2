@@ -23,6 +23,7 @@ import '../features/reminders/presentation/alarm_ring_screen.dart';
 import '../features/reminders/presentation/providers/dhikr_interval_providers.dart';
 import '../features/reminders/presentation/providers/reminders_providers.dart';
 import '../features/prayer/data/prayer_missed_days_backfill.dart';
+import '../features/tracker/presentation/dhikr/providers/dhikr_per_time_startup.dart';
 import '../features/prayer/data/prayer_time_cache.dart';
 import '../features/stats/data/stats_repository_provider.dart';
 import '../features/widgets/services/home_widget_update_service.dart';
@@ -218,6 +219,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     ref.watch(prayerReminderWindowAutoRefreshProvider);
     ref.watch(legacyPrayerTimeCacheCleanupProvider);
     ref.watch(prayerMissedDaysBackfillProvider);
+    // Dhikr in routine times count per time ("প্রতিবার", 2026-11-20).
+    ref.watch(dhikrPerTimeStartupProvider);
     ref.watch(localeReminderRescheduleProvider);
     ref.watch(strongAlarmReadinessProvider);
     ref.watch(statsSnapshotBackfillProvider);

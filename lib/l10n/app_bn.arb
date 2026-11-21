@@ -5163,5 +5163,10 @@
   "duaIsAmalTimesSet": "এটা আমল পাতায় আগে থেকেই আছে, সেখানেই সময় বসানো হলো: {times}",
   "presetAllAlreadyAdded": "সব আগে থেকেই আছে",
   "routineMoreTimes": "আরও সময় ({count})",
-  "routineFewerTimes": "কম দেখান"
+  "routineFewerTimes": "কম দেখান",
+  "dhikrCountEachTime": "প্রতিবার কতবার",
+  "dhikrCountPerDay": "দিনে কতবার",
+  "dhikrDayTotalFromTimes": "দিনে মোট {total} বার",
+  "dhikrOwnCountTitle": "কোনো সময়ে আলাদা সংখ্যা (অপশনাল)",
+  "dhikrOwnCountField": "আলাদা হলে"
 }

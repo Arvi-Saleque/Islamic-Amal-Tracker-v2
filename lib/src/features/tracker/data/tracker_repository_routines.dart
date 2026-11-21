@@ -52,10 +52,29 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
       _putOrRemove(decoded, 'slot_sort_orders', slotSortOrders);
       _putOrRemove(decoded, 'slot_targets', slotTargets);
 
+      // A dhikr counts per time: a new time gets the per-time count and
+      // the day's target follows the times ([dhikrPerTimeTargets]).
+      var metadata = decoded;
+      var targetValue = existingItem.targetValue;
+      var sessionTarget = existingItem.sessionTarget;
+      if (existingItem.section == TrackerSection.dhikr.value) {
+        final targets = dhikrPerTimeTargets(
+          keys: [for (final key in nextKeys) key.value],
+          metadata: decoded,
+          targetValue: targetValue,
+          sessionTarget: sessionTarget,
+        );
+        metadata = targets.metadata;
+        targetValue = targets.targetValue;
+        sessionTarget = targets.sessionTarget;
+      }
+
       final updatedItem = existingItem.copyWith(
         userId: Value(existingItem.userId ?? syncIdentity.userId),
         routineSlot: Value(nextValue),
-        metadataJson: Value(decoded.isEmpty ? null : jsonEncode(decoded)),
+        targetValue: Value(targetValue),
+        sessionTarget: Value(sessionTarget),
+        metadataJson: Value(metadata.isEmpty ? null : jsonEncode(metadata)),
         updatedAt: now,
         syncStatus: syncIdentity.syncStatus,
         version: existingItem.version + 1,
@@ -73,6 +92,48 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
         );
       }
     });
+  }
+
+  /// Puts every dhikr in routine times on the per-time rule
+  /// ([dhikrPerTimeTargets]): existing ones, ones an older build or another
+  /// device wrote. Run on app start and when the day changes; an item
+  /// already on the rule is not written again. Returns how many changed.
+  Future<int> normalizeDhikrPerTimeTargets() async {
+    var changed = 0;
+    for (final item in await getItems(TrackerSection.dhikr)) {
+      final metadata = _decodeRoutineMetadata(item.metadataJson);
+      final targets = dhikrPerTimeTargets(
+        keys: [
+          for (final key in RoutineTimeKey.listFromValue(item.routineSlot))
+            key.value,
+        ],
+        metadata: metadata,
+        targetValue: item.targetValue,
+        sessionTarget: item.sessionTarget,
+      );
+      final nextJson = targets.metadata.isEmpty
+          ? null
+          : jsonEncode(targets.metadata);
+      final same =
+          ItemMetadataSync.sameMetadata(nextJson, item.metadataJson) &&
+          targets.targetValue == item.targetValue;
+      if (same) continue;
+      await _updateTrackerItemAndEnqueue(
+        trackerItemId: item.id,
+        update: (existing, now, syncIdentity) => existing.copyWith(
+          userId: Value(existing.userId ?? syncIdentity.userId),
+          targetValue: Value(targets.targetValue),
+          sessionTarget: Value(targets.sessionTarget),
+          metadataJson: Value(nextJson),
+          syncStatus: syncIdentity.syncStatus,
+          updatedAt: now,
+          version: existing.version + 1,
+          sourceDeviceId: Value(syncIdentity.deviceId),
+        ),
+      );
+      changed++;
+    }
+    return changed;
   }
 
   /// Moves the item from [from] (the time a single choice showed) to [to],

@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/item_metadata_sync.dart';
 
 import '../../../../../../core/database/app_database.dart';
 import '../../../../../../core/database/database_enums.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../data/dhikr_per_time.dart';
 import '../../../../data/tracker_repository.dart';
 import '../../providers/selected_dhikr_date_controller.dart';
 import 'dhikr_category_selector.dart';
 import 'dhikr_sheet_actions.dart';
 import '../../../../../../shared/widgets/premium_widgets.dart';
 import '../../../../../../core/utils/app_number_formatter.dart';
+import '../../../../../../core/utils/app_time_formatter.dart';
 import 'dhikr_target_field.dart';
 import 'dhikr_title_field.dart';
 import '../../../../../routines/presentation/widgets/routine_helpers.dart';
@@ -30,10 +33,30 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
   final _titleController = TextEditingController();
   final _targetController = TextEditingController();
   String? _selectedCategoryId;
+  // "প্রতিবার" (2026-11-20): with routine times the main number is the
+  // count per time, and a time's own field holds only a different number.
+  late final double? _perTime = _initialPerTime(widget.item);
   late final RoutineTimeTargetsController _times = RoutineTimeTargetsController(
     item: widget.item,
     format: (value) => value.round().toString(),
+    targets: {
+      for (final entry in (widget.item?.slotTargets ?? const {}).entries)
+        if (entry.value != _perTime) entry.key: entry.value,
+    },
+    useFallback: false,
   );
+
+  static double? _initialPerTime(TrackerItem? item) {
+    if (item == null) return null;
+    final stored = ItemMetadataSync.decode(item.metadataJson)[dhikrPerTimeKey];
+    return stored is num && stored > 0 ? stored.toDouble() : item.targetValue;
+  }
+
+  static double? _parse(String text) {
+    final value = int.tryParse(AppNumberFormatter.normalizeDigits(text.trim()));
+    return value == null || value <= 0 ? null : value.toDouble();
+  }
+
   bool _saving = false;
 
   bool get _isEditing => widget.item != null;
@@ -46,8 +69,8 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
     if (item != null) {
       _titleController.text = item.title;
       _selectedCategoryId = item.categoryId;
-      if (item.targetValue != null) {
-        _targetController.text = item.targetValue!.round().toString();
+      if (_perTime != null) {
+        _targetController.text = _perTime.round().toString();
       }
     }
   }
@@ -92,20 +115,52 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                 },
               ),
               const SizedBox(height: AppSpacing.md),
-              DhikrTargetField(
-                targetController: _targetController,
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return null; // target is optional
-                  }
-                  final normalized = AppNumberFormatter.normalizeDigits(
-                    value.trim(),
+              ListenableBuilder(
+                listenable: Listenable.merge([_times, _targetController]),
+                builder: (context, _) {
+                  final perTime = _times.keys.isNotEmpty;
+                  final total = perTime ? _dayTotal() : null;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DhikrTargetField(
+                        targetController: _targetController,
+                        labelText: perTime
+                            ? l10n.dhikrCountEachTime
+                            : l10n.dhikrCountPerDay,
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return null; // target is optional
+                          }
+                          final normalized = AppNumberFormatter.normalizeDigits(
+                            value.trim(),
+                          );
+                          final parsed = int.tryParse(normalized);
+                          if (parsed == null || parsed <= 0) {
+                            return l10n.targetCountInvalid;
+                          }
+                          return null;
+                        },
+                      ),
+                      if (total != null && total > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            top: AppSpacing.xs,
+                            left: AppSpacing.sm,
+                          ),
+                          child: Text(
+                            l10n.dhikrDayTotalFromTimes(
+                              AppTimeFormatter.localizeDigits(
+                                '${total.round()}',
+                                l10n.localeName,
+                              ),
+                            ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: context.tokens.textSecondary),
+                          ),
+                        ),
+                    ],
                   );
-                  final parsed = int.tryParse(normalized);
-                  if (parsed == null || parsed <= 0) {
-                    return l10n.targetCountInvalid;
-                  }
-                  return null;
                 },
               ),
               const SizedBox(height: AppSpacing.md),
@@ -119,9 +174,11 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
               RoutineTimeTargetsField(
                 controller: _times,
                 accent: context.tokens.primaryAccent,
+                targetsTitle: l10n.dhikrOwnCountTitle,
                 fieldBuilder: (field) => PremiumNumberField(
                   controller: field,
-                  labelText: l10n.optionalTarget,
+                  labelText: l10n.dhikrOwnCountField,
+                  hintText: _targetController.text.trim(),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) return null;
                     final normalized = AppNumberFormatter.normalizeDigits(
@@ -148,6 +205,37 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
     );
   }
 
+  /// The form as stored: with times, the main number per time and each
+  /// time's own number where it differs; the day's target is their sum
+  /// ([dhikrPerTimeTargets]). Without times, the main number per day.
+  DhikrPerTimeTargets _targets(String? metadataJson) {
+    final perTime = _parse(_targetController.text);
+    final keys = [for (final key in _times.keys) key.value];
+    final own = {
+      for (final entry in _times.targets(_parse).entries)
+        if (entry.value != perTime) entry.key: entry.value,
+    };
+    final metadata = ItemMetadataSync.decode(metadataJson)
+      ..remove(dhikrPerTimeKey)
+      ..remove('slot_targets');
+    if (own.isNotEmpty) metadata['slot_targets'] = own;
+    if (perTime != null && keys.isNotEmpty) {
+      metadata[dhikrPerTimeKey] = perTime;
+    }
+    return dhikrPerTimeTargets(
+      keys: keys,
+      metadata: metadata,
+      targetValue: perTime,
+      sessionTarget: null,
+    );
+  }
+
+  /// The day's total the form adds up to (null without a per-time count).
+  double? _dayTotal() {
+    if (_parse(_targetController.text) == null) return null;
+    return _targets(widget.item?.metadataJson).targetValue;
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -171,23 +259,10 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
     try {
       final repository = ref.read(trackerRepositoryProvider);
       final item = widget.item;
-      final targetText = AppNumberFormatter.normalizeDigits(
-        _targetController.text.trim(),
-      );
-      final double? target = targetText.isEmpty
-          ? null
-          : int.tryParse(targetText)?.toDouble();
-
-      final slotTargets = _times.targets(
-        (text) =>
-            int.tryParse(AppNumberFormatter.normalizeDigits(text))?.toDouble(),
-      );
-
-      final double? fallbackSessionTarget = slotTargets.values.firstOrNull;
-      final metadataJson = buildMetadataWithSlotTargets(
-        item?.metadataJson,
-        slotTargets,
-      );
+      final targets = _targets(item?.metadataJson);
+      final target = targets.targetValue;
+      final fallbackSessionTarget = targets.sessionTarget;
+      final metadataJson = ItemMetadataSync.encode(targets.metadata) ?? '';
 
       String newItemId;
       if (item == null) {

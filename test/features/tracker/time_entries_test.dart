@@ -105,7 +105,9 @@ void main() {
     },
   );
 
-  test('a time with its own target counts that time only', () async {
+  // "প্রতিবার" (2026-11-20): every time counts its own, the per-time count
+  // (the old 33) or the time's own number.
+  test('every time counts its own count', () async {
     final item = await dhikr(
       'SubhanAllah',
       [RoutineSlot.afterFajr, RoutineSlot.afterAsr],
@@ -123,11 +125,12 @@ void main() {
     final fajr = time(RoutineSlot.afterFajr);
 
     expect(ownTimeTarget(item, asr), 10);
-    expect(ownTimeTarget(item, fajr), isNull);
+    expect(ownTimeTarget(item, fajr), 33);
+    expect(item.targetValue, 43);
     expect(sessionAmount(log.sessionCountsJson, asr), 10);
     expect(dhikrTimeProgress(item, log, asr), 1);
-    // No target of its own after Fajr: the day's 10 of 33.
-    expect(dhikrTimeProgress(item, log, fajr), closeTo(10 / 33, 1e-9));
+    // After Fajr counts its own 33: the 10 after Asr are not in it.
+    expect(dhikrTimeProgress(item, log, fajr), 0);
 
     final progress = timeGroupProgress(
       itemsByEveryTime([item], times, PrayerMinutes.fallback),
@@ -138,7 +141,7 @@ void main() {
     expect(progress[AmalTimeGroup.asr]!.fraction, 1);
     expect(progress[AmalTimeGroup.fajr]!.done, 0);
     expect(progress[AmalTimeGroup.fajr]!.total, 1);
-    expect(progress[AmalTimeGroup.fajr]!.fraction, closeTo(10 / 33, 1e-9));
+    expect(progress[AmalTimeGroup.fajr]!.fraction, 0);
     expect(progress[AmalTimeGroup.isha]!.total, 0);
   });
 
@@ -218,7 +221,7 @@ void main() {
       },
     );
 
-    test('a time without its own target shows the day', () async {
+    test('the old day target is now the count of each time', () async {
       final item = await dhikr('Alhamdulillah', [
         RoutineSlot.afterFajr,
       ], target: 100);
@@ -226,7 +229,7 @@ void main() {
       expect(dhikrCounterIn(item, null, fajr), (
         current: 0,
         target: 100,
-        own: false,
+        own: true,
       ));
 
       await tracker.addDhikrCount(
@@ -240,7 +243,7 @@ void main() {
       expect(dhikrCounterIn(item, await log(), fajr), (
         current: 40,
         target: 100,
-        own: false,
+        own: true,
       ));
     });
   });

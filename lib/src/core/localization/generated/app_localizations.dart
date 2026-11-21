@@ -22409,6 +22409,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} added'**
   String plannerTemplateAddedAll(String count);
+
   /// No description provided for @duaIsDhikrCountThere.
   ///
   /// In en, this message translates to:
@@ -22445,6 +22446,35 @@ abstract class AppLocalizations {
   /// **'Show fewer'**
   String get routineFewerTimes;
 
+  /// No description provided for @dhikrCountEachTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Count each time'**
+  String get dhikrCountEachTime;
+
+  /// No description provided for @dhikrCountPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Count per day'**
+  String get dhikrCountPerDay;
+
+  /// No description provided for @dhikrDayTotalFromTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} a day in all'**
+  String dhikrDayTotalFromTimes(String total);
+
+  /// No description provided for @dhikrOwnCountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A different count at a time (optional)'**
+  String get dhikrOwnCountTitle;
+
+  /// No description provided for @dhikrOwnCountField.
+  ///
+  /// In en, this message translates to:
+  /// **'If different'**
+  String get dhikrOwnCountField;
 }
 
 class _AppLocalizationsDelegate

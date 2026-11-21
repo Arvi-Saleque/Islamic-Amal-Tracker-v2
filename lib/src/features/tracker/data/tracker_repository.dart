@@ -21,6 +21,7 @@ import '../../../core/utils/tracker_edit_date_policy.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
 import '../../smart/data/smart_event_types.dart';
+import 'dhikr_per_time.dart';
 import 'log_snapshot_helper.dart';
 import 'sync/daily_amal_sync_mapper.dart';
 import 'sync/dhikr_sync_mapper.dart';

@@ -7,11 +7,15 @@ class DhikrTargetField extends StatelessWidget {
   const DhikrTargetField({
     required this.targetController,
     required this.validator,
+    this.labelText,
     super.key,
   });
 
   final TextEditingController targetController;
   final FormFieldValidator<String> validator;
+
+  /// "প্রতিবার কতবার" / "দিনে কতবার" (default: the target count).
+  final String? labelText;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +23,7 @@ class DhikrTargetField extends StatelessWidget {
 
     return PremiumNumberField(
       controller: targetController,
-      labelText: l10n.optionalTarget,
+      labelText: labelText ?? l10n.optionalTarget,
       validator: validator,
     );
   }
