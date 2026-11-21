@@ -33,15 +33,20 @@ void main() {
     test('preview uses the dua pages\' text and font', () {
       const indoPak = ArabicFontSettings.defaults;
       expect(arabicPreviewFor(indoPak), (
-        text: arabicSampleHamdIndoPak,
+        text: arabicSampleWithoutAyahEnd(arabicSampleHamdIndoPak),
         fontMode: ArabicFontMode.noorehuda,
       ));
+      // No ayah-end sign left alone at the end (phone check 2026-11-21).
+      final trimmed = arabicSampleWithoutAyahEnd(arabicSampleHamdIndoPak);
+      expect(trimmed.runes.any((r) => r >= 0xE000 && r <= 0xF8FF), isFalse);
+      expect(trimmed.runes.any((r) => r >= 0x06D6 && r <= 0x06ED), isFalse);
+      expect(arabicSampleHamdIndoPak, startsWith(trimmed));
       final hafs = indoPak.copyWith(
         scriptMode: ArabicScriptMode.uthmani,
         fontMode: ArabicFontMode.notoNaskh,
       );
       expect(arabicPreviewFor(hafs), (
-        text: arabicSampleHamdUthmani,
+        text: arabicSampleWithoutAyahEnd(arabicSampleHamdUthmani),
         fontMode: ArabicFontMode.notoNaskh,
       ));
       final mushafFont = hafs.copyWith(fontMode: ArabicFontMode.noorehuda);
@@ -54,7 +59,7 @@ void main() {
     test('font samples: IndoPak text only for the IndoPak font', () {
       expect(
         arabicFontSample(ArabicFontMode.noorehuda),
-        arabicSampleBismillahIndoPak,
+        arabicSampleWithoutAyahEnd(arabicSampleBismillahIndoPak),
       );
       for (final mode in ArabicFontMode.values) {
         if (mode == ArabicFontMode.noorehuda) continue;

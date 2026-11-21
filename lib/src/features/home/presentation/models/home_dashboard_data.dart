@@ -11,6 +11,7 @@ class HomeDateData {
     required this.gregorianShort,
     required this.bengaliFull,
     required this.bengaliBanglaFull,
+    required this.banglaCalEnglish,
     required this.hijriFull,
     required this.hijriEnglishFull,
     required this.hijriMonthName,
@@ -31,6 +32,9 @@ class HomeDateData {
 
   /// Proper Bangla solar (Bangla Saal) calendar: "৪ জ্যৈষ্ঠ ১৪৩৩"
   final String bengaliBanglaFull;
+
+  /// The Bangla date in English letters: "6 Agrahayan".
+  final String banglaCalEnglish;
 
   final String hijriFull;
   final String hijriEnglishFull;

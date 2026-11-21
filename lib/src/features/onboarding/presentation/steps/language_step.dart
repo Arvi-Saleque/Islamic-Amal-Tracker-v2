@@ -38,21 +38,23 @@ class LanguageStep extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
+        // Bangla first: the app's default (2026-11-21); with nothing
+        // chosen yet it is the one ticked.
+        OnboardingChoiceCard(
+          icon: Icons.language_rounded,
+          title: l10n.onboardingBangla,
+          description: l10n.onboardingBanglaDescription,
+          selected: selectedLocaleCode != 'en',
+          onTap: () => onSelected('bn'),
+          accent: tokens.primaryAccent,
+        ),
+        const SizedBox(height: AppSpacing.md),
         OnboardingChoiceCard(
           icon: Icons.translate_rounded,
           title: l10n.onboardingEnglish,
           description: l10n.onboardingEnglishDescription,
           selected: selectedLocaleCode == 'en',
           onTap: () => onSelected('en'),
-          accent: tokens.primaryAccent,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        OnboardingChoiceCard(
-          icon: Icons.language_rounded,
-          title: l10n.onboardingBangla,
-          description: l10n.onboardingBanglaDescription,
-          selected: selectedLocaleCode == 'bn',
-          onTap: () => onSelected('bn'),
           accent: tokens.primaryAccent,
         ),
       ],

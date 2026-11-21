@@ -23,6 +23,7 @@ import '../../routines/presentation/providers/routine_progress_provider.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../tracker/presentation/daily_amal/utils/daily_amal_l10n_helper.dart';
 import '../../tracker/presentation/dhikr/utils/dhikr_l10n_helper.dart';
+import '../../tracker/presentation/reading/utils/reading_l10n_helper.dart';
 import '../data/routine_nudges.dart';
 import '../routine_times_providers.dart';
 
@@ -170,6 +171,8 @@ String _itemTitle(AppLocalizations l10n, String section, String title) =>
         title,
       ),
       'dhikr' => DhikrL10nHelper.localizeItemTitleWithL10n(l10n, title),
+      'reading' => ReadingL10nHelper.localizeItemTitleWithL10n(l10n, title),
+      'habit' => DailyAmalL10nHelper.localizeItemTitleWithL10n(l10n, title),
       _ => title,
     };
 

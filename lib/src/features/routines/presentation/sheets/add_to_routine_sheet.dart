@@ -7,6 +7,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../routine_times/routine_times_providers.dart';
+import '../../../dua/utils/dua_item_title.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import 'routine_habit_name_dialog.dart';
 
@@ -151,7 +152,7 @@ class _AddToRoutineSheet extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    item.title,
+                                    duaAwareItemTitle(context, ref, item),
                                     style: textTheme.bodyLarge?.copyWith(
                                       fontWeight: FontWeight.bold,
                                       color: colorScheme.onSurface,

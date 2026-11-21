@@ -9,6 +9,7 @@ import '../../../../core/utils/app_time_formatter.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import '../../../tracker/presentation/dhikr/widgets/dhikr_tasbih_counter.dart';
 import '../models/routine_item_progress.dart';
+import '../providers/routine_dua_title.dart';
 import '../providers/routine_progress_provider.dart';
 import '../widgets/routine_helpers.dart';
 
@@ -363,7 +364,7 @@ class _RoutineDhikrSessionPageState
                     ),
                     child: DhikrTasbihCounter(
                       key: ValueKey('${progress.item.id}-${widget.slot.value}'),
-                      title: progress.item.title,
+                      title: routineItemTitle(context, ref, progress.item),
                       subtitle: null,
                       completed: count.current,
                       target: count.target,
@@ -383,7 +384,14 @@ class _RoutineDhikrSessionPageState
                 isFirst: _index == 0,
                 isLast: _index == _count - 1,
                 nextTitle: _index + 1 < _count
-                    ? byId[widget.itemIds[_index + 1]]?.item.title
+                    ? switch (byId[widget.itemIds[_index + 1]]) {
+                        final next? => routineItemTitle(
+                          context,
+                          ref,
+                          next.item,
+                        ),
+                        null => null,
+                      }
                     : null,
                 onPrevious: () => _goTo(_index - 1),
                 onNext: () => _goTo(_index + 1),

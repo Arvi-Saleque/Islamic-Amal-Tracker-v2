@@ -208,4 +208,24 @@ void main() {
     // After the night's sleep has started nothing else comes today.
     expect(plan.nextAfter(_m(23, 30)), isNull);
   });
+
+  test('a block\'s name shows in the app language, former ones too', () {
+    var former = 0;
+    for (final template in planTemplates) {
+      for (final block in template.blocks) {
+        for (final title in [
+          block.titleBn,
+          block.titleEn,
+          ...block.formerTitles,
+        ]) {
+          expect(planBlockTitleFor(title, 'bn'), block.titleBn);
+          expect(planBlockTitleFor(title, 'en'), block.titleEn);
+        }
+        former += block.formerTitles.length;
+      }
+    }
+    expect(former, greaterThanOrEqualTo(3));
+    expect(planBlockTitleFor('My own time', 'bn'), 'My own time');
+    expect(planBlockTitleFor('আমার সময়', 'en'), 'আমার সময়');
+  });
 }

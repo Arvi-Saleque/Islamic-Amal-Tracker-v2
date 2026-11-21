@@ -32,8 +32,11 @@ class ReadingL10nHelper {
   }
 
   /// Localizes a preset item title if it is a built-in preset item.
-  static String localizeItemTitle(BuildContext context, String title) {
-    final l10n = AppLocalizations.of(context);
+  static String localizeItemTitle(BuildContext context, String title) =>
+      localizeItemTitleWithL10n(AppLocalizations.of(context), title);
+
+  /// [localizeItemTitle] without a context (widgets, notifications).
+  static String localizeItemTitleWithL10n(AppLocalizations l10n, String title) {
     final key = title.toLowerCase().trim();
     switch (key) {
       case 'quran 10 minutes':

@@ -343,6 +343,26 @@ final planTemplates = <PlanTemplate>[
 /// Whether the user already has a block like [block] (same title in the
 /// current language, case and spacing ignored), so applying a template
 /// twice does not pick it again by default.
+/// [title] in [locale] when it is a template block's name, in either
+/// language or a former one ("Skill শেখা" → "দক্ষতা শেখা" in Bangla,
+/// "Learn a skill" in English): a block keeps the title it was added with,
+/// the screens show it in the app's language (phone check 2026-11-21). A
+/// title the user typed stays as it is.
+String planBlockTitleFor(String title, String locale) {
+  final key = title.trim();
+  if (key.isEmpty) return title;
+  for (final template in planTemplates) {
+    for (final block in template.blocks) {
+      if (block.titleBn == key ||
+          block.titleEn == key ||
+          block.formerTitles.contains(key)) {
+        return block.title(locale);
+      }
+    }
+  }
+  return title;
+}
+
 bool planTemplateBlockExists(
   PlanTemplateBlock block,
   Iterable<String> existingTitles,

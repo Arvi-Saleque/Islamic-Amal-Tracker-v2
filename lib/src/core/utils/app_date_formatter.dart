@@ -1,6 +1,8 @@
 import 'dart:math' show min;
 import 'package:intl/intl.dart';
 
+import 'app_number_formatter.dart';
+
 class AppDateFormatter {
   // ─── Hijri date computation (arithmetic tabular calendar) ─────────────────────
   static const double _islamicEpoch = 1948438.5;
@@ -80,6 +82,34 @@ class AppDateFormatter {
     13,
     14,
   ];
+
+  /// The Bangla months in English letters (the English home header shows
+  /// the Bangla date as "6 Agrahayan", 2026-11-21).
+  static const banglaCalMonthsEnglish = [
+    'Boishakh',
+    'Joishtho',
+    'Asharh',
+    'Shrabon',
+    'Bhadro',
+    'Ashwin',
+    'Kartik',
+    'Agrahayan',
+    'Poush',
+    'Magh',
+    'Falgun',
+    'Choitro',
+  ];
+
+  /// [computeBanglaDate] in English letters and digits: "6 Agrahayan 1433".
+  static String computeBanglaDateEnglish(DateTime g) {
+    final parts = computeBanglaDate(g).split(' ');
+    final month = _banglaCalMonths.indexOf(parts[1]);
+    return [
+      AppNumberFormatter.normalizeDigits(parts[0]),
+      month < 0 ? parts[1] : banglaCalMonthsEnglish[month],
+      AppNumberFormatter.normalizeDigits(parts[2]),
+    ].join(' ');
+  }
 
   static String computeBanglaDate(DateTime g) {
     final dateOnly = DateTime(g.year, g.month, g.day);

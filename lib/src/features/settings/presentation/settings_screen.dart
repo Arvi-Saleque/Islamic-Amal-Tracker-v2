@@ -330,11 +330,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     final theme = ref.watch(themeControllerProvider);
     final locale = ref.watch(localeControllerProvider);
-    final language = switch (locale?.languageCode) {
-      'bn' => l10n.settingsLanguageBangla,
-      'en' => l10n.settingsLanguageEnglish,
-      _ => l10n.settingsLanguageSystem,
-    };
+    final language = locale?.languageCode == 'en'
+        ? l10n.settingsLanguageEnglish
+        : l10n.settingsLanguageBangla;
     final reading =
         ref.watch(arabicFontSettingsProvider).value ??
         ArabicFontSettings.defaults;

@@ -8,6 +8,7 @@ import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/day_planner_repository.dart';
 import '../../domain/day_plan.dart';
 import '../../domain/plan_block_time.dart';
+import '../../domain/plan_templates.dart';
 import '../planner_visuals.dart';
 import '../providers/day_planner_providers.dart';
 
@@ -225,7 +226,7 @@ class PlannerBlockCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    block.rule.title,
+                    planBlockTitleFor(block.rule.title, locale),
                     style: textTheme.titleSmall?.copyWith(
                       color: tokens.textPrimary,
                       fontWeight: FontWeight.w700,
