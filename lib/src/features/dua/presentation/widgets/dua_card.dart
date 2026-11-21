@@ -15,6 +15,8 @@ import '../../models/dua_search_models.dart';
 import '../widgets/dua_highlight_text.dart';
 import '../widgets/quran_arabic_text.dart';
 import '../../../settings/data/text_reading_settings_repository.dart';
+import '../../../routine_times/data/routine_amal_set.dart';
+import '../../../routine_times/routine_times_providers.dart';
 
 /// A premium, highly customizable, and reusable Dua Card.
 /// Can be easily instantiated from direct code or backend payloads.
@@ -85,6 +87,19 @@ class DuaCard extends ConsumerWidget {
         searchMatch?.matchedTexts[DuaMatchField.category] ?? categoryName;
     final matchedArabic = searchMatch?.matchedTexts[DuaMatchField.arabic];
     final fontSettings = ref.watch(arabicFontSettingsProvider).value;
+    // "রুটিনে আছে: এশার পর": seen before opening the dua (2026-11-21).
+    final routineKeys =
+        ref.watch(duaRoutineTimesProvider).value?[entry.id] ?? const [];
+    final timeLabels = routineKeys.isEmpty
+        ? const <Object, String>{}
+        : {
+            for (final option in routineTimeOptions(
+              l10n,
+              ref.watch(routineTimesForPickersProvider),
+            ))
+              option.key: option.label,
+          };
+    final routineLabels = [for (final key in routineKeys) ?timeLabels[key]];
 
     final configuredArabic = fontSettings != null
         ? DuaL10nHelper.entryArabicText(
@@ -246,6 +261,42 @@ class DuaCard extends ConsumerWidget {
                   color: tokens.dua,
                 ),
               ],
+              if (routineLabels.isNotEmpty)
+                Container(
+                  key: const ValueKey('dua-card-in-routine'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: tokens.cardBackgroundSoft,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    border: Border.all(
+                      color: tokens.dua.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.event_repeat_rounded,
+                        size: AppIconSizes.xs,
+                        color: tokens.dua,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          l10n.duaInRoutine(routineLabels.join(', ')),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: tokens.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
 

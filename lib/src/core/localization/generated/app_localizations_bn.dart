@@ -8879,25 +8879,28 @@ class AppLocalizationsBn extends AppLocalizations {
   String get arabicFontScheherazade => 'ক্লাসিক';
 
   @override
-  String get replayOnboardingTitle => 'Replay App Introduction';
+  String get replayOnboardingTitle =>
+      'অ্যাপের পরিচিতি আবার দেখুন';
 
   @override
   String get replayOnboardingDesc =>
-      'অ্যাপের প্রাথমিক পরিচিতি ও setup আবার শুরু থেকে দেখুন।';
+      'অ্যাপের শুরুর পরিচিতি ও সেটআপ আবার প্রথম থেকে দেখুন।';
 
   @override
-  String get replayOnboardingConfirmTitle => 'App introduction আবার দেখবেন?';
+  String get replayOnboardingConfirmTitle =>
+      'অ্যাপের পরিচিতি আবার দেখবেন?';
 
   @override
   String get replayOnboardingConfirmBody =>
-      'এতে আপনার tracking data, settings বা account মুছে যাবে না।\nশুধু introductory onboarding আবার দেখানো হবে।';
+      'এতে আপনার আমলের হিসাব, সেটিংস বা অ্যাকাউন্ট মুছে যাবে না।\nশুধু শুরুর পরিচিতিটা আবার দেখানো হবে।';
 
   @override
-  String get replayOnboardingConfirmAction => 'Replay';
+  String get replayOnboardingConfirmAction =>
+      'আবার দেখি';
 
   @override
   String get replayOnboardingError =>
-      'Onboarding আবার চালু করা যায়নি। পুনরায় চেষ্টা করুন।';
+      'পরিচিতি আবার চালু করা যায়নি। আবার চেষ্টা করুন।';
 
   @override
   String get onboardingExitConfirmTitle => 'পরিচিতি থেকে বের হবেন?';
@@ -12756,4 +12759,39 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dhikrOwnCountField => 'আলাদা হলে';
+
+  @override
+  String onboardingStarterPresetShort(String count) {
+    return '$countটি আমল, নিজ নিজ সময়ে';
+  }
+
+  @override
+  String get onboardingStarterManualShort => 'খালি ট্র্যাকার';
+
+  @override
+  String get onboardingPresetDayTitle => 'আপনার দিনটা এমন হবে';
+
+  @override
+  String onboardingPresetDaySummary(String items, String times) {
+    return '$itemsটি · $timesটি সময়ে';
+  }
+
+  @override
+  String get onboardingPresetPerTimeNote => 'সংখ্যাগুলো প্রতিবারের।';
+
+  @override
+  String onboardingSleepBeforeNote(String items, String from, String to) {
+    return '\"ঘুমানোর আগে\" ($items) বসবে $from থেকে $to।';
+  }
+
+  @override
+  String get onboardingSettingsTitle => 'আপনার সেটিংস';
+
+  @override
+  String get onboardingSettingsLater => 'পরে বদলানো যাবে';
+
+  @override
+  String duaInRoutine(String times) {
+    return 'রুটিনে আছে: $times';
+  }
 }

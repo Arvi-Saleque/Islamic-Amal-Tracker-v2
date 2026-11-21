@@ -22475,6 +22475,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If different'**
   String get dhikrOwnCountField;
+
+  /// No description provided for @onboardingStarterPresetShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} amal, each at its time'**
+  String onboardingStarterPresetShort(String count);
+
+  /// No description provided for @onboardingStarterManualShort.
+  ///
+  /// In en, this message translates to:
+  /// **'An empty tracker'**
+  String get onboardingStarterManualShort;
+
+  /// No description provided for @onboardingPresetDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day will look like this'**
+  String get onboardingPresetDayTitle;
+
+  /// No description provided for @onboardingPresetDaySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} · at {times} times'**
+  String onboardingPresetDaySummary(String items, String times);
+
+  /// No description provided for @onboardingPresetPerTimeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The counts are for each time.'**
+  String get onboardingPresetPerTimeNote;
+
+  /// No description provided for @onboardingSleepBeforeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Before sleep\" ({items}) will be {from} to {to}.'**
+  String onboardingSleepBeforeNote(String items, String from, String to);
+
+  /// No description provided for @onboardingSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your settings'**
+  String get onboardingSettingsTitle;
+
+  /// No description provided for @onboardingSettingsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change these later'**
+  String get onboardingSettingsLater;
+
+  /// No description provided for @duaInRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'In the routine: {times}'**
+  String duaInRoutine(String times);
 }
 
 class _AppLocalizationsDelegate

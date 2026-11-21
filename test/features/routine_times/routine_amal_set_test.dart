@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/routine_time_key.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/features/routine_times/data/routine_amal_set.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
@@ -176,6 +177,30 @@ void main() {
         id,
       );
       expect(await service.amalItemForDua('masnun_dua_01_sleep'), isNull);
+    });
+
+    test('the dua card knows each dua\'s routine times', () async {
+      final fajr = RoutineTimeKey.builtin(RoutineSlot.afterFajr);
+      final maghrib = RoutineTimeKey.builtin(RoutineSlot.afterMaghrib);
+      final isha = RoutineTimeKey.builtin(RoutineSlot.afterIsha);
+      final sleepDua = await duaItem('masnun_dua_01_sleep', 'Sleep dua');
+      await tracker.setItemTimeKeys(trackerItemId: sleepDua, keys: [isha]);
+      // Ajirni as the dhikr of the set, not a dua book item.
+      final ajirni = await newItem(
+        TrackerSection.dhikr,
+        bn.presetAllahummaAjirni,
+      );
+      await tracker.setItemTimeKeys(
+        trackerItemId: ajirni,
+        keys: [fajr, maghrib],
+      );
+      await newItem(TrackerSection.dhikr, 'Not a dua');
+
+      final times = duaRoutineTimes(await tracker.watchItemsByTimeKey().first);
+      expect(times, {
+        'masnun_dua_01_sleep': [isha],
+        'masnun_dua_04_save_from_hell': [fajr, maghrib],
+      });
     });
   });
 }

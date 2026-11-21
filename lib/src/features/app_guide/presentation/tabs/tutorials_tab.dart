@@ -114,7 +114,7 @@ class _TutorialsTabState extends ConsumerState<TutorialsTab> {
                 Expanded(
                   child: Text(
                     isBn
-                        ? 'অ্যাপ ইন্টারেক্টিভ গাইড (Replay App Instruction)'
+                        ? 'অ্যাপের পরিচিতি আবার দেখুন'
                         : 'Replay Interactive App Instruction',
                     style: TextStyle(
                       fontSize: 15,
