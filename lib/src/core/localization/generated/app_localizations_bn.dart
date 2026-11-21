@@ -12739,4 +12739,21 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get routineFewerTimes => 'কম দেখান';
+
+  @override
+  String get dhikrCountEachTime => 'প্রতিবার কতবার';
+
+  @override
+  String get dhikrCountPerDay => 'দিনে কতবার';
+
+  @override
+  String dhikrDayTotalFromTimes(String total) {
+    return 'দিনে মোট $total বার';
+  }
+
+  @override
+  String get dhikrOwnCountTitle => 'কোনো সময়ে আলাদা সংখ্যা (অপশনাল)';
+
+  @override
+  String get dhikrOwnCountField => 'আলাদা হলে';
 }

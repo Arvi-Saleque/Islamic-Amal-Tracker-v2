@@ -5951,5 +5951,11 @@
   "presetAllAlreadyAdded": "All already added",
   "routineMoreTimes": "More times ({count})",
   "@routineMoreTimes": {"placeholders": {"count": {"type": "String"}}},
-  "routineFewerTimes": "Show fewer"
+  "routineFewerTimes": "Show fewer",
+  "dhikrCountEachTime": "Count each time",
+  "dhikrCountPerDay": "Count per day",
+  "dhikrDayTotalFromTimes": "{total} a day in all",
+  "@dhikrDayTotalFromTimes": {"placeholders": {"total": {"type": "String"}}},
+  "dhikrOwnCountTitle": "A different count at a time (optional)",
+  "dhikrOwnCountField": "If different"
 }

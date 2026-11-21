@@ -204,29 +204,20 @@ class _TimelineAmalContentState extends ConsumerState<TimelineAmalContent> {
                                           : tokens.amal,
                                     ),
                                   ),
-                                if (widget.item.routineSlot != null &&
-                                    widget.item.routineSlot!.isNotEmpty)
+                                // Every time the amal is in, like the dhikr
+                                // card: it is listed under each of them
+                                // (2026-11-20).
+                                for (final time in RoutineTimeKey.listFromValue(
+                                  widget.item.routineSlot,
+                                ))
                                   AnimatedScale(
                                     scale: widget.isCompleted ? 0.95 : 1.0,
                                     duration: const Duration(milliseconds: 300),
-                                    child: Builder(
-                                      builder: (ctx) {
-                                        final slot =
-                                            RoutineTimeKey.firstFromValue(
-                                              widget.item.routineSlot,
-                                            );
-                                        if (slot == null) {
-                                          return const SizedBox.shrink();
-                                        }
-                                        return RoutineSlotChip(
-                                          time: slot,
-                                          accentColor: widget.isCompleted
-                                              ? tokens.amal.withValues(
-                                                  alpha: 0.5,
-                                                )
-                                              : tokens.amal,
-                                        );
-                                      },
+                                    child: RoutineSlotChip(
+                                      time: time,
+                                      accentColor: widget.isCompleted
+                                          ? tokens.amal.withValues(alpha: 0.5)
+                                          : tokens.amal,
                                     ),
                                   ),
                               ],

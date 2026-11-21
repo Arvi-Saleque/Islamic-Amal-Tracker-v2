@@ -16,9 +16,11 @@ class RoutineTimeTargetsController extends ChangeNotifier {
   RoutineTimeTargetsController({
     required TrackerItem? item,
     required String Function(double value) format,
+    Map<String, double>? targets,
+    bool useFallback = true,
   }) : _keys = RoutineTimeKey.listFromValue(item?.routineSlot).toList(),
-       _stored = item?.slotTargets ?? const {},
-       _fallback = item?.sessionTarget,
+       _stored = targets ?? item?.slotTargets ?? const {},
+       _fallback = useFallback ? item?.sessionTarget : null,
        _format = format;
 
   final List<RoutineTimeKey> _keys;
@@ -43,7 +45,9 @@ class RoutineTimeTargetsController extends ChangeNotifier {
     key,
     () {
       final value = _stored[key.value] ?? (_stored.isEmpty ? _fallback : null);
-      return TextEditingController(text: value == null ? '' : _format(value));
+      // Typing in a field tells listeners (the dhikr form's day total).
+      return TextEditingController(text: value == null ? '' : _format(value))
+        ..addListener(notifyListeners);
     },
   );
 
@@ -79,12 +83,16 @@ class RoutineTimeTargetsField extends ConsumerWidget {
     required this.controller,
     required this.accent,
     required this.fieldBuilder,
+    this.targetsTitle,
     super.key,
   });
 
   final RoutineTimeTargetsController controller;
   final Color accent;
   final Widget Function(TextEditingController field) fieldBuilder;
+
+  /// The heading over the per-time fields (default: the session target).
+  final String? targetsTitle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -144,7 +152,7 @@ class RoutineTimeTargetsField extends ConsumerWidget {
             if (chosen.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.lg),
               Text(
-                l10n.dhikrSessionTargetOptional,
+                targetsTitle ?? l10n.dhikrSessionTargetOptional,
                 style: textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),

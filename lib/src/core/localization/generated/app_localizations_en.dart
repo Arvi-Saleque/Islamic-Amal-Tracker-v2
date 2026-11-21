@@ -12731,7 +12731,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get duaIsDhikrCountThere => 'This is on the Dhikr page; count it there.';
+  String get duaIsDhikrCountThere =>
+      'This is on the Dhikr page; count it there.';
 
   @override
   String duaIsDhikrTimesSet(String times) {
@@ -12753,4 +12754,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routineFewerTimes => 'Show fewer';
+
+  @override
+  String get dhikrCountEachTime => 'Count each time';
+
+  @override
+  String get dhikrCountPerDay => 'Count per day';
+
+  @override
+  String dhikrDayTotalFromTimes(String total) {
+    return '$total a day in all';
+  }
+
+  @override
+  String get dhikrOwnCountTitle => 'A different count at a time (optional)';
+
+  @override
+  String get dhikrOwnCountField => 'If different';
 }

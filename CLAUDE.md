@@ -3212,6 +3212,35 @@ the 8-dot design was dropped.
 - Tests: reading_settings_test (Arabic samples), time_entries_test
   (picked prayer / time, chips).
 
+### 98. Dhikr count per time, "প্রতিবার", PR D (2026-11-20, branch feat/dhikr-per-time)
+
+Plan doc step 3; the user's decision: existing dhikr become per time
+(Subhanallah 33 in five times = 33 each, 165 a day).
+- One rule, `dhikrPerTimeTargets` (tracker/data/dhikr_per_time.dart): a
+  dhikr in routine times has a per-time count (`metadata.per_time_target`,
+  synced; for an item without it the old `target_value`, or the number
+  all its times had of their own), every time has its count in
+  `slot_targets` (or its own number), and `target_value` = their sum. Out
+  of every time the per-time count becomes the day target. Idempotent.
+  `session_target` is set too but is not synced, so nothing relies on it.
+- Applied in `setItemTimeKeys` (every times write: forms, presets, dua
+  sheet, routine), in the dhikr form, and by `normalizeDhikrPerTimeTargets`
+  (`dhikrPerTimeStartupProvider`, app start and day change) for existing
+  items and ones another device or an older build wrote.
+- Form: with times the number is "প্রতিবার কতবার" with "দিনে মোট N বার"
+  under it; a time's field only holds a different number. Without times
+  "দিনে কতবার". Reading items are not changed.
+- Everything that reads `slot_targets` / `target_value` (routine session,
+  by-time view, caps, home) needed no change. An older app version on a
+  second device reads the same `slot_targets`, so its sessions count right.
+- Amal card (`timeline_amal_content.dart`): a chip for every time the amal
+  is in, not only the first (it is listed under each since section 97).
+- Phone check 2026-11-21 (update install, data kept): Subhanallah 33/165,
+  after Fajr 33/33, Alhamdulillah 0/165; Amal page at Dhuhr shows only
+  "জোহরের পর".
+- Tests: dhikr_per_time_test; time_entries_test updated (every time counts
+  its own).
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done
