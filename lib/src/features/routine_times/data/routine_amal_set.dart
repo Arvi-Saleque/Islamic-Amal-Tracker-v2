@@ -315,6 +315,61 @@ String? routineAmalKeyOfDuaItem(TrackerItem item) {
   }
 }
 
+/// The routine times of each dua (dua id → times), for the dua card's
+/// "রুটিনে আছে: এশার পর" (plan doc, 2026-11-21): the times of its dua book
+/// item (`duaId`), and of the amal of the set it is ([routineAmalDuaIds]:
+/// Ajirni, Ayatul Kursi), each time once, in the items' order.
+final duaRoutineTimesProvider =
+    StreamProvider<Map<String, List<RoutineTimeKey>>>((ref) {
+      return ref
+          .watch(trackerRepositoryProvider)
+          .watchItemsByTimeKey()
+          .map(duaRoutineTimes);
+    });
+
+/// [duaRoutineTimesProvider] from the items in routine times.
+Map<String, List<RoutineTimeKey>> duaRoutineTimes(
+  Map<RoutineTimeKey, List<TrackerItem>> itemsByTime,
+) {
+  final items = <String, TrackerItem>{
+    for (final list in itemsByTime.values)
+      for (final item in list) item.id: item,
+  };
+  final duaOfAmal = {
+    for (final entry in routineAmalDuaIds.entries) entry.value: entry.key,
+  };
+  final result = <String, List<RoutineTimeKey>>{};
+  for (final item in items.values) {
+    final section = TrackerSection.values
+        .where((section) => section.value == item.section)
+        .firstOrNull;
+    final duaId =
+        _duaIdOf(item) ??
+        (section == null
+            ? null
+            : duaOfAmal[routineAmalTitleKey(section, item.title)]);
+    if (duaId == null) continue;
+    final keys = result.putIfAbsent(duaId, () => []);
+    for (final key in RoutineTimeKey.listFromValue(item.routineSlot)) {
+      if (!keys.contains(key)) keys.add(key);
+    }
+  }
+  return result;
+}
+
+String? _duaIdOf(TrackerItem item) {
+  final raw = item.metadataJson;
+  if (raw == null || raw.trim().isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map || decoded['source'] != 'dua') return null;
+    final duaId = decoded['duaId'];
+    return duaId is String ? duaId : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Where an item of the set stands for this user.
 enum RoutineAmalState {
   /// Not there: it is created.

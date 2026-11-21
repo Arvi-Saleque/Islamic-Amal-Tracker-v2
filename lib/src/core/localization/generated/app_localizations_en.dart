@@ -12771,4 +12771,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dhikrOwnCountField => 'If different';
+
+  @override
+  String onboardingStarterPresetShort(String count) {
+    return '$count amal, each at its time';
+  }
+
+  @override
+  String get onboardingStarterManualShort => 'An empty tracker';
+
+  @override
+  String get onboardingPresetDayTitle => 'Your day will look like this';
+
+  @override
+  String onboardingPresetDaySummary(String items, String times) {
+    return '$items · at $times times';
+  }
+
+  @override
+  String get onboardingPresetPerTimeNote => 'The counts are for each time.';
+
+  @override
+  String onboardingSleepBeforeNote(String items, String from, String to) {
+    return '\"Before sleep\" ($items) will be $from to $to.';
+  }
+
+  @override
+  String get onboardingSettingsTitle => 'Your settings';
+
+  @override
+  String get onboardingSettingsLater => 'You can change these later';
+
+  @override
+  String duaInRoutine(String times) {
+    return 'In the routine: $times';
+  }
 }

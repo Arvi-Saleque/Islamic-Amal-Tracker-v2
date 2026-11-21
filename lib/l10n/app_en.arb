@@ -5957,5 +5957,18 @@
   "dhikrDayTotalFromTimes": "{total} a day in all",
   "@dhikrDayTotalFromTimes": {"placeholders": {"total": {"type": "String"}}},
   "dhikrOwnCountTitle": "A different count at a time (optional)",
-  "dhikrOwnCountField": "If different"
+  "dhikrOwnCountField": "If different",
+  "onboardingStarterPresetShort": "{count} amal, each at its time",
+  "@onboardingStarterPresetShort": {"placeholders": {"count": {"type": "String"}}},
+  "onboardingStarterManualShort": "An empty tracker",
+  "onboardingPresetDayTitle": "Your day will look like this",
+  "onboardingPresetDaySummary": "{items} · at {times} times",
+  "@onboardingPresetDaySummary": {"placeholders": {"items": {"type": "String"}, "times": {"type": "String"}}},
+  "onboardingPresetPerTimeNote": "The counts are for each time.",
+  "onboardingSleepBeforeNote": "\"Before sleep\" ({items}) will be {from} to {to}.",
+  "@onboardingSleepBeforeNote": {"placeholders": {"items": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}}},
+  "onboardingSettingsTitle": "Your settings",
+  "onboardingSettingsLater": "You can change these later",
+  "duaInRoutine": "In the routine: {times}",
+  "@duaInRoutine": {"placeholders": {"times": {"type": "String"}}}
 }

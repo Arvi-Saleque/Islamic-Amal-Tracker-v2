@@ -3238,6 +3238,27 @@ Plan doc step 3; the user's decision: existing dhikr become per time
 - Phone check 2026-11-21 (update install, data kept): Subhanallah 33/165,
   after Fajr 33/33, Alhamdulillah 0/165; Amal page at Dhuhr shows only
   "জোহরের পর".
+
+### 99. Onboarding finish step, dua card "রুটিনে আছে", PR E (2026-11-21, branch feat/onboarding-finish)
+
+- Onboarding's last step (`finish_step.dart`, the user approved the mock):
+  how to start (preset / empty, two small cards side by side), then
+  "আপনার দিনটা এমন হবে" (the preset by time like the routine page: "প্রতি
+  নামাজের পর" first, then each time in day order, chips with the count per
+  time; names without their Arabic), then the sleep time (with the preset:
+  "ঘুমানোর আগে (মুলক, সাজদাহ) বসবে ১০:৩০ থেকে ১১:০০"), then the settings
+  in one small two-column card. Before, five big settings cards came first
+  and the preset and sleep time needed scrolling.
+- Dua card: "রুটিনে আছে: এশার পর" (`duaRoutineTimesProvider` /
+  `duaRoutineTimes`: a dua book item's times, and the times of the amal of
+  the set a dua is, Ajirni / Ayatul Kursi).
+- "অ্যাপের পরিচিতি আবার দেখুন" (App guide → ফিচার গাইড; was "Replay App
+  Introduction" and a half-English dialog) in Bangla.
+- Phone check 2026-11-21: finish step as designed; sleep note "ঘুমানোর আগে
+  (সূরা মুলক, সূরা সাজদা) বসবে ১১:৩০ PM থেকে ১২:০০ AM".
+- Tests: routine_amal_set_test (dua routine times).
+- Before a release: `RoutineSlot.duha` needs supabase/migrations 0069 on
+  the live project (see database_enums.dart); ask the user first.
 - Tests: dhikr_per_time_test; time_entries_test updated (every time counts
   its own).
 
