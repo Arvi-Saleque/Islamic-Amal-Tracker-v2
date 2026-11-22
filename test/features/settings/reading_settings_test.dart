@@ -22,57 +22,46 @@ void main() {
       ).readAsStringSync();
       for (final sample in [
         arabicSampleBismillahUthmani,
-        arabicSampleBismillahIndoPak,
         arabicSampleHamdUthmani,
-        arabicSampleHamdIndoPak,
       ]) {
         expect(seed, contains(sample));
       }
     });
 
-    test('preview uses the dua pages\' text and font', () {
-      const indoPak = ArabicFontSettings.defaults;
-      expect(arabicPreviewFor(indoPak), (
-        text: arabicSampleWithoutAyahEnd(arabicSampleHamdIndoPak),
-        fontMode: ArabicFontMode.noorehuda,
-      ));
-      // No ayah-end sign left alone at the end (phone check 2026-11-21).
-      final trimmed = arabicSampleWithoutAyahEnd(arabicSampleHamdIndoPak);
-      expect(trimmed.runes.any((r) => r >= 0xE000 && r <= 0xF8FF), isFalse);
-      expect(trimmed.runes.any((r) => r >= 0x06D6 && r <= 0x06ED), isFalse);
-      expect(arabicSampleHamdIndoPak, startsWith(trimmed));
-      final hafs = indoPak.copyWith(
-        scriptMode: ArabicScriptMode.uthmani,
-        fontMode: ArabicFontMode.notoNaskh,
-      );
-      expect(arabicPreviewFor(hafs), (
+    test('preview: Quran 1:2 in the chosen font', () {
+      const defaults = ArabicFontSettings.defaults;
+      expect(arabicPreviewFor(defaults), (
         text: arabicSampleWithoutAyahEnd(arabicSampleHamdUthmani),
-        fontMode: ArabicFontMode.notoNaskh,
+        fontMode: ArabicFontMode.noorehudaText,
       ));
-      final mushafFont = hafs.copyWith(fontMode: ArabicFontMode.noorehuda);
+      final hafs = defaults.copyWith(fontMode: ArabicFontMode.notoNaskh);
+      expect(arabicPreviewFor(hafs).fontMode, ArabicFontMode.notoNaskh);
+      // The removed IndoPak font's legacy name reads as Noorehuda.
+      final legacy = defaults.copyWith(fontMode: ArabicFontMode.noorehuda);
+      expect(arabicPreviewFor(legacy).fontMode, ArabicFontMode.noorehudaText);
+    });
+
+    test('ayah-end signs are dropped from a sample', () {
       expect(
-        arabicPreviewFor(mushafFont).fontMode,
-        ArabicFontMode.noorehudaText,
+        arabicSampleWithoutAyahEnd('\u0631\u0628 \u06D9\uF500'),
+        '\u0631\u0628',
       );
     });
 
-    test('font samples: IndoPak text only for the IndoPak font', () {
-      expect(
-        arabicFontSample(ArabicFontMode.noorehuda),
-        arabicSampleWithoutAyahEnd(arabicSampleBismillahIndoPak),
-      );
+    test('every font shows the Uthmani sample', () {
       for (final mode in ArabicFontMode.values) {
-        if (mode == ArabicFontMode.noorehuda) continue;
-        expect(arabicFontSample(mode), arabicSampleBismillahUthmani);
+        expect(
+          arabicFontSample(mode),
+          arabicSampleWithoutAyahEnd(arabicSampleBismillahUthmani),
+        );
       }
     });
   });
 
   group('saved values', () {
-    test('nothing saved: IndoPak script, Noorehuda font', () {
+    test('nothing saved: Noorehuda font', () {
       final settings = arabicFontSettingsFromMap(const {});
       expect(settings, ArabicFontSettings.defaults);
-      expect(settings.scriptMode, ArabicScriptMode.indopak);
       expect(settings.fontMode, ArabicFontMode.noorehudaText);
     });
 
@@ -84,7 +73,6 @@ void main() {
           'arabic_font.font_mode': 'noorehuda',
           'arabic_font.size': '30.0',
         });
-        expect(settings.scriptMode, ArabicScriptMode.indopak);
         expect(settings.fontMode, ArabicFontMode.noorehudaText);
         expect(settings.fontSize, 30);
       },
@@ -95,7 +83,6 @@ void main() {
         'arabic_font.script_mode': 'uthmani',
         'arabic_font.font_mode': 'notoNaskh',
       });
-      expect(settings.scriptMode, ArabicScriptMode.uthmani);
       expect(settings.fontMode, ArabicFontMode.notoNaskh);
     });
 
@@ -103,8 +90,14 @@ void main() {
       final settings = arabicFontSettingsFromMap(const {
         'arabic_font.family': 'AmiriQuran',
       });
-      expect(settings.scriptMode, ArabicScriptMode.uthmani);
       expect(settings.fontMode, ArabicFontMode.amiriQuran);
+    });
+
+    test('the oldest format\'s IndoPak choice keeps the default font', () {
+      final settings = arabicFontSettingsFromMap(const {
+        'arabic_font.is_indopak': 'true',
+      });
+      expect(settings.fontMode, ArabicFontMode.noorehudaText);
     });
 
     test('sizes stay within bounds, new fields read', () {
@@ -187,6 +180,41 @@ void main() {
     expect(QuranArabicText.displayTextFor(text, 'Hafs'), text);
   });
 
+  test('the standing fatha sits on its letter (খাড়া জবর)', () {
+    // Tanzil: ع + fatha + tatweel + superscript alef.
+    const tanzil = '\u0639\u064E\u0640\u0670\u0644';
+    const onLetter = '\u0639\u0670\u0644';
+    expect(QuranArabicText.displayTextFor(tanzil, 'Noorehuda'), onLetter);
+    expect(QuranArabicText.displayTextFor(tanzil, 'NotoNaskhArabic'), onLetter);
+    expect(QuranArabicText.displayTextFor(tanzil, 'ScheherazadeNew'), onLetter);
+    // Hafs keeps the fatha (its own text), without the tatweel.
+    expect(
+      QuranArabicText.displayTextFor(tanzil, 'Hafs'),
+      '\u0639\u064E\u0670\u0644',
+    );
+    // Text already in that form (as in the hadith duas) does not change.
+    expect(QuranArabicText.displayTextFor(onLetter, 'Noorehuda'), onLetter);
+  });
+
+  test(
+    'Noorehuda shows উল্টা পেশ and খাড়া জের, the Arabic fonts the Madani signs',
+    () {
+      // لَهُۥ and بِهِۦ in Tanzil: damma + small waw, kasra + small yeh.
+      const lahu = '\u0644\u064E\u0647\u064F\u06E5';
+      const bihi = '\u0628\u0650\u0647\u0650\u06E6';
+      expect(
+        QuranArabicText.displayTextFor(lahu, 'Noorehuda'),
+        '\u0644\u064E\u0647\u0657',
+      );
+      expect(
+        QuranArabicText.displayTextFor(bihi, 'Noorehuda'),
+        '\u0628\u0650\u0647\u0656',
+      );
+      expect(QuranArabicText.displayTextFor(lahu, 'NotoNaskhArabic'), lahu);
+      expect(QuranArabicText.displayTextFor(bihi, 'Hafs'), bihi);
+    },
+  );
+
   Widget page({double textScale = 1}) => ProviderScope(
     overrides: [
       arabicFontSettingsProvider.overrideWith(
@@ -237,8 +265,9 @@ void main() {
     expect(find.text(l10n.textSizeFollowPhone), findsOneWidget);
     expect(find.text(l10n.showTransliterationTitle), findsOneWidget);
     expect(find.text(l10n.easyReadingTitle), findsOneWidget);
-    // Defaults are IndoPak: the font row says ayahs keep the IndoPak font.
-    expect(find.text(l10n.indopakFontSettingsNote), findsOneWidget);
+    // The IndoPak script was removed: no script row, no IndoPak note.
+    expect(find.text(l10n.arabicScriptTitle), findsNothing);
+    expect(find.text(l10n.indopakFontSettingsNote), findsNothing);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 
@@ -271,5 +300,59 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(tester.takeException(), isNull);
+  });
+
+  test('the lam of Allah has a standing fatha in every font', () {
+    String allah(String word) => QuranArabicText.allahStandingFatha(word);
+    // ٱللَّهِ, لِلَّهِ, ٱللَّهُمَّ: lam + shadda + standing fatha.
+    expect(
+      allah('\u0671\u0644\u0644\u0651\u064E\u0647\u0650'),
+      '\u0671\u0644\u0644\u0651\u0670\u0647\u0650',
+    );
+    expect(
+      allah('\u0644\u0650\u0644\u0651\u064E\u0647\u0650 '),
+      '\u0644\u0650\u0644\u0651\u0670\u0647\u0650 ',
+    );
+    expect(
+      allah('\u0671\u0644\u0644\u0651\u064E\u0647\u064F\u0645\u0651\u064E'),
+      '\u0671\u0644\u0644\u0651\u0670\u0647\u064F\u0645\u0651\u064E',
+    );
+    // لَعَلَّهُمْ, لَّهُۥ and ٱللَّهْوِ are other words: unchanged.
+    for (final other in [
+      '\u0644\u064E\u0639\u064E\u0644\u0651\u064E\u0647\u064F\u0645\u0652',
+      '\u0644\u0651\u064E\u0647\u064F\u06E5',
+      '\u0671\u0644\u0644\u0651\u064E\u0647\u0652\u0648\u0650',
+    ]) {
+      expect(allah(other), other);
+    }
+    for (final font in ['Noorehuda', 'NotoNaskhArabic', 'Hafs', 'AmiriQuran']) {
+      expect(
+        QuranArabicText.displayTextFor(
+          '\u0644\u0650\u0644\u0651\u064E\u0647\u0650',
+          font,
+        ),
+        contains('\u0644\u0651\u0670\u0647'),
+      );
+    }
+  });
+
+  test('in easy mode the size buttons start from the size on screen', () {
+    const easy = ArabicFontSettings(
+      fontSize: 26,
+      fontMode: ArabicFontMode.noorehudaText,
+      banglaSize: 14,
+      easyMode: true,
+    );
+    // 26 is saved, 40 is shown: − stops at 40, + goes on from 40.
+    expect(easy.effective.fontSize, ArabicFontSettings.easyFontSize);
+    expect(easy.fontSizeFloor, ArabicFontSettings.easyFontSize);
+    expect(easy.banglaSizeFloor, ArabicFontSettings.easyBanglaSize);
+    expect(
+      easy.copyWith(fontSize: easy.effective.fontSize + 2).effective.fontSize,
+      ArabicFontSettings.easyFontSize + 2,
+    );
+    final plain = easy.copyWith(easyMode: false);
+    expect(plain.fontSizeFloor, ArabicFontSettings.minFontSize);
+    expect(plain.banglaSizeFloor, ArabicFontSettings.minBanglaSize);
   });
 }

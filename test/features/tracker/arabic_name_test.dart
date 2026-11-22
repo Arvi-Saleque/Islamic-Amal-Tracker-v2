@@ -16,7 +16,6 @@ Widget _app(Widget child) => ProviderScope(
       (ref) => Stream.value(
         const ArabicFontSettings(
           fontSize: 30,
-          scriptMode: ArabicScriptMode.uthmani,
           fontMode: ArabicFontMode.notoNaskh,
         ),
       ),

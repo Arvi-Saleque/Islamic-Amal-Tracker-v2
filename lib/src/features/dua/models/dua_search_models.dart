@@ -25,7 +25,9 @@ class DuaSearchDocument {
   final String transliterationBn;
   final String transliterationEn;
   final String arabicUthmani;
-  final String arabicIndopak;
+
+  /// The entry's stored Arabic (the text shown for non-Quranic duas).
+  final String arabicStored;
   final String referenceBn;
   final String referenceEn;
   final String noteBn;
@@ -43,7 +45,7 @@ class DuaSearchDocument {
     required this.transliterationBn,
     required this.transliterationEn,
     required this.arabicUthmani,
-    required this.arabicIndopak,
+    required this.arabicStored,
     required this.referenceBn,
     required this.referenceEn,
     required this.noteBn,
@@ -101,10 +103,7 @@ class DuaSearchDocument {
         metadata['arabic_uthmani']?.toString(),
         entry.arabicText,
       ),
-      arabicIndopak: fallbackString(
-        metadata['arabic_indopak']?.toString(),
-        entry.arabicText,
-      ),
+      arabicStored: entry.arabicText,
       referenceBn: fallbackString(
         metadata['reference_text']?.toString(),
         entry.sourceReference,

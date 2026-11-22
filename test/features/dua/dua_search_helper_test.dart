@@ -59,7 +59,7 @@ void main() {
         meaningEn: 'Meaning',
         transliterationBn: 'কাযা',
         transliterationEn: 'Qaza',
-        arabicIndopak: 'عربي',
+        arabicStored: 'عربي',
         arabicUthmani: 'عربي',
         noteBn: '',
         noteEn: '',
@@ -111,7 +111,7 @@ void main() {
         meaningEn: '',
         transliterationBn: '',
         transliterationEn: '',
-        arabicIndopak: 'اللَّهُمَّ',
+        arabicStored: 'اللَّهُمَّ',
         arabicUthmani: 'اللَّهُمَّ',
         noteBn: '',
         noteEn: '',
@@ -164,7 +164,7 @@ void main() {
         meaningEn: 'test_meaning',
         transliterationBn: 'test_translit',
         transliterationEn: 'test_translit',
-        arabicIndopak: 'test_arabic', // Just for test
+        arabicStored: 'test_arabic', // Just for test
         arabicUthmani: 'test_arabic',
         noteBn: 'test_note',
         noteEn: 'test_note',

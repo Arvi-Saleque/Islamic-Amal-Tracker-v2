@@ -20,7 +20,8 @@ String arabicFontLabel(AppLocalizations l10n, ArabicFontMode mode) =>
       ArabicFontMode.notoNaskhPlain => l10n.fontNotoNaskh,
       ArabicFontMode.amiriQuran => l10n.fontAmiriQuran,
       ArabicFontMode.amiriColored => l10n.fontAmiriColored,
-      ArabicFontMode.noorehuda => l10n.fontIndoPakMushaf,
+      // Legacy name of the removed IndoPak font; reads as Noorehuda.
+      ArabicFontMode.noorehuda => l10n.fontNoorehuda,
     };
 
 String _arabicFontHint(AppLocalizations l10n, ArabicFontMode mode) =>
@@ -31,52 +32,36 @@ String _arabicFontHint(AppLocalizations l10n, ArabicFontMode mode) =>
       ArabicFontMode.notoNaskhPlain => l10n.fontNotoNaskhHint,
       ArabicFontMode.amiriQuran => l10n.fontAmiriQuranHint,
       ArabicFontMode.amiriColored => l10n.fontAmiriColoredHint,
-      ArabicFontMode.noorehuda => '',
+      ArabicFontMode.noorehuda => l10n.fontNoorehudaHint,
     };
 
-// Quran 1:1 and 1:2 exactly as the dua book stores them (Tanzil Uthmani,
-// and the IndoPak text with that font's own marks and ayah signs, U+F5xx /
-// U+F6xx). Typed by hand in plain Unicode the standing fatha (ٰ) and the
-// inverted damma (ٗ) landed wrong in the mushaf fonts (user's phone test,
-// 2026-11-20). reading_settings_test checks they match the seed.
+// Quran 1:1 and 1:2 exactly as the dua book stores them (Tanzil Uthmani).
+// Typed by hand in plain Unicode the standing fatha and the inverted damma
+// landed wrong in the mushaf fonts (user's phone test, 2026-11-20).
+// reading_settings_test checks they match the seed.
 const arabicSampleBismillahUthmani = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
-const arabicSampleBismillahIndoPak =
-    'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِیْمِ ۟\uF61E';
 const arabicSampleHamdUthmani = 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ';
-const arabicSampleHamdIndoPak =
-    'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِیْنَ ۟ۙ\uF500';
 
-/// [text] without the ayah's end signs (waqf marks U+06D6-U+06ED and the
-/// IndoPak font's ayah circles, private use): alone on a second line of a
-/// short preview they looked like a stray symbol (phone check 2026-11-21).
+/// [text] without the ayah's end signs (waqf marks U+06D6-U+06ED and
+/// private-use ayah circles): alone on a second line of a short preview
+/// they looked like a stray symbol (phone check 2026-11-21).
 String arabicSampleWithoutAyahEnd(String text) =>
     text.replaceFirst(RegExp(r'[\s\u06D6-\u06ED\uE000-\uF8FF]+$'), '');
 
-/// The preview under the Arabic settings: Quran 1:2 in the text and font
-/// the dua pages use for these settings (as
-/// `DuaL10nHelper.entryArabicFontMode`): IndoPak text in the IndoPak font,
-/// else the Uthmani text in the chosen font.
+/// The preview under the Arabic settings: Quran 1:2 in the chosen font,
+/// as the dua pages show it (`DuaL10nHelper.entryArabicFontMode`).
 ({String text, ArabicFontMode fontMode}) arabicPreviewFor(
   ArabicFontSettings settings,
-) => settings.scriptMode == ArabicScriptMode.indopak
-    ? (
-        text: arabicSampleWithoutAyahEnd(arabicSampleHamdIndoPak),
-        fontMode: ArabicFontMode.noorehuda,
-      )
-    : (
-        text: arabicSampleWithoutAyahEnd(arabicSampleHamdUthmani),
-        fontMode: settings.fontMode == ArabicFontMode.noorehuda
-            ? ArabicFontMode.noorehudaText
-            : settings.fontMode,
-      );
-
-/// A font's sample in the font picker: the IndoPak mushaf font shows the
-/// IndoPak text it is made for, the others the Uthmani text.
-String arabicFontSample(ArabicFontMode mode) => arabicSampleWithoutAyahEnd(
-  mode == ArabicFontMode.noorehuda
-      ? arabicSampleBismillahIndoPak
-      : arabicSampleBismillahUthmani,
+) => (
+  text: arabicSampleWithoutAyahEnd(arabicSampleHamdUthmani),
+  fontMode: settings.fontMode == ArabicFontMode.noorehuda
+      ? ArabicFontMode.noorehudaText
+      : settings.fontMode,
 );
+
+/// A font's sample in the font picker.
+String arabicFontSample(ArabicFontMode mode) =>
+    arabicSampleWithoutAyahEnd(arabicSampleBismillahUthmani);
 
 Future<void> saveReadingSettings(WidgetRef ref, ArabicFontSettings settings) =>
     ref
@@ -111,7 +96,7 @@ String _lineSpacingLabel(AppLocalizations l10n, ReadingLineSpacing spacing) =>
       ReadingLineSpacing.wide => l10n.lineSpacingWide,
     };
 
-/// "আরবি লেখা": script, font and line spacing open a picker; size and bold
+/// "আরবি লেখা": font and line spacing open a picker; size and bold
 /// are set in place; a live preview below.
 class ArabicFontSettingsCard extends ConsumerWidget {
   const ArabicFontSettingsCard({super.key});
@@ -132,23 +117,6 @@ class ArabicFontSettingsCard extends ConsumerWidget {
       children: [
         ReadingCardTitle(l10n.arabicFontSettingsTitle),
         SettingsValueLine(
-          label: l10n.arabicScriptTitle,
-          value: settings.scriptMode == ArabicScriptMode.indopak
-              ? l10n.arabicScriptIndoPakShort
-              : l10n.arabicScriptUthmaniShort,
-          onTap: () => _pick<ArabicScriptMode>(
-            context,
-            title: l10n.arabicScriptTitle,
-            note: l10n.arabicScriptHint,
-            options: ArabicScriptMode.values,
-            selected: settings.scriptMode,
-            label: (m) => m == ArabicScriptMode.indopak
-                ? l10n.arabicScriptIndoPakDesi
-                : l10n.arabicScriptUthmaniMadina,
-            onPicked: (m) => save(settings.copyWith(scriptMode: m)),
-          ),
-        ),
-        SettingsValueLine(
           label: l10n.arabicFontTitle,
           value: arabicFontLabel(l10n, settings.fontMode),
           onTap: () => showModalBottomSheet<void>(
@@ -160,7 +128,6 @@ class ArabicFontSettingsCard extends ConsumerWidget {
             showDragHandle: true,
             builder: (sheetContext) => _FontPickerSheet(
               selected: settings.fontMode,
-              indoPakNote: settings.scriptMode == ArabicScriptMode.indopak,
               onPicked: (mode) {
                 save(settings.copyWith(fontMode: mode));
                 Navigator.of(sheetContext).pop();
@@ -168,12 +135,11 @@ class ArabicFontSettingsCard extends ConsumerWidget {
             ),
           ),
         ),
-        if (settings.scriptMode == ArabicScriptMode.indopak)
-          _IndoPakFontNote(text: l10n.indopakFontSettingsNote),
         ReadingSizeStepper(
           label: l10n.arabicSizeTitle,
-          value: settings.fontSize,
-          min: ArabicFontSettings.minFontSize,
+          // The size on screen: in easy mode that is at least its own size.
+          value: shown.fontSize,
+          min: settings.fontSizeFloor,
           max: ArabicFontSettings.maxFontSize,
           step: 2,
           decreaseTooltip: l10n.arabicSmaller,
@@ -280,56 +246,11 @@ Future<void> _pick<T>(
   );
 }
 
-/// A small info line: with IndoPak script, Quran ayahs use the IndoPak
-/// font whatever font is picked.
-class _IndoPakFontNote extends StatelessWidget {
-  const _IndoPakFontNote({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(
-              Icons.info_outline_rounded,
-              size: 16,
-              color: tokens.textSecondary,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Text(
-              text,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _FontPickerSheet extends StatelessWidget {
-  const _FontPickerSheet({
-    required this.selected,
-    required this.onPicked,
-    this.indoPakNote = false,
-  });
+  const _FontPickerSheet({required this.selected, required this.onPicked});
 
   final ArabicFontMode selected;
   final ValueChanged<ArabicFontMode> onPicked;
-
-  /// IndoPak script is on: Quran ayahs keep their own font.
-  final bool indoPakNote;
 
   @override
   Widget build(BuildContext context) {
@@ -348,7 +269,6 @@ class _FontPickerSheet extends StatelessWidget {
         ),
         children: [
           ReadingCardTitle(l10n.arabicFontTitle),
-          if (indoPakNote) _IndoPakFontNote(text: l10n.indopakFontSettingsNote),
           for (final mode in arabicFontChoices) ...[
             _FontChoiceTile(
               mode: mode,

@@ -398,44 +398,21 @@ class DuaL10nHelper {
     return isBangla(context) ? text : text.replaceAll('আল্লাহ', 'Allah');
   }
 
-  static bool hasIndoPakText(DuaEntry entry) {
-    final metadata = metadataOf(entry);
-    final indopak = metadata['arabic_indopak'];
-    return indopak is String && indopak.trim().isNotEmpty;
-  }
-
-  /// The font to show [entryArabicText] with: IndoPak text needs the IndoPak
-  /// font, and when an entry has no IndoPak text its Uthmani fallback is shown
-  /// with the Uthmani font, not the IndoPak one.
+  /// The font to show [entryArabicText] with: the chosen font ("noorehuda",
+  /// the removed IndoPak font's legacy name, reads as Noorehuda).
   static ArabicFontMode entryArabicFontMode(
     DuaEntry entry,
     ArabicFontSettings settings,
   ) {
-    final showsIndoPak =
-        settings.scriptMode == ArabicScriptMode.indopak &&
-        hasIndoPakText(entry);
-    if (showsIndoPak) return ArabicFontMode.noorehuda;
-    // The IndoPak mushaf font only fits the IndoPak text; everything else
-    // uses the chosen font.
     return settings.fontMode == ArabicFontMode.noorehuda
         ? ArabicFontMode.noorehudaText
         : settings.fontMode;
   }
 
-  static String entryArabicText(
-    DuaEntry entry, {
-    required ArabicScriptMode scriptMode,
-  }) {
+  /// A Quranic entry's Uthmani text, else its stored Arabic. (The IndoPak
+  /// script was removed on 2026-11-22.)
+  static String entryArabicText(DuaEntry entry) {
     final metadata = metadataOf(entry);
-
-    if (scriptMode == ArabicScriptMode.indopak) {
-      final indopak = metadata['arabic_indopak'];
-      if (indopak is String && indopak.trim().isNotEmpty) {
-        return indopak.trim();
-      }
-      // Fallback to Uthmani if IndoPak text is missing
-    }
-
     final uthmani = metadata['arabic_uthmani'];
     if (uthmani is String && uthmani.trim().isNotEmpty) {
       return uthmani.trim();
@@ -788,10 +765,6 @@ class DuaL10nHelper {
       isBangla(context) ? 'ফন্টের আকার বাড়ান' : 'Increase font size';
   static String complete(BuildContext context) =>
       isBangla(context) ? 'সম্পন্ন!' : 'Complete!';
-  static String indoPak(BuildContext context) =>
-      isBangla(context) ? 'ইন্দোপাক' : 'IndoPak';
-  static String uthmani(BuildContext context) =>
-      isBangla(context) ? 'উসমানী' : 'Uthmani';
 
   static String libraryTitle(BuildContext context) => isBangla(context)
       ? 'ইসলামিক দোয়া লাইব্রেরি'

@@ -489,7 +489,7 @@ class DuaSearchHelper {
         DuaMatchField.arabic,
         0.85,
         bestMatch(
-          document.arabicIndopak,
+          document.arabicStored,
           document.arabicUthmani,
           isArabic: true,
         ),
