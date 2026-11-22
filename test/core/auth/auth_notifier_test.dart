@@ -337,6 +337,37 @@ void main() {
     expect(registrationService.registerCalledWith, isNull);
   });
 
+  test('resend confirmation sends the email again', () async {
+    final container = createContainer();
+    addTearDown(container.dispose);
+
+    final notifier = container.read(authNotifierProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+
+    final result = await notifier.resendSignUpConfirmation('new@example.com');
+
+    expect(result, isNull);
+    expect(authRepo.resentConfirmations, ['new@example.com']);
+  });
+
+  test(
+    'resend confirmation inside the wait reports too many requests',
+    () async {
+      authRepo.shouldThrowOnResend = true;
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(authNotifierProvider.notifier);
+      await Future<void>.delayed(Duration.zero);
+
+      final result = await notifier.resendSignUpConfirmation('new@example.com');
+
+      expect(result?.reason, AuthFailureReason.tooManyRequests);
+      expect(result?.key, 'authErrorTooManyRequests');
+      expect(authRepo.resentConfirmations, isEmpty);
+    },
+  );
+
   test('sign up with session adopts local data and authenticates', () async {
     final container = createContainer();
     addTearDown(container.dispose);
@@ -504,6 +535,25 @@ void main() {
       expect(container.read(authNotifierProvider), isA<AuthAuthenticated>());
     },
   );
+
+  test('sign-out in progress is true only while a sign-out runs', () async {
+    authRepo.signOutGate = Completer<void>();
+    final container = createContainer();
+    addTearDown(container.dispose);
+    container.read(authNotifierProvider);
+    await Future<void>.delayed(Duration.zero);
+    authRepo.emit(const AuthUser(id: 'mock_uid', email: 'a@example.com'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(container.read(signOutInProgressProvider), isFalse);
+    final signingOut = container.read(authNotifierProvider.notifier).signOut();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(container.read(signOutInProgressProvider), isTrue);
+
+    authRepo.signOutGate!.complete();
+    expect(await signingOut, SignOutResult.signedOut);
+    expect(container.read(signOutInProgressProvider), isFalse);
+  });
 
   test('two rapid logout requests share one remote sign-out', () async {
     authRepo.signOutGate = Completer<void>();
@@ -1208,6 +1258,21 @@ class MockAuthRepository implements AuthRepository {
   @override
   Future<AuthUser?> refreshSession() async {
     return refreshUser;
+  }
+
+  final List<String> resentConfirmations = [];
+  bool shouldThrowOnResend = false;
+
+  @override
+  Future<void> resendSignUpConfirmation(String email) async {
+    if (shouldThrowOnResend) {
+      throw AuthApiException(
+        'For security purposes, you can only request this after 42 seconds.',
+        statusCode: '429',
+        code: 'over_email_send_rate_limit',
+      );
+    }
+    resentConfirmations.add(email);
   }
 
   @override

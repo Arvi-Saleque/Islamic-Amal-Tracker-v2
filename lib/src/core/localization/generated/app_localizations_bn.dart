@@ -8879,24 +8879,21 @@ class AppLocalizationsBn extends AppLocalizations {
   String get arabicFontScheherazade => 'ক্লাসিক';
 
   @override
-  String get replayOnboardingTitle =>
-      'অ্যাপের পরিচিতি আবার দেখুন';
+  String get replayOnboardingTitle => 'অ্যাপের পরিচিতি আবার দেখুন';
 
   @override
   String get replayOnboardingDesc =>
       'অ্যাপের শুরুর পরিচিতি ও সেটআপ আবার প্রথম থেকে দেখুন।';
 
   @override
-  String get replayOnboardingConfirmTitle =>
-      'অ্যাপের পরিচিতি আবার দেখবেন?';
+  String get replayOnboardingConfirmTitle => 'অ্যাপের পরিচিতি আবার দেখবেন?';
 
   @override
   String get replayOnboardingConfirmBody =>
       'এতে আপনার আমলের হিসাব, সেটিংস বা অ্যাকাউন্ট মুছে যাবে না।\nশুধু শুরুর পরিচিতিটা আবার দেখানো হবে।';
 
   @override
-  String get replayOnboardingConfirmAction =>
-      'আবার দেখি';
+  String get replayOnboardingConfirmAction => 'আবার দেখি';
 
   @override
   String get replayOnboardingError =>
@@ -9194,18 +9191,18 @@ class AppLocalizationsBn extends AppLocalizations {
       '১ মিনিট পরে আসবে। পুরো স্ক্রিন দেখতে এখন ফোন লক করে রাখুন।';
 
   @override
-  String get signOutPendingChanges => 'কিছু পরিবর্তন এখনো sync হয়নি।';
+  String get signOutPendingChanges => 'কিছু পরিবর্তন এখনো সিঙ্ক হয়নি।';
 
   @override
   String get signOutCouldNotFinish =>
-      'Sign out শেষ করা যায়নি। আবার চেষ্টা করুন।';
+      'সাইন আউট শেষ করা যায়নি। আবার চেষ্টা করুন।';
 
   @override
-  String get signOutSyncNow => 'এখনই sync করুন';
+  String get signOutSyncNow => 'এখনই সিঙ্ক করুন';
 
   @override
   String get signOutUnsyncableTitle =>
-      'কিছু পরিবর্তন cloud-এ save করা যাচ্ছে না';
+      'কিছু পরিবর্তন ক্লাউডে সেভ করা যাচ্ছে না';
 
   @override
   String signOutUnsyncableBody(int count) {
@@ -9215,14 +9212,14 @@ class AppLocalizationsBn extends AppLocalizations {
       other: '$countটি পরিবর্তন',
       one: '১টি পরিবর্তন',
     );
-    return 'Server বারবার $_temp0 ফিরিয়ে দিচ্ছে, তাই এগুলো cloud-এ save করা যাচ্ছে না। Sign out করলে এগুলো এই ফোন থেকেও মুছে যাবে।';
+    return 'সার্ভার বারবার $_temp0 ফিরিয়ে দিচ্ছে, তাই এগুলো ক্লাউডে সেভ করা যাচ্ছে না। সাইন আউট করলে এগুলো এই ফোন থেকেও মুছে যাবে।';
   }
 
   @override
   String get signOutUnsyncableCancel => 'বাতিল';
 
   @override
-  String get signOutUnsyncableConfirm => 'তবুও sign out করুন';
+  String get signOutUnsyncableConfirm => 'তবুও সাইন আউট করুন';
 
   @override
   String get myDay => 'আমার দিন';
@@ -12794,4 +12791,78 @@ class AppLocalizationsBn extends AppLocalizations {
   String duaInRoutine(String times) {
     return 'রুটিনে আছে: $times';
   }
+
+  @override
+  String get authResendEmail => 'আবার পাঠান';
+
+  @override
+  String authResendIn(String seconds) {
+    return '$seconds সেকেন্ড পর আবার পাঠাতে পারবেন';
+  }
+
+  @override
+  String get authResendSent =>
+      'আবার পাঠানো হয়েছে। ইনবক্স আর স্প্যাম ফোল্ডার দেখুন।';
+
+  @override
+  String authConfirmEmailSentTo(String email) {
+    return '$email ঠিকানায় একটি কনফার্মেশন লিংক পাঠানো হয়েছে। লিংকে চাপুন, তারপর লগইন করুন।';
+  }
+
+  @override
+  String get authConfirmedSignIn => 'কনফার্ম করেছি, লগইন করুন';
+
+  @override
+  String get authEmailNotConfirmedResendHint =>
+      'কনফার্মেশন মেইল পাননি? আবার পাঠিয়ে নিন।';
+
+  @override
+  String get resetLinkSameDeviceNote =>
+      'যে ফোন থেকে রিসেট চেয়েছেন, সেই ফোনেই লিংকটি খুলুন। একাধিক মেইল এলে সবশেষেরটির লিংক কাজ করবে।';
+
+  @override
+  String get authNoAccountPrompt => 'অ্যাকাউন্ট নেই?';
+
+  @override
+  String get authHaveAccountPrompt => 'আগে থেকেই অ্যাকাউন্ট আছে?';
+
+  @override
+  String get passwordUpdatedSignedIn =>
+      'আপনি এখন নতুন পাসওয়ার্ড দিয়ে লগইন অবস্থায় আছেন।';
+
+  @override
+  String get signingOut => 'সাইন আউট হচ্ছে…';
+
+  @override
+  String get signOutRecoveryTitle => 'সাইন আউট শেষ হয়নি';
+
+  @override
+  String get signOutRecoveryBody =>
+      'আগের সাইন আউট মাঝপথে থেমে গিয়েছিল। আপনার তথ্য নিরাপদ রাখতে আগে এটা শেষ করুন।';
+
+  @override
+  String get signOutRecoveryRetry => 'সাইন আউট শেষ করুন';
+
+  @override
+  String get signOutRecoveryRecoverHint =>
+      'কিছু পরিবর্তন সিঙ্ক না হয়ে থাকলে আগের অ্যাকাউন্টে আবার লগইন করুন, পরিবর্তনগুলো রক্ষা পাবে।';
+
+  @override
+  String get signOutRecoveryRecoverButton => 'আগের অ্যাকাউন্টে লগইন';
+
+  @override
+  String get signOutRecoveryStillPending =>
+      'কিছু পরিবর্তন এখনো আগের অ্যাকাউন্টের। নিচে সেই অ্যাকাউন্টে লগইন করুন।';
+
+  @override
+  String get signOutRecoveryWrongAccount => 'আগের অ্যাকাউন্টেই লগইন করতে হবে।';
+
+  @override
+  String get signOutRecoveryCheckFailed => 'সাইন আউটের অবস্থা দেখা যায়নি।';
+
+  @override
+  String get signOutRecoveryCheckAgain => 'আবার দেখুন';
+
+  @override
+  String get signOutSyncingFirst => 'সাইন আউটের আগে বাকি পরিবর্তন সিঙ্ক হচ্ছে…';
 }

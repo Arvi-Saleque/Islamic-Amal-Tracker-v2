@@ -160,6 +160,46 @@ void main() {
     );
   }
 
+  test('phone settings stay after sign-out as guest settings', () async {
+    await database.customStatement(
+      "INSERT INTO app_settings "
+      "(key, remote_id, user_id, value, sync_status, created_at, "
+      "updated_at, version) VALUES "
+      "('onboarding.completed', 'r1', 'user-1', 'true', 'synced', 1, 1, 1), "
+      "('app.locale', 'r2', 'user-1', 'en', 'synced', 1, 1, 1), "
+      "('prayer.time.latitude', 'r3', 'user-1', '22.8', 'synced', 1, 1, 1), "
+      "('profile.gender', 'r4', 'user-1', 'sister', 'synced', 1, 1, 1)",
+    );
+
+    await service.clearForSignOut();
+
+    final settings = {
+      for (final row in await database.select(database.appSettings).get())
+        row.key: row,
+    };
+    expect(settings.keys.toSet(), {
+      'onboarding.completed',
+      'app.locale',
+      'prayer.time.latitude',
+    });
+    expect(settings['app.locale']!.value, 'en');
+    for (final row in settings.values) {
+      expect(row.userId, isNull);
+      expect(row.syncStatus, SyncStatus.localOnly.value);
+      expect(['r1', 'r2', 'r3'], isNot(contains(row.remoteId)));
+    }
+  });
+
+  test('which settings count as the phone\'s', () {
+    expect(isPhoneSettingKeptOnSignOut('onboarding.completed'), isTrue);
+    expect(isPhoneSettingKeptOnSignOut('app.theme'), isTrue);
+    expect(isPhoneSettingKeptOnSignOut('arabic_font.size'), isTrue);
+    expect(isPhoneSettingKeptOnSignOut('prayer.time.offset.fajr'), isTrue);
+    expect(isPhoneSettingKeptOnSignOut('profile.gender'), isFalse);
+    expect(isPhoneSettingKeptOnSignOut('weekly_review'), isFalse);
+    expect(isPhoneSettingKeptOnSignOut('prayer.excused_period_start'), isFalse);
+  });
+
   test('logout guard retains an unresolved sync conflict', () async {
     await database.customStatement(
       "INSERT INTO sync_conflicts "

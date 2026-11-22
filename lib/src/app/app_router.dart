@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/application/password_recovery_tracker.dart';
 import 'package:islamic_amal_tracker_v2/core/supabase/supabase_config.dart';
 
 import '../features/auth/presentation/auth_screens.dart';
@@ -12,6 +12,9 @@ import '../features/home/presentation/section_page.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 
 const onboardingPath = '/onboarding';
+
+/// Where a password-reset link lands.
+const updatePasswordPath = '/auth/update-password';
 
 /// The old first screen (create account / sign in / start offline). A new
 /// install now starts with onboarding as a guest; signing in is in Settings
@@ -83,7 +86,11 @@ final appRouterProvider = Provider.autoDispose
           ),
           GoRoute(
             path: '/auth/signin',
-            builder: (context, state) => const SignInScreen(),
+            builder: (context, state) => SignInScreen(
+              initialEmail: state.extra is String
+                  ? state.extra as String
+                  : null,
+            ),
           ),
           GoRoute(
             path: '/auth/signup',
@@ -94,7 +101,7 @@ final appRouterProvider = Provider.autoDispose
             builder: (context, state) => const AccountMismatchScreen(),
           ),
           GoRoute(
-            path: '/auth/update-password',
+            path: updatePasswordPath,
             builder: (context, state) => const UpdatePasswordScreen(),
           ),
           // My Day merged into Routines (flow step 3b); old links still work.
@@ -126,16 +133,21 @@ final appRouterProvider = Provider.autoDispose
       );
 
       if (SupabaseConfig.isValid) {
-        final sub = Supabase.instance.client.auth.onAuthStateChange.listen((
-          data,
-        ) {
-          if (data.event == AuthChangeEvent.passwordRecovery) {
-            router.go('/auth/update-password');
-          }
-        });
+        final recovery = PasswordRecoveryTracker.instance;
+        void openUpdatePassword() {
+          if (recovery.take()) router.go(updatePasswordPath);
+        }
+
+        recovery.pending.addListener(openUpdatePassword);
+        // A reset link can open the app before this router exists.
+        if (recovery.pending.value) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => openUpdatePassword(),
+          );
+        }
 
         ref.onDispose(() {
-          sub.cancel();
+          recovery.pending.removeListener(openUpdatePassword);
           router.dispose();
         });
       } else {
