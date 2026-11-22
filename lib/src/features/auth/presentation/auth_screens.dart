@@ -9,10 +9,14 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
 import 'package:islamic_amal_tracker_v2/src/shared/widgets/premium_widgets.dart';
 
 import 'sheets/forgot_password_sheet.dart';
+import 'widgets/resend_email_button.dart';
 
 /// Screen allowing users to sign in to their Supabase cloud account.
 class SignInScreen extends ConsumerStatefulWidget {
-  const SignInScreen({super.key});
+  const SignInScreen({super.key, this.initialEmail});
+
+  /// Email to fill in, for example after sign-up asked to confirm it.
+  final String? initialEmail;
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
@@ -23,6 +27,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final initialEmail = widget.initialEmail;
+    if (initialEmail != null) _emailController.text = initialEmail;
+  }
 
   @override
   void dispose() {
@@ -212,6 +223,23 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       ],
                     ),
                   ),
+                  if (errorMsg == 'authErrorEmailNotConfirmed') ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      l10n.authEmailNotConfirmedResendHint,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    ResendEmailButton(
+                      onResend: () => ref
+                          .read(authNotifierProvider.notifier)
+                          .resendSignUpConfirmation(
+                            _emailController.text.trim(),
+                          ),
+                      errorText: (key) => _getLocalizedError(context, key),
+                    ),
+                  ],
                 ],
                 const SizedBox(height: AppSpacing.xl),
                 if (isLoading)
@@ -227,7 +255,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      "Don't have an account?",
+                      l10n.authNoAccountPrompt,
                       style: textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant.withValues(
                           alpha: 0.7,
@@ -489,23 +517,46 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         color: tokens.primaryAccent.withValues(alpha: 0.3),
                       ),
                     ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.mark_email_read_rounded,
-                          color: tokens.primaryAccent,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            l10n.signUpEmailConfirmationRequired,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurface,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.mark_email_read_rounded,
+                              color: tokens.primaryAccent,
                             ),
-                          ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                l10n.authConfirmEmailSentTo(awaitingEmail),
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurface,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        ResendEmailButton(
+                          key: ValueKey(awaitingEmail),
+                          justSent: true,
+                          onResend: () => ref
+                              .read(authNotifierProvider.notifier)
+                              .resendSignUpConfirmation(awaitingEmail),
+                          errorText: (key) => _getLocalizedError(context, key),
                         ),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  PremiumPillButton(
+                    label: l10n.authConfirmedSignIn,
+                    onPressed: () => context.pushReplacement(
+                      '/auth/signin',
+                      extra: awaitingEmail,
+                    ),
+                    accentColor: tokens.primaryAccent,
                   ),
                 ],
                 if (errorMsg != null) ...[
@@ -541,7 +592,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 const SizedBox(height: AppSpacing.xl),
                 if (isLoading)
                   const Center(child: CircularProgressIndicator())
-                else
+                else if (awaitingEmail == null)
                   PremiumPillButton(
                     label: l10n.signUp,
                     onPressed: _submit,
@@ -552,7 +603,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Already have an account?',
+                      l10n.authHaveAccountPrompt,
                       style: textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant.withValues(
                           alpha: 0.7,

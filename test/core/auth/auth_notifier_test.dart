@@ -337,6 +337,37 @@ void main() {
     expect(registrationService.registerCalledWith, isNull);
   });
 
+  test('resend confirmation sends the email again', () async {
+    final container = createContainer();
+    addTearDown(container.dispose);
+
+    final notifier = container.read(authNotifierProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+
+    final result = await notifier.resendSignUpConfirmation('new@example.com');
+
+    expect(result, isNull);
+    expect(authRepo.resentConfirmations, ['new@example.com']);
+  });
+
+  test(
+    'resend confirmation inside the wait reports too many requests',
+    () async {
+      authRepo.shouldThrowOnResend = true;
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(authNotifierProvider.notifier);
+      await Future<void>.delayed(Duration.zero);
+
+      final result = await notifier.resendSignUpConfirmation('new@example.com');
+
+      expect(result?.reason, AuthFailureReason.tooManyRequests);
+      expect(result?.key, 'authErrorTooManyRequests');
+      expect(authRepo.resentConfirmations, isEmpty);
+    },
+  );
+
   test('sign up with session adopts local data and authenticates', () async {
     final container = createContainer();
     addTearDown(container.dispose);
@@ -1208,6 +1239,21 @@ class MockAuthRepository implements AuthRepository {
   @override
   Future<AuthUser?> refreshSession() async {
     return refreshUser;
+  }
+
+  final List<String> resentConfirmations = [];
+  bool shouldThrowOnResend = false;
+
+  @override
+  Future<void> resendSignUpConfirmation(String email) async {
+    if (shouldThrowOnResend) {
+      throw AuthApiException(
+        'For security purposes, you can only request this after 42 seconds.',
+        statusCode: '429',
+        code: 'over_email_send_rate_limit',
+      );
+    }
+    resentConfirmations.add(email);
   }
 
   @override

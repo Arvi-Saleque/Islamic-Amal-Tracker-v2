@@ -22529,6 +22529,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In the routine: {times}'**
   String duaInRoutine(String times);
+  /// No description provided for @authResendEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email'**
+  String get authResendEmail;
+
+  /// No description provided for @authResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You can resend in {seconds} s'**
+  String authResendIn(String seconds);
+
+  /// No description provided for @authResendSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent again. Check your inbox and spam folder.'**
+  String get authResendSent;
+
+  /// No description provided for @authConfirmEmailSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a confirmation link to {email}. Tap the link, then sign in.'**
+  String authConfirmEmailSentTo(String email);
+
+  /// No description provided for @authConfirmedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'I've confirmed, sign in'**
+  String get authConfirmedSignIn;
+
+  /// No description provided for @authEmailNotConfirmedResendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn't get the confirmation email? Send it again.'**
+  String get authEmailNotConfirmedResendHint;
+
+  /// No description provided for @resetLinkSameDeviceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the link on this same phone. If you get more than one email, only the latest link works.'**
+  String get resetLinkSameDeviceNote;
+
+  /// No description provided for @authNoAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Don't have an account?'**
+  String get authNoAccountPrompt;
+
+  /// No description provided for @authHaveAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get authHaveAccountPrompt;
+
+  /// No description provided for @passwordUpdatedSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You're now signed in with your new password.'**
+  String get passwordUpdatedSignedIn;
+
 }
 
 class _AppLocalizationsDelegate

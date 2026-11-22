@@ -109,6 +109,12 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> resendSignUpConfirmation(String email) async {
+    final client = _ensureClient;
+    await client.auth.resend(type: net.OtpType.signup, email: email);
+  }
+
+  @override
   Future<void> resetPassword(String email) async {
     final client = _ensureClient;
     await client.auth.resetPasswordForEmail(

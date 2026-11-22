@@ -5177,5 +5177,15 @@
   "onboardingSleepBeforeNote": "\"ঘুমানোর আগে\" ({items}) বসবে {from} থেকে {to}।",
   "onboardingSettingsTitle": "আপনার সেটিংস",
   "onboardingSettingsLater": "পরে বদলানো যাবে",
-  "duaInRoutine": "রুটিনে আছে: {times}"
+  "duaInRoutine": "রুটিনে আছে: {times}",
+  "authResendEmail": "আবার পাঠান",
+  "authResendIn": "{seconds} সেকেন্ড পর আবার পাঠাতে পারবেন",
+  "authResendSent": "আবার পাঠানো হয়েছে। ইনবক্স আর স্প্যাম ফোল্ডার দেখুন।",
+  "authConfirmEmailSentTo": "{email} ঠিকানায় একটি কনফার্মেশন লিংক পাঠানো হয়েছে। লিংকে চাপুন, তারপর লগইন করুন।",
+  "authConfirmedSignIn": "কনফার্ম করেছি, লগইন করুন",
+  "authEmailNotConfirmedResendHint": "কনফার্মেশন মেইল পাননি? আবার পাঠিয়ে নিন।",
+  "resetLinkSameDeviceNote": "যে ফোন থেকে রিসেট চেয়েছেন, সেই ফোনেই লিংকটি খুলুন। একাধিক মেইল এলে সবশেষেরটির লিংক কাজ করবে।",
+  "authNoAccountPrompt": "অ্যাকাউন্ট নেই?",
+  "authHaveAccountPrompt": "আগে থেকেই অ্যাকাউন্ট আছে?",
+  "passwordUpdatedSignedIn": "আপনি এখন নতুন পাসওয়ার্ড দিয়ে লগইন অবস্থায় আছেন।"
 }

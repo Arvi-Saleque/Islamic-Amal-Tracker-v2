@@ -12794,4 +12794,38 @@ class AppLocalizationsBn extends AppLocalizations {
   String duaInRoutine(String times) {
     return 'রুটিনে আছে: $times';
   }
+
+  @override
+  String get authResendEmail => 'আবার পাঠান';
+
+  @override
+  String authResendIn(String seconds) {
+    return '$seconds সেকেন্ড পর আবার পাঠাতে পারবেন';
+  }
+
+  @override
+  String get authResendSent => 'আবার পাঠানো হয়েছে। ইনবক্স আর স্প্যাম ফোল্ডার দেখুন।';
+
+  @override
+  String authConfirmEmailSentTo(String email) {
+    return '$email ঠিকানায় একটি কনফার্মেশন লিংক পাঠানো হয়েছে। লিংকে চাপুন, তারপর লগইন করুন।';
+  }
+
+  @override
+  String get authConfirmedSignIn => 'কনফার্ম করেছি, লগইন করুন';
+
+  @override
+  String get authEmailNotConfirmedResendHint => 'কনফার্মেশন মেইল পাননি? আবার পাঠিয়ে নিন।';
+
+  @override
+  String get resetLinkSameDeviceNote => 'যে ফোন থেকে রিসেট চেয়েছেন, সেই ফোনেই লিংকটি খুলুন। একাধিক মেইল এলে সবশেষেরটির লিংক কাজ করবে।';
+
+  @override
+  String get authNoAccountPrompt => 'অ্যাকাউন্ট নেই?';
+
+  @override
+  String get authHaveAccountPrompt => 'আগে থেকেই অ্যাকাউন্ট আছে?';
+
+  @override
+  String get passwordUpdatedSignedIn => 'আপনি এখন নতুন পাসওয়ার্ড দিয়ে লগইন অবস্থায় আছেন।';
 }

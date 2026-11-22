@@ -3316,6 +3316,39 @@ Plan doc step 3; the user's decision: existing dhikr become per time
 - Tests: dhikr_per_time_test; time_entries_test updated (every time counts
   its own).
 
+### 101. Auth emails: resend and password reset, PR F (2026-11-22, branch fix/auth-email-resend)
+- The user's report: a sign-up confirmation email went once and could not
+  be sent again; password reset did not work properly.
+- Supabase settings (the user's screenshots 2026-11-22): custom SMTP on,
+  60 emails/h for the project, "Minimum interval per user" 60 s, Site URL
+  `https://www.effytechbd.com/projects/IAM/confirmed` (the sign-up
+  confirmation lands there; kept so a link opened on a computer works),
+  Redirect URLs have `io.supabase.amaltracker://login-callback(/)`, the
+  Reset Password template uses `{{ .ConfirmationURL }}`. Nothing to change
+  there.
+- Causes in the app: no way to send the confirmation again (only "Sign up"
+  again, refused inside the 60 s); sign-in's "email not confirmed" had no
+  way out; the reset link's `passwordRecovery` event could be missed when
+  the link started the app (the router's own listener was added late, and
+  a later auth event replaces it in the BehaviorSubject).
+- Fix: `AuthRepository.resendSignUpConfirmation` (`auth.resend(type:
+  OtpType.signup)`), `AuthNotifier.resendSignUpConfirmation`.
+  `ResendEmailButton` (auth/presentation/widgets) waits out
+  `authEmailResendCooldown` (60 s, keep equal to the dashboard) with a
+  countdown, and waits again on a rate-limit refusal. Used on sign-up's
+  "check your email" card (with "কনফার্ম করেছি, লগইন করুন", which opens
+  sign-in with the email filled in via `extra`), under sign-in's "email
+  not confirmed" error, and on the reset sheet's "check your inbox" view
+  (with the note: open the link on this phone; only the latest link works,
+  PKCE keeps one code verifier).
+  `PasswordRecoveryTracker` (core/auth/application) attaches in `main`
+  right after `Supabase.initialize`, keeps the flag until the router
+  `take()`s it and opens `updatePasswordPath`. After a new password the
+  dialog says you're signed in and "সম্পন্ন" goes to Today (it went to
+  sign-in while already signed in). Sign-in/up prompts now use l10n.
+- Tests: resend_email_button_test, password_recovery_tracker_test,
+  auth_notifier_test (resend). Four test fakes got the new method.
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

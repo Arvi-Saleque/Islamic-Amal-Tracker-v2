@@ -6,6 +6,8 @@ import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_loca
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
 import 'package:islamic_amal_tracker_v2/src/shared/widgets/premium_widgets.dart';
 
+import '../widgets/resend_email_button.dart';
+
 void showForgotPasswordSheet(BuildContext context) {
   showModalBottomSheet(
     context: context,
@@ -30,6 +32,9 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
   bool _isSuccess = false;
   String? _errorMsg;
 
+  /// The address the reset link went to, for "Resend email".
+  String? _sentToEmail;
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -53,6 +58,7 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
           setState(() {
             _isLoading = false;
             _isSuccess = true;
+            _sentToEmail = email;
           });
         } else {
           setState(() {
@@ -245,7 +251,45 @@ class _ForgotPasswordSheetState extends ConsumerState<_ForgotPasswordSheet> {
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: AppSpacing.xxl),
+        const SizedBox(height: AppSpacing.md),
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            color: tokens.primaryAccent.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(tokens.cardRadius),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.phone_android_rounded,
+                size: 20,
+                color: tokens.primaryAccent,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  l10n.resetLinkSameDeviceNote,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_sentToEmail case final email?) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Center(
+            child: ResendEmailButton(
+              key: ValueKey(email),
+              justSent: true,
+              onResend: () =>
+                  ref.read(authNotifierProvider.notifier).resetPassword(email),
+              errorText: (key) => _getLocalizedError(context, key),
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.xl),
         PremiumPillButton(
           label: l10n.done,
           onPressed: () => Navigator.of(context).pop(),

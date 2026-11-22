@@ -468,6 +468,17 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
+  /// Sends the sign-up confirmation email again. Returns null on success.
+  Future<AuthErrorResult?> resendSignUpConfirmation(String email) async {
+    try {
+      await _repository.resendSignUpConfirmation(email);
+      return null;
+    } catch (e) {
+      _logAuthFailure('resend confirmation', e);
+      return AuthErrorMapper.map(e);
+    }
+  }
+
   Future<AuthErrorResult?> resetPassword(String email) async {
     try {
       await _repository.resetPassword(email);
