@@ -1,9 +1,10 @@
 # Islamic Amal Tracker v2: context for Claude
 
 Read this first in every new session. It sums up the work done so far, how the
-user likes to work, and what is still open. Last updated: 2026-11-16
-(routine redesign step 3, dhikr session, section 72; see "Where things
-stand (2026-11-14)" below).
+user likes to work, and what is still open. Last updated: 2026-11-22
+(release 2.3.0+2085, sections 86-103; see "Where things stand
+(2026-11-22)" below). Sections are numbered in order; the newest is the
+last one before "Open items".
 
 The full work log (research, every issue found, test history, decisions) is in
 `docs/notes/claude-work-log-2026-10.md` (Bangla), and a copy is in the claude.ai
@@ -21,7 +22,43 @@ another account, so everything needed to continue is in this file and in
 notification texts exist only as project docs of the user's own account, but
 all their items are done and summed up below (sections 8-25).
 
-### Where things stand (2026-11-14)
+### Where things stand (2026-11-22)
+- `main` ends at #197 (release 2.3.0+2085). Check with
+  `git log --oneline -12 origin/main`.
+- Play production: **2.2.2+2083** (2026-11-18, section 86: metadata sync
+  fix, routine review fixes, habits, Dhikr page per-time counter).
+- Next upload: **2.3.0+2085** (sections 87-103). Checklist and Play notes:
+  `docs/notes/release-2.3.0.md`. Ask the user whether it is on Play yet
+  before building another one; bump the build number for every upload.
+- Merged since 11-18, one PR each: preset quick fixes (87), reminders by
+  brother / sister and a sister's excused days (88), own message on any
+  reminder (89), Tahajjud in the night's last third, Duha, sleep time
+  (90), presets from the authentic list (91), day templates bring the
+  regular amal (92), one Bangla spelling (93), cleanup (94), phone-test
+  fixes PR A-E (95-99), release fixes and default Bangla (100), auth
+  emails and sign-out (101), IndoPak removed (102), Bangla mode polish
+  (103).
+- Supabase live: migrations up to **0070** (0069 Duha routine time, 0070
+  reminder tone values). The next one is 0071, written from fresh live
+  function definitions. CLI: `npx --yes supabase@2`; when it answers
+  "login role 403", add the history row in the SQL Editor (section 101).
+- Open, from sections 100-101:
+  - Phone check of 2.3.0 in both languages (`aab-install.ps1 -KeepData`,
+    `shots.ps1`), then the production upload.
+  - Dua card "রুটিনে আছে" chip: not seen on the phone yet.
+  - Sign-out stays blocked with "কিছু পরিবর্তন এখনো sync হয়নি" after a
+    good sync: capture `[sign-out] blocked: ...` with
+    `Claude outputs\signout-log.ps1`.
+  - The unsyncable dialog's "11টি": check whether section 103's Bangla
+    digits fixed it.
+  - Update the plan doc "আমল ট্র্যাকার — টেস্টের পরের পরিকল্পনা".
+- Next candidates (ask the user): mentor flag on, app-wide undo,
+  teal+gold theme (64), iOS after the partner's first iPhone run (66),
+  the Quran feature (`docs/notes/claude_quran.md`, needs answers Q1-Q9).
+- Waiting on the user (don't remind unasked): phone tests, scholar review
+  of the Bangla dua meanings.
+
+### Where things stood (2026-11-14)
 - `main` ends at #160 (dua reader). Check with
   `git log --oneline -12 origin/main`. Since 11-01 everything below was
   built and merged:
@@ -304,7 +341,7 @@ the way to add any new synced table.)
 - Repo: `github.com/Arvi-Saleque/Islamic-Amal-Tracker-v2`. Branches: `main`
   (release), `wip/full-screen-reminder-20260920` and
   `feature/update-arabic-font-hafs` (old work, not in releases yet).
-- Version in `pubspec.yaml`: **2.2.0+2078** (production release, section 74; the build number jumped from 64 because local test builds 2065-2077 were installed on the test phone, so Play's update installs over them; +64 = 2.1.0, section 64; Play had 2.0.5+55 before it; +63 = excused prayers and the strict-lock/widget fixes; +62 = password rule 12+/capital/digit and app icons, section 53; Supabase Auth set to "Letters and digits" on 2026-11-03; +61 = all routine phases 1a-6c-2 (planner, focus, screen time, strict locks, mentor) plus the first phone-test fixes, sections 49-52; +60 = Quranic dua label/cleanup and the day planner 1a-1c, internal sharing only; +59 = Quranic text from Tanzil, fonts, dua/message split; +58 = audit batch 6: sync Y2/Y3/Y8/Y9, A10, S8; needs Supabase migration 0059 for Y2; +57 = audit batch 5; +56 = audit batch 4 + default-on Durood/Istighfar; +54/+55 were local AABs built with CLI overrides; +53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
+- Version in `pubspec.yaml`: **2.3.0+2085** (release 2.3.0, sections 100-103; +2084 was the first 2.3.0 build; +2083 = 2.2.2, production since 2026-11-18, section 86; +2082 = 2.2.1, Meta app events, section 81; +2078 = 2.2.0, section 74; the build number jumped from 64 because local test builds 2065-2077 were installed on the test phone, so Play's update installs over them; +64 = 2.1.0, section 64; Play had 2.0.5+55 before it; +63 = excused prayers and the strict-lock/widget fixes; +62 = password rule 12+/capital/digit and app icons, section 53; Supabase Auth set to "Letters and digits" on 2026-11-03; +61 = all routine phases 1a-6c-2 (planner, focus, screen time, strict locks, mentor) plus the first phone-test fixes, sections 49-52; +60 = Quranic dua label/cleanup and the day planner 1a-1c, internal sharing only; +59 = Quranic text from Tanzil, fonts, dua/message split; +58 = audit batch 6: sync Y2/Y3/Y8/Y9, A10, S8; needs Supabase migration 0059 for Y2; +57 = audit batch 5; +56 = audit batch 4 + default-on Durood/Istighfar; +54/+55 were local AABs built with CLI overrides; +53 = app audit batch 3, prayer/kaza; +52 = app audit batch 2, two-phone sync; +51 = app audit batch 1, DB schema 28; +50 = tapping a full-screen Durood/Istighfar notification opens the screen; +49 = "both together in 1 min" preview button for promo screenshots; +48 = Durood & Istighfar banner + full-screen option; +47 = Durood & Istighfar reminders; +46 = reminder audit #8–#12; +45 = new reminder texts; +44 same-minute reminders and went to internal testing) (+42 went to internal testing on
   2026-10-20; +43 adds the alarm-clock fix for full-screen reminders). Bump the build number (+43, …) for every Play upload.
 - Features: `lib/src/features/` → app_guide, auth, day_planner, dua, home,
   onboarding, partner_sharing, prayer, profile, reminders, routines,
@@ -3448,6 +3485,35 @@ Plan doc step 3; the user's decision: existing dhikr become per time
   `effective` size; − stops at `fontSizeFloor` / `banglaSizeFloor` (easy
   mode's own size while it is on), as the Arabic name popup already did.
 
+### 103. Bangla mode polish, PR H (2026-11-22, branch fix/bangla-polish)
+- Bangla digits: every int placeholder in app_en.arb has `"format":
+  "decimalPattern"` (intl's bn symbols give ০-৯), so plural and count
+  strings need no `localizeDigits` wrap any more (old wraps are harmless).
+  app_bn.arb repeats most metadata, and its own metadata wins for bn,
+  so the format is in both files. New int placeholders: add it in both.
+  The home widget's Bangla labels ("আগের সুন্নাহ: ৪ রাকাত") got Bangla
+  digits too; the parity fixture was regenerated
+  (UPDATE_PRAYER_PARITY_FIXTURE=1), the Kotlin test only checks labels
+  are present.
+- Sign-out pause: `SyncEngine.runPush/PullOnce` return
+  `SyncPush/PullRunResult.pausedForSignOut()` (status skippedNoAuth,
+  `pausedForSignOut: true`); `SyncStartupCoordinator._runNormalPull`
+  writes no error or status for them.
+- Bangla UI says নামাজ, not সালাত (except the "সালাত লক" feature name).
+  Dua seed text (meanings, tags) is left as written.
+- English words in bn strings written in Bangla script. Kept on purpose:
+  OEM phone menu names in device guides / strongAlarm_oem*, brand names,
+  Android/iPhone/GPS/SMS, the typed lock sentences, the email hint.
+- Settings Arabic card in easy mode: bold switch and line spacing show
+  `effective` values and are disabled (`SettingsSwitchLine.onChanged` /
+  `SettingsValueLine.onTap` may be null) with `easyReadingLocksNote`.
+- AAB language splits are off (`bundle { language { enableSplit = false } }`
+  in android/app/build.gradle.kts): the app picks its own language, and
+  with splits a phone in English got no values-bn, so the Bangla-mode
+  routine widget showed "Takbir, Masbuq, Awal, Sunnah ২" (phone check
+  2026-11-22 20:16, release AAB via aab-install.ps1).
+- The user (2026-11-22): AM/PM in Bangla mode stays (everyone knows it).
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done
@@ -3484,9 +3550,9 @@ Plan doc step 3; the user's decision: existing dhikr become per time
      sync and kaza.
    - Strong alarm rollover: set a fixed-time strong alarm a few minutes ahead,
      let it ring, then check reminder diagnostics for next week's occurrence.
-2. Next release 2.0.4+42 (ships #45, #46, #47 and #51): version is already
-   bumped. Still to do (the user does it later): build the AAB with the
-   Supabase dart-defines, internal testing, then production.
+2. Next release: 2.3.0+2085 (see "Where things stand (2026-11-22)" and
+   `docs/notes/release-2.3.0.md`): phone check in both languages, AAB,
+   production. (The old "2.0.4+42" item shipped long ago.)
 2a. **Planned features (not started; read the plan before any work):**
    - Full Quran ("কুরআন ও দোয়া"): `docs/notes/claude_quran.md` (project
      doc `claude/claude_quran.md`). Reader, khatm planner, sunnah surahs,
@@ -3505,32 +3571,3 @@ Plan doc step 3; the user's decision: existing dhikr become per time
    - A reminder that isn't opened for 8+ days stops (an Android limit; the
      day-7 warning is the chosen answer).
    - The unused `prayer_time_caches` table is kept to avoid a migration.
-
-### 103. Bangla mode polish, PR H (2026-11-22, branch fix/bangla-polish)
-- Bangla digits: every int placeholder in app_en.arb has `"format":
-  "decimalPattern"` (intl's bn symbols give ০-৯), so plural and count
-  strings need no `localizeDigits` wrap any more (old wraps are harmless).
-  app_bn.arb repeats most metadata, and its own metadata wins for bn,
-  so the format is in both files. New int placeholders: add it in both.
-  The home widget's Bangla labels ("আগের সুন্নাহ: ৪ রাকাত") got Bangla
-  digits too; the parity fixture was regenerated
-  (UPDATE_PRAYER_PARITY_FIXTURE=1), the Kotlin test only checks labels
-  are present.
-- Sign-out pause: `SyncEngine.runPush/PullOnce` return
-  `SyncPush/PullRunResult.pausedForSignOut()` (status skippedNoAuth,
-  `pausedForSignOut: true`); `SyncStartupCoordinator._runNormalPull`
-  writes no error or status for them.
-- Bangla UI says নামাজ, not সালাত (except the "সালাত লক" feature name).
-  Dua seed text (meanings, tags) is left as written.
-- English words in bn strings written in Bangla script. Kept on purpose:
-  OEM phone menu names in device guides / strongAlarm_oem*, brand names,
-  Android/iPhone/GPS/SMS, the typed lock sentences, the email hint.
-- Settings Arabic card in easy mode: bold switch and line spacing show
-  `effective` values and are disabled (`SettingsSwitchLine.onChanged` /
-  `SettingsValueLine.onTap` may be null) with `easyReadingLocksNote`.
-- AAB language splits are off (`bundle { language { enableSplit = false } }`
-  in android/app/build.gradle.kts): the app picks its own language, and
-  with splits a phone in English got no values-bn, so the Bangla-mode
-  routine widget showed "Takbir, Masbuq, Awal, Sunnah ২" (phone check
-  2026-11-22 20:16, release AAB via aab-install.ps1).
-- The user (2026-11-22): AM/PM in Bangla mode stays (everyone knows it).
