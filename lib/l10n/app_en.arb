@@ -22,7 +22,8 @@
   "@fixedPrayersReady": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -31,7 +32,8 @@
   "@defaultCategoriesReady": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -40,7 +42,8 @@
   "@counterGroupsReady": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -49,7 +52,8 @@
   "@progressGroupsReady": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -58,7 +62,8 @@
   "@positiveTrackingGroupsReady": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -71,7 +76,8 @@
         "type": "String"
       },
       "rakat": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -82,10 +88,12 @@
         "type": "String"
       },
       "sunnahBefore": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "sunnahAfter": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -369,13 +377,16 @@
   "@categoryProgressValue": {
     "placeholders": {
       "completed": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "percent": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -392,7 +403,8 @@
   "@amongTotalAmal": {
     "placeholders": {
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -407,7 +419,8 @@
   "@fardRakat": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -415,7 +428,8 @@
   "@sunnahBeforeRakat": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -423,7 +437,8 @@
   "@sunnahAfterRakat": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -431,7 +446,8 @@
   "@witrRakat": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -545,7 +561,8 @@
   "@ofTarget": {
     "placeholders": {
       "target": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -612,7 +629,8 @@
   "@pagesCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -702,10 +720,12 @@
   "@supportiveReflectionCount": {
     "placeholders": {
       "value": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -760,10 +780,12 @@
   "@gratitudeLoggedCount": {
     "placeholders": {
       "value": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -804,7 +826,8 @@
   "@offsetMinutes": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -847,7 +870,8 @@
   "@daysCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -855,7 +879,8 @@
   "@bestStretchValue": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -874,7 +899,8 @@
   "@kazaPendingPrayers": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -896,7 +922,8 @@
   "@kazaEstimateDays": {
     "placeholders": {
       "days": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1107,10 +1134,12 @@
   "@statsTargetsCompleted": {
     "placeholders": {
       "completed": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "target": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1118,10 +1147,12 @@
   "@statsActiveDaysOutOf": {
     "placeholders": {
       "active": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1129,7 +1160,8 @@
   "@statsActiveDaysThisMonth": {
     "placeholders": {
       "active": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1137,7 +1169,8 @@
   "@statsProgressCompletedPercent": {
     "placeholders": {
       "percent": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "message": {
         "type": "String"
@@ -1148,7 +1181,8 @@
   "@statsCurrentStreakDays": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "message": {
         "type": "String"
@@ -1159,7 +1193,8 @@
   "@statsBestStreakDays": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "message": {
         "type": "String"
@@ -1170,7 +1205,8 @@
   "@statsDaysCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1189,7 +1225,8 @@
   "@statsProgressDays": {
     "placeholders": {
       "activeDays": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "period": {
         "type": "String"
@@ -1254,10 +1291,12 @@
   "@statsCompletedOfTarget": {
     "placeholders": {
       "completed": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "target": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1316,7 +1355,8 @@
   "@statsIntensityOutOfFive": {
     "placeholders": {
       "intensity": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1324,7 +1364,8 @@
   "@statsResistanceCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1334,7 +1375,8 @@
   "@statsSessionsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1342,7 +1384,8 @@
   "@statsPagesCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1350,7 +1393,8 @@
   "@statsMinutesShort": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1360,7 +1404,8 @@
   "@statsPrayersCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1396,7 +1441,8 @@
   "@homeProgressOverallPercent": {
     "placeholders": {
       "percent": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1404,7 +1450,8 @@
   "@homeProgressStepsCompleted": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1650,7 +1697,8 @@
   "@homeStreakDays": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1672,7 +1720,8 @@
   "@homeMorePendingCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1680,7 +1729,8 @@
   "@homeMoreItemsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1696,7 +1746,8 @@
   "@homeReadingGroupsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1704,7 +1755,8 @@
   "@homeDuaCategoriesCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1712,7 +1764,8 @@
   "@homeReflectionEntriesCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1720,7 +1773,8 @@
   "@homeReflectionGroupsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1728,10 +1782,12 @@
   "@homeTargetsProgressCount": {
     "placeholders": {
       "completed": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1741,10 +1797,12 @@
   "@homeCountdownHoursMinutes": {
     "placeholders": {
       "hours": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1752,7 +1810,8 @@
   "@homeCountdownMinutes": {
     "placeholders": {
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1760,10 +1819,12 @@
   "@homeCountdownCompactHoursMinutes": {
     "placeholders": {
       "hours": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1771,7 +1832,8 @@
   "@homeCountdownCompactMinutes": {
     "placeholders": {
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1876,7 +1938,8 @@
   "@remindersActiveToday": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2207,7 +2270,8 @@
   "@minutesBefore": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2473,7 +2537,8 @@
   "@reminderReliabilityPendingAlarmsMessage": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2541,7 +2606,8 @@
   "@reminderTimeMinutes": {
     "placeholders": {
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2549,7 +2615,8 @@
   "@reminderTimeHours": {
     "placeholders": {
       "hours": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2557,10 +2624,12 @@
   "@reminderTimeHoursMinutes": {
     "placeholders": {
       "hours": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2691,7 +2760,8 @@
   "@reminderSnoozeMinutes": {
     "placeholders": {
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2908,7 +2978,8 @@
   "@itemsPlannedToday": {
     "placeholders": {
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2931,10 +3002,12 @@
   "@showcaseProgressLabel": {
     "placeholders": {
       "currentStep": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "totalSteps": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -3511,10 +3584,12 @@
   "@settingsTileDevicePermissionsSubtitleDone": {
     "placeholders": {
       "done": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -3568,10 +3643,12 @@
   "@appGuideProgressText": {
     "placeholders": {
       "viewed": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -4227,7 +4304,7 @@
   "signOutSyncNow": "Sync now",
   "signOutUnsyncableTitle": "Some changes can't be saved to the cloud",
   "signOutUnsyncableBody": "The server keeps refusing {count, plural, =1{1 change} other{{count} changes}}, so they can't be saved to the cloud. If you sign out, they will also be removed from this phone.",
-  "@signOutUnsyncableBody": {"placeholders": {"count": {"type": "int"}}},
+  "@signOutUnsyncableBody": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "signOutUnsyncableCancel": "Cancel",
   "signOutUnsyncableConfirm": "Sign out anyway",
   "myDay": "My Day",
@@ -5993,5 +6070,6 @@
   "signOutRecoveryWrongAccount": "Sign in with the previous account.",
   "signOutRecoveryCheckFailed": "Couldn't check the sign-out state.",
   "signOutRecoveryCheckAgain": "Check again",
-  "signOutSyncingFirst": "Syncing the last changes before sign out…"
+  "signOutSyncingFirst": "Syncing the last changes before sign out…",
+  "easyReadingLocksNote": "Easy reading is on, so the text stays bold with wide line spacing. Turn it off to change these."
 }

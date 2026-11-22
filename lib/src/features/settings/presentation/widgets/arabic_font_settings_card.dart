@@ -146,23 +146,40 @@ class ArabicFontSettingsCard extends ConsumerWidget {
           increaseTooltip: l10n.arabicBigger,
           onChanged: (value) => save(settings.copyWith(fontSize: value)),
         ),
+        // Easy mode draws bold with wide lines whatever is saved: show
+        // that, and lock both until it is off (the switch showed "off"
+        // over bold text, user's report 2026-11-22).
         SettingsSwitchLine(
           label: l10n.arabicBoldTitle,
-          value: settings.bold,
-          onChanged: (value) => save(settings.copyWith(bold: value)),
+          value: shown.bold,
+          onChanged: settings.easyMode
+              ? null
+              : (value) => save(settings.copyWith(bold: value)),
         ),
         SettingsValueLine(
           label: l10n.lineSpacingTitle,
-          value: _lineSpacingLabel(l10n, settings.lineSpacing),
-          onTap: () => _pick<ReadingLineSpacing>(
-            context,
-            title: l10n.lineSpacingTitle,
-            options: ReadingLineSpacing.values,
-            selected: settings.lineSpacing,
-            label: (s) => _lineSpacingLabel(l10n, s),
-            onPicked: (s) => save(settings.copyWith(lineSpacing: s)),
-          ),
+          value: _lineSpacingLabel(l10n, shown.lineSpacing),
+          onTap: settings.easyMode
+              ? null
+              : () => _pick<ReadingLineSpacing>(
+                  context,
+                  title: l10n.lineSpacingTitle,
+                  options: ReadingLineSpacing.values,
+                  selected: settings.lineSpacing,
+                  label: (s) => _lineSpacingLabel(l10n, s),
+                  onPicked: (s) => save(settings.copyWith(lineSpacing: s)),
+                ),
         ),
+        if (settings.easyMode)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Text(
+              l10n.easyReadingLocksNote,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
+            ),
+          ),
         const SizedBox(height: AppSpacing.sm),
         ReadingPreviewBox(
           child: QuranArabicText(

@@ -49,6 +49,7 @@ final class SyncPullRunResult {
     this.serverCursor,
     this.errorMessage,
     this.hasMore = false,
+    this.pausedForSignOut = false,
   });
 
   const SyncPullRunResult.skippedNoAuth()
@@ -56,6 +57,15 @@ final class SyncPullRunResult {
         status: SyncPullRunStatus.skippedNoAuth,
         changeCount: 0,
         hasMore: false,
+      );
+
+  /// Not run: sign-out has paused sync. Not a failure to report.
+  const SyncPullRunResult.pausedForSignOut()
+    : this(
+        status: SyncPullRunStatus.skippedNoAuth,
+        changeCount: 0,
+        hasMore: false,
+        pausedForSignOut: true,
       );
 
   const SyncPullRunResult.skippedNoDeviceId()
@@ -93,6 +103,9 @@ final class SyncPullRunResult {
   final String? errorMessage;
   final bool hasMore;
 
+  /// Skipped because sign-out paused sync ([SyncEngine.pauseForSignOut]).
+  final bool pausedForSignOut;
+
   bool get hasMoreWork => hasMore;
 }
 
@@ -106,6 +119,7 @@ final class SyncPushRunResult {
     this.errorMessage,
     this.hasMore = false,
     this.heldForFirstPull = false,
+    this.pausedForSignOut = false,
   });
 
   const SyncPushRunResult.skippedNoAuth()
@@ -116,6 +130,18 @@ final class SyncPushRunResult {
         conflictCount: 0,
         rejectedCount: 0,
         hasMore: false,
+      );
+
+  /// Not run: sign-out has paused sync. Not a failure to report.
+  const SyncPushRunResult.pausedForSignOut()
+    : this(
+        status: SyncPushRunStatus.skippedNoAuth,
+        selectedCount: 0,
+        acceptedCount: 0,
+        conflictCount: 0,
+        rejectedCount: 0,
+        hasMore: false,
+        pausedForSignOut: true,
       );
 
   const SyncPushRunResult.skippedNoDeviceId()
@@ -179,6 +205,9 @@ final class SyncPushRunResult {
   final String? errorMessage;
   final bool hasMore;
   final bool heldForFirstPull;
+
+  /// Skipped because sign-out paused sync ([SyncEngine.pauseForSignOut]).
+  final bool pausedForSignOut;
 
   bool get hasMoreWork => hasMore;
 }
@@ -273,13 +302,13 @@ final class SyncEngine {
 
   Future<SyncPushRunResult> runPushOnce() {
     if (_pausedForSignOut) {
-      return Future.value(const SyncPushRunResult.skippedNoAuth());
+      return Future.value(const SyncPushRunResult.pausedForSignOut());
     }
     final inFlight = _pushInFlight;
     if (inFlight != null) return inFlight;
     final future = _enqueue(() {
       if (_pausedForSignOut) {
-        return Future.value(const SyncPushRunResult.skippedNoAuth());
+        return Future.value(const SyncPushRunResult.pausedForSignOut());
       }
       return _runPushOnce();
     });
@@ -499,13 +528,13 @@ final class SyncEngine {
 
   Future<SyncPullRunResult> runPullOnce() {
     if (_pausedForSignOut) {
-      return Future.value(const SyncPullRunResult.skippedNoAuth());
+      return Future.value(const SyncPullRunResult.pausedForSignOut());
     }
     final inFlight = _pullInFlight;
     if (inFlight != null) return inFlight;
     final future = _enqueue(() {
       if (_pausedForSignOut) {
-        return Future.value(const SyncPullRunResult.skippedNoAuth());
+        return Future.value(const SyncPullRunResult.pausedForSignOut());
       }
       return _runPullOnce();
     });

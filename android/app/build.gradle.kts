@@ -65,6 +65,17 @@ android {
         resValue("string", "facebook_client_token", facebookClientToken)
     }
 
+    // The app's language is picked inside the app, not from the phone. With
+    // language splits a phone set to English never gets the values-bn
+    // resources, so in Bangla mode the home widgets showed "Takbir,
+    // Masbuq, Sunnah ২" and Bangla alarm screens fell back to English
+    // (user's phone check 2026-11-22). Ship every language in the base APK.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     signingConfigs {
         create("release") {
             if (hasReleaseSigning) {

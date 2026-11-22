@@ -51,4 +51,13 @@ void main() {
       '৭ পৃষ্ঠা',
     );
   });
+
+  test('Bengali counts come with Bengali digits by themselves', () {
+    // Every int placeholder has "format": "decimalPattern", so the Bangla
+    // text gets ১১, not 11 (the sign-out dialog said "11টি", 2026-11-22).
+    final bn = AppLocalizationsBn();
+    expect(bn.signOutUnsyncableBody(11), contains('১১টি'));
+    expect(bn.homeStreakDays(7), '৭ দিন');
+    expect(AppLocalizationsEn().signOutUnsyncableBody(11), contains('11'));
+  });
 }

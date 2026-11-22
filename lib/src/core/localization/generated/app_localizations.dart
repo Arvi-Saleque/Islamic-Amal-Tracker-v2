@@ -22655,6 +22655,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Syncing the last changes before sign out…'**
   String get signOutSyncingFirst;
+
+  /// No description provided for @easyReadingLocksNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy reading is on, so the text stays bold with wide line spacing. Turn it off to change these.'**
+  String get easyReadingLocksNote;
 }
 
 class _AppLocalizationsDelegate

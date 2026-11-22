@@ -18,8 +18,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get prayer => 'নামাজ';
 
   @override
-  String get prayerHeaderSubtitle =>
-      'ধারাবাহিকতার সাথে আপনার প্রতিদিনের সালাত ট্র্যাক করুন';
+  String get prayerHeaderSubtitle => 'প্রতিদিনের নামাজের হিসাব নিয়মিত রাখুন';
 
   @override
   String get activeNow => 'চলমান ওয়াক্ত';
@@ -66,7 +65,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String fixedPrayersReady(int count) {
-    return '$countটি নির্ধারিত নামাজ প্রস্তুত';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি নির্ধারিত নামাজ প্রস্তুত';
   }
 
   @override
@@ -74,7 +77,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String defaultCategoriesReady(int count) {
-    return '$countটি ডিফল্ট ক্যাটাগরি';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি ডিফল্ট ক্যাটাগরি';
   }
 
   @override
@@ -82,7 +89,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String counterGroupsReady(int count) {
-    return '$countটি কাউন্টার গ্রুপ';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি কাউন্টার গ্রুপ';
   }
 
   @override
@@ -90,7 +101,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String progressGroupsReady(int count) {
-    return '$countটি অগ্রগতি গ্রুপ';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি অগ্রগতি গ্রুপ';
   }
 
   @override
@@ -98,7 +113,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String positiveTrackingGroupsReady(int count) {
-    return '$countটি ইতিবাচক ট্র্যাকিং গ্রুপ';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি ইতিবাচক ট্র্যাকিং গ্রুপ';
   }
 
   @override
@@ -109,7 +128,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String todayPrayerSetupTitle(String prayerName, int rakat) {
-    return '$prayerName - $rakat রাকাত ফরজ';
+    final intl.NumberFormat rakatNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String rakatString = rakatNumberFormat.format(rakat);
+
+    return '$prayerName - $rakatString রাকাত ফরজ';
   }
 
   @override
@@ -118,7 +141,18 @@ class AppLocalizationsBn extends AppLocalizations {
     int sunnahBefore,
     int sunnahAfter,
   ) {
-    return 'ফরজ: $fardStatus | সুন্নাহ আগে: $sunnahBefore | সুন্নাহ পরে: $sunnahAfter';
+    final intl.NumberFormat sunnahBeforeNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String sunnahBeforeString = sunnahBeforeNumberFormat.format(
+      sunnahBefore,
+    );
+    final intl.NumberFormat sunnahAfterNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String sunnahAfterString = sunnahAfterNumberFormat.format(
+      sunnahAfter,
+    );
+
+    return 'ফরজ: $fardStatus | সুন্নাহ আগে: $sunnahBeforeString | সুন্নাহ পরে: $sunnahAfterString';
   }
 
   @override
@@ -966,7 +1000,17 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String categoryProgressValue(int completed, int total, int percent) {
-    return '$completed এর $total সম্পন্ন • $percent%';
+    final intl.NumberFormat completedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String completedString = completedNumberFormat.format(completed);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$completedString এর $totalString সম্পন্ন • $percentString%';
   }
 
   @override
@@ -1000,7 +1044,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String amongTotalAmal(int total) {
-    return '$total টি আমলের মধ্যে';
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalString টি আমলের মধ্যে';
   }
 
   @override
@@ -1026,22 +1074,38 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String fardRakat(int count) {
-    return '$count রাকাত ফরজ';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString রাকাত ফরজ';
   }
 
   @override
   String sunnahBeforeRakat(int count) {
-    return 'আগের সুন্নাহ: $count রাকাত';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'আগের সুন্নাহ: $countString রাকাত';
   }
 
   @override
   String sunnahAfterRakat(int count) {
-    return 'পরের সুন্নাহ: $count রাকাত';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'পরের সুন্নাহ: $countString রাকাত';
   }
 
   @override
   String witrRakat(int count) {
-    return 'বিতর: $count রাকাত';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'বিতর: $countString রাকাত';
   }
 
   @override
@@ -1157,16 +1221,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get currentLocation => 'বর্তমান লোকেশন';
 
   @override
-  String get latitude => 'Latitude';
+  String get latitude => 'অক্ষাংশ (Latitude)';
 
   @override
-  String get longitude => 'Longitude';
+  String get longitude => 'দ্রাঘিমাংশ (Longitude)';
 
   @override
-  String get latitudeInvalid => '-90 থেকে 90 এর মধ্যে latitude দিন';
+  String get latitudeInvalid => '-৯০ থেকে ৯০-এর মধ্যে অক্ষাংশ দিন';
 
   @override
-  String get longitudeInvalid => '-180 থেকে 180 এর মধ্যে longitude দিন';
+  String get longitudeInvalid => '-১৮০ থেকে ১৮০-এর মধ্যে দ্রাঘিমাংশ দিন';
 
   @override
   String get calculationMethod => 'হিসাবের নিয়ম';
@@ -1175,7 +1239,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get asrRule => 'আসরের নিয়ম';
 
   @override
-  String get highLatitudeRule => 'High-latitude নিয়ম';
+  String get highLatitudeRule => 'উচ্চ অক্ষাংশের নিয়ম';
 
   @override
   String get useCurrentLocation => 'বর্তমান লোকেশন ব্যবহার করুন';
@@ -1341,7 +1405,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String ofTarget(int target) {
-    return '$target এর মধ্যে';
+    final intl.NumberFormat targetNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
+    return '$targetString এর মধ্যে';
   }
 
   @override
@@ -1510,10 +1578,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String pagesCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count পৃষ্ঠা',
+      other: '$countString পৃষ্ঠা',
       one: '১ পৃষ্ঠা',
     );
     return '$_temp0';
@@ -1726,7 +1798,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String supportiveReflectionCount(int value, int total) {
-    return 'আজ $value/$totalটি সহায়ক রিফ্লেকশন';
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'আজ $valueString/$totalStringটি সহায়ক রিফ্লেকশন';
   }
 
   @override
@@ -1855,7 +1934,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String gratitudeLoggedCount(int value, int total) {
-    return 'আজকে $value/$totalটি নেয়ামত লিখা হয়েছে';
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'আজকে $valueString/$totalStringটি নেয়ামত লিখা হয়েছে';
   }
 
   @override
@@ -1961,7 +2047,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String offsetMinutes(int n) {
-    return '$n মিনিট';
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return '$nString মিনিট';
   }
 
   @override
@@ -2027,12 +2118,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String daysCount(int count) {
-    return '$count দিন';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString দিন';
   }
 
   @override
   String bestStretchValue(int count) {
-    return 'সেরা ধারাবাহিকতা: $count দিন';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'সেরা ধারাবাহিকতা: $countString দিন';
   }
 
   @override
@@ -2073,7 +2172,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String kazaPendingPrayers(int count) {
-    return '$countটি নামাজ';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি নামাজ';
   }
 
   @override
@@ -2120,7 +2223,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String kazaEstimateDays(int days) {
-    return 'লক্ষ্য অনুযায়ী ~$days দিন';
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+
+    return 'লক্ষ্য অনুযায়ী ~$daysString দিন';
   }
 
   @override
@@ -2527,7 +2635,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get statsEmptyStateMessage =>
-      'আপনার অগ্রগতি এখানে প্রদর্শিত হবে যখন আপনি সালাত, আমল, জিকির, রিডিং বা রিফ্লেকশন ট্র্যাক করা শুরু করবেন।';
+      'আপনার অগ্রগতি এখানে প্রদর্শিত হবে যখন আপনি নামাজ, আমল, জিকির, রিডিং বা রিফ্লেকশন ট্র্যাক করা শুরু করবেন।';
 
   @override
   String statsHeaderSubtitle(String date) {
@@ -2545,37 +2653,71 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String statsTargetsCompleted(int completed, int target) {
-    return '$targetটির মধ্যে $completedটি লক্ষ্য সম্পন্ন';
+    final intl.NumberFormat completedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String completedString = completedNumberFormat.format(completed);
+    final intl.NumberFormat targetNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
+    return '$targetStringটির মধ্যে $completedStringটি লক্ষ্য সম্পন্ন';
   }
 
   @override
   String statsActiveDaysOutOf(int active, int total) {
-    return '$total দিনের মধ্যে $active দিন সক্রিয়';
+    final intl.NumberFormat activeNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String activeString = activeNumberFormat.format(active);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalString দিনের মধ্যে $activeString দিন সক্রিয়';
   }
 
   @override
   String statsActiveDaysThisMonth(int active) {
-    return 'এই মাসে $active দিন সক্রিয়';
+    final intl.NumberFormat activeNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String activeString = activeNumberFormat.format(active);
+
+    return 'এই মাসে $activeString দিন সক্রিয়';
   }
 
   @override
   String statsProgressCompletedPercent(int percent, String message) {
-    return '$percent% সম্পন্ন। $message';
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString% সম্পন্ন। $message';
   }
 
   @override
   String statsCurrentStreakDays(int count, String message) {
-    return 'বর্তমান ধারাবাহিকতা: $count দিন। $message';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'বর্তমান ধারাবাহিকতা: $countString দিন। $message';
   }
 
   @override
   String statsBestStreakDays(int count, String message) {
-    return 'সেরা ধারাবাহিকতা: $count দিন। $message';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'সেরা ধারাবাহিকতা: $countString দিন। $message';
   }
 
   @override
   String statsDaysCount(int count) {
-    return '$count দিন';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString দিন';
   }
 
   @override
@@ -2585,10 +2727,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String statsProgressDays(int activeDays, String period) {
+    final intl.NumberFormat activeDaysNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String activeDaysString = activeDaysNumberFormat.format(activeDays);
+
     String _temp0 = intl.Intl.pluralLogic(
       activeDays,
       locale: localeName,
-      other: '$period আপনি $activeDays দিন অগ্রগতি করেছেন।',
+      other: '$period আপনি $activeDaysString দিন অগ্রগতি করেছেন।',
       one: '$period আপনি ১ দিন অগ্রগতি করেছেন।',
     );
     return '$_temp0';
@@ -2682,7 +2828,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String statsCompletedOfTarget(int completed, int target) {
-    return '$targetটির মধ্যে $completedটি সম্পন্ন';
+    final intl.NumberFormat completedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String completedString = completedNumberFormat.format(completed);
+    final intl.NumberFormat targetNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
+    return '$targetStringটির মধ্যে $completedStringটি সম্পন্ন';
   }
 
   @override
@@ -2752,12 +2905,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String statsIntensityOutOfFive(int intensity) {
-    return 'তীব্রতা: $intensity/৫';
+    final intl.NumberFormat intensityNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String intensityString = intensityNumberFormat.format(intensity);
+
+    return 'তীব্রতা: $intensityString/৫';
   }
 
   @override
   String statsResistanceCount(int count) {
-    return '$count বার সংযম';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString বার সংযম';
   }
 
   @override
@@ -2765,17 +2926,29 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String statsSessionsCount(int count) {
-    return '$count সেশন';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString সেশন';
   }
 
   @override
   String statsPagesCount(int count) {
-    return '$count পৃষ্ঠা';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString পৃষ্ঠা';
   }
 
   @override
   String statsMinutesShort(int count) {
-    return '$count মিনিট';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString মিনিট';
   }
 
   @override
@@ -2783,7 +2956,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String statsPrayersCount(int count) {
-    return '$count নামাজ';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString নামাজ';
   }
 
   @override
@@ -2830,15 +3007,23 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String homeProgressOverallPercent(int percent) {
-    return 'মোট $percent%';
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'মোট $percentString%';
   }
 
   @override
   String homeProgressStepsCompleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'আজ $countটি ধাপ সম্পন্ন',
+      other: 'আজ $countStringটি ধাপ সম্পন্ন',
       one: 'আজ ১টি ধাপ সম্পন্ন',
     );
     return '$_temp0';
@@ -3223,10 +3408,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String homeStreakDays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count দিন',
+      other: '$countString দিন',
       one: '১ দিন',
     );
     return '$_temp0';
@@ -3257,12 +3446,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String homeMorePendingCount(int count) {
-    return '+ $countটি আরো বাকি';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '+ $countStringটি আরো বাকি';
   }
 
   @override
   String homeMoreItemsCount(int count) {
-    return '+ আরও $countটি';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '+ আরও $countStringটি';
   }
 
   @override
@@ -3279,51 +3476,74 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String homeReadingGroupsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countটি গ্রুপ',
-      one: '$countটি গ্রুপ',
+      other: '$countStringটি গ্রুপ',
+      one: '$countStringটি গ্রুপ',
     );
     return '$_temp0';
   }
 
   @override
   String homeDuaCategoriesCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countটি ক্যাটাগরি',
-      one: '$countটি ক্যাটাগরি',
+      other: '$countStringটি ক্যাটাগরি',
+      one: '$countStringটি ক্যাটাগরি',
     );
     return '$_temp0';
   }
 
   @override
   String homeReflectionEntriesCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countটি এন্ট্রি',
-      one: '$countটি এন্ট্রি',
+      other: '$countStringটি এন্ট্রি',
+      one: '$countStringটি এন্ট্রি',
     );
     return '$_temp0';
   }
 
   @override
   String homeReflectionGroupsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countটি গ্রুপ',
-      one: '$countটি গ্রুপ',
+      other: '$countStringটি গ্রুপ',
+      one: '$countStringটি গ্রুপ',
     );
     return '$_temp0';
   }
 
   @override
   String homeTargetsProgressCount(int completed, int total) {
-    return '$completed / $total';
+    final intl.NumberFormat completedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String completedString = completedNumberFormat.format(completed);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$completedString / $totalString';
   }
 
   @override
@@ -3331,22 +3551,44 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String homeCountdownHoursMinutes(int hours, int minutes) {
-    return '$hours ঘণ্টা $minutes মিনিটে';
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '$hoursString ঘণ্টা $minutesString মিনিটে';
   }
 
   @override
   String homeCountdownMinutes(int minutes) {
-    return '$minutes মিনিটে';
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '$minutesString মিনিটে';
   }
 
   @override
   String homeCountdownCompactHoursMinutes(int hours, int minutes) {
-    return '$hours ঘণ্টা $minutes মিনিট';
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '$hoursString ঘণ্টা $minutesString মিনিট';
   }
 
   @override
   String homeCountdownCompactMinutes(int minutes) {
-    return '$minutes মিনিট';
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '$minutesString মিনিট';
   }
 
   @override
@@ -3654,10 +3896,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String remindersActiveToday(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'আজ $countটি রিমাইন্ডার সক্রিয়',
+      other: 'আজ $countStringটি রিমাইন্ডার সক্রিয়',
       one: 'আজ ১টি রিমাইন্ডার সক্রিয়',
     );
     return '$_temp0';
@@ -3967,35 +4213,35 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String core_reminder_fajr_body(String remaining) {
-    return 'ফজরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
+    return 'ফজরের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
   }
 
   @override
   String core_reminder_dhuhr_body(String remaining) {
-    return 'যোহরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
+    return 'যোহরের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
   }
 
   @override
   String core_reminder_asr_body(String remaining) {
-    return 'আসরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
+    return 'আসরের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
   }
 
   @override
   String core_reminder_maghrib_body(String remaining) {
-    return 'মাগরিবের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
+    return 'মাগরিবের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
   }
 
   @override
   String get core_reminder_isha_body =>
-      'ইশার সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+      'ইশার নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
 
   @override
   String get core_reminder_morning_azkar_body =>
-      'ফজরের সালাতের পরের মাসনুন জিকির ও দোয়াগুলো পড়ে নিন।';
+      'ফজরের নামাজের পরের মাসনুন জিকির ও দোয়াগুলো পড়ে নিন।';
 
   @override
   String get core_reminder_evening_azkar_body =>
-      'মাগরিবের সালাতের পরের মাসনুন জিকির ও দোয়াগুলো পড়ে নিন।';
+      'মাগরিবের নামাজের পরের মাসনুন জিকির ও দোয়াগুলো পড়ে নিন।';
 
   @override
   String get core_reminder_night_amal_body =>
@@ -4003,21 +4249,21 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String coreReminderAwalBody(String remaining) {
-    return 'আউয়াল ওয়াক্তেই সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
+    return 'আউয়াল ওয়াক্তেই নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
   }
 
   @override
   String get coreReminderAwalBodyPlain =>
-      'আউয়াল ওয়াক্তেই সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+      'আউয়াল ওয়াক্তেই নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
 
   @override
   String coreReminderJamaatBody(String remaining) {
-    return 'মসজিদে জামাতের সাথে সালাত আদায়ের চেষ্টা করুন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
+    return 'মসজিদে জামাতের সাথে নামাজ আদায়ের চেষ্টা করুন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি $remaining।';
   }
 
   @override
   String get coreReminderJamaatBodyPlain =>
-      'মসজিদে জামাতের সাথে সালাত আদায়ের চেষ্টা করুন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+      'মসজিদে জামাতের সাথে নামাজ আদায়ের চেষ্টা করুন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
 
   @override
   String get coreReminderJumuahBody =>
@@ -4025,19 +4271,19 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get core_reminder_fajr_body_plain =>
-      'ফজরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+      'ফজরের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
 
   @override
   String get core_reminder_dhuhr_body_plain =>
-      'যোহরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+      'যোহরের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
 
   @override
   String get core_reminder_asr_body_plain =>
-      'আসরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+      'আসরের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
 
   @override
   String get core_reminder_maghrib_body_plain =>
-      'মাগরিবের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
+      'মাগরিবের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।';
 
   @override
   String get reminderDefaultBody =>
@@ -4278,7 +4524,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String minutesBefore(int n) {
-    return '$n মি. আগে';
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return '$nString মি. আগে';
   }
 
   @override
@@ -4737,8 +4988,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'রিমাইন্ডার যেন নির্ধারিত সময়ে বাজতে পারে।';
 
   @override
-  String get reminderReliabilityBatteryTitle =>
-      'ব্যাকগ্রাউন্ড অটো স্টার্ট (Auto Start)';
+  String get reminderReliabilityBatteryTitle => 'ব্যাকগ্রাউন্ড অটো-স্টার্ট';
 
   @override
   String get reminderReliabilityBatteryMessage =>
@@ -4937,7 +5187,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String reminderReliabilityPendingAlarmsMessage(int count) {
-    return 'বর্তমানে $countটি নেটিভ অ্যালার্ম অপেক্ষমাণ';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'বর্তমানে $countStringটি নেটিভ অ্যালার্ম অপেক্ষমাণ';
   }
 
   @override
@@ -5031,17 +5285,32 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String reminderTimeMinutes(int minutes) {
-    return '$minutesমি';
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '$minutesStringমি';
   }
 
   @override
   String reminderTimeHours(int hours) {
-    return '$hoursঘ';
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+
+    return '$hoursStringঘ';
   }
 
   @override
   String reminderTimeHoursMinutes(int hours, int minutes) {
-    return '$hoursঘ $minutesমি';
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '$hoursStringঘ $minutesStringমি';
   }
 
   @override
@@ -5172,7 +5441,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get remindersOtherGroupTitle => 'অন্যান্য রিমাইন্ডার';
 
   @override
-  String get upcomingPrayerRemindersTitle => 'আসন্ন সালাতের রিমাইন্ডার';
+  String get upcomingPrayerRemindersTitle => 'আসন্ন নামাজের রিমাইন্ডার';
 
   @override
   String get upcomingAmalRemindersTitle => 'আসন্ন আমলের রিমাইন্ডার';
@@ -5181,14 +5450,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get upcomingCustomRemindersTitle => 'আসন্ন কাস্টম রিমাইন্ডার';
 
   @override
-  String get upcomingPrayersAndAmalsTitle => 'আসন্ন সালাত ও আমলের রিমাইন্ডার';
+  String get upcomingPrayersAndAmalsTitle => 'আসন্ন নামাজ ও আমলের রিমাইন্ডার';
 
   @override
-  String get prayerAndAmalRemindersTitle => 'সালাত ও আমল রিমাইন্ডার';
+  String get prayerAndAmalRemindersTitle => 'নামাজ ও আমল রিমাইন্ডার';
 
   @override
   String get prayerAndAmalRemindersSubtitle =>
-      '৫ ওয়াক্ত সালাত এবং ৩টি দৈনন্দিন আমল রিমাইন্ডার পরিচালনা করুন।';
+      '৫ ওয়াক্ত নামাজ এবং ৩টি দৈনন্দিন আমল রিমাইন্ডার পরিচালনা করুন।';
 
   @override
   String get customRemindersTitle => 'কাস্টম রিমাইন্ডার';
@@ -5359,7 +5628,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String reminderSnoozeMinutes(int minutes) {
-    return '$minutes মিনিট স্নুজ';
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '$minutesString মিনিট স্নুজ';
   }
 
   @override
@@ -5823,7 +6096,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String itemsPlannedToday(int total) {
-    return 'আজকে $totalটি আমল পরিকল্পনা করা হয়েছে';
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'আজকে $totalStringটি আমল পরিকল্পনা করা হয়েছে';
   }
 
   @override
@@ -5874,7 +6151,16 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String showcaseProgressLabel(int currentStep, int totalSteps) {
-    return '$totalStepsটির মধ্যে $currentStep';
+    final intl.NumberFormat currentStepNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String currentStepString = currentStepNumberFormat.format(
+      currentStep,
+    );
+    final intl.NumberFormat totalStepsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalStepsString = totalStepsNumberFormat.format(totalSteps);
+
+    return '$totalStepsStringটির মধ্যে $currentStepString';
   }
 
   @override
@@ -6006,7 +6292,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get amalShowcaseInitialProgressDesc =>
-      'আমল সম্পন্ন করার নিয়ম দেখাতে এবং আজকের প্রগ্রেস শুরু করতে মিসওয়াক ও মা-বাবার জন্য দোয়া আমল দুটিকে আগে থেকেই সম্পন্ন (Done) মার্ক করা হয়েছে।';
+      'আমল সম্পন্ন করার নিয়ম দেখাতে এবং আজকের প্রগ্রেস শুরু করতে মিসওয়াক ও মা-বাবার জন্য দোয়া আমল দুটিকে আগে থেকেই সম্পন্ন মার্ক করা হয়েছে।';
 
   @override
   String get amalShowcaseRoutineLinkedTitle => 'রুটিনের সাথে সংযুক্ত';
@@ -7289,7 +7575,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'অ্যান্ড্রয়েড পারমিশন দেওয়া থাকলেও Xiaomi অনেক সময় লক স্ক্রিনে অ্যালার্ম ব্লক করে দেয়।\n\nদয়া করে Allow করুন:\n• Show on Lock screen\n• Open new windows while running in the background\n• Display pop-up windows\n• Background autostart\n• Battery: No restrictions\n\nএগুলো Xiaomi-র নিজস্ব সেটিংস এবং ম্যানুয়ালি অন করতে হবে।';
 
   @override
-  String get deviceGuideXiaomiAutoStartAction => 'Permissions ওপেন করুন';
+  String get deviceGuideXiaomiAutoStartAction => 'পারমিশন খুলুন';
 
   @override
   String get deviceGuideXiaomiOtherPermissionsTitle =>
@@ -7311,7 +7597,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'সেটিংস → অ্যাপস → অ্যাপস পরিচালনা (Manage apps) → IAM → ব্যাটারি\n• \"কোনো নিষেধাজ্ঞা নেই\" (No restrictions) / \"Unrestricted\" সিলেক্ট করুন\n• ব্যাকগ্রাউন্ড অ্যাক্টিভিটি চালু করুন = অন (ON)';
 
   @override
-  String get deviceGuideXiaomiBatteryAction => 'Battery Settings ওপেন করুন';
+  String get deviceGuideXiaomiBatteryAction => 'ব্যাটারি সেটিংস খুলুন';
 
   @override
   String get deviceGuideRealmeAutoLaunchTitle => 'অটো-লঞ্চ / স্টার্টআপ';
@@ -7321,7 +7607,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'সেটিংস → অ্যাপস → বিশেষ অ্যাপ অ্যাক্সেস (Special app access) → অটো-লঞ্চ (Auto-launch) / স্টার্টআপ ম্যানেজার\n• IAM = চালু করুন (Enable)\n• সেকেন্ডারি লঞ্চ / ব্যাকগ্রাউন্ড লঞ্চ = এলাও (Allow)';
 
   @override
-  String get deviceGuideRealmeAutoLaunchAction => 'Auto-launch ওপেন করুন';
+  String get deviceGuideRealmeAutoLaunchAction => 'অটো-লঞ্চ খুলুন';
 
   @override
   String get deviceGuideRealmeBatteryTitle => 'ব্যাটারি অপ্টিমাইজেশন';
@@ -7331,7 +7617,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'সেটিংস → ব্যাটারি → ব্যাটারি অপ্টিমাইজেশন\n• IAM → অপ্টিমাইজ করবেন না (Don\'t optimize)';
 
   @override
-  String get deviceGuideRealmeBatteryAction => 'Battery Settings ওপেন করুন';
+  String get deviceGuideRealmeBatteryAction => 'ব্যাটারি সেটিংস খুলুন';
 
   @override
   String get deviceGuideVivoAutoStartTitle => 'অটো-স্টার্ট';
@@ -7341,7 +7627,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'সেটিংস → অ্যাপস এবং নোটিফিকেশন → অ্যাপ ম্যানেজার → IAM\n• \"অটো-স্টার্ট\" (Auto-start) অন (ON) করুন';
 
   @override
-  String get deviceGuideVivoAutoStartAction => 'Auto-start ওপেন করুন';
+  String get deviceGuideVivoAutoStartAction => 'অটো-স্টার্ট খুলুন';
 
   @override
   String get deviceGuideVivoBatteryTitle => 'ব্যাটারি অপ্টিমাইজেশন';
@@ -7351,7 +7637,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'সেটিংস → ব্যাটারি → ব্যাটারি অপ্টিমাইজেশন\n• IAM এর জন্য \"অপ্টিমাইজ করবেন না\" (Don\'t optimize) সিলেক্ট করুন';
 
   @override
-  String get deviceGuideVivoBatteryAction => 'Battery Settings ওপেন করুন';
+  String get deviceGuideVivoBatteryAction => 'ব্যাটারি সেটিংস খুলুন';
 
   @override
   String get deviceGuideSamsungSleepTitle => 'স্লিপিং অ্যাপস';
@@ -7361,7 +7647,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'সেটিংস → ব্যাটারি → ব্যাকগ্রাউন্ড ব্যবহারের সীমাবদ্ধতা (Background usage limits)\n• \"স্লিপিং অ্যাপস\" (Sleeping apps) এবং \"ডিপ স্লিপিং অ্যাপস\" (Deep sleeping apps) থেকে IAM রিমুভ করুন\n• \"কখনো স্লিপিং অ্যাপ নয়\" (Never sleeping apps) তে IAM এড করুন';
 
   @override
-  String get deviceGuideSamsungSleepAction => 'Battery Limits ওপেন করুন';
+  String get deviceGuideSamsungSleepAction => 'ব্যাটারির সীমা খুলুন';
 
   @override
   String get deviceGuideSamsungBatteryTitle => 'ব্যাটারি অপ্টিমাইজেশন';
@@ -7371,7 +7657,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'সেটিংস → অ্যাপস → IAM → ব্যাটারি\n• \"সীমাহীন\" (Unrestricted) সিলেক্ট করুন';
 
   @override
-  String get deviceGuideSamsungBatteryAction => 'App Info ওপেন করুন';
+  String get deviceGuideSamsungBatteryAction => 'অ্যাপের তথ্য খুলুন';
 
   @override
   String get deviceGuideGenericBackgroundTitle =>
@@ -7382,7 +7668,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'সেটিংস → অ্যাপস → IAM এ যান\n• অটো-স্টার্ট চালু করুন / ব্যাকগ্রাউন্ড অ্যাক্টিভিটি অনুমোদন করুন';
 
   @override
-  String get deviceGuideGenericBackgroundAction => 'Auto-start ওপেন করুন';
+  String get deviceGuideGenericBackgroundAction => 'অটো-স্টার্ট খুলুন';
 
   @override
   String get deviceGuideGenericBatteryTitle => 'ব্যাটারি অপ্টিমাইজেশন';
@@ -7392,7 +7678,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'IAM এর ব্যাটারি সেটিংসে যান\n• \"সীমাহীন\" (Unrestricted) বা \"অপ্টিমাইজ করবেন না\" (Don\'t optimize) সেট করুন';
 
   @override
-  String get deviceGuideGenericBatteryAction => 'App Settings ওপেন করুন';
+  String get deviceGuideGenericBatteryAction => 'অ্যাপ সেটিংস খুলুন';
 
   @override
   String get statsPrayerMonthlySummary => 'নামাজের মাসিক হিসাব';
@@ -7464,7 +7750,15 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String settingsTileDevicePermissionsSubtitleDone(int done, int total) {
-    return '$totalটির মধ্যে $doneটি সম্পন্ন';
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalStringটির মধ্যে $doneStringটি সম্পন্ন';
   }
 
   @override
@@ -7487,7 +7781,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get appGuideFeatureCategoryHomeDesc =>
-      'আজকের ড্যাশবোর্ড, দৈনিক অগ্রগতি এবং Next Best Action সম্পর্কে জানুন।';
+      'আজকের ড্যাশবোর্ড, দৈনিক অগ্রগতি আর পরের করণীয় সম্পর্কে জানুন।';
 
   @override
   String get appGuideFeatureCategoryPrayerTitle => 'নামাজ';
@@ -7556,7 +7850,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appGuideFeatureDetailStep3 => 'তথ্য দিন';
 
   @override
-  String get appGuideFeatureDetailStep4 => 'Save করে দিন';
+  String get appGuideFeatureDetailStep4 => 'সেভ করে দিন';
 
   @override
   String get appGuideFeatureDetailFaqQ1 => 'তথ্য সেভ হচ্ছে না কেন?';
@@ -7599,7 +7893,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String appGuideProgressText(int viewed, int total) {
-    return '$totalটির মধ্যে $viewedটি গাইড দেখা হয়েছে';
+    final intl.NumberFormat viewedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String viewedString = viewedNumberFormat.format(viewed);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalStringটির মধ্যে $viewedStringটি গাইড দেখা হয়েছে';
   }
 
   @override
@@ -7687,7 +7988,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get appGuideWatchTutorialDesc =>
-      'এই ফিচারটি Walkthrough অথবা ভিডিও দেখে শিখুন।';
+      'এই ফিচারটি ধাপে ধাপে দেখে বা ভিডিও দেখে শিখুন।';
 
   @override
   String get appGuideFeatureCategoryDuaTitle => 'দোয়া ও জিকির';
@@ -8308,7 +8609,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appGuideDetail_reflection_step1 => 'রিফ্লেকশন ওপেন করুন';
 
   @override
-  String get appGuideDetail_reflection_step2 => '\'New Entry\' তে ট্যাপ করুন';
+  String get appGuideDetail_reflection_step2 =>
+      '\"নতুন এন্ট্রি\"-তে ট্যাপ করুন';
 
   @override
   String get appGuideDetail_reflection_step3 => 'আপনার ভাবনাগুলো লিখুন';
@@ -8564,7 +8866,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get showcaseRoutineTaskListDesc =>
-      'এটি আপনার রুটিনের অল-ইন-ওয়ান কন্ট্রোল সেন্টার। এখান থেকেই সরাসরি সব কাজ করা যাবে: আমল সম্পন্ন (Done) করা, এক ট্যাপে জিকির কাউন্ট বাড়ানো, পড়ার অগ্রগতি আপডেট করা এবং সরাসরি দোয়াতে ট্যাপ করে তা পড়া! আইটেমগুলোর ক্রম পরিবর্তন করতে ডানপাশের হ্যান্ডেল ধরে ড্র্যাগ করতে পারেন।';
+      'এটি আপনার রুটিনের অল-ইন-ওয়ান কন্ট্রোল সেন্টার। এখান থেকেই সরাসরি সব কাজ করা যাবে: আমল সম্পন্ন করা, এক ট্যাপে জিকির কাউন্ট বাড়ানো, পড়ার অগ্রগতি আপডেট করা এবং সরাসরি দোয়াতে ট্যাপ করে তা পড়া! আইটেমগুলোর ক্রম পরিবর্তন করতে ডানপাশের হ্যান্ডেল ধরে ড্র্যাগ করতে পারেন।';
 
   @override
   String get routineShowcaseAmalTitle => 'আমল সম্পন্ন করুন';
@@ -8785,7 +9087,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reminderMissionTapCountLabel => 'ট্যাপ সংখ্যা';
 
   @override
-  String get reminderTestAlarmScreenUi => 'অ্যালার্ম স্ক্রিন UI টেস্ট করুন';
+  String get reminderTestAlarmScreenUi => 'অ্যালার্ম স্ক্রিন টেস্ট করুন';
 
   @override
   String get reminderScheduleLabel => 'সময়সূচি';
@@ -8907,10 +9209,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'এটি আপনাকে মূল অ্যাপে ফিরিয়ে নিয়ে যাবে।';
 
   @override
-  String get onboardingExitConfirmAction => 'Exit';
+  String get onboardingExitConfirmAction => 'বের হন';
 
   @override
-  String get onboardingExitConfirmCancel => 'Continue';
+  String get onboardingExitConfirmCancel => 'চালিয়ে যান';
 
   @override
   String get splashAppTitle => 'ইসলামিক আমল ট্র্যাকার';
@@ -8967,7 +9269,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String reliabilityPromptAutoStartDesc(String brand) {
-    return '$brand ফোনে এই অ্যাপের জন্য Auto-start / ব্যাকগ্রাউন্ড অ্যাক্টিভিটিও চালু করুন।';
+    return '$brand ফোনে এই অ্যাপের জন্য অটো-স্টার্ট / ব্যাকগ্রাউন্ড অ্যাক্টিভিটিও চালু করুন।';
   }
 
   @override
@@ -9178,7 +9480,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dhikrIntervalFullScreenDesc =>
-      'ফোন লক থাকলে পুরো স্ক্রিন জুড়ে আসবে। ফোন ব্যবহারের সময় উপরে banner হিসেবে আসবে।';
+      'ফোন লক থাকলে পুরো স্ক্রিন জুড়ে আসবে। ফোন ব্যবহারের সময় উপরে ব্যানার হিসেবে আসবে।';
 
   @override
   String get dhikrIntervalNotifClose => 'বন্ধ করুন';
@@ -9206,10 +9508,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String signOutUnsyncableBody(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countটি পরিবর্তন',
+      other: '$countStringটি পরিবর্তন',
       one: '১টি পরিবর্তন',
     );
     return 'সার্ভার বারবার $_temp0 ফিরিয়ে দিচ্ছে, তাই এগুলো ক্লাউডে সেভ করা যাচ্ছে না। সাইন আউট করলে এগুলো এই ফোন থেকেও মুছে যাবে।';
@@ -9263,20 +9569,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get plannerNoLocation =>
-      'নামাজের location দেওয়া নেই, তাই এখানে নামাজের সময় আনুমানিক। নামাজ পাতায় location দিন।';
+      'নামাজের লোকেশন দেওয়া নেই, তাই এখানে নামাজের সময় আনুমানিক। নামাজ পাতায় লোকেশন দিন।';
 
   @override
-  String get plannerEmptyTitle => 'এখনো কোনো block নেই';
+  String get plannerEmptyTitle => 'এখনো কোনো ব্লক নেই';
 
   @override
   String get plannerEmptyBody =>
-      'পড়াশোনা, কাজ, ব্যায়াম, ঘুম, দিনে যা যা আছে, সময়ের block হিসেবে যোগ করুন। নামাজের সাথে বেঁধে দিলে block প্রতিদিন নামাজের সময়ের সাথে সরে যাবে।';
+      'পড়াশোনা, কাজ, ব্যায়াম, ঘুম, দিনে যা যা আছে, সময়ের ব্লক হিসেবে যোগ করুন। নামাজের সাথে বেঁধে দিলে ব্লক প্রতিদিন নামাজের সময়ের সাথে সরে যাবে।';
 
   @override
-  String get plannerAddBlock => 'Block যোগ করুন';
+  String get plannerAddBlock => 'ব্লক যোগ করুন';
 
   @override
-  String get plannerEditBlock => 'Block বদলান';
+  String get plannerEditBlock => 'ব্লক বদলান';
 
   @override
   String get plannerBlockTitle => 'নাম';
@@ -9313,7 +9619,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get plannerRemoveCategoryBody =>
-      'তালিকা থেকে সরে যাবে। যে block-এ এটা আছে, সেগুলোতে থেকে যাবে।';
+      'তালিকা থেকে সরে যাবে। যে ব্লকে এটা আছে, সেগুলোতে থেকে যাবে।';
 
   @override
   String get plannerStart => 'শুরু';
@@ -9377,7 +9683,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get plannerDeleteTitle => 'Block মুছবেন?';
+  String get plannerDeleteTitle => 'ব্লক মুছবেন?';
 
   @override
   String get plannerDeleteBody => 'আগের দিনগুলোর চিহ্ন থেকে যাবে।';
@@ -9409,7 +9715,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get plannerCatStudy => 'পড়াশোনা';
 
   @override
-  String get plannerCatSkill => 'Skill শেখা';
+  String get plannerCatSkill => 'দক্ষতা শেখা';
 
   @override
   String get plannerCatWork => 'কাজ';
@@ -9432,38 +9738,38 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get plannerTemplates => 'Template';
+  String get plannerTemplates => 'টেমপ্লেট';
 
   @override
-  String get plannerUseTemplate => 'Template থেকে শুরু';
+  String get plannerUseTemplate => 'টেমপ্লেট থেকে শুরু';
 
   @override
-  String get plannerTemplatePickTitle => 'একটা template বেছে নিন';
+  String get plannerTemplatePickTitle => 'একটা টেমপ্লেট বেছে নিন';
 
   @override
   String get plannerTemplatePickBody =>
-      'পরে প্রতিটা block নিজের মতো বদলাতে পারবেন।';
+      'পরে প্রতিটা ব্লক নিজের মতো বদলাতে পারবেন।';
 
   @override
   String plannerTemplateBlockCount(String count) {
-    return '$countটা block';
+    return '$countটা ব্লক';
   }
 
   @override
   String get plannerTemplateReviewBody =>
-      'যেগুলো লাগবে না সেগুলোর টিক তুলে দিন। আগের block-গুলো যেমন আছে তেমনই থাকবে।';
+      'যেগুলো লাগবে না সেগুলোর টিক তুলে দিন। আগের ব্লকগুলো যেমন আছে তেমনই থাকবে।';
 
   @override
   String get plannerTemplateAlreadyAdded => 'আগে থেকেই আছে';
 
   @override
   String plannerTemplateAdd(String count) {
-    return '$countটা block যোগ করুন';
+    return '$countটা ব্লক যোগ করুন';
   }
 
   @override
   String plannerTemplateAdded(String count) {
-    return '$countটা block যোগ হয়েছে';
+    return '$countটা ব্লক যোগ হয়েছে';
   }
 
   @override
@@ -9486,10 +9792,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get plannerReminderAdd => 'রিমাইন্ডার দিন';
 
   @override
-  String get plannerReminderSaveAndAdd => 'Save করে রিমাইন্ডার দিন';
+  String get plannerReminderSaveAndAdd => 'সেভ করে রিমাইন্ডার দিন';
 
   @override
-  String get plannerReminderAtStart => 'Block শুরুর সময়ে';
+  String get plannerReminderAtStart => 'ব্লক শুরুর সময়ে';
 
   @override
   String plannerReminderBefore(String minutes) {
@@ -9515,7 +9821,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get plannerReminderFollows =>
-      'Block-এর সময় বদলালে রিমাইন্ডারও সাথে সরে যাবে।';
+      'ব্লকের সময় বদলালে রিমাইন্ডারও সাথে সরে যাবে।';
 
   @override
   String get plannerReminderDailyNote =>
@@ -9523,7 +9829,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get plannerReminderNoOnce =>
-      'একবারের block-এ রিমাইন্ডার দেওয়া যায় না।';
+      'একবারের ব্লকে রিমাইন্ডার দেওয়া যায় না।';
 
   @override
   String amalSunDone(String done, String total) {
@@ -9568,7 +9874,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get routineMakeOwnTime => 'নিজের সময় বানান';
 
   @override
-  String get routineFromTemplate => 'পুরো দিনের template থেকে শুরু করুন';
+  String get routineFromTemplate => 'পুরো দিনের টেমপ্লেট থেকে শুরু করুন';
 
   @override
   String get routineTimeHasItems =>
@@ -9690,7 +9996,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get showcaseRoutineNudgeDesc =>
-      'চালু করলে প্রতিটা সময় শুরুর ও শেষের ১০ মিনিট আগে মৃদু notification আসবে, বাকি কাজের নামসহ। আলাদা করে কিছু বসাতে হবে না।';
+      'চালু করলে প্রতিটা সময় শুরুর ও শেষের ১০ মিনিট আগে মৃদু নোটিফিকেশন আসবে, বাকি কাজের নামসহ। আলাদা করে কিছু বসাতে হবে না।';
 
   @override
   String get goalsTabToday => 'আজ';
@@ -9715,7 +10021,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get goalsTemplateHint =>
-      'এগুলো শুধু পরামর্শ: save করার আগে যেকোনো কিছু বদলাতে বা বাদ দিতে পারবেন।';
+      'এগুলো শুধু পরামর্শ: সেভ করার আগে যেকোনো কিছু বদলাতে বা বাদ দিতে পারবেন।';
 
   @override
   String goalsTemplateSteps(String count) {
@@ -9732,7 +10038,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get goalsEmptyBody =>
-      'একটা লক্ষ্য যোগ করুন, যেমন কোনো skill শেখা বা কুরআন খতম। ধাপে ভাগ করুন, আর কাজগুলো দিন ও রুটিনের সময়ের সাথে জুড়ে দিন।';
+      'একটা লক্ষ্য যোগ করুন, যেমন কোনো দক্ষতা শেখা বা কুরআন খতম। ধাপে ভাগ করুন, আর কাজগুলো দিন ও রুটিনের সময়ের সাথে জুড়ে দিন।';
 
   @override
   String get goalsSectionActive => 'লক্ষ্য';
@@ -9764,7 +10070,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get goalsTitleLabel => 'লক্ষ্য';
 
   @override
-  String get goalsTitleHint => 'যেমন: Flutter শেখা';
+  String get goalsTitleHint => 'যেমন: কুরআন খতম';
 
   @override
   String get goalsTitleRequired => 'লক্ষ্যটা লিখুন';
@@ -10052,7 +10358,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get weeklyReviewFocusEmpty =>
-      'কোনো চলমান লক্ষ্য নেই। লক্ষ্য tab থেকে যেকোনো সময় নতুন লক্ষ্য যোগ করতে পারেন।';
+      'কোনো চলমান লক্ষ্য নেই। লক্ষ্য ট্যাব থেকে যেকোনো সময় নতুন লক্ষ্য যোগ করতে পারেন।';
 
   @override
   String get weeklyReviewWentWell => 'কী ভালো হলো?';
@@ -10122,7 +10428,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get focusPaused => 'থেমে আছে';
 
   @override
-  String get focusFinishedNotice => 'ফোকাস শেষ। app খুললে হিসাবে যোগ হবে।';
+  String get focusFinishedNotice => 'ফোকাস শেষ। অ্যাপ খুললে হিসাবে যোগ হবে।';
 
   @override
   String get focusPause => 'থামান';
@@ -10170,10 +10476,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get focusLongBreakLength => 'লম্বা বিরতি (মিনিট)';
 
   @override
-  String get focusLongBreakEvery => 'কত round পর লম্বা বিরতি';
+  String get focusLongBreakEvery => 'কত রাউন্ড পর লম্বা বিরতি';
 
   @override
-  String get focusRounds => 'মোট round';
+  String get focusRounds => 'মোট রাউন্ড';
 
   @override
   String focusBlockUntil(String time) {
@@ -10200,10 +10506,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get focusDiscardConfirm =>
-      'এই session বাদ দেবেন? সময়টা হিসাবে যোগ হবে না।';
+      'এই সেশন বাদ দেবেন? সময়টা হিসাবে যোগ হবে না।';
 
   @override
-  String get focusStopConfirm => 'session শেষ করে হিসাবে রাখবেন?';
+  String get focusStopConfirm => 'সেশন শেষ করে হিসাবে রাখবেন?';
 
   @override
   String focusSaved(String time) {
@@ -10232,7 +10538,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get focusManualHint =>
-      'timer চালাতে ভুলে গেছেন? এখানে লিখুন। শেষ ৭ দিনের হিসাব বদলানো যায়।';
+      'টাইমার চালাতে ভুলে গেছেন? এখানে লিখুন। শেষ ৭ দিনের হিসাব বদলানো যায়।';
 
   @override
   String get focusDay => 'দিন';
@@ -10273,7 +10579,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String focusRoundOf(String round, String total) {
-    return 'round $round/$total';
+    return 'রাউন্ড $round/$total';
   }
 
   @override
@@ -10325,7 +10631,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get timeRoutineScoreHint =>
-      'নিজের block শেষ আর পরিকল্পনার কতটা সময় হলো';
+      'নিজের ব্লক শেষ আর পরিকল্পনার কতটা সময় হলো';
 
   @override
   String get timeRoutineScoreNone => 'এই দিনের কোনো পরিকল্পনা নেই';
@@ -10372,10 +10678,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get screenTimeAskBody =>
-      'Android-এর Usage access দিলে app দেখাতে পারবে সময় নষ্টের app-এ কত গেল, পড়াশোনা/কাজের block আর নামাজের ওয়াক্তে phone-এ কত গেল, আর কতবার phone খোলা হলো। শুধু পড়া হবে, এই phone-এই থাকবে, কখনো sync বা শেয়ার হবে না।';
+      'Android-এর ব্যবহারের তথ্য (Usage access) দিলে অ্যাপ দেখাতে পারবে সময় নষ্টের অ্যাপে কত গেল, পড়াশোনা/কাজের ব্লক আর নামাজের ওয়াক্তে ফোন-এ কত গেল, আর কতবার ফোন খোলা হলো। শুধু পড়া হবে, এই ফোনেই থাকবে, কখনো sync বা শেয়ার হবে না।';
 
   @override
-  String get screenTimeAllow => 'Settings-এ চালু করুন';
+  String get screenTimeAllow => 'সেটিংসে চালু করুন';
 
   @override
   String get screenTimeNotNeeded => 'দরকার নেই';
@@ -10384,7 +10690,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get screenTimeShowCard => 'ফোনে সময় দেখুন';
 
   @override
-  String get screenTimeWaste => 'সময় নষ্টের app';
+  String get screenTimeWaste => 'সময় নষ্টের অ্যাপ';
 
   @override
   String screenTimeMostly(String app) {
@@ -10392,7 +10698,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get screenTimeUnlocks => 'phone খোলা';
+  String get screenTimeUnlocks => 'ফোন খোলা';
 
   @override
   String screenTimeTotal(String time) {
@@ -10400,7 +10706,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get screenTimeInBlocks => 'পড়াশোনা/কাজের block-এ';
+  String get screenTimeInBlocks => 'পড়াশোনা/কাজের ব্লকে';
 
   @override
   String get screenTimeInPrayer => 'নামাজের ওয়াক্তে';
@@ -10418,38 +10724,38 @@ class AppLocalizationsBn extends AppLocalizations {
   String get screenTimeKindWaste => 'সময় নষ্টের';
 
   @override
-  String get screenTimeShowAll => 'সব app দেখুন';
+  String get screenTimeShowAll => 'সব অ্যাপ দেখুন';
 
   @override
   String get screenTimeShowLess => 'কম দেখুন';
 
   @override
-  String get screenTimePrivacy => 'এই হিসাব শুধু এই phone-এই থাকে।';
+  String get screenTimePrivacy => 'এই হিসাব শুধু এই ফোনেই থাকে।';
 
   @override
   String screenTimeLineWaste(String time) {
-    return 'সময় নষ্টের app-এ $time';
+    return 'সময় নষ্টের অ্যাপে $time';
   }
 
   @override
   String screenTimeLineWasteMostly(String time, String app) {
-    return 'সময় নষ্টের app-এ $time, বেশি $app';
+    return 'সময় নষ্টের অ্যাপে $time, বেশি $app';
   }
 
   @override
   String screenTimeLineBlocks(String time) {
-    return 'পড়াশোনা/কাজের block-এ $time';
+    return 'পড়াশোনা/কাজের ব্লকে $time';
   }
 
   @override
   String get salahLockTitle => 'সালাত লক';
 
   @override
-  String get salahLockSubtitle => 'নামাজের সময় সময়-নষ্টের app লক';
+  String get salahLockSubtitle => 'নামাজের সময় সময়-নষ্টের অ্যাপ লক';
 
   @override
   String get salahLockIntro =>
-      'আপনার বাছাই করা প্রতিটি নামাজের সময়ে কিছুক্ষণ বাছাই করা app-গুলোর ওপর একটা লক স্ক্রিন আসবে। নামাজ পড়ে \"নামাজ পড়েছি\" চাপলেই লক সঙ্গে সঙ্গে শেষ।';
+      'আপনার বাছাই করা প্রতিটি নামাজের সময়ে কিছুক্ষণ বাছাই করা অ্যাপগুলোর ওপর একটা লক স্ক্রিন আসবে। নামাজ পড়ে \"নামাজ পড়েছি\" চাপলেই লক সঙ্গে সঙ্গে শেষ।';
 
   @override
   String get salahLockMasterSwitch => 'সালাত লক চালু করুন';
@@ -10459,11 +10765,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get salahLockPermUsage =>
-      'App ব্যবহারের তথ্য (কোন app খোলা আছে বুঝতে)';
+      'অ্যাপ ব্যবহারের তথ্য (কোন অ্যাপ খোলা আছে বুঝতে)';
 
   @override
   String get salahLockPermOverlay =>
-      'অন্য app-এর ওপরে দেখানো (লক স্ক্রিন দেখাতে)';
+      'অন্য অ্যাপের ওপরে দেখানো (লক স্ক্রিন দেখাতে)';
 
   @override
   String get salahLockAllow => 'অনুমতি দিন';
@@ -10517,11 +10823,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'জামাতের সময় সেট নেই; ওয়াক্ত শুরু থেকে ধরা হবে।';
 
   @override
-  String get salahLockAppsTitle => 'যে app-গুলো লক হবে';
+  String get salahLockAppsTitle => 'যে অ্যাপগুলো লক হবে';
 
   @override
   String salahLockAppsCount(String count) {
-    return '$countটি app';
+    return '$countটি অ্যাপ';
   }
 
   @override
@@ -10529,24 +10835,25 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get salahLockAppsHint =>
-      'সময় নষ্টের app আগে থেকেই বাছা আছে। ফোন, SMS আর এই app কখনো লক হয় না।';
+      'সময় নষ্টের অ্যাপ আগে থেকেই বাছা আছে। ফোন, SMS আর এই অ্যাপ কখনো লক হয় না।';
 
   @override
-  String get salahLockAppsEmpty => 'এই ফোনে কোনো app পাওয়া যায়নি।';
+  String get salahLockAppsEmpty => 'এই ফোনে কোনো অ্যাপ পাওয়া যায়নি।';
 
   @override
-  String get salahLockAppsSearch => 'App খুঁজুন';
+  String get salahLockAppsSearch => 'অ্যাপ খুঁজুন';
 
   @override
   String get salahLockUnlockRule =>
-      'জরুরি হলে: একটা বাক্য লিখে ৩০ সেকেন্ড অপেক্ষা করলে app ১০ মিনিটের জন্য খুলবে, দিনে ৩ বার পর্যন্ত।';
+      'জরুরি হলে: একটা বাক্য লিখে ৩০ সেকেন্ড অপেক্ষা করলে অ্যাপ ১০ মিনিটের জন্য খুলবে, দিনে ৩ বার পর্যন্ত।';
 
   @override
   String get salahLockPhoneOnly =>
-      'App-এর তালিকা শুধু এই ফোনে থাকে; নামাজের সময়গুলো আপনার সব ফোনে যায়।';
+      'অ্যাপের তালিকা শুধু এই ফোনে থাকে; নামাজের সময়গুলো আপনার সব ফোনে যায়।';
 
   @override
-  String get salahLockCardOff => 'বন্ধ · নামাজের সময় সময়-নষ্টের app লক করুন';
+  String get salahLockCardOff =>
+      'বন্ধ · নামাজের সময় সময়-নষ্টের অ্যাপ লক করুন';
 
   @override
   String salahLockCardNext(String time) {
@@ -10567,7 +10874,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String salahLockScreenUntil(String time) {
-    return '$time পর্যন্ত এই app লক';
+    return '$time পর্যন্ত এই অ্যাপ লক';
   }
 
   @override
@@ -10597,7 +10904,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String salahLockNotificationBody(String prayer, String time) {
-    return '$prayer: $time পর্যন্ত সময়-নষ্টের app লক';
+    return '$prayer: $time পর্যন্ত সময়-নষ্টের অ্যাপ লক';
   }
 
   @override
@@ -10630,11 +10937,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get focusLockTitle => 'ফোকাস লক';
 
   @override
-  String get focusLockSubtitle => 'পড়াশোনা বা কাজের সময় মনোযোগ নষ্টের app লক';
+  String get focusLockSubtitle =>
+      'পড়াশোনা বা কাজের সময় মনোযোগ নষ্টের অ্যাপ লক';
 
   @override
   String get focusLockIntro =>
-      'Focus timer চলার সময়, অথবা আপনার বাছাই করা রুটিনের সময়ে, বাছাই করা app-গুলোর ওপর লক স্ক্রিন আসবে।';
+      'ফোকাস টাইমার চলার সময়, অথবা আপনার বাছাই করা রুটিনের সময়ে, বাছাই করা অ্যাপগুলোর ওপর লক স্ক্রিন আসবে।';
 
   @override
   String get focusLockMasterSwitch => 'ফোকাস লক চালু করুন';
@@ -10643,15 +10951,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get focusLockWhenTitle => 'কখন';
 
   @override
-  String get focusLockTimer => 'Focus timer চলার সময়';
+  String get focusLockTimer => 'ফোকাস টাইমার চলার সময়';
 
   @override
   String get focusLockTimerHint =>
-      'শুধু কাজের সময়; বিরতি আর থামানো timer-এ লক থাকে না।';
+      'শুধু কাজের সময়; বিরতি আর থামানো টাইমারে লক থাকে না।';
 
   @override
   String get focusLockTimesHint =>
-      'আর এই রুটিনের সময়গুলোতে, timer চলুক বা না চলুক:';
+      'আর এই রুটিনের সময়গুলোতে, টাইমার চলুক বা না চলুক:';
 
   @override
   String get focusLockNoTimes =>
@@ -10668,19 +10976,19 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get focusLockSoftRule =>
-      'একটা প্রশ্ন আর ১০ সেকেন্ড অপেক্ষা; তারপর app ৫ মিনিটের জন্য খুলবে।';
+      'একটা প্রশ্ন আর ১০ সেকেন্ড অপেক্ষা; তারপর অ্যাপ ৫ মিনিটের জন্য খুলবে।';
 
   @override
   String get focusLockMediumRule =>
-      'একটা বাক্য লিখে ৩০ সেকেন্ড অপেক্ষা; তারপর app ১০ মিনিটের জন্য খুলবে, দিনে ৩ বার পর্যন্ত।';
+      'একটা বাক্য লিখে ৩০ সেকেন্ড অপেক্ষা; তারপর অ্যাপ ১০ মিনিটের জন্য খুলবে, দিনে ৩ বার পর্যন্ত।';
 
   @override
   String get focusLockPhoneOnly =>
-      'App-এর তালিকা শুধু এই ফোনে থাকে; সময় আর বাধার মাত্রা আপনার সব ফোনে যায়।';
+      'অ্যাপের তালিকা শুধু এই ফোনে থাকে; সময় আর বাধার মাত্রা আপনার সব ফোনে যায়।';
 
   @override
   String get focusLockCardOff =>
-      'বন্ধ · ফোকাসের সময় মনোযোগ নষ্টের app লক করুন';
+      'বন্ধ · ফোকাসের সময় মনোযোগ নষ্টের অ্যাপ লক করুন';
 
   @override
   String focusLockCardRunning(String time) {
@@ -10691,7 +10999,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get focusLockInThisTime => 'এই সময়ে ফোকাস লক';
 
   @override
-  String get focusLockInThisTimeHint => 'পুরো সময়টা বাছাই করা app লক থাকবে।';
+  String get focusLockInThisTimeHint => 'পুরো সময়টা বাছাই করা অ্যাপ লক থাকবে।';
 
   @override
   String get focusLockTurnOnFirst => 'এটা চালু করলে ফোকাস লকও চালু হবে।';
@@ -10712,15 +11020,15 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String focusLockNotificationBody(String title, String time) {
-    return '$title: $time পর্যন্ত app লক';
+    return '$title: $time পর্যন্ত অ্যাপ লক';
   }
 
   @override
-  String get strictDndTitle => 'লকের সময় Do Not Disturb';
+  String get strictDndTitle => 'লকের সময় ডু নট ডিস্টার্ব';
 
   @override
   String get strictDndHint =>
-      'কল আর notification চুপ থাকবে, alarm বাজবে। লক শেষে ফোন আগের অবস্থায় ফিরে যাবে।';
+      'কল আর নোটিফিকেশন চুপ থাকবে, অ্যালার্ম বাজবে। লক শেষে ফোন আগের অবস্থায় ফিরে যাবে।';
 
   @override
   String get strictDndNeedsAccess => '\"Do Not Disturb access\" অনুমতি লাগবে';
@@ -10729,11 +11037,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sleepLockTitle => 'ঘুমের লক';
 
   @override
-  String get sleepLockSubtitle => 'রাতে ফজর পর্যন্ত app লক';
+  String get sleepLockSubtitle => 'রাতে ফজর পর্যন্ত অ্যাপ লক';
 
   @override
   String get sleepLockIntro =>
-      'রাতে আপনার ঠিক করা সময় থেকে ফজর পর্যন্ত বাছাই করা app-গুলোর ওপর লক স্ক্রিন আসবে, যাতে সময়মতো ঘুমাতে পারেন আর ফজরে উঠতে পারেন।';
+      'রাতে আপনার ঠিক করা সময় থেকে ফজর পর্যন্ত বাছাই করা অ্যাপগুলোর ওপর লক স্ক্রিন আসবে, যাতে সময়মতো ঘুমাতে পারেন আর ফজরে উঠতে পারেন।';
 
   @override
   String get sleepLockMasterSwitch => 'ঘুমের লক চালু করুন';
@@ -10756,7 +11064,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get sleepLockCardOff => 'বন্ধ · রাতে ফজর পর্যন্ত app লক করুন';
+  String get sleepLockCardOff => 'বন্ধ · রাতে ফজর পর্যন্ত অ্যাপ লক করুন';
 
   @override
   String get sleepLockSentence =>
@@ -10770,31 +11078,31 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String sleepLockNotificationBody(String time) {
-    return '$time পর্যন্ত app লক';
+    return '$time পর্যন্ত অ্যাপ লক';
   }
 
   @override
   String get dailyLimitTitle => 'দৈনিক সীমা';
 
   @override
-  String get dailyLimitSubtitle => 'App-এর জন্য দিনে কত সময়, তার সীমা';
+  String get dailyLimitSubtitle => 'অ্যাপের জন্য দিনে কত সময়, তার সীমা';
 
   @override
   String get dailyLimitIntro =>
-      'কোন app দিনে কতক্ষণ চালাবেন ঠিক করুন। শেষ হওয়ার ৫ মিনিট আগে জানানো হবে; সময় শেষ হলে app রাত ১২টা পর্যন্ত লক থাকবে।';
+      'কোন অ্যাপ দিনে কতক্ষণ চালাবেন ঠিক করুন। শেষ হওয়ার ৫ মিনিট আগে জানানো হবে; সময় শেষ হলে অ্যাপ রাত ১২টা পর্যন্ত লক থাকবে।';
 
   @override
   String get dailyLimitMasterSwitch => 'দৈনিক সীমা চালু করুন';
 
   @override
-  String get dailyLimitTotalTitle => 'সব সময় নষ্টের app মিলিয়ে';
+  String get dailyLimitTotalTitle => 'সব সময় নষ্টের অ্যাপ মিলিয়ে';
 
   @override
   String get dailyLimitTotalSwitch => 'সবগুলোর জন্য একটা সীমা';
 
   @override
   String get dailyLimitTotalHint =>
-      'ফোনে সময়ের তালিকায় যেগুলো সময় নষ্টের app হিসেবে আছে।';
+      'ফোনে সময়ের তালিকায় যেগুলো সময় নষ্টের অ্যাপ হিসেবে আছে।';
 
   @override
   String dailyLimitUsedLeft(String used, String left) {
@@ -10802,13 +11110,13 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get dailyLimitAppsTitle => 'App অনুযায়ী সীমা';
+  String get dailyLimitAppsTitle => 'অ্যাপ অনুযায়ী সীমা';
 
   @override
   String get dailyLimitRemove => 'সীমা তুলে দিন';
 
   @override
-  String get dailyLimitAddApp => 'App যোগ করুন';
+  String get dailyLimitAddApp => 'অ্যাপ যোগ করুন';
 
   @override
   String get dailyLimitAddHint =>
@@ -10824,14 +11132,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dailyLimitHowItWorks =>
-      'শেষ হওয়ার ৫ মিনিট আগে notification আসবে; তারপর app রাত ১২টা পর্যন্ত লক থাকবে। নতুন দিনে আবার শুরু থেকে।';
+      'শেষ হওয়ার ৫ মিনিট আগে নোটিফিকেশন আসবে; তারপর অ্যাপ রাত ১২টা পর্যন্ত লক থাকবে। নতুন দিনে আবার শুরু থেকে।';
 
   @override
   String get dailyLimitPhoneOnly =>
       'সীমাগুলো আপনার সব ফোনে যায়; সময় প্রতিটা ফোনে আলাদা করে গোনা হয়।';
 
   @override
-  String get dailyLimitCardOff => 'বন্ধ · app-এর জন্য দিনের সময় বেঁধে দিন';
+  String get dailyLimitCardOff => 'বন্ধ · অ্যাপের জন্য দিনের সময় বেঁধে দিন';
 
   @override
   String dailyLimitCardOn(String count) {
@@ -10839,7 +11147,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get dailyLimitTotalName => 'সময় নষ্টের app';
+  String get dailyLimitTotalName => 'সময় নষ্টের অ্যাপ';
 
   @override
   String dailyLimitWarnTitle(String title, String minutes) {
@@ -10872,13 +11180,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get mentorPrinciple =>
-      'আপনি নিজেই নিজের অগ্রগতির একটা দৈনিক সারাংশ শেয়ার করেন। কেউ আপনার ফোন, app বা নোট দেখতে পারে না। কী যাবে আপনি ঠিক করেন, যেকোনো সময় বন্ধ করতে পারেন।';
+      'আপনি নিজেই নিজের অগ্রগতির একটা দৈনিক সারাংশ শেয়ার করেন। কেউ আপনার ফোন, অ্যাপ বা নোট দেখতে পারে না। কী যাবে আপনি ঠিক করেন, যেকোনো সময় বন্ধ করতে পারেন।';
 
   @override
   String get mentorScopeRoutine => 'রুটিন ও লক্ষ্য';
 
   @override
-  String get mentorScopeTime => 'সময় ও focus';
+  String get mentorScopeTime => 'সময় ও ফোকাস';
 
   @override
   String get mentorScopeWaste => 'মোট সময় নষ্ট';
@@ -10890,20 +11198,20 @@ class AppLocalizationsBn extends AppLocalizations {
   String get mentorScopeIbadah => 'আমল ও নামাজ';
 
   @override
-  String get mentorNeedSignIn => 'মেন্টর মোডের জন্য sign in করুন';
+  String get mentorNeedSignIn => 'মেন্টর মোডের জন্য সাইন ইন করুন';
 
   @override
   String get mentorNeedSignInBody =>
-      'শেয়ার আপনার account দিয়ে হয়। সেটিং থেকে sign in করে এখানে ফিরে আসুন।';
+      'শেয়ার আপনার অ্যাকাউন্ট দিয়ে হয়। সেটিং থেকে সাইন ইন করে এখানে ফিরে আসুন।';
 
   @override
-  String get mentorNoInternet => 'Internet সংযোগ লাগবে';
+  String get mentorNoInternet => 'ইন্টারনেট সংযোগ লাগবে';
 
   @override
-  String get mentorCodeNotFound => 'এই code-এর কোনো মেন্টর নেই';
+  String get mentorCodeNotFound => 'এই কোডের কোনো মেন্টর নেই';
 
   @override
-  String get mentorOwnCode => 'এটা আপনার নিজের code';
+  String get mentorOwnCode => 'এটা আপনার নিজের কোড';
 
   @override
   String get mentorFailed => 'কিছু একটা সমস্যা হয়েছে, আবার চেষ্টা করুন';
@@ -10931,17 +11239,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get mentorAddTitle => 'মেন্টর যোগ করুন';
 
   @override
-  String get mentorCodeField => 'মেন্টরের code (৮ অক্ষর)';
+  String get mentorCodeField => 'মেন্টরের কোড (৮ অক্ষর)';
 
   @override
   String get mentorWhatShared => 'যা শেয়ার হবে:';
 
   @override
   String get mentorConsent =>
-      'শুধু দিনের সারাংশ যায়; app-এর নাম, নোট বা আপনার লেখা কখনো যায় না। মেন্টর মেনে নিলে তবেই দেখতে পাবেন।';
+      'শুধু দিনের সারাংশ যায়; অ্যাপের নাম, নোট বা আপনার লেখা কখনো যায় না। মেন্টর মেনে নিলে তবেই দেখতে পাবেন।';
 
   @override
-  String get mentorCodeShape => 'মেন্টরের code-এ ৮টি অক্ষর ও সংখ্যা থাকে';
+  String get mentorCodeShape => 'মেন্টরের কোডে ৮টি অক্ষর ও সংখ্যা থাকে';
 
   @override
   String get mentorRequestSent =>
@@ -10954,7 +11262,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get mentorIAmMentor => 'আমি মেন্টর';
 
   @override
-  String get mentorNoStudents => 'এখনো কোনো ছাত্র নেই। ছাত্রকে আপনার code দিন।';
+  String get mentorNoStudents => 'এখনো কোনো ছাত্র নেই। ছাত্রকে আপনার কোড দিন।';
 
   @override
   String get mentorStatusAccepted => 'শেয়ার চলছে';
@@ -10989,7 +11297,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String mentorLineFocus(String value) {
-    return 'Focus $value মি';
+    return 'ফোকাস $value মি';
   }
 
   @override
@@ -11011,17 +11319,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get mentorWeekSubtitle => 'গত ৭ দিন, শুধু যা শেয়ার করেন';
 
   @override
-  String get mentorMyCode => 'আমার মেন্টর code';
+  String get mentorMyCode => 'আমার মেন্টর কোড';
 
   @override
-  String get mentorCopyCode => 'Code কপি করুন';
+  String get mentorCopyCode => 'কোড কপি করুন';
 
   @override
-  String get mentorCodeCopied => 'Code কপি হয়েছে';
+  String get mentorCodeCopied => 'কোড কপি হয়েছে';
 
   @override
   String get mentorMyCodeHint =>
-      'ছাত্র এই code দিয়ে আপনার সাথে নিজের অগ্রগতি শেয়ার করবে। প্রতিটা অনুরোধ আপনি মেনে নেবেন।';
+      'ছাত্র এই কোড দিয়ে আপনার সাথে নিজের অগ্রগতি শেয়ার করবে। প্রতিটা অনুরোধ আপনি মেনে নেবেন।';
 
   @override
   String mentorCardSharing(String count) {
@@ -11226,11 +11534,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get mentorCommentHint => 'ছোট একটা মন্তব্য';
 
   @override
-  String get hardLevel => 'কঠিন (মেন্টরের code)';
+  String get hardLevel => 'কঠিন (মেন্টরের কোড)';
 
   @override
   String get hardRule =>
-      'শুধু মেন্টরের ৬ অঙ্কের code দিলে app ১০ মিনিটের জন্য খুলবে। Code internet ছাড়াই কাজ করে।';
+      'শুধু মেন্টরের ৬ অঙ্কের কোড দিলে অ্যাপ ১০ মিনিটের জন্য খুলবে। কোড ইন্টারনেট ছাড়াই কাজ করে।';
 
   @override
   String get hardNeedsMentor =>
@@ -11238,7 +11546,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get hardInactive =>
-      'এই ফোনে এখনো মেন্টরের code নেই, তাই আপাতত মাঝারি হিসেবে চলছে।';
+      'এই ফোনে এখনো মেন্টরের কোড নেই, তাই আপাতত মাঝারি হিসেবে চলছে।';
 
   @override
   String get hardLeaveTitle => 'কঠিন মাত্রা ছাড়বেন?';
@@ -11259,7 +11567,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get hardLeaveConfirm => 'ছেড়ে দিন';
 
   @override
-  String get hardCodeTitle => 'খোলার code';
+  String get hardCodeTitle => 'খোলার কোড';
 
   @override
   String get hardCodeShow => 'দেখান';
@@ -11271,17 +11579,17 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get hardCodeHint =>
-      'ছাত্রের লক কঠিন মাত্রায় থাকলে এই code দিয়ে app ১০ মিনিটের জন্য খোলে। দরকার হলে তবেই বলুন।';
+      'ছাত্রের লক কঠিন মাত্রায় থাকলে এই কোড দিয়ে অ্যাপ ১০ মিনিটের জন্য খোলে। দরকার হলে তবেই বলুন।';
 
   @override
-  String get hardEnterCode => 'মেন্টরের দেওয়া ৬ অঙ্কের code লিখুন';
+  String get hardEnterCode => 'মেন্টরের দেওয়া ৬ অঙ্কের কোড লিখুন';
 
   @override
-  String get hardWrongCode => 'Code মেলেনি';
+  String get hardWrongCode => 'কোড মেলেনি';
 
   @override
   String get hardNoCode =>
-      'মেন্টরের code এখনো এই ফোনে নেই। Internet-সহ app একবার খুলুন।';
+      'মেন্টরের কোড এখনো এই ফোনে নেই। ইন্টারনেটসহ অ্যাপ একবার খুলুন।';
 
   @override
   String get mentorAlertHardOff => 'কঠিন মাত্রা বন্ধ করা হয়েছে';
@@ -11503,7 +11811,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get easyReadingHint =>
-      'এক টাপে আরবি আর বাংলা বড়, মোটা আর খোলা হয়। বন্ধ করলে আপনার আগের সেটিং ফিরে আসে।';
+      'এক ট্যাপে আরবি আর বাংলা বড়, মোটা আর খোলা হয়। বন্ধ করলে আপনার আগের সেটিং ফিরে আসে।';
 
   @override
   String get easyReadingOnSnack => 'সহজে পড়ার মোড চালু';
@@ -12865,4 +13173,8 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get signOutSyncingFirst => 'সাইন আউটের আগে বাকি পরিবর্তন সিঙ্ক হচ্ছে…';
+
+  @override
+  String get easyReadingLocksNote =>
+      'সহজে পড়ার মোড চালু, তাই লেখা মোটা আর লাইনের ফাঁক খোলা থাকছে। বদলাতে চাইলে মোডটি বন্ধ করুন।';
 }

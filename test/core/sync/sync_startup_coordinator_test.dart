@@ -183,6 +183,31 @@ void main() {
       expect(pullRecorder.calls, 1);
     });
 
+    test('a sync while sign-out paused it records no error', () async {
+      await metadataDao.setValue(SyncMetadataKeys.currentUserId, _userId);
+      await metadataDao.setValue(SyncMetadataKeys.lastPullCursor, '42');
+      await _insertSignificantData(database, userId: _userId);
+      final coordinator = _buildCoordinator(
+        database: database,
+        metadataDao: metadataDao,
+        metadataRepository: metadataRepository,
+        restoreClient: restoreClient,
+        connectivityChecker: connectivityChecker,
+        postRestoreRebuilder: postRestoreRebuilder,
+        pullRecorder: pullRecorder,
+        pushRunner: () async => const SyncPushRunResult.pausedForSignOut(),
+      );
+
+      final result = await coordinator.handleSuccessfulLogin(userId: _userId);
+
+      expect(result.status, isNot(SyncStartupStatus.normalSyncFailed));
+      expect(result.errorMessage, isNull);
+      expect(
+        await metadataDao.getValue(SyncMetadataKeys.lastBootstrapRestoreError),
+        isNull,
+      );
+    });
+
     test('same user with last_full_restore_at runs normal pull', () async {
       await metadataDao.setValue(SyncMetadataKeys.currentUserId, _userId);
       await metadataDao.setValue(SyncMetadataKeys.lastFullRestoreAt, 'date');

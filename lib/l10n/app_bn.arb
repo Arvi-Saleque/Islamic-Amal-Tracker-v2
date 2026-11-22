@@ -3,7 +3,7 @@
   "appTitle": "আমল ট্র্যাকার",
   "today": "আজ",
   "prayer": "নামাজ",
-  "prayerHeaderSubtitle": "ধারাবাহিকতার সাথে আপনার প্রতিদিনের সালাত ট্র্যাক করুন",
+  "prayerHeaderSubtitle": "প্রতিদিনের নামাজের হিসাব নিয়মিত রাখুন",
   "activeNow": "চলমান ওয়াক্ত",
   "upcoming": "আসন্ন ওয়াক্ত",
   "amal": "আমল",
@@ -22,7 +22,8 @@
   "@fixedPrayersReady": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -31,7 +32,8 @@
   "@defaultCategoriesReady": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -40,7 +42,8 @@
   "@counterGroupsReady": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -49,7 +52,8 @@
   "@progressGroupsReady": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -58,7 +62,8 @@
   "@positiveTrackingGroupsReady": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -71,7 +76,8 @@
         "type": "String"
       },
       "rakat": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -82,10 +88,12 @@
         "type": "String"
       },
       "sunnahBefore": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "sunnahAfter": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -290,7 +298,8 @@
   "@pagesCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -383,13 +392,16 @@
   "@categoryProgressValue": {
     "placeholders": {
       "completed": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "percent": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -406,7 +418,8 @@
   "@amongTotalAmal": {
     "placeholders": {
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -421,7 +434,8 @@
   "@fardRakat": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -429,7 +443,8 @@
   "@sunnahBeforeRakat": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -437,7 +452,8 @@
   "@sunnahAfterRakat": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -445,7 +461,8 @@
   "@witrRakat": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -484,13 +501,13 @@
   "prayerTimeSettingsAccuracyNote": "আমরা নামাজের সময়কে আরও নির্ভুল এবং নির্ভরযোগ্য করার জন্য নিয়মিত কাজ করে যাচ্ছি।",
   "prayerLocationLabel": "লোকেশনের নাম",
   "currentLocation": "বর্তমান লোকেশন",
-  "latitude": "Latitude",
-  "longitude": "Longitude",
-  "latitudeInvalid": "-90 থেকে 90 এর মধ্যে latitude দিন",
-  "longitudeInvalid": "-180 থেকে 180 এর মধ্যে longitude দিন",
+  "latitude": "অক্ষাংশ (Latitude)",
+  "longitude": "দ্রাঘিমাংশ (Longitude)",
+  "latitudeInvalid": "-৯০ থেকে ৯০-এর মধ্যে অক্ষাংশ দিন",
+  "longitudeInvalid": "-১৮০ থেকে ১৮০-এর মধ্যে দ্রাঘিমাংশ দিন",
   "calculationMethod": "হিসাবের নিয়ম",
   "asrRule": "আসরের নিয়ম",
-  "highLatitudeRule": "High-latitude নিয়ম",
+  "highLatitudeRule": "উচ্চ অক্ষাংশের নিয়ম",
   "useCurrentLocation": "বর্তমান লোকেশন ব্যবহার করুন",
   "savePrayerTimeSettings": "সময় সেভ করুন",
   "prayerTimeSettingsSaved": "নামাজের সময় সেটিংস সেভ হয়েছে",
@@ -558,7 +575,8 @@
   "@ofTarget": {
     "placeholders": {
       "target": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -701,10 +719,12 @@
   "@supportiveReflectionCount": {
     "placeholders": {
       "value": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -759,10 +779,12 @@
   "@gratitudeLoggedCount": {
     "placeholders": {
       "value": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -803,7 +825,8 @@
   "@offsetMinutes": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -846,7 +869,8 @@
   "@daysCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -854,7 +878,8 @@
   "@bestStretchValue": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -873,7 +898,8 @@
   "@kazaPendingPrayers": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -895,7 +921,8 @@
   "@kazaEstimateDays": {
     "placeholders": {
       "days": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1069,7 +1096,7 @@
   "@statsNoRecordsForDay": {},
   "statsCalendarGrowthHint": "আপনার দৈনন্দিন আমল ট্র্যাক করার সাথে সাথে ক্যালেন্ডার বাড়তে থাকবে",
   "@statsCalendarGrowthHint": {},
-  "statsEmptyStateMessage": "আপনার অগ্রগতি এখানে প্রদর্শিত হবে যখন আপনি সালাত, আমল, জিকির, রিডিং বা রিফ্লেকশন ট্র্যাক করা শুরু করবেন।",
+  "statsEmptyStateMessage": "আপনার অগ্রগতি এখানে প্রদর্শিত হবে যখন আপনি নামাজ, আমল, জিকির, রিডিং বা রিফ্লেকশন ট্র্যাক করা শুরু করবেন।",
   "@statsEmptyStateMessage": {},
   "statsHeaderSubtitle": "আপনার নামাজ, আমল, জিকির, পাঠ ও প্রতিফলনের যাত্রা ট্র্যাক করুন · {date}",
   "@statsHeaderSubtitle": {
@@ -1089,10 +1116,12 @@
   "@statsTargetsCompleted": {
     "placeholders": {
       "completed": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "target": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1100,10 +1129,12 @@
   "@statsActiveDaysOutOf": {
     "placeholders": {
       "active": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1111,7 +1142,8 @@
   "@statsActiveDaysThisMonth": {
     "placeholders": {
       "active": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1119,7 +1151,8 @@
   "@statsProgressCompletedPercent": {
     "placeholders": {
       "percent": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "message": {
         "type": "String"
@@ -1130,7 +1163,8 @@
   "@statsCurrentStreakDays": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "message": {
         "type": "String"
@@ -1141,7 +1175,8 @@
   "@statsBestStreakDays": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "message": {
         "type": "String"
@@ -1152,7 +1187,8 @@
   "@statsDaysCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1171,7 +1207,8 @@
   "@statsProgressDays": {
     "placeholders": {
       "activeDays": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "period": {
         "type": "String"
@@ -1312,10 +1349,12 @@
   "@statsCompletedOfTarget": {
     "placeholders": {
       "completed": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "target": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1374,7 +1413,8 @@
   "@statsIntensityOutOfFive": {
     "placeholders": {
       "intensity": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1382,7 +1422,8 @@
   "@statsResistanceCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1392,7 +1433,8 @@
   "@statsSessionsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1400,7 +1442,8 @@
   "@statsPagesCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1408,7 +1451,8 @@
   "@statsMinutesShort": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1418,7 +1462,8 @@
   "@statsPrayersCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1454,7 +1499,8 @@
   "@homeProgressOverallPercent": {
     "placeholders": {
       "percent": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1462,7 +1508,8 @@
   "@homeProgressStepsCompleted": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1649,7 +1696,8 @@
   "@homeStreakDays": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1671,7 +1719,8 @@
   "@homeMorePendingCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1679,7 +1728,8 @@
   "@homeMoreItemsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1695,7 +1745,8 @@
   "@homeReadingGroupsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1703,7 +1754,8 @@
   "@homeDuaCategoriesCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1711,7 +1763,8 @@
   "@homeReflectionEntriesCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1719,7 +1772,8 @@
   "@homeReflectionGroupsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1727,10 +1781,12 @@
   "@homeTargetsProgressCount": {
     "placeholders": {
       "completed": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1740,10 +1796,12 @@
   "@homeCountdownHoursMinutes": {
     "placeholders": {
       "hours": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1751,7 +1809,8 @@
   "@homeCountdownMinutes": {
     "placeholders": {
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1759,10 +1818,12 @@
   "@homeCountdownCompactHoursMinutes": {
     "placeholders": {
       "hours": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1770,7 +1831,8 @@
   "@homeCountdownCompactMinutes": {
     "placeholders": {
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1886,7 +1948,8 @@
   "@remindersActiveToday": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1999,7 +2062,7 @@
   "core_reminder_morning_azkar": "সকালের আজকার",
   "core_reminder_evening_azkar": "সন্ধ্যার আজকার",
   "core_reminder_night_amal": "ঘুমের আগে করণীয়",
-  "core_reminder_fajr_body": "ফজরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
+  "core_reminder_fajr_body": "ফজরের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
   "@core_reminder_fajr_body": {
     "placeholders": {
       "remaining": {
@@ -2007,7 +2070,7 @@
       }
     }
   },
-  "core_reminder_dhuhr_body": "যোহরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
+  "core_reminder_dhuhr_body": "যোহরের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
   "@core_reminder_dhuhr_body": {
     "placeholders": {
       "remaining": {
@@ -2015,7 +2078,7 @@
       }
     }
   },
-  "core_reminder_asr_body": "আসরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
+  "core_reminder_asr_body": "আসরের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
   "@core_reminder_asr_body": {
     "placeholders": {
       "remaining": {
@@ -2023,7 +2086,7 @@
       }
     }
   },
-  "core_reminder_maghrib_body": "মাগরিবের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
+  "core_reminder_maghrib_body": "মাগরিবের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
   "@core_reminder_maghrib_body": {
     "placeholders": {
       "remaining": {
@@ -2031,11 +2094,11 @@
       }
     }
   },
-  "core_reminder_isha_body": "ইশার সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
-  "core_reminder_morning_azkar_body": "ফজরের সালাতের পরের মাসনুন জিকির ও দোয়াগুলো পড়ে নিন।",
-  "core_reminder_evening_azkar_body": "মাগরিবের সালাতের পরের মাসনুন জিকির ও দোয়াগুলো পড়ে নিন।",
+  "core_reminder_isha_body": "ইশার নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
+  "core_reminder_morning_azkar_body": "ফজরের নামাজের পরের মাসনুন জিকির ও দোয়াগুলো পড়ে নিন।",
+  "core_reminder_evening_azkar_body": "মাগরিবের নামাজের পরের মাসনুন জিকির ও দোয়াগুলো পড়ে নিন।",
   "core_reminder_night_amal_body": "ঘুমানোর আগে আজকের আমলগুলো ট্র্যাকারে লিখে রাখুন। মিসওয়াকের সাথে অজু করুন এবং ঘুমানোর আগের আজকার পড়ে ঘুমান।",
-  "coreReminderAwalBody": "আউয়াল ওয়াক্তেই সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
+  "coreReminderAwalBody": "আউয়াল ওয়াক্তেই নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
   "@coreReminderAwalBody": {
     "placeholders": {
       "remaining": {
@@ -2043,8 +2106,8 @@
       }
     }
   },
-  "coreReminderAwalBodyPlain": "আউয়াল ওয়াক্তেই সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
-  "coreReminderJamaatBody": "মসজিদে জামাতের সাথে সালাত আদায়ের চেষ্টা করুন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
+  "coreReminderAwalBodyPlain": "আউয়াল ওয়াক্তেই নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
+  "coreReminderJamaatBody": "মসজিদে জামাতের সাথে নামাজ আদায়ের চেষ্টা করুন। অজুর সময় মিসওয়াক করতে ভুলবেন না। ওয়াক্ত শেষ হতে বাকি {remaining}।",
   "@coreReminderJamaatBody": {
     "placeholders": {
       "remaining": {
@@ -2052,12 +2115,12 @@
       }
     }
   },
-  "coreReminderJamaatBodyPlain": "মসজিদে জামাতের সাথে সালাত আদায়ের চেষ্টা করুন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
+  "coreReminderJamaatBodyPlain": "মসজিদে জামাতের সাথে নামাজ আদায়ের চেষ্টা করুন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
   "coreReminderJumuahBody": "আজ জুমুআ। গোসল করে আগে আগে মসজিদে যান, মন দিয়ে খুতবা শুনুন।",
-  "core_reminder_fajr_body_plain": "ফজরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
-  "core_reminder_dhuhr_body_plain": "যোহরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
-  "core_reminder_asr_body_plain": "আসরের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
-  "core_reminder_maghrib_body_plain": "মাগরিবের সালাত আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
+  "core_reminder_fajr_body_plain": "ফজরের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
+  "core_reminder_dhuhr_body_plain": "যোহরের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
+  "core_reminder_asr_body_plain": "আসরের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
+  "core_reminder_maghrib_body_plain": "মাগরিবের নামাজ আদায় করে নিন। অজুর সময় মিসওয়াক করতে ভুলবেন না।",
   "reminderDefaultBody": "সময় হয়েছে, সম্পন্ন হলে ট্র্যাকারে চিহ্ন দিন।",
   "jamaahReminderBody": "জামাত {time}-এ, প্রস্তুতি নিন।",
   "@jamaahReminderBody": {
@@ -2188,7 +2251,8 @@
   "@minutesBefore": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2322,7 +2386,7 @@
   "appGuideFeatureCategorySettingsTitle": "ব্যাকআপ ও সিঙ্ক",
   "appGuideFeatureCategorySettingsDesc": "ক্লাউড সিঙ্ক, ব্যাকআপ, রিস্টোর এবং ডেটা ম্যানেজমেন্ট শিখুন।",
   "appGuideFeatureDetailDesc": "এই ফিচারের মাধ্যমে আপনি আপনার প্রাত্যহিক আমলগুলো আরও সহজভাবে ট্র্যাক করতে পারবেন।",
-  "appGuideWatchTutorialDesc": "এই ফিচারটি Walkthrough অথবা ভিডিও দেখে শিখুন।",
+  "appGuideWatchTutorialDesc": "এই ফিচারটি ধাপে ধাপে দেখে বা ভিডিও দেখে শিখুন।",
   "appGuideFeatureCategoryDuaTitle": "দোয়া",
   "appGuideFeatureCategoryDuaDesc": "কুরআনের দোয়া, মাসনুন দোয়া এবং দোয়া কালেকশন দেখুন।",
   "appGuideTutorialDuaTitle": "দোয়া ট্র্যাকিং ব্যবহার",
@@ -2408,7 +2472,7 @@
   "reminderReliabilityNotificationsMessage": "Android যেন রিমাইন্ডার সতর্কতা ও অ্যাকশন বোতাম দেখাতে পারে।",
   "reminderReliabilityExactAlarmTitle": "নির্ভুল অ্যালার্ম",
   "reminderReliabilityExactAlarmMessage": "রিমাইন্ডার যেন নির্ধারিত সময়ে বাজতে পারে।",
-  "reminderReliabilityBatteryTitle": "ব্যাকগ্রাউন্ড অটো স্টার্ট (Auto Start)",
+  "reminderReliabilityBatteryTitle": "ব্যাকগ্রাউন্ড অটো-স্টার্ট",
   "reminderReliabilityBatteryMessage": "অপশনাল: Realme/Xiaomi এর মতো ফোনে অ্যালার্ম ঠিকমতো কাজ করার জন্য এটি চালু করা জরুরি।",
   "reminderReliabilityFullScreenTitle": "ফুল-স্ক্রিন অ্যালার্ম",
   "reminderReliabilityFullScreenMessage": "ফোন লক থাকলে স্ট্রং অ্যালার্ম যেন অ্যালার্ম স্ক্রিন খুলতে পারে।",
@@ -2467,7 +2531,8 @@
   "@reminderReliabilityPendingAlarmsMessage": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2535,7 +2600,8 @@
   "@reminderTimeMinutes": {
     "placeholders": {
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2543,7 +2609,8 @@
   "@reminderTimeHours": {
     "placeholders": {
       "hours": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2551,10 +2618,12 @@
   "@reminderTimeHoursMinutes": {
     "placeholders": {
       "hours": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2613,12 +2682,12 @@
   "remindersDailyGroupTitle": "দৈনিক রিমাইন্ডার",
   "remindersWeeklyGroupTitle": "সাপ্তাহিক রিমাইন্ডার",
   "remindersOtherGroupTitle": "অন্যান্য রিমাইন্ডার",
-  "upcomingPrayerRemindersTitle": "আসন্ন সালাতের রিমাইন্ডার",
+  "upcomingPrayerRemindersTitle": "আসন্ন নামাজের রিমাইন্ডার",
   "upcomingAmalRemindersTitle": "আসন্ন আমলের রিমাইন্ডার",
   "upcomingCustomRemindersTitle": "আসন্ন কাস্টম রিমাইন্ডার",
-  "upcomingPrayersAndAmalsTitle": "আসন্ন সালাত ও আমলের রিমাইন্ডার",
-  "prayerAndAmalRemindersTitle": "সালাত ও আমল রিমাইন্ডার",
-  "prayerAndAmalRemindersSubtitle": "৫ ওয়াক্ত সালাত এবং ৩টি দৈনন্দিন আমল রিমাইন্ডার পরিচালনা করুন।",
+  "upcomingPrayersAndAmalsTitle": "আসন্ন নামাজ ও আমলের রিমাইন্ডার",
+  "prayerAndAmalRemindersTitle": "নামাজ ও আমল রিমাইন্ডার",
+  "prayerAndAmalRemindersSubtitle": "৫ ওয়াক্ত নামাজ এবং ৩টি দৈনন্দিন আমল রিমাইন্ডার পরিচালনা করুন।",
   "customRemindersTitle": "কাস্টম রিমাইন্ডার",
   "customRemindersSubtitle": "আপনার ব্যক্তিগত রিমাইন্ডারসমূহ।",
   "noCustomRemindersYet": "এখনো কোনো কাস্টম রিমাইন্ডার নেই।",
@@ -2685,7 +2754,8 @@
   "@reminderSnoozeMinutes": {
     "placeholders": {
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2891,7 +2961,8 @@
   "@itemsPlannedToday": {
     "placeholders": {
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2914,10 +2985,12 @@
   "@showcaseProgressLabel": {
     "placeholders": {
       "currentStep": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "totalSteps": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2956,7 +3029,7 @@
   "amalShowcasePresetAmalsTitle": "দৈনিক আমল যুক্ত করা হয়েছে",
   "amalShowcasePresetAmalsDesc": "সকাল-সন্ধ্যার আজকার, সূরা মুলকের মতো নিয়মিত আমলগুলো আগে থেকেই যোগ করা আছে, প্রতিটি নিজের রুটিনের সময়ে। চাইলে বদলাতে বা মুছতে পারবেন।",
   "amalShowcaseInitialProgressTitle": "প্রাথমিক অগ্রগতি",
-  "amalShowcaseInitialProgressDesc": "আমল সম্পন্ন করার নিয়ম দেখাতে এবং আজকের প্রগ্রেস শুরু করতে মিসওয়াক ও মা-বাবার জন্য দোয়া আমল দুটিকে আগে থেকেই সম্পন্ন (Done) মার্ক করা হয়েছে।",
+  "amalShowcaseInitialProgressDesc": "আমল সম্পন্ন করার নিয়ম দেখাতে এবং আজকের প্রগ্রেস শুরু করতে মিসওয়াক ও মা-বাবার জন্য দোয়া আমল দুটিকে আগে থেকেই সম্পন্ন মার্ক করা হয়েছে।",
   "amalShowcaseRoutineLinkedTitle": "রুটিনের সাথে সংযুক্ত",
   "amalShowcaseRoutineLinkedDesc": "ক্যালেন্ডার আইকন বিশিষ্ট আমলগুলো সরাসরি রুটিন স্লটের (যেমন: ফজর, জোহর) সাথে যুক্ত করা হয়েছে, যা রুটিন ট্যাবেও দেখাবে।",
   "amalShowcaseSilentRemindersTitle": "সাইলেন্ট রিমাইন্ডার",
@@ -3347,34 +3420,34 @@
   "deviceAlarmSettingsIntro": "অ্যালার্ম ঠিকমতো কাজ করার জন্য এবং অ্যাপ বন্ধ থাকলেও যাতে রিমাইন্ডার বাজে, সেজন্য আপনার ফোনের এই সেটিংসগুলো চেক করুন:",
   "deviceGuideXiaomiAutoStartTitle": "অটো-স্টার্ট (সবচেয়ে গুরুত্বপূর্ণ)",
   "deviceGuideXiaomiAutoStartDesc": "অ্যান্ড্রয়েড পারমিশন দেওয়া থাকলেও Xiaomi অনেক সময় লক স্ক্রিনে অ্যালার্ম ব্লক করে দেয়।\n\nদয়া করে Allow করুন:\n• Show on Lock screen\n• Open new windows while running in the background\n• Display pop-up windows\n• Background autostart\n• Battery: No restrictions\n\nএগুলো Xiaomi-র নিজস্ব সেটিংস এবং ম্যানুয়ালি অন করতে হবে।",
-  "deviceGuideXiaomiAutoStartAction": "Permissions ওপেন করুন",
+  "deviceGuideXiaomiAutoStartAction": "পারমিশন খুলুন",
   "deviceGuideXiaomiBatteryTitle": "ব্যাটারি সেটিংস",
   "deviceGuideXiaomiBatteryDesc": "সেটিংস → অ্যাপস → অ্যাপস পরিচালনা (Manage apps) → IAM → ব্যাটারি\n• \"কোনো নিষেধাজ্ঞা নেই\" (No restrictions) / \"Unrestricted\" সিলেক্ট করুন\n• ব্যাকগ্রাউন্ড অ্যাক্টিভিটি চালু করুন = অন (ON)",
-  "deviceGuideXiaomiBatteryAction": "Battery Settings ওপেন করুন",
+  "deviceGuideXiaomiBatteryAction": "ব্যাটারি সেটিংস খুলুন",
   "deviceGuideRealmeAutoLaunchTitle": "অটো-লঞ্চ / স্টার্টআপ",
   "deviceGuideRealmeAutoLaunchDesc": "সেটিংস → অ্যাপস → বিশেষ অ্যাপ অ্যাক্সেস (Special app access) → অটো-লঞ্চ (Auto-launch) / স্টার্টআপ ম্যানেজার\n• IAM = চালু করুন (Enable)\n• সেকেন্ডারি লঞ্চ / ব্যাকগ্রাউন্ড লঞ্চ = এলাও (Allow)",
-  "deviceGuideRealmeAutoLaunchAction": "Auto-launch ওপেন করুন",
+  "deviceGuideRealmeAutoLaunchAction": "অটো-লঞ্চ খুলুন",
   "deviceGuideRealmeBatteryTitle": "ব্যাটারি অপ্টিমাইজেশন",
   "deviceGuideRealmeBatteryDesc": "সেটিংস → ব্যাটারি → ব্যাটারি অপ্টিমাইজেশন\n• IAM → অপ্টিমাইজ করবেন না (Don't optimize)",
-  "deviceGuideRealmeBatteryAction": "Battery Settings ওপেন করুন",
+  "deviceGuideRealmeBatteryAction": "ব্যাটারি সেটিংস খুলুন",
   "deviceGuideVivoAutoStartTitle": "অটো-স্টার্ট",
   "deviceGuideVivoAutoStartDesc": "সেটিংস → অ্যাপস এবং নোটিফিকেশন → অ্যাপ ম্যানেজার → IAM\n• \"অটো-স্টার্ট\" (Auto-start) অন (ON) করুন",
-  "deviceGuideVivoAutoStartAction": "Auto-start ওপেন করুন",
+  "deviceGuideVivoAutoStartAction": "অটো-স্টার্ট খুলুন",
   "deviceGuideVivoBatteryTitle": "ব্যাটারি অপ্টিমাইজেশন",
   "deviceGuideVivoBatteryDesc": "সেটিংস → ব্যাটারি → ব্যাটারি অপ্টিমাইজেশন\n• IAM এর জন্য \"অপ্টিমাইজ করবেন না\" (Don't optimize) সিলেক্ট করুন",
-  "deviceGuideVivoBatteryAction": "Battery Settings ওপেন করুন",
+  "deviceGuideVivoBatteryAction": "ব্যাটারি সেটিংস খুলুন",
   "deviceGuideSamsungSleepTitle": "স্লিপিং অ্যাপস",
   "deviceGuideSamsungSleepDesc": "সেটিংস → ব্যাটারি → ব্যাকগ্রাউন্ড ব্যবহারের সীমাবদ্ধতা (Background usage limits)\n• \"স্লিপিং অ্যাপস\" (Sleeping apps) এবং \"ডিপ স্লিপিং অ্যাপস\" (Deep sleeping apps) থেকে IAM রিমুভ করুন\n• \"কখনো স্লিপিং অ্যাপ নয়\" (Never sleeping apps) তে IAM এড করুন",
-  "deviceGuideSamsungSleepAction": "Battery Limits ওপেন করুন",
+  "deviceGuideSamsungSleepAction": "ব্যাটারির সীমা খুলুন",
   "deviceGuideSamsungBatteryTitle": "ব্যাটারি অপ্টিমাইজেশন",
   "deviceGuideSamsungBatteryDesc": "সেটিংস → অ্যাপস → IAM → ব্যাটারি\n• \"সীমাহীন\" (Unrestricted) সিলেক্ট করুন",
-  "deviceGuideSamsungBatteryAction": "App Info ওপেন করুন",
+  "deviceGuideSamsungBatteryAction": "অ্যাপের তথ্য খুলুন",
   "deviceGuideGenericBackgroundTitle": "ব্যাকগ্রাউন্ড অ্যাক্টিভিটি অনুমোদন করুন",
   "deviceGuideGenericBackgroundDesc": "সেটিংস → অ্যাপস → IAM এ যান\n• অটো-স্টার্ট চালু করুন / ব্যাকগ্রাউন্ড অ্যাক্টিভিটি অনুমোদন করুন",
-  "deviceGuideGenericBackgroundAction": "Auto-start ওপেন করুন",
+  "deviceGuideGenericBackgroundAction": "অটো-স্টার্ট খুলুন",
   "deviceGuideGenericBatteryTitle": "ব্যাটারি অপ্টিমাইজেশন",
   "deviceGuideGenericBatteryDesc": "IAM এর ব্যাটারি সেটিংসে যান\n• \"সীমাহীন\" (Unrestricted) বা \"অপ্টিমাইজ করবেন না\" (Don't optimize) সেট করুন",
-  "deviceGuideGenericBatteryAction": "App Settings ওপেন করুন",
+  "deviceGuideGenericBatteryAction": "অ্যাপ সেটিংস খুলুন",
   "statsPrayerMonthlySummary": "নামাজের মাসিক হিসাব",
   "@statsPrayerMonthlySummary": {},
   "statsPrayerWeeklySummary": "নামাজের সাপ্তাহিক হিসাব",
@@ -3411,10 +3484,12 @@
   "@settingsTileDevicePermissionsSubtitleDone": {
     "placeholders": {
       "done": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -3430,7 +3505,7 @@
   "settingsTilePrivacySecurity": "প্রাইভেসি ও নিরাপত্তা",
   "settingsTilePrivacySecuritySubtitle": "শেয়ারিং, অ্যাপ লক ও ব্যক্তিগত ডেটা",
   "appGuideFeatureCategoryHomeTitle": "আজ ও দৈনিক অগ্রগতি",
-  "appGuideFeatureCategoryHomeDesc": "আজকের ড্যাশবোর্ড, দৈনিক অগ্রগতি এবং Next Best Action সম্পর্কে জানুন।",
+  "appGuideFeatureCategoryHomeDesc": "আজকের ড্যাশবোর্ড, দৈনিক অগ্রগতি আর পরের করণীয় সম্পর্কে জানুন।",
   "appGuideFeatureCategoryPrayerTitle": "নামাজ",
   "appGuideFeatureCategoryPrayerDesc": "নামাজ ট্র্যাকিং, কাজা, সময় এবং পরিসংখ্যান সম্পর্কে জানুন।",
   "appGuideFeatureCategoryAmalTitle": "আমল ও রুটিন",
@@ -3451,7 +3526,7 @@
   "appGuideFeatureDetailStep1": "পেজ খুলুন",
   "appGuideFeatureDetailStep2": "অপশন নির্বাচন করুন",
   "appGuideFeatureDetailStep3": "তথ্য দিন",
-  "appGuideFeatureDetailStep4": "Save করে দিন",
+  "appGuideFeatureDetailStep4": "সেভ করে দিন",
   "appGuideFeatureDetailFaqQ1": "তথ্য সেভ হচ্ছে না কেন?",
   "appGuideFeatureDetailFaqA1": "দয়া করে ইন্টারনেট সংযোগ চেক করুন অথবা অ্যাপটি রিস্টার্ট দিন।",
   "appGuideFeatureDetailFaqQ2": "ভুল তথ্য দিলে কীভাবে পরিবর্তন করব?",
@@ -3468,10 +3543,12 @@
   "@appGuideProgressText": {
     "placeholders": {
       "viewed": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -3509,7 +3586,7 @@
   "appGuideWhereToFind": "কোথায় পাবেন",
   "appGuideBriefSteps": "সংক্ষিপ্ত ধাপ",
   "appGuideWatchTutorial": "টিউটোরিয়াল দেখুন",
-  "appGuideWatchTutorialDesc": "এই ফিচারটি Walkthrough অথবা ভিডিও দেখে শিখুন।",
+  "appGuideWatchTutorialDesc": "এই ফিচারটি ধাপে ধাপে দেখে বা ভিডিও দেখে শিখুন।",
   "appGuideFeatureCategoryDuaTitle": "দোয়া ও জিকির",
   "appGuideFeatureCategoryDuaDesc": "কুরআনের দোয়া, জিকির কাউন্টার, টার্গেট এবং ইতিহাস দেখুন ও জানুন।",
   "appGuideTutorialDuaTitle": "দোয়া ট্র্যাকিং ব্যবহার",
@@ -3700,7 +3777,7 @@
   "appGuideDetail_reflection_nav2": "রিফ্লেকশন",
   "appGuideDetail_reflection_nav3": "জার্নাল",
   "appGuideDetail_reflection_step1": "রিফ্লেকশন ওপেন করুন",
-  "appGuideDetail_reflection_step2": "'New Entry' তে ট্যাপ করুন",
+  "appGuideDetail_reflection_step2": "\"নতুন এন্ট্রি\"-তে ট্যাপ করুন",
   "appGuideDetail_reflection_step3": "আপনার ভাবনাগুলো লিখুন",
   "appGuideDetail_reflection_step4": "রিফ্লেকশন সেভ করুন",
   "appGuideDetail_reflection_faqQ1": "আমার জার্নাল কি প্রাইভেট?",
@@ -3775,7 +3852,7 @@
   "showcaseRoutineSlotHeaderTitle": "সময়ভিত্তিক রুটিন স্লট",
   "showcaseRoutineSlotHeaderDesc": "নামাজের ওয়াক্ত ও দিনের বিভিন্ন সময় অনুযায়ী রুটিন সাজানো হয়েছে যাতে সহজে অভ্যাসে পরিণত করা যায়।",
   "showcaseRoutineTaskListTitle": "কাজের তালিকা",
-  "showcaseRoutineTaskListDesc": "এটি আপনার রুটিনের অল-ইন-ওয়ান কন্ট্রোল সেন্টার। এখান থেকেই সরাসরি সব কাজ করা যাবে: আমল সম্পন্ন (Done) করা, এক ট্যাপে জিকির কাউন্ট বাড়ানো, পড়ার অগ্রগতি আপডেট করা এবং সরাসরি দোয়াতে ট্যাপ করে তা পড়া! আইটেমগুলোর ক্রম পরিবর্তন করতে ডানপাশের হ্যান্ডেল ধরে ড্র্যাগ করতে পারেন।",
+  "showcaseRoutineTaskListDesc": "এটি আপনার রুটিনের অল-ইন-ওয়ান কন্ট্রোল সেন্টার। এখান থেকেই সরাসরি সব কাজ করা যাবে: আমল সম্পন্ন করা, এক ট্যাপে জিকির কাউন্ট বাড়ানো, পড়ার অগ্রগতি আপডেট করা এবং সরাসরি দোয়াতে ট্যাপ করে তা পড়া! আইটেমগুলোর ক্রম পরিবর্তন করতে ডানপাশের হ্যান্ডেল ধরে ড্র্যাগ করতে পারেন।",
   "routineShowcaseAmalTitle": "আমল সম্পন্ন করুন",
   "routineShowcaseAmalDesc": "আপনার রুটিন তালিকা থেকেই সরাসরি চ্যাপ্টা চেকবক্সে টিক দিয়ে মিসওয়াক বা সুন্নাহ নামাজের মতো আমলগুলো সম্পন্ন করতে পারবেন!",
   "routineShowcaseDhikrTitle": "জিকির গণনা করুন",
@@ -3858,7 +3935,7 @@
 "alarmWakeUpDuaTitle": "ঘুম থেকে ওঠার দোয়া",
   "reminderMissionDhikrTextLabel": "জিকিরের লেখা",
   "reminderMissionTapCountLabel": "ট্যাপ সংখ্যা",
-  "reminderTestAlarmScreenUi": "অ্যালার্ম স্ক্রিন UI টেস্ট করুন",
+  "reminderTestAlarmScreenUi": "অ্যালার্ম স্ক্রিন টেস্ট করুন",
   "reminderScheduleLabel": "সময়সূচি",
   "reminderTimeLabel": "সময়",
   "husnaMissionProgress": "আসমাউল হুসনা মিশন ({current}/{total})",
@@ -3976,9 +4053,9 @@
   "@onboardingExitConfirmTitle": {},
   "onboardingExitConfirmBody": "এটি আপনাকে মূল অ্যাপে ফিরিয়ে নিয়ে যাবে।",
   "@onboardingExitConfirmBody": {},
-  "onboardingExitConfirmAction": "Exit",
+  "onboardingExitConfirmAction": "বের হন",
   "@onboardingExitConfirmAction": {},
-  "onboardingExitConfirmCancel": "Continue",
+  "onboardingExitConfirmCancel": "চালিয়ে যান",
   "@onboardingExitConfirmCancel": {},
   "splashAppTitle": "ইসলামিক আমল ট্র্যাকার",
   "@splashAppTitle": {},
@@ -4003,7 +4080,7 @@
   "reliabilityPromptFullScreenTitle": "লক-স্ক্রিনে ফুল-স্ক্রিন রিমাইন্ডার",
   "reliabilityPromptFullScreenDesc": "নামাজের রিমাইন্ডার লক-স্ক্রিনে পুরো স্ক্রিনে দেখাতে এই অনুমতি লাগে।",
   "reliabilityPromptAutoStartTitle": "অটো-স্টার্ট",
-  "reliabilityPromptAutoStartDesc": "{brand} ফোনে এই অ্যাপের জন্য Auto-start / ব্যাকগ্রাউন্ড অ্যাক্টিভিটিও চালু করুন।",
+  "reliabilityPromptAutoStartDesc": "{brand} ফোনে এই অ্যাপের জন্য অটো-স্টার্ট / ব্যাকগ্রাউন্ড অ্যাক্টিভিটিও চালু করুন।",
   "reliabilityPromptEnable": "চালু করুন",
   "reliabilityPromptAllow": "অনুমতি দিন",
   "reliabilityPromptOpen": "খুলুন",
@@ -4132,7 +4209,7 @@
   "dhikrIntervalChannelDescription": "দিনের বেলা দরুদ ও ইস্তিগফারের রিমাইন্ডার",
   "dhikrIntervalCountInvalid": "১ থেকে ১০০০-এর মধ্যে একটা সংখ্যা দিন",
   "dhikrIntervalFullScreen": "লক স্ক্রিনে পুরো স্ক্রিনে দেখাও",
-  "dhikrIntervalFullScreenDesc": "ফোন লক থাকলে পুরো স্ক্রিন জুড়ে আসবে। ফোন ব্যবহারের সময় উপরে banner হিসেবে আসবে।",
+  "dhikrIntervalFullScreenDesc": "ফোন লক থাকলে পুরো স্ক্রিন জুড়ে আসবে। ফোন ব্যবহারের সময় উপরে ব্যানার হিসেবে আসবে।",
   "dhikrIntervalNotifClose": "বন্ধ করুন",
   "dhikrIntervalPreviewBoth": "দুটো একসাথে দেখুন (১ মিনিট পরে)",
   "dhikrIntervalPreviewBothScheduled": "১ মিনিট পরে আসবে। পুরো স্ক্রিন দেখতে এখন ফোন লক করে রাখুন।",
@@ -4154,11 +4231,11 @@
   "plannerDurationHm": "{hours} ঘণ্টা {minutes} মিনিট",
   "plannerDurationH": "{hours} ঘণ্টা",
   "plannerDurationM": "{minutes} মিনিট",
-  "plannerNoLocation": "নামাজের location দেওয়া নেই, তাই এখানে নামাজের সময় আনুমানিক। নামাজ পাতায় location দিন।",
-  "plannerEmptyTitle": "এখনো কোনো block নেই",
-  "plannerEmptyBody": "পড়াশোনা, কাজ, ব্যায়াম, ঘুম, দিনে যা যা আছে, সময়ের block হিসেবে যোগ করুন। নামাজের সাথে বেঁধে দিলে block প্রতিদিন নামাজের সময়ের সাথে সরে যাবে।",
-  "plannerAddBlock": "Block যোগ করুন",
-  "plannerEditBlock": "Block বদলান",
+  "plannerNoLocation": "নামাজের লোকেশন দেওয়া নেই, তাই এখানে নামাজের সময় আনুমানিক। নামাজ পাতায় লোকেশন দিন।",
+  "plannerEmptyTitle": "এখনো কোনো ব্লক নেই",
+  "plannerEmptyBody": "পড়াশোনা, কাজ, ব্যায়াম, ঘুম, দিনে যা যা আছে, সময়ের ব্লক হিসেবে যোগ করুন। নামাজের সাথে বেঁধে দিলে ব্লক প্রতিদিন নামাজের সময়ের সাথে সরে যাবে।",
+  "plannerAddBlock": "ব্লক যোগ করুন",
+  "plannerEditBlock": "ব্লক বদলান",
   "plannerBlockTitle": "নাম",
   "plannerBlockTitleHint": "যেমন: গণিত",
   "plannerBlockTitleRequired": "নাম লিখুন",
@@ -4170,7 +4247,7 @@
   "plannerCategoryIcon": "আইকন",
   "plannerCategoryColor": "রঙ",
   "plannerRemoveCategory": "বিভাগ সরান",
-  "plannerRemoveCategoryBody": "তালিকা থেকে সরে যাবে। যে block-এ এটা আছে, সেগুলোতে থেকে যাবে।",
+  "plannerRemoveCategoryBody": "তালিকা থেকে সরে যাবে। যে ব্লকে এটা আছে, সেগুলোতে থেকে যাবে।",
   "plannerStart": "শুরু",
   "plannerEnd": "শেষ",
   "plannerFixedTime": "নির্দিষ্ট সময়",
@@ -4188,7 +4265,7 @@
   "plannerPreview": "{day}: {range}",
   "plannerNextDay": "পরের দিন",
   "plannerOverlapWarning": "এই সময়ের মধ্যে {prayers} পড়েছে।",
-  "plannerDeleteTitle": "Block মুছবেন?",
+  "plannerDeleteTitle": "ব্লক মুছবেন?",
   "plannerDeleteBody": "আগের দিনগুলোর চিহ্ন থেকে যাবে।",
   "plannerStatusDone": "হয়েছে",
   "plannerStatusPartial": "আংশিক",
@@ -4198,38 +4275,38 @@
   "plannerRoutineAmal": "রুটিনের আমল: {items}",
   "plannerCatIbadah": "ইবাদত",
   "plannerCatStudy": "পড়াশোনা",
-  "plannerCatSkill": "Skill শেখা",
+  "plannerCatSkill": "দক্ষতা শেখা",
   "plannerCatWork": "কাজ",
   "plannerCatHealth": "স্বাস্থ্য",
   "plannerCatFamily": "পরিবার",
   "plannerCatRest": "বিশ্রাম",
   "plannerCatSleep": "ঘুম",
   "plannerNowAt": "এখন · {time}",
-  "plannerTemplates": "Template",
-  "plannerUseTemplate": "Template থেকে শুরু",
-  "plannerTemplatePickTitle": "একটা template বেছে নিন",
-  "plannerTemplatePickBody": "পরে প্রতিটা block নিজের মতো বদলাতে পারবেন।",
-  "plannerTemplateBlockCount": "{count}টা block",
-  "plannerTemplateReviewBody": "যেগুলো লাগবে না সেগুলোর টিক তুলে দিন। আগের block-গুলো যেমন আছে তেমনই থাকবে।",
+  "plannerTemplates": "টেমপ্লেট",
+  "plannerUseTemplate": "টেমপ্লেট থেকে শুরু",
+  "plannerTemplatePickTitle": "একটা টেমপ্লেট বেছে নিন",
+  "plannerTemplatePickBody": "পরে প্রতিটা ব্লক নিজের মতো বদলাতে পারবেন।",
+  "plannerTemplateBlockCount": "{count}টা ব্লক",
+  "plannerTemplateReviewBody": "যেগুলো লাগবে না সেগুলোর টিক তুলে দিন। আগের ব্লকগুলো যেমন আছে তেমনই থাকবে।",
   "plannerTemplateAlreadyAdded": "আগে থেকেই আছে",
-  "plannerTemplateAdd": "{count}টা block যোগ করুন",
-  "plannerTemplateAdded": "{count}টা block যোগ হয়েছে",
+  "plannerTemplateAdd": "{count}টা ব্লক যোগ করুন",
+  "plannerTemplateAdded": "{count}টা ব্লক যোগ হয়েছে",
   "plannerNextBlock": "পরের রুটিন",
   "plannerStartsIn": "{duration} পরে",
   "plannerThenAt": "এরপর {title}, {time}",
   "plannerReminder": "রিমাইন্ডার",
   "plannerReminderAdd": "রিমাইন্ডার দিন",
-  "plannerReminderSaveAndAdd": "Save করে রিমাইন্ডার দিন",
-  "plannerReminderAtStart": "Block শুরুর সময়ে",
+  "plannerReminderSaveAndAdd": "সেভ করে রিমাইন্ডার দিন",
+  "plannerReminderAtStart": "ব্লক শুরুর সময়ে",
   "plannerReminderBefore": "শুরুর {minutes} মিনিট আগে",
   "plannerReminderAfter": "শুরুর {minutes} মিনিট পরে",
   "plannerReminderOwnTime": "নিজের ঠিক করা সময়ে",
   "plannerReminderOff": "বন্ধ আছে",
   "plannerReminderEdit": "রিমাইন্ডার বদলান",
   "plannerReminderRemove": "রিমাইন্ডার সরান",
-  "plannerReminderFollows": "Block-এর সময় বদলালে রিমাইন্ডারও সাথে সরে যাবে।",
+  "plannerReminderFollows": "ব্লকের সময় বদলালে রিমাইন্ডারও সাথে সরে যাবে।",
   "plannerReminderDailyNote": "নামাজের সাথে বাঁধা রিমাইন্ডার প্রতিদিন বাজে।",
-  "plannerReminderNoOnce": "একবারের block-এ রিমাইন্ডার দেওয়া যায় না।",
+  "plannerReminderNoOnce": "একবারের ব্লকে রিমাইন্ডার দেওয়া যায় না।",
   "amalSunDone": "{done}/{total} আমল হয়েছে",
   "amalSunAll": "সব আমল",
   "amalSunAnytime": "যেকোনো সময়",
@@ -4242,7 +4319,7 @@
   "routineBuiltinTimes": "তৈরি সময়",
   "routineBuiltinTimesHint": "টিক দেওয়াগুলো এখন রুটিনে আছে। চাপলে যোগ হয় বা সরে যায়।",
   "routineMakeOwnTime": "নিজের সময় বানান",
-  "routineFromTemplate": "পুরো দিনের template থেকে শুরু করুন",
+  "routineFromTemplate": "পুরো দিনের টেমপ্লেট থেকে শুরু করুন",
   "routineTimeHasItems": "এই সময়ে জিনিস আছে, তাই এটা রুটিনে থাকবে। সরাতে আগে জিনিসগুলো সরান।",
   "routineBadgeBuiltin": "তৈরি সময়",
   "routineTimeMenu": "সময়ের অপশন",
@@ -4275,7 +4352,7 @@
   "routineNudgeTimeOff": "এই সময়ের স্বয়ংক্রিয় রিমাইন্ডার বন্ধ করুন",
   "routineNudgeTimeOn": "এই সময়ের স্বয়ংক্রিয় রিমাইন্ডার চালু করুন",
   "showcaseRoutineNudgeTitle": "রুটিনের রিমাইন্ডার",
-  "showcaseRoutineNudgeDesc": "চালু করলে প্রতিটা সময় শুরুর ও শেষের ১০ মিনিট আগে মৃদু notification আসবে, বাকি কাজের নামসহ। আলাদা করে কিছু বসাতে হবে না।",
+  "showcaseRoutineNudgeDesc": "চালু করলে প্রতিটা সময় শুরুর ও শেষের ১০ মিনিট আগে মৃদু নোটিফিকেশন আসবে, বাকি কাজের নামসহ। আলাদা করে কিছু বসাতে হবে না।",
   "goalsTabToday": "আজ",
   "goalsTabGoals": "লক্ষ্য",
   "goalsNewGoal": "নতুন লক্ষ্য",
@@ -4283,11 +4360,11 @@
   "goalsNewTask": "নতুন কাজ",
   "goalsTemplates": "তৈরি লক্ষ্য",
   "goalsTemplateSheetTitle": "তৈরি লক্ষ্য থেকে শুরু করুন",
-  "goalsTemplateHint": "এগুলো শুধু পরামর্শ: save করার আগে যেকোনো কিছু বদলাতে বা বাদ দিতে পারবেন।",
+  "goalsTemplateHint": "এগুলো শুধু পরামর্শ: সেভ করার আগে যেকোনো কিছু বদলাতে বা বাদ দিতে পারবেন।",
   "goalsTemplateSteps": "{count}টা ধাপ",
   "goalsTemplateDays": "{count} দিন",
   "goalsEmptyTitle": "এখনো কোনো লক্ষ্য নেই",
-  "goalsEmptyBody": "একটা লক্ষ্য যোগ করুন, যেমন কোনো skill শেখা বা কুরআন খতম। ধাপে ভাগ করুন, আর কাজগুলো দিন ও রুটিনের সময়ের সাথে জুড়ে দিন।",
+  "goalsEmptyBody": "একটা লক্ষ্য যোগ করুন, যেমন কোনো দক্ষতা শেখা বা কুরআন খতম। ধাপে ভাগ করুন, আর কাজগুলো দিন ও রুটিনের সময়ের সাথে জুড়ে দিন।",
   "goalsSectionActive": "লক্ষ্য",
   "goalsSectionUpcoming": "সামনের কাজ",
   "goalsSectionNoDate": "অন্য কাজ",
@@ -4297,7 +4374,7 @@
   "goalsOverdueTasks": "আগের দিনের বাকি কাজ",
   "goalsMoveToToday": "আজকে আনুন",
   "goalsTitleLabel": "লক্ষ্য",
-  "goalsTitleHint": "যেমন: Flutter শেখা",
+  "goalsTitleHint": "যেমন: কুরআন খতম",
   "goalsTitleRequired": "লক্ষ্যটা লিখুন",
   "goalsNoCategory": "কোনোটা না",
   "goalsTargetDate": "শেষ তারিখ",
@@ -4380,7 +4457,7 @@
   "weeklyReviewAllKeep": "সব যেমন আছে",
   "weeklyReviewFocusHint": "পরের সপ্তাহে যে লক্ষ্যগুলো আগে রাখবেন, এমন {max}টি পর্যন্ত বাছুন। ঐচ্ছিক।",
   "weeklyReviewFocusCount": "{max}টির মধ্যে {count}টি বাছা হয়েছে",
-  "weeklyReviewFocusEmpty": "কোনো চলমান লক্ষ্য নেই। লক্ষ্য tab থেকে যেকোনো সময় নতুন লক্ষ্য যোগ করতে পারেন।",
+  "weeklyReviewFocusEmpty": "কোনো চলমান লক্ষ্য নেই। লক্ষ্য ট্যাব থেকে যেকোনো সময় নতুন লক্ষ্য যোগ করতে পারেন।",
   "weeklyReviewWentWell": "কী ভালো হলো?",
   "weeklyReviewToChange": "কী বদলাব?",
   "weeklyReviewNotesHint": "দুটোই ঐচ্ছিক।",
@@ -4403,7 +4480,7 @@
   "focusPhaseShortBreak": "ছোট বিরতি",
   "focusPhaseLongBreak": "লম্বা বিরতি",
   "focusPaused": "থেমে আছে",
-  "focusFinishedNotice": "ফোকাস শেষ। app খুললে হিসাবে যোগ হবে।",
+  "focusFinishedNotice": "ফোকাস শেষ। অ্যাপ খুললে হিসাবে যোগ হবে।",
   "focusPause": "থামান",
   "focusResume": "আবার চালু",
   "focusStop": "শেষ করুন",
@@ -4419,8 +4496,8 @@
   "focusWorkLength": "কাজ (মিনিট)",
   "focusShortBreakLength": "ছোট বিরতি (মিনিট)",
   "focusLongBreakLength": "লম্বা বিরতি (মিনিট)",
-  "focusLongBreakEvery": "কত round পর লম্বা বিরতি",
-  "focusRounds": "মোট round",
+  "focusLongBreakEvery": "কত রাউন্ড পর লম্বা বিরতি",
+  "focusRounds": "মোট রাউন্ড",
   "focusBlockUntil": "{time} পর্যন্ত",
   "focusStopwatchHint": "আপনি শেষ না করা পর্যন্ত সময় গুনবে।",
   "focusNoLink": "নির্দিষ্ট কিছু না",
@@ -4428,8 +4505,8 @@
   "focusRunning": "ফোকাস চলছে",
   "focusNoneRunning": "কোনো ফোকাস চলছে না।",
   "focusDiscard": "বাদ দিন",
-  "focusDiscardConfirm": "এই session বাদ দেবেন? সময়টা হিসাবে যোগ হবে না।",
-  "focusStopConfirm": "session শেষ করে হিসাবে রাখবেন?",
+  "focusDiscardConfirm": "এই সেশন বাদ দেবেন? সময়টা হিসাবে যোগ হবে না।",
+  "focusStopConfirm": "সেশন শেষ করে হিসাবে রাখবেন?",
   "focusSaved": "{time} ফোকাস হিসাবে যোগ হয়েছে",
   "focusTooShort": "এক মিনিটের কম, তাই রাখা হয়নি।",
   "focusToday": "আজ: {time}",
@@ -4437,7 +4514,7 @@
   "focusAddManual": "হাতে সময় যোগ",
   "focusManualTitle": "ফোকাসের সময় লিখুন",
   "focusEditManual": "ফোকাসের সময় বদলান",
-  "focusManualHint": "timer চালাতে ভুলে গেছেন? এখানে লিখুন। শেষ ৭ দিনের হিসাব বদলানো যায়।",
+  "focusManualHint": "টাইমার চালাতে ভুলে গেছেন? এখানে লিখুন। শেষ ৭ দিনের হিসাব বদলানো যায়।",
   "focusDay": "দিন",
   "focusHours": "ঘণ্টা",
   "focusMinutesField": "মিনিট",
@@ -4450,7 +4527,7 @@
   "focusAlreadyRunning": "একটা ফোকাস চলছে। নতুনটা শুরু করলে আগেরটা শেষ হয়ে হিসাবে যোগ হবে।",
   "focusGoal": "লক্ষ্য",
   "focusNoGoal": "লক্ষ্য ছাড়া",
-  "focusRoundOf": "round {round}/{total}",
+  "focusRoundOf": "রাউন্ড {round}/{total}",
   "focusElapsed": "ফোকাস হয়েছে",
   "focusRemaining": "বাকি",
   "timeTab": "সময়",
@@ -4464,7 +4541,7 @@
   "timeStreakDays": "{count} দিন",
   "timeBestHour": "সবচেয়ে বেশি {time}-এর দিকে",
   "timeRoutineScore": "রুটিন ও সময়",
-  "timeRoutineScoreHint": "নিজের block শেষ আর পরিকল্পনার কতটা সময় হলো",
+  "timeRoutineScoreHint": "নিজের ব্লক শেষ আর পরিকল্পনার কতটা সময় হলো",
   "timeRoutineScoreNone": "এই দিনের কোনো পরিকল্পনা নেই",
   "timeByCategory": "বিভাগ ধরে",
   "timeTargets": "দৈনিক লক্ষ্য",
@@ -4477,33 +4554,33 @@
   "reflectionFocusOfPlan": "ফোকাস: পরিকল্পনার {plan}-এর মধ্যে {time} ({percent}%)",
   "screenTimeTitle": "ফোনে সময়",
   "screenTimeAskTitle": "ফোনে কত সময় যায় দেখতে চান?",
-  "screenTimeAskBody": "Android-এর Usage access দিলে app দেখাতে পারবে সময় নষ্টের app-এ কত গেল, পড়াশোনা/কাজের block আর নামাজের ওয়াক্তে phone-এ কত গেল, আর কতবার phone খোলা হলো। শুধু পড়া হবে, এই phone-এই থাকবে, কখনো sync বা শেয়ার হবে না।",
-  "screenTimeAllow": "Settings-এ চালু করুন",
+  "screenTimeAskBody": "Android-এর ব্যবহারের তথ্য (Usage access) দিলে অ্যাপ দেখাতে পারবে সময় নষ্টের অ্যাপে কত গেল, পড়াশোনা/কাজের ব্লক আর নামাজের ওয়াক্তে ফোন-এ কত গেল, আর কতবার ফোন খোলা হলো। শুধু পড়া হবে, এই ফোনেই থাকবে, কখনো sync বা শেয়ার হবে না।",
+  "screenTimeAllow": "সেটিংসে চালু করুন",
   "screenTimeNotNeeded": "দরকার নেই",
   "screenTimeShowCard": "ফোনে সময় দেখুন",
-  "screenTimeWaste": "সময় নষ্টের app",
+  "screenTimeWaste": "সময় নষ্টের অ্যাপ",
   "screenTimeMostly": "বেশি {app}",
-  "screenTimeUnlocks": "phone খোলা",
+  "screenTimeUnlocks": "ফোন খোলা",
   "screenTimeTotal": "মোট {time}",
-  "screenTimeInBlocks": "পড়াশোনা/কাজের block-এ",
+  "screenTimeInBlocks": "পড়াশোনা/কাজের ব্লকে",
   "screenTimeInPrayer": "নামাজের ওয়াক্তে",
   "screenTimeChangeKind": "ধরন বদলান",
   "screenTimeKindWork": "কাজের",
   "screenTimeKindNeutral": "সাধারণ",
   "screenTimeKindWaste": "সময় নষ্টের",
-  "screenTimeShowAll": "সব app দেখুন",
+  "screenTimeShowAll": "সব অ্যাপ দেখুন",
   "screenTimeShowLess": "কম দেখুন",
-  "screenTimePrivacy": "এই হিসাব শুধু এই phone-এই থাকে।",
-  "screenTimeLineWaste": "সময় নষ্টের app-এ {time}",
-  "screenTimeLineWasteMostly": "সময় নষ্টের app-এ {time}, বেশি {app}",
-  "screenTimeLineBlocks": "পড়াশোনা/কাজের block-এ {time}",
+  "screenTimePrivacy": "এই হিসাব শুধু এই ফোনেই থাকে।",
+  "screenTimeLineWaste": "সময় নষ্টের অ্যাপে {time}",
+  "screenTimeLineWasteMostly": "সময় নষ্টের অ্যাপে {time}, বেশি {app}",
+  "screenTimeLineBlocks": "পড়াশোনা/কাজের ব্লকে {time}",
   "salahLockTitle": "সালাত লক",
-  "salahLockSubtitle": "নামাজের সময় সময়-নষ্টের app লক",
-  "salahLockIntro": "আপনার বাছাই করা প্রতিটি নামাজের সময়ে কিছুক্ষণ বাছাই করা app-গুলোর ওপর একটা লক স্ক্রিন আসবে। নামাজ পড়ে \"নামাজ পড়েছি\" চাপলেই লক সঙ্গে সঙ্গে শেষ।",
+  "salahLockSubtitle": "নামাজের সময় সময়-নষ্টের অ্যাপ লক",
+  "salahLockIntro": "আপনার বাছাই করা প্রতিটি নামাজের সময়ে কিছুক্ষণ বাছাই করা অ্যাপগুলোর ওপর একটা লক স্ক্রিন আসবে। নামাজ পড়ে \"নামাজ পড়েছি\" চাপলেই লক সঙ্গে সঙ্গে শেষ।",
   "salahLockMasterSwitch": "সালাত লক চালু করুন",
   "salahLockPermissionsTitle": "এই ফোনে যা লাগবে",
-  "salahLockPermUsage": "App ব্যবহারের তথ্য (কোন app খোলা আছে বুঝতে)",
-  "salahLockPermOverlay": "অন্য app-এর ওপরে দেখানো (লক স্ক্রিন দেখাতে)",
+  "salahLockPermUsage": "অ্যাপ ব্যবহারের তথ্য (কোন অ্যাপ খোলা আছে বুঝতে)",
+  "salahLockPermOverlay": "অন্য অ্যাপের ওপরে দেখানো (লক স্ক্রিন দেখাতে)",
   "salahLockAllow": "অনুমতি দিন",
   "salahLockAllowed": "দেওয়া আছে",
   "salahLockNeedsPermission": "অনুমতি বাকি: লক এখনো কাজ করবে না",
@@ -4518,20 +4595,20 @@
   "salahLockMinutes": "{minutes} মিনিট",
   "salahLockTodayRange": "আজ {start} – {end}",
   "salahLockNoJamaah": "জামাতের সময় সেট নেই; ওয়াক্ত শুরু থেকে ধরা হবে।",
-  "salahLockAppsTitle": "যে app-গুলো লক হবে",
-  "salahLockAppsCount": "{count}টি app",
+  "salahLockAppsTitle": "যে অ্যাপগুলো লক হবে",
+  "salahLockAppsCount": "{count}টি অ্যাপ",
   "salahLockAppsEdit": "বদলান",
-  "salahLockAppsHint": "সময় নষ্টের app আগে থেকেই বাছা আছে। ফোন, SMS আর এই app কখনো লক হয় না।",
-  "salahLockAppsEmpty": "এই ফোনে কোনো app পাওয়া যায়নি।",
-  "salahLockAppsSearch": "App খুঁজুন",
-  "salahLockUnlockRule": "জরুরি হলে: একটা বাক্য লিখে ৩০ সেকেন্ড অপেক্ষা করলে app ১০ মিনিটের জন্য খুলবে, দিনে ৩ বার পর্যন্ত।",
-  "salahLockPhoneOnly": "App-এর তালিকা শুধু এই ফোনে থাকে; নামাজের সময়গুলো আপনার সব ফোনে যায়।",
-  "salahLockCardOff": "বন্ধ · নামাজের সময় সময়-নষ্টের app লক করুন",
+  "salahLockAppsHint": "সময় নষ্টের অ্যাপ আগে থেকেই বাছা আছে। ফোন, SMS আর এই অ্যাপ কখনো লক হয় না।",
+  "salahLockAppsEmpty": "এই ফোনে কোনো অ্যাপ পাওয়া যায়নি।",
+  "salahLockAppsSearch": "অ্যাপ খুঁজুন",
+  "salahLockUnlockRule": "জরুরি হলে: একটা বাক্য লিখে ৩০ সেকেন্ড অপেক্ষা করলে অ্যাপ ১০ মিনিটের জন্য খুলবে, দিনে ৩ বার পর্যন্ত।",
+  "salahLockPhoneOnly": "অ্যাপের তালিকা শুধু এই ফোনে থাকে; নামাজের সময়গুলো আপনার সব ফোনে যায়।",
+  "salahLockCardOff": "বন্ধ · নামাজের সময় সময়-নষ্টের অ্যাপ লক করুন",
   "salahLockCardNext": "চালু · পরের লক {time}",
   "salahLockCardOn": "চালু",
   "salahLockSentence": "I am opening this app at prayer time knowingly",
   "salahLockScreenTitle": "{prayer}-এর সময়",
-  "salahLockScreenUntil": "{time} পর্যন্ত এই app লক",
+  "salahLockScreenUntil": "{time} পর্যন্ত এই অ্যাপ লক",
   "salahLockPrayed": "নামাজ পড়েছি",
   "salahLockOpenAnyway": "তবুও খুলুন",
   "salahLockGoBack": "ফিরে যান",
@@ -4539,7 +4616,7 @@
   "salahLockWait": "অপেক্ষা করুন… {seconds} সে",
   "salahLockUnlocksLeft": "আজ আর {count} বার",
   "salahLockNoUnlocksLeft": "আজ আর খোলার সুযোগ নেই",
-  "salahLockNotificationBody": "{prayer}: {time} পর্যন্ত সময়-নষ্টের app লক",
+  "salahLockNotificationBody": "{prayer}: {time} পর্যন্ত সময়-নষ্টের অ্যাপ লক",
   "strictLockChannel": "অ্যাপ লক",
   "salahLockPause": "কিছুদিন বন্ধ রাখুন",
   "salahLockPauseToday": "শুধু আজ",
@@ -4548,66 +4625,66 @@
   "salahLockResume": "আবার চালু করুন",
   "salahLockExcusedHint": "কোনো নামাজ 'ছাড়' চিহ্নিত করলে সেটার লকও হবে না।",
   "focusLockTitle": "ফোকাস লক",
-  "focusLockSubtitle": "পড়াশোনা বা কাজের সময় মনোযোগ নষ্টের app লক",
-  "focusLockIntro": "Focus timer চলার সময়, অথবা আপনার বাছাই করা রুটিনের সময়ে, বাছাই করা app-গুলোর ওপর লক স্ক্রিন আসবে।",
+  "focusLockSubtitle": "পড়াশোনা বা কাজের সময় মনোযোগ নষ্টের অ্যাপ লক",
+  "focusLockIntro": "ফোকাস টাইমার চলার সময়, অথবা আপনার বাছাই করা রুটিনের সময়ে, বাছাই করা অ্যাপগুলোর ওপর লক স্ক্রিন আসবে।",
   "focusLockMasterSwitch": "ফোকাস লক চালু করুন",
   "focusLockWhenTitle": "কখন",
-  "focusLockTimer": "Focus timer চলার সময়",
-  "focusLockTimerHint": "শুধু কাজের সময়; বিরতি আর থামানো timer-এ লক থাকে না।",
-  "focusLockTimesHint": "আর এই রুটিনের সময়গুলোতে, timer চলুক বা না চলুক:",
+  "focusLockTimer": "ফোকাস টাইমার চলার সময়",
+  "focusLockTimerHint": "শুধু কাজের সময়; বিরতি আর থামানো টাইমারে লক থাকে না।",
+  "focusLockTimesHint": "আর এই রুটিনের সময়গুলোতে, টাইমার চলুক বা না চলুক:",
   "focusLockNoTimes": "এখনো কোনো রুটিনের সময় নেই। আমার দিন থেকে যোগ করুন।",
   "focusLockDifficultyTitle": "জরুরি দরকারে খুলতে চাইলে",
   "focusLockSoft": "নরম",
   "focusLockMedium": "মাঝারি",
-  "focusLockSoftRule": "একটা প্রশ্ন আর ১০ সেকেন্ড অপেক্ষা; তারপর app ৫ মিনিটের জন্য খুলবে।",
-  "focusLockMediumRule": "একটা বাক্য লিখে ৩০ সেকেন্ড অপেক্ষা; তারপর app ১০ মিনিটের জন্য খুলবে, দিনে ৩ বার পর্যন্ত।",
-  "focusLockPhoneOnly": "App-এর তালিকা শুধু এই ফোনে থাকে; সময় আর বাধার মাত্রা আপনার সব ফোনে যায়।",
-  "focusLockCardOff": "বন্ধ · ফোকাসের সময় মনোযোগ নষ্টের app লক করুন",
+  "focusLockSoftRule": "একটা প্রশ্ন আর ১০ সেকেন্ড অপেক্ষা; তারপর অ্যাপ ৫ মিনিটের জন্য খুলবে।",
+  "focusLockMediumRule": "একটা বাক্য লিখে ৩০ সেকেন্ড অপেক্ষা; তারপর অ্যাপ ১০ মিনিটের জন্য খুলবে, দিনে ৩ বার পর্যন্ত।",
+  "focusLockPhoneOnly": "অ্যাপের তালিকা শুধু এই ফোনে থাকে; সময় আর বাধার মাত্রা আপনার সব ফোনে যায়।",
+  "focusLockCardOff": "বন্ধ · ফোকাসের সময় মনোযোগ নষ্টের অ্যাপ লক করুন",
   "focusLockCardRunning": "এখন লক চলছে · {time} পর্যন্ত",
   "focusLockInThisTime": "এই সময়ে ফোকাস লক",
-  "focusLockInThisTimeHint": "পুরো সময়টা বাছাই করা app লক থাকবে।",
+  "focusLockInThisTimeHint": "পুরো সময়টা বাছাই করা অ্যাপ লক থাকবে।",
   "focusLockTurnOnFirst": "এটা চালু করলে ফোকাস লকও চালু হবে।",
   "focusLockDefaultTitle": "ফোকাস",
   "focusLockSentence": "I am leaving my focus time knowingly",
   "focusLockScreenTitle": "এখন {title}-এর সময়",
   "focusLockSoftQuestion": "আসলেই এখন খুলবেন? ফোকাসের সময় চলছে।",
-  "focusLockNotificationBody": "{title}: {time} পর্যন্ত app লক",
-  "strictDndTitle": "লকের সময় Do Not Disturb",
-  "strictDndHint": "কল আর notification চুপ থাকবে, alarm বাজবে। লক শেষে ফোন আগের অবস্থায় ফিরে যাবে।",
+  "focusLockNotificationBody": "{title}: {time} পর্যন্ত অ্যাপ লক",
+  "strictDndTitle": "লকের সময় ডু নট ডিস্টার্ব",
+  "strictDndHint": "কল আর নোটিফিকেশন চুপ থাকবে, অ্যালার্ম বাজবে। লক শেষে ফোন আগের অবস্থায় ফিরে যাবে।",
   "strictDndNeedsAccess": "\"Do Not Disturb access\" অনুমতি লাগবে",
   "sleepLockTitle": "ঘুমের লক",
-  "sleepLockSubtitle": "রাতে ফজর পর্যন্ত app লক",
-  "sleepLockIntro": "রাতে আপনার ঠিক করা সময় থেকে ফজর পর্যন্ত বাছাই করা app-গুলোর ওপর লক স্ক্রিন আসবে, যাতে সময়মতো ঘুমাতে পারেন আর ফজরে উঠতে পারেন।",
+  "sleepLockSubtitle": "রাতে ফজর পর্যন্ত অ্যাপ লক",
+  "sleepLockIntro": "রাতে আপনার ঠিক করা সময় থেকে ফজর পর্যন্ত বাছাই করা অ্যাপগুলোর ওপর লক স্ক্রিন আসবে, যাতে সময়মতো ঘুমাতে পারেন আর ফজরে উঠতে পারেন।",
   "sleepLockMasterSwitch": "ঘুমের লক চালু করুন",
   "sleepLockStart": "শুরু",
   "sleepLockEnd": "শেষ",
   "sleepLockEndFajr": "ফজরের ওয়াক্তে",
   "sleepLockEndFixed": "নির্দিষ্ট সময়ে",
   "sleepLockRange": "{start} – {end}",
-  "sleepLockCardOff": "বন্ধ · রাতে ফজর পর্যন্ত app লক করুন",
+  "sleepLockCardOff": "বন্ধ · রাতে ফজর পর্যন্ত অ্যাপ লক করুন",
   "sleepLockSentence": "I am staying up knowingly instead of sleeping",
   "sleepLockScreenTitle": "এখন ঘুমের সময়",
   "sleepLockSoftQuestion": "আসলেই এখন খুলবেন? এখন ঘুমের সময়।",
-  "sleepLockNotificationBody": "{time} পর্যন্ত app লক",
+  "sleepLockNotificationBody": "{time} পর্যন্ত অ্যাপ লক",
   "dailyLimitTitle": "দৈনিক সীমা",
-  "dailyLimitSubtitle": "App-এর জন্য দিনে কত সময়, তার সীমা",
-  "dailyLimitIntro": "কোন app দিনে কতক্ষণ চালাবেন ঠিক করুন। শেষ হওয়ার ৫ মিনিট আগে জানানো হবে; সময় শেষ হলে app রাত ১২টা পর্যন্ত লক থাকবে।",
+  "dailyLimitSubtitle": "অ্যাপের জন্য দিনে কত সময়, তার সীমা",
+  "dailyLimitIntro": "কোন অ্যাপ দিনে কতক্ষণ চালাবেন ঠিক করুন। শেষ হওয়ার ৫ মিনিট আগে জানানো হবে; সময় শেষ হলে অ্যাপ রাত ১২টা পর্যন্ত লক থাকবে।",
   "dailyLimitMasterSwitch": "দৈনিক সীমা চালু করুন",
-  "dailyLimitTotalTitle": "সব সময় নষ্টের app মিলিয়ে",
+  "dailyLimitTotalTitle": "সব সময় নষ্টের অ্যাপ মিলিয়ে",
   "dailyLimitTotalSwitch": "সবগুলোর জন্য একটা সীমা",
-  "dailyLimitTotalHint": "ফোনে সময়ের তালিকায় যেগুলো সময় নষ্টের app হিসেবে আছে।",
+  "dailyLimitTotalHint": "ফোনে সময়ের তালিকায় যেগুলো সময় নষ্টের অ্যাপ হিসেবে আছে।",
   "dailyLimitUsedLeft": "আজ ব্যবহার {used} · বাকি {left}",
-  "dailyLimitAppsTitle": "App অনুযায়ী সীমা",
+  "dailyLimitAppsTitle": "অ্যাপ অনুযায়ী সীমা",
   "dailyLimitRemove": "সীমা তুলে দিন",
-  "dailyLimitAddApp": "App যোগ করুন",
+  "dailyLimitAddApp": "অ্যাপ যোগ করুন",
   "dailyLimitAddHint": "আজ যেটা বেশি চলেছে সেটা আগে। নতুন সীমা ৩০ মিনিট দিয়ে শুরু হয়।",
   "dailyLimitUsedToday": "আজ {time}",
   "dailyLimitPerDay": "দিনে",
-  "dailyLimitHowItWorks": "শেষ হওয়ার ৫ মিনিট আগে notification আসবে; তারপর app রাত ১২টা পর্যন্ত লক থাকবে। নতুন দিনে আবার শুরু থেকে।",
+  "dailyLimitHowItWorks": "শেষ হওয়ার ৫ মিনিট আগে নোটিফিকেশন আসবে; তারপর অ্যাপ রাত ১২টা পর্যন্ত লক থাকবে। নতুন দিনে আবার শুরু থেকে।",
   "dailyLimitPhoneOnly": "সীমাগুলো আপনার সব ফোনে যায়; সময় প্রতিটা ফোনে আলাদা করে গোনা হয়।",
-  "dailyLimitCardOff": "বন্ধ · app-এর জন্য দিনের সময় বেঁধে দিন",
+  "dailyLimitCardOff": "বন্ধ · অ্যাপের জন্য দিনের সময় বেঁধে দিন",
   "dailyLimitCardOn": "চালু · {count}টি সীমা",
-  "dailyLimitTotalName": "সময় নষ্টের app",
+  "dailyLimitTotalName": "সময় নষ্টের অ্যাপ",
   "dailyLimitWarnTitle": "{title}: আজ আর {minutes} মিনিট বাকি",
   "dailyLimitWarnBody": "তারপর রাত ১২টা পর্যন্ত লক থাকবে।",
   "dailyLimitSentence": "I am going over my daily limit knowingly",
@@ -4616,17 +4693,17 @@
   "dailyLimitNotificationBody": "আজকের সীমা খেয়াল রাখা হচ্ছে",
   "mentorTitle": "মেন্টর",
   "mentorSubtitle": "শিক্ষক, উস্তাদ বা অভিভাবকের সাথে নিজের অগ্রগতি শেয়ার",
-  "mentorPrinciple": "আপনি নিজেই নিজের অগ্রগতির একটা দৈনিক সারাংশ শেয়ার করেন। কেউ আপনার ফোন, app বা নোট দেখতে পারে না। কী যাবে আপনি ঠিক করেন, যেকোনো সময় বন্ধ করতে পারেন।",
+  "mentorPrinciple": "আপনি নিজেই নিজের অগ্রগতির একটা দৈনিক সারাংশ শেয়ার করেন। কেউ আপনার ফোন, অ্যাপ বা নোট দেখতে পারে না। কী যাবে আপনি ঠিক করেন, যেকোনো সময় বন্ধ করতে পারেন।",
   "mentorScopeRoutine": "রুটিন ও লক্ষ্য",
-  "mentorScopeTime": "সময় ও focus",
+  "mentorScopeTime": "সময় ও ফোকাস",
   "mentorScopeWaste": "মোট সময় নষ্ট",
   "mentorScopeLocks": "লকের ঘটনা",
   "mentorScopeIbadah": "আমল ও নামাজ",
-  "mentorNeedSignIn": "মেন্টর মোডের জন্য sign in করুন",
-  "mentorNeedSignInBody": "শেয়ার আপনার account দিয়ে হয়। সেটিং থেকে sign in করে এখানে ফিরে আসুন।",
-  "mentorNoInternet": "Internet সংযোগ লাগবে",
-  "mentorCodeNotFound": "এই code-এর কোনো মেন্টর নেই",
-  "mentorOwnCode": "এটা আপনার নিজের code",
+  "mentorNeedSignIn": "মেন্টর মোডের জন্য সাইন ইন করুন",
+  "mentorNeedSignInBody": "শেয়ার আপনার অ্যাকাউন্ট দিয়ে হয়। সেটিং থেকে সাইন ইন করে এখানে ফিরে আসুন।",
+  "mentorNoInternet": "ইন্টারনেট সংযোগ লাগবে",
+  "mentorCodeNotFound": "এই কোডের কোনো মেন্টর নেই",
+  "mentorOwnCode": "এটা আপনার নিজের কোড",
   "mentorFailed": "কিছু একটা সমস্যা হয়েছে, আবার চেষ্টা করুন",
   "mentorRemoveTitle": "শেয়ার বন্ধ করবেন?",
   "mentorRemoveStudentSide": "{name} আর আপনার অগ্রগতি দেখবেন না। কারো সাথে শেয়ার না থাকলে আপনার পাঠানো সারাংশ মুছে যায়।",
@@ -4634,14 +4711,14 @@
   "mentorRemove": "বন্ধ করুন",
   "mentorMyMentors": "আমার মেন্টর",
   "mentorAddTitle": "মেন্টর যোগ করুন",
-  "mentorCodeField": "মেন্টরের code (৮ অক্ষর)",
+  "mentorCodeField": "মেন্টরের কোড (৮ অক্ষর)",
   "mentorWhatShared": "যা শেয়ার হবে:",
-  "mentorConsent": "শুধু দিনের সারাংশ যায়; app-এর নাম, নোট বা আপনার লেখা কখনো যায় না। মেন্টর মেনে নিলে তবেই দেখতে পাবেন।",
-  "mentorCodeShape": "মেন্টরের code-এ ৮টি অক্ষর ও সংখ্যা থাকে",
+  "mentorConsent": "শুধু দিনের সারাংশ যায়; অ্যাপের নাম, নোট বা আপনার লেখা কখনো যায় না। মেন্টর মেনে নিলে তবেই দেখতে পাবেন।",
+  "mentorCodeShape": "মেন্টরের কোডে ৮টি অক্ষর ও সংখ্যা থাকে",
   "mentorRequestSent": "অনুরোধ পাঠানো হয়েছে। মেন্টর মেনে নিলে শেয়ার শুরু হবে।",
   "mentorSendRequest": "অনুরোধ পাঠান",
   "mentorIAmMentor": "আমি মেন্টর",
-  "mentorNoStudents": "এখনো কোনো ছাত্র নেই। ছাত্রকে আপনার code দিন।",
+  "mentorNoStudents": "এখনো কোনো ছাত্র নেই। ছাত্রকে আপনার কোড দিন।",
   "mentorStatusAccepted": "শেয়ার চলছে",
   "mentorStatusPending": "মেন্টরের অপেক্ষায়",
   "mentorStopSharing": "শেয়ার বন্ধ",
@@ -4651,15 +4728,15 @@
   "mentorAccept": "মেনে নিন",
   "mentorLineRoutine": "রুটিন {value}%",
   "mentorLineStudy": "পড়াশোনা {value} মি",
-  "mentorLineFocus": "Focus {value} মি",
+  "mentorLineFocus": "ফোকাস {value} মি",
   "mentorLineWaste": "সময় নষ্ট {value} মি",
   "mentorLinePrayers": "নামাজ {value}",
   "mentorLineUnlocks": "তবুও খোলা {value} বার",
   "mentorWeekSubtitle": "গত ৭ দিন, শুধু যা শেয়ার করেন",
-  "mentorMyCode": "আমার মেন্টর code",
-  "mentorCopyCode": "Code কপি করুন",
-  "mentorCodeCopied": "Code কপি হয়েছে",
-  "mentorMyCodeHint": "ছাত্র এই code দিয়ে আপনার সাথে নিজের অগ্রগতি শেয়ার করবে। প্রতিটা অনুরোধ আপনি মেনে নেবেন।",
+  "mentorMyCode": "আমার মেন্টর কোড",
+  "mentorCopyCode": "কোড কপি করুন",
+  "mentorCodeCopied": "কোড কপি হয়েছে",
+  "mentorMyCodeHint": "ছাত্র এই কোড দিয়ে আপনার সাথে নিজের অগ্রগতি শেয়ার করবে। প্রতিটা অনুরোধ আপনি মেনে নেবেন।",
   "mentorCardSharing": "আপনি {count} জন মেন্টরের সাথে অগ্রগতি শেয়ার করছেন",
   "mentorCardStudents": "{count} জন ছাত্র আপনার সাথে শেয়ার করছে",
   "mentorCardOff": "শিক্ষক বা উস্তাদের সাথে অগ্রগতি শেয়ার করুন",
@@ -4718,22 +4795,22 @@
   "mentorComments": "মন্তব্য",
   "mentorNoComments": "এখনো কোনো মন্তব্য নেই।",
   "mentorCommentHint": "ছোট একটা মন্তব্য",
-  "hardLevel": "কঠিন (মেন্টরের code)",
-  "hardRule": "শুধু মেন্টরের ৬ অঙ্কের code দিলে app ১০ মিনিটের জন্য খুলবে। Code internet ছাড়াই কাজ করে।",
+  "hardLevel": "কঠিন (মেন্টরের কোড)",
+  "hardRule": "শুধু মেন্টরের ৬ অঙ্কের কোড দিলে অ্যাপ ১০ মিনিটের জন্য খুলবে। কোড ইন্টারনেট ছাড়াই কাজ করে।",
   "hardNeedsMentor": "কঠিন মাত্রার জন্য একজন মেন্টর লাগবে: মেন্টর পেজ থেকে যোগ করুন।",
-  "hardInactive": "এই ফোনে এখনো মেন্টরের code নেই, তাই আপাতত মাঝারি হিসেবে চলছে।",
+  "hardInactive": "এই ফোনে এখনো মেন্টরের কোড নেই, তাই আপাতত মাঝারি হিসেবে চলছে।",
   "hardLeaveTitle": "কঠিন মাত্রা ছাড়বেন?",
   "hardLeaveWait": "একটু ভেবে দেখুন। {time} পর নিশ্চিত করতে পারবেন। কঠিন মাত্রা বন্ধ হলে মেন্টর জানতে পারবেন।",
   "hardLeaveReady": "এখন নিশ্চিত করতে পারেন। কঠিন মাত্রা বন্ধ হলে মেন্টর জানতে পারবেন।",
   "hardLeaveKeep": "রেখে দিন",
   "hardLeaveConfirm": "ছেড়ে দিন",
-  "hardCodeTitle": "খোলার code",
+  "hardCodeTitle": "খোলার কোড",
   "hardCodeShow": "দেখান",
   "hardCodeChangesIn": "{time} পর বদলাবে",
-  "hardCodeHint": "ছাত্রের লক কঠিন মাত্রায় থাকলে এই code দিয়ে app ১০ মিনিটের জন্য খোলে। দরকার হলে তবেই বলুন।",
-  "hardEnterCode": "মেন্টরের দেওয়া ৬ অঙ্কের code লিখুন",
-  "hardWrongCode": "Code মেলেনি",
-  "hardNoCode": "মেন্টরের code এখনো এই ফোনে নেই। Internet-সহ app একবার খুলুন।",
+  "hardCodeHint": "ছাত্রের লক কঠিন মাত্রায় থাকলে এই কোড দিয়ে অ্যাপ ১০ মিনিটের জন্য খোলে। দরকার হলে তবেই বলুন।",
+  "hardEnterCode": "মেন্টরের দেওয়া ৬ অঙ্কের কোড লিখুন",
+  "hardWrongCode": "কোড মেলেনি",
+  "hardNoCode": "মেন্টরের কোড এখনো এই ফোনে নেই। ইন্টারনেটসহ অ্যাপ একবার খুলুন।",
   "mentorAlertHardOff": "কঠিন মাত্রা বন্ধ করা হয়েছে",
   "reminderIosStrongNote": "iPhone-এ এই রিমাইন্ডার লম্বা অ্যালার্ম শব্দসহ নোটিফিকেশন হিসেবে আসবে; ফোন সাইলেন্ট থাকলে শব্দ হবে না। ফুল-স্ক্রিন অ্যালার্ম, মিশন ও স্নুজ আপাতত শুধু Android-এ কাজ করে।",
   "reminderIosFullScreenNote": "iPhone-এ এই রিমাইন্ডার সাধারণ নোটিফিকেশন হিসেবে আসবে। লক-স্ক্রিনে পুরো স্ক্রিনে দেখানো আপাতত শুধু Android-এ কাজ করে।",
@@ -4799,7 +4876,7 @@
   "banglaSizeTitle": "বাংলার আকার",
   "banglaReadingSample": "আল্লাহ ছাড়া কোনো ইলাহ নেই, তিনি এক, তাঁর কোনো শরিক নেই।",
   "easyReadingTitle": "সহজে পড়ার মোড",
-  "easyReadingHint": "এক টাপে আরবি আর বাংলা বড়, মোটা আর খোলা হয়। বন্ধ করলে আপনার আগের সেটিং ফিরে আসে।",
+  "easyReadingHint": "এক ট্যাপে আরবি আর বাংলা বড়, মোটা আর খোলা হয়। বন্ধ করলে আপনার আগের সেটিং ফিরে আসে।",
   "easyReadingOnSnack": "সহজে পড়ার মোড চালু",
   "easyReadingOffSnack": "সহজে পড়ার মোড বন্ধ",
   "textReadingSummary": "লেখা: {size} · আরবি: {font}",
@@ -5198,5 +5275,6 @@
   "signOutRecoveryWrongAccount": "আগের অ্যাকাউন্টেই লগইন করতে হবে।",
   "signOutRecoveryCheckFailed": "সাইন আউটের অবস্থা দেখা যায়নি।",
   "signOutRecoveryCheckAgain": "আবার দেখুন",
-  "signOutSyncingFirst": "সাইন আউটের আগে বাকি পরিবর্তন সিঙ্ক হচ্ছে…"
+  "signOutSyncingFirst": "সাইন আউটের আগে বাকি পরিবর্তন সিঙ্ক হচ্ছে…",
+  "easyReadingLocksNote": "সহজে পড়ার মোড চালু, তাই লেখা মোটা আর লাইনের ফাঁক খোলা থাকছে। বদলাতে চাইলে মোডটি বন্ধ করুন।"
 }
