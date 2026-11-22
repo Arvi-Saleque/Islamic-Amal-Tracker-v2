@@ -88,39 +88,6 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
   late final TextEditingController _noteController;
   bool _savingNote = false;
 
-  /// IndoPak Quran text has marks only the IndoPak font draws, so its font
-  /// can't change: say why, and offer the Uthmani text instead.
-  Future<void> _showIndoPakFontNote(ArabicFontSettings fontSettings) async {
-    final l10n = AppLocalizations.of(context);
-    final chosen = fontSettings.fontMode == ArabicFontMode.noorehuda
-        ? ArabicFontMode.noorehudaText
-        : fontSettings.fontMode;
-    final showUthmani = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.indopakFontDialogTitle),
-        content: Text(
-          l10n.indopakFontDialogBody(arabicFontLabel(l10n, chosen)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.indopakFontOk),
-          ),
-          FilledButton.tonal(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.indopakFontShowUthmani),
-          ),
-        ],
-      ),
-    );
-    if (showUthmani != true || !mounted) return;
-    await saveReadingSettings(
-      ref,
-      fontSettings.copyWith(scriptMode: ArabicScriptMode.uthmani),
-    );
-  }
-
   @override
   void initState() {
     super.initState();
@@ -267,7 +234,6 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                           data: (fontSettings) => DuaArabicCard(
                             arabicText: DuaL10nHelper.entryArabicText(
                               widget.entry,
-                              scriptMode: fontSettings.scriptMode,
                             ),
                             fontSize: fontSettings.effective.fontSize,
                             bold: fontSettings.effective.bold,
@@ -404,47 +370,12 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
     Color accentColor,
     ArabicFontSettings fontSettings,
   ) {
-    final hasIndoPak = DuaL10nHelper.hasIndoPakText(widget.entry);
-    final indoPakShown =
-        hasIndoPak && fontSettings.scriptMode == ArabicScriptMode.indopak;
-
+    final shownSize = fontSettings.effective.fontSize;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (hasIndoPak)
-          Padding(
-            padding: const EdgeInsets.only(
-              top: AppSpacing.md,
-              bottom: AppSpacing.sm,
-            ),
-            child: SegmentedButton<ArabicScriptMode>(
-              segments: [
-                ButtonSegment(
-                  value: ArabicScriptMode.uthmani,
-                  label: Text(
-                    DuaL10nHelper.isBangla(context)
-                        ? 'উসমানী পাঠ'
-                        : 'Uthmani Script',
-                  ),
-                ),
-                ButtonSegment(
-                  value: ArabicScriptMode.indopak,
-                  label: Text(
-                    DuaL10nHelper.isBangla(context)
-                        ? 'ইন্দোপাক লিপি'
-                        : 'IndoPak Script',
-                  ),
-                ),
-              ],
-              selected: {fontSettings.scriptMode},
-              onSelectionChanged: (selected) => saveReadingSettings(
-                ref,
-                fontSettings.copyWith(scriptMode: selected.first),
-              ),
-            ),
-          ),
         Container(
-          margin: EdgeInsets.only(top: hasIndoPak ? 4 : AppSpacing.md),
+          margin: const EdgeInsets.only(top: AppSpacing.md),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.sm,
             vertical: 4,
@@ -461,28 +392,30 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                 children: [
                   IconButton(
                     icon: const Icon(Icons.remove_circle_outline_rounded),
-                    onPressed: () {
-                      if (fontSettings.fontSize >
-                          ArabicFontSettings.minFontSize) {
-                        ref
-                            .read(arabicFontSettingsRepositoryProvider)
-                            .saveArabicFontSettings(
-                              fontSettings.copyWith(
-                                fontSize: fontSettings.fontSize - 2,
-                              ),
-                            );
-                      }
-                    },
+                    // The size on screen (easy mode included), as in settings.
+                    onPressed: shownSize > fontSettings.fontSizeFloor
+                        ? () => saveReadingSettings(
+                            ref,
+                            fontSettings.copyWith(
+                              fontSize: (shownSize - 2)
+                                  .clamp(
+                                    fontSettings.fontSizeFloor,
+                                    ArabicFontSettings.maxFontSize,
+                                  )
+                                  .toDouble(),
+                            ),
+                          )
+                        : null,
                     color: accentColor,
                     tooltip: DuaL10nHelper.decreaseFontSize(context),
                   ),
                   Text(
                     DuaL10nHelper.isBangla(context)
                         ? AppTimeFormatter.localizeDigits(
-                            '${fontSettings.fontSize.toInt()}',
+                            '${shownSize.toInt()}',
                             'bn',
                           )
-                        : '${fontSettings.fontSize.toInt()}',
+                        : '${shownSize.toInt()}',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: tokens.textPrimary,
@@ -490,18 +423,19 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.add_circle_outline_rounded),
-                    onPressed: () {
-                      if (fontSettings.fontSize <
-                          ArabicFontSettings.maxFontSize) {
-                        ref
-                            .read(arabicFontSettingsRepositoryProvider)
-                            .saveArabicFontSettings(
-                              fontSettings.copyWith(
-                                fontSize: fontSettings.fontSize + 2,
-                              ),
-                            );
-                      }
-                    },
+                    onPressed: shownSize < ArabicFontSettings.maxFontSize
+                        ? () => saveReadingSettings(
+                            ref,
+                            fontSettings.copyWith(
+                              fontSize: (shownSize + 2)
+                                  .clamp(
+                                    fontSettings.fontSizeFloor,
+                                    ArabicFontSettings.maxFontSize,
+                                  )
+                                  .toDouble(),
+                            ),
+                          )
+                        : null,
                     color: accentColor,
                     tooltip: DuaL10nHelper.increaseFontSize(context),
                   ),
@@ -531,107 +465,56 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                 selectedIcon: const Icon(Icons.visibility_rounded),
                 color: accentColor,
               ),
-              if (indoPakShown)
-                Flexible(
-                  child: _IndoPakFontChip(
-                    accentColor: accentColor,
-                    onTap: () => _showIndoPakFontNote(fontSettings),
+              Flexible(
+                child: PopupMenuButton<ArabicFontSettings>(
+                  onSelected: (settings) {
+                    ref
+                        .read(arabicFontSettingsRepositoryProvider)
+                        .saveArabicFontSettings(settings);
+                  },
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                )
-              else
-                Flexible(
-                  child: PopupMenuButton<ArabicFontSettings>(
-                    onSelected: (settings) {
-                      ref
-                          .read(arabicFontSettingsRepositoryProvider)
-                          .saveArabicFontSettings(settings);
-                    },
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    color: tokens.cardBackground,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.font_download_rounded,
-                          color: accentColor,
-                          size: 18,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            _getFontDisplayName(context, fontSettings),
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: accentColor,
-                              fontWeight: FontWeight.w700,
-                            ),
+                  color: tokens.cardBackground,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.font_download_rounded,
+                        color: accentColor,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          _getFontDisplayName(context, fontSettings),
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: accentColor,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                      ],
-                    ),
-                    itemBuilder: (context) {
-                      final l10n = AppLocalizations.of(context);
-                      return [
-                        for (final mode in arabicFontChoices)
-                          _buildFontMenuItem(
-                            context,
-                            fontSettings,
-                            mode,
-                            arabicFontLabel(l10n, mode),
-                          ),
-                      ];
-                    },
+                      ),
+                    ],
                   ),
+                  itemBuilder: (context) {
+                    final l10n = AppLocalizations.of(context);
+                    return [
+                      for (final mode in arabicFontChoices)
+                        _buildFontMenuItem(
+                          context,
+                          fontSettings,
+                          mode,
+                          arabicFontLabel(l10n, mode),
+                        ),
+                    ];
+                  },
                 ),
+              ),
             ],
           ),
         ),
       ],
-    );
-  }
-}
-
-/// The font button while IndoPak Quran text is shown: names the one font
-/// it uses and opens the explanation.
-class _IndoPakFontChip extends StatelessWidget {
-  const _IndoPakFontChip({required this.accentColor, required this.onTap});
-
-  final Color accentColor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.font_download_rounded, color: accentColor, size: 18),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  l10n.indopakFontShort,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: accentColor,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 2),
-              Icon(Icons.info_outline_rounded, color: accentColor, size: 16),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

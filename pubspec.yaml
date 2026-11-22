@@ -183,11 +183,6 @@ flutter:
       fonts:
         - asset: assets/fonts/Arabic/AmiriQuranColored.ttf
 
-    - family: QuranIndopak
-      fonts:
-        - asset: assets/fonts/indopak_nastaleeq.ttf
-          weight: 400
-
     # KFGQPC Hafs (v18), as TTF: Flutter does not reliably load woff2.
     # Bold: the official KFGQPC "HAFS Uthmanic Script Bold" (v0.13, from
     # github.com/nuqayah/qpc-fonts). KFGQPC licence: free to use, copy and

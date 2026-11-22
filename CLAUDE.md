@@ -54,9 +54,9 @@ all their items are done and summed up below (sections 8-25).
   (`docs/notes/claude_quran.md`, needs answers Q1-Q9).
 - Supabase live: migrations up to 0068 (mentor server side is live). The
   next one is 0069, written from fresh live function definitions.
-- Waiting on the user (don't remind unasked): phone tests, the IndoPak
-  font licence (written permission from QuranWBW, 69), scholar review of
-  the Bangla dua meanings.
+- Waiting on the user (don't remind unasked): phone tests, scholar review
+  of the Bangla dua meanings. (The IndoPak font licence item ended with
+  the IndoPak removal, 102.)
 
 ### Where things stood (2026-11-01)
 - `main` has the app flow rework (sections 32-34): Amal back on the bottom
@@ -3411,6 +3411,42 @@ Plan doc step 3; the user's decision: existing dhikr become per time
 - `Claude outputs\log.ps1`: like shots.ps1, every Enter saves the log
   since the last Enter + a screenshot (`adb\log-HHMMSS`), q stops. Release
   builds do print `debugPrint` to logcat (I/flutter).
+
+### 102. IndoPak script removed (2026-11-22, branch feat/remove-indopak)
+- The user: "indopak to emnitei vlo lagtese na, bad i diye deo". Its font
+  (`QuranIndopak`, QuranWBW's, "not for distribution without written
+  notice") could not be shipped without permission anyway.
+- Gone: `ArabicScriptMode` and `ArabicFontSettings.scriptMode` (the key
+  `arabic_font.script_mode` is no longer read or written), the script row
+  in Settings and the dua sheet's IndoPak/Uthmani switch, the IndoPak font
+  chip and dialog, `hasIndoPakText`, the IndoPak samples, the
+  `QuranIndopak` font (pubspec; the user deletes
+  `assets/fonts/indopak_nastaleeq.ttf` and the unused
+  `assets/fonts/Arabic/indopak-nastaleeq.json/`), `arabic_indopak` from all
+  737 dua seed entries. Quranic duas always show `arabic_uthmani` in the
+  chosen font; `ArabicFontMode.noorehuda` (stored name) reads as Noorehuda.
+  Search matches the stored Arabic (`arabicStored`) and the Uthmani text.
+- Existing installs keep `arabic_indopak` in their dua rows' metadata until
+  the dua content is reseeded; nothing reads it. The IndoPak l10n keys
+  (indopakFont*, arabicScript*, fontIndoPakMushaf) are unused, left in.
+- The pending "IndoPak font licence" item is closed.
+- Phone check: "la ilaha" (hadith dua, IndoPak-style text) showed the
+  standing fatha well, Quran 1:2 (Tanzil Uthmani) did not: Tanzil writes
+  it as fatha + tatweel + U+0670. `QuranArabicText.displayTextFor` now puts
+  U+0670 on the letter for every font but Hafs (Hafs: fatha + U+0670, its
+  own text, no tatweel). Noorehuda also shows Tanzil's damma + small waw
+  as U+0657 (উল্টা পেশ) and kasra + small yeh as U+0656 (খাড়া জের), as
+  South Asian print does; the other fonts keep the Madani small waw/yeh.
+  Display only; stored text unchanged. All Quran text is drawn through
+  `QuranArabicText` (dua card, dua sheet, settings preview), so this
+  covers every place.
+- Allah: `allahStandingFatha` turns the lam's shadda + fatha in "Allah"
+  (lam before it, ha + vowel at word end or ـهُمَّ) into shadda + U+0670 in
+  every font, Hafs included; the fonts' Allah ligature only fires on the
+  bare word. لَعَلَّهُمْ, لَّهُۥ, ٱللَّهْوِ are left alone (checked on the seed).
+- Size steppers (dua page bar, settings Arabic and Bangla) show and step
+  `effective` size; − stops at `fontSizeFloor` / `banglaSizeFloor` (easy
+  mode's own size while it is on), as the Arabic name popup already did.
 
 ## Open items (in priority order)
 

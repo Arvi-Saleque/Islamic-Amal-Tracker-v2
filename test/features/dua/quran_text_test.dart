@@ -112,8 +112,7 @@ void main() {
           final start = m['ayah_start'] as int;
           expect(m['ayah_end'] as int, greaterThanOrEqualTo(start));
           expect(m['juz_no'], _juzOf(surah, start), reason: entry.id);
-          final indopak = m['arabic_indopak'] as String? ?? '';
-          expect(foreign.hasMatch(indopak), isFalse, reason: entry.id);
+          expect(m.containsKey('arabic_indopak'), isFalse, reason: entry.id);
           expect(
             entry.englishMeaning.contains('আল্লাহ'),
             isFalse,
@@ -224,7 +223,7 @@ void main() {
       expect(QuranArabicText.fontFamilyFor(ArabicFontMode.notoNaskh), 'Hafs');
       expect(
         QuranArabicText.fontFamilyFor(ArabicFontMode.noorehuda),
-        'QuranIndopak',
+        'Noorehuda',
       );
       expect(
         QuranArabicText.fontFamilyFor(ArabicFontMode.amiriQuran),
@@ -248,34 +247,30 @@ void main() {
       );
     });
 
-    test(
-      'IndoPak mode falls back to the Uthmani font when there is no IndoPak text',
-      () {
-        const indopakSettings = ArabicFontSettings(
-          fontSize: 30,
-          scriptMode: ArabicScriptMode.indopak,
-          fontMode: ArabicFontMode.noorehuda,
-        );
-        final withIndopak = _entry('a', {
-          'arabic_indopak': 'رَبَّنَا',
-          'arabic_uthmani': 'رَبَّنَا',
-        });
-        final without = _entry('b', {
-          'arabic_indopak': '',
-          'arabic_uthmani': 'رَبَّنَا',
-        });
-        expect(
-          DuaL10nHelper.entryArabicFontMode(withIndopak, indopakSettings),
-          ArabicFontMode.noorehuda,
-        );
-        // No IndoPak text: the chosen font (a saved legacy "noorehuda" reads
-        // as the Noorehuda font).
-        expect(
-          DuaL10nHelper.entryArabicFontMode(without, indopakSettings),
-          ArabicFontMode.noorehudaText,
-        );
-      },
-    );
+    test('Quran text is the Uthmani text in the chosen font', () {
+      const legacy = ArabicFontSettings(
+        fontSize: 30,
+        fontMode: ArabicFontMode.noorehuda,
+      );
+      // Old data may still hold an IndoPak text; it is not shown.
+      final entry = _entry('a', {
+        'arabic_indopak': 'x',
+        'arabic_uthmani': 'رَبَّنَا',
+      });
+      expect(DuaL10nHelper.entryArabicText(entry), 'رَبَّنَا');
+      // The removed IndoPak font's legacy name reads as Noorehuda.
+      expect(
+        DuaL10nHelper.entryArabicFontMode(entry, legacy),
+        ArabicFontMode.noorehudaText,
+      );
+      expect(
+        DuaL10nHelper.entryArabicFontMode(
+          entry,
+          legacy.copyWith(fontMode: ArabicFontMode.notoNaskh),
+        ),
+        ArabicFontMode.notoNaskh,
+      );
+    });
   });
 
   group('Arabic search', () {

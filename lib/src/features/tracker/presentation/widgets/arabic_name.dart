@@ -14,7 +14,7 @@ import '../../../settings/presentation/widgets/reading_settings_cards.dart'
 // request, 2026-11-13). The size is the app's one Arabic size, the same as
 // on the dua pages. Names are typed or pasted text, not mushaf text, so
 // they use Noto Naskh: the mushaf fonts draw the Arabic comma as a dotted
-// circle (Hafs) or need the IndoPak encoding.
+// circle (Hafs).
 
 final _arabicLetter = RegExp(
   '[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]',

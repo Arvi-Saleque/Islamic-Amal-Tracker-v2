@@ -6,9 +6,11 @@ import '../../../core/database/database_provider.dart';
 import 'settings_repository.dart';
 
 const _arabicFontSizeKey = 'arabic_font.size';
+// Only read: the oldest saved format (before font_mode).
 const _arabicFontIsIndopakKey = 'arabic_font.is_indopak';
 const _arabicFontFamilyKey = 'arabic_font.family';
-const _scriptModeKey = 'arabic_font.script_mode';
+// 'arabic_font.script_mode' (IndoPak or Uthmani Quran text) is no longer
+// read or written: the IndoPak script was removed on 2026-11-22.
 const _fontModeKey = 'arabic_font.font_mode';
 const _boldKey = 'arabic_font.bold';
 const _lineSpacingKey = 'reading.line_spacing';
@@ -22,7 +24,6 @@ const _readingKeys = [
   _arabicFontSizeKey,
   _arabicFontIsIndopakKey,
   _arabicFontFamilyKey,
-  _scriptModeKey,
   _fontModeKey,
   _boldKey,
   _lineSpacingKey,
@@ -31,12 +32,10 @@ const _readingKeys = [
   _showTransliterationKey,
 ];
 
-enum ArabicScriptMode { indopak, uthmani }
-
 /// The Arabic font. Stored by name, so names never change:
-/// - [noorehuda]: legacy name of the IndoPak mushaf font (`QuranIndopak`).
-///   It is only used for Quranic text in the IndoPak encoding now; a saved
-///   `noorehuda` reads as [noorehudaText].
+/// - [noorehuda]: legacy name of the IndoPak mushaf font, removed with the
+///   IndoPak script (2026-11-22, its licence did not allow shipping it); a
+///   saved `noorehuda` reads as [noorehudaText].
 /// - [notoNaskh]: legacy name of the KFGQPC Hafs font ("মুসহাফ (হাফস)").
 /// - [noorehudaText]: the Noorehuda font (default, South Asian style).
 /// - [notoNaskhPlain]: Noto Naskh Arabic.
@@ -110,7 +109,6 @@ class AppTextSettings {
 class ArabicFontSettings {
   const ArabicFontSettings({
     required this.fontSize,
-    required this.scriptMode,
     required this.fontMode,
     this.bold = false,
     this.lineSpacing = ReadingLineSpacing.normal,
@@ -132,12 +130,10 @@ class ArabicFontSettings {
 
   static const defaults = ArabicFontSettings(
     fontSize: defaultFontSize,
-    scriptMode: ArabicScriptMode.indopak,
     fontMode: ArabicFontMode.noorehudaText,
   );
 
   final double fontSize;
-  final ArabicScriptMode scriptMode;
   final ArabicFontMode fontMode;
   final bool bold;
   final ReadingLineSpacing lineSpacing;
@@ -162,9 +158,14 @@ class ArabicFontSettings {
 
   double get lineHeight => lineSpacing.height;
 
+  /// The smallest size the − buttons go to. In easy mode that is its own
+  /// size: smaller saved a number that changed nothing on screen (user's
+  /// phone check 2026-11-22, the size buttons "did nothing").
+  double get fontSizeFloor => easyMode ? easyFontSize : minFontSize;
+  double get banglaSizeFloor => easyMode ? easyBanglaSize : minBanglaSize;
+
   ArabicFontSettings copyWith({
     double? fontSize,
-    ArabicScriptMode? scriptMode,
     ArabicFontMode? fontMode,
     bool? bold,
     ReadingLineSpacing? lineSpacing,
@@ -174,7 +175,6 @@ class ArabicFontSettings {
   }) {
     return ArabicFontSettings(
       fontSize: fontSize ?? this.fontSize,
-      scriptMode: scriptMode ?? this.scriptMode,
       fontMode: fontMode ?? this.fontMode,
       bold: bold ?? this.bold,
       lineSpacing: lineSpacing ?? this.lineSpacing,
@@ -188,7 +188,6 @@ class ArabicFontSettings {
   bool operator ==(Object other) =>
       other is ArabicFontSettings &&
       other.fontSize == fontSize &&
-      other.scriptMode == scriptMode &&
       other.fontMode == fontMode &&
       other.bold == bold &&
       other.lineSpacing == lineSpacing &&
@@ -199,7 +198,6 @@ class ArabicFontSettings {
   @override
   int get hashCode => Object.hash(
     fontSize,
-    scriptMode,
     fontMode,
     bold,
     lineSpacing,
@@ -216,36 +214,26 @@ ArabicFontSettings arabicFontSettingsFromMap(Map<String, String> map) {
       ArabicFontSettings.defaultFontSize;
   final isIndopakStr = map[_arabicFontIsIndopakKey];
   final family = map[_arabicFontFamilyKey];
-  final scriptModeStr = map[_scriptModeKey];
   final fontModeStr = map[_fontModeKey];
 
-  var scriptMode = ArabicFontSettings.defaults.scriptMode;
   var fontMode = ArabicFontSettings.defaults.fontMode;
 
-  if (scriptModeStr != null && fontModeStr != null) {
-    scriptMode = ArabicScriptMode.values.firstWhere(
-      (e) => e.name == scriptModeStr,
-      orElse: () => ArabicScriptMode.uthmani,
-    );
+  if (fontModeStr != null) {
     fontMode = ArabicFontMode.values.firstWhere(
       (e) => e.name == fontModeStr,
       orElse: () => ArabicFontSettings.defaults.fontMode,
     );
-  } else if (isIndopakStr != null || family != null) {
-    // The oldest format.
-    if (isIndopakStr == 'true' || family == 'Noorehuda') {
-      scriptMode = ArabicScriptMode.indopak;
-    } else {
-      scriptMode = ArabicScriptMode.uthmani;
-      fontMode = switch (family) {
-        'AmiriQuran' => ArabicFontMode.amiriQuran,
-        'ScheherazadeNew' => ArabicFontMode.scheherazade,
-        _ => ArabicFontMode.notoNaskh,
-      };
-    }
+  } else if ((isIndopakStr != null || family != null) &&
+      isIndopakStr != 'true' &&
+      family != 'Noorehuda') {
+    // The oldest format (an IndoPak choice there keeps the default font).
+    fontMode = switch (family) {
+      'AmiriQuran' => ArabicFontMode.amiriQuran,
+      'ScheherazadeNew' => ArabicFontMode.scheherazade,
+      _ => ArabicFontMode.notoNaskh,
+    };
   }
-  // "noorehuda" used to mean "IndoPak"; the IndoPak text picks its own
-  // font now, the rest is shown in the Noorehuda font.
+  // "noorehuda" was the IndoPak font (removed); show the Noorehuda font.
   if (fontMode == ArabicFontMode.noorehuda) {
     fontMode = ArabicFontMode.noorehudaText;
   }
@@ -257,7 +245,6 @@ ArabicFontSettings arabicFontSettingsFromMap(Map<String, String> map) {
     fontSize: fontSize
         .clamp(ArabicFontSettings.minFontSize, ArabicFontSettings.maxFontSize)
         .toDouble(),
-    scriptMode: scriptMode,
     fontMode: fontMode,
     bold: map[_boldKey] == 'true',
     lineSpacing: ReadingLineSpacing.values.firstWhere(
@@ -330,7 +317,6 @@ class ArabicFontSettingsRepository {
   Future<void> saveArabicFontSettings(ArabicFontSettings settings) async {
     await _settingsRepository.setSettingValuesAtomic({
       _arabicFontSizeKey: settings.fontSize.toString(),
-      _scriptModeKey: settings.scriptMode.name,
       _fontModeKey: settings.fontMode.name,
       _boldKey: settings.bold.toString(),
       _lineSpacingKey: settings.lineSpacing.name,

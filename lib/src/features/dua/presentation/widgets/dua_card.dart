@@ -102,10 +102,7 @@ class DuaCard extends ConsumerWidget {
     final routineLabels = [for (final key in routineKeys) ?timeLabels[key]];
 
     final configuredArabic = fontSettings != null
-        ? DuaL10nHelper.entryArabicText(
-            entry,
-            scriptMode: fontSettings.scriptMode,
-          )
+        ? DuaL10nHelper.entryArabicText(entry)
         : entry.arabicText;
 
     final searchTerms = DuaSearchHelper.getSearchTermsForQuery(searchQuery);
@@ -352,11 +349,10 @@ class DuaCard extends ConsumerWidget {
               child: QuranArabicText(
                 text: matchedArabic,
                 fontSize: 18,
-                fontMode:
-                    matchedArabic ==
-                        DuaL10nHelper.metadataOf(entry)['arabic_indopak']
-                    ? ArabicFontMode.noorehuda
-                    : (fontSettings ?? ArabicFontSettings.defaults).fontMode,
+                fontMode: DuaL10nHelper.entryArabicFontMode(
+                  entry,
+                  fontSettings ?? ArabicFontSettings.defaults,
+                ),
                 searchQuery: searchQuery,
                 color: tokens.textSecondary,
                 textAlign: TextAlign.right,

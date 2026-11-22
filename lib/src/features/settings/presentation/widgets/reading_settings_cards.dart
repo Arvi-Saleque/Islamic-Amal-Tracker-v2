@@ -99,8 +99,9 @@ class BanglaReadingCard extends ConsumerWidget {
         ReadingCardTitle(l10n.banglaReadingTitle),
         ReadingSizeStepper(
           label: l10n.banglaSizeTitle,
-          value: settings.banglaSize,
-          min: ArabicFontSettings.minBanglaSize,
+          // The size on screen: in easy mode that is at least its own size.
+          value: settings.effective.banglaSize,
+          min: settings.banglaSizeFloor,
           max: ArabicFontSettings.maxBanglaSize,
           step: 1,
           decreaseTooltip: l10n.textSizeSmall,
