@@ -9,10 +9,14 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
 import 'package:islamic_amal_tracker_v2/src/shared/widgets/premium_widgets.dart';
 
 import 'sheets/forgot_password_sheet.dart';
+import 'widgets/resend_email_button.dart';
 
 /// Screen allowing users to sign in to their Supabase cloud account.
 class SignInScreen extends ConsumerStatefulWidget {
-  const SignInScreen({super.key});
+  const SignInScreen({super.key, this.initialEmail});
+
+  /// Email to fill in, for example after sign-up asked to confirm it.
+  final String? initialEmail;
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
@@ -23,6 +27,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final initialEmail = widget.initialEmail;
+    if (initialEmail != null) _emailController.text = initialEmail;
+  }
 
   @override
   void dispose() {
@@ -212,6 +223,23 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       ],
                     ),
                   ),
+                  if (errorMsg == 'authErrorEmailNotConfirmed') ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      l10n.authEmailNotConfirmedResendHint,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    ResendEmailButton(
+                      onResend: () => ref
+                          .read(authNotifierProvider.notifier)
+                          .resendSignUpConfirmation(
+                            _emailController.text.trim(),
+                          ),
+                      errorText: (key) => _getLocalizedError(context, key),
+                    ),
+                  ],
                 ],
                 const SizedBox(height: AppSpacing.xl),
                 if (isLoading)
@@ -227,7 +255,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      "Don't have an account?",
+                      l10n.authNoAccountPrompt,
                       style: textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant.withValues(
                           alpha: 0.7,
@@ -273,7 +301,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
+
+  /// The email sent with "Sign up" on this screen. The auth state can still
+  /// hold an earlier attempt's result, so the confirmation card and errors
+  /// show only for what was submitted here, while the email field still
+  /// matches it.
+  String? _submittedEmail;
 
   bool _hasMinLength = false;
   bool _hasUppercase = false;
@@ -283,15 +319,25 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   void initState() {
     super.initState();
     _passwordController.addListener(_validatePassword);
+    _emailController.addListener(_onEmailChanged);
   }
 
   @override
   void dispose() {
     _passwordController.removeListener(_validatePassword);
+    _emailController.removeListener(_onEmailChanged);
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  void _onEmailChanged() {
+    final submitted = _submittedEmail;
+    if (submitted != null && _emailController.text.trim() != submitted) {
+      setState(() => _submittedEmail = null);
+    }
   }
 
   void _validatePassword() {
@@ -305,6 +351,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
+      setState(() => _submittedEmail = _emailController.text.trim());
       ref
           .read(authNotifierProvider.notifier)
           .signUp(
@@ -336,8 +383,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     });
 
     final isLoading = authState is AuthLoading;
-    final errorMsg = authState is AuthFailure ? authState.message : null;
-    final awaitingEmail = authState is AuthEmailConfirmationRequired
+    final submitted = _submittedEmail != null;
+    final errorMsg = submitted && authState is AuthFailure
+        ? authState.message
+        : null;
+    final awaitingEmail =
+        authState is AuthEmailConfirmationRequired &&
+            authState.email == _submittedEmail
         ? authState.email
         : null;
 
@@ -429,7 +481,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         labelText: l10n.password,
                         hintText: '••••••••',
                         prefixIcon: Icons.lock_rounded,
-                        textInputAction: TextInputAction.done,
+                        textInputAction: TextInputAction.next,
                         enabled: !isLoading,
                         maxLines: 1,
                         obscureText: _obscurePassword,
@@ -446,11 +498,45 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                             });
                           },
                         ),
-                        onFieldSubmitted: (_) => _submit(),
                         validator: (value) => _getLocalizedValidation(
                           context,
                           AuthValidator.validateSignUpPassword(value),
                         ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      PremiumTextField(
+                        controller: _confirmPasswordController,
+                        labelText: l10n.confirmPassword,
+                        hintText: '••••••••',
+                        prefixIcon: Icons.lock_rounded,
+                        textInputAction: TextInputAction.done,
+                        enabled: !isLoading,
+                        maxLines: 1,
+                        obscureText: _obscureConfirmPassword,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscureConfirmPassword
+                                ? Icons.visibility_off_rounded
+                                : Icons.visibility_rounded,
+                            color: tokens.textSecondary,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureConfirmPassword =
+                                  !_obscureConfirmPassword;
+                            });
+                          },
+                        ),
+                        onFieldSubmitted: (_) => _submit(),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return l10n.validationPasswordEmpty;
+                          }
+                          if (value != _passwordController.text) {
+                            return l10n.authErrorPasswordsDoNotMatch;
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Padding(
@@ -489,23 +575,46 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         color: tokens.primaryAccent.withValues(alpha: 0.3),
                       ),
                     ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.mark_email_read_rounded,
-                          color: tokens.primaryAccent,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            l10n.signUpEmailConfirmationRequired,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurface,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.mark_email_read_rounded,
+                              color: tokens.primaryAccent,
                             ),
-                          ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                l10n.authConfirmEmailSentTo(awaitingEmail),
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurface,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        ResendEmailButton(
+                          key: ValueKey(awaitingEmail),
+                          justSent: true,
+                          onResend: () => ref
+                              .read(authNotifierProvider.notifier)
+                              .resendSignUpConfirmation(awaitingEmail),
+                          errorText: (key) => _getLocalizedError(context, key),
                         ),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  PremiumPillButton(
+                    label: l10n.authConfirmedSignIn,
+                    onPressed: () => context.pushReplacement(
+                      '/auth/signin',
+                      extra: awaitingEmail,
+                    ),
+                    accentColor: tokens.primaryAccent,
                   ),
                 ],
                 if (errorMsg != null) ...[
@@ -541,7 +650,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 const SizedBox(height: AppSpacing.xl),
                 if (isLoading)
                   const Center(child: CircularProgressIndicator())
-                else
+                else if (awaitingEmail == null)
                   PremiumPillButton(
                     label: l10n.signUp,
                     onPressed: _submit,
@@ -552,7 +661,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Already have an account?',
+                      l10n.authHaveAccountPrompt,
                       style: textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant.withValues(
                           alpha: 0.7,

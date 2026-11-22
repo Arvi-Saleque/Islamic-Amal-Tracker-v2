@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'core/auth/application/password_recovery_tracker.dart';
 import 'core/supabase/secure_storage.dart';
 import 'core/supabase/supabase_config.dart';
 import 'core/utils/log_sanitizer.dart';
@@ -33,6 +34,13 @@ Future<void> main() async {
         anonKey: SupabaseConfig.anonKey,
         authOptions: const FlutterAuthClientOptions(
           localStorage: SecureStorage(),
+        ),
+      );
+      // Catch a password-reset link that opened the app, before any screen
+      // exists to react to it.
+      PasswordRecoveryTracker.instance.attach(
+        Supabase.instance.client.auth.onAuthStateChange.map(
+          (data) => data.event == AuthChangeEvent.passwordRecovery,
         ),
       );
     } catch (e) {

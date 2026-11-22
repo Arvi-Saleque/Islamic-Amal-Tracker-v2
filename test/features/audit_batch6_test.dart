@@ -819,6 +819,11 @@ final class _FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> resendSignUpConfirmation(String email) async {
+    throw UnimplementedError();
+  }
+
+  @override
   Future<void> updatePassword(String newPassword) async {
     throw UnimplementedError();
   }

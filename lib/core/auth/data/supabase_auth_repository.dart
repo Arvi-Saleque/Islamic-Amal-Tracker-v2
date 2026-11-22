@@ -64,6 +64,15 @@ class SupabaseAuthRepository implements AuthRepository {
     if (user == null) {
       throw StateError('Sign up succeeded but returned no user.');
     }
+    // An email that already has a confirmed account comes back as a user with
+    // no identities and no email is sent (Supabase hides that the account
+    // exists). Say so instead of "check your email".
+    if (response.session == null && (user.identities?.isEmpty ?? false)) {
+      throw const net.AuthException(
+        'User already registered',
+        code: 'user_already_exists',
+      );
+    }
     return AuthSignUpResult(
       user: _mapUser(user),
       hasSession: response.session != null,
@@ -106,6 +115,12 @@ class SupabaseAuthRepository implements AuthRepository {
       final user = client.auth.currentUser;
       return user != null ? _mapUser(user) : null;
     }
+  }
+
+  @override
+  Future<void> resendSignUpConfirmation(String email) async {
+    final client = _ensureClient;
+    await client.auth.resend(type: net.OtpType.signup, email: email);
   }
 
   @override

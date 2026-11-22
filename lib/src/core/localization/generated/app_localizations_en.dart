@@ -12806,4 +12806,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String duaInRoutine(String times) {
     return 'In the routine: $times';
   }
+
+  @override
+  String get authResendEmail => 'Resend email';
+
+  @override
+  String authResendIn(String seconds) {
+    return 'You can resend in $seconds s';
+  }
+
+  @override
+  String get authResendSent => 'Sent again. Check your inbox and spam folder.';
+
+  @override
+  String authConfirmEmailSentTo(String email) {
+    return 'We sent a confirmation link to $email. Tap the link, then sign in.';
+  }
+
+  @override
+  String get authConfirmedSignIn => 'I\'ve confirmed, sign in';
+
+  @override
+  String get authEmailNotConfirmedResendHint =>
+      'Didn\'t get the confirmation email? Send it again.';
+
+  @override
+  String get resetLinkSameDeviceNote =>
+      'Open the link on this same phone. If you get more than one email, only the latest link works.';
+
+  @override
+  String get authNoAccountPrompt => 'Don\'t have an account?';
+
+  @override
+  String get authHaveAccountPrompt => 'Already have an account?';
+
+  @override
+  String get passwordUpdatedSignedIn =>
+      'You\'re now signed in with your new password.';
+
+  @override
+  String get signingOut => 'Signing out…';
+
+  @override
+  String get signOutRecoveryTitle => 'Sign out didn\'t finish';
+
+  @override
+  String get signOutRecoveryBody =>
+      'The last sign out stopped halfway. Finish it first to keep your data safe.';
+
+  @override
+  String get signOutRecoveryRetry => 'Finish sign out';
+
+  @override
+  String get signOutRecoveryRecoverHint =>
+      'If some changes didn\'t sync, sign in to the previous account again to keep them.';
+
+  @override
+  String get signOutRecoveryRecoverButton => 'Sign in to the previous account';
+
+  @override
+  String get signOutRecoveryStillPending =>
+      'Some changes still belong to the previous account. Sign in to it below.';
+
+  @override
+  String get signOutRecoveryWrongAccount =>
+      'Sign in with the previous account.';
+
+  @override
+  String get signOutRecoveryCheckFailed =>
+      'Couldn\'t check the sign-out state.';
+
+  @override
+  String get signOutRecoveryCheckAgain => 'Check again';
+
+  @override
+  String get signOutSyncingFirst => 'Syncing the last changes before sign out…';
 }

@@ -127,7 +127,7 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                l10n.passwordUpdatedSubtitle,
+                '${l10n.passwordUpdatedSubtitle} ${l10n.passwordUpdatedSignedIn}',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
                 ),
@@ -137,9 +137,10 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
               SizedBox(
                 width: double.infinity,
                 child: PremiumPillButton(
-                  label: l10n.signIn,
+                  label: l10n.done,
                   onPressed: () {
-                    context.go('/auth/signin');
+                    // The reset link already signed the user in.
+                    context.go('/');
                   },
                   accentColor: tokens.primaryAccent,
                 ),

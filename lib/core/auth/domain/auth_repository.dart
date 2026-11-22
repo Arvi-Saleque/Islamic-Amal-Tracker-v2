@@ -38,6 +38,10 @@ abstract class AuthRepository {
   /// Returns the refreshed AuthUser, or null if unauthenticated.
   Future<AuthUser?> refreshSession();
 
+  /// Sends the sign-up confirmation email again to an account that has not
+  /// confirmed its email yet.
+  Future<void> resendSignUpConfirmation(String email);
+
   /// Sends a password reset email to the given email address.
   Future<void> resetPassword(String email);
 

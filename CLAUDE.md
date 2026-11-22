@@ -3316,6 +3316,102 @@ Plan doc step 3; the user's decision: existing dhikr become per time
 - Tests: dhikr_per_time_test; time_entries_test updated (every time counts
   its own).
 
+### 101. Auth emails: resend and password reset, PR F (2026-11-22, branch fix/auth-email-resend)
+- The user's report: a sign-up confirmation email went once and could not
+  be sent again; password reset did not work properly.
+- Supabase settings (the user's screenshots 2026-11-22): custom SMTP on,
+  60 emails/h for the project, "Minimum interval per user" 60 s, Site URL
+  `https://www.effytechbd.com/projects/IAM/confirmed` (the sign-up
+  confirmation lands there; kept so a link opened on a computer works),
+  Redirect URLs have `io.supabase.amaltracker://login-callback(/)`, the
+  Reset Password template uses `{{ .ConfirmationURL }}`. Nothing to change
+  there.
+- Causes in the app: no way to send the confirmation again (only "Sign up"
+  again, refused inside the 60 s); sign-in's "email not confirmed" had no
+  way out; the reset link's `passwordRecovery` event could be missed when
+  the link started the app (the router's own listener was added late, and
+  a later auth event replaces it in the BehaviorSubject).
+- Fix: `AuthRepository.resendSignUpConfirmation` (`auth.resend(type:
+  OtpType.signup)`), `AuthNotifier.resendSignUpConfirmation`.
+  `ResendEmailButton` (auth/presentation/widgets) waits out
+  `authEmailResendCooldown` (60 s, keep equal to the dashboard) with a
+  countdown, and waits again on a rate-limit refusal. Used on sign-up's
+  "check your email" card (with "কনফার্ম করেছি, লগইন করুন", which opens
+  sign-in with the email filled in via `extra`), under sign-in's "email
+  not confirmed" error, and on the reset sheet's "check your inbox" view
+  (with the note: open the link on this phone; only the latest link works,
+  PKCE keeps one code verifier).
+  `PasswordRecoveryTracker` (core/auth/application) attaches in `main`
+  right after `Supabase.initialize`, keeps the flag until the router
+  `take()`s it and opens `updatePasswordPath`. After a new password the
+  dialog says you're signed in and "সম্পন্ন" goes to Today (it went to
+  sign-in while already signed in). Sign-in/up prompts now use l10n.
+- Tests: resend_email_button_test, password_recovery_tracker_test,
+  auth_notifier_test (resend). Four test fakes got the new method.
+- Phone check 2026-11-22: resend countdown and the reset link (app closed)
+  to the new-password screen work. Follow-up on the same branch: sign up
+  got "Confirm password" (own eye button); the confirmation card and
+  errors show only for the email submitted on that screen
+  (`_submittedEmail`, cleared when the email changes; the notifier state
+  kept an old attempt); a confirmed account's email (user with no
+  identities, no email sent) now says "already registered".
+- Open: after sign-out, then sign-in through the reset link, Cloud backup
+  said "Push/Pull: authentication unavailable" (skippedNoAuth = engine
+  paused or no Supabase user). A manual sync then succeeded ("সংযুক্ত"),
+  so it was recorded while sign-out had paused sync. Sign-out itself
+  stays blocked with "কিছু পরিবর্তন এখনো sync হয়নি" even after a good
+  sync: something never clears (an outbox row in conflict, an open
+  sync_conflicts row, or a table row marked unsynced with no outbox row).
+  `describeUnsyncedAccountWork` now logs `[sign-out] blocked: ...`;
+  capture with `Claude outputs\signout-log.ps1`.
+- Found (log 2026-11-22 11:24): `outbox reminder_rules/failed=8 tries=2
+  err=server_rejected:invalid_enum: Invalid tone.; reminder_rules/pending=8`.
+  The app's tone is 'default'/'beep'/'azan' (ReminderTone, since June
+  2026, commit 4028b6ab) but the live `sync_push_v1` (0040 version)
+  allows only 'gentle'/'normal'/'strong', so reminder rules with a new
+  tone never synced, for every user. Fix: migration
+  `0070_reminder_tone_values.sql` adds the three values (text patch like
+  0069; delivery_mode's full-screen values came in 0058, schedule_type and
+  snooze_policy match the app). The failed rows retry by themselves
+  (backoff, then daily).
+- Small, not fixed yet: the unsyncable dialog shows "11টি" (plural count
+  in English digits).
+- 0070 applied in the SQL Editor 2026-11-22 (check: tone_ok, delivery_ok
+  true). The CLI kept saying "login role 403", so the history row was
+  added in the SQL Editor (insert into supabase_migrations.schema_migrations
+  ('0070', 'reminder_tone_values')); the list shows 0068, 0069, 0070.
+- Phone check 2026-11-22 12:28 (video): confirm dialog on Profile and
+  Cloud backup, "Signing out…" cover, no old recovery page, no onboarding
+  after sign-out (theme, language, Khulna/Hanafi kept), sign-out right
+  after a restore worked; no errors in the log.
+- Sign-out, from the user's video 2026-11-22 (English mode):
+  - Every sign-out flashed the cut-off-sign-out screen ("Finishing sign out
+    to protect your data", an old unstyled English page with email and
+    password, the user called it the first-days login page): the privacy
+    guard is set during every sign-out and the app swapped in that screen
+    whenever it was set. Now `signOutInProgressProvider` (auth_notifier)
+    is true while `_signOutOnce` runs; then the app stays, covered by
+    `_SigningOutOverlay` ("সাইন আউট হচ্ছে…"), and the background jobs in
+    `amal_tracker_app` are not watched (as before, so none writes account
+    data mid-cleanup). The recovery screen shows only for a guard left set
+    with no sign-out running; it is themed and in l10n (signOutRecovery*).
+  - The MaterialApp builder's `extension<AppThemeTokens>()!` threw "Null
+    check" at that moment; it uses `_startupTokens` now.
+  - After sign-out the app went to onboarding: `clearForSignOut` deleted
+    all app_settings. Now `isPhoneSettingKeptOnSignOut` keys
+    (onboarding.completed/setup_mode, time_picker_style, app.*,
+    arabic_font.*, reading.*, prayer.time.*) are put back after the reseed
+    as local_only, no user, new remote id. profile.gender and the rest go.
+  - `runSignOutFlow` asks "সাইন আউট করবেন?" itself (the Profile and Cloud
+    backup buttons did not ask; Settings' own confirm removed). If only
+    pending changes block (right after a sign-in the dhikr per-time
+    normalization writes 2 items), it syncs ("সাইন আউটের আগে বাকি
+    পরিবর্তন সিঙ্ক হচ্ছে…", up to 30 s) and tries once more.
+  - Sign-out messages in Bangla without English words.
+- `Claude outputs\log.ps1`: like shots.ps1, every Enter saves the log
+  since the last Enter + a screenshot (`adb\log-HHMMSS`), q stops. Release
+  builds do print `debugPrint` to logcat (I/flutter).
+
 ## Open items (in priority order)
 
 00. **Settings redesign (user approved the mock, 2026-11-13):** done

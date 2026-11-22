@@ -37,6 +37,20 @@ final authNotifierProvider = NotifierProvider<AuthNotifier, AuthState>(
   AuthNotifier.new,
 );
 
+/// True while a sign-out the user started is running. The logout privacy
+/// guard is set during every sign-out; only a guard left set when no
+/// sign-out is running means one was cut off and needs the recovery screen.
+final signOutInProgressProvider = NotifierProvider<SignOutInProgress, bool>(
+  SignOutInProgress.new,
+);
+
+class SignOutInProgress extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool running) => state = running;
+}
+
 /// Manages authentication application state and offline-first identity adoption flows.
 class AuthNotifier extends Notifier<AuthState> {
   late final AuthRepository _repository;
@@ -323,6 +337,7 @@ class AuthNotifier extends Notifier<AuthState> {
     required bool discardUnsyncableChanges,
   }) async {
     _signOutActive = true;
+    ref.read(signOutInProgressProvider.notifier).set(true);
     final priorState = state;
     final accountId =
         _repository.currentUser?.id ??
@@ -408,6 +423,7 @@ class AuthNotifier extends Notifier<AuthState> {
       }
       if (syncPaused) _logoutSyncBoundary.resume();
       _signOutActive = false;
+      ref.read(signOutInProgressProvider.notifier).set(false);
     }
   }
 
@@ -465,6 +481,17 @@ class AuthNotifier extends Notifier<AuthState> {
       return false;
     } finally {
       _signOutActive = false;
+    }
+  }
+
+  /// Sends the sign-up confirmation email again. Returns null on success.
+  Future<AuthErrorResult?> resendSignUpConfirmation(String email) async {
+    try {
+      await _repository.resendSignUpConfirmation(email);
+      return null;
+    } catch (e) {
+      _logAuthFailure('resend confirmation', e);
+      return AuthErrorMapper.map(e);
     }
   }
 
