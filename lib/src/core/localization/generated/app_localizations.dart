@@ -22529,6 +22529,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In the routine: {times}'**
   String duaInRoutine(String times);
+
   /// No description provided for @authResendEmail.
   ///
   /// In en, this message translates to:
@@ -22556,13 +22557,13 @@ abstract class AppLocalizations {
   /// No description provided for @authConfirmedSignIn.
   ///
   /// In en, this message translates to:
-  /// **'I've confirmed, sign in'**
+  /// **'I\'ve confirmed, sign in'**
   String get authConfirmedSignIn;
 
   /// No description provided for @authEmailNotConfirmedResendHint.
   ///
   /// In en, this message translates to:
-  /// **'Didn't get the confirmation email? Send it again.'**
+  /// **'Didn\'t get the confirmation email? Send it again.'**
   String get authEmailNotConfirmedResendHint;
 
   /// No description provided for @resetLinkSameDeviceNote.
@@ -22574,7 +22575,7 @@ abstract class AppLocalizations {
   /// No description provided for @authNoAccountPrompt.
   ///
   /// In en, this message translates to:
-  /// **'Don't have an account?'**
+  /// **'Don\'t have an account?'**
   String get authNoAccountPrompt;
 
   /// No description provided for @authHaveAccountPrompt.
@@ -22586,9 +22587,74 @@ abstract class AppLocalizations {
   /// No description provided for @passwordUpdatedSignedIn.
   ///
   /// In en, this message translates to:
-  /// **'You're now signed in with your new password.'**
+  /// **'You\'re now signed in with your new password.'**
   String get passwordUpdatedSignedIn;
 
+  /// No description provided for @signingOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out…'**
+  String get signingOut;
+
+  /// No description provided for @signOutRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out didn\'t finish'**
+  String get signOutRecoveryTitle;
+
+  /// No description provided for @signOutRecoveryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The last sign out stopped halfway. Finish it first to keep your data safe.'**
+  String get signOutRecoveryBody;
+
+  /// No description provided for @signOutRecoveryRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish sign out'**
+  String get signOutRecoveryRetry;
+
+  /// No description provided for @signOutRecoveryRecoverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If some changes didn\'t sync, sign in to the previous account again to keep them.'**
+  String get signOutRecoveryRecoverHint;
+
+  /// No description provided for @signOutRecoveryRecoverButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to the previous account'**
+  String get signOutRecoveryRecoverButton;
+
+  /// No description provided for @signOutRecoveryStillPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes still belong to the previous account. Sign in to it below.'**
+  String get signOutRecoveryStillPending;
+
+  /// No description provided for @signOutRecoveryWrongAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with the previous account.'**
+  String get signOutRecoveryWrongAccount;
+
+  /// No description provided for @signOutRecoveryCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check the sign-out state.'**
+  String get signOutRecoveryCheckFailed;
+
+  /// No description provided for @signOutRecoveryCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get signOutRecoveryCheckAgain;
+
+  /// No description provided for @signOutSyncingFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing the last changes before sign out…'**
+  String get signOutSyncingFirst;
 }
 
 class _AppLocalizationsDelegate

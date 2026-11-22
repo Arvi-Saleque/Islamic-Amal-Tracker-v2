@@ -5982,5 +5982,16 @@
   "resetLinkSameDeviceNote": "Open the link on this same phone. If you get more than one email, only the latest link works.",
   "authNoAccountPrompt": "Don't have an account?",
   "authHaveAccountPrompt": "Already have an account?",
-  "passwordUpdatedSignedIn": "You're now signed in with your new password."
+  "passwordUpdatedSignedIn": "You're now signed in with your new password.",
+  "signingOut": "Signing out…",
+  "signOutRecoveryTitle": "Sign out didn't finish",
+  "signOutRecoveryBody": "The last sign out stopped halfway. Finish it first to keep your data safe.",
+  "signOutRecoveryRetry": "Finish sign out",
+  "signOutRecoveryRecoverHint": "If some changes didn't sync, sign in to the previous account again to keep them.",
+  "signOutRecoveryRecoverButton": "Sign in to the previous account",
+  "signOutRecoveryStillPending": "Some changes still belong to the previous account. Sign in to it below.",
+  "signOutRecoveryWrongAccount": "Sign in with the previous account.",
+  "signOutRecoveryCheckFailed": "Couldn't check the sign-out state.",
+  "signOutRecoveryCheckAgain": "Check again",
+  "signOutSyncingFirst": "Syncing the last changes before sign out…"
 }

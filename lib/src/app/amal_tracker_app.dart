@@ -15,6 +15,7 @@ import '../core/theme/app_text_scaler.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/app_theme_tokens.dart';
 import '../core/theme/theme_controller.dart';
+import '../shared/widgets/premium_widgets.dart';
 import '../features/onboarding/data/onboarding_repository.dart';
 import '../features/settings/data/text_reading_settings_repository.dart';
 import '../features/partner_sharing/application/partner_stats_snapshot_sync_service.dart';
@@ -182,74 +183,93 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
   @override
   Widget build(BuildContext context) {
     final privacyGuard = ref.watch(logoutPrivacyGuardProvider);
-    if (privacyGuard.asData?.value != false) {
-      return MaterialApp(
-        title: 'Amal Tracker',
-        home: Scaffold(
-          body: Center(
-            child: privacyGuard.hasError
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('Could not check sign-out safety.'),
-                      TextButton(
-                        onPressed: () =>
-                            ref.invalidate(logoutPrivacyGuardProvider),
-                        child: const Text('Retry'),
-                      ),
-                    ],
-                  )
-                : privacyGuard.asData?.value == true
-                ? const _PendingSignOutRecovery()
-                : const CircularProgressIndicator(),
-          ),
-        ),
-      );
-    }
+    final signingOut = ref.watch(signOutInProgressProvider);
     final selectedTheme = ref.watch(themeControllerProvider);
     final selectedLocale = ref.watch(localeControllerProvider);
+    // The guard is set during every sign-out; while that sign-out runs the
+    // app stays (under _SigningOutOverlay). A guard left set with no
+    // sign-out running means one was cut off.
+    final guardPending = privacyGuard.asData?.value == true;
+    if (privacyGuard.asData?.value != false && !(guardPending && signingOut)) {
+      return MaterialApp(
+        title: 'Amal Tracker',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.fromPreset(selectedTheme),
+        locale: selectedLocale ?? defaultAppLocale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: privacyGuard.hasError
+            ? Builder(
+                builder: (context) {
+                  final l10n = AppLocalizations.of(context);
+                  return Scaffold(
+                    body: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(l10n.signOutRecoveryCheckFailed),
+                          TextButton(
+                            onPressed: () =>
+                                ref.invalidate(logoutPrivacyGuardProvider),
+                            child: Text(l10n.signOutRecoveryCheckAgain),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              )
+            : guardPending
+            ? const _PendingSignOutRecovery()
+            : const _StartupLoading(),
+      );
+    }
     // The app's own text size (Settings → লেখা ও পড়া), on top of the phone's.
     final textFactor = ref.watch(appTextSettingsProvider).value?.factor ?? 1;
     final onboardingCompleted = ref.watch(onboardingCompletedProvider);
     final onboardingReplayActive = ref.watch(onboardingReplayActiveProvider);
 
-    // Run reminder verification, channel migration, and rolling-window prayer
-    // scheduling globally without waiting for the Reminders screen to open.
-    ref.watch(reminderStartupProvider);
-    ref.watch(prayerReminderWindowAutoRefreshProvider);
-    ref.watch(legacyPrayerTimeCacheCleanupProvider);
-    ref.watch(prayerMissedDaysBackfillProvider);
-    // Dhikr in routine times count per time ("প্রতিবার", 2026-11-20).
-    ref.watch(dhikrPerTimeStartupProvider);
-    ref.watch(localeReminderRescheduleProvider);
-    ref.watch(strongAlarmReadinessProvider);
-    ref.watch(statsSnapshotBackfillProvider);
-    ref.watch(partnerStatsSnapshotSyncBindingsProvider);
-    ref.watch(homeWidgetRefreshBindingsProvider);
-    ref.watch(exactAlarmGrantRescheduleProvider);
-    ref.watch(deviceTimeZoneRescheduleProvider);
-    // Meta install-ad measurement (Android; nothing personal is sent).
-    ref.watch(metaAppEventsStartupProvider);
-    // Default reminders must not create tracker data before onboarding ends.
-    if (onboardingCompleted.asData?.value == true) {
-      ref.watch(dhikrIntervalNativeSyncProvider);
-      // Automatic routine reminders (off until the user turns them on).
-      ref.watch(routineNudgeSyncProvider);
-      // Weekly review notification (on by default, only for goal users).
-      ref.watch(weeklyReviewSyncProvider);
-      // Salah lock plan for the phone (off until the user turns it on).
-      ref.watch(salahLockSyncProvider);
-      // Focus lock plan (off until the user turns it on).
-      ref.watch(focusLockSyncProvider);
-      // Sleep lock plan (off until the user turns it on).
-      ref.watch(sleepLockSyncProvider);
-      // Daily limits (off until the user turns them on).
-      ref.watch(dailyLimitSyncProvider);
-      // Mentor (held back, see FeatureFlags.mentor): summary upload and
-      // the student's mentors' code seeds for hard mode.
-      if (FeatureFlags.mentor) {
-        ref.watch(mentorSnapshotSyncProvider);
-        ref.watch(mentorSeedSyncProvider);
+    // Background jobs stop while a sign-out runs (as when the guard screen
+    // replaced the app): one writing account data mid-cleanup would stop it.
+    if (!signingOut) {
+      // Run reminder verification, channel migration, and rolling-window prayer
+      // scheduling globally without waiting for the Reminders screen to open.
+      ref.watch(reminderStartupProvider);
+      ref.watch(prayerReminderWindowAutoRefreshProvider);
+      ref.watch(legacyPrayerTimeCacheCleanupProvider);
+      ref.watch(prayerMissedDaysBackfillProvider);
+      // Dhikr in routine times count per time ("প্রতিবার", 2026-11-20).
+      ref.watch(dhikrPerTimeStartupProvider);
+      ref.watch(localeReminderRescheduleProvider);
+      ref.watch(strongAlarmReadinessProvider);
+      ref.watch(statsSnapshotBackfillProvider);
+      ref.watch(partnerStatsSnapshotSyncBindingsProvider);
+      ref.watch(homeWidgetRefreshBindingsProvider);
+      ref.watch(exactAlarmGrantRescheduleProvider);
+      ref.watch(deviceTimeZoneRescheduleProvider);
+      // Meta install-ad measurement (Android; nothing personal is sent).
+      ref.watch(metaAppEventsStartupProvider);
+      // Default reminders must not create tracker data before onboarding ends.
+      if (onboardingCompleted.asData?.value == true) {
+        ref.watch(dhikrIntervalNativeSyncProvider);
+        // Automatic routine reminders (off until the user turns them on).
+        ref.watch(routineNudgeSyncProvider);
+        // Weekly review notification (on by default, only for goal users).
+        ref.watch(weeklyReviewSyncProvider);
+        // Salah lock plan for the phone (off until the user turns it on).
+        ref.watch(salahLockSyncProvider);
+        // Focus lock plan (off until the user turns it on).
+        ref.watch(focusLockSyncProvider);
+        // Sleep lock plan (off until the user turns it on).
+        ref.watch(sleepLockSyncProvider);
+        // Daily limits (off until the user turns them on).
+        ref.watch(dailyLimitSyncProvider);
+        // Mentor (held back, see FeatureFlags.mentor): summary upload and
+        // the student's mentors' code seeds for hard mode.
+        if (FeatureFlags.mentor) {
+          ref.watch(mentorSnapshotSyncProvider);
+          ref.watch(mentorSeedSyncProvider);
+        }
       }
     }
 
@@ -274,13 +294,14 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           builder: (context, child) {
-            final tokens = Theme.of(context).extension<AppThemeTokens>()!;
+            final tokens = _startupTokens(context);
             return withAppTextScale(
               context,
               Stack(
                 children: [
                   child ?? const SizedBox.shrink(),
                   ActiveAlarmOverlayWatcher(accentColor: tokens.primaryAccent),
+                  if (signingOut) const _SigningOutOverlay(),
                 ],
               ),
               textFactor,
@@ -318,6 +339,9 @@ class _PendingSignOutRecovery extends ConsumerStatefulWidget {
       _PendingSignOutRecoveryState();
 }
 
+/// Shown only when a sign-out was cut off (the app closed in the middle):
+/// it must finish before any account screen shows, or the previous
+/// account can sign in again to keep changes that had not synced.
 class _PendingSignOutRecoveryState
     extends ConsumerState<_PendingSignOutRecovery> {
   final _email = TextEditingController();
@@ -333,21 +357,24 @@ class _PendingSignOutRecoveryState
   }
 
   Future<void> _retryCleanup() async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     await ref.read(authNotifierProvider.notifier).retryPendingSignOutCleanup();
     if (mounted) {
       setState(() {
         _busy = false;
         if (ref.read(logoutPrivacyGuardProvider).asData?.value == true) {
-          _message =
-              'Changes still need the previous account. Sign in below to recover them.';
+          _message = l10n.signOutRecoveryStillPending;
         }
       });
     }
   }
 
   Future<void> _recover() async {
+    if (_busy) return;
     if (_email.text.trim().isEmpty || _password.text.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     final recovered = await ref
         .read(authNotifierProvider.notifier)
@@ -358,49 +385,142 @@ class _PendingSignOutRecoveryState
     if (mounted) {
       setState(() {
         _busy = false;
-        if (!recovered) {
-          _message =
-              'Sign in with the previous account to recover its changes.';
-        }
+        if (!recovered) _message = l10n.signOutRecoveryWrongAccount;
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
+    final l10n = AppLocalizations.of(context);
+    final tokens = _startupTokens(context);
+    final textTheme = Theme.of(context).textTheme;
+    return Scaffold(
+      backgroundColor: tokens.pageBackground,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(tokens.pagePadding),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: tokens.primaryAccent.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.lock_clock_rounded,
+                        size: 44,
+                        color: tokens.primaryAccent,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(
+                    l10n.signOutRecoveryTitle,
+                    textAlign: TextAlign.center,
+                    style: textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.signOutRecoveryBody,
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: tokens.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  if (_busy)
+                    const Center(child: CircularProgressIndicator())
+                  else
+                    PremiumPillButton(
+                      label: l10n.signOutRecoveryRetry,
+                      onPressed: _retryCleanup,
+                      accentColor: tokens.primaryAccent,
+                    ),
+                  if (_message != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      _message!,
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.xl),
+                  PremiumCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          l10n.signOutRecoveryRecoverHint,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: tokens.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        PremiumTextField(
+                          controller: _email,
+                          labelText: l10n.email,
+                          keyboardType: TextInputType.emailAddress,
+                          prefixIcon: Icons.email_rounded,
+                          enabled: !_busy,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        PremiumTextField(
+                          controller: _password,
+                          labelText: l10n.password,
+                          prefixIcon: Icons.lock_rounded,
+                          obscureText: true,
+                          enabled: !_busy,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        TextButton(
+                          onPressed: _busy ? null : _recover,
+                          child: Text(l10n.signOutRecoveryRecoverButton),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Covers the app while a sign-out runs, so screens do not flicker as the
+/// account's data is removed.
+class _SigningOutOverlay extends StatelessWidget {
+  const _SigningOutOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = _startupTokens(context);
+    return Positioned.fill(
+      child: ColoredBox(
+        color: tokens.pageBackground,
+        child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Finishing sign out to protect your data.'),
-              TextButton(
-                onPressed: _busy ? null : _retryCleanup,
-                child: const Text('Retry cleanup'),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'If your changes have not synced, sign in with the previous account to recover them.',
-              ),
-              TextField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                decoration: const InputDecoration(labelText: 'Email'),
-              ),
-              TextField(
-                controller: _password,
-                obscureText: true,
-                autofillHints: const [AutofillHints.password],
-                decoration: const InputDecoration(labelText: 'Password'),
-              ),
-              if (_message != null) Text(_message!),
-              FilledButton(
-                onPressed: _busy ? null : _recover,
-                child: const Text('Recover previous account'),
+              CircularProgressIndicator(color: tokens.primaryAccent),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                AppLocalizations.of(context).signingOut,
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
             ],
           ),

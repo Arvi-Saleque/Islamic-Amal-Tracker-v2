@@ -536,6 +536,25 @@ void main() {
     },
   );
 
+  test('sign-out in progress is true only while a sign-out runs', () async {
+    authRepo.signOutGate = Completer<void>();
+    final container = createContainer();
+    addTearDown(container.dispose);
+    container.read(authNotifierProvider);
+    await Future<void>.delayed(Duration.zero);
+    authRepo.emit(const AuthUser(id: 'mock_uid', email: 'a@example.com'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(container.read(signOutInProgressProvider), isFalse);
+    final signingOut = container.read(authNotifierProvider.notifier).signOut();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(container.read(signOutInProgressProvider), isTrue);
+
+    authRepo.signOutGate!.complete();
+    expect(await signingOut, SignOutResult.signedOut);
+    expect(container.read(signOutInProgressProvider), isFalse);
+  });
+
   test('two rapid logout requests share one remote sign-out', () async {
     authRepo.signOutGate = Completer<void>();
     final container = createContainer();

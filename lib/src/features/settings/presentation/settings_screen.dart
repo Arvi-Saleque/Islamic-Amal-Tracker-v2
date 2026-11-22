@@ -588,19 +588,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ];
   }
 
-  Future<void> _confirmSignOut(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showPremiumConfirmDialog(
-      context: context,
-      title: l10n.signOutConfirmTitle,
-      content: l10n.signOutConfirmBody,
-      cancelText: l10n.cancel,
-      confirmText: l10n.signOut,
-    );
-    if (confirmed == true && context.mounted) {
-      await runSignOutFlow(context, ref);
-    }
-  }
+  // runSignOutFlow asks "সাইন আউট করবেন?" itself.
+  Future<void> _confirmSignOut(BuildContext context) =>
+      runSignOutFlow(context, ref);
 
   void _openDetail(BuildContext context, Widget page) {
     Navigator.of(

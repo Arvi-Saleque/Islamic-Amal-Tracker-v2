@@ -123,6 +123,15 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
       if (await hasUnsyncedAccountWork(ignoreUnsyncable: discardUnsyncable)) {
         throw const UnsyncedAccountWorkException();
       }
+      // How this phone is set up (language, theme, text, prayer location,
+      // onboarding done) stays after sign-out, as a guest's own settings.
+      final settingRows = await (_database.select(
+        _database.appSettings,
+      )..where((row) => row.deletedAt.isNull())).get();
+      final keptSettings = <String, String>{
+        for (final row in settingRows)
+          if (isPhoneSettingKeptOnSignOut(row.key)) row.key: row.value,
+      };
       // Delete children before parents. This stays explicit so adding a new
       // account-owned table requires a deliberate logout-privacy decision.
       await _database.delete(_database.smartReminderEvents).go();
@@ -178,6 +187,18 @@ class LocalAccountDataCleanupService implements LocalAccountDataCleanup {
       // Keep purge and anonymous reseed atomic. A failed seed must not leave
       // an empty or half-cleaned account database behind.
       await _database.seedInitialData();
+      for (final entry in keptSettings.entries) {
+        await _database
+            .into(_database.appSettings)
+            .insert(
+              AppSettingsCompanion.insert(
+                key: entry.key,
+                value: entry.value,
+                syncStatus: Value(SyncStatus.localOnly.value),
+              ),
+              mode: InsertMode.insertOrReplace,
+            );
+      }
     });
   }
 }
@@ -193,6 +214,68 @@ Expression<bool> _isUnsyncableOperation($SyncOutboxTable row) {
         row.errorMessage,
         const Constant(''),
       ]).like('${SyncRetryPolicy.serverRejectedPrefix}%');
+}
+
+/// Settings about this phone rather than the account: they stay after
+/// sign-out (with a new id and no owner), so signing out does not restart
+/// onboarding or forget the language, theme, text size or prayer location.
+bool isPhoneSettingKeptOnSignOut(String key) {
+  const exact = {
+    'onboarding.completed',
+    'onboarding.setup_mode',
+    'time_picker_style',
+  };
+  const prefixes = ['app.', 'arabic_font.', 'reading.', 'prayer.time.'];
+  return exact.contains(key) || prefixes.any(key.startsWith);
+}
+
+/// What blocks a sign-out, for the log: queued changes by table and status
+/// (with the most attempts and an error snippet), open conflicts, and
+/// account rows still marked unsynced. Holds no user content.
+Future<String> describeUnsyncedAccountWork(AppDatabase database) async {
+  const open = "('pending', 'syncing', 'failed', 'conflict')";
+  final parts = <String>[];
+  final outbox = await database
+      .customSelect(
+        'SELECT table_name AS t, status AS s, COUNT(*) AS n, '
+        'MAX(attempt_count) AS tries, MAX(error_message) AS err '
+        'FROM sync_outbox WHERE status IN $open GROUP BY table_name, status',
+      )
+      .get();
+  for (final row in outbox) {
+    final error = row.read<String?>('err');
+    final shortError = error == null
+        ? ''
+        : ' err=${error.length > 80 ? error.substring(0, 80) : error}';
+    parts.add(
+      'outbox ${row.read<String>('t')}/${row.read<String>('s')}='
+      '${row.read<int>('n')} tries=${row.read<int?>('tries') ?? 0}$shortError',
+    );
+  }
+  final conflicts = await database
+      .customSelect(
+        'SELECT resolution_status AS s, COUNT(*) AS n FROM sync_conflicts '
+        "WHERE resolution_status IN ('pending', 'manual_required', "
+        "'failed_resolution') GROUP BY resolution_status",
+      )
+      .get();
+  for (final row in conflicts) {
+    parts.add('conflicts ${row.read<String>('s')}=${row.read<int>('n')}');
+  }
+  for (final table in _syncableAccountTables) {
+    final rows = await database
+        .customSelect(
+          'SELECT sync_status AS s, COUNT(*) AS n FROM $table '
+          'WHERE user_id IS NOT NULL AND sync_status IN '
+          "('pending', 'pending_create', 'pending_update', 'pending_delete', "
+          "'syncing', 'failed', 'conflict') GROUP BY sync_status",
+        )
+        .get();
+    for (final row in rows) {
+      parts.add('$table/${row.read<String>('s')}=${row.read<int>('n')}');
+    }
+  }
+  return parts.isEmpty ? 'nothing unsynced' : parts.join('; ');
 }
 
 const _syncableAccountTables = <String>[

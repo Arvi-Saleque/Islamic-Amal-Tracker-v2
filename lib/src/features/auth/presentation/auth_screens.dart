@@ -301,7 +301,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
+
+  /// The email sent with "Sign up" on this screen. The auth state can still
+  /// hold an earlier attempt's result, so the confirmation card and errors
+  /// show only for what was submitted here, while the email field still
+  /// matches it.
+  String? _submittedEmail;
 
   bool _hasMinLength = false;
   bool _hasUppercase = false;
@@ -311,15 +319,25 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   void initState() {
     super.initState();
     _passwordController.addListener(_validatePassword);
+    _emailController.addListener(_onEmailChanged);
   }
 
   @override
   void dispose() {
     _passwordController.removeListener(_validatePassword);
+    _emailController.removeListener(_onEmailChanged);
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  void _onEmailChanged() {
+    final submitted = _submittedEmail;
+    if (submitted != null && _emailController.text.trim() != submitted) {
+      setState(() => _submittedEmail = null);
+    }
   }
 
   void _validatePassword() {
@@ -333,6 +351,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
+      setState(() => _submittedEmail = _emailController.text.trim());
       ref
           .read(authNotifierProvider.notifier)
           .signUp(
@@ -364,8 +383,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     });
 
     final isLoading = authState is AuthLoading;
-    final errorMsg = authState is AuthFailure ? authState.message : null;
-    final awaitingEmail = authState is AuthEmailConfirmationRequired
+    final submitted = _submittedEmail != null;
+    final errorMsg = submitted && authState is AuthFailure
+        ? authState.message
+        : null;
+    final awaitingEmail =
+        authState is AuthEmailConfirmationRequired &&
+            authState.email == _submittedEmail
         ? authState.email
         : null;
 
@@ -457,7 +481,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         labelText: l10n.password,
                         hintText: '••••••••',
                         prefixIcon: Icons.lock_rounded,
-                        textInputAction: TextInputAction.done,
+                        textInputAction: TextInputAction.next,
                         enabled: !isLoading,
                         maxLines: 1,
                         obscureText: _obscurePassword,
@@ -474,11 +498,45 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                             });
                           },
                         ),
-                        onFieldSubmitted: (_) => _submit(),
                         validator: (value) => _getLocalizedValidation(
                           context,
                           AuthValidator.validateSignUpPassword(value),
                         ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      PremiumTextField(
+                        controller: _confirmPasswordController,
+                        labelText: l10n.confirmPassword,
+                        hintText: '••••••••',
+                        prefixIcon: Icons.lock_rounded,
+                        textInputAction: TextInputAction.done,
+                        enabled: !isLoading,
+                        maxLines: 1,
+                        obscureText: _obscureConfirmPassword,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscureConfirmPassword
+                                ? Icons.visibility_off_rounded
+                                : Icons.visibility_rounded,
+                            color: tokens.textSecondary,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureConfirmPassword =
+                                  !_obscureConfirmPassword;
+                            });
+                          },
+                        ),
+                        onFieldSubmitted: (_) => _submit(),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return l10n.validationPasswordEmpty;
+                          }
+                          if (value != _passwordController.text) {
+                            return l10n.authErrorPasswordsDoNotMatch;
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Padding(
