@@ -65,7 +65,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String fixedPrayersReady(int count) {
-    return '$count fixed prayers ready';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString fixed prayers ready';
   }
 
   @override
@@ -73,7 +77,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String defaultCategoriesReady(int count) {
-    return '$count default categories';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString default categories';
   }
 
   @override
@@ -81,7 +89,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String counterGroupsReady(int count) {
-    return '$count counter groups';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString counter groups';
   }
 
   @override
@@ -89,7 +101,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String progressGroupsReady(int count) {
-    return '$count progress groups';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString progress groups';
   }
 
   @override
@@ -97,7 +113,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String positiveTrackingGroupsReady(int count) {
-    return '$count positive tracking groups';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString positive tracking groups';
   }
 
   @override
@@ -108,7 +128,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String todayPrayerSetupTitle(String prayerName, int rakat) {
-    return '$prayerName - $rakat fard rakat';
+    final intl.NumberFormat rakatNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String rakatString = rakatNumberFormat.format(rakat);
+
+    return '$prayerName - $rakatString fard rakat';
   }
 
   @override
@@ -117,7 +141,18 @@ class AppLocalizationsEn extends AppLocalizations {
     int sunnahBefore,
     int sunnahAfter,
   ) {
-    return 'Fard: $fardStatus | Sunnah before: $sunnahBefore | Sunnah after: $sunnahAfter';
+    final intl.NumberFormat sunnahBeforeNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String sunnahBeforeString = sunnahBeforeNumberFormat.format(
+      sunnahBefore,
+    );
+    final intl.NumberFormat sunnahAfterNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String sunnahAfterString = sunnahAfterNumberFormat.format(
+      sunnahAfter,
+    );
+
+    return 'Fard: $fardStatus | Sunnah before: $sunnahBeforeString | Sunnah after: $sunnahAfterString';
   }
 
   @override
@@ -961,7 +996,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String categoryProgressValue(int completed, int total, int percent) {
-    return '$completed of $total complete • $percent%';
+    final intl.NumberFormat completedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String completedString = completedNumberFormat.format(completed);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$completedString of $totalString complete • $percentString%';
   }
 
   @override
@@ -993,7 +1038,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String amongTotalAmal(int total) {
-    return 'Among $total amal today';
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Among $totalString amal today';
   }
 
   @override
@@ -1019,22 +1068,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String fardRakat(int count) {
-    return '$count fard rakat';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString fard rakat';
   }
 
   @override
   String sunnahBeforeRakat(int count) {
-    return 'Sunnah before: $count rakat';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Sunnah before: $countString rakat';
   }
 
   @override
   String sunnahAfterRakat(int count) {
-    return 'Sunnah after: $count rakat';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Sunnah after: $countString rakat';
   }
 
   @override
   String witrRakat(int count) {
-    return 'Witr: $count rakat';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Witr: $countString rakat';
   }
 
   @override
@@ -1334,7 +1399,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ofTarget(int target) {
-    return 'of $target';
+    final intl.NumberFormat targetNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
+    return 'of $targetString';
   }
 
   @override
@@ -1500,10 +1569,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pagesCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count pages',
+      other: '$countString pages',
       one: '1 page',
     );
     return '$_temp0';
@@ -1714,7 +1787,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String supportiveReflectionCount(int value, int total) {
-    return '$value/$total supportive reflections today';
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$valueString/$totalString supportive reflections today';
   }
 
   @override
@@ -1843,7 +1923,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String gratitudeLoggedCount(int value, int total) {
-    return '$value/$total blessings logged today';
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$valueString/$totalString blessings logged today';
   }
 
   @override
@@ -1947,7 +2034,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String offsetMinutes(int n) {
-    return '$n min';
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return '$nString min';
   }
 
   @override
@@ -2013,12 +2105,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String daysCount(int count) {
-    return '$count days';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString days';
   }
 
   @override
   String bestStretchValue(int count) {
-    return 'Best stretch: $count days';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Best stretch: $countString days';
   }
 
   @override
@@ -2059,7 +2159,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String kazaPendingPrayers(int count) {
-    return '$count prayers';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString prayers';
   }
 
   @override
@@ -2106,7 +2210,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String kazaEstimateDays(int days) {
-    return '~$days days at current target';
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+
+    return '~$daysString days at current target';
   }
 
   @override
@@ -2530,20 +2639,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsTargetsCompleted(int completed, int target) {
-    return '$completed of $target targets completed';
+    final intl.NumberFormat completedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String completedString = completedNumberFormat.format(completed);
+    final intl.NumberFormat targetNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
+    return '$completedString of $targetString targets completed';
   }
 
   @override
   String statsActiveDaysOutOf(int active, int total) {
-    return '$active active days out of $total';
+    final intl.NumberFormat activeNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String activeString = activeNumberFormat.format(active);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$activeString active days out of $totalString';
   }
 
   @override
   String statsActiveDaysThisMonth(int active) {
+    final intl.NumberFormat activeNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String activeString = activeNumberFormat.format(active);
+
     String _temp0 = intl.Intl.pluralLogic(
       active,
       locale: localeName,
-      other: '$active active days this month',
+      other: '$activeString active days this month',
       one: '1 active day this month',
     );
     return '$_temp0';
@@ -2551,15 +2678,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsProgressCompletedPercent(int percent, String message) {
-    return '$percent% completed. $message';
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString% completed. $message';
   }
 
   @override
   String statsCurrentStreakDays(int count, String message) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days',
+      other: '$countString days',
       one: '1 day',
     );
     return 'Current streak: $_temp0. $message';
@@ -2567,10 +2702,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsBestStreakDays(int count, String message) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days',
+      other: '$countString days',
       one: '1 day',
     );
     return 'Best streak: $_temp0. $message';
@@ -2578,10 +2717,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsDaysCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days',
+      other: '$countString days',
       one: '1 day',
     );
     return '$_temp0';
@@ -2594,10 +2737,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsProgressDays(int activeDays, String period) {
+    final intl.NumberFormat activeDaysNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String activeDaysString = activeDaysNumberFormat.format(activeDays);
+
     String _temp0 = intl.Intl.pluralLogic(
       activeDays,
       locale: localeName,
-      other: '$activeDays days',
+      other: '$activeDaysString days',
       one: '1 day',
     );
     return 'You made progress on $_temp0 $period.';
@@ -2691,7 +2838,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsCompletedOfTarget(int completed, int target) {
-    return '$completed of $target completed';
+    final intl.NumberFormat completedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String completedString = completedNumberFormat.format(completed);
+    final intl.NumberFormat targetNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
+    return '$completedString of $targetString completed';
   }
 
   @override
@@ -2761,15 +2915,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsIntensityOutOfFive(int intensity) {
-    return 'Intensity: $intensity/5';
+    final intl.NumberFormat intensityNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String intensityString = intensityNumberFormat.format(intensity);
+
+    return 'Intensity: $intensityString/5';
   }
 
   @override
   String statsResistanceCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count resistances',
+      other: '$countString resistances',
       one: '1 resistance',
     );
     return '$_temp0';
@@ -2780,10 +2942,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsSessionsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sessions',
+      other: '$countString sessions',
       one: '1 session',
     );
     return '$_temp0';
@@ -2791,10 +2957,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsPagesCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count pages',
+      other: '$countString pages',
       one: '1 page',
     );
     return '$_temp0';
@@ -2802,7 +2972,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsMinutesShort(int count) {
-    return '$count min';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString min';
   }
 
   @override
@@ -2810,10 +2984,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsPrayersCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count prayers',
+      other: '$countString prayers',
       one: '1 prayer',
     );
     return '$_temp0';
@@ -2863,15 +3041,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeProgressOverallPercent(int percent) {
-    return '$percent% overall';
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString% overall';
   }
 
   @override
   String homeProgressStepsCompleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count steps completed today',
+      other: '$countString steps completed today',
       one: '1 step completed today',
     );
     return '$_temp0';
@@ -3254,10 +3440,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeStreakDays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days',
+      other: '$countString days',
       one: '1 day',
     );
     return '$_temp0';
@@ -3289,12 +3479,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeMorePendingCount(int count) {
-    return '+ $count more pending';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '+ $countString more pending';
   }
 
   @override
   String homeMoreItemsCount(int count) {
-    return '+ $count more';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '+ $countString more';
   }
 
   @override
@@ -3311,51 +3509,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeReadingGroupsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count groups',
-      one: '$count group',
+      other: '$countString groups',
+      one: '$countString group',
     );
     return '$_temp0';
   }
 
   @override
   String homeDuaCategoriesCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count categories',
-      one: '$count category',
+      other: '$countString categories',
+      one: '$countString category',
     );
     return '$_temp0';
   }
 
   @override
   String homeReflectionEntriesCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries',
-      one: '$count entry',
+      other: '$countString entries',
+      one: '$countString entry',
     );
     return '$_temp0';
   }
 
   @override
   String homeReflectionGroupsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count groups',
-      one: '$count group',
+      other: '$countString groups',
+      one: '$countString group',
     );
     return '$_temp0';
   }
 
   @override
   String homeTargetsProgressCount(int completed, int total) {
-    return '$completed of $total';
+    final intl.NumberFormat completedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String completedString = completedNumberFormat.format(completed);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$completedString of $totalString';
   }
 
   @override
@@ -3363,22 +3584,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeCountdownHoursMinutes(int hours, int minutes) {
-    return 'in ${hours}h ${minutes}m';
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return 'in ${hoursString}h ${minutesString}m';
   }
 
   @override
   String homeCountdownMinutes(int minutes) {
-    return 'in ${minutes}m';
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return 'in ${minutesString}m';
   }
 
   @override
   String homeCountdownCompactHoursMinutes(int hours, int minutes) {
-    return '${hours}h ${minutes}m';
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '${hoursString}h ${minutesString}m';
   }
 
   @override
   String homeCountdownCompactMinutes(int minutes) {
-    return '${minutes}m';
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '${minutesString}m';
   }
 
   @override
@@ -3681,10 +3924,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String remindersActiveToday(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reminders active today',
+      other: '$countString reminders active today',
       one: '1 reminder active today',
     );
     return '$_temp0';
@@ -4303,7 +4550,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String minutesBefore(int n) {
-    return '$n min before';
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return '$nString min before';
   }
 
   @override
@@ -4949,7 +5201,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reminderReliabilityPendingAlarmsMessage(int count) {
-    return '$count native alarm(s) currently pending';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString native alarm(s) currently pending';
   }
 
   @override
@@ -5043,17 +5299,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reminderTimeMinutes(int minutes) {
-    return '${minutes}m';
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '${minutesString}m';
   }
 
   @override
   String reminderTimeHours(int hours) {
-    return '${hours}h';
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+
+    return '${hoursString}h';
   }
 
   @override
   String reminderTimeHoursMinutes(int hours, int minutes) {
-    return '${hours}h ${minutes}m';
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '${hoursString}h ${minutesString}m';
   }
 
   @override
@@ -5369,7 +5640,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reminderSnoozeMinutes(int minutes) {
-    return 'Snooze $minutes min';
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return 'Snooze $minutesString min';
   }
 
   @override
@@ -5835,10 +6110,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String itemsPlannedToday(int total) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: '$total items planned today',
+      other: '$totalString items planned today',
       one: '1 item planned today',
     );
     return '$_temp0';
@@ -5892,7 +6171,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String showcaseProgressLabel(int currentStep, int totalSteps) {
-    return '$currentStep of $totalSteps';
+    final intl.NumberFormat currentStepNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String currentStepString = currentStepNumberFormat.format(
+      currentStep,
+    );
+    final intl.NumberFormat totalStepsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalStepsString = totalStepsNumberFormat.format(totalSteps);
+
+    return '$currentStepString of $totalStepsString';
   }
 
   @override
@@ -7477,7 +7765,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsTileDevicePermissionsSubtitleDone(int done, int total) {
-    return '$done of $total completed';
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$doneString of $totalString completed';
   }
 
   @override
@@ -7613,7 +7909,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String appGuideProgressText(int viewed, int total) {
-    return '$viewed out of $total guides viewed';
+    final intl.NumberFormat viewedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String viewedString = viewedNumberFormat.format(viewed);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$viewedString out of $totalString guides viewed';
   }
 
   @override
@@ -9206,10 +9509,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String signOutUnsyncableBody(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count changes',
+      other: '$countString changes',
       one: '1 change',
     );
     return 'The server keeps refusing $_temp0, so they can\'t be saved to the cloud. If you sign out, they will also be removed from this phone.';
@@ -12881,4 +13188,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutSyncingFirst => 'Syncing the last changes before sign out…';
+
+  @override
+  String get easyReadingLocksNote =>
+      'Easy reading is on, so the text stays bold with wide line spacing. Turn it off to change these.';
 }

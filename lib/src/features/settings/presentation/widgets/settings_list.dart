@@ -312,7 +312,9 @@ class SettingsValueLine extends StatelessWidget {
 
   final String label;
   final String value;
-  final VoidCallback onTap;
+
+  /// Null: shown, but can't be changed right now (no chevron).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -344,7 +346,10 @@ class SettingsValueLine extends StatelessWidget {
                 ),
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: tokens.textMuted),
+            if (onTap != null)
+              Icon(Icons.chevron_right_rounded, color: tokens.textMuted)
+            else
+              const SizedBox(width: AppSpacing.lg),
           ],
         ),
       ),
@@ -363,14 +368,16 @@ class SettingsSwitchLine extends StatelessWidget {
 
   final String label;
   final bool value;
-  final ValueChanged<bool> onChanged;
+
+  /// Null: shown, but can't be changed right now (switch greyed).
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     return MergeSemantics(
       child: InkWell(
-        onTap: () => onChanged(!value),
+        onTap: onChanged == null ? null : () => onChanged!(!value),
         borderRadius: BorderRadius.circular(8),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),

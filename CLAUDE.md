@@ -3505,3 +3505,32 @@ Plan doc step 3; the user's decision: existing dhikr become per time
    - A reminder that isn't opened for 8+ days stops (an Android limit; the
      day-7 warning is the chosen answer).
    - The unused `prayer_time_caches` table is kept to avoid a migration.
+
+### 103. Bangla mode polish, PR H (2026-11-22, branch fix/bangla-polish)
+- Bangla digits: every int placeholder in app_en.arb has `"format":
+  "decimalPattern"` (intl's bn symbols give ০-৯), so plural and count
+  strings need no `localizeDigits` wrap any more (old wraps are harmless).
+  app_bn.arb repeats most metadata, and its own metadata wins for bn,
+  so the format is in both files. New int placeholders: add it in both.
+  The home widget's Bangla labels ("আগের সুন্নাহ: ৪ রাকাত") got Bangla
+  digits too; the parity fixture was regenerated
+  (UPDATE_PRAYER_PARITY_FIXTURE=1), the Kotlin test only checks labels
+  are present.
+- Sign-out pause: `SyncEngine.runPush/PullOnce` return
+  `SyncPush/PullRunResult.pausedForSignOut()` (status skippedNoAuth,
+  `pausedForSignOut: true`); `SyncStartupCoordinator._runNormalPull`
+  writes no error or status for them.
+- Bangla UI says নামাজ, not সালাত (except the "সালাত লক" feature name).
+  Dua seed text (meanings, tags) is left as written.
+- English words in bn strings written in Bangla script. Kept on purpose:
+  OEM phone menu names in device guides / strongAlarm_oem*, brand names,
+  Android/iPhone/GPS/SMS, the typed lock sentences, the email hint.
+- Settings Arabic card in easy mode: bold switch and line spacing show
+  `effective` values and are disabled (`SettingsSwitchLine.onChanged` /
+  `SettingsValueLine.onTap` may be null) with `easyReadingLocksNote`.
+- AAB language splits are off (`bundle { language { enableSplit = false } }`
+  in android/app/build.gradle.kts): the app picks its own language, and
+  with splits a phone in English got no values-bn, so the Bangla-mode
+  routine widget showed "Takbir, Masbuq, Awal, Sunnah ২" (phone check
+  2026-11-22 20:16, release AAB via aab-install.ps1).
+- The user (2026-11-22): AM/PM in Bangla mode stays (everyone knows it).

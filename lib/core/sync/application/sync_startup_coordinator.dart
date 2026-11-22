@@ -471,6 +471,17 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       );
     }
 
+    // Sign-out paused sync: nothing ran and nothing failed. Recording it
+    // left "Push/Pull: authentication unavailable" on Cloud backup after
+    // the next sign-in (user's phone check 2026-11-22).
+    if (pushResult.pausedForSignOut || pullResult.pausedForSignOut) {
+      return SyncStartupResult(
+        status: SyncStartupStatus.normalPullSkippedOffline,
+        eligibilityState: decision.state,
+        pullResult: pullResult,
+      );
+    }
+
     // Adopted guest data waits for the first full pull; once that pull has
     // merged it, push it right away instead of on the next sync.
     if (pushResult.heldForFirstPull &&
