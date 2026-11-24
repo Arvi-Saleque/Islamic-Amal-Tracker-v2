@@ -115,66 +115,19 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                 },
               ),
               const SizedBox(height: AppSpacing.md),
-              ListenableBuilder(
-                listenable: Listenable.merge([_times, _targetController]),
-                builder: (context, _) {
-                  final perTime = _times.keys.isNotEmpty;
-                  final total = perTime ? _dayTotal() : null;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      DhikrTargetField(
-                        targetController: _targetController,
-                        labelText: perTime
-                            ? l10n.dhikrCountEachTime
-                            : l10n.dhikrCountPerDay,
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return null; // target is optional
-                          }
-                          final normalized = AppNumberFormatter.normalizeDigits(
-                            value.trim(),
-                          );
-                          final parsed = int.tryParse(normalized);
-                          if (parsed == null || parsed <= 0) {
-                            return l10n.targetCountInvalid;
-                          }
-                          return null;
-                        },
-                      ),
-                      if (total != null && total > 0)
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: AppSpacing.xs,
-                            left: AppSpacing.sm,
-                          ),
-                          child: Text(
-                            l10n.dhikrDayTotalFromTimes(
-                              AppTimeFormatter.localizeDigits(
-                                '${total.round()}',
-                                l10n.localeName,
-                              ),
-                            ),
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: context.tokens.textSecondary),
-                          ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: AppSpacing.md),
               DhikrCategorySelector(
                 selectedCategoryId: _selectedCategoryId,
                 onChanged: (value) =>
                     setState(() => _selectedCategoryId = value),
               ),
-              const SizedBox(height: AppSpacing.md),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.lg),
+              // Times first, then the count (QA 2026-11-24: 20 typed as a
+              // day's count became 20 per time once times were picked).
               RoutineTimeTargetsField(
                 controller: _times,
                 accent: context.tokens.primaryAccent,
                 targetsTitle: l10n.dhikrOwnCountTitle,
+                afterChips: _countField(l10n),
                 fieldBuilder: (field) => PremiumNumberField(
                   controller: field,
                   labelText: l10n.dhikrOwnCountField,
@@ -203,6 +156,71 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
         ),
       ),
     );
+  }
+
+  /// The main count: per day, or per time once routine times are picked,
+  /// with the day it makes ("৩টা সময় × ২০ = দিনে ৬০ বার").
+  Widget _countField(AppLocalizations l10n) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([_times, _targetController]),
+      builder: (context, _) {
+        final perTime = _times.keys.isNotEmpty;
+        final total = perTime ? _dayTotal() : null;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DhikrTargetField(
+              targetController: _targetController,
+              labelText: perTime
+                  ? l10n.dhikrCountEachTime
+                  : l10n.dhikrCountPerDay,
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return null; // target is optional
+                }
+                final normalized = AppNumberFormatter.normalizeDigits(
+                  value.trim(),
+                );
+                final parsed = int.tryParse(normalized);
+                if (parsed == null || parsed <= 0) {
+                  return l10n.targetCountInvalid;
+                }
+                return null;
+              },
+            ),
+            if (total != null && total > 0)
+              Padding(
+                padding: const EdgeInsets.only(
+                  top: AppSpacing.xs,
+                  left: AppSpacing.sm,
+                ),
+                child: Text(
+                  _dayTotalText(l10n, total),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.tokens.textSecondary),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// "৩টা সময় × ২০ = দিনে ৬০ বার" when every time has the main count;
+  /// with a time of its own count, the day's total only.
+  String _dayTotalText(AppLocalizations l10n, double total) {
+    String digits(num value) =>
+        AppTimeFormatter.localizeDigits('${value.round()}', l10n.localeName);
+    final each = _parse(_targetController.text);
+    final times = _times.keys.length;
+    if (each != null && each * times == total) {
+      return l10n.dhikrDayTotalTimesFormula(
+        digits(times),
+        digits(each),
+        digits(total),
+      );
+    }
+    return l10n.dhikrDayTotalFromTimes(digits(total));
   }
 
   /// The form as stored: with times, the main number per time and each
@@ -262,6 +280,18 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
       final targets = _targets(item?.metadataJson);
       final target = targets.targetValue;
       final fallbackSessionTarget = targets.sessionTarget;
+      // A Durood/Istighfar reminder keeps this dhikr's target (reminders ×
+      // count, plus its times). A day count the user types here (no times)
+      // is theirs and stays when it is larger; with times, the times are.
+      final reminderTarget = dhikrReminderTargetOf(item);
+      if (item != null && reminderTarget > 0) {
+        if (_times.keys.isNotEmpty) {
+          targets.metadata.remove(dhikrUserDayTargetKey);
+        } else if (target != null &&
+            target.round() != item.targetValue?.round()) {
+          targets.metadata[dhikrUserDayTargetKey] = target.round();
+        }
+      }
       final metadataJson = ItemMetadataSync.encode(targets.metadata) ?? '';
 
       String newItemId;
@@ -297,6 +327,10 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
         trackerItemId: newItemId,
         keys: _times.keys,
       );
+      // Put the reminders' part back on top of what the form saved.
+      if (reminderTarget > 0) {
+        await repository.applyDhikrReminderTarget(newItemId, reminderTarget);
+      }
 
       if (mounted) {
         Navigator.of(context).pop();

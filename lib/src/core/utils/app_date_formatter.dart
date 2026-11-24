@@ -1,54 +1,17 @@
-import 'dart:math' show min;
 import 'package:intl/intl.dart';
 
 import 'app_number_formatter.dart';
+import 'hijri_calendar.dart';
 
 class AppDateFormatter {
-  // ─── Hijri date computation (arithmetic tabular calendar) ─────────────────────
-  static const double _islamicEpoch = 1948438.5;
-
-  static double _gregorianToJulianDate(int year, int month, int day) {
-    int y = year;
-    int m = month;
-    if (m <= 2) {
-      y -= 1;
-      m += 12;
-    }
-    final a = (y / 100).floorToDouble();
-    final b = 2 - a + (a / 4).floorToDouble();
-    return (365.25 * (y + 4716)).floorToDouble() +
-        (30.6001 * (m + 1)).floorToDouble() +
-        day +
-        b -
-        1524.5;
-  }
-
-  static double _islamicToJd(int year, int month, int day) {
-    return (day +
-            (29.5 * (month - 1)).ceil() +
-            (year - 1) * 354 +
-            ((3 + (11 * year)) / 30).floor() +
-            _islamicEpoch) -
-        1;
-  }
-
-  static (int year, int month, int day) _julianDateToHijri(double jd) {
-    jd = jd.floorToDouble() + 0.5;
-    final year = (((30 * (jd - _islamicEpoch)) + 10646) / 10631).floor();
-    final monthStartJd = _islamicToJd(year, 1, 1);
-    final month = min(12, ((jd - (29 + monthStartJd)) / 29.5).ceil() + 1);
-    final dayStartJd = _islamicToJd(year, month, 1);
-    final day = (jd - dayStartJd).toInt() + 1;
-    return (year, month, day);
-  }
-
+  // ─── Hijri date ───────────────────────────────────────────────────────────────
+  /// Today's Hijri date for the user's location (see [HijriCalendar]).
+  /// [offsetDays] defaults to the offset resolved for the saved location.
   static (int year, int month, int day) gregorianToHijri(
     DateTime date, {
-    int offsetDays = -1,
+    int? offsetDays,
   }) {
-    final target = date.add(Duration(days: offsetDays));
-    final jd = _gregorianToJulianDate(target.year, target.month, target.day);
-    return _julianDateToHijri(jd);
+    return HijriCalendar.fromGregorian(date, offsetDays: offsetDays);
   }
 
   // ─── Bangla solar (Bangla Saal) calendar ──────────────────────────────────────

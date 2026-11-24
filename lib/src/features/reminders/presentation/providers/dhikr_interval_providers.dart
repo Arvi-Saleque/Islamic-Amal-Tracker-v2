@@ -27,6 +27,14 @@ final dhikrIntervalStatusProvider =
       return ref.watch(dhikrIntervalServiceProvider).status();
     });
 
+/// Today's reminders × count and target of a kind (Settings).
+final dhikrIntervalTodayPlanProvider = FutureProvider.autoDispose
+    .family<DhikrIntervalTodayPlan, DhikrIntervalKind>((ref, kind) {
+      ref.watch(dhikrIntervalSettingsProvider(kind));
+      ref.watch(dhikrIntervalStatusProvider);
+      return ref.watch(dhikrIntervalServiceProvider).todayPlan(kind);
+    });
+
 /// Keeps the native Durood/Istighfar schedule in step with the settings
 /// (also after a sync from another device), the dhikr items, the language
 /// and app resume

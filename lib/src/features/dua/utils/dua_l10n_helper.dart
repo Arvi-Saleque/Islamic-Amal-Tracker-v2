@@ -28,6 +28,37 @@ class DuaL10nHelper {
   }
 
   static const _bnOverrides = {
+    // Seeded duas with only an English name: their Bangla names, so a
+    // Bangla routine or widget does not show "Dua of Yunus".
+    'dua_rabbana_zalamna': {'title': 'ভুলের পর রহমত চাওয়ার দোয়া'},
+    'dua_rabbi_zidni_ilma': {'title': 'জ্ঞান বৃদ্ধির দোয়া'},
+    'dua_la_ilaha_illa_anta': {'title': 'দোয়া ইউনুস'},
+    'dua_rabbana_la_tuzigh': {'title': 'অন্তর দৃঢ় রাখার দোয়া'},
+    'dua_rabbana_atmim_nurana': {'title': 'নূর পূর্ণ করার দোয়া'},
+    'dua_প্রতিদিনের_waking_up': {'title': 'ঘুম থেকে জাগার দোয়া'},
+    'dua_প্রতিদিনের_entering_house': {'title': 'ঘরে প্রবেশের দোয়া'},
+    'dua_ahmadullah_1': {'title': 'সকাল-সন্ধ্যার জিকির ১ — আয়াতুল কুরসি'},
+    'dua_ahmadullah_2': {'title': 'সকাল-সন্ধ্যার জিকির ২ — তিন কুল (ইখলাস, ফালাক, নাস)'},
+    'dua_ahmadullah_3': {'title': 'সকাল-সন্ধ্যার জিকির ৩ — হাসবিয়াল্লাহু লা ইলাহা ইল্লা হুয়া'},
+    'dua_ahmadullah_4': {'title': 'সকাল-সন্ধ্যার জিকির ৪ — সাইয়্যিদুল ইস্তিগফার'},
+    'dua_ahmadullah_5': {'title': 'সকাল-সন্ধ্যার জিকির ৫ — বিসমিল্লাহিল্লাজি লা ইয়াদুররু'},
+    'dua_ahmadullah_6': {'title': 'সকাল-সন্ধ্যার জিকির ৬ — লা ইলাহা ইল্লাল্লাহু (তাহলিল)'},
+    'dua_ahmadullah_7': {'title': 'সকাল-সন্ধ্যার জিকির ৭ — আল্লাহুম্মা আজিরনি মিনান নার'},
+    'dua_ahmadullah_8': {'title': 'সকাল-সন্ধ্যার জিকির ৮ — আল্লাহুম্মা ইন্নি আসআলুকাল আফওয়া'},
+    'dua_ahmadullah_9': {'title': 'সকাল-সন্ধ্যার জিকির ৯ — আল্লাহুম্মা ইন্নি আসবাহতু উশহিদুকা'},
+    'dua_ahmadullah_10': {'title': 'সকাল-সন্ধ্যার জিকির ১০ — আউযু বিকালিমাতিল্লাহিত তাম্মাত'},
+    'dua_ahmadullah_11': {'title': 'আল্লাহুম্মা আফিনি ফি বাদানি'},
+    'dua_ahmadullah_12': {'title': 'আসবাহনা ওয়া আসবাহাল মুলকু লিল্লাহ'},
+    'dua_ahmadullah_13': {'title': 'সুবহানাল্লাহি ওয়া বিহামদিহি'},
+    'dua_ahmadullah_14': {'title': 'সকাল-সন্ধ্যার জিকির ১৪ — আল্লাহুম্মা ফাতিরাস সামাওয়াতি'},
+    'dua_ahmadullah_15': {'title': 'সকাল-সন্ধ্যার জিকির ১৫ — ইয়া হাইয়্যু ইয়া কাইয়্যুম'},
+    'dua_ahmadullah_16': {'title': 'সকাল-সন্ধ্যার জিকির ১৬ — আল্লাহুম্মা মা আসবাহা বি মিন নি‘মাতিন'},
+    'dua_ahmadullah_17': {'title': 'সকাল-সন্ধ্যার জিকির ১৭ — সুবহানাল্লাহি আদাদা খালকিহি'},
+    'dua_ahmadullah_18': {'title': 'সকাল-সন্ধ্যার জিকির ১৮ — আল্লাহুম্মা ইন্নি আসআলুকা ইলমান নাফি‘আন'},
+    'dua_ahmadullah_19': {'title': 'সকাল-সন্ধ্যার জিকির ১৯ — আসবাহনা আলা ফিতরাতিল ইসলাম'},
+    'dua_ahmadullah_20': {'title': 'সকাল-সন্ধ্যার জিকির ২০ — রাদিতু বিল্লাহি রাব্বা'},
+    'dua_ahmadullah_21': {'title': 'সকাল-সন্ধ্যার জিকির ২১ — আল্লাহুম্মা বিকা আসবাহনা'},
+    'dua_ahmadullah_22': {'title': 'সকাল-সন্ধ্যার জিকির ২২ — তাসবিহ (সুবহানাল্লাহ, আলহামদুলিল্লাহ, আল্লাহু আকবার)'},
     'dua_rabbana_atina': {
       'title': 'দুনিয়া ও আখিরাতের কল্যাণের দোয়া',
       'translit':
@@ -499,6 +530,8 @@ class DuaL10nHelper {
     return '$reference · $label';
   }
 
+  static final _bengaliLetters = RegExp(r'[\u0980-\u09FF]');
+
   static String entryNote(BuildContext context, DuaEntry entry) {
     if (isBangla(context) && _bnOverrides.containsKey(entry.id)) {
       final override = _bnOverrides[entry.id]?['note'];
@@ -516,12 +549,18 @@ class DuaL10nHelper {
       ]);
     }
 
+    // The entry's own note is English for most duas; in Bangla it is shown
+    // only when it is written in Bangla (an English line ended the note).
+    final ownNote = entry.benefitNote;
     final text = _joinNonEmpty([
       metadata['note_bn'],
       metadata['when_to_read_bn'],
       metadata['benefit_summary_bn'],
-      entry.benefitNote,
-    ]);
+      // ("আল্লাহ" alone does not count: the English notes spell it so.)
+      if (ownNote != null &&
+          _bengaliLetters.hasMatch(ownNote.replaceAll('আল্লাহ', '')))
+        ownNote,
+    ]).replaceAll('Quranic context', 'কুরআনের প্রেক্ষাপট');
 
     return AppTimeFormatter.localizeDigits(text, 'bn');
   }

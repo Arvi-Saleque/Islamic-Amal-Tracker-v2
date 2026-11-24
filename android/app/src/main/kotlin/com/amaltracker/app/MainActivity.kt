@@ -309,7 +309,8 @@ class MainActivity : FlutterActivity() {
                     result.success(
                         mapOf(
                             "nextFire" to DhikrIntervalScheduler.nextFireMillis(this),
-                            "paused" to DhikrIntervalScheduler.pausedKindsNow(this).map { it.id }
+                            "paused" to DhikrIntervalScheduler.pausedKindsNow(this).map { it.id },
+                            "pausedAt" to DhikrIntervalScheduler.pausedAtMillis(this)
                         )
                     )
                 }

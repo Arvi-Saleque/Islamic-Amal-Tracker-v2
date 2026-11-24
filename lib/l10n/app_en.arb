@@ -558,6 +558,14 @@
   "reset": "Reset",
   "noTarget": "No target",
   "ofTarget": "of {target}",
+  "ofTargetThisTime": "of {target} this time",
+  "@ofTargetThisTime": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "@ofTarget": {
     "placeholders": {
       "target": {
@@ -1036,6 +1044,16 @@
   "settingsPrayerDescription": "Manage your location and calculation parameters.",
   "settingsPrayerManage": "Manage",
   "settingsPrayerLocationNotSet": "Location not set",
+  "hijriAdjustTitle": "Hijri date",
+  "hijriAdjustDescription": "Set automatically by your location's moon sighting. If it doesn't match the date announced where you live, move it by a day.",
+  "hijriAdjustAuto": "Automatic (by location)",
+  "hijriAdjustPlus1": "Moved 1 day forward",
+  "hijriAdjustPlus2": "Moved 2 days forward",
+  "hijriAdjustMinus1": "Moved 1 day back",
+  "hijriAdjustMinus2": "Moved 2 days back",
+  "hijriAdjustEarlierTooltip": "One day back",
+  "hijriAdjustLaterTooltip": "One day forward",
+  "hijriAdjustReset": "Back to automatic",
   "settingsRemindersTitle": "Reminder Settings",
   "settingsRemindersDescription": "Manage prayer, amal, dhikr, dua, and custom reminders.",
   "settingsRemindersManageTitle": "Manage reminders",
@@ -2055,6 +2073,20 @@
     }
   },
   "statsCompareDecline": "{percent}% decrease compared to {period}",
+  "statsCompareSoFar": "So far {current}% today · {period}: {previous}%",
+  "@statsCompareSoFar": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "@statsCompareDecline": {
     "placeholders": {
       "percent": {
@@ -2177,6 +2209,11 @@
     }
   },
   "alarmMissionLabel": "Mission",
+  "reminderMissionOptional": "Mission (optional)",
+  "reminderMissionDhikr": "Dhikr",
+  "reminderMissionTyping": "Typing",
+  "reminderMissionHusna": "Asma ul Husna",
+  "reminderMissionDhikrDefault": "Subhanallah",
   "presetSurahYasinNote": "Read Surah Yasin this morning.",
   "presetSurahWaqiahNote": "Read Surah Waqiah.",
   "presetSurahMulkNote": "Read Surah Mulk before sleeping.",
@@ -2937,6 +2974,7 @@
   "email": "Email Address",
   "password": "Password",
   "displayName": "Display Name",
+  "displayNameHint": "Your name",
   "accountMismatch": "Account Mismatch",
   "continueLocalOnly": "Continue local-only",
   "deviceAlreadyLinked": "This device is already linked to a different cloud account.",
@@ -3384,6 +3422,15 @@
   "partnerStatsNotAvailable": "No friend stats available yet. Ask your friend to open/sync their Stats page.",
   "partnerStatsNoFriend": "No connected friend yet.",
   "partnerStatsGenericError": "Friend sharing request failed.",
+  "partnerErrorSignIn": "Please sign in to use friend sharing.",
+  "partnerErrorNoInternet": "Friend sharing needs internet connection.",
+  "partnerErrorNoFriend": "No accepted friend connection was found.",
+  "partnerErrorPending": "A friend request is already pending.",
+  "partnerErrorAlreadyConnected": "You are already connected with this friend.",
+  "partnerErrorUserNotFound": "No user was found for that email.",
+  "partnerErrorSnapshotRejected": "The stats snapshot could not be shared.",
+  "partnerErrorInvalidResponse": "Friend sharing returned an unexpected response.",
+  "partnerErrorInvalidEmail": "Please enter a valid email address.",
   "statsOwnerMyStats": "My Stats",
   "statsOwnerPartnerStats": "Partner Stats",
   "statsActivityNone": "None",
@@ -4273,6 +4320,49 @@
     }
   },
   "dhikrIntervalNotifNotToday": "Not today",
+  "dhikrIntervalDayPlan": "{reminders} reminders a day × {count} = {total}",
+  "@dhikrIntervalDayPlan": {
+    "placeholders": {
+      "reminders": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalTodayTarget": "today: {target}",
+  "@dhikrIntervalTodayTarget": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrReminderCountNote": "From reminders: {done}/{target}",
+  "@dhikrReminderCountNote": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalNotifRecitedShort": "Recited (+{count})",
+  "@dhikrIntervalNotifRecitedShort": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrIntervalNotifDuroodShort": "Durood ✓",
+  "dhikrIntervalNotifIstighfarShort": "Istighfar ✓",
   "dhikrIntervalNotifDuroodAdded": "Added {count} durood",
   "@dhikrIntervalNotifDuroodAdded": {
     "placeholders": {
@@ -5982,6 +6072,40 @@
   "routineDeleteHabitBody": "Delete {name}? It leaves every routine time.",
   "@routineDeleteHabitBody": {"placeholders": {"name": {"type": "String"}}},
   "dhikrDayTotal": "Today in all: {done}/{target}",
+  "dhikrTapTimeFull": "{time}: this time's count is done",
+  "@dhikrTapTimeFull": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrTapTimeFullNext": "{time}: this time's count is done · next: {next} at {clock}",
+  "@dhikrTapTimeFullNext": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrTapNotStarted": "{time} has not started yet · it starts at {clock}",
+  "@dhikrTapNotStarted": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "dhikrTapAllDone": "Every time of this dhikr is done today",
   "@dhikrDayTotal": {"placeholders": {"done": {"type": "String"}, "target": {"type": "String"}}},
   "dhikrDayTotalNoTarget": "Today in all: {done}",
   "@dhikrDayTotalNoTarget": {"placeholders": {"done": {"type": "String"}}},
@@ -6031,6 +6155,8 @@
   "routineFewerTimes": "Show fewer",
   "dhikrCountEachTime": "Count each time",
   "dhikrCountPerDay": "Count per day",
+  "dhikrDayTotalTimesFormula": "{times} times × {count} = {total} a day",
+  "@dhikrDayTotalTimesFormula": {"placeholders": {"times": {"type": "String"}, "count": {"type": "String"}, "total": {"type": "String"}}},
   "dhikrDayTotalFromTimes": "{total} a day in all",
   "@dhikrDayTotalFromTimes": {"placeholders": {"total": {"type": "String"}}},
   "dhikrOwnCountTitle": "A different count at a time (optional)",

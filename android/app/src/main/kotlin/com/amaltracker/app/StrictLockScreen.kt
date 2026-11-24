@@ -7,7 +7,6 @@ import android.graphics.drawable.GradientDrawable
 import android.os.CountDownTimer
 import android.text.Editable
 import android.text.TextWatcher
-import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -19,7 +18,6 @@ import com.amaltracker.app.widgets.CurrentPrayerWidgetProvider
 import com.amaltracker.app.widgets.PrayerWidgetDataStore
 import com.amaltracker.app.widgets.WidgetActionEvent
 import java.time.OffsetDateTime
-import java.util.Date
 
 /**
  * The lock screen's content (salah lock 5a, focus lock 5b, sleep lock,
@@ -178,7 +176,7 @@ class StrictLockScreen(
         root.addView(text(
             StrictLockPolicy.fill(
                 labels.until,
-                mapOf("time" to DateFormat.getTimeFormat(context).format(Date(lockWindow.endMs))),
+                mapOf("time" to ReminderClock.time(context, lockWindow.endMs, labels.localeCode)),
             ),
             size = 18f,
             color = Color.rgb(220, 232, 230),
@@ -198,7 +196,7 @@ class StrictLockScreen(
                 root.addView(button(labels.unlockAnyway, primary = false) { render(unlocking = true) })
             } else if (pkg != null && left > 0) {
                 root.addView(button(
-                    "${labels.unlockAnyway} · ${StrictLockPolicy.fill(labels.unlocksLeft, mapOf("count" to left.toString()))}",
+                    "${labels.unlockAnyway} · ${StrictLockPolicy.fill(labels.unlocksLeft, mapOf("count" to labels.digits(left.toString())))}",
                     primary = false,
                 ) { render(unlocking = true) })
             } else {
@@ -231,7 +229,7 @@ class StrictLockScreen(
                 ).apply { bottomMargin = dp(16) }
             }
             if (!soft) root.addView(input)
-            val open = button(StrictLockPolicy.fill(labels.wait, mapOf("seconds" to config.waitSeconds.toString())), primary = true) {
+            val open = button(StrictLockPolicy.fill(labels.wait, mapOf("seconds" to labels.digits(config.waitSeconds.toString()))), primary = true) {
                 val pkg = blockedPackage ?: return@button
                 StrictLockScheduler.unlock(context, pkg, config)
                 host.openBlockedApp(pkg)
@@ -255,7 +253,7 @@ class StrictLockScreen(
                     override fun onTick(millisUntilFinished: Long) {
                         open.text = StrictLockPolicy.fill(
                             labels.wait,
-                            mapOf("seconds" to ((millisUntilFinished + 999) / 1000).toString()),
+                            mapOf("seconds" to labels.digits(((millisUntilFinished + 999) / 1000).toString())),
                         )
                     }
 

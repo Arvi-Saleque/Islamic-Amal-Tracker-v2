@@ -43,8 +43,13 @@ data class StrictLockLabels(
     val notificationBody: String,
     val channelName: String,
     val prayerNames: Map<String, String>,
+    /** The app's language, for digits and times ("bn" or "en"). */
+    val localeCode: String = "",
 ) {
     fun prayerName(prayer: String): String = prayerNames[prayer] ?: prayer
+
+    /** [text] with digits in the app's language. */
+    fun digits(text: String): String = ReminderClock.digits(text, localeCode)
 
     companion object {
         fun fromJson(json: JSONObject?): StrictLockLabels {
@@ -70,6 +75,7 @@ data class StrictLockLabels(
                 notificationBody = s("notificationBody", "{prayer} until {time}"),
                 channelName = s("channelName", "Salah lock"),
                 prayerNames = names,
+                localeCode = s("localeCode", ""),
             )
         }
     }

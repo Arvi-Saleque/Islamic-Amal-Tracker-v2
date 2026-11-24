@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/reminder_repository.dart';
@@ -184,10 +185,8 @@ class ReminderTicketCard extends ConsumerWidget {
                                 if (nextOccurrence == null) {
                                   return const SizedBox.shrink();
                                 }
-                                final time = localizeReminderDigits(
-                                  TimeOfDay.fromDateTime(
-                                    nextOccurrence,
-                                  ).format(context),
+                                final time = AppTimeFormatter.formatDateTime(
+                                  nextOccurrence,
                                   l10n.localeName,
                                 );
                                 final remaining = localizeReminderDigits(

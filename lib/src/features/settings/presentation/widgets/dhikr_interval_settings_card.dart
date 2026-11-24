@@ -472,6 +472,7 @@ class _KindSection extends ConsumerWidget {
                 }
               },
             ),
+            _DayPlanNote(kind: kind),
             _Row(
               key: ValueKey('dhikr-interval-${kind.id}-message'),
               label: l10n.dhikrIntervalOwnMessage,
@@ -516,6 +517,39 @@ class _KindSection extends ConsumerWidget {
             ],
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// "দিনে ১৭টা রিমাইন্ডার × ১৫ = ২৫৫ বার", and today's target when it is
+/// lower ("Not today", or the settings changed today).
+class _DayPlanNote extends ConsumerWidget {
+  const _DayPlanNote({required this.kind});
+
+  final DhikrIntervalKind kind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final plan = ref.watch(dhikrIntervalTodayPlanProvider(kind)).asData?.value;
+    if (plan == null || plan.reminders == 0) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    String digits(int value) =>
+        AppTimeFormatter.localizeDigits('$value', l10n.localeName);
+    final full = plan.reminders * plan.count;
+    final text = l10n.dhikrIntervalDayPlan(
+      digits(plan.reminders),
+      digits(plan.count),
+      digits(full),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Text(
+        plan.target == full
+            ? text
+            : '$text · ${l10n.dhikrIntervalTodayTarget(digits(plan.target))}',
+        style: TextStyle(color: tokens.textSecondary, fontSize: 12),
       ),
     );
   }

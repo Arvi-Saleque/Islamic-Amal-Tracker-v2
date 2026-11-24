@@ -271,6 +271,8 @@ final salahLockConfigProvider = FutureProvider<String>((ref) async {
     'labels': {
       'title': l10n.salahLockScreenTitle('{prayer}'),
       'until': l10n.salahLockScreenUntil('{time}'),
+      // Digits and times on the native screen follow the app's language.
+      'localeCode': l10n.localeName,
       'prayed': l10n.salahLockPrayed,
       'unlockAnyway': l10n.salahLockOpenAnyway,
       'goBack': l10n.salahLockGoBack,

@@ -13,12 +13,10 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.text.format.DateFormat
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import java.time.LocalDate
 import java.time.ZoneId
-import java.util.Date
 
 /**
  * Strict mode (salah lock 5a, focus lock 5b): runs only while a lock window
@@ -176,7 +174,7 @@ class StrictLockService : Service() {
         }
         val notification = NotificationCompat.Builder(this, WARN_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_notification)
-            .setContentTitle(StrictLockPolicy.fill(limits.warnTitle, mapOf("title" to title, "minutes" to minutes)))
+            .setContentTitle(StrictLockPolicy.fill(limits.warnTitle, mapOf("title" to title, "minutes" to limits.lock.labels.digits(minutes))))
             .setContentText(limits.warnBody)
             .setAutoCancel(true)
             .build()
@@ -214,7 +212,7 @@ class StrictLockService : Service() {
             mapOf(
                 "prayer" to labels.prayerName(window.prayer),
                 "title" to window.title,
-                "time" to DateFormat.getTimeFormat(this).format(Date(window.endMs)),
+                "time" to ReminderClock.time(this, window.endMs, labels.localeCode),
             ),
         )
         val open = PendingIntent.getActivity(

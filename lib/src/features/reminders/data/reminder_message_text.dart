@@ -141,3 +141,13 @@ String jamaahReminderBodyText(AppLocalizations l10n, DateTime jamaahAt) {
     AppTimeFormatter.localizeDigits('$hour:$minute', l10n.localeName),
   );
 }
+
+/// The dhikr text an alarm's dhikr mission shows. Older alarms saved the
+/// English default "Subhanallah"; it is shown in the app's language.
+String missionDhikrDisplayText(AppLocalizations l10n, String? text) {
+  final value = text?.trim() ?? '';
+  if (value.isEmpty || value == 'Subhanallah') {
+    return l10n.reminderMissionDhikrDefault;
+  }
+  return value;
+}

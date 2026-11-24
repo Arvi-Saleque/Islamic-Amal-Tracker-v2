@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/utils/app_date_utils.dart';
+import '../../../shared/providers/hijri_offset_provider.dart';
 import '../../../shared/providers/minute_ticker_provider.dart';
 import '../../home/presentation/providers/today_dashboard_providers.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
@@ -38,6 +39,7 @@ final homeWidgetRefreshBindingsProvider = Provider<void>((ref) {
     ..listen(themeControllerProvider, (_, _) => scheduleRefresh())
     ..listen(jumuahTrackingEnabledProvider, (_, _) => scheduleRefresh())
     ..listen(prayerTimeSettingsProvider, (_, _) => scheduleRefresh())
+    ..listen(hijriOffsetProvider, (_, _) => scheduleRefresh())
     ..listen(todayPrayerLogsProvider, (_, _) => scheduleRefresh())
     ..listen(todayAmalItemsProvider, (_, _) => scheduleRefresh())
     ..listen(todayAmalLogsProvider, (_, _) => scheduleRefresh())

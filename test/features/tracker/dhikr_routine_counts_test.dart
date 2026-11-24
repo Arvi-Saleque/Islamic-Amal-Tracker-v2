@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
@@ -97,6 +98,156 @@ void main() {
     expect(after.completedCount, 33);
   });
 
+  test(
+    'counts for the whole day and for a time never pass the day (18/17)',
+    () async {
+      // The video of 2026-11-24: 17 a day, Fajr and Maghrib 7 each.
+      final id = await dhikr(
+        dayTarget: 17,
+        slotTargets: {fajr.value: 7, maghrib.value: 7},
+      );
+      Future<void> add17(int amount, {RoutineTimeKey? slot}) =>
+          repository.addDhikrCount(
+            trackerItemId: id,
+            date: today,
+            amount: amount,
+            targetCount: 17,
+            routineSlot: slot,
+          );
+      await add17(7, slot: fajr);
+      // "+" on the card in the all-dhikr list counts for the whole day.
+      await add17(10);
+      // Maghrib still has room of its own, but the day is full.
+      await add17(7, slot: maghrib);
+
+      final after = await counts(id);
+      expect(after.completedCount, 17);
+      expect(after.sessionCounts, {fajr.value: 7});
+    },
+  );
+
+  group('Durood/Istighfar reminders (2026-11-24)', () {
+    Future<void> recited(String id, int amount, {int target = 33}) =>
+        repository.addDhikrCount(
+          trackerItemId: id,
+          date: today,
+          amount: amount,
+          targetCount: target,
+          fromReminder: true,
+        );
+
+    test('"Recited" is never cut and is kept in its own count', () async {
+      final id = await dhikr();
+      await add(id, 30);
+      await recited(id, 15);
+      await recited(id, 15);
+
+      final after = await counts(id);
+      expect(after.completedCount, 60);
+      expect(after.sessionCounts, {dhikrReminderBucketKey: 30});
+    });
+
+    test('more "Recited" than planned does not close a routine time', () async {
+      final category = (await repository.getCategories(
+        TrackerSection.dhikr,
+      )).first;
+      final id = await repository.createTrackerItem(
+        section: TrackerSection.dhikr,
+        categoryId: category.id,
+        title: 'Durood',
+        trackerType: TrackerType.counter,
+        targetValue: 22,
+        iconKey: 'checklist',
+        colorToken: 'dhikr',
+        metadataJson: jsonEncode({
+          'slot_targets': {fajr.value: 7},
+          dhikrReminderTargetKey: 15,
+        }),
+      );
+      await recited(id, 30, target: 22);
+      await repository.addDhikrCount(
+        trackerItemId: id,
+        date: today,
+        amount: 7,
+        targetCount: 22,
+        routineSlot: fajr,
+      );
+
+      final after = await counts(id);
+      expect(after.completedCount, 37);
+      expect(after.sessionCounts, {dhikrReminderBucketKey: 30, fajr.value: 7});
+    });
+
+    Future<TrackerItem> itemOf(String id) => (database.select(
+      database.trackerItems,
+    )..where((row) => row.id.equals(id))).getSingle();
+
+    test('the day target follows the reminders; a larger own one stays', () async {
+      final id = await dhikr(dayTarget: 100);
+      await repository.applyDhikrReminderTarget(id, 255);
+      var item = await itemOf(id);
+      expect(item.targetValue, 255);
+      expect(dhikrReminderTargetOf(item), 255);
+
+      // Fewer reminders: lower target (the app's 100 was never the user's).
+      await repository.applyDhikrReminderTarget(id, 40);
+      expect((await itemOf(id)).targetValue, 40);
+
+      // The user typed 1000: it stays while larger.
+      await (database.update(database.trackerItems)
+            ..where((row) => row.id.equals(id)))
+          .write(
+            TrackerItemsCompanion(
+              metadataJson: Value(
+                jsonEncode({
+                  dhikrReminderTargetKey: 40,
+                  dhikrUserDayTargetKey: 1000,
+                }),
+              ),
+            ),
+          );
+      await repository.applyDhikrReminderTarget(id, 255);
+      expect((await itemOf(id)).targetValue, 1000);
+
+      // Reminders off: back to the user's own target.
+      await repository.applyDhikrReminderTarget(id, 0);
+      item = await itemOf(id);
+      expect(item.targetValue, 1000);
+      expect(dhikrReminderTargetOf(item), 0);
+    });
+
+    test('a dhikr the reminders never set is left alone when off', () async {
+      final id = await dhikr(dayTarget: 100);
+      await repository.applyDhikrReminderTarget(id, 0);
+      final item = await itemOf(id);
+      expect(item.targetValue, 100);
+      expect(item.metadataJson, isNull);
+    });
+
+    test('with routine times the reminders add on top', () async {
+      final id = await dhikr(
+        dayTarget: 33,
+        slotTargets: {fajr.value: 33},
+      );
+      await repository.setItemTimeKeys(trackerItemId: id, keys: [fajr]);
+      await repository.applyDhikrReminderTarget(id, 255);
+      expect((await itemOf(id)).targetValue, 288);
+    });
+  });
+
+  test('dhikrDayCountLimit is the larger of the day and its times', () async {
+    final id = await dhikr(
+      dayTarget: 17,
+      slotTargets: {fajr.value: 7, maghrib.value: 7},
+    );
+    final item = await (database.select(
+      database.trackerItems,
+    )..where((row) => row.id.equals(id))).getSingle();
+    expect(dhikrDayCountLimit(item, 17), 17);
+    expect(dhikrDayCountLimit(item, 10), 14);
+    expect(dhikrDayCountLimit(null, 17), 17);
+  });
+
   test('without a time target the day target caps, as before', () async {
     final id = await dhikr();
     await add(id, 30, slot: fajr);
@@ -149,8 +300,12 @@ void main() {
   test('#3: undo of a reset puts back the day and every time', () async {
     final id = await dhikr(slotTargets: {fajr.value: 33});
     await add(id, 7);
+    // The day (33) is the limit, so Fajr takes 26 more (2026-11-24: a
+    // time's count no longer goes past the day, 40/33 before).
     await add(id, 33, slot: fajr);
     final before = await counts(id);
+    expect(before.completedCount, 33);
+    expect(before.sessionCounts, {fajr.value: 26});
 
     // The dhikr page's reset clears the times' counts too.
     await repository.setDhikrCount(
@@ -168,8 +323,8 @@ void main() {
       targetCount: 33,
     );
     final after = await counts(id);
-    expect(after.completedCount, 40);
-    expect(after.sessionCounts, {fajr.value: 33});
+    expect(after.completedCount, 33);
+    expect(after.sessionCounts, {fajr.value: 26});
   });
 
   test('setting a time count makes the log when there is none', () async {

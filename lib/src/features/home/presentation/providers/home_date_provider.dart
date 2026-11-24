@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/app_date_formatter.dart';
+import '../../../../shared/providers/hijri_offset_provider.dart';
 import '../../../../shared/providers/minute_ticker_provider.dart';
 export '../../../../shared/providers/minute_ticker_provider.dart';
 import '../models/home_dashboard_data.dart';
@@ -43,8 +44,12 @@ final homeDateProvider = Provider<HomeDateData>((ref) {
       ? '${englishBanglaParts[0]} ${englishBanglaParts[1]}'
       : englishBanglaParts.join(' ');
 
-  // Hijri (arithmetic tabular)
-  final (hYear, hMonth, hDay) = AppDateFormatter.gregorianToHijri(now);
+  // Hijri (Umm al-Qura, shifted for the location's moon sighting); the
+  // Hijri day starts at Maghrib.
+  final (hYear, hMonth, hDay) = AppDateFormatter.gregorianToHijri(
+    ref.watch(hijriCivilDayProvider),
+    offsetDays: ref.watch(hijriOffsetProvider),
+  );
   final hMonthName = (hMonth >= 1 && hMonth <= 12)
       ? AppDateFormatter.hijriMonthNamesBengali[hMonth - 1]
       : '';

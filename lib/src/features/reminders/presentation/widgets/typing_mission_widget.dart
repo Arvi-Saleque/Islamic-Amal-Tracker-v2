@@ -27,6 +27,21 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
     "Allahumma inni as'aluka ilman nafi'an, wa rizqan tayyiban",
   ];
 
+  /// How each sentence reads in Bangla letters, shown under it in the Bangla
+  /// app. The typing stays in English letters, which every keyboard has.
+  static const Map<String, String> _banglaReading = {
+    "Subhanallahi wa bihamdihi, Subhanallahil Azim":
+        'সুবহানাল্লাহি ওয়া বিহামদিহি, সুবহানাল্লাহিল আযিম',
+    "La hawla wa la quwwata illa billahil aliyyil azim":
+        'লা হাওলা ওয়া লা কুওয়াতা ইল্লা বিল্লাহিল আলিয়্যিল আযিম',
+    "Hasbunallahu wa ni'mal wakeel ni'mal mawla wa ni'man naseer":
+        'হাসবুনাল্লাহু ওয়া নি‘মাল ওয়াকিল, নি‘মাল মাওলা ওয়া নি‘মান নাসির',
+    "Radhitu billahi Rabba, wa bil Islami dina, wa bi Muhammadin nabiya":
+        'রাদিতু বিল্লাহি রব্বা, ওয়া বিল ইসলামি দিনা, ওয়া বি মুহাম্মাদিন নাবিয়্যা',
+    "Allahumma inni as'aluka ilman nafi'an, wa rizqan tayyiban":
+        'আল্লাহুম্মা ইন্নি আসআলুকা ইলমান নাফি‘আন, ওয়া রিযকান তাইয়্যিবান',
+  };
+
   late final String _targetText;
   final TextEditingController _controller = TextEditingController();
   final ScrollController _inputScrollController = ScrollController();
@@ -215,6 +230,15 @@ class _TypingMissionWidgetState extends State<TypingMissionWidget> {
               ),
             ),
           ),
+          if (l10n.localeName == 'bn' &&
+              _banglaReading[_targetText] != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              _banglaReading[_targetText]!,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: tokens.textMuted),
+            ),
+          ],
           const SizedBox(height: AppSpacing.lg),
           // Input field — multi-line so typed text always stays visible
           TextField(

@@ -45,6 +45,48 @@ class DhikrQuietSlot {
   int get hashCode => Object.hash(startMinute, endMinute);
 }
 
+/// What one day's reminders of a kind have to add up to, so the dhikr's
+/// target can be the reminders × the count per tap (the user's rule,
+/// 2026-11-24). Changed settings on a day keep what the reminders before
+/// the change planned: [base] up to [from], the new settings after it.
+class DhikrIntervalDayLedger {
+  const DhikrIntervalDayLedger({
+    required this.date,
+    required this.base,
+    required this.from,
+  });
+
+  final DateTime date;
+  final int base;
+  final DateTime from;
+
+  Map<String, Object?> toJson() => {
+    'date': _dateKey(date),
+    'base': base,
+    'from': from.millisecondsSinceEpoch,
+  };
+
+  static DhikrIntervalDayLedger? tryFromJson(Object? json) {
+    if (json is! Map) return null;
+    final date = DateTime.tryParse('${json['date']}');
+    final base = json['base'];
+    final from = json['from'];
+    if (date == null || base is! num || from is! num) return null;
+    return DhikrIntervalDayLedger(
+      date: DateTime(date.year, date.month, date.day),
+      base: base.toInt(),
+      from: DateTime.fromMillisecondsSinceEpoch(from.toInt()),
+    );
+  }
+
+  bool isFor(DateTime day) => _dateKey(day) == _dateKey(date);
+}
+
+String _dateKey(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
+
 /// Settings of one Durood/Istighfar reminder. Reminders start after Fajr
 /// begins and repeat every [intervalMinutes] until [endMinute] (bedtime).
 class DhikrIntervalSettings {
@@ -59,6 +101,7 @@ class DhikrIntervalSettings {
     this.countPerTap = defaultCountPerTap,
     this.trackerItemId,
     this.message,
+    this.dayLedger,
   });
 
   static const defaultIntervalMinutes = 30;
@@ -93,6 +136,10 @@ class DhikrIntervalSettings {
   /// The user's own notification text; null shows the app's text.
   final String? message;
 
+  /// What the reminders planned before the settings changed on a day
+  /// (`dhikrIntervalDayTarget`); null when they did not change today.
+  final DhikrIntervalDayLedger? dayLedger;
+
   DhikrIntervalSettings copyWith({
     bool? enabled,
     int? intervalMinutes,
@@ -104,6 +151,7 @@ class DhikrIntervalSettings {
     String? trackerItemId,
     String? message,
     bool clearMessage = false,
+    DhikrIntervalDayLedger? dayLedger,
   }) {
     return DhikrIntervalSettings(
       kind: kind,
@@ -118,6 +166,7 @@ class DhikrIntervalSettings {
       message: clearMessage
           ? null
           : cleanMessage(message) ?? (message == null ? this.message : null),
+      dayLedger: dayLedger ?? this.dayLedger,
     );
   }
 
@@ -146,9 +195,26 @@ class DhikrIntervalSettings {
     'countPerTap': countPerTap,
     if (trackerItemId != null) 'trackerItemId': trackerItemId,
     if (message != null) 'message': message,
+    if (dayLedger != null) 'dayLedger': dayLedger!.toJson(),
   };
 
   String encode() => jsonEncode(toJson());
+
+  /// Whether [other] plans other reminders or counts (what today's target
+  /// depends on), not only another sound, screen or text.
+  bool plansDifferently(DhikrIntervalSettings other) {
+    if (other.enabled != enabled ||
+        other.intervalMinutes != intervalMinutes ||
+        other.endMinute != endMinute ||
+        other.countPerTap != countPerTap ||
+        other.quietSlots.length != quietSlots.length) {
+      return true;
+    }
+    for (var i = 0; i < quietSlots.length; i++) {
+      if (other.quietSlots[i] != quietSlots[i]) return true;
+    }
+    return false;
+  }
 
   /// Reads stored settings; anything missing or broken falls back to the
   /// defaults, so a bad value never breaks the screen.
@@ -189,6 +255,7 @@ class DhikrIntervalSettings {
             ? trackerItemId
             : null,
         message: cleanMessage(json['message']),
+        dayLedger: DhikrIntervalDayLedger.tryFromJson(json['dayLedger']),
       );
     } catch (_) {
       return defaults;
@@ -216,6 +283,11 @@ class DhikrIntervalNativeLabels {
     required this.channelIstighfar,
     required this.channelDescription,
     required this.close,
+    this.duroodRecitedShort = '',
+    this.istighfarRecitedShort = '',
+    this.duroodShort = '',
+    this.istighfarShort = '',
+    this.localeCode = '',
   });
 
   final String duroodTitle;
@@ -235,6 +307,17 @@ class DhikrIntervalNativeLabels {
   final String channelDescription;
   final String close;
 
+  /// Shorter notification buttons, so Android does not cut them off:
+  /// "Recited (+11)" when one kind is due, "Durood ✓" / "Istighfar ✓" when
+  /// both are. Empty means the full label.
+  final String duroodRecitedShort;
+  final String istighfarRecitedShort;
+  final String duroodShort;
+  final String istighfarShort;
+
+  /// The app's language, for the clock and digits on the native screen.
+  final String localeCode;
+
   Map<String, Object?> toJson() => {
     'duroodTitle': duroodTitle,
     'duroodBody': duroodBody,
@@ -252,6 +335,11 @@ class DhikrIntervalNativeLabels {
     'channelIstighfar': channelIstighfar,
     'channelDescription': channelDescription,
     'close': close,
+    'duroodRecitedShort': duroodRecitedShort,
+    'istighfarRecitedShort': istighfarRecitedShort,
+    'duroodShort': duroodShort,
+    'istighfarShort': istighfarShort,
+    'localeCode': localeCode,
   };
 }
 

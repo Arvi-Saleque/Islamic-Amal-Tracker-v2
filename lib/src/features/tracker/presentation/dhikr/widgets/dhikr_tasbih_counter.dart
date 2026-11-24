@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../../core/localization/generated/app_localizations.dart';
+import '../utils/dhikr_tap_target.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../../core/utils/app_number_formatter.dart';
@@ -23,6 +24,7 @@ class DhikrTasbihCounter extends StatefulWidget {
     this.captureRestore,
     this.onCustomAmount,
     this.isMissionMode = false,
+    this.targetLabel,
     super.key,
   });
 
@@ -44,6 +46,10 @@ class DhikrTasbihCounter extends StatefulWidget {
   final FutureOr<void> Function() Function()? captureRestore;
   final FutureOr<void> Function(int amount)? onCustomAmount;
   final bool isMissionMode;
+
+  /// Shown under the count instead of "of {target}", e.g. "of 33 this time"
+  /// when the counter counts one routine time and the cards show the day.
+  final String? targetLabel;
 
   @override
   State<DhikrTasbihCounter> createState() => _DhikrTasbihCounterState();
@@ -161,6 +167,18 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
   Future<void> _save(FutureOr<void> Function() action) async {
     try {
       await action();
+    } on DhikrCountNotAdded catch (reason) {
+      // Nothing added on purpose (the time is full, or has not started).
+      if (!mounted) return;
+      setState(() => _localCompleted = widget.completed);
+      ScaffoldMessenger.maybeOf(context)
+        ?..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(reason.message),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
     } catch (_) {
       if (!mounted) return;
       setState(() => _localCompleted = widget.completed);
@@ -339,10 +357,11 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                             Text(
                               widget.target == 0
                                   ? l10n.noTarget
-                                  : AppTimeFormatter.localizeDigits(
-                                      l10n.ofTarget(widget.target),
-                                      l10n.localeName,
-                                    ),
+                                  : widget.targetLabel ??
+                                        AppTimeFormatter.localizeDigits(
+                                          l10n.ofTarget(widget.target),
+                                          l10n.localeName,
+                                        ),
                               style: textTheme.titleSmall?.copyWith(
                                 color: tokens.textMuted,
                                 fontWeight: FontWeight.w700,

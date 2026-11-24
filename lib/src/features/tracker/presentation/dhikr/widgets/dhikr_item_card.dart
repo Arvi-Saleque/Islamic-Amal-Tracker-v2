@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
+import '../utils/dhikr_tap_target.dart';
+import '../../../data/tracker_repository.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../core/utils/app_time_formatter.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
@@ -94,6 +96,17 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
 
     try {
       await widget.onIncrement(delta);
+    } on DhikrCountNotAdded catch (reason) {
+      // Nothing added on purpose (the time is full, or has not started).
+      if (!mounted || widget.item.id != itemId || widget.date != date) {
+        return;
+      }
+      setState(() {
+        _localCompleted = widget.log?.completedCount ?? current;
+      });
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(reason.message)));
     } catch (_) {
       if (!mounted || widget.item.id != itemId || widget.date != date) {
         return;
@@ -254,6 +267,37 @@ class _DhikrItemCardState extends State<DhikrItemCard> {
                           color: tokens.textSecondary,
                           fontWeight: FontWeight.w600,
                         ),
+                      ),
+                    ],
+                    // The Durood/Istighfar reminders' own count.
+                    if (dhikrReminderTargetOf(widget.item) > 0) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.notifications_active_rounded,
+                            size: 12,
+                            color: tokens.textSecondary,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              AppTimeFormatter.localizeDigits(
+                                AppLocalizations.of(
+                                  context,
+                                ).dhikrReminderCountNote(
+                                  '${DhikrLogCounts.of(widget.log).sessionCounts[dhikrReminderBucketKey] ?? 0}',
+                                  '${dhikrReminderTargetOf(widget.item)}',
+                                ),
+                                AppLocalizations.of(context).localeName,
+                              ),
+                              style: textTheme.labelSmall?.copyWith(
+                                color: tokens.textSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ],

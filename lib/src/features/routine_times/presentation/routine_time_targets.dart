@@ -84,6 +84,7 @@ class RoutineTimeTargetsField extends ConsumerWidget {
     required this.accent,
     required this.fieldBuilder,
     this.targetsTitle,
+    this.afterChips,
     super.key,
   });
 
@@ -93,6 +94,11 @@ class RoutineTimeTargetsField extends ConsumerWidget {
 
   /// The heading over the per-time fields (default: the session target).
   final String? targetsTitle;
+
+  /// Shown between the chips and the per-time fields (the dhikr form's
+  /// count: the times are picked first, so the count's meaning, per day or
+  /// per time, is known before it is typed).
+  final Widget? afterChips;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -149,6 +155,10 @@ class RoutineTimeTargetsField extends ConsumerWidget {
                 children: [for (final option in own) chip(option)],
               ),
             ),
+            if (afterChips case final between?) ...[
+              const SizedBox(height: AppSpacing.lg),
+              between,
+            ],
             if (chosen.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.lg),
               Text(

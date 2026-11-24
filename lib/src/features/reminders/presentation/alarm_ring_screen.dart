@@ -9,6 +9,7 @@ import 'package:audioplayers/audioplayers.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
+import '../data/reminder_message_text.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_time_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
@@ -1017,7 +1018,10 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                                 )
                               : DhikrTasbihCounter(
                                   title: l10n.alarmMissionLabel,
-                                  subtitle: rule?.missionDhikrText ?? 'Dhikr',
+                                  subtitle: missionDhikrDisplayText(
+                                    l10n,
+                                    rule?.missionDhikrText,
+                                  ),
                                   completed: _missionProgress,
                                   target: rule?.missionTarget ?? 10,
                                   onAdd: () async {

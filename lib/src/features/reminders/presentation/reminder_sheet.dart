@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
+import '../data/reminder_message_text.dart';
 import '../../../core/platform/app_platform.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import 'controllers/reminder_form_controller.dart';
@@ -979,7 +980,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                           _buildStepHeader(
                             context,
                             6,
-                            "Mission (Optional)", // Hardcoding text since l10n isn't updated
+                            l10n.reminderMissionOptional,
                             tokens,
                           ),
                           const SizedBox(height: AppSpacing.sm),
@@ -1008,7 +1009,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                       children: [
                                         Expanded(
                                           child: _buildSnoozeButton(
-                                            'None',
+                                            l10n.none,
                                             form.missionType != 'dhikr' &&
                                                 form.missionType != 'typing' &&
                                                 form.missionType != 'husna',
@@ -1028,7 +1029,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                         const SizedBox(width: AppSpacing.xs),
                                         Expanded(
                                           child: _buildSnoozeButton(
-                                            'Dhikr',
+                                            l10n.reminderMissionDhikr,
                                             form.missionType == 'dhikr',
                                             () {
                                               _formController.setMissionType(
@@ -1037,11 +1038,10 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                               _formController.setMissionTarget(
                                                 form.missionTarget ?? 10,
                                               );
-                                              _formController
-                                                  .setMissionDhikrText(
-                                                    form.missionDhikrText ??
-                                                        'Subhanallah',
-                                                  );
+                                              _formController.setMissionDhikrText(
+                                                form.missionDhikrText ??
+                                                    l10n.reminderMissionDhikrDefault,
+                                              );
                                             },
                                             tokens,
                                           ),
@@ -1053,7 +1053,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                       children: [
                                         Expanded(
                                           child: _buildSnoozeButton(
-                                            'Typing',
+                                            l10n.reminderMissionTyping,
                                             form.missionType == 'typing',
                                             () {
                                               _formController.setMissionType(
@@ -1070,7 +1070,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                         const SizedBox(width: AppSpacing.xs),
                                         Expanded(
                                           child: _buildSnoozeButton(
-                                            'Husna',
+                                            l10n.reminderMissionHusna,
                                             form.missionType == 'husna',
                                             () {
                                               _formController.setMissionType(
@@ -1090,8 +1090,10 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                 if (form.missionType == 'dhikr') ...[
                                   const SizedBox(height: AppSpacing.md),
                                   TextFormField(
-                                    initialValue:
-                                        form.missionDhikrText ?? 'Subhanallah',
+                                    initialValue: missionDhikrDisplayText(
+                                      l10n,
+                                      form.missionDhikrText,
+                                    ),
                                     decoration: InputDecoration(
                                       labelText:
                                           l10n.reminderMissionDhikrTextLabel,
@@ -1831,7 +1833,12 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       remoteId: 'demo',
       targetType: widget.targetType.value,
       targetId: widget.targetId,
-      title: widget.reminder?.title ?? 'Test Alarm',
+      // The reminder's own title keys, so the test screen shows the title
+      // in the app's language ("ফজরের নামাজ", not "Fajr Prayer").
+      title: widget.reminder?.title ?? widget.title,
+      titleKey: widget.reminder?.titleKey,
+      descriptionKey: widget.reminder?.descriptionKey,
+      note: widget.reminder?.note,
       scheduleType: ReminderScheduleType.fixedTime.value,
       isEnabled: true,
       syncStatus: SyncStatus.pending.value,

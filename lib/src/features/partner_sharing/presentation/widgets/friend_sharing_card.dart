@@ -74,7 +74,14 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
           const SizedBox(height: AppSpacing.lg),
           if (state.isLoading) const LinearProgressIndicator(minHeight: 2),
           if (state.errorMessage != null) ...[
-            _buildMessage(context, state.errorMessage!, true),
+            _buildMessage(
+              context,
+              partnerSharingMessageText(
+                AppLocalizations.of(context),
+                state.errorMessage!,
+              ),
+              true,
+            ),
             const SizedBox(height: AppSpacing.sm),
           ],
           _buildTabContent(context, status, controller, state, showcaseConfig),
@@ -1098,4 +1105,27 @@ String _displayName(String? displayName, String email) {
   final trimmed = displayName?.trim();
   if (trimmed != null && trimmed.isNotEmpty) return trimmed;
   return email;
+}
+
+/// The repository's messages are English; shown in the app's language.
+String partnerSharingMessageText(AppLocalizations l10n, String message) {
+  return switch (message) {
+    'Please sign in to use friend sharing.' => l10n.partnerErrorSignIn,
+    'Friend sharing needs internet connection.' => l10n.partnerErrorNoInternet,
+    'Friend stats need internet connection.' => l10n.partnerStatsNoInternet,
+    'No accepted friend connection was found.' => l10n.partnerErrorNoFriend,
+    'No friend stats available yet. Ask your friend to open/sync their Stats page.' =>
+      l10n.partnerStatsNotAvailable,
+    'A friend request is already pending.' => l10n.partnerErrorPending,
+    'You are already connected with this friend.' =>
+      l10n.partnerErrorAlreadyConnected,
+    'No user was found for that email.' => l10n.partnerErrorUserNotFound,
+    'The stats snapshot could not be shared.' =>
+      l10n.partnerErrorSnapshotRejected,
+    'Friend sharing returned an unexpected response.' =>
+      l10n.partnerErrorInvalidResponse,
+    'Friend sharing request failed.' => l10n.partnerStatsGenericError,
+    'Please enter a valid email address.' => l10n.partnerErrorInvalidEmail,
+    _ => message,
+  };
 }

@@ -2508,6 +2508,12 @@ abstract class AppLocalizations {
   /// **'of {target}'**
   String ofTarget(int target);
 
+  /// No description provided for @ofTargetThisTime.
+  ///
+  /// In en, this message translates to:
+  /// **'of {target} this time'**
+  String ofTargetThisTime(String target);
+
   /// No description provided for @noDhikrItems.
   ///
   /// In en, this message translates to:
@@ -4361,6 +4367,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Location not set'**
   String get settingsPrayerLocationNotSet;
+
+  /// No description provided for @hijriAdjustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri date'**
+  String get hijriAdjustTitle;
+
+  /// No description provided for @hijriAdjustDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Set automatically by your location\'s moon sighting. If it doesn\'t match the date announced where you live, move it by a day.'**
+  String get hijriAdjustDescription;
+
+  /// No description provided for @hijriAdjustAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic (by location)'**
+  String get hijriAdjustAuto;
+
+  /// No description provided for @hijriAdjustPlus1.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved 1 day forward'**
+  String get hijriAdjustPlus1;
+
+  /// No description provided for @hijriAdjustPlus2.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved 2 days forward'**
+  String get hijriAdjustPlus2;
+
+  /// No description provided for @hijriAdjustMinus1.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved 1 day back'**
+  String get hijriAdjustMinus1;
+
+  /// No description provided for @hijriAdjustMinus2.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved 2 days back'**
+  String get hijriAdjustMinus2;
+
+  /// No description provided for @hijriAdjustEarlierTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'One day back'**
+  String get hijriAdjustEarlierTooltip;
+
+  /// No description provided for @hijriAdjustLaterTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'One day forward'**
+  String get hijriAdjustLaterTooltip;
+
+  /// No description provided for @hijriAdjustReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to automatic'**
+  String get hijriAdjustReset;
 
   /// No description provided for @settingsRemindersTitle.
   ///
@@ -7032,6 +7098,12 @@ abstract class AppLocalizations {
   /// **'{percent}% decrease compared to {period}'**
   String statsCompareDecline(String percent, String period);
 
+  /// No description provided for @statsCompareSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'So far {current}% today · {period}: {previous}%'**
+  String statsCompareSoFar(String current, String previous, String period);
+
   /// No description provided for @statsCompareEqual.
   ///
   /// In en, this message translates to:
@@ -7277,6 +7349,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mission'**
   String get alarmMissionLabel;
+
+  /// No description provided for @reminderMissionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission (optional)'**
+  String get reminderMissionOptional;
+
+  /// No description provided for @reminderMissionDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr'**
+  String get reminderMissionDhikr;
+
+  /// No description provided for @reminderMissionTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing'**
+  String get reminderMissionTyping;
+
+  /// No description provided for @reminderMissionHusna.
+  ///
+  /// In en, this message translates to:
+  /// **'Asma ul Husna'**
+  String get reminderMissionHusna;
+
+  /// No description provided for @reminderMissionDhikrDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Subhanallah'**
+  String get reminderMissionDhikrDefault;
 
   /// No description provided for @presetSurahYasinNote.
   ///
@@ -10092,6 +10194,12 @@ abstract class AppLocalizations {
   /// **'Display Name'**
   String get displayName;
 
+  /// No description provided for @displayNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get displayNameHint;
+
   /// No description provided for @accountMismatch.
   ///
   /// In en, this message translates to:
@@ -12557,6 +12665,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Friend sharing request failed.'**
   String get partnerStatsGenericError;
+
+  /// No description provided for @partnerErrorSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to use friend sharing.'**
+  String get partnerErrorSignIn;
+
+  /// No description provided for @partnerErrorNoInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend sharing needs internet connection.'**
+  String get partnerErrorNoInternet;
+
+  /// No description provided for @partnerErrorNoFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'No accepted friend connection was found.'**
+  String get partnerErrorNoFriend;
+
+  /// No description provided for @partnerErrorPending.
+  ///
+  /// In en, this message translates to:
+  /// **'A friend request is already pending.'**
+  String get partnerErrorPending;
+
+  /// No description provided for @partnerErrorAlreadyConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already connected with this friend.'**
+  String get partnerErrorAlreadyConnected;
+
+  /// No description provided for @partnerErrorUserNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No user was found for that email.'**
+  String get partnerErrorUserNotFound;
+
+  /// No description provided for @partnerErrorSnapshotRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The stats snapshot could not be shared.'**
+  String get partnerErrorSnapshotRejected;
+
+  /// No description provided for @partnerErrorInvalidResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend sharing returned an unexpected response.'**
+  String get partnerErrorInvalidResponse;
+
+  /// No description provided for @partnerErrorInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address.'**
+  String get partnerErrorInvalidEmail;
 
   /// No description provided for @statsOwnerMyStats.
   ///
@@ -16277,6 +16439,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not today'**
   String get dhikrIntervalNotifNotToday;
+
+  /// No description provided for @dhikrIntervalDayPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'{reminders} reminders a day × {count} = {total}'**
+  String dhikrIntervalDayPlan(String reminders, String count, String total);
+
+  /// No description provided for @dhikrIntervalTodayTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'today: {target}'**
+  String dhikrIntervalTodayTarget(String target);
+
+  /// No description provided for @dhikrReminderCountNote.
+  ///
+  /// In en, this message translates to:
+  /// **'From reminders: {done}/{target}'**
+  String dhikrReminderCountNote(String done, String target);
+
+  /// No description provided for @dhikrIntervalNotifRecitedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Recited (+{count})'**
+  String dhikrIntervalNotifRecitedShort(String count);
+
+  /// No description provided for @dhikrIntervalNotifDuroodShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood ✓'**
+  String get dhikrIntervalNotifDuroodShort;
+
+  /// No description provided for @dhikrIntervalNotifIstighfarShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar ✓'**
+  String get dhikrIntervalNotifIstighfarShort;
 
   /// No description provided for @dhikrIntervalNotifDuroodAdded.
   ///
@@ -22206,6 +22404,30 @@ abstract class AppLocalizations {
   /// **'Today in all: {done}/{target}'**
   String dhikrDayTotal(String done, String target);
 
+  /// No description provided for @dhikrTapTimeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}: this time\'s count is done'**
+  String dhikrTapTimeFull(String time);
+
+  /// No description provided for @dhikrTapTimeFullNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}: this time\'s count is done · next: {next} at {clock}'**
+  String dhikrTapTimeFullNext(String time, String next, String clock);
+
+  /// No description provided for @dhikrTapNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} has not started yet · it starts at {clock}'**
+  String dhikrTapNotStarted(String time, String clock);
+
+  /// No description provided for @dhikrTapAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every time of this dhikr is done today'**
+  String get dhikrTapAllDone;
+
   /// No description provided for @dhikrDayTotalNoTarget.
   ///
   /// In en, this message translates to:
@@ -22457,6 +22679,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Count per day'**
   String get dhikrCountPerDay;
+
+  /// No description provided for @dhikrDayTotalTimesFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'{times} times × {count} = {total} a day'**
+  String dhikrDayTotalTimesFormula(String times, String count, String total);
 
   /// No description provided for @dhikrDayTotalFromTimes.
   ///

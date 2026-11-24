@@ -1413,6 +1413,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String ofTargetThisTime(String target) {
+    return 'এই সময়ে $target এর মধ্যে';
+  }
+
+  @override
   String get noDhikrItems => 'এখনো কোনো জিকির নেই';
 
   @override
@@ -2158,7 +2163,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get typingMissionPrompt =>
-      'অ্যালার্ম বন্ধ করতে নিচের হুবহু লেখাটি টাইপ করুন:';
+      'অ্যালার্ম বন্ধ করতে নিচের লেখাটি ইংরেজি অক্ষরে হুবহু টাইপ করুন:';
 
   @override
   String get kazaManager => 'কাজা ম্যানেজার';
@@ -2459,6 +2464,37 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get settingsPrayerLocationNotSet => 'অবস্থান নির্ধারিত নেই';
+
+  @override
+  String get hijriAdjustTitle => 'হিজরি তারিখ';
+
+  @override
+  String get hijriAdjustDescription =>
+      'আপনার অবস্থানের চাঁদ দেখা অনুযায়ী নিজে থেকেই ঠিক হয়। আপনার এলাকায় ঘোষিত তারিখের সাথে না মিললে এক দিন আগে বা পরে সরিয়ে নিন।';
+
+  @override
+  String get hijriAdjustAuto => 'স্বয়ংক্রিয় (অবস্থান অনুযায়ী)';
+
+  @override
+  String get hijriAdjustPlus1 => '১ দিন এগিয়ে নেওয়া হয়েছে';
+
+  @override
+  String get hijriAdjustPlus2 => '২ দিন এগিয়ে নেওয়া হয়েছে';
+
+  @override
+  String get hijriAdjustMinus1 => '১ দিন পিছিয়ে নেওয়া হয়েছে';
+
+  @override
+  String get hijriAdjustMinus2 => '২ দিন পিছিয়ে নেওয়া হয়েছে';
+
+  @override
+  String get hijriAdjustEarlierTooltip => 'এক দিন পিছিয়ে নিন';
+
+  @override
+  String get hijriAdjustLaterTooltip => 'এক দিন এগিয়ে নিন';
+
+  @override
+  String get hijriAdjustReset => 'স্বয়ংক্রিয়তে ফিরিয়ে নিন';
 
   @override
   String get settingsRemindersTitle => 'রিমাইন্ডার সেটিংস';
@@ -4149,6 +4185,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String statsCompareSoFar(String current, String previous, String period) {
+    return 'আজ এ পর্যন্ত $current% · $period: $previous%';
+  }
+
+  @override
   String statsCompareEqual(String period) {
     return '$period-এর সমান অগ্রগতি';
   }
@@ -4301,6 +4342,21 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get alarmMissionLabel => 'মিশন';
+
+  @override
+  String get reminderMissionOptional => 'মিশন (ঐচ্ছিক)';
+
+  @override
+  String get reminderMissionDhikr => 'জিকির';
+
+  @override
+  String get reminderMissionTyping => 'টাইপিং';
+
+  @override
+  String get reminderMissionHusna => 'আসমাউল হুসনা';
+
+  @override
+  String get reminderMissionDhikrDefault => 'সুবহানাল্লাহ';
 
   @override
   String get presetSurahYasinNote => 'সকালে সূরা ইয়াসিন তিলাওয়াত করুন।';
@@ -5966,6 +6022,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get displayName => 'প্রদর্শন নাম';
 
   @override
+  String get displayNameHint => 'আপনার নাম';
+
+  @override
   String get accountMismatch => 'অ্যাকাউন্ট অমিল';
 
   @override
@@ -7345,6 +7404,37 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get partnerStatsGenericError =>
       'বন্ধুর সাথে শেয়ার করার অনুরোধ ব্যর্থ হয়েছে।';
+
+  @override
+  String get partnerErrorSignIn => 'বন্ধুর সাথে শেয়ার করতে সাইন ইন করুন।';
+
+  @override
+  String get partnerErrorNoInternet =>
+      'বন্ধুর সাথে শেয়ারের জন্য ইন্টারনেট লাগবে।';
+
+  @override
+  String get partnerErrorNoFriend => 'কোনো গৃহীত বন্ধু-সংযোগ পাওয়া যায়নি।';
+
+  @override
+  String get partnerErrorPending => 'একটি বন্ধু অনুরোধ আগে থেকেই অপেক্ষমাণ।';
+
+  @override
+  String get partnerErrorAlreadyConnected =>
+      'এই বন্ধুর সাথে আপনি আগে থেকেই যুক্ত।';
+
+  @override
+  String get partnerErrorUserNotFound =>
+      'এই ইমেইলে কোনো ব্যবহারকারী পাওয়া যায়নি।';
+
+  @override
+  String get partnerErrorSnapshotRejected => 'পরিসংখ্যান শেয়ার করা যায়নি।';
+
+  @override
+  String get partnerErrorInvalidResponse =>
+      'বন্ধুর শেয়ার থেকে অপ্রত্যাশিত উত্তর এসেছে।';
+
+  @override
+  String get partnerErrorInvalidEmail => 'সঠিক ইমেইল ঠিকানা দিন।';
 
   @override
   String get statsOwnerMyStats => 'আমার পরিসংখ্যান';
@@ -9446,7 +9536,33 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get dhikrIntervalNotifNotToday => 'আজ আর না';
+  String get dhikrIntervalNotifNotToday => 'আজ না';
+
+  @override
+  String dhikrIntervalDayPlan(String reminders, String count, String total) {
+    return 'দিনে $remindersটা রিমাইন্ডার × $count = $total বার';
+  }
+
+  @override
+  String dhikrIntervalTodayTarget(String target) {
+    return 'আজ $target বার';
+  }
+
+  @override
+  String dhikrReminderCountNote(String done, String target) {
+    return 'রিমাইন্ডার থেকে: $done/$target';
+  }
+
+  @override
+  String dhikrIntervalNotifRecitedShort(String count) {
+    return 'পড়েছি (+$count)';
+  }
+
+  @override
+  String get dhikrIntervalNotifDuroodShort => 'দরুদ';
+
+  @override
+  String get dhikrIntervalNotifIstighfarShort => 'ইস্তিগফার';
 
   @override
   String dhikrIntervalNotifDuroodAdded(String count) {
@@ -12904,6 +13020,24 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String dhikrTapTimeFull(String time) {
+    return '$time-এর সংখ্যা পূর্ণ';
+  }
+
+  @override
+  String dhikrTapTimeFullNext(String time, String next, String clock) {
+    return '$time-এর সংখ্যা পূর্ণ · পরের সময় $next $clock';
+  }
+
+  @override
+  String dhikrTapNotStarted(String time, String clock) {
+    return '$time-এর সময় এখনো আসেনি · শুরু $clock';
+  }
+
+  @override
+  String get dhikrTapAllDone => 'আজ এই জিকিরের সব সময় পূর্ণ';
+
+  @override
   String dhikrDayTotalNoTarget(String done) {
     return 'আজ মোট: $done';
   }
@@ -13053,6 +13187,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dhikrCountPerDay => 'দিনে কতবার';
+
+  @override
+  String dhikrDayTotalTimesFormula(String times, String count, String total) {
+    return '$timesটা সময় × $count = দিনে $total বার';
+  }
 
   @override
   String dhikrDayTotalFromTimes(String total) {

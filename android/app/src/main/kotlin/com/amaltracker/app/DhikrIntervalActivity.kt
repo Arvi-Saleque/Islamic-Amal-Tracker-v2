@@ -8,7 +8,6 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
-import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -17,7 +16,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import java.lang.ref.WeakReference
-import java.util.Date
 
 /**
  * Full-screen Durood/Istighfar reminder over the lock screen (only when the
@@ -107,7 +105,11 @@ class DhikrIntervalActivity : Activity() {
             )
         }
         root.addView(TextView(this).apply {
-            text = DateFormat.getTimeFormat(this@DhikrIntervalActivity).format(Date())
+            text = ReminderClock.time(
+                this@DhikrIntervalActivity,
+                System.currentTimeMillis(),
+                labels.localeCode
+            )
             setTextColor(Color.WHITE)
             textSize = 34f
             typeface = Typeface.DEFAULT_BOLD

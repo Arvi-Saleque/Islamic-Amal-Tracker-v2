@@ -43,7 +43,14 @@ data class DhikrIntervalLabels(
     val channelDurood: String,
     val channelIstighfar: String,
     val channelDescription: String,
-    val close: String
+    val close: String,
+    /** Shorter notification buttons; blank means the full label. */
+    val duroodRecitedShort: String = "",
+    val istighfarRecitedShort: String = "",
+    val duroodShort: String = "",
+    val istighfarShort: String = "",
+    /** The app's language, for the clock and digits on the screen. */
+    val localeCode: String = ""
 ) {
     fun title(kinds: List<DhikrIntervalKind>): String = when {
         kinds.size > 1 -> bothTitle
@@ -59,6 +66,21 @@ data class DhikrIntervalLabels(
 
     fun done(kind: DhikrIntervalKind): String =
         if (kind == DhikrIntervalKind.ISTIGHFAR) istighfarDone else duroodDone
+
+    /**
+     * The notification button for [kind]: "Recited (+11)" when only one kind
+     * is due, "Durood ✓" when both are ([together]), so all buttons fit.
+     */
+    fun notificationDone(kind: DhikrIntervalKind, together: Boolean): String {
+        val istighfar = kind == DhikrIntervalKind.ISTIGHFAR
+        val short = when {
+            together && istighfar -> istighfarShort
+            together -> duroodShort
+            istighfar -> istighfarRecitedShort
+            else -> duroodRecitedShort
+        }
+        return short.ifBlank { done(kind) }
+    }
 
     fun added(kind: DhikrIntervalKind): String =
         if (kind == DhikrIntervalKind.ISTIGHFAR) istighfarAdded else duroodAdded
@@ -158,7 +180,12 @@ data class DhikrIntervalConfig(
                 channelDurood = s("channelDurood", f.channelDurood),
                 channelIstighfar = s("channelIstighfar", f.channelIstighfar),
                 channelDescription = s("channelDescription", f.channelDescription),
-                close = s("close", f.close)
+                close = s("close", f.close),
+                duroodRecitedShort = json.optString("duroodRecitedShort"),
+                istighfarRecitedShort = json.optString("istighfarRecitedShort"),
+                duroodShort = json.optString("duroodShort"),
+                istighfarShort = json.optString("istighfarShort"),
+                localeCode = json.optString("localeCode")
             )
         }
     }

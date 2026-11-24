@@ -368,6 +368,16 @@ Future<void> _scheduleDayRule(
 
   if (deliveryMode.isFullScreen) {
     final occurrenceId = prayerRelativeFullScreenOccurrenceId(rule, dateStr);
+    // The screen counts down to the end of the window itself, so its text
+    // leaves out "time left in this prayer" (it was shown twice).
+    final screenBody = windowEnd == null
+        ? bodyText
+        : (await _resolveTitleAndBody(
+            scheduler,
+            rule,
+            notifyAt: notifyTime,
+            jamaahAt: _jamaahTimeForRule(rule, notifyTime),
+          )).$2;
     final payload = ReminderNotificationService.payloadFor(
       rule,
       triggerAt: notifyTime,
@@ -382,7 +392,7 @@ Future<void> _scheduleDayRule(
           notificationId: notifId,
           triggerAt: notifyTime,
           title: titleText,
-          body: bodyText,
+          body: screenBody,
           payload: payload,
           l10n: l10n,
           windowEnd: windowEnd,

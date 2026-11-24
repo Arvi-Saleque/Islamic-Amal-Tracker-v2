@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
@@ -12,13 +14,15 @@ import '../../../core/database/default_tracker_category_identity.dart';
 import '../../../core/localization/background_l10n_loader.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/utils/app_time_formatter.dart';
+import '../../prayer/data/prayer_time_service.dart';
+import '../../prayer/data/prayer_time_zone.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../tracker/data/tracker_repository.dart';
-import '../../tracker/presentation/dhikr/utils/dhikr_l10n_helper.dart';
 import '../../smart/data/smart_event_types.dart';
 import 'dhikr_interval_ios.dart';
 import 'dhikr_interval_ios_notifications.dart';
 import 'dhikr_interval_settings.dart';
+import 'dhikr_interval_target.dart';
 import 'notification_budget.dart';
 
 final dhikrIntervalServiceProvider = Provider<DhikrIntervalService>((ref) {
@@ -29,8 +33,37 @@ final dhikrIntervalServiceProvider = Provider<DhikrIntervalService>((ref) {
     scheduleOnIos: limitsPendingNotifications
         ? (settings, l10n) => scheduleDhikrOnIos(ref, settings, l10n)
         : null,
+    anchorsFor: (date) => dhikrDayAnchorsFor(ref, date),
   );
 });
+
+/// The day's prayer times for the reminder plan (Fajr at 5:00 and no
+/// prayer guard without a location), like the native planner's anchors.
+Future<DhikrDayAnchors> dhikrDayAnchorsFor(Ref ref, DateTime date) async {
+  final day = DateTime(date.year, date.month, date.day);
+  try {
+    final times = (await ref.read(prayerTimesProvider(day).future))?.times;
+    if (times == null) return DhikrDayAnchors.fallback(day);
+    DateTime at(TimeOfDay time) => DateTime.fromMillisecondsSinceEpoch(
+      prayerWallClockDateTime(
+        date: day,
+        time: time,
+        timezone: times.timezone,
+      ).millisecondsSinceEpoch,
+    );
+    return DhikrDayAnchors(
+      fajr: at(times.fajr),
+      prayerStarts: [
+        at(times.dhuhr),
+        at(times.asr),
+        at(times.maghrib),
+        at(times.isha),
+      ],
+    );
+  } catch (_) {
+    return DhikrDayAnchors.fallback(day);
+  }
+}
 
 /// Durood/Istighfar interval reminders: stores the settings (synced
 /// app_settings), links them to a dhikr tracker item and hands them to the
@@ -43,7 +76,9 @@ class DhikrIntervalService {
     MethodChannel channel = const MethodChannel('iam/native_alarm'),
     bool? isAndroid,
     this.scheduleOnIos,
-  }) : _settings = settingsRepository,
+    Future<DhikrDayAnchors> Function(DateTime date)? anchorsFor,
+  }) : _anchorsFor = anchorsFor,
+       _settings = settingsRepository,
        _tracker = trackerRepository,
        _loadL10n = loadL10n,
        _channel = channel,
@@ -54,6 +89,19 @@ class DhikrIntervalService {
   final Future<AppLocalizations> Function() _loadL10n;
   final MethodChannel _channel;
   final bool _isAndroid;
+
+  /// The day's prayer times for the reminder plan; Fajr at 5:00 without.
+  final Future<DhikrDayAnchors> Function(DateTime date)? _anchorsFor;
+
+  Future<DhikrDayAnchors> _anchors(DateTime date) async {
+    final read = _anchorsFor;
+    if (read == null) return DhikrDayAnchors.fallback(date);
+    try {
+      return await read(date);
+    } catch (_) {
+      return DhikrDayAnchors.fallback(date);
+    }
+  }
 
   /// Plans the reminders as iOS notifications (`dhikr_interval_ios.dart`);
   /// null off iOS.
@@ -89,6 +137,23 @@ class DhikrIntervalService {
   /// id = remote id). [pushToNative] turns it back into this phone's id.
   Future<DhikrIntervalSettings> save(DhikrIntervalSettings settings) async {
     var next = settings;
+    // Changed on a day: the reminders already gone keep their count in
+    // today's target, the rest follow the new settings.
+    final before = await read(next.kind);
+    if (before.plansDifferently(next)) {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      next = next.copyWith(
+        dayLedger: dhikrIntervalLedgerAt(
+          before: before,
+          previous: before.dayLedger,
+          date: today,
+          now: now,
+          anchors: await _anchors(today),
+          activeSince: await _activeSince(before),
+        ),
+      );
+    }
     if (next.enabled) {
       final item = await ensureTrackerItem(next.kind, next.trackerItemId);
       if (item != null) next = next.copyWith(trackerItemId: item.remoteId);
@@ -141,8 +206,10 @@ class DhikrIntervalService {
   }
 
   /// An active dhikr item for [kind] without creating one: the item
-  /// [preferredId] names (remote or local id), else one with a known
-  /// Durood/Istighfar key, else one in the kind's default category.
+  /// [preferredId] names (remote or local id), else the app's own
+  /// Durood/Istighfar item (a known key). No guess by category any more
+  /// (2026-11-24): a user's own dhikr in the Durood category, like
+  /// "দরুদে ইবরাহিম", got the reminder's counts.
   Future<TrackerItem?> findTrackerItem(
     DhikrIntervalKind kind,
     String? preferredId,
@@ -157,25 +224,8 @@ class DhikrIntervalService {
     }
     final keys = _knownItemKeys(kind);
     final byKey = items.where((item) => keys.contains(_metadataKey(item)));
-    if (byKey.isNotEmpty) return byKey.first;
-    final categoryId = defaultTrackerCategoryId(
-      section: TrackerSection.dhikr,
-      canonicalName: _categoryName(kind),
-    );
-    // Not a preset that only shares the category (Sayyidul Istighfar 1,
-    // "Allahumma ajirni" 7): "Recited" adds the plain Istighfar count.
-    return items
-        .where(
-          (item) =>
-              item.categoryId == categoryId &&
-              !_otherPresetKeys.contains(
-                DhikrL10nHelper.canonicalItemTitleKey(item.title),
-              ),
-        )
-        .firstOrNull;
+    return byKey.firstOrNull;
   }
-
-  static const _otherPresetKeys = {'allahumma_ajirni', 'sayyidul_istighfar'};
 
   Future<String> _ensureCategory(
     DhikrIntervalKind kind,
@@ -222,6 +272,7 @@ class DhikrIntervalService {
             'resumeKinds': [for (final kind in resumeKinds) kind.id],
         },
       );
+      await refreshReminderTargets();
       return result == true;
     } catch (error) {
       debugPrint('Dhikr reminder native update failed: $error');
@@ -239,7 +290,9 @@ class DhikrIntervalService {
       final settings = [
         for (final kind in DhikrIntervalKind.values) await read(kind),
       ];
-      return await schedule(settings, await _loadL10n());
+      final scheduled = await schedule(settings, await _loadL10n());
+      await refreshReminderTargets();
+      return scheduled;
     } catch (error) {
       debugPrint('Dhikr reminder iOS update failed: $error');
       return false;
@@ -262,6 +315,7 @@ class DhikrIntervalService {
           amount: tap.amount,
           source: SmartEventSource.reminder,
           actionAt: tap.at,
+          fromReminder: true,
         );
       } catch (error) {
         debugPrint('Dhikr reminder tap was not added: $error');
@@ -301,6 +355,85 @@ class DhikrIntervalService {
     if (kind == null) return null;
     final item = await ensureTrackerItem(kind, null);
     return item?.id;
+  }
+
+  /// Sets each Durood/Istighfar dhikr's day target to what its reminders
+  /// plan today: the reminders × the count per tap (a change made today
+  /// keeps the earlier reminders' count, "Not today" keeps only those that
+  /// rang), plus the dhikr's routine times; a larger target the user typed
+  /// stays. Runs with every push (settings, resume, a new day).
+  Future<void> refreshReminderTargets() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final pausedAt = (await status()).pausedAt;
+    for (final kind in DhikrIntervalKind.values) {
+      try {
+        final settings = await read(kind);
+        final item = await findTrackerItem(kind, settings.trackerItemId);
+        if (item == null) continue;
+        final activeSince = await _activeSince(settings);
+        final target = settings.enabled
+            ? dhikrIntervalDayTarget(
+                settings,
+                today,
+                await _anchors(today),
+                ledger: settings.dayLedger,
+                pausedAt: pausedAt[kind],
+                activeSince: activeSince,
+              )
+            : 0;
+        await _tracker.applyDhikrReminderTarget(item.id, target);
+      } catch (error) {
+        debugPrint('Dhikr reminder target for ${kind.id} failed: $error');
+      }
+    }
+  }
+
+  /// Since when this phone rings [settings]'s kind: first seen on (a new
+  /// install, the default-on reminder) or turned on. Kept on the phone only
+  /// (not synced: another phone's reminders say nothing about this one's),
+  /// and dropped while the kind is off. Null when it cannot be read (tests).
+  Future<DateTime?> _activeSince(DhikrIntervalSettings settings) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final key = '$dhikrIntervalActiveSincePrefix${settings.kind.id}';
+      if (!settings.enabled) {
+        await prefs.remove(key);
+        return null;
+      }
+      final stored = prefs.getInt(key);
+      if (stored != null && stored > 0) {
+        return DateTime.fromMillisecondsSinceEpoch(stored);
+      }
+      final now = DateTime.now();
+      await prefs.setInt(key, now.millisecondsSinceEpoch);
+      return now;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Today's plan of [kind] for Settings: the reminders of a whole day,
+  /// the count per tap, and today's target (lower after "Not today" or a
+  /// change made today).
+  Future<DhikrIntervalTodayPlan> todayPlan(DhikrIntervalKind kind) async {
+    final settings = await read(kind);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final anchors = await _anchors(today);
+    final full = dhikrIntervalOccurrences(settings, today, anchors).length;
+    final activeSince = await _activeSince(settings);
+    final target = settings.enabled
+        ? dhikrIntervalDayTarget(
+            settings,
+            today,
+            anchors,
+            ledger: settings.dayLedger,
+            pausedAt: (await status()).pausedAt[kind],
+            activeSince: activeSince,
+          )
+        : 0;
+    return (reminders: full, count: settings.countPerTap, target: target);
   }
 
   /// The next reminder and the kinds a "Not today" silences right now.
@@ -380,13 +513,26 @@ class DhikrIntervalService {
 
 /// What native code reports about the Durood/Istighfar schedule.
 class DhikrIntervalStatus {
-  const DhikrIntervalStatus({this.nextFire, this.paused = const {}});
+  const DhikrIntervalStatus({
+    this.nextFire,
+    this.paused = const {},
+    this.pausedAt = const {},
+  });
 
   factory DhikrIntervalStatus.fromNative(Object? raw) {
     if (raw is! Map) return const DhikrIntervalStatus();
     final millis = raw['nextFire'];
     final paused = raw['paused'];
+    final pausedAt = raw['pausedAt'];
     return DhikrIntervalStatus(
+      pausedAt: {
+        if (pausedAt is Map)
+          for (final kind in DhikrIntervalKind.values)
+            if (pausedAt[kind.id] is int)
+              kind: DateTime.fromMillisecondsSinceEpoch(
+                pausedAt[kind.id] as int,
+              ),
+      },
       nextFire: millis is int
           ? DateTime.fromMillisecondsSinceEpoch(millis)
           : null,
@@ -404,7 +550,13 @@ class DhikrIntervalStatus {
   /// Turned-on kinds that "Not today" silences until the end of today's
   /// reminder window.
   final Set<DhikrIntervalKind> paused;
+
+  /// When "Not today" was pressed, for the kinds in [paused].
+  final Map<DhikrIntervalKind, DateTime> pausedAt;
 }
+
+/// SharedPreferences key prefix of [DhikrIntervalService._activeSince].
+const dhikrIntervalActiveSincePrefix = 'dhikr_interval.active_since.';
 
 /// Native notification texts; counts use the user's digits.
 DhikrIntervalNativeLabels dhikrIntervalNativeLabels(
@@ -448,8 +600,21 @@ DhikrIntervalNativeLabels dhikrIntervalNativeLabels(
     channelIstighfar: l10n.dhikrIntervalChannelIstighfar,
     channelDescription: l10n.dhikrIntervalChannelDescription,
     close: l10n.dhikrIntervalNotifClose,
+    duroodRecitedShort: l10n.dhikrIntervalNotifRecitedShort(durood),
+    istighfarRecitedShort: l10n.dhikrIntervalNotifRecitedShort(istighfar),
+    duroodShort: l10n.dhikrIntervalNotifDuroodShort,
+    istighfarShort: l10n.dhikrIntervalNotifIstighfarShort,
+    localeCode: l10n.localeName,
   );
 }
+
+/// A day of reminders: how many, the count each "Recited" adds, and what
+/// today's target is.
+typedef DhikrIntervalTodayPlan = ({int reminders, int count, int target});
+
+/// `source` of the widget-queue event a reminder's "Recited" makes on
+/// Android (`DhikrIntervalReceiver.done`).
+const dhikrReminderEventSource = 'android_dhikr_reminder';
 
 const _pendingItemIdPrefix = 'dhikr_interval:';
 

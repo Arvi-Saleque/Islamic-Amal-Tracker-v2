@@ -16,6 +16,9 @@ const _highLatitudeRuleKey = 'prayer.time.high_latitude_rule';
 const _offsetKeyPrefix = 'prayer.time.offset.';
 const _timezoneKey = 'prayer.time.timezone';
 
+/// The saved location's IANA timezone; the Hijri date also reads it.
+const prayerTimeZoneSettingKey = _timezoneKey;
+
 String _offsetKey(String prayer) => '$_offsetKeyPrefix$prayer';
 
 final prayerSettingsRepositoryProvider = Provider<PrayerSettingsRepository>((

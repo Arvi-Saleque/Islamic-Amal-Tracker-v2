@@ -5,12 +5,18 @@ class PeriodComparisonCard extends StatelessWidget {
     required this.currentProgress,
     required this.previousProgress,
     required this.periodName,
+    this.inProgress = false,
     super.key,
   });
 
   final double currentProgress;
   final double previousProgress;
   final String periodName;
+
+  /// The current period is still running (today): being behind the whole
+  /// previous one is shown as "so far", not as a drop (right after midnight
+  /// it read "89% less progress than yesterday").
+  final bool inProgress;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +38,18 @@ class PeriodComparisonCard extends StatelessWidget {
       icon = Icons.trending_up_rounded;
       message = AppTimeFormatter.localizeDigits(
         l10n.statsCompareImprovement(diffPercent.toString(), periodName),
+        l10n.localeName,
+      );
+    } else if (diff < -0.005 && inProgress) {
+      outlineColor = tokens.borderColor;
+      badgeColor = tokens.textMuted;
+      icon = Icons.schedule_rounded;
+      message = AppTimeFormatter.localizeDigits(
+        l10n.statsCompareSoFar(
+          (currentProgress * 100).round().toString(),
+          (previousProgress * 100).round().toString(),
+          periodName,
+        ),
         l10n.localeName,
       );
     } else if (diff < -0.005) {

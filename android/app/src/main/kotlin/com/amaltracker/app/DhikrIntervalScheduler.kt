@@ -36,6 +36,7 @@ object DhikrIntervalScheduler {
     private const val PREFS = "iam_dhikr_interval"
     private const val CONFIG_KEY = "config_json"
     private const val PAUSED_PREFIX = "paused_"
+    private const val PAUSED_AT_PREFIX = "paused_at_"
     private const val NEXT_FIRE_KEY = "next_fire_millis"
     private const val NEXT_KINDS_KEY = "next_fire_kinds"
     private const val SHOWN_KINDS_KEY = "shown_kinds"
@@ -81,8 +82,23 @@ object DhikrIntervalScheduler {
 
     fun pauseFor(context: Context, kinds: List<DhikrIntervalKind>, windowDate: LocalDate) {
         val editor = prefs(context).edit()
-        for (kind in kinds) editor.putString("$PAUSED_PREFIX${kind.id}", windowDate.toString())
+        val now = System.currentTimeMillis()
+        for (kind in kinds) {
+            editor.putString("$PAUSED_PREFIX${kind.id}", windowDate.toString())
+            // When "Not today" was pressed: the app's day target then counts
+            // only the reminders that rang before it.
+            editor.putLong("$PAUSED_AT_PREFIX${kind.id}", now)
+        }
         editor.commit()
+    }
+
+    /** When "Not today" silenced [kind], for the kinds paused right now. */
+    fun pausedAtMillis(context: Context): Map<String, Long> {
+        val prefs = prefs(context)
+        return pausedKindsNow(context).mapNotNull { kind ->
+            val at = prefs.getLong("$PAUSED_AT_PREFIX${kind.id}", 0L)
+            if (at > 0L) kind.id to at else null
+        }.toMap()
     }
 
     /** Drops "Not today" for [kinds] ("Turn on again today") and re-arms. */
@@ -405,11 +421,11 @@ object DhikrIntervalScheduler {
             builder.setFullScreenIntent(screenPendingIntent(context, preview), true)
         }
 
-        for (kind in kinds) {
-            if (config.rule(kind)?.trackerItemId == null) continue
+        val doneKinds = kinds.filter { config.rule(it)?.trackerItemId != null }
+        for (kind in doneKinds) {
             builder.addAction(
                 android.R.drawable.checkbox_on_background,
-                labels.done(kind),
+                labels.notificationDone(kind, together = doneKinds.size > 1),
                 actionPendingIntent(context, DhikrIntervalReceiver.ACTION_DONE, kind, windowDate, preview)
             )
         }
