@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/feature_flags.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_time_formatter.dart';
@@ -498,7 +499,11 @@ class StrictDifficultyPicker extends ConsumerWidget {
               style: textTheme.bodySmall?.copyWith(color: tokens.warningColor),
             ),
           )
-        else if (!available && levels.contains(StrictDifficulty.hard))
+        // The mentor page is hidden in this release, so there is nothing to
+        // point to.
+        else if (FeatureFlags.mentor &&
+            !available &&
+            levels.contains(StrictDifficulty.hard))
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Text(

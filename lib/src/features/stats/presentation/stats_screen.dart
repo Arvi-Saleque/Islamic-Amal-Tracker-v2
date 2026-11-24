@@ -651,6 +651,10 @@ class StatsTodayContent extends ConsumerWidget {
                 currentProgress: report.overallProgress,
                 previousProgress: prevReport.overallProgress,
                 periodName: l10n.statsPeriodYesterday,
+                // Today is not over: a lower number is not yet a drop.
+                inProgress:
+                    AppDateUtils.dateOnly(anchor) ==
+                    AppDateUtils.dateOnly(DateTime.now()),
               ),
               loading: () => const SizedBox.shrink(),
               error: (_, _) => const SizedBox.shrink(),
@@ -1132,8 +1136,10 @@ String _simpleInsight(
     return l10n.statsStartSmallToday;
   }
 
+  // Kaza is a debt being paid off, not a section of the day: it does not
+  // count as the "strongest section" (a week of 1/1 kaza read as the best).
   final strongest = stats
-      .where((stat) => stat.progress > 0)
+      .where((stat) => stat.progress > 0 && stat.type != StatsSectionType.kaza)
       .fold<StatsSectionStat?>(null, (best, stat) {
         if (best == null || stat.progress > best.progress) return stat;
         return best;

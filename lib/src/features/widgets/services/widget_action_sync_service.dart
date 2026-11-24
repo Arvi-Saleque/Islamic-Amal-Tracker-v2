@@ -18,7 +18,9 @@ import '../../prayer/domain/prayer_window_resolver.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../reminders/data/dhikr_interval_service.dart';
 import '../../smart/data/smart_event_types.dart';
+import '../../routine_times/routine_times_providers.dart';
 import '../../tracker/data/tracker_repository.dart';
+import '../../tracker/presentation/dhikr/utils/dhikr_tap_target.dart';
 import '../models/widget_action_event.dart';
 import 'amal_widget_snapshot_service.dart';
 import 'dhikir_widget_snapshot_service.dart';
@@ -251,18 +253,68 @@ class WidgetActionSyncService {
 
     final date = AppDateUtils.dateOnly(DateTime.parse(event.dateIso));
     final actionAt = DateTime.parse(event.createdAtIso);
+    final tracker = _ref.read(trackerRepositoryProvider);
+    // "Recited" on a Durood/Istighfar reminder: counted in full, in the
+    // reminders' own count.
+    if (event.source == dhikrReminderEventSource) {
+      await tracker.addDhikrCount(
+        trackerItemId: trackerItemId,
+        date: date,
+        amount: event.amount,
+        source: SmartEventSource.reminder,
+        actionAt: actionAt,
+        fromReminder: true,
+      );
+      return;
+    }
     final slot = event.routineSlot;
-    await _ref
-        .read(trackerRepositoryProvider)
-        .addDhikrCount(
-          trackerItemId: trackerItemId,
-          date: date,
-          amount: event.amount,
-          source: SmartEventSource.widget,
-          actionAt: actionAt,
-          // The routine widget's "+" counts in its time too (#9).
-          routineSlot: slot == null ? null : RoutineTimeKey.tryParse(slot),
-        );
+    // The routine widget's "+" counts in its time too (#9); the Dhikir
+    // widget's "+" (no time) counts into the time the tap's clock says.
+    RoutineTimeKey? routineSlot = slot == null
+        ? null
+        : RoutineTimeKey.tryParse(slot);
+    if (routineSlot == null && event.amount > 0) {
+      final target = await _tapTarget(trackerItemId, date, actionAt);
+      if (target.blocked != null) return;
+      routineSlot = target.slot;
+    }
+    await tracker.addDhikrCount(
+      trackerItemId: trackerItemId,
+      date: date,
+      amount: event.amount,
+      source: SmartEventSource.widget,
+      actionAt: actionAt,
+      routineSlot: routineSlot,
+    );
+  }
+
+  /// Where a Dhikir widget "+" made at [at] counts ([dhikrTapTargetFor]);
+  /// the whole day when the routine cannot be read.
+  Future<DhikrTapTarget> _tapTarget(
+    String trackerItemId,
+    DateTime date,
+    DateTime at,
+  ) async {
+    try {
+      final tracker = _ref.read(trackerRepositoryProvider);
+      final item = (await tracker.getItems(
+        TrackerSection.dhikr,
+      )).where((item) => item.id == trackerItemId).firstOrNull;
+      if (item == null) return const DhikrTapTarget.day();
+      final log = (await tracker.watchDhikrLogsForDate(
+        date,
+      ).first).where((log) => log.trackerItemId == trackerItemId).firstOrNull;
+      final view = await _ref.read(routineDayViewProvider(date).future);
+      return dhikrTapTargetFor(
+        item: item,
+        log: log,
+        view: view,
+        date: date,
+        now: at,
+      );
+    } catch (_) {
+      return const DhikrTapTarget.day();
+    }
   }
 
   /// The local id for an event's tracker item (events may carry a remote

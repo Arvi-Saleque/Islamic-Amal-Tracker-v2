@@ -25,6 +25,54 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
   /// own target, whose counter shows the time's count) at most the time's
   /// count is taken; without it (the counter shows the day's count) the
   /// day's count goes down by [amount] and the time's by as much as it has.
+  /// Keeps a Durood/Istighfar dhikr's day target at what its reminders plan
+  /// today ([reminderTarget], the reminders × the count per tap; 0 when
+  /// they are off), plus its routine times' own targets. A target the user
+  /// typed ([dhikrUserDayTargetKey]) wins when it is larger. With the
+  /// reminders off, a target this set goes back to the user's, the routine
+  /// times', or 100.
+  Future<void> applyDhikrReminderTarget(
+    String trackerItemId,
+    int reminderTarget,
+  ) async {
+    final item = await _getTrackerItem(trackerItemId);
+    if (item == null || item.deletedAt != null) return;
+    final metadata = Map<String, Object?>.of(
+      _decodeMetadata(item.metadataJson),
+    );
+    final managed = metadata.containsKey(dhikrReminderTargetKey);
+    if (reminderTarget <= 0 && !managed) return;
+    final routine = dhikrRoutineTargetSum(item);
+    final userValue = metadata[dhikrUserDayTargetKey];
+    final user = userValue is num && userValue > 0 ? userValue.round() : null;
+    final int dayTarget;
+    if (reminderTarget > 0) {
+      final planned = routine + reminderTarget;
+      dayTarget = user != null && user > planned ? user : planned;
+      metadata[dhikrReminderTargetKey] = reminderTarget;
+    } else {
+      dayTarget = user ?? (routine > 0 ? routine : 100);
+      metadata.remove(dhikrReminderTargetKey);
+    }
+    final metadataJson = metadata.isEmpty ? null : jsonEncode(metadata);
+    if (item.targetValue?.round() == dayTarget &&
+        item.metadataJson == metadataJson) {
+      return;
+    }
+    await _updateTrackerItemAndEnqueue(
+      trackerItemId: trackerItemId,
+      update: (existing, now, syncIdentity) => existing.copyWith(
+        userId: Value(existing.userId ?? syncIdentity.userId),
+        targetValue: Value(dayTarget.toDouble()),
+        metadataJson: Value(metadataJson),
+        syncStatus: syncIdentity.syncStatus,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(syncIdentity.deviceId),
+      ),
+    );
+  }
+
   Future<void> addDhikrCount({
     required String trackerItemId,
     required DateTime date,
@@ -34,6 +82,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     DateTime? actionAt,
     RoutineTimeKey? routineSlot,
     bool limitToSlot = true,
+    bool fromReminder = false,
   }) async {
     _requireEditableLogDate(date);
     final logDate = AppDateUtils.dateOnly(date);
@@ -44,12 +93,16 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
       expectedSection: TrackerSection.dhikr.value,
     );
     final syncIdentity = await _syncIdentity();
-    final slotTarget = routineSlot == null
+    final item = await _getTrackerItem(trackerItemId);
+    // A Durood/Istighfar reminder's "Recited" is counted in full, never cut
+    // by a target (it was really recited), and kept apart from the routine
+    // times in its own count ([dhikrReminderBucketKey]).
+    final sessionKey = fromReminder
+        ? dhikrReminderBucketKey
+        : routineSlot?.value;
+    final slotTarget = routineSlot == null || fromReminder
         ? 0
-        : dhikrRoutineSlotTarget(
-            await _getTrackerItem(trackerItemId),
-            routineSlot,
-          );
+        : dhikrRoutineSlotTarget(item, routineSlot);
 
     await _syncTransaction.runSyncWrite(() async {
       final existing =
@@ -72,7 +125,11 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         final remoteId = const Uuid().v4();
         final logId = _idGenerator.newId();
         int insertedCompletedCount = amount < 0 ? 0 : amount;
-        final insertCap = slotTarget > 0 ? slotTarget : resolvedTargetCount;
+        final insertCap = fromReminder
+            ? null
+            : slotTarget > 0
+            ? slotTarget
+            : resolvedTargetCount;
         if (insertCap != null &&
             insertCap > 0 &&
             insertedCompletedCount > insertCap) {
@@ -83,10 +140,8 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         final appliedDelta = insertedCompletedCount;
 
         String? sessionCountsJsonValue;
-        if (routineSlot != null && appliedDelta > 0) {
-          sessionCountsJsonValue = jsonEncode({
-            routineSlot.value: appliedDelta,
-          });
+        if (sessionKey != null && appliedDelta > 0) {
+          sessionCountsJsonValue = jsonEncode({sessionKey: appliedDelta});
         }
 
         final newLog = DhikrLogsCompanion.insert(
@@ -192,15 +247,14 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         int effectiveAmount = amount;
         Map<String, dynamic> countsMap = {};
         var slotCountBefore = 0;
-        if (routineSlot != null) {
+        if (sessionKey != null) {
           if (existing.sessionCountsJson != null &&
               existing.sessionCountsJson!.isNotEmpty) {
             try {
               countsMap = jsonDecode(existing.sessionCountsJson!);
             } catch (_) {}
           }
-          slotCountBefore =
-              (countsMap[routineSlot.value] as num?)?.toInt() ?? 0;
+          slotCountBefore = (countsMap[sessionKey] as num?)?.toInt() ?? 0;
           if (effectiveAmount < 0 &&
               limitToSlot &&
               slotCountBefore + effectiveAmount < 0) {
@@ -218,16 +272,34 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         final nextCount = existing.completedCount + effectiveAmount;
         final effectiveTargetCount = resolvedTargetCount;
         int safeNextCount = nextCount < 0 ? 0 : nextCount;
-        // Adding stops at the target, but never takes away what is already
-        // counted (e.g. 50 before the target was lowered to 33). A time
-        // with its own target was capped above instead.
+        // Adding stops at the day's limit, but never takes away what is
+        // already counted (e.g. 50 before the target was lowered to 33).
+        // With a time's own target the limit is the day target or, when
+        // more, what the times add up to (an older dhikr whose day target
+        // is lower than its times); the time was capped above too. Without
+        // it, counts made for the whole day plus a time's count went past
+        // the day (18/17).
         if (effectiveAmount > 0 &&
-            slotTarget <= 0 &&
+            !fromReminder &&
             effectiveTargetCount != null &&
             effectiveTargetCount > 0) {
-          final cap = existing.completedCount > effectiveTargetCount
-              ? existing.completedCount
+          final dayLimit = slotTarget > 0
+              ? dhikrDayCountLimit(item, effectiveTargetCount)
               : effectiveTargetCount;
+          // A routine time's count is measured without the reminders' own
+          // count and target: more "Recited" than planned must not close a
+          // routine time that still has room.
+          final reminderCount = slotTarget > 0
+              ? DhikrLogCounts.of(existing).sessionCounts[
+                        dhikrReminderBucketKey] ??
+                    0
+              : 0;
+          final reminderTarget = slotTarget > 0
+              ? dhikrReminderTargetOf(item)
+              : 0;
+          final counted = existing.completedCount - reminderCount;
+          final limit = dayLimit - reminderTarget;
+          final cap = (counted > limit ? counted : limit) + reminderCount;
           if (safeNextCount > cap) safeNextCount = cap;
         }
         final previousVersion = existing.version;
@@ -237,7 +309,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         final appliedDelta = safeNextCount - existing.completedCount;
 
         String? updatedSessionCountsJson;
-        if (routineSlot != null) {
+        if (sessionKey != null) {
           final currentSlotCount = slotCountBefore;
           // Taken from the day's count beyond the time's: the time keeps 0.
           final slotDelta = appliedDelta < -currentSlotCount
@@ -246,9 +318,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           final nextSlotCount = currentSlotCount + slotDelta;
 
           if (nextSlotCount <= 0) {
-            countsMap.remove(routineSlot.value);
+            countsMap.remove(sessionKey);
           } else {
-            countsMap[routineSlot.value] = nextSlotCount;
+            countsMap[sessionKey] = nextSlotCount;
           }
 
           updatedSessionCountsJson = countsMap.isEmpty
@@ -1085,6 +1157,52 @@ final class DhikrLogCounts {
 
   final int completedCount;
   final Map<String, int> sessionCounts;
+}
+
+/// The `session_counts_json` key of what Durood/Istighfar reminders added
+/// ("Recited"), kept apart from the routine times' counts.
+const dhikrReminderBucketKey = 'reminder';
+
+/// The part of a dhikr's day target that its Durood/Istighfar reminders
+/// plan (`reminder_target`, kept up to date by `DhikrIntervalService`).
+int dhikrReminderTargetOf(TrackerItem? item) {
+  if (item == null) return 0;
+  final value = _decodeMetadata(item.metadataJson)[dhikrReminderTargetKey];
+  return value is num && value > 0 ? value.round() : 0;
+}
+
+/// Metadata key of [dhikrReminderTargetOf].
+const dhikrReminderTargetKey = 'reminder_target';
+
+/// Metadata key of a day target the user typed for a dhikr whose target
+/// the Durood/Istighfar reminders keep ([TrackerRepositoryDhikrExtension
+/// .applyDhikrReminderTarget]); the app's own default (100) is not one.
+const dhikrUserDayTargetKey = 'user_day_target';
+
+/// The sum of a dhikr's own targets in its routine times (0 with none).
+int dhikrRoutineTargetSum(TrackerItem item) {
+  var sum = 0;
+  for (final key in RoutineTimeKey.listFromValue(item.routineSlot)) {
+    sum += dhikrRoutineSlotTarget(item, key);
+  }
+  return sum;
+}
+
+/// The most a dhikr counts in a day: [dayTarget], or the sum of its times'
+/// own targets (its routine times and any `slot_targets`) when that is more.
+int dhikrDayCountLimit(TrackerItem? item, int dayTarget) {
+  if (item == null) return dayTarget;
+  final keys = <String>{
+    for (final key in RoutineTimeKey.listFromValue(item.routineSlot)) key.value,
+  };
+  final targets = _decodeMetadata(item.metadataJson)['slot_targets'];
+  if (targets is Map) keys.addAll(targets.keys.map((key) => '$key'));
+  var sum = 0;
+  for (final key in keys) {
+    final timeKey = RoutineTimeKey.tryParse(key);
+    if (timeKey != null) sum += dhikrRoutineSlotTarget(item, timeKey);
+  }
+  return sum > dayTarget ? sum : dayTarget;
 }
 
 /// A dhikr's own target in routine time [slot] (its `slot_targets`, else

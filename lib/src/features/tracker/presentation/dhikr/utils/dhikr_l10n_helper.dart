@@ -70,6 +70,10 @@ class DhikrL10nHelper {
       case 'দরূদ শরীফ':
       case 'দরুদ শরিফ':
         return l10n.presetDuroodShareef;
+      // The item Durood reminders make (onboardingItemDurood).
+      case 'durood':
+      case 'দরুদ':
+        return l10n.onboardingItemDurood;
       case 'allahumma ajirni minan-nar · اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ':
       case 'আল্লাহুম্মা আজিরনি মিনান নার · اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ':
       case 'allahumma ajirni minan-nar':

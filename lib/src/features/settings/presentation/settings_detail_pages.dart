@@ -27,6 +27,7 @@ import 'widgets/force_repair_sync_card.dart';
 import 'widgets/language_settings_card.dart';
 import 'widgets/notification_settings_card.dart';
 import 'widgets/full_screen_reminder_settings_card.dart';
+import 'widgets/hijri_date_settings_card.dart';
 import 'widgets/dhikr_interval_settings_card.dart';
 import 'widgets/prayer_settings_summary_card.dart';
 import 'widgets/settings_detail_scaffold.dart';
@@ -175,7 +176,11 @@ class PrayerTimeSettingsPage extends StatelessWidget {
       subtitle: l10n.settingsTilePrayerCalendarSubtitle,
       icon: Icons.mosque_rounded,
       accent: tokens.prayerAccent,
-      children: const [PrayerSettingsSummaryCard()],
+      children: const [
+        PrayerSettingsSummaryCard(),
+        SizedBox(height: AppSpacing.lg),
+        HijriDateSettingsCard(),
+      ],
     );
   }
 }

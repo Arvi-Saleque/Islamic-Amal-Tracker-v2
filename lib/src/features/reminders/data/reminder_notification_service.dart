@@ -1825,11 +1825,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
         for (final date in occurrences) {
           final windowEnd = windowEndFor(date);
-          final resolved = await resolveTitleAndBody(
-            rule,
-            notifyAt: date,
-            windowEnd: windowEnd,
-          );
+          // The screen counts down to [windowEnd] itself, so the text does
+          // not repeat the time left.
+          final resolved = await resolveTitleAndBody(rule, notifyAt: date);
           final occurrenceId = _fixedStrongAlarmNativeRuleId(rule, date);
           final notificationId = _fixedStandardWakeNotificationId(rule, date);
           final payload = payloadFor(

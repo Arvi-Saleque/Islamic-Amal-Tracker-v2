@@ -9,7 +9,6 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
-import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -20,7 +19,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import java.lang.ref.WeakReference
-import java.util.Date
 
 class FullScreenReminderActivity : Activity() {
     private var reminder: FullScreenReminderPayload? = null
@@ -184,8 +182,11 @@ class FullScreenReminderActivity : Activity() {
             gravity = Gravity.CENTER
         })
         root.addView(TextView(this).apply {
-            text = DateFormat.getTimeFormat(this@FullScreenReminderActivity)
-                .format(Date(value.triggerAtMillis))
+            text = ReminderClock.time(
+                this@FullScreenReminderActivity,
+                value.triggerAtMillis,
+                value.localeCode
+            )
             setTextColor(Color.WHITE)
             textSize = 34f
             typeface = Typeface.DEFAULT_BOLD
@@ -233,6 +234,9 @@ class FullScreenReminderActivity : Activity() {
                 setPadding(0, 0, 0, dp(20))
                 setOnChronometerTickListener { chronometer ->
                     if (chronometer.base <= SystemClock.elapsedRealtime()) chronometer.stop()
+                    // Bangla digits when the app is in Bangla.
+                    val shown = ReminderClock.digits(chronometer.text, value.localeCode)
+                    if (shown != chronometer.text.toString()) chronometer.text = shown
                 }
                 start()
             })

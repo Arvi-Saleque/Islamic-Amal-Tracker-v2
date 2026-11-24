@@ -81,7 +81,7 @@ object RoutineWidgetRenderer {
 
         // Header: date (with Hijri), the prayer window now with how much of
         // it has passed and the time left, and its mark buttons.
-        views.setTextViewText(R.id.tv_routine_date, RoutineHijri.dateLine(LocalDate.now(), locale))
+        views.setTextViewText(R.id.tv_routine_date, RoutineHijri.dateLine(context, LocalDate.now(), locale))
         views.setTextColor(R.id.tv_routine_date, secondary)
         views.setTextColor(R.id.tv_routine_now, primary)
         views.setTextColor(R.id.chrono_routine_next, accent)
@@ -376,7 +376,7 @@ object RoutineWidgetRenderer {
     private fun renderStale(context: Context, views: RemoteViews) {
         val locale = RoutineWidgetDataStore.lastLocaleCode(context)
         val strings = localizedContext(context, locale)
-        views.setTextViewText(R.id.tv_routine_date, RoutineHijri.dateLine(LocalDate.now(), locale.ifEmpty { "bn" }))
+        views.setTextViewText(R.id.tv_routine_date, RoutineHijri.dateLine(context, LocalDate.now(), locale.ifEmpty { "bn" }))
         views.setTextViewText(R.id.tv_routine_now, strings.getString(R.string.routine_widget_title))
         views.setViewVisibility(R.id.chrono_routine_next, View.GONE)
         views.setViewVisibility(R.id.pb_routine_window, View.GONE)

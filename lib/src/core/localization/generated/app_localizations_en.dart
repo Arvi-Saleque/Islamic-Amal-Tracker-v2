@@ -1407,6 +1407,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String ofTargetThisTime(String target) {
+    return 'of $target this time';
+  }
+
+  @override
   String get noDhikrItems => 'No dhikr items yet';
 
   @override
@@ -2444,6 +2449,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPrayerLocationNotSet => 'Location not set';
+
+  @override
+  String get hijriAdjustTitle => 'Hijri date';
+
+  @override
+  String get hijriAdjustDescription =>
+      'Set automatically by your location\'s moon sighting. If it doesn\'t match the date announced where you live, move it by a day.';
+
+  @override
+  String get hijriAdjustAuto => 'Automatic (by location)';
+
+  @override
+  String get hijriAdjustPlus1 => 'Moved 1 day forward';
+
+  @override
+  String get hijriAdjustPlus2 => 'Moved 2 days forward';
+
+  @override
+  String get hijriAdjustMinus1 => 'Moved 1 day back';
+
+  @override
+  String get hijriAdjustMinus2 => 'Moved 2 days back';
+
+  @override
+  String get hijriAdjustEarlierTooltip => 'One day back';
+
+  @override
+  String get hijriAdjustLaterTooltip => 'One day forward';
+
+  @override
+  String get hijriAdjustReset => 'Back to automatic';
 
   @override
   String get settingsRemindersTitle => 'Reminder Settings';
@@ -4177,6 +4213,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String statsCompareSoFar(String current, String previous, String period) {
+    return 'So far $current% today · $period: $previous%';
+  }
+
+  @override
   String statsCompareEqual(String period) {
     return 'Same progress as $period';
   }
@@ -4329,6 +4370,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmMissionLabel => 'Mission';
+
+  @override
+  String get reminderMissionOptional => 'Mission (optional)';
+
+  @override
+  String get reminderMissionDhikr => 'Dhikr';
+
+  @override
+  String get reminderMissionTyping => 'Typing';
+
+  @override
+  String get reminderMissionHusna => 'Asma ul Husna';
+
+  @override
+  String get reminderMissionDhikrDefault => 'Subhanallah';
 
   @override
   String get presetSurahYasinNote => 'Read Surah Yasin this morning.';
@@ -5979,6 +6035,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get displayName => 'Display Name';
 
   @override
+  String get displayNameHint => 'Your name';
+
+  @override
   String get accountMismatch => 'Account Mismatch';
 
   @override
@@ -7361,6 +7420,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partnerStatsGenericError => 'Friend sharing request failed.';
+
+  @override
+  String get partnerErrorSignIn => 'Please sign in to use friend sharing.';
+
+  @override
+  String get partnerErrorNoInternet =>
+      'Friend sharing needs internet connection.';
+
+  @override
+  String get partnerErrorNoFriend => 'No accepted friend connection was found.';
+
+  @override
+  String get partnerErrorPending => 'A friend request is already pending.';
+
+  @override
+  String get partnerErrorAlreadyConnected =>
+      'You are already connected with this friend.';
+
+  @override
+  String get partnerErrorUserNotFound => 'No user was found for that email.';
+
+  @override
+  String get partnerErrorSnapshotRejected =>
+      'The stats snapshot could not be shared.';
+
+  @override
+  String get partnerErrorInvalidResponse =>
+      'Friend sharing returned an unexpected response.';
+
+  @override
+  String get partnerErrorInvalidEmail => 'Please enter a valid email address.';
 
   @override
   String get statsOwnerMyStats => 'My Stats';
@@ -9449,6 +9539,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dhikrIntervalNotifNotToday => 'Not today';
+
+  @override
+  String dhikrIntervalDayPlan(String reminders, String count, String total) {
+    return '$reminders reminders a day × $count = $total';
+  }
+
+  @override
+  String dhikrIntervalTodayTarget(String target) {
+    return 'today: $target';
+  }
+
+  @override
+  String dhikrReminderCountNote(String done, String target) {
+    return 'From reminders: $done/$target';
+  }
+
+  @override
+  String dhikrIntervalNotifRecitedShort(String count) {
+    return 'Recited (+$count)';
+  }
+
+  @override
+  String get dhikrIntervalNotifDuroodShort => 'Durood ✓';
+
+  @override
+  String get dhikrIntervalNotifIstighfarShort => 'Istighfar ✓';
 
   @override
   String dhikrIntervalNotifDuroodAdded(String count) {
@@ -12916,6 +13032,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dhikrTapTimeFull(String time) {
+    return '$time: this time\'s count is done';
+  }
+
+  @override
+  String dhikrTapTimeFullNext(String time, String next, String clock) {
+    return '$time: this time\'s count is done · next: $next at $clock';
+  }
+
+  @override
+  String dhikrTapNotStarted(String time, String clock) {
+    return '$time has not started yet · it starts at $clock';
+  }
+
+  @override
+  String get dhikrTapAllDone => 'Every time of this dhikr is done today';
+
+  @override
   String dhikrDayTotalNoTarget(String done) {
     return 'Today in all: $done';
   }
@@ -13067,6 +13201,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dhikrCountPerDay => 'Count per day';
+
+  @override
+  String dhikrDayTotalTimesFormula(String times, String count, String total) {
+    return '$times times × $count = $total a day';
+  }
 
   @override
   String dhikrDayTotalFromTimes(String total) {

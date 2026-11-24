@@ -211,8 +211,8 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                     Text(
                                       AppTimeFormatter.localizeDigits(
                                         hasOverride
-                                            ? '${l10n.todayJamaahLabel} ${overrideTime.format(context)}'
-                                            : '${l10n.jamaahLabel} ${regularTime.format(context)}',
+                                            ? '${l10n.todayJamaahLabel} ${AppTimeFormatter.formatTimeOfDay(overrideTime, l10n.localeName)}'
+                                            : '${l10n.jamaahLabel} ${AppTimeFormatter.formatTimeOfDay(regularTime, l10n.localeName)}',
                                         l10n.localeName,
                                       ),
                                       style: TextStyle(
@@ -313,7 +313,10 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                   label: Text(
                                     regularTime != null
                                         ? AppTimeFormatter.localizeDigits(
-                                            regularTime.format(context),
+                                            AppTimeFormatter.formatTimeOfDay(
+                                              regularTime,
+                                              l10n.localeName,
+                                            ),
                                             l10n.localeName,
                                           )
                                         : l10n.notSet,
@@ -399,7 +402,10 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
                                     ),
                                     child: Text(
                                       AppTimeFormatter.localizeDigits(
-                                        overrideTime.format(context),
+                                        AppTimeFormatter.formatTimeOfDay(
+                                          overrideTime,
+                                          l10n.localeName,
+                                        ),
                                         l10n.localeName,
                                       ),
                                       style: TextStyle(

@@ -8,6 +8,7 @@ import '../../../../../shared/widgets/premium_widgets.dart';
 import '../../../data/tracker_repository.dart';
 import '../providers/selected_dhikr_item_controller.dart';
 import '../utils/dhikr_l10n_helper.dart';
+import '../utils/dhikr_tap_target.dart';
 import 'dhikr_helpers.dart';
 import 'dhikr_item_card.dart';
 import 'dhikr_list_title.dart';
@@ -219,6 +220,11 @@ class DhikrDashboard extends ConsumerWidget {
             : null,
         completed: counter.current,
         target: counter.target,
+        // The cards above show the day's count; say that this one is the
+        // time's own (e.g. 15 of 33 here, 15/165 for the day).
+        targetLabel: counter.own
+            ? l10n.ofTargetThisTime(n(counter.target))
+            : null,
         onAdd: () => _addCount(
           ref,
           effective,
@@ -310,12 +316,13 @@ class DhikrDashboard extends ConsumerWidget {
                 onSelected: () => ref
                     .read(selectedDhikrItemIdProvider.notifier)
                     .select(item.id),
-                onIncrement: (amount) => _addCount(
+                onIncrement: (amount) => _addInTime(
+                  l10n,
                   ref,
                   item,
                   logsByItemId[item.id],
                   amount,
-                  routineSlot: section.time?.key,
+                  section.time,
                 ),
                 timeNote: () {
                   final own = ownTimeTarget(item, section.time);
@@ -462,7 +469,10 @@ class DhikrDashboard extends ConsumerWidget {
                   effectiveItem,
                   logsByItemId[effectiveItem.id],
                 ),
-                onAdd: () => _addCount(
+                // No time picked: a dhikr in routine times counts into the
+                // time the clock says (_addTapped).
+                onAdd: () => _addTapped(
+                  context,
                   ref,
                   effectiveItem,
                   logsByItemId[effectiveItem.id],
@@ -474,13 +484,15 @@ class DhikrDashboard extends ConsumerWidget {
                   logsByItemId[effectiveItem.id],
                   -1,
                 ),
-                onPlusTen: () => _addCount(
+                onPlusTen: () => _addTapped(
+                  context,
                   ref,
                   effectiveItem,
                   logsByItemId[effectiveItem.id],
                   10,
                 ),
-                onCustomAmount: (amount) => _addCount(
+                onCustomAmount: (amount) => _addTapped(
+                  context,
                   ref,
                   effectiveItem,
                   logsByItemId[effectiveItem.id],
@@ -559,7 +571,7 @@ class DhikrDashboard extends ConsumerWidget {
       selected: selected,
       onSelected: () =>
           ref.read(selectedDhikrItemIdProvider.notifier).select(item.id),
-      onIncrement: (amount) => _addCount(ref, item, log, amount),
+      onIncrement: (amount) => _addTapped(context, ref, item, log, amount),
     );
 
     if (i == morningIdx) {
@@ -610,6 +622,65 @@ class DhikrDashboard extends ConsumerWidget {
           // "−" on a counter that shows the day's count takes from the day.
           limitToSlot: limitToSlot,
         );
+  }
+
+  /// A "+" on a card under routine time [time]: counts into that time.
+  /// When the time's own target is already reached nothing would be added,
+  /// so it throws [DhikrCountNotAdded] and the card puts its shown count
+  /// back instead of showing a count that was never saved (51 shown, 20
+  /// saved; QA 2026-11-24).
+  Future<void> _addInTime(
+    AppLocalizations l10n,
+    WidgetRef ref,
+    TrackerItem item,
+    DhikrLog? log,
+    int amount,
+    RoutineTime? time,
+  ) async {
+    if (amount > 0 && time != null) {
+      final own = ownTimeTarget(item, time);
+      if (own != null && sessionAmount(log?.sessionCountsJson, time) >= own) {
+        throw DhikrCountNotAdded(
+          l10n.dhikrTapTimeFull(routineTimeName(l10n, time)),
+        );
+      }
+    }
+    return _addCount(ref, item, log, amount, routineSlot: time?.key);
+  }
+
+  /// A "+" made without picking a time (the all-dhikr list and its
+  /// counter): a dhikr in routine times counts into the time the clock
+  /// says ([dhikrTapTargetFor]); when that adds nothing, throws
+  /// [DhikrCountNotAdded] with the reason, and the counter puts its shown
+  /// count back.
+  Future<void> _addTapped(
+    BuildContext context,
+    WidgetRef ref,
+    TrackerItem item,
+    DhikrLog? log,
+    int amount,
+  ) async {
+    if (amount <= 0) return _addCount(ref, item, log, amount);
+    final l10n = AppLocalizations.of(context);
+    RoutineDayView? view;
+    try {
+      view = await ref.read(routineDayViewProvider(date).future);
+    } catch (_) {
+      view = null;
+    }
+    final target = dhikrTapTargetFor(
+      item: item,
+      log: log,
+      view: view,
+      date: date,
+      now: DateTime.now(),
+    );
+    if (target.isDay) return _addCount(ref, item, log, amount);
+    final slot = target.slot;
+    if (slot == null) {
+      throw DhikrCountNotAdded(dhikrTapBlockedMessage(l10n, target));
+    }
+    return _addCount(ref, item, log, amount, routineSlot: slot);
   }
 
   /// "রিসেট": with [routineSlot] (a time with its own target, whose count

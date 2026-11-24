@@ -140,7 +140,13 @@ class PeriodStatsRepository {
   Future<PeriodStatsReport> _withFullCurrentStreak(
     PeriodStatsReport report,
   ) async {
-    if (!currentStreakReachesPeriodStart(report, now: DateTime.now())) {
+    final now = DateTime.now();
+    // The day view of today, before today is done: the streak is the one
+    // that ran up to yesterday (it showed 0 while the month showed it).
+    final onlyUnfinishedToday =
+        report.currentStreak == 0 && periodIsOnlyUnfinishedToday(report, now);
+    if (!onlyUnfinishedToday &&
+        !currentStreakReachesPeriodStart(report, now: now)) {
       return report;
     }
     var streak = report.currentStreak;
@@ -534,6 +540,20 @@ const double streakDayThreshold = 0.85;
 /// Whether [report]'s current streak covers every day from the period start
 /// to its last counted day (today does not count before it reaches the
 /// threshold), i.e. it may go on before the period.
+/// Whether [report] covers only today and today is not yet a streak day.
+bool periodIsOnlyUnfinishedToday(PeriodStatsReport report, DateTime now) {
+  final today = AppDateUtils.dateOnly(now);
+  if (AppDateUtils.dateOnly(report.startDate) != today ||
+      AppDateUtils.dateOnly(report.endDate) != today) {
+    return false;
+  }
+  final todaySummary = report.days
+      .where((day) => AppDateUtils.dateOnly(day.date) == today)
+      .firstOrNull;
+  return todaySummary == null ||
+      todaySummary.overallProgress < streakDayThreshold;
+}
+
 bool currentStreakReachesPeriodStart(
   PeriodStatsReport report, {
   required DateTime now,

@@ -89,6 +89,8 @@ final dailyLimitConfigProvider = FutureProvider<String>((ref) async {
     'labels': {
       'title': l10n.dailyLimitScreenTitle('{title}'),
       'until': l10n.salahLockScreenUntil('{time}'),
+      // Digits and times on the native screen follow the app's language.
+      'localeCode': l10n.localeName,
       'prayed': '',
       'unlockAnyway': l10n.salahLockOpenAnyway,
       'goBack': l10n.salahLockGoBack,

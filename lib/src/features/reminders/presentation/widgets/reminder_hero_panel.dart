@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../providers/reminders_providers.dart';
@@ -251,8 +252,9 @@ class _NextMiniPreview extends StatelessWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final reminder = occurrence.rule;
-    final exactTimeStr = localizeReminderDigits(
-      TimeOfDay.fromDateTime(occurrence.scheduledTime).format(context),
+    // The app's 12-hour style, not the phone's 24-hour setting.
+    final exactTimeStr = AppTimeFormatter.formatDateTime(
+      occurrence.scheduledTime,
       l10n.localeName,
     );
 

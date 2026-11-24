@@ -16,6 +16,8 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/app_time_formatter.dart';
+import '../../../core/utils/hijri_calendar.dart';
+import '../../../shared/providers/hijri_offset_provider.dart';
 import '../../prayer/data/prayer_repository.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
@@ -49,6 +51,11 @@ class PrayerWidgetSnapshotService {
   Future<void> refreshSnapshot() async {
     try {
       final settings = _ref.read(settingsRepositoryProvider);
+      // The widgets' Hijri date uses the same offset as the app.
+      await HomeWidget.saveWidgetData<String>(
+        HijriCalendar.widgetOffsetKey,
+        '${await loadHijriOffset(settings)}',
+      );
       final gender = prayerGenderFromValue(
         await settings.getSettingValue(prayerGenderSettingKey),
       );

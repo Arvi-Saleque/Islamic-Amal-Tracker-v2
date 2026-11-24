@@ -122,7 +122,7 @@ object PrayerWidgetLargeRenderer {
         val strings = RoutineWidgetRenderer.localizedContext(context, locale)
 
         // Header: date, the window now (bar, time left, start-end) or the next one.
-        views.setTextViewText(R.id.tv_pwl_date, RoutineHijri.dateLine(LocalDate.now(), locale))
+        views.setTextViewText(R.id.tv_pwl_date, RoutineHijri.dateLine(context, LocalDate.now(), locale))
         views.setTextColor(R.id.tv_pwl_date, colors.secondary)
         views.setTextColor(R.id.tv_pwl_title, colors.primary)
         views.setTextColor(R.id.chrono_pwl_left, colors.accent)

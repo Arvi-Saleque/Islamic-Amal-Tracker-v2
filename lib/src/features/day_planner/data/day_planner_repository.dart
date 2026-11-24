@@ -332,6 +332,27 @@ class DayPlannerRepository {
     });
   }
 
+  /// Whether a live block with [block]'s name (in either language) and the
+  /// same start and end already exists.
+  Future<bool> _hasSameTemplateBlock(PlanTemplateBlock block) async {
+    final titles = {block.titleBn.trim(), block.titleEn.trim()};
+    final row =
+        await (_db.select(_db.planBlocks)
+              ..where(
+                (b) =>
+                    b.deletedAt.isNull() &
+                    b.isArchived.equals(false) &
+                    b.title.isIn(titles) &
+                    b.startAnchor.equals(block.start.anchor.value) &
+                    b.startMinutes.equals(block.start.minutes) &
+                    b.endAnchor.equals(block.end.anchor.value) &
+                    b.endMinutes.equals(block.end.minutes),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    return row != null;
+  }
+
   /// The live row of a built-in routine time, archived or not.
   Future<PlanBlock?> _builtinRow(String builtinKey) =>
       (_db.select(_db.planBlocks)
@@ -367,6 +388,10 @@ class DayPlannerRepository {
         );
         continue;
       }
+      // The same template time added again (a template picked twice): it
+      // is already there, so it is not added a second time (the plan grew
+      // past 24 hours with "খাওয়া ও বিশ্রাম" three times).
+      if (await _hasSameTemplateBlock(block)) continue;
       ids.add(
         await saveBlock(
           title: block.title(locale),

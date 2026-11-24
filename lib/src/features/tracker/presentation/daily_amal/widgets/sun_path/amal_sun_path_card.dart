@@ -190,16 +190,20 @@ class AmalSunPathCard extends StatelessWidget {
                 filledWhenSelected: true,
                 onTap: onPickAll,
               ),
-              PremiumSelectablePill(
-                label:
-                    '${l10n.amalSunAnytime} · '
-                    '${n(anytime.done)}/${n(anytime.total)}',
-                icon: Icons.all_inclusive_rounded,
-                selected: !isAll && selected == AmalTimeGroup.anytime,
-                accent: accent,
-                filledWhenSelected: true,
-                onTap: () => onPickGroup(AmalTimeGroup.anytime),
-              ),
+              // No "anytime" chip with nothing in it ("০/০"), unless it is
+              // the one picked.
+              if (anytime.total > 0 ||
+                  (!isAll && selected == AmalTimeGroup.anytime))
+                PremiumSelectablePill(
+                  label:
+                      '${l10n.amalSunAnytime} · '
+                      '${n(anytime.done)}/${n(anytime.total)}',
+                  icon: Icons.all_inclusive_rounded,
+                  selected: !isAll && selected == AmalTimeGroup.anytime,
+                  accent: accent,
+                  filledWhenSelected: true,
+                  onTap: () => onPickGroup(AmalTimeGroup.anytime),
+                ),
             ],
           ),
         ],

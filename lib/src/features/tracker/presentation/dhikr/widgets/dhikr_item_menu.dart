@@ -9,6 +9,9 @@ import '../models/dhikr_item_action.dart';
 import '../sheets/add_edit_dhikr_sheet.dart';
 import '../utils/dhikr_l10n_helper.dart';
 import '../../../../routine_times/presentation/item_reminder_sheet.dart';
+import '../../../../settings/presentation/widgets/dhikr_interval_settings_card.dart';
+import '../../../../settings/presentation/widgets/settings_detail_scaffold.dart';
+import '../../../data/tracker_repository.dart';
 
 class DhikrItemMenu extends StatelessWidget {
   const DhikrItemMenu({required this.item, required this.reminder, super.key});
@@ -37,6 +40,24 @@ class DhikrItemMenu extends StatelessWidget {
               builder: (context) => AddEditDhikrSheet(item: item),
             );
           case DhikrItemAction.reminder:
+            // A dhikr the Durood/Istighfar reminders count into keeps its
+            // reminders in one place: their settings.
+            if (dhikrReminderTargetOf(item) > 0) {
+              final tokens = context.tokens;
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SettingsDetailScaffold(
+                    title: l10n.dhikrIntervalSettingsTitle,
+                    subtitle: l10n.dhikrIntervalSettingsSubtitle,
+                    icon: Icons.notifications_active_rounded,
+                    accent: tokens.dhikr,
+                    children: const [DhikrIntervalSettingsCard()],
+                  ),
+                ),
+              );
+              return;
+            }
+            if (!context.mounted) return;
             await showItemReminderSheet(
               context,
               item: item,

@@ -399,7 +399,9 @@ class PeriodStatsReport {
     partialCount: partialCount,
     missedCount: missedCount,
     currentStreak: streak,
-    bestStreak: bestStreak,
+    // The best streak is never shorter than the one running now (the day
+    // view showed "best 0" next to a running streak).
+    bestStreak: streak > bestStreak ? streak : bestStreak,
     sectionProgress: sectionProgress,
     hasMeaningfulStatsData: hasMeaningfulStatsData,
     prayerFardCompletedRakats: prayerFardCompletedRakats,

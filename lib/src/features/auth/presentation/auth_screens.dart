@@ -452,7 +452,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                       PremiumTextField(
                         controller: _nameController,
                         labelText: l10n.displayName,
-                        hintText: 'Arvi Salek',
+                        hintText: l10n.displayNameHint,
                         prefixIcon: Icons.person_rounded,
                         textInputAction: TextInputAction.next,
                         enabled: !isLoading,

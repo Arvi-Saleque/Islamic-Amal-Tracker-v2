@@ -4,6 +4,12 @@ import '../database/app_database.dart';
 import 'generated/app_localizations.dart';
 import 'locale_controller.dart';
 
+/// The app language for work done outside the UI (notifications, native
+/// reminder screens): the saved choice, else what the app shows without
+/// one ([defaultAppLocale], Bangla on a new install; LocaleController
+/// saves the phone's language once for people from before that). The
+/// phone's language is not used: a new install showed Bangla in the app
+/// but English on its reminders (QA 2026-11-24).
 Future<AppLocalizations> loadBackgroundL10n(AppDatabase? db) async {
   String? langCode;
 
@@ -17,13 +23,9 @@ Future<AppLocalizations> loadBackgroundL10n(AppDatabase? db) async {
   final supportedCodes = AppLocalizations.supportedLocales
       .map((locale) => locale.languageCode)
       .toSet();
-  final platformCode = PlatformDispatcher.instance.locale.languageCode;
-
   final effectiveCode = langCode != null && supportedCodes.contains(langCode)
       ? langCode
-      : supportedCodes.contains(platformCode)
-      ? platformCode
-      : 'en';
+      : defaultAppLocale.languageCode;
 
   return AppLocalizations.delegate.load(Locale(effectiveCode));
 }
