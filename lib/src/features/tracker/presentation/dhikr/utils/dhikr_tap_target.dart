@@ -21,12 +21,15 @@ enum DhikrTapBlock {
 }
 
 /// One routine time of a dhikr today: its window in minutes after 00:00.
+/// [lastNight]: the part after midnight of last night's time (Tahajjud at
+/// 3 am, a late "Before sleep"), which the routine counts for yesterday.
 class DhikrTapWindow {
-  const DhikrTapWindow(this.time, this.start, this.end);
+  const DhikrTapWindow(this.time, this.start, this.end, {this.lastNight = false});
 
   final RoutineTime time;
   final int start;
   final int end;
+  final bool lastNight;
 
   RoutineTimeKey get key => time.key;
 }
@@ -37,15 +40,17 @@ class DhikrTapTarget {
     : slot = null,
       blocked = null,
       at = null,
-      next = null;
+      next = null,
+      lastNight = false;
 
-  const DhikrTapTarget.slot(RoutineTimeKey this.slot)
+  const DhikrTapTarget.slot(RoutineTimeKey this.slot, {this.lastNight = false})
     : blocked = null,
       at = null,
       next = null;
 
   const DhikrTapTarget.blocked(DhikrTapBlock this.blocked, {this.at, this.next})
-    : slot = null;
+    : slot = null,
+      lastNight = false;
 
   /// The routine time to count into; null with [blocked] null means the
   /// whole day (a dhikr in no routine time, as before).
@@ -57,6 +62,10 @@ class DhikrTapTarget {
 
   /// The dhikr's next time today, if one is still to start.
   final DhikrTapWindow? next;
+
+  /// [slot] is last night's time, counted on yesterday's log (as the
+  /// routine does), not today's.
+  final bool lastNight;
 
   bool get isDay => slot == null && blocked == null;
 }
@@ -70,25 +79,35 @@ class DhikrTapTarget {
 /// * With none running, the latest time already over that still has room
 ///   (making up a missed one), never a time still to come.
 ///
-/// [roomIn] is what a time can still take (its own target minus its count).
+/// [roomIn] is what a time can still take (its own target minus its count);
+/// [lastNightRoomIn] the same on yesterday's log, for a [DhikrTapWindow]
+/// of last night (null: the repository caps it). Last night's time counts
+/// only while it runs (after midnight, until it ends); it is never made up.
 /// [windows] holds only times that have their own target; with none, the
 /// day counts as before.
 DhikrTapTarget resolveDhikrTapTarget({
   required List<DhikrTapWindow> windows,
   required int Function(RoutineTimeKey key) roomIn,
+  int Function(RoutineTimeKey key)? lastNightRoomIn,
   required int nowMinute,
 }) {
   if (windows.isEmpty) return const DhikrTapTarget.day();
+  int room(DhikrTapWindow window) => window.lastNight
+      ? (lastNightRoomIn?.call(window.key) ?? 1)
+      : roomIn(window.key);
   final byStart = [...windows]..sort((a, b) => a.start.compareTo(b.start));
-  DhikrTapWindow? next() =>
-      byStart.where((window) => window.start > nowMinute).firstOrNull;
+  DhikrTapWindow? next() => byStart
+      .where((window) => !window.lastNight && window.start > nowMinute)
+      .firstOrNull;
 
   final running = byStart
       .where((window) => window.start <= nowMinute && nowMinute < window.end)
       .toList();
   if (running.isNotEmpty) {
     for (final window in running) {
-      if (roomIn(window.key) > 0) return DhikrTapTarget.slot(window.key);
+      if (room(window) > 0) {
+        return DhikrTapTarget.slot(window.key, lastNight: window.lastNight);
+      }
     }
     return DhikrTapTarget.blocked(
       DhikrTapBlock.timeFull,
@@ -97,10 +116,13 @@ DhikrTapTarget resolveDhikrTapTarget({
     );
   }
 
-  final over = byStart.where((window) => window.end <= nowMinute).toList()
-    ..sort((a, b) => b.end.compareTo(a.end));
+  final over =
+      byStart
+          .where((window) => !window.lastNight && window.end <= nowMinute)
+          .toList()
+        ..sort((a, b) => b.end.compareTo(a.end));
   for (final window in over) {
-    if (roomIn(window.key) > 0) return DhikrTapTarget.slot(window.key);
+    if (room(window) > 0) return DhikrTapTarget.slot(window.key);
   }
   final upcoming = next();
   if (upcoming != null) {
@@ -110,22 +132,31 @@ DhikrTapTarget resolveDhikrTapTarget({
 }
 
 /// Today's windows of [item]'s routine times that have their own target,
-/// from the routine's day [view] (one window per time; a block carried
-/// over from the night before belongs to yesterday).
+/// from the routine's day [view] (one window per time). A block carried
+/// over from the night before (Tahajjud after midnight) is last night's
+/// time: a window with [DhikrTapWindow.lastNight], counted on yesterday's
+/// log like the routine does (QA 2026-11-24: at 3 am a "+" said "after
+/// Fajr has not started" while Tahajjud was running).
 List<DhikrTapWindow> dhikrTapWindows(TrackerItem item, RoutineDayView view) {
   final keys = RoutineTimeKey.listFromValue(item.routineSlot);
   if (keys.isEmpty) return const [];
   final windows = <DhikrTapWindow>[];
-  final seen = <RoutineTimeKey>{};
+  final seen = <(RoutineTimeKey, bool)>{};
   for (final block in view.plan.blocks) {
-    if (block.carriedOver) continue;
     final time = view.timesByRuleId[block.rule.id];
-    if (time == null || !keys.contains(time.key) || seen.contains(time.key)) {
-      continue;
-    }
+    if (time == null || !keys.contains(time.key)) continue;
+    final id = (time.key, block.carriedOver);
+    if (seen.contains(id)) continue;
     if (dhikrRoutineSlotTarget(item, time.key) <= 0) continue;
-    seen.add(time.key);
-    windows.add(DhikrTapWindow(time, block.span.start, block.span.end));
+    seen.add(id);
+    windows.add(
+      DhikrTapWindow(
+        time,
+        block.span.start,
+        block.span.end,
+        lastNight: block.carriedOver,
+      ),
+    );
   }
   return windows;
 }
@@ -139,9 +170,11 @@ DhikrTapTarget dhikrTapTargetFor({
   required RoutineDayView? view,
   required DateTime date,
   required DateTime now,
+  DhikrLog? yesterdayLog,
 }) {
   if (view == null) return const DhikrTapTarget.day();
   final counts = DhikrLogCounts.of(log);
+  final yesterday = DhikrLogCounts.of(yesterdayLog);
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(date.year, date.month, date.day);
   final nowMinute = day.isBefore(today) ? 24 * 60 : now.hour * 60 + now.minute;
@@ -150,9 +183,17 @@ DhikrTapTarget dhikrTapTargetFor({
     roomIn: (key) =>
         dhikrRoutineSlotTarget(item, key) -
         (counts.sessionCounts[key.value] ?? 0),
+    lastNightRoomIn: (key) =>
+        dhikrRoutineSlotTarget(item, key) -
+        (yesterday.sessionCounts[key.value] ?? 0),
     nowMinute: nowMinute,
   );
 }
+
+/// What a "+" counted on last night's time says (the card shows today, so
+/// the count is not seen there).
+String dhikrTapLastNightMessage(AppLocalizations l10n, RoutineTime time) =>
+    l10n.dhikrTapCountedLastNight(routineTimeName(l10n, time));
 
 /// Thrown by a "+" that adds nothing because of [DhikrTapBlock]; the
 /// counters put their shown count back and show [message].

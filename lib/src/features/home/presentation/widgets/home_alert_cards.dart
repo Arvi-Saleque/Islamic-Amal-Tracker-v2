@@ -1,11 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/presentation/providers/reminders_providers.dart';
-import 'package:islamic_amal_tracker_v2/src/features/app_guide/presentation/app_guide_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/utils/app_links.dart';
 
 // Provider to manage tutorial card visibility
 final homeTutorialCardDismissedProvider =
@@ -20,7 +22,9 @@ class HomeTutorialCardNotifier extends Notifier<bool> {
     return true; // initially true (hidden) until loaded
   }
 
-  static const _key = 'home_tutorial_card_dismissed';
+  // The card points at the web guide since 2.3.1 (2026-11-24): a new key,
+  // so people who closed the old tutorial card see it once too.
+  static const _key = 'home_web_guide_card_dismissed';
 
   Future<void> _loadState() async {
     final prefs = await SharedPreferences.getInstance();
@@ -142,7 +146,7 @@ class HomeTutorialAlertCard extends ConsumerWidget {
       child: Row(
         children: [
           Icon(
-            Icons.play_circle_fill_rounded,
+            Icons.menu_book_rounded,
             color: tokens.primaryAccent,
             size: 20,
           ),
@@ -153,14 +157,14 @@ class HomeTutorialAlertCard extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  l10n.homeTutorialTitle,
+                  l10n.homeWebGuideTitle,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: tokens.textPrimary,
                   ),
                 ),
                 Text(
-                  l10n.homeTutorialDesc,
+                  l10n.homeWebGuideDesc,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: tokens.textSecondary,
                     fontSize: 11,
@@ -180,17 +184,19 @@ class HomeTutorialAlertCard extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(tokens.pillRadius),
               ),
             ),
+            // Shown once: opening the guide also puts the card away (it
+            // stays in Settings, the App guide and the FAQ).
             onPressed: () {
-              Navigator.of(context, rootNavigator: true).push(
-                MaterialPageRoute(builder: (context) => const AppGuideScreen()),
-              );
+              unawaited(openWebGuide(context));
+              ref.read(homeTutorialCardDismissedProvider.notifier).dismiss();
             },
             child: Text(
-              l10n.homeTutorialWatch,
+              l10n.homeWebGuideOpen,
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
             ),
           ),
           IconButton(
+            tooltip: l10n.homeWebGuideLater,
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),

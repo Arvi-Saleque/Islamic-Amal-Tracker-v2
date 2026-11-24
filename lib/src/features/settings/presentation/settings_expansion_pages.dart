@@ -11,7 +11,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../core/utils/app_links.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import '../../app_guide/presentation/widgets/web_guide_card.dart';
 import '../../reminders/data/reminder_reliability_service.dart';
 import '../../reminders/presentation/settings/device_alarm_settings_card.dart';
 import '../../widgets/services/amal_widget_snapshot_service.dart';
@@ -27,7 +29,6 @@ import 'widgets/settings_action_tile.dart';
 import 'widgets/settings_detail_scaffold.dart';
 import 'widgets/settings_section_card.dart';
 
-const _supportEmail = 'alifsalek.as@gmail.com';
 const _androidPackageId = 'com.amaltracker.app';
 const _playStoreUrl =
     'https://play.google.com/store/apps/details?id=$_androidPackageId';
@@ -784,6 +785,9 @@ class HelpSupportPage extends StatelessWidget {
       icon: Icons.support_agent_rounded,
       accent: tokens.infoColor,
       children: [
+        // No answer here? The full guide on the website.
+        const WebGuideCard(),
+        const SizedBox(height: AppSpacing.lg),
         SettingsSectionCard(
           title: l10n.faqSectionTitle,
           child: Column(
@@ -827,37 +831,6 @@ class HelpSupportPage extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-const _facebookPageUrl = 'https://www.facebook.com/IAM.effytech';
-const _facebookGroupUrl = 'https://www.facebook.com/groups/amaltracker';
-const _whatsAppUrl = 'https://wa.me/8801730814853';
-
-Future<void> _openExternalUrl(BuildContext context, String urlString) async {
-  final uri = Uri.parse(urlString);
-  try {
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-      return;
-    }
-    await launchUrl(uri, mode: LaunchMode.platformDefault);
-  } catch (_) {
-    if (!context.mounted) return;
-    String displayCopy = urlString;
-    if (urlString.startsWith('mailto:')) {
-      displayCopy = urlString.replaceFirst('mailto:', '').split('?').first;
-    }
-    await Clipboard.setData(ClipboardData(text: displayCopy));
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          AppLocalizations.of(context).contactOpenFailedCopied(displayCopy),
-        ),
-        behavior: SnackBarBehavior.floating,
-      ),
     );
   }
 }
@@ -911,13 +884,50 @@ class ContactFeedbackCard extends StatelessWidget {
               MaterialPageRoute<void>(builder: (_) => const SendFeedbackPage()),
             ),
           ),
+          // Each channel on its own row, its icon matching what opens.
+          const SizedBox(height: AppSpacing.sm),
+          SettingsActionTile(
+            icon: Icons.chat_rounded,
+            title: l10n.contactWhatsAppTitle,
+            subtitle: l10n.contactWhatsAppNumber,
+            accent: const Color(0xFF25D366),
+            onTap: () => openAppLink(context, AppLinks.whatsApp),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SettingsActionTile(
+            icon: Icons.facebook,
+            title: l10n.contactFacebookPageTitle,
+            subtitle: 'facebook.com/islamicamaltracker',
+            accent: const Color(0xFF1877F2),
+            onTap: () => openAppLink(context, AppLinks.facebookPage),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SettingsActionTile(
+            icon: Icons.camera_alt_rounded,
+            title: l10n.contactInstagramTitle,
+            subtitle: 'instagram.com/islamicamaltracker',
+            accent: const Color(0xFFE1306C),
+            onTap: () => openAppLink(context, AppLinks.instagram),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SettingsActionTile(
+            icon: Icons.groups_rounded,
+            title: l10n.contactFacebookGroupTitle,
+            subtitle: 'facebook.com/groups/amaltracker',
+            accent: const Color(0xFF0056B3),
+            onTap: () => openAppLink(context, AppLinks.facebookGroup),
+          ),
           const SizedBox(height: AppSpacing.sm),
           SettingsActionTile(
             icon: Icons.email_rounded,
-            title: l10n.contactUs,
-            subtitle: _facebookPageUrl,
+            title: l10n.contactEmailTitle,
+            subtitle: AppLinks.supportEmail,
             accent: tokens.successColor,
-            onTap: () => _openExternalUrl(context, _facebookPageUrl),
+            onTap: () => _sendSupportEmail(
+              context,
+              subject: 'Islamic Amal Tracker Inquiry',
+              prompt: '',
+            ),
           ),
         ],
       ),
@@ -951,7 +961,7 @@ class ReportIssuePage extends StatelessWidget {
               gradient: const LinearGradient(
                 colors: [Color(0xFF25D366), Color(0xFF128C7E)],
               ),
-              onTap: () => _openExternalUrl(context, _whatsAppUrl),
+              onTap: () => openAppLink(context, AppLinks.whatsApp),
             ),
             const SizedBox(height: AppSpacing.md),
             _ContactActionButton(
@@ -964,7 +974,7 @@ class ReportIssuePage extends StatelessWidget {
                   Color(0xFFFF4E50),
                 ],
               ),
-              onTap: () => _openExternalUrl(context, _facebookPageUrl),
+              onTap: () => openAppLink(context, AppLinks.facebookPage),
             ),
             const SizedBox(height: AppSpacing.md),
             _ContactActionButton(
@@ -1012,7 +1022,7 @@ class SendFeedbackPage extends StatelessWidget {
               gradient: const LinearGradient(
                 colors: [Color(0xFF1877F2), Color(0xFF0056B3)],
               ),
-              onTap: () => _openExternalUrl(context, _facebookGroupUrl),
+              onTap: () => openAppLink(context, AppLinks.facebookGroup),
             ),
             const SizedBox(height: AppSpacing.md),
             _ContactActionButton(
@@ -1025,7 +1035,7 @@ class SendFeedbackPage extends StatelessWidget {
                   Color(0xFFFF4E50),
                 ],
               ),
-              onTap: () => _openExternalUrl(context, _facebookPageUrl),
+              onTap: () => openAppLink(context, AppLinks.facebookPage),
             ),
             const SizedBox(height: AppSpacing.md),
             _ContactActionButton(
@@ -1387,9 +1397,17 @@ class AboutLegalPage extends StatelessWidget {
               SettingsActionTile(
                 icon: Icons.email_rounded,
                 title: l10n.aboutContactDeveloper,
-                subtitle: _supportEmail,
+                subtitle: AppLinks.supportEmail,
                 accent: tokens.primaryAccent,
                 onTap: () => _contactDeveloper(context),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsActionTile(
+                icon: Icons.language_rounded,
+                title: l10n.aboutWebsiteTitle,
+                subtitle: 'effytechbd.com',
+                accent: tokens.infoColor,
+                onTap: () => openAppLink(context, AppLinks.website),
               ),
             ],
           ),
@@ -1407,6 +1425,14 @@ class AboutLegalPage extends StatelessWidget {
                 subtitle: l10n.aboutPrivacyInfoSubtitle,
                 accent: tokens.successColor,
                 onTap: () => _showPrivacyOverview(context),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsActionTile(
+                icon: Icons.policy_rounded,
+                title: l10n.aboutPrivacyPolicyTitle,
+                subtitle: l10n.aboutPrivacyPolicySubtitle,
+                accent: tokens.successColor,
+                onTap: () => openAppLink(context, AppLinks.privacyPolicy),
               ),
               const SizedBox(height: AppSpacing.sm),
               SettingsActionTile(
@@ -1454,7 +1480,7 @@ Future<void> _sendSupportEmail(
       Uri.encodeComponent(param).replaceAll('+', '%20');
 
   final mailUrl =
-      'mailto:$_supportEmail?subject=${encodeQueryParam(subject)}&body=${encodeQueryParam(diagnostics)}';
+      'mailto:$AppLinks.supportEmail?subject=${encodeQueryParam(subject)}&body=${encodeQueryParam(diagnostics)}';
   final emailUri = Uri.parse(mailUrl);
 
   try {
@@ -1472,11 +1498,11 @@ Future<void> _sendSupportEmail(
       }
     }
   } catch (_) {
-    await Clipboard.setData(const ClipboardData(text: _supportEmail));
+    await Clipboard.setData(const ClipboardData(text: AppLinks.supportEmail));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(l10n.supportEmailCopied(_supportEmail)),
+        content: Text(l10n.supportEmailCopied(AppLinks.supportEmail)),
         behavior: SnackBarBehavior.floating,
       ),
     );

@@ -10701,7 +10701,7 @@ abstract class AppLocalizations {
   /// No description provided for @amalShowcaseCategoryDesc.
   ///
   /// In en, this message translates to:
-  /// **'Filter your list by specific categories like Morning or Evening.'**
+  /// **'Filter your list by category, like Nafl prayer, Quran or Dua.'**
   String get amalShowcaseCategoryDesc;
 
   /// No description provided for @amalShowcaseFabTitle.
@@ -10725,19 +10725,19 @@ abstract class AppLocalizations {
   /// No description provided for @amalShowcasePresetAmalsDesc.
   ///
   /// In en, this message translates to:
-  /// **'Regular amals like the morning and evening azkar and Surah Mulk are already added, each at its routine time. Change or remove them any time.'**
+  /// **'The amals of the template you picked are already here, each at its routine time. Change or remove them any time.'**
   String get amalShowcasePresetAmalsDesc;
 
   /// No description provided for @amalShowcaseInitialProgressTitle.
   ///
   /// In en, this message translates to:
-  /// **'Initial Progress'**
+  /// **'Mark an amal done'**
   String get amalShowcaseInitialProgressTitle;
 
   /// No description provided for @amalShowcaseInitialProgressDesc.
   ///
   /// In en, this message translates to:
-  /// **'To showcase completion and keep you motivated, we pre-marked \'Use miswak\' and \'Dua for parents\' as Done for today!'**
+  /// **'Tap the tick on a card to mark an amal done; today\'s progress goes up at once.'**
   String get amalShowcaseInitialProgressDesc;
 
   /// No description provided for @amalShowcaseRoutineLinkedTitle.
@@ -10749,19 +10749,19 @@ abstract class AppLocalizations {
   /// No description provided for @amalShowcaseRoutineLinkedDesc.
   ///
   /// In en, this message translates to:
-  /// **'Items with calendar icons are auto-assigned to specific slots (Fajr, Dhuhr, etc.) and will appear in your Routines tab.'**
+  /// **'The time chips on a card (like After Fajr) show where the amal sits in your routine; the Routine page shows it there too.'**
   String get amalShowcaseRoutineLinkedDesc;
 
   /// No description provided for @amalShowcaseSilentRemindersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Silent Reminders'**
+  /// **'Reminders'**
   String get amalShowcaseSilentRemindersTitle;
 
   /// No description provided for @amalShowcaseSilentRemindersDesc.
   ///
   /// In en, this message translates to:
-  /// **'Items with bell icons have silent reminders set (e.g. Surah Mulk at 9:30 PM) to prompt you quietly.'**
+  /// **'To be reminded of an amal, pick \"Reminder\" from the card\'s ⋮ menu.'**
   String get amalShowcaseSilentRemindersDesc;
 
   /// No description provided for @settingsReplayAmalGuide.
@@ -10797,7 +10797,7 @@ abstract class AppLocalizations {
   /// No description provided for @dhikrShowcaseTasbihDesc.
   ///
   /// In en, this message translates to:
-  /// **'Use the built-in counter to easily track your recitations.'**
+  /// **'Tap the big counter to count. With a time picked, it shows that time\'s count (like \"of 33 this time\"), with today\'s total below.'**
   String get dhikrShowcaseTasbihDesc;
 
   /// No description provided for @dhikrShowcaseFabTitle.
@@ -10827,13 +10827,13 @@ abstract class AppLocalizations {
   /// No description provided for @dhikrShowcaseInitialProgressTitle.
   ///
   /// In en, this message translates to:
-  /// **'Initial Dhikr Counts'**
+  /// **'Where a count goes'**
   String get dhikrShowcaseInitialProgressTitle;
 
   /// No description provided for @dhikrShowcaseInitialProgressDesc.
   ///
   /// In en, this message translates to:
-  /// **'To show how progress tracking works, we pre-filled Durood with 30 counts and Istighfar with 70 counts today!'**
+  /// **'For a dhikr in your routine, \"+\" counts into the time running now. When that time is full the app tells you; nothing spills into another time. Pick a time from the chips above to count there.'**
   String get dhikrShowcaseInitialProgressDesc;
 
   /// No description provided for @dhikrShowcaseRoutineLinkedTitle.
@@ -10845,7 +10845,7 @@ abstract class AppLocalizations {
   /// No description provided for @dhikrShowcaseRoutineLinkedDesc.
   ///
   /// In en, this message translates to:
-  /// **'These Dhikr items are mapped to specific routine slots (e.g. Fajr, Asr, Isha) and will show up in your Routines tab.'**
+  /// **'The time chips on a card (like After Fajr, After Asr) show which routine times the dhikr is in; the Routine page shows it there too.'**
   String get dhikrShowcaseRoutineLinkedDesc;
 
   /// No description provided for @dhikrShowcaseSilentRemindersTitle.
@@ -10857,7 +10857,7 @@ abstract class AppLocalizations {
   /// No description provided for @dhikrShowcaseSilentRemindersDesc.
   ///
   /// In en, this message translates to:
-  /// **'We set silent reminders for Morning Dhikr (7:00 AM) and Evening Dhikr (5:30 PM) to help you build consistency.'**
+  /// **'\"Recited\" on a Durood or Istighfar reminder is counted here by itself. For other dhikr, set a reminder from the card\'s ⋮ menu.'**
   String get dhikrShowcaseSilentRemindersDesc;
 
   /// No description provided for @settingsReplayDhikrGuide.
@@ -15423,7 +15423,7 @@ abstract class AppLocalizations {
   /// No description provided for @showcaseRoutineSlotSelectorDesc.
   ///
   /// In en, this message translates to:
-  /// **'Quickly jump or filter between different time slots like Fajr, Morning, Dhuhr, Asr, Maghrib, Isha, and Night.'**
+  /// **'Jump between your routine times, from Tahajjud, After Fajr and Duha to Before sleep.'**
   String get showcaseRoutineSlotSelectorDesc;
 
   /// No description provided for @showcaseRoutineSlotHeaderTitle.
@@ -15435,7 +15435,7 @@ abstract class AppLocalizations {
   /// No description provided for @showcaseRoutineSlotHeaderDesc.
   ///
   /// In en, this message translates to:
-  /// **'Routines are organized by Islamic prayer times and parts of the day so you can build structured daily habits.'**
+  /// **'Your routine follows the prayer times and parts of the day (like After Fajr, Duha, Before sleep), so each task comes up at its time.'**
   String get showcaseRoutineSlotHeaderDesc;
 
   /// No description provided for @showcaseRoutineTaskListTitle.
@@ -15459,7 +15459,7 @@ abstract class AppLocalizations {
   /// No description provided for @routineShowcaseAmalDesc.
   ///
   /// In en, this message translates to:
-  /// **'Tap the checkmark directly from your routine list to complete your daily habits (like Miswak or Sunnah Prayers) instantly!'**
+  /// **'Tick an amal done right from the routine, no need to open the Amal page.'**
   String get routineShowcaseAmalDesc;
 
   /// No description provided for @routineShowcaseDhikrTitle.
@@ -15471,7 +15471,7 @@ abstract class AppLocalizations {
   /// No description provided for @routineShowcaseDhikrDesc.
   ///
   /// In en, this message translates to:
-  /// **'Tap the \'+#\' button to directly log counts for Istighfar, Durood, or other daily Dhikr recitations.'**
+  /// **'Tap \"+\" to count this time\'s dhikr right from the routine; the count shows on the Dhikr page too.'**
   String get routineShowcaseDhikrDesc;
 
   /// No description provided for @routineShowcaseReadingTitle.
@@ -15483,7 +15483,7 @@ abstract class AppLocalizations {
   /// No description provided for @routineShowcaseReadingDesc.
   ///
   /// In en, this message translates to:
-  /// **'Tap the edit note/pencil button to update your Quran pages or Tafsir minutes directly from here.'**
+  /// **'Tap the update button to note how many pages or minutes you read today.'**
   String get routineShowcaseReadingDesc;
 
   /// No description provided for @routineShowcaseDuaTitle.
@@ -21570,6 +21570,96 @@ abstract class AppLocalizations {
   /// **'We value your feedback and strive to provide you with the best user experience. If you encounter any issue or bug while using our app, please report it in detail along with screenshots or videos. This will help us quickly identify and resolve the issue.\n\nThank you for helping us improve our app. Jazakallah Khair!'**
   String get contactReportIssueBody;
 
+  /// No description provided for @webGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to use (full guide)'**
+  String get webGuideTitle;
+
+  /// No description provided for @webGuideSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Step by step with pictures, on our website · PDF too'**
+  String get webGuideSubtitle;
+
+  /// No description provided for @homeWebGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The full guide is on our website'**
+  String get homeWebGuideTitle;
+
+  /// No description provided for @homeWebGuideDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Every page step by step with pictures, PDF too'**
+  String get homeWebGuideDesc;
+
+  /// No description provided for @homeWebGuideOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open guide'**
+  String get homeWebGuideOpen;
+
+  /// No description provided for @homeWebGuideLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get homeWebGuideLater;
+
+  /// No description provided for @contactWhatsAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get contactWhatsAppTitle;
+
+  /// No description provided for @contactWhatsAppNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'+880 1730-814853'**
+  String get contactWhatsAppNumber;
+
+  /// No description provided for @contactFacebookPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook page'**
+  String get contactFacebookPageTitle;
+
+  /// No description provided for @contactInstagramTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram'**
+  String get contactInstagramTitle;
+
+  /// No description provided for @contactFacebookGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook group'**
+  String get contactFacebookGroupTitle;
+
+  /// No description provided for @contactEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get contactEmailTitle;
+
+  /// No description provided for @aboutWebsiteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get aboutWebsiteTitle;
+
+  /// No description provided for @aboutPrivacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy (full)'**
+  String get aboutPrivacyPolicyTitle;
+
+  /// No description provided for @aboutPrivacyPolicySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the full policy on our website'**
+  String get aboutPrivacyPolicySubtitle;
+
   /// No description provided for @contactWhatsApp.
   ///
   /// In en, this message translates to:
@@ -22421,6 +22511,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{time} has not started yet · it starts at {clock}'**
   String dhikrTapNotStarted(String time, String clock);
+
+  /// No description provided for @dhikrTapCountedLastNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted in last night\'s {time}'**
+  String dhikrTapCountedLastNight(String time);
 
   /// No description provided for @dhikrTapAllDone.
   ///

@@ -609,13 +609,14 @@ class DhikrDashboard extends ConsumerWidget {
     int amount, {
     RoutineTimeKey? routineSlot,
     bool limitToSlot = true,
+    DateTime? onDate,
   }) {
     final target = dhikrTargetFor(item, log);
     return ref
         .read(trackerRepositoryProvider)
         .addDhikrCount(
           trackerItemId: item.id,
-          date: date,
+          date: onDate ?? date,
           amount: amount,
           targetCount: target == 0 ? null : target,
           routineSlot: routineSlot,
@@ -668,17 +669,49 @@ class DhikrDashboard extends ConsumerWidget {
     } catch (_) {
       view = null;
     }
+    final repository = ref.read(trackerRepositoryProvider);
+    final yesterday = DateTime(date.year, date.month, date.day - 1);
+    DhikrLog? yesterdayLog;
+    try {
+      yesterdayLog = (await repository.watchDhikrLogsForDate(yesterday).first)
+          .where((entry) => entry.trackerItemId == item.id)
+          .firstOrNull;
+    } catch (_) {
+      yesterdayLog = null;
+    }
     final target = dhikrTapTargetFor(
       item: item,
       log: log,
       view: view,
       date: date,
       now: DateTime.now(),
+      yesterdayLog: yesterdayLog,
     );
     if (target.isDay) return _addCount(ref, item, log, amount);
     final slot = target.slot;
     if (slot == null) {
       throw DhikrCountNotAdded(dhikrTapBlockedMessage(l10n, target));
+    }
+    if (target.lastNight) {
+      // Last night's time (Tahajjud after midnight) is counted on
+      // yesterday's log, as the routine does. Today's card does not show
+      // it, so the card puts its count back and says where it went.
+      await _addCount(
+        ref,
+        item,
+        yesterdayLog,
+        amount,
+        routineSlot: slot,
+        onDate: yesterday,
+      );
+      final time = view?.timesByRuleId.values
+          .where((time) => time.key == slot)
+          .firstOrNull;
+      throw DhikrCountNotAdded(
+        time == null
+            ? l10n.dhikrTapCountedLastNight('')
+            : dhikrTapLastNightMessage(l10n, time),
+      );
     }
     return _addCount(ref, item, log, amount, routineSlot: slot);
   }

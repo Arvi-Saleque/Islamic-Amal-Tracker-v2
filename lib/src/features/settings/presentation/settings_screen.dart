@@ -13,6 +13,7 @@ import '../../../core/localization/locale_controller.dart';
 import '../../../core/theme/app_theme_options.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
+import '../../../core/utils/app_links.dart';
 import '../../../core/utils/app_number_formatter.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'help_contact_page.dart';
@@ -516,6 +517,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           context: context,
           child: child,
         ),
+      ),
+      // The full guide on the website, in the app's language.
+      _SettingsEntry(
+        group: l10n.settingsGroupHelp,
+        icon: Icons.open_in_new_rounded,
+        title: l10n.webGuideTitle,
+        subtitle: l10n.webGuideSubtitle,
+        keywords: 'guide manual web pdf how to use গাইড নিয়ম ব্যবহার ওয়েবসাইট',
+        accent: tokens.primaryAccent,
+        onTap: () => openWebGuide(context),
       ),
       _SettingsEntry(
         group: l10n.settingsGroupHelp,

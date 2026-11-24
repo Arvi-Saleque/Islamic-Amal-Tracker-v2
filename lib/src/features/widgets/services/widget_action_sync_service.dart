@@ -251,7 +251,7 @@ class WidgetActionSyncService {
     final trackerItemId = await _localTrackerItemId(event.trackerItemId);
     if (trackerItemId == null) return;
 
-    final date = AppDateUtils.dateOnly(DateTime.parse(event.dateIso));
+    var date = AppDateUtils.dateOnly(DateTime.parse(event.dateIso));
     final actionAt = DateTime.parse(event.createdAtIso);
     final tracker = _ref.read(trackerRepositoryProvider);
     // "Recited" on a Durood/Istighfar reminder: counted in full, in the
@@ -277,6 +277,10 @@ class WidgetActionSyncService {
       final target = await _tapTarget(trackerItemId, date, actionAt);
       if (target.blocked != null) return;
       routineSlot = target.slot;
+      // Last night's time (Tahajjud after midnight) counts for yesterday.
+      if (target.lastNight) {
+        date = DateTime(date.year, date.month, date.day - 1);
+      }
     }
     await tracker.addDhikrCount(
       trackerItemId: trackerItemId,
@@ -304,6 +308,10 @@ class WidgetActionSyncService {
       final log = (await tracker.watchDhikrLogsForDate(
         date,
       ).first).where((log) => log.trackerItemId == trackerItemId).firstOrNull;
+      final yesterdayLog =
+          (await tracker.watchDhikrLogsForDate(
+            DateTime(date.year, date.month, date.day - 1),
+          ).first).where((log) => log.trackerItemId == trackerItemId).firstOrNull;
       final view = await _ref.read(routineDayViewProvider(date).future);
       return dhikrTapTargetFor(
         item: item,
@@ -311,6 +319,7 @@ class WidgetActionSyncService {
         view: view,
         date: date,
         now: at,
+        yesterdayLog: yesterdayLog,
       );
     } catch (_) {
       return const DhikrTapTarget.day();

@@ -6330,7 +6330,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get amalShowcaseCategoryDesc =>
-      'সকাল বা সন্ধ্যার মত ক্যাটাগরি দিয়ে আপনার তালিকা ফিল্টার করুন।';
+      'নফল নামাজ, কুরআন, দোয়ার মতো ক্যাটাগরি দিয়ে তালিকা ছোট করুন।';
 
   @override
   String get amalShowcaseFabTitle => 'নতুন আমল যুক্ত করুন';
@@ -6344,28 +6344,28 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get amalShowcasePresetAmalsDesc =>
-      'সকাল-সন্ধ্যার আজকার, সূরা মুলকের মতো নিয়মিত আমলগুলো আগে থেকেই যোগ করা আছে, প্রতিটি নিজের রুটিনের সময়ে। চাইলে বদলাতে বা মুছতে পারবেন।';
+      'আপনার বেছে নেওয়া টেমপ্লেটের আমলগুলো এখানে যোগ করা আছে, প্রতিটি নিজের রুটিনের সময়ে। চাইলে বদলাতে বা মুছতে পারবেন।';
 
   @override
-  String get amalShowcaseInitialProgressTitle => 'প্রাথমিক অগ্রগতি';
+  String get amalShowcaseInitialProgressTitle => 'আমল সম্পন্ন করুন';
 
   @override
   String get amalShowcaseInitialProgressDesc =>
-      'আমল সম্পন্ন করার নিয়ম দেখাতে এবং আজকের প্রগ্রেস শুরু করতে মিসওয়াক ও মা-বাবার জন্য দোয়া আমল দুটিকে আগে থেকেই সম্পন্ন মার্ক করা হয়েছে।';
+      'কার্ডের টিক বাটনে চাপ দিয়ে আমল সম্পন্ন করুন; আজকের অগ্রগতি সাথে সাথে বাড়বে।';
 
   @override
   String get amalShowcaseRoutineLinkedTitle => 'রুটিনের সাথে সংযুক্ত';
 
   @override
   String get amalShowcaseRoutineLinkedDesc =>
-      'ক্যালেন্ডার আইকন বিশিষ্ট আমলগুলো সরাসরি রুটিন স্লটের (যেমন: ফজর, জোহর) সাথে যুক্ত করা হয়েছে, যা রুটিন ট্যাবেও দেখাবে।';
+      'কার্ডের নিচের সময়ের চিপ (যেমন ফজরের পর) বলে আমলটা রুটিনের কোন সময়ে আছে; রুটিন পাতাতেও সেই সময়ে দেখাবে।';
 
   @override
-  String get amalShowcaseSilentRemindersTitle => 'সাইলেন্ট রিমাইন্ডার';
+  String get amalShowcaseSilentRemindersTitle => 'রিমাইন্ডার';
 
   @override
   String get amalShowcaseSilentRemindersDesc =>
-      'ঘণ্টা আইকন বিশিষ্ট আমলগুলোতে শান্ত বা সাইলেন্ট রিমাইন্ডার সেট করা আছে (যেমন: রাত ৯:৩০ এ সূরা মুলক), যা আলতো করে মনে করিয়ে দেবে।';
+      'কোনো আমল মনে করিয়ে দিতে কার্ডের ⋮ মেনু থেকে \"রিমাইন্ডার\" বেছে নিন।';
 
   @override
   String get settingsReplayAmalGuide => 'আমল গাইড আবার দেখুন';
@@ -6386,7 +6386,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dhikrShowcaseTasbihDesc =>
-      'আপনার জিকির সহজে গণনা করতে এই বিল্ট-ইন কাউন্টারটি ব্যবহার করুন।';
+      'বড় কাউন্টারে চাপ দিয়ে গুনুন। কোনো সময় বেছে নিলে কাউন্টার সেই সময়ের সংখ্যা দেখায় (যেমন \"এই সময়ে ৩৩ এর মধ্যে\"), নিচে আজকের মোট।';
 
   @override
   String get dhikrShowcaseFabTitle => 'নতুন জিকির যুক্ত করুন';
@@ -6403,25 +6403,25 @@ class AppLocalizationsBn extends AppLocalizations {
       'আপনার ব্যবহারের জন্য গুরুত্বপূর্ণ জিকিরগুলো যুক্ত করা হয়েছে। সবগুলো দেখতে ডানে-বামে সুইপ করতে পারেন এবং জিকির শুরু করতে যেকোনো কার্ডে ট্যাপ করে সেটি সিলেক্ট করতে পারেন!';
 
   @override
-  String get dhikrShowcaseInitialProgressTitle => 'প্রাথমিক জিকির গণনা';
+  String get dhikrShowcaseInitialProgressTitle => 'কোন সময়ে গোনা হয়';
 
   @override
   String get dhikrShowcaseInitialProgressDesc =>
-      'জিকির গণনার অগ্রগতি দেখাতে আজকের দিনে ইস্তিগফার ৭০ বার এবং দরুদ শরিফ ৩০ বার সম্পন্ন হিসেবে গণনা করা হয়েছে।';
+      'রুটিনে থাকা জিকিরে \"+\" চাপলে এখন যে সময় চলছে সেখানে গোনা হয়। সেই সময়ের সংখ্যা পূর্ণ হলে অ্যাপ জানিয়ে দেয়, অন্য সময়ে যায় না। উপরের চিপ থেকে নির্দিষ্ট সময় বেছেও গুনতে পারেন।';
 
   @override
   String get dhikrShowcaseRoutineLinkedTitle => 'রুটিনের সাথে সংযুক্ত';
 
   @override
   String get dhikrShowcaseRoutineLinkedDesc =>
-      'এই জিকিরগুলো আপনার দৈনিক রুটিন স্লটের (যেমন: ফজর, আসর, এশা) সাথে যুক্ত করা হয়েছে যা রুটিন ট্যাবেও দেখা যাবে।';
+      'কার্ডের নিচের সময়ের চিপগুলো (যেমন ফজরের পর, আসরের পর) বলে জিকিরটা রুটিনের কোন কোন সময়ে আছে; রুটিন পাতাতেও সেখানে দেখাবে।';
 
   @override
   String get dhikrShowcaseSilentRemindersTitle => 'জিকিরের রিমাইন্ডার';
 
   @override
   String get dhikrShowcaseSilentRemindersDesc =>
-      'সকাল ৭:০০ টায় সকালের জিকির এবং বিকেল ৫:৩০ মিনিটে সন্ধ্যার জিকিরের জন্য শান্ত বা সাইলেন্ট রিমাইন্ডার সেট করা আছে।';
+      'দরুদ আর ইস্তিগফারের রিমাইন্ডারে \"পড়েছি\" চাপলে এখানে নিজে থেকেই গোনা হয়। অন্য জিকিরের জন্য কার্ডের ⋮ মেনু থেকে রিমাইন্ডার দিন।';
 
   @override
   String get settingsReplayDhikrGuide => 'জিকির গাইড আবার দেখুন';
@@ -8942,14 +8942,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get showcaseRoutineSlotSelectorDesc =>
-      'ফজর, সকাল, জোহর, আসর, মাগরিব, এশা এবং রাত—এই সময়ভিত্তিক স্লটগুলোর মাঝে দ্রুত ফিল্টার বা নির্বাচন করুন।';
+      'তাহাজ্জুদ, ফজরের পর, দুহা থেকে ঘুমানোর আগে পর্যন্ত, রুটিনের সময়গুলোর মাঝে দ্রুত যান।';
 
   @override
   String get showcaseRoutineSlotHeaderTitle => 'সময়ভিত্তিক রুটিন স্লট';
 
   @override
   String get showcaseRoutineSlotHeaderDesc =>
-      'নামাজের ওয়াক্ত ও দিনের বিভিন্ন সময় অনুযায়ী রুটিন সাজানো হয়েছে যাতে সহজে অভ্যাসে পরিণত করা যায়।';
+      'রুটিন সাজানো আছে নামাজের ওয়াক্ত আর দিনের সময় ধরে (যেমন ফজরের পর, দুহা, ঘুমানোর আগে), যাতে প্রতিটা কাজ তার সময়ে মনে পড়ে।';
 
   @override
   String get showcaseRoutineTaskListTitle => 'কাজের তালিকা';
@@ -8963,21 +8963,21 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get routineShowcaseAmalDesc =>
-      'আপনার রুটিন তালিকা থেকেই সরাসরি চ্যাপ্টা চেকবক্সে টিক দিয়ে মিসওয়াক বা সুন্নাহ নামাজের মতো আমলগুলো সম্পন্ন করতে পারবেন!';
+      'রুটিন থেকেই টিক দিয়ে আমল সম্পন্ন করুন, আমলের পাতায় যেতে হবে না।';
 
   @override
   String get routineShowcaseDhikrTitle => 'জিকির গণনা করুন';
 
   @override
   String get routineShowcaseDhikrDesc =>
-      'তালিকা থেকে সরাসরি \'+#\' বাটনটিতে ট্যাপ করে আপনার দৈনিক ইস্তিগফার ও দরুদ শরিফের গণনা ইনপুট দিতে পারেন।';
+      'রুটিন থেকেই \"+\" চেপে এই সময়ের জিকির গুনুন; সংখ্যা জিকির পাতাতেও যোগ হয়।';
 
   @override
   String get routineShowcaseReadingTitle => 'পড়ার প্রগ্রেস আপডেট';
 
   @override
   String get routineShowcaseReadingDesc =>
-      'সরাসরি এডিট বা পেন্সিল আইকনে ট্যাপ করে আপনার প্রতিদিনের কোরআন ও তাফসির পড়ার পৃষ্ঠা বা মিনিট আপডেট করে নিন।';
+      'আপডেট বাটনে চাপ দিয়ে আজ কত পৃষ্ঠা বা মিনিট পড়লেন লিখে দিন।';
 
   @override
   String get routineShowcaseDuaTitle => 'সরাসরি দোয়া পড়ুন';
@@ -12543,6 +12543,51 @@ class AppLocalizationsBn extends AppLocalizations {
       'আমরা আপনার মতামতকে গুরুত্ব দিই এবং আপনাকে সবচেয়ে ভালো অভিজ্ঞতা দিতে চেষ্টা করি। অ্যাপ ব্যবহারের সময় কোনো সমস্যা বা ত্রুটি পেলে বিস্তারিত লিখে স্ক্রিনশট বা ভিডিওসহ জানান। এতে সমস্যাটি দ্রুত খুঁজে বের করে ঠিক করা সহজ হয়।\n\nঅ্যাপকে আরও ভালো করতে সাহায্য করার জন্য ধন্যবাদ। জাযাকাল্লাহু খাইরান!';
 
   @override
+  String get webGuideTitle => 'ব্যবহারের নিয়ম (পুরো গাইড)';
+
+  @override
+  String get webGuideSubtitle => 'ছবিসহ ধাপে ধাপে, ওয়েবসাইটে · PDF-ও আছে';
+
+  @override
+  String get homeWebGuideTitle => 'পুরো ব্যবহারের নিয়ম এখন ওয়েবসাইটে';
+
+  @override
+  String get homeWebGuideDesc => 'ছবিসহ ধাপে ধাপে প্রতিটা পাতা, PDF-ও আছে';
+
+  @override
+  String get homeWebGuideOpen => 'গাইড খুলুন';
+
+  @override
+  String get homeWebGuideLater => 'পরে';
+
+  @override
+  String get contactWhatsAppTitle => 'WhatsApp';
+
+  @override
+  String get contactWhatsAppNumber => '০১৭৩০৮১৪৮৫৩';
+
+  @override
+  String get contactFacebookPageTitle => 'ফেসবুক পেজ';
+
+  @override
+  String get contactInstagramTitle => 'ইনস্টাগ্রাম';
+
+  @override
+  String get contactFacebookGroupTitle => 'ফেসবুক গ্রুপ';
+
+  @override
+  String get contactEmailTitle => 'ইমেইল';
+
+  @override
+  String get aboutWebsiteTitle => 'ওয়েবসাইট';
+
+  @override
+  String get aboutPrivacyPolicyTitle => 'গোপনীয়তা নীতি (পুরোটা)';
+
+  @override
+  String get aboutPrivacyPolicySubtitle => 'ওয়েবসাইটে পুরো নীতিটা পড়ুন';
+
+  @override
   String get contactWhatsApp => 'WhatsApp-এ মেসেজ দিন';
 
   @override
@@ -13032,6 +13077,11 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String dhikrTapNotStarted(String time, String clock) {
     return '$time-এর সময় এখনো আসেনি · শুরু $clock';
+  }
+
+  @override
+  String dhikrTapCountedLastNight(String time) {
+    return 'গতরাতের $time-এ গোনা হলো';
   }
 
   @override
