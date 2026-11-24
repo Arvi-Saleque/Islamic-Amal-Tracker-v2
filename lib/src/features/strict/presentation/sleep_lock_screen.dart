@@ -11,6 +11,10 @@ import '../domain/focus_lock.dart';
 import '../domain/sleep_lock.dart';
 import 'sleep_lock_providers.dart';
 import 'strict_widgets.dart';
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import '../../../core/onboarding/domain/showcase_tour_id.dart';
+import '../../../core/onboarding/presentation/showcase_tour_helpers.dart';
+import 'strict_showcase.dart';
 
 String _clock(BuildContext context, int minutes) =>
     AppTimeFormatter.formatTimeOfDay(
@@ -32,6 +36,15 @@ class _SleepLockScreenState extends ConsumerState<SleepLockScreen>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        startShowcaseTour(
+          context,
+          ref,
+          StrictShowcase.config(context, ShowcaseTourId.sleepLock),
+        );
+      }
+    });
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -60,6 +73,18 @@ class _SleepLockScreenState extends ConsumerState<SleepLockScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<ShowcaseTourId?>(pendingShowcaseReplayProvider, (_, next) {
+      if (next != ShowcaseTourId.sleepLock) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          startShowcaseTour(
+            context,
+            ref,
+            StrictShowcase.config(context, ShowcaseTourId.sleepLock),
+          );
+        }
+      });
+    });
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
@@ -72,56 +97,68 @@ class _SleepLockScreenState extends ConsumerState<SleepLockScreen>
     final shown = preview.where((w) => w.end.isAfter(now)).firstOrNull;
 
     return SettingsDetailScaffold(
+      // The lock's tour reaches rows below the screen.
+      cacheExtent: 4000,
       title: l10n.sleepLockTitle,
       subtitle: l10n.sleepLockSubtitle,
       icon: Icons.bedtime_rounded,
       accent: accent,
       children: [
-        PremiumCard(
-          accent: accent,
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.sleepLockIntro,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: tokens.textSecondary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                value: settings.on,
-                activeThumbColor: accent,
-                title: Text(
-                  l10n.sleepLockMasterSwitch,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                onChanged: (on) async {
-                  if (!on &&
-                      settings.difficulty == StrictDifficulty.hard &&
-                      !await confirmLeaveHardMode(context)) {
-                    return;
-                  }
-                  await _save(settings.copyWith(on: on));
-                },
-              ),
-              if (settings.on && !granted)
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.sleepLock,
+          StrictTourStep.intro,
+          PremiumCard(
+            accent: accent,
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Text(
-                  l10n.salahLockNeedsPermission,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: tokens.warningColor,
-                    fontWeight: FontWeight.w600,
+                  l10n.sleepLockIntro,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: tokens.textSecondary,
                   ),
                 ),
-            ],
+                const SizedBox(height: AppSpacing.sm),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  value: settings.on,
+                  activeThumbColor: accent,
+                  title: Text(
+                    l10n.sleepLockMasterSwitch,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  onChanged: (on) async {
+                    if (!on &&
+                        settings.difficulty == StrictDifficulty.hard &&
+                        !await confirmLeaveHardMode(context)) {
+                      return;
+                    }
+                    await _save(settings.copyWith(on: on));
+                  },
+                ),
+                if (settings.on && !granted)
+                  Text(
+                    l10n.salahLockNeedsPermission,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: tokens.warningColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        StrictPermissionSection(accent: accent),
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.sleepLock,
+          StrictTourStep.permissions,
+          StrictPermissionSection(accent: accent),
+        ),
         const SizedBox(height: AppSpacing.sm),
         StrictDndTile(
           value: settings.dnd,
@@ -129,7 +166,12 @@ class _SleepLockScreenState extends ConsumerState<SleepLockScreen>
           onChanged: (on) => _save(settings.copyWith(dnd: on)),
         ),
         const SizedBox(height: AppSpacing.lg),
-        PremiumSectionTitle(label: l10n.focusLockWhenTitle),
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.sleepLock,
+          StrictTourStep.when,
+          PremiumSectionTitle(label: l10n.focusLockWhenTitle),
+        ),
         const SizedBox(height: AppSpacing.sm),
         PremiumCard(
           padding: const EdgeInsets.all(AppSpacing.md),
@@ -200,18 +242,28 @@ class _SleepLockScreenState extends ConsumerState<SleepLockScreen>
         const SizedBox(height: AppSpacing.lg),
         PremiumSectionTitle(label: l10n.focusLockDifficultyTitle),
         const SizedBox(height: AppSpacing.sm),
-        StrictDifficultyPicker(
-          value: settings.difficulty,
-          accent: accent,
-          onChanged: (d) => _save(settings.copyWith(difficulty: d)),
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.sleepLock,
+          StrictTourStep.difficulty,
+          StrictDifficultyPicker(
+            value: settings.difficulty,
+            accent: accent,
+            onChanged: (d) => _save(settings.copyWith(difficulty: d)),
+          ),
         ),
         const SizedBox(height: AppSpacing.lg),
         PremiumSectionTitle(label: l10n.salahLockAppsTitle),
         const SizedBox(height: AppSpacing.sm),
-        StrictLockedAppsCard(
-          blockedProvider: sleepLockBlockedProvider,
-          choiceProvider: sleepLockAppsProvider,
-          accent: accent,
+        StrictShowcase.target(
+          context,
+          ShowcaseTourId.sleepLock,
+          StrictTourStep.apps,
+          StrictLockedAppsCard(
+            blockedProvider: sleepLockBlockedProvider,
+            choiceProvider: sleepLockAppsProvider,
+            accent: accent,
+          ),
         ),
         const SizedBox(height: AppSpacing.lg),
         PremiumInfoStrip(

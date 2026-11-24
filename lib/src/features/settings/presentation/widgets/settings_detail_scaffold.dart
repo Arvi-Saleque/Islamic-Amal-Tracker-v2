@@ -12,6 +12,7 @@ class SettingsDetailScaffold extends StatelessWidget {
     super.key,
     this.accent,
     this.onRefresh,
+    this.cacheExtent,
   });
 
   final String title;
@@ -21,12 +22,16 @@ class SettingsDetailScaffold extends StatelessWidget {
   final Color? accent;
   final Future<void> Function()? onRefresh;
 
+  /// See [PremiumPageScaffold.cacheExtent] (pages with a guided tour).
+  final double? cacheExtent;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
 
     return PremiumPageScaffold(
       onRefresh: onRefresh,
+      cacheExtent: cacheExtent,
       header: PremiumScreenHeader(
         title: title,
         subtitle: subtitle,

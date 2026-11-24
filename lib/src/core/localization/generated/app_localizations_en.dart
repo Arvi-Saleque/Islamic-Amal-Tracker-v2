@@ -13384,4 +13384,180 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get easyReadingLocksNote =>
       'Easy reading is on, so the text stays bold with wide line spacing. Turn it off to change these.';
+
+  @override
+  String get showcaseGoalsTabsTitle => 'Three parts of Routine';
+
+  @override
+  String get showcaseGoalsTabsDesc =>
+      '\"Today\" has the day\'s routine, \"Goals\" your goals and tasks, \"Time\" where your time went.';
+
+  @override
+  String get showcaseGoalsFocusTitle => 'Focus timer';
+
+  @override
+  String get showcaseGoalsFocusDesc =>
+      '\"Start focus\" runs a timer and counts the time toward a task or goal. \"Focus log\" lists past sessions.';
+
+  @override
+  String get showcaseGoalsActionsTitle => 'Add goals and tasks';
+
+  @override
+  String get showcaseGoalsActionsDesc =>
+      'Make a goal or pick a ready one, split it into tasks and tie them to days and routine times. Look back in \"Weekly review\" at the end of the week.';
+
+  @override
+  String get showcaseTimePeriodTitle => 'Day, week, month';
+
+  @override
+  String get showcaseTimePeriodDesc =>
+      'Pick the span to look at; the arrows move to earlier days or weeks.';
+
+  @override
+  String get showcaseTimeTilesTitle => 'Focus time and streak';
+
+  @override
+  String get showcaseTimeTilesDesc =>
+      'How long you focused in this span, against your plan, and how many days in a row.';
+
+  @override
+  String get showcaseTimeScoreTitle => 'Routine and time';
+
+  @override
+  String get showcaseTimeScoreDesc =>
+      'How much of today\'s routine is done and how its times went, at a glance.';
+
+  @override
+  String get showcaseTimeCategoriesTitle => 'Time by category';
+
+  @override
+  String get showcaseTimeCategoriesDesc =>
+      'Time spent per category, like study, work or worship. Set a daily target per category in \"Daily targets\".';
+
+  @override
+  String get showcaseDhikrRemSwitchTitle => 'Durood reminder';
+
+  @override
+  String get showcaseDhikrRemSwitchDesc =>
+      'When on, it reminds you to send durood every so often from Fajr until bedtime. Istighfar below has its own reminder just like it.';
+
+  @override
+  String get showcaseDhikrRemBothTitle => 'Try both together';
+
+  @override
+  String get showcaseDhikrRemBothDesc =>
+      'Durood and Istighfar arrive together in a minute. Lock the phone to see the full screen too.';
+
+  @override
+  String get showcaseDhikrRemEveryTitle => 'How often';
+
+  @override
+  String get showcaseDhikrRemEveryDesc =>
+      'Pick how often, or type your own minutes. No reminder comes within 10 minutes of a prayer\'s start.';
+
+  @override
+  String get showcaseDhikrRemUntilTitle => 'Until when';
+
+  @override
+  String get showcaseDhikrRemUntilDesc =>
+      'After this time at night no reminder comes, usually your bedtime.';
+
+  @override
+  String get showcaseDhikrRemQuietTitle => 'Quiet times';
+
+  @override
+  String get showcaseDhikrRemQuietDesc =>
+      'Add times like office, class or a nap; reminders stay quiet then.';
+
+  @override
+  String get showcaseDhikrRemCountTitle => '\"Recited\" and the day\'s count';
+
+  @override
+  String get showcaseDhikrRemCountDesc =>
+      'How many \"Recited\" adds. Below is the day\'s plan: reminders × count; the Dhikr page counts Durood toward it.';
+
+  @override
+  String get showcaseDhikrRemPreviewTitle => 'Preview';
+
+  @override
+  String get showcaseDhikrRemPreviewDesc =>
+      'Shows one Durood reminder now, so you know what it looks like.';
+
+  @override
+  String get showcaseSalahLockIntroDesc =>
+      'For a while at each chosen prayer, the apps you pick open to a lock screen, so you pray first. Turn it on here.';
+
+  @override
+  String get showcaseSalahLockWhenDesc =>
+      'Which prayers lock, and from when (the prayer\'s start or before jamaah) for how long.';
+
+  @override
+  String get showcaseFocusLockIntroDesc =>
+      'While you study or work, distracting apps stay locked. Turn it on here.';
+
+  @override
+  String get showcaseFocusLockWhenDesc =>
+      'While the focus timer runs, and, if you like, in chosen routine times whether or not it runs.';
+
+  @override
+  String get showcaseSleepLockIntroDesc =>
+      'From your chosen time at night until Fajr the apps you pick stay locked, so you sleep on time and wake for Fajr.';
+
+  @override
+  String get showcaseSleepLockWhenDesc =>
+      'When the lock starts, and whether it lasts until Fajr or a set time.';
+
+  @override
+  String get showcaseDailyLimitIntroDesc =>
+      'Set how long an app may run each day. You\'re told 5 minutes before the end; then it opens to a lock screen.';
+
+  @override
+  String get showcaseDailyLimitTotalDesc =>
+      'One limit for all time-wasting apps together each day.';
+
+  @override
+  String get showcaseDailyLimitAppsDesc =>
+      'Add a limit of its own for single apps.';
+
+  @override
+  String get showcaseStrictPermissionsDesc =>
+      'Locks need two phone permissions: seeing which app is open, and showing the lock screen over it. Give any that are missing here.';
+
+  @override
+  String get showcaseStrictDifficultyDesc =>
+      'How hard it is to open the lock in a pinch: soft, medium or hard. With hard, turning it off makes you wait a while.';
+
+  @override
+  String get showcaseStrictAppsDesc =>
+      'Pick which apps lock; time-wasting apps come picked already.';
+
+  @override
+  String get showcaseLocksSalahDesc =>
+      'Locks chosen apps at prayer times. The switch turns it on or off; tap the name for details.';
+
+  @override
+  String get showcaseLocksFocusDesc =>
+      'Locks distracting apps while you study or work, with the focus timer.';
+
+  @override
+  String get showcaseLocksSleepDesc => 'Locks apps from bedtime until Fajr.';
+
+  @override
+  String get showcaseLocksDailyDesc => 'A daily time limit for apps.';
+
+  @override
+  String get showcaseLocksPermissionsDesc =>
+      'Every lock needs these permissions. A green tick means given; otherwise tap \"Give\".';
+
+  @override
+  String get appGuideTourRoutineGoals => 'Routine: Goals';
+
+  @override
+  String get appGuideTourRoutineTime => 'Routine: Time and focus';
+
+  @override
+  String get appGuideTourDhikrReminders => 'Durood and Istighfar reminders';
+
+  @override
+  String get appGuideReadGuide => 'Read guide';
 }

@@ -13366,4 +13366,181 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get easyReadingLocksNote =>
       'সহজে পড়ার মোড চালু, তাই লেখা মোটা আর লাইনের ফাঁক খোলা থাকছে। বদলাতে চাইলে মোডটি বন্ধ করুন।';
+
+  @override
+  String get showcaseGoalsTabsTitle => 'রুটিনের তিন ভাগ';
+
+  @override
+  String get showcaseGoalsTabsDesc =>
+      '\"আজ\"-এ দিনের রুটিন, \"লক্ষ্য\"-এ বড় লক্ষ্য আর কাজ, \"সময়\"-এ কোথায় কত সময় গেল।';
+
+  @override
+  String get showcaseGoalsFocusTitle => 'ফোকাস টাইমার';
+
+  @override
+  String get showcaseGoalsFocusDesc =>
+      '\"ফোকাস শুরু\" চাপলে টাইমার চলে আর সময়টা কোনো কাজ বা লক্ষ্যের হিসাবে জমা হয়। \"ফোকাসের হিসাব\"-এ আগের সব ফোকাস।';
+
+  @override
+  String get showcaseGoalsActionsTitle => 'লক্ষ্য আর কাজ যোগ করুন';
+
+  @override
+  String get showcaseGoalsActionsDesc =>
+      'নিজের লক্ষ্য বানান বা তৈরি লক্ষ্য থেকে বেছে নিন, তারপর ছোট কাজে ভাগ করে দিন ও রুটিনের সময়ের সাথে জুড়ে দিন। সপ্তাহ শেষে \"সাপ্তাহিক হিসাব\"-এ ফিরে দেখুন।';
+
+  @override
+  String get showcaseTimePeriodTitle => 'দিন, সপ্তাহ, মাস';
+
+  @override
+  String get showcaseTimePeriodDesc =>
+      'কোন সময়ের হিসাব দেখবেন বেছে নিন; তীর দিয়ে আগের দিনে বা সপ্তাহে যান।';
+
+  @override
+  String get showcaseTimeTilesTitle => 'ফোকাসের সময় আর ধারা';
+
+  @override
+  String get showcaseTimeTilesDesc =>
+      'এই সময়ে কতক্ষণ ফোকাস করলেন, পরিকল্পনার সাথে মিলিয়ে, আর টানা কত দিন ফোকাস চলছে।';
+
+  @override
+  String get showcaseTimeScoreTitle => 'রুটিন ও সময়';
+
+  @override
+  String get showcaseTimeScoreDesc =>
+      'আজকের রুটিনের কতটা হলো আর রুটিনের সময়গুলো কেমন কাটল, এক নজরে।';
+
+  @override
+  String get showcaseTimeCategoriesTitle => 'বিভাগ ধরে সময়';
+
+  @override
+  String get showcaseTimeCategoriesDesc =>
+      'পড়াশোনা, কাজ, ইবাদতের মতো বিভাগে কত সময় গেল। \"দৈনিক লক্ষ্য\"-এ প্রতিটা বিভাগের জন্য দিনে কতক্ষণ চান ঠিক করুন।';
+
+  @override
+  String get showcaseDhikrRemSwitchTitle => 'দরুদ রিমাইন্ডার';
+
+  @override
+  String get showcaseDhikrRemSwitchDesc =>
+      'চালু থাকলে ফজরের পর থেকে ঘুমের সময় পর্যন্ত কিছুক্ষণ পর পর দরুদ পড়ার কথা মনে করিয়ে দেয়। নিচে ইস্তিগফারেরও একই রকম আলাদা রিমাইন্ডার আছে।';
+
+  @override
+  String get showcaseDhikrRemBothTitle => 'একসাথে দেখে নিন';
+
+  @override
+  String get showcaseDhikrRemBothDesc =>
+      'এক মিনিট পরে দরুদ আর ইস্তিগফারের রিমাইন্ডার একসাথে আসবে। ফোন লক করে রাখলে পুরো স্ক্রিনে কেমন দেখায় তাও দেখবেন।';
+
+  @override
+  String get showcaseDhikrRemEveryTitle => 'কত পর পর';
+
+  @override
+  String get showcaseDhikrRemEveryDesc =>
+      'কতক্ষণ পর পর মনে করাবে বেছে নিন, বা নিজে মিনিট লিখে দিন। নামাজের ওয়াক্ত শুরুর ১০ মিনিটের মধ্যে রিমাইন্ডার আসে না।';
+
+  @override
+  String get showcaseDhikrRemUntilTitle => 'কখন পর্যন্ত';
+
+  @override
+  String get showcaseDhikrRemUntilDesc =>
+      'রাতে কোন সময়ের পর আর রিমাইন্ডার আসবে না, সাধারণত আপনার ঘুমের সময়।';
+
+  @override
+  String get showcaseDhikrRemQuietTitle => 'যে সময় চান না';
+
+  @override
+  String get showcaseDhikrRemQuietDesc =>
+      'অফিস, ক্লাস বা দুপুরের ঘুমের মতো সময় যোগ করুন; তখন রিমাইন্ডার চুপ থাকবে।';
+
+  @override
+  String get showcaseDhikrRemCountTitle => '\"পড়েছি\" আর দিনের হিসাব';
+
+  @override
+  String get showcaseDhikrRemCountDesc =>
+      'রিমাইন্ডারে \"পড়েছি\" চাপলে কতবার যোগ হবে। নিচে দিনের হিসাব: কয়টা রিমাইন্ডার × এত বার; জিকির পাতায় দরুদ এই লক্ষ্যেই গোনা হয়।';
+
+  @override
+  String get showcaseDhikrRemPreviewTitle => 'দেখে নিন';
+
+  @override
+  String get showcaseDhikrRemPreviewDesc =>
+      'এখনই একটা দরুদ রিমাইন্ডার দেখিয়ে দেয়, যাতে বুঝতে পারেন কেমন আসবে।';
+
+  @override
+  String get showcaseSalahLockIntroDesc =>
+      'নামাজের সময় কিছুক্ষণ বাছাই করা অ্যাপগুলো খুললে লক স্ক্রিন আসে, যাতে আগে নামাজ পড়ে নেন। এখান থেকে চালু করুন।';
+
+  @override
+  String get showcaseSalahLockWhenDesc =>
+      'কোন কোন নামাজে লক হবে, আর ওয়াক্ত শুরু বা জামাতের কতক্ষণ আগে থেকে কতক্ষণ থাকবে।';
+
+  @override
+  String get showcaseFocusLockIntroDesc =>
+      'পড়াশোনা বা কাজের সময় মনোযোগ নষ্ট করা অ্যাপগুলো লক থাকে। এখান থেকে চালু করুন।';
+
+  @override
+  String get showcaseFocusLockWhenDesc =>
+      'ফোকাস টাইমার চলার সময়, আর চাইলে রুটিনের নির্দিষ্ট কিছু সময়ে, টাইমার চলুক বা না চলুক।';
+
+  @override
+  String get showcaseSleepLockIntroDesc =>
+      'রাতে ঠিক করা সময় থেকে ফজর পর্যন্ত বাছাই করা অ্যাপ লক থাকে, যাতে সময়মতো ঘুমান আর ফজরে ওঠেন।';
+
+  @override
+  String get showcaseSleepLockWhenDesc =>
+      'লক কখন শুরু হবে, আর ফজর পর্যন্ত নাকি নির্দিষ্ট সময় পর্যন্ত থাকবে।';
+
+  @override
+  String get showcaseDailyLimitIntroDesc =>
+      'কোন অ্যাপ দিনে কতক্ষণ চালাবেন ঠিক করুন। সময় শেষ হওয়ার ৫ মিনিট আগে জানায়, শেষ হলে লক স্ক্রিন আসে।';
+
+  @override
+  String get showcaseDailyLimitTotalDesc =>
+      'সব সময়-নষ্টের অ্যাপ মিলিয়ে দিনে মোট কত সময়, তার একটা সীমা।';
+
+  @override
+  String get showcaseDailyLimitAppsDesc =>
+      'আলাদা আলাদা অ্যাপের জন্য নিজের সীমা যোগ করুন।';
+
+  @override
+  String get showcaseStrictPermissionsDesc =>
+      'লক কাজ করতে ফোনের দুটো অনুমতি লাগে: কোন অ্যাপ চলছে জানা আর তার উপর লক স্ক্রিন দেখানো। বাকি থাকলে এখান থেকে দিন।';
+
+  @override
+  String get showcaseStrictDifficultyDesc =>
+      'জরুরি দরকারে লক খুলতে কতটা বাধা থাকবে: নরম, মাঝারি বা কঠিন। কঠিন রাখলে বন্ধ করতে কিছুক্ষণ অপেক্ষা করতে হয়।';
+
+  @override
+  String get showcaseStrictAppsDesc =>
+      'কোন অ্যাপগুলো লক হবে বেছে নিন; সময় নষ্ট করে এমন অ্যাপ আগে থেকে বাছাই করা থাকে।';
+
+  @override
+  String get showcaseLocksSalahDesc =>
+      'নামাজের সময় বাছাই করা অ্যাপ লক। পাশের সুইচে চালু/বন্ধ, নামে চাপলে বিস্তারিত।';
+
+  @override
+  String get showcaseLocksFocusDesc =>
+      'পড়াশোনা বা কাজের সময়, ফোকাস টাইমারের সাথে, মনোযোগ নষ্টের অ্যাপ লক।';
+
+  @override
+  String get showcaseLocksSleepDesc =>
+      'রাতে ঘুমের সময় থেকে ফজর পর্যন্ত অ্যাপ লক।';
+
+  @override
+  String get showcaseLocksDailyDesc => 'কোন অ্যাপ দিনে কতক্ষণ চলবে, তার সীমা।';
+
+  @override
+  String get showcaseLocksPermissionsDesc =>
+      'সব লকের জন্য এই অনুমতিগুলো লাগে। সবুজ টিক মানে দেওয়া আছে; না থাকলে \"দিন\" চাপুন।';
+
+  @override
+  String get appGuideTourRoutineGoals => 'রুটিন: লক্ষ্য';
+
+  @override
+  String get appGuideTourRoutineTime => 'রুটিন: সময় ও ফোকাস';
+
+  @override
+  String get appGuideTourDhikrReminders => 'দরুদ ও ইস্তিগফার রিমাইন্ডার';
+
+  @override
+  String get appGuideReadGuide => 'গাইড পড়ুন';
 }

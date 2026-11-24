@@ -22985,6 +22985,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Easy reading is on, so the text stays bold with wide line spacing. Turn it off to change these.'**
   String get easyReadingLocksNote;
+
+  /// No description provided for @showcaseGoalsTabsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Three parts of Routine'**
+  String get showcaseGoalsTabsTitle;
+
+  /// No description provided for @showcaseGoalsTabsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Today\" has the day\'s routine, \"Goals\" your goals and tasks, \"Time\" where your time went.'**
+  String get showcaseGoalsTabsDesc;
+
+  /// No description provided for @showcaseGoalsFocusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus timer'**
+  String get showcaseGoalsFocusTitle;
+
+  /// No description provided for @showcaseGoalsFocusDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Start focus\" runs a timer and counts the time toward a task or goal. \"Focus log\" lists past sessions.'**
+  String get showcaseGoalsFocusDesc;
+
+  /// No description provided for @showcaseGoalsActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add goals and tasks'**
+  String get showcaseGoalsActionsTitle;
+
+  /// No description provided for @showcaseGoalsActionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a goal or pick a ready one, split it into tasks and tie them to days and routine times. Look back in \"Weekly review\" at the end of the week.'**
+  String get showcaseGoalsActionsDesc;
+
+  /// No description provided for @showcaseTimePeriodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day, week, month'**
+  String get showcaseTimePeriodTitle;
+
+  /// No description provided for @showcaseTimePeriodDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the span to look at; the arrows move to earlier days or weeks.'**
+  String get showcaseTimePeriodDesc;
+
+  /// No description provided for @showcaseTimeTilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus time and streak'**
+  String get showcaseTimeTilesTitle;
+
+  /// No description provided for @showcaseTimeTilesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How long you focused in this span, against your plan, and how many days in a row.'**
+  String get showcaseTimeTilesDesc;
+
+  /// No description provided for @showcaseTimeScoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine and time'**
+  String get showcaseTimeScoreTitle;
+
+  /// No description provided for @showcaseTimeScoreDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How much of today\'s routine is done and how its times went, at a glance.'**
+  String get showcaseTimeScoreDesc;
+
+  /// No description provided for @showcaseTimeCategoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time by category'**
+  String get showcaseTimeCategoriesTitle;
+
+  /// No description provided for @showcaseTimeCategoriesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Time spent per category, like study, work or worship. Set a daily target per category in \"Daily targets\".'**
+  String get showcaseTimeCategoriesDesc;
+
+  /// No description provided for @showcaseDhikrRemSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood reminder'**
+  String get showcaseDhikrRemSwitchTitle;
+
+  /// No description provided for @showcaseDhikrRemSwitchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, it reminds you to send durood every so often from Fajr until bedtime. Istighfar below has its own reminder just like it.'**
+  String get showcaseDhikrRemSwitchDesc;
+
+  /// No description provided for @showcaseDhikrRemBothTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try both together'**
+  String get showcaseDhikrRemBothTitle;
+
+  /// No description provided for @showcaseDhikrRemBothDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood and Istighfar arrive together in a minute. Lock the phone to see the full screen too.'**
+  String get showcaseDhikrRemBothDesc;
+
+  /// No description provided for @showcaseDhikrRemEveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How often'**
+  String get showcaseDhikrRemEveryTitle;
+
+  /// No description provided for @showcaseDhikrRemEveryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick how often, or type your own minutes. No reminder comes within 10 minutes of a prayer\'s start.'**
+  String get showcaseDhikrRemEveryDesc;
+
+  /// No description provided for @showcaseDhikrRemUntilTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Until when'**
+  String get showcaseDhikrRemUntilTitle;
+
+  /// No description provided for @showcaseDhikrRemUntilDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'After this time at night no reminder comes, usually your bedtime.'**
+  String get showcaseDhikrRemUntilDesc;
+
+  /// No description provided for @showcaseDhikrRemQuietTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet times'**
+  String get showcaseDhikrRemQuietTitle;
+
+  /// No description provided for @showcaseDhikrRemQuietDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add times like office, class or a nap; reminders stay quiet then.'**
+  String get showcaseDhikrRemQuietDesc;
+
+  /// No description provided for @showcaseDhikrRemCountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Recited\" and the day\'s count'**
+  String get showcaseDhikrRemCountTitle;
+
+  /// No description provided for @showcaseDhikrRemCountDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How many \"Recited\" adds. Below is the day\'s plan: reminders × count; the Dhikr page counts Durood toward it.'**
+  String get showcaseDhikrRemCountDesc;
+
+  /// No description provided for @showcaseDhikrRemPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get showcaseDhikrRemPreviewTitle;
+
+  /// No description provided for @showcaseDhikrRemPreviewDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows one Durood reminder now, so you know what it looks like.'**
+  String get showcaseDhikrRemPreviewDesc;
+
+  /// No description provided for @showcaseSalahLockIntroDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'For a while at each chosen prayer, the apps you pick open to a lock screen, so you pray first. Turn it on here.'**
+  String get showcaseSalahLockIntroDesc;
+
+  /// No description provided for @showcaseSalahLockWhenDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Which prayers lock, and from when (the prayer\'s start or before jamaah) for how long.'**
+  String get showcaseSalahLockWhenDesc;
+
+  /// No description provided for @showcaseFocusLockIntroDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'While you study or work, distracting apps stay locked. Turn it on here.'**
+  String get showcaseFocusLockIntroDesc;
+
+  /// No description provided for @showcaseFocusLockWhenDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'While the focus timer runs, and, if you like, in chosen routine times whether or not it runs.'**
+  String get showcaseFocusLockWhenDesc;
+
+  /// No description provided for @showcaseSleepLockIntroDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'From your chosen time at night until Fajr the apps you pick stay locked, so you sleep on time and wake for Fajr.'**
+  String get showcaseSleepLockIntroDesc;
+
+  /// No description provided for @showcaseSleepLockWhenDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When the lock starts, and whether it lasts until Fajr or a set time.'**
+  String get showcaseSleepLockWhenDesc;
+
+  /// No description provided for @showcaseDailyLimitIntroDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Set how long an app may run each day. You\'re told 5 minutes before the end; then it opens to a lock screen.'**
+  String get showcaseDailyLimitIntroDesc;
+
+  /// No description provided for @showcaseDailyLimitTotalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'One limit for all time-wasting apps together each day.'**
+  String get showcaseDailyLimitTotalDesc;
+
+  /// No description provided for @showcaseDailyLimitAppsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a limit of its own for single apps.'**
+  String get showcaseDailyLimitAppsDesc;
+
+  /// No description provided for @showcaseStrictPermissionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Locks need two phone permissions: seeing which app is open, and showing the lock screen over it. Give any that are missing here.'**
+  String get showcaseStrictPermissionsDesc;
+
+  /// No description provided for @showcaseStrictDifficultyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How hard it is to open the lock in a pinch: soft, medium or hard. With hard, turning it off makes you wait a while.'**
+  String get showcaseStrictDifficultyDesc;
+
+  /// No description provided for @showcaseStrictAppsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick which apps lock; time-wasting apps come picked already.'**
+  String get showcaseStrictAppsDesc;
+
+  /// No description provided for @showcaseLocksSalahDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Locks chosen apps at prayer times. The switch turns it on or off; tap the name for details.'**
+  String get showcaseLocksSalahDesc;
+
+  /// No description provided for @showcaseLocksFocusDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Locks distracting apps while you study or work, with the focus timer.'**
+  String get showcaseLocksFocusDesc;
+
+  /// No description provided for @showcaseLocksSleepDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Locks apps from bedtime until Fajr.'**
+  String get showcaseLocksSleepDesc;
+
+  /// No description provided for @showcaseLocksDailyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A daily time limit for apps.'**
+  String get showcaseLocksDailyDesc;
+
+  /// No description provided for @showcaseLocksPermissionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Every lock needs these permissions. A green tick means given; otherwise tap \"Give\".'**
+  String get showcaseLocksPermissionsDesc;
+
+  /// No description provided for @appGuideTourRoutineGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine: Goals'**
+  String get appGuideTourRoutineGoals;
+
+  /// No description provided for @appGuideTourRoutineTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine: Time and focus'**
+  String get appGuideTourRoutineTime;
+
+  /// No description provided for @appGuideTourDhikrReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood and Istighfar reminders'**
+  String get appGuideTourDhikrReminders;
+
+  /// No description provided for @appGuideReadGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Read guide'**
+  String get appGuideReadGuide;
 }
 
 class _AppLocalizationsDelegate

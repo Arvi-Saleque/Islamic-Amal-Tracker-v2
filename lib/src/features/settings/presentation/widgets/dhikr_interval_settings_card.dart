@@ -14,6 +14,8 @@ import '../../../reminders/data/reminder_message_text.dart';
 import '../../../reminders/data/reminder_reliability_service.dart';
 import '../../../reminders/presentation/providers/dhikr_interval_providers.dart';
 import 'settings_section_card.dart';
+import '../../../../core/onboarding/presentation/showcase_tour_helpers.dart';
+import 'dhikr_interval_showcase.dart';
 
 /// "Next reminder: 10:18 AM", "Next reminder: tomorrow 5:48 AM", or with
 /// the date when it is further away.
@@ -54,7 +56,11 @@ String dhikrIntervalPausedNames(
 /// Settings → Reminders: Durood and Istighfar reminders every so often from
 /// Fajr until bedtime.
 class DhikrIntervalSettingsCard extends ConsumerWidget {
-  const DhikrIntervalSettingsCard({super.key});
+  const DhikrIntervalSettingsCard({super.key, this.showcase = false});
+
+  /// Carries the Durood/Istighfar tour's targets (Settings → Reminders
+  /// only; the dhikr menu shows the card too).
+  final bool showcase;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -77,6 +83,20 @@ class DhikrIntervalSettingsCard extends ConsumerWidget {
 
     TextStyle note() =>
         TextStyle(color: tokens.textSecondary, fontSize: 12, height: 1.4);
+    final tour = DhikrRemindersShowcase.config(
+      context,
+      enabled:
+          ref
+              .watch(dhikrIntervalSettingsProvider(DhikrIntervalKind.durood))
+              .asData
+              ?.value
+              .enabled ??
+          false,
+      android: hasAndroidNativeFeatures,
+    );
+    Widget target(GlobalKey key, Widget child) => showcase
+        ? showcaseStepTarget(config: tour, key: key, child: child)
+        : child;
 
     return SettingsSectionCard(
       title: l10n.dhikrIntervalSettingsTitle,
@@ -129,25 +149,28 @@ class DhikrIntervalSettingsCard extends ConsumerWidget {
             const SizedBox(height: AppSpacing.sm),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton.icon(
-                key: const ValueKey('dhikr-interval-preview-both'),
-                icon: const Icon(Icons.timer_rounded, size: 18),
-                label: Text(l10n.dhikrIntervalPreviewBoth),
-                onPressed: () async {
-                  final scheduled = await ref
-                      .read(dhikrIntervalServiceProvider)
-                      .previewTogether();
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        scheduled
-                            ? l10n.dhikrIntervalPreviewBothScheduled
-                            : l10n.dhikrIntervalPreviewFailed,
+              child: target(
+                DhikrRemindersShowcase.previewBothKey,
+                OutlinedButton.icon(
+                  key: const ValueKey('dhikr-interval-preview-both'),
+                  icon: const Icon(Icons.timer_rounded, size: 18),
+                  label: Text(l10n.dhikrIntervalPreviewBoth),
+                  onPressed: () async {
+                    final scheduled = await ref
+                        .read(dhikrIntervalServiceProvider)
+                        .previewTogether();
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          scheduled
+                              ? l10n.dhikrIntervalPreviewBothScheduled
+                              : l10n.dhikrIntervalPreviewFailed,
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
           ],
@@ -157,7 +180,7 @@ class DhikrIntervalSettingsCard extends ConsumerWidget {
             Text(l10n.dhikrIntervalIosNote, style: note()),
           ],
           const SizedBox(height: AppSpacing.md),
-          const _KindSection(kind: DhikrIntervalKind.durood),
+          _KindSection(kind: DhikrIntervalKind.durood, showcase: showcase),
           const SizedBox(height: AppSpacing.md),
           const _KindSection(kind: DhikrIntervalKind.istighfar),
         ],
@@ -167,9 +190,12 @@ class DhikrIntervalSettingsCard extends ConsumerWidget {
 }
 
 class _KindSection extends ConsumerWidget {
-  const _KindSection({required this.kind});
+  const _KindSection({required this.kind, this.showcase = false});
 
   final DhikrIntervalKind kind;
+
+  /// Carries the tour's targets (the Durood part on Settings → Reminders).
+  final bool showcase;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -213,6 +239,14 @@ class _KindSection extends ConsumerWidget {
       return picked == null ? null : picked.hour * 60 + picked.minute;
     }
 
+    final tour = DhikrRemindersShowcase.config(
+      context,
+      enabled: settings?.enabled ?? false,
+      android: hasAndroidNativeFeatures,
+    );
+    Widget target(GlobalKey key, Widget child) => showcase
+        ? showcaseStepTarget(config: tour, key: key, child: child)
+        : child;
     final status = settings == null || !settings.enabled
         ? l10n.dhikrIntervalStatusOff
         : l10n.dhikrIntervalStatusOn(
@@ -230,97 +264,106 @@ class _KindSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: TextStyle(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
+          target(
+            DhikrRemindersShowcase.switchKey,
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: TextStyle(
+                          color: tokens.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      status,
-                      style: TextStyle(
-                        color: tokens.textSecondary,
-                        fontSize: 12,
+                      const SizedBox(height: 2),
+                      Text(
+                        status,
+                        style: TextStyle(
+                          color: tokens.textSecondary,
+                          fontSize: 12,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Switch(
-                key: ValueKey('dhikr-interval-${kind.id}-switch'),
-                value: settings?.enabled ?? false,
-                onChanged: settings == null
-                    ? null
-                    : (value) => save(settings.copyWith(enabled: value)),
-              ),
-            ],
+                Switch(
+                  key: ValueKey('dhikr-interval-${kind.id}-switch'),
+                  value: settings?.enabled ?? false,
+                  onChanged: settings == null
+                      ? null
+                      : (value) => save(settings.copyWith(enabled: value)),
+                ),
+              ],
+            ),
           ),
           if (settings != null && settings.enabled) ...[
             const SizedBox(height: AppSpacing.sm),
             _Label(l10n.dhikrIntervalEvery),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final minutes in DhikrIntervalSettings.intervalPresets)
+            target(
+              DhikrRemindersShowcase.everyKey,
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  for (final minutes in DhikrIntervalSettings.intervalPresets)
+                    ChoiceChip(
+                      key: ValueKey('dhikr-interval-${kind.id}-every-$minutes'),
+                      label: Text(interval(minutes)),
+                      selected: settings.intervalMinutes == minutes,
+                      onSelected: (_) =>
+                          save(settings.copyWith(intervalMinutes: minutes)),
+                    ),
                   ChoiceChip(
-                    key: ValueKey('dhikr-interval-${kind.id}-every-$minutes'),
-                    label: Text(interval(minutes)),
-                    selected: settings.intervalMinutes == minutes,
-                    onSelected: (_) =>
-                        save(settings.copyWith(intervalMinutes: minutes)),
+                    key: ValueKey('dhikr-interval-${kind.id}-every-custom'),
+                    label: Text(
+                      DhikrIntervalSettings.intervalPresets.contains(
+                            settings.intervalMinutes,
+                          )
+                          ? l10n.dhikrIntervalCustom
+                          : interval(settings.intervalMinutes),
+                    ),
+                    selected: !DhikrIntervalSettings.intervalPresets.contains(
+                      settings.intervalMinutes,
+                    ),
+                    onSelected: (_) async {
+                      final minutes = await _askNumber(
+                        context,
+                        title: l10n.dhikrIntervalCustomTitle,
+                        initial: settings.intervalMinutes,
+                        min: DhikrIntervalSettings.minIntervalMinutes,
+                        max: DhikrIntervalSettings.maxIntervalMinutes,
+                        invalidText: l10n.dhikrIntervalCustomInvalid,
+                      );
+                      if (minutes != null) {
+                        await save(settings.copyWith(intervalMinutes: minutes));
+                      }
+                    },
                   ),
-                ChoiceChip(
-                  key: ValueKey('dhikr-interval-${kind.id}-every-custom'),
-                  label: Text(
-                    DhikrIntervalSettings.intervalPresets.contains(
-                          settings.intervalMinutes,
-                        )
-                        ? l10n.dhikrIntervalCustom
-                        : interval(settings.intervalMinutes),
-                  ),
-                  selected: !DhikrIntervalSettings.intervalPresets.contains(
-                    settings.intervalMinutes,
-                  ),
-                  onSelected: (_) async {
-                    final minutes = await _askNumber(
-                      context,
-                      title: l10n.dhikrIntervalCustomTitle,
-                      initial: settings.intervalMinutes,
-                      min: DhikrIntervalSettings.minIntervalMinutes,
-                      max: DhikrIntervalSettings.maxIntervalMinutes,
-                      invalidText: l10n.dhikrIntervalCustomInvalid,
-                    );
-                    if (minutes != null) {
-                      await save(settings.copyWith(intervalMinutes: minutes));
-                    }
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            _Row(
-              key: ValueKey('dhikr-interval-${kind.id}-until'),
-              label: l10n.dhikrIntervalUntil,
-              value: time(settings.endMinute),
-              onTap: () async {
-                final minute = await pickMinute(
-                  settings.endMinute,
-                  l10n.dhikrIntervalUntil,
-                );
-                if (minute != null) {
-                  await save(settings.copyWith(endMinute: minute));
-                }
-              },
+            target(
+              DhikrRemindersShowcase.untilKey,
+              _Row(
+                key: ValueKey('dhikr-interval-${kind.id}-until'),
+                label: l10n.dhikrIntervalUntil,
+                value: time(settings.endMinute),
+                onTap: () async {
+                  final minute = await pickMinute(
+                    settings.endMinute,
+                    l10n.dhikrIntervalUntil,
+                  );
+                  if (minute != null) {
+                    await save(settings.copyWith(endMinute: minute));
+                  }
+                },
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             _Label(l10n.dhikrIntervalSound),
@@ -394,7 +437,10 @@ class _KindSection extends ConsumerWidget {
                 ),
             ],
             const SizedBox(height: AppSpacing.sm),
-            _Label(l10n.dhikrIntervalQuietSlots),
+            target(
+              DhikrRemindersShowcase.quietKey,
+              _Label(l10n.dhikrIntervalQuietSlots),
+            ),
             Text(
               l10n.dhikrIntervalQuietSlotsHint,
               style: TextStyle(color: tokens.textMuted, fontSize: 12),
@@ -454,23 +500,26 @@ class _KindSection extends ConsumerWidget {
                   },
                 ),
               ),
-            _Row(
-              key: ValueKey('dhikr-interval-${kind.id}-count'),
-              label: l10n.dhikrIntervalCountPerTap,
-              value: digits(settings.countPerTap),
-              onTap: () async {
-                final count = await _askNumber(
-                  context,
-                  title: l10n.dhikrIntervalCountPerTap,
-                  initial: settings.countPerTap,
-                  min: 1,
-                  max: DhikrIntervalSettings.maxCountPerTap,
-                  invalidText: l10n.dhikrIntervalCountInvalid,
-                );
-                if (count != null) {
-                  await save(settings.copyWith(countPerTap: count));
-                }
-              },
+            target(
+              DhikrRemindersShowcase.countKey,
+              _Row(
+                key: ValueKey('dhikr-interval-${kind.id}-count'),
+                label: l10n.dhikrIntervalCountPerTap,
+                value: digits(settings.countPerTap),
+                onTap: () async {
+                  final count = await _askNumber(
+                    context,
+                    title: l10n.dhikrIntervalCountPerTap,
+                    initial: settings.countPerTap,
+                    min: 1,
+                    max: DhikrIntervalSettings.maxCountPerTap,
+                    invalidText: l10n.dhikrIntervalCountInvalid,
+                  );
+                  if (count != null) {
+                    await save(settings.copyWith(countPerTap: count));
+                  }
+                },
+              ),
             ),
             _DayPlanNote(kind: kind),
             _Row(
@@ -499,19 +548,24 @@ class _KindSection extends ConsumerWidget {
               const SizedBox(height: AppSpacing.xs),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: OutlinedButton.icon(
-                  key: ValueKey('dhikr-interval-${kind.id}-preview'),
-                  icon: const Icon(Icons.visibility_rounded, size: 18),
-                  label: Text(l10n.dhikrIntervalPreview),
-                  onPressed: () async {
-                    final shown = await ref
-                        .read(dhikrIntervalServiceProvider)
-                        .preview(kind);
-                    if (shown || !context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.dhikrIntervalPreviewFailed)),
-                    );
-                  },
+                child: target(
+                  DhikrRemindersShowcase.previewKey,
+                  OutlinedButton.icon(
+                    key: ValueKey('dhikr-interval-${kind.id}-preview'),
+                    icon: const Icon(Icons.visibility_rounded, size: 18),
+                    label: Text(l10n.dhikrIntervalPreview),
+                    onPressed: () async {
+                      final shown = await ref
+                          .read(dhikrIntervalServiceProvider)
+                          .preview(kind);
+                      if (shown || !context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(l10n.dhikrIntervalPreviewFailed),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ],
